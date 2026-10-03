@@ -1,0 +1,93 @@
+# Algebra Step Checker
+
+A prototype for students who struggle with Algebra 1. A student writes their work one step per line, by typing or from a photo of their paper. A math engine finds the **first step that went wrong**, and an AI coach asks a guiding question so the student fixes it themselves. It never gives away the answer.
+
+Built for a research grant on using AI to help kids learn, starting with the NY Algebra I Regents.
+
+| Phone | Hint ladder |
+| --- | --- |
+| <img src="docs/screenshot-phone.png" width="260" alt="Phone view: sample work with line 1 flagged and a coach question"> | <img src="docs/screenshot-hint-ladder.png" width="420" alt="Desktop view: three hints, ending with a verified worked example"> |
+
+## What a student does
+
+1. Pick a practice problem (equations, inequalities, simplify and factor, quadratics) or type their own.
+2. Type each step on its own line, or upload a photo and confirm how it was read.
+3. Press **Check my work**. Correct lines get a check mark, the first wrong line is highlighted, and later lines wait.
+4. Read the coach's question. If still stuck: a more specific nudge, then a worked example of a *different* problem.
+5. Fix the line and check again. When every step checks out, explain one step in their own words.
+
+## How it works
+
+```
+photo ─► AI reads handwriting ─► student confirms lines
+typed lines ─────────────────────────────┐
+                                         ▼
+                  math engine checks every line against the problem
+                  (no AI: exact solution sets / values for every x)
+                                         │
+                       first wrong line + detected mistake type
+                                         ▼
+          AI coach writes a question ─► answer-leak guard ─► shown
+          (falls back to built-in hint text if AI is off or the guard blocks it)
+          AI worked example ─► every step re-checked by the math engine ─► shown
+```
+
+- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by their value at many x. It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, and more.
+- **The AI only works with words and pictures.** It reads photos and writes hints. Prompts mark the real answer as secret, every hint passes `leakCheck()`, and every example passes `verifyExample()`.
+- **Built-in hints** cover every mistake type, so the page still works with no AI.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. |
+| `src/problems.js` | 22 practice problems with planted-mistake samples and solutions; 20-entry mistake catalog with built-in hints. |
+| `src/app.js` | Page logic and the `AI` adapter (all model calls go through it). |
+| `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
+| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact) and `dist/standalone.html` (any web host). |
+| `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`) and Playwright browser tests (`e2e.js`). |
+| `.github/` | Copilot instructions, Copilot setup steps, CI. |
+| `docs/starter-issues.md` | Ready-to-paste GitHub issues for the next features. |
+
+## Run it
+
+```bash
+npm install
+npm run build        # writes dist/
+npm test             # math engine: 78 step cases, leak guard, example verifier, problem bank
+npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
+```
+
+Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts).
+
+## Test results (v0.1)
+
+- First wrong step found in the right place: 78/78 cases
+- Finished vs. unfinished work: 78/78
+- Mistake type detected where specified: 21/21
+- Answer-leak guard: 13/13; example verifier: 5/5
+- Browser tests: 39/39, with and without a mock AI coach, at phone and desktop widths
+
+These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. The next step is a test set built from real, anonymized student work collected with a teacher.
+
+## Publish and share
+
+- **As a Claude Artifact** (current prototype): publish `dist/algebra-step-checker.html` with the `sample` capability. Viewers sign in with their own Claude account, approve the page once, and their usage pays for the AI coach. Good for demos and teacher feedback; not for real students.
+- **As a website**: host `dist/standalone.html` (for example on GitHub Pages). It runs with built-in hints only. To turn the AI coach on, add a small server that holds the API key and change the `AI` object in `src/app.js` to call it (see `docs/starter-issues.md`, issue 1).
+
+## Build with GitHub Copilot in the cloud
+
+1. Push this repo to GitHub (the Copilot files must be on the default branch).
+2. `.github/copilot-instructions.md` tells Copilot the project's rules; `.github/workflows/copilot-setup-steps.yml` prepares its cloud workspace and runs the tests.
+3. Create issues from `docs/starter-issues.md` and assign them to **@copilot**. It works in GitHub Actions and opens a pull request; CI runs every test on it. Review and merge.
+
+## Limits of this prototype
+
+- One variable only. No systems of equations, functions, graphs, statistics, or the quadratic formula yet.
+- Handwriting reading can misread messy work, which is why students confirm every line.
+- AI hints in the Artifact version can take a few seconds; worked examples take longer because each one is verified.
+- Not ready for real students: no data-privacy agreement, accounts, or teacher dashboard yet.
+
+## Privacy
+
+The page stores no student work. Practice with made-up work only; don't upload names or personal details. A version for real students needs a data-privacy agreement under NY Education Law 2-d, plus FERPA and COPPA compliance.
