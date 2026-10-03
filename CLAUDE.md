@@ -52,7 +52,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/engine.js` and `src/problems.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
-- Don't add dependencies unless they remove real work.
+- Don't add dependencies unless they remove real work, and ask the user first.
+- The page must stay a single self-contained file plus the math.js script.
 
 ## Commands
 
@@ -66,9 +67,14 @@ npm run check        # build + engine tests + browser tests
 
 ## How to work
 
-- One step per session, on its own branch.
-- Start with `npm ci && npm run build && npm test` and report the results.
-- Before finishing, run `npm run check` (or `npm test` if Chromium can't be
-  installed, and say so).
+- One step = one branch = one pull request into `main`. Name branches by step
+  (`step-1-real-work`, `step-2-systems`, ...). After opening a PR, stop and
+  wait for the user to merge it before starting the next step.
+- Run `npm run check` before opening every PR. All existing tests keep passing.
+- Ask the user before adding dependencies, changing the math.js version, or
+  touching `.github/workflows`.
+- No `ANTHROPIC_API_KEY` is available. AI-related tests use the mock.
+- Each PR description says in plain words what changed, the test results, and
+  anything the user should check by hand.
 - If a step needs a decision from the user (a cost, a privacy choice, an
   account), stop and ask instead of guessing.
