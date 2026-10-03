@@ -1,0 +1,46 @@
+/*
+ * Writes docs/skill-map-review.md from data/skills.json: a table a teacher can mark up.
+ * Skills with an unconfirmed standard code (codeCheck) or a review note come first.
+ * Usage: node scripts/skill-map-review.js
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const skills = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'skills.json'), 'utf8'));
+const UNITS = [
+  ['foundations', 'Foundations (grades 6-8)'], ['number', 'Number and quantity'], ['expressions', 'Expressions and polynomials'],
+  ['linear-equations', 'Linear equations and inequalities'], ['systems', 'Systems'], ['functions', 'Functions'],
+  ['linear-functions', 'Linear functions'], ['exponential', 'Exponential functions'], ['quadratics', 'Quadratics'],
+  ['sequences', 'Sequences'], ['statistics', 'Statistics']
+];
+const unitName = Object.fromEntries(UNITS);
+const unitRank = Object.fromEntries(UNITS.map(([u], i) => [u, i]));
+const byId = Object.fromEntries(skills.map((s) => [s.id, s]));
+const sorted = skills.slice().sort((a, b) => unitRank[a.unit] - unitRank[b.unit] || a.order - b.order);
+const flagged = sorted.filter((s) => s.codeCheck || s.reviewNotes.trim());
+const rest = sorted.filter((s) => !(s.codeCheck || s.reviewNotes.trim()));
+
+const esc = (t) => String(t).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const prereqs = (s) => s.prerequisites.map((p) => (byId[p] ? byId[p].name : p)).join('; ') || '—';
+const standards = (s) => (s.standards.join(', ') || '—') + (s.codeCheck ? ' **(check code)**' : '');
+const name = (s) => `${esc(s.name)}<br><sub>\`${s.id}\`</sub>`;
+
+const HEAD = '| Unit | Skill | Student description | Prerequisites | Standards | OK / change |\n| --- | --- | --- | --- | --- | --- |\n';
+const HEAD_FLAGGED = '| Unit | Skill | Student description | Prerequisites | Standards | Why it needs a look | OK / change |\n| --- | --- | --- | --- | --- | --- | --- |\n';
+const row = (s) => `| ${unitName[s.unit]} | ${name(s)} | ${esc(s.studentDescription)} | ${esc(prereqs(s))} | ${esc(standards(s))} |  |\n`;
+const rowFlagged = (s) => {
+  const why = [s.codeCheck ? 'Standard code not confirmed against the official NYSED document.' : '', s.reviewNotes.trim()].filter(Boolean).join(' ');
+  return `| ${unitName[s.unit]} | ${name(s)} | ${esc(s.studentDescription)} | ${esc(prereqs(s))} | ${esc(standards(s))} | ${esc(why)} |  |\n`;
+};
+
+const counts = UNITS.map(([u, label]) => `${label} ${skills.filter((s) => s.unit === u).length}`).join(' · ');
+let md = '# Skill map review\n\n';
+md += `Generated from \`data/skills.json\` by \`node scripts/skill-map-review.js\`. ${skills.length} skills: ${counts}.\n\n`;
+md += 'How to review: for each row, write **OK** or what to change in the last column. Check that the skill is one thing a student can learn in 10-15 minutes, that the student description is clear for a struggling student, that the prerequisites are what a student needs right before it, and that the standard code is right. Mark up a copy (or comment on the pull request); running the script again overwrites this file.\n\n';
+md += `## Needs a look first (${flagged.length})\n\nThese have a standard code that couldn't be confirmed against the official NYSED document (**check code**), or a note from the person who drafted the map.\n\n`;
+md += flagged.length ? HEAD_FLAGGED + flagged.map(rowFlagged).join('') : 'None.\n';
+md += `\n## All other skills (${rest.length})\n\n`;
+md += rest.length ? HEAD + rest.map(row).join('') : 'None.\n';
+fs.writeFileSync(path.join(ROOT, 'docs', 'skill-map-review.md'), md);
+console.log(`wrote docs/skill-map-review.md (${flagged.length} flagged, ${rest.length} others)`);
