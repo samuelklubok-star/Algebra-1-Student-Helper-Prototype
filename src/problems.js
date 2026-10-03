@@ -1,0 +1,202 @@
+/*
+ * Algebra Step Checker: practice problems and the common-mistake catalog.
+ * Problems are written in the style of the NY Algebra I Regents (not copied from exams).
+ * Each problem has sample work with one planted mistake (for demos) and a correct solution (for tests).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckData = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var topics = [
+    { id: 'linear', label: 'Equations' },
+    { id: 'inequality', label: 'Inequalities' },
+    { id: 'expression', label: 'Simplify & factor' },
+    { id: 'quadratic', label: 'Quadratics' }
+  ];
+
+  var problems = [
+    // ---------------------------------------------------------------- equations
+    { id: 'lin-1', topic: 'linear', text: 'Solve 2(x + 3) = 14',
+      sample: ['2x + 3 = 14', '2x = 11', 'x = 5.5'],
+      solution: ['2x + 6 = 14', '2x = 8', 'x = 4'] },
+    { id: 'lin-2', topic: 'linear', text: 'Solve 5x − 7 = 3x + 9',
+      sample: ['2x − 7 = 9', '2x = 2', 'x = 1'],
+      solution: ['2x − 7 = 9', '2x = 16', 'x = 8'] },
+    { id: 'lin-3', topic: 'linear', text: 'Solve −3(x − 4) + 2x = 10',
+      sample: ['−3x − 12 + 2x = 10', '−x − 12 = 10', '−x = 22', 'x = −22'],
+      solution: ['−3x + 12 + 2x = 10', '−x + 12 = 10', '−x = −2', 'x = 2'] },
+    { id: 'lin-4', topic: 'linear', text: 'Solve (2/3)x − 4 = 6',
+      sample: ['2x − 4 = 18', '2x = 22', 'x = 11'],
+      solution: ['(2/3)x = 10', 'x = 15'] },
+    { id: 'lin-5', topic: 'linear', text: 'Solve 4(x − 1) − 2(x + 3) = 0',
+      sample: ['4x − 4 − 2x + 6 = 0', '2x + 2 = 0', 'x = −1'],
+      solution: ['4x − 4 − 2x − 6 = 0', '2x − 10 = 0', '2x = 10', 'x = 5'] },
+    { id: 'lin-6', topic: 'linear', text: 'Solve 0.5(6x + 8) = 2x + 9',
+      sample: ['3x + 8 = 2x + 9', 'x + 8 = 9', 'x = 1'],
+      solution: ['3x + 4 = 2x + 9', 'x + 4 = 9', 'x = 5'] },
+
+    // ---------------------------------------------------------------- inequalities
+    { id: 'ineq-1', topic: 'inequality', text: 'Solve 3x − 5 > 10',
+      sample: ['3x > 15', 'x ≥ 5'],
+      solution: ['3x > 15', 'x > 5'] },
+    { id: 'ineq-2', topic: 'inequality', text: 'Solve −2x + 7 ≤ 15',
+      sample: ['−2x ≤ 8', 'x ≤ −4'],
+      solution: ['−2x ≤ 8', 'x ≥ −4'] },
+    { id: 'ineq-3', topic: 'inequality', text: 'Solve 4 − 3x < 2x − 11',
+      sample: ['−5x < −15', 'x < 3'],
+      solution: ['−5x < −15', 'x > 3'] },
+    { id: 'ineq-4', topic: 'inequality', text: 'Solve 2(x + 1) ≥ 5x − 7',
+      sample: ['2x + 1 ≥ 5x − 7', '−3x ≥ −8', 'x ≤ 8/3'],
+      solution: ['2x + 2 ≥ 5x − 7', '−3x ≥ −9', 'x ≤ 3'] },
+    { id: 'ineq-5', topic: 'inequality', text: 'Solve −5 < 2x + 1 ≤ 9',
+      sample: ['−6 < 2x ≤ 8', '−6 < x ≤ 8'],
+      solution: ['−6 < 2x ≤ 8', '−3 < x ≤ 4'] },
+
+    // ---------------------------------------------------------------- simplify and factor
+    { id: 'expr-1', topic: 'expression', text: 'Simplify 3(x − 4) + 2x',
+      sample: ['3x − 4 + 2x', '5x − 4'],
+      solution: ['3x − 12 + 2x', '5x − 12'] },
+    { id: 'expr-2', topic: 'expression', text: 'Simplify 2x(x + 5) − 3x',
+      sample: ['2x² + 5 − 3x'],
+      solution: ['2x² + 10x − 3x', '2x² + 7x'] },
+    { id: 'expr-3', topic: 'expression', text: 'Simplify (x + 3)²',
+      sample: ['x² + 9'],
+      solution: ['(x + 3)(x + 3)', 'x² + 3x + 3x + 9', 'x² + 6x + 9'] },
+    { id: 'expr-4', topic: 'expression', text: 'Simplify (2x − 1)(x + 4)',
+      sample: ['2x² + 8x − x + 4', '2x² + 7x + 4'],
+      solution: ['2x² + 8x − x − 4', '2x² + 7x − 4'] },
+    { id: 'expr-5', topic: 'expression', text: 'Simplify 4x² − 3x + 2 − (x² − 5x + 6)',
+      sample: ['4x² − 3x + 2 − x² − 5x + 6', '3x² − 8x + 8'],
+      solution: ['4x² − 3x + 2 − x² + 5x − 6', '3x² + 2x − 4'] },
+    { id: 'expr-6', topic: 'expression', text: 'Factor x² − x − 12',
+      sample: ['(x − 3)(x + 4)'],
+      solution: ['(x − 4)(x + 3)'] },
+
+    // ---------------------------------------------------------------- quadratics
+    { id: 'quad-1', topic: 'quadratic', text: 'Solve x² + 3x − 10 = 0',
+      sample: ['(x − 5)(x + 2) = 0', 'x = 5 or x = −2'],
+      solution: ['(x + 5)(x − 2) = 0', 'x + 5 = 0 or x − 2 = 0', 'x = −5 or x = 2'] },
+    { id: 'quad-2', topic: 'quadratic', text: 'Solve x² − 9x + 20 = 0',
+      sample: ['(x − 4)(x − 5) = 0', 'x = −4 or x = −5'],
+      solution: ['(x − 4)(x − 5) = 0', 'x = 4 or x = 5'] },
+    { id: 'quad-3', topic: 'quadratic', text: 'Solve x² − 49 = 0',
+      sample: ['x² = 49', 'x = 7'],
+      solution: ['x² = 49', 'x = ±7'] },
+    { id: 'quad-4', topic: 'quadratic', text: 'Solve 2x² + 5x − 3 = 0',
+      sample: ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1 or x = −3'],
+      solution: ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1/2 or x = −3'] },
+    { id: 'quad-5', topic: 'quadratic', text: 'Solve x² = 6x',
+      sample: ['x = 6'],
+      solution: ['x² − 6x = 0', 'x(x − 6) = 0', 'x = 0 or x = 6'] }
+  ];
+
+  // Common Algebra 1 mistakes. {n} = the wrong line, {p} = the line before it.
+  // question = hint 1 (a guiding question), nudge = hint 2 (points at the spot).
+  var mistakes = [
+    { id: 'distribute-partial', label: 'Distributed to only part of the parentheses',
+      question: 'When a number multiplies a group in parentheses, which terms inside the group does it multiply?',
+      nudge: 'Look at {n}. Check that the number outside the parentheses multiplied every term inside, not only the first one.' },
+    { id: 'distribute-negative', label: 'Sign error with a negative and parentheses',
+      question: 'When you multiply a group by a negative number, or subtract a whole group, what happens to the sign of each term inside?',
+      nudge: 'In {n}, check the sign of every term that came out of the parentheses. A negative times a negative is positive.' },
+    { id: 'move-term-sign', label: 'Moved a term to the other side without changing its sign',
+      question: 'Moving a term to the other side really means adding or subtracting it on both sides. What does that do to its sign?',
+      nudge: 'In {n}, find the term that changed sides. Write out what you added or subtracted on both sides.' },
+    { id: 'divide-one-term', label: 'Divided only some of the terms',
+      question: 'When you divide one side by a number, does every term on that side get divided?',
+      nudge: 'In {n}, check each term on both sides. Was every one divided by the same number?' },
+    { id: 'inverse-operation', label: 'Used the wrong opposite operation',
+      question: 'What operation connects the number to x, and which operation undoes it?',
+      nudge: 'In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?' },
+    { id: 'sign-slip', label: 'Lost or changed a negative sign',
+      question: 'Which signs changed between {p} and {n}? Was each change allowed?',
+      nudge: 'Compare the signs in {n} with {p}, one term at a time.' },
+    { id: 'arithmetic', label: 'Arithmetic slip',
+      question: 'Check the arithmetic in {n}. What do you get if you work that part out again slowly?',
+      nudge: 'Redo the calculation in {n} on the side of your paper, one operation at a time.' },
+    { id: 'combine-unlike', label: 'Combined unlike terms',
+      question: 'Can an x-term and a plain number be added into one term? Which terms are like terms?',
+      nudge: 'In {n}, only terms with the same variable part (like 3x and 2x) can be combined.' },
+    { id: 'inequality-flip', label: 'Didn’t flip the inequality after multiplying or dividing by a negative',
+      question: 'What happens to the inequality symbol when you multiply or divide both sides by a negative number?',
+      nudge: 'Pick a number that makes {p} true. Does it make {n} true too? Then look at the symbol.' },
+    { id: 'inequality-endpoint', label: 'Changed whether the boundary is included (< vs ≤)',
+      question: 'Is the boundary number itself a solution? Which symbol shows that?',
+      nudge: 'Compare the inequality symbols in {p} and {n}. Did any step change whether the boundary is included?' },
+    { id: 'square-binomial', label: 'Squared a sum term by term',
+      question: 'What does (a + b)² mean if you write it as a multiplication?',
+      nudge: 'In {n}, write the square as two copies of the group multiplied together, then multiply every term by every term.' },
+    { id: 'factoring', label: 'Factors don’t multiply back to the original',
+      question: 'If you multiply your factors back together, do you get the expression from {p}?',
+      nudge: 'Check {n} by multiplying the factors out. Look closely at the middle term and its sign.' },
+    { id: 'zero-product', label: 'Solved the factors with the wrong sign',
+      question: 'If (x − a) = 0, what value of x makes that factor equal zero?',
+      nudge: 'In {n}, set each factor equal to 0 and solve each small equation separately.' },
+    { id: 'lost-solution', label: 'Lost a solution',
+      question: 'Could another value of x also work? What happens when you divide by something that contains x, or take a square root?',
+      nudge: 'Check {n}: a square root has a positive and a negative answer, and dividing by x can throw away x = 0.' },
+    { id: 'extra-solution', label: 'Added a value that doesn’t work',
+      question: 'Does every value you found make the original problem true?',
+      nudge: 'Plug each value from {n} into the original problem and see which ones work.' },
+    { id: 'exponent-rules', label: 'Exponent rule error',
+      question: 'What does x² · x³ mean if you write out every x?',
+      nudge: 'In {n}, count how many x’s are multiplied in total.' },
+    { id: 'fraction-clearing', label: 'Didn’t multiply every term when clearing a fraction',
+      question: 'When you multiply both sides to clear a fraction, does every term get multiplied?',
+      nudge: 'In {n}, check that each term on both sides was multiplied by the same number.' },
+    { id: 'changed-symbol', label: 'Changed the symbol between lines',
+      question: 'Which symbol (=, <, ≤, >, ≥) should carry through every line?',
+      nudge: 'Compare the symbol in {n} with the one in {p}.' },
+    { id: 'changed-type', label: 'Turned an expression into an equation',
+      question: 'Simplifying keeps the expression’s value the same. Should this line have an equals sign with something new on the other side?',
+      nudge: 'In {n}, write only the simplified expression, or chain equal expressions together.' },
+    { id: 'other', label: 'Other or unclear',
+      question: 'Compare {n} with {p}. What changed, and was that change allowed?',
+      nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
+  ];
+
+  // Engine tags -> catalog ids (first match wins, in tag order)
+  var tagToMistake = {
+    'distribute-partial': 'distribute-partial',
+    'distribute-negative': 'distribute-negative',
+    'move-term-sign': 'move-term-sign',
+    'divide-one-term': 'divide-one-term',
+    'inverse-operation': 'inverse-operation',
+    'dropped-negative': 'sign-slip',
+    'inequality-flip': 'inequality-flip',
+    'endpoint': 'inequality-endpoint',
+    'missing-middle-term': 'square-binomial',
+    'combined-unlike': 'combine-unlike',
+    'factoring': 'factoring',
+    'lost-solution': 'lost-solution',
+    'extra-solution': 'extra-solution',
+    'changed-symbol': 'changed-symbol',
+    'changed-type': 'changed-type',
+    'fraction-clearing': 'fraction-clearing',
+    'exponent': 'exponent-rules',
+    'forgot-coefficient': 'inverse-operation',
+    'sign': 'sign-slip'
+  };
+
+  function mistakeById(id) {
+    for (var i = 0; i < mistakes.length; i++) if (mistakes[i].id === id) return mistakes[i];
+    return mistakes[mistakes.length - 1];
+  }
+
+  // Choose the catalog entry for the first wrong line of a check result.
+  function pickMistake(result) {
+    if (!result || !result.ok || result.firstWrong < 0) return null;
+    var line = result.lines[result.firstWrong];
+    var tags = (line.diag && line.diag.tags) || [];
+    var P = result.problem;
+    if (line.reason === 'false-arithmetic') return 'arithmetic';
+    if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
+    if (P.topic === 'quadratic' && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
+    for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
+    return 'other';
+  }
+
+  return { topics: topics, problems: problems, mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake };
+}));

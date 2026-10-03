@@ -1,0 +1,1192 @@
+/*
+ * Algebra Step Checker: math engine (prototype)
+ *
+ * Decides whether each line of a student's work follows from the problem.
+ *  - Equations and inequalities are compared by their solution sets.
+ *  - Expressions are compared by evaluating both at many values of the variable.
+ * No AI is involved here: this module is the authority on right and wrong.
+ *
+ * Works in the browser (window.StepCheck, math.js must load first) and in Node.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('mathjs'));
+  else root.StepCheck = factory(root.math);
+}(typeof self !== 'undefined' ? self : this, function (math) {
+  'use strict';
+
+  var VERSION = '0.1.0';
+  var ALLOWED_FUNCS = { sqrt: true, abs: true };
+  var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
+  var CONSTANTS = { pi: true };
+  var REL_TOL = 1e-7;
+  var COMP_SPLIT = /(<=|>=|!=|<|>|=)/;
+  var HAS_COMP = /(<=|>=|!=|<|>|=)/;
+  var SPECIAL_NONE = /^(?:no (?:real )?solutions?|no answer|none|∅|empty set|\(\s*\))$/;
+  var SPECIAL_ALL = /^(?:all real numbers|all reals|all numbers|infinitely many(?: solutions)?|any (?:real )?number|every (?:real )?number|ℝ)$/;
+
+  // ---------------------------------------------------------------- numbers
+
+  function near(a, b, tol) {
+    tol = tol || 1e-9;
+    return Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
+  }
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
+  function uniqSorted(arr) {
+    var s = arr.filter(function (x) { return isFinite(x); }).slice().sort(function (a, b) { return a - b; });
+    var out = [];
+    for (var i = 0; i < s.length; i++) if (!out.length || !near(out[out.length - 1], s[i], 1e-9)) out.push(s[i]);
+    return out;
+  }
+  function fmtNum(n) {
+    if (!isFinite(n)) return n > 0 ? '∞' : '-∞';
+    var r = Math.round(n);
+    if (near(n, r, 1e-9)) return String(r === 0 ? 0 : r);
+    for (var d = 2; d <= 64; d++) {
+      var k = Math.round(n * d);
+      if (near(n * d, k, 1e-9)) { var g = gcd(k, d); return (k / g) + '/' + (d / g); }
+    }
+    return String(Math.round(n * 1000) / 1000);
+  }
+  function numberForms(n) {
+    var forms = [fmtNum(n)];
+    var dec = String(Math.round(n * 10000) / 10000);
+    if (forms.indexOf(dec) < 0) forms.push(dec);
+    return forms;
+  }
+
+  // --------------------------------------------------------------- polynomials
+
+  function horner(c, x) { var y = 0; for (var k = c.length - 1; k >= 0; k--) y = y * x + c[k]; return y; }
+  function deriv(c) { var d = []; for (var k = 1; k < c.length; k++) d.push(k * c[k]); return d.length ? d : [0]; }
+
+  function solveLinear(A, b) {
+    var n = b.length, M = A.map(function (row, i) { return row.concat([b[i]]); });
+    for (var c = 0; c < n; c++) {
+      var p = c;
+      for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) < 1e-14) return null;
+      var tmp = M[c]; M[c] = M[p]; M[p] = tmp;
+      for (var r2 = 0; r2 < n; r2++) {
+        if (r2 === c) continue;
+        var f = M[r2][c] / M[c][c];
+        for (var k = c; k <= n; k++) M[r2][k] -= f * M[c][k];
+      }
+    }
+    return M.map(function (row, i) { return row[n] / row[i]; });
+  }
+
+  function cleanPoly(c) {
+    var maxAbs = 1e-300;
+    c.forEach(function (x) { maxAbs = Math.max(maxAbs, Math.abs(x)); });
+    var out = c.map(function (x) {
+      var r = Math.round(x);
+      if (Math.abs(x - r) <= 1e-9 * Math.max(1, Math.abs(x))) return r === 0 ? 0 : r;
+      return Math.abs(x) <= 1e-12 * maxAbs ? 0 : x;
+    });
+    while (out.length > 1 && out[out.length - 1] === 0) out.pop();
+    return out;
+  }
+
+  // Fit a polynomial (degree <= maxDeg) to fn; null if fn is not a polynomial.
+  function fitPoly(fn, maxDeg) {
+    maxDeg = maxDeg == null ? 6 : maxDeg;
+    var xs = [], ys = [];
+    for (var k = 0; k <= maxDeg + 2; k++) {
+      var x = k - 3, y = fn(x);
+      if (!isFinite(y)) return null;
+      xs.push(x); ys.push(y);
+    }
+    var probes = [0.37, -1.73, 2.91, 4.46, -2.58, 6.2];
+    var pys = probes.map(fn);
+    if (pys.some(function (y) { return !isFinite(y); })) return null;
+    for (var d = 0; d <= maxDeg; d++) {
+      var A = [], b = [];
+      for (var i = 0; i <= d; i++) {
+        var row = [];
+        for (var j = 0; j <= d; j++) row.push(Math.pow(xs[i], j));
+        A.push(row); b.push(ys[i]);
+      }
+      var c = solveLinear(A, b);
+      if (!c) continue;
+      var ok = true;
+      var fits = function (x0, y0) {
+        var p = horner(c, x0);
+        return Math.abs(p - y0) <= 1e-8 * Math.max(1, Math.abs(y0), Math.abs(p));
+      };
+      for (var i2 = d + 1; i2 < xs.length && ok; i2++) ok = fits(xs[i2], ys[i2]);
+      for (var i3 = 0; i3 < probes.length && ok; i3++) ok = fits(probes[i3], pys[i3]);
+      if (ok) return cleanPoly(c);
+    }
+    return null;
+  }
+
+  // complex helpers for Durand-Kerner
+  function cmul(a, b) { return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }; }
+  function csub(a, b) { return { re: a.re - b.re, im: a.im - b.im }; }
+  function cdiv(a, b) { var d = b.re * b.re + b.im * b.im || 1e-300; return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d }; }
+  function cpolyEval(c, z) { var y = { re: 0, im: 0 }; for (var k = c.length - 1; k >= 0; k--) { y = cmul(y, z); y.re += c[k]; } return y; }
+
+  function polishReal(c, x) {
+    var d = deriv(c);
+    for (var i = 0; i < 40; i++) {
+      var f = horner(c, x), fp = horner(d, x);
+      if (!fp) break;
+      var nx = x - f / fp;
+      if (Math.abs(nx - x) <= 1e-15 * Math.max(1, Math.abs(x))) { x = nx; break; }
+      x = nx;
+    }
+    return x;
+  }
+
+  function polyRealRoots(c) {
+    var deg = c.length - 1;
+    if (deg <= 0) return [];
+    if (deg === 1) return [-c[0] / c[1]];
+    if (deg === 2) {
+      var a = c[2], b = c[1], cc = c[0];
+      var disc = b * b - 4 * a * cc;
+      var scale = Math.max(b * b, Math.abs(4 * a * cc), 1e-300);
+      if (disc < -1e-12 * scale) return [];
+      if (Math.abs(disc) <= 1e-12 * scale) return [-b / (2 * a)];
+      var q = -0.5 * (b + (b >= 0 ? 1 : -1) * Math.sqrt(disc));
+      return uniqSorted([q / a, cc / q]);
+    }
+    var n = deg, mon = c.map(function (x) { return x / c[n]; });
+    var z = [], seed = { re: 0.4, im: 0.9 }, p = { re: 1, im: 0 };
+    for (var k = 0; k < n; k++) { z.push(p); p = cmul(p, seed); }
+    for (var it = 0; it < 600; it++) {
+      var delta = 0;
+      for (var i = 0; i < n; i++) {
+        var num = cpolyEval(mon, z[i]), den = { re: 1, im: 0 };
+        for (var j = 0; j < n; j++) if (j !== i) den = cmul(den, csub(z[i], z[j]));
+        var step = cdiv(num, den);
+        z[i] = csub(z[i], step);
+        delta = Math.max(delta, Math.hypot(step.re, step.im));
+      }
+      if (delta < 1e-14) break;
+    }
+    var roots = z.filter(function (w) { return Math.abs(w.im) < 1e-6 * Math.max(1, Math.abs(w.re)); })
+      .map(function (w) { return polishReal(c, w.re); });
+    return uniqSorted(roots);
+  }
+
+  // Roots of a non-polynomial function by scanning for sign changes.
+  function numericRoots(fn) {
+    var roots = [], lo = -60, hi = 60, N = 6000;
+    var x0 = lo, y0 = fn(x0);
+    for (var i = 1; i <= N; i++) {
+      var x1 = lo + (hi - lo) * i / N, y1 = fn(x1);
+      if (isFinite(y0) && isFinite(y1)) {
+        if (y1 === 0) roots.push(x1);
+        else if (y0 !== 0 && (y0 < 0) !== (y1 < 0)) {
+          var a = x0, b = x1, fa = y0;
+          for (var k = 0; k < 80; k++) {
+            var m = (a + b) / 2, fm = fn(m);
+            if (!isFinite(fm)) break;
+            if ((fm < 0) === (fa < 0)) { a = m; fa = fm; } else b = m;
+          }
+          var r = (a + b) / 2, fr = fn(r);
+          if (isFinite(fr) && Math.abs(fr) <= 1e-6 * Math.max(1, Math.abs(y0), Math.abs(y1))) roots.push(r);
+        }
+      }
+      x0 = x1; y0 = y1;
+    }
+    return uniqSorted(roots);
+  }
+
+  function rootsOf(fn) {
+    var poly = fitPoly(fn);
+    if (poly) return { poly: poly, roots: polyRealRoots(poly) };
+    return { poly: null, roots: numericRoots(fn) };
+  }
+
+  function polyToString(c, v) {
+    v = v || 'x';
+    var parts = [];
+    for (var k = c.length - 1; k >= 0; k--) {
+      var a = c[k];
+      if (a === 0 || near(a, 0, 1e-12)) continue;
+      var sign = a < 0 ? '-' : '+', abs = Math.abs(a), coef = fmtNum(abs), term;
+      if (k === 0) term = coef;
+      else {
+        var pow = k === 1 ? v : v + '^' + k;
+        term = coef === '1' ? pow : (coef.indexOf('/') >= 0 ? '(' + coef + ')' + pow : coef + pow);
+      }
+      parts.push({ sign: sign, term: term });
+    }
+    if (!parts.length) return '0';
+    return parts.map(function (p, i) {
+      if (i === 0) return (p.sign === '-' ? '-' : '') + p.term;
+      return ' ' + p.sign + ' ' + p.term;
+    }).join('');
+  }
+
+  // ------------------------------------------------------------- normalizing
+
+  function normalize(raw) {
+    var s = String(raw == null ? '' : raw);
+    s = s.replace(/[−‒–—―﹣－]/g, '-')
+      .replace(/[×·∙⋅∗✕✖]/g, '*')
+      .replace(/[÷∕]/g, '/')
+      .replace(/[≤⩽]/g, '<=')
+      .replace(/[≥⩾]/g, '>=')
+      .replace(/≠/g, '!=')
+      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4')
+      .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
+      .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
+      .replace(/\*\*/g, '^')
+      .replace(/[\[{]/g, '(').replace(/[\]}]/g, ')')
+      .replace(/\+\s*\/\s*-/g, '±')
+      .replace(/∓/g, '±');
+    s = s.toLowerCase().replace(/\s+/g, ' ').trim();
+    s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');   // 1,000 -> 1000 (a comma with no space)
+    s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
+    s = s.replace(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    // a boxed answer like [x = 4] arrives as (x = 4): drop the outer parentheses
+    if (/^\(.*\)$/.test(s) && /[=<>]/.test(s)) {
+      var inner = s.slice(1, -1), depth = 0, balanced = true;
+      for (var ci = 0; ci < inner.length; ci++) {
+        if (inner[ci] === '(') depth++;
+        else if (inner[ci] === ')') { depth--; if (depth < 0) { balanced = false; break; } }
+      }
+      if (balanced && depth === 0) s = inner.trim();
+    }
+    s = s.replace(/==/g, '=').replace(/=>/g, '>=').replace(/=</g, '<=');
+    s = s.replace(/^=(?![=<>])\s*/, '');
+    s = s.replace(/[.,;:\s]+$/, '');
+    s = s.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*([0-9.]+|[a-z])/g, 'sqrt($1)');
+    // a single letter right before "(" means multiply: x(x+1) -> x*(x+1)
+    s = s.replace(/(^|[^a-z])([a-z])\s*\(/g, '$1$2*(');
+    return s;
+  }
+
+  // --------------------------------------------------------------- parsing
+
+  function err(code, extra) { var e = { kind: 'error', error: code }; if (extra) for (var k in extra) e[k] = extra[k]; return e; }
+
+  function parseExpr(text) {
+    var t = String(text || '').trim();
+    if (!t) return err('empty-side');
+    var node;
+    try { node = math.parse(t); } catch (e) { return err('syntax'); }
+    var fnNodes = [], problem = null;
+    node.traverse(function (n) {
+      if (problem) return;
+      if (n.isFunctionNode) {
+        var name = n.fn && n.fn.name;
+        if (!ALLOWED_FUNCS[name]) problem = 'function';
+        fnNodes.push(n.fn);
+      } else if (n.isOperatorNode) {
+        if (!ALLOWED_OPS[n.fn]) problem = 'operator';
+      } else if (n.isConstantNode) {
+        if (typeof n.value !== 'number') problem = 'operator';
+      } else if (!(n.isSymbolNode || n.isParenthesisNode)) {
+        problem = 'operator';
+      }
+    });
+    if (problem) return err(problem);
+    var vars = {}, bad = null;
+    node.traverse(function (n) {
+      if (n.isSymbolNode && fnNodes.indexOf(n) < 0) {
+        if (CONSTANTS[n.name]) return;
+        if (/^[a-z]$/.test(n.name)) vars[n.name] = true;
+        else if (!bad) bad = n.name;
+      }
+    });
+    if (bad) return err('symbol', { symbol: bad });
+    var compiled;
+    try { compiled = node.compile(); } catch (e2) { return err('syntax'); }
+    return { kind: 'expr', node: node, compiled: compiled, vars: Object.keys(vars), text: t };
+  }
+
+  function evalAt(ex, v) {
+    var scope = {};
+    for (var i = 0; i < ex.vars.length; i++) scope[ex.vars[i]] = v;
+    var r;
+    try { r = ex.compiled.evaluate(scope); } catch (e) { return NaN; }
+    if (typeof r === 'number') return r;
+    if (r && typeof r.re === 'number') return Math.abs(r.im) < 1e-12 ? r.re : NaN;
+    return NaN;
+  }
+
+  function unionVars(list) {
+    var seen = {};
+    list.forEach(function (x) { (x.vars || []).forEach(function (v) { seen[v] = true; }); });
+    return Object.keys(seen);
+  }
+
+  function parseChain(part) {
+    var bits = part.split(COMP_SPLIT), sides = [], ops = [];
+    for (var i = 0; i < bits.length; i++) (i % 2 ? ops : sides).push(bits[i].trim());
+    if (ops.indexOf('!=') >= 0) return err('neq');
+    var parsed = [];
+    for (var j = 0; j < sides.length; j++) {
+      if (!sides[j]) return err('empty-side');
+      var ex = parseExpr(sides[j]);
+      if (ex.error) return ex;
+      parsed.push(ex);
+    }
+    if (!ops.length) return parsed[0];
+    var ineq = ops.filter(function (o) { return o !== '='; });
+    if (ineq.length > 1) {
+      var up = ineq.every(function (o) { return o[0] === '<'; });
+      var down = ineq.every(function (o) { return o[0] === '>'; });
+      if (!up && !down) return err('chain');
+    }
+    return { kind: 'chain', sides: parsed, ops: ops, vars: unionVars(parsed), crit: null, polys: [] };
+  }
+
+  function special(truth, label) {
+    return { kind: 'statement', special: true, constTruth: truth, label: label, parts: [], conn: 'or', vars: [], text: label };
+  }
+
+  function parseNormalized(s) {
+    if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
+    if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
+    var pm = s.indexOf('±');
+    if (pm >= 0) {
+      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1));
+      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1));
+      if (a.error) return a;
+      if (b.error) return b;
+      if (a.kind !== 'statement' || b.kind !== 'statement' || a.special || b.special) return err('pm');
+      return { kind: 'statement', parts: a.parts.concat(b.parts), conn: 'or', vars: unionVars([a, b]), text: s };
+    }
+    var parts = [], conns = [], re = /\s+(or|and)\s+|\s*([,;])\s*/g, last = 0, m;
+    while ((m = re.exec(s))) { parts.push(s.slice(last, m.index)); conns.push(m[1] || m[2]); last = re.lastIndex; }
+    parts.push(s.slice(last));
+    var chains = [], prevVar = null;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!p) return err('syntax');
+      if (!HAS_COMP.test(p) && parts.length > 1 && prevVar) p = prevVar + ' = ' + p;
+      var ch = parseChain(p);
+      if (ch.error) return ch;
+      if (ch.kind === 'expr') {
+        if (parts.length > 1) return err('syntax');
+        return ch;
+      }
+      chains.push(ch);
+      var lhs = ch.sides[0].node;
+      prevVar = (ch.ops.length === 1 && ch.ops[0] === '=' && lhs.isSymbolNode && ch.sides[0].vars.length === 1) ? lhs.name : null;
+    }
+    var allEq = chains.every(function (c) { return c.ops.every(function (o) { return o === '='; }); });
+    var conn = 'or';
+    if (chains.length > 1 && !allEq) {
+      var words = conns.map(function (c) { return c === 'or' ? 'or' : 'and'; });
+      if (words.every(function (w) { return w === 'or'; })) conn = 'or';
+      else if (words.every(function (w) { return w === 'and'; })) conn = 'and';
+      else return err('mixed');
+    }
+    return { kind: 'statement', parts: chains, conn: conn, vars: unionVars(chains), text: s };
+  }
+
+  function parseLine(raw) {
+    var s = normalize(raw);
+    if (!s) return { kind: 'empty' };
+    var r = parseNormalized(s);
+    r.normalized = s;
+    return r;
+  }
+
+  // ------------------------------------------------------------- statements
+
+  function chainTruth(ch, v) {
+    var vals = ch.sides.map(function (e) { return evalAt(e, v); });
+    for (var k = 0; k < vals.length; k++) if (!isFinite(vals[k])) return false;
+    for (var i = 0; i < ch.ops.length; i++) {
+      var a = vals[i], b = vals[i + 1], d = a - b;
+      var eq = Math.abs(d) <= REL_TOL * Math.max(1, Math.abs(a), Math.abs(b));
+      var ok;
+      switch (ch.ops[i]) {
+        case '=': ok = eq; break;
+        case '<': ok = !eq && d < 0; break;
+        case '<=': ok = eq || d < 0; break;
+        case '>': ok = !eq && d > 0; break;
+        case '>=': ok = eq || d > 0; break;
+        default: ok = false;
+      }
+      if (!ok) return false;
+    }
+    return true;
+  }
+
+  function chainCrit(ch) {
+    if (ch.crit) return ch.crit;
+    var crit = [];
+    for (var i = 0; i < ch.ops.length; i++) {
+      var A = ch.sides[i], B = ch.sides[i + 1];
+      var info = rootsOf(function (v) { return evalAt(A, v) - evalAt(B, v); });
+      ch.polys[i] = info.poly;
+      crit = crit.concat(info.roots);
+    }
+    ch.crit = uniqSorted(crit);
+    return ch.crit;
+  }
+
+  function stmtTruth(S, v) {
+    if (S.special) return S.constTruth;
+    if (S.conn === 'and') return S.parts.every(function (c) { return chainTruth(c, v); });
+    return S.parts.some(function (c) { return chainTruth(c, v); });
+  }
+
+  function stmtCrit(S) {
+    if (S.special) return [];
+    var all = [];
+    S.parts.forEach(function (c) { all = all.concat(chainCrit(c)); });
+    return uniqSorted(all);
+  }
+
+  function isEquationOnly(S) {
+    return !S.special && S.parts.every(function (c) { return c.ops.every(function (o) { return o === '='; }); });
+  }
+
+  function testPoints(crit) {
+    var pts = [0, 1, -1, 2.5, -2.5, 7.25, -7.25, 13.5, -13.5, 101.5, -101.5];
+    if (crit.length) {
+      pts.push(crit[0] - 1.37, crit[crit.length - 1] + 1.37);
+      for (var i = 0; i < crit.length; i++) {
+        pts.push(crit[i]);
+        if (i + 1 < crit.length) pts.push((crit[i] + crit[i + 1]) / 2);
+      }
+    }
+    return pts;
+  }
+
+  function sameSet(A, B) {
+    var crit = uniqSorted(stmtCrit(A).concat(stmtCrit(B)));
+    var pts = testPoints(crit);
+    for (var i = 0; i < pts.length; i++) {
+      if (stmtTruth(A, pts[i]) !== stmtTruth(B, pts[i])) return false;
+    }
+    return true;
+  }
+
+  // Solution set as points and intervals, plus readable text.
+  function describeSet(S, v) {
+    v = v || 'x';
+    var crit = stmtCrit(S);
+    var elems = [];
+    if (!crit.length) {
+      var t = stmtTruth(S, 0.5);
+      return { all: t, none: !t, points: [], intervals: [], text: t ? 'all real numbers' : 'no solution', values: [] };
+    }
+    elems.push({ open: true, lo: -Infinity, hi: crit[0], t: stmtTruth(S, crit[0] - 1) });
+    for (var i = 0; i < crit.length; i++) {
+      elems.push({ open: false, at: crit[i], t: stmtTruth(S, crit[i]) });
+      var hi = i + 1 < crit.length ? crit[i + 1] : Infinity;
+      var mid = i + 1 < crit.length ? (crit[i] + crit[i + 1]) / 2 : crit[i] + 1;
+      elems.push({ open: true, lo: crit[i], hi: hi, t: stmtTruth(S, mid) });
+    }
+    var pieces = [], cur = null;
+    elems.forEach(function (e) {
+      if (e.t) {
+        if (!cur) cur = { lo: e.open ? e.lo : e.at, loIncl: !e.open, onlyPoint: !e.open };
+        cur.hi = e.open ? e.hi : e.at;
+        cur.hiIncl = !e.open;
+        if (e.open) cur.onlyPoint = false;
+      } else if (cur) { pieces.push(cur); cur = null; }
+    });
+    if (cur) pieces.push(cur);
+    var points = [], intervals = [], texts = [], values = [];
+    pieces.forEach(function (p) {
+      if (p.onlyPoint) {
+        points.push(p.lo); values.push(p.lo);
+        texts.push(v + ' = ' + fmtNum(p.lo));
+      } else if (p.lo === -Infinity && p.hi === Infinity) {
+        intervals.push(p); texts.push('all real numbers');
+      } else if (p.lo === -Infinity) {
+        intervals.push(p); values.push(p.hi);
+        texts.push(v + (p.hiIncl ? ' ≤ ' : ' < ') + fmtNum(p.hi));
+      } else if (p.hi === Infinity) {
+        intervals.push(p); values.push(p.lo);
+        texts.push(v + (p.loIncl ? ' ≥ ' : ' > ') + fmtNum(p.lo));
+      } else {
+        intervals.push(p); values.push(p.lo, p.hi);
+        texts.push(fmtNum(p.lo) + (p.loIncl ? ' ≤ ' : ' < ') + v + (p.hiIncl ? ' ≤ ' : ' < ') + fmtNum(p.hi));
+      }
+    });
+    var all = pieces.length === 1 && pieces[0].lo === -Infinity && pieces[0].hi === Infinity;
+    return {
+      all: all, none: !pieces.length, points: points, intervals: intervals, values: values,
+      text: pieces.length ? texts.join(' or ') : 'no solution'
+    };
+  }
+
+  // ------------------------------------------------------------- expressions
+
+  var EXPR_POINTS = [-3.7, -1.3, -0.4, 0.6, 1.9, 2.8, 5.3, 8.1, -9.6, 12.7];
+
+  function sameExpr(e1, e2) {
+    var valid = 0;
+    for (var i = 0; i < EXPR_POINTS.length; i++) {
+      var a = evalAt(e1, EXPR_POINTS[i]), b = evalAt(e2, EXPR_POINTS[i]);
+      if (!isFinite(a) && !isFinite(b)) continue;
+      if (!isFinite(a) || !isFinite(b)) return false;
+      if (Math.abs(a - b) > 1e-9 * Math.max(1, Math.abs(a), Math.abs(b))) return false;
+      valid++;
+    }
+    return valid >= 5;
+  }
+
+  function exprPoly(ex) { return fitPoly(function (v) { return evalAt(ex, v); }); }
+
+  // ------------------------------------------------------ shape of finished work
+
+  function strip(n) { while (n && n.isParenthesisNode) n = n.content; return n; }
+  function intOf(n) {
+    n = strip(n);
+    if (n.isConstantNode && Number.isInteger(n.value)) return n.value;
+    if (n.isOperatorNode && n.fn === 'unaryMinus') { var k = intOf(n.args[0]); return k == null ? null : -k; }
+    return null;
+  }
+  function isSum(n) { n = strip(n); return n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract'); }
+
+  function isSimpleNumber(n) {
+    n = strip(n);
+    if (n.isConstantNode) return true;
+    if (n.isOperatorNode && (n.fn === 'unaryMinus' || n.fn === 'unaryPlus')) return isSimpleNumber(n.args[0]);
+    if (n.isOperatorNode && n.fn === 'divide') {
+      var a = intOf(n.args[0]), b = intOf(n.args[1]);
+      if (a != null && b != null) return b !== 0 && Math.abs(b) !== 1 && gcd(a, b) === 1;
+    }
+    var hasSqrt = false;
+    n.traverse(function (k) { if (k.isFunctionNode && k.fn.name === 'sqrt') hasSqrt = true; });
+    return hasSqrt;
+  }
+
+  function monoDeg(n, v) {
+    if (n.isParenthesisNode) return monoDeg(n.content, v);
+    if (n.isConstantNode) return { deg: 0, consts: 1 };
+    if (n.isSymbolNode) return n.name === v ? { deg: 1, consts: 0 } : (CONSTANTS[n.name] ? { deg: 0, consts: 1 } : null);
+    if (n.isOperatorNode) {
+      if (n.fn === 'unaryMinus' || n.fn === 'unaryPlus') return monoDeg(n.args[0], v);
+      if (n.fn === 'pow') {
+        var base = strip(n.args[0]), e = intOf(n.args[1]);
+        if (e == null || e < 0) return null;
+        if (base.isSymbolNode && base.name === v) return { deg: e, consts: 0 };
+        return null;
+      }
+      if (n.fn === 'multiply') {
+        var a = monoDeg(n.args[0], v), b = monoDeg(n.args[1], v);
+        if (!a || !b) return null;
+        if (a.consts + b.consts > 1) return null;
+        if (a.deg > 0 && b.deg > 0) return null;
+        return { deg: a.deg + b.deg, consts: a.consts + b.consts };
+      }
+      if (n.fn === 'divide') {
+        var num = monoDeg(n.args[0], v), den = monoDeg(n.args[1], v);
+        if (!num || !den || den.deg > 0) return null;
+        return { deg: num.deg, consts: 1 };
+      }
+    }
+    return null;
+  }
+
+  function flattenTerms(n, out) {
+    if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && n.args.length === 2) {
+      flattenTerms(n.args[0], out); flattenTerms(n.args[1], out);
+    } else out.push(n);
+    return out;
+  }
+
+  function isSimplified(node, v) {
+    var terms = flattenTerms(strip(node), []), seen = {};
+    for (var i = 0; i < terms.length; i++) {
+      var m = monoDeg(terms[i], v);
+      if (!m || seen[m.deg]) return false;
+      seen[m.deg] = true;
+    }
+    return true;
+  }
+
+  function isFactored(node) {
+    var n = strip(node);
+    while (n.isOperatorNode && (n.fn === 'unaryMinus' || n.fn === 'unaryPlus')) n = strip(n.args[0]);
+    if (n.isOperatorNode && n.fn === 'multiply') return true;
+    if (n.isOperatorNode && n.fn === 'pow') return isSum(n.args[0]);
+    return false;
+  }
+
+  function isolated(S, v) {
+    return S.parts.every(function (ch) {
+      var s = ch.sides.map(function (ex) { return strip(ex.node); });
+      var isVar = function (n) { return n.isSymbolNode && n.name === v; };
+      var noVar = function (ex) { return ex.vars.length === 0; };
+      if (ch.ops.length === 1) {
+        return (isVar(s[0]) && noVar(ch.sides[1])) || (isVar(s[1]) && noVar(ch.sides[0]));
+      }
+      if (ch.ops.length === 2) return isVar(s[1]) && noVar(ch.sides[0]) && noVar(ch.sides[2]);
+      return false;
+    });
+  }
+
+  function constSidesSimple(S) {
+    return S.parts.every(function (ch) {
+      return ch.sides.every(function (ex) { return ex.vars.length > 0 || isSimpleNumber(ex.node); });
+    });
+  }
+
+  // ------------------------------------------------------------- the problem
+
+  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write)\b/i;
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?)\b(?:\s+(?:completely|fully|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+
+  function analyzeProblem(raw) {
+    var text0 = String(raw == null ? '' : raw).trim();
+    if (!text0) return { ok: false, error: 'empty', message: 'Type a problem first.' };
+    var vm = text0.match(VERB_RE);
+    var verb = vm ? vm[1].toLowerCase() : null;
+    if (verb && verb.indexOf('factor') === 0) verb = 'factor';
+    var body = text0.replace(VERB_STRIP, '').replace(/\s+for\s+[a-z]\s*\.?\s*$/i, '');
+    var L = parseLine(body);
+    if (L.kind === 'empty') return { ok: false, error: 'empty', message: 'Type a problem first.' };
+    if (L.error) return { ok: false, error: L.error, message: 'I can’t read this problem. ' + errorMessage(L) };
+    if (L.special) return { ok: false, error: 'syntax', message: 'Type an equation, inequality, or expression to work on.' };
+    if (L.vars.length === 0) return { ok: false, error: 'no-variable', message: 'The problem needs a variable, like x.' };
+    if (L.vars.length > 1) return { ok: false, error: 'many-variables', message: 'This prototype checks problems with one variable, like x.' };
+    var v = L.vars[0];
+    var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
+    if (L.kind === 'expr') {
+      if (verb === 'solve') return { ok: false, error: 'solve-expr', message: 'To solve, the problem needs an = sign or an inequality sign.' };
+      P.kind = 'expr';
+      P.expr = L;
+      P.verb = verb === 'factor' ? 'factor' : (verb === 'expand' || verb === 'multiply' ? 'expand' : 'simplify');
+      P.topic = P.verb === 'factor' ? 'factoring' : 'expression';
+      P.poly = exprPoly(L);
+      P.answerText = P.poly ? polyToString(P.poly, v) : null;
+      if (P.verb === 'factor') {
+        var ff = expressionAnswerForms(P).filter(function (f) { return f.charAt(0) === '('; });
+        if (ff.length) P.answerText = ff[0];
+      }
+    } else {
+      P.kind = 'statement';
+      P.stmt = L;
+      P.verb = 'solve';
+      var eqOnly = isEquationOnly(L);
+      var deg = 1;
+      if (eqOnly && L.parts.length === 1) {
+        chainCrit(L.parts[0]);
+        var pl = L.parts[0].polys[0];
+        deg = pl ? pl.length - 1 : 99;
+      }
+      P.topic = eqOnly ? (deg >= 2 ? 'quadratic' : 'linear') : 'inequality';
+      P.set = describeSet(L, v);
+      P.answerText = P.set.text;
+    }
+    return P;
+  }
+
+  // ------------------------------------------------------------- messages
+
+  function errorMessage(L) {
+    switch (L.error) {
+      case 'symbol':
+        if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return 'Did you mean ' + L.symbol[0] + '^' + L.symbol.slice(1) + '? Use ^ for powers.';
+        return 'Use ^ for powers (x^2) and put a * between two letters.';
+      case 'variable': return 'Use the same letter as the problem (' + L.expected + ').';
+      case 'many-vars': return 'This line has more than one letter. Use only ' + (L.expected || 'x') + '.';
+      case 'neq': return 'I can’t check ≠ yet.';
+      case 'chain': return 'This chain mixes directions (like 1 < x > 3). Write it as two lines.';
+      case 'mixed': return 'This line mixes “and” with “or”. Split it into separate lines.';
+      case 'one-side': return 'Write this line as a whole equation, with both sides.';
+      case 'pm': return 'I couldn’t read the ± in this line.';
+      case 'empty-side': return 'One side of this line is empty.';
+      case 'function': return 'I can only check +, −, ×, ÷, powers and square roots.';
+      case 'operator': return 'I can’t check this kind of line yet.';
+      default: return 'Check for a missing number, sign, or parenthesis.';
+    }
+  }
+
+  // ------------------------------------------------------------- judging
+
+  function varProblem(L, v) {
+    var vs = L.vars || [];
+    if (vs.length > 1) return err('many-vars', { expected: v });
+    if (vs.length === 1 && vs[0] !== v) return err('variable', { expected: v });
+    return null;
+  }
+
+  function sidesOf(S) {
+    if (!S || S.special) return [];
+    var out = [];
+    S.parts.forEach(function (c) { out = out.concat(c.sides); });
+    return out;
+  }
+
+  function judgeExprLine(P, L) {
+    if (L.kind === 'expr') return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+    if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
+      var sides = L.parts[0].sides;
+      for (var i = 0; i < sides.length; i++) {
+        if (!sameExpr(P.expr, sides[i])) return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+      }
+      return { status: 'ok', as: sides[sides.length - 1] };
+    }
+    return { status: 'wrong', reason: 'changed-type', as: L };
+  }
+
+  function judgeStatementLine(P, L, lastFull, isLast) {
+    if (L.kind === 'expr') {
+      if (L.vars.length === 0) {
+        if (isLast) {
+          var asAnswer = parseLine(P.variable + ' = ' + L.normalized);
+          if (!asAnswer.error) {
+            var j = judgeStatementLine(P, asAnswer, lastFull, false);
+            j.as = asAnswer; j.readAs = P.variable + ' = ' + L.normalized;
+            return j;
+          }
+        }
+        return { status: 'side', note: 'side calculation' };
+      }
+      var pool = sidesOf(lastFull).concat(sidesOf(P.stmt));
+      for (var i = 0; i < pool.length; i++) if (sameExpr(pool[i], L)) return { status: 'side', note: 'one side worked separately' };
+      return { status: 'unreadable', reason: 'one-side', message: errorMessage({ error: 'one-side' }) };
+    }
+    if (!L.special && L.vars.length === 0) {
+      if (sameSet(P.stmt, L)) return { status: 'ok', as: L };
+      if (stmtTruth(L, 0)) return { status: 'side', note: 'side calculation' };
+      return { status: 'wrong', reason: 'false-arithmetic', as: L };
+    }
+    if (sameSet(P.stmt, L)) return { status: 'ok', as: L };
+    return { status: 'wrong', reason: 'changes-solutions', as: L };
+  }
+
+  // ------------------------------------------------- common-mistake detectors
+  // Apply a known buggy rule to the previous line. If the result matches the
+  // student's line, we know exactly which mistake was made.
+
+  function signedTerms(node) {
+    var out = [];
+    (function walk(n, sign) {
+      if (n.isOperatorNode && n.fn === 'add' && n.args.length === 2) { walk(n.args[0], sign); walk(n.args[1], sign); }
+      else if (n.isOperatorNode && n.fn === 'subtract' && n.args.length === 2) { walk(n.args[0], sign); walk(n.args[1], -sign); }
+      else if (n.isOperatorNode && n.fn === 'unaryMinus') walk(n.args[0], -sign);
+      else out.push({ sign: sign, node: n });
+    })(strip(node), 1);
+    return out;
+  }
+  function signedStr(t) { return (t.sign < 0 ? '-' : '') + '(' + t.node.toString() + ')'; }
+  function termStr(t) { return (t.sign < 0 ? '- ' : '+ ') + '(' + t.node.toString() + ')'; }
+  function constValue(node) {
+    var ex = parseExpr(node.toString());
+    if (ex.error || ex.vars.length) return null;
+    var v = evalAt(ex, 0);
+    return isFinite(v) ? v : null;
+  }
+
+  // Variants of an expression node with one product distributed incorrectly.
+  function distributionVariants(root) {
+    var found = [];
+    root.traverse(function (n) {
+      var f = null, sum = null;
+      if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
+        if (n.args[1].isParenthesisNode && isSum(n.args[1])) { f = n.args[0]; sum = n.args[1]; }
+        else if (n.args[0].isParenthesisNode && isSum(n.args[0])) { f = n.args[1]; sum = n.args[0]; }
+      } else if (n.isOperatorNode && n.fn === 'unaryMinus' && n.args[0].isParenthesisNode && isSum(n.args[0])) {
+        f = math.parse('-1'); sum = n.args[0];
+      } else if (n.isOperatorNode && n.fn === 'subtract' && n.args[1].isParenthesisNode && isSum(n.args[1])) {
+        // a - (b + c) written as a - b + c: the minus reached only the first term
+        var g = signedTerms(n.args[1]);
+        if (g.length >= 2) {
+          found.push({
+            rule: 'distribute-negative', target: n,
+            text: '(' + n.args[0].toString() + ') - ' + signedStr(g[0]) + ' ' + g.slice(1).map(termStr).join(' ')
+          });
+        }
+        return;
+      } else if (n.isOperatorNode && n.fn === 'subtract' && strip(n.args[1]).isOperatorNode && strip(n.args[1]).fn === 'multiply') {
+        // a - k(b + c) written as a - kb + kc
+        var prod = strip(n.args[1]), kf = null, grp = null;
+        if (prod.args[1].isParenthesisNode && isSum(prod.args[1])) { kf = prod.args[0]; grp = prod.args[1]; }
+        else if (prod.args[0].isParenthesisNode && isSum(prod.args[0])) { kf = prod.args[1]; grp = prod.args[0]; }
+        if (kf) {
+          var gt = signedTerms(grp), ks = '(' + kf.toString() + ')';
+          if (gt.length >= 2) {
+            found.push({
+              rule: 'distribute-negative', target: n,
+              text: '(' + n.args[0].toString() + ') - ' + ks + '*' + signedStr(gt[0]) + ' ' +
+                gt.slice(1).map(function (t) { return '+ ' + ks + '*' + signedStr(t); }).join(' ')
+            });
+          }
+        }
+      }
+      if (!f) return;
+      var terms = signedTerms(sum);
+      if (terms.length < 2) return;
+      var fs = '(' + f.toString() + ')', rest = terms.slice(1);
+      var first = fs + '*' + signedStr(terms[0]);
+      found.push({ rule: 'distribute-partial', target: n, text: first + ' ' + rest.map(termStr).join(' ') });
+      var fv = constValue(f);
+      if (fv != null && fv < 0) {
+        found.push({ rule: 'distribute-negative', target: n, text: first + ' ' + rest.map(function (t) { return '- ' + fs + '*' + signedStr(t); }).join(' ') });
+      }
+    });
+    return found.map(function (vnt) {
+      var replaced = root.transform(function (n) { return n === vnt.target ? math.parse('(' + vnt.text + ')') : n; });
+      return { rule: vnt.rule, text: replaced.toString() };
+    });
+  }
+
+  function buildSides(s, mine, other, op) { return s === 0 ? mine + ' ' + op + ' ' + other : other + ' ' + op + ' ' + mine; }
+
+  // Variants of a two-sided equation or inequality with one common slip.
+  function equationVariants(ch) {
+    var out = [], op = ch.ops[0];
+    var sides = [ch.sides[0].node, ch.sides[1].node];
+    // clearing a fraction or decimal: every term multiplied by k except one
+    var allTerms = [], dens = {};
+    [0, 1].forEach(function (s) { signedTerms(sides[s]).forEach(function (t) { allTerms.push({ s: s, t: t }); }); });
+    allTerms.forEach(function (o) {
+      var ex = parseExpr(signedStr(o.t));
+      if (ex.error) return;
+      var pc = exprPoly(ex);
+      if (!pc) return;
+      pc.forEach(function (c) { var f = fmtNum(c); if (f.indexOf('/') > 0) dens[f.split('/')[1]] = true; });
+    });
+    Object.keys(dens).forEach(function (k) {
+      if (Number(k) > 20) return;
+      for (var skip = 0; skip < allTerms.length; skip++) {
+        var parts = [[], []];
+        allTerms.forEach(function (o, idx) {
+          parts[o.s].push(idx === skip ? termStr(o.t) : '+ (' + k + ')*' + signedStr(o.t));
+        });
+        out.push({ rule: 'fraction-clearing', text: parts[0].join(' ') + ' ' + op + ' ' + parts[1].join(' ') });
+      }
+    });
+    for (var s = 0; s < 2; s++) {
+      var me = sides[s], os = '(' + sides[1 - s].toString() + ')';
+      var terms = signedTerms(me);
+      if (terms.length >= 2) {
+        for (var i = 0; i < terms.length; i++) {
+          var rest = terms.filter(function (_, k) { return k !== i; }).map(termStr).join(' ');
+          var tSigned = signedStr(terms[i]);
+          out.push({ rule: 'move-term-sign', text: buildSides(s, rest, os + ' + ' + tSigned, op) });
+          var tex = parseExpr(tSigned);
+          if (!tex.error && tex.vars.length) {
+            var pc = exprPoly(tex);
+            if (pc && pc.length === 2 && pc[0] === 0 && !near(Math.abs(pc[1]), 1)) {
+              var a = '(' + fmtNum(pc[1]) + ')';
+              out.push({ rule: 'divide-one-term', text: buildSides(s, tSigned + '/' + a + ' ' + rest, os + '/' + a, op) });
+            }
+          }
+        }
+      } else {
+        var tex2 = parseExpr(strip(me).toString());
+        if (!tex2.error && tex2.vars.length === 1) {
+          var pc2 = exprPoly(tex2), v = tex2.vars[0];
+          if (pc2 && pc2.length === 2 && pc2[0] === 0 && !near(pc2[1], 1)) {
+            var k = pc2[1];
+            if (near(k, -1)) out.push({ rule: 'dropped-negative', text: buildSides(s, v, os, op) });
+            else {
+              out.push({ rule: 'inverse-operation', text: buildSides(s, v, os + ' - (' + fmtNum(k) + ')', op) });
+              out.push({ rule: 'inverse-operation', text: buildSides(s, v, os + ' * (' + fmtNum(k) + ')', op) });
+              if (Math.abs(k) < 1) out.push({ rule: 'inverse-operation', text: buildSides(s, v, os + ' / (' + fmtNum(1 / k) + ')', op) });
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function mistakeRules(P, prev, W) {
+    var rules = [];
+    var add = function (r) { if (rules.indexOf(r) < 0) rules.push(r); };
+    if (!prev || !W) return rules;
+    if (P.kind === 'expr') {
+      if (prev.kind !== 'expr' || W.kind !== 'expr') return rules;
+      distributionVariants(prev.node).forEach(function (vnt) {
+        var ex = parseExpr(vnt.text);
+        if (!ex.error && sameExpr(ex, W)) add(vnt.rule);
+      });
+      return rules;
+    }
+    if (prev.kind !== 'statement' || prev.special || W.kind !== 'statement') return rules;
+    // A factored line ("(x - 5)(x + 2) = 0") that changed the solutions is a factoring slip.
+    var factoredLine = !W.special && W.parts.length === 1 && W.parts[0].sides.some(function (ex) {
+      var n = strip(ex.node);
+      return n.isOperatorNode && n.fn === 'multiply' && (isSum(n.args[0]) || isSum(n.args[1]));
+    });
+    var prevFactored = prev.parts.length === 1 && prev.parts[0].sides.some(function (ex) {
+      var n = strip(ex.node);
+      return n.isOperatorNode && n.fn === 'multiply' && (isSum(n.args[0]) || isSum(n.args[1]));
+    });
+    if (factoredLine && !prevFactored) { add('factoring'); return rules; }
+    var candidates = [];
+    prev.parts.forEach(function (ch) {
+      if (ch.ops.length !== 1) return;
+      candidates = candidates.concat(equationVariants(ch));
+      [0, 1].forEach(function (s) {
+        distributionVariants(ch.sides[s].node).forEach(function (vnt) {
+          candidates.push({ rule: vnt.rule, text: buildSides(s, vnt.text, ch.sides[1 - s].node.toString(), ch.ops[0]) });
+        });
+      });
+    });
+    if (prev.parts.length !== 1) return rules;
+    candidates.forEach(function (c) {
+      var S = parseLine(c.text);
+      if (S.kind === 'statement' && sameSet(S, W)) add(c.rule);
+    });
+    return rules;
+  }
+
+  // Deterministic clues about a wrong line, for the hint writer and the teacher view.
+  function diagnose(P, prev, W) {
+    var d = diagnoseShape(P, prev, W);
+    try {
+      mistakeRules(P, prev, W).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+    } catch (e) { /* detectors are best-effort */ }
+    return d;
+  }
+
+  function diagnoseShape(P, prev, W) {
+    var v = P.variable, tags = [], facts = {};
+    if (P.kind === 'expr') {
+      var pe = prev && prev.kind === 'expr' ? prev : P.expr;
+      if (!W || W.kind !== 'expr') { tags.push('changed-type'); return { tags: tags, facts: facts }; }
+      var pc = exprPoly(pe), wc = exprPoly(W);
+      if (pc) facts.previousSimplified = polyToString(pc, v);
+      if (wc) facts.lineSimplified = polyToString(wc, v);
+      if (pc && wc) {
+        var n = Math.max(pc.length, wc.length), diffs = [], allFlip = true;
+        for (var k = 0; k < n; k++) {
+          var a = pc[k] || 0, b = wc[k] || 0;
+          if (!near(a, b, 1e-9)) { diffs.push(k); if (!near(a, -b, 1e-9)) allFlip = false; }
+        }
+        if (diffs.length && allFlip) tags.push('sign');
+        if (pc.length === 3 && diffs.length === 1 && diffs[0] === 1 && near(wc[1] || 0, 0)) tags.push('missing-middle-term');
+        var sum = function (c) { return c.reduce(function (s, x) { return s + x; }, 0); };
+        var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
+        if (near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc)) tags.push('combined-unlike');
+        if (wc.length !== pc.length) tags.push('degree-changed');
+        // a single term whose power changed but whose coefficient didn't: x^2*x^3 -> x^6
+        if (nz(pc) === 1 && nz(wc) === 1 && pc.length !== wc.length && near(pc[pc.length - 1], wc[wc.length - 1])) tags.push('exponent');
+      }
+      var x0 = 2;
+      if (!isFinite(evalAt(pe, x0)) || !isFinite(evalAt(W, x0))) x0 = 3;
+      facts.substitution = { value: x0, previous: evalAt(pe, x0), line: evalAt(W, x0) };
+      return { tags: tags, facts: facts };
+    }
+    var ref = P.set, wset = W && W.kind === 'statement' ? describeSet(W, v) : null;
+    facts.correctSolution = ref.text;
+    if (wset) facts.lineSolution = wset.text;
+    if (W && W.kind === 'statement') {
+      var pEq = isEquationOnly(P.stmt), wEq = isEquationOnly(W);
+      if (pEq !== wEq && !W.special && W.vars.length) tags.push('changed-symbol');
+      if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {
+        var R = ref.points, S = wset.points;
+        var has = function (arr, x) { return arr.some(function (y) { return near(x, y, 1e-7); }); };
+        if (S.length && S.length < R.length && S.every(function (s) { return has(R, s); })) tags.push('lost-solution');
+        if (S.length > R.length && R.every(function (r) { return has(S, r); })) tags.push('extra-solution');
+        if (R.length && R.length === S.length && R.every(function (r) { return has(S, -r); }) && !R.every(function (r) { return near(r, 0); })) tags.push('sign');
+        // solved a x + b = 0 as x = -b: forgot to divide by the coefficient
+        if (prev && prev.kind === 'statement' && !prev.special && R.length === S.length) {
+          prev.parts.forEach(function (ch) {
+            if (ch.ops.length !== 1) return;
+            chainCrit(ch);
+            var pl = ch.polys[0];
+            if (!pl || pl.length !== 2 || near(Math.abs(pl[1]), 1)) return;
+            var r0 = -pl[0] / pl[1], wrongRoot = -pl[0];
+            var others = R.filter(function (r) { return !near(r, r0, 1e-7); });
+            if (has(R, r0) && has(S, wrongRoot) && others.every(function (r) { return has(S, r); })) tags.push('forgot-coefficient');
+          });
+        }
+      }
+      if (!pEq && !wEq) {
+        var crit = uniqSorted(stmtCrit(P.stmt).concat(stmtCrit(W)));
+        var opens = [];
+        if (crit.length) {
+          opens.push(crit[0] - 1.37, crit[crit.length - 1] + 1.37);
+          for (var i = 0; i + 1 < crit.length; i++) opens.push((crit[i] + crit[i + 1]) / 2);
+        } else opens.push(0.5);
+        var opp = opens.every(function (x) { return stmtTruth(P.stmt, x) !== stmtTruth(W, x); });
+        var same = opens.every(function (x) { return stmtTruth(P.stmt, x) === stmtTruth(W, x); });
+        if (opp) tags.push('inequality-flip');
+        else if (same) tags.push('endpoint');
+      }
+      var x1 = ref.points.length ? ref.points[0] : null;
+      if (x1 == null && ref.intervals.length) {
+        var iv = ref.intervals[0];
+        x1 = iv.lo === -Infinity ? (iv.hi === Infinity ? 0 : iv.hi - 1) : (iv.hi === Infinity ? iv.lo + 1 : (iv.lo + iv.hi) / 2);
+      }
+      if (x1 != null) {
+        var sidesAt = function (S2) {
+          if (!S2 || S2.kind !== 'statement' || S2.special) return null;
+          return S2.parts.map(function (ch) { return ch.sides.map(function (ex) { return fmtNum(evalAt(ex, x1)); }).join(' vs '); }).join('; ');
+        };
+        facts.substitution = { value: x1, previous: sidesAt(prev), line: sidesAt(W) };
+      }
+    }
+    return { tags: tags, facts: facts };
+  }
+
+  function finished(P, last) {
+    var v = P.variable;
+    if (P.kind === 'expr') {
+      if (P.verb === 'factor') {
+        return isFactored(last.node) ? { done: true } :
+          { done: false, message: 'Every step is correct so far. Keep going until it’s written as a product of factors.' };
+      }
+      return isSimplified(last.node, v) ? { done: true } :
+        { done: false, message: 'Every step is correct so far. Can you simplify more? Look for parentheses to multiply out or like terms to combine.' };
+    }
+    if (last.special || last.vars.length === 0) return { done: true };
+    if (isolated(last, v)) {
+      return constSidesSimple(last) ? { done: true } :
+        { done: false, message: v + ' is by itself. Now simplify the number on the other side.' };
+    }
+    return { done: false, message: 'Every step is correct so far. Keep going until ' + v + ' is by itself.' };
+  }
+
+  function check(problemRaw, lineTexts) {
+    var P = analyzeProblem(problemRaw);
+    if (!P.ok) return { ok: false, problem: P };
+    lineTexts = lineTexts || [];
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
+    var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null;
+    var nonEmpty = [];
+    lineTexts.forEach(function (t, i) { if (normalize(t)) nonEmpty.push(i); });
+    var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var L = parseLine(lineTexts[i]);
+      if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
+      if (L.error) {
+        r.status = 'unreadable'; r.reason = L.error; r.message = errorMessage(L);
+        firstUnreadable = i; stopped = true; continue;
+      }
+      r.normalized = L.normalized;
+      var j = P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      r.status = j.status;
+      if (j.note) r.note = j.note;
+      if (j.reason) r.reason = j.reason;
+      if (j.message) r.message = j.message;
+      if (j.readAs) r.readAs = j.readAs;
+      var as = j.as || L;
+      if (r.status === 'ok' || r.status === 'wrong') {
+        if (as.kind === 'statement') r.solution = describeSet(as, P.variable).text;
+        else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
+      }
+      if (r.status === 'ok') {
+        r.prevIndex = lastOkIndex;
+        lastOk = as; lastOkIndex = i;
+        if (as.kind === 'statement') lastFull = as;
+      } else if (r.status === 'wrong') {
+        r.prevIndex = lastOkIndex;
+        r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        firstWrong = i; stopped = true;
+      } else if (r.status === 'unreadable') {
+        firstUnreadable = i; stopped = true;
+      }
+    }
+    var state, message = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
+    else {
+      var fin = finished(P, lastOk);
+      state = fin.done ? 'complete' : 'incomplete';
+      message = fin.message || null;
+    }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
+      lastOkIndex: lastOkIndex, state: state, message: message
+    };
+  }
+
+  // ------------------------------------------------------------- guards
+
+  function looseText(t) {
+    return normalizeSymbols(String(t || '')).toLowerCase()
+      .replace(/\s*(<=|>=|=|<|>|\/)\s*/g, '$1');
+  }
+  function normalizeSymbols(t) {
+    return t.replace(/[−‒–—﹣－]/g, '-')
+      .replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=')
+      .replace(/[×·⋅]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3');
+  }
+  function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
+
+  function expressionAnswerForms(P) {
+    var forms = [];
+    if (!P.poly) return forms;
+    var v = P.variable, c = P.poly;
+    var desc = polyToString(c, v).replace(/\s+/g, '');
+    forms.push(desc, desc.replace(new RegExp('(\\d)' + v, 'g'), '$1*' + v));
+    if (c.length === 3 && c[2] !== 0) {
+      var roots = polyRealRoots(c);
+      if (roots.length === 2) {
+        var factor = function (r) {
+          var f = fmtNum(r), num = r, den = 1;
+          if (f.indexOf('/') >= 0) { num = Number(f.split('/')[0]); den = Number(f.split('/')[1]); }
+          var lead = den === 1 ? v : den + v;
+          return '(' + lead + (num < 0 ? '+' + fmtNum(-num) : '-' + fmtNum(num)) + ')';
+        };
+        var f1 = factor(roots[0]), f2 = factor(roots[1]);
+        forms.push(f1 + f2, f2 + f1);
+      }
+    }
+    return forms.filter(function (f) { return f.length >= 3; });
+  }
+
+  // Does a hint give away the answer? Returns null or what leaked.
+  function leakCheck(text, P) {
+    if (!text || !P || !P.ok) return null;
+    var t = looseText(text), v = P.variable;
+    if (P.kind === 'statement') {
+      var vals = (P.set && P.set.values) || [];
+      for (var i = 0; i < vals.length; i++) {
+        var forms = numberForms(vals[i]);
+        for (var k = 0; k < forms.length; k++) {
+          var e = escRe(forms[k]);
+          var tail = '(?![0-9]|[./][0-9])';
+          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|\\s+(?:is|equals|would be|should be|must be|has to be)\\s+)\\(?' + e + tail);
+          var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>)' + v + '\\b');
+          var r3 = new RegExp('(?:answer|answers|solution|solutions|result)\\s+(?:is|are|will be|should be)\\s+(?:' + v + '(?:<=|>=|=|<|>))?\\(?' + e + tail);
+          if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
+        }
+      }
+      return null;
+    }
+    var compact = t.replace(/\s+/g, '');
+    var fs = expressionAnswerForms(P);
+    for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };
+    return null;
+  }
+
+  // An AI-written example must be correct, finished, and not the student's own problem.
+  function verifyExample(problemText, steps, studentP) {
+    var r = check(problemText, steps || []);
+    if (!r.ok) return { ok: false, reason: 'unreadable-problem' };
+    if (r.firstWrong >= 0) return { ok: false, reason: 'wrong-step', index: r.firstWrong };
+    if (r.firstUnreadable >= 0) return { ok: false, reason: 'unreadable-step', index: r.firstUnreadable };
+    if (r.state !== 'complete') return { ok: false, reason: 'unfinished' };
+    if (studentP && studentP.ok && r.problem.kind === studentP.kind) {
+      var same = r.problem.kind === 'expr' ? sameExpr(r.problem.expr, studentP.expr) : sameSet(r.problem.stmt, studentP.stmt);
+      if (same) return { ok: false, reason: 'same-answer' };
+    }
+    return { ok: true, result: r };
+  }
+
+  return {
+    version: VERSION,
+    normalize: normalize,
+    parseLine: parseLine,
+    analyzeProblem: analyzeProblem,
+    check: check,
+    describeSet: describeSet,
+    sameSet: sameSet,
+    sameExpr: sameExpr,
+    leakCheck: leakCheck,
+    verifyExample: verifyExample,
+    fmtNum: fmtNum,
+    polyToString: polyToString,
+    errorMessage: errorMessage,
+    _internal: { fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt }
+  };
+}));

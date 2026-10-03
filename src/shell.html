@@ -1,0 +1,83 @@
+<title>Algebra Step Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Caveat:wght@600&display=swap">
+<style>
+/*@@CSS@@*/
+</style>
+<div class="page">
+  <header class="masthead">
+    <div class="masthead__top">
+      <span class="eyebrow">Algebra 1 &middot; Prototype</span>
+      <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
+    </div>
+    <h1>Algebra <span class="underline">Step</span> Checker</h1>
+    <p class="lede">Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pick-title">
+    <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span>Pick a problem</h2>
+    <div class="tabs" role="tablist" aria-label="Topics" id="topic-tabs"></div>
+    <div id="topic-body"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="work-title">
+    <div class="sheet-head">
+      <h2 class="step-title" id="work-title"><span class="step-no" aria-hidden="true">2</span>Show your work</h2>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn--quiet" id="btn-sample">Load sample work</button>
+        <button type="button" class="btn btn--quiet" id="btn-clear">Clear</button>
+      </div>
+    </div>
+    <p class="problem-line" id="problem-line"></p>
+    <p class="example-note" id="example-note" hidden></p>
+    <ol class="sheet" id="lines" aria-label="Your steps"></ol>
+    <div class="sheet-tools">
+      <button type="button" class="btn btn--ghost" id="btn-add">+ Add a line</button>
+      <div class="keys" id="keys" role="group" aria-label="Insert a math symbol"></div>
+    </div>
+    <div class="photo" id="photo" hidden>
+      <div class="photo-row">
+        <label class="btn btn--ghost" for="photo-input">Take or upload a photo of your work</label>
+        <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment">
+        <button type="button" class="btn btn--quiet" id="btn-read" disabled>Read my work</button>
+        <button type="button" class="btn btn--quiet" id="btn-read-stop" hidden>Stop</button>
+        <button type="button" class="btn btn--quiet" id="btn-undo" hidden>Undo</button>
+      </div>
+      <img class="photo-thumb" id="photo-thumb" alt="Your photo" hidden>
+      <p class="photo-status" id="photo-status">Use practice work only. Leave names and personal details out of the photo.</p>
+    </div>
+    <div class="check-row">
+      <button type="button" class="btn btn--primary" id="btn-check">Check my work</button>
+      <span class="check-hint">Press Enter for a new line.</span>
+    </div>
+  </section>
+
+  <section class="panel" id="feedback" aria-labelledby="fb-title">
+    <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span>Feedback</h2>
+    <div id="feedback-body" aria-live="polite"></div>
+  </section>
+
+  <div class="session" id="session"></div>
+
+  <footer class="foot">
+    <details>
+      <summary>How it works</summary>
+      <p><strong>The math checker decides what&rsquo;s right.</strong> It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn&rsquo;t use AI.</p>
+      <p><strong>AI only helps with words and pictures.</strong> When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.</p>
+      <p><strong>This is a prototype.</strong> It handles one-variable equations, inequalities, simplifying, and quadratics solved by factoring. Use practice work only, never real student names or records.</p>
+    </details>
+    <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle"> Teacher view (shows answers)</label>
+    <div class="teacher" id="teacher" hidden></div>
+  </footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js"></script>
+<script>
+/*@@ENGINE@@*/
+</script>
+<script>
+/*@@PROBLEMS@@*/
+</script>
+<script>
+/*@@APP@@*/
+</script>
