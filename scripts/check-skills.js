@@ -88,6 +88,14 @@ function main() {
     process.exitCode = 1; return;
   }
   const errors = check(skills);
+  // data/skill-engine-notes.json ({ skillId: notes }) must only name skills that exist
+  const notesFile = path.join(path.dirname(FILE), 'skill-engine-notes.json');
+  if (Array.isArray(skills) && fs.existsSync(notesFile)) {
+    const ids = new Set(skills.map((s) => s && s.id));
+    let notes = {};
+    try { notes = JSON.parse(fs.readFileSync(notesFile, 'utf8')); } catch (e) { errors.push(`can't read skill-engine-notes.json: ${e.message}`); }
+    Object.keys(notes).forEach((id) => { if (!ids.has(id)) errors.push(`skill-engine-notes.json: "${id}" is not a skill id`); });
+  }
   if (errors.length) {
     errors.forEach((e) => console.log('FAIL skills: ' + e));
     console.log(`Skill map: ${errors.length} problem${errors.length === 1 ? '' : 's'} in ${path.relative(process.cwd(), FILE)}`);

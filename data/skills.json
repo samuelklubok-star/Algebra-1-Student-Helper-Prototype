@@ -1,0 +1,4125 @@
+[
+  {
+    "id": "found-integer-add-sub",
+    "name": "Add and subtract integers",
+    "unit": "foundations",
+    "order": 1,
+    "standards": [
+      "NY-7.NS.1",
+      "NY-7.NS.1b",
+      "NY-7.NS.1c"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Add and subtract positive and negative numbers, like -7 + 3 or 5 - (-2).",
+    "prerequisites": [],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "unlike-signs-add",
+        "label": "Added the sizes of two numbers with different signs (-7 + 3 = -10)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. A slip like -7 + 3 = -10 is tagged move-term-sign, which is misleading. NY-7.NS.1 also covers fractions; this skill is integers only."
+  },
+  {
+    "id": "found-integer-mult-div",
+    "name": "Multiply and divide integers",
+    "unit": "foundations",
+    "order": 2,
+    "standards": [
+      "NY-7.NS.2",
+      "NY-7.NS.2a",
+      "NY-7.NS.2b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply and divide positive and negative numbers and get the sign right, like (-6)(-4) or -18 ÷ 3.",
+    "prerequisites": [
+      "found-integer-add-sub"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "partial",
+    "reviewNotes": "All three codes were checked against the official NYSED 2017 standards text. Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. A sign-rule slip is tagged sign-slip."
+  },
+  {
+    "id": "found-plot-points",
+    "name": "Plot and read points on a number line and the coordinate plane",
+    "unit": "foundations",
+    "order": 3,
+    "standards": [
+      "NY-6.NS.6c",
+      "NY-6.NS.8"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Place numbers on a number line, and plot and read points on a grid, like (-3, 2).",
+    "prerequisites": [],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "coordinates-swapped",
+        "label": "Swapped x and y when plotting or reading a point"
+      },
+      {
+        "id": "axis-direction",
+        "label": "Went the wrong way on an axis for a negative coordinate"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "NY-6.NS.6 covers both the number line and the coordinate plane. NY-6.NS.6c is the part about placing numbers on a number line and points on the coordinate plane. The engine can’t read ordered pairs or graphs."
+  },
+  {
+    "id": "found-inequality-graph",
+    "name": "Use inequality symbols and graph a simple inequality on a number line",
+    "unit": "foundations",
+    "order": 4,
+    "standards": [
+      "NY-6.EE.8",
+      "NY-6.NS.7a",
+      "NY-7.EE.4b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use <, >, ≤ and ≥ to compare numbers. Show an inequality like x > 3 on a number line with an open or closed dot and an arrow.",
+    "prerequisites": [
+      "found-plot-points"
+    ],
+    "commonMistakes": [
+      "inequality-endpoint"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "shaded-wrong-side",
+        "label": "Shaded the wrong side"
+      },
+      {
+        "id": "inequality-read-backward",
+        "label": "Read an inequality like 3 < x backward, as x < 3"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Moved to foundations from the linear-equations draft (it was lin-ineq-graph), because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b). An Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality. NY-6.NS.7a covers reading an inequality as a position on the number line. Absolute value of a number has no skill in this map. The engine has no graph or interval-notation input."
+  },
+  {
+    "id": "found-gcf",
+    "name": "Find the greatest common factor and use it to simplify a fraction",
+    "unit": "foundations",
+    "order": 5,
+    "standards": [
+      "NY-6.NS.4"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the biggest number that divides evenly into two numbers, like 6 for 18 and 24. Use it to simplify a fraction, like 18/24 = 3/4.",
+    "prerequisites": [],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "gcf-not-greatest",
+        "label": "Used a common factor that is not the greatest one"
+      },
+      {
+        "id": "gcf-lcm-mixup",
+        "label": "Mixed up the greatest common factor and the least common multiple"
+      },
+      {
+        "id": "fraction-not-simplified",
+        "label": "Left a fraction that can still be simplified"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Added because factoring out a GCF (expr-factor-gcf) and simplifying fractions, monomial quotients and slopes depend on it. Simplifying fractions is first taught in grade 4 (4.NF.1, not researched). The engine requires reduced fractions in every equation answer: ‘Solve x = 18/24’ with x = 9/12 is ‘keep going’, and x = 3/4 is complete. It has no GCF function and can’t read a list of factors."
+  },
+  {
+    "id": "found-fraction-add-sub",
+    "name": "Add and subtract fractions with unlike denominators",
+    "unit": "foundations",
+    "order": 6,
+    "standards": [
+      "NY-7.NS.1",
+      "NY-7.NS.3",
+      "NY-6.NS.4"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Add and subtract fractions by finding a common denominator, like 2/3 - 5/6.",
+    "prerequisites": [
+      "found-gcf",
+      "found-integer-add-sub"
+    ],
+    "commonMistakes": [
+      "arithmetic",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "add-across-fractions",
+        "label": "Added the tops and the bottoms straight across (1/2 + 1/3 = 2/5)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Adding fractions is first taught in grade 5 (5.NF.1), which was not researched; tagged with the grade 7 rational-number codes, which add signed fractions. Finding a common denominator (LCM) is treated as part of this skill. Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. An unreduced answer like 6/8 is marked 'keep going'; adding straight across (1/2 + 1/3 = 2/5) gets no tag. Subtracting straight across (2/3 − 5/6 = −3/3) is tagged fraction-clearing, whose built-in hint about clearing fractions from an equation does not fit."
+  },
+  {
+    "id": "found-fraction-mult-div",
+    "name": "Multiply and divide fractions",
+    "unit": "foundations",
+    "order": 7,
+    "standards": [
+      "NY-6.NS.1",
+      "NY-7.NS.2",
+      "NY-7.NS.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply and divide fractions, like (2/3)(9/4) or (2/3) ÷ (4/9).",
+    "prerequisites": [
+      "found-gcf",
+      "found-integer-mult-div"
+    ],
+    "commonMistakes": [
+      "arithmetic",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "fraction-divide-flip",
+        "label": "Divided fractions without using the reciprocal"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. Dividing without the reciprocal gets no tag."
+  },
+  {
+    "id": "found-powers",
+    "name": "Evaluate whole-number powers, including negative bases",
+    "unit": "foundations",
+    "order": 8,
+    "standards": [
+      "NY-6.EE.1",
+      "NY-7.NS.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the value of a power, like 2^5. Notice that (-3)^2 and -3^2 are different.",
+    "prerequisites": [
+      "found-integer-mult-div"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "exponent-as-multiply",
+        "label": "Multiplied the base by the exponent (3^2 = 6)"
+      },
+      {
+        "id": "negative-square",
+        "label": "Mixed up (-3)^2 and -3^2"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Whole-number exponents only; exponent rules and zero or negative exponents belong to the expressions unit. Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. 3^2 = 6 gets no tag; (-3)^2 = -9 is tagged sign-slip. The engine follows the usual convention that -3^2 = -9."
+  },
+  {
+    "id": "found-perfect-square-roots",
+    "name": "Find square roots of perfect squares",
+    "unit": "foundations",
+    "order": 9,
+    "standards": [
+      "NY-8.EE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the square root of a perfect square, like √144 = 12.",
+    "prerequisites": [
+      "found-powers"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "root-as-half",
+        "label": "Divided by 2 instead of taking the square root (√16 = 8)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Perfect squares up to 225, per NY-8.EE.2. Estimating a non-perfect square root between two whole numbers (NY-8.NS.2) and cube roots (also NY-8.EE.2; exp-write-points uses small ones) are not included; add them if wanted. Solving x^2 = k with ± is quad-sqrt-solve. Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. Copying the problem counts as finished: ‘x = √144’ is accepted as a final answer, because any expression with a square root counts as simplified. √16 = 8 is marked wrong with no tag, and ±12 for √144 is tagged extra-solution."
+  },
+  {
+    "id": "found-classify-rational",
+    "name": "Classify a number as rational or irrational",
+    "unit": "foundations",
+    "order": 10,
+    "standards": [
+      "NY-8.NS.1",
+      "NY-8.EE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Tell if a number is rational or irrational, like √16 versus √15.",
+    "prerequisites": [
+      "found-perfect-square-roots"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "sqrt-always-irrational",
+        "label": "Called every square root irrational, even √16"
+      },
+      {
+        "id": "repeating-decimal-irrational",
+        "label": "Called a repeating decimal like 0.333… irrational"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Moved to foundations from the number draft (it was num-classify-rational), because classifying a single number is grade 8 (NY-8.NS.1, NY-8.EE.2); the AI-N.RN.3 parent stem was dropped. The Algebra I standard on rational and irrational numbers (AI-N.RN.3b) is num-classify-sum-product, which builds on this. The engine has no notion of number type."
+  },
+  {
+    "id": "found-order-of-operations",
+    "name": "Use the order of operations on a numerical expression",
+    "unit": "foundations",
+    "order": 11,
+    "standards": [
+      "NY-6.EE.1",
+      "NY-6.EE.2c"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Work out a number expression in the right order, like 8 - 2 × 3 + 4^2.",
+    "prerequisites": [
+      "found-powers"
+    ],
+    "commonMistakes": [
+      "arithmetic",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "order-of-operations",
+        "label": "Did the operations in the wrong order (8 - 2 × 3 = 18)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. Order-of-operations slips get no tag."
+  },
+  {
+    "id": "found-evaluate-expression",
+    "name": "Evaluate an algebraic expression for given values",
+    "unit": "foundations",
+    "order": 12,
+    "standards": [
+      "NY-6.EE.2c",
+      "NY-7.NS.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Put a number in for the letter and find the value, like 3x^2 - 5x when x = -2.",
+    "prerequisites": [
+      "found-order-of-operations"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "negative-square",
+        "label": "Mixed up (-3)^2 and -3^2"
+      },
+      {
+        "id": "substitute-juxtapose",
+        "label": "Wrote the number next to the letter instead of multiplying"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "The engine has no 'Evaluate ... when x = ...' form. The app must substitute and wrap the result as 'Solve v = 3(-2)^2 - 5(-2)'; a sign slip there is tagged move-term-sign (misleading). Evaluating f(a) belongs to the functions unit."
+  },
+  {
+    "id": "found-write-expression",
+    "name": "Translate a verbal phrase into an algebraic expression",
+    "unit": "foundations",
+    "order": 13,
+    "standards": [
+      "NY-6.EE.2a",
+      "NY-6.EE.6"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Turn words into math, like writing \"5 less than twice a number\" as 2n - 5.",
+    "prerequisites": [
+      "found-order-of-operations"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "setup-reversed-order",
+        "label": "Wrote a subtraction or division in reverse order"
+      },
+      {
+        "id": "missing-grouping",
+        "label": "Left out needed parentheses"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "The engine can’t read words. If the app holds an answer key it can compare the student’s expression with it (5 + 2n matches 2n + 5), but a correct unexpanded answer like 2(x + 3) is marked 'keep simplifying'. Writing equations and inequalities from words (AI-A.CED.1) is lin-create-equation and lin-ineq-create."
+  },
+  {
+    "id": "found-combine-like-terms",
+    "name": "Combine like terms in a linear expression",
+    "unit": "foundations",
+    "order": 14,
+    "standards": [
+      "NY-6.EE.3",
+      "NY-7.EE.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Put together terms that are alike, like 5x and -2x in 5x + 3 - 2x + 7.",
+    "prerequisites": [
+      "found-integer-add-sub"
+    ],
+    "commonMistakes": [
+      "combine-unlike",
+      "sign-slip",
+      "arithmetic",
+      "exponent-rules"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "like-terms-exponent",
+        "label": "Changed the exponent when adding like terms"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "A sign slip on a constant (5x - 3 - 2x + 7 written as 3x - 10) is caught but gets no tag. Engine: x + x = x² is caught but shown as ‘other’; 3x + 2x = 5x² is tagged exponent-rules."
+  },
+  {
+    "id": "found-distribute",
+    "name": "Distribute a positive number over a sum or difference",
+    "unit": "foundations",
+    "order": 15,
+    "standards": [
+      "NY-6.EE.3",
+      "NY-7.EE.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply the number outside by every term inside the parentheses, like 3(x + 4) = 3x + 12.",
+    "prerequisites": [
+      "found-integer-mult-div"
+    ],
+    "commonMistakes": [
+      "distribute-partial",
+      "arithmetic"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": ""
+  },
+  {
+    "id": "found-distribute-negative",
+    "name": "Distribute a negative number over a sum or difference",
+    "unit": "foundations",
+    "order": 16,
+    "standards": [
+      "NY-7.EE.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply a negative number by every term in the parentheses and watch the signs, like -2(x - 5) = -2x + 10.",
+    "prerequisites": [
+      "found-distribute"
+    ],
+    "commonMistakes": [
+      "distribute-negative",
+      "distribute-partial",
+      "sign-slip"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": "Includes subtracting a whole group, like 7 - 2(x + 3) or -(x - 4)."
+  },
+  {
+    "id": "found-one-step-equation",
+    "name": "Solve a one-step linear equation",
+    "unit": "foundations",
+    "order": 17,
+    "standards": [
+      "NY-6.EE.7",
+      "NY-7.EE.4a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Undo one operation to find x, like in x - 8 = -3 or -4x = 20.",
+    "prerequisites": [
+      "found-integer-mult-div"
+    ],
+    "commonMistakes": [
+      "inverse-operation",
+      "move-term-sign",
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": "This is the only one-step equation skill in the map; lin-two-step builds on it. NY-6.EE.7 covers nonnegative numbers only; one-step equations with negatives fall under NY-7.EE.4a."
+  },
+  {
+    "id": "found-unit-rate",
+    "name": "Find a unit rate from a ratio or a table",
+    "unit": "foundations",
+    "order": 18,
+    "standards": [
+      "NY-6.RP.2",
+      "NY-6.RP.3b",
+      "NY-7.RP.1",
+      "NY-7.RP.2b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the amount for one unit, like the price of 1 pound when 3 pounds cost $12.",
+    "prerequisites": [
+      "found-fraction-mult-div"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "division-reversed",
+        "label": "Divided in the wrong order"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Merges unit rate (6.RP) with the constant of proportionality in a table (7.RP.2b). Writing y = kx and graphing proportional relationships (NY-7.RP.2c, NY-8.EE.5) are left to the linear-functions unit's slope skills; split if wanted. Engine checks only the division, through a 'Solve r = ...' wrapper; reading the table is not checked."
+  },
+  {
+    "id": "found-percent-of",
+    "name": "Find a percent of a number or the whole from a part",
+    "unit": "foundations",
+    "order": 19,
+    "standards": [
+      "NY-6.RP.3c",
+      "NY-7.RP.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find a percent of a number, like 30% of 80. You can also find the whole when you know a part and the percent.",
+    "prerequisites": [
+      "found-fraction-mult-div"
+    ],
+    "commonMistakes": [
+      "inverse-operation",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "percent-decimal",
+        "label": "Wrote a percent as the wrong decimal (5% as 0.5)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Covers both directions in NY-6.RP.3c; split if one session is too much. Engine: 'Solve x = 0.3(80)' (wrapper) and 'Solve 0.3x = 24' (a one-step equation) are checked; 0.3 × 24 for the whole is tagged inverse-operation."
+  },
+  {
+    "id": "found-percent-change",
+    "name": "Apply a percent increase or decrease with a multiplier",
+    "unit": "foundations",
+    "order": 20,
+    "standards": [
+      "NY-7.RP.3",
+      "NY-7.EE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the new amount after a percent increase or decrease, like 80 × 1.15 for a 15% increase.",
+    "prerequisites": [
+      "found-percent-of"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "growth-factor-rate",
+        "label": "Used the rate instead of 1 plus or minus the rate"
+      },
+      {
+        "id": "percent-decimal",
+        "label": "Wrote a percent as the wrong decimal (5% as 0.5)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Feeds the growth and decay factors (1 + r, 1 - r) in exp-interpret-params and exp-write-context. Finding the percent change between two amounts and percent error (also NY-7.RP.3) are not separate skills; add one if wanted. Engine: wrapper only, and an answer rounded to the cent is marked wrong."
+  },
+  {
+    "id": "num-unit-conversion",
+    "name": "Convert units using conversion factors",
+    "unit": "number",
+    "order": 1,
+    "standards": [
+      "AI-N.Q.1",
+      "NY-6.RP.3d"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Change units by multiplying by fractions that equal 1, so the units cancel, like miles per hour to feet per second.",
+    "prerequisites": [
+      "found-unit-rate"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "conversion-upside-down",
+        "label": "Used a conversion factor upside down, so the units don’t cancel"
+      },
+      {
+        "id": "unit-mismatch",
+        "label": "Mixed two different units without converting"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Covers AI-N.Q.1 parts i and ii (units guide a multi-step problem and stay consistent in a formula). Part iii (choosing the scale and origin of a graph) is tagged on linf-slope-graph and stat-dot-plot-histogram. Engine: only the arithmetic, through a 'Solve x = ...' wrapper; lines with unit words are unreadable, and rounded answers are marked wrong."
+  },
+  {
+    "id": "num-accuracy",
+    "name": "Choose a sensible level of accuracy when reporting an answer",
+    "unit": "number",
+    "order": 2,
+    "standards": [
+      "AI-N.Q.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Round an answer to a place that fits the situation, like the nearest cent for money or the nearest tenth for a measurement.",
+    "prerequisites": [],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "rounding-precision",
+        "label": "Rounded too early or to the wrong place"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Rounding to a stated or sensible place (AI-N.Q.3). Deciding whether an answer can happen at all, like 3.4 buses, is lin-interpret-solution. The engine marks every rounded decimal as wrong (exact checking, tolerance 1e-7), which conflicts with this skill and with Regents 'round to the nearest hundredth' items. Rounding to a place value (grade 5) has no skill in this map."
+  },
+  {
+    "id": "num-simplify-sqrt",
+    "name": "Simplify the square root of a whole number",
+    "unit": "number",
+    "order": 3,
+    "standards": [
+      "AI-N.RN.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Take perfect squares out of a square root, like √50 = 5√2.",
+    "prerequisites": [
+      "found-perfect-square-roots"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "radical-pullout",
+        "label": "Took a factor out of a square root without taking its root"
+      },
+      {
+        "id": "unsimplified-radical",
+        "label": "Left a square root that can still be simplified"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine checks the value, not the form. It needs a 'Solve x = sqrt(50)' wrapper and accepts an unsimplified √50 as finished, so 'simplest radical form' is not enforced. Needed for quadratic-formula answers (AI-A.REI.4b)."
+  },
+  {
+    "id": "num-add-sub-radicals",
+    "name": "Add and subtract square roots",
+    "unit": "number",
+    "order": 4,
+    "standards": [
+      "AI-N.RN.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Add or subtract square roots with the same number inside, like 2√3 + 3√3 = 5√3. Sometimes you simplify first, like in √12 + √27.",
+    "prerequisites": [
+      "num-simplify-sqrt",
+      "found-combine-like-terms"
+    ],
+    "commonMistakes": [
+      "combine-unlike",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "add-radicands",
+        "label": "Added the numbers inside two square roots (√2 + √3 = √5)"
+      },
+      {
+        "id": "unsimplified-radical",
+        "label": "Left a square root that can still be simplified"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "combine-unlike fits, but its built-in hint talks about x-terms and plain numbers, so add-radicands is proposed for the radical case. Engine: value only (wrapper); √12 + √27 left as is counts as finished, and adding radicands gets no tag."
+  },
+  {
+    "id": "num-mult-div-radicals",
+    "name": "Multiply and divide square roots",
+    "unit": "number",
+    "order": 5,
+    "standards": [
+      "AI-N.RN.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply or divide square roots, then simplify, like 3√2 · 4√6 = 24√3.",
+    "prerequisites": [
+      "num-simplify-sqrt"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "radical-in-out",
+        "label": "Mixed up the numbers outside and inside the square root"
+      },
+      {
+        "id": "unsimplified-radical",
+        "label": "Left a square root that can still be simplified"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: value only (wrapper); 12√12 counts as finished."
+  },
+  {
+    "id": "num-rationalize",
+    "name": "Rationalize a denominator of the form a/√b",
+    "unit": "number",
+    "order": 6,
+    "standards": [
+      "AI-N.RN.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Clear a square root out of the bottom of a fraction, like 6/√3 = 2√3.",
+    "prerequisites": [
+      "num-mult-div-radicals",
+      "found-fraction-mult-div"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "rationalize-one-part",
+        "label": "Multiplied only the bottom of the fraction by the square root"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "In NY Algebra I only for numbers a/√b with a an integer and b a natural number (NY note on AI-N.RN.3a); no variables and no conjugates. Engine: value only; 6/√3 left as is counts as finished."
+  },
+  {
+    "id": "num-classify-sum-product",
+    "name": "Classify a sum or product of rational and irrational numbers",
+    "unit": "number",
+    "order": 7,
+    "standards": [
+      "AI-N.RN.3b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Decide if a sum or product is rational or irrational, like 3 + √5 or √2 · √8.",
+    "prerequisites": [
+      "found-classify-rational",
+      "num-mult-div-radicals",
+      "num-add-sub-radicals"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "rational-irrational-rule",
+        "label": "Used the wrong rule for rational or irrational results"
+      },
+      {
+        "id": "sqrt-always-irrational",
+        "label": "Called every square root irrational, even √16"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Usually multiple choice or a short explanation on the Regents. The engine has no notion of number type."
+  },
+  {
+    "id": "expr-poly-standard-form",
+    "name": "Write a polynomial in standard form and name its parts",
+    "unit": "expressions",
+    "order": 1,
+    "standards": [
+      "AI-A.SSE.1a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write the terms from the highest power of x to the lowest, like −3x² + 2x + 5. Then find the degree (highest power), the leading coefficient (its number), and the constant (the plain number).",
+    "prerequisites": [
+      "found-combine-like-terms",
+      "found-powers"
+    ],
+    "commonMistakes": [
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "leading-coef-first-term",
+        "label": "Took the first number as the leading coefficient"
+      },
+      {
+        "id": "degree-vs-term-count",
+        "label": "Mixed up the degree with the number of terms"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "I merged 'identify terms, coefficients, constant term' with 'standard form, degree, leading coefficient' because AI-A.SSE.1a lists them together. Split them if students need two sessions. The skill also covers naming monomial/binomial/trinomial and spotting a non-polynomial (like 1/x). The engine checks that the rewrite is equivalent, but it accepts any term order as finished (5 + 2x − 3x² counts as done) and cannot check the named parts. Also, the unchanged problem itself counts as finished, and the natural wording ‘Write ... in standard form’ is rejected; only ‘Write in standard form: ...’ is accepted."
+  },
+  {
+    "id": "expr-interpret-context",
+    "name": "Interpret the parts of an expression in a real-world context",
+    "unit": "expressions",
+    "order": 2,
+    "standards": [
+      "AI-A.SSE.1",
+      "AI-A.SSE.1b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Tell what each number or group means in a story. In 20 + 5h for a bike rental, 20 could be the starting fee and 5 the cost for each hour.",
+    "prerequisites": [
+      "expr-poly-standard-form",
+      "found-write-expression"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "rate-start-swap",
+        "label": "Mixed up the rate and the starting amount"
+      },
+      {
+        "id": "chunk-misread",
+        "label": "Read only part of a grouped quantity"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "AI-A.SSE.1 is a parent stem, tagged because its own text is about context; AI-A.SSE.1b covers treating a group like P(1 + r)ⁿ as one quantity. Slope and intercept (linf-interpret, stat-interpret-slope-intercept) and a and b in a(b)^x (exp-interpret-params) have their own skills; use this one for general and polynomial expressions, like the area (x + 3)(x − 2). Chunking (1b) could be split into its own skill. The engine cannot check interpretation answers, so this needs multiple choice or a short-answer format."
+  },
+  {
+    "id": "expr-add-sub-poly",
+    "name": "Add and subtract polynomials",
+    "unit": "expressions",
+    "order": 3,
+    "standards": [
+      "AI-A.APR.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Add polynomials by combining like terms. To subtract, first change the sign of every term in the second one, like in (5x² − 2x) − (3x² + 4x).",
+    "prerequisites": [
+      "expr-poly-standard-form",
+      "found-distribute-negative"
+    ],
+    "commonMistakes": [
+      "distribute-negative",
+      "sign-slip",
+      "combine-unlike",
+      "arithmetic",
+      "exponent-rules"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "like-terms-exponent",
+        "label": "Changed the exponent when adding like terms"
+      },
+      {
+        "id": "setup-reversed-order",
+        "label": "Wrote a subtraction or division in reverse order"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "Merges the drafted expr-add-poly and expr-subtract-poly skills. The engine checks ‘Simplify A − (B)’ line by line and tags distribute-negative on the expansion line. Changing an exponent while adding like terms is reported as exponent-rules when one term’s power changes and its coefficient stays the same (3x² + x² = 4x⁴), and as degree-changed, shown as ‘other’, otherwise (x² + x² = x⁴, or inside a longer sum). The app must turn the words ‘subtract A from B’ into B − A before checking."
+  },
+  {
+    "id": "expr-mult-monomials",
+    "name": "Multiply monomials using the product rule",
+    "unit": "expressions",
+    "order": 4,
+    "standards": [
+      "AI-A.APR.1",
+      "NY-8.EE.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply the numbers, then add the exponents on x, like in (3x²)(4x³).",
+    "prerequisites": [
+      "found-powers"
+    ],
+    "commonMistakes": [
+      "exponent-rules",
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "added-coefficients",
+        "label": "Added the numbers in front instead of multiplying them"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "No Algebra I code names exponent rules for monomials. I tagged AI-A.APR.1 (a monomial is a polynomial) plus NY-8.EE.1, which the NYSED document lists as the coherence link into AI-A.SSE.2. A teacher may prefer to treat this as foundations review. The engine tags multiplied exponents (x⁶ for x²·x³) as exponent-rules but leaves added coefficients (7x⁵) untagged. Answers of degree 7 or more are checked but have no stored answer text or tags."
+  },
+  {
+    "id": "expr-power-monomial",
+    "name": "Raise a monomial to a power",
+    "unit": "expressions",
+    "order": 5,
+    "standards": [
+      "AI-A.APR.1",
+      "NY-8.EE.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Raise both the number and the variable to the power, like in (−2x³)². Multiply the exponents, and watch the sign.",
+    "prerequisites": [
+      "expr-mult-monomials"
+    ],
+    "commonMistakes": [
+      "exponent-rules",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "power-skipped-coefficient",
+        "label": "Raised the variable to the power but not the number in front"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "The codes follow the same reasoning as expr-mult-monomials. Students need this later for squaring binomials and for spotting squares like 16x² = (4x)². The engine tags a sign error like −4x⁶ as sign-slip. It catches 2x⁶ for (2x³)² and x⁷ for (x³)⁴ but gives them no tag."
+  },
+  {
+    "id": "expr-divide-monomials",
+    "name": "Divide monomials and use the zero exponent",
+    "unit": "expressions",
+    "order": 6,
+    "standards": [
+      "AI-A.SSE.2",
+      "NY-8.EE.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Divide the numbers and subtract the exponents, like in 12x⁷ ÷ 4x³. Remember that x⁰ = 1.",
+    "prerequisites": [
+      "expr-mult-monomials",
+      "found-gcf"
+    ],
+    "commonMistakes": [
+      "exponent-rules",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "zero-power-is-zero",
+        "label": "Thought a zero exponent makes the term 0"
+      },
+      {
+        "id": "divided-exponents",
+        "label": "Divided the exponents instead of subtracting them"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "No Algebra I standard names exponent rules; AI-A.SSE.2 is tagged because NYSED lists NY-8.EE.1 → AI-A.SSE.2 as the coherence link, and GCF factoring needs this skill. Teacher: confirm, or move this skill to foundations. Negative exponents (x⁻² = 1/x²) are left out on purpose: they are grade 8 work (the AI-A.SSE.3c note does include integer exponents; an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap), and the engine never marks an answer with a negative exponent or x in a denominator as finished. It is checkable only when the result has whole-number exponents. Wrong quotients are caught but get no mistake tag, because there is no stored answer text."
+  },
+  {
+    "id": "expr-mono-times-poly",
+    "name": "Multiply a polynomial by a monomial",
+    "unit": "expressions",
+    "order": 7,
+    "standards": [
+      "AI-A.APR.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply the outside term by every term inside, like in 3x(2x² − 5x + 4). Use the exponent rules on each product.",
+    "prerequisites": [
+      "expr-mult-monomials",
+      "found-distribute-negative"
+    ],
+    "commonMistakes": [
+      "distribute-partial",
+      "distribute-negative",
+      "sign-slip",
+      "exponent-rules"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "dropped-variable-factor",
+        "label": "Multiplied by the number outside but not by the variable"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "The engine tags distribute-partial and sign errors here. Multiplying by 3 but not by x shows up as 'degree-changed', which has no catalog entry, so it becomes 'other'."
+  },
+  {
+    "id": "expr-binomial-product",
+    "name": "Multiply two binomials",
+    "unit": "expressions",
+    "order": 8,
+    "standards": [
+      "AI-A.APR.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply each term in the first binomial by each term in the second, like in (2x − 1)(x + 4). Then combine the like terms in the middle.",
+    "prerequisites": [
+      "expr-mono-times-poly",
+      "found-combine-like-terms"
+    ],
+    "commonMistakes": [
+      "distribute-partial",
+      "sign-slip",
+      "combine-unlike",
+      "arithmetic",
+      "square-binomial"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "missing-middle-term",
+        "label": "Multiplied only the first terms and the last terms, losing the middle"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "This includes the sum-and-difference case (x + 3)(x − 3), which sets up factoring a difference of squares. Split it out if needed. The engine already emits a 'missing-middle-term' tag, both for (x + 4)(x + 2) = x² + 8 and for (x − 5)² = x² + 25, and maps it to square-binomial, whose label ('Squared a sum term by term') does not fit the first case. A catalog entry with the proposed id needs a tagToMistake change that picks square-binomial or missing-middle-term by problem shape. Other wrong middle terms (x² + 6x + 6) are caught but untagged."
+  },
+  {
+    "id": "expr-square-binomial",
+    "name": "Square a binomial",
+    "unit": "expressions",
+    "order": 9,
+    "standards": [
+      "AI-A.APR.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write (x − 5)² as (x − 5)(x − 5) and multiply. Don't forget the middle term.",
+    "prerequisites": [
+      "expr-binomial-product",
+      "expr-power-monomial"
+    ],
+    "commonMistakes": [
+      "square-binomial",
+      "sign-slip",
+      "exponent-rules"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "middle-not-doubled",
+        "label": "Forgot to double the middle term"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "The engine tags x² + 25 for (x − 5)² as square-binomial. It leaves x² − 25 untagged, and also 4x² + 6x + 9 for (2x + 3)² (middle term not doubled)."
+  },
+  {
+    "id": "expr-poly-product",
+    "name": "Multiply a binomial by a trinomial",
+    "unit": "expressions",
+    "order": 10,
+    "standards": [
+      "AI-A.APR.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply each term of the binomial by all three terms of the trinomial, like in (x + 2)(x² − 3x + 1). Line up like terms before you combine them.",
+    "prerequisites": [
+      "expr-binomial-product"
+    ],
+    "commonMistakes": [
+      "distribute-partial",
+      "combine-unlike",
+      "sign-slip",
+      "exponent-rules"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": "Closure (the AI-A.APR.1 idea that adding, subtracting or multiplying polynomials gives a polynomial) has no skill of its own: a drafted closure skill was cut to stay within 120 Algebra I skills. Add it back if you want to track it."
+  },
+  {
+    "id": "expr-factor-gcf",
+    "name": "Factor out the greatest common factor",
+    "unit": "expressions",
+    "order": 11,
+    "standards": [
+      "AI-A.SSE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the biggest number and power of x that go into every term, and pull it out front, like in 12x³ − 8x². Multiply back to check.",
+    "prerequisites": [
+      "expr-divide-monomials",
+      "expr-mono-times-poly",
+      "found-gcf"
+    ],
+    "commonMistakes": [
+      "factoring",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "gcf-not-greatest",
+        "label": "Used a common factor that is not the greatest one"
+      },
+      {
+        "id": "gcf-lost-one",
+        "label": "Left out the 1 when a whole term was factored out"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "The engine checks that the factors multiply back. But it accepts a factor that isn't the greatest, like x(6x + 9) or 4x(3x² − 2x), as finished. The stored answer text for GCF problems is wrong ('(2x+3)(x-0)' for 6x² + 9x), so leakCheck can miss a hint that gives away 3x(2x + 3). The skill includes the NY example where what's left can't factor: x³ − x² − x = x(x² − x − 1). Factoring out a negative GCF is in expr-factor-completely."
+  },
+  {
+    "id": "expr-factor-trinomial",
+    "name": "Factor a trinomial x² + bx + c",
+    "unit": "expressions",
+    "order": 12,
+    "standards": [
+      "AI-A.SSE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find two numbers that multiply to the last number and add to the middle number. Use them to write it as two parentheses, like x² + 5x + 6 = (x + 2)(x + 3).",
+    "prerequisites": [
+      "expr-binomial-product"
+    ],
+    "commonMistakes": [
+      "factoring",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "factor-signs-swapped",
+        "label": "Put the plus and minus signs in the wrong factors"
+      },
+      {
+        "id": "factor-pair-wrong-sum",
+        "label": "Picked numbers that multiply to c but don't add to b"
+      },
+      {
+        "id": "pst-used-constant",
+        "label": "Used the last number instead of its square root, like (x + 9)²"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "Includes perfect square trinomials like x² + 6x + 9 = (x + 3)², merged in from a separate drafted skill because NY treats them as a = 1 trinomials (AI-A.SSE.2 note); split them out if students need the pattern on its own before completing the square. Cases with a ≠ 1, like 4x² − 12x + 9, are beyond Algebra I. The engine reports every factoring slip as 'factoring' (pickMistake overrides its sign-swap tag). For perfect squares it stores the expanded trinomial as the answer text, so leakCheck misses a hint that says (x + 3)². If perfect square trinomials stay in this skill, expr-square-binomial could be a direct prerequisite."
+  },
+  {
+    "id": "expr-factor-dos",
+    "name": "Factor a difference of two squares",
+    "unit": "expressions",
+    "order": 13,
+    "standards": [
+      "AI-A.SSE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "When one square is subtracted from another, like x² − 49, write it as (x + 7)(x − 7). A sum like x² + 49 does not factor this way.",
+    "prerequisites": [
+      "expr-binomial-product",
+      "expr-power-monomial",
+      "found-perfect-square-roots"
+    ],
+    "commonMistakes": [
+      "factoring",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "dos-as-square",
+        "label": "Wrote a difference of squares as a perfect square, like (x − 7)²"
+      },
+      {
+        "id": "sum-of-squares-factored",
+        "label": "Tried to factor a sum of two squares, like x² + 36"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "The engine cannot accept 'prime' or 'does not factor' as an answer. So a sum-of-squares item like x² + 36 can never be finished, which makes that case not-yet. Number-only examples like 53² − 47² are in expr-factor-structure."
+  },
+  {
+    "id": "expr-factor-completely",
+    "name": "Factor completely: take out the GCF, then factor what is left",
+    "unit": "expressions",
+    "order": 14,
+    "standards": [
+      "AI-A.SSE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "First pull out the greatest common factor, then see if what's left factors again, like in 3x² − 3x − 18 or 16x² − 36. Keep going until no factor breaks down further.",
+    "prerequisites": [
+      "expr-factor-gcf",
+      "expr-factor-trinomial",
+      "expr-factor-dos"
+    ],
+    "commonMistakes": [
+      "factoring",
+      "distribute-negative",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "not-factored-completely",
+        "label": "Stopped before every factor was fully factored"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "This includes taking out a negative GCF, as in the NY example −2x² + 8x + 10 = −2(x − 5)(x + 1). A sign slip there fits distribute-negative. The engine ignores the word 'completely': any product, like 2(x² − 4) or (4x − 6)(4x + 6), counts as finished. The stored answer text drops the GCF ('(2x+3)(2x-3)' for 16x² − 36, '(x+1)(x-5)' for −2x² + 8x + 10), which affects hints and leakCheck."
+  },
+  {
+    "id": "expr-factor-structure",
+    "name": "Factor by treating x² (or another expression) as one quantity",
+    "unit": "expressions",
+    "order": 15,
+    "standards": [
+      "AI-A.SSE.2",
+      "AI-A.SSE.1b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Look for a pattern you already know hiding inside. In x⁴ + 6x² − 7, think of x² as one block, and factor it the same way you factor x² + 6x − 7.",
+    "prerequisites": [
+      "expr-factor-completely"
+    ],
+    "commonMistakes": [
+      "factoring",
+      "exponent-rules"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "not-factored-completely",
+        "label": "Stopped before every factor was fully factored"
+      },
+      {
+        "id": "chunk-power-lost",
+        "label": "Lost the power on a grouped term"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "The examples come from the NY note on AI-A.SSE.2: x⁴ + 6x² − 7, 53² − 47², and 49x² + 35x + 6 seen as (7x)² + 5(7x) + 6. The engine checks the polynomial steps but accepts (x² + 7)(x² − 1) as finished. It rejects number-only items like 53² − 47² unless the app wraps them as 'Solve x = ...'. Otherwise, chunking (AI-A.SSE.1b) is folded into expr-interpret-context; a teacher may want a separate chunking skill as a prerequisite here."
+  },
+  {
+    "id": "expr-exp-rewrite",
+    "name": "Rewrite an exponential expression using exponent rules",
+    "unit": "expressions",
+    "order": 16,
+    "standards": [
+      "AI-A.SSE.3c"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use exponent rules when the variable is in the exponent, like turning 3^(2x) into 9^x. Remember that 2^(x + 3) means 2^x times 2³, not 2^x plus 2³.",
+    "prerequisites": [
+      "expr-power-monomial"
+    ],
+    "commonMistakes": [
+      "exponent-rules"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "coefficient-into-base",
+        "label": "Multiplied the number in front into the base, like 3·2^x = 6^x"
+      },
+      {
+        "id": "exponent-sum-split",
+        "label": "Split a sum in the exponent into a sum of powers"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Kept in expressions because AI-A.SSE.3c is in the Seeing Structure cluster and builds on the monomial exponent rules; teach it after exponential functions are introduced if you use in-context examples. Covers rewriting only, like 3^(2x) = 9^x, 3^(2x + 3) = 27·9^x, and (1.01)^(12t) = ((1.01)^12)^t, with no percent-rate interpretation (that is AII-F.IF.8b). NY note: integer exponents, including negative ones, or linear exponents with integer coefficients (12t is fine, t/12 is not); rational exponents are Algebra II. No skill teaches negative exponents on their own (an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap); teacher to decide. The engine checks each rewrite for equivalence but never marks an exponential expression finished, and it gives no mistake tags. For bases near 1 (like 1.03) it can show fake polynomial answer text."
+  },
+  {
+    "id": "lin-two-step",
+    "name": "Solve a two-step linear equation",
+    "unit": "linear-equations",
+    "order": 1,
+    "standards": [
+      "AI-A.REI.3",
+      "NY-7.EE.4a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Undo two operations to find x, like in 3x + 5 = 20.",
+    "prerequisites": [
+      "found-one-step-equation"
+    ],
+    "commonMistakes": [
+      "inverse-operation",
+      "move-term-sign",
+      "divide-one-term",
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": ""
+  },
+  {
+    "id": "lin-combine-first",
+    "name": "Solve a linear equation that needs like terms combined first",
+    "unit": "linear-equations",
+    "order": 2,
+    "standards": [
+      "AI-A.REI.3",
+      "NY-8.EE.7b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Put like terms together first, then solve, like in 3x + 2x − 4 = 11.",
+    "prerequisites": [
+      "lin-two-step",
+      "found-combine-like-terms"
+    ],
+    "commonMistakes": [
+      "combine-unlike",
+      "move-term-sign",
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": "Engine checks every step, but does not yet name “combined unlike terms” inside an equation (it shows as “other”)."
+  },
+  {
+    "id": "lin-distribute",
+    "name": "Solve a linear equation that needs the distributive property",
+    "unit": "linear-equations",
+    "order": 3,
+    "standards": [
+      "AI-A.REI.3",
+      "NY-8.EE.7b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiply out the parentheses first, then solve, like in 2(x + 3) = 14.",
+    "prerequisites": [
+      "lin-combine-first",
+      "found-distribute-negative"
+    ],
+    "commonMistakes": [
+      "distribute-partial",
+      "distribute-negative",
+      "sign-slip",
+      "move-term-sign"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": "Covers parentheses on one or both sides, like −3(x − 4) + 2x = 10 or 2(x + 4) = 3(x − 1). Split off a “both sides” skill if students need it."
+  },
+  {
+    "id": "lin-vars-both-sides",
+    "name": "Solve a linear equation with variables on both sides",
+    "unit": "linear-equations",
+    "order": 4,
+    "standards": [
+      "AI-A.REI.3",
+      "NY-8.EE.7b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Get all the x terms on one side, then solve, like in 5x − 7 = 3x + 9.",
+    "prerequisites": [
+      "lin-combine-first"
+    ],
+    "commonMistakes": [
+      "move-term-sign",
+      "sign-slip",
+      "combine-unlike",
+      "arithmetic"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": ""
+  },
+  {
+    "id": "lin-fractions-decimals",
+    "name": "Solve a linear equation with fraction or decimal coefficients",
+    "unit": "linear-equations",
+    "order": 5,
+    "standards": [
+      "AI-A.REI.3",
+      "NY-8.EE.7b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Clear the fractions or decimals first to make the numbers easier, like in x/4 + 1/2 = 3.",
+    "prerequisites": [
+      "lin-distribute",
+      "found-fraction-mult-div",
+      "found-fraction-add-sub"
+    ],
+    "commonMistakes": [
+      "fraction-clearing",
+      "divide-one-term",
+      "inverse-operation",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "rounding-precision",
+        "label": "Rounded too early or to the wrong place"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "Fractions and decimals are merged because the move is the same (multiply every term, or use the reciprocal). Could be split. Engine needs exact answers: a rounded decimal like 0.67 for 2/3 is marked wrong."
+  },
+  {
+    "id": "lin-special-cases",
+    "name": "Recognize a linear equation with no solution or infinitely many solutions",
+    "unit": "linear-equations",
+    "order": 6,
+    "standards": [
+      "AI-A.REI.3",
+      "NY-8.EE.7a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Some equations are true for every number, and some are never true. Learn to tell which one you have.",
+    "prerequisites": [
+      "lin-distribute",
+      "lin-vars-both-sides"
+    ],
+    "commonMistakes": [
+      "distribute-partial",
+      "move-term-sign"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "special-case-mixup",
+        "label": "Mixed up “no solution” and “infinitely many solutions”"
+      },
+      {
+        "id": "variable-canceled-to-zero",
+        "label": "Wrote x = 0 when the x terms canceled"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Engine: a bare ‘0 = 0’, ‘2 = 2’ or ‘2 = 5’ counts as finished (this matches the NY-8.EE.7a wording, a = a or a = b). Writing ‘x = 0’ for an identity is tagged move-term-sign; for a no-solution equation it is tagged extra-solution. ‘no solution’ written after ‘2 = 2’ is caught but gets no tag, and ‘no solution’ as the only line for an identity is tagged distribute-partial. ‘all real numbers’ for a no-solution equation gets no tag. The two proposed mistakes cover these. Teacher: engineSupport stays checkable only if a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; otherwise make it partial."
+  },
+  {
+    "id": "lin-justify-steps",
+    "name": "Justify each step of solving an equation with a property",
+    "unit": "linear-equations",
+    "order": 7,
+    "standards": [
+      "AI-A.REI.1a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Name the rule that makes each step work, like the distributive property.",
+    "prerequisites": [
+      "lin-distribute"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "wrong-property-name",
+        "label": "Named the wrong property for a step"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill. The engine checks that each step is valid but cannot check a named property."
+  },
+  {
+    "id": "lin-create-equation",
+    "name": "Write a one-variable linear equation for a real-world situation",
+    "unit": "linear-equations",
+    "order": 8,
+    "standards": [
+      "AI-A.CED.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Turn a short story into an equation, with x for the number you don’t know.",
+    "prerequisites": [
+      "lin-two-step",
+      "found-write-expression"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "setup-wrong-operation",
+        "label": "Used the wrong operation for the words"
+      },
+      {
+        "id": "setup-reversed-order",
+        "label": "Wrote a subtraction or division in reverse order"
+      },
+      {
+        "id": "rate-start-swap",
+        "label": "Mixed up the rate and the starting amount"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "AI-A.CED.1 is only building the model; solving it is a separate skill. The engine cannot read word problems. Since this skill only builds the model, lin-two-step could be loosened to found-one-step-equation; it is kept because students usually write equations after they can solve them."
+  },
+  {
+    "id": "lin-ineq-two-step",
+    "name": "Solve a two-step linear inequality",
+    "unit": "linear-equations",
+    "order": 9,
+    "standards": [
+      "AI-A.REI.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Solve an inequality the same way you solve an equation, like 3x − 5 > 10.",
+    "prerequisites": [
+      "lin-two-step",
+      "found-inequality-graph"
+    ],
+    "commonMistakes": [
+      "changed-symbol",
+      "inequality-endpoint",
+      "move-term-sign",
+      "inverse-operation",
+      "divide-one-term"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": "Graphing the solution on a number line is found-inequality-graph."
+  },
+  {
+    "id": "lin-ineq-flip",
+    "name": "Solve a linear inequality that requires reversing the sign",
+    "unit": "linear-equations",
+    "order": 10,
+    "standards": [
+      "AI-A.REI.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "When you multiply or divide both sides by a negative number, flip the inequality sign.",
+    "prerequisites": [
+      "lin-ineq-two-step"
+    ],
+    "commonMistakes": [
+      "inequality-flip",
+      "sign-slip",
+      "distribute-negative"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "flip-not-needed",
+        "label": "Flipped the inequality when it didn’t need flipping"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "Engine probe: flipping when it is NOT needed (3x > −6 written as x < −2) is tagged inequality-flip, whose hint says “didn’t flip”; the proposed flip-not-needed fixes that. Multi-step inequalities like 2(x + 1) ≥ 5x − 7 should also carry lin-distribute and lin-vars-both-sides."
+  },
+  {
+    "id": "lin-ineq-create",
+    "name": "Write a one-variable linear inequality for a real-world situation",
+    "unit": "linear-equations",
+    "order": 11,
+    "standards": [
+      "AI-A.CED.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Turn words like “at least” or “no more than” into an inequality.",
+    "prerequisites": [
+      "lin-create-equation",
+      "found-inequality-graph"
+    ],
+    "commonMistakes": [
+      "inequality-endpoint"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "inequality-words",
+        "label": "Mixed up “at least” and “at most”"
+      },
+      {
+        "id": "rate-start-swap",
+        "label": "Mixed up the rate and the starting amount"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "lin-interpret-solution",
+    "name": "Interpret the solution of an equation or inequality in context",
+    "unit": "linear-equations",
+    "order": 12,
+    "standards": [
+      "AI-A.CED.3",
+      "AI-N.Q.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Decide which answers make sense in the story, like a whole number of tickets.",
+    "prerequisites": [
+      "lin-ineq-create",
+      "lin-ineq-two-step",
+      "num-accuracy"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "non-viable-answer",
+        "label": "Gave an answer that can’t happen in the story"
+      },
+      {
+        "id": "rounded-wrong-way",
+        "label": "Rounded the wrong way for the story"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Covers viable answers and rounding the right way for the story (x ≤ 7.5 tickets means at most 7; 7.5 buses means 8). Rounding to a stated place, like the nearest cent, is num-accuracy (AI-N.Q.3)."
+  },
+  {
+    "id": "lin-formula-rearrange",
+    "name": "Rewrite a formula or a two-variable equation to solve for a given variable",
+    "unit": "linear-equations",
+    "order": 13,
+    "standards": [
+      "AI-A.CED.4"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Move things around to get a different letter by itself, like solving d = rt for t or 2x + 3y = 12 for y.",
+    "prerequisites": [
+      "lin-two-step",
+      "found-fraction-mult-div"
+    ],
+    "commonMistakes": [
+      "divide-one-term",
+      "move-term-sign",
+      "inverse-operation",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "division-reversed",
+        "label": "Divided in the wrong order"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Merges the drafted linear-functions skill for rewriting standard form (2x + 3y = 12) as y = mx + b, since both are AI-A.CED.4 and use the same moves. Keep to linear rearranging (d = rt, P = 2l + 2w, A = ½bh, 2x + 3y = 12). Regents formulas that need a square root (V = πr²h for r) depend on quad-sqrt-solve. The engine rejects problems with more than one letter."
+  },
+  {
+    "id": "lin-literal-coef",
+    "name": "Solve a linear equation whose coefficients are letters",
+    "unit": "linear-equations",
+    "order": 14,
+    "standards": [
+      "AI-A.REI.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Solve for x even when other letters stand for numbers, like in ax + b = c.",
+    "prerequisites": [
+      "lin-formula-rearrange",
+      "lin-distribute",
+      "expr-factor-gcf"
+    ],
+    "commonMistakes": [
+      "divide-one-term",
+      "move-term-sign",
+      "distribute-partial",
+      "combine-unlike"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "variable-not-isolated",
+        "label": "Left the letter being solved for on both sides"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Includes the Regents style 4(ax + 3) − 3ax = 25 + 3a and cases where x must be factored out (ax + bx = c). Split off the factoring case if it is too big for one session."
+  },
+  {
+    "id": "lin-ineq-compound",
+    "name": "Solve a compound inequality (and / or)",
+    "unit": "linear-equations",
+    "order": 15,
+    "standards": [],
+    "codeCheck": false,
+    "studentDescription": "Solve two inequalities joined by “and” or “or”, like −5 < 2x + 1 ≤ 9.",
+    "prerequisites": [
+      "lin-ineq-flip"
+    ],
+    "commonMistakes": [
+      "inequality-flip",
+      "inequality-endpoint",
+      "divide-one-term"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "and-or-mixup",
+        "label": "Mixed up “and” and “or”"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "NOT IN NY ALGEBRA I: the NY notes on AI-A.REI.3 and AI-A.CED.1 say Algebra I tasks do not involve compound inequalities, so no standard is listed. Kept only because existing practice problem ineq-5 (−5 < 2x + 1 ≤ 9) is compound. Teacher: keep as optional enrichment, or drop this skill and ineq-5. Engine catches wrong steps, but most compound mistakes get no tag. A search of the whole NYSED P-12 document (grades 6-8, Algebra I, Algebra II, Plus) finds no standard covering compound inequalities; the only mentions are the two Algebra I notes that exclude them. Following the standards means removing this skill unless the teacher opts in. If it is dropped, practice problem ineq-5 has no skill tag and should be dropped or replaced too."
+  },
+  {
+    "id": "sys-graph-solve",
+    "name": "Solve a system of two linear equations by graphing",
+    "unit": "systems",
+    "order": 1,
+    "standards": [
+      "AI-A.REI.6a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Graph two lines and find the point where they cross.",
+    "prerequisites": [
+      "linf-point-on-line",
+      "linf-graph-slope-intercept"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "coordinates-swapped",
+        "label": "Swapped x and y when plotting or reading a point"
+      },
+      {
+        "id": "misread-graph",
+        "label": "Read the wrong point from the graph"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "sys-substitution",
+    "name": "Solve a system of linear equations by substitution",
+    "unit": "systems",
+    "order": 2,
+    "standards": [
+      "AI-A.REI.6a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Put one equation into the other so only one letter is left. Then solve and find the other letter.",
+    "prerequisites": [
+      "linf-point-on-line",
+      "lin-distribute",
+      "lin-vars-both-sides",
+      "lin-formula-rearrange"
+    ],
+    "commonMistakes": [
+      "distribute-partial",
+      "distribute-negative",
+      "move-term-sign",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "missing-second-value",
+        "label": "Found one variable but not the other"
+      },
+      {
+        "id": "substituted-same-equation",
+        "label": "Put the expression back into the equation it came from"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Engine can check only the one-variable equation left after substituting, and only if the app sets it up; the substitution step and the (x, y) answer are not checked."
+  },
+  {
+    "id": "sys-elimination",
+    "name": "Solve a system of linear equations by elimination",
+    "unit": "systems",
+    "order": 3,
+    "standards": [
+      "AI-A.REI.6a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Add or subtract the equations so one letter cancels out. Multiply an equation first if you need to.",
+    "prerequisites": [
+      "linf-point-on-line",
+      "lin-distribute",
+      "expr-add-sub-poly"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic",
+      "distribute-negative"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "multiplied-some-terms",
+        "label": "Multiplied only some terms of an equation"
+      },
+      {
+        "id": "missing-second-value",
+        "label": "Found one variable but not the other"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "“Add or subtract” and “multiply first” are merged into one skill, as in the outline; split if one 10–15 minute session is too short. NY removed the elimination proof (old A.REI.5), so there is no proof skill. A split skill for elimination after multiplying (sys-elim-multiply) was proposed but not added because Algebra I is at the 120 cap."
+  },
+  {
+    "id": "sys-number-of-solutions",
+    "name": "Determine whether a linear system has one, no, or infinitely many solutions",
+    "unit": "systems",
+    "order": 4,
+    "standards": [
+      "AI-A.REI.6a",
+      "NY-8.EE.8a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Tell if two lines cross once, never cross, or are the same line.",
+    "prerequisites": [
+      "sys-graph-solve",
+      "lin-special-cases"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "special-case-mixup",
+        "label": "Mixed up “no solution” and “infinitely many solutions”"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "The skill’s text matches NY-8.EE.8a; in Algebra I it sits under AI-A.REI.6a."
+  },
+  {
+    "id": "sys-create",
+    "name": "Write a system of linear equations for a real-world situation",
+    "unit": "systems",
+    "order": 5,
+    "standards": [
+      "AI-A.CED.2",
+      "AI-A.CED.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write two equations for a story with two unknown numbers, like how many adult and child tickets were sold.",
+    "prerequisites": [
+      "linf-model"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "setup-mixed-quantities",
+        "label": "Mixed up the two unknowns (like number of items and cost)"
+      },
+      {
+        "id": "setup-wrong-operation",
+        "label": "Used the wrong operation for the words"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Building the model only; solving is sys-substitution or sys-elimination. Systems of inequalities are sys-create-ineq."
+  },
+  {
+    "id": "sys-create-ineq",
+    "name": "Write a linear inequality or a system of linear inequalities in two variables for a real-world situation",
+    "unit": "systems",
+    "order": 6,
+    "standards": [
+      "AI-A.CED.2",
+      "AI-A.CED.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write an inequality with two letters for a limit in a story, like 3x + 5y ≤ 60 for spending at most $60. Add a second inequality if the story has a second limit.",
+    "prerequisites": [
+      "lin-ineq-create",
+      "sys-create"
+    ],
+    "commonMistakes": [
+      "inequality-endpoint"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "inequality-words",
+        "label": "Mixed up “at least” and “at most”"
+      },
+      {
+        "id": "setup-mixed-quantities",
+        "label": "Mixed up the two unknowns (like number of items and cost)"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Split from sys-create. Also the only home for a single two-variable inequality from context (AI-A.CED.2: “create … linear inequalities in two variables”). Building the model only; graphing is sys-ineq-graph and sys-ineq-system-graph."
+  },
+  {
+    "id": "sys-ineq-graph",
+    "name": "Graph a linear inequality in two variables",
+    "unit": "systems",
+    "order": 7,
+    "standards": [
+      "AI-A.REI.12"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Graph an inequality like y > 2x + 1. Use a dashed or solid line, then shade one side.",
+    "prerequisites": [
+      "linf-point-on-line",
+      "lin-ineq-flip",
+      "linf-graph-slope-intercept"
+    ],
+    "commonMistakes": [
+      "inequality-endpoint",
+      "inequality-flip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "shaded-wrong-side",
+        "label": "Shaded the wrong side"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Solving for y can need a flip (−2y > 4x − 6), so lin-ineq-flip is a prerequisite."
+  },
+  {
+    "id": "sys-ineq-system-graph",
+    "name": "Graph a system of linear inequalities and identify its solution region",
+    "unit": "systems",
+    "order": 8,
+    "standards": [
+      "AI-A.REI.12"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Graph two inequalities and find where their shading overlaps.",
+    "prerequisites": [
+      "sys-ineq-graph"
+    ],
+    "commonMistakes": [
+      "inequality-endpoint"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "shaded-union",
+        "label": "Shaded where only one inequality is true, not both"
+      },
+      {
+        "id": "shaded-wrong-side",
+        "label": "Shaded the wrong side"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "sys-intersect-solve",
+    "name": "Solve f(x) = g(x) using the intersection of two graphs or a table",
+    "unit": "systems",
+    "order": 9,
+    "standards": [
+      "AI-A.REI.11",
+      "AI-A.REI.7a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find where two graphs meet, or where a table shows the same output for both. The x-value there solves f(x) = g(x).",
+    "prerequisites": [
+      "sys-graph-solve",
+      "func-evaluate"
+    ],
+    "commonMistakes": [
+      "lost-solution"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "input-output-swap",
+        "label": "Mixed up the input (x) and the output (y or f(x))"
+      },
+      {
+        "id": "misread-graph",
+        "label": "Read the wrong point from the graph"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Merges duplicate drafts from the systems and functions units. AI-A.REI.11 covers linear, polynomial, absolute value and exponential functions (NY note); this skill also covers the graphical half of AI-A.REI.7a (a line and a parabola). Solving a linear system by graphing is sys-graph-solve; exponential cases in context are exp-solve-table-graph. The engine has no graph or table input."
+  },
+  {
+    "id": "sys-linquad-solve",
+    "name": "Solve a linear-quadratic system algebraically",
+    "unit": "systems",
+    "order": 10,
+    "standards": [
+      "AI-A.REI.7a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find where a line meets a parabola by setting the two equations equal and solving.",
+    "prerequisites": [
+      "sys-substitution",
+      "quad-factor-rearrange"
+    ],
+    "commonMistakes": [
+      "move-term-sign",
+      "factoring",
+      "zero-product",
+      "lost-solution"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "missing-second-value",
+        "label": "Found one variable but not the other"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Algebraic half of AI-A.REI.7a (parabolas only, rational solutions). The engine can check the one-variable quadratic left after substituting (like x² = x + 2) only if the app sets it up."
+  },
+  {
+    "id": "func-is-function",
+    "name": "Decide whether a relation is a function",
+    "unit": "functions",
+    "order": 1,
+    "standards": [
+      "AI-F.IF.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Check that each input has only one output. Use a table, a list of points, or the vertical line test on a graph.",
+    "prerequisites": [
+      "found-plot-points"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "function-test-reversed",
+        "label": "Checked for repeated outputs instead of repeated inputs"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "func-evaluate",
+    "name": "Evaluate a function at a given input from a rule, table, or graph",
+    "unit": "functions",
+    "order": 2,
+    "standards": [
+      "AI-F.IF.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the output for one input. For f(x) = 2x + 1, f(3) means put 3 in for x.",
+    "prerequisites": [
+      "func-is-function",
+      "found-evaluate-expression"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "negative-square",
+        "label": "Mixed up (-3)^2 and -3^2"
+      },
+      {
+        "id": "notation-as-multiply",
+        "label": "Read f(3) as f times 3"
+      },
+      {
+        "id": "input-output-swap",
+        "label": "Mixed up the input (x) and the output (y or f(x))"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "One skill covers a rule, a table, and a graph; split it if students can do one form but not the others. Engine: only the rule form, and only if the app substitutes and wraps the work as 'Solve y = 3(-2)^2 - 2'; wrong substitutions get no tag, and f(3) itself is misread as f times 3. The reverse direction, finding the input that gives an output (solve f(x) = 5 from a table or graph), has no skill; a func-solve-for-input skill was proposed but not added because Algebra I is at the 120 cap."
+  },
+  {
+    "id": "func-interpret-notation",
+    "name": "Interpret a function notation statement in context",
+    "unit": "functions",
+    "order": 3,
+    "standards": [
+      "AI-F.IF.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Say what a statement like h(2) = 30 means in a story. Use the words and units.",
+    "prerequisites": [
+      "func-evaluate"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "input-output-swap",
+        "label": "Mixed up the input (x) and the output (y or f(x))"
+      },
+      {
+        "id": "missing-units",
+        "label": "Left out the units or what the numbers mean"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "func-domain-range",
+    "name": "State the domain and range from points, a table, or a graph",
+    "unit": "functions",
+    "order": 4,
+    "standards": [
+      "AI-F.IF.1",
+      "AI-F.IF.5"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find all the x-values (domain) and all the y-values (range) a function uses. Watch open and closed dots.",
+    "prerequisites": [
+      "func-is-function",
+      "found-inequality-graph"
+    ],
+    "commonMistakes": [
+      "inequality-endpoint"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "input-output-swap",
+        "label": "Mixed up the input (x) and the output (y or f(x))"
+      },
+      {
+        "id": "range-from-endpoints",
+        "label": "Used only the end points instead of the lowest and highest points"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "NY allows inequalities, set-builder notation, interval notation, or words. Pick which forms the app should accept."
+  },
+  {
+    "id": "func-domain-context",
+    "name": "Choose an appropriate domain for a function in context",
+    "unit": "functions",
+    "order": 5,
+    "standards": [
+      "AI-F.IF.5"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Pick the inputs that make sense in a story, like whole numbers of tickets or times that are not negative.",
+    "prerequisites": [
+      "func-domain-range",
+      "func-interpret-notation"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "non-viable-answer",
+        "label": "Gave an answer that can’t happen in the story"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "func-intercepts-sign",
+    "name": "Identify intercepts and where a function is positive or negative",
+    "unit": "functions",
+    "order": 6,
+    "standards": [
+      "AI-F.IF.4"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find where a graph crosses or touches each axis. Then find where the graph is above or below the x-axis.",
+    "prerequisites": [
+      "func-evaluate",
+      "func-domain-range"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "intercept-axis-swap",
+        "label": "Mixed up the x-intercept and the y-intercept"
+      },
+      {
+        "id": "sign-vs-direction",
+        "label": "Mixed up positive or negative with increasing or decreasing"
+      },
+      {
+        "id": "interval-uses-y",
+        "label": "Wrote an interval with y-values instead of x-values"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "func-increase-decrease",
+    "name": "Identify where a function increases or decreases and its maximum or minimum",
+    "unit": "functions",
+    "order": 7,
+    "standards": [
+      "AI-F.IF.4"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find where a graph goes up, goes down, or stays flat. Find its highest or lowest point.",
+    "prerequisites": [
+      "func-intercepts-sign"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "sign-vs-direction",
+        "label": "Mixed up positive or negative with increasing or decreasing"
+      },
+      {
+        "id": "interval-uses-y",
+        "label": "Wrote an interval with y-values instead of x-values"
+      },
+      {
+        "id": "input-output-swap",
+        "label": "Mixed up the input (x) and the output (y or f(x))"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Sketching or choosing a graph from a story (AI-F.IF.4 part ii) is func-graph-story."
+  },
+  {
+    "id": "func-graph-story",
+    "name": "Sketch or choose a graph that matches a description of a situation",
+    "unit": "functions",
+    "order": 8,
+    "standards": [
+      "AI-F.IF.4"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Match a story to a graph, like a walk where you speed up, stop, then head home. A flat part means the amount is not changing.",
+    "prerequisites": [
+      "func-increase-decrease"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "graph-as-picture",
+        "label": "Drew a picture of the path instead of how the amount changes"
+      },
+      {
+        "id": "sign-vs-direction",
+        "label": "Mixed up positive or negative with increasing or decreasing"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Split from func-increase-decrease. Covers AI-F.IF.4 part ii (sketch graphs showing key features given a verbal description). Usually multiple choice (“which graph shows…”) or a quick sketch. The engine has no graph input."
+  },
+  {
+    "id": "func-avg-rate",
+    "name": "Calculate and interpret average rate of change over an interval",
+    "unit": "functions",
+    "order": 9,
+    "standards": [
+      "AI-F.IF.6"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find how fast a function changes between two inputs. Divide the change in output by the change in input.",
+    "prerequisites": [
+      "func-evaluate",
+      "linf-slope-points"
+    ],
+    "commonMistakes": [
+      "arithmetic",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "slope-flipped",
+        "label": "Put the change in x over the change in y"
+      },
+      {
+        "id": "slope-order-mismatch",
+        "label": "Subtracted the points in a different order on top and bottom"
+      },
+      {
+        "id": "missing-units",
+        "label": "Left out the units or what the numbers mean"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: only the arithmetic, if the app substitutes the values and wraps it as 'Solve m = (16 - 1)/(4 - 1)'; a flipped fraction is marked wrong with no tag. Unit order: functions and linear-functions depend on each other, so teach functions 1–8, then linear-functions 1–9, then functions 9–16."
+  },
+  {
+    "id": "func-compare",
+    "name": "Compare properties of two functions shown in different ways",
+    "unit": "functions",
+    "order": 10,
+    "standards": [
+      "AI-F.IF.9"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Compare two functions shown different ways, like a table and a graph. Decide which starts higher or grows faster.",
+    "prerequisites": [
+      "func-avg-rate",
+      "func-increase-decrease"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "compare-wrong-feature",
+        "label": "Compared a different feature than the one asked about"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "func-graph-abs-sqrt",
+    "name": "Graph absolute value and square root functions and show key features",
+    "unit": "functions",
+    "order": 11,
+    "standards": [
+      "AI-F.IF.7b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Graph y = |x| and y = √x from a table. Mark the corner of the V or the point where the curve starts.",
+    "prerequisites": [
+      "func-increase-decrease",
+      "found-perfect-square-roots"
+    ],
+    "commonMistakes": [
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "sqrt-negative-input",
+        "label": "Used inputs that put a negative number under the square root"
+      },
+      {
+        "id": "horizontal-shift-direction",
+        "label": "Used the wrong sign for a left-right shift or for h"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill. A found-absolute-value skill was proposed; adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes Algebra I past 120. Teacher to decide."
+  },
+  {
+    "id": "func-piecewise",
+    "name": "Evaluate a piecewise function, including a step function",
+    "unit": "functions",
+    "order": 12,
+    "standards": [
+      "AI-F.IF.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Pick the rule whose condition fits the input, then use it, like the top rule when x < 2. Check whether an end number is included.",
+    "prerequisites": [
+      "func-evaluate",
+      "found-inequality-graph"
+    ],
+    "commonMistakes": [
+      "inequality-endpoint",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "piecewise-wrong-piece",
+        "label": "Used the wrong piece for the input"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Graphing is func-piecewise-graph. Engine: the chosen rule’s arithmetic can be checked through a wrapper like ‘Solve y = 3(4) - 1’ (probe: complete); picking the right piece cannot, and f(4) itself is misread as f times 4."
+  },
+  {
+    "id": "func-piecewise-graph",
+    "name": "Graph a piecewise function, including a step function",
+    "unit": "functions",
+    "order": 13,
+    "standards": [
+      "AI-F.IF.7b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Draw each piece only over its own inputs. Use an open dot where an end point is left out and a closed dot where it is included.",
+    "prerequisites": [
+      "func-piecewise",
+      "linf-graph-slope-intercept",
+      "func-domain-range"
+    ],
+    "commonMistakes": [
+      "inequality-endpoint"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "piece-past-boundary",
+        "label": "Drew a piece past the end of its own interval"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Split from func-piecewise. Step functions are included; split them out if wanted. The engine has no graph input. Unit order: functions and linear-functions depend on each other, so teach functions 1–8, then linear-functions 1–9, then functions 9–16."
+  },
+  {
+    "id": "func-transform-vertical",
+    "name": "Describe the effect of f(x) + k on a graph and find k",
+    "unit": "functions",
+    "order": 14,
+    "standards": [
+      "AI-F.BF.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Adding a number to a function moves its graph up or down, like f(x) + 3 moves it up 3. You can also find k by comparing two graphs.",
+    "prerequisites": [
+      "func-graph-abs-sqrt"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "shift-axis-swap",
+        "label": "Moved the graph along the wrong axis"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Covers AI-F.BF.3a parts i–iii for f(x) + k (identify the effect, find k from graphs, write the new function, like g(x) = f(x) − 3). k·f(x) is func-transform-stretch."
+  },
+  {
+    "id": "func-transform-horizontal",
+    "name": "Describe the effect of f(x + k) on a graph",
+    "unit": "functions",
+    "order": 15,
+    "standards": [
+      "AI-F.BF.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "f(x + k) slides a graph left or right. f(x + 2) moves it left 2, not right.",
+    "prerequisites": [
+      "func-transform-vertical"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "horizontal-shift-direction",
+        "label": "Used the wrong sign for a left-right shift or for h"
+      },
+      {
+        "id": "shift-axis-swap",
+        "label": "Moved the graph along the wrong axis"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Includes AI-F.BF.3a parts ii and iii: find k from two graphs and write the new function, like g(x) = f(x + 2)."
+  },
+  {
+    "id": "func-transform-stretch",
+    "name": "Describe the effect of k·f(x) on a graph",
+    "unit": "functions",
+    "order": 16,
+    "standards": [
+      "AI-F.BF.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Multiplying a function by a number stretches or squashes its graph. A negative number, like in −f(x), also flips it over the x-axis.",
+    "prerequisites": [
+      "func-transform-vertical"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "stretch-as-shift",
+        "label": "Treated multiplying by k as a shift"
+      },
+      {
+        "id": "reflection-missed",
+        "label": "Missed that a negative k flips the graph over the x-axis"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Split from func-transform-vertical. Includes AI-F.BF.3a parts ii and iii (find k from two graphs, write the new function). f(kx) is Algebra II (AII-F.BF.3b)."
+  },
+  {
+    "id": "linf-slope-graph",
+    "name": "Find the slope of a line from its graph",
+    "unit": "linear-functions",
+    "order": 1,
+    "standards": [
+      "AI-F.IF.6",
+      "AI-N.Q.1",
+      "NY-8.F.4",
+      "NY-8.EE.5"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the slope of a line on a graph by counting rise over run.",
+    "prerequisites": [
+      "found-plot-points",
+      "found-unit-rate"
+    ],
+    "commonMistakes": [
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "slope-flipped",
+        "label": "Put the change in x over the change in y"
+      },
+      {
+        "id": "graph-scale-ignored",
+        "label": "Counted grid boxes without using the axis scale"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Slope from a graph is grade 8 content (NY-8.F.4: rate of change read from a graph; NY-8.EE.5: the unit rate as the slope of a graph), kept as review because Regents items use it; its Algebra I tag is AI-F.IF.6. AI-N.Q.1 is tagged for reading the axis scale (part iii). The engine has no graph input."
+  },
+  {
+    "id": "linf-slope-points",
+    "name": "Find the slope (rate of change) from two points or a table",
+    "unit": "linear-functions",
+    "order": 2,
+    "standards": [
+      "AI-F.IF.6",
+      "AI-F.LE.1a",
+      "NY-8.F.4"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Divide the change in y by the change in x, like for (1, 2) and (3, 8). In a table, check that the rate stays the same, and watch for x-values that jump by more than 1.",
+    "prerequisites": [
+      "linf-slope-graph"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "slope-flipped",
+        "label": "Put the change in x over the change in y"
+      },
+      {
+        "id": "slope-order-mismatch",
+        "label": "Subtracted the points in a different order on top and bottom"
+      },
+      {
+        "id": "rate-ignores-x-step",
+        "label": "Used the change in y without dividing by the change in x"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Merges the drafted 'constant rate of change from a table' skill, since NY-8.F.4 treats two points and a table as one skill. AI-F.LE.1a (equal differences) is also tagged on exp-linear-or-exp-table, which compares linear with exponential. Engine: only the arithmetic, if the app wraps it as 'Solve m = (8 - 2)/(3 - 1)'; a flipped fraction is marked wrong with no tag, and whether a table’s rate is constant can’t be checked."
+  },
+  {
+    "id": "linf-graph-slope-intercept",
+    "name": "Graph a line from slope-intercept form",
+    "unit": "linear-functions",
+    "order": 3,
+    "standards": [
+      "AI-F.IF.7a",
+      "AI-A.REI.10"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Graph y = mx + b. Start at b on the y-axis, then use the slope to find more points.",
+    "prerequisites": [
+      "linf-slope-graph"
+    ],
+    "commonMistakes": [
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "intercept-axis-swap",
+        "label": "Mixed up the x-intercept and the y-intercept"
+      },
+      {
+        "id": "slope-flipped",
+        "label": "Put the change in x over the change in y"
+      },
+      {
+        "id": "slope-first-number",
+        "label": "Took the first number as the slope instead of the number with x"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "linf-horizontal-vertical",
+    "name": "Recognize zero and undefined slope and graph horizontal and vertical lines",
+    "unit": "linear-functions",
+    "order": 4,
+    "standards": [
+      "AI-F.IF.7a",
+      "AI-A.REI.10"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Tell zero slope from undefined slope. Graph lines like y = 3 and x = -2.",
+    "prerequisites": [
+      "linf-slope-points",
+      "linf-graph-slope-intercept",
+      "func-is-function"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "zero-undefined-swap",
+        "label": "Mixed up zero slope and undefined slope"
+      },
+      {
+        "id": "line-equation-axis-swap",
+        "label": "Wrote x = k for a horizontal line or y = k for a vertical line"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "No Algebra I standard names horizontal and vertical lines, so this is tagged to the graphing standards. A vertical line is not a function. AI-F.IF.7a covers only horizontal lines (y = k is a function); vertical lines (x = k) are covered only by AI-A.REI.10."
+  },
+  {
+    "id": "linf-point-on-line",
+    "name": "Check whether an ordered pair is a solution of an equation, an inequality, or a system",
+    "unit": "linear-functions",
+    "order": 5,
+    "standards": [
+      "AI-A.REI.10",
+      "AI-A.REI.12",
+      "AI-A.REI.6a",
+      "AI-A.CED.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Put the point’s x and y into each equation or inequality. If every one is true, the point is a solution.",
+    "prerequisites": [
+      "found-evaluate-expression",
+      "found-inequality-graph"
+    ],
+    "commonMistakes": [
+      "arithmetic",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "coordinates-swapped",
+        "label": "Swapped x and y when plotting or reading a point"
+      },
+      {
+        "id": "checked-one-equation",
+        "label": "Checked only one part of the system"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it. The engine rejects two-variable problems; a substitution can be checked only as arithmetic. coordinates-swapped and input-output-swap could become one mistake id map-wide; they are kept apart because one is about the order in a point and the other about function inputs and outputs."
+  },
+  {
+    "id": "linf-graph-intercepts",
+    "name": "Find the intercepts of a line and use them to graph it",
+    "unit": "linear-functions",
+    "order": 6,
+    "standards": [
+      "AI-F.IF.7a",
+      "AI-A.REI.10"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find where a line crosses each axis by putting in 0 for x, then 0 for y. Then graph the line.",
+    "prerequisites": [
+      "func-intercepts-sign",
+      "linf-point-on-line",
+      "found-one-step-equation"
+    ],
+    "commonMistakes": [
+      "arithmetic",
+      "inverse-operation"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "intercept-axis-swap",
+        "label": "Mixed up the x-intercept and the y-intercept"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: only the intercept arithmetic with 0 substituted, like 'Solve 2x + 3*0 = 12'; the graph can’t be checked."
+  },
+  {
+    "id": "linf-write-equation",
+    "name": "Write the equation of a line from its slope and a point, or from two points",
+    "unit": "linear-functions",
+    "order": 7,
+    "standards": [
+      "AI-A.REI.10",
+      "AI-F.LE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use the slope and one point to find b in y = mx + b. If you have two points from a list, a table or a graph, find the slope first.",
+    "prerequisites": [
+      "linf-point-on-line",
+      "linf-slope-points",
+      "found-distribute-negative",
+      "found-one-step-equation",
+      "linf-graph-slope-intercept"
+    ],
+    "commonMistakes": [
+      "move-term-sign",
+      "sign-slip",
+      "distribute-partial",
+      "distribute-negative",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "point-slope-sign",
+        "label": "Used the wrong sign for the point in y - y1 = m(x - x1)"
+      },
+      {
+        "id": "point-used-as-intercept",
+        "label": "Used a point's y-value as the y-intercept"
+      },
+      {
+        "id": "slope-flipped",
+        "label": "Put the change in x over the change in y"
+      },
+      {
+        "id": "slope-order-mismatch",
+        "label": "Subtracted the points in a different order on top and bottom"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Merges the drafted point-and-slope and two-point skills; the two-point case is linf-slope-points followed by this step. Point-slope form is not named in the NY standards; decide whether to teach it or only y = mx + b, and accept either form. Engine: a final y = mx + b can’t be checked; solving for b ('Solve 8 = 3(3) + b') can, if the app sets it up."
+  },
+  {
+    "id": "linf-interpret",
+    "name": "Interpret the slope and y-intercept of a linear function in context",
+    "unit": "linear-functions",
+    "order": 8,
+    "standards": [
+      "AI-F.LE.5"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Explain what the slope and the y-intercept mean in a story, like the cost per hour and the starting fee.",
+    "prerequisites": [
+      "linf-graph-slope-intercept",
+      "func-interpret-notation",
+      "expr-interpret-context"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "rate-start-swap",
+        "label": "Mixed up the rate and the starting amount"
+      },
+      {
+        "id": "missing-units",
+        "label": "Left out the units or what the numbers mean"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "stat-interpret-slope-intercept is the version for a line fitted to data (AI-S.ID.7)."
+  },
+  {
+    "id": "linf-model",
+    "name": "Write and use a linear function to model a situation",
+    "unit": "linear-functions",
+    "order": 9,
+    "standards": [
+      "AI-A.CED.2",
+      "AI-F.BF.1a",
+      "AI-F.LE.1b",
+      "AI-F.LE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write a linear function for a story with a starting amount and a steady rate. Then use it to answer a question.",
+    "prerequisites": [
+      "linf-interpret",
+      "linf-write-equation",
+      "lin-create-equation"
+    ],
+    "commonMistakes": [
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "rate-start-swap",
+        "label": "Mixed up the rate and the starting amount"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "exp-linear-or-exp-table",
+    "name": "Decide whether a table shows a linear or an exponential function",
+    "unit": "exponential",
+    "order": 1,
+    "standards": [
+      "AI-F.LE.1a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Check how the outputs change in a table. Adding the same amount each step means linear, and multiplying by the same number means exponential.",
+    "prerequisites": [
+      "linf-slope-points"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "difference-ratio-mixup",
+        "label": "Mixed up a common difference and a common ratio"
+      },
+      {
+        "id": "unequal-intervals",
+        "label": "Compared changes over input steps that are not equal"
+      },
+      {
+        "id": "curve-means-exponential",
+        "label": "Called any curve exponential"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "The linear half of AI-F.LE.1a is also tagged on linf-slope-points. This skill compares the two, including tables where neither pattern fits (like x²). Engine: the answer is a classification, which it cannot read. A single ratio can only be checked as arithmetic through a hidden 'Solve r = 18/6' problem."
+  },
+  {
+    "id": "exp-linear-or-exp-context",
+    "name": "Decide whether a situation is linear or exponential from its description",
+    "unit": "exponential",
+    "order": 2,
+    "standards": [
+      "AI-F.LE.1b",
+      "AI-F.LE.1c"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Read a story and decide how the amount changes. The same amount each time means linear, and the same percent each time means exponential.",
+    "prerequisites": [
+      "exp-linear-or-exp-table",
+      "found-percent-of"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "percent-vs-amount",
+        "label": "Mixed up changing by the same amount with changing by the same percent"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "AI-F.LE.1b is the linear side. It is tagged here because the skill is choosing between linear and exponential. The engine cannot read word problems or a \"linear / exponential\" answer."
+  },
+  {
+    "id": "exp-interpret-params",
+    "name": "Identify the starting amount, growth or decay factor, and percent rate in a(b)^x",
+    "unit": "exponential",
+    "order": 3,
+    "standards": [
+      "AI-F.LE.5",
+      "AI-F.LE.1c",
+      "AI-A.SSE.1b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "In 500(1.04)^t, 500 is the starting amount and 1.04 means it grows 4% each time. A factor less than 1, like 0.92, means it shrinks by 8% each time.",
+    "prerequisites": [
+      "exp-linear-or-exp-context",
+      "found-percent-change",
+      "expr-interpret-context"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "percent-decimal",
+        "label": "Wrote a percent as the wrong decimal (5% as 0.5)"
+      },
+      {
+        "id": "factor-read-as-rate",
+        "label": "Read the factor as the percent rate (0.92 as a 92% drop instead of 8%)"
+      },
+      {
+        "id": "rate-start-swap",
+        "label": "Mixed up the rate and the starting amount"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Turning a percent rate into a factor (a 6% increase means times 1.06) is taught in found-percent-change and used in exp-write-context. NY limits (AI-F.LE.5 note): real-world context, integer domains, and a(b)^x with a > 0, b > 0, b ≠ 1. Engine: only the rate arithmetic can be checked, through a hidden problem like ‘Solve r = 1 - 0.92’ (probe: r = 0.08 is complete; r = 0.92 is marked wrong with no tag). It cannot read interpretations or function notation."
+  },
+  {
+    "id": "exp-evaluate",
+    "name": "Evaluate an exponential function or model for a given input",
+    "unit": "exponential",
+    "order": 4,
+    "standards": [
+      "AI-F.IF.2",
+      "AI-N.Q.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Plug a number into an exponential formula to find the amount. Do the power first, then multiply by the number in front.",
+    "prerequisites": [
+      "func-evaluate",
+      "num-accuracy"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "coefficient-into-base",
+        "label": "Multiplied the number in front into the base, like 3·2^x = 6^x"
+      },
+      {
+        "id": "exponent-as-multiply",
+        "label": "Multiplied the base by the exponent (3^2 = 6)"
+      },
+      {
+        "id": "rounding-precision",
+        "label": "Rounded too early or to the wrong place"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "AI-N.Q.3 is tagged for rounding to a sensible place, since the Regents often asks for the nearest cent or whole number. The teacher may drop it. Engine: this works only if the app wraps the problem as \"Solve y = 800(0.9)^3\". Then each line is checked exactly (800(0.729), then 583.2, is complete). Answers rounded to the cent or whole number are marked wrong, because the tolerance is 1e-7. Writing 720^3 (the number in front multiplied into the base) gets no tag. Function notation like f(3) is misread as multiplication, so the app must not pass it to the engine."
+  },
+  {
+    "id": "exp-write-context",
+    "name": "Write an exponential function from a description",
+    "unit": "exponential",
+    "order": 5,
+    "standards": [
+      "AI-F.LE.2",
+      "AI-A.CED.2",
+      "AI-F.BF.1a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write a formula like a(b)^x from a story. Use the starting amount for a and the growth or decay factor for b.",
+    "prerequisites": [
+      "exp-interpret-params",
+      "func-evaluate"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "growth-factor-rate",
+        "label": "Used the rate instead of 1 plus or minus the rate"
+      },
+      {
+        "id": "growth-decay-swap",
+        "label": "Used 1 + r for a decrease or 1 − r for an increase"
+      },
+      {
+        "id": "percent-vs-amount",
+        "label": "Mixed up changing by the same amount with changing by the same percent"
+      },
+      {
+        "id": "rate-start-swap",
+        "label": "Mixed up the rate and the starting amount"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "NY note on AI-F.LE.2: simple contexts only, not multi-step. Keep the growth period equal to the time unit (\"grows 3% per year\", \"doubles each day\"). \"Doubles every 5 years\" would need 2^(t/5), but the AI-A.SSE.3c note says terms in an exponent have integer coefficients in Algebra I (rational exponents are Algebra II). The engine rejects two-variable equations and function notation."
+  },
+  {
+    "id": "exp-graph",
+    "name": "Graph an exponential function and identify its key features",
+    "unit": "exponential",
+    "order": 6,
+    "standards": [
+      "AI-F.IF.7a",
+      "AI-F.IF.4"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Make a table and draw the smooth curve of an exponential function. Find where it crosses the y-axis and whether it goes up or down.",
+    "prerequisites": [
+      "exp-evaluate",
+      "exp-interpret-params",
+      "func-increase-decrease"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "graph-touches-axis",
+        "label": "Drew an exponential graph that touches or crosses the x-axis"
+      },
+      {
+        "id": "intercept-axis-swap",
+        "label": "Mixed up the x-intercept and the y-intercept"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "NY Algebra I key features are intercepts, increasing/decreasing, positive/negative, max/min and symmetry. A horizontal asymptote is not on that list, so \"gets close to 0 but never reaches it\" is described informally. The teacher should confirm how much to say about it. The engine has no graph input."
+  },
+  {
+    "id": "exp-write-points",
+    "name": "Write an exponential function from a table, a graph, or two points",
+    "unit": "exponential",
+    "order": 7,
+    "standards": [
+      "AI-F.LE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find a formula like a(b)^x from a table, a graph, or two points. Divide an output by the one before it to find b, then find the starting value a.",
+    "prerequisites": [
+      "exp-write-context",
+      "exp-graph",
+      "found-one-step-equation",
+      "found-perfect-square-roots"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "division-reversed",
+        "label": "Divided in the wrong order"
+      },
+      {
+        "id": "start-not-at-zero",
+        "label": "Used a value not at x = 0 as the starting value"
+      },
+      {
+        "id": "difference-ratio-mixup",
+        "label": "Mixed up a common difference and a common ratio"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Reading the points from a graph is folded into this skill (AI-F.LE.2 parts i and iii). Split it into two skills if teachers want. The engine cannot read the final y = a(b)^x. Sub-steps can be checked only if the app sets them up: \"Solve 6b = 18\" works, and \"Solve 2r^3 = 54\" gives r = 3. For points two steps apart, \"Solve 3b^2 = 48\" expects b = ±4 and marks b = 4 as lost-solution, even though b must be positive here. Do not send that sub-step to the engine as is."
+  },
+  {
+    "id": "exp-solve-table-graph",
+    "name": "Solve an exponential equation in context using a table or graph",
+    "unit": "exponential",
+    "order": 8,
+    "standards": [
+      "AI-A.REI.11",
+      "AI-A.CED.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use a table or graph to find when an exponential amount reaches a goal. Look for the input where the output first gets there.",
+    "prerequisites": [
+      "exp-graph",
+      "exp-write-context",
+      "sys-intersect-solve",
+      "lin-interpret-solution"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "input-output-swap",
+        "label": "Mixed up the input (x) and the output (y or f(x))"
+      },
+      {
+        "id": "rounded-wrong-way",
+        "label": "Rounded the wrong way for the story"
+      },
+      {
+        "id": "coefficient-into-base",
+        "label": "Multiplied the number in front into the base, like 3·2^x = 6^x"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Includes writing the one-variable equation (AI-A.CED.1), like 2400(1.03)^t = 3000. No Algebra I standard names solving exponential equations algebraically, but the NYSED Algebra I Overview says students apply the properties of exponents to the creation and solution of simple exponential equations. A common-base skill (exp-solve-common-base, like 2^x = 32) was proposed but not added because Algebra I is at the 120-skill cap; teacher to decide. Engine: only equations with an exact solution work (‘Solve 100(2)^x = 3200’, x = 5). The usual table answer, the first whole input that reaches the goal (t = 8 for 2400(1.03)^t = 3000), is marked wrong, and so is a rounded answer (t = 7.55). The inequality form ‘Solve 2400(1.03)^t >= 3000’ marks t >= 8 wrong too. Solutions beyond |x| = 60 are reported as ‘no solution’."
+  },
+  {
+    "id": "exp-compare-growth",
+    "name": "Show that exponential growth eventually exceeds linear and quadratic growth",
+    "unit": "exponential",
+    "order": 9,
+    "standards": [
+      "AI-F.LE.3",
+      "AI-F.IF.9"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Compare an exponential function with a linear or quadratic one using a table or graph. You will see the exponential one ends up bigger, even if it starts smaller.",
+    "prerequisites": [
+      "exp-graph",
+      "func-compare"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "early-values-only",
+        "label": "Decided which grows faster from only the first few values"
+      },
+      {
+        "id": "curve-means-exponential",
+        "label": "Called any curve exponential"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Comparing average rates of change of an exponential over two intervals (AI-F.IF.6) is in func-avg-rate. Fold it in here if teachers want an exponential-specific version. The engine cannot read comparison answers. If the app uses \"Solve 3(2)^x = 2x + 40\" to find the crossing point, the engine returns x = -20 or x = 4 (x ≈ −20 is a real solution, but it is outside the context’s domain). So a correct in-context answer of x = 4 is tagged lost-solution."
+  },
+  {
+    "id": "seq-identify-type",
+    "name": "Read subscript notation and identify an arithmetic or geometric sequence",
+    "unit": "sequences",
+    "order": 1,
+    "standards": [
+      "AI-F.IF.3",
+      "AI-F.LE.1a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "a_n means the term in spot n, so a_4 is the 4th term. Decide if a list adds the same number each time (arithmetic) or multiplies by the same number (geometric), and find that number.",
+    "prerequisites": [
+      "func-evaluate",
+      "func-domain-range",
+      "found-fraction-mult-div"
+    ],
+    "commonMistakes": [
+      "arithmetic",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "difference-ratio-mixup",
+        "label": "Mixed up a common difference and a common ratio"
+      },
+      {
+        "id": "division-reversed",
+        "label": "Divided in the wrong order"
+      },
+      {
+        "id": "input-output-swap",
+        "label": "Mixed up the input (x) and the output (y or f(x))"
+      },
+      {
+        "id": "zero-start-index",
+        "label": "Started counting terms at 0 instead of 1"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Merges the drafted skill on subscript notation and sequences as functions (AI-F.IF.3). NY note on AI-F.IF.3: arithmetic and geometric sequences are written explicitly and only in subscript notation, with a domain of positive integers. Same idea as exp-linear-or-exp-table (equal differences vs. equal factors), on a list instead of a table; left unlinked so the units can be taught in either order. Includes the answer 'neither'. The engine can’t read subscripts or the classification; d or r alone could be checked as arithmetic through a hidden 'Solve d = 11 - 7' problem."
+  },
+  {
+    "id": "seq-arith-term",
+    "name": "Find a term of an arithmetic sequence from its explicit formula",
+    "unit": "sequences",
+    "order": 2,
+    "standards": [
+      "AI-F.IF.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use a_n = a_1 + (n − 1)d to find any term of an arithmetic sequence. Remember to use n − 1, not n.",
+    "prerequisites": [
+      "seq-identify-type"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "n-not-n-minus-1",
+        "label": "Used n instead of n − 1 in the formula"
+      },
+      {
+        "id": "order-of-operations",
+        "label": "Did the operations in the wrong order (8 - 2 × 3 = 18)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: subscripts are unreadable, so the app must wrap the work as \"Solve a = 5 + (12 - 1)(3)\". Then every line is checked exactly (5 + 33, then 38, is complete). Using n instead of n − 1 (41) and adding before multiplying (88) are marked wrong with no tag."
+  },
+  {
+    "id": "seq-arith-write",
+    "name": "Write an explicit formula for an arithmetic sequence",
+    "unit": "sequences",
+    "order": 3,
+    "standards": [
+      "AI-F.BF.1a",
+      "AI-F.IF.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write a formula for an arithmetic sequence from a list or a story. Use the first term and the common difference.",
+    "prerequisites": [
+      "seq-arith-term",
+      "found-distribute-negative",
+      "found-combine-like-terms"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "distribute-partial"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "n-not-n-minus-1",
+        "label": "Used n instead of n − 1 in the formula"
+      },
+      {
+        "id": "difference-ratio-mixup",
+        "label": "Mixed up a common difference and a common ratio"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Covers both a_n = a_1 + (n − 1)d and the simplified form dn + c. The engine cannot read \"a_n =\" or check whether a_1 and d were chosen correctly. Only the simplifying step can be checked, as \"Simplify 7 + (n - 1)(4)\": 4n + 3 is complete, 4n + 7 is marked wrong with no tag, and 7 + 4n - 1 is tagged distribute-partial. Recursive formulas (a drafted seq-recursive skill) were removed because NY puts recursive sequences in Algebra II (AII-F.BF.2, AII-F.IF.3); the outline asked for them and older Common Core Regents exams used them. Teacher: add back as enrichment if wanted."
+  },
+  {
+    "id": "seq-arith-find-n",
+    "name": "Find the term number of a given value in an arithmetic sequence",
+    "unit": "sequences",
+    "order": 4,
+    "standards": [
+      "AI-F.IF.3",
+      "AI-A.REI.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find which term in a list has a certain value. Set the formula equal to that value and solve for n.",
+    "prerequisites": [
+      "seq-arith-term",
+      "lin-distribute"
+    ],
+    "commonMistakes": [
+      "move-term-sign",
+      "distribute-partial",
+      "divide-one-term",
+      "inverse-operation"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "term-not-whole",
+        "label": "Did not check that the term number is a positive whole number"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: once the app sets up the equation, like \"Solve 38 = 5 + 3(n - 1)\", every step is checked with the usual linear-equation tags. It cannot check the setup from a_n notation. It also does not know that n must be a positive whole number, so it cannot judge \"Is 40 a term?\" (n is not a whole number). term-not-whole could share the non-viable-answer id; it is kept separate because it is a domain check on a term number, not a story answer."
+  },
+  {
+    "id": "seq-geom-term",
+    "name": "Find a term of a geometric sequence from its explicit formula",
+    "unit": "sequences",
+    "order": 5,
+    "standards": [
+      "AI-F.IF.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use a_n = a_1 · r^(n − 1) to find a term of a geometric sequence. Do the power before you multiply.",
+    "prerequisites": [
+      "seq-identify-type"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "coefficient-into-base",
+        "label": "Multiplied the number in front into the base, like 3·2^x = 6^x"
+      },
+      {
+        "id": "n-not-n-minus-1",
+        "label": "Used n instead of n − 1 in the formula"
+      },
+      {
+        "id": "exponent-as-multiply",
+        "label": "Multiplied the base by the exponent (3^2 = 6)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "The NY note on AI-F.IF.3 names a_n = a·r^(n−1). This is the same arithmetic as exp-evaluate on whole-number inputs. Left unlinked so the units can be taught in either order. Engine: wrapper only (\"Solve a = 4(3)^(6 - 1)\": 4(243), then 972, is complete). 12^5 (the number in front multiplied into the base) is marked wrong with no tag. Rounded decimal terms would also be marked wrong."
+  },
+  {
+    "id": "seq-geom-write",
+    "name": "Write an explicit formula for a geometric sequence",
+    "unit": "sequences",
+    "order": 6,
+    "standards": [
+      "AI-F.BF.1a",
+      "AI-F.IF.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write a formula for a geometric sequence from a list or a story. Use the first term and the common ratio.",
+    "prerequisites": [
+      "seq-geom-term"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "division-reversed",
+        "label": "Divided in the wrong order"
+      },
+      {
+        "id": "n-not-n-minus-1",
+        "label": "Used n instead of n − 1 in the formula"
+      },
+      {
+        "id": "difference-ratio-mixup",
+        "label": "Mixed up a common difference and a common ratio"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Overlaps with exp-write-points, since a geometric sequence is an exponential function on the whole numbers. Kept separate because the notation (a_1, r, n − 1) is different. The engine cannot read a_n notation and never counts an exponential expression as a finished answer."
+  },
+  {
+    "id": "quad-zero-product",
+    "name": "Solve a factored quadratic equation using the zero product property",
+    "unit": "quadratics",
+    "order": 1,
+    "standards": [
+      "AI-A.REI.4b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "If two factors multiply to 0, at least one of them is 0. Set each factor equal to 0 and solve, like in (x − 3)(2x + 5) = 0.",
+    "prerequisites": [
+      "lin-two-step"
+    ],
+    "commonMistakes": [
+      "zero-product",
+      "lost-solution",
+      "inverse-operation"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": "Includes factors with a number in front of x, like (2x − 1)(x + 3) = 0. The factored form is given, so no a ≠ 1 factoring is needed. quad-4’s planted mistake (x = 1 from 2x − 1 = 0) belongs to this skill; the engine tags it inverse-operation."
+  },
+  {
+    "id": "quad-factor-solve",
+    "name": "Solve x² + bx + c = 0 by factoring",
+    "unit": "quadratics",
+    "order": 2,
+    "standards": [
+      "AI-A.REI.4b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Factor the left side, then set each factor equal to 0, like in x² + 3x − 10 = 0.",
+    "prerequisites": [
+      "quad-zero-product",
+      "expr-factor-trinomial"
+    ],
+    "commonMistakes": [
+      "factoring",
+      "zero-product",
+      "lost-solution",
+      "extra-solution"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": ""
+  },
+  {
+    "id": "quad-factor-rearrange",
+    "name": "Solve a quadratic by factoring after moving all terms to one side",
+    "unit": "quadratics",
+    "order": 3,
+    "standards": [
+      "AI-A.REI.4b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "First move every term to one side so the other side is 0. Then factor and solve, like in x² + 2x = 15 or x² = 6x.",
+    "prerequisites": [
+      "quad-factor-solve",
+      "expr-poly-standard-form",
+      "expr-factor-gcf"
+    ],
+    "commonMistakes": [
+      "move-term-sign",
+      "lost-solution",
+      "sign-slip",
+      "factoring"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "zero-product-nonzero",
+        "label": "Used the zero product rule on a product that isn’t 0"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": ""
+  },
+  {
+    "id": "quad-factor-gcf",
+    "name": "Solve a quadratic by factoring out a common factor first",
+    "unit": "quadratics",
+    "order": 4,
+    "standards": [
+      "AI-A.REI.4b",
+      "AI-A.SSE.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Take out the common factor first, then solve, like in 2x² − 8x − 10 = 0. A number factor like 2 is never 0, so it does not give an answer.",
+    "prerequisites": [
+      "quad-factor-solve",
+      "expr-factor-completely"
+    ],
+    "commonMistakes": [
+      "extra-solution",
+      "divide-one-term",
+      "lost-solution",
+      "factoring"
+    ],
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
+    "reviewNotes": "The NY note on AI-A.SSE.2 limits Algebra I factoring to a GCF, a difference of squares, and trinomials with a = 1. So in Algebra I, equations with a leading coefficient other than 1 that are solved by factoring belong here, where a GCF brings a down to 1. Trinomials with a ≠ 1 and no common factor are in quad-factor-a-not-1, which is Algebra II scope."
+  },
+  {
+    "id": "quad-factor-a-not-1",
+    "name": "Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor",
+    "unit": "quadratics",
+    "order": 5,
+    "standards": [
+      "AI-A.REI.4b",
+      "AII-A.SSE.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Factor into two binomials like (2x − 1)(x + 3) by trying factor pairs for the first and last terms. Then set each factor equal to 0, and watch the number in front of x.",
+    "prerequisites": [
+      "quad-factor-solve"
+    ],
+    "commonMistakes": [
+      "factoring",
+      "inverse-operation",
+      "zero-product",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "leading-coef-ignored",
+        "label": "Factored as if the number in front of x² were 1"
+      }
+    ],
+    "engineSupport": "checkable",
+    "reviewNotes": "Algebra II scope, kept as optional enrichment. AII-A.SSE.3a is checked word for word in the Algebra II section of the 2017 NYSED document. The AI-A.SSE.2 note limits Algebra I factoring to a GCF, a difference of squares and trinomials with a = 1, with no factoring by grouping; in Algebra I, an equation like 2x² + 5x − 3 = 0 is solved with the quadratic formula (quad-formula-rational). Kept because existing practice problem quad-4 (2x² + 5x − 3 = 0) needs a tag. This merges the drafted expressions skill for factoring such trinomials; split factoring from solving if you keep it. Teacher: keep as enrichment or remove. If kept, consider dropping AI-A.REI.4b from this skill so mastery here does not count toward an Algebra I standard. Removing the skill entirely was also proposed: quad-4’s planted mistake (x = 1 from 2x − 1 = 0) is now covered by quad-zero-product."
+  },
+  {
+    "id": "quad-zeros-factors",
+    "name": "Connect zeros, factors, and x-intercepts of a quadratic function",
+    "unit": "quadratics",
+    "order": 6,
+    "standards": [
+      "AI-A.APR.3",
+      "AI-A.REI.4b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "The zeros of a function are the x-values where its graph crosses or touches the x-axis. If f(x) = (x − 2)(x + 5), the zeros are 2 and −5.",
+    "prerequisites": [
+      "quad-factor-solve",
+      "func-intercepts-sign",
+      "expr-factor-dos"
+    ],
+    "commonMistakes": [
+      "zero-product",
+      "lost-solution"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "intercept-axis-swap",
+        "label": "Mixed up the x-intercept and the y-intercept"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "This skill also covers cubic functions with the factors given, like P(x) = (x − 2)(x² − 9), per the AI-A.APR.3 note. It also covers reading zeros from a graph (solving by graphing, part vi of AI-A.REI.4b). It builds on func-intercepts-sign in the functions unit. Engine: the equation form, like (x − 2)(x + 5) = 0, is fully checkable. But f(x) notation is silently read as multiplication, and reading a graph or writing factors from zeros can’t be checked. Includes double zeros, where the graph touches the x-axis without crossing it."
+  },
+  {
+    "id": "quad-sqrt-solve",
+    "name": "Solve x² = k by taking square roots (±)",
+    "unit": "quadratics",
+    "order": 7,
+    "standards": [
+      "AI-A.REI.4b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Get x² by itself, then take the square root of both sides. There are two answers, like x = 7 or x = −7 for x² = 49.",
+    "prerequisites": [
+      "num-simplify-sqrt",
+      "lin-two-step"
+    ],
+    "commonMistakes": [
+      "lost-solution",
+      "extra-solution",
+      "inverse-operation",
+      "divide-one-term"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "unsimplified-radical",
+        "label": "Left a square root that can still be simplified"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Includes ax² + c = 0 and recognizing no real solutions (x² = −9). Engine: fully checked when k is a perfect square (x = 7 alone is tagged lost-solution). When k is not a perfect square, an unsimplified answer like x = ±√20 counts as finished, so simplest radical form is not enforced. Rounded answers (±4.47) are marked wrong with no tag."
+  },
+  {
+    "id": "quad-sqrt-binomial",
+    "name": "Solve (x − p)² = q by taking square roots",
+    "unit": "quadratics",
+    "order": 8,
+    "standards": [
+      "AI-A.REI.4b",
+      "AI-A.REI.4a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Take the square root of both sides first, then undo the number inside, like in (x − 2)² = 9. You will get two answers.",
+    "prerequisites": [
+      "quad-sqrt-solve"
+    ],
+    "commonMistakes": [
+      "lost-solution",
+      "square-binomial",
+      "sign-slip",
+      "move-term-sign"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "forgot-square-root",
+        "label": "Didn’t take the square root of the other side"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: fully checked when q is a perfect square. When it is not, an unsimplified answer like x = 2 ± √12 counts as finished. Undoing the number inside with the wrong sign (x − 2 = ±3, then x = −2 ± 3) is reported as zero-product, whose hint is about solving factors; forgetting the square root on the other side gets no tag."
+  },
+  {
+    "id": "quad-complete-square",
+    "name": "Solve a quadratic equation by completing the square",
+    "unit": "quadratics",
+    "order": 9,
+    "standards": [
+      "AI-A.REI.4a",
+      "AI-A.REI.4b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Add the same number to both sides to make a perfect square, like turning x² + 6x = 7 into (x + 3)² = 16. Then take square roots.",
+    "prerequisites": [
+      "quad-sqrt-binomial",
+      "expr-factor-trinomial",
+      "expr-square-binomial"
+    ],
+    "commonMistakes": [
+      "lost-solution",
+      "sign-slip",
+      "arithmetic",
+      "square-binomial",
+      "move-term-sign"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "complete-square-unbalanced",
+        "label": "Didn’t keep both sides balanced when completing the square"
+      },
+      {
+        "id": "complete-square-wrong-number",
+        "label": "Used a number other than (b/2)² to complete the square"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "NY note on AI-A.REI.4a: a = 1 and b is even (after taking out any GCF), and q is an integer. The engine checks that each line is true but does not enforce the method. Adding a number that isn’t (b/2)² to both sides still counts as a valid step, and unsimplified radicals count as finished."
+  },
+  {
+    "id": "quad-formula-rational",
+    "name": "Identify a, b, and c and solve with the quadratic formula when the answers are rational",
+    "unit": "quadratics",
+    "order": 10,
+    "standards": [
+      "AI-A.REI.4b",
+      "AI-A.SSE.1a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Write the equation as ax² + bx + c = 0, find a, b, and c, and put them into the formula. Here the square root comes out to a whole number.",
+    "prerequisites": [
+      "expr-poly-standard-form",
+      "found-evaluate-expression",
+      "quad-sqrt-solve"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic",
+      "move-term-sign",
+      "divide-one-term"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "neg-b-dropped",
+        "label": "Used b instead of −b in the quadratic formula or in −b/(2a)"
+      },
+      {
+        "id": "discriminant-sign",
+        "label": "Made a sign error in b² − 4ac, like −4ac when a or c is negative"
+      },
+      {
+        "id": "negative-square",
+        "label": "Mixed up (-3)^2 and -3^2"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "I folded “identify a, b, and c” into this skill so it isn’t a skill on its own that’s too small. Split it out if the teacher wants it as a separate prerequisite for the discriminant and axis-of-symmetry skills. Engine: every line is checked, but stopping at x = (−5 ± √49)/4 counts as finished. Also, formula mistakes are untagged or mis-tagged (a −b sign error shows up as the zero-product hint). Choosing an efficient method among square roots, factoring, completing the square and the formula was drafted as its own skill and cut; treat it as mixed review across the solving skills (AI-A.REI.1a covers justifying the method)."
+  },
+  {
+    "id": "quad-formula-irrational",
+    "name": "Solve with the quadratic formula when the answers are irrational",
+    "unit": "quadratics",
+    "order": 11,
+    "standards": [
+      "AI-A.REI.4b",
+      "AI-N.RN.3a",
+      "AI-N.Q.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use the formula, then simplify the square root, like x = 3 ± √5. If the problem asks, round each answer to the nearest hundredth.",
+    "prerequisites": [
+      "quad-formula-rational",
+      "num-accuracy",
+      "num-simplify-sqrt"
+    ],
+    "commonMistakes": [
+      "divide-one-term",
+      "arithmetic",
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "unsimplified-radical",
+        "label": "Left a square root that can still be simplified"
+      },
+      {
+        "id": "rounding-precision",
+        "label": "Rounded too early or to the wrong place"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "The Regents asks for two answer forms: simplest radical form and “round to the nearest hundredth.” Engine: unsimplified radicals like x = (6 ± √20)/2 count as finished. Any rounded decimal (x = 5.24) is marked wrong even when it is correct, so rounded-answer items can’t be checked yet. Teacher: split rounding into its own skill if you want to track it separately."
+  },
+  {
+    "id": "quad-discriminant",
+    "name": "Use the discriminant to find the number of real solutions",
+    "unit": "quadratics",
+    "order": 12,
+    "standards": [
+      "AI-A.REI.4b"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find b² − 4ac to see how many real answers there are. Positive means 2, zero means 1, and negative means none.",
+    "prerequisites": [
+      "quad-formula-rational"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "discriminant-sign",
+        "label": "Made a sign error in b² − 4ac, like −4ac when a or c is negative"
+      },
+      {
+        "id": "negative-square",
+        "label": "Mixed up (-3)^2 and -3^2"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "The discriminant comes from the NY note on AI-A.REI.4b (“the discriminant is enough to recognize no real solutions”); it is not its own standard. The engine can check the b² − 4ac arithmetic only through a “Solve d = …” wrapper. It can’t check an answer like “2 real solutions.” The engineSupport rule for wrapper-only skills is not consistent across the map (compare func-avg-rate, partial); pick one rule before relying on these labels."
+  },
+  {
+    "id": "quad-axis-vertex",
+    "name": "Find the axis of symmetry and the vertex from standard form",
+    "unit": "quadratics",
+    "order": 13,
+    "standards": [
+      "AI-F.IF.8a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use x = −b/(2a) to find the axis of symmetry. Then put that x into the function to get the y-value of the vertex.",
+    "prerequisites": [
+      "expr-poly-standard-form",
+      "func-evaluate",
+      "found-fraction-mult-div"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "neg-b-dropped",
+        "label": "Used b instead of −b in the quadratic formula or in −b/(2a)"
+      },
+      {
+        "id": "negative-square",
+        "label": "Mixed up (-3)^2 and -3^2"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Engine: only through wrappers the app builds, ‘Solve x = -(-4)/(2*1)’ for the axis and ‘Solve y = (2)^2 - 4(2) + 7’ for the vertex y-value. Both are checked exactly. A −b slip is tagged sign-slip; a squaring slip in the y-value is tagged move-term-sign (misleading). The ordered pair (2, 3) can’t be read, and f(2) is misread as f times 2."
+  },
+  {
+    "id": "quad-vertex-form-read",
+    "name": "Read the vertex and whether it is a maximum or minimum from vertex form",
+    "unit": "quadratics",
+    "order": 14,
+    "standards": [
+      "AI-F.IF.8a",
+      "AI-F.BF.3a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "In y = a(x − h)² + k, the vertex is (h, k). If a is positive the vertex is a minimum, and if a is negative it is a maximum.",
+    "prerequisites": [
+      "func-transform-horizontal",
+      "func-transform-stretch"
+    ],
+    "commonMistakes": [
+      "sign-slip"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "horizontal-shift-direction",
+        "label": "Used the wrong sign for a left-right shift or for h"
+      },
+      {
+        "id": "parabola-direction",
+        "label": "Mixed up whether the parabola opens up or down (minimum vs. maximum)"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Overlaps with the functions unit’s transformation skills (AI-F.BF.3a: f(x) + k, k·f(x) and f(x + k)). Teacher: keep this as a quadratic-specific skill, or merge it into those. Uses the same horizontal-shift-direction mistake as the functions unit for the sign of h."
+  },
+  {
+    "id": "quad-vertex-form-convert",
+    "name": "Rewrite a quadratic function in vertex form by completing the square",
+    "unit": "quadratics",
+    "order": 15,
+    "standards": [
+      "AI-F.IF.8a",
+      "AI-A.REI.4a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Turn y = x² − 4x + 7 into y = (x − 2)² + 3 by completing the square. Then you can read the vertex, (2, 3).",
+    "prerequisites": [
+      "quad-complete-square",
+      "quad-vertex-form-read"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic",
+      "square-binomial"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "complete-square-unbalanced",
+        "label": "Didn’t keep both sides balanced when completing the square"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Engine: ‘Rewrite ... in vertex form’ is rejected. Posed as ‘Simplify x^2 - 4x + 7’, each line is checked for equivalence, but the finished check is inverted: the unchanged problem counts as complete, and the correct vertex form is marked ‘incomplete, multiply out parentheses’. verifyExample rejects a correct worked example as ‘unfinished’. The app must not use the engine’s finished verdict here. The AI-A.REI.4a limits (a = 1, even b after any GCF) are written for equations. Teacher: confirm whether a ≠ 1 (like h(t) = −16t² + 64t + 5) is expected here."
+  },
+  {
+    "id": "quad-graph-features",
+    "name": "Graph a quadratic function and label its key features",
+    "unit": "quadratics",
+    "order": 16,
+    "standards": [
+      "AI-F.IF.7a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Plot the vertex, the zeros, and the y-intercept, then draw a smooth U shape through them. Mark the axis of symmetry down the middle.",
+    "prerequisites": [
+      "quad-axis-vertex",
+      "quad-zeros-factors"
+    ],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "parabola-direction",
+        "label": "Mixed up whether the parabola opens up or down (minimum vs. maximum)"
+      },
+      {
+        "id": "intercept-axis-swap",
+        "label": "Mixed up the x-intercept and the y-intercept"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": ""
+  },
+  {
+    "id": "quad-interpret-context",
+    "name": "Interpret the vertex, zeros and y-intercept of a quadratic model in context",
+    "unit": "quadratics",
+    "order": 17,
+    "standards": [
+      "AI-F.IF.4",
+      "AI-F.IF.8a",
+      "AI-F.IF.5"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Explain what key points mean in a story, like how high a ball goes or when it lands. Give units, and skip answers that can’t happen, like a negative time.",
+    "prerequisites": [
+      "quad-axis-vertex",
+      "quad-zeros-factors",
+      "func-domain-context"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "non-viable-answer",
+        "label": "Gave an answer that can’t happen in the story"
+      },
+      {
+        "id": "intercept-axis-swap",
+        "label": "Mixed up the x-intercept and the y-intercept"
+      },
+      {
+        "id": "missing-units",
+        "label": "Left out the units or what the numbers mean"
+      },
+      {
+        "id": "input-output-swap",
+        "label": "Mixed up the input (x) and the output (y or f(x))"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Merges the drafted max/min-in-context and zeros/intercept-in-context skills; finding the vertex is quad-axis-vertex or quad-vertex-form-convert, and finding zeros is a solving skill. Split vertex from zeros if one session is too short. Intervals where a quadratic model is increasing, decreasing, positive or negative (AI-F.IF.4) are left to func-increase-decrease and func-intercepts-sign."
+  },
+  {
+    "id": "quad-create-equation",
+    "name": "Write a quadratic equation or function for a real-world situation",
+    "unit": "quadratics",
+    "order": 18,
+    "standards": [
+      "AI-A.CED.1",
+      "AI-A.CED.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Turn a story into a quadratic equation, like writing x(x + 3) = 40 for the area of a rectangle. You only need to set it up here.",
+    "prerequisites": [
+      "lin-create-equation"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "setup-wrong-operation",
+        "label": "Used the wrong operation for the words"
+      },
+      {
+        "id": "missing-grouping",
+        "label": "Left out needed parentheses"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "The NY note on AI-A.CED.1 says this standard is only about building the model. Solving the equation it leads to is tagged with the solving skills above. The engine can’t take word problems."
+  },
+  {
+    "id": "stat-dot-plot-histogram",
+    "name": "Make and read a dot plot or histogram",
+    "unit": "statistics",
+    "order": 1,
+    "standards": [
+      "AI-S.ID.1",
+      "AI-N.Q.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Show data on a number line with dots or bars, then read what the plot tells you, like how many scores are from 80 to 89.",
+    "prerequisites": [
+      "found-plot-points"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "freq-vs-value",
+        "label": "Mixed up a data value with how many times it appears"
+      },
+      {
+        "id": "histogram-bin-edge",
+        "label": "Put a value that sits on a bin edge in the wrong bin"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Builds on grade 6 (NY-6.SP.4 dot plots and histograms). Box plots are a separate skill (stat-box-plot) even though AI-S.ID.1 covers all three displays. AI-N.Q.1 is tagged for choosing and reading the scale of a data display (part iii). The engine has no list, plot, or table input."
+  },
+  {
+    "id": "stat-mean-median",
+    "name": "Find the mean and median of a data set",
+    "unit": "statistics",
+    "order": 2,
+    "standards": [
+      "AI-S.ID.2",
+      "NY-6.SP.5c"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the mean by adding the numbers and dividing by how many there are. Put the numbers in order to find the middle one, the median.",
+    "prerequisites": [
+      "found-order-of-operations",
+      "found-inequality-graph"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "median-unsorted",
+        "label": "Took the middle number without putting the data in order first"
+      },
+      {
+        "id": "mean-wrong-count",
+        "label": "Divided by the wrong number of values"
+      },
+      {
+        "id": "order-of-operations",
+        "label": "Did the operations in the wrong order (8 - 2 × 3 = 18)"
+      }
+    ],
+    "engineSupport": "partial",
+    "reviewNotes": "Grade 6 content (NY-6.SP.5c), kept here as Algebra I review because AI-S.ID.2 compares means and medians, and the foundations unit is full at 20 skills. Engine: the problem 'Find the mean of ...' is rejected. Mean arithmetic is checkable only if the app wraps it as 'Solve m = (70 + 85 + 90 + 75)/4' (probe: complete), which shows the setup. Only exact answers pass: 'm = 3.33' for 10/3 is marked wrong, with no tag. Writing 'm = 70 + 85 + 90 + 75/4' is caught as wrong but gets no tag. Median cannot be checked. Could split into 'mean' and 'median' if one session is too much."
+  },
+  {
+    "id": "stat-five-number-iqr",
+    "name": "Find the five-number summary and interquartile range",
+    "unit": "statistics",
+    "order": 3,
+    "standards": [
+      "AI-S.ID.2",
+      "NY-7.SP.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find the lowest value, the middle of the lower half (Q1), the median, the middle of the upper half (Q3), and the highest value. The IQR is Q3 − Q1.",
+    "prerequisites": [
+      "stat-mean-median"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "quartile-include-median",
+        "label": "Counted the median in both halves when finding Q1 and Q3"
+      },
+      {
+        "id": "iqr-vs-range",
+        "label": "Found the range instead of the IQR"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Teacher: confirm which quartile rule to teach. With an odd count, the TI-84 (common on the Regents) leaves the median out of both halves. Some textbooks include it, which gives different Q1 and Q3. IQR is first taught in grade 7 (NY-7.SP.1)."
+  },
+  {
+    "id": "stat-box-plot",
+    "name": "Make and read a box plot",
+    "unit": "statistics",
+    "order": 4,
+    "standards": [
+      "AI-S.ID.1",
+      "NY-7.SP.1"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Draw a box plot from the five-number summary, and read the min, Q1, median, Q3, and max from a box plot. Each part holds about one fourth of the data.",
+    "prerequisites": [
+      "stat-five-number-iqr",
+      "stat-dot-plot-histogram"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "box-section-size",
+        "label": "Thought a longer part of the box plot holds more of the data"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Box plots are introduced in grade 7 (NY-7.SP.1), so this is partly review. Includes reading percents from a box plot (for example, about 25% of the data is above Q3)."
+  },
+  {
+    "id": "stat-std-dev",
+    "name": "Find and interpret sample standard deviation with technology",
+    "unit": "statistics",
+    "order": 5,
+    "standards": [
+      "AI-S.ID.2"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use a calculator to find the standard deviation of a data set. A bigger standard deviation means the numbers are more spread out from the mean.",
+    "prerequisites": [
+      "stat-mean-median",
+      "num-accuracy"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "population-sd",
+        "label": "Used the population standard deviation instead of the sample one"
+      },
+      {
+        "id": "sd-as-size",
+        "label": "Read a bigger standard deviation as bigger values, not more spread"
+      },
+      {
+        "id": "rounding-precision",
+        "label": "Rounded too early or to the wrong place"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "NY note on AI-S.ID.2: treat the data as a sample of a larger population and use the sample standard deviation s = sqrt(sum((x - mean)^2)/(n - 1)). Students are not expected to compute it by hand; they read Sx from 1-Var Stats. Engine: even if the formula were wrapped as 'Solve s = sqrt(...)', any rounded answer is marked wrong (probe: 's = 2.55' for 2.5495... is wrong), so this is not-yet."
+  },
+  {
+    "id": "stat-shape-center",
+    "name": "Choose center and spread based on shape and outliers",
+    "unit": "statistics",
+    "order": 6,
+    "standards": [
+      "AI-S.ID.2",
+      "AI-S.ID.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Look at the shape of the data. If it is lopsided or has an outlier, use the median and IQR; if it is balanced, use the mean and standard deviation.",
+    "prerequisites": [
+      "stat-dot-plot-histogram",
+      "stat-five-number-iqr",
+      "stat-std-dev"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "skew-direction",
+        "label": "Named the skew by where the peak is instead of where the tail is"
+      },
+      {
+        "id": "mean-with-outlier",
+        "label": "Used the mean even though an outlier or skew pulls it away"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Three ideas are merged here to keep the unit small: naming the shape (symmetric, skewed left, skewed right), seeing that an outlier pulls the mean more than the median, and choosing mean/SD or median/IQR. Could split off 'Describe the shape of a distribution and how an outlier affects the mean and median' (proposed as stat-shape-outlier; not added because Algebra I is at the 120 cap). NY-7.SP.1 says 'determine if a data point is an outlier', but the 1.5 × IQR outlier test is not a separate skill. Teacher: decide whether to add it."
+  },
+  {
+    "id": "stat-compare-distributions",
+    "name": "Compare two data distributions in context",
+    "unit": "statistics",
+    "order": 7,
+    "standards": [
+      "AI-S.ID.2",
+      "AI-S.ID.3"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Compare two groups by their centers and spreads, like two classes' test scores. Then say what the difference means for the groups.",
+    "prerequisites": [
+      "stat-shape-center",
+      "stat-box-plot"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "mixed-measures",
+        "label": "Compared a mean from one group with a median from the other"
+      },
+      {
+        "id": "center-only",
+        "label": "Compared only the centers and left out the spread"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Data may be given as lists, dot plots, histograms, or side-by-side box plots. Answers are written sentences, which the engine cannot check."
+  },
+  {
+    "id": "stat-two-way-table",
+    "name": "Complete a two-way table and find joint and marginal relative frequencies",
+    "unit": "statistics",
+    "order": 8,
+    "standards": [
+      "AI-S.ID.5"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Fill in the missing numbers and totals in a two-way table. Then find what part of the whole group each box is, like 12 out of 50.",
+    "prerequisites": [
+      "found-percent-of"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "wrong-denominator",
+        "label": "Divided by the wrong total in a table"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "In NY, two-way tables moved from grade 8 (old 8.SP.4) into Algebra I, so students may not have seen them before. Could split 'complete the table' from 'joint and marginal relative frequencies'. Engine: one division can be checked if wrapped as 'Solve p = 12/40' (probe: 'p = 0.3' complete). But a percent ('p = 30') or a rounded decimal ('p = 0.39' for 7/18) is marked wrong, and the wrapper would give away which cells to use."
+  },
+  {
+    "id": "stat-conditional-association",
+    "name": "Find conditional relative frequencies and identify an association",
+    "unit": "statistics",
+    "order": 9,
+    "standards": [
+      "AI-S.ID.5"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Find a part out of just one row or column, like what part of the 9th graders chose pizza. Compare these parts to see if two things seem linked.",
+    "prerequisites": [
+      "stat-two-way-table"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "wrong-denominator",
+        "label": "Divided by the wrong total in a table"
+      },
+      {
+        "id": "association-from-counts",
+        "label": "Judged an association from raw counts instead of percents"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Covers the last sentence of AI-S.ID.5 ('Recognize possible associations and trends in the data'). Could split conditional frequencies from judging an association."
+  },
+  {
+    "id": "stat-scatter-association",
+    "name": "Make a scatter plot and describe the association",
+    "unit": "statistics",
+    "order": 10,
+    "standards": [
+      "AI-S.ID.6"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Plot pairs of data on a graph. Then say if the points trend up, trend down, or show no clear pattern, and if they look like a line or a curve.",
+    "prerequisites": [
+      "found-plot-points"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "association-sign",
+        "label": "Mixed up a positive and a negative association"
+      },
+      {
+        "id": "strength-from-steepness",
+        "label": "Judged correlation strength by steepness"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "Builds on NY-8.SP.1. Includes linear vs. nonlinear association. Deciding that data look exponential or quadratic is folded in here instead of getting its own skill. NY note on AI-S.ID.6: both values must come from the same subjects."
+  },
+  {
+    "id": "stat-regression-line",
+    "name": "Find a linear regression line with technology and use it to predict",
+    "unit": "statistics",
+    "order": 11,
+    "standards": [
+      "AI-S.ID.6a"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use a calculator to find the line that fits the data best, rounded as asked. Then plug in a value to make a prediction.",
+    "prerequisites": [
+      "stat-scatter-association",
+      "linf-graph-slope-intercept",
+      "func-evaluate",
+      "num-accuracy"
+    ],
+    "commonMistakes": [
+      "arithmetic"
+    ],
+    "proposedMistakes": [
+      {
+        "id": "regression-lists-swapped",
+        "label": "Put the x data and the y data in the wrong lists"
+      },
+      {
+        "id": "rounding-precision",
+        "label": "Rounded too early or to the wrong place"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "'Find the regression line' and 'use it to predict' are merged because Regents items pair them; could split. NY note: the Algebra I emphasis is on linear models with calculator regression. Exponential and quadratic regression are left out (mainly Algebra II). Teacher: decide whether to add an enrichment skill. Engine: the regression step cannot be checked. The prediction arithmetic can be checked only if wrapped as 'Solve y = 2.35(12) + 4.1' (probe: complete), and only for exact answers ('y = 32' is marked wrong). Residuals (a drafted stat-residuals skill) were removed because NY lists them only in the Plus standards ((+)-S.ID.6b); the outline asked for them and older Common Core Regents exams tested them. Teacher: add back as enrichment if wanted."
+  },
+  {
+    "id": "stat-interpret-slope-intercept",
+    "name": "Interpret the slope and intercept of a linear model in context",
+    "unit": "statistics",
+    "order": 12,
+    "standards": [
+      "AI-S.ID.7"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Tell what the slope and the starting value of a best-fit line mean in the real story, like 'each extra hour adds about 4 points'.",
+    "prerequisites": [
+      "stat-regression-line",
+      "linf-interpret"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "rate-start-swap",
+        "label": "Mixed up the rate and the starting amount"
+      },
+      {
+        "id": "missing-units",
+        "label": "Left out the units or what the numbers mean"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "linf-interpret (AI-F.LE.5) interprets a linear function given in context; this skill is the version for a line fitted to data (AI-S.ID.7) and builds on it. Also cover when an intercept makes no sense in context."
+  },
+  {
+    "id": "stat-correlation-r",
+    "name": "Find and interpret the correlation coefficient",
+    "unit": "statistics",
+    "order": 13,
+    "standards": [
+      "AI-S.ID.8"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Use a calculator to find r. The sign tells you if the trend goes up or down, and being close to 1 or -1 means a strong linear link.",
+    "prerequisites": [
+      "stat-regression-line"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "r-sign-strength",
+        "label": "Read a negative r as a weak correlation"
+      },
+      {
+        "id": "strength-from-steepness",
+        "label": "Judged correlation strength by steepness"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "On a TI-84, r shows only after DiagnosticOn (or Stat Diagnostics) is turned on; this is worth a teacher note. Includes matching r values to scatter plots."
+  },
+  {
+    "id": "stat-correlation-causation",
+    "name": "Distinguish correlation from causation",
+    "unit": "statistics",
+    "order": 14,
+    "standards": [
+      "AI-S.ID.9"
+    ],
+    "codeCheck": false,
+    "studentDescription": "Two things can go up together without one causing the other. Decide if a claim shows cause or just a link.",
+    "prerequisites": [
+      "stat-scatter-association"
+    ],
+    "commonMistakes": [],
+    "proposedMistakes": [
+      {
+        "id": "correlation-as-cause",
+        "label": "Said one thing causes the other just because they are linked"
+      }
+    ],
+    "engineSupport": "not-yet",
+    "reviewNotes": "On the Regents this often follows an r value or a two-way table. The only prerequisite is the scatter plot skill, so it can be taught early."
+  }
+]

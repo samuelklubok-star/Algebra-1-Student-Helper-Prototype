@@ -44,3 +44,17 @@ md += `\n## All other skills (${rest.length})\n\n`;
 md += rest.length ? HEAD + rest.map(row).join('') : 'None.\n';
 fs.writeFileSync(path.join(ROOT, 'docs', 'skill-map-review.md'), md);
 console.log(`wrote docs/skill-map-review.md (${flagged.length} flagged, ${rest.length} others)`);
+
+// Developer notes: how the engine handles each skill today, from data/skill-engine-notes.json ({ skillId: notes }).
+const notesFile = path.join(ROOT, 'data', 'skill-engine-notes.json');
+if (fs.existsSync(notesFile)) {
+  const notes = JSON.parse(fs.readFileSync(notesFile, 'utf8'));
+  const withNotes = sorted.filter((s) => notes[s.id]);
+  let dev = '# Skill map: engine notes\n\n';
+  dev += `Generated from \`data/skill-engine-notes.json\` by \`node scripts/skill-map-review.js\`. For developers, not for the teacher review.\n\n`;
+  dev += 'What `src/engine.js` does with each skill today, found by running the engine. Use these when building problems for a skill or deciding what to improve in the engine. `engineSupport` in `data/skills.json` is the short version: checkable (every step and the finished state), partial (some forms, the final answer only, or the finished state misjudged), or not-yet.\n\n';
+  dev += '| Unit | Skill | Engine support | Notes |\n| --- | --- | --- | --- |\n';
+  dev += withNotes.map((s) => `| ${unitName[s.unit]} | ${name(s)} | ${s.engineSupport} | ${esc(notes[s.id])} |\n`).join('');
+  fs.writeFileSync(path.join(ROOT, 'docs', 'skill-map-engine-notes.md'), dev);
+  console.log(`wrote docs/skill-map-engine-notes.md (${withNotes.length} skills)`);
+}
