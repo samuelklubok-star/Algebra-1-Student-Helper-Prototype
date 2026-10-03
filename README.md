@@ -46,6 +46,7 @@ typed lines ──────────────────────�
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
 | `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact) and `dist/standalone.html` (any web host). |
 | `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`) and Playwright browser tests (`e2e.js`). |
+| `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
 | `docs/starter-issues.md` | Ready-to-paste GitHub issues for the next features. |
 
@@ -54,7 +55,8 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 78 step cases, leak guard, example verifier, problem bank
+npm test             # math engine: 78 step cases, leak guard, example verifier, problem bank,
+                     #   plus the real-work comparison (test/real/REPORT.md)
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
 ```
 
@@ -68,7 +70,7 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 - Answer-leak guard: 13/13; example verifier: 5/5
 - Browser tests: 39/39, with and without a mock AI coach, at phone and desktop widths
 
-These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. The next step is a test set built from real, anonymized student work collected with a teacher.
+These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 
 ## Publish and share
 

@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "made_up": true,
+  "problem": "Solve 2(x + 3) = 14",
+  "lines": ["2x + 3 = 14", "2x = 11", "x = 5.5"],
+  "teacher": {
+    "first_wrong_line": 1,
+    "mistake": "distribute-partial",
+    "note": "The 2 only multiplied the x."
+  }
+}

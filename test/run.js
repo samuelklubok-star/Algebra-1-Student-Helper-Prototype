@@ -79,6 +79,7 @@ bankRows.forEach((x) => console.log((x.pass ? 'bank ' : 'FAIL bank ') + x.p.id.p
 const esc = (s) => String(s).replace(/\|/g, '\\|');
 let md = `# Math checker test report\n\nEngine version ${S.version}, run ${new Date().toISOString().slice(0, 10)}.\n\n`;
 md += '```\n' + summary + '\n```\n\n';
+md += 'Real student work: how often the engine agrees with a teacher\'s marking is in [real/REPORT.md](real/REPORT.md).\n\n';
 md += '## Step cases\n\n| ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |\n| --- | --- | --- | --- | --- | --- | --- |\n';
 for (const x of rows) {
   const exp = x.c.expect.firstWrong >= 0 ? `line ${x.c.expect.firstWrong + 1}` : (x.c.expect.firstUnreadable >= 0 ? `unreadable line ${x.c.expect.firstUnreadable + 1}` : 'none');

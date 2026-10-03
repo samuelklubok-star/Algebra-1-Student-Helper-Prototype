@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "made_up": true,
+  "problem": "Solve 2(x + 3) = 14",
+  "lines": ["2x + 6 = 14", "14 + 6 = 20", "2x = 8", "x = 4"],
+  "teacher": {
+    "first_wrong_line": 2,
+    "mistake": "inverse-operation",
+    "note": "Added 6 on the side instead of subtracting, then wrote the right next line anyway."
+  }
+}

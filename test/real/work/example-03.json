@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "made_up": true,
+  "problem": "Solve -5 < 2x + 1 ≤ 9",
+  "lines": ["-6 < 2x ≤ 8", "-6 < x ≤ 8"],
+  "teacher": {
+    "first_wrong_line": 2,
+    "mistake": "divide-one-term",
+    "note": "Divided the middle by 2 but not the two ends."
+  }
+}
