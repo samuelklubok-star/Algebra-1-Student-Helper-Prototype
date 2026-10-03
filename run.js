@@ -1,0 +1,97 @@
+/* Runs the engine test cases and writes test/REPORT.md. Usage: node test/run.js */
+const fs = require('fs');
+const path = require('path');
+const S = require('../src/engine.js');
+const { steps, leaks, examples } = require('./cases.js');
+
+const rows = [];
+let locationPass = 0, statePass = 0, tagChecks = 0, tagPass = 0, allPass = 0;
+
+for (const c of steps) {
+  const r = S.check(c.problem, c.lines);
+  if (!r.ok) {
+    rows.push({ c, pass: false, why: 'problem not read: ' + r.problem.message });
+    continue;
+  }
+  const e = c.expect;
+  const locOk = r.firstWrong === e.firstWrong && (e.firstUnreadable === undefined || r.firstUnreadable === e.firstUnreadable);
+  const stateOk = r.state === e.state;
+  let tagsOk = true, tags = [];
+  if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
+  if (e.tags) {
+    tagChecks++;
+    tagsOk = e.tags.every((t) => tags.includes(t));
+    if (tagsOk) tagPass++;
+  }
+  if (locOk) locationPass++;
+  if (stateOk) statePass++;
+  const pass = locOk && stateOk && tagsOk;
+  if (pass) allPass++;
+  rows.push({
+    c, r, pass, tags,
+    why: pass ? '' : [
+      !locOk ? `first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})` : '',
+      !stateOk ? `state ${r.state} (expected ${e.state})` : '',
+      !tagsOk ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : ''
+    ].filter(Boolean).join('; ')
+  });
+}
+
+// Problem bank: every problem reads, every sample has a planted mistake, every solution finishes cleanly
+const D = require('../src/problems.js');
+const bankRows = D.problems.map((p) => {
+  const a = S.check(p.text, p.sample);
+  const b = S.check(p.text, p.solution);
+  const tags = a.ok && a.firstWrong >= 0 ? (a.lines[a.firstWrong].diag || { tags: [] }).tags : [];
+  const pass = a.ok && b.ok && a.state === 'wrong' && b.state === 'complete';
+  return { p, pass, wrongLine: a.ok ? a.firstWrong + 1 : null, tags, mistake: D.pickMistake(a) || 'other', solState: b.ok ? b.state : 'unreadable' };
+});
+
+const leakRows = leaks.map((g) => {
+  const P = S.analyzeProblem(g.problem);
+  const found = !!S.leakCheck(g.text, P);
+  return { g, pass: found === g.leak, found };
+});
+const exRows = examples.map((v) => {
+  const res = S.verifyExample(v.problem, v.steps, S.analyzeProblem(v.student));
+  return { v, pass: res.ok === v.ok, res };
+});
+
+const n = steps.length;
+const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 100) + '%';
+const summary = [
+  `Step cases: ${n}`,
+  `  First wrong step found in the right place: ${locationPass}/${n} (${pct(locationPass, n)})`,
+  `  Finished / unfinished state correct: ${statePass}/${n} (${pct(statePass, n)})`,
+  `  Mistake type detected (where specified): ${tagPass}/${tagChecks} (${pct(tagPass, tagChecks)})`,
+  `  Cases fully passing: ${allPass}/${n} (${pct(allPass, n)})`,
+  `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}`,
+  `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
+  `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}`
+].join('\n');
+console.log(summary);
+rows.filter((x) => !x.pass).forEach((x) => console.log('FAIL', x.c.id, x.c.note, '->', x.why));
+leakRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL leak', x.g.id, x.g.text, 'found=', x.found));
+exRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL example', x.v.id, JSON.stringify(x.res)));
+bankRows.forEach((x) => console.log((x.pass ? 'bank ' : 'FAIL bank ') + x.p.id.padEnd(7) + ' sample wrong at line ' + x.wrongLine + ' -> ' + x.mistake + ' [' + x.tags.join(', ') + '] solution: ' + x.solState));
+
+// Markdown report
+const esc = (s) => String(s).replace(/\|/g, '\\|');
+let md = `# Math checker test report\n\nEngine version ${S.version}, run ${new Date().toISOString().slice(0, 10)}.\n\n`;
+md += '```\n' + summary + '\n```\n\n';
+md += '## Step cases\n\n| ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |\n| --- | --- | --- | --- | --- | --- | --- |\n';
+for (const x of rows) {
+  const exp = x.c.expect.firstWrong >= 0 ? `line ${x.c.expect.firstWrong + 1}` : (x.c.expect.firstUnreadable >= 0 ? `unreadable line ${x.c.expect.firstUnreadable + 1}` : 'none');
+  const got = !x.r ? 'n/a' : (x.r.firstWrong >= 0 ? `line ${x.r.firstWrong + 1}` : (x.r.firstUnreadable >= 0 ? `unreadable line ${x.r.firstUnreadable + 1}` : 'none')) + ` (${x.r.state})`;
+  md += `| ${x.c.id} | ${x.c.group} | ${esc(x.c.note)} | ${exp} | ${got} | ${esc((x.tags || []).join(', '))} | ${x.pass ? 'pass' : 'FAIL: ' + esc(x.why)} |\n`;
+}
+md += '\n## Answer-leak guard\n\n| ID | Hint text | Should block | Blocked | Result |\n| --- | --- | --- | --- | --- |\n';
+for (const x of leakRows) md += `| ${x.g.id} | ${esc(x.g.text)} | ${x.g.leak ? 'yes' : 'no'} | ${x.found ? 'yes' : 'no'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
+md += '\n## AI example verifier\n\n| ID | Case | Should accept | Accepted | Result |\n| --- | --- | --- | --- | --- |\n';
+for (const x of exRows) md += `| ${x.v.id} | ${esc(x.v.note)} | ${x.v.ok ? 'yes' : 'no'} | ${x.res.ok ? 'yes' : 'no (' + x.res.reason + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
+md += '\n## Practice problems\n\n| ID | Problem | Sample work: first wrong line | Mistake detected | Correct solution accepted | Result |\n| --- | --- | --- | --- | --- | --- |\n';
+for (const x of bankRows) md += `| ${x.p.id} | ${esc(x.p.text)} | line ${x.wrongLine} | ${x.mistake} | ${x.solState === 'complete' ? 'yes' : 'no (' + x.solState + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
+fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
+
+const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass);
+process.exitCode = failed ? 1 : 0;
