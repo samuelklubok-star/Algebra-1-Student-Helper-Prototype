@@ -1,0 +1,74 @@
+# Algebra Step Checker
+
+A prototype for high school students who struggle with Algebra 1 (NY Algebra I
+Regents). A student types or photographs their work one step per line. A math
+engine finds the first wrong step, and an AI coach asks a guiding question so
+the student fixes it themselves. See `README.md` for the full picture and
+`docs/starter-issues.md` for planned features. This file is a short copy of
+`.github/copilot-instructions.md`; if they disagree, that file wins.
+
+## Rules that must never break
+
+1. **The math engine decides right and wrong.** `src/engine.js` decides every
+   line's status by exact computation. AI output never changes a line's status.
+2. **Hints never give away the answer.** Every AI hint passes
+   `StepCheck.leakCheck()`; every AI worked example passes
+   `StepCheck.verifyExample()`. If either fails, fall back to the built-in hint
+   from `src/problems.js`.
+3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
+   anywhere else.
+4. **No student personal data.** No accounts, analytics, tracking, or stored
+   student work. The only thing stored in the browser is the teacher-view
+   toggle. Any server must follow NY Education Law 2-d, FERPA, and COPPA.
+5. **Student-facing words are short and kind.** About a grade 6 reading level,
+   at most two sentences per hint, no "wrong" or "incorrect", refer to lines by
+   number ("line 2").
+6. **Accessible by default.** Every control works by keyboard, has a label, and
+   shows status with an icon or text as well as color.
+
+## Layout
+
+- `src/engine.js` – math engine. UMD (Node `require` / `window.StepCheck`),
+  depends only on math.js, no DOM code.
+- `src/problems.js` – practice problems (planted-mistake `sample` + correct
+  `solution`) and the mistake catalog with built-in hints. UMD
+  (`window.StepCheckData`).
+- `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
+  `h()` and `textContent`. Never put student input or AI output in `innerHTML`.
+- `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
+- `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact) and
+  `dist/standalone.html`. `dist/` is committed; rebuild before committing.
+- `test/cases.js`, `test/run.js` – engine tests; writes `test/REPORT.md`.
+- `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability.
+- `.github/` – Copilot instructions, Copilot setup steps, CI.
+
+## Conventions
+
+- Every engine change needs a new case in `test/cases.js` that fails before the
+  change and passes after. All existing cases keep passing.
+- New practice problem: add to `src/problems.js` with `sample` and `solution`.
+- New mistake type: catalog entry + `tagToMistake` mapping in `src/problems.js`,
+  and where possible a detector in `mistakeRules()` in `src/engine.js`.
+- `src/engine.js` and `src/problems.js` stay plain ES5 (`var`, `function`).
+- math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
+  `test/e2e.js`. Change all three together.
+- Don't add dependencies unless they remove real work.
+
+## Commands
+
+```bash
+npm ci
+npm run build        # writes dist/
+npm test             # math engine tests
+npm run check        # build + engine tests + browser tests
+                     # (first: npx playwright install --with-deps chromium)
+```
+
+## How to work
+
+- One step per session, on its own branch.
+- Start with `npm ci && npm run build && npm test` and report the results.
+- Before finishing, run `npm run check` (or `npm test` if Chromium can't be
+  installed, and say so).
+- If a step needs a decision from the user (a cost, a privacy choice, an
+  account), stop and ask instead of guessing.
