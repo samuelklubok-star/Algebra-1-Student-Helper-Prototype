@@ -47,6 +47,8 @@ typed lines ──────────────────────�
 | `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact) and `dist/standalone.html` (any web host). |
 | `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`) and Playwright browser tests (`e2e.js`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
+| `data/skills.json` | Skill map: 140 small skills (20 grade 6-8 foundations, 120 Algebra I) tagged with NY Next Generation standards, prerequisites, common mistakes, and how well the engine can check each one. `data/skill-engine-notes.json` holds per-skill engine findings. |
+| `scripts/` | `check-skills.js` validates the skill map (part of `npm test`); `skill-map-review.js` writes `docs/skill-map-review.md` (teacher review table) and `docs/skill-map-engine-notes.md`. |
 | `docs/starter-issues.md` | Ready-to-paste GitHub issues for the next features. |
 
 ## Run it
@@ -54,7 +56,8 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 78 step cases, leak guard, example verifier, problem bank
+npm test             # math engine: 78 step cases, leak guard, example verifier, problem bank,
+                     #   plus the skill map check (data/skills.json)
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
 ```
 

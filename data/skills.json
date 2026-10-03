@@ -23,7 +23,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. A slip like -7 + 3 = -10 is tagged move-term-sign, which is misleading. NY-7.NS.1 also covers fractions; this skill is integers only."
+    "reviewNotes": "NY-7.NS.1 also covers fractions; this skill is integers only."
   },
   {
     "id": "found-integer-mult-div",
@@ -46,7 +46,7 @@
     ],
     "proposedMistakes": [],
     "engineSupport": "partial",
-    "reviewNotes": "All three codes were checked against the official NYSED 2017 standards text. Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. A sign-rule slip is tagged sign-slip."
+    "reviewNotes": ""
   },
   {
     "id": "found-plot-points",
@@ -72,7 +72,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "NY-6.NS.6 covers both the number line and the coordinate plane. NY-6.NS.6c is the part about placing numbers on a number line and points on the coordinate plane. The engine can’t read ordered pairs or graphs."
+    "reviewNotes": "NY-6.NS.6 covers both the number line and the coordinate plane. NY-6.NS.6c is the part about placing numbers on a number line and points on the coordinate plane."
   },
   {
     "id": "found-inequality-graph",
@@ -103,7 +103,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Moved to foundations from the linear-equations draft (it was lin-ineq-graph), because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b). An Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality. NY-6.NS.7a covers reading an inequality as a position on the number line. Absolute value of a number has no skill in this map. The engine has no graph or interval-notation input."
+    "reviewNotes": "Moved to foundations from the linear-equations draft (it was lin-ineq-graph) because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b); an Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality (NY-6.NS.7a covers reading an inequality as a position on the number line). Absolute value of a number has no skill in this map."
   },
   {
     "id": "found-gcf",
@@ -134,7 +134,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Added because factoring out a GCF (expr-factor-gcf) and simplifying fractions, monomial quotients and slopes depend on it. Simplifying fractions is first taught in grade 4 (4.NF.1, not researched). The engine requires reduced fractions in every equation answer: ‘Solve x = 18/24’ with x = 9/12 is ‘keep going’, and x = 3/4 is complete. It has no GCF function and can’t read a list of factors."
+    "reviewNotes": "Added because factoring out a GCF (expr-factor-gcf) and simplifying fractions, monomial quotients and slopes depend on it. Simplifying fractions is first taught in grade 4 (4.NF.1, not researched)."
   },
   {
     "id": "found-fraction-add-sub",
@@ -163,7 +163,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Adding fractions is first taught in grade 5 (5.NF.1), which was not researched; tagged with the grade 7 rational-number codes, which add signed fractions. Finding a common denominator (LCM) is treated as part of this skill. Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. An unreduced answer like 6/8 is marked 'keep going'; adding straight across (1/2 + 1/3 = 2/5) gets no tag. Subtracting straight across (2/3 − 5/6 = −3/3) is tagged fraction-clearing, whose built-in hint about clearing fractions from an equation does not fit."
+    "reviewNotes": "Adding fractions is first taught in grade 5 (5.NF.1), which was not researched; tagged with the grade 7 rational-number codes, which add signed fractions. Finding a common denominator (LCM) is treated as part of this skill."
   },
   {
     "id": "found-fraction-mult-div",
@@ -192,7 +192,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. Dividing without the reciprocal gets no tag."
+    "reviewNotes": ""
   },
   {
     "id": "found-powers",
@@ -223,7 +223,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Whole-number exponents only; exponent rules and zero or negative exponents belong to the expressions unit. Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. 3^2 = 6 gets no tag; (-3)^2 = -9 is tagged sign-slip. The engine follows the usual convention that -3^2 = -9."
+    "reviewNotes": "Whole-number exponents only; exponent rules and zero or negative exponents belong to the expressions unit."
   },
   {
     "id": "found-perfect-square-roots",
@@ -248,7 +248,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Perfect squares up to 225, per NY-8.EE.2. Estimating a non-perfect square root between two whole numbers (NY-8.NS.2) and cube roots (also NY-8.EE.2; exp-write-points uses small ones) are not included; add them if wanted. Solving x^2 = k with ± is quad-sqrt-solve. Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. Copying the problem counts as finished: ‘x = √144’ is accepted as a final answer, because any expression with a square root counts as simplified. √16 = 8 is marked wrong with no tag, and ±12 for √144 is tagged extra-solution."
+    "reviewNotes": "Perfect squares up to 225, per NY-8.EE.2. Estimating a non-perfect square root between two whole numbers (NY-8.NS.2) and cube roots (also NY-8.EE.2; exp-write-points uses small ones) are not included; add them if wanted. Solving x^2 = k with ± is quad-sqrt-solve."
   },
   {
     "id": "found-classify-rational",
@@ -276,7 +276,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Moved to foundations from the number draft (it was num-classify-rational), because classifying a single number is grade 8 (NY-8.NS.1, NY-8.EE.2); the AI-N.RN.3 parent stem was dropped. The Algebra I standard on rational and irrational numbers (AI-N.RN.3b) is num-classify-sum-product, which builds on this. The engine has no notion of number type."
+    "reviewNotes": "Moved to foundations from the number draft (it was num-classify-rational), because classifying a single number is grade 8 (NY-8.NS.1, NY-8.EE.2); the AI-N.RN.3 parent stem was dropped. The Algebra I standard on rational and irrational numbers (AI-N.RN.3b) is num-classify-sum-product, which builds on this."
   },
   {
     "id": "found-order-of-operations",
@@ -303,7 +303,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: number-only problems are rejected, so the app must wrap them as 'Solve x = ...'; then each line is checked exactly. Order-of-operations slips get no tag."
+    "reviewNotes": ""
   },
   {
     "id": "found-evaluate-expression",
@@ -334,7 +334,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "The engine has no 'Evaluate ... when x = ...' form. The app must substitute and wrap the result as 'Solve v = 3(-2)^2 - 5(-2)'; a sign slip there is tagged move-term-sign (misleading). Evaluating f(a) belongs to the functions unit."
+    "reviewNotes": "Evaluating f(a) belongs to the functions unit."
   },
   {
     "id": "found-write-expression",
@@ -362,7 +362,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "The engine can’t read words. If the app holds an answer key it can compare the student’s expression with it (5 + 2n matches 2n + 5), but a correct unexpanded answer like 2(x + 3) is marked 'keep simplifying'. Writing equations and inequalities from words (AI-A.CED.1) is lin-create-equation and lin-ineq-create."
+    "reviewNotes": "Writing equations and inequalities from words (AI-A.CED.1) is lin-create-equation and lin-ineq-create."
   },
   {
     "id": "found-combine-like-terms",
@@ -391,7 +391,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "A sign slip on a constant (5x - 3 - 2x + 7 written as 3x - 10) is caught but gets no tag. Engine: x + x = x² is caught but shown as ‘other’; 3x + 2x = 5x² is tagged exponent-rules."
+    "reviewNotes": ""
   },
   {
     "id": "found-distribute",
@@ -487,7 +487,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Merges unit rate (6.RP) with the constant of proportionality in a table (7.RP.2b). Writing y = kx and graphing proportional relationships (NY-7.RP.2c, NY-8.EE.5) are left to the linear-functions unit's slope skills; split if wanted. Engine checks only the division, through a 'Solve r = ...' wrapper; reading the table is not checked."
+    "reviewNotes": "Merges unit rate (6.RP) with the constant of proportionality in a table (7.RP.2b). Writing y = kx and graphing proportional relationships (NY-7.RP.2c, NY-8.EE.5) are left to the linear-functions unit's slope skills; split if wanted."
   },
   {
     "id": "found-percent-of",
@@ -514,7 +514,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Covers both directions in NY-6.RP.3c; split if one session is too much. Engine: 'Solve x = 0.3(80)' (wrapper) and 'Solve 0.3x = 24' (a one-step equation) are checked; 0.3 × 24 for the whole is tagged inverse-operation."
+    "reviewNotes": "Covers both directions in NY-6.RP.3c; split if one session is too much."
   },
   {
     "id": "found-percent-change",
@@ -544,7 +544,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Feeds the growth and decay factors (1 + r, 1 - r) in exp-interpret-params and exp-write-context. Finding the percent change between two amounts and percent error (also NY-7.RP.3) are not separate skills; add one if wanted. Engine: wrapper only, and an answer rounded to the cent is marked wrong."
+    "reviewNotes": "Feeds the growth and decay factors (1 + r, 1 - r) in exp-interpret-params and exp-write-context. Finding the percent change between two amounts and percent error (also NY-7.RP.3) are not separate skills; add one if wanted."
   },
   {
     "id": "num-unit-conversion",
@@ -574,7 +574,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Covers AI-N.Q.1 parts i and ii (units guide a multi-step problem and stay consistent in a formula). Part iii (choosing the scale and origin of a graph) is tagged on linf-slope-graph and stat-dot-plot-histogram. Engine: only the arithmetic, through a 'Solve x = ...' wrapper; lines with unit words are unreadable, and rounded answers are marked wrong."
+    "reviewNotes": "Covers AI-N.Q.1 parts i and ii (units guide a multi-step problem and stay consistent in a formula). Part iii (choosing the scale and origin of a graph) is tagged on linf-slope-graph and stat-dot-plot-histogram."
   },
   {
     "id": "num-accuracy",
@@ -595,7 +595,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Rounding to a stated or sensible place (AI-N.Q.3). Deciding whether an answer can happen at all, like 3.4 buses, is lin-interpret-solution. The engine marks every rounded decimal as wrong (exact checking, tolerance 1e-7), which conflicts with this skill and with Regents 'round to the nearest hundredth' items. Rounding to a place value (grade 5) has no skill in this map."
+    "reviewNotes": "Rounding to a stated or sensible place (AI-N.Q.3). Deciding whether an answer can happen at all, like 3.4 buses, is lin-interpret-solution. Rounding to a place value (grade 5) has no skill in this map."
   },
   {
     "id": "num-simplify-sqrt",
@@ -624,7 +624,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine checks the value, not the form. It needs a 'Solve x = sqrt(50)' wrapper and accepts an unsimplified √50 as finished, so 'simplest radical form' is not enforced. Needed for quadratic-formula answers (AI-A.REI.4b)."
+    "reviewNotes": "Needed for quadratic-formula answers (AI-A.REI.4b)."
   },
   {
     "id": "num-add-sub-radicals",
@@ -655,7 +655,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "combine-unlike fits, but its built-in hint talks about x-terms and plain numbers, so add-radicands is proposed for the radical case. Engine: value only (wrapper); √12 + √27 left as is counts as finished, and adding radicands gets no tag."
+    "reviewNotes": ""
   },
   {
     "id": "num-mult-div-radicals",
@@ -684,7 +684,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: value only (wrapper); 12√12 counts as finished."
+    "reviewNotes": ""
   },
   {
     "id": "num-rationalize",
@@ -710,7 +710,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "In NY Algebra I only for numbers a/√b with a an integer and b a natural number (NY note on AI-N.RN.3a); no variables and no conjugates. Engine: value only; 6/√3 left as is counts as finished."
+    "reviewNotes": "In NY Algebra I only for numbers a/√b with a an integer and b a natural number (NY note on AI-N.RN.3a); no variables and no conjugates."
   },
   {
     "id": "num-classify-sum-product",
@@ -739,7 +739,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Usually multiple choice or a short explanation on the Regents. The engine has no notion of number type."
+    "reviewNotes": "Usually multiple choice or a short explanation on the Regents."
   },
   {
     "id": "expr-poly-standard-form",
@@ -769,7 +769,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "I merged 'identify terms, coefficients, constant term' with 'standard form, degree, leading coefficient' because AI-A.SSE.1a lists them together. Split them if students need two sessions. The skill also covers naming monomial/binomial/trinomial and spotting a non-polynomial (like 1/x). The engine checks that the rewrite is equivalent, but it accepts any term order as finished (5 + 2x − 3x² counts as done) and cannot check the named parts. Also, the unchanged problem itself counts as finished, and the natural wording ‘Write ... in standard form’ is rejected; only ‘Write in standard form: ...’ is accepted."
+    "reviewNotes": "I merged 'identify terms, coefficients, constant term' with 'standard form, degree, leading coefficient' because AI-A.SSE.1a lists them together. Split them if students need two sessions. The skill also covers naming monomial/binomial/trinomial and spotting a non-polynomial (like 1/x)."
   },
   {
     "id": "expr-interpret-context",
@@ -798,7 +798,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "AI-A.SSE.1 is a parent stem, tagged because its own text is about context; AI-A.SSE.1b covers treating a group like P(1 + r)ⁿ as one quantity. Slope and intercept (linf-interpret, stat-interpret-slope-intercept) and a and b in a(b)^x (exp-interpret-params) have their own skills; use this one for general and polynomial expressions, like the area (x + 3)(x − 2). Chunking (1b) could be split into its own skill. The engine cannot check interpretation answers, so this needs multiple choice or a short-answer format."
+    "reviewNotes": "AI-A.SSE.1 is a parent stem, tagged because its own text is about context; AI-A.SSE.1b covers treating a group like P(1 + r)ⁿ as one quantity, and this chunking (1b) could be split into its own skill. Slope and intercept (linf-interpret, stat-interpret-slope-intercept) and a and b in a(b)^x (exp-interpret-params) have their own skills; use this one for general and polynomial expressions, like the area (x + 3)(x − 2)."
   },
   {
     "id": "expr-add-sub-poly",
@@ -832,7 +832,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Merges the drafted expr-add-poly and expr-subtract-poly skills. The engine checks ‘Simplify A − (B)’ line by line and tags distribute-negative on the expansion line. Changing an exponent while adding like terms is reported as exponent-rules when one term’s power changes and its coefficient stays the same (3x² + x² = 4x⁴), and as degree-changed, shown as ‘other’, otherwise (x² + x² = x⁴, or inside a longer sum). The app must turn the words ‘subtract A from B’ into B − A before checking."
+    "reviewNotes": "Merges the drafted expr-add-poly and expr-subtract-poly skills."
   },
   {
     "id": "expr-mult-monomials",
@@ -860,7 +860,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "No Algebra I code names exponent rules for monomials. I tagged AI-A.APR.1 (a monomial is a polynomial) plus NY-8.EE.1, which the NYSED document lists as the coherence link into AI-A.SSE.2. A teacher may prefer to treat this as foundations review. The engine tags multiplied exponents (x⁶ for x²·x³) as exponent-rules but leaves added coefficients (7x⁵) untagged. Answers of degree 7 or more are checked but have no stored answer text or tags."
+    "reviewNotes": "No Algebra I code names exponent rules for monomials. I tagged AI-A.APR.1 (a monomial is a polynomial) plus NY-8.EE.1, which the NYSED document lists as the coherence link into AI-A.SSE.2. A teacher may prefer to treat this as foundations review."
   },
   {
     "id": "expr-power-monomial",
@@ -887,7 +887,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "The codes follow the same reasoning as expr-mult-monomials. Students need this later for squaring binomials and for spotting squares like 16x² = (4x)². The engine tags a sign error like −4x⁶ as sign-slip. It catches 2x⁶ for (2x³)² and x⁷ for (x³)⁴ but gives them no tag."
+    "reviewNotes": "The codes follow the same reasoning as expr-mult-monomials. Students need this later for squaring binomials and for spotting squares like 16x² = (4x)²."
   },
   {
     "id": "expr-divide-monomials",
@@ -919,7 +919,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "No Algebra I standard names exponent rules; AI-A.SSE.2 is tagged because NYSED lists NY-8.EE.1 → AI-A.SSE.2 as the coherence link, and GCF factoring needs this skill. Teacher: confirm, or move this skill to foundations. Negative exponents (x⁻² = 1/x²) are left out on purpose: they are grade 8 work (the AI-A.SSE.3c note does include integer exponents; an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap), and the engine never marks an answer with a negative exponent or x in a denominator as finished. It is checkable only when the result has whole-number exponents. Wrong quotients are caught but get no mistake tag, because there is no stored answer text."
+    "reviewNotes": "No Algebra I standard names exponent rules; AI-A.SSE.2 is tagged because NYSED lists NY-8.EE.1 → AI-A.SSE.2 as the coherence link, and GCF factoring needs this skill. Teacher: confirm, or move this skill to foundations. Negative exponents (x⁻² = 1/x²) are left out on purpose: they are grade 8 work (the AI-A.SSE.3c note does include integer exponents; an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap)."
   },
   {
     "id": "expr-mono-times-poly",
@@ -948,7 +948,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "The engine tags distribute-partial and sign errors here. Multiplying by 3 but not by x shows up as 'degree-changed', which has no catalog entry, so it becomes 'other'."
+    "reviewNotes": ""
   },
   {
     "id": "expr-binomial-product",
@@ -978,7 +978,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "This includes the sum-and-difference case (x + 3)(x − 3), which sets up factoring a difference of squares. Split it out if needed. The engine already emits a 'missing-middle-term' tag, both for (x + 4)(x + 2) = x² + 8 and for (x − 5)² = x² + 25, and maps it to square-binomial, whose label ('Squared a sum term by term') does not fit the first case. A catalog entry with the proposed id needs a tagToMistake change that picks square-binomial or missing-middle-term by problem shape. Other wrong middle terms (x² + 6x + 6) are caught but untagged."
+    "reviewNotes": "This includes the sum-and-difference case (x + 3)(x − 3), which sets up factoring a difference of squares. Split it out if needed."
   },
   {
     "id": "expr-square-binomial",
@@ -1006,7 +1006,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "The engine tags x² + 25 for (x − 5)² as square-binomial. It leaves x² − 25 untagged, and also 4x² + 6x + 9 for (2x + 3)² (middle term not doubled)."
+    "reviewNotes": ""
   },
   {
     "id": "expr-poly-product",
@@ -1061,7 +1061,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "The engine checks that the factors multiply back. But it accepts a factor that isn't the greatest, like x(6x + 9) or 4x(3x² − 2x), as finished. The stored answer text for GCF problems is wrong ('(2x+3)(x-0)' for 6x² + 9x), so leakCheck can miss a hint that gives away 3x(2x + 3). The skill includes the NY example where what's left can't factor: x³ − x² − x = x(x² − x − 1). Factoring out a negative GCF is in expr-factor-completely."
+    "reviewNotes": "The skill includes the NY example where what's left can't factor: x³ − x² − x = x(x² − x − 1). Factoring out a negative GCF is in expr-factor-completely."
   },
   {
     "id": "expr-factor-trinomial",
@@ -1095,7 +1095,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Includes perfect square trinomials like x² + 6x + 9 = (x + 3)², merged in from a separate drafted skill because NY treats them as a = 1 trinomials (AI-A.SSE.2 note); split them out if students need the pattern on its own before completing the square. Cases with a ≠ 1, like 4x² − 12x + 9, are beyond Algebra I. The engine reports every factoring slip as 'factoring' (pickMistake overrides its sign-swap tag). For perfect squares it stores the expanded trinomial as the answer text, so leakCheck misses a hint that says (x + 3)². If perfect square trinomials stay in this skill, expr-square-binomial could be a direct prerequisite."
+    "reviewNotes": "Includes perfect square trinomials like x² + 6x + 9 = (x + 3)², merged in from a separate drafted skill because NY treats them as a = 1 trinomials (AI-A.SSE.2 note); split them out if students need the pattern on its own before completing the square. Cases with a ≠ 1, like 4x² − 12x + 9, are beyond Algebra I. If perfect square trinomials stay in this skill, expr-square-binomial could be a direct prerequisite."
   },
   {
     "id": "expr-factor-dos",
@@ -1127,7 +1127,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "The engine cannot accept 'prime' or 'does not factor' as an answer. So a sum-of-squares item like x² + 36 can never be finished, which makes that case not-yet. Number-only examples like 53² − 47² are in expr-factor-structure."
+    "reviewNotes": "Number-only examples like 53² − 47² are in expr-factor-structure."
   },
   {
     "id": "expr-factor-completely",
@@ -1156,7 +1156,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "This includes taking out a negative GCF, as in the NY example −2x² + 8x + 10 = −2(x − 5)(x + 1). A sign slip there fits distribute-negative. The engine ignores the word 'completely': any product, like 2(x² − 4) or (4x − 6)(4x + 6), counts as finished. The stored answer text drops the GCF ('(2x+3)(2x-3)' for 16x² − 36, '(x+1)(x-5)' for −2x² + 8x + 10), which affects hints and leakCheck."
+    "reviewNotes": "This includes taking out a negative GCF, as in the NY example −2x² + 8x + 10 = −2(x − 5)(x + 1)."
   },
   {
     "id": "expr-factor-structure",
@@ -1187,7 +1187,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "The examples come from the NY note on AI-A.SSE.2: x⁴ + 6x² − 7, 53² − 47², and 49x² + 35x + 6 seen as (7x)² + 5(7x) + 6. The engine checks the polynomial steps but accepts (x² + 7)(x² − 1) as finished. It rejects number-only items like 53² − 47² unless the app wraps them as 'Solve x = ...'. Otherwise, chunking (AI-A.SSE.1b) is folded into expr-interpret-context; a teacher may want a separate chunking skill as a prerequisite here."
+    "reviewNotes": "The examples come from the NY note on AI-A.SSE.2: x⁴ + 6x² − 7, 53² − 47², and 49x² + 35x + 6 seen as (7x)² + 5(7x) + 6. Outside this skill, chunking (AI-A.SSE.1b) is folded into expr-interpret-context; a teacher may want a separate chunking skill as a prerequisite here."
   },
   {
     "id": "expr-exp-rewrite",
@@ -1216,7 +1216,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Kept in expressions because AI-A.SSE.3c is in the Seeing Structure cluster and builds on the monomial exponent rules; teach it after exponential functions are introduced if you use in-context examples. Covers rewriting only, like 3^(2x) = 9^x, 3^(2x + 3) = 27·9^x, and (1.01)^(12t) = ((1.01)^12)^t, with no percent-rate interpretation (that is AII-F.IF.8b). NY note: integer exponents, including negative ones, or linear exponents with integer coefficients (12t is fine, t/12 is not); rational exponents are Algebra II. No skill teaches negative exponents on their own (an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap); teacher to decide. The engine checks each rewrite for equivalence but never marks an exponential expression finished, and it gives no mistake tags. For bases near 1 (like 1.03) it can show fake polynomial answer text."
+    "reviewNotes": "Kept in expressions because AI-A.SSE.3c is in the Seeing Structure cluster and builds on the monomial exponent rules; if you use in-context examples, teach it after exponential functions are introduced. Covers rewriting only, like 3^(2x) = 9^x, 3^(2x + 3) = 27·9^x, and (1.01)^(12t) = ((1.01)^12)^t, not percent-rate interpretation (that is AII-F.IF.8b). Per the NY note, exponents are integers (including negative ones) or linear with integer coefficients (12t is fine, t/12 is not); rational exponents are Algebra II. Teacher to decide: no skill teaches negative exponents on their own (an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap)."
   },
   {
     "id": "lin-two-step",
@@ -1266,7 +1266,7 @@
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
-    "reviewNotes": "Engine checks every step, but does not yet name “combined unlike terms” inside an equation (it shows as “other”)."
+    "reviewNotes": ""
   },
   {
     "id": "lin-distribute",
@@ -1346,7 +1346,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Fractions and decimals are merged because the move is the same (multiply every term, or use the reciprocal). Could be split. Engine needs exact answers: a rounded decimal like 0.67 for 2/3 is marked wrong."
+    "reviewNotes": "Fractions and decimals are merged because the move is the same (multiply every term, or use the reciprocal). Could be split."
   },
   {
     "id": "lin-special-cases",
@@ -1378,7 +1378,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Engine: a bare ‘0 = 0’, ‘2 = 2’ or ‘2 = 5’ counts as finished (this matches the NY-8.EE.7a wording, a = a or a = b). Writing ‘x = 0’ for an identity is tagged move-term-sign; for a no-solution equation it is tagged extra-solution. ‘no solution’ written after ‘2 = 2’ is caught but gets no tag, and ‘no solution’ as the only line for an identity is tagged distribute-partial. ‘all real numbers’ for a no-solution equation gets no tag. The two proposed mistakes cover these. Teacher: engineSupport stays checkable only if a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; otherwise make it partial."
+    "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Teacher: decide whether a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; that form matches the NY-8.EE.7a wording (a = a or a = b)."
   },
   {
     "id": "lin-justify-steps",
@@ -1401,7 +1401,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill. The engine checks that each step is valid but cannot check a named property."
+    "reviewNotes": "AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill."
   },
   {
     "id": "lin-create-equation",
@@ -1433,7 +1433,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "AI-A.CED.1 is only building the model; solving it is a separate skill. The engine cannot read word problems. Since this skill only builds the model, lin-two-step could be loosened to found-one-step-equation; it is kept because students usually write equations after they can solve them."
+    "reviewNotes": "AI-A.CED.1 is only building the model; solving it is a separate skill. Since this skill only builds the model, lin-two-step could be loosened to found-one-step-equation; it is kept because students usually write equations after they can solve them."
   },
   {
     "id": "lin-ineq-two-step",
@@ -1485,7 +1485,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Engine probe: flipping when it is NOT needed (3x > −6 written as x < −2) is tagged inequality-flip, whose hint says “didn’t flip”; the proposed flip-not-needed fixes that. Multi-step inequalities like 2(x + 1) ≥ 5x − 7 should also carry lin-distribute and lin-vars-both-sides."
+    "reviewNotes": "Multi-step inequalities like 2(x + 1) ≥ 5x − 7 should also carry lin-distribute and lin-vars-both-sides."
   },
   {
     "id": "lin-ineq-create",
@@ -1574,7 +1574,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Merges the drafted linear-functions skill for rewriting standard form (2x + 3y = 12) as y = mx + b, since both are AI-A.CED.4 and use the same moves. Keep to linear rearranging (d = rt, P = 2l + 2w, A = ½bh, 2x + 3y = 12). Regents formulas that need a square root (V = πr²h for r) depend on quad-sqrt-solve. The engine rejects problems with more than one letter."
+    "reviewNotes": "Merges the drafted linear-functions skill for rewriting standard form (2x + 3y = 12) as y = mx + b, since both are AI-A.CED.4 and use the same moves. Keep to linear rearranging (d = rt, P = 2l + 2w, A = ½bh, 2x + 3y = 12). Regents formulas that need a square root (V = πr²h for r) depend on quad-sqrt-solve."
   },
   {
     "id": "lin-literal-coef",
@@ -1629,7 +1629,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "NOT IN NY ALGEBRA I: the NY notes on AI-A.REI.3 and AI-A.CED.1 say Algebra I tasks do not involve compound inequalities, so no standard is listed. Kept only because existing practice problem ineq-5 (−5 < 2x + 1 ≤ 9) is compound. Teacher: keep as optional enrichment, or drop this skill and ineq-5. Engine catches wrong steps, but most compound mistakes get no tag. A search of the whole NYSED P-12 document (grades 6-8, Algebra I, Algebra II, Plus) finds no standard covering compound inequalities; the only mentions are the two Algebra I notes that exclude them. Following the standards means removing this skill unless the teacher opts in. If it is dropped, practice problem ineq-5 has no skill tag and should be dropped or replaced too."
+    "reviewNotes": "NOT IN NY ALGEBRA I: the NY notes on AI-A.REI.3 and AI-A.CED.1 say Algebra I tasks do not involve compound inequalities. Those two notes are the only mentions in the NYSED P-12 document (grades 6-8, Algebra I, Algebra II, Plus), and no standard there covers them, so no standard is listed. Kept only because existing practice problem ineq-5 (−5 < 2x + 1 ≤ 9) is compound; following the standards means removing this skill unless the teacher opts in. Teacher: keep it as optional enrichment, or drop this skill and ineq-5 (if the skill is dropped, ineq-5 has no skill tag and should be dropped or replaced too)."
   },
   {
     "id": "sys-graph-solve",
@@ -1692,7 +1692,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Engine can check only the one-variable equation left after substituting, and only if the app sets it up; the substitution step and the (x, y) answer are not checked."
+    "reviewNotes": ""
   },
   {
     "id": "sys-elimination",
@@ -1897,7 +1897,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Merges duplicate drafts from the systems and functions units. AI-A.REI.11 covers linear, polynomial, absolute value and exponential functions (NY note); this skill also covers the graphical half of AI-A.REI.7a (a line and a parabola). Solving a linear system by graphing is sys-graph-solve; exponential cases in context are exp-solve-table-graph. The engine has no graph or table input."
+    "reviewNotes": "Merges duplicate drafts from the systems and functions units. AI-A.REI.11 covers linear, polynomial, absolute value and exponential functions (NY note); this skill also covers the graphical half of AI-A.REI.7a (a line and a parabola). Solving a linear system by graphing is sys-graph-solve; exponential cases in context are exp-solve-table-graph."
   },
   {
     "id": "sys-linquad-solve",
@@ -1926,7 +1926,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Algebraic half of AI-A.REI.7a (parabolas only, rational solutions). The engine can check the one-variable quadratic left after substituting (like x² = x + 2) only if the app sets it up."
+    "reviewNotes": "Algebraic half of AI-A.REI.7a (parabolas only, rational solutions)."
   },
   {
     "id": "func-is-function",
@@ -1984,7 +1984,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "One skill covers a rule, a table, and a graph; split it if students can do one form but not the others. Engine: only the rule form, and only if the app substitutes and wraps the work as 'Solve y = 3(-2)^2 - 2'; wrong substitutions get no tag, and f(3) itself is misread as f times 3. The reverse direction, finding the input that gives an output (solve f(x) = 5 from a table or graph), has no skill; a func-solve-for-input skill was proposed but not added because Algebra I is at the 120 cap."
+    "reviewNotes": "One skill covers a rule, a table, and a graph; split it if students can do one form but not the others. The reverse direction, finding the input that gives an output (solve f(x) = 5 from a table or graph), has no skill; a func-solve-for-input skill was proposed but not added because Algebra I is at the 120 cap."
   },
   {
     "id": "func-interpret-notation",
@@ -2156,7 +2156,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Split from func-increase-decrease. Covers AI-F.IF.4 part ii (sketch graphs showing key features given a verbal description). Usually multiple choice (“which graph shows…”) or a quick sketch. The engine has no graph input."
+    "reviewNotes": "Split from func-increase-decrease. Covers AI-F.IF.4 part ii (sketch graphs showing key features given a verbal description). Usually multiple choice (“which graph shows…”) or a quick sketch."
   },
   {
     "id": "func-avg-rate",
@@ -2191,7 +2191,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: only the arithmetic, if the app substitutes the values and wraps it as 'Solve m = (16 - 1)/(4 - 1)'; a flipped fraction is marked wrong with no tag. Unit order: functions and linear-functions depend on each other, so teach functions 1–8, then linear-functions 1–9, then functions 9–16."
+    "reviewNotes": "Unit order: functions and linear-functions depend on each other, so teach functions 1–8, then linear-functions 1–9, then functions 9–16."
   },
   {
     "id": "func-compare",
@@ -2245,7 +2245,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill. A found-absolute-value skill was proposed; adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes Algebra I past 120. Teacher to decide."
+    "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill; a found-absolute-value skill was proposed, but adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes Algebra I past 120. Teacher to decide."
   },
   {
     "id": "func-piecewise",
@@ -2272,7 +2272,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Graphing is func-piecewise-graph. Engine: the chosen rule’s arithmetic can be checked through a wrapper like ‘Solve y = 3(4) - 1’ (probe: complete); picking the right piece cannot, and f(4) itself is misread as f times 4."
+    "reviewNotes": "Graphing is func-piecewise-graph."
   },
   {
     "id": "func-piecewise-graph",
@@ -2299,7 +2299,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Split from func-piecewise. Step functions are included; split them out if wanted. The engine has no graph input. Unit order: functions and linear-functions depend on each other, so teach functions 1–8, then linear-functions 1–9, then functions 9–16."
+    "reviewNotes": "Split from func-piecewise. Step functions are included; split them out if wanted. Unit order: functions and linear-functions depend on each other, so teach functions 1–8, then linear-functions 1–9, then functions 9–16."
   },
   {
     "id": "func-transform-vertical",
@@ -2409,7 +2409,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Slope from a graph is grade 8 content (NY-8.F.4: rate of change read from a graph; NY-8.EE.5: the unit rate as the slope of a graph), kept as review because Regents items use it; its Algebra I tag is AI-F.IF.6. AI-N.Q.1 is tagged for reading the axis scale (part iii). The engine has no graph input."
+    "reviewNotes": "Slope from a graph is grade 8 content (NY-8.F.4: rate of change read from a graph; NY-8.EE.5: the unit rate as the slope of a graph), kept as review because Regents items use it; its Algebra I tag is AI-F.IF.6. AI-N.Q.1 is tagged for reading the axis scale (part iii)."
   },
   {
     "id": "linf-slope-points",
@@ -2445,7 +2445,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Merges the drafted 'constant rate of change from a table' skill, since NY-8.F.4 treats two points and a table as one skill. AI-F.LE.1a (equal differences) is also tagged on exp-linear-or-exp-table, which compares linear with exponential. Engine: only the arithmetic, if the app wraps it as 'Solve m = (8 - 2)/(3 - 1)'; a flipped fraction is marked wrong with no tag, and whether a table’s rate is constant can’t be checked."
+    "reviewNotes": "Merges the drafted 'constant rate of change from a table' skill, since NY-8.F.4 treats two points and a table as one skill. AI-F.LE.1a (equal differences) is also tagged on exp-linear-or-exp-table, which compares linear with exponential."
   },
   {
     "id": "linf-graph-slope-intercept",
@@ -2543,7 +2543,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it. The engine rejects two-variable problems; a substitution can be checked only as arithmetic. coordinates-swapped and input-output-swap could become one mistake id map-wide; they are kept apart because one is about the order in a point and the other about function inputs and outputs."
+    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it."
   },
   {
     "id": "linf-graph-intercepts",
@@ -2572,7 +2572,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: only the intercept arithmetic with 0 substituted, like 'Solve 2x + 3*0 = 12'; the graph can’t be checked."
+    "reviewNotes": ""
   },
   {
     "id": "linf-write-equation",
@@ -2618,7 +2618,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Merges the drafted point-and-slope and two-point skills; the two-point case is linf-slope-points followed by this step. Point-slope form is not named in the NY standards; decide whether to teach it or only y = mx + b, and accept either form. Engine: a final y = mx + b can’t be checked; solving for b ('Solve 8 = 3(3) + b') can, if the app sets it up."
+    "reviewNotes": "Merges the drafted point-and-slope and two-point skills; the two-point case is linf-slope-points followed by this step. Point-slope form is not named in the NY standards; decide whether to teach it or only y = mx + b, and accept either form."
   },
   {
     "id": "linf-interpret",
@@ -2710,7 +2710,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "The linear half of AI-F.LE.1a is also tagged on linf-slope-points. This skill compares the two, including tables where neither pattern fits (like x²). Engine: the answer is a classification, which it cannot read. A single ratio can only be checked as arithmetic through a hidden 'Solve r = 18/6' problem."
+    "reviewNotes": "The linear half of AI-F.LE.1a is also tagged on linf-slope-points. This skill compares the two, including tables where neither pattern fits (like x²)."
   },
   {
     "id": "exp-linear-or-exp-context",
@@ -2735,7 +2735,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "AI-F.LE.1b is the linear side. It is tagged here because the skill is choosing between linear and exponential. The engine cannot read word problems or a \"linear / exponential\" answer."
+    "reviewNotes": "AI-F.LE.1b is the linear side. It is tagged here because the skill is choosing between linear and exponential."
   },
   {
     "id": "exp-interpret-params",
@@ -2772,7 +2772,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Turning a percent rate into a factor (a 6% increase means times 1.06) is taught in found-percent-change and used in exp-write-context. NY limits (AI-F.LE.5 note): real-world context, integer domains, and a(b)^x with a > 0, b > 0, b ≠ 1. Engine: only the rate arithmetic can be checked, through a hidden problem like ‘Solve r = 1 - 0.92’ (probe: r = 0.08 is complete; r = 0.92 is marked wrong with no tag). It cannot read interpretations or function notation."
+    "reviewNotes": "Turning a percent rate into a factor (a 6% increase means times 1.06) is taught in found-percent-change and used in exp-write-context. NY limits (AI-F.LE.5 note): real-world context, integer domains, and a(b)^x with a > 0, b > 0, b ≠ 1."
   },
   {
     "id": "exp-evaluate",
@@ -2807,7 +2807,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "AI-N.Q.3 is tagged for rounding to a sensible place, since the Regents often asks for the nearest cent or whole number. The teacher may drop it. Engine: this works only if the app wraps the problem as \"Solve y = 800(0.9)^3\". Then each line is checked exactly (800(0.729), then 583.2, is complete). Answers rounded to the cent or whole number are marked wrong, because the tolerance is 1e-7. Writing 720^3 (the number in front multiplied into the base) gets no tag. Function notation like f(3) is misread as multiplication, so the app must not pass it to the engine."
+    "reviewNotes": "AI-N.Q.3 is tagged for rounding to a sensible place, since the Regents often asks for the nearest cent or whole number. The teacher may drop it."
   },
   {
     "id": "exp-write-context",
@@ -2845,7 +2845,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "NY note on AI-F.LE.2: simple contexts only, not multi-step. Keep the growth period equal to the time unit (\"grows 3% per year\", \"doubles each day\"). \"Doubles every 5 years\" would need 2^(t/5), but the AI-A.SSE.3c note says terms in an exponent have integer coefficients in Algebra I (rational exponents are Algebra II). The engine rejects two-variable equations and function notation."
+    "reviewNotes": "NY note on AI-F.LE.2: simple contexts only, not multi-step. Keep the growth period equal to the time unit (\"grows 3% per year\", \"doubles each day\"): \"doubles every 5 years\" would need 2^(t/5), but the AI-A.SSE.3c note says terms in an exponent have integer coefficients in Algebra I (rational exponents are Algebra II)."
   },
   {
     "id": "exp-graph",
@@ -2875,7 +2875,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "NY Algebra I key features are intercepts, increasing/decreasing, positive/negative, max/min and symmetry. A horizontal asymptote is not on that list, so \"gets close to 0 but never reaches it\" is described informally. The teacher should confirm how much to say about it. The engine has no graph input."
+    "reviewNotes": "NY Algebra I key features are intercepts, increasing/decreasing, positive/negative, max/min and symmetry. A horizontal asymptote is not on that list, so \"gets close to 0 but never reaches it\" is described informally. The teacher should confirm how much to say about it."
   },
   {
     "id": "exp-write-points",
@@ -2911,7 +2911,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Reading the points from a graph is folded into this skill (AI-F.LE.2 parts i and iii). Split it into two skills if teachers want. The engine cannot read the final y = a(b)^x. Sub-steps can be checked only if the app sets them up: \"Solve 6b = 18\" works, and \"Solve 2r^3 = 54\" gives r = 3. For points two steps apart, \"Solve 3b^2 = 48\" expects b = ±4 and marks b = 4 as lost-solution, even though b must be positive here. Do not send that sub-step to the engine as is."
+    "reviewNotes": "Reading the points from a graph is folded into this skill (AI-F.LE.2 parts i and iii). Split it into two skills if teachers want."
   },
   {
     "id": "exp-solve-table-graph",
@@ -2946,7 +2946,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Includes writing the one-variable equation (AI-A.CED.1), like 2400(1.03)^t = 3000. No Algebra I standard names solving exponential equations algebraically, but the NYSED Algebra I Overview says students apply the properties of exponents to the creation and solution of simple exponential equations. A common-base skill (exp-solve-common-base, like 2^x = 32) was proposed but not added because Algebra I is at the 120-skill cap; teacher to decide. Engine: only equations with an exact solution work (‘Solve 100(2)^x = 3200’, x = 5). The usual table answer, the first whole input that reaches the goal (t = 8 for 2400(1.03)^t = 3000), is marked wrong, and so is a rounded answer (t = 7.55). The inequality form ‘Solve 2400(1.03)^t >= 3000’ marks t >= 8 wrong too. Solutions beyond |x| = 60 are reported as ‘no solution’."
+    "reviewNotes": "Includes writing the one-variable equation (AI-A.CED.1), like 2400(1.03)^t = 3000. No Algebra I standard names solving exponential equations algebraically, but the NYSED Algebra I Overview says students apply the properties of exponents to the creation and solution of simple exponential equations. A common-base skill (exp-solve-common-base, like 2^x = 32) was proposed but not added because Algebra I is at the 120-skill cap; teacher to decide."
   },
   {
     "id": "exp-compare-growth",
@@ -2975,7 +2975,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Comparing average rates of change of an exponential over two intervals (AI-F.IF.6) is in func-avg-rate. Fold it in here if teachers want an exponential-specific version. The engine cannot read comparison answers. If the app uses \"Solve 3(2)^x = 2x + 40\" to find the crossing point, the engine returns x = -20 or x = 4 (x ≈ −20 is a real solution, but it is outside the context’s domain). So a correct in-context answer of x = 4 is tagged lost-solution."
+    "reviewNotes": "Comparing average rates of change of an exponential over two intervals (AI-F.IF.6) is in func-avg-rate. Fold it in here if teachers want an exponential-specific version."
   },
   {
     "id": "seq-identify-type",
@@ -3016,7 +3016,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Merges the drafted skill on subscript notation and sequences as functions (AI-F.IF.3). NY note on AI-F.IF.3: arithmetic and geometric sequences are written explicitly and only in subscript notation, with a domain of positive integers. Same idea as exp-linear-or-exp-table (equal differences vs. equal factors), on a list instead of a table; left unlinked so the units can be taught in either order. Includes the answer 'neither'. The engine can’t read subscripts or the classification; d or r alone could be checked as arithmetic through a hidden 'Solve d = 11 - 7' problem."
+    "reviewNotes": "Merges the drafted skill on subscript notation and sequences as functions (AI-F.IF.3), and includes the answer 'neither'. NY note on AI-F.IF.3: arithmetic and geometric sequences are written explicitly and only in subscript notation, with a domain of positive integers. Same idea as exp-linear-or-exp-table (equal differences vs. equal factors), on a list instead of a table; left unlinked so the units can be taught in either order."
   },
   {
     "id": "seq-arith-term",
@@ -3045,7 +3045,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: subscripts are unreadable, so the app must wrap the work as \"Solve a = 5 + (12 - 1)(3)\". Then every line is checked exactly (5 + 33, then 38, is complete). Using n instead of n − 1 (41) and adding before multiplying (88) are marked wrong with no tag."
+    "reviewNotes": ""
   },
   {
     "id": "seq-arith-write",
@@ -3078,7 +3078,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Covers both a_n = a_1 + (n − 1)d and the simplified form dn + c. The engine cannot read \"a_n =\" or check whether a_1 and d were chosen correctly. Only the simplifying step can be checked, as \"Simplify 7 + (n - 1)(4)\": 4n + 3 is complete, 4n + 7 is marked wrong with no tag, and 7 + 4n - 1 is tagged distribute-partial. Recursive formulas (a drafted seq-recursive skill) were removed because NY puts recursive sequences in Algebra II (AII-F.BF.2, AII-F.IF.3); the outline asked for them and older Common Core Regents exams used them. Teacher: add back as enrichment if wanted."
+    "reviewNotes": "Covers both a_n = a_1 + (n − 1)d and the simplified form dn + c. Recursive formulas (a drafted seq-recursive skill) were removed because NY puts recursive sequences in Algebra II (AII-F.BF.2, AII-F.IF.3); the outline asked for them and older Common Core Regents exams used them. Teacher: add back as enrichment if wanted."
   },
   {
     "id": "seq-arith-find-n",
@@ -3108,7 +3108,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: once the app sets up the equation, like \"Solve 38 = 5 + 3(n - 1)\", every step is checked with the usual linear-equation tags. It cannot check the setup from a_n notation. It also does not know that n must be a positive whole number, so it cannot judge \"Is 40 a term?\" (n is not a whole number). term-not-whole could share the non-viable-answer id; it is kept separate because it is a domain check on a term number, not a story answer."
+    "reviewNotes": ""
   },
   {
     "id": "seq-geom-term",
@@ -3141,7 +3141,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "The NY note on AI-F.IF.3 names a_n = a·r^(n−1). This is the same arithmetic as exp-evaluate on whole-number inputs. Left unlinked so the units can be taught in either order. Engine: wrapper only (\"Solve a = 4(3)^(6 - 1)\": 4(243), then 972, is complete). 12^5 (the number in front multiplied into the base) is marked wrong with no tag. Rounded decimal terms would also be marked wrong."
+    "reviewNotes": "The NY note on AI-F.IF.3 names a_n = a·r^(n−1). This is the same arithmetic as exp-evaluate on whole-number inputs. Left unlinked so the units can be taught in either order."
   },
   {
     "id": "seq-geom-write",
@@ -3173,7 +3173,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Overlaps with exp-write-points, since a geometric sequence is an exponential function on the whole numbers. Kept separate because the notation (a_1, r, n − 1) is different. The engine cannot read a_n notation and never counts an exponential expression as a finished answer."
+    "reviewNotes": "Overlaps with exp-write-points, since a geometric sequence is an exponential function on the whole numbers. Kept separate because the notation (a_1, r, n − 1) is different."
   },
   {
     "id": "quad-zero-product",
@@ -3195,7 +3195,7 @@
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
-    "reviewNotes": "Includes factors with a number in front of x, like (2x − 1)(x + 3) = 0. The factored form is given, so no a ≠ 1 factoring is needed. quad-4’s planted mistake (x = 1 from 2x − 1 = 0) belongs to this skill; the engine tags it inverse-operation."
+    "reviewNotes": "Includes factors with a number in front of x, like (2x − 1)(x + 3) = 0. The factored form is given, so no a ≠ 1 factoring is needed. quad-4’s planted mistake (x = 1 from 2x − 1 = 0) belongs to this skill."
   },
   {
     "id": "quad-factor-solve",
@@ -3303,7 +3303,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Algebra II scope, kept as optional enrichment. AII-A.SSE.3a is checked word for word in the Algebra II section of the 2017 NYSED document. The AI-A.SSE.2 note limits Algebra I factoring to a GCF, a difference of squares and trinomials with a = 1, with no factoring by grouping; in Algebra I, an equation like 2x² + 5x − 3 = 0 is solved with the quadratic formula (quad-formula-rational). Kept because existing practice problem quad-4 (2x² + 5x − 3 = 0) needs a tag. This merges the drafted expressions skill for factoring such trinomials; split factoring from solving if you keep it. Teacher: keep as enrichment or remove. If kept, consider dropping AI-A.REI.4b from this skill so mastery here does not count toward an Algebra I standard. Removing the skill entirely was also proposed: quad-4’s planted mistake (x = 1 from 2x − 1 = 0) is now covered by quad-zero-product."
+    "reviewNotes": "Algebra II scope, kept as optional enrichment. The AI-A.SSE.2 note limits Algebra I factoring to a GCF, a difference of squares and trinomials with a = 1, with no factoring by grouping; Algebra I solves an equation like 2x² + 5x − 3 = 0 with the quadratic formula (quad-formula-rational). Kept because existing practice problem quad-4 (2x² + 5x − 3 = 0) needs a tag; it merges the drafted expressions skill for factoring such trinomials. Teacher: keep as enrichment or remove; removing it entirely was also proposed, since quad-4’s planted mistake (x = 1 from 2x − 1 = 0) is now covered by quad-zero-product. If kept, split factoring from solving, and consider dropping AI-A.REI.4b so mastery here does not count toward an Algebra I standard."
   },
   {
     "id": "quad-zeros-factors",
@@ -3332,7 +3332,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "This skill also covers cubic functions with the factors given, like P(x) = (x − 2)(x² − 9), per the AI-A.APR.3 note. It also covers reading zeros from a graph (solving by graphing, part vi of AI-A.REI.4b). It builds on func-intercepts-sign in the functions unit. Engine: the equation form, like (x − 2)(x + 5) = 0, is fully checkable. But f(x) notation is silently read as multiplication, and reading a graph or writing factors from zeros can’t be checked. Includes double zeros, where the graph touches the x-axis without crossing it."
+    "reviewNotes": "Also covers cubic functions with the factors given, like P(x) = (x − 2)(x² − 9), per the AI-A.APR.3 note; reading zeros from a graph (solving by graphing, part vi of AI-A.REI.4b); and double zeros, where the graph touches the x-axis without crossing it. Builds on func-intercepts-sign in the functions unit."
   },
   {
     "id": "quad-sqrt-solve",
@@ -3361,7 +3361,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Includes ax² + c = 0 and recognizing no real solutions (x² = −9). Engine: fully checked when k is a perfect square (x = 7 alone is tagged lost-solution). When k is not a perfect square, an unsimplified answer like x = ±√20 counts as finished, so simplest radical form is not enforced. Rounded answers (±4.47) are marked wrong with no tag."
+    "reviewNotes": "Includes ax² + c = 0 and recognizing no real solutions (x² = −9)."
   },
   {
     "id": "quad-sqrt-binomial",
@@ -3390,7 +3390,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: fully checked when q is a perfect square. When it is not, an unsimplified answer like x = 2 ± √12 counts as finished. Undoing the number inside with the wrong sign (x − 2 = ±3, then x = −2 ± 3) is reported as zero-product, whose hint is about solving factors; forgetting the square root on the other side gets no tag."
+    "reviewNotes": ""
   },
   {
     "id": "quad-complete-square",
@@ -3426,7 +3426,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "NY note on AI-A.REI.4a: a = 1 and b is even (after taking out any GCF), and q is an integer. The engine checks that each line is true but does not enforce the method. Adding a number that isn’t (b/2)² to both sides still counts as a valid step, and unsimplified radicals count as finished."
+    "reviewNotes": "NY note on AI-A.REI.4a: a = 1 and b is even (after taking out any GCF), and q is an integer."
   },
   {
     "id": "quad-formula-rational",
@@ -3465,7 +3465,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "I folded “identify a, b, and c” into this skill so it isn’t a skill on its own that’s too small. Split it out if the teacher wants it as a separate prerequisite for the discriminant and axis-of-symmetry skills. Engine: every line is checked, but stopping at x = (−5 ± √49)/4 counts as finished. Also, formula mistakes are untagged or mis-tagged (a −b sign error shows up as the zero-product hint). Choosing an efficient method among square roots, factoring, completing the square and the formula was drafted as its own skill and cut; treat it as mixed review across the solving skills (AI-A.REI.1a covers justifying the method)."
+    "reviewNotes": "“Identify a, b, and c” is folded into this skill so it isn’t a skill on its own that’s too small. Split it out if you want it as a separate prerequisite for the discriminant and axis-of-symmetry skills. Choosing an efficient method among square roots, factoring, completing the square and the formula was drafted as its own skill and cut; treat it as mixed review across the solving skills (AI-A.REI.1a covers justifying the method)."
   },
   {
     "id": "quad-formula-irrational",
@@ -3500,7 +3500,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "The Regents asks for two answer forms: simplest radical form and “round to the nearest hundredth.” Engine: unsimplified radicals like x = (6 ± √20)/2 count as finished. Any rounded decimal (x = 5.24) is marked wrong even when it is correct, so rounded-answer items can’t be checked yet. Teacher: split rounding into its own skill if you want to track it separately."
+    "reviewNotes": "The Regents asks for two answer forms: simplest radical form and “round to the nearest hundredth.” Teacher: split rounding into its own skill if you want to track it separately."
   },
   {
     "id": "quad-discriminant",
@@ -3530,7 +3530,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "The discriminant comes from the NY note on AI-A.REI.4b (“the discriminant is enough to recognize no real solutions”); it is not its own standard. The engine can check the b² − 4ac arithmetic only through a “Solve d = …” wrapper. It can’t check an answer like “2 real solutions.” The engineSupport rule for wrapper-only skills is not consistent across the map (compare func-avg-rate, partial); pick one rule before relying on these labels."
+    "reviewNotes": "The discriminant comes from the NY note on AI-A.REI.4b (“the discriminant is enough to recognize no real solutions”); it is not its own standard."
   },
   {
     "id": "quad-axis-vertex",
@@ -3562,7 +3562,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Engine: only through wrappers the app builds, ‘Solve x = -(-4)/(2*1)’ for the axis and ‘Solve y = (2)^2 - 4(2) + 7’ for the vertex y-value. Both are checked exactly. A −b slip is tagged sign-slip; a squaring slip in the y-value is tagged move-term-sign (misleading). The ordered pair (2, 3) can’t be read, and f(2) is misread as f times 2."
+    "reviewNotes": ""
   },
   {
     "id": "quad-vertex-form-read",
@@ -3593,7 +3593,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Overlaps with the functions unit’s transformation skills (AI-F.BF.3a: f(x) + k, k·f(x) and f(x + k)). Teacher: keep this as a quadratic-specific skill, or merge it into those. Uses the same horizontal-shift-direction mistake as the functions unit for the sign of h."
+    "reviewNotes": "Overlaps with the functions unit’s transformation skills (AI-F.BF.3a: f(x) + k, k·f(x) and f(x + k)). Teacher: keep this as a quadratic-specific skill, or merge it into those."
   },
   {
     "id": "quad-vertex-form-convert",
@@ -3622,7 +3622,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Engine: ‘Rewrite ... in vertex form’ is rejected. Posed as ‘Simplify x^2 - 4x + 7’, each line is checked for equivalence, but the finished check is inverted: the unchanged problem counts as complete, and the correct vertex form is marked ‘incomplete, multiply out parentheses’. verifyExample rejects a correct worked example as ‘unfinished’. The app must not use the engine’s finished verdict here. The AI-A.REI.4a limits (a = 1, even b after any GCF) are written for equations. Teacher: confirm whether a ≠ 1 (like h(t) = −16t² + 64t + 5) is expected here."
+    "reviewNotes": "The AI-A.REI.4a limits (a = 1, even b after any GCF) are written for equations. Teacher: confirm whether a ≠ 1 (like h(t) = −16t² + 64t + 5) is expected here."
   },
   {
     "id": "quad-graph-features",
@@ -3720,7 +3720,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "The NY note on AI-A.CED.1 says this standard is only about building the model. Solving the equation it leads to is tagged with the solving skills above. The engine can’t take word problems."
+    "reviewNotes": "The NY note on AI-A.CED.1 says this standard is only about building the model. Solving the equation it leads to is tagged with the solving skills above."
   },
   {
     "id": "stat-dot-plot-histogram",
@@ -3748,7 +3748,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Builds on grade 6 (NY-6.SP.4 dot plots and histograms). Box plots are a separate skill (stat-box-plot) even though AI-S.ID.1 covers all three displays. AI-N.Q.1 is tagged for choosing and reading the scale of a data display (part iii). The engine has no list, plot, or table input."
+    "reviewNotes": "Builds on grade 6 (NY-6.SP.4 dot plots and histograms). Box plots are a separate skill (stat-box-plot) even though AI-S.ID.1 covers all three displays. AI-N.Q.1 is tagged for choosing and reading the scale of a data display (part iii)."
   },
   {
     "id": "stat-mean-median",
@@ -3783,7 +3783,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Grade 6 content (NY-6.SP.5c), kept here as Algebra I review because AI-S.ID.2 compares means and medians, and the foundations unit is full at 20 skills. Engine: the problem 'Find the mean of ...' is rejected. Mean arithmetic is checkable only if the app wraps it as 'Solve m = (70 + 85 + 90 + 75)/4' (probe: complete), which shows the setup. Only exact answers pass: 'm = 3.33' for 10/3 is marked wrong, with no tag. Writing 'm = 70 + 85 + 90 + 75/4' is caught as wrong but gets no tag. Median cannot be checked. Could split into 'mean' and 'median' if one session is too much."
+    "reviewNotes": "Grade 6 content (NY-6.SP.5c), kept here as Algebra I review because AI-S.ID.2 compares means and medians, and the foundations unit is full at 20 skills. Could split into 'mean' and 'median' if one session is too much."
   },
   {
     "id": "stat-five-number-iqr",
@@ -3870,7 +3870,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "NY note on AI-S.ID.2: treat the data as a sample of a larger population and use the sample standard deviation s = sqrt(sum((x - mean)^2)/(n - 1)). Students are not expected to compute it by hand; they read Sx from 1-Var Stats. Engine: even if the formula were wrapped as 'Solve s = sqrt(...)', any rounded answer is marked wrong (probe: 's = 2.55' for 2.5495... is wrong), so this is not-yet."
+    "reviewNotes": "NY note on AI-S.ID.2: treat the data as a sample of a larger population and use the sample standard deviation s = sqrt(sum((x - mean)^2)/(n - 1)). Students are not expected to compute it by hand; they read Sx from 1-Var Stats."
   },
   {
     "id": "stat-shape-center",
@@ -3929,7 +3929,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Data may be given as lists, dot plots, histograms, or side-by-side box plots. Answers are written sentences, which the engine cannot check."
+    "reviewNotes": "Data may be given as lists, dot plots, histograms, or side-by-side box plots. Answers are written sentences."
   },
   {
     "id": "stat-two-way-table",
@@ -3954,7 +3954,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "In NY, two-way tables moved from grade 8 (old 8.SP.4) into Algebra I, so students may not have seen them before. Could split 'complete the table' from 'joint and marginal relative frequencies'. Engine: one division can be checked if wrapped as 'Solve p = 12/40' (probe: 'p = 0.3' complete). But a percent ('p = 30') or a rounded decimal ('p = 0.39' for 7/18) is marked wrong, and the wrapper would give away which cells to use."
+    "reviewNotes": "In NY, two-way tables moved from grade 8 (old 8.SP.4) into Algebra I, so students may not have seen them before. Could split 'complete the table' from 'joint and marginal relative frequencies'."
   },
   {
     "id": "stat-conditional-association",
@@ -4042,7 +4042,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "'Find the regression line' and 'use it to predict' are merged because Regents items pair them; could split. NY note: the Algebra I emphasis is on linear models with calculator regression. Exponential and quadratic regression are left out (mainly Algebra II). Teacher: decide whether to add an enrichment skill. Engine: the regression step cannot be checked. The prediction arithmetic can be checked only if wrapped as 'Solve y = 2.35(12) + 4.1' (probe: complete), and only for exact answers ('y = 32' is marked wrong). Residuals (a drafted stat-residuals skill) were removed because NY lists them only in the Plus standards ((+)-S.ID.6b); the outline asked for them and older Common Core Regents exams tested them. Teacher: add back as enrichment if wanted."
+    "reviewNotes": "'Find the regression line' and 'use it to predict' are merged because Regents items pair them; could split. NY note: the Algebra I emphasis is on linear models with calculator regression. Exponential and quadratic regression (mainly Algebra II) are left out; teacher: decide whether to add an enrichment skill. A drafted stat-residuals skill was removed because NY lists residuals only in the Plus standards ((+)-S.ID.6b), though the outline asked for them and older Common Core Regents exams tested them; teacher: add back as enrichment if wanted."
   },
   {
     "id": "stat-interpret-slope-intercept",
