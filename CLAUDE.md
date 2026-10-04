@@ -40,10 +40,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   `dist/standalone.html`. `dist/` is committed; rebuild before committing.
 - `test/cases.js`, `test/run.js` – engine tests; writes `test/REPORT.md`.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability.
-- `data/skills.json` – skill map; every problem, explanation and mastery estimate is
-  tagged with its skill ids. `node scripts/check-skills.js` validates it (in `npm test`);
-  `node scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` and
-  `docs/skill-map-engine-notes.md` (from `data/skill-engine-notes.json`).
+- `test/real/` – real-work test set: anonymized student work in `work/*.json`
+  (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
+  No names or personal details in these files, ever.
 - `.github/` – Copilot instructions, Copilot setup steps, CI.
 
 ## Conventions

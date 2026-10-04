@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "made_up": true,
+  "problem": "Solve x^2 - 49 = 0",
+  "lines": ["x2 = 49", "x = ±7"],
+  "teacher": {
+    "first_wrong_line": null,
+    "mistake": null,
+    "note": "All correct. The 2 in line 1 is a small raised exponent on the paper."
+  }
+}

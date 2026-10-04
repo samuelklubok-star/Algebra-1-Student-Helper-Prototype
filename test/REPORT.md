@@ -13,6 +13,8 @@ Example verifier: 5/5
 Problem bank: 22/22 problems valid; samples with a detected mistake type: 21/22
 ```
 
+Real student work: how often the engine agrees with a teacher's marking is in [real/REPORT.md](real/REPORT.md).
+
 ## Step cases
 
 | ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |

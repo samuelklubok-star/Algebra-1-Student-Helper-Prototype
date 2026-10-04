@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "made_up": true,
+  "problem": "Solve -2x + 7 ≤ 15",
+  "lines": ["-2x ≤ 8", "x ≥ -4"],
+  "teacher": {
+    "first_wrong_line": null,
+    "mistake": null,
+    "note": "All correct. Flipped the sign when dividing by -2."
+  }
+}
