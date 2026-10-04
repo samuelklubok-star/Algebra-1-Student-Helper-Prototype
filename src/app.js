@@ -181,7 +181,7 @@
         h('div', { class: 'custom-row' }, input,
           h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { useCustom(input.value); } }, 'Use this problem')),
         state.customError ? h('p', { class: 'field-error', role: 'alert', text: state.customError }) :
-          h('p', { class: 'field-note', text: 'Start with Solve, Simplify, or Factor. One variable, like x.' })));
+          h('p', { class: 'field-note', text: 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.' })));
       return;
     }
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
@@ -378,7 +378,7 @@
   }
 
   var KEYS = [
-    ['x', 'x'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['×', '×'],
+    ['x', 'x'], ['y', 'y'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['×', '×'],
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['or', ' or ']
   ];
@@ -538,7 +538,9 @@
       '',
       'Rules:',
       '- The example must not be the student’s problem and must not have the same answer. Never mention the student’s answer. Fields marked SECRET are only for your reasoning.',
-      '- Start the example problem with "Solve", "Simplify", or "Factor", and use the variable x.',
+      state.result.problem.kind === 'system'
+        ? '- Write the example problem as "Solve the system: <equation> and <equation>" with two straight-line equations in x and y. Each step is one equation; finish with both values, like "x = 3" and "y = 2", or with "no solution" or "infinitely many solutions".'
+        : '- Start the example problem with "Solve", "Simplify", or "Factor", and use the variable x.',
       '- Give 2 to 4 steps. Each step is one full line (an equation, inequality, or expression) that follows correctly from the line before it. The last step must be finished: x by itself with a simplified number, or the expression fully simplified or factored.',
       '- Use plain text math in the steps: x^2, (2/3)x, <=, >=. No words inside the steps.',
       '- "point" is one short sentence (grade 6 reading level) saying what to notice in the example.',
@@ -758,6 +760,7 @@
         var k = r.firstWrong, line = r.lines[k];
         var lead = line.prevIndex >= 0 ? 'Everything through line ' + (line.prevIndex + 1) + ' is correct. ' : '';
         var why = line.reason === 'false-arithmetic' ? 'Line ' + (k + 1) + ' isn’t a true statement.' :
+          line.reason === 'dead-end' ? 'Line ' + (k + 1) + ' is true, but it can’t help you find a value.' :
           line.reason === 'changed-type' ? 'Line ' + (k + 1) + ' turns the expression into something else.' :
             'Line ' + (k + 1) + ' doesn’t follow from ' + lineLabel(line.prevIndex) + '.';
         body.appendChild(verdict('wrong', 'Line ' + (k + 1) + ' needs another look', lead + why + ' Fix that line, then check again.'));
@@ -773,7 +776,8 @@
         body.appendChild(verdict('info', 'So far, so good', r.message || 'Every step is correct so far. Keep going.'));
         break;
       case 'complete': {
-        var msg = r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? 'It’s factored, and every step is correct.' : 'It’s fully simplified, and every step is correct.') :
+        var msg = r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? 'Every step is correct, and you found both ' + r.problem.variables.join(' and ') + '. You solved it.' : 'Every step is correct, and you named what kind of answer the system has. You solved it.') :
+          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? 'It’s factored, and every step is correct.' : 'It’s fully simplified, and every step is correct.') :
           'Every step is correct, and ' + v + ' is by itself. You solved it.';
         body.appendChild(verdict('ok', 'Every step checks out', msg));
         renderExplain(body, r);

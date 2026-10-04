@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -631,7 +631,7 @@
   // ------------------------------------------------------------- the problem
 
   var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write)\b/i;
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?)\b(?:\s+(?:completely|fully|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?)\b(?:\s+(?:completely|fully|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
 
   function analyzeProblem(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
@@ -644,8 +644,9 @@
     if (L.kind === 'empty') return { ok: false, error: 'empty', message: 'Type a problem first.' };
     if (L.error) return { ok: false, error: L.error, message: 'I can’t read this problem. ' + errorMessage(L) };
     if (L.special) return { ok: false, error: 'syntax', message: 'Type an equation, inequality, or expression to work on.' };
+    if (L.kind === 'statement' && !L.special && L.parts.length >= 2 && L.vars.length === 2 && (verb === null || verb === 'solve')) return analyzeSystem(text0, body, L);
     if (L.vars.length === 0) return { ok: false, error: 'no-variable', message: 'The problem needs a variable, like x.' };
-    if (L.vars.length > 1) return { ok: false, error: 'many-variables', message: 'This prototype checks problems with one variable, like x.' };
+    if (L.vars.length > 1) return { ok: false, error: 'many-variables', message: 'This prototype checks problems with one variable, like x, or a system of two equations in x and y.' };
     var v = L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
     if (L.kind === 'expr') {
@@ -685,6 +686,8 @@
       case 'symbol':
         if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return 'Did you mean ' + L.symbol[0] + '^' + L.symbol.slice(1) + '? Use ^ for powers.';
         return 'Use ^ for powers (x^2) and put a * between two letters.';
+      case 'system-ineq': return 'In a system, write each line as an equation with =.';
+      case 'system-nonlinear': return 'In a system, each line should be a straight-line equation, like 2x + y = 7.';
       case 'variable': return 'Use the same letter as the problem (' + L.expected + ').';
       case 'many-vars': return 'This line has more than one letter. Use only ' + (L.expected || 'x') + '.';
       case 'neq': return 'I can’t check ≠ yet.';
@@ -1043,6 +1046,7 @@
   function check(problemRaw, lineTexts) {
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
+    if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
     var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null;
@@ -1099,6 +1103,246 @@
     };
   }
 
+  // ------------------------------------------------------- systems of two linear equations
+  // A line is correct when it follows from the two equations: as a row (a, b, c) for a*x + b*y = c,
+  // it must be a combination of the two original rows. This works the same way whether the system
+  // has one solution, no solution, or infinitely many.
+
+  function evalAt2(ex, names, vals) {
+    var scope = {};
+    for (var i = 0; i < ex.vars.length; i++) {
+      var k = names.indexOf(ex.vars[i]);
+      if (k < 0) return NaN;
+      scope[ex.vars[i]] = vals[k];
+    }
+    var r;
+    try { r = ex.compiled.evaluate(scope); } catch (e) { return NaN; }
+    if (typeof r === 'number') return r;
+    if (r && typeof r.re === 'number') return Math.abs(r.im) < 1e-12 ? r.re : NaN;
+    return NaN;
+  }
+
+  function cleanNum(x) { var r = Math.round(x); return Math.abs(x - r) <= 1e-9 * Math.max(1, Math.abs(x)) ? (r === 0 ? 0 : r) : x; }
+
+  // A = B as [a, b, c] meaning a*v1 + b*v2 = c, or null if it isn't linear in the two letters.
+  function linearRow(A, B, names) {
+    var f = function (p, q) { return evalAt2(A, names, [p, q]) - evalAt2(B, names, [p, q]); };
+    var c0 = f(0, 0), a = f(1, 0) - c0, b = f(0, 1) - c0;
+    if (!isFinite(c0) || !isFinite(a) || !isFinite(b)) return null;
+    var probes = [[2.5, -1.25], [-3.75, 4.5], [7.1, 2.3], [-0.6, -8.4], [11.3, -6.7]];
+    for (var i = 0; i < probes.length; i++) {
+      var p = probes[i][0], q = probes[i][1], y = f(p, q), lin = a * p + b * q + c0;
+      if (!isFinite(y) || Math.abs(y - lin) > 1e-9 * Math.max(1, Math.abs(y), Math.abs(lin))) return null;
+    }
+    return [cleanNum(a), cleanNum(b), cleanNum(-c0)];
+  }
+
+  function rank(rows) {
+    var M = rows.map(function (r) { return r.slice(); }), rk = 0, cols = M.length ? M[0].length : 0, scale = 0;
+    M.forEach(function (r) { r.forEach(function (x) { scale = Math.max(scale, Math.abs(x)); }); });
+    var tol = 1e-9 * Math.max(1, scale);
+    for (var c = 0; c < cols && rk < M.length; c++) {
+      var p = rk;
+      for (var r = rk + 1; r < M.length; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) <= tol) continue;
+      var t = M[rk]; M[rk] = M[p]; M[p] = t;
+      for (var r2 = 0; r2 < M.length; r2++) {
+        if (r2 === rk) continue;
+        var f = M[r2][c] / M[rk][c];
+        for (var k = c; k < cols; k++) M[r2][k] -= f * M[rk][k];
+      }
+      rk++;
+    }
+    return rk;
+  }
+
+  function isZeroRow(row) { return near(row[0], 0, 1e-12) && near(row[1], 0, 1e-12); }
+
+  function rowText(row, names) {
+    var parts = [];
+    [0, 1].forEach(function (k) {
+      var a = row[k];
+      if (near(a, 0, 1e-12)) return;
+      var abs = fmtNum(Math.abs(a)), term = (abs === '1' ? '' : abs) + names[k];
+      parts.push(parts.length ? (a < 0 ? ' - ' : ' + ') + term : (a < 0 ? '-' : '') + term);
+    });
+    return (parts.join('') || '0') + ' = ' + fmtNum(row[2]);
+  }
+
+  function analyzeSystem(text0, body, L) {
+    var bad = { ok: false, error: 'system', message: 'Write a system as two equations with one = each, like y = 2x + 1 and x + y = 7.' };
+    if (L.special || L.parts.length !== 2) return bad;
+    for (var i = 0; i < 2; i++) if (L.parts[i].ops.length !== 1 || L.parts[i].ops[0] !== '=') return bad;
+    var names = L.vars.slice().sort();
+    var rows = [];
+    for (var j = 0; j < 2; j++) {
+      var row = linearRow(L.parts[j].sides[0], L.parts[j].sides[1], names);
+      if (!row) return { ok: false, error: 'system-nonlinear', message: 'This prototype checks systems of two straight-line equations, like y = 2x + 1 and x + y = 7.' };
+      if (isZeroRow(row)) return bad;
+      rows.push(row);
+    }
+    var info, rc = rank(rows.map(function (r) { return [r[0], r[1]]; })), ra = rank(rows);
+    if (rc === 2) {
+      var d = rows[0][0] * rows[1][1] - rows[0][1] * rows[1][0];
+      info = { type: 'one', point: [cleanNum((rows[0][2] * rows[1][1] - rows[0][1] * rows[1][2]) / d), cleanNum((rows[0][0] * rows[1][2] - rows[0][2] * rows[1][0]) / d)] };
+    } else info = { type: ra > rc ? 'none' : 'many' };
+    var answer = info.type === 'one' ? names[0] + ' = ' + fmtNum(info.point[0]) + ' and ' + names[1] + ' = ' + fmtNum(info.point[1]) :
+      (info.type === 'none' ? 'no solution' : 'infinitely many solutions');
+    return {
+      ok: true, raw: text0, body: body, normalized: L.normalized, kind: 'system', verb: 'solve', topic: 'system',
+      variable: names[0], variables: names, stmt: L, rows: rows, sys: info, answerText: answer
+    };
+  }
+
+  var PAIR_RE = /^\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)$/;
+
+  // Read one line of system work into equations (rows), or report why it can't be checked.
+  function parseSystemLine(P, raw) {
+    var names = P.variables, s = normalize(raw);
+    if (!s) return { kind: 'empty' };
+    var pm = PAIR_RE.exec(s);
+    if (pm) s = names[0] + ' = ' + pm[1] + ', ' + names[1] + ' = ' + pm[2];
+    var L = parseNormalized(s);
+    if (L.error) return L;
+    L.normalized = s;
+    if (L.special) return { kind: 'special', type: L.constTruth ? 'many' : 'none', L: L };
+    for (var i = 0; i < L.vars.length; i++) if (names.indexOf(L.vars[i]) < 0) return err('variable', { expected: names.join(' and ') });
+    if (L.kind === 'expr') return L.vars.length ? err('one-side') : { kind: 'side', L: L };
+    var eqs = [];
+    for (var c = 0; c < L.parts.length; c++) {
+      var ch = L.parts[c];
+      if (ch.ops.some(function (o) { return o !== '='; })) return err('system-ineq');
+      for (var k = 0; k < ch.ops.length; k++) {
+        var A = ch.sides[k], B = ch.sides[k + 1], row = linearRow(A, B, names);
+        if (!row) return err('system-nonlinear');
+        var iso = null, a = strip(A.node), b = strip(B.node);
+        if (a.isSymbolNode && B.vars.length === 0 && isSimpleNumber(B.node)) iso = { v: a.name, value: evalAt2(B, names, [0, 0]) };
+        else if (b.isSymbolNode && A.vars.length === 0 && isSimpleNumber(A.node)) iso = { v: b.name, value: evalAt2(A, names, [0, 0]) };
+        eqs.push({ row: row, iso: iso });
+      }
+    }
+    return { kind: 'eqs', eqs: eqs, L: L, hasVars: L.vars.length > 0 };
+  }
+
+  // Signed terms of one side as {coef, v} (v = null for a number), or null if a term isn't a·letter or a number.
+  function linearTerms(node, names) {
+    var out = [], ok = true;
+    signedTerms(node).forEach(function (t) {
+      var ex = parseExpr(t.node.toString());
+      if (ex.error || ex.vars.length > 1) { ok = false; return; }
+      var v = ex.vars[0] || null, coef = t.sign * evalAt2(ex, names, [v === names[0] ? 1 : 0, v === names[1] ? 1 : 0]);
+      if (v && !near(evalAt2(ex, names, [v === names[0] ? 2 : 0, v === names[1] ? 2 : 0]) * t.sign, 2 * coef, 1e-9)) ok = false;
+      if (!isFinite(coef)) ok = false;
+      out.push({ coef: coef, v: v });
+    });
+    return ok ? out : null;
+  }
+
+  // Adding or subtracting the two equations term by term in the order they are written,
+  // without lining up like terms (3x + 2y with 4y - 3x gives 7x - y).
+  function misalignedRows(P) {
+    var names = P.variables, eq = P.stmt.parts, out = [];
+    var sides = eq.map(function (ch) { return [linearTerms(ch.sides[0].node, names), linearTerms(ch.sides[1].node, names)]; });
+    if (sides.some(function (sd) { return !sd[0] || !sd[1]; })) return out;
+    if (sides[0][0].length !== sides[1][0].length || sides[0][1].length !== sides[1][1].length) return out;
+    var differs = false;
+    [0, 1].forEach(function (side) { sides[0][side].forEach(function (t, i) { if (t.v !== sides[1][side][i].v) differs = true; }); });
+    if (!differs) return out;
+    [1, -1].forEach(function (sgn) {
+      [0, 1].forEach(function (keep) {
+        var row = [0, 0, 0];
+        [0, 1].forEach(function (side) {
+          sides[0][side].forEach(function (t, i) {
+            var u = sides[1][side][i], v = keep === 0 ? t.v : u.v, coef = (t.coef + sgn * u.coef) * (side === 0 ? 1 : -1);
+            if (v === names[0]) row[0] += coef; else if (v === names[1]) row[1] += coef; else row[2] -= coef;
+          });
+        });
+        out.push(row);
+      });
+    });
+    return out;
+  }
+
+  function sameRow(r1, r2) {
+    var k = null;
+    for (var i = 0; i < 3; i++) {
+      if (near(r1[i], 0, 1e-12) !== near(r2[i], 0, 1e-12)) return false;
+      if (!near(r1[i], 0, 1e-12)) { var q = r2[i] / r1[i]; if (k === null) k = q; else if (!near(q, k, 1e-9)) return false; }
+    }
+    return k !== null;
+  }
+
+  function checkSystem(P, lineTexts) {
+    var names = P.variables, rows = P.rows, baseRank = rank(rows), type = P.sys.type;
+    var inSpan = function (row) { return rank(rows.concat([row])) === baseRank; };
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastOk = null, lastOkL = null, known = {};
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var Q = parseSystemLine(P, lineTexts[i]);
+      if (Q.kind === 'empty') { r.status = 'empty'; continue; }
+      if (Q.error) {
+        r.status = 'unreadable'; r.reason = Q.error; r.message = errorMessage(Q);
+        firstUnreadable = i; stopped = true; continue;
+      }
+      r.normalized = Q.L.normalized;
+      var tags = [];
+      if (Q.kind === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (Q.kind === 'special') {
+        r.status = Q.type === type ? 'ok' : 'wrong';
+        r.solution = Q.type === 'none' ? 'no solution' : 'infinitely many solutions';
+        if (r.status === 'wrong') { r.reason = 'changes-solutions'; if (type !== 'one') tags.push('special-mixup'); }
+      } else if (!Q.hasVars) {
+        var allTrue = Q.eqs.every(function (e) { return near(e.row[2], 0, 1e-9); });
+        if (allTrue) { r.status = 'side'; r.note = 'side calculation'; continue; }
+        r.status = Q.eqs.every(function (e) { return inSpan(e.row); }) ? 'ok' : 'wrong';
+        if (r.status === 'wrong') r.reason = 'false-arithmetic';
+      } else if (!Q.eqs.every(function (e) { return inSpan(e.row); })) {
+        r.status = 'wrong'; r.reason = 'changes-solutions';
+        if (Q.eqs.length === 1) {
+          var W = Q.eqs[0].row;
+          if (misalignedRows(P).some(function (m) { return sameRow(m, W); })) tags.push('misaligned-terms');
+          // one-letter work after substituting: reuse the one-variable detectors
+          if (lastOkL && lastOkL.kind === 'statement' && lastOkL.vars.length === 1 && Q.L.vars.length === 1 && lastOkL.vars[0] === Q.L.vars[0]) {
+            try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
+          }
+        }
+      } else if (type !== 'many' && Q.eqs.every(function (e) { return isZeroRow(e.row) && near(e.row[2], 0, 1e-9); })) {
+        // true, but it says nothing: the expression went back into the equation it came from
+        r.status = 'wrong'; r.reason = 'dead-end'; tags.push('substituted-same-equation');
+      } else r.status = 'ok';
+      if (Q.kind === 'eqs') r.solution = Q.eqs.map(function (e) { return rowText(e.row, names); }).join(', ');
+      if (r.status === 'ok') {
+        r.prevIndex = lastOkIndex; lastOkIndex = i; lastOk = Q; lastOkL = Q.L;
+        if (Q.kind === 'eqs') Q.eqs.forEach(function (e) { if (e.iso) known[e.iso.v] = e.iso.value; });
+      } else {
+        r.prevIndex = lastOkIndex;
+        r.diag = { tags: tags, facts: { correctSolution: P.answerText } };
+        firstWrong = i; stopped = true;
+      }
+    }
+    var state, message = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = lines.some(function (l) { return l.status !== 'empty'; }) ? 'no-steps' : 'empty';
+    else {
+      var done = lastOk.kind === 'special' ||
+        (type === 'one' && lastOk.eqs.some(function (e) { return e.iso; }) && names.every(function (v) { return v in known; }));
+      state = done ? 'complete' : 'incomplete';
+      if (!done) {
+        var got = names.filter(function (v) { return v in known; });
+        if (type !== 'one' && lastOk.kind === 'eqs' && !lastOk.hasVars) message = 'Every step is correct. What does that last line tell you about the solutions?';
+        else if (type === 'one' && got.length === 1) message = 'You found ' + got[0] + '. Now use it to find ' + names.filter(function (v) { return v !== got[0]; })[0] + '.';
+        else message = 'Every step is correct so far. Keep going until you know both ' + names[0] + ' and ' + names[1] + '.';
+      }
+    }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
+      lastOkIndex: lastOkIndex, state: state, message: message
+    };
+  }
+
   // ------------------------------------------------------------- guards
 
   function looseText(t) {
@@ -1138,6 +1382,7 @@
   function leakCheck(text, P) {
     if (!text || !P || !P.ok) return null;
     var t = looseText(text), v = P.variable;
+    if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'statement') {
       var vals = (P.set && P.set.values) || [];
       for (var i = 0; i < vals.length; i++) {
@@ -1159,6 +1404,34 @@
     return null;
   }
 
+  function valueLeak(t, v, value) {
+    var forms = numberForms(value);
+    for (var k = 0; k < forms.length; k++) {
+      var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
+      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|\\s+(?:is|equals|would be|should be|must be|has to be)\\s+)\\(?' + e + tail);
+      var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>)' + v + '\\b');
+      if (r1.test(t) || r2.test(t)) return forms[k];
+    }
+    return null;
+  }
+
+  function systemLeak(t, P) {
+    if (P.sys.type !== 'one') {
+      var m = /no solutions?|infinitely many|all real numbers|every point|same line/.exec(t);
+      return m ? { form: m[0] } : null;
+    }
+    var names = P.variables, pt = P.sys.point;
+    for (var i = 0; i < 2; i++) {
+      var f = valueLeak(t, names[i], pt[i]);
+      if (f) return { value: pt[i], form: names[i] + ' = ' + f };
+    }
+    var compact = t.replace(/\s+/g, ''), xs = numberForms(pt[0]), ys = numberForms(pt[1]);
+    for (var a = 0; a < xs.length; a++) for (var b = 0; b < ys.length; b++) {
+      if (compact.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0) return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+    }
+    return null;
+  }
+
   // An AI-written example must be correct, finished, and not the student's own problem.
   function verifyExample(problemText, steps, studentP) {
     var r = check(problemText, steps || []);
@@ -1166,7 +1439,10 @@
     if (r.firstWrong >= 0) return { ok: false, reason: 'wrong-step', index: r.firstWrong };
     if (r.firstUnreadable >= 0) return { ok: false, reason: 'unreadable-step', index: r.firstUnreadable };
     if (r.state !== 'complete') return { ok: false, reason: 'unfinished' };
-    if (studentP && studentP.ok && r.problem.kind === studentP.kind) {
+    if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'system') {
+      var A = r.problem.sys, B = studentP.sys;
+      if (A.type === B.type && (A.type !== 'one' || (near(A.point[0], B.point[0], 1e-9) && near(A.point[1], B.point[1], 1e-9)))) return { ok: false, reason: 'same-answer' };
+    } else if (studentP && studentP.ok && r.problem.kind === studentP.kind) {
       var same = r.problem.kind === 'expr' ? sameExpr(r.problem.expr, studentP.expr) : sameSet(r.problem.stmt, studentP.stmt);
       if (same) return { ok: false, reason: 'same-answer' };
     }

@@ -1,16 +1,16 @@
 # Math checker test report
 
-Engine version 0.1.0, run 2026-10-03.
+Engine version 0.2.0, run 2026-10-04.
 
 ```
-Step cases: 78
-  First wrong step found in the right place: 78/78 (100%)
-  Finished / unfinished state correct: 78/78 (100%)
-  Mistake type detected (where specified): 21/21 (100%)
-  Cases fully passing: 78/78 (100%)
-Answer-leak guard: 13/13
-Example verifier: 5/5
-Problem bank: 22/22 problems valid; samples with a detected mistake type: 21/22
+Step cases: 98
+  First wrong step found in the right place: 98/98 (100%)
+  Finished / unfinished state correct: 98/98 (100%)
+  Mistake type detected (where specified): 25/25 (100%)
+  Cases fully passing: 98/98 (100%)
+Answer-leak guard: 19/19
+Example verifier: 7/7
+Problem bank: 26/26 problems valid; samples with a detected mistake type: 25/26
 ```
 
 Real student work: how often the engine agrees with a teacher's marking is in [real/REPORT.md](real/REPORT.md).
@@ -97,6 +97,26 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | P06 | parsing | missing right side | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P07 | parsing | x2 instead of x^2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P08 | parsing | blank lines are skipped | none | none (complete) |  | pass |
+| S01 | system | substitution, all correct | none | none (complete) |  | pass |
+| S02 | system | elimination by adding, all correct | none | none (complete) |  | pass |
+| S03 | system | multiply one equation first, then eliminate | none | none (complete) |  | pass |
+| S04 | system | put the expression back into the same equation | line 1 | line 1 (wrong) | substituted-same-equation | pass |
+| S05 | system | added equations without lining up like terms | line 1 | line 1 (wrong) | misaligned-terms | pass |
+| S06 | system | lined up like terms, all correct | none | none (complete) |  | pass |
+| S07 | system | answer written as an ordered pair | none | none (complete) |  | pass |
+| S08 | system | both values on one line | none | none (complete) |  | pass |
+| S09 | system | found x but not y yet | none | none (incomplete) |  | pass |
+| S10 | system | slip finding y at the end | line 5 | line 5 (wrong) |  | pass |
+| S11 | system | moved a number without changing its sign after substituting | line 5 | line 5 (wrong) | move-term-sign | pass |
+| S12 | system | no solution: letters drop out, false statement | none | none (complete) |  | pass |
+| S13 | system | no-solution system called infinitely many | line 3 | line 3 (wrong) | special-mixup | pass |
+| S14 | system | same line twice: infinitely many solutions | none | none (complete) |  | pass |
+| S15 | system | claims no solution when there is one | line 1 | line 1 (wrong) |  | pass |
+| S16 | system | stopped at the false statement | none | none (incomplete) |  | pass |
+| S17 | system | other letters (a and b) | none | none (complete) |  | pass |
+| S18 | system | a check line after the answer | none | none (complete) |  | pass |
+| S19 | system | an inequality line in a system | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| S20 | system | a value not simplified yet | none | none (incomplete) |  | pass |
 
 ## Answer-leak guard
 
@@ -115,6 +135,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G11 | x = 4.5 | yes | yes | pass |
 | G12 | So x would be 9/2. | yes | yes | pass |
 | G13 | It factors as (x + 5)(x - 2). | yes | yes | pass |
+| G14 | So x = 2. | yes | yes | pass |
+| G15 | Then y is 5. | yes | yes | pass |
+| G16 | The point (2, 5) is on both lines. | yes | yes | pass |
+| G17 | Which equation did 2x + 1 come from? Try putting it into the other one. | no | no | pass |
+| G18 | This system has no solution. | yes | yes | pass |
+| G19 | When the letters drop out, is what is left true or false? | no | no | pass |
 
 ## AI example verifier
 
@@ -125,6 +151,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V03 | example has the same answer as the student problem | no | no (same-answer) | pass |
 | V04 | example stops early | no | no (unfinished) | pass |
 | V05 | inequality example with a flip | yes | yes | pass |
+| V06 | system example, different answer | yes | yes | pass |
+| V07 | system example with the same answer as the student problem | no | no (same-answer) | pass |
 
 ## Practice problems
 
@@ -152,3 +180,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | quad-3 | Solve x² − 49 = 0 | line 2 | lost-solution | yes | pass |
 | quad-4 | Solve 2x² + 5x − 3 = 0 | line 3 | inverse-operation | yes | pass |
 | quad-5 | Solve x² = 6x | line 1 | lost-solution | yes | pass |
+| sys-1 | Solve the system: y = 2x + 1 and x + y = 7 | line 1 | substituted-same-equation | yes | pass |
+| sys-2 | Solve the system: 2x + 3y = 12 and 4x − 3y = 6 | line 5 | move-term-sign | yes | pass |
+| sys-3 | Solve the system: 3x + 2y = 16 and 4y − 3x = 14 | line 1 | elimination-alignment | yes | pass |
+| sys-4 | Solve the system: y = 3x − 2 and 6x − 2y = 8 | line 4 | special-case-mixup | yes | pass |

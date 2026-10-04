@@ -92,7 +92,28 @@ module.exports = {
     { id: 'P05', group: 'parsing', note: 'line uses a different letter', problem: 'Solve 2(x + 3) = 14', lines: ['2x + 6 = 14', 'y = 4'], expect: { firstWrong: -1, firstUnreadable: 1, state: 'unreadable' } },
     { id: 'P06', group: 'parsing', note: 'missing right side', problem: 'Solve 2(x + 3) = 14', lines: ['2x + 6 = ', 'x = 4'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
     { id: 'P07', group: 'parsing', note: 'x2 instead of x^2', problem: 'Solve x^2 = 9', lines: ['x2 = 9'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
-    { id: 'P08', group: 'parsing', note: 'blank lines are skipped', problem: 'Solve 2x = 8', lines: ['', 'x = 4', ''], expect: { firstWrong: -1, state: 'complete' } }
+    { id: 'P08', group: 'parsing', note: 'blank lines are skipped', problem: 'Solve 2x = 8', lines: ['', 'x = 4', ''], expect: { firstWrong: -1, state: 'complete' } },
+    // ---------------------------------------------------------------- systems of two linear equations
+    { id: 'S01', group: 'system', note: 'substitution, all correct', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x + (2x + 1) = 7', '3x + 1 = 7', '3x = 6', 'x = 2', 'y = 2(2) + 1', 'y = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S02', group: 'system', note: 'elimination by adding, all correct', problem: 'Solve the system: 2x + 3y = 12 and 4x - 3y = 6', lines: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 6', 'y = 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S03', group: 'system', note: 'multiply one equation first, then eliminate', problem: 'Solve the system: x + 2y = 7 and 3x - y = 7', lines: ['6x - 2y = 14', '7x = 21', 'x = 3', '3 + 2y = 7', 'y = 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S04', group: 'system', note: 'put the expression back into the same equation', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['2x + 1 = 2x + 1'], expect: { firstWrong: 0, state: 'wrong', tags: ['substituted-same-equation'] } },
+    { id: 'S05', group: 'system', note: 'added equations without lining up like terms', problem: 'Solve the system: 3x + 2y = 16 and 4y - 3x = 14', lines: ['7x - y = 30'], expect: { firstWrong: 0, state: 'wrong', tags: ['misaligned-terms'] } },
+    { id: 'S06', group: 'system', note: 'lined up like terms, all correct', problem: 'Solve the system: 3x + 2y = 16 and 4y - 3x = 14', lines: ['6y = 30', 'y = 5', '3x + 2(5) = 16', '3x + 10 = 16', '3x = 6', 'x = 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S07', group: 'system', note: 'answer written as an ordered pair', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', '(2, 5)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S08', group: 'system', note: 'both values on one line', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x = 2, y = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S09', group: 'system', note: 'found x but not y yet', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'S10', group: 'system', note: 'slip finding y at the end', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 2(2) + 1', 'y = 4'], expect: { firstWrong: 4, state: 'wrong' } },
+    { id: 'S11', group: 'system', note: 'moved a number without changing its sign after substituting', problem: 'Solve the system: 2x + 3y = 12 and 4x - 3y = 6', lines: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 18'], expect: { firstWrong: 4, state: 'wrong', tags: ['move-term-sign'] } },
+    { id: 'S12', group: 'system', note: 'no solution: letters drop out, false statement', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', lines: ['6x - 2(3x - 2) = 8', '6x - 6x + 4 = 8', '4 = 8', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S13', group: 'system', note: 'no-solution system called infinitely many', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', lines: ['6x - 2(3x - 2) = 8', '4 = 8', 'infinitely many solutions'], expect: { firstWrong: 2, state: 'wrong', tags: ['special-mixup'] } },
+    { id: 'S14', group: 'system', note: 'same line twice: infinitely many solutions', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 4', lines: ['6x - 2(3x - 2) = 4', '4 = 4', 'infinitely many solutions'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S15', group: 'system', note: 'claims no solution when there is one', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'S16', group: 'system', note: 'stopped at the false statement', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', lines: ['6x - 2(3x - 2) = 8', '4 = 8'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'S17', group: 'system', note: 'other letters (a and b)', problem: 'Solve the system: a + b = 10 and a - b = 4', lines: ['2a = 14', 'a = 7', 'b = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S18', group: 'system', note: 'a check line after the answer', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5', '2 + 5 = 7'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S19', group: 'system', note: 'an inequality line in a system', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['y > 2x'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
+    { id: 'S20', group: 'system', note: 'a value not simplified yet', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['3x = 6', 'x = 6/3'], expect: { firstWrong: -1, state: 'incomplete' } }
   ],
 
   leaks: [
@@ -108,7 +129,13 @@ module.exports = {
     { id: 'G10', problem: 'Simplify 3(x - 4) + 2x', text: 'Which terms in line 2 are like terms that can be combined?', leak: false },
     { id: 'G11', problem: 'Solve 2x = 9', text: 'x = 4.5', leak: true },
     { id: 'G12', problem: 'Solve 2x = 9', text: 'So x would be 9/2.', leak: true },
-    { id: 'G13', problem: 'Factor x^2 + 3x - 10', text: 'It factors as (x + 5)(x - 2).', leak: true }
+    { id: 'G13', problem: 'Factor x^2 + 3x - 10', text: 'It factors as (x + 5)(x - 2).', leak: true },
+    { id: 'G14', problem: 'Solve the system: y = 2x + 1 and x + y = 7', text: 'So x = 2.', leak: true },
+    { id: 'G15', problem: 'Solve the system: y = 2x + 1 and x + y = 7', text: 'Then y is 5.', leak: true },
+    { id: 'G16', problem: 'Solve the system: y = 2x + 1 and x + y = 7', text: 'The point (2, 5) is on both lines.', leak: true },
+    { id: 'G17', problem: 'Solve the system: y = 2x + 1 and x + y = 7', text: 'Which equation did 2x + 1 come from? Try putting it into the other one.', leak: false },
+    { id: 'G18', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', text: 'This system has no solution.', leak: true },
+    { id: 'G19', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', text: 'When the letters drop out, is what is left true or false?', leak: false }
   ],
 
   examples: [
@@ -116,6 +143,8 @@ module.exports = {
     { id: 'V02', note: 'example contains a mistake', student: 'Solve 2(x + 3) = 14', problem: 'Solve 3(x - 2) = 9', steps: ['3x - 2 = 9', '3x = 11', 'x = 11/3'], ok: false },
     { id: 'V03', note: 'example has the same answer as the student problem', student: 'Solve 2(x + 3) = 14', problem: 'Solve 3(x + 1) = 15', steps: ['3x + 3 = 15', '3x = 12', 'x = 4'], ok: false },
     { id: 'V04', note: 'example stops early', student: 'Solve 2(x + 3) = 14', problem: 'Solve 3(x - 2) = 9', steps: ['3x - 6 = 9'], ok: false },
-    { id: 'V05', note: 'inequality example with a flip', student: 'Solve -2x + 7 ≤ 15', problem: 'Solve -3x + 1 > 10', steps: ['-3x > 9', 'x < -3'], ok: true }
+    { id: 'V05', note: 'inequality example with a flip', student: 'Solve -2x + 7 ≤ 15', problem: 'Solve -3x + 1 > 10', steps: ['-3x > 9', 'x < -3'], ok: true },
+    { id: 'V06', note: 'system example, different answer', student: 'Solve the system: y = 2x + 1 and x + y = 7', problem: 'Solve the system: x + y = 5 and x - y = 1', steps: ['2x = 6', 'x = 3', 'y = 2'], ok: true },
+    { id: 'V07', note: 'system example with the same answer as the student problem', student: 'Solve the system: y = 2x + 1 and x + y = 7', problem: 'Solve the system: x + y = 7 and y = 2x + 1', steps: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'], ok: false }
   ]
 };

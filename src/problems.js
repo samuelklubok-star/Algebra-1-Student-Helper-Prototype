@@ -13,7 +13,8 @@
     { id: 'linear', label: 'Equations' },
     { id: 'inequality', label: 'Inequalities' },
     { id: 'expression', label: 'Simplify & factor' },
-    { id: 'quadratic', label: 'Quadratics' }
+    { id: 'quadratic', label: 'Quadratics' },
+    { id: 'system', label: 'Systems' }
   ];
 
   var problems = [
@@ -89,7 +90,21 @@
       solution: ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1/2 or x = −3'] },
     { id: 'quad-5', topic: 'quadratic', text: 'Solve x² = 6x',
       sample: ['x = 6'],
-      solution: ['x² − 6x = 0', 'x(x − 6) = 0', 'x = 0 or x = 6'] }
+      solution: ['x² − 6x = 0', 'x(x − 6) = 0', 'x = 0 or x = 6'] },
+
+    // ---------------------------------------------------------------- systems of two linear equations
+    { id: 'sys-1', topic: 'system', text: 'Solve the system: y = 2x + 1 and x + y = 7',
+      sample: ['2x + 1 = 2x + 1'],
+      solution: ['x + (2x + 1) = 7', '3x + 1 = 7', '3x = 6', 'x = 2', 'y = 2(2) + 1', 'y = 5'] },
+    { id: 'sys-2', topic: 'system', text: 'Solve the system: 2x + 3y = 12 and 4x − 3y = 6',
+      sample: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 18', 'y = 6'],
+      solution: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 6', 'y = 2'] },
+    { id: 'sys-3', topic: 'system', text: 'Solve the system: 3x + 2y = 16 and 4y − 3x = 14',
+      sample: ['7x − y = 30'],
+      solution: ['6y = 30', 'y = 5', '3x + 2(5) = 16', '3x + 10 = 16', '3x = 6', 'x = 2'] },
+    { id: 'sys-4', topic: 'system', text: 'Solve the system: y = 3x − 2 and 6x − 2y = 8',
+      sample: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'infinitely many solutions'],
+      solution: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'no solution'] }
   ];
 
   // Common Algebra 1 mistakes. {n} = the wrong line, {p} = the line before it.
@@ -152,6 +167,15 @@
     { id: 'changed-type', label: 'Turned an expression into an equation',
       question: 'Simplifying keeps the expression’s value the same. Should this line have an equals sign with something new on the other side?',
       nudge: 'In {n}, write only the simplified expression, or chain equal expressions together.' },
+    { id: 'substituted-same-equation', label: 'Put the expression back into the equation it came from',
+      question: 'Which equation did your expression come from? What happens if you put it into the other equation instead?',
+      nudge: '{n} is true, but it can’t help you find a value. Put the expression into the other equation.' },
+    { id: 'elimination-alignment', label: 'Added or subtracted equations without lining up like terms',
+      question: 'When you add two equations, which terms can be combined with each other?',
+      nudge: 'In {n}, line up x with x, y with y, and numbers with numbers before you add or subtract.' },
+    { id: 'special-case-mixup', label: 'Mixed up “no solution” and “infinitely many solutions”',
+      question: 'When the letters drop out, is the statement that is left true or false? What does that tell you?',
+      nudge: 'Look at the line where the letters dropped out. A false statement like 4 = 8 means no solution; a true one like 4 = 4 means infinitely many.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -177,7 +201,10 @@
     'fraction-clearing': 'fraction-clearing',
     'exponent': 'exponent-rules',
     'forgot-coefficient': 'inverse-operation',
-    'sign': 'sign-slip'
+    'sign': 'sign-slip',
+    'substituted-same-equation': 'substituted-same-equation',
+    'misaligned-terms': 'elimination-alignment',
+    'special-mixup': 'special-case-mixup'
   };
 
   function mistakeById(id) {
