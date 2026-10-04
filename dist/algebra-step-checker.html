@@ -2407,7 +2407,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /*
  * Algebra Step Checker: page logic.
  * Needs math.js, StepCheck (the math engine) and StepCheckData (problems + mistake catalog).
- * Every call to Claude goes through the AI object below, so a later version can swap in a server.
+ * Every call to Claude goes through the AI object below. It has two modes: Claude's in-page sample
+ * capability (when the page is a Claude Artifact) and the AI coach server in server/ (POST /api/coach).
  */
 (function () {
   'use strict';
@@ -2491,24 +2492,68 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function lineLabel(i) { return i >= 0 ? 'line ' + (i + 1) : 'the problem'; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
-  // ---------------------------------------------------------------- the AI coach (Claude through the page)
+  // ---------------------------------------------------------------- the AI coach
+  // Mode 1, a Claude Artifact: Claude's in-page sample capability (each viewer's own Claude account).
+  // Mode 2, served by server/index.js: POST /api/coach, where the server holds the API key.
+  // Otherwise (a file opened directly, or no key on the server) the coach is off and built-in hints are used.
   var AI = {
-    sample: null, limits: null, ready: false, off: false, checked: false,
+    sample: null, server: false, limits: null, ready: false, off: false, checked: false,
     init: function () {
       var self = this;
-      if (!window.claude || typeof window.claude.use !== 'function') { self.checked = true; return Promise.resolve(false); }
-      return window.claude.use('sample').then(function (s) {
-        if (!s) return false;
-        self.sample = s;
-        return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
-          .then(function () { self.ready = true; return true; });
-      }, function () { return false; }).then(function (ok) { self.checked = true; return ok; });
+      var done = function (ok) { self.checked = true; return ok; };
+      if (window.claude && typeof window.claude.use === 'function') {
+        return window.claude.use('sample').then(function (s) {
+          if (!s) return false;
+          self.sample = s;
+          return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
+            .then(function () { self.ready = true; return true; });
+        }, function () { return false; }).then(done);
+      }
+      return self.initServer().then(done, function () { return done(false); });
+    },
+    initServer: function () {
+      var self = this;
+      if (!window.fetch || !/^https?:$/.test(window.location.protocol)) return Promise.resolve(false);
+      return window.fetch('/api/coach/status', { headers: { accept: 'application/json' } }).then(function (res) {
+        return res.ok ? res.json() : null;
+      }).then(function (st) {
+        if (!st || st.ok !== true || !st.configured) return false;
+        self.server = true; self.limits = st.limits || null; self.ready = true;
+        return true;
+      }, function () { return false; });
     },
     usable: function () { return this.ready && !this.off; },
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
-    json: function (prompt, opts) { return this.sample.json(prompt, opts || {}); }
+    // opts.task names the request for the server: hint, example, transcribe, or explain.
+    json: function (prompt, opts) { return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
   };
-  var PERMANENT = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
+
+  function fileToBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve({ mediaType: file.type, data: String(reader.result).split(',')[1] || '' }); };
+      reader.onerror = function () { reject({ code: 'image_rejected' }); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // One request to the AI coach server. Resolves with the JSON object the prompt asked for, or
+  // rejects with { code } using the same codes as the sample capability.
+  function serverJson(prompt, opts) {
+    var image = opts.images ? fileToBase64(opts.images) : Promise.resolve(null);
+    return image.then(function (img) {
+      return window.fetch('/api/coach', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ task: opts.task, prompt: prompt, image: img || undefined }), signal: opts.signal
+      }).then(function (res) {
+        return res.json().then(null, function () { return {}; }).then(function (body) {
+          if (res.ok && body && body.result) return body.result;
+          throw { code: (body && body.error) || 'server_error' };
+        });
+      }, function (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; });
+    });
+  }
+  var PERMANENT = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'not_configured'];
   function aiErrorText(e) {
     var code = e && e.code;
     if (PERMANENT.indexOf(code) >= 0) {
@@ -2518,6 +2563,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     switch (code) {
       case 'cancelled': return '';
       case 'rate_limited': return 'Too many requests right now. Wait a minute, then try again.';
+      case 'timeout': return 'The AI coach took too long. Try again in a moment.';
       case 'session_expired': return 'Sign in to Claude again to use the AI coach.';
       case 'image_rejected': return 'That photo couldn’t be used. Try a JPG or PNG under 20 MB.';
       case 'images_unavailable': $('photo').hidden = true; return 'Photos can’t be read in this view. Type your steps instead.';
@@ -2977,7 +3023,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function aiHint(level) {
     var H = state.hint, P = state.result.problem;
     var ctl = new AbortController(); H.ctl = ctl;
-    return AI.json(hintPrompt(level), { modelTier: 'quick', signal: ctl.signal }).then(function (res) {
+    return AI.json(hintPrompt(level), { task: 'hint', modelTier: 'quick', signal: ctl.signal }).then(function (res) {
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
       if (!msg || msg.length > 600) return null;
@@ -3004,7 +3050,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var H = state.hint, P = state.result.problem;
     var attempt = function (feedback) {
       var ctl = new AbortController(); H.ctl = ctl;
-      return AI.json(examplePrompt(feedback), { modelTier: 'default', signal: ctl.signal }).then(function (res) {
+      return AI.json(examplePrompt(feedback), { task: 'example', modelTier: 'default', signal: ctl.signal }).then(function (res) {
         var prob = res && typeof res.example_problem === 'string' ? res.example_problem.trim() : '';
         var steps = res && Array.isArray(res.example_steps) ?
           res.example_steps.filter(function (s) { return typeof s === 'string' && s.trim(); }).map(function (s) { return s.trim(); }).slice(0, 6) : [];
@@ -3145,7 +3191,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       'Student explanation: "' + E.text.trim().slice(0, 300) + '"',
       'Reply with only JSON: {"verdict": "good" | "partly" | "not-quite", "feedback": "<1 or 2 short encouraging sentences at a grade 6 reading level; if it is not quite right, ask one question that helps them improve the reason>"}'
     ].join('\n');
-    AI.json(prompt, { modelTier: 'quick', cache: false }).then(function (res) {
+    AI.json(prompt, { task: 'explain', modelTier: 'quick', cache: false }).then(function (res) {
       var v = res && ['good', 'partly', 'not-quite'].indexOf(res.verdict) >= 0 ? res.verdict : 'partly';
       var t = res && typeof res.feedback === 'string' ? res.feedback.trim().slice(0, 400) : '';
       E.feedback = t ? { verdict: v, text: t } : null;
@@ -3247,7 +3293,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
       row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
     }
-    row('AI coach', AI.usable() ? 'on' : 'off (built-in hints)');
+    row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     row('Checker version', S.version);
     el.appendChild(dl);
     if (r && r.ok) {
@@ -3324,7 +3370,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     P.ctl = new AbortController();
     $('btn-read').disabled = true; $('btn-read-stop').hidden = false;
     photoStatus('Reading your handwriting. This can take 10 to 30 seconds…');
-    AI.json(transcribePrompt(), { images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
+    AI.json(transcribePrompt(), { task: 'transcribe', images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
       var lines = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
         .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30) : [];
       if (!lines.length) { photoStatus('I couldn’t find any math in that photo. Try a closer, brighter photo.', true); return; }
