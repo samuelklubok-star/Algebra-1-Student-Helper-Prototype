@@ -10,7 +10,7 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 
 ## What a student does
 
-1. Pick a practice problem (equations, inequalities, simplify and factor, quadratics) or type their own.
+1. Pick a practice problem (equations, inequalities, simplify and factor, quadratics, systems) or type their own.
 2. Type each step on its own line, or upload a photo and confirm how it was read.
 3. Press **Check my work**. Correct lines get a check mark, the first wrong line is highlighted, and later lines wait.
 4. Read the coach's question. If still stuck: a more specific nudge, then a worked example of a *different* problem.
@@ -32,7 +32,7 @@ typed lines ──────────────────────�
           AI worked example ─► every step re-checked by the math engine ─► shown
 ```
 
-- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by their value at many x. It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, and more.
+- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by their value at many x; in a system of two equations, each line must follow from the two equations (a combination of them). It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, and more.
 - **The AI only works with words and pictures.** It reads photos and writes hints. Prompts mark the real answer as secret, every hint passes `leakCheck()`, and every example passes `verifyExample()`.
 - **Built-in hints** cover every mistake type, so the page still works with no AI.
 
@@ -41,7 +41,7 @@ typed lines ──────────────────────�
 | Path | What it is |
 | --- | --- |
 | `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. |
-| `src/problems.js` | 22 practice problems with planted-mistake samples and solutions; 20-entry mistake catalog with built-in hints. |
+| `src/problems.js` | 26 practice problems with planted-mistake samples and solutions; 23-entry mistake catalog with built-in hints. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it). |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
 | `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact) and `dist/standalone.html` (any web host). |
@@ -57,7 +57,7 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 78 step cases, leak guard, example verifier, problem bank,
+npm test             # math engine: 98 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
                      #   and the skill map check (data/skills.json)
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
@@ -65,13 +65,13 @@ npm run check        # build + engine tests + browser tests (needs: npx playwrig
 
 Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts).
 
-## Test results (v0.1)
+## Test results (v0.2)
 
-- First wrong step found in the right place: 78/78 cases
-- Finished vs. unfinished work: 78/78
-- Mistake type detected where specified: 21/21
-- Answer-leak guard: 13/13; example verifier: 5/5
-- Browser tests: 39/39, with and without a mock AI coach, at phone and desktop widths
+- First wrong step found in the right place: 98/98 cases
+- Finished vs. unfinished work: 98/98
+- Mistake type detected where specified: 25/25
+- Answer-leak guard: 19/19; example verifier: 7/7
+- Browser tests: 41/41, with and without a mock AI coach, at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 
@@ -88,7 +88,7 @@ These cases were written alongside the engine, so they show it does what it was 
 
 ## Limits of this prototype
 
-- One variable only. No systems of equations, functions, graphs, statistics, or the quadratic formula yet.
+- One variable, or a system of two straight-line equations in two variables. No linear-quadratic systems, functions, graphs, or statistics yet.
 - Handwriting reading can misread messy work, which is why students confirm every line.
 - AI hints in the Artifact version can take a few seconds; worked examples take longer because each one is verified.
 - Not ready for real students: no data-privacy agreement, accounts, or teacher dashboard yet.

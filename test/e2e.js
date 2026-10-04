@@ -163,6 +163,21 @@ let browser;
     const tv = await text(page, '#teacher');
     ok('teacher view: answer and tags shown', tv.includes('≥') && tv.includes('inequality-flip'), tv.slice(0, 300));
     await page.uncheck('#teacher-toggle');
+    // systems of two equations
+    await page.click('#tab-system');
+    await page.click('text=Solve the system: y = 2x + 1');
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    const sysFb = await text(page, '#feedback-body');
+    ok('no-AI: system dead end explained', sysFb.includes('can’t help you find a value') && sysFb.includes('other equation'), sysFb.slice(0, 300));
+    await page.click('#btn-clear');
+    const sysWork = ['x + (2x + 1) = 7', '3x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'];
+    for (let i = 0; i < sysWork.length; i++) {
+      await page.fill('#line-' + i, sysWork[i]);
+      if (i < sysWork.length - 1) await page.press('#line-' + i, 'Enter');
+    }
+    await page.click('#btn-check');
+    ok('no-AI: system solved', (await text(page, '#feedback-body')).includes('found both x and y'));
     // multi-line paste
     await page.click('#btn-clear');
     await page.evaluate(() => {
