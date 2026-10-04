@@ -36,6 +36,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
+- `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
+  (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
+  tests it with the API mocked.
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact) and
   `dist/standalone.html`. `dist/` is committed; rebuild before committing.
 - `test/cases.js`, `test/run.js` – engine tests; writes `test/REPORT.md`.

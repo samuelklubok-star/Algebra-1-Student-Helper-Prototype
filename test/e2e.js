@@ -277,7 +277,44 @@ let browser;
     await ctx.close();
   }
 
-  // ------------------------------------------------ 3. Screenshots: phone light/dark, desktop dark
+  // ------------------------------------------------ 3. AI coach server (server/index.js, Anthropic API mocked)
+  {
+    const { createServer } = require('../server/index.js');
+    const upstream = [];
+    const reply = (text) => ({ stop_reason: 'end_turn', content: [{ type: 'text', text }] });
+    const client = {
+      messages: { create: async (params) => { upstream.push(params); return reply('{"misconception":"distribute-partial","message":"In line 1, which terms inside the parentheses does the 2 multiply?"}'); } },
+      beta: { messages: { create: async (params) => { upstream.push(params); return reply('{"misconception":"other","message":"unused"}'); } } }
+    };
+    const server = createServer({ client, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html') });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    const requests = [];
+    page.on('request', (rq) => { if (rq.url().includes('/api/coach') && rq.method() === 'POST') requests.push(JSON.parse(rq.postData() || '{}')); });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    ok('server: pill says the AI coach is on', (await text(page, '#ai-pill')).includes('AI coach: on'), await text(page, '#ai-pill'));
+    ok('server: photo box shown (server reads images)', !(await page.$eval('#photo', (el) => el.hidden)));
+    await page.click('#btn-check');
+    await page.waitForSelector('text=From the AI coach');
+    const fb = await text(page, '#feedback-body');
+    ok('server: AI hint shown through /api/coach', fb.includes('which terms inside the parentheses does the 2 multiply'), fb.slice(0, 300));
+    ok('server: request names the task and carries the prompt', requests.length > 0 && requests[0].task === 'hint' && requests[0].prompt.includes('SECRET'), requests[0] && requests[0].task);
+    ok('server: hint went to the quick model', upstream.length > 0 && upstream[0].model === 'claude-haiku-4-5', upstream[0] && upstream[0].model);
+    await page.check('#teacher-toggle');
+    ok('server: teacher view names the coach server', (await text(page, '#teacher')).includes('on (coach server)'));
+    ok('server: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    await new Promise((r) => server.close(r));
+  }
+
+  // ------------------------------------------------ 4. Screenshots: phone light/dark, desktop dark
   {
     const { page, ctx } = await newPage(browser, { mock: true, viewport: { width: 390, height: 844 }, scale: 2 });
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');

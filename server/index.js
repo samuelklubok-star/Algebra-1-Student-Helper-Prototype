@@ -1,0 +1,244 @@
+/*
+ * Algebra Step Checker: AI coach server.
+ *
+ * Serves dist/standalone.html and exposes the AI coach at POST /api/coach, so a page served by this
+ * server can use Claude without each student signing in. The API key stays here, in ANTHROPIC_API_KEY.
+ *
+ *   GET  /                    the page (dist/standalone.html; run npm run build first)
+ *   GET  /api/coach/status    { ok, configured, limits } so the page knows whether the coach is on
+ *   POST /api/coach           { task: "hint" | "example" | "transcribe" | "explain", prompt, image? }
+ *                             -> { result: <the JSON object the prompt asked for> } or { error: code }
+ *
+ * Privacy: nothing a student writes or uploads is stored or logged. Each request logs only its task,
+ * model, status and duration. Client IP addresses are held in memory for the rate limit and dropped
+ * when their window ends.
+ *
+ * The math engine still decides right and wrong, and the page still runs every hint through
+ * leakCheck() and every example through verifyExample(); this server only carries the words.
+ *
+ * Usage: ANTHROPIC_API_KEY=... node server/index.js   (see README.md, "AI coach server")
+ */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const Anthropic = require('@anthropic-ai/sdk');
+
+const PAGE = path.join(__dirname, '..', 'dist', 'standalone.html');
+const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;           // per image, after base64 decoding
+const MAX_BODY_BYTES = 8 * 1024 * 1024;            // a 5 MB image is about 6.7 MB as base64
+const MAX_PROMPT_CHARS = 12000;
+
+const SYSTEM = 'You are the AI coach inside an Algebra 1 study app for high school students. ' +
+  'The app\'s math checker decides what is right and wrong; you only write the words, or read the photo, that the request asks for. ' +
+  'Follow the request\'s rules exactly and reply with only the JSON object it asks for, with no other text. ' +
+  'If a request is not about studying algebra, reply with {"error": "off-topic"}.';
+
+// Which model and how long each kind of request may take. Hints and explanations use the quick model
+// and a short timeout; worked examples and photo reading use the default model and more time.
+const TASKS = {
+  hint: { tier: 'quick', maxTokens: 1024, timeout: 'quick' },
+  explain: { tier: 'quick', maxTokens: 1024, timeout: 'quick' },
+  example: { tier: 'default', maxTokens: 8000, timeout: 'slow', effort: 'medium' },
+  transcribe: { tier: 'default', maxTokens: 4000, timeout: 'slow', effort: 'low', image: true }
+};
+
+function settingsFromEnv(env) {
+  const num = (v, d) => (v !== undefined && v !== '' && isFinite(Number(v)) ? Number(v) : d);
+  return {
+    apiKey: env.ANTHROPIC_API_KEY || '',
+    port: num(env.PORT, 3000),
+    host: env.HOST || '127.0.0.1',
+    models: { quick: env.COACH_MODEL_QUICK || 'claude-haiku-4-5', default: env.COACH_MODEL_DEFAULT || 'claude-opus-5-5' },
+    timeouts: { quick: num(env.COACH_TIMEOUT_MS, 10000), slow: num(env.COACH_SLOW_TIMEOUT_MS, 30000) },
+    rateLimit: { max: num(env.COACH_RATE_LIMIT, 30), windowMs: num(env.COACH_RATE_WINDOW_MS, 5 * 60 * 1000) },
+    trustProxy: env.COACH_TRUST_PROXY === '1'
+  };
+}
+
+// Models that take the server-side refusal fallback and an effort setting (the Haiku 4.5 quick model takes neither).
+function supportsFallback(model) { return /^claude-(opus-5|sonnet-5-5|fable-5-1)/.test(model); }
+
+// Pull the JSON object out of the model's text (it may arrive wrapped in a code fence).
+function parseJsonReply(text) {
+  const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b < a) return null;
+  try {
+    const v = JSON.parse(t.slice(a, b + 1));
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+  } catch (e) { return null; }
+}
+
+function validate(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return 'bad_request';
+  const spec = TASKS[body.task];
+  if (!spec) return 'unknown_task';
+  if (typeof body.prompt !== 'string' || !body.prompt.trim()) return 'bad_request';
+  if (body.prompt.length > MAX_PROMPT_CHARS) return 'prompt_too_long';
+  if (body.image != null) {
+    const im = body.image;
+    if (!spec.image) return 'bad_request';
+    if (!im || MEDIA_TYPES.indexOf(im.mediaType) < 0 || typeof im.data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(im.data)) return 'image_rejected';
+    if (Math.floor(im.data.length * 3 / 4) > MAX_IMAGE_BYTES) return 'image_rejected';
+  }
+  return null;
+}
+
+// Fixed-window limit per client address. Entries are removed once their window has passed.
+function makeRateLimiter(max, windowMs, now) {
+  const seen = new Map();
+  return function allow(key) {
+    const t = now();
+    for (const [k, v] of seen) if (t - v.start >= windowMs) seen.delete(k);
+    const v = seen.get(key);
+    if (!v) { seen.set(key, { start: t, count: 1 }); return true; }
+    if (v.count >= max) return false;
+    v.count++;
+    return true;
+  };
+}
+
+function send(res, status, obj, extra) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, Object.assign({
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+    'content-length': Buffer.byteLength(body)
+  }, extra || {}));
+  res.end(body);
+}
+
+// Read the body up to limit bytes. Past the limit, keep reading (up to twice the limit) but drop the
+// data, so the client still gets a 413 answer instead of a dropped connection.
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0, over = false;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > 2 * limit) { req.destroy(); return; }   // far too big: stop reading altogether
+      if (over) return;
+      if (size > limit) { over = true; chunks.length = 0; return; }
+      chunks.push(c);
+    });
+    req.on('end', () => (over ? reject(Object.assign(new Error('too large'), { code: 'too_large' })) : resolve(Buffer.concat(chunks).toString('utf8'))));
+    req.on('error', reject);
+  });
+}
+
+// Map an SDK error (or our own timeout) to the error codes the page already understands.
+function errorCode(e, timedOut, hadImage) {
+  if (timedOut) return [504, 'timeout'];
+  if (e instanceof Anthropic.RateLimitError) return [429, 'rate_limited'];
+  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return [503, 'coach_unavailable'];
+  if (e instanceof Anthropic.BadRequestError) return hadImage ? [400, 'image_rejected'] : [502, 'upstream_error'];
+  if (e instanceof Anthropic.APIConnectionTimeoutError) return [504, 'timeout'];
+  if (e instanceof Anthropic.APIError) return [502, 'upstream_error'];
+  return [500, 'server_error'];
+}
+
+/*
+ * createServer(options) returns an http.Server (not yet listening).
+ * options: everything settingsFromEnv() returns, plus
+ *   client  an Anthropic client, or anything with messages.create / beta.messages.create (tests pass a mock)
+ *   log     function (line) for one log object per request (default: JSON to stdout)
+ *   now     clock in ms (tests pass a fake one)
+ *   page    path of the page to serve
+ */
+function createServer(options) {
+  const o = Object.assign(settingsFromEnv({}), options || {});
+  const client = o.client !== undefined ? o.client : (o.apiKey ? new Anthropic({ apiKey: o.apiKey, maxRetries: 1 }) : null);
+  const log = o.log || ((line) => console.log(JSON.stringify(line)));
+  const now = o.now || Date.now;
+  const allow = makeRateLimiter(o.rateLimit.max, o.rateLimit.windowMs, now);
+  const page = o.page || PAGE;
+
+  async function coach(body) {
+    const spec = TASKS[body.task];
+    const model = o.models[spec.tier];
+    const content = [];
+    if (body.image) content.push({ type: 'image', source: { type: 'base64', media_type: body.image.mediaType, data: body.image.data } });
+    content.push({ type: 'text', text: body.prompt });
+    const params = { model, max_tokens: spec.maxTokens, system: SYSTEM, messages: [{ role: 'user', content }] };
+    const ctl = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, o.timeouts[spec.timeout]);
+    try {
+      let msg;
+      if (supportsFallback(model)) {
+        // On a safety decline the API re-runs the request on Anthropic's recommended fallback model.
+        msg = await client.beta.messages.create(Object.assign(params, {
+          betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: spec.effort || 'low' }
+        }), { signal: ctl.signal, timeout: o.timeouts[spec.timeout] });
+      } else {
+        msg = await client.messages.create(params, { signal: ctl.signal, timeout: o.timeouts[spec.timeout] });
+      }
+      if (!msg || msg.stop_reason === 'refusal') return { status: 422, body: { error: 'refused' }, model };
+      const text = (msg.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+      const result = parseJsonReply(text);
+      if (!result) return { status: 502, body: { error: msg.stop_reason === 'max_tokens' ? 'empty_completion' : 'invalid_json' }, model };
+      if (result.error === 'off-topic') return { status: 422, body: { error: 'refused' }, model };
+      return { status: 200, body: { result }, model };
+    } catch (e) {
+      const [status, code] = errorCode(e, timedOut, !!body.image);
+      return { status, body: { error: code }, model };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return http.createServer(async (req, res) => {
+    const start = now();
+    const url = (req.url || '/').split('?')[0];
+    const done = (status, task, model) => log({ time: new Date(start).toISOString(), path: url, task: task || null, model: model || null, status, ms: now() - start });
+
+    if (url === '/' || url === '/index.html') {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); return; }
+      fs.readFile(page, (err, html) => {
+        if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
+        res.end(req.method === 'HEAD' ? undefined : html);
+        done(200);
+      });
+      return;
+    }
+
+    if (url === '/api/coach/status') {
+      if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); return; }
+      send(res, 200, { ok: true, configured: !!client, limits: { images: { mediaTypes: MEDIA_TYPES, maxBytes: MAX_IMAGE_BYTES } } });
+      return;
+    }
+
+    if (url !== '/api/coach') { send(res, 404, { error: 'not_found' }); return; }
+    if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
+    if (!client) { send(res, 503, { error: 'not_configured' }); done(503); return; }
+
+    const ip = (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'unknown';
+    if (!allow(ip)) { send(res, 429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(o.rateLimit.windowMs / 1000)) }); done(429); return; }
+
+    let body;
+    try { body = JSON.parse(await readBody(req, MAX_BODY_BYTES)); } catch (e) {
+      const big = e && e.code === 'too_large';
+      send(res, big ? 413 : 400, { error: big ? 'too_large' : 'bad_request' }); done(big ? 413 : 400); return;
+    }
+    const bad = validate(body);
+    if (bad) { send(res, bad === 'prompt_too_long' ? 413 : 400, { error: bad }); done(400, body && TASKS[body.task] ? body.task : null); return; }
+
+    const out = await coach(body);
+    send(res, out.status, out.body);
+    done(out.status, body.task, out.model);
+  });
+}
+
+if (require.main === module) {
+  const s = settingsFromEnv(process.env);
+  if (!fs.existsSync(PAGE)) console.warn('dist/standalone.html is missing. Run npm run build first.');
+  if (!s.apiKey) console.warn('ANTHROPIC_API_KEY is not set: the page will work with built-in hints only.');
+  createServer(s).listen(s.port, s.host, () => {
+    console.log(`Algebra Step Checker on http://${s.host}:${s.port} (AI coach ${s.apiKey ? 'on' : 'off'}; models ${s.models.quick} / ${s.models.default})`);
+  });
+}
+
+module.exports = { createServer, settingsFromEnv, parseJsonReply, validate, TASKS, SYSTEM };

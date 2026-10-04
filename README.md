@@ -42,10 +42,11 @@ typed lines ──────────────────────�
 | --- | --- |
 | `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. |
 | `src/problems.js` | 37 practice problems (8 of them word problems) with planted-mistake samples and solutions; 34-entry mistake catalog with built-in hints. |
-| `src/app.js` | Page logic and the `AI` adapter (all model calls go through it). |
+| `src/app.js` | Page logic and the `AI` adapter (all model calls go through it): Claude's in-page `sample` capability in an Artifact, or the coach server. |
+| `server/index.js` | AI coach server: serves the page and `POST /api/coach`, holding the Anthropic API key (see "AI coach server" below). |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
 | `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact) and `dist/standalone.html` (any web host). |
-| `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`) and Playwright browser tests (`e2e.js`). |
+| `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`), coach server tests with the Anthropic API mocked (`server.js`), and Playwright browser tests (`e2e.js`). |
 | `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
 | `data/skills.json` | Skill map: 140 small skills (20 grade 6-8 foundations, 120 Algebra I) tagged with NY Next Generation standards, prerequisites, common mistakes, and how well the engine can check each one. `data/skill-engine-notes.json` holds per-skill engine findings. |
@@ -60,6 +61,8 @@ npm run build        # writes dist/
 npm test             # math engine: 132 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
                      #   and the skill map check (data/skills.json)
+                     #   and the coach server tests (Anthropic API mocked, no key needed)
+npm run serve        # the page plus the AI coach on http://127.0.0.1:3000 (see "AI coach server")
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
 ```
 
@@ -71,14 +74,58 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 - Finished vs. unfinished work: 132/132
 - Mistake type detected where specified: 42/42
 - Answer-leak guard: 27/27; example verifier: 9/9
-- Browser tests: 46/46, with and without a mock AI coach, at phone and desktop widths
+- Coach server: 37/37, with the Anthropic API mocked
+- Browser tests: 53/53, with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 
 ## Publish and share
 
 - **As a Claude Artifact** (current prototype): publish `dist/algebra-step-checker.html` with the `sample` capability. Viewers sign in with their own Claude account, approve the page once, and their usage pays for the AI coach. Good for demos and teacher feedback; not for real students.
-- **As a website**: host `dist/standalone.html` (for example on GitHub Pages). It runs with built-in hints only. To turn the AI coach on, add a small server that holds the API key and change the `AI` object in `src/app.js` to call it (see `docs/starter-issues.md`, issue 1).
+- **As a website without AI**: host `dist/standalone.html` (for example on GitHub Pages). It runs with built-in hints only.
+- **With the AI coach server**: run `server/index.js` with your own Anthropic API key. It serves the page and the coach, so students don't need Claude accounts. See below.
+
+## AI coach server
+
+`server/index.js` serves `dist/standalone.html` and the AI coach at `POST /api/coach` (hints, worked examples, reading photos, and feedback on explanations). The page notices it is being served by this server and uses it; opened as a file or as an Artifact, it works as before. The math engine still decides right and wrong, and the page still runs every AI hint through `leakCheck()` and every AI example through `verifyExample()`.
+
+### Run it on your computer
+
+```bash
+npm install
+npm run build
+npm run serve          # http://127.0.0.1:3000
+```
+
+With no API key the page works with built-in hints only, and the AI coach pill says "off".
+
+### Add your own API key later
+
+1. Create an API key in the Anthropic Console (console.anthropic.com → API Keys). Usage is billed to that account.
+2. Give it to the server as an environment variable. Never put the key in the code or commit it.
+   - Mac or Linux: `ANTHROPIC_API_KEY=sk-ant-... npm run serve`
+   - Windows PowerShell: `$env:ANTHROPIC_API_KEY="sk-ant-..."; npm run serve`
+   - Or put `ANTHROPIC_API_KEY=sk-ant-...` in a file named `.env` (already in `.gitignore`) and run `node --env-file=.env server/index.js` (Node 20.6 or newer).
+3. Open http://127.0.0.1:3000. The pill should say "AI coach: on", and the teacher view says "on (coach server)".
+
+To check that it really is using your key, ask for a hint and look at the server's log line for that request (`"task":"hint","status":200`).
+
+### Settings (environment variables)
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | (none) | Your API key. Without it, the coach is off. |
+| `COACH_MODEL_QUICK` | `claude-haiku-4-5` | Model for hints and explanation feedback. |
+| `COACH_MODEL_DEFAULT` | `claude-opus-5-5` | Model for worked examples and reading photos. Requests to it use Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety check declines is retried on another model instead of failing. |
+| `COACH_TIMEOUT_MS` | `10000` | Time limit for hints and explanations (10 seconds). |
+| `COACH_SLOW_TIMEOUT_MS` | `30000` | Time limit for worked examples and photos (30 seconds). |
+| `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each address may make 30 coach requests per 5 minutes. |
+| `PORT`, `HOST` | `3000`, `127.0.0.1` | Where the server listens. `127.0.0.1` means only this computer; use `0.0.0.0` to reach it from other devices on your network. |
+| `COACH_TRUST_PROXY` | (off) | Set to `1` only behind a proxy you run, so the rate limit uses the real client address from `X-Forwarded-For`. |
+
+### What it logs and keeps
+
+Nothing a student types or uploads is stored or logged. Each request logs one line with its task, model, status and duration. Client addresses are kept in memory only for the rate limit and dropped when their 5-minute window ends. Photos and prompts go to Anthropic's API to produce the answer, as they do in the Artifact version. Before real students use a hosted copy, the school needs a data-privacy agreement under NY Education Law 2-d (see Privacy below).
 
 ## Build with GitHub Copilot in the cloud
 
@@ -90,7 +137,7 @@ These cases were written alongside the engine, so they show it does what it was 
 
 - One variable, or a system of two straight-line equations in two variables. No linear-quadratic systems, functions, graphs, or statistics yet.
 - Handwriting reading can misread messy work, which is why students confirm every line.
-- AI hints in the Artifact version can take a few seconds; worked examples take longer because each one is verified.
+- AI hints can take a few seconds; worked examples take longer because each one is verified. On the coach server, hints stop after 10 seconds and examples and photos after 30, then the page falls back to built-in hints.
 - Not ready for real students: no data-privacy agreement, accounts, or teacher dashboard yet.
 
 ## Privacy
