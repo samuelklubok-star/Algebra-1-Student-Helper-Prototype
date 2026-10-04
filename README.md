@@ -32,7 +32,7 @@ typed lines ──────────────────────�
           AI worked example ─► every step re-checked by the math engine ─► shown
 ```
 
-- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by their value at many x; in a system of two equations, each line must follow from the two equations (a combination of them). It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, and more.
+- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by their value at many x; in a system of two equations, each line must follow from the two equations (a combination of them). It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, forgetting the ±, quadratic-formula slips (−b² for b², b for −b, a sign slip in b² − 4ac, dividing only part of the top by 2a), adding to one side only when completing the square, and more. Radical answers must be in simplest radical form.
 - **The AI only works with words and pictures.** It reads photos and writes hints. Prompts mark the real answer as secret, every hint passes `leakCheck()`, and every example passes `verifyExample()`.
 - **Built-in hints** cover every mistake type, so the page still works with no AI.
 
@@ -41,7 +41,7 @@ typed lines ──────────────────────�
 | Path | What it is |
 | --- | --- |
 | `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. |
-| `src/problems.js` | 26 practice problems with planted-mistake samples and solutions; 23-entry mistake catalog with built-in hints. |
+| `src/problems.js` | 29 practice problems with planted-mistake samples and solutions; 28-entry mistake catalog with built-in hints. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it). |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
 | `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact) and `dist/standalone.html` (any web host). |
@@ -57,7 +57,7 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 98 step cases, leak guard, example verifier, problem bank,
+npm test             # math engine: 117 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
                      #   and the skill map check (data/skills.json)
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
@@ -65,13 +65,13 @@ npm run check        # build + engine tests + browser tests (needs: npx playwrig
 
 Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts).
 
-## Test results (v0.2)
+## Test results (v0.3)
 
-- First wrong step found in the right place: 98/98 cases
-- Finished vs. unfinished work: 98/98
-- Mistake type detected where specified: 25/25
-- Answer-leak guard: 19/19; example verifier: 7/7
-- Browser tests: 41/41, with and without a mock AI coach, at phone and desktop widths
+- First wrong step found in the right place: 117/117 cases
+- Finished vs. unfinished work: 117/117
+- Mistake type detected where specified: 35/35
+- Answer-leak guard: 23/23; example verifier: 9/9
+- Browser tests: 43/43, with and without a mock AI coach, at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 

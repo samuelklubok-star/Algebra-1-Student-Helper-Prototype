@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.2.0';
+  var VERSION = '0.3.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -51,6 +51,8 @@
     var forms = [fmtNum(n)];
     var dec = String(Math.round(n * 10000) / 10000);
     if (forms.indexOf(dec) < 0) forms.push(dec);
+    var dec2 = String(Math.round(n * 100) / 100);
+    if (!Number.isInteger(n) && forms.indexOf(dec2) < 0 && dec2 !== '0') forms.push(dec2);
     return forms;
   }
 
@@ -553,7 +555,7 @@
     }
     var hasSqrt = false;
     n.traverse(function (k) { if (k.isFunctionNode && k.fn.name === 'sqrt') hasSqrt = true; });
-    return hasSqrt;
+    return hasSqrt && isSimplifiedRadical(n);
   }
 
   function monoDeg(n, v) {
@@ -628,10 +630,183 @@
     });
   }
 
+
+  // ------------------------------------------------- simplified radical form
+  // A number like 2 + 3√5, (−3 ± √29)/2 (one side of it) or 2√2/3 is in simplest radical form when
+  // every radicand is a whole number > 1 with no perfect-square factor, like terms are combined,
+  // and a fraction can't be reduced. √20, √9, (4 + 4√2)/2 and 3/√2 are not.
+
+  function squarefree(k) {
+    if (!Number.isInteger(k) || k < 2) return false;
+    for (var f = 2; f * f <= k; f++) if (k % (f * f) === 0) return false;
+    return true;
+  }
+
+  function radicalTerm(n) {
+    n = strip(n);
+    if (n.isOperatorNode && (n.fn === 'unaryMinus' || n.fn === 'unaryPlus')) {
+      var t = radicalTerm(n.args[0]);
+      if (t && n.fn === 'unaryMinus') t.coef = -t.coef;
+      return t;
+    }
+    if (n.isConstantNode) return Number.isInteger(n.value) ? { coef: n.value, rad: 1, den: 1 } : null;
+    if (n.isFunctionNode && n.fn.name === 'sqrt') {
+      var k = intOf(n.args[0]);
+      return k != null && k >= 0 ? { coef: 1, rad: k, den: 1 } : null;
+    }
+    if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
+      var A = radicalTerm(n.args[0]), B = radicalTerm(n.args[1]);
+      if (!A || !B || A.den !== 1 || B.den !== 1) return null;
+      if (A.rad === 1 && B.rad !== 1) return { coef: A.coef * B.coef, rad: B.rad, den: 1 };
+      if (B.rad === 1 && A.rad !== 1) return { coef: A.coef * B.coef, rad: A.rad, den: 1, coefAfter: true };
+      return null;
+    }
+    if (n.isOperatorNode && n.fn === 'divide') {
+      var T = radicalTerm(n.args[0]), d = intOf(n.args[1]);
+      if (!T || T.den !== 1 || d == null || d === 0) return null;
+      T.den = d;
+      return T;
+    }
+    return null;
+  }
+
+  function isSimplifiedRadical(node) {
+    var n = strip(node), den = 1, terms;
+    while (n.isOperatorNode && n.fn === 'unaryPlus') n = strip(n.args[0]);
+    if (n.isOperatorNode && n.fn === 'divide' && isSum(n.args[0])) {
+      den = intOf(n.args[1]);
+      if (den == null || den < 2) return false;
+      n = strip(n.args[0]);
+    }
+    terms = signedTerms(n).map(function (t) {
+      var r = radicalTerm(t.node);
+      if (r) r.coef *= t.sign;
+      return r;
+    });
+    if (terms.some(function (t) { return !t || t.coefAfter || t.coef === 0; })) return false;
+    var seen = {}, anyRad = false;
+    for (var i = 0; i < terms.length; i++) {
+      var t = terms[i];
+      if (t.rad === 0) return false;
+      if (t.rad !== 1) { if (!squarefree(t.rad)) return false; anyRad = true; }
+      if (seen[t.rad]) return false;
+      seen[t.rad] = true;
+      if (t.den !== 1 && (den !== 1 || t.den < 2 || gcd(t.coef, t.den) !== 1)) return false;
+    }
+    if (den !== 1) {
+      var g = den;
+      terms.forEach(function (t) { g = gcd(g, t.coef); });
+      if (g !== 1) return false;
+    }
+    return anyRad;
+  }
+
+  // Exact roots (p ± q√m)/d of a quadratic with irrational roots, or null.
+  function exactQuadRoots(pl, v) {
+    if (!pl || pl.length !== 3) return null;
+    var dens = 1;
+    for (var i = 0; i < 3; i++) {
+      var f = fmtNum(pl[i]);
+      if (/[.∞]/.test(f)) return null;
+      if (f.indexOf('/') >= 0) { var dd = Number(f.split('/')[1]); dens = dens * dd / gcd(dens, dd); }
+    }
+    var c = Math.round(pl[0] * dens), b = Math.round(pl[1] * dens), a = Math.round(pl[2] * dens);
+    if (a < 0) { a = -a; b = -b; c = -c; }
+    var D = b * b - 4 * a * c;
+    if (D <= 0 || Math.round(Math.sqrt(D)) * Math.round(Math.sqrt(D)) === D) return null;
+    var k = 1, m = D;
+    for (var f2 = 2; f2 * f2 <= m; f2++) while (m % (f2 * f2) === 0) { m /= f2 * f2; k *= f2; }
+    var g = gcd(gcd(Math.abs(b), k), 2 * a);
+    var p = -b / g, q = k / g, d = 2 * a / g;
+    var rad = (q === 1 ? '' : q) + 'sqrt(' + m + ')';
+    var num = (p !== 0 ? p + ' ± ' : '±') + rad;
+    var text = v + ' = ' + (d === 1 ? num : (p !== 0 ? '(' + num + ')/' + d : num + '/' + d));
+    return { p: p, q: q, m: m, d: d, text: text };
+  }
+
+  // Compact spellings of the exact roots, for the answer-leak guard.
+  function exactRootForms(X) {
+    var rad = (X.q === 1 ? '' : X.q) + 'sqrt(' + X.m + ')', out = [];
+    ['±', '+', '-'].forEach(function (sg) {
+      var num = (X.p !== 0 ? X.p + sg : (sg === '±' ? '±' : (sg === '-' ? '-' : ''))) + rad;
+      if (X.d === 1) out.push(num);
+      else {
+        out.push('(' + num + ')/' + X.d);
+        if (X.p === 0) out.push(num + '/' + X.d);
+        else out.push(fmtNum(X.p / X.d) + sg + rad + '/' + X.d);
+      }
+    });
+    return out.filter(function (f) { return f.length >= 6; });
+  }
+
+  // Mistakes when solving a quadratic with the formula or by completing the square.
+  function sameRoots(A, B) {
+    var a = uniqSorted(A), b = uniqSorted(B);
+    return a.length === b.length && a.every(function (x, i) { return near(x, b[i], 1e-7); });
+  }
+
+  function squareEqualsNumber(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1 || S.parts[0].ops.length !== 1) return false;
+    var sd = S.parts[0].sides;
+    for (var i = 0; i < 2; i++) {
+      var n = strip(sd[i].node);
+      if (sd[1 - i].vars.length === 0 && n.isOperatorNode && n.fn === 'pow' && intOf(n.args[1]) === 2) return true;
+    }
+    return false;
+  }
+
+  function quadraticRules(P, prev, W) {
+    var tags = [];
+    var add = function (t) { if (tags.indexOf(t) < 0) tags.push(t); };
+    if (P.kind !== 'statement' || !W || W.kind !== 'statement' || W.special || !isEquationOnly(W) || P.stmt.parts.length !== 1) return tags;
+    var pc = P.stmt.parts[0].polys[0];
+    if (!pc || pc.length !== 3) return tags;
+    var ws = describeSet(W, P.variable);
+    if (ws.intervals.length) return tags;
+    var S = ws.points, R = P.set.points;
+    // formula mistakes only on formula-looking work: a square root on the line, or a ± line right after
+    // a line with a square root or a (… ± …)/d fraction
+    var wn = W.normalized || '', pn = (prev && prev.normalized) || '';
+    var formulaLine = /sqrt/.test(wn) || (/±/.test(wn) && (/sqrt/.test(pn) || (/±/.test(pn) && /\//.test(pn))));
+    if (formulaLine) [1, -1].forEach(function (k) {
+      var a = k * pc[2], b = k * pc[1], c = k * pc[0], D = b * b - 4 * a * c;
+      var pair = function (top, s, den) { return [(top + s) / den, (top - s) / den]; };
+      var Dn = -b * b - 4 * a * c;   // wrote −b² instead of (−b)² = b²
+      if (Dn >= 0 && S.length && sameRoots(pair(-b, Math.sqrt(Dn), 2 * a), S)) add('negative-square');
+      var Ds = b * b + 4 * a * c;    // sign slip on 4ac
+      if (Ds >= 0 && !near(Ds, D) && S.length && sameRoots(pair(-b, Math.sqrt(Ds), 2 * a), S)) add('discriminant-sign');
+      if (D >= 0 && S.length) {
+        var sq = Math.sqrt(D);
+        if (!near(2 * a, 1)) {         // divided only part of the top by 2a
+          if (sameRoots([-b + sq / (2 * a), -b - sq / (2 * a)], S)) add('formula-partial-division');
+          if (sameRoots([-b / (2 * a) + sq, -b / (2 * a) - sq], S)) add('formula-partial-division');
+        }
+        if (!near(b, 0) && sameRoots(pair(b, sq, 2 * a), S)) add('neg-b-dropped');   // used b instead of −b
+      }
+    });
+    // kept only one of the two roots after taking a square root
+    if (R.length === 2 && S.length === 1 && R.some(function (r) { return near(r, S[0], 1e-7); }) &&
+        (/sqrt/.test(W.normalized || '') || squareEqualsNumber(prev))) add('forgot-plus-minus');
+    // completing the square: (b/2)² added to one side only
+    if (prev && prev.kind === 'statement' && !prev.special && prev.parts.length === 1 && prev.parts[0].ops.length === 1 &&
+        W.parts.length === 1 && W.parts[0].ops.length === 1) {
+      chainCrit(prev.parts[0]); chainCrit(W.parts[0]);
+      var pp = prev.parts[0].polys[0], wp = W.parts[0].polys[0];
+      if (pp && wp && pp.length === 3 && wp.length === 3 && near(pp[2], wp[2]) && near(pp[1], wp[1]) && !near(pp[1], 0)) {
+        var half = pp[1] / (2 * pp[2]), need = pp[2] * half * half;
+        if (near(Math.abs(wp[0] - pp[0]), need, 1e-9)) add('complete-square-unbalanced');
+      }
+    }
+    return tags;
+  }
+
   // ------------------------------------------------------------- the problem
 
   var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write)\b/i;
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?)\b(?:\s+(?:completely|fully|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?)\b(?:\s+(?:completely|fully|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+
+  // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
+  var METHOD_TAIL = /\s*,?\s*(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)\s*\.?\s*$/i;
 
   function analyzeProblem(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
@@ -639,7 +814,7 @@
     var vm = text0.match(VERB_RE);
     var verb = vm ? vm[1].toLowerCase() : null;
     if (verb && verb.indexOf('factor') === 0) verb = 'factor';
-    var body = text0.replace(VERB_STRIP, '').replace(/\s+for\s+[a-z]\s*\.?\s*$/i, '');
+    var body = text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+for\s+[a-z]\s*\.?\s*$/i, '');
     var L = parseLine(body);
     if (L.kind === 'empty') return { ok: false, error: 'empty', message: 'Type a problem first.' };
     if (L.error) return { ok: false, error: L.error, message: 'I can’t read this problem. ' + errorMessage(L) };
@@ -675,6 +850,10 @@
       P.topic = eqOnly ? (deg >= 2 ? 'quadratic' : 'linear') : 'inequality';
       P.set = describeSet(L, v);
       P.answerText = P.set.text;
+      if (P.topic === 'quadratic') {
+        var X = exactQuadRoots(L.parts[0].polys[0], v);
+        if (X) { P.exact = X; P.answerText = X.text + ' (about ' + P.set.text + ')'; }
+      }
     }
     return P;
   }
@@ -940,6 +1119,7 @@
     var d = diagnoseShape(P, prev, W);
     try {
       mistakeRules(P, prev, W).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+      quadraticRules(P, prev, W).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     } catch (e) { /* detectors are best-effort */ }
     return d;
   }
@@ -973,7 +1153,7 @@
       return { tags: tags, facts: facts };
     }
     var ref = P.set, wset = W && W.kind === 'statement' ? describeSet(W, v) : null;
-    facts.correctSolution = ref.text;
+    facts.correctSolution = P.exact ? P.exact.text : ref.text;
     if (wset) facts.lineSolution = wset.text;
     if (W && W.kind === 'statement') {
       var pEq = isEquationOnly(P.stmt), wEq = isEquationOnly(W);
@@ -1038,7 +1218,8 @@
     if (last.special || last.vars.length === 0) return { done: true };
     if (isolated(last, v)) {
       return constSidesSimple(last) ? { done: true } :
-        { done: false, message: v + ' is by itself. Now simplify the number on the other side.' };
+        { done: false, message: v + ' is by itself. Now simplify the number on the other side' +
+          (/sqrt/.test(last.normalized || last.text || '') ? ': take any perfect square out of the square root, and reduce the fraction if you can.' : '.') };
     }
     return { done: false, message: 'Every step is correct so far. Keep going until ' + v + ' is by itself.' };
   }
@@ -1073,7 +1254,7 @@
       if (j.readAs) r.readAs = j.readAs;
       var as = j.as || L;
       if (r.status === 'ok' || r.status === 'wrong') {
-        if (as.kind === 'statement') r.solution = describeSet(as, P.variable).text;
+        if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
       }
       if (r.status === 'ok') {
@@ -1347,7 +1528,7 @@
 
   function looseText(t) {
     return normalizeSymbols(String(t || '')).toLowerCase()
-      .replace(/\s*(<=|>=|=|<|>|\/)\s*/g, '$1');
+      .replace(/\s*(<=|>=|=|<|>|≈|\/)\s*/g, '$1');
   }
   function normalizeSymbols(t) {
     return t.replace(/[−‒–—﹣－]/g, '-')
@@ -1390,11 +1571,16 @@
         for (var k = 0; k < forms.length; k++) {
           var e = escRe(forms[k]);
           var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|\\s+(?:is|equals|would be|should be|must be|has to be)\\s+)\\(?' + e + tail);
-          var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>)' + v + '\\b');
+          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be)\\s+)\\(?' + e + tail);
+          var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
           var r3 = new RegExp('(?:answer|answers|solution|solutions|result)\\s+(?:is|are|will be|should be)\\s+(?:' + v + '(?:<=|>=|=|<|>))?\\(?' + e + tail);
           if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
         }
+      }
+      if (P.exact) {
+        var tight = t.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*(\d+)/g, 'sqrt($1)').replace(/\s+/g, '').replace(/\*/g, '');
+        var ef = exactRootForms(P.exact);
+        for (var q = 0; q < ef.length; q++) if (tight.indexOf(ef[q]) >= 0) return { form: ef[q] };
       }
       return null;
     }
@@ -1408,8 +1594,8 @@
     var forms = numberForms(value);
     for (var k = 0; k < forms.length; k++) {
       var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
-      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|\\s+(?:is|equals|would be|should be|must be|has to be)\\s+)\\(?' + e + tail);
-      var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>)' + v + '\\b');
+      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be)\\s+)\\(?' + e + tail);
+      var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
       if (r1.test(t) || r2.test(t)) return forms[k];
     }
     return null;

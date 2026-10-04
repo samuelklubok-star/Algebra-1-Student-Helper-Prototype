@@ -178,6 +178,17 @@ let browser;
     }
     await page.click('#btn-check');
     ok('no-AI: system solved', (await text(page, '#feedback-body')).includes('found both x and y'));
+    // quadratic formula: built-in hint and exact answer in the teacher view
+    await page.click('#tab-quadratic');
+    await page.click('text=Solve x² + 3x − 5 = 0');
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    const qfFb = await text(page, '#feedback-body');
+    ok('no-AI: quadratic formula −b² question', qfFb.includes('Line 1 needs another look') && qfFb.includes('b²'), qfFb.slice(0, 300));
+    await page.check('#teacher-toggle');
+    const qtv = await text(page, '#teacher');
+    ok('teacher view: exact irrational answer', qtv.includes('√(29)') && qtv.includes('negative-square'), qtv.slice(0, 300));
+    await page.uncheck('#teacher-toggle');
     // multi-line paste
     await page.click('#btn-clear');
     await page.evaluate(() => {

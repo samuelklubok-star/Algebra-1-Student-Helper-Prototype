@@ -113,7 +113,27 @@ module.exports = {
     { id: 'S17', group: 'system', note: 'other letters (a and b)', problem: 'Solve the system: a + b = 10 and a - b = 4', lines: ['2a = 14', 'a = 7', 'b = 3'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'S18', group: 'system', note: 'a check line after the answer', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5', '2 + 5 = 7'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'S19', group: 'system', note: 'an inequality line in a system', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['y > 2x'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
-    { id: 'S20', group: 'system', note: 'a value not simplified yet', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['3x = 6', 'x = 6/3'], expect: { firstWrong: -1, state: 'incomplete' } }
+    { id: 'S20', group: 'system', note: 'a value not simplified yet', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['3x = 6', 'x = 6/3'], expect: { firstWrong: -1, state: 'incomplete' } },
+    // ---------------------------------------------------------------- quadratic formula and completing the square
+    { id: 'R01', group: 'quadratic', note: 'quadratic formula, irrational answers', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = (-3 ± sqrt(9 + 20))/2', 'x = (-3 ± sqrt(29))/2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'R02', group: 'quadratic', note: 'typed with √ and a unicode minus', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = (−3 ± √29)/2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'R03', group: 'quadratic', note: 'forgot the ± in the formula', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = (-3 + sqrt(29))/2'], expect: { firstWrong: 0, state: 'wrong', tags: ['forgot-plus-minus'] } },
+    { id: 'R04', group: 'quadratic', note: 'wrote -b² (−3²) instead of b²', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = (-3 ± sqrt(-3^2 + 20))/2', 'x = (-3 ± sqrt(11))/2'], expect: { firstWrong: 0, state: 'wrong', tags: ['negative-square'] } },
+    { id: 'R05', group: 'quadratic', note: 'divided only the square root by 2a', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = -3 ± sqrt(29)/2'], expect: { firstWrong: 0, state: 'wrong', tags: ['formula-partial-division'] } },
+    { id: 'R06', group: 'quadratic', note: 'divided only -b by 2a', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = -3/2 ± sqrt(29)'], expect: { firstWrong: 0, state: 'wrong', tags: ['formula-partial-division'] } },
+    { id: 'R07', group: 'quadratic', note: 'divided only -b when simplifying', problem: 'Solve x^2 - 4x - 4 = 0', lines: ['x = (4 ± sqrt(32))/2', 'x = (4 ± 4sqrt(2))/2', 'x = 4 ± 2sqrt(2)'], expect: { firstWrong: 2, state: 'wrong', tags: ['formula-partial-division'] } },
+    { id: 'R08', group: 'quadratic', note: 'used b instead of -b', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = (3 ± sqrt(29))/2'], expect: { firstWrong: 0, state: 'wrong', tags: ['neg-b-dropped'] } },
+    { id: 'R09', group: 'quadratic', note: 'sign slip on 4ac', problem: 'Solve x^2 + 5x + 3 = 0', lines: ['x = (-5 ± sqrt(25 + 12))/2'], expect: { firstWrong: 0, state: 'wrong', tags: ['discriminant-sign'] } },
+    { id: 'R10', group: 'quadratic', note: 'radical not simplified yet (√32)', problem: 'Solve x^2 - 4x - 4 = 0', lines: ['x = (4 ± sqrt(32))/2'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'R11', group: 'quadratic', note: 'fraction not reduced yet', problem: 'Solve x^2 - 4x - 4 = 0', lines: ['x = (4 ± 4sqrt(2))/2'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'R12', group: 'quadratic', note: 'simplified radical is finished', problem: 'Solve x^2 - 4x - 4 = 0', lines: ['x = (4 ± sqrt(32))/2', 'x = (4 ± 4sqrt(2))/2', 'x = 2 ± 2sqrt(2)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'R13', group: 'quadratic', note: 'completing the square, irrational answers', problem: 'Solve x^2 + 4x - 3 = 0 by completing the square', lines: ['x^2 + 4x = 3', 'x^2 + 4x + 4 = 7', '(x + 2)^2 = 7', 'x + 2 = ±sqrt(7)', 'x = -2 ± sqrt(7)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'R14', group: 'quadratic', note: 'completing the square: added 4 to one side only', problem: 'Solve x^2 + 4x - 3 = 0 by completing the square', lines: ['x^2 + 4x = 3', 'x^2 + 4x + 4 = 3'], expect: { firstWrong: 1, state: 'wrong', tags: ['complete-square-unbalanced'] } },
+    { id: 'R15', group: 'quadratic', note: 'completing the square: forgot ± at the square root', problem: 'Solve x^2 + 4x - 3 = 0 by completing the square', lines: ['x^2 + 4x = 3', 'x^2 + 4x + 4 = 7', '(x + 2)^2 = 7', 'x + 2 = sqrt(7)'], expect: { firstWrong: 3, state: 'wrong', tags: ['forgot-plus-minus'] } },
+    { id: 'R16', group: 'quadratic', note: '±√8 is not simplified; ±2√2 is', problem: 'Solve x^2 = 8', lines: ['x = ±sqrt(8)', 'x = ±2sqrt(2)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'R17', group: 'quadratic', note: 'stopped at ±√8', problem: 'Solve x^2 = 8', lines: ['x = ±sqrt(8)'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'R18', group: 'quadratic', note: 'a ≠ 1, answer reduced to (1 ± √7)/3', problem: 'Solve 3x^2 - 2x - 2 = 0', lines: ['x = (2 ± sqrt(4 + 24))/6', 'x = (2 ± sqrt(28))/6', 'x = (2 ± 2sqrt(7))/6', 'x = (1 ± sqrt(7))/3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'R19', group: 'quadratic', note: 'rational roots: divided only the 7 by 2', problem: 'Solve x^2 - 3x - 10 = 0', lines: ['x = (3 ± sqrt(49))/2', 'x = (3 ± 7)/2', 'x = 3 ± 7/2'], expect: { firstWrong: 2, state: 'wrong', tags: ['formula-partial-division'] } }
   ],
 
   leaks: [
@@ -135,7 +155,11 @@ module.exports = {
     { id: 'G16', problem: 'Solve the system: y = 2x + 1 and x + y = 7', text: 'The point (2, 5) is on both lines.', leak: true },
     { id: 'G17', problem: 'Solve the system: y = 2x + 1 and x + y = 7', text: 'Which equation did 2x + 1 come from? Try putting it into the other one.', leak: false },
     { id: 'G18', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', text: 'This system has no solution.', leak: true },
-    { id: 'G19', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', text: 'When the letters drop out, is what is left true or false?', leak: false }
+    { id: 'G19', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', text: 'When the letters drop out, is what is left true or false?', leak: false },
+    { id: 'G20', problem: 'Solve x^2 + 3x - 5 = 0', text: 'Try x = (-3 + sqrt(29))/2.', leak: true },
+    { id: 'G21', problem: 'Solve x^2 + 3x - 5 = 0', text: 'The answers are (−3 ± √29)/2.', leak: true },
+    { id: 'G22', problem: 'Solve x^2 + 3x - 5 = 0', text: 'So x is about 1.19.', leak: true },
+    { id: 'G23', problem: 'Solve x^2 + 3x - 5 = 0', text: 'What are a, b, and c? Then work out b² − 4ac.', leak: false }
   ],
 
   examples: [
@@ -145,6 +169,8 @@ module.exports = {
     { id: 'V04', note: 'example stops early', student: 'Solve 2(x + 3) = 14', problem: 'Solve 3(x - 2) = 9', steps: ['3x - 6 = 9'], ok: false },
     { id: 'V05', note: 'inequality example with a flip', student: 'Solve -2x + 7 ≤ 15', problem: 'Solve -3x + 1 > 10', steps: ['-3x > 9', 'x < -3'], ok: true },
     { id: 'V06', note: 'system example, different answer', student: 'Solve the system: y = 2x + 1 and x + y = 7', problem: 'Solve the system: x + y = 5 and x - y = 1', steps: ['2x = 6', 'x = 3', 'y = 2'], ok: true },
-    { id: 'V07', note: 'system example with the same answer as the student problem', student: 'Solve the system: y = 2x + 1 and x + y = 7', problem: 'Solve the system: x + y = 7 and y = 2x + 1', steps: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'], ok: false }
+    { id: 'V07', note: 'system example with the same answer as the student problem', student: 'Solve the system: y = 2x + 1 and x + y = 7', problem: 'Solve the system: x + y = 7 and y = 2x + 1', steps: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'], ok: false },
+    { id: 'V08', note: 'formula example left unsimplified', student: 'Solve x^2 + 3x - 5 = 0', problem: 'Solve x^2 - 2x - 1 = 0', steps: ['x = (2 ± sqrt(8))/2'], ok: false },
+    { id: 'V09', note: 'formula example simplified', student: 'Solve x^2 + 3x - 5 = 0', problem: 'Solve x^2 - 2x - 1 = 0', steps: ['x = (2 ± sqrt(8))/2', 'x = (2 ± 2sqrt(2))/2', 'x = 1 ± sqrt(2)'], ok: true }
   ]
 };

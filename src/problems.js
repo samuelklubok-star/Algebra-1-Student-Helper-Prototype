@@ -91,6 +91,15 @@
     { id: 'quad-5', topic: 'quadratic', text: 'Solve x² = 6x',
       sample: ['x = 6'],
       solution: ['x² − 6x = 0', 'x(x − 6) = 0', 'x = 0 or x = 6'] },
+    { id: 'quad-6', topic: 'quadratic', text: 'Solve x² + 3x − 5 = 0',
+      sample: ['x = (−3 ± √(−3² + 20))/2', 'x = (−3 ± √11)/2'],
+      solution: ['x = (−3 ± √(9 + 20))/2', 'x = (−3 ± √29)/2'] },
+    { id: 'quad-7', topic: 'quadratic', text: 'Solve x² − 4x − 4 = 0',
+      sample: ['x = (4 ± √(16 + 16))/2', 'x = (4 ± √32)/2', 'x = (4 ± 4√2)/2', 'x = 4 ± 2√2'],
+      solution: ['x = (4 ± √(16 + 16))/2', 'x = (4 ± √32)/2', 'x = (4 ± 4√2)/2', 'x = 2 ± 2√2'] },
+    { id: 'quad-8', topic: 'quadratic', text: 'Solve x² + 4x − 3 = 0 by completing the square',
+      sample: ['x² + 4x = 3', 'x² + 4x + 4 = 3', '(x + 2)² = 3', 'x + 2 = ±√3', 'x = −2 ± √3'],
+      solution: ['x² + 4x = 3', 'x² + 4x + 4 = 7', '(x + 2)² = 7', 'x + 2 = ±√7', 'x = −2 ± √7'] },
 
     // ---------------------------------------------------------------- systems of two linear equations
     { id: 'sys-1', topic: 'system', text: 'Solve the system: y = 2x + 1 and x + y = 7',
@@ -176,6 +185,21 @@
     { id: 'special-case-mixup', label: 'Mixed up “no solution” and “infinitely many solutions”',
       question: 'When the letters drop out, is the statement that is left true or false? What does that tell you?',
       nudge: 'Look at the line where the letters dropped out. A false statement like 4 = 8 means no solution; a true one like 4 = 4 means infinitely many.' },
+    { id: 'forgot-plus-minus', label: 'Forgot the ± when taking a square root',
+      question: 'Which two numbers squared give the number on the other side?',
+      nudge: 'In {n}, a square root step gives two answers, one with + and one with −. Write ± so you keep both.' },
+    { id: 'negative-square', label: 'Squared a negative without parentheses (−3² instead of (−3)²)',
+      question: 'Is b² the same as −b² when b is negative? What is (−3)² compared with −3²?',
+      nudge: 'In {n}, b² is always positive or zero. Put the number for b in parentheses before you square it.' },
+    { id: 'discriminant-sign', label: 'Sign slip in b² − 4ac',
+      question: 'What are a, b, and c here, signs included? What is −4 times a times c?',
+      nudge: 'In {n}, work out b² − 4ac slowly. Watch the sign of 4ac when a or c is negative.' },
+    { id: 'neg-b-dropped', label: 'Used b instead of −b in the quadratic formula',
+      question: 'The formula starts with −b. If b is a number, what is the opposite of that number?',
+      nudge: 'In {n}, check the first number on top. It should be the opposite of b.' },
+    { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square',
+      question: 'You added a number to make a perfect square. Did you add it to both sides?',
+      nudge: 'In {n}, whatever you add to one side, add to the other side too.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -204,8 +228,17 @@
     'sign': 'sign-slip',
     'substituted-same-equation': 'substituted-same-equation',
     'misaligned-terms': 'elimination-alignment',
-    'special-mixup': 'special-case-mixup'
+    'special-mixup': 'special-case-mixup',
+    'negative-square': 'negative-square',
+    'discriminant-sign': 'discriminant-sign',
+    'formula-partial-division': 'divide-one-term',
+    'neg-b-dropped': 'neg-b-dropped',
+    'complete-square-unbalanced': 'complete-square-unbalanced',
+    'forgot-plus-minus': 'forgot-plus-minus'
   };
+
+  // Specific quadratic-formula and completing-the-square tags win over the general sign and lost-solution tags.
+  var FIRST = ['negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'complete-square-unbalanced', 'forgot-plus-minus'];
 
   function mistakeById(id) {
     for (var i = 0; i < mistakes.length; i++) if (mistakes[i].id === id) return mistakes[i];
@@ -220,6 +253,7 @@
     var P = result.problem;
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
+    for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (P.topic === 'quadratic' && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
     return 'other';
