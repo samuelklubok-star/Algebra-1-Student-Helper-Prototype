@@ -10,7 +10,7 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 
 ## What a student does
 
-1. Pick a practice problem (equations, inequalities, simplify and factor, quadratics, systems) or type their own.
+1. Pick a practice problem (equations, inequalities, simplify and factor, quadratics, systems, word problems) or type their own. For a word problem, the first line is their own equation for the story.
 2. Type each step on its own line, or upload a photo and confirm how it was read.
 3. Press **Check my work**. Correct lines get a check mark, the first wrong line is highlighted, and later lines wait.
 4. Read the coach's question. If still stuck: a more specific nudge, then a worked example of a *different* problem.
@@ -32,7 +32,7 @@ typed lines ──────────────────────�
           AI worked example ─► every step re-checked by the math engine ─► shown
 ```
 
-- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by their value at many x; in a system of two equations, each line must follow from the two equations (a combination of them). It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, forgetting the ±, quadratic-formula slips (−b² for b², b for −b, a sign slip in b² − 4ac, dividing only part of the top by 2a), adding to one side only when completing the square, and more. Radical answers must be in simplest radical form.
+- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by their value at many x; in a system of two equations, each line must follow from the two equations (a combination of them). It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, forgetting the ±, quadratic-formula slips (−b² for b², b for −b, a sign slip in b² − 4ac, dividing only part of the top by 2a), adding to one side only when completing the square, and more. Radical answers must be in simplest radical form. In a word problem, the student's first line is checked against a hidden equation for the story (any equation with the same solutions counts), with its own slips: starting amount and rate swapped, adding instead of multiplying, the rate instead of the growth factor, the wrong operation, and "at least" / "at most".
 - **The AI only works with words and pictures.** It reads photos and writes hints. Prompts mark the real answer as secret, every hint passes `leakCheck()`, and every example passes `verifyExample()`.
 - **Built-in hints** cover every mistake type, so the page still works with no AI.
 
@@ -41,7 +41,7 @@ typed lines ──────────────────────�
 | Path | What it is |
 | --- | --- |
 | `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. |
-| `src/problems.js` | 29 practice problems with planted-mistake samples and solutions; 28-entry mistake catalog with built-in hints. |
+| `src/problems.js` | 37 practice problems (8 of them word problems) with planted-mistake samples and solutions; 34-entry mistake catalog with built-in hints. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it). |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
 | `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact) and `dist/standalone.html` (any web host). |
@@ -57,7 +57,7 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 117 step cases, leak guard, example verifier, problem bank,
+npm test             # math engine: 132 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
                      #   and the skill map check (data/skills.json)
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
@@ -65,13 +65,13 @@ npm run check        # build + engine tests + browser tests (needs: npx playwrig
 
 Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts).
 
-## Test results (v0.3)
+## Test results (v0.4)
 
-- First wrong step found in the right place: 117/117 cases
-- Finished vs. unfinished work: 117/117
-- Mistake type detected where specified: 35/35
-- Answer-leak guard: 23/23; example verifier: 9/9
-- Browser tests: 43/43, with and without a mock AI coach, at phone and desktop widths
+- First wrong step found in the right place: 132/132 cases
+- Finished vs. unfinished work: 132/132
+- Mistake type detected where specified: 42/42
+- Answer-leak guard: 27/27; example verifier: 9/9
+- Browser tests: 46/46, with and without a mock AI coach, at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 

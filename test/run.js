@@ -8,7 +8,7 @@ const rows = [];
 let locationPass = 0, statePass = 0, tagChecks = 0, tagPass = 0, allPass = 0;
 
 for (const c of steps) {
-  const r = S.check(c.problem, c.lines);
+  const r = S.check(c.problem, c.lines, c.opts);
   if (!r.ok) {
     rows.push({ c, pass: false, why: 'problem not read: ' + r.problem.message });
     continue;
@@ -40,8 +40,9 @@ for (const c of steps) {
 // Problem bank: every problem reads, every sample has a planted mistake, every solution finishes cleanly
 const D = require('../src/problems.js');
 const bankRows = D.problems.map((p) => {
-  const a = S.check(p.text, p.sample);
-  const b = S.check(p.text, p.solution);
+  const text = p.target || p.text, opts = p.story ? { word: true } : undefined;
+  const a = S.check(text, p.sample, opts);
+  const b = S.check(text, p.solution, opts);
   const tags = a.ok && a.firstWrong >= 0 ? (a.lines[a.firstWrong].diag || { tags: [] }).tags : [];
   const pass = a.ok && b.ok && a.state === 'wrong' && b.state === 'complete';
   return { p, pass, wrongLine: a.ok ? a.firstWrong + 1 : null, tags, mistake: D.pickMistake(a) || 'other', solState: b.ok ? b.state : 'unreadable' };
@@ -49,7 +50,7 @@ const bankRows = D.problems.map((p) => {
 
 const leakRows = leaks.map((g) => {
   const P = S.analyzeProblem(g.problem);
-  const found = !!S.leakCheck(g.text, P);
+  const found = !!S.leakCheck(g.text, P, g.opts);
   return { g, pass: found === g.leak, found };
 });
 const exRows = examples.map((v) => {
@@ -91,7 +92,7 @@ for (const x of leakRows) md += `| ${x.g.id} | ${esc(x.g.text)} | ${x.g.leak ? '
 md += '\n## AI example verifier\n\n| ID | Case | Should accept | Accepted | Result |\n| --- | --- | --- | --- | --- |\n';
 for (const x of exRows) md += `| ${x.v.id} | ${esc(x.v.note)} | ${x.v.ok ? 'yes' : 'no'} | ${x.res.ok ? 'yes' : 'no (' + x.res.reason + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
 md += '\n## Practice problems\n\n| ID | Problem | Sample work: first wrong line | Mistake detected | Correct solution accepted | Result |\n| --- | --- | --- | --- | --- | --- |\n';
-for (const x of bankRows) md += `| ${x.p.id} | ${esc(x.p.text)} | line ${x.wrongLine} | ${x.mistake} | ${x.solState === 'complete' ? 'yes' : 'no (' + x.solState + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
+for (const x of bankRows) md += `| ${x.p.id} | ${esc(x.p.story ? x.p.title + ' (story; equation ' + x.p.target + ')' : x.p.text)} | line ${x.wrongLine} | ${x.mistake} | ${x.solState === 'complete' ? 'yes' : 'no (' + x.solState + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
 fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
 
 const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass);

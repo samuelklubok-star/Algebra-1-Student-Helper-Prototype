@@ -525,13 +525,10 @@
       "found-percent-of"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "growth-factor-rate"
     ],
     "proposedMistakes": [
-      {
-        "id": "growth-factor-rate",
-        "label": "Used the rate instead of 1 plus or minus the rate"
-      },
       {
         "id": "percent-decimal",
         "label": "Wrote a percent as the wrong decimal (5% as 0.5)"
@@ -780,12 +777,10 @@
       "expr-poly-standard-form",
       "found-write-expression"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "rate-start-swap"
+    ],
     "proposedMistakes": [
-      {
-        "id": "rate-start-swap",
-        "label": "Mixed up the rate and the starting amount"
-      },
       {
         "id": "chunk-misread",
         "label": "Read only part of a grouped quantity"
@@ -1408,22 +1403,18 @@
       "lin-two-step",
       "found-write-expression"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "setup-wrong-operation",
+      "rate-start-swap",
+      "word-setup"
+    ],
     "proposedMistakes": [
-      {
-        "id": "setup-wrong-operation",
-        "label": "Used the wrong operation for the words"
-      },
       {
         "id": "setup-reversed-order",
         "label": "Wrote a subtraction or division in reverse order"
-      },
-      {
-        "id": "rate-start-swap",
-        "label": "Mixed up the rate and the starting amount"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "AI-A.CED.1 is only building the model; solving it is a separate skill. Since this skill only builds the model, lin-two-step could be loosened to found-one-step-equation; it is kept because students usually write equations after they can solve them."
   },
   {
@@ -1493,19 +1484,13 @@
       "found-inequality-graph"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "inequality-words",
+      "rate-start-swap",
+      "word-setup"
     ],
-    "proposedMistakes": [
-      {
-        "id": "inequality-words",
-        "label": "Mixed up “at least” and “at most”"
-      },
-      {
-        "id": "rate-start-swap",
-        "label": "Mixed up the rate and the starting amount"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "partial",
     "reviewNotes": ""
   },
   {
@@ -1752,15 +1737,13 @@
     "prerequisites": [
       "linf-model"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "setup-wrong-operation"
+    ],
     "proposedMistakes": [
       {
         "id": "setup-mixed-quantities",
         "label": "Mixed up the two unknowns (like number of items and cost)"
-      },
-      {
-        "id": "setup-wrong-operation",
-        "label": "Used the wrong operation for the words"
       }
     ],
     "engineSupport": "not-yet",
@@ -1782,13 +1765,10 @@
       "sys-create"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "inequality-words"
     ],
     "proposedMistakes": [
-      {
-        "id": "inequality-words",
-        "label": "Mixed up “at least” and “at most”"
-      },
       {
         "id": "setup-mixed-quantities",
         "label": "Mixed up the two unknowns (like number of items and cost)"
@@ -2618,12 +2598,10 @@
       "func-interpret-notation",
       "expr-interpret-context"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "rate-start-swap"
+    ],
     "proposedMistakes": [
-      {
-        "id": "rate-start-swap",
-        "label": "Mixed up the rate and the starting amount"
-      },
       {
         "id": "missing-units",
         "label": "Left out the units or what the numbers mean"
@@ -2651,14 +2629,10 @@
       "lin-create-equation"
     ],
     "commonMistakes": [
-      "sign-slip"
+      "sign-slip",
+      "rate-start-swap"
     ],
-    "proposedMistakes": [
-      {
-        "id": "rate-start-swap",
-        "label": "Mixed up the rate and the starting amount"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "not-yet",
     "reviewNotes": ""
   },
@@ -2738,7 +2712,8 @@
       "expr-interpret-context"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "rate-start-swap"
     ],
     "proposedMistakes": [
       {
@@ -2748,10 +2723,6 @@
       {
         "id": "factor-read-as-rate",
         "label": "Read the factor as the percent rate (0.92 as a 92% drop instead of 8%)"
-      },
-      {
-        "id": "rate-start-swap",
-        "label": "Mixed up the rate and the starting amount"
       }
     ],
     "engineSupport": "partial",
@@ -2808,12 +2779,13 @@
       "exp-interpret-params",
       "func-evaluate"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "growth-factor-rate",
+      "rate-start-swap",
+      "word-setup",
+      "add-vs-multiply"
+    ],
     "proposedMistakes": [
-      {
-        "id": "growth-factor-rate",
-        "label": "Used the rate instead of 1 plus or minus the rate"
-      },
       {
         "id": "growth-decay-swap",
         "label": "Used 1 + r for a decrease or 1 − r for an increase"
@@ -2821,13 +2793,9 @@
       {
         "id": "percent-vs-amount",
         "label": "Mixed up changing by the same amount with changing by the same percent"
-      },
-      {
-        "id": "rate-start-swap",
-        "label": "Mixed up the rate and the starting amount"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "NY note on AI-F.LE.2: simple contexts only, not multi-step. Keep the growth period equal to the time unit (\"grows 3% per year\", \"doubles each day\"): \"doubles every 5 years\" would need 2^(t/5), but the AI-A.SSE.3c note says terms in an exponent have integer coefficients in Algebra I (rational exponents are Algebra II)."
   },
   {
@@ -3668,12 +3636,10 @@
     "prerequisites": [
       "lin-create-equation"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "setup-wrong-operation"
+    ],
     "proposedMistakes": [
-      {
-        "id": "setup-wrong-operation",
-        "label": "Used the wrong operation for the words"
-      },
       {
         "id": "missing-grouping",
         "label": "Left out needed parentheses"
@@ -4018,12 +3984,10 @@
       "stat-regression-line",
       "linf-interpret"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "rate-start-swap"
+    ],
     "proposedMistakes": [
-      {
-        "id": "rate-start-swap",
-        "label": "Mixed up the rate and the starting amount"
-      },
       {
         "id": "missing-units",
         "label": "Left out the units or what the numbers mean"

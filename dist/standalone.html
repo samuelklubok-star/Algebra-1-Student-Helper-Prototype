@@ -124,6 +124,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .sheet-actions { display: flex; gap: .25rem; }
 .problem-line { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-line .verb { color: var(--ink-3); font-weight: 500; }
+.problem-line .story { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400; line-height: 1.55; }
 .example-note { font-size: .92rem; color: var(--ink-2); background: var(--mark-soft); border-radius: 8px; padding: .45rem .7rem; }
 .example-note strong { color: var(--ink); }
 
@@ -347,7 +348,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.3.0';
+  var VERSION = '0.4.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -1557,13 +1558,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return { done: false, message: 'Every step is correct so far. Keep going until ' + v + ' is by itself.' };
   }
 
-  function check(problemRaw, lineTexts) {
+  // opts.word: the problem is the hidden equation of a word problem. The first line the student writes
+  // must be their own equation for the story (any equivalent form), not just the answer.
+  function check(problemRaw, lineTexts, opts) {
+    var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
-    var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null;
+    var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null, modelIndex = -1;
     var nonEmpty = [];
     lineTexts.forEach(function (t, i) { if (normalize(t)) nonEmpty.push(i); });
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
@@ -1586,6 +1590,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (j.message) r.message = j.message;
       if (j.readAs) r.readAs = j.readAs;
       var as = j.as || L;
+      if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
       if (r.status === 'ok' || r.status === 'wrong') {
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
@@ -1597,6 +1602,13 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        if (r.model) {
+          // the student's equation doesn't match the story: name the setup slip instead of a solving slip
+          r.reason = 'model-mismatch';
+          var wt = [];
+          try { wt = wordRules(P, as); } catch (e) { wt = []; }
+          r.diag.tags = wt.concat(r.diag.tags.filter(function (t) { return wt.indexOf(t) < 0; }));
+        }
         firstWrong = i; stopped = true;
       } else if (r.status === 'unreadable') {
         firstUnreadable = i; stopped = true;
@@ -1606,15 +1618,80 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
-    else {
+    else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
+      state = 'need-equation';
+      message = 'First write an equation that matches the story, using the letter ' + P.variable + '. Then solve it.';
+    } else {
       var fin = finished(P, lastOk);
       state = fin.done ? 'complete' : 'incomplete';
       message = fin.message || null;
     }
     return {
       ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
-      lastOkIndex: lastOkIndex, state: state, message: message
+      lastOkIndex: lastOkIndex, state: state, message: message, modelIndex: modelIndex
     };
+  }
+
+  // The first counted line of a word problem is only the answer (w = 8, or just 8), not an equation.
+  function answerOnly(P, line, raw) {
+    if (line.readAs) return true;
+    var L = parseLine(raw);
+    if (L.error || L.kind !== 'statement') return false;
+    return !!L.special || (L.vars.length === 1 && isolated(L, P.variable));
+  }
+
+  // ------------------------------------------------------- word problems
+  // Setup slips in the student's equation for a story, found by rebuilding the hidden equation with
+  // one slip and comparing solution sets: start and rate swapped, the change added instead of
+  // multiplied (or the reverse), the rate used instead of the growth factor, the wrong operation,
+  // and "at least" / "at most" mixed up.
+
+  function expTerm(node, v) {
+    var n = strip(node), a = 1, pw = n;
+    if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
+      var c0 = constValue(n.args[0]), c1 = constValue(n.args[1]);
+      if (c0 != null) { a = c0; pw = strip(n.args[1]); } else if (c1 != null) { a = c1; pw = strip(n.args[0]); } else return null;
+    }
+    if (!(pw.isOperatorNode && pw.fn === 'pow')) return null;
+    var base = constValue(pw.args[0]), ex = strip(pw.args[1]);
+    if (base == null || base <= 0 || !(ex.isSymbolNode && ex.name === v)) return null;
+    return { a: a, b: base };
+  }
+
+  function wordRules(P, W) {
+    var tags = [];
+    if (P.kind !== 'statement' || !W || W.kind !== 'statement' || W.special || P.stmt.parts.length !== 1 || P.stmt.parts[0].ops.length !== 1) return tags;
+    var ch = P.stmt.parts[0], v = P.variable, op = ch.ops[0];
+    var sideTexts = ch.sides.map(function (e) { return '(' + e.node.toString() + ')'; });
+    var add = function (tag, text) {
+      if (tags.indexOf(tag) >= 0) return;
+      var S = parseLine(text);
+      if (!S.error && S.kind === 'statement' && sameSet(S, W)) tags.push(tag);
+    };
+    var build = function (k, txt) { var sd = sideTexts.slice(); sd[k] = '(' + txt + ')'; return sd[0] + ' ' + op + ' ' + sd[1]; };
+    var n = function (x) { return '(' + fmtNum(x) + ')'; };
+    ch.sides.forEach(function (side, k) {
+      var pc = exprPoly(side);
+      if (pc && pc.length === 2 && !near(pc[0], 0) && !near(pc[1], 0)) {   // start + rate·v
+        add('rate-start-swap', build(k, n(pc[1]) + ' + ' + n(pc[0]) + '*' + v));
+        add('setup-wrong-operation', build(k, n(pc[0]) + ' - ' + n(pc[1]) + '*' + v));
+        add('setup-wrong-operation', build(k, '-' + n(pc[0]) + ' + ' + n(pc[1]) + '*' + v));
+        if (pc[1] > 0) add('add-vs-multiply', build(k, n(pc[0]) + '*' + n(pc[1]) + '^' + v));
+      }
+      var ex = expTerm(side.node, v);                                      // start·factor^v
+      if (ex) {
+        add('add-vs-multiply', build(k, n(ex.a) + ' + ' + n(ex.b) + '*' + v));
+        if (ex.b > 1) add('growth-factor-rate', build(k, n(ex.a) + '*' + n(ex.b - 1) + '^' + v));
+        if (ex.b < 1) add('growth-factor-rate', build(k, n(ex.a) + '*' + n(1 - ex.b) + '^' + v));
+        add('rate-start-swap', build(k, n(ex.b) + '*' + n(ex.a) + '^' + v));
+      }
+    });
+    if (op !== '=') {
+      var flip = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' }, strict = { '<': '<=', '<=': '<', '>': '>=', '>=': '>' };
+      add('inequality-words', sideTexts[0] + ' ' + flip[op] + ' ' + sideTexts[1]);
+      add('inequality-words', sideTexts[0] + ' ' + strict[op] + ' ' + sideTexts[1]);
+    }
+    return tags;
   }
 
   // ------------------------------------------------------- systems of two linear equations
@@ -1893,8 +1970,27 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
 
   // Does a hint give away the answer? Returns null or what leaked.
-  function leakCheck(text, P) {
+  function modelLeak(text, model) {
+    var tight = function (x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var t = tight(text), forms = [tight(model)], L = parseLine(model);
+    if (!L.error && L.kind === 'statement' && L.parts.length === 1) {
+      L.parts[0].sides.forEach(function (sd) {
+        if (!sd.vars.length) return;
+        forms.push(tight(sd.text));
+        var terms = signedTerms(sd.node);
+        if (terms.length === 2) {
+          forms.push(tight((terms[1].sign < 0 ? '-' : '') + terms[1].node.toString() + (terms[0].sign < 0 ? '-' : '+') + terms[0].node.toString()));
+        }
+      });
+    }
+    for (var i = 0; i < forms.length; i++) if (forms[i].length >= 3 && t.indexOf(forms[i]) >= 0) return { form: forms[i] };
+    return null;
+  }
+
+  // opts.model: the hidden equation of a word problem, which a hint must not give away either.
+  function leakCheck(text, P, opts) {
     if (!text || !P || !P.ok) return null;
+    if (opts && opts.model) { var ml = modelLeak(text, opts.model); if (ml) return ml; }
     var t = looseText(text), v = P.variable;
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'statement') {
@@ -2004,7 +2100,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     { id: 'inequality', label: 'Inequalities' },
     { id: 'expression', label: 'Simplify & factor' },
     { id: 'quadratic', label: 'Quadratics' },
-    { id: 'system', label: 'Systems' }
+    { id: 'system', label: 'Systems' },
+    { id: 'word', label: 'Word problems' }
   ];
 
   var problems = [
@@ -2103,7 +2200,43 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       solution: ['6y = 30', 'y = 5', '3x + 2(5) = 16', '3x + 10 = 16', '3x = 6', 'x = 2'] },
     { id: 'sys-4', topic: 'system', text: 'Solve the system: y = 3x − 2 and 6x − 2y = 8',
       sample: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'infinitely many solutions'],
-      solution: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'no solution'] }
+      solution: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'no solution'] },
+
+    // ---------------------------------------------------------------- word problems
+    // The student sees the story and writes their own equation first; target is the hidden equation
+    // it is checked against (any equation with the same solutions counts).
+    { id: 'word-1', topic: 'word', title: 'Saving each week', target: '25 + 8w = 89',
+      story: 'Maya has $25 saved. She adds $8 every week. Let w be the number of weeks. After how many weeks will she have $89?',
+      sample: ['8 + 25w = 89', '25w = 81', 'w = 81/25'],
+      solution: ['25 + 8w = 89', '8w = 64', 'w = 8'] },
+    { id: 'word-2', topic: 'word', title: 'Draining a tank', target: '600 − 15m = 150',
+      story: 'A tank holds 600 gallons of water. It drains 15 gallons each minute. Let m be the number of minutes. After how many minutes will 150 gallons be left?',
+      sample: ['600 + 15m = 150', '15m = −450', 'm = −30'],
+      solution: ['600 − 15m = 150', '−15m = −450', 'm = 30'] },
+    { id: 'word-3', topic: 'word', title: 'Bake sale goal', target: '120 + 2c ≥ 300',
+      story: 'A club already has $120. It sells cookies for $2 each. It needs at least $300 in all. Let c be the number of cookies. How many cookies must it sell?',
+      sample: ['120 + 2c ≤ 300', '2c ≤ 180', 'c ≤ 90'],
+      solution: ['120 + 2c ≥ 300', '2c ≥ 180', 'c ≥ 90'] },
+    { id: 'word-4', topic: 'word', title: 'Phone data', target: '20 + 5g ≤ 50',
+      story: 'A phone plan costs $20 a month plus $5 for each gigabyte of data. Jordan can spend at most $50 a month. Let g be the number of gigabytes. How many gigabytes can Jordan buy?',
+      sample: ['5 + 20g ≤ 50', '20g ≤ 45', 'g ≤ 9/4'],
+      solution: ['20 + 5g ≤ 50', '5g ≤ 30', 'g ≤ 6'] },
+    { id: 'word-5', topic: 'word', title: 'Growing bacteria', target: '100(2)^h = 3200',
+      story: 'A lab starts with 100 bacteria. The number doubles every hour. Let h be the number of hours. After how many hours will there be 3,200 bacteria?',
+      sample: ['100 + 2h = 3200', '2h = 3100', 'h = 1550'],
+      solution: ['100(2)^h = 3200', '2^h = 32', 'h = 5'] },
+    { id: 'word-6', topic: 'word', title: 'Town growth', target: '2000(1.1)^t = 2420',
+      story: 'A town has 2,000 people. Its population grows by 10% each year. Let t be the number of years. After how many years will it have 2,420 people?',
+      sample: ['2000(0.1)^t = 2420'],
+      solution: ['2000(1.1)^t = 2420', '1.1^t = 1.21', 't = 2'] },
+    { id: 'word-7', topic: 'word', title: 'Two gyms', target: '40 + 10m = 15m',
+      story: 'Gym A costs $40 to join plus $10 a month. Gym B costs $15 a month and nothing to join. Let m be the number of months. After how many months do the two gyms cost the same?',
+      sample: ['40m + 10 = 15m', '10 = −25m', 'm = −2/5'],
+      solution: ['40 + 10m = 15m', '40 = 5m', 'm = 8'] },
+    { id: 'word-8', topic: 'word', title: 'Rectangle garden', target: '2w + 2(2w + 3) = 54',
+      story: 'A garden is a rectangle. Its length is 3 feet more than twice its width. The perimeter is 54 feet. Let w be the width in feet. What is the width?',
+      sample: ['2w + 2(2w + 3) = 54', '2w + 4w + 3 = 54', '6w + 3 = 54', '6w = 51', 'w = 8.5'],
+      solution: ['2w + 2(2w + 3) = 54', '2w + 4w + 6 = 54', '6w + 6 = 54', '6w = 48', 'w = 8'] }
   ];
 
   // Common Algebra 1 mistakes. {n} = the wrong line, {p} = the line before it.
@@ -2190,6 +2323,24 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square',
       question: 'You added a number to make a perfect square. Did you add it to both sides?',
       nudge: 'In {n}, whatever you add to one side, add to the other side too.' },
+    { id: 'word-setup', label: 'Equation doesn’t match the story',
+      question: 'What is the starting amount, and what changes each time?',
+      nudge: 'Is the change added or multiplied? Check that {n} uses each number from the story in the right place.' },
+    { id: 'rate-start-swap', label: 'Mixed up the starting amount and the amount that changes',
+      question: 'What is the starting amount? What changes each time?',
+      nudge: 'In {n}, the starting amount appears once. The amount that changes each time goes with the letter.' },
+    { id: 'add-vs-multiply', label: 'Added the change when it should be multiplied, or the reverse',
+      question: 'Is the change added or multiplied each time?',
+      nudge: 'In {n}, the same amount each time means add. Doubling or a percent each time means multiply.' },
+    { id: 'setup-wrong-operation', label: 'Used the wrong operation for the words',
+      question: 'Does the story make the amount go up or go down?',
+      nudge: 'In {n}, check the sign in front of the amount that changes each time.' },
+    { id: 'growth-factor-rate', label: 'Used the percent rate instead of the growth factor',
+      question: 'If something grows by 10% each time, what do you multiply by?',
+      nudge: 'In {n}, growing by a rate r means multiplying by 1 + r. Shrinking by r means multiplying by 1 − r.' },
+    { id: 'inequality-words', label: 'Mixed up “at least” and “at most”',
+      question: 'Does “at least” mean the amount can be more, less, or the same?',
+      nudge: 'In {n}, “at least” means ≥ and “at most” means ≤. Check the symbol.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -2224,11 +2375,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'formula-partial-division': 'divide-one-term',
     'neg-b-dropped': 'neg-b-dropped',
     'complete-square-unbalanced': 'complete-square-unbalanced',
-    'forgot-plus-minus': 'forgot-plus-minus'
+    'forgot-plus-minus': 'forgot-plus-minus',
+    'rate-start-swap': 'rate-start-swap',
+    'add-vs-multiply': 'add-vs-multiply',
+    'setup-wrong-operation': 'setup-wrong-operation',
+    'growth-factor-rate': 'growth-factor-rate',
+    'inequality-words': 'inequality-words'
   };
 
-  // Specific quadratic-formula and completing-the-square tags win over the general sign and lost-solution tags.
-  var FIRST = ['negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'complete-square-unbalanced', 'forgot-plus-minus'];
+  // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
+  var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'complete-square-unbalanced', 'forgot-plus-minus'];
 
   function mistakeById(id) {
     for (var i = 0; i < mistakes.length; i++) if (mistakes[i].id === id) return mistakes[i];
@@ -2244,6 +2400,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
+    if (line.reason === 'model-mismatch') return 'word-setup';
     if (P.topic === 'quadratic' && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
     return 'other';
@@ -2406,8 +2563,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function problemText() {
     if (state.topic === 'custom') return state.custom;
     var p = practice(state.problemId);
-    return p ? p.text : '';
+    return p ? (p.target || p.text) : '';
   }
+  // The word problem being worked on, or null. Its story is shown; its target equation stays hidden.
+  function wordProblem() {
+    var p = state.topic === 'custom' ? null : practice(state.problemId);
+    return p && p.story ? p : null;
+  }
+  function checkOpts() { return wordProblem() ? { word: true } : undefined; }
+  function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   function problemKey() {
     return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom) : state.problemId;
   }
@@ -2445,15 +2609,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn', 'aria-pressed': state.problemId === p.id ? 'true' : 'false',
         onclick: function () { selectProblem(p.id); }
-      }, problemNodes(p.text)));
+      }, p.story ? h('span', null, h('span', { class: 'verb', text: 'Story' }), ' ' + p.title) : problemNodes(p.text)));
     });
     body.appendChild(list);
   }
 
   function renderProblemLine() {
     var el = clear($('problem-line'));
-    var text = problemText();
-    if (text) el.appendChild(problemNodes(text));
+    var text = problemText(), wp = wordProblem();
+    if (wp) el.appendChild(h('span', { class: 'story', text: wp.story }));
+    else if (text) el.appendChild(problemNodes(text));
     else el.appendChild(h('span', { class: 'verb', text: 'Type your own problem above.' }));
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -2512,7 +2677,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       var input = h('input', {
         class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', 'aria-label': 'Step ' + (i + 1),
-        placeholder: i === 0 ? 'Your first step, like 2x + 6 = 14' : (i === state.lines.length - 1 ? 'Next step' : '')
+        placeholder: i === 0 ? (wordProblem() ? 'Your equation for the story, using ' + (S.analyzeProblem(problemText()).variable || 'the letter') : 'Your first step, like 2x + 6 = 14') : (i === state.lines.length - 1 ? 'Next step' : '')
       });
       input.value = text;
       input.addEventListener('input', function () { onLineInput(i, input); });
@@ -2669,7 +2834,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       renderFeedback();
       return;
     }
-    var r = S.check(text, state.lines);
+    var r = S.check(text, state.lines, checkOpts());
     var key = problemKey();
     state.result = r; state.stale = false;
     if (!opts.auto) state.session.checks++;
@@ -2731,7 +2896,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     }
     return {
       level: 3, kind: 'example', source: 'built-in',
-      text: 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try ' + lineLabel(r.firstWrong) + ' again.'
+      text: line.model && wordProblem() ?
+        'Read the story one sentence at a time. Write what each number means, like “$25 at the start” or “$8 each week.” Then build ' + lineLabel(r.firstWrong) + ' again from those parts.' :
+        'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try ' + lineLabel(r.firstWrong) + ' again.'
     };
   }
 
@@ -2750,7 +2917,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (f.previousSimplified) notes.previous_line_simplified_SECRET = f.previousSimplified;
     if (f.lineSimplified) notes.wrong_line_simplified = f.lineSimplified;
     return {
-      problem: P.raw,
+      problem: wordProblem() ? wordProblem().story : P.raw,
+      model_equation_SECRET: wordProblem() ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
       topic: P.topic,
       student_lines: r.lines.filter(function (l) { return l.status !== 'empty' && l.status !== 'unchecked'; })
         .map(function (l) { return 'line ' + (l.index + 1) + ': ' + l.raw; }),
@@ -2820,7 +2988,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
       if (!msg || msg.length > 600) return null;
-      var leak = S.leakCheck(msg, P);
+      var leak = S.leakCheck(msg, P, leakOpts());
       if (leak) {
         state.guardLog.push({ what: 'Hint ' + level + ' blocked: it gave away ' + (leak.form || S.fmtNum(leak.value)), text: msg });
         return null;
@@ -2849,7 +3017,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
           res.example_steps.filter(function (s) { return typeof s === 'string' && s.trim(); }).map(function (s) { return s.trim(); }).slice(0, 6) : [];
         var point = res && typeof res.point === 'string' ? res.point.trim() : '';
         var v = S.verifyExample(prob, steps, P);
-        var leak = S.leakCheck([prob].concat(steps, [point]).join('\n'), P);
+        var leak = S.leakCheck([prob].concat(steps, [point]).join('\n'), P, leakOpts());
         if (v.ok && !leak) {
           if (validMistake(res.misconception)) H.aiMistake = res.misconception;
           return { level: 3, kind: 'example', source: 'ai', text: point, example: { problem: prob, steps: steps } };
@@ -2870,7 +3038,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!H || H.loading) return;
     H.loading = true; H.error = ''; H.loadingLevel = level;
     renderFeedback();
-    var useAI = AI.usable() && !(opts && opts.noAI);
+    var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
+    var useAI = AI.usable() && !(opts && opts.noAI) && !(level === 3 && modelLine);
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
@@ -3017,6 +3186,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         var lead = line.prevIndex >= 0 ? 'Everything through line ' + (line.prevIndex + 1) + ' is correct. ' : '';
         var why = line.reason === 'false-arithmetic' ? 'Line ' + (k + 1) + ' isn’t a true statement.' :
           line.reason === 'dead-end' ? 'Line ' + (k + 1) + ' is true, but it can’t help you find a value.' :
+          line.reason === 'model-mismatch' ? 'Line ' + (k + 1) + ' doesn’t match the story yet.' :
           line.reason === 'changed-type' ? 'Line ' + (k + 1) + ' turns the expression into something else.' :
             'Line ' + (k + 1) + ' doesn’t follow from ' + lineLabel(line.prevIndex) + '.';
         body.appendChild(verdict('wrong', 'Line ' + (k + 1) + ' needs another look', lead + why + ' Fix that line, then check again.'));
@@ -3039,6 +3209,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         renderExplain(body, r);
         break;
       }
+      case 'need-equation':
+        body.appendChild(verdict('info', 'Write the equation first', r.message));
+        break;
       case 'no-steps':
         body.appendChild(verdict('info', 'Write a full step', 'Each line should be a whole equation, inequality, or expression, like 2x + 6 = 14.'));
         break;
@@ -3071,7 +3244,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var dl = h('dl', { class: 'kv' });
     var row = function (k, v) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', null, v)); };
     var P = r && r.ok ? r.problem : S.analyzeProblem(problemText());
-    row('Problem', problemText() || '(none)');
+    if (wordProblem()) row('Story', wordProblem().story);
+    row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
     if (P && P.ok) {
       row('Topic', P.topic);
       row('Answer', mathNodes(P.answerText || 'n/a'));

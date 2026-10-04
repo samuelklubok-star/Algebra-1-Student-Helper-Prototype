@@ -114,6 +114,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .sheet-actions { display: flex; gap: .25rem; }
 .problem-line { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-line .verb { color: var(--ink-3); font-weight: 500; }
+.problem-line .story { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400; line-height: 1.55; }
 .example-note { font-size: .92rem; color: var(--ink-2); background: var(--mark-soft); border-radius: 8px; padding: .45rem .7rem; }
 .example-note strong { color: var(--ink); }
 

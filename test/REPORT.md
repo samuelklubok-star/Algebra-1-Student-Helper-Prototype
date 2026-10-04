@@ -1,16 +1,16 @@
 # Math checker test report
 
-Engine version 0.3.0, run 2026-10-04.
+Engine version 0.4.0, run 2026-10-04.
 
 ```
-Step cases: 117
-  First wrong step found in the right place: 117/117 (100%)
-  Finished / unfinished state correct: 117/117 (100%)
-  Mistake type detected (where specified): 35/35 (100%)
-  Cases fully passing: 117/117 (100%)
-Answer-leak guard: 23/23
+Step cases: 132
+  First wrong step found in the right place: 132/132 (100%)
+  Finished / unfinished state correct: 132/132 (100%)
+  Mistake type detected (where specified): 42/42 (100%)
+  Cases fully passing: 132/132 (100%)
+Answer-leak guard: 27/27
 Example verifier: 9/9
-Problem bank: 29/29 problems valid; samples with a detected mistake type: 28/29
+Problem bank: 37/37 problems valid; samples with a detected mistake type: 36/37
 ```
 
 Real student work: how often the engine agrees with a teacher's marking is in [real/REPORT.md](real/REPORT.md).
@@ -136,6 +136,21 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | R17 | quadratic | stopped at ±√8 | none | none (incomplete) |  | pass |
 | R18 | quadratic | a ≠ 1, answer reduced to (1 ± √7)/3 | none | none (complete) |  | pass |
 | R19 | quadratic | rational roots: divided only the 7 by 2 | line 3 | line 3 (wrong) | formula-partial-division | pass |
+| W01 | word | equation from the story, then solved | none | none (complete) |  | pass |
+| W02 | word | equation written in another order still matches | none | none (complete) |  | pass |
+| W03 | word | starting amount and rate swapped | line 1 | line 1 (wrong) | rate-start-swap | pass |
+| W04 | word | answer only, no equation | none | none (need-equation) |  | pass |
+| W05 | word | arithmetic on the side, then just the number | none | none (need-equation) |  | pass |
+| W06 | word | drains: added instead of subtracted | line 1 | line 1 (wrong) | setup-wrong-operation, move-term-sign, sign | pass |
+| W07 | word | "at least" written as ≤ | line 1 | line 1 (wrong) | inequality-words, inequality-flip | pass |
+| W08 | word | "at most" story solved | none | none (complete) |  | pass |
+| W09 | word | doubling added instead of multiplied | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| W10 | word | doubling story solved | none | none (complete) |  | pass |
+| W11 | word | used the rate 0.1 instead of the factor 1.1 | line 1 | line 1 (wrong) | growth-factor-rate | pass |
+| W12 | word | two plans: fee and monthly cost swapped | line 1 | line 1 (wrong) | rate-start-swap | pass |
+| W13 | word | right equation, then a solving slip (usual checking continues) | line 2 | line 2 (wrong) | distribute-partial | pass |
+| W14 | word | used a different letter than the story | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| W15 | word | started from a correct first step | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -164,6 +179,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G21 | The answers are (−3 ± √29)/2. | yes | yes | pass |
 | G22 | So x is about 1.19. | yes | yes | pass |
 | G23 | What are a, b, and c? Then work out b² − 4ac. | no | no | pass |
+| G24 | Your equation should be 25 + 8w = 89. | yes | yes | pass |
+| G25 | Try writing 8w + 25 on the left side. | yes | yes | pass |
+| G26 | What is the starting amount, and what changes each week? | no | no | pass |
+| G27 | It should be 100(2)^h. | yes | yes | pass |
 
 ## AI example verifier
 
@@ -212,3 +231,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | sys-2 | Solve the system: 2x + 3y = 12 and 4x − 3y = 6 | line 5 | move-term-sign | yes | pass |
 | sys-3 | Solve the system: 3x + 2y = 16 and 4y − 3x = 14 | line 1 | elimination-alignment | yes | pass |
 | sys-4 | Solve the system: y = 3x − 2 and 6x − 2y = 8 | line 4 | special-case-mixup | yes | pass |
+| word-1 | Saving each week (story; equation 25 + 8w = 89) | line 1 | rate-start-swap | yes | pass |
+| word-2 | Draining a tank (story; equation 600 − 15m = 150) | line 1 | setup-wrong-operation | yes | pass |
+| word-3 | Bake sale goal (story; equation 120 + 2c ≥ 300) | line 1 | inequality-words | yes | pass |
+| word-4 | Phone data (story; equation 20 + 5g ≤ 50) | line 1 | rate-start-swap | yes | pass |
+| word-5 | Growing bacteria (story; equation 100(2)^h = 3200) | line 1 | add-vs-multiply | yes | pass |
+| word-6 | Town growth (story; equation 2000(1.1)^t = 2420) | line 1 | growth-factor-rate | yes | pass |
+| word-7 | Two gyms (story; equation 40 + 10m = 15m) | line 1 | rate-start-swap | yes | pass |
+| word-8 | Rectangle garden (story; equation 2w + 2(2w + 3) = 54) | line 2 | distribute-partial | yes | pass |
