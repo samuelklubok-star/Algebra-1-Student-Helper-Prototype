@@ -59,6 +59,7 @@ npm install
 npm run build        # writes dist/
 npm test             # math engine: 78 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
+                     #   and the skill map check (data/skills.json)
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
 ```
 

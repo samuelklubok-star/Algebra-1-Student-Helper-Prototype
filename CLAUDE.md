@@ -43,6 +43,10 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
+- `data/skills.json` – skill map; every problem, explanation and mastery estimate is
+  tagged with its skill ids. `node scripts/check-skills.js` validates it (in `npm test`);
+  `node scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` and
+  `docs/skill-map-engine-notes.md` (from `data/skill-engine-notes.json`).
 - `.github/` – Copilot instructions, Copilot setup steps, CI.
 
 ## Conventions
