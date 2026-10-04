@@ -133,7 +133,23 @@ module.exports = {
     { id: 'R16', group: 'quadratic', note: '±√8 is not simplified; ±2√2 is', problem: 'Solve x^2 = 8', lines: ['x = ±sqrt(8)', 'x = ±2sqrt(2)'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'R17', group: 'quadratic', note: 'stopped at ±√8', problem: 'Solve x^2 = 8', lines: ['x = ±sqrt(8)'], expect: { firstWrong: -1, state: 'incomplete' } },
     { id: 'R18', group: 'quadratic', note: 'a ≠ 1, answer reduced to (1 ± √7)/3', problem: 'Solve 3x^2 - 2x - 2 = 0', lines: ['x = (2 ± sqrt(4 + 24))/6', 'x = (2 ± sqrt(28))/6', 'x = (2 ± 2sqrt(7))/6', 'x = (1 ± sqrt(7))/3'], expect: { firstWrong: -1, state: 'complete' } },
-    { id: 'R19', group: 'quadratic', note: 'rational roots: divided only the 7 by 2', problem: 'Solve x^2 - 3x - 10 = 0', lines: ['x = (3 ± sqrt(49))/2', 'x = (3 ± 7)/2', 'x = 3 ± 7/2'], expect: { firstWrong: 2, state: 'wrong', tags: ['formula-partial-division'] } }
+    { id: 'R19', group: 'quadratic', note: 'rational roots: divided only the 7 by 2', problem: 'Solve x^2 - 3x - 10 = 0', lines: ['x = (3 ± sqrt(49))/2', 'x = (3 ± 7)/2', 'x = 3 ± 7/2'], expect: { firstWrong: 2, state: 'wrong', tags: ['formula-partial-division'] } },
+    // ---------------------------------------------------------------- word problems (the problem is the hidden equation)
+    { id: 'W01', group: 'word', note: 'equation from the story, then solved', problem: '25 + 8w = 89', opts: { word: true }, lines: ['25 + 8w = 89', '8w = 64', 'w = 8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'W02', group: 'word', note: 'equation written in another order still matches', problem: '25 + 8w = 89', opts: { word: true }, lines: ['8w + 25 = 89', '8w = 64', 'w = 8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'W03', group: 'word', note: 'starting amount and rate swapped', problem: '25 + 8w = 89', opts: { word: true }, lines: ['8 + 25w = 89', '25w = 81'], expect: { firstWrong: 0, state: 'wrong', tags: ['rate-start-swap'] } },
+    { id: 'W04', group: 'word', note: 'answer only, no equation', problem: '25 + 8w = 89', opts: { word: true }, lines: ['w = 8'], expect: { firstWrong: -1, state: 'need-equation' } },
+    { id: 'W05', group: 'word', note: 'arithmetic on the side, then just the number', problem: '25 + 8w = 89', opts: { word: true }, lines: ['89 - 25 = 64', '64 / 8 = 8', '8'], expect: { firstWrong: -1, state: 'need-equation' } },
+    { id: 'W06', group: 'word', note: 'drains: added instead of subtracted', problem: '600 - 15m = 150', opts: { word: true }, lines: ['600 + 15m = 150'], expect: { firstWrong: 0, state: 'wrong', tags: ['setup-wrong-operation'] } },
+    { id: 'W07', group: 'word', note: '"at least" written as ≤', problem: '120 + 2c >= 300', opts: { word: true }, lines: ['120 + 2c ≤ 300', '2c ≤ 180', 'c ≤ 90'], expect: { firstWrong: 0, state: 'wrong', tags: ['inequality-words'] } },
+    { id: 'W08', group: 'word', note: '"at most" story solved', problem: '20 + 5g <= 50', opts: { word: true }, lines: ['20 + 5g ≤ 50', '5g ≤ 30', 'g ≤ 6'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'W09', group: 'word', note: 'doubling added instead of multiplied', problem: '100(2)^h = 3200', opts: { word: true }, lines: ['100 + 2h = 3200', '2h = 3100'], expect: { firstWrong: 0, state: 'wrong', tags: ['add-vs-multiply'] } },
+    { id: 'W10', group: 'word', note: 'doubling story solved', problem: '100(2)^h = 3200', opts: { word: true }, lines: ['100(2)^h = 3200', '2^h = 32', 'h = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'W11', group: 'word', note: 'used the rate 0.1 instead of the factor 1.1', problem: '2000(1.1)^t = 2420', opts: { word: true }, lines: ['2000(0.1)^t = 2420'], expect: { firstWrong: 0, state: 'wrong', tags: ['growth-factor-rate'] } },
+    { id: 'W12', group: 'word', note: 'two plans: fee and monthly cost swapped', problem: '40 + 10m = 15m', opts: { word: true }, lines: ['40m + 10 = 15m'], expect: { firstWrong: 0, state: 'wrong', tags: ['rate-start-swap'] } },
+    { id: 'W13', group: 'word', note: 'right equation, then a solving slip (usual checking continues)', problem: '2w + 2(2w + 3) = 54', opts: { word: true }, lines: ['2w + 2(2w + 3) = 54', '2w + 4w + 3 = 54'], expect: { firstWrong: 1, state: 'wrong', tags: ['distribute-partial'] } },
+    { id: 'W14', group: 'word', note: 'used a different letter than the story', problem: '25 + 8w = 89', opts: { word: true }, lines: ['25 + 8x = 89'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
+    { id: 'W15', group: 'word', note: 'started from a correct first step', problem: '25 + 8w = 89', opts: { word: true }, lines: ['8w = 64', 'w = 8'], expect: { firstWrong: -1, state: 'complete' } }
   ],
 
   leaks: [
@@ -159,7 +175,11 @@ module.exports = {
     { id: 'G20', problem: 'Solve x^2 + 3x - 5 = 0', text: 'Try x = (-3 + sqrt(29))/2.', leak: true },
     { id: 'G21', problem: 'Solve x^2 + 3x - 5 = 0', text: 'The answers are (−3 ± √29)/2.', leak: true },
     { id: 'G22', problem: 'Solve x^2 + 3x - 5 = 0', text: 'So x is about 1.19.', leak: true },
-    { id: 'G23', problem: 'Solve x^2 + 3x - 5 = 0', text: 'What are a, b, and c? Then work out b² − 4ac.', leak: false }
+    { id: 'G23', problem: 'Solve x^2 + 3x - 5 = 0', text: 'What are a, b, and c? Then work out b² − 4ac.', leak: false },
+    { id: 'G24', problem: '25 + 8w = 89', opts: { model: '25 + 8w = 89' }, text: 'Your equation should be 25 + 8w = 89.', leak: true },
+    { id: 'G25', problem: '25 + 8w = 89', opts: { model: '25 + 8w = 89' }, text: 'Try writing 8w + 25 on the left side.', leak: true },
+    { id: 'G26', problem: '25 + 8w = 89', opts: { model: '25 + 8w = 89' }, text: 'What is the starting amount, and what changes each week?', leak: false },
+    { id: 'G27', problem: '100(2)^h = 3200', opts: { model: '100(2)^h = 3200' }, text: 'It should be 100(2)^h.', leak: true }
   ],
 
   examples: [

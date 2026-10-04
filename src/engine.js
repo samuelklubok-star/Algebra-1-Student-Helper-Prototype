@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.3.0';
+  var VERSION = '0.4.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -1224,13 +1224,16 @@
     return { done: false, message: 'Every step is correct so far. Keep going until ' + v + ' is by itself.' };
   }
 
-  function check(problemRaw, lineTexts) {
+  // opts.word: the problem is the hidden equation of a word problem. The first line the student writes
+  // must be their own equation for the story (any equivalent form), not just the answer.
+  function check(problemRaw, lineTexts, opts) {
+    var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
-    var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null;
+    var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null, modelIndex = -1;
     var nonEmpty = [];
     lineTexts.forEach(function (t, i) { if (normalize(t)) nonEmpty.push(i); });
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
@@ -1253,6 +1256,7 @@
       if (j.message) r.message = j.message;
       if (j.readAs) r.readAs = j.readAs;
       var as = j.as || L;
+      if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
       if (r.status === 'ok' || r.status === 'wrong') {
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
@@ -1264,6 +1268,13 @@
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        if (r.model) {
+          // the student's equation doesn't match the story: name the setup slip instead of a solving slip
+          r.reason = 'model-mismatch';
+          var wt = [];
+          try { wt = wordRules(P, as); } catch (e) { wt = []; }
+          r.diag.tags = wt.concat(r.diag.tags.filter(function (t) { return wt.indexOf(t) < 0; }));
+        }
         firstWrong = i; stopped = true;
       } else if (r.status === 'unreadable') {
         firstUnreadable = i; stopped = true;
@@ -1273,15 +1284,80 @@
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
-    else {
+    else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
+      state = 'need-equation';
+      message = 'First write an equation that matches the story, using the letter ' + P.variable + '. Then solve it.';
+    } else {
       var fin = finished(P, lastOk);
       state = fin.done ? 'complete' : 'incomplete';
       message = fin.message || null;
     }
     return {
       ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
-      lastOkIndex: lastOkIndex, state: state, message: message
+      lastOkIndex: lastOkIndex, state: state, message: message, modelIndex: modelIndex
     };
+  }
+
+  // The first counted line of a word problem is only the answer (w = 8, or just 8), not an equation.
+  function answerOnly(P, line, raw) {
+    if (line.readAs) return true;
+    var L = parseLine(raw);
+    if (L.error || L.kind !== 'statement') return false;
+    return !!L.special || (L.vars.length === 1 && isolated(L, P.variable));
+  }
+
+  // ------------------------------------------------------- word problems
+  // Setup slips in the student's equation for a story, found by rebuilding the hidden equation with
+  // one slip and comparing solution sets: start and rate swapped, the change added instead of
+  // multiplied (or the reverse), the rate used instead of the growth factor, the wrong operation,
+  // and "at least" / "at most" mixed up.
+
+  function expTerm(node, v) {
+    var n = strip(node), a = 1, pw = n;
+    if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
+      var c0 = constValue(n.args[0]), c1 = constValue(n.args[1]);
+      if (c0 != null) { a = c0; pw = strip(n.args[1]); } else if (c1 != null) { a = c1; pw = strip(n.args[0]); } else return null;
+    }
+    if (!(pw.isOperatorNode && pw.fn === 'pow')) return null;
+    var base = constValue(pw.args[0]), ex = strip(pw.args[1]);
+    if (base == null || base <= 0 || !(ex.isSymbolNode && ex.name === v)) return null;
+    return { a: a, b: base };
+  }
+
+  function wordRules(P, W) {
+    var tags = [];
+    if (P.kind !== 'statement' || !W || W.kind !== 'statement' || W.special || P.stmt.parts.length !== 1 || P.stmt.parts[0].ops.length !== 1) return tags;
+    var ch = P.stmt.parts[0], v = P.variable, op = ch.ops[0];
+    var sideTexts = ch.sides.map(function (e) { return '(' + e.node.toString() + ')'; });
+    var add = function (tag, text) {
+      if (tags.indexOf(tag) >= 0) return;
+      var S = parseLine(text);
+      if (!S.error && S.kind === 'statement' && sameSet(S, W)) tags.push(tag);
+    };
+    var build = function (k, txt) { var sd = sideTexts.slice(); sd[k] = '(' + txt + ')'; return sd[0] + ' ' + op + ' ' + sd[1]; };
+    var n = function (x) { return '(' + fmtNum(x) + ')'; };
+    ch.sides.forEach(function (side, k) {
+      var pc = exprPoly(side);
+      if (pc && pc.length === 2 && !near(pc[0], 0) && !near(pc[1], 0)) {   // start + rate·v
+        add('rate-start-swap', build(k, n(pc[1]) + ' + ' + n(pc[0]) + '*' + v));
+        add('setup-wrong-operation', build(k, n(pc[0]) + ' - ' + n(pc[1]) + '*' + v));
+        add('setup-wrong-operation', build(k, '-' + n(pc[0]) + ' + ' + n(pc[1]) + '*' + v));
+        if (pc[1] > 0) add('add-vs-multiply', build(k, n(pc[0]) + '*' + n(pc[1]) + '^' + v));
+      }
+      var ex = expTerm(side.node, v);                                      // start·factor^v
+      if (ex) {
+        add('add-vs-multiply', build(k, n(ex.a) + ' + ' + n(ex.b) + '*' + v));
+        if (ex.b > 1) add('growth-factor-rate', build(k, n(ex.a) + '*' + n(ex.b - 1) + '^' + v));
+        if (ex.b < 1) add('growth-factor-rate', build(k, n(ex.a) + '*' + n(1 - ex.b) + '^' + v));
+        add('rate-start-swap', build(k, n(ex.b) + '*' + n(ex.a) + '^' + v));
+      }
+    });
+    if (op !== '=') {
+      var flip = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' }, strict = { '<': '<=', '<=': '<', '>': '>=', '>=': '>' };
+      add('inequality-words', sideTexts[0] + ' ' + flip[op] + ' ' + sideTexts[1]);
+      add('inequality-words', sideTexts[0] + ' ' + strict[op] + ' ' + sideTexts[1]);
+    }
+    return tags;
   }
 
   // ------------------------------------------------------- systems of two linear equations
@@ -1560,8 +1636,27 @@
   }
 
   // Does a hint give away the answer? Returns null or what leaked.
-  function leakCheck(text, P) {
+  function modelLeak(text, model) {
+    var tight = function (x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var t = tight(text), forms = [tight(model)], L = parseLine(model);
+    if (!L.error && L.kind === 'statement' && L.parts.length === 1) {
+      L.parts[0].sides.forEach(function (sd) {
+        if (!sd.vars.length) return;
+        forms.push(tight(sd.text));
+        var terms = signedTerms(sd.node);
+        if (terms.length === 2) {
+          forms.push(tight((terms[1].sign < 0 ? '-' : '') + terms[1].node.toString() + (terms[0].sign < 0 ? '-' : '+') + terms[0].node.toString()));
+        }
+      });
+    }
+    for (var i = 0; i < forms.length; i++) if (forms[i].length >= 3 && t.indexOf(forms[i]) >= 0) return { form: forms[i] };
+    return null;
+  }
+
+  // opts.model: the hidden equation of a word problem, which a hint must not give away either.
+  function leakCheck(text, P, opts) {
     if (!text || !P || !P.ok) return null;
+    if (opts && opts.model) { var ml = modelLeak(text, opts.model); if (ml) return ml; }
     var t = looseText(text), v = P.variable;
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'statement') {

@@ -189,6 +189,19 @@ let browser;
     const qtv = await text(page, '#teacher');
     ok('teacher view: exact irrational answer', qtv.includes('√(29)') && qtv.includes('negative-square'), qtv.slice(0, 300));
     await page.uncheck('#teacher-toggle');
+    // word problems: the story is shown, the equation is not
+    await page.click('#tab-word');
+    await page.click('text=Saving each week');
+    const story = await text(page, '#problem-line');
+    ok('word problem: story shown, equation hidden', story.includes('Maya has $25') && !story.includes('89 ='), story);
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    const wFb = await text(page, '#feedback-body');
+    ok('no-AI: word problem setup question', wFb.includes('doesn’t match the story') && wFb.includes('starting amount'), wFb.slice(0, 300));
+    await page.click('#btn-clear');
+    await page.fill('#line-0', 'w = 8');
+    await page.click('#btn-check');
+    ok('no-AI: answer only asks for the equation', (await text(page, '#feedback-body')).includes('Write the equation first'));
     // multi-line paste
     await page.click('#btn-clear');
     await page.evaluate(() => {

@@ -14,7 +14,8 @@
     { id: 'inequality', label: 'Inequalities' },
     { id: 'expression', label: 'Simplify & factor' },
     { id: 'quadratic', label: 'Quadratics' },
-    { id: 'system', label: 'Systems' }
+    { id: 'system', label: 'Systems' },
+    { id: 'word', label: 'Word problems' }
   ];
 
   var problems = [
@@ -113,7 +114,43 @@
       solution: ['6y = 30', 'y = 5', '3x + 2(5) = 16', '3x + 10 = 16', '3x = 6', 'x = 2'] },
     { id: 'sys-4', topic: 'system', text: 'Solve the system: y = 3x − 2 and 6x − 2y = 8',
       sample: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'infinitely many solutions'],
-      solution: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'no solution'] }
+      solution: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'no solution'] },
+
+    // ---------------------------------------------------------------- word problems
+    // The student sees the story and writes their own equation first; target is the hidden equation
+    // it is checked against (any equation with the same solutions counts).
+    { id: 'word-1', topic: 'word', title: 'Saving each week', target: '25 + 8w = 89',
+      story: 'Maya has $25 saved. She adds $8 every week. Let w be the number of weeks. After how many weeks will she have $89?',
+      sample: ['8 + 25w = 89', '25w = 81', 'w = 81/25'],
+      solution: ['25 + 8w = 89', '8w = 64', 'w = 8'] },
+    { id: 'word-2', topic: 'word', title: 'Draining a tank', target: '600 − 15m = 150',
+      story: 'A tank holds 600 gallons of water. It drains 15 gallons each minute. Let m be the number of minutes. After how many minutes will 150 gallons be left?',
+      sample: ['600 + 15m = 150', '15m = −450', 'm = −30'],
+      solution: ['600 − 15m = 150', '−15m = −450', 'm = 30'] },
+    { id: 'word-3', topic: 'word', title: 'Bake sale goal', target: '120 + 2c ≥ 300',
+      story: 'A club already has $120. It sells cookies for $2 each. It needs at least $300 in all. Let c be the number of cookies. How many cookies must it sell?',
+      sample: ['120 + 2c ≤ 300', '2c ≤ 180', 'c ≤ 90'],
+      solution: ['120 + 2c ≥ 300', '2c ≥ 180', 'c ≥ 90'] },
+    { id: 'word-4', topic: 'word', title: 'Phone data', target: '20 + 5g ≤ 50',
+      story: 'A phone plan costs $20 a month plus $5 for each gigabyte of data. Jordan can spend at most $50 a month. Let g be the number of gigabytes. How many gigabytes can Jordan buy?',
+      sample: ['5 + 20g ≤ 50', '20g ≤ 45', 'g ≤ 9/4'],
+      solution: ['20 + 5g ≤ 50', '5g ≤ 30', 'g ≤ 6'] },
+    { id: 'word-5', topic: 'word', title: 'Growing bacteria', target: '100(2)^h = 3200',
+      story: 'A lab starts with 100 bacteria. The number doubles every hour. Let h be the number of hours. After how many hours will there be 3,200 bacteria?',
+      sample: ['100 + 2h = 3200', '2h = 3100', 'h = 1550'],
+      solution: ['100(2)^h = 3200', '2^h = 32', 'h = 5'] },
+    { id: 'word-6', topic: 'word', title: 'Town growth', target: '2000(1.1)^t = 2420',
+      story: 'A town has 2,000 people. Its population grows by 10% each year. Let t be the number of years. After how many years will it have 2,420 people?',
+      sample: ['2000(0.1)^t = 2420'],
+      solution: ['2000(1.1)^t = 2420', '1.1^t = 1.21', 't = 2'] },
+    { id: 'word-7', topic: 'word', title: 'Two gyms', target: '40 + 10m = 15m',
+      story: 'Gym A costs $40 to join plus $10 a month. Gym B costs $15 a month and nothing to join. Let m be the number of months. After how many months do the two gyms cost the same?',
+      sample: ['40m + 10 = 15m', '10 = −25m', 'm = −2/5'],
+      solution: ['40 + 10m = 15m', '40 = 5m', 'm = 8'] },
+    { id: 'word-8', topic: 'word', title: 'Rectangle garden', target: '2w + 2(2w + 3) = 54',
+      story: 'A garden is a rectangle. Its length is 3 feet more than twice its width. The perimeter is 54 feet. Let w be the width in feet. What is the width?',
+      sample: ['2w + 2(2w + 3) = 54', '2w + 4w + 3 = 54', '6w + 3 = 54', '6w = 51', 'w = 8.5'],
+      solution: ['2w + 2(2w + 3) = 54', '2w + 4w + 6 = 54', '6w + 6 = 54', '6w = 48', 'w = 8'] }
   ];
 
   // Common Algebra 1 mistakes. {n} = the wrong line, {p} = the line before it.
@@ -200,6 +237,24 @@
     { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square',
       question: 'You added a number to make a perfect square. Did you add it to both sides?',
       nudge: 'In {n}, whatever you add to one side, add to the other side too.' },
+    { id: 'word-setup', label: 'Equation doesn’t match the story',
+      question: 'What is the starting amount, and what changes each time?',
+      nudge: 'Is the change added or multiplied? Check that {n} uses each number from the story in the right place.' },
+    { id: 'rate-start-swap', label: 'Mixed up the starting amount and the amount that changes',
+      question: 'What is the starting amount? What changes each time?',
+      nudge: 'In {n}, the starting amount appears once. The amount that changes each time goes with the letter.' },
+    { id: 'add-vs-multiply', label: 'Added the change when it should be multiplied, or the reverse',
+      question: 'Is the change added or multiplied each time?',
+      nudge: 'In {n}, the same amount each time means add. Doubling or a percent each time means multiply.' },
+    { id: 'setup-wrong-operation', label: 'Used the wrong operation for the words',
+      question: 'Does the story make the amount go up or go down?',
+      nudge: 'In {n}, check the sign in front of the amount that changes each time.' },
+    { id: 'growth-factor-rate', label: 'Used the percent rate instead of the growth factor',
+      question: 'If something grows by 10% each time, what do you multiply by?',
+      nudge: 'In {n}, growing by a rate r means multiplying by 1 + r. Shrinking by r means multiplying by 1 − r.' },
+    { id: 'inequality-words', label: 'Mixed up “at least” and “at most”',
+      question: 'Does “at least” mean the amount can be more, less, or the same?',
+      nudge: 'In {n}, “at least” means ≥ and “at most” means ≤. Check the symbol.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -234,11 +289,16 @@
     'formula-partial-division': 'divide-one-term',
     'neg-b-dropped': 'neg-b-dropped',
     'complete-square-unbalanced': 'complete-square-unbalanced',
-    'forgot-plus-minus': 'forgot-plus-minus'
+    'forgot-plus-minus': 'forgot-plus-minus',
+    'rate-start-swap': 'rate-start-swap',
+    'add-vs-multiply': 'add-vs-multiply',
+    'setup-wrong-operation': 'setup-wrong-operation',
+    'growth-factor-rate': 'growth-factor-rate',
+    'inequality-words': 'inequality-words'
   };
 
-  // Specific quadratic-formula and completing-the-square tags win over the general sign and lost-solution tags.
-  var FIRST = ['negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'complete-square-unbalanced', 'forgot-plus-minus'];
+  // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
+  var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'complete-square-unbalanced', 'forgot-plus-minus'];
 
   function mistakeById(id) {
     for (var i = 0; i < mistakes.length; i++) if (mistakes[i].id === id) return mistakes[i];
@@ -254,6 +314,7 @@
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
+    if (line.reason === 'model-mismatch') return 'word-setup';
     if (P.topic === 'quadratic' && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
     return 'other';

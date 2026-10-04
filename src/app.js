@@ -150,8 +150,15 @@
   function problemText() {
     if (state.topic === 'custom') return state.custom;
     var p = practice(state.problemId);
-    return p ? p.text : '';
+    return p ? (p.target || p.text) : '';
   }
+  // The word problem being worked on, or null. Its story is shown; its target equation stays hidden.
+  function wordProblem() {
+    var p = state.topic === 'custom' ? null : practice(state.problemId);
+    return p && p.story ? p : null;
+  }
+  function checkOpts() { return wordProblem() ? { word: true } : undefined; }
+  function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   function problemKey() {
     return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom) : state.problemId;
   }
@@ -189,15 +196,16 @@
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn', 'aria-pressed': state.problemId === p.id ? 'true' : 'false',
         onclick: function () { selectProblem(p.id); }
-      }, problemNodes(p.text)));
+      }, p.story ? h('span', null, h('span', { class: 'verb', text: 'Story' }), ' ' + p.title) : problemNodes(p.text)));
     });
     body.appendChild(list);
   }
 
   function renderProblemLine() {
     var el = clear($('problem-line'));
-    var text = problemText();
-    if (text) el.appendChild(problemNodes(text));
+    var text = problemText(), wp = wordProblem();
+    if (wp) el.appendChild(h('span', { class: 'story', text: wp.story }));
+    else if (text) el.appendChild(problemNodes(text));
     else el.appendChild(h('span', { class: 'verb', text: 'Type your own problem above.' }));
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -256,7 +264,7 @@
       var input = h('input', {
         class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', 'aria-label': 'Step ' + (i + 1),
-        placeholder: i === 0 ? 'Your first step, like 2x + 6 = 14' : (i === state.lines.length - 1 ? 'Next step' : '')
+        placeholder: i === 0 ? (wordProblem() ? 'Your equation for the story, using ' + (S.analyzeProblem(problemText()).variable || 'the letter') : 'Your first step, like 2x + 6 = 14') : (i === state.lines.length - 1 ? 'Next step' : '')
       });
       input.value = text;
       input.addEventListener('input', function () { onLineInput(i, input); });
@@ -413,7 +421,7 @@
       renderFeedback();
       return;
     }
-    var r = S.check(text, state.lines);
+    var r = S.check(text, state.lines, checkOpts());
     var key = problemKey();
     state.result = r; state.stale = false;
     if (!opts.auto) state.session.checks++;
@@ -475,7 +483,9 @@
     }
     return {
       level: 3, kind: 'example', source: 'built-in',
-      text: 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try ' + lineLabel(r.firstWrong) + ' again.'
+      text: line.model && wordProblem() ?
+        'Read the story one sentence at a time. Write what each number means, like “$25 at the start” or “$8 each week.” Then build ' + lineLabel(r.firstWrong) + ' again from those parts.' :
+        'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try ' + lineLabel(r.firstWrong) + ' again.'
     };
   }
 
@@ -494,7 +504,8 @@
     if (f.previousSimplified) notes.previous_line_simplified_SECRET = f.previousSimplified;
     if (f.lineSimplified) notes.wrong_line_simplified = f.lineSimplified;
     return {
-      problem: P.raw,
+      problem: wordProblem() ? wordProblem().story : P.raw,
+      model_equation_SECRET: wordProblem() ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
       topic: P.topic,
       student_lines: r.lines.filter(function (l) { return l.status !== 'empty' && l.status !== 'unchecked'; })
         .map(function (l) { return 'line ' + (l.index + 1) + ': ' + l.raw; }),
@@ -564,7 +575,7 @@
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
       if (!msg || msg.length > 600) return null;
-      var leak = S.leakCheck(msg, P);
+      var leak = S.leakCheck(msg, P, leakOpts());
       if (leak) {
         state.guardLog.push({ what: 'Hint ' + level + ' blocked: it gave away ' + (leak.form || S.fmtNum(leak.value)), text: msg });
         return null;
@@ -593,7 +604,7 @@
           res.example_steps.filter(function (s) { return typeof s === 'string' && s.trim(); }).map(function (s) { return s.trim(); }).slice(0, 6) : [];
         var point = res && typeof res.point === 'string' ? res.point.trim() : '';
         var v = S.verifyExample(prob, steps, P);
-        var leak = S.leakCheck([prob].concat(steps, [point]).join('\n'), P);
+        var leak = S.leakCheck([prob].concat(steps, [point]).join('\n'), P, leakOpts());
         if (v.ok && !leak) {
           if (validMistake(res.misconception)) H.aiMistake = res.misconception;
           return { level: 3, kind: 'example', source: 'ai', text: point, example: { problem: prob, steps: steps } };
@@ -614,7 +625,8 @@
     if (!H || H.loading) return;
     H.loading = true; H.error = ''; H.loadingLevel = level;
     renderFeedback();
-    var useAI = AI.usable() && !(opts && opts.noAI);
+    var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
+    var useAI = AI.usable() && !(opts && opts.noAI) && !(level === 3 && modelLine);
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
@@ -761,6 +773,7 @@
         var lead = line.prevIndex >= 0 ? 'Everything through line ' + (line.prevIndex + 1) + ' is correct. ' : '';
         var why = line.reason === 'false-arithmetic' ? 'Line ' + (k + 1) + ' isn’t a true statement.' :
           line.reason === 'dead-end' ? 'Line ' + (k + 1) + ' is true, but it can’t help you find a value.' :
+          line.reason === 'model-mismatch' ? 'Line ' + (k + 1) + ' doesn’t match the story yet.' :
           line.reason === 'changed-type' ? 'Line ' + (k + 1) + ' turns the expression into something else.' :
             'Line ' + (k + 1) + ' doesn’t follow from ' + lineLabel(line.prevIndex) + '.';
         body.appendChild(verdict('wrong', 'Line ' + (k + 1) + ' needs another look', lead + why + ' Fix that line, then check again.'));
@@ -783,6 +796,9 @@
         renderExplain(body, r);
         break;
       }
+      case 'need-equation':
+        body.appendChild(verdict('info', 'Write the equation first', r.message));
+        break;
       case 'no-steps':
         body.appendChild(verdict('info', 'Write a full step', 'Each line should be a whole equation, inequality, or expression, like 2x + 6 = 14.'));
         break;
@@ -815,7 +831,8 @@
     var dl = h('dl', { class: 'kv' });
     var row = function (k, v) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', null, v)); };
     var P = r && r.ok ? r.problem : S.analyzeProblem(problemText());
-    row('Problem', problemText() || '(none)');
+    if (wordProblem()) row('Story', wordProblem().story);
+    row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
     if (P && P.ok) {
       row('Topic', P.topic);
       row('Answer', mathNodes(P.answerText || 'n/a'));
