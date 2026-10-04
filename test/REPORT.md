@@ -1,16 +1,16 @@
 # Math checker test report
 
-Engine version 0.2.0, run 2026-10-04.
+Engine version 0.3.0, run 2026-10-04.
 
 ```
-Step cases: 98
-  First wrong step found in the right place: 98/98 (100%)
-  Finished / unfinished state correct: 98/98 (100%)
-  Mistake type detected (where specified): 25/25 (100%)
-  Cases fully passing: 98/98 (100%)
-Answer-leak guard: 19/19
-Example verifier: 7/7
-Problem bank: 26/26 problems valid; samples with a detected mistake type: 25/26
+Step cases: 117
+  First wrong step found in the right place: 117/117 (100%)
+  Finished / unfinished state correct: 117/117 (100%)
+  Mistake type detected (where specified): 35/35 (100%)
+  Cases fully passing: 117/117 (100%)
+Answer-leak guard: 23/23
+Example verifier: 9/9
+Problem bank: 29/29 problems valid; samples with a detected mistake type: 28/29
 ```
 
 Real student work: how often the engine agrees with a teacher's marking is in [real/REPORT.md](real/REPORT.md).
@@ -81,7 +81,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q02 | quadratic | factor signs switched | line 1 | line 1 (wrong) | factoring, sign | pass |
 | Q03 | quadratic | two positive roots | none | none (complete) |  | pass |
 | Q04 | quadratic | square root of both sides with ± | none | none (complete) |  | pass |
-| Q05 | quadratic | kept only the positive root | line 2 | line 2 (wrong) | lost-solution | pass |
+| Q05 | quadratic | kept only the positive root | line 2 | line 2 (wrong) | forgot-plus-minus, lost-solution | pass |
 | Q06 | quadratic | leading coefficient 2 | none | none (complete) |  | pass |
 | Q07 | quadratic | forgot to divide by 2 | line 3 | line 3 (wrong) | forgot-coefficient | pass |
 | Q08 | quadratic | divided both sides by x | line 1 | line 1 (wrong) | lost-solution | pass |
@@ -117,6 +117,25 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | S18 | system | a check line after the answer | none | none (complete) |  | pass |
 | S19 | system | an inequality line in a system | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | S20 | system | a value not simplified yet | none | none (incomplete) |  | pass |
+| R01 | quadratic | quadratic formula, irrational answers | none | none (complete) |  | pass |
+| R02 | quadratic | typed with √ and a unicode minus | none | none (complete) |  | pass |
+| R03 | quadratic | forgot the ± in the formula | line 1 | line 1 (wrong) | forgot-plus-minus, lost-solution | pass |
+| R04 | quadratic | wrote -b² (−3²) instead of b² | line 1 | line 1 (wrong) | negative-square | pass |
+| R05 | quadratic | divided only the square root by 2a | line 1 | line 1 (wrong) | formula-partial-division | pass |
+| R06 | quadratic | divided only -b by 2a | line 1 | line 1 (wrong) | formula-partial-division | pass |
+| R07 | quadratic | divided only -b when simplifying | line 3 | line 3 (wrong) | formula-partial-division | pass |
+| R08 | quadratic | used b instead of -b | line 1 | line 1 (wrong) | neg-b-dropped, move-term-sign, sign | pass |
+| R09 | quadratic | sign slip on 4ac | line 1 | line 1 (wrong) | discriminant-sign, move-term-sign | pass |
+| R10 | quadratic | radical not simplified yet (√32) | none | none (incomplete) |  | pass |
+| R11 | quadratic | fraction not reduced yet | none | none (incomplete) |  | pass |
+| R12 | quadratic | simplified radical is finished | none | none (complete) |  | pass |
+| R13 | quadratic | completing the square, irrational answers | none | none (complete) |  | pass |
+| R14 | quadratic | completing the square: added 4 to one side only | line 2 | line 2 (wrong) | complete-square-unbalanced | pass |
+| R15 | quadratic | completing the square: forgot ± at the square root | line 4 | line 4 (wrong) | forgot-plus-minus, lost-solution | pass |
+| R16 | quadratic | ±√8 is not simplified; ±2√2 is | none | none (complete) |  | pass |
+| R17 | quadratic | stopped at ±√8 | none | none (incomplete) |  | pass |
+| R18 | quadratic | a ≠ 1, answer reduced to (1 ± √7)/3 | none | none (complete) |  | pass |
+| R19 | quadratic | rational roots: divided only the 7 by 2 | line 3 | line 3 (wrong) | formula-partial-division | pass |
 
 ## Answer-leak guard
 
@@ -141,6 +160,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G17 | Which equation did 2x + 1 come from? Try putting it into the other one. | no | no | pass |
 | G18 | This system has no solution. | yes | yes | pass |
 | G19 | When the letters drop out, is what is left true or false? | no | no | pass |
+| G20 | Try x = (-3 + sqrt(29))/2. | yes | yes | pass |
+| G21 | The answers are (−3 ± √29)/2. | yes | yes | pass |
+| G22 | So x is about 1.19. | yes | yes | pass |
+| G23 | What are a, b, and c? Then work out b² − 4ac. | no | no | pass |
 
 ## AI example verifier
 
@@ -153,6 +176,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V05 | inequality example with a flip | yes | yes | pass |
 | V06 | system example, different answer | yes | yes | pass |
 | V07 | system example with the same answer as the student problem | no | no (same-answer) | pass |
+| V08 | formula example left unsimplified | no | no (unfinished) | pass |
+| V09 | formula example simplified | yes | yes | pass |
 
 ## Practice problems
 
@@ -177,9 +202,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | expr-6 | Factor x² − x − 12 | line 1 | factoring | yes | pass |
 | quad-1 | Solve x² + 3x − 10 = 0 | line 1 | factoring | yes | pass |
 | quad-2 | Solve x² − 9x + 20 = 0 | line 2 | zero-product | yes | pass |
-| quad-3 | Solve x² − 49 = 0 | line 2 | lost-solution | yes | pass |
+| quad-3 | Solve x² − 49 = 0 | line 2 | forgot-plus-minus | yes | pass |
 | quad-4 | Solve 2x² + 5x − 3 = 0 | line 3 | inverse-operation | yes | pass |
 | quad-5 | Solve x² = 6x | line 1 | lost-solution | yes | pass |
+| quad-6 | Solve x² + 3x − 5 = 0 | line 1 | negative-square | yes | pass |
+| quad-7 | Solve x² − 4x − 4 = 0 | line 4 | divide-one-term | yes | pass |
+| quad-8 | Solve x² + 4x − 3 = 0 by completing the square | line 2 | complete-square-unbalanced | yes | pass |
 | sys-1 | Solve the system: y = 2x + 1 and x + y = 7 | line 1 | substituted-same-equation | yes | pass |
 | sys-2 | Solve the system: 2x + 3y = 12 and 4x − 3y = 6 | line 5 | move-term-sign | yes | pass |
 | sys-3 | Solve the system: 3x + 2y = 16 and 4y − 3x = 14 | line 1 | elimination-alignment | yes | pass |

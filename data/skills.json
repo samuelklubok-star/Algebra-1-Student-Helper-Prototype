@@ -210,16 +210,13 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "negative-square"
     ],
     "proposedMistakes": [
       {
         "id": "exponent-as-multiply",
         "label": "Multiplied the base by the exponent (3^2 = 6)"
-      },
-      {
-        "id": "negative-square",
-        "label": "Mixed up (-3)^2 and -3^2"
       }
     ],
     "engineSupport": "partial",
@@ -321,13 +318,10 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "negative-square"
     ],
     "proposedMistakes": [
-      {
-        "id": "negative-square",
-        "label": "Mixed up (-3)^2 and -3^2"
-      },
       {
         "id": "substitute-juxtapose",
         "label": "Wrote the number next to the letter instead of multiplying"
@@ -1959,13 +1953,10 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "negative-square"
     ],
     "proposedMistakes": [
-      {
-        "id": "negative-square",
-        "label": "Mixed up (-3)^2 and -3^2"
-      },
       {
         "id": "notation-as-multiply",
         "label": "Read f(3) as f times 3"
@@ -3344,7 +3335,8 @@
       "lost-solution",
       "extra-solution",
       "inverse-operation",
-      "divide-one-term"
+      "divide-one-term",
+      "forgot-plus-minus"
     ],
     "proposedMistakes": [
       {
@@ -3352,7 +3344,7 @@
         "label": "Left a square root that can still be simplified"
       }
     ],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": "Includes ax² + c = 0 and recognizing no real solutions (x² = −9)."
   },
   {
@@ -3373,7 +3365,8 @@
       "lost-solution",
       "square-binomial",
       "sign-slip",
-      "move-term-sign"
+      "move-term-sign",
+      "forgot-plus-minus"
     ],
     "proposedMistakes": [
       {
@@ -3381,7 +3374,7 @@
         "label": "Didn’t take the square root of the other side"
       }
     ],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -3405,19 +3398,17 @@
       "sign-slip",
       "arithmetic",
       "square-binomial",
-      "move-term-sign"
+      "move-term-sign",
+      "complete-square-unbalanced",
+      "forgot-plus-minus"
     ],
     "proposedMistakes": [
-      {
-        "id": "complete-square-unbalanced",
-        "label": "Didn’t keep both sides balanced when completing the square"
-      },
       {
         "id": "complete-square-wrong-number",
         "label": "Used a number other than (b/2)² to complete the square"
       }
     ],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": "NY note on AI-A.REI.4a: a = 1 and b is even (after taking out any GCF), and q is an integer."
   },
   {
@@ -3440,23 +3431,14 @@
       "sign-slip",
       "arithmetic",
       "move-term-sign",
-      "divide-one-term"
+      "divide-one-term",
+      "neg-b-dropped",
+      "discriminant-sign",
+      "negative-square",
+      "forgot-plus-minus"
     ],
-    "proposedMistakes": [
-      {
-        "id": "neg-b-dropped",
-        "label": "Used b instead of −b in the quadratic formula or in −b/(2a)"
-      },
-      {
-        "id": "discriminant-sign",
-        "label": "Made a sign error in b² − 4ac, like −4ac when a or c is negative"
-      },
-      {
-        "id": "negative-square",
-        "label": "Mixed up (-3)^2 and -3^2"
-      }
-    ],
-    "engineSupport": "partial",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": "“Identify a, b, and c” is folded into this skill so it isn’t a skill on its own that’s too small. Split it out if you want it as a separate prerequisite for the discriminant and axis-of-symmetry skills. Choosing an efficient method among square roots, factoring, completing the square and the formula was drafted as its own skill and cut; treat it as mixed review across the solving skills (AI-A.REI.1a covers justifying the method)."
   },
   {
@@ -3479,7 +3461,11 @@
     "commonMistakes": [
       "divide-one-term",
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "forgot-plus-minus",
+      "negative-square",
+      "discriminant-sign",
+      "neg-b-dropped"
     ],
     "proposedMistakes": [
       {
@@ -3509,18 +3495,11 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "discriminant-sign",
+      "negative-square"
     ],
-    "proposedMistakes": [
-      {
-        "id": "discriminant-sign",
-        "label": "Made a sign error in b² − 4ac, like −4ac when a or c is negative"
-      },
-      {
-        "id": "negative-square",
-        "label": "Mixed up (-3)^2 and -3^2"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "not-yet",
     "reviewNotes": "The discriminant comes from the NY note on AI-A.REI.4b (“the discriminant is enough to recognize no real solutions”); it is not its own standard."
   },
@@ -3541,18 +3520,11 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "neg-b-dropped",
+      "negative-square"
     ],
-    "proposedMistakes": [
-      {
-        "id": "neg-b-dropped",
-        "label": "Used b instead of −b in the quadratic formula or in −b/(2a)"
-      },
-      {
-        "id": "negative-square",
-        "label": "Mixed up (-3)^2 and -3^2"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
   },
@@ -3605,14 +3577,10 @@
     "commonMistakes": [
       "sign-slip",
       "arithmetic",
-      "square-binomial"
+      "square-binomial",
+      "complete-square-unbalanced"
     ],
-    "proposedMistakes": [
-      {
-        "id": "complete-square-unbalanced",
-        "label": "Didn’t keep both sides balanced when completing the square"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "not-yet",
     "reviewNotes": "The AI-A.REI.4a limits (a = 1, even b after any GCF) are written for equations. Teacher: confirm whether a ≠ 1 (like h(t) = −16t² + 64t + 5) is expected here."
   },
