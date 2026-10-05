@@ -16,6 +16,8 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 4. Read the coach's question. If still stuck: a more specific nudge, then a worked example of a *different* problem.
 5. Fix the line and check again. When every step checks out, explain one step in their own words.
 
+The page works in English and Spanish. The **Español / English** button at the top switches languages. The page opens in the browser's language, or in the one named by `?lang=es` or `?lang=en`. The choice is not saved. The AI coach answers in the chosen language, and problems can be typed in Spanish ("Resuelve 3x − 7 = 11"). The teacher view stays in English.
+
 ## How it works
 
 ```
@@ -42,6 +44,7 @@ typed lines ──────────────────────�
 | --- | --- |
 | `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. |
 | `src/problems.js` | 37 practice problems (8 of them word problems) with planted-mistake samples and solutions; 34-entry mistake catalog with built-in hints. |
+| `src/strings.js` | Every student-facing word in English and Spanish: page text, engine messages, mistake hints, word-problem stories. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it): Claude's in-page `sample` capability in an Artifact, or the coach server. |
 | `server/index.js` | AI coach server: serves the page and `POST /api/coach`, holding the Anthropic API key (see "AI coach server" below). |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
@@ -68,14 +71,15 @@ npm run check        # build + engine tests + browser tests (needs: npx playwrig
 
 Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts).
 
-## Test results (v0.4)
+## Test results (v0.5)
 
-- First wrong step found in the right place: 132/132 cases
-- Finished vs. unfinished work: 132/132
-- Mistake type detected where specified: 42/42
-- Answer-leak guard: 27/27; example verifier: 9/9
+- First wrong step found in the right place: 137/137 cases
+- Finished vs. unfinished work: 137/137
+- Mistake type detected where specified: 43/43
+- Answer-leak guard: 33/33 (including Spanish phrasings)
+- Spanish strings: all 312 translated, with matching placeholders; example verifier: 9/9
 - Coach server: 37/37, with the Anthropic API mocked
-- Browser tests: 53/53, with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
+- Browser tests: 69/69, including a full flow in Spanish, with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 

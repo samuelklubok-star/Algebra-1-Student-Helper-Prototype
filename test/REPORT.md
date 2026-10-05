@@ -1,14 +1,14 @@
 # Math checker test report
 
-Engine version 0.4.0, run 2026-10-04.
+Engine version 0.5.0, run 2026-10-05.
 
 ```
-Step cases: 132
-  First wrong step found in the right place: 132/132 (100%)
-  Finished / unfinished state correct: 132/132 (100%)
-  Mistake type detected (where specified): 42/42 (100%)
-  Cases fully passing: 132/132 (100%)
-Answer-leak guard: 27/27
+Step cases: 137
+  First wrong step found in the right place: 137/137 (100%)
+  Finished / unfinished state correct: 137/137 (100%)
+  Mistake type detected (where specified): 43/43 (100%)
+  Cases fully passing: 137/137 (100%)
+Answer-leak guard: 33/33
 Example verifier: 9/9
 Problem bank: 37/37 problems valid; samples with a detected mistake type: 36/37
 ```
@@ -151,6 +151,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | W13 | word | right equation, then a solving slip (usual checking continues) | line 2 | line 2 (wrong) | distribute-partial | pass |
 | W14 | word | used a different letter than the story | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | W15 | word | started from a correct first step | none | none (complete) |  | pass |
+| X01 | spanish | "Resuelve" (solve) | none | none (complete) |  | pass |
+| X02 | spanish | "Simplifica" (simplify) with a distribution slip | line 1 | line 1 (wrong) | distribute-partial | pass |
+| X03 | spanish | "Factoriza" (factor) | none | none (complete) |  | pass |
+| X04 | spanish | "Resuelve el sistema" with a comma between the equations | none | none (complete) |  | pass |
+| X05 | spanish | "Resuelve la ecuación" and "para x" at the end | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -183,6 +188,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G25 | Try writing 8w + 25 on the left side. | yes | yes | pass |
 | G26 | What is the starting amount, and what changes each week? | no | no | pass |
 | G27 | It should be 100(2)^h. | yes | yes | pass |
+| G28 | Entonces x es 4. | yes | yes | pass |
+| G29 | La respuesta es 4. | yes | yes | pass |
+| G30 | Al final, x vale 4. | yes | yes | pass |
+| G31 | ¿Qué términos multiplica el 2 en la línea 1? | no | no | pass |
+| G32 | Este sistema no tiene solución. | yes | yes | pass |
+| G33 | x es aproximadamente 1.19 | yes | yes | pass |
 
 ## AI example verifier
 

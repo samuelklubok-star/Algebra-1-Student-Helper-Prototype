@@ -15,6 +15,7 @@ This repo is **Algebra Step Checker**, a prototype for students who struggle wit
 
 - `src/engine.js` – the math engine. UMD module: works in Node (`require`) and in the browser (`window.StepCheck`). Depends only on math.js. No DOM code here.
 - `src/problems.js` – practice problems (each with planted-mistake `sample` work and a correct `solution`) and the common-mistake catalog with built-in hint text. UMD (`window.StepCheckData`).
+- `src/strings.js` – every student-facing string in English and Spanish (UI text, engine messages, mistake hints, word-problem stories). UMD (`window.StepCheckStrings`). Language comes from `?lang=` or the browser and is never stored; the AI coach answers in that language; the teacher view stays in English. `test/strings-selftest.js` checks every string has a Spanish version.
 - `src/app.js` – page logic: problem picker, line editor, photo reading, hint ladder, explain-a-step, teacher view. Vanilla JS; build DOM with the `h()` helper and `textContent`. Never put untrusted text (student input or AI output) into `innerHTML`.
 - `src/style.css`, `src/shell.html` – styles and markup. Colors are CSS variables with light and dark values.
 - `build.js` – assembles `dist/algebra-step-checker.html` (Claude Artifact content) and `dist/standalone.html` (complete page).

@@ -83,6 +83,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .masthead h1 { font-size: clamp(2rem, 6vw, 2.75rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
 .masthead h1 .underline { background: linear-gradient(transparent 62%, var(--mark-soft) 62%, var(--mark-soft) 92%, transparent 92%); padding: 0 .1em; }
 .lede { color: var(--ink-2); max-width: 36rem; font-size: 1.05rem; }
+.masthead__tools { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.lang-btn { padding: .3rem .65rem; font-size: .85rem; border: 1px solid var(--rule); border-radius: 999px; }
 .pill { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; padding: .25rem .65rem; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); background: var(--sheet); }
 .pill::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--ink-3); }
 .pill[data-state="on"]::before { background: var(--ok); }

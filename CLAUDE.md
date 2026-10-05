@@ -33,6 +33,10 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`).
+- `src/strings.js` – every student-facing word in English and Spanish, plus Spanish
+  engine messages, mistake hints and word-problem stories. UMD (`window.StepCheckStrings`).
+  The language comes from `?lang=` or the browser and is not stored. The AI coach
+  answers in the chosen language; the teacher view stays in English.
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
