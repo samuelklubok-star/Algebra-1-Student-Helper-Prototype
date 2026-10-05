@@ -85,7 +85,7 @@ async function newPage(browser, opts) {
   });
   if (opts.mock) await page.addInitScript(MOCK);
   dbg('goto');
-  await page.goto('https://artifact.test/', { waitUntil: 'domcontentloaded' });
+  await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
   dbg('loaded');
   await page.waitForSelector('#row-0');
   dbg('rows');
@@ -274,6 +274,59 @@ let browser;
     await page.waitForSelector('text=Built-in hint');
     ok('AI: rate limit falls back to a built-in hint', (await text(page, '#feedback-body')).includes('Wait a minute'));
     ok('AI: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ------------------------------------------------ Spanish: switch languages and work a full problem
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await page.click('#lang-toggle');
+    ok('es: page switches to Spanish', (await text(page, 'h1')).includes('Revisor de pasos') && (await page.evaluate(() => document.documentElement.lang)) === 'es');
+    ok('es: tabs, buttons and pill in Spanish', (await text(page, '#tab-linear')) === 'Ecuaciones' && (await text(page, '#btn-check')) === 'Revisar mi trabajo' && (await text(page, '#ai-pill')).includes('Tutor de IA'));
+    ok('es: switch button offers English', (await text(page, '#lang-toggle')) === 'English');
+    let fb = await text(page, '#feedback-body');
+    ok('es: verdict in Spanish', fb.includes('La línea 1 necesita otra mirada'), fb.slice(0, 200));
+    ok('es: built-in hint in Spanish', fb.includes('qué términos del grupo multiplica'), fb.slice(0, 300));
+    await page.click('text=Todavía no lo entiendo');
+    await page.waitForSelector('text=Pista 2');
+    ok('es: nudge in Spanish, with the line named in Spanish', (await text(page, '#feedback-body')).includes('Mira la línea 1'));
+    await page.fill('#line-0', '2x + 6 = 14');
+    ok('es: editing marks results stale in Spanish', (await text(page, '#feedback-body')).includes('Cambiaste tu trabajo'));
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    fb = await text(page, '#feedback-body');
+    ok('es: finished work in Spanish', fb.includes('Todos los pasos están bien') && fb.includes('Explica un paso con tus propias palabras'), fb.slice(0, 300));
+    ok('es: session chips in Spanish', (await text(page, '#session')).includes('1 error encontrado y arreglado'));
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 6 =');
+    await page.click('#btn-check');
+    ok('es: engine message in Spanish', (await text(page, '#feedback-body')).includes('Un lado de esta línea está vacío'));
+    await page.click('#tab-word');
+    ok('es: word problem story in Spanish', (await text(page, '#problem-line')).includes('Maya tiene $25 ahorrados'));
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Resuelve 3x − 7 = 11');
+    await page.click('text=Usar este problema');
+    await page.fill('#line-0', '3x = 18');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'x = 6');
+    await page.click('#btn-check');
+    ok('es: problem typed in Spanish is solved', (await text(page, '#feedback-body')).includes('Todos los pasos están bien'));
+    await page.click('#lang-toggle');
+    ok('es: switches back to English', (await text(page, 'h1')).includes('Algebra Step Checker') && (await text(page, '#feedback-body')).includes('Every step checks out'));
+    ok('es: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx } = await newPage(browser, { mock: true, query: '?lang=es' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    ok('es: ?lang=es opens in Spanish', (await text(page, '#ai-pill')) === 'Tutor de IA: activo');
+    await page.click('#btn-check');
+    await page.waitForSelector('text=Del tutor de IA');
+    const calls = await page.evaluate(() => window.__calls);
+    const hint = calls.filter((c) => c.kind === 'hint1').pop();
+    ok('es: AI coach asked to write in Spanish', !!hint && hint.input.includes('simple Spanish') && hint.input.includes('la línea 2'), hint && hint.input.slice(0, 100));
     await ctx.close();
   }
 

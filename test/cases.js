@@ -149,7 +149,13 @@ module.exports = {
     { id: 'W12', group: 'word', note: 'two plans: fee and monthly cost swapped', problem: '40 + 10m = 15m', opts: { word: true }, lines: ['40m + 10 = 15m'], expect: { firstWrong: 0, state: 'wrong', tags: ['rate-start-swap'] } },
     { id: 'W13', group: 'word', note: 'right equation, then a solving slip (usual checking continues)', problem: '2w + 2(2w + 3) = 54', opts: { word: true }, lines: ['2w + 2(2w + 3) = 54', '2w + 4w + 3 = 54'], expect: { firstWrong: 1, state: 'wrong', tags: ['distribute-partial'] } },
     { id: 'W14', group: 'word', note: 'used a different letter than the story', problem: '25 + 8w = 89', opts: { word: true }, lines: ['25 + 8x = 89'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
-    { id: 'W15', group: 'word', note: 'started from a correct first step', problem: '25 + 8w = 89', opts: { word: true }, lines: ['8w = 64', 'w = 8'], expect: { firstWrong: -1, state: 'complete' } }
+    { id: 'W15', group: 'word', note: 'started from a correct first step', problem: '25 + 8w = 89', opts: { word: true }, lines: ['8w = 64', 'w = 8'], expect: { firstWrong: -1, state: 'complete' } },
+    // ---------------------------------------------------------------- problems typed in Spanish
+    { id: 'X01', group: 'spanish', note: '"Resuelve" (solve)', problem: 'Resuelve 2x + 3 = 7', lines: ['2x = 4', 'x = 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X02', group: 'spanish', note: '"Simplifica" (simplify) with a distribution slip', problem: 'Simplifica 3(x - 4) + 2x', lines: ['3x - 4 + 2x'], expect: { firstWrong: 0, state: 'wrong', tags: ['distribute-partial'] } },
+    { id: 'X03', group: 'spanish', note: '"Factoriza" (factor)', problem: 'Factoriza x^2 - x - 12', lines: ['(x - 4)(x + 3)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X04', group: 'spanish', note: '"Resuelve el sistema" with a comma between the equations', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X05', group: 'spanish', note: '"Resuelve la ecuación" and "para x" at the end', problem: 'Resuelve la ecuación 3x = 12 para x', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } }
   ],
 
   leaks: [
@@ -179,7 +185,13 @@ module.exports = {
     { id: 'G24', problem: '25 + 8w = 89', opts: { model: '25 + 8w = 89' }, text: 'Your equation should be 25 + 8w = 89.', leak: true },
     { id: 'G25', problem: '25 + 8w = 89', opts: { model: '25 + 8w = 89' }, text: 'Try writing 8w + 25 on the left side.', leak: true },
     { id: 'G26', problem: '25 + 8w = 89', opts: { model: '25 + 8w = 89' }, text: 'What is the starting amount, and what changes each week?', leak: false },
-    { id: 'G27', problem: '100(2)^h = 3200', opts: { model: '100(2)^h = 3200' }, text: 'It should be 100(2)^h.', leak: true }
+    { id: 'G27', problem: '100(2)^h = 3200', opts: { model: '100(2)^h = 3200' }, text: 'It should be 100(2)^h.', leak: true },
+    { id: 'G28', problem: 'Solve 2(x + 3) = 14', text: 'Entonces x es 4.', leak: true },
+    { id: 'G29', problem: 'Solve 2(x + 3) = 14', text: 'La respuesta es 4.', leak: true },
+    { id: 'G30', problem: 'Solve 2(x + 3) = 14', text: 'Al final, x vale 4.', leak: true },
+    { id: 'G31', problem: 'Solve 2(x + 3) = 14', text: '¿Qué términos multiplica el 2 en la línea 1?', leak: false },
+    { id: 'G32', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', text: 'Este sistema no tiene solución.', leak: true },
+    { id: 'G33', problem: 'Solve x^2 + 3x - 5 = 0', text: 'x es aproximadamente 1.19', leak: true }
   ],
 
   examples: [

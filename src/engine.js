@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.4.0';
+  var VERSION = '0.5.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -800,32 +800,85 @@
     return tags;
   }
 
+
+  // ------------------------------------------------------------- student-facing messages
+  // Every message the engine returns has a key and params, so the page can show it in another
+  // language (src/strings.js). The English text here is the default.
+  var MESSAGES = {
+    'problem-empty': 'Type a problem first.',
+    'problem-unreadable': 'I can’t read this problem.',
+    'problem-special': 'Type an equation, inequality, or expression to work on.',
+    'problem-no-variable': 'The problem needs a variable, like x.',
+    'problem-many-variables': 'This prototype checks problems with one variable, like x, or a system of two equations in x and y.',
+    'problem-solve-expr': 'To solve, the problem needs an = sign or an inequality sign.',
+    'problem-system': 'Write a system as two equations with one = each, like y = 2x + 1 and x + y = 7.',
+    'problem-system-nonlinear': 'This prototype checks systems of two straight-line equations, like y = 2x + 1 and x + y = 7.',
+    'err-symbol-power': 'Did you mean {s}? Use ^ for powers.',
+    'err-symbol': 'Use ^ for powers (x^2) and put a * between two letters.',
+    'err-system-ineq': 'In a system, write each line as an equation with =.',
+    'err-system-nonlinear': 'In a system, each line should be a straight-line equation, like 2x + y = 7.',
+    'err-variable': 'Use the same letter as the problem ({v}).',
+    'err-many-vars': 'This line has more than one letter. Use only {v}.',
+    'err-neq': 'I can’t check ≠ yet.',
+    'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
+    'err-mixed': 'This line mixes “and” with “or”. Split it into separate lines.',
+    'err-one-side': 'Write this line as a whole equation, with both sides.',
+    'err-pm': 'I couldn’t read the ± in this line.',
+    'err-empty-side': 'One side of this line is empty.',
+    'err-function': 'I can only check +, −, ×, ÷, powers and square roots.',
+    'err-operator': 'I can’t check this kind of line yet.',
+    'err-syntax': 'Check for a missing number, sign, or parenthesis.',
+    'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
+    'fin-simplify': 'Every step is correct so far. Can you simplify more? Look for parentheses to multiply out or like terms to combine.',
+    'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
+    'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
+    'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
+    'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
+    'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
+    'sys-found-one': 'You found {got}. Now use it to find {other}.',
+    'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.'
+  };
+
+  function fillMessage(template, params) {
+    return String(template).replace(/\{(\w+)\}/g, function (m, k) { return params && params[k] != null ? String(params[k]) : m; });
+  }
+  function msgText(key, params) { return fillMessage(MESSAGES[key], params); }
+  // Put a message on an object: o.message (English), o.messageKey, o.messageParams.
+  function withMsg(o, key, params) { o.message = msgText(key, params); o.messageKey = key; o.messageParams = params || {}; return o; }
+
   // ------------------------------------------------------------- the problem
 
-  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write)\b/i;
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?)\b(?:\s+(?:completely|fully|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+  // English verbs, plus the Spanish ones a student may type (Resuelve, Simplifica, Factoriza, ...).
+  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar)(?![a-záéíóúñ])/i;
+  var SPANISH_VERBS = { resuelve: 'solve', resolver: 'solve', simplifica: 'simplify', simplificar: 'simplify', factoriza: 'factor', factorizar: 'factor',
+    desarrolla: 'expand', desarrollar: 'expand', multiplica: 'multiply', multiplicar: 'multiply' };
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
 
   // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
   var METHOD_TAIL = /\s*,?\s*(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)\s*\.?\s*$/i;
 
   function analyzeProblem(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
-    if (!text0) return { ok: false, error: 'empty', message: 'Type a problem first.' };
+    if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var vm = text0.match(VERB_RE);
     var verb = vm ? vm[1].toLowerCase() : null;
+    if (verb && SPANISH_VERBS[verb]) verb = SPANISH_VERBS[verb];
     if (verb && verb.indexOf('factor') === 0) verb = 'factor';
-    var body = text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+for\s+[a-z]\s*\.?\s*$/i, '');
+    var body = text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
     var L = parseLine(body);
-    if (L.kind === 'empty') return { ok: false, error: 'empty', message: 'Type a problem first.' };
-    if (L.error) return { ok: false, error: L.error, message: 'I can’t read this problem. ' + errorMessage(L) };
-    if (L.special) return { ok: false, error: 'syntax', message: 'Type an equation, inequality, or expression to work on.' };
+    if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
+    if (L.error) {
+      var why = errorInfo(L);
+      return { ok: false, error: L.error, message: msgText('problem-unreadable') + ' ' + msgText(why.key, why.params), messageKey: 'problem-unreadable', messageParams: { reason: why.key, reasonParams: why.params } };
+    }
+    if (L.special) return withMsg({ ok: false, error: 'syntax' }, 'problem-special');
     if (L.kind === 'statement' && !L.special && L.parts.length >= 2 && L.vars.length === 2 && (verb === null || verb === 'solve')) return analyzeSystem(text0, body, L);
-    if (L.vars.length === 0) return { ok: false, error: 'no-variable', message: 'The problem needs a variable, like x.' };
-    if (L.vars.length > 1) return { ok: false, error: 'many-variables', message: 'This prototype checks problems with one variable, like x, or a system of two equations in x and y.' };
+    if (L.vars.length === 0) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
+    if (L.vars.length > 1) return withMsg({ ok: false, error: 'many-variables' }, 'problem-many-variables');
     var v = L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
     if (L.kind === 'expr') {
-      if (verb === 'solve') return { ok: false, error: 'solve-expr', message: 'To solve, the problem needs an = sign or an inequality sign.' };
+      if (verb === 'solve') return withMsg({ ok: false, error: 'solve-expr' }, 'problem-solve-expr');
       P.kind = 'expr';
       P.expr = L;
       P.verb = verb === 'factor' ? 'factor' : (verb === 'expand' || verb === 'multiply' ? 'expand' : 'simplify');
@@ -860,26 +913,24 @@
 
   // ------------------------------------------------------------- messages
 
-  function errorMessage(L) {
+  function errorInfo(L) {
     switch (L.error) {
       case 'symbol':
-        if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return 'Did you mean ' + L.symbol[0] + '^' + L.symbol.slice(1) + '? Use ^ for powers.';
-        return 'Use ^ for powers (x^2) and put a * between two letters.';
-      case 'system-ineq': return 'In a system, write each line as an equation with =.';
-      case 'system-nonlinear': return 'In a system, each line should be a straight-line equation, like 2x + y = 7.';
-      case 'variable': return 'Use the same letter as the problem (' + L.expected + ').';
-      case 'many-vars': return 'This line has more than one letter. Use only ' + (L.expected || 'x') + '.';
-      case 'neq': return 'I can’t check ≠ yet.';
-      case 'chain': return 'This chain mixes directions (like 1 < x > 3). Write it as two lines.';
-      case 'mixed': return 'This line mixes “and” with “or”. Split it into separate lines.';
-      case 'one-side': return 'Write this line as a whole equation, with both sides.';
-      case 'pm': return 'I couldn’t read the ± in this line.';
-      case 'empty-side': return 'One side of this line is empty.';
-      case 'function': return 'I can only check +, −, ×, ÷, powers and square roots.';
-      case 'operator': return 'I can’t check this kind of line yet.';
-      default: return 'Check for a missing number, sign, or parenthesis.';
+        if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return { key: 'err-symbol-power', params: { s: L.symbol[0] + '^' + L.symbol.slice(1) } };
+        return { key: 'err-symbol', params: {} };
+      case 'system-ineq': return { key: 'err-system-ineq', params: {} };
+      case 'system-nonlinear': return { key: 'err-system-nonlinear', params: {} };
+      case 'variable': return { key: 'err-variable', params: { v: L.expected } };
+      case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
+      case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
+        return { key: 'err-' + L.error, params: {} };
+      default: return { key: 'err-syntax', params: {} };
     }
   }
+  function errorMessage(L) { var e = errorInfo(L); return msgText(e.key, e.params); }
+  // Mark a line unreadable with the reason's message (English text plus key and params).
+  function unreadableMsg(r, L) { var e = errorInfo(L); return withMsg(r, e.key, e.params); }
+
 
   // ------------------------------------------------------------- judging
 
@@ -924,7 +975,7 @@
       }
       var pool = sidesOf(lastFull).concat(sidesOf(P.stmt));
       for (var i = 0; i < pool.length; i++) if (sameExpr(pool[i], L)) return { status: 'side', note: 'one side worked separately' };
-      return { status: 'unreadable', reason: 'one-side', message: errorMessage({ error: 'one-side' }) };
+      return withMsg({ status: 'unreadable', reason: 'one-side' }, 'err-one-side');
     }
     if (!L.special && L.vars.length === 0) {
       if (sameSet(P.stmt, L)) return { status: 'ok', as: L };
@@ -1210,18 +1261,17 @@
     if (P.kind === 'expr') {
       if (P.verb === 'factor') {
         return isFactored(last.node) ? { done: true } :
-          { done: false, message: 'Every step is correct so far. Keep going until it’s written as a product of factors.' };
+          withMsg({ done: false }, 'fin-factor');
       }
       return isSimplified(last.node, v) ? { done: true } :
-        { done: false, message: 'Every step is correct so far. Can you simplify more? Look for parentheses to multiply out or like terms to combine.' };
+        withMsg({ done: false }, 'fin-simplify');
     }
     if (last.special || last.vars.length === 0) return { done: true };
     if (isolated(last, v)) {
       return constSidesSimple(last) ? { done: true } :
-        { done: false, message: v + ' is by itself. Now simplify the number on the other side' +
-          (/sqrt/.test(last.normalized || last.text || '') ? ': take any perfect square out of the square root, and reduce the fraction if you can.' : '.') };
+        withMsg({ done: false }, /sqrt/.test(last.normalized || last.text || '') ? 'fin-isolated-radical' : 'fin-isolated-simplify', { v: v });
     }
-    return { done: false, message: 'Every step is correct so far. Keep going until ' + v + ' is by itself.' };
+    return withMsg({ done: false }, 'fin-isolate', { v: v });
   }
 
   // opts.word: the problem is the hidden equation of a word problem. The first line the student writes
@@ -1245,7 +1295,7 @@
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
       if (L.error) {
-        r.status = 'unreadable'; r.reason = L.error; r.message = errorMessage(L);
+        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;
@@ -1253,7 +1303,7 @@
       r.status = j.status;
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
-      if (j.message) r.message = j.message;
+      if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
       if (j.readAs) r.readAs = j.readAs;
       var as = j.as || L;
       if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
@@ -1280,21 +1330,22 @@
         firstUnreadable = i; stopped = true;
       }
     }
-    var state, message = null;
+    var state, msg = null;
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
     else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
       state = 'need-equation';
-      message = 'First write an equation that matches the story, using the letter ' + P.variable + '. Then solve it.';
+      msg = withMsg({}, 'need-equation', { v: P.variable });
     } else {
       var fin = finished(P, lastOk);
       state = fin.done ? 'complete' : 'incomplete';
-      message = fin.message || null;
+      if (fin.message) msg = fin;
     }
     return {
       ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
-      lastOkIndex: lastOkIndex, state: state, message: message, modelIndex: modelIndex
+      lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
     };
   }
 
@@ -1427,14 +1478,14 @@
   }
 
   function analyzeSystem(text0, body, L) {
-    var bad = { ok: false, error: 'system', message: 'Write a system as two equations with one = each, like y = 2x + 1 and x + y = 7.' };
+    var bad = withMsg({ ok: false, error: 'system' }, 'problem-system');
     if (L.special || L.parts.length !== 2) return bad;
     for (var i = 0; i < 2; i++) if (L.parts[i].ops.length !== 1 || L.parts[i].ops[0] !== '=') return bad;
     var names = L.vars.slice().sort();
     var rows = [];
     for (var j = 0; j < 2; j++) {
       var row = linearRow(L.parts[j].sides[0], L.parts[j].sides[1], names);
-      if (!row) return { ok: false, error: 'system-nonlinear', message: 'This prototype checks systems of two straight-line equations, like y = 2x + 1 and x + y = 7.' };
+      if (!row) return withMsg({ ok: false, error: 'system-nonlinear' }, 'problem-system-nonlinear');
       if (isZeroRow(row)) return bad;
       rows.push(row);
     }
@@ -1540,7 +1591,7 @@
       var Q = parseSystemLine(P, lineTexts[i]);
       if (Q.kind === 'empty') { r.status = 'empty'; continue; }
       if (Q.error) {
-        r.status = 'unreadable'; r.reason = Q.error; r.message = errorMessage(Q);
+        r.status = 'unreadable'; r.reason = Q.error; unreadableMsg(r, Q);
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = Q.L.normalized;
@@ -1579,7 +1630,7 @@
         firstWrong = i; stopped = true;
       }
     }
-    var state, message = null;
+    var state, msg = null;
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = lines.some(function (l) { return l.status !== 'empty'; }) ? 'no-steps' : 'empty';
@@ -1589,14 +1640,15 @@
       state = done ? 'complete' : 'incomplete';
       if (!done) {
         var got = names.filter(function (v) { return v in known; });
-        if (type !== 'one' && lastOk.kind === 'eqs' && !lastOk.hasVars) message = 'Every step is correct. What does that last line tell you about the solutions?';
-        else if (type === 'one' && got.length === 1) message = 'You found ' + got[0] + '. Now use it to find ' + names.filter(function (v) { return v !== got[0]; })[0] + '.';
-        else message = 'Every step is correct so far. Keep going until you know both ' + names[0] + ' and ' + names[1] + '.';
+        if (type !== 'one' && lastOk.kind === 'eqs' && !lastOk.hasVars) msg = withMsg({}, 'sys-special-what');
+        else if (type === 'one' && got.length === 1) msg = withMsg({}, 'sys-found-one', { got: got[0], other: names.filter(function (v) { return v !== got[0]; })[0] });
+        else msg = withMsg({}, 'sys-keep-going', { a: names[0], b: names[1] });
       }
     }
     return {
       ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
-      lastOkIndex: lastOkIndex, state: state, message: message
+      lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null
     };
   }
 
@@ -1666,9 +1718,9 @@
         for (var k = 0; k < forms.length; k++) {
           var e = escRe(forms[k]);
           var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be)\\s+)\\(?' + e + tail);
+          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)\\(?' + e + tail);
           var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-          var r3 = new RegExp('(?:answer|answers|solution|solutions|result)\\s+(?:is|are|will be|should be)\\s+(?:' + v + '(?:<=|>=|=|<|>))?\\(?' + e + tail);
+          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?\\(?' + e + tail);
           if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
         }
       }
@@ -1689,7 +1741,7 @@
     var forms = numberForms(value);
     for (var k = 0; k < forms.length; k++) {
       var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
-      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be)\\s+)\\(?' + e + tail);
+      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)\\(?' + e + tail);
       var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
       if (r1.test(t) || r2.test(t)) return forms[k];
     }
@@ -1698,7 +1750,7 @@
 
   function systemLeak(t, P) {
     if (P.sys.type !== 'one') {
-      var m = /no solutions?|infinitely many|all real numbers|every point|same line/.exec(t);
+      var m = /no solutions?|infinitely many|all real numbers|every point|same line|no tiene soluci[oó]n|ninguna soluci[oó]n|infinitas soluciones|todos los n[uú]meros reales|la misma recta/.exec(t);
       return m ? { form: m[0] } : null;
     }
     var names = P.variables, pt = P.sys.point;
@@ -1744,6 +1796,8 @@
     fmtNum: fmtNum,
     polyToString: polyToString,
     errorMessage: errorMessage,
+    messages: MESSAGES,
+    fillMessage: fillMessage,
     _internal: { fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt }
   };
 }));
