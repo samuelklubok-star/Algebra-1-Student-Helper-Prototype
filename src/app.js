@@ -3,6 +3,7 @@
  * Needs math.js, StepCheck (the math engine) and StepCheckData (problems + mistake catalog).
  * Every call to Claude goes through the AI object below. It has two modes: Claude's in-page sample
  * capability (when the page is a Claude Artifact) and the AI coach server in server/ (POST /api/coach).
+ * Served by server/index.js, the page can also count class totals for the teacher dashboard (Classes below).
  */
 (function () {
   'use strict';
@@ -120,6 +121,20 @@
   function lineLabel(i) { return i >= 0 ? t('line', { n: i + 1 }) : t('the-problem'); }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
+  // ---------------------------------------------------------------- the server this page came from
+  // server/index.js answers /api/coach/status; opened as a file, as a Claude Artifact or from another host,
+  // there is no status and this resolves null. Asked once; the AI coach and the class totals both read it.
+  var statusRequest = null;
+  function serverStatus() {
+    if (!statusRequest) {
+      statusRequest = !window.fetch || !/^https?:$/.test(window.location.protocol) ? Promise.resolve(null) :
+        window.fetch('/api/coach/status', { headers: { accept: 'application/json' } }).then(function (res) {
+          return res.ok ? res.json() : null;
+        }).then(function (st) { return st && st.ok === true ? st : null; }, function () { return null; });
+    }
+    return statusRequest;
+  }
+
   // ---------------------------------------------------------------- the AI coach
   // Mode 1, a Claude Artifact: Claude's in-page sample capability (each viewer's own Claude account).
   // Mode 2, served by server/index.js: POST /api/coach, where the server holds the API key.
@@ -141,14 +156,11 @@
     },
     initServer: function () {
       var self = this;
-      if (!window.fetch || !/^https?:$/.test(window.location.protocol)) return Promise.resolve(false);
-      return window.fetch('/api/coach/status', { headers: { accept: 'application/json' } }).then(function (res) {
-        return res.ok ? res.json() : null;
-      }).then(function (st) {
-        if (!st || st.ok !== true || !st.configured) return false;
+      return serverStatus().then(function (st) {
+        if (!st || !st.configured) return false;
         self.server = true; self.limits = st.limits || null; self.ready = true;
         return true;
-      }, function () { return false; });
+      });
     },
     usable: function () { return this.ready && !this.off; },
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
@@ -201,6 +213,136 @@
     }
   }
 
+  // ---------------------------------------------------------------- class totals (teacher dashboard)
+  // Only when the page comes from server/index.js with class totals on. A student joins with the teacher's
+  // ?class= link or by typing the code. After each problem the page sends one small message: the problem id,
+  // finished or not, and which mistake types came up. No names, no student work, nothing that tells students
+  // apart. The code lives only in the address bar and this page, never in browser storage.
+  var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
+  function classCode(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+  var Classes = { available: false, code: null, form: false, typed: '', busy: false, error: '', note: '', noteCode: '' };
+
+  // One attempt is one problem, from picking it until the next problem or leaving the page. It counts once the
+  // student checks work that isn't the untouched sample. Mistake types count only in work the student wrote.
+  function startAttempt() {
+    reportAttempt('unfinished');
+    state.attempt = {
+      key: problemKey(), problem: state.topic === 'custom' ? 'custom' : state.problemId,
+      counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null
+    };
+  }
+  function countCheck(r) {
+    var A = state.attempt;
+    if (!A || A.key !== problemKey() || !r.ok) return;
+    if (!state.sampleShown) A.counted = true;
+    if (!A.counted || A.done) return;
+    if (r.firstWrong >= 0 && !A.sample) A.mistakes[D.pickMistake(r)] = true;
+    if (r.state === 'complete') { A.done = true; reportAttempt('finished'); }
+  }
+  // Send what this attempt adds to the class totals. "was" tells the server the attempt was already counted as
+  // unfinished (the page was hidden, then the student came back), so the count moves instead of doubling.
+  function reportAttempt(outcome, beacon) {
+    var A = state.attempt;
+    if (!A || !A.counted || !Classes.code || A.reported === 'finished' || (outcome === 'unfinished' && A.done)) return;
+    var fresh = Object.keys(A.mistakes).filter(function (m) { return !A.sent[m]; });
+    if (A.reported === outcome && !fresh.length) return;
+    var body = { code: Classes.code, problem: A.problem, outcome: outcome, mistakes: fresh };
+    if (A.reported) body.was = A.reported;
+    fresh.forEach(function (m) { A.sent[m] = true; });
+    A.reported = outcome;
+    var json = JSON.stringify(body);
+    try {
+      if (beacon && navigator.sendBeacon && navigator.sendBeacon('/api/class/event', json)) return;
+      window.fetch('/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: json, keepalive: true }).then(null, function () {});
+    } catch (e) { /* counting is best effort; nothing on the page depends on it */ }
+  }
+
+  function setClassInUrl(code) {
+    try {
+      var u = new URL(window.location.href);
+      if (code) u.searchParams.set('class', code); else u.searchParams.delete('class');
+      window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* the address bar just won't show it */ }
+  }
+  function joinClass(text, fromLink) {
+    var code = classCode(text);
+    Classes.typed = String(text || '');
+    if (!CLASS_CODE.test(code)) { Classes.form = true; Classes.error = 'class-bad-format'; renderClassBar(); focusClassInput(); return; }
+    Classes.busy = true; Classes.error = ''; renderClassBar();
+    window.fetch('/api/class/' + code, { headers: { accept: 'application/json' } }).then(function (res) {
+      return res.ok ? 'ok' : res.status === 404 ? 'class-not-found' : 'class-offline';
+    }, function () { return 'class-offline'; }).then(function (outcome) {
+      Classes.busy = false;
+      if (outcome === 'ok') {
+        Classes.code = code; Classes.form = false; Classes.typed = ''; Classes.error = ''; Classes.note = '';
+        setClassInUrl(code);
+      } else {
+        Classes.form = true; Classes.error = outcome;
+      }
+      renderClassBar(); renderTeacher();
+      if (!Classes.code) focusClassInput();
+      else if (!fromLink && $('class-leave')) $('class-leave').focus();
+    });
+  }
+  function leaveClass() {
+    Classes.note = 'class-left'; Classes.noteCode = Classes.code;
+    Classes.code = null;
+    setClassInUrl(null);
+    renderClassBar(); renderTeacher();
+    $('class-toggle').focus();
+  }
+  function openClassForm() { Classes.form = true; Classes.error = ''; Classes.note = ''; renderClassBar(); focusClassInput(); }
+  function closeClassForm() { Classes.form = false; Classes.error = ''; Classes.typed = ''; renderClassBar(); $('class-toggle').focus(); }
+  function focusClassInput() { var el = $('class-code'); if (el) el.focus(); }
+
+  function renderClassBar() {
+    var bar = clear($('class-bar'));
+    $('class-toggle').hidden = !Classes.available || !!Classes.code || Classes.form;
+    $('class-teacher-link').hidden = !Classes.available;
+    bar.hidden = !Classes.available || !(Classes.code || Classes.form || Classes.note);
+    if (bar.hidden) return;
+    if (Classes.code) {
+      bar.appendChild(h('p', { class: 'class-bar__text' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
+      bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
+    } else if (Classes.form) {
+      var input = h('input', {
+        type: 'text', id: 'class-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12',
+        'aria-describedby': 'class-msg', 'aria-invalid': Classes.error ? 'true' : null
+      });
+      input.value = Classes.typed;
+      input.addEventListener('input', function () { Classes.typed = input.value; });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); joinClass(input.value); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeClassForm(); }
+      });
+      bar.appendChild(h('div', { class: 'class-form' },
+        h('label', { for: 'class-code', text: t('class-code-label') }),
+        h('div', { class: 'custom-row' }, input,
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'class-join', disabled: Classes.busy, onclick: function () { joinClass(input.value); } }, t('class-join-btn')),
+          h('button', { type: 'button', class: 'btn btn--quiet', onclick: closeClassForm }, t('class-cancel'))),
+        h('p', {
+          id: 'class-msg', class: Classes.error ? 'field-error' : 'field-note', role: Classes.error ? 'alert' : null,
+          text: Classes.busy ? t('class-checking') : Classes.error ? t(Classes.error) : t('class-form-note')
+        })));
+    } else {
+      bar.appendChild(h('p', { class: 'class-bar__text', text: t(Classes.note, { c: Classes.noteCode }) }));
+    }
+  }
+
+  function initClasses() {
+    if (window.claude) return;   // a Claude Artifact never has a class server
+    serverStatus().then(function (st) {
+      Classes.available = !!(st && st.classes);
+      if (!Classes.available) return;
+      renderClassBar(); renderTeacher();
+      var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
+      if (!m) return;
+      var code = m[1];
+      try { code = decodeURIComponent(code.replace(/\+/g, ' ')); } catch (e) { /* keep it as typed */ }
+      joinClass(code, true);
+    });
+  }
+
   // ---------------------------------------------------------------- state
   var state = {
     topic: 'linear',
@@ -220,7 +362,9 @@
     session: { checks: 0, finished: {}, fixed: {} },
     guardLog: [],
     teacher: false,
-    photo: { file: null, url: null, ctl: null, busy: false }
+    photo: { file: null, url: null, ctl: null, busy: false },
+    attempt: null,
+    undoSample: false
   };
 
   function practice(id) {
@@ -299,6 +443,8 @@
 
   function resetWork(lines, sample) {
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
+    if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
+    state.attempt.sample = !!sample;
     state.lines = lines && lines.length ? lines.slice() : [''];
     state.result = null; state.stale = false; state.hint = null; state.explain = null;
     state.unclear = {}; state.sampleShown = !!sample;
@@ -505,7 +651,7 @@
     var r = S.check(text, state.lines, checkOpts());
     var key = problemKey();
     state.result = r; state.stale = false;
-    if (!opts.auto) state.session.checks++;
+    if (!opts.auto) { state.session.checks++; countCheck(r); }
     if (r.ok) {
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
@@ -926,6 +1072,7 @@
       row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
     }
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
+    if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
     if (r && r.ok) {
@@ -1007,6 +1154,7 @@
         .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30) : [];
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
+      state.undoSample = !!(state.attempt && state.attempt.sample);
       var unclear = {};
       if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
       if (state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok) state.custom = res.problem.trim();
@@ -1026,6 +1174,7 @@
   function undoPhoto() {
     if (!state.undoLines) return;
     resetWork(state.undoLines);
+    state.attempt.sample = state.undoSample;
     state.undoLines = null;
     $('btn-undo').hidden = true;
     photoStatus(t('photo-back'));
@@ -1053,7 +1202,7 @@
     if (next === lang || !T[next]) return;
     lang = next;
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
-    applyStaticText(); renderKeys(); renderAiPill();
+    applyStaticText(); renderKeys(); renderAiPill(); renderClassBar();
     // Built-in hints are rebuilt in the new language; AI hints stay as written and the next one uses the new language.
     if (state.hint && state.result && state.result.firstWrong >= 0) {
       state.hint.items = state.hint.items.map(function (it) { return it.source === 'built-in' ? builtInHint(it.level) : it; });
@@ -1091,6 +1240,10 @@
     $('btn-read').addEventListener('click', readPhoto);
     $('btn-read-stop').addEventListener('click', function () { if (state.photo.ctl) state.photo.ctl.abort(); });
     $('btn-undo').addEventListener('click', undoPhoto);
+    $('class-toggle').addEventListener('click', openClassForm);
+    // Leaving the page ends the problem: count it as unfinished (it moves to finished if the student comes back and finishes).
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });
+    window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });
     lang = startLang();
     $('lang-toggle').addEventListener('click', function () { setLang(lang === 'es' ? 'en' : 'es'); });
     applyStaticText();
@@ -1104,6 +1257,7 @@
 
     renderAiPill();
     AI.init().then(function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); });
+    initClasses();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

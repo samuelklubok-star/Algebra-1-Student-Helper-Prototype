@@ -1,0 +1,87 @@
+# Privacy review: teacher dashboard (class totals)
+
+**Status:** built in Step 7 as a prototype. No school or district has reviewed it yet. Don't use it with real students until the checklist at the end is done.
+
+This is a plain-language review, not legal advice. A district's data protection officer and attorney should check it.
+
+## What the dashboard does
+
+1. A teacher opens `/teacher` on the coach server and presses **Make a class code**. They get a 6-character class code (like `K7M2QX`), a link for students, and a private dashboard link.
+2. A student opens the teacher's link, or presses **Join a class** and types the code. A bar at the top of the page says: "Your teacher sees totals for the whole class, not your name or your work." The student can press **Leave class** at any time.
+3. After each problem, the student's page sends the server one small message. The message says which practice problem it was, whether it was finished, and which mistake types the math checker found.
+4. The teacher's dashboard shows totals for the last 7 or 30 days: problems finished, problems started but not finished, and how often each mistake type came up.
+
+The class feature only exists on the coach server (`server/index.js`). The Claude Artifact version and the page opened as a file have no class feature and send nothing.
+
+## What the server keeps
+
+All of it is in one file on the server (`server/.data/classes.json`, or `CLASS_DATA_FILE`). Only the account that runs the server can read the file.
+
+| What | Example | Why |
+| --- | --- | --- |
+| Class code | `K7M2QX` | Names the class. Random; it says nothing about the teacher or school. |
+| A hash of the dashboard key | `3f9a…` (SHA-256) | Checks the teacher's private link. The key itself is never stored. |
+| The day the class was made | `2026-10-05` | Lets an unused class be deleted after 30 days. |
+| For each day: finished problems, by problem id | `{"lin-1": 4}` | The dashboard's "Problems finished". |
+| For each day: unfinished problems, by problem id | `{"quad-6": 2}` | "Started, not finished". |
+| For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most". Each type counts once per problem. |
+
+A problem a student typed in themselves is counted as `custom`. Its text is never sent.
+
+## What it never keeps or sends
+
+- No names, emails, student IDs, accounts or logins.
+- No student work: not the lines, not the text of a problem a student typed, not photos, explanations or hints.
+- Nothing that tells students apart. There is no device ID, cookie, session ID or per-student record. Dates are kept by the day only, never the time.
+- No IP addresses in the data file or the logs. IP addresses stay in memory only for the rate limits, and are dropped when the window ends.
+- The browser stores nothing new. The class code lives only in the page address (`?class=K7M2QX`).
+
+The server refuses any message with a field other than the five allowed ones (`code`, `problem`, `outcome`, `was`, `mistakes`). It also checks every problem id and mistake id against fixed lists. So even a bug in the page can't send student work into the file.
+
+## Who can see it
+
+- **The teacher with the private dashboard link.** The key is after the `#` in the link, so browsers don't send it with the page request, and it never shows up in server logs.
+- **The person who runs the server** can open the data file. It holds counts only.
+- **Students** see nothing from the totals.
+- **Anyone with the class code** can add counts, but can't read them.
+
+## How long it is kept, and how to delete it
+
+- Day counts older than 30 days are deleted automatically. The server checks every hour and whenever the class is used.
+- A class with no practice for 30 days is deleted along with its code.
+- The teacher's **Delete all class data** button deletes the class and every count at once, both in memory and on disk.
+- The person running the server can delete everything by stopping the server and deleting the data file. They can turn the feature off with `CLASSES=off`.
+- **Backups:** if the host backs up the server's disk, the backups can keep data longer than 30 days. Keep backups for 30 days at most, or leave the data file out of backups.
+
+## Logs
+
+Each request logs one line: the path (with any class code replaced by `:code`), the status and the time it took. Logs hold no class codes, keys, counts, student text or IP addresses.
+
+## Risks and what was done about them
+
+| Risk | What the prototype does | What is left |
+| --- | --- | --- |
+| **A small class.** If only one student practiced, the totals are that student's. | The dashboard says so, and asks teachers to keep the link inside the school. | The teacher can still tell. The teacher is a school official who already sees that student's work in class. |
+| **A lost or shared dashboard link.** Anyone with it can see the totals. | The key is long and random (144 bits), stored only as a hash, and never logged. The teacher can delete the class at any time. | There is no way yet to get a new link for the same class. The teacher has to delete the class and make a new one. |
+| **Fake counts.** Someone who has the code can make the totals wrong. | Codes come from 887 million possibilities, which makes guessing slow. Each network address may send 300 messages per 5 minutes and make 5 classes per hour. Counts can be added, but not read. | A student who knows the code can still add made-up counts. The dashboard says to treat totals as a guide, not a grade. |
+| **Too many classes fill the server.** | At most 500 classes (`CLASS_MAX`), and at most 5 new classes per hour from one address. | – |
+| **The data file is stolen.** | It holds only codes, key hashes, dates and counts. | Real use needs HTTPS and an encrypted disk (see the checklist). |
+| **Another site tricks a teacher into pressing Delete.** | Other sites can't put the teacher page inside a frame. | – |
+| **A whole school shares one internet address.** | The class message limit (300 per 5 minutes) fits a full class. | The AI coach limit (30 requests per 5 minutes per address) may be too low for a class on one network. Raise `COACH_RATE_LIMIT`, and set `COACH_TRUST_PROXY=1` behind a proxy you run. |
+
+## The laws, in plain words
+
+- **NY Education Law § 2-d and Part 121 of the Commissioner's regulations.** These protect personally identifiable information (PII) from student records. They require a data-privacy agreement with any outside company that receives that information, and breach notices. The dashboard is designed to keep no PII. A district may still treat class data as covered, or require an agreement anyway. A template is in [`data-privacy-agreement-template.md`](data-privacy-agreement-template.md).
+- **FERPA.** This covers education records directly related to a student. Class totals with no student identifiers are meant to be de-identified. In a very small class, though, totals can point to one student, so the dashboard link should stay with school staff.
+- **COPPA.** This covers personal information collected online from children under 13, including persistent identifiers like cookies or device IDs. The page collects none. IP addresses are used only in memory, for rate limits.
+- **The AI coach** (Step 5) is separate from the class totals. When it's on, a hint request sends the problem and the student's typed lines (or a photo) to Anthropic's API. Nothing is stored on this server. A district should list Anthropic as a subcontractor and review its terms before turning the coach on for real students.
+
+## Before any real student uses it
+
+- [ ] The school or district reads this review. It signs a data-privacy agreement with whoever hosts the server (starting from the template in this folder), with its Parents' Bill of Rights attached.
+- [ ] The server is reachable only over HTTPS, and its disk is encrypted. It is stored where the district requires.
+- [ ] Backups of the data file are kept for 30 days at most, or the file is left out of backups.
+- [ ] A named person runs the server. That person handles deletion requests and breach notices within the agreement's deadline. (Part 121 gives an outside company no more than seven calendar days to tell the district; confirm with counsel.)
+- [ ] The rate limits are checked against the school's network, since a whole school often shares one address.
+- [ ] Teachers know to share the student link only with the class, keep the dashboard link private, and delete the class at the end of a unit or school year.
+- [ ] The privacy notice students see (the class bar) is checked by the school, in English and Spanish.

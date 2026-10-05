@@ -5,6 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const Anthropic = require('@anthropic-ai/sdk');
 const { createServer, settingsFromEnv, SYSTEM } = require('../server/index.js');
 
@@ -28,18 +29,32 @@ function mockClient() {
   return { calls, queue, messages: { create: handle('messages') }, beta: { messages: { create: handle('beta') } } };
 }
 
+// Class totals go to a fresh temporary file for each test server, never to server/.data/.
+const tempDirs = [];
+function tempClasses(extra) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-classes-'));
+  tempDirs.push(dir);
+  return Object.assign({ file: path.join(dir, 'classes.json'), max: 500, createLimit: { max: 5, windowMs: 3600000 }, eventLimit: { max: 300, windowMs: 300000 } }, extra || {});
+}
+
 async function withServer(opts, fn) {
   const logs = [];
   const page = path.join(os.tmpdir(), 'stepcheck-test-page.html');
+  const teacherPage = path.join(os.tmpdir(), 'stepcheck-test-teacher.html');
   fs.writeFileSync(page, '<!doctype html><title>Algebra Step Checker</title>');
-  const server = createServer(Object.assign({ log: (l) => logs.push(l), page }, settingsFromEnv({}), opts));
+  fs.writeFileSync(teacherPage, '<!doctype html><title>Teacher dashboard</title>');
+  const server = createServer(Object.assign({ log: (l) => logs.push(l), page, teacherPage }, settingsFromEnv({}), { classes: tempClasses() }, opts));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port;
-  try { await fn(base, logs); } finally { await new Promise((r) => server.close(r)); }
+  try { await fn(base, logs, server); } finally { await new Promise((r) => server.close(r)); }
 }
 
 const post = (base, body, raw) => fetch(base + '/api/coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: raw !== undefined ? raw : JSON.stringify(body) })
   .then(async (r) => ({ status: r.status, body: await r.json().catch(() => null), headers: r.headers }));
+const call = (base, method, p, body, key, type) => fetch(base + p, {
+  method, headers: Object.assign({ 'content-type': type || 'application/json' }, key ? { authorization: 'Bearer ' + key } : {}),
+  body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body))
+}).then(async (r) => ({ status: r.status, body: await r.json().catch(() => null), headers: r.headers }));
 const PROMPT = 'Problem: Solve 2(x + 3) = 14. Student line 1: 2x + 3 = 14. Reply with JSON.';
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
 
@@ -168,14 +183,151 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     });
   }
 
+
+  // ---------------------------------------------------------------- class totals: make a class, count, read, keep 30 days
+  {
+    const DAY = 24 * 60 * 60 * 1000;
+    let clock = Date.UTC(2026, 9, 5, 15, 0, 0);            // 5 October 2026, 15:00 UTC
+    const cls = tempClasses();
+    let code, key;
+    await withServer({ client: mockClient(), classes: cls, now: () => clock }, async (base, logs, server) => {
+      const st = await (await fetch(base + '/api/coach/status')).json();
+      ok('classes: status says class totals are on, kept 30 days', st.classes && st.classes.retentionDays === 30, st);
+      const tp = await fetch(base + '/teacher');
+      ok('classes: teacher page served, and other sites may not frame it', tp.status === 200 && (await tp.text()).includes('Teacher dashboard') &&
+        (tp.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"));
+
+      const made = await call(base, 'POST', '/api/class');
+      code = made.body && made.body.code; key = made.body && made.body.key;
+      ok('classes: a new class gets a 6-character code without look-alike letters, and a long key', made.status === 201 &&
+        /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) && typeof key === 'string' && key.length >= 22 && made.body.retentionDays === 30, made);
+      const saved = fs.readFileSync(cls.file, 'utf8');
+      ok('classes: the new class is written at once, with only a hash of the key', saved.includes(code) && !saved.includes(key) &&
+        saved.includes(crypto.createHash('sha256').update(key).digest('hex')), saved.slice(0, 200));
+      ok('classes: the data file is readable by its owner only', (fs.statSync(cls.file).mode & 0o777) === 0o600, (fs.statSync(cls.file).mode & 0o777).toString(8));
+
+      ok('classes: a code that exists is found', (await call(base, 'GET', '/api/class/' + code)).status === 200);
+      ok('classes: a code typed in lower case with a dash is found', (await call(base, 'GET', '/api/class/' + code.slice(0, 3).toLowerCase() + '-' + code.slice(3).toLowerCase())).status === 200);
+      ok('classes: a code that doesn\'t exist is 404', (await call(base, 'GET', '/api/class/' + (code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ'))).status === 404);
+      ok('classes: a code in the wrong shape is 404', (await call(base, 'GET', '/api/class/abc')).status === 404);
+
+      const ev = (body, type) => call(base, 'POST', '/api/class/event', typeof body === 'string' ? body : Object.assign({ code }, body), undefined, type);
+      ok('event: a finished problem with a mistake type is counted', (await ev({ problem: 'lin-1', outcome: 'finished', mistakes: ['distribute-partial'] })).status === 204);
+      ok('event: an unfinished problem is counted, a repeated mistake type once', (await ev({ problem: 'lin-2', outcome: 'unfinished', mistakes: ['arithmetic', 'arithmetic'] })).status === 204);
+      ok('event: a problem the student typed counts as "custom"', (await ev({ problem: 'custom', outcome: 'finished' })).status === 204);
+      ok('event: sent as text/plain (how sendBeacon sends it) is accepted', (await ev(JSON.stringify({ code, problem: 'lin-3', outcome: 'unfinished' }), 'text/plain;charset=UTF-8')).status === 204);
+      const fieldErr = await ev({ problem: 'lin-1', outcome: 'finished', lines: ['2x + 6 = 14'] });
+      ok('event: any other field (like student work) is refused', fieldErr.status === 400 && fieldErr.body.error === 'unknown_field', fieldErr);
+      ok('event: an unknown problem id is refused', (await ev({ problem: 'lin-99', outcome: 'finished' })).body.error === 'unknown_problem');
+      ok('event: an unknown mistake id is refused', (await ev({ problem: 'lin-1', outcome: 'finished', mistakes: ['nope'] })).body.error === 'unknown_mistake');
+      ok('event: an unknown outcome is refused', (await ev({ problem: 'lin-1', outcome: 'gave-up' })).body.error === 'bad_outcome');
+      ok('event: "was" other than unfinished is refused', (await ev({ problem: 'lin-1', outcome: 'finished', was: 'finished' })).body.error === 'bad_outcome');
+      ok('event: a class that doesn\'t exist is 404', (await ev({ code: code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ', problem: 'lin-1', outcome: 'finished' })).status === 404);
+      ok('event: a body over 2 KB is 413', (await ev('{"code":"' + 'A'.repeat(3000) + '"}')).status === 413);
+      ok('event: a body that is not JSON is 400', (await ev('{nope')).status === 400);
+
+      ok('totals: no key is 403', (await call(base, 'GET', '/api/class/' + code + '/totals')).status === 403);
+      ok('totals: a wrong key is 403', (await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key.slice(0, -2) + 'xx')).status === 403);
+      let tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      let w = tot.body && tot.body.periods && tot.body.periods['7'];
+      ok('totals: sums for the last 7 days', tot.status === 200 && w.finished['lin-1'] === 1 && w.unfinished['lin-2'] === 1 && w.unfinished['lin-3'] === 1 &&
+        w.finished.custom === 1 && w.mistakes['distribute-partial'] === 1 && w.mistakes.arithmetic === 1, tot.body);
+
+      // The student left the page (counted unfinished), came back and finished: the count moves.
+      await ev({ problem: 'lin-2', outcome: 'finished', was: 'unfinished', mistakes: ['sign-slip'] });
+      await ev({ problem: 'lin-3', outcome: 'unfinished', was: 'unfinished', mistakes: ['combine-unlike'] });
+      w = (await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key)).body.periods['7'];
+      ok('totals: "was unfinished" then finished moves the count to finished', !w.unfinished['lin-2'] && w.finished['lin-2'] === 1 && w.mistakes['sign-slip'] === 1, w);
+      ok('totals: "was unfinished" and still unfinished adds only the new mistake types', w.unfinished['lin-3'] === 1 && w.mistakes['combine-unlike'] === 1, w);
+
+      clock += 10 * DAY;
+      await ev({ problem: 'lin-4', outcome: 'finished' });
+      tot = (await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key)).body;
+      ok('totals: the 7-day sums leave out older days, the 30-day sums keep them', !tot.periods['7'].finished['lin-1'] && tot.periods['7'].finished['lin-4'] === 1 &&
+        tot.periods['30'].finished['lin-1'] === 1 && tot.periods['30'].finished['lin-4'] === 1, tot.periods);
+
+      server.classes.flush();
+      const file = JSON.parse(fs.readFileSync(cls.file, 'utf8'));
+      const keysSeen = new Set();
+      Object.values(file.classes).forEach((c) => { Object.keys(c).forEach((k) => keysSeen.add('class.' + k)); Object.values(c.days).forEach((d) => Object.keys(d).forEach((k) => keysSeen.add('day.' + k))); });
+      ok('classes: the file holds only codes, key hashes, dates and counts', [...keysSeen].sort().join() === 'class.days,class.keyHash,class.made,day.finished,day.mistakes,day.unfinished', [...keysSeen].join());
+      const line = JSON.stringify(logs);
+      ok('log: class routes are logged without the class code or key', !line.includes(code) && !line.includes(key) && line.includes('/api/class/:code/totals') && !line.includes('127.0.0.1'), line.slice(0, 300));
+    });
+
+    // A restart keeps the totals.
+    await withServer({ client: mockClient(), classes: cls, now: () => clock }, async (base) => {
+      const tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      ok('classes: totals survive a restart', tot.status === 200 && tot.body.periods['30'].finished['lin-4'] === 1, tot.body);
+
+      clock += 25 * DAY;                                      // the first day is now 35 days old
+      const t35 = (await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key)).body;
+      const days = Object.keys(JSON.parse(fs.readFileSync(cls.file, 'utf8')).classes[code].days);
+      ok('retention: days older than 30 are deleted, from the file too', !t35.periods['30'].finished['lin-1'] && t35.periods['30'].finished['lin-4'] === 1 &&
+        days.join() === '2026-10-15', { totals: t35.periods['30'], days });
+      clock += 31 * DAY;                                      // no practice for 31 days
+      ok('retention: a class with no practice for 30 days is deleted with its code', (await call(base, 'GET', '/api/class/' + code)).status === 404 &&
+        !fs.readFileSync(cls.file, 'utf8').includes(code));
+    });
+  }
+
+  // ---------------------------------------------------------------- class totals: delete all, limits, turned off, bad file
+  const delClasses = tempClasses();
+  await withServer({ client: mockClient(), classes: delClasses }, async (base) => {
+    const { code, key } = (await call(base, 'POST', '/api/class')).body;
+    await call(base, 'POST', '/api/class/event', { code, problem: 'quad-1', outcome: 'finished', mistakes: ['forgot-plus-minus'] });
+    ok('delete: a wrong key is 403 and deletes nothing', (await call(base, 'DELETE', '/api/class/' + code, undefined, 'wrong-key-wrong-key-123')).status === 403 &&
+      (await call(base, 'GET', '/api/class/' + code)).status === 200);
+    const del = await call(base, 'DELETE', '/api/class/' + code, undefined, key);
+    const file = fs.readFileSync(delClasses.file, 'utf8');
+    ok('delete: the right key deletes the class and its totals, on disk too', del.status === 200 && del.body.deleted === true &&
+      (await call(base, 'GET', '/api/class/' + code)).status === 404 && (await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key)).status === 404 &&
+      !file.includes(code), file);
+  });
+  await withServer({ client: mockClient(), classes: tempClasses({ max: 2, createLimit: { max: 3, windowMs: 3600000 } }) }, async (base) => {
+    const s = [];
+    for (let i = 0; i < 3; i++) s.push((await call(base, 'POST', '/api/class')).status);
+    ok('limit: the server holds at most CLASS_MAX classes', s.join() === '201,201,503', s);
+    const r = await call(base, 'POST', '/api/class');
+    ok('limit: an address may make 3 codes an hour here (5 by default), then 429', r.status === 429 && r.headers.get('retry-after') === '3600', r.status);
+  });
+  await withServer({ client: mockClient(), classes: tempClasses({ eventLimit: { max: 3, windowMs: 300000 } }) }, async (base) => {
+    const { code } = (await call(base, 'POST', '/api/class')).body;
+    const s = [];
+    for (let i = 0; i < 4; i++) s.push((await call(base, 'POST', '/api/class/event', { code, problem: 'lin-1', outcome: 'finished' })).status);
+    ok('limit: class messages from one address are rate limited', s.join() === '204,204,204,429', s);
+  });
+  await withServer({ client: mockClient(), classes: false }, async (base) => {
+    const st = await (await fetch(base + '/api/coach/status')).json();
+    ok('off: status says class totals are off', st.classes === false, st);
+    ok('off: no class routes and no teacher page', (await call(base, 'POST', '/api/class')).status === 404 && (await fetch(base + '/teacher')).status === 404);
+  });
+  {
+    const cls = tempClasses();
+    fs.writeFileSync(cls.file, 'not json at all');
+    await withServer({ client: mockClient(), classes: cls }, async (base, logs) => {
+      const made = await call(base, 'POST', '/api/class');
+      ok('bad file: the server starts with no classes and says so without printing the file', made.status === 201 &&
+        logs.some((l) => /could not be read/.test(l.classes || '')) && !JSON.stringify(logs).includes('not json'), logs);
+    });
+  }
+
   // ---------------------------------------------------------------- settings
   const s = settingsFromEnv({ ANTHROPIC_API_KEY: 'k', COACH_MODEL_QUICK: 'claude-opus-5-5', COACH_TIMEOUT_MS: '5000', COACH_RATE_LIMIT: '10' });
   ok('settings: models, timeouts and limits come from the environment', s.apiKey === 'k' && s.models.quick === 'claude-opus-5-5' && s.models.default === 'claude-opus-5-5' &&
     s.timeouts.quick === 5000 && s.timeouts.slow === 30000 && s.rateLimit.max === 10, s);
+  const cs = settingsFromEnv({ CLASS_DATA_FILE: '/srv/classes.json', CLASS_MAX: '7', CLASS_CREATE_LIMIT: '2', CLASS_EVENT_LIMIT: '50' });
+  ok('settings: class totals file, cap and limits come from the environment', cs.classes.file === '/srv/classes.json' && cs.classes.max === 7 &&
+    cs.classes.createLimit.max === 2 && cs.classes.eventLimit.max === 50, cs.classes);
+  ok('settings: CLASSES=off turns class totals off', settingsFromEnv({ CLASSES: 'off' }).classes === false);
   const d = settingsFromEnv({});
+  ok('settings: class defaults are 500 classes, 5 new codes per hour and 300 messages per 5 minutes per address, in server/.data/', d.classes.max === 500 &&
+    d.classes.createLimit.max === 5 && d.classes.createLimit.windowMs === 3600000 && d.classes.eventLimit.max === 300 && d.classes.eventLimit.windowMs === 300000 &&
+    d.classes.file.endsWith(path.join('server', '.data', 'classes.json')), d.classes);
   ok('settings: defaults are Haiku 4.5 / Opus 5.5, 10 s / 30 s, 30 requests per 5 minutes, localhost only', d.models.quick === 'claude-haiku-4-5' && d.models.default === 'claude-opus-5-5' &&
     d.timeouts.quick === 10000 && d.timeouts.slow === 30000 && d.rateLimit.max === 30 && d.rateLimit.windowMs === 300000 && d.host === '127.0.0.1' && d.apiKey === '', d);
 
+  tempDirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true }));
   console.log(`AI coach server: ${pass}/${pass + fail}`);
   process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.log('FAIL server: crashed ->', e && e.stack); process.exitCode = 1; });
