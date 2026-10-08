@@ -236,7 +236,8 @@
       "found-powers"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "extra-solution"
     ],
     "proposedMistakes": [
       {
@@ -344,7 +345,9 @@
     "prerequisites": [
       "found-order-of-operations"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "word-setup"
+    ],
     "proposedMistakes": [
       {
         "id": "setup-reversed-order",
@@ -403,7 +406,8 @@
     ],
     "commonMistakes": [
       "distribute-partial",
-      "arithmetic"
+      "arithmetic",
+      "sign-slip"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -633,7 +637,8 @@
     ],
     "commonMistakes": [
       "combine-unlike",
-      "arithmetic"
+      "arithmetic",
+      "sign-slip"
     ],
     "proposedMistakes": [
       {
@@ -849,7 +854,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "No Algebra I code names exponent rules for monomials. I tagged AI-A.APR.1 (a monomial is a polynomial) plus NY-8.EE.1, which the NYSED document lists as the coherence link into AI-A.SSE.2. A teacher may prefer to treat this as foundations review."
+    "reviewNotes": "No Algebra I code names exponent rules for monomials. I tagged AI-A.APR.1 (a monomial is a polynomial) plus NY-8.EE.1, which the NYSED document lists as the coherence link into AI-A.SSE.2. A teacher may prefer to treat this as foundations review. Default: Keep this skill in the Algebra I expressions unit with its current codes (AI-A.APR.1 and NY-8.EE.1). Teach it as a short review just before multiplying polynomials."
   },
   {
     "id": "expr-power-monomial",
@@ -908,7 +913,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "No Algebra I standard names exponent rules; AI-A.SSE.2 is tagged because NYSED lists NY-8.EE.1 → AI-A.SSE.2 as the coherence link, and GCF factoring needs this skill. Teacher: confirm, or move this skill to foundations. Negative exponents (x⁻² = 1/x²) are left out on purpose: they are grade 8 work (the AI-A.SSE.3c note does include integer exponents; an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap)."
+    "reviewNotes": "No Algebra I standard names exponent rules; AI-A.SSE.2 is tagged because NYSED lists NY-8.EE.1 → AI-A.SSE.2 as the coherence link, and GCF factoring needs this skill. Teacher: confirm, or move this skill to foundations. Negative exponents (x⁻² = 1/x²) are left out on purpose: they are grade 8 work (the AI-A.SSE.3c note does include integer exponents; an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap). Default: Keep this skill in the expressions unit with its current codes (AI-A.SSE.2 and NY-8.EE.1). Problems have answers with whole-number exponents, including x⁰ = 1, and negative exponents like x⁻² are left out."
   },
   {
     "id": "expr-mono-times-poly",
@@ -958,7 +963,8 @@
       "sign-slip",
       "combine-unlike",
       "arithmetic",
-      "square-binomial"
+      "square-binomial",
+      "distribute-negative"
     ],
     "proposedMistakes": [
       {
@@ -1014,7 +1020,8 @@
       "distribute-partial",
       "combine-unlike",
       "sign-slip",
-      "exponent-rules"
+      "exponent-rules",
+      "distribute-negative"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -1176,7 +1183,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "The examples come from the NY note on AI-A.SSE.2: x⁴ + 6x² − 7, 53² − 47², and 49x² + 35x + 6 seen as (7x)² + 5(7x) + 6. Outside this skill, chunking (AI-A.SSE.1b) is folded into expr-interpret-context; a teacher may want a separate chunking skill as a prerequisite here."
+    "reviewNotes": "The examples come from the NY note on AI-A.SSE.2: x⁴ + 6x² − 7, 53² − 47², and 49x² + 35x + 6 seen as (7x)² + 5(7x) + 6. Outside this skill, chunking (AI-A.SSE.1b) is folded into expr-interpret-context; a teacher may want a separate chunking skill as a prerequisite here. Default: No separate chunking skill. Seeing x² or 7x as one block is taught inside this skill, and AI-A.SSE.1b stays tagged here and on expr-interpret-context."
   },
   {
     "id": "expr-exp-rewrite",
@@ -1205,7 +1212,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Kept in expressions because AI-A.SSE.3c is in the Seeing Structure cluster and builds on the monomial exponent rules; if you use in-context examples, teach it after exponential functions are introduced. Covers rewriting only, like 3^(2x) = 9^x, 3^(2x + 3) = 27·9^x, and (1.01)^(12t) = ((1.01)^12)^t, not percent-rate interpretation (that is AII-F.IF.8b). Per the NY note, exponents are integers (including negative ones) or linear with integer coefficients (12t is fine, t/12 is not); rational exponents are Algebra II. Teacher to decide: no skill teaches negative exponents on their own (an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap)."
+    "reviewNotes": "Kept in expressions because AI-A.SSE.3c is in the Seeing Structure cluster and builds on the monomial exponent rules; if you use in-context examples, teach it after exponential functions are introduced. Covers rewriting only, like 3^(2x) = 9^x, 3^(2x + 3) = 27·9^x, and (1.01)^(12t) = ((1.01)^12)^t, not percent-rate interpretation (that is AII-F.IF.8b). Per the NY note, exponents are integers (including negative ones) or linear with integer coefficients (12t is fine, t/12 is not); rational exponents are Algebra II. Teacher to decide: no skill teaches negative exponents on their own (an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap). Default: No separate negative-exponent skill. Negative exponents are treated as grade 8 review (NY-8.EE.1) and come up only inside this skill when a rewrite needs one, like 2^(x − 3) = 2^x ÷ 8."
   },
   {
     "id": "lin-two-step",
@@ -1355,7 +1362,8 @@
     "commonMistakes": [
       "distribute-partial",
       "move-term-sign",
-      "special-case-mixup"
+      "special-case-mixup",
+      "extra-solution"
     ],
     "proposedMistakes": [
       {
@@ -1364,7 +1372,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Teacher: decide whether a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; that form matches the NY-8.EE.7a wording (a = a or a = b)."
+    "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Teacher: decide whether a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; that form matches the NY-8.EE.7a wording (a = a or a = b). Default: A last line like 0 = 0 or 2 = 5 counts as a finished answer, as NY-8.EE.7a describes. Students may also write \"no solution\" or \"infinitely many solutions\", and that is checked too."
   },
   {
     "id": "lin-justify-steps",
@@ -1458,7 +1466,8 @@
     "commonMistakes": [
       "inequality-flip",
       "sign-slip",
-      "distribute-negative"
+      "distribute-negative",
+      "inequality-endpoint"
     ],
     "proposedMistakes": [
       {
@@ -1487,7 +1496,8 @@
       "inequality-endpoint",
       "inequality-words",
       "rate-start-swap",
-      "word-setup"
+      "word-setup",
+      "setup-wrong-operation"
     ],
     "proposedMistakes": [],
     "engineSupport": "partial",
@@ -1584,7 +1594,7 @@
   },
   {
     "id": "lin-ineq-compound",
-    "name": "Solve a compound inequality (and / or)",
+    "name": "Solve a compound inequality (and / or) [enrichment]",
     "unit": "linear-equations",
     "order": 15,
     "standards": [],
@@ -1605,7 +1615,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "NOT IN NY ALGEBRA I: the NY notes on AI-A.REI.3 and AI-A.CED.1 say Algebra I tasks do not involve compound inequalities. Those two notes are the only mentions in the NYSED P-12 document (grades 6-8, Algebra I, Algebra II, Plus), and no standard there covers them, so no standard is listed. Kept only because existing practice problem ineq-5 (−5 < 2x + 1 ≤ 9) is compound; following the standards means removing this skill unless the teacher opts in. Teacher: keep it as optional enrichment, or drop this skill and ineq-5 (if the skill is dropped, ineq-5 has no skill tag and should be dropped or replaced too)."
+    "reviewNotes": "NOT IN NY ALGEBRA I: the NY notes on AI-A.REI.3 and AI-A.CED.1 say Algebra I tasks do not involve compound inequalities. Those two notes are the only mentions in the NYSED P-12 document (grades 6-8, Algebra I, Algebra II, Plus), and no standard there covers them, so no standard is listed. Kept only because existing practice problem ineq-5 (−5 < 2x + 1 ≤ 9) is compound; following the standards means removing this skill unless the teacher opts in. Teacher: keep it as optional enrichment, or drop this skill and ineq-5 (if the skill is dropped, ineq-5 has no skill tag and should be dropped or replaced too). Default: Keep compound inequalities as optional enrichment, together with practice problem ineq-5. The skill has no NY standard, is labeled [enrichment], and does not count toward Algebra I progress."
   },
   {
     "id": "sys-graph-solve",
@@ -1632,7 +1642,7 @@
         "label": "Read the wrong point from the graph"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": ""
   },
   {
@@ -1746,7 +1756,7 @@
         "label": "Mixed up the two unknowns (like number of items and cost)"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Building the model only; solving is sys-substitution or sys-elimination. Systems of inequalities are sys-create-ineq."
   },
   {
@@ -1891,7 +1901,7 @@
         "label": "Found one variable but not the other"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Algebraic half of AI-A.REI.7a (parabolas only, rational solutions)."
   },
   {
@@ -2045,7 +2055,9 @@
       "func-evaluate",
       "func-domain-range"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "inequality-endpoint"
+    ],
     "proposedMistakes": [
       {
         "id": "intercept-axis-swap",
@@ -2208,7 +2220,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill; a found-absolute-value skill was proposed, but adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes Algebra I past 120. Teacher to decide."
+    "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill; a found-absolute-value skill was proposed, but adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes Algebra I past 120. Teacher to decide. Default: No new skill. Students review the absolute value of a number inside this skill, when they fill in the table for y = |x|."
   },
   {
     "id": "func-piecewise",
@@ -2425,7 +2437,8 @@
       "linf-slope-graph"
     ],
     "commonMistakes": [
-      "sign-slip"
+      "sign-slip",
+      "rate-start-swap"
     ],
     "proposedMistakes": [
       {
@@ -2435,10 +2448,6 @@
       {
         "id": "slope-flipped",
         "label": "Put the change in x over the change in y"
-      },
-      {
-        "id": "slope-first-number",
-        "label": "Took the first number as the slope instead of the number with x"
       }
     ],
     "engineSupport": "not-yet",
@@ -2526,7 +2535,8 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "inverse-operation"
+      "inverse-operation",
+      "move-term-sign"
     ],
     "proposedMistakes": [
       {
@@ -2580,8 +2590,8 @@
         "label": "Subtracted the points in a different order on top and bottom"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Merges the drafted point-and-slope and two-point skills; the two-point case is linf-slope-points followed by this step. Point-slope form is not named in the NY standards; decide whether to teach it or only y = mx + b, and accept either form."
+    "engineSupport": "partial",
+    "reviewNotes": "Merges the drafted point-and-slope and two-point skills; the two-point case is linf-slope-points followed by this step. Point-slope form is not named in the NY standards; decide whether to teach it or only y = mx + b, and accept either form. Default: Teach only y = mx + b: put the point in, solve for b, then write the equation. A correct answer in point-slope form, like y − 2 = 3(x − 1), still counts as correct unless the problem asks for a certain form."
   },
   {
     "id": "linf-interpret",
@@ -2630,10 +2640,13 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "rate-start-swap"
+      "rate-start-swap",
+      "setup-wrong-operation",
+      "word-setup",
+      "add-vs-multiply"
     ],
     "proposedMistakes": [],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": ""
   },
   {
@@ -2650,13 +2663,10 @@
       "linf-slope-points"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "add-vs-multiply"
     ],
     "proposedMistakes": [
-      {
-        "id": "difference-ratio-mixup",
-        "label": "Mixed up a common difference and a common ratio"
-      },
       {
         "id": "unequal-intervals",
         "label": "Compared changes over input steps that are not equal"
@@ -2684,13 +2694,10 @@
       "exp-linear-or-exp-table",
       "found-percent-of"
     ],
-    "commonMistakes": [],
-    "proposedMistakes": [
-      {
-        "id": "percent-vs-amount",
-        "label": "Mixed up changing by the same amount with changing by the same percent"
-      }
+    "commonMistakes": [
+      "add-vs-multiply"
     ],
+    "proposedMistakes": [],
     "engineSupport": "not-yet",
     "reviewNotes": "AI-F.LE.1b is the linear side. It is tagged here because the skill is choosing between linear and exponential."
   },
@@ -2713,7 +2720,8 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "rate-start-swap"
+      "rate-start-swap",
+      "growth-factor-rate"
     ],
     "proposedMistakes": [
       {
@@ -2761,7 +2769,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "AI-N.Q.3 is tagged for rounding to a sensible place, since the Regents often asks for the nearest cent or whole number. The teacher may drop it."
+    "reviewNotes": "AI-N.Q.3 is tagged for rounding to a sensible place, since the Regents often asks for the nearest cent or whole number. The teacher may drop it. Default: Keep AI-N.Q.3 here, since Regents items ask for the nearest cent or whole number. Until the checker accepts rounded answers, practice problems for this skill use numbers that come out exact, like 800(0.9)³ = 583.2."
   },
   {
     "id": "exp-write-context",
@@ -2789,10 +2797,6 @@
       {
         "id": "growth-decay-swap",
         "label": "Used 1 + r for a decrease or 1 − r for an increase"
-      },
-      {
-        "id": "percent-vs-amount",
-        "label": "Mixed up changing by the same amount with changing by the same percent"
       }
     ],
     "engineSupport": "partial",
@@ -2826,7 +2830,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "NY Algebra I key features are intercepts, increasing/decreasing, positive/negative, max/min and symmetry. A horizontal asymptote is not on that list, so \"gets close to 0 but never reaches it\" is described informally. The teacher should confirm how much to say about it."
+    "reviewNotes": "NY Algebra I key features are intercepts, increasing/decreasing, positive/negative, max/min and symmetry. A horizontal asymptote is not on that list, so \"gets close to 0 but never reaches it\" is described informally. The teacher should confirm how much to say about it. Default: Describe it only in plain words, like \"the graph gets closer and closer to 0 but never reaches it.\" The word asymptote is not taught or assessed; the key features are the y-intercept, increasing or decreasing, and positive or negative."
   },
   {
     "id": "exp-write-points",
@@ -2845,7 +2849,9 @@
       "found-perfect-square-roots"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "rate-start-swap",
+      "add-vs-multiply"
     ],
     "proposedMistakes": [
       {
@@ -2855,10 +2861,6 @@
       {
         "id": "start-not-at-zero",
         "label": "Used a value not at x = 0 as the starting value"
-      },
-      {
-        "id": "difference-ratio-mixup",
-        "label": "Mixed up a common difference and a common ratio"
       }
     ],
     "engineSupport": "not-yet",
@@ -2874,14 +2876,17 @@
       "AI-A.CED.1"
     ],
     "codeCheck": false,
-    "studentDescription": "Use a table or graph to find when an exponential amount reaches a goal. Look for the input where the output first gets there.",
+    "studentDescription": "Use a table or graph to find when an exponential amount reaches a goal. Look for the input where the output first gets there. If the goal is a power you know, like 2^h = 32, you can spot it: h = 5.",
     "prerequisites": [
       "exp-graph",
       "exp-write-context",
       "sys-intersect-solve",
       "lin-interpret-solution"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "word-setup",
+      "growth-factor-rate"
+    ],
     "proposedMistakes": [
       {
         "id": "input-output-swap",
@@ -2896,8 +2901,8 @@
         "label": "Multiplied the number in front into the base, like 3·2^x = 6^x"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Includes writing the one-variable equation (AI-A.CED.1), like 2400(1.03)^t = 3000. No Algebra I standard names solving exponential equations algebraically, but the NYSED Algebra I Overview says students apply the properties of exponents to the creation and solution of simple exponential equations. A common-base skill (exp-solve-common-base, like 2^x = 32) was proposed but not added because Algebra I is at the 120-skill cap; teacher to decide."
+    "engineSupport": "partial",
+    "reviewNotes": "Includes writing the one-variable equation (AI-A.CED.1), like 2400(1.03)^t = 3000. No Algebra I standard names solving exponential equations algebraically, but the NYSED Algebra I Overview says students apply the properties of exponents to the creation and solution of simple exponential equations. A common-base skill (exp-solve-common-base, like 2^x = 32) was proposed but not added because Algebra I is at the 120-skill cap; teacher to decide. Default: No new skill. This skill also covers equations whose answer is a power students know, like 2^h = 32 so h = 5, which practice problems word-5 and word-6 need."
   },
   {
     "id": "exp-compare-growth",
@@ -2946,13 +2951,10 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "add-vs-multiply"
     ],
     "proposedMistakes": [
-      {
-        "id": "difference-ratio-mixup",
-        "label": "Mixed up a common difference and a common ratio"
-      },
       {
         "id": "division-reversed",
         "label": "Divided in the wrong order"
@@ -2983,7 +2985,8 @@
       "seq-identify-type"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "sign-slip"
     ],
     "proposedMistakes": [
       {
@@ -3016,20 +3019,21 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "distribute-partial"
+      "distribute-partial",
+      "distribute-negative",
+      "combine-unlike",
+      "rate-start-swap",
+      "add-vs-multiply",
+      "word-setup"
     ],
     "proposedMistakes": [
       {
         "id": "n-not-n-minus-1",
         "label": "Used n instead of n − 1 in the formula"
-      },
-      {
-        "id": "difference-ratio-mixup",
-        "label": "Mixed up a common difference and a common ratio"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Covers both a_n = a_1 + (n − 1)d and the simplified form dn + c. Recursive formulas (a drafted seq-recursive skill) were removed because NY puts recursive sequences in Algebra II (AII-F.BF.2, AII-F.IF.3); the outline asked for them and older Common Core Regents exams used them. Teacher: add back as enrichment if wanted."
+    "engineSupport": "partial",
+    "reviewNotes": "Covers both a_n = a_1 + (n − 1)d and the simplified form dn + c. Recursive formulas (a drafted seq-recursive skill) were removed because NY puts recursive sequences in Algebra II (AII-F.BF.2, AII-F.IF.3); the outline asked for them and older Common Core Regents exams used them. Teacher: add back as enrichment if wanted. Default: No. Recursive formulas stay out of the map, and this skill teaches only the explicit formula, a_n = a_1 + (n − 1)d, or its simplified form like 4n + 3."
   },
   {
     "id": "seq-arith-find-n",
@@ -3050,7 +3054,9 @@
       "move-term-sign",
       "distribute-partial",
       "divide-one-term",
-      "inverse-operation"
+      "inverse-operation",
+      "distribute-negative",
+      "word-setup"
     ],
     "proposedMistakes": [
       {
@@ -3075,7 +3081,8 @@
       "seq-identify-type"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "sign-slip"
     ],
     "proposedMistakes": [
       {
@@ -3108,7 +3115,10 @@
     "prerequisites": [
       "seq-geom-term"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "add-vs-multiply",
+      "rate-start-swap"
+    ],
     "proposedMistakes": [
       {
         "id": "division-reversed",
@@ -3117,10 +3127,6 @@
       {
         "id": "n-not-n-minus-1",
         "label": "Used n instead of n − 1 in the formula"
-      },
-      {
-        "id": "difference-ratio-mixup",
-        "label": "Mixed up a common difference and a common ratio"
       }
     ],
     "engineSupport": "not-yet",
@@ -3191,7 +3197,8 @@
       "move-term-sign",
       "lost-solution",
       "sign-slip",
-      "factoring"
+      "factoring",
+      "distribute-partial"
     ],
     "proposedMistakes": [
       {
@@ -3221,15 +3228,16 @@
       "extra-solution",
       "divide-one-term",
       "lost-solution",
-      "factoring"
+      "factoring",
+      "zero-product"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
-    "reviewNotes": "The NY note on AI-A.SSE.2 limits Algebra I factoring to a GCF, a difference of squares, and trinomials with a = 1. So in Algebra I, equations with a leading coefficient other than 1 that are solved by factoring belong here, where a GCF brings a down to 1. Trinomials with a ≠ 1 and no common factor are in quad-factor-a-not-1, which is Algebra II scope."
+    "reviewNotes": "The NY note on AI-A.SSE.2 limits Algebra I factoring to a GCF, a difference of squares, and trinomials with a = 1. So in Algebra I, equations with a leading coefficient other than 1 that are solved by factoring belong here, where a GCF brings a down to 1. Trinomials with a ≠ 1 and no common factor are in quad-factor-a-not-1, which is Algebra II scope. Default: Yes, keep the scope as written. Equations like 2x² − 8x − 10 = 0 belong here; a ≠ 1 trinomials with no common factor go to the enrichment skill quad-factor-a-not-1 or are solved with the quadratic formula."
   },
   {
     "id": "quad-factor-a-not-1",
-    "name": "Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor",
+    "name": "Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]",
     "unit": "quadratics",
     "order": 5,
     "standards": [
@@ -3247,14 +3255,9 @@
       "zero-product",
       "sign-slip"
     ],
-    "proposedMistakes": [
-      {
-        "id": "leading-coef-ignored",
-        "label": "Factored as if the number in front of x² were 1"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "checkable",
-    "reviewNotes": "Algebra II scope, kept as optional enrichment. The AI-A.SSE.2 note limits Algebra I factoring to a GCF, a difference of squares and trinomials with a = 1, with no factoring by grouping; Algebra I solves an equation like 2x² + 5x − 3 = 0 with the quadratic formula (quad-formula-rational). Kept because existing practice problem quad-4 (2x² + 5x − 3 = 0) needs a tag; it merges the drafted expressions skill for factoring such trinomials. Teacher: keep as enrichment or remove; removing it entirely was also proposed, since quad-4’s planted mistake (x = 1 from 2x − 1 = 0) is now covered by quad-zero-product. If kept, split factoring from solving, and consider dropping AI-A.REI.4b so mastery here does not count toward an Algebra I standard."
+    "reviewNotes": "Algebra II scope, kept as optional enrichment. The AI-A.SSE.2 note limits Algebra I factoring to a GCF, a difference of squares and trinomials with a = 1, with no factoring by grouping; Algebra I solves an equation like 2x² + 5x − 3 = 0 with the quadratic formula (quad-formula-rational). Kept because existing practice problem quad-4 (2x² + 5x − 3 = 0) needs a tag; it merges the drafted expressions skill for factoring such trinomials. Teacher: keep as enrichment or remove; removing it entirely was also proposed, since quad-4’s planted mistake (x = 1 from 2x − 1 = 0) is now covered by quad-zero-product. If kept, split factoring from solving, and consider dropping AI-A.REI.4b so mastery here does not count toward an Algebra I standard. Default: Keep this skill as optional enrichment, labeled [enrichment], so practice problem quad-4 (2x² + 5x − 3 = 0) keeps its tag; it is not split and does not count toward Algebra I progress. Algebra I students can solve quad-4 with the quadratic formula instead."
   },
   {
     "id": "quad-zeros-factors",
@@ -3304,7 +3307,8 @@
       "extra-solution",
       "inverse-operation",
       "divide-one-term",
-      "forgot-plus-minus"
+      "forgot-plus-minus",
+      "move-term-sign"
     ],
     "proposedMistakes": [
       {
@@ -3403,7 +3407,8 @@
       "neg-b-dropped",
       "discriminant-sign",
       "negative-square",
-      "forgot-plus-minus"
+      "forgot-plus-minus",
+      "lost-solution"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -3446,7 +3451,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "The Regents asks for two answer forms: simplest radical form and “round to the nearest hundredth.” Teacher: split rounding into its own skill if you want to track it separately."
+    "reviewNotes": "The Regents asks for two answer forms: simplest radical form and “round to the nearest hundredth.” Teacher: split rounding into its own skill if you want to track it separately. Default: Don't split rounding out; it is tracked through num-accuracy, which is already a prerequisite, and AI-N.Q.3 stays tagged here. Until the checker accepts rounded answers, practice problems ask for simplest radical form, as quad-6 and quad-7 do."
   },
   {
     "id": "quad-discriminant",
@@ -3468,7 +3473,7 @@
       "negative-square"
     ],
     "proposedMistakes": [],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "The discriminant comes from the NY note on AI-A.REI.4b (“the discriminant is enough to recognize no real solutions”); it is not its own standard."
   },
   {
@@ -3525,7 +3530,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Overlaps with the functions unit’s transformation skills (AI-F.BF.3a: f(x) + k, k·f(x) and f(x + k)). Teacher: keep this as a quadratic-specific skill, or merge it into those."
+    "reviewNotes": "Overlaps with the functions unit’s transformation skills (AI-F.BF.3a: f(x) + k, k·f(x) and f(x + k)). Teacher: keep this as a quadratic-specific skill, or merge it into those. Default: Keep it as its own quadratics skill. It builds on the transformation skills, which stay its prerequisites."
   },
   {
     "id": "quad-vertex-form-convert",
@@ -3549,8 +3554,8 @@
       "complete-square-unbalanced"
     ],
     "proposedMistakes": [],
-    "engineSupport": "not-yet",
-    "reviewNotes": "The AI-A.REI.4a limits (a = 1, even b after any GCF) are written for equations. Teacher: confirm whether a ≠ 1 (like h(t) = −16t² + 64t + 5) is expected here."
+    "engineSupport": "partial",
+    "reviewNotes": "The AI-A.REI.4a limits (a = 1, even b after any GCF) are written for equations. Teacher: confirm whether a ≠ 1 (like h(t) = −16t² + 64t + 5) is expected here. Default: Only a = 1 with an even b, the same limits NY sets for completing the square (AI-A.REI.4a). For a ≠ 1, like h(t) = −16t² + 64t + 5, students find the vertex with x = −b/(2a) instead."
   },
   {
     "id": "quad-graph-features",
@@ -3637,7 +3642,8 @@
       "lin-create-equation"
     ],
     "commonMistakes": [
-      "setup-wrong-operation"
+      "setup-wrong-operation",
+      "word-setup"
     ],
     "proposedMistakes": [
       {
@@ -3645,7 +3651,7 @@
         "label": "Left out needed parentheses"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "The NY note on AI-A.CED.1 says this standard is only about building the model. Solving the equation it leads to is tagged with the solving skills above."
   },
   {
@@ -3739,7 +3745,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Teacher: confirm which quartile rule to teach. With an odd count, the TI-84 (common on the Regents) leaves the median out of both halves. Some textbooks include it, which gives different Q1 and Q3. IQR is first taught in grade 7 (NY-7.SP.1)."
+    "reviewNotes": "Teacher: confirm which quartile rule to teach. With an odd count, the TI-84 (common on the Regents) leaves the median out of both halves. Some textbooks include it, which gives different Q1 and Q3. IQR is first taught in grade 7 (NY-7.SP.1). Default: Teach the TI-84 rule: with an odd number of values, leave the median out of both halves before finding Q1 and Q3. The map's planned mistake \"counted the median in both halves\" follows this rule."
   },
   {
     "id": "stat-box-plot",
@@ -3826,7 +3832,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Three ideas are merged here to keep the unit small: naming the shape (symmetric, skewed left, skewed right), seeing that an outlier pulls the mean more than the median, and choosing mean/SD or median/IQR. Could split off 'Describe the shape of a distribution and how an outlier affects the mean and median' (proposed as stat-shape-outlier; not added because Algebra I is at the 120 cap). NY-7.SP.1 says 'determine if a data point is an outlier', but the 1.5 × IQR outlier test is not a separate skill. Teacher: decide whether to add it."
+    "reviewNotes": "Three ideas are merged here to keep the unit small: naming the shape (symmetric, skewed left, skewed right), seeing that an outlier pulls the mean more than the median, and choosing mean/SD or median/IQR. Could split off 'Describe the shape of a distribution and how an outlier affects the mean and median' (proposed as stat-shape-outlier; not added because Algebra I is at the 120 cap). NY-7.SP.1 says 'determine if a data point is an outlier', but the 1.5 × IQR outlier test is not a separate skill. Teacher: decide whether to add it. Default: Keep the three ideas together in this one skill and add no new skill. When a problem asks whether a value is an outlier, students check it here with the 1.5 × IQR rule."
   },
   {
     "id": "stat-compare-distributions",
@@ -3955,7 +3961,8 @@
       "num-accuracy"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "rate-start-swap"
     ],
     "proposedMistakes": [
       {
@@ -3968,7 +3975,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "'Find the regression line' and 'use it to predict' are merged because Regents items pair them; could split. NY note: the Algebra I emphasis is on linear models with calculator regression. Exponential and quadratic regression (mainly Algebra II) are left out; teacher: decide whether to add an enrichment skill. A drafted stat-residuals skill was removed because NY lists residuals only in the Plus standards ((+)-S.ID.6b), though the outline asked for them and older Common Core Regents exams tested them; teacher: add back as enrichment if wanted."
+    "reviewNotes": "'Find the regression line' and 'use it to predict' are merged because Regents items pair them; could split. NY note: the Algebra I emphasis is on linear models with calculator regression. Exponential and quadratic regression (mainly Algebra II) are left out; teacher: decide whether to add an enrichment skill. A drafted stat-residuals skill was removed because NY lists residuals only in the Plus standards ((+)-S.ID.6b), though the outline asked for them and older Common Core Regents exams tested them; teacher: add back as enrichment if wanted. Default: No new skills and no split. This skill covers a linear regression line from a calculator and using it to predict; exponential and quadratic regression and residuals stay out."
   },
   {
     "id": "stat-interpret-slope-intercept",
@@ -4021,7 +4028,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "On a TI-84, r shows only after DiagnosticOn (or Stat Diagnostics) is turned on; this is worth a teacher note. Includes matching r values to scatter plots."
+    "reviewNotes": "On a TI-84, r shows only after DiagnosticOn (or Stat Diagnostics) is turned on; this is worth a teacher note. Includes matching r values to scatter plots. Default: Keep the TI-84 tip as a note for teachers only: r shows after DiagnosticOn (or Stat Diagnostics) is turned on. The student description stays the same and names no calculator."
   },
   {
     "id": "stat-correlation-causation",

@@ -2139,7 +2139,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /*
  * Algebra Step Checker: practice problems and the common-mistake catalog.
  * Problems are written in the style of the NY Algebra I Regents (not copied from exams).
- * Each problem has sample work with one planted mistake (for demos) and a correct solution (for tests).
+ * Each problem has sample work with one planted mistake (for demos) and a correct solution (for tests),
+ * and skills: ids from the skill map (data/skills.json), the skill it practices first, then the other skills
+ * its solution uses. node scripts/check-skills.js checks the ids; test/run.js checks that the planted mistake
+ * is one those skills list.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -2160,99 +2163,128 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // ---------------------------------------------------------------- equations
     { id: 'lin-1', topic: 'linear', text: 'Solve 2(x + 3) = 14',
       sample: ['2x + 3 = 14', '2x = 11', 'x = 5.5'],
-      solution: ['2x + 6 = 14', '2x = 8', 'x = 4'] },
+      solution: ['2x + 6 = 14', '2x = 8', 'x = 4'],
+      skills: ['lin-distribute'] },
     { id: 'lin-2', topic: 'linear', text: 'Solve 5x − 7 = 3x + 9',
       sample: ['2x − 7 = 9', '2x = 2', 'x = 1'],
-      solution: ['2x − 7 = 9', '2x = 16', 'x = 8'] },
+      solution: ['2x − 7 = 9', '2x = 16', 'x = 8'],
+      skills: ['lin-vars-both-sides'] },
     { id: 'lin-3', topic: 'linear', text: 'Solve −3(x − 4) + 2x = 10',
       sample: ['−3x − 12 + 2x = 10', '−x − 12 = 10', '−x = 22', 'x = −22'],
-      solution: ['−3x + 12 + 2x = 10', '−x + 12 = 10', '−x = −2', 'x = 2'] },
+      solution: ['−3x + 12 + 2x = 10', '−x + 12 = 10', '−x = −2', 'x = 2'],
+      skills: ['lin-distribute'] },
     { id: 'lin-4', topic: 'linear', text: 'Solve (2/3)x − 4 = 6',
       sample: ['2x − 4 = 18', '2x = 22', 'x = 11'],
-      solution: ['(2/3)x = 10', 'x = 15'] },
+      solution: ['(2/3)x = 10', 'x = 15'],
+      skills: ['lin-fractions-decimals'] },
     { id: 'lin-5', topic: 'linear', text: 'Solve 4(x − 1) − 2(x + 3) = 0',
       sample: ['4x − 4 − 2x + 6 = 0', '2x + 2 = 0', 'x = −1'],
-      solution: ['4x − 4 − 2x − 6 = 0', '2x − 10 = 0', '2x = 10', 'x = 5'] },
+      solution: ['4x − 4 − 2x − 6 = 0', '2x − 10 = 0', '2x = 10', 'x = 5'],
+      skills: ['lin-distribute'] },
     { id: 'lin-6', topic: 'linear', text: 'Solve 0.5(6x + 8) = 2x + 9',
       sample: ['3x + 8 = 2x + 9', 'x + 8 = 9', 'x = 1'],
-      solution: ['3x + 4 = 2x + 9', 'x + 4 = 9', 'x = 5'] },
+      solution: ['3x + 4 = 2x + 9', 'x + 4 = 9', 'x = 5'],
+      skills: ['lin-fractions-decimals', 'lin-distribute', 'lin-vars-both-sides'] },
 
     // ---------------------------------------------------------------- inequalities
     { id: 'ineq-1', topic: 'inequality', text: 'Solve 3x − 5 > 10',
       sample: ['3x > 15', 'x ≥ 5'],
-      solution: ['3x > 15', 'x > 5'] },
+      solution: ['3x > 15', 'x > 5'],
+      skills: ['lin-ineq-two-step'] },
     { id: 'ineq-2', topic: 'inequality', text: 'Solve −2x + 7 ≤ 15',
       sample: ['−2x ≤ 8', 'x ≤ −4'],
-      solution: ['−2x ≤ 8', 'x ≥ −4'] },
+      solution: ['−2x ≤ 8', 'x ≥ −4'],
+      skills: ['lin-ineq-flip'] },
     { id: 'ineq-3', topic: 'inequality', text: 'Solve 4 − 3x < 2x − 11',
       sample: ['−5x < −15', 'x < 3'],
-      solution: ['−5x < −15', 'x > 3'] },
+      solution: ['−5x < −15', 'x > 3'],
+      skills: ['lin-ineq-flip', 'lin-vars-both-sides'] },
     { id: 'ineq-4', topic: 'inequality', text: 'Solve 2(x + 1) ≥ 5x − 7',
       sample: ['2x + 1 ≥ 5x − 7', '−3x ≥ −8', 'x ≤ 8/3'],
-      solution: ['2x + 2 ≥ 5x − 7', '−3x ≥ −9', 'x ≤ 3'] },
+      solution: ['2x + 2 ≥ 5x − 7', '−3x ≥ −9', 'x ≤ 3'],
+      skills: ['lin-ineq-flip', 'lin-distribute', 'lin-vars-both-sides'] },
     { id: 'ineq-5', topic: 'inequality', text: 'Solve −5 < 2x + 1 ≤ 9',
       sample: ['−6 < 2x ≤ 8', '−6 < x ≤ 8'],
-      solution: ['−6 < 2x ≤ 8', '−3 < x ≤ 4'] },
+      solution: ['−6 < 2x ≤ 8', '−3 < x ≤ 4'],
+      skills: ['lin-ineq-compound'] },
 
     // ---------------------------------------------------------------- simplify and factor
     { id: 'expr-1', topic: 'expression', text: 'Simplify 3(x − 4) + 2x',
       sample: ['3x − 4 + 2x', '5x − 4'],
-      solution: ['3x − 12 + 2x', '5x − 12'] },
+      solution: ['3x − 12 + 2x', '5x − 12'],
+      skills: ['found-distribute', 'found-combine-like-terms'] },
     { id: 'expr-2', topic: 'expression', text: 'Simplify 2x(x + 5) − 3x',
       sample: ['2x² + 5 − 3x'],
-      solution: ['2x² + 10x − 3x', '2x² + 7x'] },
+      solution: ['2x² + 10x − 3x', '2x² + 7x'],
+      skills: ['expr-mono-times-poly', 'found-combine-like-terms'] },
     { id: 'expr-3', topic: 'expression', text: 'Simplify (x + 3)²',
       sample: ['x² + 9'],
-      solution: ['(x + 3)(x + 3)', 'x² + 3x + 3x + 9', 'x² + 6x + 9'] },
+      solution: ['(x + 3)(x + 3)', 'x² + 3x + 3x + 9', 'x² + 6x + 9'],
+      skills: ['expr-square-binomial'] },
     { id: 'expr-4', topic: 'expression', text: 'Simplify (2x − 1)(x + 4)',
       sample: ['2x² + 8x − x + 4', '2x² + 7x + 4'],
-      solution: ['2x² + 8x − x − 4', '2x² + 7x − 4'] },
+      solution: ['2x² + 8x − x − 4', '2x² + 7x − 4'],
+      skills: ['expr-binomial-product'] },
     { id: 'expr-5', topic: 'expression', text: 'Simplify 4x² − 3x + 2 − (x² − 5x + 6)',
       sample: ['4x² − 3x + 2 − x² − 5x + 6', '3x² − 8x + 8'],
-      solution: ['4x² − 3x + 2 − x² + 5x − 6', '3x² + 2x − 4'] },
+      solution: ['4x² − 3x + 2 − x² + 5x − 6', '3x² + 2x − 4'],
+      skills: ['expr-add-sub-poly'] },
     { id: 'expr-6', topic: 'expression', text: 'Factor x² − x − 12',
       sample: ['(x − 3)(x + 4)'],
-      solution: ['(x − 4)(x + 3)'] },
+      solution: ['(x − 4)(x + 3)'],
+      skills: ['expr-factor-trinomial'] },
 
     // ---------------------------------------------------------------- quadratics
     { id: 'quad-1', topic: 'quadratic', text: 'Solve x² + 3x − 10 = 0',
       sample: ['(x − 5)(x + 2) = 0', 'x = 5 or x = −2'],
-      solution: ['(x + 5)(x − 2) = 0', 'x + 5 = 0 or x − 2 = 0', 'x = −5 or x = 2'] },
+      solution: ['(x + 5)(x − 2) = 0', 'x + 5 = 0 or x − 2 = 0', 'x = −5 or x = 2'],
+      skills: ['quad-factor-solve'] },
     { id: 'quad-2', topic: 'quadratic', text: 'Solve x² − 9x + 20 = 0',
       sample: ['(x − 4)(x − 5) = 0', 'x = −4 or x = −5'],
-      solution: ['(x − 4)(x − 5) = 0', 'x = 4 or x = 5'] },
+      solution: ['(x − 4)(x − 5) = 0', 'x = 4 or x = 5'],
+      skills: ['quad-factor-solve'] },
     { id: 'quad-3', topic: 'quadratic', text: 'Solve x² − 49 = 0',
       sample: ['x² = 49', 'x = 7'],
-      solution: ['x² = 49', 'x = ±7'] },
+      solution: ['x² = 49', 'x = ±7'],
+      skills: ['quad-sqrt-solve'] },
     { id: 'quad-4', topic: 'quadratic', text: 'Solve 2x² + 5x − 3 = 0',
       sample: ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1 or x = −3'],
-      solution: ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1/2 or x = −3'] },
+      solution: ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1/2 or x = −3'],
+      skills: ['quad-factor-a-not-1', 'quad-zero-product'] },
     { id: 'quad-5', topic: 'quadratic', text: 'Solve x² = 6x',
       sample: ['x = 6'],
-      solution: ['x² − 6x = 0', 'x(x − 6) = 0', 'x = 0 or x = 6'] },
+      solution: ['x² − 6x = 0', 'x(x − 6) = 0', 'x = 0 or x = 6'],
+      skills: ['quad-factor-rearrange'] },
     { id: 'quad-6', topic: 'quadratic', text: 'Solve x² + 3x − 5 = 0',
       sample: ['x = (−3 ± √(−3² + 20))/2', 'x = (−3 ± √11)/2'],
-      solution: ['x = (−3 ± √(9 + 20))/2', 'x = (−3 ± √29)/2'] },
+      solution: ['x = (−3 ± √(9 + 20))/2', 'x = (−3 ± √29)/2'],
+      skills: ['quad-formula-irrational'] },
     { id: 'quad-7', topic: 'quadratic', text: 'Solve x² − 4x − 4 = 0',
       sample: ['x = (4 ± √(16 + 16))/2', 'x = (4 ± √32)/2', 'x = (4 ± 4√2)/2', 'x = 4 ± 2√2'],
-      solution: ['x = (4 ± √(16 + 16))/2', 'x = (4 ± √32)/2', 'x = (4 ± 4√2)/2', 'x = 2 ± 2√2'] },
+      solution: ['x = (4 ± √(16 + 16))/2', 'x = (4 ± √32)/2', 'x = (4 ± 4√2)/2', 'x = 2 ± 2√2'],
+      skills: ['quad-formula-irrational'] },
     { id: 'quad-8', topic: 'quadratic', text: 'Solve x² + 4x − 3 = 0 by completing the square',
       sample: ['x² + 4x = 3', 'x² + 4x + 4 = 3', '(x + 2)² = 3', 'x + 2 = ±√3', 'x = −2 ± √3'],
-      solution: ['x² + 4x = 3', 'x² + 4x + 4 = 7', '(x + 2)² = 7', 'x + 2 = ±√7', 'x = −2 ± √7'] },
+      solution: ['x² + 4x = 3', 'x² + 4x + 4 = 7', '(x + 2)² = 7', 'x + 2 = ±√7', 'x = −2 ± √7'],
+      skills: ['quad-complete-square'] },
 
     // ---------------------------------------------------------------- systems of two linear equations
     { id: 'sys-1', topic: 'system', text: 'Solve the system: y = 2x + 1 and x + y = 7',
       sample: ['2x + 1 = 2x + 1'],
-      solution: ['x + (2x + 1) = 7', '3x + 1 = 7', '3x = 6', 'x = 2', 'y = 2(2) + 1', 'y = 5'] },
+      solution: ['x + (2x + 1) = 7', '3x + 1 = 7', '3x = 6', 'x = 2', 'y = 2(2) + 1', 'y = 5'],
+      skills: ['sys-substitution'] },
     { id: 'sys-2', topic: 'system', text: 'Solve the system: 2x + 3y = 12 and 4x − 3y = 6',
       sample: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 18', 'y = 6'],
-      solution: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 6', 'y = 2'] },
+      solution: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 6', 'y = 2'],
+      skills: ['sys-elimination', 'lin-two-step'] },
     { id: 'sys-3', topic: 'system', text: 'Solve the system: 3x + 2y = 16 and 4y − 3x = 14',
       sample: ['7x − y = 30'],
-      solution: ['6y = 30', 'y = 5', '3x + 2(5) = 16', '3x + 10 = 16', '3x = 6', 'x = 2'] },
+      solution: ['6y = 30', 'y = 5', '3x + 2(5) = 16', '3x + 10 = 16', '3x = 6', 'x = 2'],
+      skills: ['sys-elimination', 'lin-two-step'] },
     { id: 'sys-4', topic: 'system', text: 'Solve the system: y = 3x − 2 and 6x − 2y = 8',
       sample: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'infinitely many solutions'],
-      solution: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'no solution'] },
+      solution: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'no solution'],
+      skills: ['sys-number-of-solutions', 'sys-substitution'] },
 
     // ---------------------------------------------------------------- word problems
     // The student sees the story and writes their own equation first; target is the hidden equation
@@ -2260,35 +2292,43 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     { id: 'word-1', topic: 'word', title: 'Saving each week', target: '25 + 8w = 89',
       story: 'Maya has $25 saved. She adds $8 every week. Let w be the number of weeks. After how many weeks will she have $89?',
       sample: ['8 + 25w = 89', '25w = 81', 'w = 81/25'],
-      solution: ['25 + 8w = 89', '8w = 64', 'w = 8'] },
+      solution: ['25 + 8w = 89', '8w = 64', 'w = 8'],
+      skills: ['lin-create-equation', 'lin-two-step'] },
     { id: 'word-2', topic: 'word', title: 'Draining a tank', target: '600 − 15m = 150',
       story: 'A tank holds 600 gallons of water. It drains 15 gallons each minute. Let m be the number of minutes. After how many minutes will 150 gallons be left?',
       sample: ['600 + 15m = 150', '15m = −450', 'm = −30'],
-      solution: ['600 − 15m = 150', '−15m = −450', 'm = 30'] },
+      solution: ['600 − 15m = 150', '−15m = −450', 'm = 30'],
+      skills: ['lin-create-equation', 'lin-two-step'] },
     { id: 'word-3', topic: 'word', title: 'Bake sale goal', target: '120 + 2c ≥ 300',
       story: 'A club already has $120. It sells cookies for $2 each. It needs at least $300 in all. Let c be the number of cookies. How many cookies must it sell?',
       sample: ['120 + 2c ≤ 300', '2c ≤ 180', 'c ≤ 90'],
-      solution: ['120 + 2c ≥ 300', '2c ≥ 180', 'c ≥ 90'] },
+      solution: ['120 + 2c ≥ 300', '2c ≥ 180', 'c ≥ 90'],
+      skills: ['lin-ineq-create', 'lin-ineq-two-step'] },
     { id: 'word-4', topic: 'word', title: 'Phone data', target: '20 + 5g ≤ 50',
       story: 'A phone plan costs $20 a month plus $5 for each gigabyte of data. Jordan can spend at most $50 a month. Let g be the number of gigabytes. How many gigabytes can Jordan buy?',
       sample: ['5 + 20g ≤ 50', '20g ≤ 45', 'g ≤ 9/4'],
-      solution: ['20 + 5g ≤ 50', '5g ≤ 30', 'g ≤ 6'] },
+      solution: ['20 + 5g ≤ 50', '5g ≤ 30', 'g ≤ 6'],
+      skills: ['lin-ineq-create', 'lin-ineq-two-step'] },
     { id: 'word-5', topic: 'word', title: 'Growing bacteria', target: '100(2)^h = 3200',
       story: 'A lab starts with 100 bacteria. The number doubles every hour. Let h be the number of hours. After how many hours will there be 3,200 bacteria?',
       sample: ['100 + 2h = 3200', '2h = 3100', 'h = 1550'],
-      solution: ['100(2)^h = 3200', '2^h = 32', 'h = 5'] },
+      solution: ['100(2)^h = 3200', '2^h = 32', 'h = 5'],
+      skills: ['exp-write-context', 'exp-solve-table-graph', 'found-powers'] },
     { id: 'word-6', topic: 'word', title: 'Town growth', target: '2000(1.1)^t = 2420',
       story: 'A town has 2,000 people. Its population grows by 10% each year. Let t be the number of years. After how many years will it have 2,420 people?',
       sample: ['2000(0.1)^t = 2420'],
-      solution: ['2000(1.1)^t = 2420', '1.1^t = 1.21', 't = 2'] },
+      solution: ['2000(1.1)^t = 2420', '1.1^t = 1.21', 't = 2'],
+      skills: ['exp-write-context', 'exp-solve-table-graph', 'found-powers'] },
     { id: 'word-7', topic: 'word', title: 'Two gyms', target: '40 + 10m = 15m',
       story: 'Gym A costs $40 to join plus $10 a month. Gym B costs $15 a month and nothing to join. Let m be the number of months. After how many months do the two gyms cost the same?',
       sample: ['40m + 10 = 15m', '10 = −25m', 'm = −2/5'],
-      solution: ['40 + 10m = 15m', '40 = 5m', 'm = 8'] },
+      solution: ['40 + 10m = 15m', '40 = 5m', 'm = 8'],
+      skills: ['lin-create-equation', 'lin-vars-both-sides'] },
     { id: 'word-8', topic: 'word', title: 'Rectangle garden', target: '2w + 2(2w + 3) = 54',
       story: 'A garden is a rectangle. Its length is 3 feet more than twice its width. The perimeter is 54 feet. Let w be the width in feet. What is the width?',
       sample: ['2w + 2(2w + 3) = 54', '2w + 4w + 3 = 54', '6w + 3 = 54', '6w = 51', 'w = 8.5'],
-      solution: ['2w + 2(2w + 3) = 54', '2w + 4w + 6 = 54', '6w + 6 = 54', '6w = 48', 'w = 8'] }
+      solution: ['2w + 2(2w + 3) = 54', '2w + 4w + 6 = 54', '6w + 6 = 54', '6w = 48', 'w = 8'],
+      skills: ['lin-create-equation', 'lin-distribute'] }
   ];
 
   // Common Algebra 1 mistakes. {n} = the wrong line, {p} = the line before it.
@@ -2729,6 +2769,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   return { en: en, es: es, languages: ['en', 'es'] };
 }));
 
+</script>
+<script>
+(function (root) { root.StepCheckSkills = {"found-integer-add-sub":"Add and subtract integers","found-integer-mult-div":"Multiply and divide integers","found-plot-points":"Plot and read points on a number line and the coordinate plane","found-inequality-graph":"Use inequality symbols and graph a simple inequality on a number line","found-gcf":"Find the greatest common factor and use it to simplify a fraction","found-fraction-add-sub":"Add and subtract fractions with unlike denominators","found-fraction-mult-div":"Multiply and divide fractions","found-powers":"Evaluate whole-number powers, including negative bases","found-perfect-square-roots":"Find square roots of perfect squares","found-classify-rational":"Classify a number as rational or irrational","found-order-of-operations":"Use the order of operations on a numerical expression","found-evaluate-expression":"Evaluate an algebraic expression for given values","found-write-expression":"Translate a verbal phrase into an algebraic expression","found-combine-like-terms":"Combine like terms in a linear expression","found-distribute":"Distribute a positive number over a sum or difference","found-distribute-negative":"Distribute a negative number over a sum or difference","found-one-step-equation":"Solve a one-step linear equation","found-unit-rate":"Find a unit rate from a ratio or a table","found-percent-of":"Find a percent of a number or the whole from a part","found-percent-change":"Apply a percent increase or decrease with a multiplier","num-unit-conversion":"Convert units using conversion factors","num-accuracy":"Choose a sensible level of accuracy when reporting an answer","num-simplify-sqrt":"Simplify the square root of a whole number","num-add-sub-radicals":"Add and subtract square roots","num-mult-div-radicals":"Multiply and divide square roots","num-rationalize":"Rationalize a denominator of the form a/√b","num-classify-sum-product":"Classify a sum or product of rational and irrational numbers","expr-poly-standard-form":"Write a polynomial in standard form and name its parts","expr-interpret-context":"Interpret the parts of an expression in a real-world context","expr-add-sub-poly":"Add and subtract polynomials","expr-mult-monomials":"Multiply monomials using the product rule","expr-power-monomial":"Raise a monomial to a power","expr-divide-monomials":"Divide monomials and use the zero exponent","expr-mono-times-poly":"Multiply a polynomial by a monomial","expr-binomial-product":"Multiply two binomials","expr-square-binomial":"Square a binomial","expr-poly-product":"Multiply a binomial by a trinomial","expr-factor-gcf":"Factor out the greatest common factor","expr-factor-trinomial":"Factor a trinomial x² + bx + c","expr-factor-dos":"Factor a difference of two squares","expr-factor-completely":"Factor completely: take out the GCF, then factor what is left","expr-factor-structure":"Factor by treating x² (or another expression) as one quantity","expr-exp-rewrite":"Rewrite an exponential expression using exponent rules","lin-two-step":"Solve a two-step linear equation","lin-combine-first":"Solve a linear equation that needs like terms combined first","lin-distribute":"Solve a linear equation that needs the distributive property","lin-vars-both-sides":"Solve a linear equation with variables on both sides","lin-fractions-decimals":"Solve a linear equation with fraction or decimal coefficients","lin-special-cases":"Recognize a linear equation with no solution or infinitely many solutions","lin-justify-steps":"Justify each step of solving an equation with a property","lin-create-equation":"Write a one-variable linear equation for a real-world situation","lin-ineq-two-step":"Solve a two-step linear inequality","lin-ineq-flip":"Solve a linear inequality that requires reversing the sign","lin-ineq-create":"Write a one-variable linear inequality for a real-world situation","lin-interpret-solution":"Interpret the solution of an equation or inequality in context","lin-formula-rearrange":"Rewrite a formula or a two-variable equation to solve for a given variable","lin-literal-coef":"Solve a linear equation whose coefficients are letters","lin-ineq-compound":"Solve a compound inequality (and / or) [enrichment]","sys-graph-solve":"Solve a system of two linear equations by graphing","sys-substitution":"Solve a system of linear equations by substitution","sys-elimination":"Solve a system of linear equations by elimination","sys-number-of-solutions":"Determine whether a linear system has one, no, or infinitely many solutions","sys-create":"Write a system of linear equations for a real-world situation","sys-create-ineq":"Write a linear inequality or a system of linear inequalities in two variables for a real-world situation","sys-ineq-graph":"Graph a linear inequality in two variables","sys-ineq-system-graph":"Graph a system of linear inequalities and identify its solution region","sys-intersect-solve":"Solve f(x) = g(x) using the intersection of two graphs or a table","sys-linquad-solve":"Solve a linear-quadratic system algebraically","func-is-function":"Decide whether a relation is a function","func-evaluate":"Evaluate a function at a given input from a rule, table, or graph","func-interpret-notation":"Interpret a function notation statement in context","func-domain-range":"State the domain and range from points, a table, or a graph","func-domain-context":"Choose an appropriate domain for a function in context","func-intercepts-sign":"Identify intercepts and where a function is positive or negative","func-increase-decrease":"Identify where a function increases or decreases and its maximum or minimum","func-graph-story":"Sketch or choose a graph that matches a description of a situation","func-avg-rate":"Calculate and interpret average rate of change over an interval","func-compare":"Compare properties of two functions shown in different ways","func-graph-abs-sqrt":"Graph absolute value and square root functions and show key features","func-piecewise":"Evaluate a piecewise function, including a step function","func-piecewise-graph":"Graph a piecewise function, including a step function","func-transform-vertical":"Describe the effect of f(x) + k on a graph and find k","func-transform-horizontal":"Describe the effect of f(x + k) on a graph","func-transform-stretch":"Describe the effect of k·f(x) on a graph","linf-slope-graph":"Find the slope of a line from its graph","linf-slope-points":"Find the slope (rate of change) from two points or a table","linf-graph-slope-intercept":"Graph a line from slope-intercept form","linf-horizontal-vertical":"Recognize zero and undefined slope and graph horizontal and vertical lines","linf-point-on-line":"Check whether an ordered pair is a solution of an equation, an inequality, or a system","linf-graph-intercepts":"Find the intercepts of a line and use them to graph it","linf-write-equation":"Write the equation of a line from its slope and a point, or from two points","linf-interpret":"Interpret the slope and y-intercept of a linear function in context","linf-model":"Write and use a linear function to model a situation","exp-linear-or-exp-table":"Decide whether a table shows a linear or an exponential function","exp-linear-or-exp-context":"Decide whether a situation is linear or exponential from its description","exp-interpret-params":"Identify the starting amount, growth or decay factor, and percent rate in a(b)^x","exp-evaluate":"Evaluate an exponential function or model for a given input","exp-write-context":"Write an exponential function from a description","exp-graph":"Graph an exponential function and identify its key features","exp-write-points":"Write an exponential function from a table, a graph, or two points","exp-solve-table-graph":"Solve an exponential equation in context using a table or graph","exp-compare-growth":"Show that exponential growth eventually exceeds linear and quadratic growth","seq-identify-type":"Read subscript notation and identify an arithmetic or geometric sequence","seq-arith-term":"Find a term of an arithmetic sequence from its explicit formula","seq-arith-write":"Write an explicit formula for an arithmetic sequence","seq-arith-find-n":"Find the term number of a given value in an arithmetic sequence","seq-geom-term":"Find a term of a geometric sequence from its explicit formula","seq-geom-write":"Write an explicit formula for a geometric sequence","quad-zero-product":"Solve a factored quadratic equation using the zero product property","quad-factor-solve":"Solve x² + bx + c = 0 by factoring","quad-factor-rearrange":"Solve a quadratic by factoring after moving all terms to one side","quad-factor-gcf":"Solve a quadratic by factoring out a common factor first","quad-factor-a-not-1":"Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]","quad-zeros-factors":"Connect zeros, factors, and x-intercepts of a quadratic function","quad-sqrt-solve":"Solve x² = k by taking square roots (±)","quad-sqrt-binomial":"Solve (x − p)² = q by taking square roots","quad-complete-square":"Solve a quadratic equation by completing the square","quad-formula-rational":"Identify a, b, and c and solve with the quadratic formula when the answers are rational","quad-formula-irrational":"Solve with the quadratic formula when the answers are irrational","quad-discriminant":"Use the discriminant to find the number of real solutions","quad-axis-vertex":"Find the axis of symmetry and the vertex from standard form","quad-vertex-form-read":"Read the vertex and whether it is a maximum or minimum from vertex form","quad-vertex-form-convert":"Rewrite a quadratic function in vertex form by completing the square","quad-graph-features":"Graph a quadratic function and label its key features","quad-interpret-context":"Interpret the vertex, zeros and y-intercept of a quadratic model in context","quad-create-equation":"Write a quadratic equation or function for a real-world situation","stat-dot-plot-histogram":"Make and read a dot plot or histogram","stat-mean-median":"Find the mean and median of a data set","stat-five-number-iqr":"Find the five-number summary and interquartile range","stat-box-plot":"Make and read a box plot","stat-std-dev":"Find and interpret sample standard deviation with technology","stat-shape-center":"Choose center and spread based on shape and outliers","stat-compare-distributions":"Compare two data distributions in context","stat-two-way-table":"Complete a two-way table and find joint and marginal relative frequencies","stat-conditional-association":"Find conditional relative frequencies and identify an association","stat-scatter-association":"Make a scatter plot and describe the association","stat-regression-line":"Find a linear regression line with technology and use it to predict","stat-interpret-slope-intercept":"Interpret the slope and intercept of a linear model in context","stat-correlation-r":"Find and interpret the correlation coefficient","stat-correlation-causation":"Distinguish correlation from causation"}; }(typeof self !== 'undefined' ? self : this));
 </script>
 <script>
 /*
@@ -3653,6 +3696,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (P && P.ok) {
       row('Topic', P.topic);
       row('Answer', mathNodes(P.answerText || 'n/a'));
+    }
+    // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
+    var tagged = state.topic === 'custom' ? null : practice(state.problemId);
+    if (tagged && tagged.skills && window.StepCheckSkills) {
+      row('Skills', tagged.skills.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '));
     }
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
