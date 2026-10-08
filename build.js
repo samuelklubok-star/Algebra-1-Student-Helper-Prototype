@@ -8,7 +8,11 @@ const path = require('path');
 const src = (f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 
 let html = src('shell.html');
-const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@ENGINE@@*/': src('engine.js'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@APP@@*/': src('app.js') };
+// Skill names for the teacher view ({ id: name }), generated from data/skills.json so the map stays the one source.
+const skills = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skills.json'), 'utf8'));
+const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify(Object.fromEntries(skills.map((s) => [s.id, s.name])), null, 0) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
+const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@ENGINE@@*/': src('engine.js'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames, '/*@@APP@@*/': src('app.js') };
 for (const [k, v] of Object.entries(parts)) {
   if (/<\/script/i.test(v) || /<\/style/i.test(v)) throw new Error('closing tag inside ' + k);
   html = html.replace(k, () => v);

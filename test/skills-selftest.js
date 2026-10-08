@@ -1,5 +1,5 @@
 /* Checks that scripts/check-skills.js catches each kind of problem. Usage: node test/skills-selftest.js */
-const { check } = require('../scripts/check-skills.js');
+const { check, checkProblems } = require('../scripts/check-skills.js');
 
 const skill = (id, unit, prerequisites) => ({
   id, name: 'A skill', unit, order: 1, standards: ['AI-A.REI.3'], codeCheck: false, studentDescription: 'Short and kind.',
@@ -21,6 +21,18 @@ const cases = [
   { note: 'not an array', skills: {}, expect: 'JSON array' }
 ];
 
+// Skill tags on practice problems
+const map = [skill('lin-a', 'linear-equations'), skill('lin-b', 'linear-equations'), Object.assign(skill('func-a', 'functions'), { engineSupport: 'not-yet' })];
+const problemCases = [
+  { note: 'a problem tagged with skills that exist', problems: [{ id: 'p1', skills: ['lin-a', 'lin-b'] }], expect: null },
+  { note: 'a problem with no skills', problems: [{ id: 'p1' }], expect: 'needs a "skills" list' },
+  { note: 'a problem with an empty skills list', problems: [{ id: 'p1', skills: [] }], expect: 'needs a "skills" list' },
+  { note: 'a skill id that isn\'t in the map', problems: [{ id: 'p1', skills: ['lin-zzz'] }], expect: 'doesn\'t exist' },
+  { note: 'the same skill twice', problems: [{ id: 'p1', skills: ['lin-a', 'lin-a'] }], expect: 'twice' },
+  { note: 'more than 4 skills', problems: [{ id: 'p1', skills: ['lin-a', 'lin-b', 'func-a', 'lin-c', 'lin-d'] }], expect: 'at most 4' },
+  { note: 'a main skill the engine can\'t check yet', problems: [{ id: 'p1', skills: ['func-a', 'lin-a'] }], expect: 'not-yet' }
+];
+
 let pass = 0;
 for (const c of cases) {
   const errs = check(c.skills);
@@ -28,5 +40,12 @@ for (const c of cases) {
   if (ok) pass++;
   else console.log('FAIL skill checker:', c.note, '->', JSON.stringify(errs));
 }
-console.log(`Skill map checker: ${pass}/${cases.length}`);
-process.exitCode = pass === cases.length ? 0 : 1;
+for (const c of problemCases) {
+  const errs = checkProblems(c.problems, map);
+  const ok = c.expect === null ? errs.length === 0 : errs.some((e) => e.includes(c.expect));
+  if (ok) pass++;
+  else console.log('FAIL problem tags checker:', c.note, '->', JSON.stringify(errs));
+}
+const total = cases.length + problemCases.length;
+console.log(`Skill map checker: ${pass}/${total}`);
+process.exitCode = pass === total ? 0 : 1;

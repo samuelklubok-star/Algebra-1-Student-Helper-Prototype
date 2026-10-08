@@ -10,7 +10,7 @@ These have a note from the person who drafted the map. Every standard code in th
 
 ### Decisions for you (21)
 
-Out-of-scope skills, unconfirmed codes, and questions addressed to the teacher.
+Unconfirmed codes and questions addressed to the teacher that have no default yet.
 
 | Unit | Skill | Student description | Prerequisites | Standards | Why it needs a look | OK / change |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -35,6 +35,12 @@ Out-of-scope skills, unconfirmed codes, and questions addressed to the teacher.
 | Statistics | Choose center and spread based on shape and outliers<br><sub>`stat-shape-center`</sub> | Look at the shape of the data. If it is lopsided or has an outlier, use the median and IQR; if it is balanced, use the mean and standard deviation. | Make and read a dot plot or histogram; Find the five-number summary and interquartile range; Find and interpret sample standard deviation with technology | AI-S.ID.2, AI-S.ID.3 | Three ideas are merged here to keep the unit small: naming the shape (symmetric, skewed left, skewed right), seeing that an outlier pulls the mean more than the median, and choosing mean/SD or median/IQR. Could split off 'Describe the shape of a distribution and how an outlier affects the mean and median' (proposed as stat-shape-outlier; not added because Algebra I is at the 120 cap). NY-7.SP.1 says 'determine if a data point is an outlier', but the 1.5 × IQR outlier test is not a separate skill. Teacher: decide whether to add it. |  |
 | Statistics | Find a linear regression line with technology and use it to predict<br><sub>`stat-regression-line`</sub> | Use a calculator to find the line that fits the data best, rounded as asked. Then plug in a value to make a prediction. | Make a scatter plot and describe the association; Graph a line from slope-intercept form; Evaluate a function at a given input from a rule, table, or graph; Choose a sensible level of accuracy when reporting an answer | AI-S.ID.6a | 'Find the regression line' and 'use it to predict' are merged because Regents items pair them; could split. NY note: the Algebra I emphasis is on linear models with calculator regression. Exponential and quadratic regression (mainly Algebra II) are left out; teacher: decide whether to add an enrichment skill. A drafted stat-residuals skill was removed because NY lists residuals only in the Plus standards ((+)-S.ID.6b), though the outline asked for them and older Common Core Regents exams tested them; teacher: add back as enrichment if wanted. |  |
 | Statistics | Find and interpret the correlation coefficient<br><sub>`stat-correlation-r`</sub> | Use a calculator to find r. The sign tells you if the trend goes up or down, and being close to 1 or -1 means a strong linear link. | Find a linear regression line with technology and use it to predict | AI-S.ID.8 | On a TI-84, r shows only after DiagnosticOn (or Stat Diagnostics) is turned on; this is worth a teacher note. Includes matching r values to scatter plots. |  |
+
+### Decisions with a default (0)
+
+Out-of-scope skills and questions addressed to the teacher. Each note ends with the **Default** the map and the app follow until a teacher changes it; write your choice in the last column.
+
+None.
 
 ### Notes to check (88)
 
@@ -166,3 +172,84 @@ What a skill includes or leaves out, merges and splits, and code choices worth a
 | Quadratics | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> | Plot the vertex, the zeros, and the y-intercept, then draw a smooth U shape through them. Mark the axis of symmetry down the middle. | Find the axis of symmetry and the vertex from standard form; Connect zeros, factors, and x-intercepts of a quadratic function | AI-F.IF.7a |  |
 | Sequences | Find a term of an arithmetic sequence from its explicit formula<br><sub>`seq-arith-term`</sub> | Use a_n = a_1 + (n − 1)d to find any term of an arithmetic sequence. Remember to use n − 1, not n. | Read subscript notation and identify an arithmetic or geometric sequence | AI-F.IF.3 |  |
 | Sequences | Find the term number of a given value in an arithmetic sequence<br><sub>`seq-arith-find-n`</sub> | Find which term in a list has a certain value. Set the formula equal to that value and solve for n. | Find a term of an arithmetic sequence from its explicit formula; Solve a linear equation that needs the distributive property | AI-F.IF.3, AI-A.REI.3 |  |
+
+## Practice problems and their skills (37)
+
+Each practice problem is tagged with the skill it exists to practice (main skill) and the other skills its correct solution uses. Check that the main skill is right and nothing important is missing.
+
+| Problem | Main skill | Other skills | OK / change |
+| --- | --- | --- | --- |
+| Solve 2(x + 3) = 14<br><sub>`lin-1`</sub> | `undefined` | — |  |
+| Solve 5x − 7 = 3x + 9<br><sub>`lin-2`</sub> | `undefined` | — |  |
+| Solve −3(x − 4) + 2x = 10<br><sub>`lin-3`</sub> | `undefined` | — |  |
+| Solve (2/3)x − 4 = 6<br><sub>`lin-4`</sub> | `undefined` | — |  |
+| Solve 4(x − 1) − 2(x + 3) = 0<br><sub>`lin-5`</sub> | `undefined` | — |  |
+| Solve 0.5(6x + 8) = 2x + 9<br><sub>`lin-6`</sub> | `undefined` | — |  |
+| Solve 3x − 5 > 10<br><sub>`ineq-1`</sub> | `undefined` | — |  |
+| Solve −2x + 7 ≤ 15<br><sub>`ineq-2`</sub> | `undefined` | — |  |
+| Solve 4 − 3x < 2x − 11<br><sub>`ineq-3`</sub> | `undefined` | — |  |
+| Solve 2(x + 1) ≥ 5x − 7<br><sub>`ineq-4`</sub> | `undefined` | — |  |
+| Solve −5 < 2x + 1 ≤ 9<br><sub>`ineq-5`</sub> | `undefined` | — |  |
+| Simplify 3(x − 4) + 2x<br><sub>`expr-1`</sub> | `undefined` | — |  |
+| Simplify 2x(x + 5) − 3x<br><sub>`expr-2`</sub> | `undefined` | — |  |
+| Simplify (x + 3)²<br><sub>`expr-3`</sub> | `undefined` | — |  |
+| Simplify (2x − 1)(x + 4)<br><sub>`expr-4`</sub> | `undefined` | — |  |
+| Simplify 4x² − 3x + 2 − (x² − 5x + 6)<br><sub>`expr-5`</sub> | `undefined` | — |  |
+| Factor x² − x − 12<br><sub>`expr-6`</sub> | `undefined` | — |  |
+| Solve x² + 3x − 10 = 0<br><sub>`quad-1`</sub> | `undefined` | — |  |
+| Solve x² − 9x + 20 = 0<br><sub>`quad-2`</sub> | `undefined` | — |  |
+| Solve x² − 49 = 0<br><sub>`quad-3`</sub> | `undefined` | — |  |
+| Solve 2x² + 5x − 3 = 0<br><sub>`quad-4`</sub> | `undefined` | — |  |
+| Solve x² = 6x<br><sub>`quad-5`</sub> | `undefined` | — |  |
+| Solve x² + 3x − 5 = 0<br><sub>`quad-6`</sub> | `undefined` | — |  |
+| Solve x² − 4x − 4 = 0<br><sub>`quad-7`</sub> | `undefined` | — |  |
+| Solve x² + 4x − 3 = 0 by completing the square<br><sub>`quad-8`</sub> | `undefined` | — |  |
+| Solve the system: y = 2x + 1 and x + y = 7<br><sub>`sys-1`</sub> | `undefined` | — |  |
+| Solve the system: 2x + 3y = 12 and 4x − 3y = 6<br><sub>`sys-2`</sub> | `undefined` | — |  |
+| Solve the system: 3x + 2y = 16 and 4y − 3x = 14<br><sub>`sys-3`</sub> | `undefined` | — |  |
+| Solve the system: y = 3x − 2 and 6x − 2y = 8<br><sub>`sys-4`</sub> | `undefined` | — |  |
+| Saving each week (word problem)<br><sub>`word-1`</sub> | `undefined` | — |  |
+| Draining a tank (word problem)<br><sub>`word-2`</sub> | `undefined` | — |  |
+| Bake sale goal (word problem)<br><sub>`word-3`</sub> | `undefined` | — |  |
+| Phone data (word problem)<br><sub>`word-4`</sub> | `undefined` | — |  |
+| Growing bacteria (word problem)<br><sub>`word-5`</sub> | `undefined` | — |  |
+| Town growth (word problem)<br><sub>`word-6`</sub> | `undefined` | — |  |
+| Two gyms (word problem)<br><sub>`word-7`</sub> | `undefined` | — |  |
+| Rectangle garden (word problem)<br><sub>`word-8`</sub> | `undefined` | — |  |
+
+### Skills the checker handles that have no practice problem yet (34)
+
+- Foundations (grades 6-8): Combine like terms in a linear expression (`found-combine-like-terms`)
+- Foundations (grades 6-8): Distribute a positive number over a sum or difference (`found-distribute`)
+- Foundations (grades 6-8): Distribute a negative number over a sum or difference (`found-distribute-negative`)
+- Foundations (grades 6-8): Solve a one-step linear equation (`found-one-step-equation`)
+- Expressions and polynomials: Add and subtract polynomials (`expr-add-sub-poly`)
+- Expressions and polynomials: Multiply monomials using the product rule (`expr-mult-monomials`)
+- Expressions and polynomials: Raise a monomial to a power (`expr-power-monomial`)
+- Expressions and polynomials: Divide monomials and use the zero exponent (`expr-divide-monomials`)
+- Expressions and polynomials: Multiply a polynomial by a monomial (`expr-mono-times-poly`)
+- Expressions and polynomials: Multiply two binomials (`expr-binomial-product`)
+- Expressions and polynomials: Square a binomial (`expr-square-binomial`)
+- Expressions and polynomials: Multiply a binomial by a trinomial (`expr-poly-product`)
+- Expressions and polynomials: Factor a trinomial x² + bx + c (`expr-factor-trinomial`)
+- Expressions and polynomials: Factor a difference of two squares (`expr-factor-dos`)
+- Linear equations and inequalities: Solve a two-step linear equation (`lin-two-step`)
+- Linear equations and inequalities: Solve a linear equation that needs like terms combined first (`lin-combine-first`)
+- Linear equations and inequalities: Solve a linear equation that needs the distributive property (`lin-distribute`)
+- Linear equations and inequalities: Solve a linear equation with variables on both sides (`lin-vars-both-sides`)
+- Linear equations and inequalities: Solve a linear equation with fraction or decimal coefficients (`lin-fractions-decimals`)
+- Linear equations and inequalities: Recognize a linear equation with no solution or infinitely many solutions (`lin-special-cases`)
+- Linear equations and inequalities: Solve a two-step linear inequality (`lin-ineq-two-step`)
+- Linear equations and inequalities: Solve a linear inequality that requires reversing the sign (`lin-ineq-flip`)
+- Linear equations and inequalities: Solve a compound inequality (and / or) (`lin-ineq-compound`)
+- Systems: Solve a system of linear equations by substitution (`sys-substitution`)
+- Systems: Solve a system of linear equations by elimination (`sys-elimination`)
+- Quadratics: Solve a factored quadratic equation using the zero product property (`quad-zero-product`)
+- Quadratics: Solve x² + bx + c = 0 by factoring (`quad-factor-solve`)
+- Quadratics: Solve a quadratic by factoring after moving all terms to one side (`quad-factor-rearrange`)
+- Quadratics: Solve a quadratic by factoring out a common factor first (`quad-factor-gcf`)
+- Quadratics: Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor (`quad-factor-a-not-1`)
+- Quadratics: Solve x² = k by taking square roots (±) (`quad-sqrt-solve`)
+- Quadratics: Solve (x − p)² = q by taking square roots (`quad-sqrt-binomial`)
+- Quadratics: Solve a quadratic equation by completing the square (`quad-complete-square`)
+- Quadratics: Identify a, b, and c and solve with the quadratic formula when the answers are rational (`quad-formula-rational`)

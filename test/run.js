@@ -37,15 +37,20 @@ for (const c of steps) {
   });
 }
 
-// Problem bank: every problem reads, every sample has a planted mistake, every solution finishes cleanly
+// Problem bank: every problem reads, every sample has a planted mistake, every solution finishes cleanly,
+// and the planted mistake is one the problem's skills list in data/skills.json (commonMistakes).
 const D = require('../src/problems.js');
+const SKILLS = Object.fromEntries(require('../data/skills.json').map((k) => [k.id, k]));
 const bankRows = D.problems.map((p) => {
   const text = p.target || p.text, opts = p.story ? { word: true } : undefined;
   const a = S.check(text, p.sample, opts);
   const b = S.check(text, p.solution, opts);
   const tags = a.ok && a.firstWrong >= 0 ? (a.lines[a.firstWrong].diag || { tags: [] }).tags : [];
-  const pass = a.ok && b.ok && a.state === 'wrong' && b.state === 'complete';
-  return { p, pass, wrongLine: a.ok ? a.firstWrong + 1 : null, tags, mistake: D.pickMistake(a) || 'other', solState: b.ok ? b.state : 'unreadable' };
+  const mistake = D.pickMistake(a) || 'other';
+  const skillMistakes = (p.skills || []).flatMap((id) => (SKILLS[id] ? SKILLS[id].commonMistakes : []));
+  const fits = mistake === 'other' || skillMistakes.indexOf(mistake) >= 0;
+  const pass = a.ok && b.ok && a.state === 'wrong' && b.state === 'complete' && fits;
+  return { p, pass, fits, wrongLine: a.ok ? a.firstWrong + 1 : null, tags, mistake, solState: b.ok ? b.state : 'unreadable' };
 });
 
 const leakRows = leaks.map((g) => {
@@ -68,13 +73,13 @@ const summary = [
   `  Cases fully passing: ${allPass}/${n} (${pct(allPass, n)})`,
   `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}`,
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
-  `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}`
+  `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}; planted mistake listed by a tagged skill: ${bankRows.filter((x) => x.fits).length}/${bankRows.length}`
 ].join('\n');
 console.log(summary);
 rows.filter((x) => !x.pass).forEach((x) => console.log('FAIL', x.c.id, x.c.note, '->', x.why));
 leakRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL leak', x.g.id, x.g.text, 'found=', x.found));
 exRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL example', x.v.id, JSON.stringify(x.res)));
-bankRows.forEach((x) => console.log((x.pass ? 'bank ' : 'FAIL bank ') + x.p.id.padEnd(7) + ' sample wrong at line ' + x.wrongLine + ' -> ' + x.mistake + ' [' + x.tags.join(', ') + '] solution: ' + x.solState));
+bankRows.forEach((x) => console.log((x.pass ? 'bank ' : 'FAIL bank ') + x.p.id.padEnd(7) + ' sample wrong at line ' + x.wrongLine + ' -> ' + x.mistake + ' [' + x.tags.join(', ') + '] solution: ' + x.solState + (x.fits ? '' : ' (mistake not in the commonMistakes of skills ' + (x.p.skills || []).join(', ') + ')')));
 
 // Markdown report
 const esc = (s) => String(s).replace(/\|/g, '\\|');
@@ -91,8 +96,8 @@ md += '\n## Answer-leak guard\n\n| ID | Hint text | Should block | Blocked | Res
 for (const x of leakRows) md += `| ${x.g.id} | ${esc(x.g.text)} | ${x.g.leak ? 'yes' : 'no'} | ${x.found ? 'yes' : 'no'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
 md += '\n## AI example verifier\n\n| ID | Case | Should accept | Accepted | Result |\n| --- | --- | --- | --- | --- |\n';
 for (const x of exRows) md += `| ${x.v.id} | ${esc(x.v.note)} | ${x.v.ok ? 'yes' : 'no'} | ${x.res.ok ? 'yes' : 'no (' + x.res.reason + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
-md += '\n## Practice problems\n\n| ID | Problem | Sample work: first wrong line | Mistake detected | Correct solution accepted | Result |\n| --- | --- | --- | --- | --- | --- |\n';
-for (const x of bankRows) md += `| ${x.p.id} | ${esc(x.p.story ? x.p.title + ' (story; equation ' + x.p.target + ')' : x.p.text)} | line ${x.wrongLine} | ${x.mistake} | ${x.solState === 'complete' ? 'yes' : 'no (' + x.solState + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
+md += '\n## Practice problems\n\n| ID | Problem | Skills | Sample work: first wrong line | Mistake detected | Correct solution accepted | Result |\n| --- | --- | --- | --- | --- | --- | --- |\n';
+for (const x of bankRows) md += `| ${x.p.id} | ${esc(x.p.story ? x.p.title + ' (story; equation ' + x.p.target + ')' : x.p.text)} | ${esc((x.p.skills || []).join(', '))} | line ${x.wrongLine} | ${x.mistake}${x.fits ? '' : ' (not a mistake of these skills)'} | ${x.solState === 'complete' ? 'yes' : 'no (' + x.solState + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
 fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
 
 const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass);

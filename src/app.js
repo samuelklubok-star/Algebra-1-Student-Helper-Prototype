@@ -921,6 +921,11 @@
       row('Topic', P.topic);
       row('Answer', mathNodes(P.answerText || 'n/a'));
     }
+    // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
+    var tagged = state.topic === 'custom' ? null : practice(state.problemId);
+    if (tagged && tagged.skills && window.StepCheckSkills) {
+      row('Skills', tagged.skills.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '));
+    }
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
       row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');

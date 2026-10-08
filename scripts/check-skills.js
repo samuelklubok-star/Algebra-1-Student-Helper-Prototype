@@ -2,6 +2,8 @@
  * Checks data/skills.json. Exits with an error if a required field is missing or has the wrong type,
  * an id is repeated or doesn't start with its unit's prefix, a prerequisite doesn't exist,
  * the prerequisite graph has a cycle, or a commonMistakes id isn't in the catalog in src/problems.js.
+ * Also checks the skill tags on the practice problems in src/problems.js: every problem lists 1 to 4
+ * skill ids from the map, main skill first, and its main skill isn't marked "not-yet".
  * Usage: node scripts/check-skills.js [path/to/skills.json]
  */
 const fs = require('fs');
@@ -81,13 +83,30 @@ function check(skills) {
   return errors;
 }
 
+// Practice problems carry skills: [main skill, then the other skills the correct solution uses], 1 to 4 ids.
+const MAX_PROBLEM_SKILLS = 4;
+function checkProblems(problems, skills) {
+  const errors = [];
+  const byId = new Map((Array.isArray(skills) ? skills : []).filter((s) => s && isStr(s.id)).map((s) => [s.id, s]));
+  problems.forEach((p) => {
+    const where = `problem ${p.id}`;
+    if (!Array.isArray(p.skills) || !p.skills.length) { errors.push(`${where}: needs a "skills" list (1 to ${MAX_PROBLEM_SKILLS} skill ids, main skill first)`); return; }
+    if (p.skills.length > MAX_PROBLEM_SKILLS) errors.push(`${where}: lists ${p.skills.length} skills; tag at most ${MAX_PROBLEM_SKILLS}`);
+    if (new Set(p.skills).size !== p.skills.length) errors.push(`${where}: lists a skill twice`);
+    p.skills.forEach((id) => { if (!byId.has(id)) errors.push(`${where}: skill "${id}" doesn't exist in data/skills.json`); });
+    const main = byId.get(p.skills[0]);
+    if (main && main.engineSupport === 'not-yet') errors.push(`${where}: main skill "${main.id}" is marked not-yet, but the engine checks this problem`);
+  });
+  return errors;
+}
+
 function main() {
   let skills;
   try { skills = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) {
     console.log(`FAIL skills: can't read ${path.relative(process.cwd(), FILE)}: ${e.message}`);
     process.exitCode = 1; return;
   }
-  const errors = check(skills);
+  const errors = check(skills).concat(checkProblems(D.problems, skills));
   // data/skill-engine-notes.json ({ skillId: notes }) must only name skills that exist
   const notesFile = path.join(path.dirname(FILE), 'skill-engine-notes.json');
   if (Array.isArray(skills) && fs.existsSync(notesFile)) {
@@ -104,7 +123,10 @@ function main() {
   const units = {};
   skills.forEach((s) => { units[s.unit] = (units[s.unit] || 0) + 1; });
   console.log(`Skill map: ${skills.length} skills OK (${Object.entries(units).map(([u, n]) => `${u} ${n}`).join(', ')})`);
+  const practiced = new Set(D.problems.flatMap((p) => p.skills));
+  const checkable = skills.filter((s) => s.engineSupport === 'checkable');
+  console.log(`Practice problems: all ${D.problems.length} tagged; checkable skills with a practice problem: ${checkable.filter((s) => practiced.has(s.id)).length}/${checkable.length}`);
 }
 
 if (require.main === module) main();
-module.exports = { check };
+module.exports = { check, checkProblems };
