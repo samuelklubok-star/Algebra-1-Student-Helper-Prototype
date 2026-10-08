@@ -1,0 +1,77 @@
+/* Teacher page (dist/teacher.html). Builds on the tokens and components in style.css. */
+
+/* One color for every chart mark (single series). Checked with the dataviz palette validator:
+   light #2445c4 and dark #5f7ff0 sit in each mode's lightness band and clear 3:1 against the sheet. */
+:root { --chart-1: #2445c4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --chart-1: #5f7ff0; } }
+:root[data-theme="dark"] { --chart-1: #5f7ff0; }
+
+.t-main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.t-facts { margin: 0; padding-left: 1.2rem; color: var(--ink-2); display: flex; flex-direction: column; gap: .3rem; }
+.t-sub { color: var(--ink-2); font-size: .92rem; margin-top: -.5rem; }
+.t-empty { color: var(--ink-2); }
+.t-privacy { font-size: .9rem; }
+
+/* make a class */
+.t-code { font-family: var(--font-body); font-weight: 700; font-size: clamp(2.2rem, 10vw, 3.2rem); letter-spacing: .16em; line-height: 1.1; color: var(--ink); }
+.t-field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.t-field label { font-weight: 700; color: var(--ink); }
+.t-copy-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; background: var(--desk); font-size: .95rem; color: var(--ink); text-overflow: ellipsis; }
+.t-keep { display: flex; flex-direction: column; gap: .55rem; background: var(--mark-soft); border-radius: 12px; padding: .85rem; }
+.t-keep p { color: var(--ink); }
+
+/* dashboard: one filter row above everything it scopes */
+.t-share-panel { padding-block: 1rem; }
+.t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.t-filter .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.t-updated { margin-left: auto; font-size: .85rem; color: var(--ink-3); }
+.t-body { display: flex; flex-direction: column; gap: 1.25rem; transition: opacity .2s; }
+.t-body.is-loading { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .t-body { transition: none; } }
+
+/* stat tiles: label, then the value in the body sans with proportional figures */
+.t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .75rem; }
+.t-tile { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.t-tile__label { font-size: .9rem; color: var(--ink-2); }
+.t-tile__value { font-family: var(--font-body); font-weight: 600; font-size: 2.2rem; line-height: 1.15; color: var(--ink); }
+.t-tile__note { font-size: .8rem; color: var(--ink-3); }
+
+/* tables with bars and meters: numbers stay in text tokens, the marks carry the color */
+.t-table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.t-table th, .t-table td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.t-table thead th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+.t-table tbody th { font-weight: 400; color: var(--ink); overflow-wrap: break-word; }
+.t-table tbody tr:hover { background: var(--desk); }
+.t-table .t-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.t-problem { display: block; font-variant-numeric: tabular-nums; }
+.t-topic { display: block; font-size: .8rem; color: var(--ink-3); }
+.t-bar-cell { width: 42%; min-width: 7rem; }
+.t-bar-track { display: flex; align-items: center; gap: .5rem; }
+.t-bar { display: block; flex: none; height: 14px; min-width: 2px; background: var(--chart-1); border-radius: 0 4px 4px 0; }
+.t-bar-value { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+.t-share { white-space: nowrap; }
+.t-share .t-num { display: inline-block; min-width: 2.6rem; margin-left: .5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.t-meter { display: inline-block; vertical-align: middle; width: 4.5rem; height: 10px; border-radius: 999px; background: var(--pen-soft); overflow: hidden; }
+.t-meter__fill { display: block; height: 100%; background: var(--chart-1); }
+
+.t-how summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.t-how[open] summary { margin-bottom: .2rem; }
+
+/* delete all */
+.t-danger { border-color: color-mix(in srgb, var(--warn) 45%, var(--rule)); }
+.t-btn-outline { background: transparent; border-color: var(--warn); color: var(--warn); }
+.t-btn-outline:hover { background: var(--warn-soft); }
+.t-btn-danger { background: var(--warn); border-color: var(--warn); color: var(--pen-ink); }
+.t-btn-danger:hover:not([disabled]) { filter: brightness(1.08); }
+
+@media (max-width: 30rem) {
+  .t-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .t-tile { padding: .75rem; }
+  .t-tile__label { font-size: .8rem; }
+  .t-tile__value { font-size: 1.7rem; }
+  .t-tile__note { display: none; }
+  .t-bar-cell { width: 40%; min-width: 5.5rem; }
+  .t-table th, .t-table td { padding-inline: .35rem; }
+  /* the share is the two counts divided, so on a phone the counts carry it */
+  .t-share-col { display: none; }
+}

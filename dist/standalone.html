@@ -100,6 +100,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pill[data-state="on"]::before { background: var(--ok); }
 .pill[data-state="off"]::before { background: var(--warn); }
 
+/* class bar: joined a class (class totals for the teacher dashboard), or typing a class code */
+.class-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; background: var(--pen-soft); border: 1px solid var(--rule); border-radius: 12px; padding: .55rem .55rem .55rem .9rem; font-size: .95rem; }
+.class-bar__text { color: var(--ink-2); flex: 1 1 18rem; min-width: 0; }
+.class-bar__text strong { color: var(--ink); }
+.class-form { display: flex; flex-direction: column; gap: .4rem; flex: 1 1 100%; padding: .2rem .35rem .2rem 0; }
+.class-form label { font-weight: 700; color: var(--ink); }
+.class-form input { flex: 1 1 9rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .5rem .7rem; background: var(--sheet); font-size: 1.05rem; letter-spacing: .1em; text-transform: uppercase; }
+
 /* ---------------------------------------------------------------- panels */
 .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .step-title { display: flex; align-items: center; gap: .6rem; font-size: 1.2rem; font-weight: 700; }
@@ -241,6 +249,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .foot summary { cursor: pointer; font-weight: 700; color: var(--ink); }
 .foot details[open] summary { margin-bottom: .6rem; }
 .foot details p + p { margin-top: .55rem; }
+.teacher-link { align-self: flex-start; color: var(--pen); font-weight: 700; text-underline-offset: .2em; }
 .teacher-toggle { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--pen); }
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
@@ -271,6 +280,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     <div class="masthead__top">
       <span class="eyebrow" data-i18n="eyebrow">Algebra 1 &middot; Prototype</span>
       <span class="masthead__tools">
+        <button type="button" class="btn btn--quiet lang-btn" id="class-toggle" data-i18n="class-join" hidden>Join a class</button>
         <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" lang="es" aria-label="Cambiar a español">Español</button>
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
       </span>
@@ -278,6 +288,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     <h1><span data-i18n="title-a">Algebra </span><span class="underline" data-i18n="title-b">Step</span><span data-i18n="title-c"> Checker</span></h1>
     <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.</p>
   </header>
+  <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
 
   <section class="panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
@@ -331,6 +342,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       <p><strong data-i18n="how-2a">AI only helps with words and pictures.</strong> <span data-i18n="how-2b">When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.</span></p>
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.</span></p>
     </details>
+    <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
     <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle"> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
     <div class="teacher" id="teacher" hidden></div>
   </footer>
@@ -2499,6 +2511,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
+    'class-join': 'Join a class', 'class-code-label': 'Class code', 'class-join-btn': 'Join', 'class-cancel': 'Cancel',
+    'class-form-note': 'Your teacher gives you this code.', 'class-checking': 'Checking the code…',
+    'class-in': 'Class {c}.', 'class-note': 'Your teacher sees totals for the whole class, not your name or your work.',
+    'class-leave': 'Leave class', 'class-left': 'You left class {c}. Nothing more is counted.',
+    'class-bad-format': 'A class code has 6 letters and numbers.',
+    'class-not-found': 'We can’t find that class code. Check it with your teacher.',
+    'class-offline': 'The class server didn’t answer. Try again.',
+    'class-teacher-link': 'For teachers: make a class code',
     'pill-pending': 'AI coach: connecting…', 'pill-on': 'AI coach: on', 'pill-off': 'AI coach: off · built-in hints',
     'ai-off': 'The AI coach is off for this view, so you’ll get built-in hints.',
     'ai-rate': 'Too many requests right now. Wait a minute, then try again.',
@@ -2579,6 +2599,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
+    'class-join': 'Unirme a una clase', 'class-code-label': 'Código de la clase', 'class-join-btn': 'Unirme', 'class-cancel': 'Cancelar',
+    'class-form-note': 'Tu maestro te da este código.', 'class-checking': 'Revisando el código…',
+    'class-in': 'Clase {c}.', 'class-note': 'Tu maestro ve los totales de toda la clase, no tu nombre ni tu trabajo.',
+    'class-leave': 'Salir de la clase', 'class-left': 'Saliste de la clase {c}. Ya no se cuenta nada más.',
+    'class-bad-format': 'Un código de clase tiene 6 letras y números.',
+    'class-not-found': 'No encontramos ese código de clase. Revísalo con tu maestro.',
+    'class-offline': 'El servidor de la clase no respondió. Inténtalo otra vez.',
+    'class-teacher-link': 'Para maestros: crear un código de clase',
     'pill-pending': 'Tutor de IA: conectando…', 'pill-on': 'Tutor de IA: activo', 'pill-off': 'Tutor de IA: apagado · pistas incluidas',
     'ai-off': 'El tutor de IA está apagado aquí, así que verás las pistas incluidas.',
     'ai-rate': 'Hay demasiadas solicitudes ahora. Espera un minuto y vuelve a intentarlo.',
@@ -2743,6 +2771,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  * Needs math.js, StepCheck (the math engine) and StepCheckData (problems + mistake catalog).
  * Every call to Claude goes through the AI object below. It has two modes: Claude's in-page sample
  * capability (when the page is a Claude Artifact) and the AI coach server in server/ (POST /api/coach).
+ * Served by server/index.js, the page can also count class totals for the teacher dashboard (Classes below).
  */
 (function () {
   'use strict';
@@ -2860,6 +2889,20 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function lineLabel(i) { return i >= 0 ? t('line', { n: i + 1 }) : t('the-problem'); }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
+  // ---------------------------------------------------------------- the server this page came from
+  // server/index.js answers /api/coach/status; opened as a file, as a Claude Artifact or from another host,
+  // there is no status and this resolves null. Asked once; the AI coach and the class totals both read it.
+  var statusRequest = null;
+  function serverStatus() {
+    if (!statusRequest) {
+      statusRequest = !window.fetch || !/^https?:$/.test(window.location.protocol) ? Promise.resolve(null) :
+        window.fetch('/api/coach/status', { headers: { accept: 'application/json' } }).then(function (res) {
+          return res.ok ? res.json() : null;
+        }).then(function (st) { return st && st.ok === true ? st : null; }, function () { return null; });
+    }
+    return statusRequest;
+  }
+
   // ---------------------------------------------------------------- the AI coach
   // Mode 1, a Claude Artifact: Claude's in-page sample capability (each viewer's own Claude account).
   // Mode 2, served by server/index.js: POST /api/coach, where the server holds the API key.
@@ -2881,14 +2924,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     },
     initServer: function () {
       var self = this;
-      if (!window.fetch || !/^https?:$/.test(window.location.protocol)) return Promise.resolve(false);
-      return window.fetch('/api/coach/status', { headers: { accept: 'application/json' } }).then(function (res) {
-        return res.ok ? res.json() : null;
-      }).then(function (st) {
-        if (!st || st.ok !== true || !st.configured) return false;
+      return serverStatus().then(function (st) {
+        if (!st || !st.configured) return false;
         self.server = true; self.limits = st.limits || null; self.ready = true;
         return true;
-      }, function () { return false; });
+      });
     },
     usable: function () { return this.ready && !this.off; },
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
@@ -2941,6 +2981,136 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     }
   }
 
+  // ---------------------------------------------------------------- class totals (teacher dashboard)
+  // Only when the page comes from server/index.js with class totals on. A student joins with the teacher's
+  // ?class= link or by typing the code. After each problem the page sends one small message: the problem id,
+  // finished or not, and which mistake types came up. No names, no student work, nothing that tells students
+  // apart. The code lives only in the address bar and this page, never in browser storage.
+  var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
+  function classCode(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+  var Classes = { available: false, code: null, form: false, typed: '', busy: false, error: '', note: '', noteCode: '' };
+
+  // One attempt is one problem, from picking it until the next problem or leaving the page. It counts once the
+  // student checks work that isn't the untouched sample. Mistake types count only in work the student wrote.
+  function startAttempt() {
+    reportAttempt('unfinished');
+    state.attempt = {
+      key: problemKey(), problem: state.topic === 'custom' ? 'custom' : state.problemId,
+      counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null
+    };
+  }
+  function countCheck(r) {
+    var A = state.attempt;
+    if (!A || A.key !== problemKey() || !r.ok) return;
+    if (!state.sampleShown) A.counted = true;
+    if (!A.counted || A.done) return;
+    if (r.firstWrong >= 0 && !A.sample) A.mistakes[D.pickMistake(r)] = true;
+    if (r.state === 'complete') { A.done = true; reportAttempt('finished'); }
+  }
+  // Send what this attempt adds to the class totals. "was" tells the server the attempt was already counted as
+  // unfinished (the page was hidden, then the student came back), so the count moves instead of doubling.
+  function reportAttempt(outcome, beacon) {
+    var A = state.attempt;
+    if (!A || !A.counted || !Classes.code || A.reported === 'finished' || (outcome === 'unfinished' && A.done)) return;
+    var fresh = Object.keys(A.mistakes).filter(function (m) { return !A.sent[m]; });
+    if (A.reported === outcome && !fresh.length) return;
+    var body = { code: Classes.code, problem: A.problem, outcome: outcome, mistakes: fresh };
+    if (A.reported) body.was = A.reported;
+    fresh.forEach(function (m) { A.sent[m] = true; });
+    A.reported = outcome;
+    var json = JSON.stringify(body);
+    try {
+      if (beacon && navigator.sendBeacon && navigator.sendBeacon('/api/class/event', json)) return;
+      window.fetch('/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: json, keepalive: true }).then(null, function () {});
+    } catch (e) { /* counting is best effort; nothing on the page depends on it */ }
+  }
+
+  function setClassInUrl(code) {
+    try {
+      var u = new URL(window.location.href);
+      if (code) u.searchParams.set('class', code); else u.searchParams.delete('class');
+      window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* the address bar just won't show it */ }
+  }
+  function joinClass(text, fromLink) {
+    var code = classCode(text);
+    Classes.typed = String(text || '');
+    if (!CLASS_CODE.test(code)) { Classes.form = true; Classes.error = 'class-bad-format'; renderClassBar(); focusClassInput(); return; }
+    Classes.busy = true; Classes.error = ''; renderClassBar();
+    window.fetch('/api/class/' + code, { headers: { accept: 'application/json' } }).then(function (res) {
+      return res.ok ? 'ok' : res.status === 404 ? 'class-not-found' : 'class-offline';
+    }, function () { return 'class-offline'; }).then(function (outcome) {
+      Classes.busy = false;
+      if (outcome === 'ok') {
+        Classes.code = code; Classes.form = false; Classes.typed = ''; Classes.error = ''; Classes.note = '';
+        setClassInUrl(code);
+      } else {
+        Classes.form = true; Classes.error = outcome;
+      }
+      renderClassBar(); renderTeacher();
+      if (!Classes.code) focusClassInput();
+      else if (!fromLink && $('class-leave')) $('class-leave').focus();
+    });
+  }
+  function leaveClass() {
+    Classes.note = 'class-left'; Classes.noteCode = Classes.code;
+    Classes.code = null;
+    setClassInUrl(null);
+    renderClassBar(); renderTeacher();
+    $('class-toggle').focus();
+  }
+  function openClassForm() { Classes.form = true; Classes.error = ''; Classes.note = ''; renderClassBar(); focusClassInput(); }
+  function closeClassForm() { Classes.form = false; Classes.error = ''; Classes.typed = ''; renderClassBar(); $('class-toggle').focus(); }
+  function focusClassInput() { var el = $('class-code'); if (el) el.focus(); }
+
+  function renderClassBar() {
+    var bar = clear($('class-bar'));
+    $('class-toggle').hidden = !Classes.available || !!Classes.code || Classes.form;
+    $('class-teacher-link').hidden = !Classes.available;
+    bar.hidden = !Classes.available || !(Classes.code || Classes.form || Classes.note);
+    if (bar.hidden) return;
+    if (Classes.code) {
+      bar.appendChild(h('p', { class: 'class-bar__text' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
+      bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
+    } else if (Classes.form) {
+      var input = h('input', {
+        type: 'text', id: 'class-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12',
+        'aria-describedby': 'class-msg', 'aria-invalid': Classes.error ? 'true' : null
+      });
+      input.value = Classes.typed;
+      input.addEventListener('input', function () { Classes.typed = input.value; });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); joinClass(input.value); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeClassForm(); }
+      });
+      bar.appendChild(h('div', { class: 'class-form' },
+        h('label', { for: 'class-code', text: t('class-code-label') }),
+        h('div', { class: 'custom-row' }, input,
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'class-join', disabled: Classes.busy, onclick: function () { joinClass(input.value); } }, t('class-join-btn')),
+          h('button', { type: 'button', class: 'btn btn--quiet', onclick: closeClassForm }, t('class-cancel'))),
+        h('p', {
+          id: 'class-msg', class: Classes.error ? 'field-error' : 'field-note', role: Classes.error ? 'alert' : null,
+          text: Classes.busy ? t('class-checking') : Classes.error ? t(Classes.error) : t('class-form-note')
+        })));
+    } else {
+      bar.appendChild(h('p', { class: 'class-bar__text', text: t(Classes.note, { c: Classes.noteCode }) }));
+    }
+  }
+
+  function initClasses() {
+    if (window.claude) return;   // a Claude Artifact never has a class server
+    serverStatus().then(function (st) {
+      Classes.available = !!(st && st.classes);
+      if (!Classes.available) return;
+      renderClassBar(); renderTeacher();
+      var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
+      if (!m) return;
+      var code = m[1];
+      try { code = decodeURIComponent(code.replace(/\+/g, ' ')); } catch (e) { /* keep it as typed */ }
+      joinClass(code, true);
+    });
+  }
+
   // ---------------------------------------------------------------- state
   var state = {
     topic: 'linear',
@@ -2960,7 +3130,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     session: { checks: 0, finished: {}, fixed: {} },
     guardLog: [],
     teacher: false,
-    photo: { file: null, url: null, ctl: null, busy: false }
+    photo: { file: null, url: null, ctl: null, busy: false },
+    attempt: null,
+    undoSample: false
   };
 
   function practice(id) {
@@ -3039,6 +3211,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
   function resetWork(lines, sample) {
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
+    if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
+    state.attempt.sample = !!sample;
     state.lines = lines && lines.length ? lines.slice() : [''];
     state.result = null; state.stale = false; state.hint = null; state.explain = null;
     state.unclear = {}; state.sampleShown = !!sample;
@@ -3245,7 +3419,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var r = S.check(text, state.lines, checkOpts());
     var key = problemKey();
     state.result = r; state.stale = false;
-    if (!opts.auto) state.session.checks++;
+    if (!opts.auto) { state.session.checks++; countCheck(r); }
     if (r.ok) {
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
@@ -3666,6 +3840,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
     }
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
+    if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
     if (r && r.ok) {
@@ -3747,6 +3922,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30) : [];
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
+      state.undoSample = !!(state.attempt && state.attempt.sample);
       var unclear = {};
       if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
       if (state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok) state.custom = res.problem.trim();
@@ -3766,6 +3942,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function undoPhoto() {
     if (!state.undoLines) return;
     resetWork(state.undoLines);
+    state.attempt.sample = state.undoSample;
     state.undoLines = null;
     $('btn-undo').hidden = true;
     photoStatus(t('photo-back'));
@@ -3793,7 +3970,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (next === lang || !T[next]) return;
     lang = next;
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
-    applyStaticText(); renderKeys(); renderAiPill();
+    applyStaticText(); renderKeys(); renderAiPill(); renderClassBar();
     // Built-in hints are rebuilt in the new language; AI hints stay as written and the next one uses the new language.
     if (state.hint && state.result && state.result.firstWrong >= 0) {
       state.hint.items = state.hint.items.map(function (it) { return it.source === 'built-in' ? builtInHint(it.level) : it; });
@@ -3831,6 +4008,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     $('btn-read').addEventListener('click', readPhoto);
     $('btn-read-stop').addEventListener('click', function () { if (state.photo.ctl) state.photo.ctl.abort(); });
     $('btn-undo').addEventListener('click', undoPhoto);
+    $('class-toggle').addEventListener('click', openClassForm);
+    // Leaving the page ends the problem: count it as unfinished (it moves to finished if the student comes back and finishes).
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });
+    window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });
     lang = startLang();
     $('lang-toggle').addEventListener('click', function () { setLang(lang === 'es' ? 'en' : 'es'); });
     applyStaticText();
@@ -3844,6 +4025,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
     renderAiPill();
     AI.init().then(function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); });
+    initClasses();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
