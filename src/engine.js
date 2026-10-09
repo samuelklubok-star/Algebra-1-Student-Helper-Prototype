@@ -540,7 +540,7 @@
   function intOf(n) {
     n = strip(n);
     if (n.isConstantNode && Number.isInteger(n.value)) return n.value;
-    if (n.isOperatorNode && n.fn === 'unaryMinus') { var k = intOf(n.args[0]); return k == null ? null : -k; }
+    if (n.isOperatorNode && (n.fn === 'unaryMinus' || n.fn === 'unaryPlus')) { var k = intOf(n.args[0]); return k == null ? null : (n.fn === 'unaryMinus' ? -k : k); }
     return null;
   }
   function isSum(n) { n = strip(n); return n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract'); }

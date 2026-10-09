@@ -884,7 +884,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function intOf(n) {
     n = strip(n);
     if (n.isConstantNode && Number.isInteger(n.value)) return n.value;
-    if (n.isOperatorNode && n.fn === 'unaryMinus') { var k = intOf(n.args[0]); return k == null ? null : -k; }
+    if (n.isOperatorNode && (n.fn === 'unaryMinus' || n.fn === 'unaryPlus')) { var k = intOf(n.args[0]); return k == null ? null : (n.fn === 'unaryMinus' ? -k : k); }
     return null;
   }
   function isSum(n) { n = strip(n); return n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract'); }
@@ -2162,7 +2162,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  * Problems are written in the style of the NY Algebra I Regents (not copied from exams).
  * Each problem has sample work with one planted mistake (for demos) and a correct solution (for tests),
  * and skills: ids from the skill map (data/skills.json), the skill it practices first, then the other skills
- * its solution uses. node scripts/check-skills.js checks the ids; test/run.js checks that the planted mistake
+ * its solution uses that aren't already prerequisites (direct or indirect) of the main skill. node scripts/check-skills.js checks the ids; test/run.js checks that the planted mistake
  * is one those skills list.
  */
 (function (root, factory) {
@@ -2205,7 +2205,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     { id: 'lin-6', topic: 'linear', text: 'Solve 0.5(6x + 8) = 2x + 9',
       sample: ['3x + 8 = 2x + 9', 'x + 8 = 9', 'x = 1'],
       solution: ['3x + 4 = 2x + 9', 'x + 4 = 9', 'x = 5'],
-      skills: ['lin-fractions-decimals', 'lin-distribute', 'lin-vars-both-sides'] },
+      skills: ['lin-fractions-decimals', 'lin-vars-both-sides'] },
 
     // ---------------------------------------------------------------- inequalities
     { id: 'ineq-1', topic: 'inequality', text: 'Solve 3x − 5 > 10',
@@ -2271,7 +2271,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     { id: 'quad-4', topic: 'quadratic', text: 'Solve 2x² + 5x − 3 = 0',
       sample: ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1 or x = −3'],
       solution: ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1/2 or x = −3'],
-      skills: ['quad-factor-a-not-1', 'quad-zero-product'] },
+      skills: ['quad-factor-a-not-1'] },
     { id: 'quad-5', topic: 'quadratic', text: 'Solve x² = 6x',
       sample: ['x = 6'],
       solution: ['x² − 6x = 0', 'x(x − 6) = 0', 'x = 0 or x = 6'],
@@ -2297,15 +2297,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     { id: 'sys-2', topic: 'system', text: 'Solve the system: 2x + 3y = 12 and 4x − 3y = 6',
       sample: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 18', 'y = 6'],
       solution: ['6x = 18', 'x = 3', '2(3) + 3y = 12', '6 + 3y = 12', '3y = 6', 'y = 2'],
-      skills: ['sys-elimination', 'lin-two-step'] },
+      skills: ['sys-elimination'] },
     { id: 'sys-3', topic: 'system', text: 'Solve the system: 3x + 2y = 16 and 4y − 3x = 14',
       sample: ['7x − y = 30'],
       solution: ['6y = 30', 'y = 5', '3x + 2(5) = 16', '3x + 10 = 16', '3x = 6', 'x = 2'],
-      skills: ['sys-elimination', 'lin-two-step'] },
+      skills: ['sys-elimination'] },
     { id: 'sys-4', topic: 'system', text: 'Solve the system: y = 3x − 2 and 6x − 2y = 8',
       sample: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'infinitely many solutions'],
       solution: ['6x − 2(3x − 2) = 8', '6x − 6x + 4 = 8', '4 = 8', 'no solution'],
-      skills: ['sys-number-of-solutions', 'sys-substitution'] },
+      skills: ['sys-number-of-solutions'] },
 
     // ---------------------------------------------------------------- word problems
     // The student sees the story and writes their own equation first; target is the hidden equation
@@ -2314,12 +2314,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       story: 'Maya has $25 saved. She adds $8 every week. Let w be the number of weeks. After how many weeks will she have $89?',
       sample: ['8 + 25w = 89', '25w = 81', 'w = 81/25'],
       solution: ['25 + 8w = 89', '8w = 64', 'w = 8'],
-      skills: ['lin-create-equation', 'lin-two-step'] },
+      skills: ['lin-create-equation'] },
     { id: 'word-2', topic: 'word', title: 'Draining a tank', target: '600 − 15m = 150',
       story: 'A tank holds 600 gallons of water. It drains 15 gallons each minute. Let m be the number of minutes. After how many minutes will 150 gallons be left?',
       sample: ['600 + 15m = 150', '15m = −450', 'm = −30'],
       solution: ['600 − 15m = 150', '−15m = −450', 'm = 30'],
-      skills: ['lin-create-equation', 'lin-two-step'] },
+      skills: ['lin-create-equation'] },
     { id: 'word-3', topic: 'word', title: 'Bake sale goal', target: '120 + 2c ≥ 300',
       story: 'A club already has $120. It sells cookies for $2 each. It needs at least $300 in all. Let c be the number of cookies. How many cookies must it sell?',
       sample: ['120 + 2c ≤ 300', '2c ≤ 180', 'c ≤ 90'],
@@ -2334,12 +2334,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       story: 'A lab starts with 100 bacteria. The number doubles every hour. Let h be the number of hours. After how many hours will there be 3,200 bacteria?',
       sample: ['100 + 2h = 3200', '2h = 3100', 'h = 1550'],
       solution: ['100(2)^h = 3200', '2^h = 32', 'h = 5'],
-      skills: ['exp-write-context', 'exp-solve-table-graph', 'found-powers'] },
+      skills: ['exp-write-context', 'exp-solve-table-graph'] },
     { id: 'word-6', topic: 'word', title: 'Town growth', target: '2000(1.1)^t = 2420',
       story: 'A town has 2,000 people. Its population grows by 10% each year. Let t be the number of years. After how many years will it have 2,420 people?',
       sample: ['2000(0.1)^t = 2420'],
       solution: ['2000(1.1)^t = 2420', '1.1^t = 1.21', 't = 2'],
-      skills: ['exp-write-context', 'exp-solve-table-graph', 'found-powers'] },
+      skills: ['exp-write-context', 'exp-solve-table-graph'] },
     { id: 'word-7', topic: 'word', title: 'Two gyms', target: '40 + 10m = 15m',
       story: 'Gym A costs $40 to join plus $10 a month. Gym B costs $15 a month and nothing to join. Let m be the number of months. After how many months do the two gyms cost the same?',
       sample: ['40m + 10 = 15m', '10 = −25m', 'm = −2/5'],

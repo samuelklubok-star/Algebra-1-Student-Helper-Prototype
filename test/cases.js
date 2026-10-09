@@ -83,6 +83,8 @@ module.exports = {
     { id: 'Q10', group: 'quadratic', note: 'roots written with a comma', problem: 'Solve x^2 + 3x - 10 = 0', lines: ['(x + 5)(x - 2) = 0', 'x = -5, 2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'Q11', group: 'quadratic', note: 'zero product with the signs flipped', problem: 'Solve (x - 3)(x + 4) = 0', lines: ['x = -3 or x = 4'], expect: { firstWrong: 0, state: 'wrong', tags: ['sign'] } },
     { id: 'Q12', group: 'quadratic', note: 'typed x²', problem: 'Solve x² - 5x + 6 = 0', lines: ['(x - 2)(x - 3) = 0', 'x = 2 or x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'Q13', group: 'quadratic', note: '± with a fraction is finished (x = ±3/2)', problem: 'Solve 4x^2 = 9', lines: ['x^2 = 9/4', 'x = ±3/2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'Q14', group: 'quadratic', note: '± with an unreduced fraction keeps going (x = ±6/4)', problem: 'Solve 4x^2 = 9', lines: ['x^2 = 9/4', 'x = ±6/4'], expect: { firstWrong: -1, state: 'incomplete' } },
 
     // ---------------------------------------------------------------- reading the problem and lines
     { id: 'P01', group: 'parsing', note: '"Solve for x:" prefix', problem: 'Solve for x: 2x + 3 = 7', lines: ['2x = 4', 'x = 2'], expect: { firstWrong: -1, state: 'complete' } },

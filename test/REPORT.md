@@ -3,14 +3,14 @@
 Engine version 0.5.1, run 2026-10-09.
 
 ```
-Step cases: 137
-  First wrong step found in the right place: 137/137 (100%)
-  Finished / unfinished state correct: 137/137 (100%)
+Step cases: 139
+  First wrong step found in the right place: 139/139 (100%)
+  Finished / unfinished state correct: 139/139 (100%)
   Mistake type detected (where specified): 43/43 (100%)
-  Cases fully passing: 137/137 (100%)
+  Cases fully passing: 139/139 (100%)
 Answer-leak guard: 41/41
 Example verifier: 9/9
-Problem bank: 37/37 problems valid; samples with a detected mistake type: 36/37; planted mistake listed by a tagged skill: 37/37
+Problem bank: 37/37 problems valid; samples with a detected mistake type: 36/37; planted mistake listed by its skills: 37/37
 ```
 
 Real student work: how often the engine agrees with a teacher's marking is in [real/REPORT.md](real/REPORT.md).
@@ -89,6 +89,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q10 | quadratic | roots written with a comma | none | none (complete) |  | pass |
 | Q11 | quadratic | zero product with the signs flipped | line 1 | line 1 (wrong) | sign | pass |
 | Q12 | quadratic | typed x² | none | none (complete) |  | pass |
+| Q13 | quadratic | ± with a fraction is finished (x = ±3/2) | none | none (complete) |  | pass |
+| Q14 | quadratic | ± with an unreduced fraction keeps going (x = ±6/4) | none | none (incomplete) |  | pass |
 | P01 | parsing | "Solve for x:" prefix | none | none (complete) |  | pass |
 | P02 | parsing | "Simplify:" prefix | none | none (complete) |  | pass |
 | P03 | parsing | "for x" at the end | none | none (complete) |  | pass |
@@ -226,7 +228,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | lin-3 | Solve −3(x − 4) + 2x = 10 | lin-distribute | line 1 | distribute-negative | yes | pass |
 | lin-4 | Solve (2/3)x − 4 = 6 | lin-fractions-decimals | line 1 | fraction-clearing | yes | pass |
 | lin-5 | Solve 4(x − 1) − 2(x + 3) = 0 | lin-distribute | line 1 | distribute-negative | yes | pass |
-| lin-6 | Solve 0.5(6x + 8) = 2x + 9 | lin-fractions-decimals, lin-distribute, lin-vars-both-sides | line 1 | distribute-partial | yes | pass |
+| lin-6 | Solve 0.5(6x + 8) = 2x + 9 | lin-fractions-decimals, lin-vars-both-sides | line 1 | distribute-partial | yes | pass |
 | ineq-1 | Solve 3x − 5 > 10 | lin-ineq-two-step | line 2 | inequality-endpoint | yes | pass |
 | ineq-2 | Solve −2x + 7 ≤ 15 | lin-ineq-flip | line 2 | inequality-flip | yes | pass |
 | ineq-3 | Solve 4 − 3x < 2x − 11 | lin-ineq-flip, lin-vars-both-sides | line 2 | inequality-flip | yes | pass |
@@ -241,20 +243,20 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | quad-1 | Solve x² + 3x − 10 = 0 | quad-factor-solve | line 1 | factoring | yes | pass |
 | quad-2 | Solve x² − 9x + 20 = 0 | quad-factor-solve | line 2 | zero-product | yes | pass |
 | quad-3 | Solve x² − 49 = 0 | quad-sqrt-solve | line 2 | forgot-plus-minus | yes | pass |
-| quad-4 | Solve 2x² + 5x − 3 = 0 | quad-factor-a-not-1, quad-zero-product | line 3 | inverse-operation | yes | pass |
+| quad-4 | Solve 2x² + 5x − 3 = 0 | quad-factor-a-not-1 | line 3 | inverse-operation | yes | pass |
 | quad-5 | Solve x² = 6x | quad-factor-rearrange | line 1 | lost-solution | yes | pass |
 | quad-6 | Solve x² + 3x − 5 = 0 | quad-formula-irrational | line 1 | negative-square | yes | pass |
 | quad-7 | Solve x² − 4x − 4 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
 | quad-8 | Solve x² + 4x − 3 = 0 by completing the square | quad-complete-square | line 2 | complete-square-unbalanced | yes | pass |
 | sys-1 | Solve the system: y = 2x + 1 and x + y = 7 | sys-substitution | line 1 | substituted-same-equation | yes | pass |
-| sys-2 | Solve the system: 2x + 3y = 12 and 4x − 3y = 6 | sys-elimination, lin-two-step | line 5 | move-term-sign | yes | pass |
-| sys-3 | Solve the system: 3x + 2y = 16 and 4y − 3x = 14 | sys-elimination, lin-two-step | line 1 | elimination-alignment | yes | pass |
-| sys-4 | Solve the system: y = 3x − 2 and 6x − 2y = 8 | sys-number-of-solutions, sys-substitution | line 4 | special-case-mixup | yes | pass |
-| word-1 | Saving each week (story; equation 25 + 8w = 89) | lin-create-equation, lin-two-step | line 1 | rate-start-swap | yes | pass |
-| word-2 | Draining a tank (story; equation 600 − 15m = 150) | lin-create-equation, lin-two-step | line 1 | setup-wrong-operation | yes | pass |
+| sys-2 | Solve the system: 2x + 3y = 12 and 4x − 3y = 6 | sys-elimination | line 5 | move-term-sign | yes | pass |
+| sys-3 | Solve the system: 3x + 2y = 16 and 4y − 3x = 14 | sys-elimination | line 1 | elimination-alignment | yes | pass |
+| sys-4 | Solve the system: y = 3x − 2 and 6x − 2y = 8 | sys-number-of-solutions | line 4 | special-case-mixup | yes | pass |
+| word-1 | Saving each week (story; equation 25 + 8w = 89) | lin-create-equation | line 1 | rate-start-swap | yes | pass |
+| word-2 | Draining a tank (story; equation 600 − 15m = 150) | lin-create-equation | line 1 | setup-wrong-operation | yes | pass |
 | word-3 | Bake sale goal (story; equation 120 + 2c ≥ 300) | lin-ineq-create, lin-ineq-two-step | line 1 | inequality-words | yes | pass |
 | word-4 | Phone data (story; equation 20 + 5g ≤ 50) | lin-ineq-create, lin-ineq-two-step | line 1 | rate-start-swap | yes | pass |
-| word-5 | Growing bacteria (story; equation 100(2)^h = 3200) | exp-write-context, exp-solve-table-graph, found-powers | line 1 | add-vs-multiply | yes | pass |
-| word-6 | Town growth (story; equation 2000(1.1)^t = 2420) | exp-write-context, exp-solve-table-graph, found-powers | line 1 | growth-factor-rate | yes | pass |
+| word-5 | Growing bacteria (story; equation 100(2)^h = 3200) | exp-write-context, exp-solve-table-graph | line 1 | add-vs-multiply | yes | pass |
+| word-6 | Town growth (story; equation 2000(1.1)^t = 2420) | exp-write-context, exp-solve-table-graph | line 1 | growth-factor-rate | yes | pass |
 | word-7 | Two gyms (story; equation 40 + 10m = 15m) | lin-create-equation, lin-vars-both-sides | line 1 | rate-start-swap | yes | pass |
 | word-8 | Rectangle garden (story; equation 2w + 2(2w + 3) = 54) | lin-create-equation, lin-distribute | line 2 | distribute-partial | yes | pass |

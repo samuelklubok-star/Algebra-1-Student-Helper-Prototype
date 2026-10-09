@@ -61,19 +61,30 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
-- `data/skills.json` – skill map; every problem, explanation and mastery estimate is
-  tagged with its skill ids. `node scripts/check-skills.js` validates it (in `npm test`);
-  `node scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` and
-  `docs/skill-map-engine-notes.md` (from `data/skill-engine-notes.json`).
+- `data/skills.json` – skill map (140 skills, NY standards, prerequisites, common
+  mistakes, how well the engine checks each one). Every practice problem in
+  `src/problems.js` is tagged with its skill ids, and the teacher view shows them.
+  Explanations and mastery estimates must carry skill ids when they are built (not
+  yet). `data/skill-engine-notes.json` holds what the engine does with each skill.
+- `scripts/check-skills.js` validates the map and the problem tags (in `npm test`);
+  `scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` (teacher review)
+  and `docs/skill-map-engine-notes.md`. Run it after editing either data file:
+  `npm test` fails while those docs are out of date.
 - `.github/` – Copilot instructions, Copilot setup steps, CI.
 
 ## Conventions
 
 - Every engine change needs a new case in `test/cases.js` that fails before the
   change and passes after. All existing cases keep passing.
-- New practice problem: add to `src/problems.js` with `sample` and `solution`.
+- New practice problem: add to `src/problems.js` with `sample`, `solution` and
+  `skills`: 1 to 4 ids from `data/skills.json`, main skill first (not "not-yet"),
+  then only skills the solution uses that aren't already prerequisites of the main
+  skill. The planted mistake must be a `commonMistakes` id of those skills or the
+  skills under them.
 - New mistake type: catalog entry + `tagToMistake` mapping in `src/problems.js`,
-  and where possible a detector in `mistakeRules()` in `src/engine.js`.
+  and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
+  to the `commonMistakes` of the skills it belongs to, and drop any matching
+  `proposedMistakes` entry.
 - `src/engine.js` and `src/problems.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.

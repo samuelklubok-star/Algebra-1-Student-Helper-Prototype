@@ -379,7 +379,8 @@
       "combine-unlike",
       "sign-slip",
       "arithmetic",
-      "exponent-rules"
+      "exponent-rules",
+      "changed-type"
     ],
     "proposedMistakes": [
       {
@@ -813,7 +814,8 @@
       "sign-slip",
       "combine-unlike",
       "arithmetic",
-      "exponent-rules"
+      "exponent-rules",
+      "changed-type"
     ],
     "proposedMistakes": [
       {
@@ -933,7 +935,8 @@
       "distribute-partial",
       "distribute-negative",
       "sign-slip",
-      "exponent-rules"
+      "exponent-rules",
+      "changed-type"
     ],
     "proposedMistakes": [
       {
@@ -964,7 +967,8 @@
       "combine-unlike",
       "arithmetic",
       "square-binomial",
-      "distribute-negative"
+      "distribute-negative",
+      "changed-type"
     ],
     "proposedMistakes": [
       {
@@ -1039,8 +1043,7 @@
     "studentDescription": "Find the biggest number and power of x that go into every term, and pull it out front, like in 12x³ − 8x². Multiply back to check.",
     "prerequisites": [
       "expr-divide-monomials",
-      "expr-mono-times-poly",
-      "found-gcf"
+      "expr-mono-times-poly"
     ],
     "commonMistakes": [
       "factoring",
@@ -1070,7 +1073,7 @@
     "codeCheck": false,
     "studentDescription": "Find two numbers that multiply to the last number and add to the middle number. Use them to write it as two parentheses, like x² + 5x + 6 = (x + 2)(x + 3).",
     "prerequisites": [
-      "expr-binomial-product"
+      "expr-square-binomial"
     ],
     "commonMistakes": [
       "factoring",
@@ -1091,7 +1094,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Includes perfect square trinomials like x² + 6x + 9 = (x + 3)², merged in from a separate drafted skill because NY treats them as a = 1 trinomials (AI-A.SSE.2 note); split them out if students need the pattern on its own before completing the square. Cases with a ≠ 1, like 4x² − 12x + 9, are beyond Algebra I. If perfect square trinomials stay in this skill, expr-square-binomial could be a direct prerequisite."
+    "reviewNotes": "Includes perfect square trinomials like x² + 6x + 9 = (x + 3)², merged in from a separate drafted skill because NY treats them as a = 1 trinomials (AI-A.SSE.2 note); split them out if students need the pattern on its own before completing the square. Cases with a ≠ 1, like 4x² − 12x + 9, are beyond Algebra I."
   },
   {
     "id": "expr-factor-dos",
@@ -1371,7 +1374,7 @@
         "label": "Wrote x = 0 when the x terms canceled"
       }
     ],
-    "engineSupport": "checkable",
+    "engineSupport": "partial",
     "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Teacher: decide whether a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; that form matches the NY-8.EE.7a wording (a = a or a = b). Default: A last line like 0 = 0 or 2 = 5 counts as a finished answer, as NY-8.EE.7a describes. Students may also write \"no solution\" or \"infinitely many solutions\", and that is checked too."
   },
   {
@@ -1476,7 +1479,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Multi-step inequalities like 2(x + 1) ≥ 5x − 7 should also carry lin-distribute and lin-vars-both-sides."
+    "reviewNotes": ""
   },
   {
     "id": "lin-ineq-create",
@@ -1721,10 +1724,11 @@
       "NY-8.EE.8a"
     ],
     "codeCheck": false,
-    "studentDescription": "Tell if two lines cross once, never cross, or are the same line.",
+    "studentDescription": "Tell if two lines cross once, never cross, or are the same line. While you solve, if the letters drop out, a false line like 4 = 8 means no solution and a true one like 4 = 4 means infinitely many.",
     "prerequisites": [
       "sys-graph-solve",
-      "lin-special-cases"
+      "lin-special-cases",
+      "sys-substitution"
     ],
     "commonMistakes": [
       "special-case-mixup"
@@ -2015,7 +2019,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "NY allows inequalities, set-builder notation, interval notation, or words. Pick which forms the app should accept."
+    "reviewNotes": "NY allows inequalities, set-builder notation, interval notation, or words. Pick which forms the app should accept. Default: Accept an inequality like −2 ≤ x ≤ 5 or the same answer in words. Interval and set-builder notation also count as correct when a student uses them, but the app teaches only inequalities and words."
   },
   {
     "id": "func-domain-context",
@@ -2308,7 +2312,7 @@
       "AI-F.BF.3a"
     ],
     "codeCheck": false,
-    "studentDescription": "f(x + k) slides a graph left or right. f(x + 2) moves it left 2, not right.",
+    "studentDescription": "f(x + k) slides a graph left or right. f(x + 2) moves it left 2, not right. You may also find k by comparing two graphs.",
     "prerequisites": [
       "func-transform-vertical"
     ],
@@ -2335,7 +2339,7 @@
       "AI-F.BF.3a"
     ],
     "codeCheck": false,
-    "studentDescription": "Multiplying a function by a number stretches or squashes its graph. A negative number, like in −f(x), also flips it over the x-axis.",
+    "studentDescription": "Multiplying a function by a number stretches or squashes its graph. A negative number, like in −f(x), also flips it over the x-axis. You may also find k by comparing two graphs.",
     "prerequisites": [
       "func-transform-vertical"
     ],
@@ -3362,8 +3366,7 @@
     "studentDescription": "Add the same number to both sides to make a perfect square, like turning x² + 6x = 7 into (x + 3)² = 16. Then take square roots.",
     "prerequisites": [
       "quad-sqrt-binomial",
-      "expr-factor-trinomial",
-      "expr-square-binomial"
+      "expr-factor-trinomial"
     ],
     "commonMistakes": [
       "lost-solution",
@@ -3428,8 +3431,7 @@
     "studentDescription": "Use the formula, then simplify the square root, like x = 3 ± √5. If the problem asks, round each answer to the nearest hundredth.",
     "prerequisites": [
       "quad-formula-rational",
-      "num-accuracy",
-      "num-simplify-sqrt"
+      "num-accuracy"
     ],
     "commonMistakes": [
       "divide-one-term",
