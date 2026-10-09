@@ -1,16 +1,16 @@
 # Math checker test report
 
-Engine version 0.5.1, run 2026-10-09.
+Engine version 0.6.0, run 2026-10-09.
 
 ```
-Step cases: 139
-  First wrong step found in the right place: 139/139 (100%)
-  Finished / unfinished state correct: 139/139 (100%)
-  Mistake type detected (where specified): 43/43 (100%)
-  Cases fully passing: 139/139 (100%)
-Answer-leak guard: 41/41
+Step cases: 144
+  First wrong step found in the right place: 144/144 (100%)
+  Finished / unfinished state correct: 144/144 (100%)
+  Mistake type detected (where specified): 44/44 (100%)
+  Cases fully passing: 144/144 (100%)
+Answer-leak guard: 47/47
 Example verifier: 9/9
-Problem bank: 37/37 problems valid; samples with a detected mistake type: 36/37; planted mistake listed by its skills: 37/37
+Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
 
 Real student work: how often the engine agrees with a teacher's marking is in [real/REPORT.md](real/REPORT.md).
@@ -47,6 +47,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L26 | linear | one side worked separately | none | none (complete) |  | pass |
 | L27 | linear | moved 2x without changing its sign | line 1 | line 1 (wrong) | move-term-sign | pass |
 | L28 | linear | last line is just the number | none | none (complete) |  | pass |
+| L29 | linear | no-solution equation, unfinished: says keep going, not "until x is by itself" | none | none (incomplete) |  | pass |
+| L30 | linear | ordinary equation, unfinished: still says keep going until x is by itself | none | none (incomplete) |  | pass |
 | I01 | inequality | basic | none | none (complete) |  | pass |
 | I02 | inequality | changed > to >= | line 2 | line 2 (wrong) | endpoint | pass |
 | I03 | inequality | divided by a negative and flipped | none | none (complete) |  | pass |
@@ -77,6 +79,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | E16 | expression | factor signs switched | line 1 | line 1 (wrong) | sign | pass |
 | E17 | expression | negative in front of a group | none | none (complete) |  | pass |
 | E18 | expression | negative distributed with the wrong sign | line 1 | line 1 (wrong) | distribute-negative | pass |
+| E19 | expression | dividing monomials: the lone x treated as having no exponent | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| E20 | expression | dividing monomials, right answer | none | none (complete) |  | pass |
+| E21 | expression | a typed superscript 5 (x⁵) is read as a power | none | none (complete) |  | pass |
 | Q01 | quadratic | factor and zero product | none | none (complete) |  | pass |
 | Q02 | quadratic | factor signs switched | line 1 | line 1 (wrong) | factoring, sign | pass |
 | Q03 | quadratic | two positive roots | none | none (complete) |  | pass |
@@ -204,6 +209,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G39 | x puede ser cualquier número. | yes | yes | pass |
 | G40 | What happens to the x terms when you subtract 2x from both sides? | no | no | pass |
 | G41 | Does every term inside the parentheses get multiplied? | no | no | pass |
+| G42 | The answer is 4x³. | yes | yes | pass |
+| G43 | La respuesta es 4x^3. | yes | yes | pass |
+| G44 | So x = ±7. | yes | yes | pass |
+| G45 | The answer is ±3/2. | yes | yes | pass |
+| G46 | x es ±1.5 | yes | yes | pass |
+| G47 | Why does a square root give a ± answer here? | no | no | pass |
 
 ## AI example verifier
 
@@ -229,6 +240,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | lin-4 | Solve (2/3)x − 4 = 6 | lin-fractions-decimals | line 1 | fraction-clearing | yes | pass |
 | lin-5 | Solve 4(x − 1) − 2(x + 3) = 0 | lin-distribute | line 1 | distribute-negative | yes | pass |
 | lin-6 | Solve 0.5(6x + 8) = 2x + 9 | lin-fractions-decimals, lin-vars-both-sides | line 1 | distribute-partial | yes | pass |
+| lin-7 | Solve x/6 = −2 | found-one-step-equation | line 1 | inverse-operation | yes | pass |
+| lin-8 | Solve 5x + 8 = 43 | lin-two-step | line 1 | move-term-sign | yes | pass |
+| lin-9 | Solve 3x + 8 − 5x = 2 | lin-combine-first | line 1 | sign-slip | yes | pass |
+| lin-10 | Solve 4(x + 3) − x = 3x + 3 | lin-special-cases | line 4 | extra-solution | yes | pass |
 | ineq-1 | Solve 3x − 5 > 10 | lin-ineq-two-step | line 2 | inequality-endpoint | yes | pass |
 | ineq-2 | Solve −2x + 7 ≤ 15 | lin-ineq-flip | line 2 | inequality-flip | yes | pass |
 | ineq-3 | Solve 4 − 3x < 2x − 11 | lin-ineq-flip, lin-vars-both-sides | line 2 | inequality-flip | yes | pass |
@@ -240,6 +255,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | expr-4 | Simplify (2x − 1)(x + 4) | expr-binomial-product | line 1 | sign-slip | yes | pass |
 | expr-5 | Simplify 4x² − 3x + 2 − (x² − 5x + 6) | expr-add-sub-poly | line 1 | distribute-negative | yes | pass |
 | expr-6 | Factor x² − x − 12 | expr-factor-trinomial | line 1 | factoring | yes | pass |
+| expr-7 | Simplify 5x − 3(x − 2) | found-distribute-negative, found-combine-like-terms | line 1 | distribute-negative | yes | pass |
+| expr-8 | Simplify (4x³)(−2x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
+| expr-9 | Simplify (−3x)³ | expr-power-monomial | line 2 | sign-slip | yes | pass |
+| expr-10 | Simplify (20x⁴) ÷ (5x) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| expr-11 | Simplify (x + 4)(x² − 2x + 3) | expr-poly-product | line 2 | distribute-partial | yes | pass |
+| expr-12 | Factor 9x² − 25 | expr-factor-dos | line 2 | factoring | yes | pass |
 | quad-1 | Solve x² + 3x − 10 = 0 | quad-factor-solve | line 1 | factoring | yes | pass |
 | quad-2 | Solve x² − 9x + 20 = 0 | quad-factor-solve | line 2 | zero-product | yes | pass |
 | quad-3 | Solve x² − 49 = 0 | quad-sqrt-solve | line 2 | forgot-plus-minus | yes | pass |
@@ -248,6 +269,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | quad-6 | Solve x² + 3x − 5 = 0 | quad-formula-irrational | line 1 | negative-square | yes | pass |
 | quad-7 | Solve x² − 4x − 4 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
 | quad-8 | Solve x² + 4x − 3 = 0 by completing the square | quad-complete-square | line 2 | complete-square-unbalanced | yes | pass |
+| quad-9 | Solve (x − 6)(x + 2) = 0 | quad-zero-product | line 1 | zero-product | yes | pass |
+| quad-10 | Solve 3x² − 6x − 24 = 0 | quad-factor-gcf | line 3 | extra-solution | yes | pass |
+| quad-11 | Solve (x + 4)² = 25 | quad-sqrt-binomial | line 1 | forgot-plus-minus | yes | pass |
+| quad-12 | Solve 2x² − 3x − 5 = 0 | quad-formula-rational, found-gcf | line 1 | neg-b-dropped | yes | pass |
 | sys-1 | Solve the system: y = 2x + 1 and x + y = 7 | sys-substitution | line 1 | substituted-same-equation | yes | pass |
 | sys-2 | Solve the system: 2x + 3y = 12 and 4x − 3y = 6 | sys-elimination | line 5 | move-term-sign | yes | pass |
 | sys-3 | Solve the system: 3x + 2y = 16 and 4y − 3x = 14 | sys-elimination | line 1 | elimination-alignment | yes | pass |

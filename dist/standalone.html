@@ -365,7 +365,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.5.1';
+  var VERSION = '0.6.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -445,7 +445,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     maxDeg = maxDeg == null ? 6 : maxDeg;
     var xs = [], ys = [];
     for (var k = 0; k <= maxDeg + 2; k++) {
-      var x = k - 3, y = fn(x);
+      var x = k < 3 ? k - 3 : k - 2, y = fn(x);   // skip x = 0, where 20x⁴/(5x) is 0/0
       if (!isFinite(y)) return null;
       xs.push(x); ys.push(y);
     }
@@ -584,7 +584,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       .replace(/[≤⩽]/g, '<=')
       .replace(/[≥⩾]/g, '>=')
       .replace(/≠/g, '!=')
-      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4')
+      .replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + (m.charAt(0) === '⁻' ? '-' : '') + m.replace('⁻', '').split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); }).join(''); })
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
@@ -1184,6 +1184,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
+    'fin-keep-going': 'Every step is correct so far. Keep going.',
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
     'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
@@ -1622,6 +1623,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       return constSidesSimple(last) ? { done: true } :
         withMsg({ done: false }, /sqrt/.test(last.normalized || last.text || '') ? 'fin-isolated-radical' : 'fin-isolated-simplify', { v: v });
     }
+    // When no x can be left by itself (no solution, or every number works), don't say "until x is by itself".
+    var ans = P.set || {};
+    if (ans.all || ans.none || ans.text === 'no solution' || ans.text === 'all real numbers') return withMsg({ done: false }, 'fin-keep-going');
     return withMsg({ done: false }, 'fin-isolate', { v: v });
   }
 
@@ -2075,9 +2079,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         for (var k = 0; k < forms.length; k++) {
           var e = escRe(forms[k]);
           var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)\\(?' + e + tail);
+          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)±?\\(?±?' + e + tail);
           var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?\\(?' + e + tail);
+          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\(?±?' + e + tail);
           if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
         }
       }
@@ -2213,6 +2217,22 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       sample: ['3x + 8 = 2x + 9', 'x + 8 = 9', 'x = 1'],
       solution: ['3x + 4 = 2x + 9', 'x + 4 = 9', 'x = 5'],
       skills: ['lin-fractions-decimals', 'lin-vars-both-sides'] },
+    { id: 'lin-7', topic: 'linear', text: 'Solve x/6 = −2',
+      sample: ['x = −2 ÷ 6', 'x = −1/3'],
+      solution: ['x = −2 × 6', 'x = −12'],
+      skills: ['found-one-step-equation'] },
+    { id: 'lin-8', topic: 'linear', text: 'Solve 5x + 8 = 43',
+      sample: ['5x = 51', 'x = 51/5'],
+      solution: ['5x = 35', 'x = 7'],
+      skills: ['lin-two-step'] },
+    { id: 'lin-9', topic: 'linear', text: 'Solve 3x + 8 − 5x = 2',
+      sample: ['2x + 8 = 2', '2x = −6', 'x = −3'],
+      solution: ['−2x + 8 = 2', '−2x = −6', 'x = 3'],
+      skills: ['lin-combine-first'] },
+    { id: 'lin-10', topic: 'linear', text: 'Solve 4(x + 3) − x = 3x + 3',
+      sample: ['4x + 12 − x = 3x + 3', '3x + 12 = 3x + 3', '12 = 3', 'x = 0'],
+      solution: ['4x + 12 − x = 3x + 3', '3x + 12 = 3x + 3', '12 = 3', 'no solution'],
+      skills: ['lin-special-cases'] },
 
     // ---------------------------------------------------------------- inequalities
     { id: 'ineq-1', topic: 'inequality', text: 'Solve 3x − 5 > 10',
@@ -2261,6 +2281,30 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       sample: ['(x − 3)(x + 4)'],
       solution: ['(x − 4)(x + 3)'],
       skills: ['expr-factor-trinomial'] },
+    { id: 'expr-7', topic: 'expression', text: 'Simplify 5x − 3(x − 2)',
+      sample: ['5x − 3x − 6', '2x − 6'],
+      solution: ['5x − 3x + 6', '2x + 6'],
+      skills: ['found-distribute-negative', 'found-combine-like-terms'] },
+    { id: 'expr-8', topic: 'expression', text: 'Simplify (4x³)(−2x)',
+      sample: ['4 · (−2) · x³ · x', '−8x³'],
+      solution: ['4 · (−2) · x³ · x', '−8x⁴'],
+      skills: ['expr-mult-monomials'] },
+    { id: 'expr-9', topic: 'expression', text: 'Simplify (−3x)³',
+      sample: ['(−3)³ · x³', '27x³'],
+      solution: ['(−3)³ · x³', '−27x³'],
+      skills: ['expr-power-monomial'] },
+    { id: 'expr-10', topic: 'expression', text: 'Simplify (20x⁴) ÷ (5x)',
+      sample: ['(20 ÷ 5)x⁴', '4x⁴'],
+      solution: ['(20 ÷ 5)x^(4 − 1)', '4x³'],
+      skills: ['expr-divide-monomials'] },
+    { id: 'expr-11', topic: 'expression', text: 'Simplify (x + 4)(x² − 2x + 3)',
+      sample: ['x(x² − 2x + 3) + 4(x² − 2x + 3)', 'x³ − 2x² + 3x + 4x² − 2x + 3', 'x³ + 2x² + x + 3'],
+      solution: ['x(x² − 2x + 3) + 4(x² − 2x + 3)', 'x³ − 2x² + 3x + 4x² − 8x + 12', 'x³ + 2x² − 5x + 12'],
+      skills: ['expr-poly-product'] },
+    { id: 'expr-12', topic: 'expression', text: 'Factor 9x² − 25',
+      sample: ['(3x)² − 5²', '(3x − 5)(3x − 5)', '(3x − 5)²'],
+      solution: ['(3x)² − 5²', '(3x + 5)(3x − 5)'],
+      skills: ['expr-factor-dos'] },
 
     // ---------------------------------------------------------------- quadratics
     { id: 'quad-1', topic: 'quadratic', text: 'Solve x² + 3x − 10 = 0',
@@ -2295,6 +2339,22 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       sample: ['x² + 4x = 3', 'x² + 4x + 4 = 3', '(x + 2)² = 3', 'x + 2 = ±√3', 'x = −2 ± √3'],
       solution: ['x² + 4x = 3', 'x² + 4x + 4 = 7', '(x + 2)² = 7', 'x + 2 = ±√7', 'x = −2 ± √7'],
       skills: ['quad-complete-square'] },
+    { id: 'quad-9', topic: 'quadratic', text: 'Solve (x − 6)(x + 2) = 0',
+      sample: ['x = −6 or x = 2'],
+      solution: ['x − 6 = 0 or x + 2 = 0', 'x = 6 or x = −2'],
+      skills: ['quad-zero-product'] },
+    { id: 'quad-10', topic: 'quadratic', text: 'Solve 3x² − 6x − 24 = 0',
+      sample: ['3(x² − 2x − 8) = 0', '3(x − 4)(x + 2) = 0', 'x = 3 or x = 4 or x = −2'],
+      solution: ['3(x² − 2x − 8) = 0', '3(x − 4)(x + 2) = 0', 'x − 4 = 0 or x + 2 = 0', 'x = 4 or x = −2'],
+      skills: ['quad-factor-gcf'] },
+    { id: 'quad-11', topic: 'quadratic', text: 'Solve (x + 4)² = 25',
+      sample: ['x + 4 = 5', 'x = 5 − 4', 'x = 1'],
+      solution: ['x + 4 = ±5', 'x = −4 ± 5', 'x = 1 or x = −9'],
+      skills: ['quad-sqrt-binomial'] },
+    { id: 'quad-12', topic: 'quadratic', text: 'Solve 2x² − 3x − 5 = 0',
+      sample: ['x = (−3 ± √((−3)² − 4(2)(−5)))/(2(2))', 'x = (−3 ± √49)/4', 'x = (−3 ± 7)/4', 'x = 1 or x = −5/2'],
+      solution: ['x = (3 ± √((−3)² − 4(2)(−5)))/(2(2))', 'x = (3 ± √49)/4', 'x = (3 ± 7)/4', 'x = 10/4 or x = −4/4', 'x = 5/2 or x = −1'],
+      skills: ['quad-formula-rational', 'found-gcf'] },
 
     // ---------------------------------------------------------------- systems of two linear equations
     { id: 'sys-1', topic: 'system', text: 'Solve the system: y = 2x + 1 and x + y = 7',
@@ -2408,8 +2468,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       question: 'Does every value you found make the original problem true?',
       nudge: 'Plug each value from {n} into the original problem and see which ones work.' },
     { id: 'exponent-rules', label: 'Exponent rule error',
-      question: 'What does x² · x³ mean if you write out every x?',
-      nudge: 'In {n}, count how many x’s are multiplied in total.' },
+      question: 'If you write out every x, like x · x · x, how many x’s do you end up with?',
+      nudge: 'In {n}, write out the x’s. When you multiply, count them all; when you divide, cross out the ones that cancel.' },
     { id: 'fraction-clearing', label: 'Didn’t multiply every term when clearing a fraction',
       question: 'When you multiply both sides to clear a fraction, does every term get multiplied?',
       nudge: 'In {n}, check that each term on both sides was multiplied by the same number.' },
@@ -2584,6 +2644,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'story-verb': 'Story', 'type-own': 'Type your own problem above.',
     'sample-a': 'Sample work.', 'sample-b': ' It has a mistake on purpose so you can see how the checker works. Press Clear to start your own.',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply',
+    'method-complete-square': 'by completing the square',
     'sr-ok': 'Correct step', 'sr-side': 'Side calculation, not counted as a step', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
     'placeholder-first': 'Your first step, like 2x + 6 = 14', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
@@ -2674,6 +2735,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'story-verb': 'Historia', 'type-own': 'Escribe tu propio problema arriba.',
     'sample-a': 'Ejemplo.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar para empezar el tuyo.',
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica',
+    'method-complete-square': 'completando el cuadrado',
     'sr-ok': 'Paso correcto', 'sr-side': 'Cálculo aparte, no cuenta como paso', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía no revisado',
     'placeholder-first': 'Tu primer paso, como 2x + 6 = 14', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
@@ -2745,7 +2807,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       'zero-product': ['Resolvió los factores con el signo equivocado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
       'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
       'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
-      'exponent-rules': ['Error con las reglas de los exponentes', '¿Qué significa x² · x³ si escribes cada x?', 'En {n}, cuenta cuántas x se multiplican en total.'],
+      'exponent-rules': ['Error con las reglas de los exponentes', 'Si escribes cada x, como x · x · x, ¿cuántas x te quedan?', 'En {n}, escribe todas las x. Al multiplicar, cuéntalas todas; al dividir, tacha las que se cancelan.'],
       'fraction-clearing': ['No multiplicó cada término al quitar una fracción', 'Cuando multiplicas los dos lados para quitar una fracción, ¿se multiplica cada término?', 'En {n}, revisa que cada término de los dos lados se multiplicara por el mismo número.'],
       'changed-symbol': ['Cambió el símbolo entre líneas', '¿Qué símbolo (=, <, ≤, >, ≥) debe seguir en cada línea?', 'Compara el símbolo de {n} con el de {p}.'],
       'changed-type': ['Convirtió una expresión en una ecuación', 'Simplificar mantiene el mismo valor de la expresión. ¿Esta línea debe tener un signo igual con algo nuevo al otro lado?', 'En {n}, escribe solo la expresión simplificada, o une expresiones iguales en cadena.'],
@@ -2807,6 +2869,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       'fin-isolated-simplify': '{v} quedó sola. Ahora simplifica el número del otro lado.',
       'fin-isolated-radical': '{v} quedó sola. Ahora simplifica el número del otro lado: saca de la raíz cualquier cuadrado perfecto y reduce la fracción si puedes.',
       'fin-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola.',
+      'fin-keep-going': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
       'need-equation': 'Primero escribe una ecuación que coincida con la historia, usando la letra {v}. Luego resuélvela.',
       'sys-special-what': 'Todos los pasos están bien. ¿Qué te dice esa última línea sobre las soluciones?',
       'sys-found-one': 'Encontraste {got}. Ahora úsala para encontrar {other}.',
@@ -2936,9 +2999,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var m = /^\s*(solve|simplify|factor|expand|multiply)\b(?:\s+for\s+[a-z]\s*:)?\s*:?\s*/i.exec(text || '');
     var span = h('span');
     if (m) {
+      var rest = text.slice(m[0].length);
+      var method = /\s+by completing the square\s*$/i.exec(rest);   // a named method, shown in the page's language
       span.appendChild(h('span', { class: 'verb', text: t('verb-' + m[1].toLowerCase()) }));
       span.appendChild(document.createTextNode(' '));
-      span.appendChild(mathNodes(text.slice(m[0].length)));
+      span.appendChild(mathNodes(method ? rest.slice(0, method.index) : rest));
+      if (method) span.appendChild(h('span', { class: 'verb', text: ' ' + t('method-complete-square') }));
     } else span.appendChild(mathNodes(text));
     return span;
   }

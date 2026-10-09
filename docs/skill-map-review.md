@@ -173,7 +173,7 @@ What a skill includes or leaves out, merges and splits, and code choices worth a
 | Quadratics | Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | Use x = −b/(2a) to find the axis of symmetry. Then put that x into the function to get the y-value of the vertex. | Write a polynomial in standard form and name its parts; Evaluate a function at a given input from a rule, table, or graph; Multiply and divide fractions | AI-F.IF.8a | Common: Lost or changed a negative sign; Arithmetic slip; Used b instead of −b in the quadratic formula; Squared a negative without parentheses (−3² instead of (−3)²)<br>Checker: partial |  |
 | Quadratics | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> | Plot the vertex, the zeros, and the y-intercept, then draw a smooth U shape through them. Mark the axis of symmetry down the middle. | Find the axis of symmetry and the vertex from standard form; Connect zeros, factors, and x-intercepts of a quadratic function | AI-F.IF.7a | Common: Lost or changed a negative sign; Arithmetic slip<br>Planned: Mixed up whether the parabola opens up or down (minimum vs. maximum); Mixed up the x-intercept and the y-intercept<br>Checker: not-yet |  |
 
-## Practice problems and their skills (37)
+## Practice problems and their skills (51)
 
 Each practice problem is tagged with the skill it exists to practice (main skill), then any other skills its correct solution uses that aren't already prerequisites of the main skill. Check that the main skill is right and nothing important is missing.
 
@@ -185,6 +185,10 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Solve (2/3)x − 4 = 6<br><sub>`lin-4`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
 | Solve 4(x − 1) − 2(x + 3) = 0<br><sub>`lin-5`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
 | Solve 0.5(6x + 8) = 2x + 9<br><sub>`lin-6`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> |  |
+| Solve x/6 = −2<br><sub>`lin-7`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Solve 5x + 8 = 43<br><sub>`lin-8`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Solve 3x + 8 − 5x = 2<br><sub>`lin-9`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Solve 4(x + 3) − x = 3x + 3<br><sub>`lin-10`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
 | Solve 3x − 5 > 10<br><sub>`ineq-1`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
 | Solve −2x + 7 ≤ 15<br><sub>`ineq-2`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
 | Solve 4 − 3x < 2x − 11<br><sub>`ineq-3`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> |  |
@@ -196,6 +200,12 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify (2x − 1)(x + 4)<br><sub>`expr-4`</sub> | Multiply two binomials <sub>`expr-binomial-product`</sub> | — |  |
 | Simplify 4x² − 3x + 2 − (x² − 5x + 6)<br><sub>`expr-5`</sub> | Add and subtract polynomials <sub>`expr-add-sub-poly`</sub> | — |  |
 | Factor x² − x − 12<br><sub>`expr-6`</sub> | Factor a trinomial x² + bx + c <sub>`expr-factor-trinomial`</sub> | — |  |
+| Simplify 5x − 3(x − 2)<br><sub>`expr-7`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> |  |
+| Simplify (4x³)(−2x)<br><sub>`expr-8`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
+| Simplify (−3x)³<br><sub>`expr-9`</sub> | Raise a monomial to a power <sub>`expr-power-monomial`</sub> | — |  |
+| Simplify (20x⁴) ÷ (5x)<br><sub>`expr-10`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
+| Simplify (x + 4)(x² − 2x + 3)<br><sub>`expr-11`</sub> | Multiply a binomial by a trinomial <sub>`expr-poly-product`</sub> | — |  |
+| Factor 9x² − 25<br><sub>`expr-12`</sub> | Factor a difference of two squares <sub>`expr-factor-dos`</sub> | — |  |
 | Solve x² + 3x − 10 = 0<br><sub>`quad-1`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
 | Solve x² − 9x + 20 = 0<br><sub>`quad-2`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
 | Solve x² − 49 = 0<br><sub>`quad-3`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
@@ -204,6 +214,10 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Solve x² + 3x − 5 = 0<br><sub>`quad-6`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
 | Solve x² − 4x − 4 = 0<br><sub>`quad-7`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
 | Solve x² + 4x − 3 = 0 by completing the square<br><sub>`quad-8`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
+| Solve (x − 6)(x + 2) = 0<br><sub>`quad-9`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
+| Solve 3x² − 6x − 24 = 0<br><sub>`quad-10`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
+| Solve (x + 4)² = 25<br><sub>`quad-11`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
+| Solve 2x² − 3x − 5 = 0<br><sub>`quad-12`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> |  |
 | Solve the system: y = 2x + 1 and x + y = 7<br><sub>`sys-1`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
 | Solve the system: 2x + 3y = 12 and 4x − 3y = 6<br><sub>`sys-2`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
 | Solve the system: 3x + 2y = 16 and 4y − 3x = 14<br><sub>`sys-3`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
@@ -217,18 +231,6 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Two gyms (word problem)<br><sub>`word-7`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> |  |
 | Rectangle garden (word problem)<br><sub>`word-8`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> |  |
 
-### Skills the checker handles that have no practice problem yet (13)
+### Skills the checker handles that have no practice problem yet (0)
 
-- Foundations (grades 6-8): Distribute a negative number over a sum or difference (`found-distribute-negative`)
-- Foundations (grades 6-8): Solve a one-step linear equation (`found-one-step-equation`)
-- Expressions and polynomials: Multiply monomials using the product rule (`expr-mult-monomials`)
-- Expressions and polynomials: Raise a monomial to a power (`expr-power-monomial`)
-- Expressions and polynomials: Divide monomials and use the zero exponent (`expr-divide-monomials`)
-- Expressions and polynomials: Multiply a binomial by a trinomial (`expr-poly-product`)
-- Expressions and polynomials: Factor a difference of two squares (`expr-factor-dos`)
-- Linear equations and inequalities: Solve a two-step linear equation (`lin-two-step`)
-- Linear equations and inequalities: Solve a linear equation that needs like terms combined first (`lin-combine-first`)
-- Quadratics: Solve a factored quadratic equation using the zero product property (`quad-zero-product`)
-- Quadratics: Solve a quadratic by factoring out a common factor first (`quad-factor-gcf`)
-- Quadratics: Solve (x − p)² = q by taking square roots (`quad-sqrt-binomial`)
-- Quadratics: Identify a, b, and c and solve with the quadratic formula when the answers are rational (`quad-formula-rational`)
+None: every skill the checker can handle step by step has at least one practice problem.

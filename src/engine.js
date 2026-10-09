@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.5.1';
+  var VERSION = '0.6.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -94,7 +94,7 @@
     maxDeg = maxDeg == null ? 6 : maxDeg;
     var xs = [], ys = [];
     for (var k = 0; k <= maxDeg + 2; k++) {
-      var x = k - 3, y = fn(x);
+      var x = k < 3 ? k - 3 : k - 2, y = fn(x);   // skip x = 0, where 20x⁴/(5x) is 0/0
       if (!isFinite(y)) return null;
       xs.push(x); ys.push(y);
     }
@@ -233,7 +233,7 @@
       .replace(/[≤⩽]/g, '<=')
       .replace(/[≥⩾]/g, '>=')
       .replace(/≠/g, '!=')
-      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4')
+      .replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + (m.charAt(0) === '⁻' ? '-' : '') + m.replace('⁻', '').split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); }).join(''); })
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
@@ -833,6 +833,7 @@
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
+    'fin-keep-going': 'Every step is correct so far. Keep going.',
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
     'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
@@ -1271,6 +1272,9 @@
       return constSidesSimple(last) ? { done: true } :
         withMsg({ done: false }, /sqrt/.test(last.normalized || last.text || '') ? 'fin-isolated-radical' : 'fin-isolated-simplify', { v: v });
     }
+    // When no x can be left by itself (no solution, or every number works), don't say "until x is by itself".
+    var ans = P.set || {};
+    if (ans.all || ans.none || ans.text === 'no solution' || ans.text === 'all real numbers') return withMsg({ done: false }, 'fin-keep-going');
     return withMsg({ done: false }, 'fin-isolate', { v: v });
   }
 
@@ -1724,9 +1728,9 @@
         for (var k = 0; k < forms.length; k++) {
           var e = escRe(forms[k]);
           var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)\\(?' + e + tail);
+          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)±?\\(?±?' + e + tail);
           var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?\\(?' + e + tail);
+          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\(?±?' + e + tail);
           if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
         }
       }

@@ -15,7 +15,7 @@ for (const c of steps) {
   }
   const e = c.expect;
   const locOk = r.firstWrong === e.firstWrong && (e.firstUnreadable === undefined || r.firstUnreadable === e.firstUnreadable);
-  const stateOk = r.state === e.state;
+  const stateOk = r.state === e.state && (e.messageKey === undefined || r.messageKey === e.messageKey);
   let tagsOk = true, tags = [];
   if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
   if (e.tags) {
@@ -31,7 +31,7 @@ for (const c of steps) {
     c, r, pass, tags,
     why: pass ? '' : [
       !locOk ? `first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})` : '',
-      !stateOk ? `state ${r.state} (expected ${e.state})` : '',
+      !stateOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
       !tagsOk ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : ''
     ].filter(Boolean).join('; ')
   });
