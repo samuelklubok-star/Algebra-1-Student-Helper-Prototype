@@ -27,6 +27,7 @@ const cases = [
   { note: 'a planned mistake that is already in the catalog', skills: [Object.assign(skill('lin-a', 'linear-equations'), { proposedMistakes: [{ id: 'arithmetic', label: 'Slip' }] })], expect: 'already in the catalog' },
   { note: 'a note asking the teacher to choose, with no default', skills: [Object.assign(skill('lin-a', 'linear-equations'), { reviewNotes: 'Pick which forms to accept.' })], expect: 'no "Default:"' },
   { note: 'a redundant prerequisite', skills: [skill('found-a', 'foundations'), Object.assign(skill('lin-b', 'linear-equations', ['found-a']), { order: 1 }), Object.assign(skill('lin-c', 'linear-equations', ['lin-b', 'found-a']), { order: 2 })], expect: 'already needed by another prerequisite' },
+  { note: 'prerequisites written as a string, not a list', skills: [skill('found-a', 'foundations'), Object.assign(skill('lin-b', 'linear-equations'), { prerequisites: 'found-a' })], expect: 'wrong type' },
   { note: 'a core skill built on an enrichment skill', skills: [Object.assign(skill('lin-a', 'linear-equations'), { name: 'Extra [enrichment]' }), Object.assign(skill('lin-b', 'linear-equations', ['lin-a']), { order: 2 })], expect: 'enrichment skill' }
 ];
 // every order is 1 in the single-skill-per-unit helper, so give multi-skill cases distinct orders

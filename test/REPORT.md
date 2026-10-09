@@ -3,12 +3,12 @@
 Engine version 0.6.0, run 2026-10-09.
 
 ```
-Step cases: 144
-  First wrong step found in the right place: 144/144 (100%)
-  Finished / unfinished state correct: 144/144 (100%)
+Step cases: 148
+  First wrong step found in the right place: 148/148 (100%)
+  Finished / unfinished state correct: 148/148 (100%)
   Mistake type detected (where specified): 44/44 (100%)
-  Cases fully passing: 144/144 (100%)
-Answer-leak guard: 47/47
+  Cases fully passing: 148/148 (100%)
+Answer-leak guard: 56/56
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
@@ -82,6 +82,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | E19 | expression | dividing monomials: the lone x treated as having no exponent | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
 | E20 | expression | dividing monomials, right answer | none | none (complete) |  | pass |
 | E21 | expression | a typed superscript 5 (x⁵) is read as a power | none | none (complete) |  | pass |
+| E22 | expression | a superscript with a minus inside (x⁴⁻¹) is one exponent, 4 − 1 | none | none (complete) |  | pass |
+| E23 | expression | a superscript with a plus inside (x²⁺³) is one exponent, 2 + 3 | none | none (complete) |  | pass |
 | Q01 | quadratic | factor and zero product | none | none (complete) |  | pass |
 | Q02 | quadratic | factor signs switched | line 1 | line 1 (wrong) | factoring, sign | pass |
 | Q03 | quadratic | two positive roots | none | none (complete) |  | pass |
@@ -163,6 +165,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | X03 | spanish | "Factoriza" (factor) | none | none (complete) |  | pass |
 | X04 | spanish | "Resuelve el sistema" with a comma between the equations | none | none (complete) |  | pass |
 | X05 | spanish | "Resuelve la ecuación" and "para x" at the end | none | none (complete) |  | pass |
+| X06 | spanish | a method named in Spanish: "completando el cuadrado" | none | none (complete) |  | pass |
+| X07 | spanish | a method named in Spanish: "usando la fórmula cuadrática" | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -215,6 +219,15 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G45 | The answer is ±3/2. | yes | yes | pass |
 | G46 | x es ±1.5 | yes | yes | pass |
 | G47 | Why does a square root give a ± answer here? | no | no | pass |
+| G48 | The answer is −8x⁴. | yes | yes | pass |
+| G49 | La respuesta es 4x⁶. | yes | yes | pass |
+| G50 | So x = ± 7. | yes | yes | pass |
+| G51 | x = +/- 7 | yes | yes | pass |
+| G52 | No hay solución. | yes | yes | pass |
+| G53 | It is true for every value of x. | yes | yes | pass |
+| G54 | The solution set is ∅. | yes | yes | pass |
+| G55 | Hay soluciones infinitas. | yes | yes | pass |
+| G56 | Multiply every number inside the parentheses by 3. | no | no | pass |
 
 ## AI example verifier
 

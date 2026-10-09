@@ -16,7 +16,8 @@ const fs = require('fs');
 const path = require('path');
 const D = require('../src/problems.js');
 
-const FILE = process.argv[2] || path.join(__dirname, '..', 'data', 'skills.json');
+const DEFAULT_FILE = path.join(__dirname, '..', 'data', 'skills.json');
+const FILE = path.resolve(process.argv[2] || DEFAULT_FILE);
 const PREFIX = {
   foundations: 'found-', number: 'num-', expressions: 'expr-', 'linear-equations': 'lin-', systems: 'sys-',
   functions: 'func-', 'linear-functions': 'linf-', exponential: 'exp-', quadratics: 'quad-', sequences: 'seq-', statistics: 'stat-'
@@ -97,7 +98,8 @@ function check(skills) {
   const reported = new Set();
   const visit = (id) => {
     state.set(id, 1); stack.push(id);
-    for (const p of byId.get(id).prerequisites || []) {
+    const ps = byId.get(id).prerequisites;
+    for (const p of isStrList(ps) ? ps : []) {
       if (!byId.has(p) || p === id) continue;
       if (state.get(p) === 1) {
         const cycle = stack.slice(stack.indexOf(p)).concat(p);
@@ -113,7 +115,7 @@ function check(skills) {
   // Only direct prerequisites: one that another prerequisite already needs is redundant.
   // And a skill outside the enrichment set can't build on an enrichment skill.
   for (const s of byId.values()) {
-    const direct = (s.prerequisites || []).filter((p) => byId.has(p) && p !== s.id);
+    const direct = (isStrList(s.prerequisites) ? s.prerequisites : []).filter((p) => byId.has(p) && p !== s.id);
     direct.forEach((p) => {
       if (direct.some((q) => q !== p && ancestors(byId, q).has(p))) errors.push(`${s.id}: prerequisite "${p}" is already needed by another prerequisite; list direct prerequisites only`);
       if (ENRICHMENT.test(byId.get(p).name) && !ENRICHMENT.test(s.name)) errors.push(`${s.id}: builds on the enrichment skill "${p}"`);
@@ -125,7 +127,8 @@ function check(skills) {
 // Every skill that id needs, directly or indirectly.
 function ancestors(byId, id, seen) {
   seen = seen || new Set();
-  for (const p of (byId.get(id) && byId.get(id).prerequisites) || []) if (byId.has(p) && !seen.has(p)) { seen.add(p); ancestors(byId, p, seen); }
+  const ps = byId.get(id) && byId.get(id).prerequisites;
+  for (const p of isStrList(ps) ? ps : []) if (byId.has(p) && !seen.has(p)) { seen.add(p); ancestors(byId, p, seen); }
   return seen;
 }
 
@@ -172,7 +175,7 @@ function main() {
     Object.keys(notes).forEach((id) => { if (!ids.has(id)) errors.push(`skill-engine-notes.json: "${id}" is not a skill id`); });
   }
   // The generated review documents must match the data (run node scripts/skill-map-review.js after editing it).
-  if (!errors.length && FILE === path.join(__dirname, '..', 'data', 'skills.json')) {
+  if (!errors.length && FILE === path.resolve(DEFAULT_FILE)) {
     const review = require('./skill-map-review.js');
     const { notes } = review.readInputs();
     const out = review.build(skills, notes);

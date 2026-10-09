@@ -68,8 +68,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   yet). `data/skill-engine-notes.json` holds what the engine does with each skill.
 - `scripts/check-skills.js` validates the map and the problem tags (in `npm test`);
   `scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` (teacher review)
-  and `docs/skill-map-engine-notes.md`. Run it after editing either data file:
-  `npm test` fails while those docs are out of date.
+  and `docs/skill-map-engine-notes.md`. Run it after editing either data file or
+  `src/problems.js`: `npm test` fails while those docs are out of date.
 - `.github/` – Copilot instructions, Copilot setup steps, CI.
 
 ## Conventions
@@ -79,12 +79,12 @@ the student fixes it themselves. See `README.md` for the full picture and
 - New practice problem: add to `src/problems.js` with `sample`, `solution` and
   `skills`: 1 to 4 ids from `data/skills.json`, main skill first (not "not-yet"),
   then only skills the solution uses that aren't already prerequisites of the main
-  skill. The planted mistake must be a `commonMistakes` id of those skills or the
-  skills under them.
+  skill. If the engine names the planted mistake, it must be a `commonMistakes` id
+  of those skills or the skills under them. Then run `node scripts/skill-map-review.js`.
 - New mistake type: catalog entry + `tagToMistake` mapping in `src/problems.js`,
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
-  to the `commonMistakes` of the skills it belongs to, and drop any matching
-  `proposedMistakes` entry.
+  to the `commonMistakes` of the skills it belongs to, drop any matching
+  `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js` and `src/problems.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.

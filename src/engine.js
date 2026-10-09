@@ -225,6 +225,14 @@
 
   // ------------------------------------------------------------- normalizing
 
+  // Superscripts: a whole run is one exponent. x² → x^2, x⁻² → x^(-2), x⁴⁻¹ → x^(4-1), x²⁺³ → x^(2+3).
+  var SUP_CHARS = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻', SUP_PLAIN = '0123456789+-';
+  function superscriptRun(m) {
+    var plain = m.split('').map(function (c) { return SUP_PLAIN.charAt(SUP_CHARS.indexOf(c)); }).join('');
+    return /^\d+$/.test(plain) ? '^' + plain : '^(' + plain + ')';
+  }
+  var SUP_RUN = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g;
+
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[−‒–—―﹣－]/g, '-')
@@ -233,7 +241,7 @@
       .replace(/[≤⩽]/g, '<=')
       .replace(/[≥⩾]/g, '>=')
       .replace(/≠/g, '!=')
-      .replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + (m.charAt(0) === '⁻' ? '-' : '') + m.replace('⁻', '').split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); }).join(''); })
+      .replace(SUP_RUN, superscriptRun)
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
@@ -853,10 +861,10 @@
   var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar)(?![a-záéíóúñ])/i;
   var SPANISH_VERBS = { resuelve: 'solve', resolver: 'solve', simplifica: 'simplify', simplificar: 'simplify', factoriza: 'factor', factorizar: 'factor',
     desarrolla: 'expand', desarrollar: 'expand', multiplica: 'multiply', multiplicar: 'multiply' };
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
 
   // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
-  var METHOD_TAIL = /\s*,?\s*(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)\s*\.?\s*$/i;
+  var METHOD_TAIL = /\s*,?\s*(?:(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando)\s*\.?\s*$/i;
 
   function analyzeProblem(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
@@ -1665,7 +1673,8 @@
   function normalizeSymbols(t) {
     return t.replace(/[−‒–—﹣－]/g, '-')
       .replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=')
-      .replace(/[×·⋅]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3');
+      .replace(/[×·⋅]/g, '*').replace(SUP_RUN, superscriptRun)
+      .replace(/\+\s*\/\s*-/g, '±').replace(/∓/g, '±');
   }
   function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
 
@@ -1728,9 +1737,9 @@
         for (var k = 0; k < forms.length; k++) {
           var e = escRe(forms[k]);
           var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)±?\\(?±?' + e + tail);
+          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail);
           var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\(?±?' + e + tail);
+          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail);
           if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
         }
       }
@@ -1759,11 +1768,21 @@
   }
 
   // Words that give away a special-case answer, in English and Spanish.
-  var SPECIAL_LEAK = /no (?:real )?solutions?|infinitely many|all real numbers|any (?:real )?number|every (?:real )?number|no tiene soluci[oó]n|ninguna soluci[oó]n|infinitas soluciones|todos los n[uú]meros reales|cualquier n[uú]mero/;
+  // "every number" alone is not a giveaway ("multiply every number in the parentheses"); "every number works" is.
+  var SPECIAL_LEAK = new RegExp([
+    'no (?:real )?solutions?', '\\bno answer\\b', '∅', 'empty set', 'infinitely many', 'infinite (?:number of )?solutions',
+    'all real numbers', '\\ball reals\\b', '(?:answer|solution)s? (?:is|are) none',
+    '(?:every|any|all) (?:real )?(?:numbers?|values?)(?: of [a-z])? (?:works?|will work|is a solution|are solutions|makes? it true|satisf)',
+    '(?:true|works) for (?:every|any|all) (?:real )?(?:numbers?|values?)', '\\b[a-z] (?:can|could|may) be any (?:real )?(?:number|value)',
+    '(?:always|never) (?:true|equal)',
+    'no tiene soluci[oó]n', 'no hay soluci[oó]n', 'sin soluci[oó]n', 'ninguna soluci[oó]n', 'conjunto vac[ií]o', 'infinitas soluciones', 'soluciones infinitas',
+    'todos los n[uú]meros', 'cualquier (?:n[uú]mero|valor) (?:funciona|sirve|es (?:una )?soluci[oó]n)', '\\b[a-z] puede ser cualquier (?:n[uú]mero|valor)',
+    '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)'
+  ].join('|'));
 
   function systemLeak(t, P) {
     if (P.sys.type !== 'one') {
-      var m = /no solutions?|infinitely many|all real numbers|every point|same line|no tiene soluci[oó]n|ninguna soluci[oó]n|infinitas soluciones|todos los n[uú]meros reales|la misma recta/.exec(t);
+      var m = /every point|same line|la misma recta/.exec(t) || SPECIAL_LEAK.exec(t);
       return m ? { form: m[0] } : null;
     }
     var names = P.variables, pt = P.sys.point;

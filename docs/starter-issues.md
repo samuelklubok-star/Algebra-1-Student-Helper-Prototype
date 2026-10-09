@@ -97,7 +97,7 @@ Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue 
 **What to build**
 - Map a typed problem to skills from `S.analyzeProblem()` (topic, verb and shape: a linear equation with parentheses → `lin-distribute`, `Factor x² + bx + c` → `expr-factor-trinomial`, and so on), so explanations and estimates have skill ids for typed problems too.
 
-**Done when:** every built-in practice problem, typed in as a custom problem, gets its main skill back.
+**Done when:** every built-in practice problem except the word problems, typed in as a custom problem, gets back one of its tagged skills. Where two problems have the same shape but different main skills (quad-4 is tagged as factoring with a ≠ 1, quad-12 as the quadratic formula), say which one the shape maps to and why.
 
 ---
 
@@ -120,6 +120,8 @@ Each needs a case in `test/cases.js` that fails before and passes after. Details
 - Lines like "a = 2, b = 5, c = −3" can't be read in quadratic formula work.
 - Mixing up "no solution" and "infinitely many solutions" is named only for systems, not for single equations.
 - Rounded answers ("to the nearest hundredth") are marked wrong; this needs a decision on how close counts as correct.
+- A quadratic with no real solution, written with x by itself (x = ±√(−4) for x² + 4 = 0), is told to simplify the square root instead of being told there is no real solution.
+- An identity with an excluded value, like (x² − 4)/(x − 2) = x + 2, is finished with "every number works", but x = 2 doesn't work.
 
 ---
 

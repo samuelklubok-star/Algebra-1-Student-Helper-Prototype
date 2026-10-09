@@ -66,7 +66,7 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 144 step cases, leak guard, example verifier, problem bank,
+npm test             # math engine: 148 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
                      #   and the skill map check (data/skills.json)
                      #   and the coach server tests (Anthropic API mocked, no key needed)
@@ -78,15 +78,15 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 
 ## Test results (v0.6)
 
-- First wrong step found in the right place: 144/144 cases
-- Finished vs. unfinished work: 144/144
+- First wrong step found in the right place: 148/148 cases
+- Finished vs. unfinished work: 148/148
 - Mistake type detected where specified: 44/44
-- Answer-leak guard: 47/47 (including Spanish phrasings, "no solution" answers and ± answers)
+- Answer-leak guard: 56/56 (including Spanish phrasings, "no solution" answers, ± answers and answers written with superscripts)
 - Problem bank: 51/51 practice problems valid, each planted mistake one of its skills' mistakes
-- Skill map: 140 skills valid, all 51 problems tagged; checker self-test 28/28
-- Spanish strings: all 330 translated, with matching placeholders; example verifier: 9/9
+- Skill map: 140 skills valid, all 51 problems tagged; checker self-test 29/29
+- Spanish strings: all 332 translated, with matching placeholders; example verifier: 9/9
 - Coach server and class totals: 80/80, with the Anthropic API mocked
-- Browser tests: 103/103, including a full flow in Spanish and a teacher making a class while students practice. They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
+- Browser tests: 104/104, including a full flow in Spanish and a teacher making a class while students practice. They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 
@@ -162,12 +162,12 @@ What the server keeps is only counts per class code per day. Days older than 30 
 
 ## Skill map
 
-`data/skills.json` breaks NY Algebra I into 140 small skills, each one something a student can learn in 10-15 minutes. Each skill has its standards, prerequisites, common mistakes (ids from the catalog in `src/problems.js`), planned mistakes not yet in the catalog, and how well the checker handles it today: 33 checkable, 52 partial, 55 not yet.
+`data/skills.json` breaks NY Algebra I into 140 small skills, each one something a student can learn in 10-15 minutes: 20 grade 6-8 foundations, 118 Algebra I skills and 2 enrichment skills outside NY Algebra I (kept because practice problems use them). The Algebra I units are at the brief's cap of 120 skills. Each skill has its standards, prerequisites, common mistakes (ids from the catalog in `src/problems.js`), planned mistakes not yet in the catalog, and how well the checker handles it today: 33 checkable, 52 partial, 55 not yet.
 
 - **Every practice problem is tagged** with the skill it practices first, then any other skill its solution uses that isn't already a prerequisite. Every skill the checker handles step by step has at least one practice problem. The teacher view shows the current problem's skills.
 - **Teacher review:** [`docs/skill-map-review.md`](docs/skill-map-review.md) lists every skill with its mistakes and a blank "OK / change" column. 22 questions for a teacher each have a **Default** the map follows until a teacher changes it.
 - **Engine notes:** [`docs/skill-map-engine-notes.md`](docs/skill-map-engine-notes.md) says what the checker does with each skill, found by running it.
-- **Checks:** `npm test` fails if a skill or tag is malformed, a prerequisite loops or repeats, a planted mistake isn't one of its problem's skills' mistakes, or the review docs are out of date (run `node scripts/skill-map-review.js` after editing the map).
+- **Checks:** `npm test` fails if a skill or tag is malformed, a prerequisite loops or repeats, a planted mistake the engine names isn't one of its problem's skills' mistakes, or the review docs are out of date (run `node scripts/skill-map-review.js` after editing the map, the engine notes or `src/problems.js`).
 - **Next:** mastery estimates by skill come with the AI tutor step. That and other follow-ups are starter issues 8-13 in [`docs/starter-issues.md`](docs/starter-issues.md).
 
 ## Build with GitHub Copilot in the cloud
