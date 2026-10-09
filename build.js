@@ -13,12 +13,15 @@ let html = src('shell.html');
 const skills = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skills.json'), 'utf8'));
 const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify(Object.fromEntries(skills.map((s) => [s.id, s.name])), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
-const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@ENGINE@@*/': src('engine.js'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames, '/*@@APP@@*/': src('app.js') };
-for (const [k, v] of Object.entries(parts)) {
-  if (/<\/script/i.test(v) || /<\/style/i.test(v)) throw new Error('closing tag inside ' + k);
-  html = html.replace(k, () => v);
+function fill(template, parts) {
+  for (const [k, v] of Object.entries(parts)) {
+    if (/<\/script/i.test(v) || /<\/style/i.test(v)) throw new Error('closing tag inside ' + k);
+    if (!template.includes(k)) throw new Error('placeholder ' + k + ' missing');
+    template = template.replace(k, () => v);
+  }
+  return template;
 }
-html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@ENGINE@@*/': src('engine.js'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@APP@@*/': src('app.js') });
+html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@ENGINE@@*/': src('engine.js'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames, '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 const split = html.indexOf('<div class="page">');
