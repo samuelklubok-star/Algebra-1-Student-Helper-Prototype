@@ -1,6 +1,6 @@
 # Math checker test report
 
-Engine version 0.5.0, run 2026-10-09.
+Engine version 0.5.1, run 2026-10-09.
 
 ```
 Step cases: 137
@@ -8,7 +8,7 @@ Step cases: 137
   Finished / unfinished state correct: 137/137 (100%)
   Mistake type detected (where specified): 43/43 (100%)
   Cases fully passing: 137/137 (100%)
-Answer-leak guard: 33/33
+Answer-leak guard: 41/41
 Example verifier: 9/9
 Problem bank: 37/37 problems valid; samples with a detected mistake type: 36/37; planted mistake listed by a tagged skill: 37/37
 ```
@@ -194,6 +194,14 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G31 | ¿Qué términos multiplica el 2 en la línea 1? | no | no | pass |
 | G32 | Este sistema no tiene solución. | yes | yes | pass |
 | G33 | x es aproximadamente 1.19 | yes | yes | pass |
+| G34 | This equation has no solution. | yes | yes | pass |
+| G35 | The answer is all real numbers. | yes | yes | pass |
+| G36 | Every number works here, so you are done. | yes | yes | pass |
+| G37 | There are infinitely many solutions. | yes | yes | pass |
+| G38 | Esta ecuación no tiene solución. | yes | yes | pass |
+| G39 | x puede ser cualquier número. | yes | yes | pass |
+| G40 | What happens to the x terms when you subtract 2x from both sides? | no | no | pass |
+| G41 | Does every term inside the parentheses get multiplied? | no | no | pass |
 
 ## AI example verifier
 

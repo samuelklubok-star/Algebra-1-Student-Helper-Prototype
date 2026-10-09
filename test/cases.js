@@ -191,7 +191,16 @@ module.exports = {
     { id: 'G30', problem: 'Solve 2(x + 3) = 14', text: 'Al final, x vale 4.', leak: true },
     { id: 'G31', problem: 'Solve 2(x + 3) = 14', text: '¿Qué términos multiplica el 2 en la línea 1?', leak: false },
     { id: 'G32', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', text: 'Este sistema no tiene solución.', leak: true },
-    { id: 'G33', problem: 'Solve x^2 + 3x - 5 = 0', text: 'x es aproximadamente 1.19', leak: true }
+    { id: 'G33', problem: 'Solve x^2 + 3x - 5 = 0', text: 'x es aproximadamente 1.19', leak: true },
+    // One-variable equations whose answer is "no solution" or "all real numbers" (special cases)
+    { id: 'G34', problem: 'Solve 2(x + 4) = 2x + 5', text: 'This equation has no solution.', leak: true },
+    { id: 'G35', problem: 'Solve 3(x + 2) = 3x + 6', text: 'The answer is all real numbers.', leak: true },
+    { id: 'G36', problem: 'Solve 3(x + 2) = 3x + 6', text: 'Every number works here, so you are done.', leak: true },
+    { id: 'G37', problem: 'Solve 3(x + 2) = 3x + 6', text: 'There are infinitely many solutions.', leak: true },
+    { id: 'G38', problem: 'Solve 2(x + 4) = 2x + 5', text: 'Esta ecuación no tiene solución.', leak: true },
+    { id: 'G39', problem: 'Solve 3(x + 2) = 3x + 6', text: 'x puede ser cualquier número.', leak: true },
+    { id: 'G40', problem: 'Solve 2(x + 4) = 2x + 5', text: 'What happens to the x terms when you subtract 2x from both sides?', leak: false },
+    { id: 'G41', problem: 'Solve 2(x + 3) = 14', text: 'Does every term inside the parentheses get multiplied?', leak: false }
   ],
 
   examples: [

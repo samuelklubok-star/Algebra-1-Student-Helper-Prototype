@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.5.0';
+  var VERSION = '0.5.1';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -1712,6 +1712,12 @@
     var t = looseText(text), v = P.variable;
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'statement') {
+      // An answer of "no solution" or "all real numbers" leaks as words, not as a value.
+      var st = P.set || {};
+      if (st.all || st.none || st.text === 'no solution' || st.text === 'all real numbers') {
+        var sm = SPECIAL_LEAK.exec(t);
+        return sm ? { form: sm[0] } : null;
+      }
       var vals = (P.set && P.set.values) || [];
       for (var i = 0; i < vals.length; i++) {
         var forms = numberForms(vals[i]);
@@ -1747,6 +1753,9 @@
     }
     return null;
   }
+
+  // Words that give away a special-case answer, in English and Spanish.
+  var SPECIAL_LEAK = /no (?:real )?solutions?|infinitely many|all real numbers|any (?:real )?number|every (?:real )?number|no tiene soluci[oó]n|ninguna soluci[oó]n|infinitas soluciones|todos los n[uú]meros reales|cualquier n[uú]mero/;
 
   function systemLeak(t, P) {
     if (P.sys.type !== 'one') {
