@@ -2590,6 +2590,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'done-sys-special': 'Every step is correct, and you named what kind of answer the system has. You solved it.',
     'done-factor': 'It’s factored, and every step is correct.', 'done-simplify': 'It’s fully simplified, and every step is correct.',
     'done-solve': 'Every step is correct, and {v} is by itself. You solved it.',
+    'done-none': 'Every step is correct, and your last line shows there is no solution. You solved it.',
+    'done-all': 'Every step is correct, and your last line shows every number works. You solved it.',
     'need-eq-t': 'Write the equation first',
     'nosteps-t': 'Write a full step', 'nosteps-b': 'Each line should be a whole equation, inequality, or expression, like 2x + 6 = 14.',
     'first-t': 'Write your first step', 'first-b': 'Type one step per line, then press Check my work.',
@@ -2670,6 +2672,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'done-sys-special': 'Todos los pasos están bien, y dijiste qué tipo de respuesta tiene el sistema. ¡Lo resolviste!',
     'done-factor': 'Está factorizado, y todos los pasos están bien.', 'done-simplify': 'Está simplificado del todo, y todos los pasos están bien.',
     'done-solve': 'Todos los pasos están bien, y {v} quedó sola. ¡Lo resolviste!',
+    'done-none': 'Todos los pasos están bien, y tu última línea muestra que no hay solución. ¡Lo resolviste!',
+    'done-all': 'Todos los pasos están bien, y tu última línea muestra que cualquier número funciona. ¡Lo resolviste!',
     'need-eq-t': 'Primero escribe la ecuación',
     'nosteps-t': 'Escribe un paso completo', 'nosteps-b': 'Cada línea debe ser una ecuación, desigualdad o expresión completa, como 2x + 6 = 14.',
     'first-t': 'Escribe tu primer paso', 'first-b': 'Escribe un paso por línea y presiona Revisar mi trabajo.',
@@ -3657,6 +3661,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       case 'complete': {
         var msg = r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? t('done-factor') : t('done-simplify')) :
+          // An equation with no solution or every number as a solution ends without the letter by itself.
+          r.problem.answerText === 'no solution' ? t('done-none') :
+          r.problem.answerText === 'all real numbers' ? t('done-all') :
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
         renderExplain(body, r);
