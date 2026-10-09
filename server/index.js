@@ -5,13 +5,22 @@
  * server can use Claude without each student signing in. The API key stays here, in ANTHROPIC_API_KEY.
  *
  *   GET  /                    the page (dist/standalone.html; run npm run build first)
- *   GET  /api/coach/status    { ok, configured, limits } so the page knows whether the coach is on
+ *   GET  /api/coach/status    { ok, configured, limits, classes } so the page knows what is on
  *   POST /api/coach           { task: "hint" | "example" | "transcribe" | "explain", prompt, image? }
  *                             -> { result: <the JSON object the prompt asked for> } or { error: code }
  *
- * Privacy: nothing a student writes or uploads is stored or logged. Each request logs only its task,
- * model, status and duration. Client IP addresses are held in memory for the rate limit and dropped
- * when their window ends.
+ * Class totals for the teacher dashboard (server/classes.js; turn off with CLASSES=off):
+ *   GET    /teacher                  the teacher page (dist/teacher.html): make a class code, see the totals
+ *   POST   /api/class                -> { code, key, retentionDays }: a new class code and its dashboard key
+ *   GET    /api/class/:code          200 if the class exists, 404 if not (the student page checks a code)
+ *   POST   /api/class/event          { code, problem, outcome, was?, mistakes? } from a student's page
+ *   GET    /api/class/:code/totals   the dashboard's sums (header Authorization: Bearer <key>)
+ *   DELETE /api/class/:code          delete the class and all its totals (same header)
+ *
+ * Privacy: nothing a student writes or uploads is stored or logged. Each request logs only its path
+ * (with any class code replaced by :code), task, model, status and duration. Client IP addresses are held
+ * in memory for the rate limits and dropped when their window ends. Class totals are counts only; see
+ * docs/privacy/privacy-review.md.
  *
  * The math engine still decides right and wrong, and the page still runs every hint through
  * leakCheck() and every example through verifyExample(); this server only carries the words.
@@ -22,8 +31,12 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk');
+const { createClassStore, validateEvent, RETENTION_DAYS } = require('./classes.js');
 
 const PAGE = path.join(__dirname, '..', 'dist', 'standalone.html');
+const TEACHER_PAGE = path.join(__dirname, '..', 'dist', 'teacher.html');
+const CLASS_FILE = path.join(__dirname, '.data', 'classes.json');
+const MAX_EVENT_BYTES = 2048;
 const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;           // per image, after base64 decoding
 const MAX_BODY_BYTES = 8 * 1024 * 1024;            // a 5 MB image is about 6.7 MB as base64
@@ -52,7 +65,14 @@ function settingsFromEnv(env) {
     models: { quick: env.COACH_MODEL_QUICK || 'claude-haiku-4-5', default: env.COACH_MODEL_DEFAULT || 'claude-opus-5-5' },
     timeouts: { quick: num(env.COACH_TIMEOUT_MS, 10000), slow: num(env.COACH_SLOW_TIMEOUT_MS, 30000) },
     rateLimit: { max: num(env.COACH_RATE_LIMIT, 30), windowMs: num(env.COACH_RATE_WINDOW_MS, 5 * 60 * 1000) },
-    trustProxy: env.COACH_TRUST_PROXY === '1'
+    trustProxy: env.COACH_TRUST_PROXY === '1',
+    // Class totals: on unless CLASSES=off. Totals are always deleted after RETENTION_DAYS (30) days.
+    classes: env.CLASSES === 'off' ? false : {
+      file: env.CLASS_DATA_FILE || CLASS_FILE,
+      max: num(env.CLASS_MAX, 500),
+      createLimit: { max: num(env.CLASS_CREATE_LIMIT, 5), windowMs: 60 * 60 * 1000 },
+      eventLimit: { max: num(env.CLASS_EVENT_LIMIT, 300), windowMs: 5 * 60 * 1000 }
+    }
   };
 }
 
@@ -97,6 +117,11 @@ function makeRateLimiter(max, windowMs, now) {
     v.count++;
     return true;
   };
+}
+
+function sendEmpty(res, status) {
+  res.writeHead(status, { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+  res.end();
 }
 
 function send(res, status, obj, extra) {
@@ -146,6 +171,8 @@ function errorCode(e, timedOut, hadImage) {
  *   log     function (line) for one log object per request (default: JSON to stdout)
  *   now     clock in ms (tests pass a fake one)
  *   page    path of the page to serve
+ *   teacherPage  path of the teacher page
+ * The returned server has .classes (the class store, or null) so tests can flush it.
  */
 function createServer(options) {
   const o = Object.assign(settingsFromEnv({}), options || {});
@@ -154,6 +181,65 @@ function createServer(options) {
   const now = o.now || Date.now;
   const allow = makeRateLimiter(o.rateLimit.max, o.rateLimit.windowMs, now);
   const page = o.page || PAGE;
+  const teacherPage = o.teacherPage || TEACHER_PAGE;
+  const classes = o.classes ? createClassStore({ file: o.classes.file, now, log, max: o.classes.max }) : null;
+  const allowCreate = classes && makeRateLimiter(o.classes.createLimit.max, o.classes.createLimit.windowMs, now);
+  const allowClass = classes && makeRateLimiter(o.classes.eventLimit.max, o.classes.eventLimit.windowMs, now);
+  const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'unknown';
+  const bearer = (req) => { const m = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || '')); return m ? m[1] : ''; };
+
+  function servePage(req, res, file, headers, done) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); return; }
+    fs.readFile(file, (err, html) => {
+      if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
+      res.writeHead(200, Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' }, headers));
+      res.end(req.method === 'HEAD' ? undefined : html);
+      done(200);
+    });
+  }
+
+  // The class routes. Errors use the same { error: code } shape as the coach.
+  async function classRoute(req, res, url, done) {
+    const m = /^\/api\/class(?:\/([^/]+))?(\/totals)?$/.exec(url);
+    if (!m) { send(res, 404, { error: 'not_found' }); return; }
+    const ip = clientIp(req);
+    if (!m[1]) {                                             // POST /api/class: a new class
+      if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
+      if (!allowCreate(ip)) { send(res, 429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(o.classes.createLimit.windowMs / 1000)) }); done(429); return; }
+      const made = classes.create();
+      if (made.error) { send(res, 503, { error: made.error }); done(503); return; }
+      send(res, 201, made); done(201); return;
+    }
+    if (!allowClass(ip)) { send(res, 429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(o.classes.eventLimit.windowMs / 1000)) }); done(429); return; }
+    if (m[1] === 'event' && !m[2]) {                         // POST /api/class/event: one finished or unfinished problem
+      if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
+      let body;
+      try { body = JSON.parse(await readBody(req, MAX_EVENT_BYTES)); } catch (e) {
+        const big = e && e.code === 'too_large';
+        send(res, big ? 413 : 400, { error: big ? 'too_large' : 'bad_request' }); done(big ? 413 : 400); return;
+      }
+      const bad = validateEvent(body);
+      if (bad) { send(res, bad === 'unknown_class' ? 404 : 400, { error: bad }); done(bad === 'unknown_class' ? 404 : 400); return; }
+      if (!classes.record(body)) { send(res, 404, { error: 'unknown_class' }); done(404); return; }
+      sendEmpty(res, 204); done(204); return;
+    }
+    if (m[2]) {                                              // GET /api/class/:code/totals
+      if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
+      const out = classes.totals(m[1], bearer(req));
+      const status = out.error ? (out.error === 'forbidden' ? 403 : 404) : 200;
+      send(res, status, out); done(status); return;
+    }
+    if (req.method === 'GET') {                              // GET /api/class/:code: does this class exist?
+      const found = classes.exists(m[1]);
+      send(res, found ? 200 : 404, found ? { ok: true, retentionDays: RETENTION_DAYS } : { error: 'unknown_class' }); done(found ? 200 : 404); return;
+    }
+    if (req.method === 'DELETE') {                           // DELETE /api/class/:code: the teacher's delete-all button
+      const out = classes.remove(m[1], bearer(req));
+      const status = out.error ? (out.error === 'forbidden' ? 403 : 404) : 200;
+      send(res, status, out); done(status); return;
+    }
+    send(res, 405, { error: 'method_not_allowed' }); done(405);
+  }
 
   async function coach(body) {
     const spec = TASKS[body.task];
@@ -189,25 +275,29 @@ function createServer(options) {
     }
   }
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     const start = now();
     const url = (req.url || '/').split('?')[0];
-    const done = (status, task, model) => log({ time: new Date(start).toISOString(), path: url, task: task || null, model: model || null, status, ms: now() - start });
+    // Log the route, not the class code in it: the log should not become a record of a class's activity.
+    const logPath = /^\/api\/class\/(?!event$)[^/]+/.test(url) ? url.replace(/^\/api\/class\/[^/]+/, '/api/class/:code') : url;
+    const done = (status, task, model) => log({ time: new Date(start).toISOString(), path: logPath, task: task || null, model: model || null, status, ms: now() - start });
 
-    if (url === '/' || url === '/index.html') {
-      if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); return; }
-      fs.readFile(page, (err, html) => {
-        if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
-        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
-        res.end(req.method === 'HEAD' ? undefined : html);
-        done(200);
-      });
+    if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done); return; }
+    if (url === '/teacher' && classes) {
+      // frame-ancestors keeps other sites from framing the delete button
+      servePage(req, res, teacherPage, { 'content-security-policy': "frame-ancestors 'none'", 'x-frame-options': 'DENY' }, done);
       return;
     }
 
     if (url === '/api/coach/status') {
       if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); return; }
-      send(res, 200, { ok: true, configured: !!client, limits: { images: { mediaTypes: MEDIA_TYPES, maxBytes: MAX_IMAGE_BYTES } } });
+      send(res, 200, { ok: true, configured: !!client, limits: { images: { mediaTypes: MEDIA_TYPES, maxBytes: MAX_IMAGE_BYTES } }, classes: classes ? { retentionDays: RETENTION_DAYS } : false });
+      return;
+    }
+
+    if (url === '/api/class' || url.indexOf('/api/class/') === 0) {
+      if (!classes) { send(res, 404, { error: 'not_found' }); return; }
+      await classRoute(req, res, url, done);
       return;
     }
 
@@ -215,7 +305,7 @@ function createServer(options) {
     if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
     if (!client) { send(res, 503, { error: 'not_configured' }); done(503); return; }
 
-    const ip = (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'unknown';
+    const ip = clientIp(req);
     if (!allow(ip)) { send(res, 429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(o.rateLimit.windowMs / 1000)) }); done(429); return; }
 
     let body;
@@ -230,15 +320,23 @@ function createServer(options) {
     send(res, out.status, out.body);
     done(out.status, body.task, out.model);
   });
+  server.classes = classes;
+  server.on('close', () => { if (classes) classes.close(); });
+  return server;
 }
 
 if (require.main === module) {
   const s = settingsFromEnv(process.env);
   if (!fs.existsSync(PAGE)) console.warn('dist/standalone.html is missing. Run npm run build first.');
   if (!s.apiKey) console.warn('ANTHROPIC_API_KEY is not set: the page will work with built-in hints only.');
-  createServer(s).listen(s.port, s.host, () => {
+  const server = createServer(s).listen(s.port, s.host, () => {
     console.log(`Algebra Step Checker on http://${s.host}:${s.port} (AI coach ${s.apiKey ? 'on' : 'off'}; models ${s.models.quick} / ${s.models.default})`);
+    console.log(s.classes ? `Class totals on: teacher page http://${s.host}:${s.port}/teacher, data in ${s.classes.file} (deleted after ${RETENTION_DAYS} days)` : 'Class totals off (CLASSES=off)');
   });
+  // Write any pending counts before the process stops.
+  const stop = () => { if (server.classes) server.classes.close(); process.exit(0); };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
 }
 
 module.exports = { createServer, settingsFromEnv, parseJsonReply, validate, TASKS, SYSTEM };

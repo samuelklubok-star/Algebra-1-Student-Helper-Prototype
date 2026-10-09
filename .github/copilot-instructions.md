@@ -7,7 +7,7 @@ This repo is **Algebra Step Checker**, a prototype for students who struggle wit
 1. **The math engine decides right and wrong.** `src/engine.js` compares each line with the problem by exact computation (solution sets for equations and inequalities, evaluation at many points for expressions). AI output must never change a line's status.
 2. **Hints never give away the answer.** Every AI-written hint must pass `StepCheck.leakCheck()` before it is shown. Every AI-written worked example must pass `StepCheck.verifyExample()`. If either fails, fall back to the built-in hint from `src/problems.js`.
 3. **All AI calls go through the `AI` object in `src/app.js`.** Do not call a model from anywhere else. This keeps the provider swappable (Claude's in-page `sample` capability today, a server endpoint later).
-4. **No student personal data.** Do not add accounts, analytics, tracking, or storage of student work. The only thing stored in the browser is the teacher-view toggle. Any future server must follow NY Education Law 2-d, FERPA, and COPPA.
+4. **No student personal data.** Do not add accounts, tracking, per-student records, or storage of student work. The only thing stored in the browser is the teacher-view toggle. The only thing the server keeps is class totals for the teacher dashboard: counts per class code, with no names, no student work and nothing that tells students apart, deleted after 30 days (see `docs/privacy/privacy-review.md`; update it when the dashboard collects or shows anything new). Any server must follow NY Education Law 2-d, FERPA, and COPPA.
 5. **Student-facing words are short and kind.** About a grade 6 reading level, at most two sentences per hint, no "wrong" or "incorrect", refer to lines by number ("line 2").
 6. **Accessible by default.** Every control works by keyboard, has a label, and status is shown with an icon or text as well as color.
 
@@ -18,7 +18,11 @@ This repo is **Algebra Step Checker**, a prototype for students who struggle wit
 - `src/strings.js` – every student-facing string in English and Spanish (UI text, engine messages, mistake hints, word-problem stories). UMD (`window.StepCheckStrings`). Language comes from `?lang=` or the browser and is never stored; the AI coach answers in that language; the teacher view stays in English. `test/strings-selftest.js` checks every string has a Spanish version.
 - `src/app.js` – page logic: problem picker, line editor, photo reading, hint ladder, explain-a-step, teacher view. Vanilla JS; build DOM with the `h()` helper and `textContent`. Never put untrusted text (student input or AI output) into `innerHTML`.
 - `src/style.css`, `src/shell.html` – styles and markup. Colors are CSS variables with light and dark values.
-- `build.js` – assembles `dist/algebra-step-checker.html` (Claude Artifact content) and `dist/standalone.html` (complete page).
+- `server/index.js` – AI coach server: serves `dist/standalone.html`, `POST /api/coach` (Anthropic SDK, key from `ANTHROPIC_API_KEY`), the teacher page at `/teacher` and the class routes under `/api/class`. Logs no student text, class codes or IP addresses. `test/server.js` tests it with the API mocked.
+- `server/classes.js` – class totals: counts per class code per day in one JSON file, deleted after 30 days; the dashboard key is stored only as a SHA-256 hash; messages with any field beyond `code, problem, outcome, was, mistakes` are refused.
+- `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page: make a class code, see 7/30-day totals, delete all class data. English only, like the teacher view.
+- `docs/privacy/` – the dashboard's privacy review and a data-privacy agreement template.
+- `build.js` – assembles `dist/algebra-step-checker.html` (Claude Artifact content), `dist/standalone.html` (complete page) and `dist/teacher.html` (teacher page).
 - `test/cases.js`, `test/run.js` – engine tests; writes `test/REPORT.md`.
 - `test/e2e.js` – Playwright browser tests, with a mock of Claude's `sample` capability.
 

@@ -96,6 +96,27 @@ async function newPage(browser, opts) {
 
 async function text(page, sel) { return (await page.textContent(sel)) || ''; }
 
+// A page from a running server/index.js (math.js and fonts served locally, as in newPage).
+async function serverPage(browser, url, opts) {
+  opts = opts || {};
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1 });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  // A 404 the test asks for (an unknown class code, a deleted class) is expected; anything else is an error.
+  page.on('console', (m) => { if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push('console: ' + m.text()); });
+  await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+  await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
+  await page.route('https://fonts.gstatic.com/local/**', (r) => {
+    const rel = r.request().url().split('/local/')[1];
+    r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
+  });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
+  return { page, ctx, errors };
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -111,6 +132,8 @@ let browser;
     ok('no-AI: verdict names line 1', fb.includes('Line 1 needs another look'), fb);
     ok('no-AI: built-in distribution question', fb.includes('which terms inside the group does it multiply'), fb);
     ok('no-AI: photo box hidden', await page.$eval('#photo', (el) => el.hidden));
+    ok('no-AI: no class controls without the class server', await page.$eval('#class-toggle', (el) => el.hidden) &&
+      await page.$eval('#class-bar', (el) => el.hidden) && await page.$eval('#class-teacher-link', (el) => el.hidden));
     await page.screenshot({ path: path.join(SHOTS, 'desktop-light-sample.png'), fullPage: true });
     // ladder without AI
     await page.click('text=I’m still stuck');
@@ -349,7 +372,7 @@ let browser;
       messages: { create: async (params) => { upstream.push(params); return reply('{"misconception":"distribute-partial","message":"In line 1, which terms inside the parentheses does the 2 multiply?"}'); } },
       beta: { messages: { create: async (params) => { upstream.push(params); return reply('{"misconception":"other","message":"unused"}'); } } }
     };
-    const server = createServer({ client, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html') });
+    const server = createServer({ client, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), classes: false });
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
@@ -372,9 +395,190 @@ let browser;
     ok('server: hint went to the quick model', upstream.length > 0 && upstream[0].model === 'claude-haiku-4-5', upstream[0] && upstream[0].model);
     await page.check('#teacher-toggle');
     ok('server: teacher view names the coach server', (await text(page, '#teacher')).includes('on (coach server)'));
+    ok('server: class totals off here, so no class controls', await page.$eval('#class-toggle', (el) => el.hidden) && !(await text(page, '#teacher')).includes('Class totals'));
     ok('server: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
     await new Promise((r) => server.close(r));
+  }
+
+  // ------------------------------------------------ 3b. Class totals: a teacher makes a class, students practice, the dashboard counts
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-classes-'));
+    const server = createServer({
+      client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const errors = [];
+
+    // The teacher makes a class.
+    const T1 = await serverPage(browser, base + '/teacher');
+    const tp = T1.page;
+    await tp.waitForSelector('#btn-make');
+    ok('class: teacher page says what is kept and for how long', (await text(tp, '#t-main')).includes('No names, accounts or student work') && (await text(tp, '#t-main')).includes('30 days'));
+    await tp.click('#btn-make');
+    await tp.waitForSelector('#made-code');
+    const code = (await text(tp, '#made-code')).trim();
+    const studentUrl = await tp.inputValue('#student-link');
+    const privateUrl = await tp.inputValue('#private-link');
+    const key = decodeURIComponent(privateUrl.split('&k=')[1] || '');
+    ok('class: a 6-character code, a student link and a private dashboard link', /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) &&
+      studentUrl === base + '/?class=' + code && privateUrl.startsWith(base + '/teacher#c=' + code + '&k=') && key.length >= 22, [code, studentUrl, privateUrl]);
+    ok('class: the teacher is told to save the private link', (await text(tp, '.t-keep')).includes('Save this link now'));
+    await tp.screenshot({ path: path.join(SHOTS, 'teacher-made.png'), fullPage: true });
+    errors.push(...T1.errors);
+    await T1.ctx.close();
+
+    const totals = async () => (await (await fetch(base + '/api/class/' + code + '/totals', { headers: { authorization: 'Bearer ' + key } })).json()).periods['7'];
+    const waitTotals = async (pred) => {
+      let last;
+      for (let i = 0; i < 40; i++) { last = await totals(); if (pred(last)) return last; await new Promise((r) => setTimeout(r, 100)); }
+      return last;
+    };
+
+    // A student opens the teacher's link and practices.
+    const S1 = await serverPage(browser, studentUrl);
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    const bar = await text(sp, '#class-bar');
+    ok('class: the student link joins the class, and the bar says what the teacher sees', bar.includes('Class ' + code + '.') && bar.includes('not your name or your work'), bar);
+    ok('class: no "Join a class" button while in a class; the teacher link is in the footer', await sp.$eval('#class-toggle', (el) => el.hidden) && !(await sp.$eval('#class-teacher-link', (el) => el.hidden)));
+    await sp.click('#btn-check');                                   // the untouched sample: not counted
+    await sp.fill('#line-0', '2x + 6 = 14');
+    await sp.fill('#line-1', '2x = 8');
+    await sp.fill('#line-2', 'x = 4');
+    await sp.click('#btn-check');                                   // fixed the sample: finished, but its planted mistake isn't the student's
+    await sp.waitForSelector('text=Every step checks out');
+    let tot = await waitTotals((w) => w.finished['lin-1'] === 1);
+    ok('class: finishing a problem is counted', tot.finished['lin-1'] === 1, tot);
+    ok('class: the mistake planted in the sample is not counted', !tot.mistakes['distribute-partial'], tot.mistakes);
+
+    await sp.click('text=Solve 5x − 7 = 3x + 9');
+    await sp.fill('#line-0', '2x − 7 = 9');
+    await sp.press('#line-0', 'Enter');
+    await sp.fill('#line-1', '2x = 2');
+    await sp.click('#btn-check');
+    await sp.waitForSelector('text=Line 2 needs another look');
+    await sp.click('text=Solve −3(x − 4) + 2x = 10');               // moving on: lin-2 counts as not finished, with its mistake
+    tot = await waitTotals((w) => w.unfinished['lin-2'] === 1);
+    ok('class: a problem left after a check counts as not finished, with its mistake type', tot.unfinished['lin-2'] === 1 && tot.mistakes['move-term-sign'] === 1, tot);
+
+    await sp.fill('#line-0', '−3x − 12 + 2x = 10');
+    await sp.click('#btn-check');
+    await sp.waitForSelector('text=Line 1 needs another look');
+    // The student switches away from the page: counted as not finished at once (sendBeacon) ...
+    await sp.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    tot = await waitTotals((w) => w.unfinished['lin-3'] === 1);
+    ok('class: leaving the page counts the problem as not finished', tot.unfinished['lin-3'] === 1 && tot.mistakes['distribute-negative'] === 1, tot);
+    // ... then comes back and finishes: the count moves to finished.
+    await sp.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    const lin3 = ['−3x + 12 + 2x = 10', '−x + 12 = 10', '−x = −2', 'x = 2'];
+    for (let i = 0; i < lin3.length; i++) {
+      await sp.fill('#line-' + i, lin3[i]);
+      if (i < lin3.length - 1) await sp.press('#line-' + i, 'Enter');
+    }
+    await sp.click('#btn-check');
+    await sp.waitForSelector('text=Every step checks out');
+    tot = await waitTotals((w) => w.finished['lin-3'] === 1);
+    ok('class: coming back and finishing moves the count to finished', tot.finished['lin-3'] === 1 && !tot.unfinished['lin-3'] && tot.mistakes['distribute-negative'] === 1, tot);
+    await sp.check('#teacher-toggle');
+    ok('class: teacher view shows the class being counted', (await text(sp, '#teacher')).includes('counting for class ' + code));
+    await sp.uncheck('#teacher-toggle');
+
+    await sp.click('#class-leave');
+    ok('class: leaving the class says so and takes the code out of the address', (await text(sp, '#class-bar')).includes('You left class ' + code) && !sp.url().includes('class=') &&
+      !(await sp.$eval('#class-toggle', (el) => el.hidden)));
+    await sp.click('text=Solve (2/3)x − 4 = 6');
+    await sp.fill('#line-0', '(2/3)x = 10');
+    await sp.press('#line-0', 'Enter');
+    await sp.fill('#line-1', 'x = 15');
+    await sp.click('#btn-check');
+    await sp.waitForSelector('text=Every step checks out');
+    await new Promise((r) => setTimeout(r, 500));
+    tot = await totals();
+    ok('class: after leaving, nothing more is counted', !tot.finished['lin-4'], tot.finished);
+    await sp.setViewportSize({ width: 390, height: 844 });
+    await sp.click('#class-toggle');
+    await sp.screenshot({ path: path.join(SHOTS, 'phone-class-form.png') });
+    errors.push(...S1.errors);
+    await S1.ctx.close();
+
+    // Another student types the code.
+    const S2 = await serverPage(browser, base + '/');
+    const s2 = S2.page;
+    await s2.waitForSelector('#class-toggle:not([hidden])');
+    await s2.click('#class-toggle');
+    await s2.fill('#class-code', 'abc');
+    await s2.press('#class-code', 'Enter');
+    ok('class: a code in the wrong shape gets a kind message', (await text(s2, '#class-msg')).includes('6 letters and numbers'));
+    await s2.fill('#class-code', code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ');
+    await s2.click('#class-join');
+    await s2.waitForSelector('text=We can’t find that class code');
+    ok('class: an unknown code is explained', (await s2.getAttribute('#class-code', 'aria-invalid')) === 'true');
+    await s2.fill('#class-code', code.slice(0, 3).toLowerCase() + '-' + code.slice(3).toLowerCase());
+    await s2.click('#class-join');
+    await s2.waitForSelector('#class-leave');
+    ok('class: a typed code joins (lower case and a dash are fine) and goes into the address', s2.url().includes('class=' + code));
+    await s2.click('#lang-toggle');
+    const esBar = await text(s2, '#class-bar');
+    ok('class: the class bar in Spanish', esBar.includes('Clase ' + code + '.') && esBar.includes('Tu maestro ve los totales de toda la clase') && (await text(s2, '#class-leave')) === 'Salir de la clase', esBar);
+    errors.push(...S2.errors);
+    await S2.ctx.close();
+
+    // The dashboard.
+    const T2 = await serverPage(browser, privateUrl);
+    const dp = T2.page;
+    await dp.waitForSelector('#t-mistakes');
+    const tiles = await dp.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent));
+    ok('dashboard: tiles show 2 finished, 1 not finished, 67% finished', tiles.join('|') === '2|1|67%', tiles.join('|'));
+    const mistakes = await dp.$$eval('#t-mistakes tbody th', (els) => els.map((e) => e.textContent));
+    ok('dashboard: the mistake types the students made, and not the sample\'s', mistakes.includes('Moved a term to the other side without changing its sign') &&
+      mistakes.includes('Sign error with a negative and parentheses') && !mistakes.includes('Distributed to only part of the parentheses'), mistakes.join(' | '));
+    const firstProblem = await text(dp, '#t-problems tbody tr:first-child th');
+    ok('dashboard: the problem left unfinished most often comes first', firstProblem.includes('Solve 5x − 7 = 3x + 9') && firstProblem.includes('Equations'), firstProblem);
+    ok('dashboard: h1 names the class, and the student link is there to share', (await text(dp, 'h1')) === 'Class ' + code && (await dp.inputValue('#student-link')) === studentUrl);
+    await dp.click('#period-30');
+    ok('dashboard: the 30-day view', (await dp.getAttribute('#period-30', 'aria-pressed')) === 'true' && (await dp.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent))).join('|') === '2|1|67%');
+    await dp.screenshot({ path: path.join(SHOTS, 'teacher-dashboard.png'), fullPage: true });
+    await dp.click('#btn-delete');
+    ok('dashboard: delete asks first, with Cancel focused', await dp.evaluate(() => document.activeElement && document.activeElement.id === 'btn-delete-no'));
+    await dp.click('#btn-delete-yes');
+    await dp.waitForSelector('#deleted-title');
+    ok('dashboard: delete all removes the class from the server', (await text(dp, '#deleted-title')).includes('Class ' + code + ' is deleted') &&
+      (await fetch(base + '/api/class/' + code)).status === 404 && !fs.readFileSync(path.join(dir, 'classes.json'), 'utf8').includes(code));
+    await dp.goto(privateUrl);
+    await dp.waitForSelector('#problem-title');
+    ok('dashboard: the old link says the class is gone', (await text(dp, '#problem-title')).includes('doesn’t exist anymore'));
+    errors.push(...T2.errors);
+    await T2.ctx.close();
+
+    // Phone and dark mode: a class with a little data.
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const post = (b) => fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ code: made.code }, b)) });
+    await post({ problem: 'quad-6', outcome: 'unfinished', mistakes: ['neg-b-dropped', 'discriminant-sign'] });
+    await post({ problem: 'quad-6', outcome: 'finished', mistakes: ['discriminant-sign'] });
+    await post({ problem: 'word-2', outcome: 'finished', mistakes: ['rate-start-swap'] });
+    await post({ problem: 'custom', outcome: 'unfinished', mistakes: ['arithmetic'] });
+    server.classes.flush();
+    const dash = base + '/teacher#c=' + made.code + '&k=' + encodeURIComponent(made.key);
+    const P = await serverPage(browser, dash, { viewport: { width: 390, height: 844 }, scale: 2 });
+    await P.page.waitForSelector('#t-mistakes');
+    ok('dashboard phone: no horizontal scroll', !(await P.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
+    await P.page.screenshot({ path: path.join(SHOTS, 'teacher-phone.png'), fullPage: true });
+    errors.push(...P.errors);
+    await P.ctx.close();
+    const K = await serverPage(browser, dash, { dark: true });
+    await K.page.waitForSelector('#t-mistakes');
+    await K.page.screenshot({ path: path.join(SHOTS, 'teacher-dark.png'), fullPage: true });
+    errors.push(...K.errors);
+    await K.ctx.close();
+
+    ok('class: no page errors', errors.length === 0, errors.join(' | '));
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 
   // ------------------------------------------------ 4. Screenshots: phone light/dark, desktop dark

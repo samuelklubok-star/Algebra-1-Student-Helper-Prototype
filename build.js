@@ -1,7 +1,8 @@
 /*
- * Builds two files from src/:
+ * Builds three files from src/:
  *  - dist/algebra-step-checker.html  page content for a Claude Artifact (the host adds <html>, <head>, <body>)
  *  - dist/standalone.html            a complete page for any web host or for opening locally (AI coach off)
+ *  - dist/teacher.html               the teacher page that server/index.js serves at /teacher (class totals)
  */
 const fs = require('fs');
 const path = require('path');
@@ -17,6 +18,8 @@ for (const [k, v] of Object.entries(parts)) {
   if (/<\/script/i.test(v) || /<\/style/i.test(v)) throw new Error('closing tag inside ' + k);
   html = html.replace(k, () => v);
 }
+html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@ENGINE@@*/': src('engine.js'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@APP@@*/': src('app.js') });
+const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 const split = html.indexOf('<div class="page">');
 if (split < 0) throw new Error('page wrapper not found in shell.html');
@@ -27,4 +30,5 @@ const standalone = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="ut
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'algebra-step-checker.html'), html);
 fs.writeFileSync(path.join(__dirname, 'dist', 'standalone.html'), standalone);
-console.log('built dist/algebra-step-checker.html (' + (html.length / 1024).toFixed(1) + ' KB) and dist/standalone.html');
+fs.writeFileSync(path.join(__dirname, 'dist', 'teacher.html'), teacher);
+console.log('built dist/algebra-step-checker.html (' + (html.length / 1024).toFixed(1) + ' KB), dist/standalone.html and dist/teacher.html (' + (teacher.length / 1024).toFixed(1) + ' KB)');

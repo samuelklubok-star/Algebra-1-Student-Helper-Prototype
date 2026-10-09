@@ -17,9 +17,12 @@ the student fixes it themselves. See `README.md` for the full picture and
    from `src/problems.js`.
 3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
    anywhere else.
-4. **No student personal data.** No accounts, analytics, tracking, or stored
-   student work. The only thing stored in the browser is the teacher-view
-   toggle. Any server must follow NY Education Law 2-d, FERPA, and COPPA.
+4. **No student personal data.** No accounts, tracking, per-student records, or
+   stored student work. The only thing stored in the browser is the teacher-view
+   toggle. The only thing the server keeps is class totals: counts per class
+   code, no names or student work, deleted after 30 days
+   (`docs/privacy/privacy-review.md`). Any server must follow NY Education Law
+   2-d, FERPA, and COPPA.
 5. **Student-facing words are short and kind.** About a grade 6 reading level,
    at most two sentences per hint, no "wrong" or "incorrect", refer to lines by
    number ("line 2").
@@ -42,9 +45,17 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
-  tests it with the API mocked.
-- `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact) and
-  `dist/standalone.html`. `dist/` is committed; rebuild before committing.
+  tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
+- `server/classes.js` – class totals for the teacher dashboard: counts per class code
+  per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
+  Messages with any field beyond `code, problem, outcome, was, mistakes` are refused.
+- `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
+  class code, 7/30-day totals, delete all). English only, like the teacher view.
+- `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
+  template. Update the review when the dashboard collects or shows anything new.
+- `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact),
+  `dist/standalone.html` and `dist/teacher.html`. `dist/` is committed; rebuild
+  before committing.
 - `test/cases.js`, `test/run.js` – engine tests; writes `test/REPORT.md`.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability.
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`

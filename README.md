@@ -18,6 +18,8 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 
 The page works in English and Spanish. The **Español / English** button at the top switches languages. The page opens in the browser's language, or in the one named by `?lang=es` or `?lang=en`. The choice is not saved. The AI coach answers in the chosen language, and problems can be typed in Spanish ("Resuelve 3x − 7 = 11"). The teacher view stays in English.
 
+On the coach server, a student can also join their teacher's class with a link or a code. The teacher then sees class totals: problems finished, problems left unfinished, and the mistakes that came up most. No names and no student work are kept (see "Teacher dashboard" below).
+
 ## How it works
 
 ```
@@ -46,14 +48,17 @@ typed lines ──────────────────────�
 | `src/problems.js` | 37 practice problems (8 of them word problems) with planted-mistake samples and solutions; 34-entry mistake catalog with built-in hints. |
 | `src/strings.js` | Every student-facing word in English and Spanish: page text, engine messages, mistake hints, word-problem stories. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it): Claude's in-page `sample` capability in an Artifact, or the coach server. |
-| `server/index.js` | AI coach server: serves the page and `POST /api/coach`, holding the Anthropic API key (see "AI coach server" below). |
+| `server/index.js` | AI coach server: serves the page and `POST /api/coach`, holding the Anthropic API key (see "AI coach server" below). Also serves the teacher page at `/teacher` and the class routes under `/api/class`. |
+| `server/classes.js` | Class totals for the teacher dashboard: counts per class code per day, deleted after 30 days, in one JSON file (see "Teacher dashboard" below). |
+| `src/teacher.html`, `src/teacher.js`, `src/teacher.css` | The teacher page: make a class code, see the totals, delete all class data. |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
-| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact) and `dist/standalone.html` (any web host). |
-| `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`), coach server tests with the Anthropic API mocked (`server.js`), and Playwright browser tests (`e2e.js`). |
+| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host) and `dist/teacher.html` (the teacher page). |
+| `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), and Playwright browser tests (`e2e.js`). |
 | `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
 | `data/skills.json` | Skill map: 140 small skills (20 grade 6-8 foundations, 120 Algebra I) tagged with NY Next Generation standards, prerequisites, common mistakes, and how well the engine can check each one. `data/skill-engine-notes.json` holds per-skill engine findings. |
 | `scripts/` | `check-skills.js` validates the skill map (part of `npm test`); `skill-map-review.js` writes `docs/skill-map-review.md` (teacher review table) and `docs/skill-map-engine-notes.md`. |
+| `docs/privacy/` | Privacy review of the teacher dashboard and a data-privacy agreement template for schools. |
 | `docs/starter-issues.md` | Ready-to-paste GitHub issues for the next features. |
 
 ## Run it
@@ -78,8 +83,8 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 - Mistake type detected where specified: 43/43
 - Answer-leak guard: 33/33 (including Spanish phrasings)
 - Spanish strings: all 312 translated, with matching placeholders; example verifier: 9/9
-- Coach server: 37/37, with the Anthropic API mocked
-- Browser tests: 69/69, including a full flow in Spanish, with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
+- Coach server and class totals: 80/80, with the Anthropic API mocked
+- Browser tests: 98/98, including a full flow in Spanish and a teacher making a class while students practice. They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 
@@ -126,10 +131,32 @@ To check that it really is using your key, ask for a hint and look at the server
 | `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each address may make 30 coach requests per 5 minutes. |
 | `PORT`, `HOST` | `3000`, `127.0.0.1` | Where the server listens. `127.0.0.1` means only this computer; use `0.0.0.0` to reach it from other devices on your network. |
 | `COACH_TRUST_PROXY` | (off) | Set to `1` only behind a proxy you run, so the rate limit uses the real client address from `X-Forwarded-For`. |
+| `CLASSES` | (on) | Set to `off` to turn off class codes and the teacher dashboard. |
+| `CLASS_DATA_FILE` | `server/.data/classes.json` | Where class totals are kept (already in `.gitignore`). |
+| `CLASS_MAX` | `500` | Most classes the server holds at once. |
+| `CLASS_CREATE_LIMIT` | `5` | New class codes per address per hour. |
+| `CLASS_EVENT_LIMIT` | `300` | Class messages (a student finishing or leaving a problem, a code check, a dashboard load) per address per 5 minutes. |
 
 ### What it logs and keeps
 
-Nothing a student types or uploads is stored or logged. Each request logs one line with its task, model, status and duration. Client addresses are kept in memory only for the rate limit and dropped when their 5-minute window ends. Photos and prompts go to Anthropic's API to produce the answer, as they do in the Artifact version. Before real students use a hosted copy, the school needs a data-privacy agreement under NY Education Law 2-d (see Privacy below).
+Nothing a student types or uploads is stored or logged. Each request logs one line with its path (class codes replaced by `:code`), task, model, status and duration. Client addresses are kept in memory only for the rate limits and dropped when their window ends. Photos and prompts go to Anthropic's API to produce the answer, as they do in the Artifact version. The only thing the server keeps is class totals (next section). Before real students use a hosted copy, the school needs a data-privacy agreement under NY Education Law 2-d (see Privacy below).
+
+## Teacher dashboard (class totals)
+
+Teachers can see how their class is doing without collecting names or student work. It works on the coach server, with or without an API key.
+
+1. Open `http://127.0.0.1:3000/teacher` (or the "For teachers" link at the bottom of the student page) and press **Make a class code**.
+2. Give students the link (`/?class=K7M2QX`), or the code to type after pressing **Join a class**. The student page shows a bar: "Your teacher sees totals for the whole class, not your name or your work." Students can leave the class at any time.
+3. Save the private dashboard link. It opens the totals for the last 7 or 30 days: problems finished, problems started but not finished, and the mistake types that came up most. Anyone with that link can see the totals, and a lost link can't be recovered.
+4. **Delete all class data** deletes the class code and every total at once.
+
+How it counts:
+- A problem counts as finished when every step checks out.
+- It counts as not finished when the student checked at least once and then moved on or left the page. It moves to finished if the student comes back and finishes.
+- Each mistake type counts once per problem.
+- The untouched sample work and its planted mistakes are not counted.
+
+What the server keeps is only counts per class code per day. Days older than 30 are deleted automatically, and a class with no practice for 30 days is deleted with its code. The full privacy review, with the risks and a checklist for real use, is in [`docs/privacy/privacy-review.md`](docs/privacy/privacy-review.md). A data-privacy agreement template for schools is in [`docs/privacy/data-privacy-agreement-template.md`](docs/privacy/data-privacy-agreement-template.md).
 
 ## Build with GitHub Copilot in the cloud
 
@@ -142,8 +169,8 @@ Nothing a student types or uploads is stored or logged. Each request logs one li
 - One variable, or a system of two straight-line equations in two variables. No linear-quadratic systems, functions, graphs, or statistics yet.
 - Handwriting reading can misread messy work, which is why students confirm every line.
 - AI hints can take a few seconds; worked examples take longer because each one is verified. On the coach server, hints stop after 10 seconds and examples and photos after 30, then the page falls back to built-in hints.
-- Not ready for real students: no data-privacy agreement, accounts, or teacher dashboard yet.
+- Not ready for real students: the teacher dashboard and the privacy documents still need a school's review and a signed data-privacy agreement. Class totals are a guide: anyone with a class code can add counts.
 
 ## Privacy
 
-The page stores no student work. Practice with made-up work only; don't upload names or personal details. A version for real students needs a data-privacy agreement under NY Education Law 2-d, plus FERPA and COPPA compliance.
+The page stores no student work. Practice with made-up work only; don't upload names or personal details. The browser stores only the teacher-view toggle. On the coach server, class totals are counts per class code (no names, no student work, nothing that tells students apart), deleted after 30 days. See [`docs/privacy/privacy-review.md`](docs/privacy/privacy-review.md). A version for real students needs a data-privacy agreement under NY Education Law 2-d (template in [`docs/privacy/`](docs/privacy/)), plus FERPA and COPPA compliance.
