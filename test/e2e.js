@@ -172,6 +172,15 @@ let browser;
     await page.fill('#line-1', 'x = 6');
     await page.click('#btn-check');
     ok('no-AI: custom problem solved', (await text(page, '#feedback-body')).includes('Every step checks out'));
+    // an equation with no solution ends without x by itself, and the finish message says so
+    await page.fill('#custom-problem', 'Solve 2(x + 4) = 2x + 5');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', '2x + 8 = 2x + 5');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', '8 = 5');
+    await page.click('#btn-check');
+    const noneFb = await text(page, '#feedback-body');
+    ok('no-AI: no-solution equation finishes with a fitting message', noneFb.includes('your last line shows there is no solution') && !noneFb.includes('is by itself'), noneFb.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
     await page.click('text=Use this problem');
@@ -185,6 +194,7 @@ let browser;
     await page.check('#teacher-toggle');
     const tv = await text(page, '#teacher');
     ok('teacher view: answer and tags shown', tv.includes('≥') && tv.includes('inequality-flip'), tv.slice(0, 300));
+    ok('teacher view: the problem\'s skills from the skill map', tv.includes('Skills') && tv.includes('Solve a linear inequality that requires reversing the sign'), tv.slice(0, 400));
     await page.uncheck('#teacher-toggle');
     // systems of two equations
     await page.click('#tab-system');

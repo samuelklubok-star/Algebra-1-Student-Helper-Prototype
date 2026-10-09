@@ -1020,6 +1020,9 @@
       case 'complete': {
         var msg = r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? t('done-factor') : t('done-simplify')) :
+          // An equation with no solution or every number as a solution ends without the letter by itself.
+          r.problem.answerText === 'no solution' ? t('done-none') :
+          r.problem.answerText === 'all real numbers' ? t('done-all') :
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
         renderExplain(body, r);
@@ -1066,6 +1069,11 @@
     if (P && P.ok) {
       row('Topic', P.topic);
       row('Answer', mathNodes(P.answerText || 'n/a'));
+    }
+    // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
+    var tagged = state.topic === 'custom' ? null : practice(state.problemId);
+    if (tagged && tagged.skills && window.StepCheckSkills) {
+      row('Skills', tagged.skills.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '));
     }
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
