@@ -35,6 +35,8 @@ module.exports = {
     { id: 'L26', group: 'linear', note: 'one side worked separately', problem: 'Solve 2(x + 3) = 14', lines: ['2x + 6', '2x + 6 = 14', '2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L27', group: 'linear', note: 'moved 2x without changing its sign', problem: 'Solve 3x + 2 = 2x + 9', lines: ['5x + 2 = 9', '5x = 7'], expect: { firstWrong: 0, state: 'wrong', tags: ['move-term-sign'] } },
     { id: 'L28', group: 'linear', note: 'last line is just the number', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', '6'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L29', group: 'linear', note: 'no-solution equation, unfinished: says keep going, not "until x is by itself"', problem: 'Solve 4(x + 3) - x = 3x + 3', lines: ['4x + 12 - x = 3x + 3', '3x + 12 = 3x + 3'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-keep-going' } },
+    { id: 'L30', group: 'linear', note: 'ordinary equation, unfinished: still says keep going until x is by itself', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-isolate' } },
 
     // ---------------------------------------------------------------- inequalities
     { id: 'I01', group: 'inequality', note: 'basic', problem: 'Solve 3x - 5 > 10', lines: ['3x > 15', 'x > 5'], expect: { firstWrong: -1, state: 'complete' } },
@@ -69,6 +71,11 @@ module.exports = {
     { id: 'E16', group: 'expression', note: 'factor signs switched', problem: 'Factor x^2 + 3x - 10', lines: ['(x - 5)(x + 2)'], expect: { firstWrong: 0, state: 'wrong' } },
     { id: 'E17', group: 'expression', note: 'negative in front of a group', problem: 'Simplify -2(x - 3) + 4', lines: ['-2x + 6 + 4', '-2x + 10'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'E18', group: 'expression', note: 'negative distributed with the wrong sign', problem: 'Simplify -2(x - 3) + 4', lines: ['-2x - 6 + 4', '-2x - 2'], expect: { firstWrong: 0, state: 'wrong', tags: ['distribute-negative'] } },
+    { id: 'E19', group: 'expression', note: 'dividing monomials: the lone x treated as having no exponent', problem: 'Simplify (20x^4) ÷ (5x)', lines: ['4x^4'], expect: { firstWrong: 0, state: 'wrong', tags: ['exponent'] } },
+    { id: 'E20', group: 'expression', note: 'dividing monomials, right answer', problem: 'Simplify (20x^4) ÷ (5x)', lines: ['(20 ÷ 5)x^(4 - 1)', '4x^3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'E21', group: 'expression', note: 'a typed superscript 5 (x⁵) is read as a power', problem: 'Simplify (x^2)(x^3)', lines: ['x⁵'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'E22', group: 'expression', note: 'a superscript with a minus inside (x⁴⁻¹) is one exponent, 4 − 1', problem: 'Simplify (20x^4) ÷ (5x)', lines: ['4x⁴⁻¹', '4x³'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'E23', group: 'expression', note: 'a superscript with a plus inside (x²⁺³) is one exponent, 2 + 3', problem: 'Simplify (x^2)(x^3)', lines: ['x²⁺³', 'x⁵'], expect: { firstWrong: -1, state: 'complete' } },
 
     // ---------------------------------------------------------------- quadratics
     { id: 'Q01', group: 'quadratic', note: 'factor and zero product', problem: 'Solve x^2 + 3x - 10 = 0', lines: ['(x + 5)(x - 2) = 0', 'x + 5 = 0 or x - 2 = 0', 'x = -5 or x = 2'], expect: { firstWrong: -1, state: 'complete' } },
@@ -83,6 +90,8 @@ module.exports = {
     { id: 'Q10', group: 'quadratic', note: 'roots written with a comma', problem: 'Solve x^2 + 3x - 10 = 0', lines: ['(x + 5)(x - 2) = 0', 'x = -5, 2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'Q11', group: 'quadratic', note: 'zero product with the signs flipped', problem: 'Solve (x - 3)(x + 4) = 0', lines: ['x = -3 or x = 4'], expect: { firstWrong: 0, state: 'wrong', tags: ['sign'] } },
     { id: 'Q12', group: 'quadratic', note: 'typed x²', problem: 'Solve x² - 5x + 6 = 0', lines: ['(x - 2)(x - 3) = 0', 'x = 2 or x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'Q13', group: 'quadratic', note: '± with a fraction is finished (x = ±3/2)', problem: 'Solve 4x^2 = 9', lines: ['x^2 = 9/4', 'x = ±3/2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'Q14', group: 'quadratic', note: '± with an unreduced fraction keeps going (x = ±6/4)', problem: 'Solve 4x^2 = 9', lines: ['x^2 = 9/4', 'x = ±6/4'], expect: { firstWrong: -1, state: 'incomplete' } },
 
     // ---------------------------------------------------------------- reading the problem and lines
     { id: 'P01', group: 'parsing', note: '"Solve for x:" prefix', problem: 'Solve for x: 2x + 3 = 7', lines: ['2x = 4', 'x = 2'], expect: { firstWrong: -1, state: 'complete' } },
@@ -155,7 +164,9 @@ module.exports = {
     { id: 'X02', group: 'spanish', note: '"Simplifica" (simplify) with a distribution slip', problem: 'Simplifica 3(x - 4) + 2x', lines: ['3x - 4 + 2x'], expect: { firstWrong: 0, state: 'wrong', tags: ['distribute-partial'] } },
     { id: 'X03', group: 'spanish', note: '"Factoriza" (factor)', problem: 'Factoriza x^2 - x - 12', lines: ['(x - 4)(x + 3)'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'X04', group: 'spanish', note: '"Resuelve el sistema" with a comma between the equations', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'], expect: { firstWrong: -1, state: 'complete' } },
-    { id: 'X05', group: 'spanish', note: '"Resuelve la ecuación" and "para x" at the end', problem: 'Resuelve la ecuación 3x = 12 para x', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } }
+    { id: 'X05', group: 'spanish', note: '"Resuelve la ecuación" and "para x" at the end', problem: 'Resuelve la ecuación 3x = 12 para x', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X06', group: 'spanish', note: 'a method named in Spanish: "completando el cuadrado"', problem: 'Resuelve x² + 4x − 3 = 0 completando el cuadrado', lines: ['x² + 4x = 3', 'x² + 4x + 4 = 7', '(x + 2)² = 7', 'x + 2 = ±√7', 'x = −2 ± √7'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X07', group: 'spanish', note: 'a method named in Spanish: "usando la fórmula cuadrática"', problem: 'Resuelve 2x² − 3x − 5 = 0 usando la fórmula cuadrática', lines: ['x = (3 ± √49)/4', 'x = 5/2 or x = −1'], expect: { firstWrong: -1, state: 'complete' } }
   ],
 
   leaks: [
@@ -191,7 +202,31 @@ module.exports = {
     { id: 'G30', problem: 'Solve 2(x + 3) = 14', text: 'Al final, x vale 4.', leak: true },
     { id: 'G31', problem: 'Solve 2(x + 3) = 14', text: '¿Qué términos multiplica el 2 en la línea 1?', leak: false },
     { id: 'G32', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 8', text: 'Este sistema no tiene solución.', leak: true },
-    { id: 'G33', problem: 'Solve x^2 + 3x - 5 = 0', text: 'x es aproximadamente 1.19', leak: true }
+    { id: 'G33', problem: 'Solve x^2 + 3x - 5 = 0', text: 'x es aproximadamente 1.19', leak: true },
+    // One-variable equations whose answer is "no solution" or "all real numbers" (special cases)
+    { id: 'G34', problem: 'Solve 2(x + 4) = 2x + 5', text: 'This equation has no solution.', leak: true },
+    { id: 'G35', problem: 'Solve 3(x + 2) = 3x + 6', text: 'The answer is all real numbers.', leak: true },
+    { id: 'G36', problem: 'Solve 3(x + 2) = 3x + 6', text: 'Every number works here, so you are done.', leak: true },
+    { id: 'G37', problem: 'Solve 3(x + 2) = 3x + 6', text: 'There are infinitely many solutions.', leak: true },
+    { id: 'G38', problem: 'Solve 2(x + 4) = 2x + 5', text: 'Esta ecuación no tiene solución.', leak: true },
+    { id: 'G39', problem: 'Solve 3(x + 2) = 3x + 6', text: 'x puede ser cualquier número.', leak: true },
+    { id: 'G40', problem: 'Solve 2(x + 4) = 2x + 5', text: 'What happens to the x terms when you subtract 2x from both sides?', leak: false },
+    { id: 'G41', problem: 'Solve 2(x + 3) = 14', text: 'Does every term inside the parentheses get multiplied?', leak: false },
+    { id: 'G42', problem: 'Simplify (20x^4) ÷ (5x)', text: 'The answer is 4x³.', leak: true },
+    { id: 'G43', problem: 'Simplify (20x^4) ÷ (5x)', text: 'La respuesta es 4x^3.', leak: true },
+    { id: 'G44', problem: 'Solve x^2 = 49', text: 'So x = ±7.', leak: true },
+    { id: 'G45', problem: 'Solve 4x^2 = 9', text: 'The answer is ±3/2.', leak: true },
+    { id: 'G46', problem: 'Solve 4x^2 = 9', text: 'x es ±1.5', leak: true },
+    { id: 'G47', problem: 'Solve x^2 = 49', text: 'Why does a square root give a ± answer here?', leak: false },
+    { id: 'G48', problem: 'Simplify (4x^3)(-2x)', text: 'The answer is −8x⁴.', leak: true },
+    { id: 'G49', problem: 'Simplify (2x^3)^2', text: 'La respuesta es 4x⁶.', leak: true },
+    { id: 'G50', problem: 'Solve x^2 = 49', text: 'So x = ± 7.', leak: true },
+    { id: 'G51', problem: 'Solve x^2 = 49', text: 'x = +/- 7', leak: true },
+    { id: 'G52', problem: 'Solve 2(x + 4) = 2x + 5', text: 'No hay solución.', leak: true },
+    { id: 'G53', problem: 'Solve 3(x + 2) = 3x + 6', text: 'It is true for every value of x.', leak: true },
+    { id: 'G54', problem: 'Solve 2(x + 4) = 2x + 5', text: 'The solution set is ∅.', leak: true },
+    { id: 'G55', problem: 'Solve 3(x + 2) = 3x + 6', text: 'Hay soluciones infinitas.', leak: true },
+    { id: 'G56', problem: 'Solve 3(x + 2) = 3x + 6', text: 'Multiply every number inside the parentheses by 3.', leak: false }
   ],
 
   examples: [

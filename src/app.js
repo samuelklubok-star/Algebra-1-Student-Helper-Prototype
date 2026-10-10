@@ -112,9 +112,19 @@
     var m = /^\s*(solve|simplify|factor|expand|multiply)\b(?:\s+for\s+[a-z]\s*:)?\s*:?\s*/i.exec(text || '');
     var span = h('span');
     if (m) {
+      var rest = text.slice(m[0].length);
+      var method = /\s+by completing the square\s*$/i.exec(rest);   // a named method, shown in the page's language
+      var system = /^the system:\s*(.+?)\s+and\s+(.+)$/i.exec(rest);  // "the system: A and B", also in the page's language
       span.appendChild(h('span', { class: 'verb', text: t('verb-' + m[1].toLowerCase()) }));
       span.appendChild(document.createTextNode(' '));
-      span.appendChild(mathNodes(text.slice(m[0].length)));
+      if (system) {
+        span.appendChild(h('span', { class: 'verb', text: t('system-label') }));
+        span.appendChild(document.createTextNode(' '));
+        span.appendChild(mathNodes(system[1]));
+        span.appendChild(document.createTextNode(t('system-and')));
+        span.appendChild(mathNodes(system[2]));
+      } else span.appendChild(mathNodes(method ? rest.slice(0, method.index) : rest));
+      if (method) span.appendChild(h('span', { class: 'verb', text: ' ' + t('method-complete-square') }));
     } else span.appendChild(mathNodes(text));
     return span;
   }

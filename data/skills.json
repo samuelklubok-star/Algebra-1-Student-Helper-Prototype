@@ -379,7 +379,8 @@
       "combine-unlike",
       "sign-slip",
       "arithmetic",
-      "exponent-rules"
+      "exponent-rules",
+      "changed-type"
     ],
     "proposedMistakes": [
       {
@@ -813,7 +814,8 @@
       "sign-slip",
       "combine-unlike",
       "arithmetic",
-      "exponent-rules"
+      "exponent-rules",
+      "changed-type"
     ],
     "proposedMistakes": [
       {
@@ -913,7 +915,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "No Algebra I standard names exponent rules; AI-A.SSE.2 is tagged because NYSED lists NY-8.EE.1 → AI-A.SSE.2 as the coherence link, and GCF factoring needs this skill. Teacher: confirm, or move this skill to foundations. Negative exponents (x⁻² = 1/x²) are left out on purpose: they are grade 8 work (the AI-A.SSE.3c note does include integer exponents; an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap). Default: Keep this skill in the expressions unit with its current codes (AI-A.SSE.2 and NY-8.EE.1). Problems have answers with whole-number exponents, including x⁰ = 1, and negative exponents like x⁻² are left out."
+    "reviewNotes": "No Algebra I standard names exponent rules; AI-A.SSE.2 is tagged because NYSED lists NY-8.EE.1 → AI-A.SSE.2 as the coherence link, and GCF factoring needs this skill. Teacher: confirm, or move this skill to foundations. Negative exponents (x⁻² = 1/x²) are left out on purpose: they are grade 8 work (the AI-A.SSE.3c note does include integer exponents; an expr-negative-exponent skill was proposed but not added because the Algebra I units are at their 120-skill cap). Default: Keep this skill in the expressions unit with its current codes (AI-A.SSE.2 and NY-8.EE.1). Problems have answers with whole-number exponents, including x⁰ = 1, and negative exponents like x⁻² are left out."
   },
   {
     "id": "expr-mono-times-poly",
@@ -933,7 +935,8 @@
       "distribute-partial",
       "distribute-negative",
       "sign-slip",
-      "exponent-rules"
+      "exponent-rules",
+      "changed-type"
     ],
     "proposedMistakes": [
       {
@@ -964,7 +967,8 @@
       "combine-unlike",
       "arithmetic",
       "square-binomial",
-      "distribute-negative"
+      "distribute-negative",
+      "changed-type"
     ],
     "proposedMistakes": [
       {
@@ -1025,7 +1029,7 @@
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
-    "reviewNotes": "Closure (the AI-A.APR.1 idea that adding, subtracting or multiplying polynomials gives a polynomial) has no skill of its own: a drafted closure skill was cut to stay within 120 Algebra I skills. Add it back if you want to track it."
+    "reviewNotes": "Closure (the AI-A.APR.1 idea that adding, subtracting or multiplying polynomials gives a polynomial) has no skill of its own: a drafted closure skill was cut to stay within the 120-skill cap for the Algebra I units. Add it back if you want to track it."
   },
   {
     "id": "expr-factor-gcf",
@@ -1039,8 +1043,7 @@
     "studentDescription": "Find the biggest number and power of x that go into every term, and pull it out front, like in 12x³ − 8x². Multiply back to check.",
     "prerequisites": [
       "expr-divide-monomials",
-      "expr-mono-times-poly",
-      "found-gcf"
+      "expr-mono-times-poly"
     ],
     "commonMistakes": [
       "factoring",
@@ -1070,7 +1073,7 @@
     "codeCheck": false,
     "studentDescription": "Find two numbers that multiply to the last number and add to the middle number. Use them to write it as two parentheses, like x² + 5x + 6 = (x + 2)(x + 3).",
     "prerequisites": [
-      "expr-binomial-product"
+      "expr-square-binomial"
     ],
     "commonMistakes": [
       "factoring",
@@ -1091,7 +1094,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Includes perfect square trinomials like x² + 6x + 9 = (x + 3)², merged in from a separate drafted skill because NY treats them as a = 1 trinomials (AI-A.SSE.2 note); split them out if students need the pattern on its own before completing the square. Cases with a ≠ 1, like 4x² − 12x + 9, are beyond Algebra I. If perfect square trinomials stay in this skill, expr-square-binomial could be a direct prerequisite."
+    "reviewNotes": "Includes perfect square trinomials like x² + 6x + 9 = (x + 3)², merged in from a separate drafted skill because NY treats them as a = 1 trinomials (AI-A.SSE.2 note); split them out if students need the pattern on its own before completing the square. Cases with a ≠ 1, like 4x² − 12x + 9, are beyond Algebra I."
   },
   {
     "id": "expr-factor-dos",
@@ -1212,7 +1215,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Kept in expressions because AI-A.SSE.3c is in the Seeing Structure cluster and builds on the monomial exponent rules; if you use in-context examples, teach it after exponential functions are introduced. Covers rewriting only, like 3^(2x) = 9^x, 3^(2x + 3) = 27·9^x, and (1.01)^(12t) = ((1.01)^12)^t, not percent-rate interpretation (that is AII-F.IF.8b). Per the NY note, exponents are integers (including negative ones) or linear with integer coefficients (12t is fine, t/12 is not); rational exponents are Algebra II. Teacher to decide: no skill teaches negative exponents on their own (an expr-negative-exponent skill was proposed but not added because Algebra I is at the 120 cap). Default: No separate negative-exponent skill. Negative exponents are treated as grade 8 review (NY-8.EE.1) and come up only inside this skill when a rewrite needs one, like 2^(x − 3) = 2^x ÷ 8."
+    "reviewNotes": "Kept in expressions because AI-A.SSE.3c is in the Seeing Structure cluster and builds on the monomial exponent rules; if you use in-context examples, teach it after exponential functions are introduced. Covers rewriting only, like 3^(2x) = 9^x, 3^(2x + 3) = 27·9^x, and (1.01)^(12t) = ((1.01)^12)^t, not percent-rate interpretation (that is AII-F.IF.8b). Per the NY note, exponents are integers (including negative ones) or linear with integer coefficients (12t is fine, t/12 is not); rational exponents are Algebra II. Teacher to decide: no skill teaches negative exponents on their own (an expr-negative-exponent skill was proposed but not added because the Algebra I units are at their 120-skill cap). Default: No separate negative-exponent skill. Negative exponents are treated as grade 8 review (NY-8.EE.1) and come up only inside this skill when a rewrite needs one, like 2^(x − 3) = 2^x ÷ 8."
   },
   {
     "id": "lin-two-step",
@@ -1371,7 +1374,7 @@
         "label": "Wrote x = 0 when the x terms canceled"
       }
     ],
-    "engineSupport": "checkable",
+    "engineSupport": "partial",
     "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Teacher: decide whether a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; that form matches the NY-8.EE.7a wording (a = a or a = b). Default: A last line like 0 = 0 or 2 = 5 counts as a finished answer, as NY-8.EE.7a describes. Students may also write \"no solution\" or \"infinitely many solutions\", and that is checked too."
   },
   {
@@ -1476,7 +1479,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "Multi-step inequalities like 2(x + 1) ≥ 5x − 7 should also carry lin-distribute and lin-vars-both-sides."
+    "reviewNotes": ""
   },
   {
     "id": "lin-ineq-create",
@@ -1709,7 +1712,7 @@
       }
     ],
     "engineSupport": "checkable",
-    "reviewNotes": "“Add or subtract” and “multiply first” are merged into one skill, as in the outline; split if one 10–15 minute session is too short. NY removed the elimination proof (old A.REI.5), so there is no proof skill. A split skill for elimination after multiplying (sys-elim-multiply) was proposed but not added because Algebra I is at the 120 cap."
+    "reviewNotes": "“Add or subtract” and “multiply first” are merged into one skill, as in the outline; split if one 10–15 minute session is too short. NY removed the elimination proof (old A.REI.5), so there is no proof skill. A split skill for elimination after multiplying (sys-elim-multiply) was proposed but not added because the Algebra I units are at their 120-skill cap."
   },
   {
     "id": "sys-number-of-solutions",
@@ -1721,10 +1724,11 @@
       "NY-8.EE.8a"
     ],
     "codeCheck": false,
-    "studentDescription": "Tell if two lines cross once, never cross, or are the same line.",
+    "studentDescription": "Tell if two lines cross once, never cross, or are the same line. While you solve, if the letters drop out, a false line like 4 = 8 means no solution and a true one like 4 = 4 means infinitely many.",
     "prerequisites": [
       "sys-graph-solve",
-      "lin-special-cases"
+      "lin-special-cases",
+      "sys-substitution"
     ],
     "commonMistakes": [
       "special-case-mixup"
@@ -1957,7 +1961,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "One skill covers a rule, a table, and a graph; split it if students can do one form but not the others. The reverse direction, finding the input that gives an output (solve f(x) = 5 from a table or graph), has no skill; a func-solve-for-input skill was proposed but not added because Algebra I is at the 120 cap."
+    "reviewNotes": "One skill covers a rule, a table, and a graph; split it if students can do one form but not the others. The reverse direction, finding the input that gives an output (solve f(x) = 5 from a table or graph), has no skill; a func-solve-for-input skill was proposed but not added because the Algebra I units are at their 120-skill cap."
   },
   {
     "id": "func-interpret-notation",
@@ -2015,7 +2019,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "NY allows inequalities, set-builder notation, interval notation, or words. Pick which forms the app should accept."
+    "reviewNotes": "NY allows inequalities, set-builder notation, interval notation, or words. Pick which forms the app should accept. Default: Accept an inequality like −2 ≤ x ≤ 5 or the same answer in words. Interval and set-builder notation also count as correct when a student uses them, but the app teaches only inequalities and words."
   },
   {
     "id": "func-domain-context",
@@ -2220,7 +2224,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill; a found-absolute-value skill was proposed, but adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes Algebra I past 120. Teacher to decide. Default: No new skill. Students review the absolute value of a number inside this skill, when they fill in the table for y = |x|."
+    "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill; a found-absolute-value skill was proposed, but adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes the Algebra I units past their 120-skill cap. Teacher to decide. Default: No new skill. Students review the absolute value of a number inside this skill, when they fill in the table for y = |x|."
   },
   {
     "id": "func-piecewise",
@@ -2308,7 +2312,7 @@
       "AI-F.BF.3a"
     ],
     "codeCheck": false,
-    "studentDescription": "f(x + k) slides a graph left or right. f(x + 2) moves it left 2, not right.",
+    "studentDescription": "f(x + k) slides a graph left or right. f(x + 2) moves it left 2, not right. You may also find k by comparing two graphs.",
     "prerequisites": [
       "func-transform-vertical"
     ],
@@ -2335,7 +2339,7 @@
       "AI-F.BF.3a"
     ],
     "codeCheck": false,
-    "studentDescription": "Multiplying a function by a number stretches or squashes its graph. A negative number, like in −f(x), also flips it over the x-axis.",
+    "studentDescription": "Multiplying a function by a number stretches or squashes its graph. A negative number, like in −f(x), also flips it over the x-axis. You may also find k by comparing two graphs.",
     "prerequisites": [
       "func-transform-vertical"
     ],
@@ -2902,7 +2906,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Includes writing the one-variable equation (AI-A.CED.1), like 2400(1.03)^t = 3000. No Algebra I standard names solving exponential equations algebraically, but the NYSED Algebra I Overview says students apply the properties of exponents to the creation and solution of simple exponential equations. A common-base skill (exp-solve-common-base, like 2^x = 32) was proposed but not added because Algebra I is at the 120-skill cap; teacher to decide. Default: No new skill. This skill also covers equations whose answer is a power students know, like 2^h = 32 so h = 5, which practice problems word-5 and word-6 need."
+    "reviewNotes": "Includes writing the one-variable equation (AI-A.CED.1), like 2400(1.03)^t = 3000. No Algebra I standard names solving exponential equations algebraically, but the NYSED Algebra I Overview says students apply the properties of exponents to the creation and solution of simple exponential equations. A common-base skill (exp-solve-common-base, like 2^x = 32) was proposed but not added because the Algebra I units are at their 120-skill cap; teacher to decide. Default: No new skill. This skill also covers equations whose answer is a power students know, like 2^h = 32 so h = 5, which practice problems word-5 and word-6 need."
   },
   {
     "id": "exp-compare-growth",
@@ -3362,8 +3366,7 @@
     "studentDescription": "Add the same number to both sides to make a perfect square, like turning x² + 6x = 7 into (x + 3)² = 16. Then take square roots.",
     "prerequisites": [
       "quad-sqrt-binomial",
-      "expr-factor-trinomial",
-      "expr-square-binomial"
+      "expr-factor-trinomial"
     ],
     "commonMistakes": [
       "lost-solution",
@@ -3428,8 +3431,7 @@
     "studentDescription": "Use the formula, then simplify the square root, like x = 3 ± √5. If the problem asks, round each answer to the nearest hundredth.",
     "prerequisites": [
       "quad-formula-rational",
-      "num-accuracy",
-      "num-simplify-sqrt"
+      "num-accuracy"
     ],
     "commonMistakes": [
       "divide-one-term",
@@ -3832,7 +3834,7 @@
       }
     ],
     "engineSupport": "not-yet",
-    "reviewNotes": "Three ideas are merged here to keep the unit small: naming the shape (symmetric, skewed left, skewed right), seeing that an outlier pulls the mean more than the median, and choosing mean/SD or median/IQR. Could split off 'Describe the shape of a distribution and how an outlier affects the mean and median' (proposed as stat-shape-outlier; not added because Algebra I is at the 120 cap). NY-7.SP.1 says 'determine if a data point is an outlier', but the 1.5 × IQR outlier test is not a separate skill. Teacher: decide whether to add it. Default: Keep the three ideas together in this one skill and add no new skill. When a problem asks whether a value is an outlier, students check it here with the 1.5 × IQR rule."
+    "reviewNotes": "Three ideas are merged here to keep the unit small: naming the shape (symmetric, skewed left, skewed right), seeing that an outlier pulls the mean more than the median, and choosing mean/SD or median/IQR. Could split off 'Describe the shape of a distribution and how an outlier affects the mean and median' (proposed as stat-shape-outlier; not added because the Algebra I units are at their 120-skill cap). NY-7.SP.1 says 'determine if a data point is an outlier', but the 1.5 × IQR outlier test is not a separate skill. Teacher: decide whether to add it. Default: Keep the three ideas together in this one skill and add no new skill. When a problem asks whether a value is an outlier, students check it here with the 1.5 × IQR rule."
   },
   {
     "id": "stat-compare-distributions",
