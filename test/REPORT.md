@@ -3,12 +3,12 @@
 Engine version 0.6.0, run 2026-10-12.
 
 ```
-Step cases: 267
-  First wrong step found in the right place: 267/267 (100%)
-  Finished / unfinished state correct: 267/267 (100%)
-  Mistake type detected (where specified): 94/94 (100%)
-  Cases fully passing: 267/267 (100%)
-Answer-leak guard: 69/69
+Step cases: 317
+  First wrong step found in the right place: 317/317 (100%)
+  Finished / unfinished state correct: 317/317 (100%)
+  Mistake type detected (where specified): 116/116 (100%)
+  Cases fully passing: 317/317 (100%)
+Answer-leak guard: 87/87
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
@@ -90,7 +90,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L69 | linear | excluded value: a check line that divides by 0 is not a finished answer | none | none (incomplete) |  | pass |
 | L70 | linear | excluded value: multiplying by x − 2 is fine, but x = 2 in the answer is not | line 2 | line 2 (wrong) | extra-solution | pass |
 | L71 | linear | excluded value: cancelling x − 2 and solving is finished | none | none (complete) |  | pass |
-| L72 | linear | no solution: clearing the denominator of 1/x = 0 gives 1 = 0 | none | none (complete) |  | pass |
+| L72 | linear | guard: no solution: clearing the denominator of 1/x = 0 gives 1 = 0 (kept as on main after the gap rule) | none | none (complete) |  | pass |
 | L73 | linear | no solution: 2 = 0 does not follow from 1/x = 0 | line 1 | line 1 (wrong) |  | pass |
 | L74 | linear | excluded value with the letter t: "all real numbers except 2" uses t | none | none (complete) |  | pass |
 | L75 | linear | ≠ is read in any answer line: x ≠ 3 for 2x = 6 does not follow (no changed-symbol tag) | line 1 | line 1 (wrong) |  | pass |
@@ -286,6 +286,56 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | X16 | spanish | "no tiene solución" when there is one is still wrong | line 1 | line 1 (wrong) |  | pass |
 | X17 | spanish | "ninguna solución" (no solution) | none | none (complete) |  | pass |
 | X18 | spanish | "sin solución" for an identity is the special-answer mix-up | line 2 | line 2 (wrong) | special-mixup | pass |
+| L93 | linear | no solution: 0.4x + 2 = 0.4x + 1 times 10 gives 20 = 10 | none | none (complete) |  | pass |
+| L94 | linear | no solution: times 10 to clear the decimals, x terms cancelled in the same step (30 = −6) | none | none (complete) |  | pass |
+| L95 | linear | no solution: times 100 to clear two decimal places (12 = 50) | none | none (complete) |  | pass |
+| L96 | linear | no solution: times 4·6 = 24, the product of the denominators (4 = 8) | none | none (complete) |  | pass |
+| L97 | linear | no solution: 1.2 = 2.4, then times 10 (12 = 24) | none | none (complete) |  | pass |
+| L98 | linear | guard: x/2 + 3 = x/2 + 1 times 10 (30 = 10) is still flagged: 10 is not a factor the line shows | line 1 | line 1 (wrong) |  | pass |
+| L99 | linear | no solution with abs: divided by 2 while abs(x) still shows, then 3 = 2 | none | none (complete) |  | pass |
+| L100 | linear | no solution with abs: divided out the common factor 2 and cancelled (3 = 2) | none | none (complete) |  | pass |
+| L101 | linear | no solution with sqrt: divided by 3 while sqrt(x) still shows | none | none (complete) |  | pass |
+| L102 | linear | no solution with 1/x: divided by 2 while 1/x still shows | none | none (complete) |  | pass |
+| L103 | linear | guard: no solution with abs: 6 = 5 does not follow from 2abs(x) + 6 = 2abs(x) + 4 | line 1 | line 1 (wrong) |  | pass |
+| L104 | linear | excluded value: "all real numbers except 2" for (x² − 4)/(x − 2) = 4 is a wrong answer, not a side note | line 2 | line 2 (wrong) |  | pass |
+| L105 | linear | excluded value: "all real numbers except 2" as the only line is a wrong answer | line 1 | line 1 (wrong) |  | pass |
+| L106 | linear | no solution: 2 + x − x = 0 does not follow from 1/x = 0 (1 + x − x = 0 does) | line 1 | line 1 (wrong) |  | pass |
+| L107 | linear | no solution: (x + 2)/x = 1 cleared to x + 2 = x + 5 (should be x + 2 = x) | line 1 | line 1 (wrong) |  | pass |
+| L108 | linear | no solution: cleared x + 1 but −3(x + 1) became −3x + 3 | line 1 | line 1 (wrong) |  | pass |
+| L109 | linear | guard: no solution: clearing by 2x (2x + 4 = 2x), then 4 = 0, is fine | none | none (complete) |  | pass |
+| L110 | linear | no solution: moved −4 without changing its sign; 0 = 8 is half of 0 = 16 only by chance | line 2 | line 2 (wrong) | move-term-sign | pass |
+| L111 | linear | no solution: 2 = 1 from 6x + 9 = 6x + 3 (dividing by 3 gives 3 = 1) | line 2 | line 2 (wrong) |  | pass |
+| L112 | linear | guard: no solution: divided by the common factor 3 and cancelled (3 = 1) | none | none (complete) |  | pass |
+| L113 | linear | moved 3x with the wrong sign (6x = −5): keeps move-term-sign | line 1 | line 1 (wrong) | move-term-sign, extra-solution | pass |
+| L114 | linear | x = 0 for 4x = 4x + 4: keeps inverse-operation | line 1 | line 1 (wrong) | inverse-operation, extra-solution | pass |
+| L115 | linear | abs(x) = −2: a number line with no solution is left as on main (not a quadratic) | none | none (complete) |  | pass |
+| L116 | linear | sqrt(x) + 5 = 2: 3 = −3 is left as on main (not a quadratic) | none | none (complete) |  | pass |
+| L117 | linear | no solution: dropped x/4 and doubled the numbers that are left (1 = 3) | none | none (complete) |  | pass |
+| L118 | linear | no solution: dropped x/3 and multiplied the numbers by 4 (2 = 1) | none | none (complete) |  | pass |
+| L119 | linear | guard: no solution: 3 = 2 from 3x + 6 = 3x + 4 (2 is not a common factor of 3, 6 and 4) | line 1 | line 1 (wrong) |  | pass |
+| L120 | linear | 6 = 4 for 2x + 6 = 2x + 5: its solutions (no solution) are not sent as a fact | line 1 | line 1 (wrong) |  | pass |
+| L121 | linear | excluded value: x − 2 ≠ 0 written first is a side note | none | none (complete) |  | pass |
+| L122 | linear | excluded value: x + 1 ≠ 0 written first is a side note | none | none (complete) |  | pass |
+| L123 | linear | guard: x − 3 ≠ 0 is not a restriction of x/(x − 2) = 3 | line 1 | line 1 (wrong) |  | pass |
+| L124 | linear | excluded value: checked x = 2 (0/0), then x = 3: finished | none | none (complete) |  | pass |
+| L125 | linear | excluded value: stopping right after the 0/0 check is not finished | none | none (incomplete) |  | pass |
+| L126 | linear | excluded value 0: the wrong line shows its own solutions, not the answer | line 3 | line 3 (wrong) | extra-solution | pass |
+| I19 | inequality | 1/(x − 2) > 0 or x <= 2: x = 2 is a solution, so "all real numbers" is right | none | none (complete) |  | pass |
+| I20 | inequality | 1/(x − 2) > 0 or x <= 2: leaving out x = 2 is not the answer | line 1 | line 1 (wrong) | endpoint | pass |
+| Q33 | quadratic | x⁴ + 4 = 0: 0 = −4 is left as on main (not a quadratic) | none | none (complete) |  | pass |
+| Q34 | quadratic | x² = −4, then x < √(−4): an inequality can not hold at the complex roots, so it is a wrong step | line 2 | line 2 (wrong) |  | pass |
+| E24 | expression | "all real numbers except 2" next to an expression is not read (as on main) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| S30 | system | no solution: 0.5x + 3 = 0.5x − 2 times 10 (30 = −20) | none | none (complete) |  | pass |
+| S31 | system | no solution: substituted and multiplied by 10 in one step (15 = 25) | none | none (complete) |  | pass |
+| S32 | system | no solution: doubled only the left side (2x + 2y = 3) | line 1 | line 1 (wrong) |  | pass |
+| S33 | system | no solution: solved 2x − 3y = 4 for y with a sign slip (+4/3) | line 1 | line 1 (wrong) |  | pass |
+| S34 | system | no solution: 4x + 2y = 7 solved for y as y = −2x + 3 | line 2 | line 2 (wrong) |  | pass |
+| S35 | system | no solution: multiplied 2x + 4y = 5 by 3 but wrote 10 | line 2 | line 2 (wrong) |  | pass |
+| S36 | system | guard: no solution: y = −2x + 3.5 is the second equation solved for y | none | none (complete) |  | pass |
+| S37 | system | guard: no solution: adding the two equations (6x + 3y = 12) is a correct step | none | none (complete) |  | pass |
+| S38 | system | no solution: moved 3 without changing its sign; 0 = 2 is half of 0 = 4 only by chance | line 2 | line 2 (wrong) | move-term-sign | pass |
+| S39 | system | no solution: 3 ≠ −1 is a true side line | none | none (complete) |  | pass |
+| S40 | system | no solution: 3 ≠ 3 is false arithmetic | line 3 | line 3 (wrong) |  | pass |
 
 ## Answer-leak guard
 
@@ -360,6 +410,24 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G67 | Can the bottom of a fraction in the problem be 0? | no | no | pass |
 | G68 | Check line 2 but not line 1. | no | no | pass |
 | G69 | You can divide by x − 2, but 2x is not a factor. | no | no | pass |
+| G70 | x can’t be 0, but every other number works. | yes | yes | pass |
+| G71 | Recuerda que x no puede ser 2, porque el denominador sería 0. | yes | yes | pass |
+| G72 | Cualquier número excepto el 2 funciona. | yes | yes | pass |
+| G73 | Remember that x can’t be 2, because then the bottom would be 0. | yes | yes | pass |
+| G74 | Any number except zero works. | yes | yes | pass |
+| G75 | Todos los valores menos 2 funcionan. | yes | yes | pass |
+| G76 | Can x be 2 here? | no | no | pass |
+| G77 | ¿Cuánto es 5 menos 2? | no | no | pass |
+| G78 | Line 1 is fine, but 2 terms changed in line 2. | no | no | pass |
+| G79 | Look at every line except 1. | no | no | pass |
+| G80 | Revisa todos los pasos excepto 2 y 3. | no | no | pass |
+| G81 | No hay raíz real. | yes | yes | pass |
+| G82 | Las raíces no son reales. | yes | yes | pass |
+| G83 | The roots are not real. | yes | yes | pass |
+| G84 | There is no real answer. | yes | yes | pass |
+| G85 | ¿Puedes escribir la línea 2 sin raíces cuadradas? | no | no | pass |
+| G86 | La línea 2 no tiene raíces cuadradas. ¿Qué pasó con los términos con x? | no | no | pass |
+| G87 | Line 2 has no root sign yet. What could you do next? | no | no | pass |
 
 ## AI example verifier
 

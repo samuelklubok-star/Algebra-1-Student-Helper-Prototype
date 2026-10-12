@@ -7,6 +7,8 @@
  *   expect.notTags: tags that must not be on the wrong line.
  *   expect.reason: the reason on the first wrong line (or on the first unreadable line when no line is wrong).
  *   expect.mistake: the mistake type the page picks for the wrong line (pickMistake in src/problems.js).
+ *   expect.noFacts: facts the wrong line's diagnosis must leave out (lineSolution when it would give the answer away).
+ *   expect.wrongSolution: the solution the teacher view shows for the wrong line.
  * Optional, counted with the state checks:
  *   expect.messageKey: the message shown for the whole work (keep going, ...).
  *   expect.lineMessageKey: the message on the first unreadable line.
@@ -91,7 +93,7 @@ module.exports = {
     { id: 'L69', group: 'linear', note: 'excluded value: a check line that divides by 0 is not a finished answer', problem: 'Solve (x^2 - 4)/(x - 2) = 4', lines: ['x + 2 = 4', 'x = 2', '(2^2 - 4)/(2 - 2) = 4'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-keep-going' } },
     { id: 'L70', group: 'linear', note: 'excluded value: multiplying by x − 2 is fine, but x = 2 in the answer is not', problem: 'Solve (x^2 - 5x + 6)/(x - 2) = 0', lines: ['(x - 2)(x - 3) = 0', 'x = 2 or x = 3'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
     { id: 'L71', group: 'linear', note: 'excluded value: cancelling x − 2 and solving is finished', problem: 'Solve (x^2 - 5x + 6)/(x - 2) = 0', lines: ['x - 3 = 0', 'x = 3'], expect: { firstWrong: -1, state: 'complete' } },
-    { id: 'L72', group: 'linear', note: 'no solution: clearing the denominator of 1/x = 0 gives 1 = 0', problem: 'Solve 1/x = 0', lines: ['1 = 0', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L72', group: 'linear', note: 'guard: no solution: clearing the denominator of 1/x = 0 gives 1 = 0 (kept as on main after the gap rule)', problem: 'Solve 1/x = 0', lines: ['1 = 0', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L73', group: 'linear', note: 'no solution: 2 = 0 does not follow from 1/x = 0', problem: 'Solve 1/x = 0', lines: ['2 = 0', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
     { id: 'L74', group: 'linear', note: 'excluded value with the letter t: "all real numbers except 2" uses t', problem: 'Solve (t^2 - 4)/(t - 2) = t + 2', lines: ['all real numbers except 2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L75', group: 'linear', note: '≠ is read in any answer line: x ≠ 3 for 2x = 6 does not follow (no changed-symbol tag)', problem: 'Solve 2x = 6', lines: ['x ≠ 3'], expect: { firstWrong: 0, state: 'wrong', reason: 'changes-solutions', notTags: ['changed-symbol'], mistake: 'other' } },
@@ -302,7 +304,75 @@ module.exports = {
     { id: 'X15', group: 'spanish', note: '"todos los reales" (all reals)', problem: 'Resuelve 2(x + 1) = 2x + 2', lines: ['2x + 2 = 2x + 2', 'todos los reales'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'X16', group: 'spanish', note: '"no tiene solución" when there is one is still wrong', problem: 'Resuelve 3x + 1 = 2x + 5', lines: ['no tiene solución'], expect: { firstWrong: 0, state: 'wrong' } },
     { id: 'X17', group: 'spanish', note: '"ninguna solución" (no solution)', problem: 'Resuelve x² + 9 = 0', lines: ['x² = −9', 'ninguna solución'], expect: { firstWrong: -1, state: 'complete' } },
-    { id: 'X18', group: 'spanish', note: '"sin solución" for an identity is the special-answer mix-up', problem: 'Resuelve 2(x + 3) = 2x + 6', lines: ['6 = 6', 'sin solución'], expect: { firstWrong: 1, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } }
+    { id: 'X18', group: 'spanish', note: '"sin solución" for an identity is the special-answer mix-up', problem: 'Resuelve 2(x + 3) = 2x + 6', lines: ['6 = 6', 'sin solución'], expect: { firstWrong: 1, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } },
+
+    // Step 9a review fixes. Clearing decimals or fractions with a factor the student can see: a power of ten
+    // when the line has decimals, or a product of written denominators (not only the smallest factor)
+    { id: 'L93', group: 'linear', note: 'no solution: 0.4x + 2 = 0.4x + 1 times 10 gives 20 = 10', problem: 'Solve 0.4(x + 5) = 0.4x + 1', lines: ['0.4x + 2 = 0.4x + 1', '20 = 10', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L94', group: 'linear', note: 'no solution: times 10 to clear the decimals, x terms cancelled in the same step (30 = −6)', problem: 'Solve 1.2x + 3 = 1.2x - 0.6', lines: ['30 = -6', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L95', group: 'linear', note: 'no solution: times 100 to clear two decimal places (12 = 50)', problem: 'Solve 0.3x + 0.12 = 0.3x + 0.5', lines: ['12 = 50', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L96', group: 'linear', note: 'no solution: times 4·6 = 24, the product of the denominators (4 = 8)', problem: 'Solve (1/4)x + 1/6 = (1/4)x + 1/3', lines: ['4 = 8', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L97', group: 'linear', note: 'no solution: 1.2 = 2.4, then times 10 (12 = 24)', problem: 'Solve 0.6x + 1.2 = 0.6x + 2.4', lines: ['1.2 = 2.4', '12 = 24', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L98', group: 'linear', note: 'guard: x/2 + 3 = x/2 + 1 times 10 (30 = 10) is still flagged: 10 is not a factor the line shows', problem: 'Solve x/2 + 3 = x/2 + 1', lines: ['30 = 10'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    // sides that aren't polynomials (abs, sqrt, 1/x)
+    { id: 'L99', group: 'linear', note: 'no solution with abs: divided by 2 while abs(x) still shows, then 3 = 2', problem: 'Solve 2abs(x) + 6 = 2abs(x) + 4', lines: ['abs(x) + 3 = abs(x) + 2', '3 = 2', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L100', group: 'linear', note: 'no solution with abs: divided out the common factor 2 and cancelled (3 = 2)', problem: 'Solve 2abs(x) + 6 = 2abs(x) + 4', lines: ['3 = 2', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L101', group: 'linear', note: 'no solution with sqrt: divided by 3 while sqrt(x) still shows', problem: 'Solve 3sqrt(x) + 6 = 3sqrt(x) + 4', lines: ['sqrt(x) + 2 = sqrt(x) + 4/3', '2 = 4/3', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L102', group: 'linear', note: 'no solution with 1/x: divided by 2 while 1/x still shows', problem: 'Solve 2/x + 6 = 2/x + 4', lines: ['1/x + 3 = 1/x + 2', '3 = 2', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L103', group: 'linear', note: 'guard: no solution with abs: 6 = 5 does not follow from 2abs(x) + 6 = 2abs(x) + 4', problem: 'Solve 2abs(x) + 6 = 2abs(x) + 4', lines: ['6 = 5', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    // "all real numbers except 2" is an answer, never a side note
+    { id: 'L104', group: 'linear', note: 'excluded value: "all real numbers except 2" for (x² − 4)/(x − 2) = 4 is a wrong answer, not a side note', problem: 'Solve (x^2 - 4)/(x - 2) = 4', lines: ['x + 2 = 4', 'all real numbers except 2'], expect: { firstWrong: 1, state: 'wrong', reason: 'changes-solutions' } },
+    { id: 'L105', group: 'linear', note: 'excluded value: "all real numbers except 2" as the only line is a wrong answer', problem: 'Solve (x^2 - 4)/(x - 2) = 4', lines: ['all real numbers except 2'], expect: { firstWrong: 0, state: 'wrong', reason: 'changes-solutions' } },
+    // rational no-solution problems: a cleared line that still shows x must keep the cleared gap
+    { id: 'L106', group: 'linear', note: 'no solution: 2 + x − x = 0 does not follow from 1/x = 0 (1 + x − x = 0 does)', problem: 'Solve 1/x = 0', lines: ['2 + x - x = 0', '2 = 0', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'L107', group: 'linear', note: 'no solution: (x + 2)/x = 1 cleared to x + 2 = x + 5 (should be x + 2 = x)', problem: 'Solve (x + 2)/x = 1', lines: ['x + 2 = x + 5', '2 = 5', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'L108', group: 'linear', note: 'no solution: cleared x + 1 but −3(x + 1) became −3x + 3', problem: 'Solve 3/(x + 1) = (3x + 5)/(x + 1) - 3', lines: ['3 = 3x + 5 - 3x + 3', '3 = 8', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'L109', group: 'linear', note: 'guard: no solution: clearing by 2x (2x + 4 = 2x), then 4 = 0, is fine', problem: 'Solve (x + 2)/x = 1', lines: ['2x + 4 = 2x', '4 = 0', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    // a scale other than 1 must scale both numbers exactly (3 = 2.5 from 2x + 6 = 2x + 5, not 0 = 0.5)
+    { id: 'L110', group: 'linear', note: 'no solution: moved −4 without changing its sign; 0 = 8 is half of 0 = 16 only by chance', problem: 'Solve 2(x - 2) = 2x + 12', lines: ['2x - 4 = 2x + 12', '2x - 2x = 12 - 4', '0 = 8', 'no solution'], expect: { firstWrong: 1, state: 'wrong', reason: 'gap-changed', tags: ['move-term-sign'] } },
+    { id: 'L111', group: 'linear', note: 'no solution: 2 = 1 from 6x + 9 = 6x + 3 (dividing by 3 gives 3 = 1)', problem: 'Solve 6x + 9 = 3(2x + 1)', lines: ['6x + 9 = 6x + 3', '2 = 1', 'no solution'], expect: { firstWrong: 1, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'L112', group: 'linear', note: 'guard: no solution: divided by the common factor 3 and cancelled (3 = 1)', problem: 'Solve 6x + 9 = 3(2x + 1)', lines: ['6x + 9 = 6x + 3', '3 = 1', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    // a wrong line with one solution after the x terms cancel keeps the slip that gives it
+    { id: 'L113', group: 'linear', note: 'moved 3x with the wrong sign (6x = −5): keeps move-term-sign', problem: 'Solve 3x + 7 = 3x + 2', lines: ['6x = -5'], expect: { firstWrong: 0, state: 'wrong', tags: ['move-term-sign'], mistake: 'move-term-sign' } },
+    { id: 'L114', group: 'linear', note: 'x = 0 for 4x = 4x + 4: keeps inverse-operation', problem: 'Solve 4x = 4x + 4', lines: ['x = 0'], expect: { firstWrong: 0, state: 'wrong', tags: ['inverse-operation'] } },
+    // false number lines where the x terms never cancel are false arithmetic only in quadratics with no real roots
+    { id: 'L115', group: 'linear', note: 'abs(x) = −2: a number line with no solution is left as on main (not a quadratic)', problem: 'Solve abs(x) = -2', lines: ['3 = 1'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L116', group: 'linear', note: 'sqrt(x) + 5 = 2: 3 = −3 is left as on main (not a quadratic)', problem: 'Solve sqrt(x) + 5 = 2', lines: ['sqrt(x) = -3', '3 = -3', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    // clearing the fractions of the two numbers that are left
+    { id: 'L117', group: 'linear', note: 'no solution: dropped x/4 and doubled the numbers that are left (1 = 3)', problem: 'Solve x/4 + 1/2 = x/4 + 3/2', lines: ['1 = 3', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L118', group: 'linear', note: 'no solution: dropped x/3 and multiplied the numbers by 4 (2 = 1)', problem: 'Solve x/3 + 1/2 = x/3 + 1/4', lines: ['2 = 1', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L119', group: 'linear', note: 'guard: no solution: 3 = 2 from 3x + 6 = 3x + 4 (2 is not a common factor of 3, 6 and 4)', problem: 'Solve 3x + 6 = 3x + 4', lines: ['3 = 2', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    // the wrong line's own solutions are left out when they are the answer (they would give it away)
+    { id: 'L120', group: 'linear', note: '6 = 4 for 2x + 6 = 2x + 5: its solutions (no solution) are not sent as a fact', problem: 'Solve 2x + 6 = 2x + 5', lines: ['6 = 4'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed', noFacts: ['lineSolution'] } },
+    // restriction notes written as denominator ≠ 0
+    { id: 'L121', group: 'linear', note: 'excluded value: x − 2 ≠ 0 written first is a side note', problem: 'Solve x/(x - 2) = 3', lines: ['x - 2 ≠ 0', 'x = 3x - 6', 'x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L122', group: 'linear', note: 'excluded value: x + 1 ≠ 0 written first is a side note', problem: 'Solve 5/(x + 1) = 1', lines: ['x + 1 ≠ 0', '5 = x + 1', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L123', group: 'linear', note: 'guard: x − 3 ≠ 0 is not a restriction of x/(x − 2) = 3', problem: 'Solve x/(x - 2) = 3', lines: ['x - 3 ≠ 0', 'x = 3x - 6', 'x = 3'], expect: { firstWrong: 0, state: 'wrong', reason: 'changes-solutions' } },
+    // a check that divides by 0 in a problem that has a solution
+    { id: 'L124', group: 'linear', note: 'excluded value: checked x = 2 (0/0), then x = 3: finished', problem: 'Solve (x^2 - 5x + 6)/(x - 2) = 0', lines: ['x^2 - 5x + 6 = 0', '(x - 2)(x - 3) = 0', 'x = 2 or x = 3', '(4 - 10 + 6)/(2 - 2) = 0/0', 'x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L125', group: 'linear', note: 'excluded value: stopping right after the 0/0 check is not finished', problem: 'Solve (x^2 - 5x + 6)/(x - 2) = 0', lines: ['x^2 - 5x + 6 = 0', '(x - 2)(x - 3) = 0', 'x = 2 or x = 3', '(4 - 10 + 6)/(2 - 2) = 0/0'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-keep-going' } },
+    // the teacher view shows the wrong line's own solutions
+    { id: 'L126', group: 'linear', note: 'excluded value 0: the wrong line shows its own solutions, not the answer', problem: 'Solve (x^3 - 3x)/x = 0', lines: ['x^3 - 3x = 0', 'x(x^2 - 3) = 0', 'x = 0 or x = ±sqrt(3)'], expect: { firstWrong: 2, state: 'wrong', reason: 'excluded-value', wrongSolution: 'x = -1.732 or x = 0 or x = 1.732' } },
+    // excluded values come from the whole problem: in an "or" another part can make the number a solution
+    { id: 'I19', group: 'inequality', note: '1/(x − 2) > 0 or x <= 2: x = 2 is a solution, so "all real numbers" is right', problem: 'Solve 1/(x - 2) > 0 or x <= 2', lines: ['all real numbers'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'I20', group: 'inequality', note: '1/(x − 2) > 0 or x <= 2: leaving out x = 2 is not the answer', problem: 'Solve 1/(x - 2) > 0 or x <= 2', lines: ['x < 2 or x > 2'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'Q33', group: 'quadratic', note: 'x⁴ + 4 = 0: 0 = −4 is left as on main (not a quadratic)', problem: 'Solve x^4 + 4 = 0', lines: ['x^4 = -4', '0 = -4', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'Q34', group: 'quadratic', note: 'x² = −4, then x < √(−4): an inequality can not hold at the complex roots, so it is a wrong step', problem: 'Solve x^2 + 4 = 0', lines: ['x^2 = -4', 'x < √(−4)'], expect: { firstWrong: 1, state: 'wrong', reason: 'changes-solutions' } },
+    { id: 'E24', group: 'expression', note: '"all real numbers except 2" next to an expression is not read (as on main)', problem: 'Simplify (x^2 - 4)/(x - 2)', lines: ['x + 2', 'all real numbers except 2'], expect: { firstWrong: -1, firstUnreadable: 1, state: 'unreadable' } },
+    // systems with no solution: decimals cleared by a power of ten
+    { id: 'S30', group: 'system', note: 'no solution: 0.5x + 3 = 0.5x − 2 times 10 (30 = −20)', problem: 'Solve the system: y = (1/2)x + 3 and x - 2y = 4', lines: ['y = 0.5x - 2', '0.5x + 3 = 0.5x - 2', '30 = -20', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S31', group: 'system', note: 'no solution: substituted and multiplied by 10 in one step (15 = 25)', problem: 'Solve the system: y = 0.5x + 1.5 and y = 0.5x + 2.5', lines: ['15 = 25', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    // systems with no solution: an equation with letters must come from the known ones
+    { id: 'S32', group: 'system', note: 'no solution: doubled only the left side (2x + 2y = 3)', problem: 'Solve the system: x + y = 3 and 2x + 2y = 10', lines: ['2x + 2y = 3', '0 = 7', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'S33', group: 'system', note: 'no solution: solved 2x − 3y = 4 for y with a sign slip (+4/3)', problem: 'Solve the system: 2x - 3y = 4 and -4x + 6y = 1', lines: ['y = (2/3)x + 4/3', '-4x + 6((2/3)x + 4/3) = 1', '8 = 1', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'S34', group: 'system', note: 'no solution: 4x + 2y = 7 solved for y as y = −2x + 3', problem: 'Solve the system: 2x + y = 5 and 4x + 2y = 7', lines: ['y = -2x + 5', 'y = -2x + 3', '5 = 3', 'no solution'], expect: { firstWrong: 1, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'S35', group: 'system', note: 'no solution: multiplied 2x + 4y = 5 by 3 but wrote 10', problem: 'Solve the system: 3x + 6y = 4 and 2x + 4y = 5', lines: ['6x + 12y = 8', '6x + 12y = 10', '0 = 2'], expect: { firstWrong: 1, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'S36', group: 'system', note: 'guard: no solution: y = −2x + 3.5 is the second equation solved for y', problem: 'Solve the system: 2x + y = 5 and 4x + 2y = 7', lines: ['y = -2x + 5', 'y = -2x + 3.5', '5 = 3.5', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S37', group: 'system', note: 'guard: no solution: adding the two equations (6x + 3y = 12) is a correct step', problem: 'Solve the system: 2x + y = 5 and 4x + 2y = 7', lines: ['6x + 3y = 12', 'y = -2x + 5', '4x + 2(-2x + 5) = 7', '10 = 7', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S38', group: 'system', note: 'no solution: moved 3 without changing its sign; 0 = 2 is half of 0 = 4 only by chance', problem: 'Solve the system: y = 2x + 3 and y = 2x - 1', lines: ['2x + 3 = 2x - 1', '2x - 2x = -1 + 3', '0 = 2', 'no solution'], expect: { firstWrong: 1, state: 'wrong', reason: 'gap-changed', tags: ['move-term-sign'] } },
+    // ≠ on a line of numbers in a system
+    { id: 'S39', group: 'system', note: 'no solution: 3 ≠ −1 is a true side line', problem: 'Solve the system: y = 2x + 3 and y = 2x - 1', lines: ['2x + 3 = 2x - 1', '3 = -1', '3 ≠ -1', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'S40', group: 'system', note: 'no solution: 3 ≠ 3 is false arithmetic', problem: 'Solve the system: y = 2x + 3 and y = 2x - 1', lines: ['2x + 3 = 2x - 1', '3 = -1', '3 ≠ 3', 'no solution'], expect: { firstWrong: 2, state: 'wrong', reason: 'false-arithmetic' } }
   ],
 
   leaks: [
@@ -376,7 +446,26 @@ module.exports = {
     { id: 'G66', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'The answer is all real numbers except 2.', leak: true },
     { id: 'G67', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Can the bottom of a fraction in the problem be 0?', leak: false },
     { id: 'G68', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Check line 2 but not line 1.', leak: false },
-    { id: 'G69', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'You can divide by x − 2, but 2x is not a factor.', leak: false }
+    { id: 'G69', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'You can divide by x − 2, but 2x is not a factor.', leak: false },
+    // Step 9a review fixes: more ways to give away "every number except 2", and harmless hints that were blocked
+    { id: 'G70', problem: 'Solve x/x = 1', text: 'x can’t be 0, but every other number works.', leak: true },
+    { id: 'G71', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Recuerda que x no puede ser 2, porque el denominador sería 0.', leak: true },
+    { id: 'G72', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Cualquier número excepto el 2 funciona.', leak: true },
+    { id: 'G73', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Remember that x can’t be 2, because then the bottom would be 0.', leak: true },
+    { id: 'G74', problem: 'Solve x/x = 1', text: 'Any number except zero works.', leak: true },
+    { id: 'G75', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Todos los valores menos 2 funcionan.', leak: true },
+    { id: 'G76', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Can x be 2 here?', leak: false },
+    { id: 'G77', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: '¿Cuánto es 5 menos 2?', leak: false },
+    { id: 'G78', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Line 1 is fine, but 2 terms changed in line 2.', leak: false },
+    { id: 'G79', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Look at every line except 1.', leak: false },
+    { id: 'G80', problem: 'Resuelve (x^2 - 4)/(x - 2) = x + 2', text: 'Revisa todos los pasos excepto 2 y 3.', leak: false },
+    { id: 'G81', problem: 'Resuelve x^2 + 4 = 0', text: 'No hay raíz real.', leak: true },
+    { id: 'G82', problem: 'Resuelve x^2 + 4 = 0', text: 'Las raíces no son reales.', leak: true },
+    { id: 'G83', problem: 'Solve x^2 + 4 = 0', text: 'The roots are not real.', leak: true },
+    { id: 'G84', problem: 'Solve x^2 + 4 = 0', text: 'There is no real answer.', leak: true },
+    { id: 'G85', problem: 'Resuelve 2(x + 3) = 2x + 5', text: '¿Puedes escribir la línea 2 sin raíces cuadradas?', leak: false },
+    { id: 'G86', problem: 'Resuelve 2(x + 3) = 2x + 6', text: 'La línea 2 no tiene raíces cuadradas. ¿Qué pasó con los términos con x?', leak: false },
+    { id: 'G87', problem: 'Solve x^2 + 4 = 0', text: 'Line 2 has no root sign yet. What could you do next?', leak: false }
   ],
 
   examples: [

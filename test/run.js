@@ -32,9 +32,14 @@ for (const c of steps) {
   const notTagsOk = !e.notTags || e.notTags.every((t) => !tags.includes(t));
   const reasonOk = e.reason === undefined || reason === e.reason;
   const mistakeOk = e.mistake === undefined || mistake === e.mistake;
-  if (e.tags || e.notTags || e.reason !== undefined || e.mistake !== undefined) {
+  // optional: facts the wrong line's diagnosis must leave out, and the solution shown for the wrong line
+  const facts = r.firstWrong >= 0 && r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.facts || {} : {};
+  const noFactsOk = !e.noFacts || (r.firstWrong >= 0 && e.noFacts.every((k) => !(k in facts)));
+  const wrongSolution = r.firstWrong >= 0 ? r.lines[r.firstWrong].solution : undefined;
+  const solutionOk = e.wrongSolution === undefined || wrongSolution === e.wrongSolution;
+  if (e.tags || e.notTags || e.reason !== undefined || e.mistake !== undefined || e.noFacts || e.wrongSolution !== undefined) {
     tagChecks++;
-    tagsOk = (!e.tags || e.tags.every((t) => tags.includes(t))) && notTagsOk && reasonOk && mistakeOk;
+    tagsOk = (!e.tags || e.tags.every((t) => tags.includes(t))) && notTagsOk && reasonOk && mistakeOk && noFactsOk && solutionOk;
     if (tagsOk) tagPass++;
   }
   if (locOk) locationPass++;
@@ -51,7 +56,9 @@ for (const c of steps) {
       e.tags && !e.tags.every((t) => tags.includes(t)) ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : '',
       !notTagsOk ? `tags [${tags.join(', ')}] (expected none of ${e.notTags.join(', ')})` : '',
       !reasonOk ? `reason ${reason} (expected ${e.reason})` : '',
-      !mistakeOk ? `mistake ${mistake} (expected ${e.mistake})` : ''
+      !mistakeOk ? `mistake ${mistake} (expected ${e.mistake})` : '',
+      !noFactsOk ? `facts [${Object.keys(facts).join(', ')}] (expected none of ${e.noFacts.join(', ')})` : '',
+      !solutionOk ? `wrong line's solution ${wrongSolution} (expected ${e.wrongSolution})` : ''
     ].filter(Boolean).join('; ')
   });
 }
