@@ -3,6 +3,14 @@
  * expect.firstWrong: 0-based index of the first wrong line, or -1 when no line is wrong.
  * expect.state: complete | incomplete | wrong | unreadable
  * expect.tags (optional): mistake tags the engine should detect on the wrong line.
+ * Optional, counted with the mistake-type checks:
+ *   expect.notTags: tags that must not be on the wrong line.
+ *   expect.reason: the reason on the first wrong line (or on the first unreadable line when no line is wrong).
+ *   expect.mistake: the mistake type the page picks for the wrong line (pickMistake in src/problems.js).
+ * Optional, counted with the state checks:
+ *   expect.messageKey: the message shown for the whole work (keep going, ...).
+ *   expect.lineMessageKey: the message on the first unreadable line.
+ *   expect.answerText: the problem's answer as the teacher view shows it.
  */
 module.exports = {
   steps: [
