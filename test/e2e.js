@@ -217,6 +217,15 @@ let browser;
     await page.click('#btn-check');
     const allButFb = await text(page, '#feedback-body');
     ok('no-AI: every number except an excluded value finishes with a fitting message', allButFb.includes('your last line shows which numbers work') && !allButFb.includes('by itself'), allButFb.slice(0, 200));
+    // no real solution: a square root of a negative number asks what it means, instead of "simplify"
+    await page.fill('#custom-problem', 'Solve x^2 + 4 = 0');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'x^2 = -4');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'x = ±√(−4)');
+    await page.click('#btn-check');
+    const sqrtFb = await text(page, '#feedback-body');
+    ok('no-AI: a square root of a negative number asks what it says about the solutions', sqrtFb.includes('What does a negative number inside the square root tell you about the solutions?') && !sqrtFb.includes('perfect square'), sqrtFb.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
     await page.click('text=Use this problem');
@@ -395,6 +404,12 @@ let browser;
     await page.click('#btn-check');
     const allButEs = await text(page, '#feedback-body');
     ok('es: every number except an excluded value finishes in Spanish', allButEs.includes('tu última línea muestra qué números funcionan'), allButEs.slice(0, 200));
+    await page.fill('#custom-problem', 'Resuelve x² + 4 = 0');
+    await page.click('text=Usar este problema');
+    await page.fill('#line-0', 'x = ±√(−4)');
+    await page.click('#btn-check');
+    const sqrtEs = await text(page, '#feedback-body');
+    ok('es: a square root of a negative number asks its question in Spanish', sqrtEs.includes('¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?'), sqrtEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve 3x − 7 = 11');
     await page.click('text=Usar este problema');
     await page.fill('#line-0', '3x = 18');

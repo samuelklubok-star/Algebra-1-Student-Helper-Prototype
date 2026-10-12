@@ -628,7 +628,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     s = s.replace(/==/g, '=').replace(/=>/g, '>=').replace(/=</g, '<=');
     s = s.replace(/^=(?![=<>])\s*/, '');
     s = s.replace(/[.,;:\s]+$/, '');
-    s = s.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*([0-9.]+|[a-z])/g, 'sqrt($1)');
+    // √(…) and √5 / √x, and √−4 (a minus right after the root sign goes under it): √(−4)
+    s = s.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*(-\s*)?([0-9.]+|[a-z])/g, function (m, neg, x) { return 'sqrt(' + (neg ? '-' : '') + x + ')'; });
     // a single letter right before "(" means multiply: x(x+1) -> x*(x+1)
     s = s.replace(/(^|[^a-z])([a-z])\s*\(/g, '$1$2*(');
     return s;
@@ -1285,6 +1286,124 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return tags;
   }
 
+  // ------------------------------------------------- square roots of negative numbers
+  // A quadratic with no real roots (x² + 4 = 0, 2x² − 3x + 5 = 0) leads to lines like x = ±√(−4) or
+  // x = (3 ± √(9 − 40))/4. Such a line has no real solutions, the same as the problem, so comparing real
+  // solutions can't tell x = ±√(−4) from x = ±√(−5), or a true √(9 − 40) = √(−31) from a false one. These lines
+  // are checked at the problem's two complex roots instead. Only quadratic equations with a negative
+  // discriminant get this check; other problems with no solution (abs(x) = −2, x⁴ + 4 = 0) don't.
+
+  // The square roots in a node with a negative number under them (no letters): √(−4), √(9 − 40).
+  function negRadicands(node) {
+    var out = [];
+    node.traverse(function (k) {
+      if (!k.isFunctionNode || k.fn.name !== 'sqrt' || k.args.length !== 1 || hasLetter(k.args[0])) return;
+      var val;
+      try { val = k.args[0].compile().evaluate({}); } catch (e) { return; }
+      if (typeof val === 'number' && val < -1e-12) out.push(k);
+    });
+    return out;
+  }
+  function hasNegRoot(S) {
+    if (!S || S.kind !== 'statement' || S.special) return false;
+    return sidesOf(S).some(function (ex) { return negRadicands(ex.node).length > 0; });
+  }
+
+  // The two complex roots of the problem when it is a quadratic equation with a negative discriminant;
+  // null for every other problem.
+  function complexRoots(P) {
+    if (!P || P.kind !== 'statement' || !P.set || !P.set.none || P.stmt.parts.length !== 1 || P.stmt.parts[0].ops.length !== 1 || !isEquationOnly(P.stmt)) return null;
+    var pc = P.stmt.parts[0].polys[0];
+    if (!pc || pc.length !== 3) return null;
+    var a = pc[2], b = pc[1], c = pc[0], D = b * b - 4 * a * c;
+    if (!(D < 0)) return null;
+    return [math.complex(-b / (2 * a), Math.sqrt(-D) / (2 * a)), math.complex(-b / (2 * a), -Math.sqrt(-D) / (2 * a))];
+  }
+
+  // A line the complex check decides: a square root of a negative number in a quadratic with no real roots.
+  function complexLine(P, L) { return hasNegRoot(L) && !!complexRoots(P); }
+
+  // Do all the = links of chain ch hold when the letter is the complex number z?
+  function chainAtComplex(ch, z) {
+    var vals = [];
+    for (var i = 0; i < ch.sides.length; i++) {
+      var scope = {};
+      ch.sides[i].vars.forEach(function (n) { scope[n] = z; });
+      try { vals.push(math.complex(ch.sides[i].compiled.evaluate(scope))); } catch (e) { return false; }
+    }
+    for (var k = 0; k < ch.ops.length; k++) {
+      if (ch.ops[k] !== '=') return false;
+      var d = math.abs(math.subtract(vals[k], vals[k + 1]));
+      if (!(d <= REL_TOL * Math.max(1, math.abs(vals[k]), math.abs(vals[k + 1])))) return false;
+    }
+    return true;
+  }
+
+  // For a complexLine: does each part of L hold at one of the problem's complex roots? x = ±√(−4) holds at
+  // 2i and −2i for x² + 4 = 0, and so does x = √(−4) alone (one root is enough); x = ±√(−5) doesn't, and
+  // neither does √(9 − 40) = √(−30). An inequality (x < √(−4)) can't hold for a complex number.
+  function complexAgrees(P, L) {
+    var roots = complexRoots(P);
+    if (!roots || !isEquationOnly(L)) return false;
+    return L.parts.every(function (ch) { return roots.some(function (z) { return chainAtComplex(ch, z); }); });
+  }
+
+  // Formula slips found with complex values, for a line like x = (−3 ± √(−31))/4 that complexAgrees refused:
+  // b used instead of −b (neg-b-dropped), −b² written for b² (negative-square: (3 ± √(−9 − 40))/4 for
+  // 2x² − 3x + 5 = 0), and only part of the top divided by 2a (formula-partial-division).
+  function complexRules(P, W) {
+    var roots = complexRoots(P), vals = [];
+    if (!roots || !isEquationOnly(W)) return [];
+    for (var i = 0; i < W.parts.length; i++) {
+      var ch = W.parts[i], sd = ch.sides;
+      if (ch.ops.length !== 1) return [];
+      var k = strip(sd[0].node).isSymbolNode && sd[1].vars.length === 0 ? 1 : (strip(sd[1].node).isSymbolNode && sd[0].vars.length === 0 ? 0 : -1);
+      if (k < 0) return [];
+      try { vals.push(math.complex(sd[k].compiled.evaluate({}))); } catch (e) { return []; }
+    }
+    var pc = P.stmt.parts[0].polys[0], a = pc[2], b = pc[1], c = pc[0];
+    var root = function (D) { return D >= 0 ? math.complex(Math.sqrt(D), 0) : math.complex(0, Math.sqrt(-D)); };
+    var sq = root(b * b - 4 * a * c);
+    var close = function (u, w) { return math.abs(math.subtract(u, w)) <= 1e-9 * Math.max(1, math.abs(u)); };
+    var same = function (cand) {
+      return vals.every(function (u) { return cand.some(function (w) { return close(u, w); }); }) &&
+        cand.every(function (w) { return vals.some(function (u) { return close(u, w); }); });
+    };
+    var plusMinus = function (top, d) { return [math.add(top, d), math.subtract(top, d)]; };
+    var tags = [];
+    var over2a = function (z) { return math.divide(z, 2 * a); };
+    if (!near(b, 0) && same(plusMinus(b, sq).map(over2a))) tags.push('neg-b-dropped');
+    if (!near(b, 0) && same(plusMinus(-b, root(-b * b - 4 * a * c)).map(over2a))) tags.push('negative-square');
+    if (!near(2 * a, 1) && (same(plusMinus(-b, math.divide(sq, 2 * a))) || same(plusMinus(-b / (2 * a), sq)))) tags.push('formula-partial-division');
+    return tags;
+  }
+
+  // The text of a line with every negative number under a square root made positive: √(−4) becomes
+  // √(−(−4)), which is √4.
+  function flipNegRadicands(text) {
+    var out = text, at = out.lastIndexOf('sqrt(');
+    while (at >= 0) {
+      var depth = 0, end = -1;
+      for (var i = at + 4; i < out.length; i++) {
+        if (out[i] === '(') depth++;
+        else if (out[i] === ')') { depth--; if (depth === 0) { end = i; break; } }
+      }
+      if (end > 0) {
+        var arg = out.slice(at + 5, end), ex = parseExpr(arg);
+        if (!ex.error && !ex.vars.length && evalAt(ex, 0) < -1e-12) out = out.slice(0, at) + 'sqrt(-(' + arg + '))' + out.slice(end + 1);
+      }
+      at = at > 0 ? out.lastIndexOf('sqrt(', at - 1) : -1;
+    }
+    return out;
+  }
+
+  // The negative under a square root was dropped: x = ±√(−4) became x = ±2 (or x = ±√4).
+  function negRootRules(P, prev, W) {
+    if (P.kind !== 'statement' || !prev || !W || W.kind !== 'statement' || W.special || !prev.normalized || !hasNegRoot(prev)) return [];
+    var F = parseLine(flipNegRadicands(prev.normalized));
+    return F.kind === 'statement' && !F.special && sameSet(F, W) ? ['dropped-negative'] : [];
+  }
+
 
   // ------------------------------------------------------------- student-facing messages
   // Every message the engine returns has a key and params, so the page can show it in another
@@ -1319,6 +1438,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
     'fin-keep-going': 'Every step is correct so far. Keep going.',
+    'fin-sqrt-negative': 'Every step is correct so far. What does a negative number inside the square root tell you about the solutions?',
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
     'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
@@ -1683,12 +1803,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // Lines are compared on the problem's domain: its excluded values are left out (checkExcluded looks
     // at them in the final answer).
     var none = !!(P.set && P.set.none), holes = P.holes || [];
+    // A square root of a negative number in a quadratic with no real roots: the problem's complex roots
+    // decide (complexAgrees), not the gap rule below.
+    var cx = !L.special && complexLine(P, L);
     if (!L.special && L.vars.length === 0) {
       if (hasNeq(L) && !stmtTruth(L, 0)) return { status: 'wrong', reason: 'false-arithmetic', as: L };   // 5 ≠ 5
       if (sameSet(P.stmt, L, holes)) {
+        if (cx) return complexAgrees(P, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'false-arithmetic', as: L };
         // A false number line matches a problem with no solution. It shows that only when the x terms
         // cancelled in the line before, and only if it keeps that line's gap (6 = 5 from 2x + 6 = 2x + 5,
-        // not 6 = 4). Lines whose sides aren't real numbers (√(−4)) are left as they are.
+        // not 6 = 4). Other lines whose sides aren't real numbers (√(−4)) are left as they are.
         if (!none || stmtTruth(L, 0) || !realSides(L)) return { status: 'ok', as: L };
         var step = gapStep(lastFull, L, P);
         if (step === 'not-cancelled') return { status: 'wrong', reason: 'false-arithmetic', as: L };
@@ -1699,6 +1823,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       return { status: 'wrong', reason: 'false-arithmetic', as: L };
     }
     if (sameSet(P.stmt, L, holes)) {
+      if (cx) return complexAgrees(P, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'changes-solutions', as: L };
       if (none && gapStep(lastFull, L, P) === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };
       return { status: 'ok', as: L };
     }
@@ -1915,13 +2040,30 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W) {
+    // A line with a square root of a negative number that the complex check refused (x = (−3 ± √(−31))/4):
+    // it has no real solutions, like the problem, so the real-number detectors would match only by chance.
+    // Only the formula slips found with complex values are named.
+    var cx = false;
+    try { cx = !!W && W.kind === 'statement' && !W.special && complexLine(P, W) && sameSet(P.stmt, W, P.holes); } catch (e0) { cx = false; }
+    if (cx) {
+      var cd = { tags: [], facts: { correctSolution: P.set.text } };
+      try { cd.tags = complexRules(P, W); } catch (e1) { cd.tags = []; }
+      return cd;
+    }
     var d = diagnoseShape(P, prev, W);
     try {
       mistakeRules(P, prev, W).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     } catch (e) { /* best effort */ }
+    var nr = [];
+    try { nr = negRootRules(P, prev, W); } catch (e3) { nr = []; }
     try {
-      quadraticRules(P, prev, W).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+      quadraticRules(P, prev, W).forEach(function (r) {
+        // the value under the root was right on the line before (√(−4)); only its sign was dropped
+        if (nr.length && (r === 'discriminant-sign' || r === 'negative-square')) return;
+        if (d.tags.indexOf(r) < 0) d.tags.unshift(r);
+      });
     } catch (e2) { /* best effort */ }
+    nr.forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     return d;
   }
 
@@ -2016,6 +2158,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       return isSimplified(last.node, v) ? { done: true } :
         withMsg({ done: false }, 'fin-simplify');
     }
+    // A quadratic with no real roots: a last line with a square root of a negative number (x = ±√(−4),
+    // √(9 − 40) = √(−31)) is a step toward the answer, not the answer. Ask what the negative means.
+    if (complexLine(P, last)) return withMsg({ done: false }, 'fin-sqrt-negative');
     // With excluded values, a true number line (2 = 2) doesn't say which numbers work, and neither does a
     // line that divides by 0 (a check of an excluded value).
     if (!last.special && last.vars.length === 0 && (P.holes || []).length && (stmtTruth(last, 0) || !realSides(last))) {
@@ -3399,6 +3544,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       'fin-isolated-radical': '{v} quedó sola. Ahora simplifica el número del otro lado: saca de la raíz cualquier cuadrado perfecto y reduce la fracción si puedes.',
       'fin-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola.',
       'fin-keep-going': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
+      'fin-sqrt-negative': 'Todos los pasos están bien hasta ahora. ¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?',
       'need-equation': 'Primero escribe una ecuación que coincida con la historia, usando la letra {v}. Luego resuélvela.',
       'sys-special-what': 'Todos los pasos están bien. ¿Qué te dice esa última línea sobre las soluciones?',
       'sys-found-one': 'Encontraste {got}. Ahora úsala para encontrar {other}.',

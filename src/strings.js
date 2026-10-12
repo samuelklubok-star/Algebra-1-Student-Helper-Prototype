@@ -279,6 +279,7 @@
       'fin-isolated-radical': '{v} quedó sola. Ahora simplifica el número del otro lado: saca de la raíz cualquier cuadrado perfecto y reduce la fracción si puedes.',
       'fin-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola.',
       'fin-keep-going': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
+      'fin-sqrt-negative': 'Todos los pasos están bien hasta ahora. ¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?',
       'need-equation': 'Primero escribe una ecuación que coincida con la historia, usando la letra {v}. Luego resuélvela.',
       'sys-special-what': 'Todos los pasos están bien. ¿Qué te dice esa última línea sobre las soluciones?',
       'sys-found-one': 'Encontraste {got}. Ahora úsala para encontrar {other}.',

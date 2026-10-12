@@ -3,11 +3,11 @@
 Engine version 0.6.0, run 2026-10-12.
 
 ```
-Step cases: 227
-  First wrong step found in the right place: 227/227 (100%)
-  Finished / unfinished state correct: 227/227 (100%)
-  Mistake type detected (where specified): 68/68 (100%)
-  Cases fully passing: 227/227 (100%)
+Step cases: 249
+  First wrong step found in the right place: 249/249 (100%)
+  Finished / unfinished state correct: 249/249 (100%)
+  Mistake type detected (where specified): 76/76 (100%)
+  Cases fully passing: 249/249 (100%)
 Answer-leak guard: 69/69
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
@@ -157,6 +157,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q19 | quadratic | no real solution: true discriminant work on the side, then the answer | none | none (complete) |  | pass |
 | Q20 | quadratic | no real solution: a line with square roots of negative numbers is not called false | none | none (complete) |  | pass |
 | Q21 | quadratic | no real solution: √(-4) = √(-4) after x^2 = -4 is not called false | none | none (complete) |  | pass |
+| Q22 | quadratic | no real solution: x = ±√(−4) after x^2 = −4 asks what the negative under the root means | none | none (incomplete) |  | pass |
+| Q23 | quadratic | no real solution: x = ±√(−4) as the only line gets the same question | none | none (incomplete) |  | pass |
+| Q24 | quadratic | no real solution: x = sqrt(-4) without the ± gets the same question | none | none (incomplete) |  | pass |
+| Q25 | quadratic | no real solution: x = ±√(−4), then "no real solution" finishes it | none | none (complete) |  | pass |
+| Q26 | quadratic | dropped the negative under the root (±√(−4) became ±2): sign slip, not the b² − 4ac slip | line 3 | line 3 (wrong) | dropped-negative, extra-solution | pass |
+| Q27 | quadratic | no real solution: the wrong number under the root (√(−5) for √(−4)) is caught, though neither is a real number | line 2 | line 2 (wrong) |  | pass |
+| Q28 | quadratic | no real solution: √(-4) = √(-4) as the last line is true but not a finished answer | none | none (incomplete) |  | pass |
+| Q29 | quadratic | x^2 = −9: ±√(−9) became ±3 (dropped the negative): sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| Q30 | quadratic | guard: abs(x) = −2 is not a quadratic, so x = sqrt(−2) does not get the square-root question | none | none (incomplete) |  | pass |
+| Q31 | quadratic | guard: x⁴ + 4 = 0 is not a quadratic, so x² = sqrt(−4) does not get the square-root question | none | none (incomplete) |  | pass |
 | P01 | parsing | "Solve for x:" prefix | none | none (complete) |  | pass |
 | P02 | parsing | "Simplify:" prefix | none | none (complete) |  | pass |
 | P03 | parsing | "for x" at the end | none | none (complete) |  | pass |
@@ -165,6 +175,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | P06 | parsing | missing right side | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P07 | parsing | x2 instead of x^2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P08 | parsing | blank lines are skipped | none | none (complete) |  | pass |
+| P09 | parsing | √−4 with no parentheses is read as √(−4) | none | none (incomplete) |  | pass |
 | S01 | system | substitution, all correct | none | none (complete) |  | pass |
 | S02 | system | elimination by adding, all correct | none | none (complete) |  | pass |
 | S03 | system | multiply one equation first, then eliminate | none | none (complete) |  | pass |
@@ -214,6 +225,17 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | R18 | quadratic | a ≠ 1, answer reduced to (1 ± √7)/3 | none | none (complete) |  | pass |
 | R19 | quadratic | rational roots: divided only the 7 by 2 | line 3 | line 3 (wrong) | formula-partial-division | pass |
 | R20 | quadratic | no real solution: false arithmetic right after the formula line | line 2 | line 2 (wrong) |  | pass |
+| R21 | quadratic | quadratic formula with a negative discriminant asks about the negative under the root | none | none (incomplete) |  | pass |
+| R22 | quadratic | formula written out with a negative discriminant, then √(−31): same question | none | none (incomplete) |  | pass |
+| R23 | quadratic | √(9 − 40) = √(−31) as the only line is true but not a finished answer | none | none (incomplete) |  | pass |
+| R24 | quadratic | a false line with square roots of negative numbers after the formula line is caught | line 2 | line 2 (wrong) |  | pass |
+| R25 | quadratic | formula with b instead of −b and a negative discriminant | line 1 | line 1 (wrong) | neg-b-dropped | pass |
+| R26 | quadratic | formula: √(−31) became √31 (dropped the negative) | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| R27 | quadratic | completing the square to (x + 1)² = −4, then x + 1 = ±√(−4): same question | none | none (incomplete) |  | pass |
+| R28 | quadratic | completing the square to x = −1 ± √(−4), then "no real solution" finishes it | none | none (complete) |  | pass |
+| R29 | quadratic | completing the square: x + 1 = ±√(−4) became x + 1 = ±2 (dropped the negative) | line 5 | line 5 (wrong) | dropped-negative, extra-solution | pass |
+| R30 | quadratic | negative discriminant: (2 ± √(−8))/2, (2 ± 2√(−2))/2 and 1 ± √(−2) are all correct steps | none | none (incomplete) |  | pass |
+| R31 | quadratic | formula with −b² for b² (−9 for (−3)²) and a negative discriminant | line 1 | line 1 (wrong) | negative-square | pass |
 | W01 | word | equation from the story, then solved | none | none (complete) |  | pass |
 | W02 | word | equation written in another order still matches | none | none (complete) |  | pass |
 | W03 | word | starting amount and rate swapped | line 1 | line 1 (wrong) | rate-start-swap | pass |
