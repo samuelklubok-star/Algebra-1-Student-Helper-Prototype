@@ -195,6 +195,11 @@ let browser;
     await page.click('#btn-check');
     const noneFb = await text(page, '#feedback-body');
     ok('no-AI: no-solution equation finishes with a fitting message', noneFb.includes('your last line shows there is no solution') && !noneFb.includes('is by itself'), noneFb.slice(0, 200));
+    // the x terms cancel: a number line that changes the gap between the sides doesn't follow (8 = 4, not 8 = 5)
+    await page.fill('#line-1', '8 = 4');
+    await page.click('#btn-check');
+    const gapFb = await text(page, '#feedback-body');
+    ok('no-AI: a number line that changes the gap doesn’t follow', gapFb.includes('Line 2 doesn’t follow from line 1') && !gapFb.includes('isn’t a true statement'), gapFb.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
     await page.click('text=Use this problem');

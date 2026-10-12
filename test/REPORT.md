@@ -3,11 +3,11 @@
 Engine version 0.6.0, run 2026-10-12.
 
 ```
-Step cases: 163
-  First wrong step found in the right place: 163/163 (100%)
-  Finished / unfinished state correct: 163/163 (100%)
-  Mistake type detected (where specified): 44/44 (100%)
-  Cases fully passing: 163/163 (100%)
+Step cases: 192
+  First wrong step found in the right place: 192/192 (100%)
+  Finished / unfinished state correct: 192/192 (100%)
+  Mistake type detected (where specified): 57/57 (100%)
+  Cases fully passing: 192/192 (100%)
 Answer-leak guard: 63/63
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
@@ -51,6 +51,21 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L30 | linear | ordinary equation, unfinished: still says keep going until x is by itself | none | none (incomplete) |  | pass |
 | L31 | linear | "infinite solutions" is read as all real numbers | none | none (complete) |  | pass |
 | L32 | linear | "infinitely many solution" (singular) is read too | none | none (complete) |  | pass |
+| L33 | linear | no solution: 6 = 4 does not follow from 2x + 6 = 2x + 5 (6 = 5 does) | line 2 | line 2 (wrong) |  | pass |
+| L34 | linear | no solution: distributed to the first term only, then 1 = 5 | line 1 | line 1 (wrong) | distribute-partial | pass |
+| L35 | linear | no solution: moved the 6 without changing its sign (0 = 11) | line 2 | line 2 (wrong) | move-term-sign | pass |
+| L36 | linear | no solution: 12 = 4 does not follow from 3x + 12 = 3x + 3 | line 3 | line 3 (wrong) |  | pass |
+| L37 | linear | no solution: 12 = 10 straight from 2x + 6 = 2x + 5 (doubled and cancelled in one hidden step) is flagged | line 2 | line 2 (wrong) |  | pass |
+| L38 | linear | no solution: a line with x whose gap changes (x^2 + 1 = 0) does not follow either | line 2 | line 2 (wrong) |  | pass |
+| L39 | linear | no solution: subtract 2x from both sides (6 = 5) | none | none (complete) |  | pass |
+| L40 | linear | no solution: 0 = 1 (1 = 0 with the sides swapped) | none | none (complete) |  | pass |
+| L41 | linear | no solution: everything moved to the left (1 = 0) | none | none (complete) |  | pass |
+| L42 | linear | no solution: divided by the x coefficient and cancelled in one step (3 = 2.5) | none | none (complete) |  | pass |
+| L43 | linear | no solution: divided by 3 and cancelled in one step (7/3 = 2/3) | none | none (complete) |  | pass |
+| L44 | linear | no solution: 3 = 6, then divided by 3 (1 = 2) | none | none (complete) |  | pass |
+| L45 | linear | no solution: divided out the common factor 2 and cancelled (3 = 2) | none | none (complete) |  | pass |
+| L46 | linear | no solution: divided by 2 while x still shows, then cancelled | none | none (complete) |  | pass |
+| L47 | linear | identity: 6 = 6 and 0 = 0 are both fine | none | none (complete) |  | pass |
 | I01 | inequality | basic | none | none (complete) |  | pass |
 | I02 | inequality | changed > to >= | line 2 | line 2 (wrong) | endpoint | pass |
 | I03 | inequality | divided by a negative and flipped | none | none (complete) |  | pass |
@@ -102,6 +117,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q14 | quadratic | ± with an unreduced fraction keeps going (x = ±6/4) | none | none (incomplete) |  | pass |
 | Q15 | quadratic | "no real roots" is read as no solution | none | none (complete) |  | pass |
 | Q16 | quadratic | "no real roots" when there are two roots is still wrong | line 1 | line 1 (wrong) | move-term-sign | pass |
+| Q17 | quadratic | no real solution: false arithmetic on the side (9 - 40 = 31) is not a finished answer | line 1 | line 1 (wrong) |  | pass |
+| Q18 | quadratic | no real solution: a false number line after x^2 = -4 | line 2 | line 2 (wrong) |  | pass |
+| Q19 | quadratic | no real solution: true discriminant work on the side, then the answer | none | none (complete) |  | pass |
+| Q20 | quadratic | no real solution: a line with square roots of negative numbers is not called false | none | none (complete) |  | pass |
+| Q21 | quadratic | no real solution: √(-4) = √(-4) after x^2 = -4 is not called false | none | none (complete) |  | pass |
 | P01 | parsing | "Solve for x:" prefix | none | none (complete) |  | pass |
 | P02 | parsing | "Simplify:" prefix | none | none (complete) |  | pass |
 | P03 | parsing | "for x" at the end | none | none (complete) |  | pass |
@@ -131,6 +151,14 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | S19 | system | an inequality line in a system | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | S20 | system | a value not simplified yet | none | none (incomplete) |  | pass |
 | S21 | system | "infinite solutions" for a system with the same line twice | none | none (complete) |  | pass |
+| S22 | system | no solution: 4 = 9 does not follow from 6x - 6x + 4 = 8 | line 3 | line 3 (wrong) |  | pass |
+| S23 | system | no solution: parallel lines, -2 = 7 instead of -2 = 5 | line 2 | line 2 (wrong) |  | pass |
+| S24 | system | no solution by elimination: 0 = 5 instead of 0 = 4 | line 2 | line 2 (wrong) |  | pass |
+| S25 | system | no solution: sign slip distributing -2 after substituting | line 2 | line 2 (wrong) | distribute-negative | pass |
+| S26 | system | no solution by elimination, then halved (6 = 10, 3 = 5) | none | none (complete) |  | pass |
+| S27 | system | no solution by elimination, subtracted the other way (0 = -4) | none | none (complete) |  | pass |
+| S28 | system | no solution: 4 = 8, then divided by 4 (1 = 2) | none | none (complete) |  | pass |
+| S29 | system | no solution: substituted and divided by the x coefficient in one step (3 = 2.5) | none | none (complete) |  | pass |
 | R01 | quadratic | quadratic formula, irrational answers | none | none (complete) |  | pass |
 | R02 | quadratic | typed with √ and a unicode minus | none | none (complete) |  | pass |
 | R03 | quadratic | forgot the ± in the formula | line 1 | line 1 (wrong) | forgot-plus-minus, lost-solution | pass |
@@ -150,6 +178,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | R17 | quadratic | stopped at ±√8 | none | none (incomplete) |  | pass |
 | R18 | quadratic | a ≠ 1, answer reduced to (1 ± √7)/3 | none | none (complete) |  | pass |
 | R19 | quadratic | rational roots: divided only the 7 by 2 | line 3 | line 3 (wrong) | formula-partial-division | pass |
+| R20 | quadratic | no real solution: false arithmetic right after the formula line | line 2 | line 2 (wrong) |  | pass |
 | W01 | word | equation from the story, then solved | none | none (complete) |  | pass |
 | W02 | word | equation written in another order still matches | none | none (complete) |  | pass |
 | W03 | word | starting amount and rate swapped | line 1 | line 1 (wrong) | rate-start-swap | pass |

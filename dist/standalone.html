@@ -1354,6 +1354,115 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return g !== null && !isNaN(g);
   }
 
+  // Coefficients of both sides of a one-equation line as one list: the left side's, then the right side's,
+  // each padded to the same length (swap: the right side first). null when a side isn't a polynomial.
+  function sideCoefs(S, swap) {
+    var ch = S.parts[0], a = exprPoly(ch.sides[swap ? 1 : 0]), b = exprPoly(ch.sides[swap ? 0 : 1]);
+    if (!a || !b) return null;
+    var n = Math.max(a.length, b.length), out = [];
+    for (var k = 0; k < n; k++) out.push(a[k] || 0);
+    for (var k2 = 0; k2 < n; k2++) out.push(b[k2] || 0);
+    return out;
+  }
+
+  // Is v a nonzero multiple of u, term by term?
+  function proportional(u, v) {
+    if (!u || !v || u.length !== v.length) return false;
+    var q = null;
+    for (var i = 0; i < u.length; i++) {
+      if (near(u[i], 0, 1e-12) !== near(v[i], 0, 1e-12)) return false;
+      if (!near(u[i], 0, 1e-12)) { var r = v[i] / u[i]; if (q === null) q = r; else if (!near(r, q, 1e-9)) return false; }
+    }
+    return q !== null;
+  }
+
+  // Smallest d (up to 1000) that makes x·d a whole number, or 0.
+  function denomOf(x) {
+    for (var d = 1; d <= 1000; d++) if (near(x * d, Math.round(x * d), 1e-9)) return d;
+    return 0;
+  }
+
+  // The number that clears the fractions of a list of coefficients (den) and the common factor of the
+  // cleared whole numbers (g), or null when they aren't fractions a student would clear.
+  function clearing(coefs) {
+    var cs = (coefs || []).filter(function (c) { return !near(c, 0, 1e-12); }), den = 1, g = 0;
+    if (!cs.length) return null;
+    for (var i = 0; i < cs.length; i++) {
+      var d = denomOf(cs[i]);
+      if (!d) return null;
+      den = den / gcd(den, d) * d;
+      if (den > 1e6) return null;
+    }
+    cs.forEach(function (c) { g = gcd(g, Math.round(c * den)); });
+    return g && g <= 1e6 ? { den: den, g: g } : null;
+  }
+
+  // Numbers a student can see to multiply a line by: 1, the number that clears its fractions, and that
+  // number divided by a common factor of the cleared line (2x + 6 = 2x + 4 can become 3 = 2).
+  function visibleScales(coefs) {
+    var out = [1], c = clearing(coefs);
+    if (!c) return out;
+    for (var k = 1; k * k <= c.g; k++) if (c.g % k === 0) { out.push(c.den / k); out.push(c.den / (c.g / k)); }
+    return out;
+  }
+
+  // The scales allowed after a line whose x terms cancel (coefficients from sideCoefs): the visible ones,
+  // plus dividing by a cancelled x coefficient in one step (2x + 6 = 2x + 5 can become 3 = 2.5).
+  function gapScales(coefs) {
+    var out = visibleScales(coefs);
+    if (!coefs) return out;
+    var n = coefs.length / 2;
+    for (var k = 1; k < n; k++) {
+      if (!near(coefs[k], 0, 1e-12) && near(coefs[k], coefs[n + k], 1e-9)) out.push(1 / Math.abs(coefs[k]));
+    }
+    return out;
+  }
+
+  // Does line W keep the gap of the line before it (prev)? 'not-cancelled' when the x terms don't cancel in
+  // prev (or, when prev's gap can't be worked out, in the problem P itself), so a false number line there
+  // is only false arithmetic; 'n/a' when it can't be told; otherwise 'kept' or 'changed'. A step keeps the
+  // gap, up to its sign, or scales it: the line still shows x with sides in proportion, or the factor is
+  // one from gapScales.
+  function gapStep(prev, W, P) {
+    var g0 = sideGap(prev);
+    if (g0 === null) {
+      var gp = P && P.stmt ? sideGap(P.stmt) : null;
+      return gp !== null && isNaN(gp) ? 'not-cancelled' : 'n/a';
+    }
+    if (isNaN(g0)) return 'not-cancelled';
+    if (near(g0, 0, 1e-9)) return 'kept';          // every number works: solution sets already decide
+    var g1 = sideGap(W);
+    if (g1 === null) return 'n/a';                  // not one plain equation: leave it to solution sets
+    if (isNaN(g1)) return 'changed';
+    var a = sideCoefs(prev, false), w = sideCoefs(W, false), half = w ? w.length / 2 : 0;
+    var hasX = !!w && w.some(function (c, i) { return i % half > 0 && !near(c, 0, 1e-12); });
+    if (hasX && (proportional(a, w) || proportional(a, sideCoefs(W, true)))) return 'kept';
+    var scales = gapScales(a);
+    for (var i = 0; i < scales.length; i++) if (near(Math.abs(g1), Math.abs(g0 * scales[i]), 1e-9)) return 'kept';
+    return 'changed';
+  }
+
+  // Is W the line S itself (as simplified sides), S with its sides swapped, or S with the x terms dropped?
+  // False when either isn't one plain equation with polynomial sides (a special line like "no solution").
+  function sameCancelled(S, W) {
+    if (sideGap(S) === null || sideGap(W) === null) return false;
+    var w = sideCoefs(W, false);
+    if (!w) return false;
+    var eq = function (u, v) { return u && v && u.length === v.length && u.every(function (x, i) { return near(x, v[i], 1e-9); }); };
+    for (var sw = 0; sw < 2; sw++) {
+      var c = sideCoefs(S, !!sw);
+      if (!c) continue;
+      if (eq(c, w)) return true;
+      if (w.length === 2) { var n = c.length / 2; if (eq([c[0], c[n]], w)) return true; }
+    }
+    return false;
+  }
+
+  // Every side of S is a real number where it is worked out (√(−4) is not).
+  function realSides(S) {
+    return sidesOf(S).every(function (ex) { return isFinite(evalAt(ex, 0)); });
+  }
+
   function judgeExprLine(P, L) {
     if (L.kind === 'expr') return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
     if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
@@ -1383,12 +1492,25 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       for (var i = 0; i < pool.length; i++) if (sameExpr(pool[i], L)) return { status: 'side', note: 'one side worked separately' };
       return withMsg({ status: 'unreadable', reason: 'one-side' }, 'err-one-side');
     }
+    var none = !!(P.set && P.set.none);
     if (!L.special && L.vars.length === 0) {
-      if (sameSet(P.stmt, L)) return { status: 'ok', as: L };
+      if (sameSet(P.stmt, L)) {
+        // A false number line matches a problem with no solution. It shows that only when the x terms
+        // cancelled in the line before, and only if it keeps that line's gap (6 = 5 from 2x + 6 = 2x + 5,
+        // not 6 = 4). Lines whose sides aren't real numbers (√(−4)) are left as they are.
+        if (!none || stmtTruth(L, 0) || !realSides(L)) return { status: 'ok', as: L };
+        var step = gapStep(lastFull, L, P);
+        if (step === 'not-cancelled') return { status: 'wrong', reason: 'false-arithmetic', as: L };
+        if (step === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };
+        return { status: 'ok', as: L };
+      }
       if (stmtTruth(L, 0)) return { status: 'side', note: 'side calculation' };
       return { status: 'wrong', reason: 'false-arithmetic', as: L };
     }
-    if (sameSet(P.stmt, L)) return { status: 'ok', as: L };
+    if (sameSet(P.stmt, L)) {
+      if (none && gapStep(lastFull, L, P) === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };
+      return { status: 'ok', as: L };
+    }
     return { status: 'wrong', reason: 'changes-solutions', as: L };
   }
 
@@ -1564,20 +1686,39 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       });
     });
     if (prev.parts.length !== 1) return rules;
+    // When the x terms cancel in the line before (2x + 6 = 2x + 5), every candidate has no solution, so a
+    // candidate counts only if it is the student's line itself, with its sides swapped, or with the x terms
+    // dropped. A special line ("all real numbers") then matches no candidate. The same goes for a false
+    // number line in a problem with no solution (9 − 40 = 31): any candidate with no solution would match.
+    var strict = false;
+    try {
+      var pg = sideGap(prev);
+      strict = (pg !== null && !isNaN(pg) && !near(pg, 0, 1e-9)) ||
+        (!!(P.set && P.set.none) && !W.special && W.vars.length === 0);
+    } catch (e) { strict = false; }
     candidates.forEach(function (c) {
       var S = parseLine(c.text);
-      if (S.kind === 'statement' && sameSet(S, W)) add(c.rule);
+      if (S.kind !== 'statement' || !sameSet(S, W)) return;
+      if (strict) {
+        var same = false;
+        try { same = sameCancelled(S, W); } catch (e2) { same = false; }
+        if (!same) return;
+      }
+      add(c.rule);
     });
     return rules;
   }
 
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
+  // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W) {
     var d = diagnoseShape(P, prev, W);
     try {
       mistakeRules(P, prev, W).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+    } catch (e) { /* best effort */ }
+    try {
       quadraticRules(P, prev, W).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
-    } catch (e) { /* detectors are best-effort */ }
+    } catch (e2) { /* best effort */ }
     return d;
   }
 
@@ -1727,6 +1868,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
+        // solutions would give the answer away in a fact that isn't secret, so leave them out.
+        if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as)) delete r.diag.facts.lineSolution;
         if (r.model) {
           // the student's equation doesn't match the story: name the setup slip instead of a solving slip
           r.reason = 'model-mismatch';
@@ -1989,10 +2133,78 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return k !== null;
   }
 
+  // ------------------------------------------- systems with no solution: the letters cancel
+  // The same rule as for one equation: in a system with no solution every line whose letters cancel
+  // ("0 = c") has the same (empty) set of solutions, so the number c has to follow from the work before.
+
+  // One side of a system line as [x coefficient, y coefficient, number], or null if it isn't linear.
+  function sideRow(ex, names) {
+    var f = function (p, q) { return evalAt2(ex, names, [p, q]); };
+    var c = f(0, 0), a = f(1, 0) - c, b = f(0, 1) - c;
+    if (!isFinite(c) || !isFinite(a) || !isFinite(b)) return null;
+    if (!near(f(2.5, -1.25), a * 2.5 - b * 1.25 + c, 1e-9) || !near(f(-3.75, 4.5), -3.75 * a + 4.5 * b + c, 1e-9)) return null;
+    return [cleanNum(a), cleanNum(b), cleanNum(c)];
+  }
+
+  // Numbers c a student gets for "0 = c" by combining two known equations whose letter parts are in
+  // proportion (each equation also divided by its common factor): p·R − q·T, divided by 1, p, q or a
+  // letter coefficient that cancelled.
+  function cancelledNumbers(rows) {
+    var all = [];
+    rows.forEach(function (r) {
+      all.push(r);
+      var c = clearing(r);
+      if (c && (c.den !== 1 || c.g !== 1)) all.push(r.map(function (x) { return x * c.den / c.g; }));
+    });
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      for (var j = i + 1; j < all.length; j++) {
+        var R = all[i], T = all[j];
+        if (isZeroRow(R) || isZeroRow(T) || !proportional([R[0], R[1]], [T[0], T[1]])) continue;
+        var k = near(R[0], 0, 1e-12) ? T[1] / R[1] : T[0] / R[0], q = denomOf(k);
+        if (!q) continue;
+        var p = Math.round(k * q), c0 = p * R[2] - q * T[2];
+        if (near(c0, 0, 1e-9)) continue;
+        out.push(Math.abs(c0), Math.abs(c0 / p), Math.abs(c0 / q));
+        // and divided by a cancelled letter coefficient in one step (y = 2x + 6 and y = 2x + 5 give 3 = 2.5)
+        [0, 1].forEach(function (m) { if (!near(R[m], 0, 1e-12)) out.push(Math.abs(c0 / (p * R[m]))); });
+      }
+    }
+    return out;
+  }
+
+  // In a system with no solution, does the line Q whose letters cancel (0 = c) follow from the work before?
+  // After a line whose letters cancel too, it must keep that line's gap or scale it as for one equation;
+  // otherwise c must come from combining two of the known equations (rows).
+  function sysGapKept(P, prev, Q, rows) {
+    var c1 = Q.eqs[0].row[2];
+    if (prev && prev.kind === 'eqs' && prev.eqs.length === 1 && isZeroRow(prev.eqs[0].row) && !near(prev.eqs[0].row[2], 0, 1e-9)) {
+      var names = P.variables, c0 = prev.eqs[0].row[2], ch0 = prev.L.parts[0], ch1 = Q.L.parts[0];
+      var a = [sideRow(ch0.sides[0], names), sideRow(ch0.sides[1], names)];
+      var b = [sideRow(ch1.sides[0], names), sideRow(ch1.sides[1], names)];
+      if (!a[0] || !a[1] || !b[0] || !b[1]) return near(Math.abs(c1), Math.abs(c0), 1e-9);
+      var av = a[0].concat(a[1]), bv = b[0].concat(b[1]);
+      var letters = bv.some(function (c, i) { return i % 3 < 2 && !near(c, 0, 1e-12); });
+      if (letters && (proportional(av, bv) || proportional(av, b[1].concat(b[0])))) return true;
+      var sc = visibleScales(av);
+      // dividing by a cancelled letter coefficient in one step (2x + 6 = 2x + 5 can become 3 = 2.5)
+      [0, 1].forEach(function (k) { if (!near(av[k], 0, 1e-12) && near(av[k], av[3 + k], 1e-9)) sc.push(1 / Math.abs(av[k])); });
+      for (var i = 0; i < sc.length; i++) if (near(Math.abs(c1), Math.abs(c0 * sc[i]), 1e-9)) return true;
+      return false;
+    }
+    return cancelledNumbers(rows).some(function (c) { return near(Math.abs(c1), c, 1e-9); });
+  }
+
   function checkSystem(P, lineTexts) {
     var names = P.variables, rows = P.rows, baseRank = rank(rows), type = P.sys.type;
     var inSpan = function (row) { return rank(rows.concat([row])) === baseRank; };
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastOk = null, lastOkL = null, known = {};
+    // the problem's equations and every accepted equation whose letters don't cancel
+    var seenRows = rows.slice();
+    var cancelled = function (Q) { return type === 'none' && Q.eqs.length === 1 && isZeroRow(Q.eqs[0].row) && !near(Q.eqs[0].row[2], 0, 1e-9); };
+    var gapChanged = function (Q) {
+      try { return cancelled(Q) && !sysGapKept(P, lastOk, Q, seenRows); } catch (e) { return false; }
+    };
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -2015,6 +2227,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         if (allTrue) { r.status = 'side'; r.note = 'side calculation'; continue; }
         r.status = Q.eqs.every(function (e) { return inSpan(e.row); }) ? 'ok' : 'wrong';
         if (r.status === 'wrong') r.reason = 'false-arithmetic';
+        else if (gapChanged(Q)) { r.status = 'wrong'; r.reason = 'gap-changed'; }
       } else if (!Q.eqs.every(function (e) { return inSpan(e.row); })) {
         r.status = 'wrong'; r.reason = 'changes-solutions';
         if (Q.eqs.length === 1) {
@@ -2028,11 +2241,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       } else if (type !== 'many' && Q.eqs.every(function (e) { return isZeroRow(e.row) && near(e.row[2], 0, 1e-9); })) {
         // true, but it says nothing: the expression went back into the equation it came from
         r.status = 'wrong'; r.reason = 'dead-end'; tags.push('substituted-same-equation');
+      } else if (gapChanged(Q)) {
+        r.status = 'wrong'; r.reason = 'gap-changed';
+        // one-letter work after substituting: reuse the one-variable detectors
+        if (lastOkL && lastOkL.kind === 'statement' && lastOkL.vars.length === 1 && Q.L.vars.length === 1 && lastOkL.vars[0] === Q.L.vars[0]) {
+          try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
+        }
       } else r.status = 'ok';
       if (Q.kind === 'eqs') r.solution = Q.eqs.map(function (e) { return rowText(e.row, names); }).join(', ');
       if (r.status === 'ok') {
         r.prevIndex = lastOkIndex; lastOkIndex = i; lastOk = Q; lastOkL = Q.L;
-        if (Q.kind === 'eqs') Q.eqs.forEach(function (e) { if (e.iso) known[e.iso.v] = e.iso.value; });
+        if (Q.kind === 'eqs') Q.eqs.forEach(function (e) { if (e.iso) known[e.iso.v] = e.iso.value; if (!isZeroRow(e.row)) seenRows.push(e.row); });
       } else {
         r.prevIndex = lastOkIndex;
         r.diag = { tags: tags, facts: { correctSolution: P.answerText } };
