@@ -3,12 +3,12 @@
 Engine version 0.6.0, run 2026-10-12.
 
 ```
-Step cases: 148
-  First wrong step found in the right place: 148/148 (100%)
-  Finished / unfinished state correct: 148/148 (100%)
+Step cases: 163
+  First wrong step found in the right place: 163/163 (100%)
+  Finished / unfinished state correct: 163/163 (100%)
   Mistake type detected (where specified): 44/44 (100%)
-  Cases fully passing: 148/148 (100%)
-Answer-leak guard: 56/56
+  Cases fully passing: 163/163 (100%)
+Answer-leak guard: 63/63
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
@@ -49,6 +49,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L28 | linear | last line is just the number | none | none (complete) |  | pass |
 | L29 | linear | no-solution equation, unfinished: says keep going, not "until x is by itself" | none | none (incomplete) |  | pass |
 | L30 | linear | ordinary equation, unfinished: still says keep going until x is by itself | none | none (incomplete) |  | pass |
+| L31 | linear | "infinite solutions" is read as all real numbers | none | none (complete) |  | pass |
+| L32 | linear | "infinitely many solution" (singular) is read too | none | none (complete) |  | pass |
 | I01 | inequality | basic | none | none (complete) |  | pass |
 | I02 | inequality | changed > to >= | line 2 | line 2 (wrong) | endpoint | pass |
 | I03 | inequality | divided by a negative and flipped | none | none (complete) |  | pass |
@@ -98,6 +100,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q12 | quadratic | typed x² | none | none (complete) |  | pass |
 | Q13 | quadratic | ± with a fraction is finished (x = ±3/2) | none | none (complete) |  | pass |
 | Q14 | quadratic | ± with an unreduced fraction keeps going (x = ±6/4) | none | none (incomplete) |  | pass |
+| Q15 | quadratic | "no real roots" is read as no solution | none | none (complete) |  | pass |
+| Q16 | quadratic | "no real roots" when there are two roots is still wrong | line 1 | line 1 (wrong) | move-term-sign | pass |
 | P01 | parsing | "Solve for x:" prefix | none | none (complete) |  | pass |
 | P02 | parsing | "Simplify:" prefix | none | none (complete) |  | pass |
 | P03 | parsing | "for x" at the end | none | none (complete) |  | pass |
@@ -126,6 +130,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | S18 | system | a check line after the answer | none | none (complete) |  | pass |
 | S19 | system | an inequality line in a system | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | S20 | system | a value not simplified yet | none | none (incomplete) |  | pass |
+| S21 | system | "infinite solutions" for a system with the same line twice | none | none (complete) |  | pass |
 | R01 | quadratic | quadratic formula, irrational answers | none | none (complete) |  | pass |
 | R02 | quadratic | typed with √ and a unicode minus | none | none (complete) |  | pass |
 | R03 | quadratic | forgot the ± in the formula | line 1 | line 1 (wrong) | forgot-plus-minus, lost-solution | pass |
@@ -167,6 +172,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | X05 | spanish | "Resuelve la ecuación" and "para x" at the end | none | none (complete) |  | pass |
 | X06 | spanish | a method named in Spanish: "completando el cuadrado" | none | none (complete) |  | pass |
 | X07 | spanish | a method named in Spanish: "usando la fórmula cuadrática" | none | none (complete) |  | pass |
+| X08 | spanish | "infinitas soluciones" (infinitely many solutions) | none | none (complete) |  | pass |
+| X09 | spanish | "no hay solución" (no solution) | none | none (complete) |  | pass |
+| X10 | spanish | "no hay solución real" (no real solution) | none | none (complete) |  | pass |
+| X11 | spanish | "sin solución" for a system with no solution | none | none (complete) |  | pass |
+| X12 | spanish | "todos los números reales" (all real numbers) | none | none (complete) |  | pass |
+| X13 | spanish | "soluciones infinitas" for a system with the same line twice | none | none (complete) |  | pass |
+| X14 | spanish | "conjunto vacío" (empty set), typed without the accent | none | none (complete) |  | pass |
+| X15 | spanish | "todos los reales" (all reals) | none | none (complete) |  | pass |
+| X16 | spanish | "no tiene solución" when there is one is still wrong | line 1 | line 1 (wrong) |  | pass |
+| X17 | spanish | "ninguna solución" (no solution) | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -228,6 +243,13 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G54 | The solution set is ∅. | yes | yes | pass |
 | G55 | Hay soluciones infinitas. | yes | yes | pass |
 | G56 | Multiply every number inside the parentheses by 3. | no | no | pass |
+| G57 | There are no real roots. | yes | yes | pass |
+| G58 | La ecuación no tiene raíces reales. | yes | yes | pass |
+| G59 | La respuesta es todos los reales. | yes | yes | pass |
+| G60 | How many roots can a quadratic equation have? | no | no | pass |
+| G61 | What do you get when you take the square root of both sides of line 1? | no | no | pass |
+| G62 | ¿Cuántas raíces puede tener una ecuación cuadrática? | no | no | pass |
+| G63 | ¿Multiplicaste todos los términos por 3? | no | no | pass |
 
 ## AI example verifier
 

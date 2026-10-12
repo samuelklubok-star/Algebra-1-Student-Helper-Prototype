@@ -372,8 +372,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   var REL_TOL = 1e-7;
   var COMP_SPLIT = /(<=|>=|!=|<|>|=)/;
   var HAS_COMP = /(<=|>=|!=|<|>|=)/;
-  var SPECIAL_NONE = /^(?:no (?:real )?solutions?|no answer|none|∅|empty set|\(\s*\))$/;
-  var SPECIAL_ALL = /^(?:all real numbers|all reals|all numbers|infinitely many(?: solutions)?|any (?:real )?number|every (?:real )?number|ℝ)$/;
+  // The two special answers, in English and Spanish (with or without accents).
+  var SPECIAL_NONE = new RegExp('^(?:' + [
+    'no (?:real )?(?:solutions?|roots?)', 'no answer', 'none', '∅', 'empty set', '\\(\\s*\\)',
+    '(?:no (?:hay|tiene)|sin|ninguna) soluci[oó]n(?: real)?', 'no (?:hay|tiene) soluciones(?: reales)?', 'conjunto vac[ií]o'
+  ].join('|') + ')$');
+  var SPECIAL_ALL = new RegExp('^(?:' + [
+    'all real numbers', 'all reals', 'all numbers', 'infinitely many(?: solutions?)?', 'infinite (?:number of )?solutions?',
+    'any (?:real )?number', 'every (?:real )?number', 'ℝ',
+    'infinitas soluciones', 'soluciones infinitas', 'todos los (?:n[uú]meros )?reales'
+  ].join('|') + ')$');
 
   // ---------------------------------------------------------------- numbers
 
@@ -1308,6 +1316,44 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return out;
   }
 
+  // ------------------------------------------------ when the x terms cancel
+  // In 2x + 6 = 2x + 5 the x terms cancel: the two sides differ by the same number for every x, so the
+  // line has no solution (or every number works, when that number is 0). Every line like it has the same
+  // solution set, so comparing solution sets can't tell 6 = 5 from 6 = 4. What a correct step keeps is the
+  // gap between the two sides (left minus right): adding or subtracting the same thing on both sides keeps
+  // it, swapping the sides flips its sign, and multiplying or dividing both sides by a number scales it.
+
+  // The gap of a chain with two sides when it is the same number for every x (checked at EXPR_POINTS,
+  // skipping points where a side can't be worked out, like x = 2 in (x² − 4)/(x − 2)); NaN when it
+  // changes with x; null when fewer than 5 points give a real number (a side like √(−4) is not real).
+  function chainGap(ch) {
+    if (!ch || ch.sides.length !== 2) return null;
+    var g = null, n = 0;
+    for (var i = 0; i < EXPR_POINTS.length; i++) {
+      var d = evalAt(ch.sides[0], EXPR_POINTS[i]) - evalAt(ch.sides[1], EXPR_POINTS[i]);
+      if (!isFinite(d)) continue;
+      if (g === null) g = d; else if (!near(d, g, 1e-9)) return NaN;
+      n++;
+    }
+    return n >= 5 ? g : null;
+  }
+
+  // The gap of a line that is one plain equation (A = B); null when the line is anything else or its
+  // gap can't be worked out; NaN when it changes with x.
+  function sideGap(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1) return null;
+    var ch = S.parts[0];
+    if (ch.ops.length !== 1 || ch.ops[0] !== '=') return null;
+    return chainGap(ch);
+  }
+
+  // Do the x terms cancel in S, one equation or inequality with two sides (2x + 6 = 2x + 5, 2x + 1 > 2x)?
+  function xTermsCancel(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1 || S.parts[0].ops.length !== 1) return false;
+    var g = chainGap(S.parts[0]);
+    return g !== null && !isNaN(g);
+  }
+
   function judgeExprLine(P, L) {
     if (L.kind === 'expr') return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
     if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
@@ -2121,13 +2167,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // Words that give away a special-case answer, in English and Spanish.
   // "every number" alone is not a giveaway ("multiply every number in the parentheses"); "every number works" is.
   var SPECIAL_LEAK = new RegExp([
-    'no (?:real )?solutions?', '\\bno answer\\b', '∅', 'empty set', 'infinitely many', 'infinite (?:number of )?solutions',
+    'no (?:real )?solutions?', '\\bno (?:real )?roots?\\b', '\\bno answer\\b', '∅', 'empty set', 'infinitely many', 'infinite (?:number of )?solutions',
     'all real numbers', '\\ball reals\\b', '(?:answer|solution)s? (?:is|are) none',
     '(?:every|any|all) (?:real )?(?:numbers?|values?)(?: of [a-z])? (?:works?|will work|is a solution|are solutions|makes? it true|satisf)',
     '(?:true|works) for (?:every|any|all) (?:real )?(?:numbers?|values?)', '\\b[a-z] (?:can|could|may) be any (?:real )?(?:number|value)',
     '(?:always|never) (?:true|equal)',
     'no tiene soluci[oó]n', 'no hay soluci[oó]n', 'sin soluci[oó]n', 'ninguna soluci[oó]n', 'conjunto vac[ií]o', 'infinitas soluciones', 'soluciones infinitas',
-    'todos los n[uú]meros', 'cualquier (?:n[uú]mero|valor) (?:funciona|sirve|es (?:una )?soluci[oó]n)', '\\b[a-z] puede ser cualquier (?:n[uú]mero|valor)',
+    'no (?:tiene|hay) ra[ií]ces', 'ninguna ra[ií]z', 'sin ra[ií]ces',
+    'todos los n[uú]meros', '\\btodos los reales\\b', 'cualquier (?:n[uú]mero|valor) (?:funciona|sirve|es (?:una )?soluci[oó]n)', '\\b[a-z] puede ser cualquier (?:n[uú]mero|valor)',
     '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)'
   ].join('|'));
 
@@ -2181,7 +2228,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     errorMessage: errorMessage,
     messages: MESSAGES,
     fillMessage: fillMessage,
-    _internal: { fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt }
+    _internal: { fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt, sideGap: sideGap, xTermsCancel: xTermsCancel }
   };
 }));
 

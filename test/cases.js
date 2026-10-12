@@ -45,6 +45,8 @@ module.exports = {
     { id: 'L28', group: 'linear', note: 'last line is just the number', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', '6'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L29', group: 'linear', note: 'no-solution equation, unfinished: says keep going, not "until x is by itself"', problem: 'Solve 4(x + 3) - x = 3x + 3', lines: ['4x + 12 - x = 3x + 3', '3x + 12 = 3x + 3'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-keep-going' } },
     { id: 'L30', group: 'linear', note: 'ordinary equation, unfinished: still says keep going until x is by itself', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-isolate' } },
+    { id: 'L31', group: 'linear', note: '"infinite solutions" is read as all real numbers', problem: 'Solve 2(x + 3) = 2x + 6', lines: ['2x + 6 = 2x + 6', '6 = 6', 'infinite solutions'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L32', group: 'linear', note: '"infinitely many solution" (singular) is read too', problem: 'Solve 4x + 8 = 4(x + 2)', lines: ['4x + 8 = 4x + 8', 'infinitely many solution'], expect: { firstWrong: -1, state: 'complete' } },
 
     // ---------------------------------------------------------------- inequalities
     { id: 'I01', group: 'inequality', note: 'basic', problem: 'Solve 3x - 5 > 10', lines: ['3x > 15', 'x > 5'], expect: { firstWrong: -1, state: 'complete' } },
@@ -100,6 +102,8 @@ module.exports = {
     { id: 'Q12', group: 'quadratic', note: 'typed x²', problem: 'Solve x² - 5x + 6 = 0', lines: ['(x - 2)(x - 3) = 0', 'x = 2 or x = 3'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'Q13', group: 'quadratic', note: '± with a fraction is finished (x = ±3/2)', problem: 'Solve 4x^2 = 9', lines: ['x^2 = 9/4', 'x = ±3/2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'Q14', group: 'quadratic', note: '± with an unreduced fraction keeps going (x = ±6/4)', problem: 'Solve 4x^2 = 9', lines: ['x^2 = 9/4', 'x = ±6/4'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'Q15', group: 'quadratic', note: '"no real roots" is read as no solution', problem: 'Solve x^2 + 4 = 0', lines: ['x^2 = -4', 'no real roots'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'Q16', group: 'quadratic', note: '"no real roots" when there are two roots is still wrong', problem: 'Solve x^2 - 9 = 0', lines: ['no real roots'], expect: { firstWrong: 0, state: 'wrong' } },
 
     // ---------------------------------------------------------------- reading the problem and lines
     { id: 'P01', group: 'parsing', note: '"Solve for x:" prefix', problem: 'Solve for x: 2x + 3 = 7', lines: ['2x = 4', 'x = 2'], expect: { firstWrong: -1, state: 'complete' } },
@@ -131,6 +135,7 @@ module.exports = {
     { id: 'S18', group: 'system', note: 'a check line after the answer', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5', '2 + 5 = 7'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'S19', group: 'system', note: 'an inequality line in a system', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['y > 2x'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
     { id: 'S20', group: 'system', note: 'a value not simplified yet', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['3x = 6', 'x = 6/3'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'S21', group: 'system', note: '"infinite solutions" for a system with the same line twice', problem: 'Solve the system: y = 3x - 2 and 6x - 2y = 4', lines: ['6x - 2(3x - 2) = 4', '4 = 4', 'infinite solutions'], expect: { firstWrong: -1, state: 'complete' } },
     // ---------------------------------------------------------------- quadratic formula and completing the square
     { id: 'R01', group: 'quadratic', note: 'quadratic formula, irrational answers', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = (-3 ± sqrt(9 + 20))/2', 'x = (-3 ± sqrt(29))/2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'R02', group: 'quadratic', note: 'typed with √ and a unicode minus', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = (−3 ± √29)/2'], expect: { firstWrong: -1, state: 'complete' } },
@@ -174,7 +179,17 @@ module.exports = {
     { id: 'X04', group: 'spanish', note: '"Resuelve el sistema" with a comma between the equations', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'X05', group: 'spanish', note: '"Resuelve la ecuación" and "para x" at the end', problem: 'Resuelve la ecuación 3x = 12 para x', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'X06', group: 'spanish', note: 'a method named in Spanish: "completando el cuadrado"', problem: 'Resuelve x² + 4x − 3 = 0 completando el cuadrado', lines: ['x² + 4x = 3', 'x² + 4x + 4 = 7', '(x + 2)² = 7', 'x + 2 = ±√7', 'x = −2 ± √7'], expect: { firstWrong: -1, state: 'complete' } },
-    { id: 'X07', group: 'spanish', note: 'a method named in Spanish: "usando la fórmula cuadrática"', problem: 'Resuelve 2x² − 3x − 5 = 0 usando la fórmula cuadrática', lines: ['x = (3 ± √49)/4', 'x = 5/2 or x = −1'], expect: { firstWrong: -1, state: 'complete' } }
+    { id: 'X07', group: 'spanish', note: 'a method named in Spanish: "usando la fórmula cuadrática"', problem: 'Resuelve 2x² − 3x − 5 = 0 usando la fórmula cuadrática', lines: ['x = (3 ± √49)/4', 'x = 5/2 or x = −1'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X08', group: 'spanish', note: '"infinitas soluciones" (infinitely many solutions)', problem: 'Resuelve 2(x + 3) = 2x + 6', lines: ['2x + 6 = 2x + 6', '6 = 6', 'infinitas soluciones'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X09', group: 'spanish', note: '"no hay solución" (no solution)', problem: 'Resuelve 2(x + 3) = 2x + 5', lines: ['2x + 6 = 2x + 5', '6 = 5', 'no hay solución'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X10', group: 'spanish', note: '"no hay solución real" (no real solution)', problem: 'Resuelve x² + 4 = 0', lines: ['x² = −4', 'no hay solución real'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X11', group: 'spanish', note: '"sin solución" for a system with no solution', problem: 'Resuelve el sistema: y = 3x - 2, 6x - 2y = 8', lines: ['6x - 2(3x - 2) = 8', '4 = 8', 'sin solución'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X12', group: 'spanish', note: '"todos los números reales" (all real numbers)', problem: 'Resuelve 3(x + 2) = 3x + 6', lines: ['3x + 6 = 3x + 6', 'todos los números reales'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X13', group: 'spanish', note: '"soluciones infinitas" for a system with the same line twice', problem: 'Resuelve el sistema: y = 3x - 2, 6x - 2y = 4', lines: ['6x - 2(3x - 2) = 4', '4 = 4', 'soluciones infinitas'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X14', group: 'spanish', note: '"conjunto vacío" (empty set), typed without the accent', problem: 'Resuelve 3x + 1 = 3x + 5', lines: ['1 = 5', 'conjunto vacio'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X15', group: 'spanish', note: '"todos los reales" (all reals)', problem: 'Resuelve 2(x + 1) = 2x + 2', lines: ['2x + 2 = 2x + 2', 'todos los reales'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X16', group: 'spanish', note: '"no tiene solución" when there is one is still wrong', problem: 'Resuelve 3x + 1 = 2x + 5', lines: ['no tiene solución'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'X17', group: 'spanish', note: '"ninguna solución" (no solution)', problem: 'Resuelve x² + 9 = 0', lines: ['x² = −9', 'ninguna solución'], expect: { firstWrong: -1, state: 'complete' } }
   ],
 
   leaks: [
@@ -234,7 +249,14 @@ module.exports = {
     { id: 'G53', problem: 'Solve 3(x + 2) = 3x + 6', text: 'It is true for every value of x.', leak: true },
     { id: 'G54', problem: 'Solve 2(x + 4) = 2x + 5', text: 'The solution set is ∅.', leak: true },
     { id: 'G55', problem: 'Solve 3(x + 2) = 3x + 6', text: 'Hay soluciones infinitas.', leak: true },
-    { id: 'G56', problem: 'Solve 3(x + 2) = 3x + 6', text: 'Multiply every number inside the parentheses by 3.', leak: false }
+    { id: 'G56', problem: 'Solve 3(x + 2) = 3x + 6', text: 'Multiply every number inside the parentheses by 3.', leak: false },
+    { id: 'G57', problem: 'Solve x^2 + 4 = 0', text: 'There are no real roots.', leak: true },
+    { id: 'G58', problem: 'Resuelve x^2 + 4 = 0', text: 'La ecuación no tiene raíces reales.', leak: true },
+    { id: 'G59', problem: 'Solve 3(x + 2) = 3x + 6', text: 'La respuesta es todos los reales.', leak: true },
+    { id: 'G60', problem: 'Solve x^2 + 4 = 0', text: 'How many roots can a quadratic equation have?', leak: false },
+    { id: 'G61', problem: 'Solve x^2 + 4 = 0', text: 'What do you get when you take the square root of both sides of line 1?', leak: false },
+    { id: 'G62', problem: 'Resuelve x^2 + 4 = 0', text: '¿Cuántas raíces puede tener una ecuación cuadrática?', leak: false },
+    { id: 'G63', problem: 'Resuelve 3(x + 2) = 3x + 6', text: '¿Multiplicaste todos los términos por 3?', leak: false }
   ],
 
   examples: [
