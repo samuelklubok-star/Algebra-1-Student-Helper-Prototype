@@ -1404,11 +1404,25 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return out;
   }
 
-  // The negative under a square root was dropped: x = ±√(−4) became x = ±2 (or x = ±√4).
+  // The line before with its negative number side made positive: x^2 = −4 becomes x^2 = 4, and
+  // (x + 1)^2 = −4 becomes (x + 1)^2 = 4. Null unless the line is one equation whose other side has the letter.
+  function flipNegSide(text) {
+    if (/[<>≤≥≠!]/.test(text)) return null;
+    var t = text.split('=');
+    if (t.length !== 2) return null;
+    for (var i = 0; i < 2; i++) {
+      var c = parseExpr(t[i]), o = parseExpr(t[1 - i]);
+      if (!c.error && !o.error && !c.vars.length && o.vars.length && evalAt(c, 0) < -1e-12) return parseLine(t[1 - i] + ' = -(' + t[i] + ')');
+    }
+    return null;
+  }
+
+  // The negative under a square root was dropped: x = ±√(−4) became x = ±2 (or x = ±√4), or x^2 = −4
+  // became x = ±2 straight away (only in a quadratic equation with no real solution).
   function negRootRules(P, prev, W) {
-    if (P.kind !== 'statement' || !prev || !W || W.kind !== 'statement' || W.special || !prev.normalized || !hasNegRoot(prev)) return [];
-    var F = parseLine(flipNegRadicands(prev.normalized));
-    return F.kind === 'statement' && !F.special && sameSet(F, W) ? ['dropped-negative'] : [];
+    if (P.kind !== 'statement' || !prev || !W || W.kind !== 'statement' || W.special || !prev.normalized) return [];
+    var F = hasNegRoot(prev) ? parseLine(flipNegRadicands(prev.normalized)) : complexRoots(P) ? flipNegSide(prev.normalized) : null;
+    return F && F.kind === 'statement' && !F.special && sameSet(F, W) ? ['dropped-negative'] : [];
   }
 
 

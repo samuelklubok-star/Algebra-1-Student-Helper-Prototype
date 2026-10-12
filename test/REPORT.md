@@ -3,11 +3,11 @@
 Engine version 0.7.0, run 2026-10-12.
 
 ```
-Step cases: 317
-  First wrong step found in the right place: 317/317 (100%)
-  Finished / unfinished state correct: 317/317 (100%)
-  Mistake type detected (where specified): 116/116 (100%)
-  Cases fully passing: 317/317 (100%)
+Step cases: 323
+  First wrong step found in the right place: 323/323 (100%)
+  Finished / unfinished state correct: 323/323 (100%)
+  Mistake type detected (where specified): 121/121 (100%)
+  Cases fully passing: 323/323 (100%)
 Answer-leak guard: 87/87
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
@@ -324,6 +324,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | I20 | inequality | 1/(x − 2) > 0 or x <= 2: leaving out x = 2 is not the answer | line 1 | line 1 (wrong) | endpoint | pass |
 | Q33 | quadratic | x⁴ + 4 = 0: 0 = −4 is left as on main (not a quadratic) | none | none (complete) |  | pass |
 | Q34 | quadratic | x² = −4, then x < √(−4): an inequality can not hold at the complex roots, so it is a wrong step | line 2 | line 2 (wrong) |  | pass |
+| Q35 | quadratic | x² = −4 straight to x = ±2 (dropped the negative without writing the root): sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| Q36 | quadratic | x² = −4 straight to x = ±√4: sign slip, not the b² − 4ac slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| Q37 | quadratic | (x + 1)² = −4 straight to x + 1 = ±2: sign slip | line 1 | line 1 (wrong) | dropped-negative, extra-solution | pass |
+| Q38 | quadratic | 2x² = −8 straight to x² = 4: sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| Q39 | quadratic | guard: x² = −4, then x = 2 (one value, sign kept away) stays an extra solution | line 2 | line 2 (wrong) | extra-solution | pass |
+| Q40 | quadratic | guard: x² = 4, then x = ±2 is right (no negative to drop) | none | none (complete) |  | pass |
 | E24 | expression | "all real numbers except 2" next to an expression is not read (as on main) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
 | S30 | system | no solution: 0.5x + 3 = 0.5x − 2 times 10 (30 = −20) | none | none (complete) |  | pass |
 | S31 | system | no solution: substituted and multiplied by 10 in one step (15 = 25) | none | none (complete) |  | pass |

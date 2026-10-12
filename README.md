@@ -67,7 +67,7 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 317 step cases, leak guard, example verifier, problem bank,
+npm test             # math engine: 323 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
                      #   and the skill map check (data/skills.json)
                      #   and the coach server tests (Anthropic API mocked, no key needed)
@@ -79,9 +79,9 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 
 ## Test results (v0.7)
 
-- First wrong step found in the right place: 317/317 cases
-- Finished vs. unfinished work: 317/317
-- Mistake type detected where specified: 116/116
+- First wrong step found in the right place: 323/323 cases
+- Finished vs. unfinished work: 323/323
+- Mistake type detected where specified: 121/121
 - Answer-leak guard: 87/87 (including Spanish phrasings, "no solution" and "no real roots" answers, "every number except 2" answers, ± answers and answers written with superscripts)
 - Problem bank: 51/51 practice problems valid, each planted mistake one of its skills' mistakes
 - Skill map: 140 skills valid, all 51 problems tagged; checker self-test 29/29

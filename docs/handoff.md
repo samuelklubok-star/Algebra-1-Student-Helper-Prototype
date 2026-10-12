@@ -58,7 +58,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## In progress: step 9a, engine gaps (part 1)
 
-- **Branch:** `step-9a-engine-gaps`. All the work is committed there. The pull request is not opened yet; after it is opened, the owner reviews and merges it before step 9b starts.
+- **Branch:** `step-9a-engine-gaps`. All the work is committed there, with a pull request open for the owner to review. The owner merges it before step 9b starts.
 - **Engine version:** 0.7.0.
 - **What it fixes** (half of starter issue #11):
   - **False number lines.** For 2(x + 3) = 2x + 5, a student who writes 2x + 6 = 2x + 5 and then "6 = 4" used to pass, because "6 = 4" also has no solution. Now line 2 gets "Line 2 doesn't follow from line 1."
@@ -69,14 +69,14 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
   1. **After the x terms cancel**, a line must keep the gap between the two sides of the line before (swapping the sides is fine, so "0 = 1" is accepted after 2x + 6 = 2x + 5). Multiplying or dividing both sides is also fine when the student can see why: the line still shows x, or the step divides out a common factor, clears fractions or decimals, or divides by the x number in one step ("3 = 2.5" straight from 2x + 6 = 2x + 5). "6 = 4" and "12 = 10" straight from 2x + 6 = 2x + 5 are flagged. The same rule covers systems with no solution, and a false number line in a quadratic with no real solution ("9 − 40 = 31") is called a false statement.
   2. **Excluded values:** steps that cancel the bottom count as correct; the excluded number is checked only in the final answer. So for (x² − 4)/(x − 2) = 4, "x + 2 = 4" is fine, "x = 2" as the last line is flagged, and "x = 2" then "no solution" is complete. A bare "2 = 2" as the last line means keep going. "x ≠ 2" and "all real numbers except 2" (and English variants) are read; Spanish "excepto" is not read yet.
   3. **More ways to write the special answers:** "infinite solutions", "no real roots", and Spanish forms ("sin solución", "no hay solución real", "conjunto vacío", "infinitas soluciones", "todos los números reales"). The answer-leak guard also blocks hints that say "no real roots".
-  4. **Square root of a negative:** the new question above shows only for quadratic equations with no real solution. Dropping the negative (±√(−4) → ±2) is named as a sign slip. Reading "x = ±2i" is not included.
+  4. **Square root of a negative:** the new question above shows only for quadratic equations with no real solution. Dropping the negative (±√(−4) → ±2, or x² = −4 straight to x = ±2) is named as a sign slip. Reading "x = ±2i" is not included.
   5. **Special-answer mix-ups** in single equations and inequalities use the existing special-case hint, unchanged (it doesn't mention systems). "x = 0" as the only line for an identity stays as it is.
 - **New student sentences (English and Spanish), and no others:**
   - "Every step is correct so far. What does a negative number inside the square root tell you about the solutions?" / "Todos los pasos están bien hasta ahora. ¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?"
   - "Line {n} includes a number that doesn’t work in the original problem." / "La línea {n} incluye un número que no funciona en el problema original."
   - "Every step is correct, and your last line shows which numbers work. You solved it." / "Todos los pasos están bien, y tu última línea muestra qué números funcionan. ¡Lo resolviste!"
 - **Tests now (end of step 9a):**
-  - 317 step cases (148 before), with 116 mistake-type checks (44 before)
+  - 323 step cases (148 before), with 121 mistake-type checks (44 before)
   - 87 leak cases (56 before)
   - 117 browser checks (104 before)
   - 80 coach-server checks, 29 skill-map checks, 335 Spanish strings, 9 example checks, 51 practice problems (unchanged apart from the strings)
