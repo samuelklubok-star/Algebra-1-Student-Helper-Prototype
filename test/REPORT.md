@@ -3,12 +3,12 @@
 Engine version 0.6.0, run 2026-10-12.
 
 ```
-Step cases: 192
-  First wrong step found in the right place: 192/192 (100%)
-  Finished / unfinished state correct: 192/192 (100%)
-  Mistake type detected (where specified): 57/57 (100%)
-  Cases fully passing: 192/192 (100%)
-Answer-leak guard: 63/63
+Step cases: 227
+  First wrong step found in the right place: 227/227 (100%)
+  Finished / unfinished state correct: 227/227 (100%)
+  Mistake type detected (where specified): 68/68 (100%)
+  Cases fully passing: 227/227 (100%)
+Answer-leak guard: 69/69
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
@@ -66,6 +66,38 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L45 | linear | no solution: divided out the common factor 2 and cancelled (3 = 2) | none | none (complete) |  | pass |
 | L46 | linear | no solution: divided by 2 while x still shows, then cancelled | none | none (complete) |  | pass |
 | L47 | linear | identity: 6 = 6 and 0 = 0 are both fine | none | none (complete) |  | pass |
+| L48 | linear | excluded value: "all real numbers" forgets that x = 2 makes the bottom 0 | line 4 | line 4 (wrong) | extra-solution | pass |
+| L49 | linear | excluded value: "all real numbers except 2" is finished; the answer text is x < 2 or x > 2 | none | none (complete) |  | pass |
+| L50 | linear | excluded value: the answer written x ≠ 2 is finished | none | none (complete) |  | pass |
+| L51 | linear | excluded value: stopping at the true number line 2 = 2 is not finished | none | none (incomplete) |  | pass |
+| L52 | linear | excluded value: cancelling x − 2 is fine, but x = 2 as the answer makes the bottom 0 | line 2 | line 2 (wrong) | extra-solution | pass |
+| L53 | linear | excluded value: x = 2, then no solution, is finished | none | none (complete) |  | pass |
+| L54 | linear | excluded value: x ≠ 2 written first as a note is a side line | none | none (complete) |  | pass |
+| L55 | linear | excluded value 0 (x/x = 1): "every number" is not the answer | line 2 | line 2 (wrong) | extra-solution | pass |
+| L56 | linear | excluded value 0 (x/x = 1): 1 = 1, then "all real numbers except 0", is finished | none | none (complete) |  | pass |
+| L57 | linear | excluded value 0 ((2x)/x = 2): x ≠ 0 is finished | none | none (complete) |  | pass |
+| L58 | linear | excluded value 0 ((2x)/x = 2): "all real numbers" is not the answer | line 2 | line 2 (wrong) | extra-solution | pass |
+| L59 | linear | excluded value −3: "all real numbers" is not the answer | line 2 | line 2 (wrong) | extra-solution | pass |
+| L60 | linear | excluded value −3: x ≠ −3 is finished | none | none (complete) |  | pass |
+| L61 | linear | a bottom that is never 0 (x² + 1): every number still works | none | none (complete) |  | pass |
+| L62 | linear | excluded value: "every number except 2" is read | none | none (complete) |  | pass |
+| L63 | linear | excluded value: "all real numbers but 2" is read | none | none (complete) |  | pass |
+| L64 | linear | excluded value: "x can be any number except 2" is read | none | none (complete) |  | pass |
+| L65 | linear | excluded value: "all real numbers, x != 2" is read | none | none (complete) |  | pass |
+| L66 | linear | excluded values ±2: "all real numbers except ±2" is read | none | none (complete) |  | pass |
+| L67 | linear | excluded values ±2: x ≠ ±2 means x ≠ 2 and x ≠ −2 | none | none (complete) |  | pass |
+| L68 | linear | excluded value: excluding only one of ±2 is not the answer | line 2 | line 2 (wrong) | extra-solution | pass |
+| L69 | linear | excluded value: a check line that divides by 0 is not a finished answer | none | none (incomplete) |  | pass |
+| L70 | linear | excluded value: multiplying by x − 2 is fine, but x = 2 in the answer is not | line 2 | line 2 (wrong) | extra-solution | pass |
+| L71 | linear | excluded value: cancelling x − 2 and solving is finished | none | none (complete) |  | pass |
+| L72 | linear | no solution: clearing the denominator of 1/x = 0 gives 1 = 0 | none | none (complete) |  | pass |
+| L73 | linear | no solution: 2 = 0 does not follow from 1/x = 0 | line 1 | line 1 (wrong) |  | pass |
+| L74 | linear | excluded value with the letter t: "all real numbers except 2" uses t | none | none (complete) |  | pass |
+| L75 | linear | ≠ is read in any answer line: x ≠ 3 for 2x = 6 does not follow (no changed-symbol tag) | line 1 | line 1 (wrong) |  | pass |
+| L76 | linear | ≠ in a chain is still not read | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| L77 | linear | no solution: 6 ≠ 5 is a true side line | none | none (complete) |  | pass |
+| L78 | linear | excluded value: multiplying both sides by x − 3 gives x = 3, which is then rejected | none | none (complete) |  | pass |
+| L79 | linear | excluded value: x = 3 as the answer of x/(x − 3) = 3/(x − 3) | line 1 | line 1 (wrong) | extra-solution | pass |
 | I01 | inequality | basic | none | none (complete) |  | pass |
 | I02 | inequality | changed > to >= | line 2 | line 2 (wrong) | endpoint | pass |
 | I03 | inequality | divided by a negative and flipped | none | none (complete) |  | pass |
@@ -78,6 +110,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | I10 | inequality | compound: divided only the middle | line 2 | line 2 (wrong) |  | pass |
 | I11 | inequality | compound written with "and" | none | none (complete) |  | pass |
 | I12 | inequality | typed <= and >= | none | none (complete) |  | pass |
+| I13 | inequality | excluded value in an inequality: x > −2 forgets that x = 2 makes the bottom 0 | line 2 | line 2 (wrong) | extra-solution | pass |
+| I14 | inequality | excluded value in an inequality: leaving out x = 2 is finished | none | none (complete) |  | pass |
+| I15 | inequality | x in a denominator: 1/x > 2 means 0 < x < 1/2 | none | none (complete) |  | pass |
 | E01 | expression | distribute and combine | none | none (complete) |  | pass |
 | E02 | expression | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
 | E03 | expression | combined unlike terms | line 1 | line 1 (wrong) | combined-unlike | pass |
@@ -279,6 +314,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G61 | What do you get when you take the square root of both sides of line 1? | no | no | pass |
 | G62 | ¿Cuántas raíces puede tener una ecuación cuadrática? | no | no | pass |
 | G63 | ¿Multiplicaste todos los términos por 3? | no | no | pass |
+| G64 | So x can be anything but 2. | yes | yes | pass |
+| G65 | The answer is x ≠ 2. | yes | yes | pass |
+| G66 | The answer is all real numbers except 2. | yes | yes | pass |
+| G67 | Can the bottom of a fraction in the problem be 0? | no | no | pass |
+| G68 | Check line 2 but not line 1. | no | no | pass |
+| G69 | You can divide by x − 2, but 2x is not a factor. | no | no | pass |
 
 ## AI example verifier
 

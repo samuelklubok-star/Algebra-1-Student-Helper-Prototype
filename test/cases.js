@@ -64,6 +64,41 @@ module.exports = {
     { id: 'L45', group: 'linear', note: 'no solution: divided out the common factor 2 and cancelled (3 = 2)', problem: 'Solve 2(x + 3) = 2(x + 2)', lines: ['2x + 6 = 2x + 4', '3 = 2', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L46', group: 'linear', note: 'no solution: divided by 2 while x still shows, then cancelled', problem: 'Solve 2(x + 3) = 2(x + 2)', lines: ['2x + 6 = 2x + 4', 'x + 3 = x + 2', '3 = 2', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L47', group: 'linear', note: 'identity: 6 = 6 and 0 = 0 are both fine', problem: 'Solve 2(x + 3) = 2x + 6', lines: ['2x + 6 = 2x + 6', '6 = 6', '0 = 0', 'all real numbers'], expect: { firstWrong: -1, state: 'complete' } },
+    // excluded values: a number that makes a denominator 0 (x = 2 in (x^2 - 4)/(x - 2)) is never a solution.
+    // Steps are compared on the problem's domain, so cancelling or clearing the denominator is fine; the
+    // excluded value is checked at the final answer.
+    { id: 'L48', group: 'linear', note: 'excluded value: "all real numbers" forgets that x = 2 makes the bottom 0', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', lines: ['((x - 2)(x + 2))/(x - 2) = x + 2', 'x + 2 = x + 2', '2 = 2', 'all real numbers'], expect: { firstWrong: 3, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'], mistake: 'extra-solution' } },
+    { id: 'L49', group: 'linear', note: 'excluded value: "all real numbers except 2" is finished; the answer text is x < 2 or x > 2', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', lines: ['x + 2 = x + 2', '2 = 2', 'all real numbers except 2'], expect: { firstWrong: -1, state: 'complete', answerText: 'x < 2 or x > 2' } },
+    { id: 'L50', group: 'linear', note: 'excluded value: the answer written x ≠ 2 is finished', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', lines: ['x + 2 = x + 2', 'x ≠ 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L51', group: 'linear', note: 'excluded value: stopping at the true number line 2 = 2 is not finished', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', lines: ['x + 2 = x + 2', '2 = 2'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-keep-going' } },
+    { id: 'L52', group: 'linear', note: 'excluded value: cancelling x − 2 is fine, but x = 2 as the answer makes the bottom 0', problem: 'Solve (x^2 - 4)/(x - 2) = 4', lines: ['x + 2 = 4', 'x = 2'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'], mistake: 'extra-solution' } },
+    { id: 'L53', group: 'linear', note: 'excluded value: x = 2, then no solution, is finished', problem: 'Solve (x^2 - 4)/(x - 2) = 4', lines: ['x + 2 = 4', 'x = 2', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L54', group: 'linear', note: 'excluded value: x ≠ 2 written first as a note is a side line', problem: 'Solve (x^2 - 4)/(x - 2) = 4', lines: ['x ≠ 2', 'x + 2 = 4', 'x = 2', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L55', group: 'linear', note: 'excluded value 0 (x/x = 1): "every number" is not the answer', problem: 'Solve x/x = 1', lines: ['1 = 1', 'every number'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
+    { id: 'L56', group: 'linear', note: 'excluded value 0 (x/x = 1): 1 = 1, then "all real numbers except 0", is finished', problem: 'Solve x/x = 1', lines: ['1 = 1', 'all real numbers except 0'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L57', group: 'linear', note: 'excluded value 0 ((2x)/x = 2): x ≠ 0 is finished', problem: 'Solve (2x)/x = 2', lines: ['2 = 2', 'x ≠ 0'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L58', group: 'linear', note: 'excluded value 0 ((2x)/x = 2): "all real numbers" is not the answer', problem: 'Solve (2x)/x = 2', lines: ['2 = 2', 'all real numbers'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
+    { id: 'L59', group: 'linear', note: 'excluded value −3: "all real numbers" is not the answer', problem: 'Solve (x^2 - 9)/(x + 3) = x - 3', lines: ['x - 3 = x - 3', 'all real numbers'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
+    { id: 'L60', group: 'linear', note: 'excluded value −3: x ≠ −3 is finished', problem: 'Solve (x^2 - 9)/(x + 3) = x - 3', lines: ['x - 3 = x - 3', 'x ≠ -3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L61', group: 'linear', note: 'a bottom that is never 0 (x² + 1): every number still works', problem: 'Solve (2x^2 + 2)/(x^2 + 1) = 2', lines: ['2 = 2', 'all real numbers'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L62', group: 'linear', note: 'excluded value: "every number except 2" is read', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', lines: ['x + 2 = x + 2', 'every number except 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L63', group: 'linear', note: 'excluded value: "all real numbers but 2" is read', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', lines: ['x + 2 = x + 2', 'all real numbers but 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L64', group: 'linear', note: 'excluded value: "x can be any number except 2" is read', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', lines: ['x + 2 = x + 2', 'x can be any number except 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L65', group: 'linear', note: 'excluded value: "all real numbers, x != 2" is read', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', lines: ['x + 2 = x + 2', 'all real numbers, x != 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L66', group: 'linear', note: 'excluded values ±2: "all real numbers except ±2" is read', problem: 'Solve (x^2 - 4)/(x^2 - 4) = 1', lines: ['1 = 1', 'all real numbers except ±2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L67', group: 'linear', note: 'excluded values ±2: x ≠ ±2 means x ≠ 2 and x ≠ −2', problem: 'Solve (x^2 - 4)/(x^2 - 4) = 1', lines: ['x ≠ ±2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L68', group: 'linear', note: 'excluded value: excluding only one of ±2 is not the answer', problem: 'Solve (x^2 - 4)/(x^2 - 4) = 1', lines: ['1 = 1', 'all real numbers except 2'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
+    { id: 'L69', group: 'linear', note: 'excluded value: a check line that divides by 0 is not a finished answer', problem: 'Solve (x^2 - 4)/(x - 2) = 4', lines: ['x + 2 = 4', 'x = 2', '(2^2 - 4)/(2 - 2) = 4'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-keep-going' } },
+    { id: 'L70', group: 'linear', note: 'excluded value: multiplying by x − 2 is fine, but x = 2 in the answer is not', problem: 'Solve (x^2 - 5x + 6)/(x - 2) = 0', lines: ['(x - 2)(x - 3) = 0', 'x = 2 or x = 3'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
+    { id: 'L71', group: 'linear', note: 'excluded value: cancelling x − 2 and solving is finished', problem: 'Solve (x^2 - 5x + 6)/(x - 2) = 0', lines: ['x - 3 = 0', 'x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L72', group: 'linear', note: 'no solution: clearing the denominator of 1/x = 0 gives 1 = 0', problem: 'Solve 1/x = 0', lines: ['1 = 0', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L73', group: 'linear', note: 'no solution: 2 = 0 does not follow from 1/x = 0', problem: 'Solve 1/x = 0', lines: ['2 = 0', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'L74', group: 'linear', note: 'excluded value with the letter t: "all real numbers except 2" uses t', problem: 'Solve (t^2 - 4)/(t - 2) = t + 2', lines: ['all real numbers except 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L75', group: 'linear', note: '≠ is read in any answer line: x ≠ 3 for 2x = 6 does not follow (no changed-symbol tag)', problem: 'Solve 2x = 6', lines: ['x ≠ 3'], expect: { firstWrong: 0, state: 'wrong', reason: 'changes-solutions', notTags: ['changed-symbol'], mistake: 'other' } },
+    { id: 'L76', group: 'linear', note: '≠ in a chain is still not read', problem: 'Solve 2x = 6', lines: ['1 ≠ x < 3'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-neq' } },
+    { id: 'L77', group: 'linear', note: 'no solution: 6 ≠ 5 is a true side line', problem: 'Solve 2(x + 3) = 2x + 5', lines: ['2x + 6 = 2x + 5', '6 ≠ 5', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L78', group: 'linear', note: 'excluded value: multiplying both sides by x − 3 gives x = 3, which is then rejected', problem: 'Solve x/(x - 3) = 3/(x - 3)', lines: ['x = 3', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'L79', group: 'linear', note: 'excluded value: x = 3 as the answer of x/(x − 3) = 3/(x − 3)', problem: 'Solve x/(x - 3) = 3/(x - 3)', lines: ['x = 3'], expect: { firstWrong: 0, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
 
     // ---------------------------------------------------------------- inequalities
     { id: 'I01', group: 'inequality', note: 'basic', problem: 'Solve 3x - 5 > 10', lines: ['3x > 15', 'x > 5'], expect: { firstWrong: -1, state: 'complete' } },
@@ -78,6 +113,9 @@ module.exports = {
     { id: 'I10', group: 'inequality', note: 'compound: divided only the middle', problem: 'Solve -5 < 2x + 1 ≤ 9', lines: ['-6 < 2x ≤ 8', '-6 < x ≤ 8'], expect: { firstWrong: 1, state: 'wrong' } },
     { id: 'I11', group: 'inequality', note: 'compound written with "and"', problem: 'Solve -5 < 2x + 1 ≤ 9', lines: ['-6 < 2x ≤ 8', 'x > -3 and x ≤ 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'I12', group: 'inequality', note: 'typed <= and >=', problem: 'Solve 3x + 4 >= 2x - 1', lines: ['x + 4 >= -1', 'x >= -5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'I13', group: 'inequality', note: 'excluded value in an inequality: x > −2 forgets that x = 2 makes the bottom 0', problem: 'Solve (x^2 - 4)/(x - 2) > 0', lines: ['x + 2 > 0', 'x > -2'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
+    { id: 'I14', group: 'inequality', note: 'excluded value in an inequality: leaving out x = 2 is finished', problem: 'Solve (x^2 - 4)/(x - 2) > 0', lines: ['-2 < x < 2 or x > 2'], expect: { firstWrong: -1, state: 'complete', answerText: '-2 < x < 2 or x > 2' } },
+    { id: 'I15', group: 'inequality', note: 'x in a denominator: 1/x > 2 means 0 < x < 1/2', problem: 'Solve 1/x > 2', lines: ['0 < x < 1/2'], expect: { firstWrong: -1, state: 'complete', answerText: '0 < x < 1/2' } },
 
     // ---------------------------------------------------------------- expressions
     { id: 'E01', group: 'expression', note: 'distribute and combine', problem: 'Simplify 3(x - 4) + 2x', lines: ['3x - 12 + 2x', '5x - 12'], expect: { firstWrong: -1, state: 'complete' } },
@@ -287,7 +325,14 @@ module.exports = {
     { id: 'G60', problem: 'Solve x^2 + 4 = 0', text: 'How many roots can a quadratic equation have?', leak: false },
     { id: 'G61', problem: 'Solve x^2 + 4 = 0', text: 'What do you get when you take the square root of both sides of line 1?', leak: false },
     { id: 'G62', problem: 'Resuelve x^2 + 4 = 0', text: '¿Cuántas raíces puede tener una ecuación cuadrática?', leak: false },
-    { id: 'G63', problem: 'Resuelve 3(x + 2) = 3x + 6', text: '¿Multiplicaste todos los términos por 3?', leak: false }
+    { id: 'G63', problem: 'Resuelve 3(x + 2) = 3x + 6', text: '¿Multiplicaste todos los términos por 3?', leak: false },
+    // One-variable equations with an excluded value (every number except 2)
+    { id: 'G64', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'So x can be anything but 2.', leak: true },
+    { id: 'G65', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'The answer is x ≠ 2.', leak: true },
+    { id: 'G66', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'The answer is all real numbers except 2.', leak: true },
+    { id: 'G67', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Can the bottom of a fraction in the problem be 0?', leak: false },
+    { id: 'G68', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'Check line 2 but not line 1.', leak: false },
+    { id: 'G69', problem: 'Solve (x^2 - 4)/(x - 2) = x + 2', text: 'You can divide by x − 2, but 2x is not a factor.', leak: false }
   ],
 
   examples: [

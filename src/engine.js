@@ -31,6 +31,12 @@
     'any (?:real )?number', 'every (?:real )?number', 'ℝ',
     'infinitas soluciones', 'soluciones infinitas', 'todos los (?:n[uú]meros )?reales'
   ].join('|') + ')$');
+  // Every number except a few, in English: "all real numbers except 2", "every number but 2 and -3",
+  // "x can be any number except ±2", "all real numbers, x != 2". Group 1: a letter named in front
+  // ("x can be ..."); group 2: the list after except / but / other than; group 3: a "x != 2" statement.
+  var SPECIAL_ALL_EXCEPT = new RegExp('^(?:([a-z]) (?:can be|could be|may be|is|=) )?(?:' + [
+    'all real numbers', 'all reals', 'all numbers', 'all values', 'any (?:real )?(?:number|value)', 'every (?:real )?(?:number|value)', 'anything', 'ℝ'
+  ].join('|') + ')\\s*,?\\s*(?:(?:except(?: for| when| at| if)?|but(?: not)?|other than|excluding)\\s+(.+)|(?:(?:where|when|with|such that|for|if) )?([a-z]\\s*!=.+))$');
 
   // ---------------------------------------------------------------- numbers
 
@@ -98,15 +104,20 @@
   }
 
   // Fit a polynomial (degree <= maxDeg) to fn; null if fn is not a polynomial.
-  function fitPoly(fn, maxDeg) {
+  // avoid (optional): numbers fn can't be worked out at (excluded values); samples near them are moved.
+  function fitPoly(fn, maxDeg, avoid) {
     maxDeg = maxDeg == null ? 6 : maxDeg;
+    var away = function (x) {
+      for (var t = 0; avoid && t < 8 && avoid.some(function (h) { return Math.abs(x - h) < 1e-3; }); t++) x += 0.37;
+      return x;
+    };
     var xs = [], ys = [];
     for (var k = 0; k <= maxDeg + 2; k++) {
-      var x = k < 3 ? k - 3 : k - 2, y = fn(x);   // skip x = 0, where 20x⁴/(5x) is 0/0
+      var x = away(k < 3 ? k - 3 : k - 2), y = fn(x);   // skip x = 0, where 20x⁴/(5x) is 0/0
       if (!isFinite(y)) return null;
       xs.push(x); ys.push(y);
     }
-    var probes = [0.37, -1.73, 2.91, 4.46, -2.58, 6.2];
+    var probes = [0.37, -1.73, 2.91, 4.46, -2.58, 6.2].map(away);
     var pys = probes.map(fn);
     if (pys.some(function (y) { return !isFinite(y); })) return null;
     for (var d = 0; d <= maxDeg; d++) {
@@ -337,7 +348,8 @@
   function parseChain(part) {
     var bits = part.split(COMP_SPLIT), sides = [], ops = [];
     for (var i = 0; i < bits.length; i++) (i % 2 ? ops : sides).push(bits[i].trim());
-    if (ops.indexOf('!=') >= 0) return err('neq');
+    // a single ≠ (x ≠ 2) is read; a chain with ≠ in it (1 ≠ x < 3) is not
+    if (ops.indexOf('!=') >= 0 && ops.length > 1) return err('neq');
     var parsed = [];
     for (var j = 0; j < sides.length; j++) {
       if (!sides[j]) return err('empty-side');
@@ -359,17 +371,51 @@
     return { kind: 'statement', special: true, constTruth: truth, label: label, parts: [], conn: 'or', vars: [], text: label };
   }
 
-  function parseNormalized(s) {
+  function hasNeq(S) {
+    return !!S && S.kind === 'statement' && !S.special && S.parts.some(function (c) { return c.ops.indexOf('!=') >= 0; });
+  }
+  function onlyNeq(S) {
+    return !!S && S.kind === 'statement' && !S.special && S.parts.every(function (c) { return c.ops.length === 1 && c.ops[0] === '!='; });
+  }
+
+  // "all real numbers except 2 and -3" as x != 2 and x != -3. dv: the letter to use when the line names none.
+  function parseAllExcept(ex, s, dv) {
+    if (ex[3]) {
+      var st = parseNormalized(ex[3], dv);
+      if (st.error) return st;
+      return onlyNeq(st) ? st : err('syntax');
+    }
+    var vals = [], chains = [];
+    ex[2].split(/\s*(?:,|\band\b|\bor\b|&)\s*/).forEach(function (w) {
+      if (w.indexOf('±') >= 0) vals.push(w.replace('±', '+'), w.replace('±', '-')); else vals.push(w);
+    });
+    for (var q = 0; q < vals.length; q++) {
+      var named = /^([a-z])\s*=(?!=)\s*/.exec(vals[q]), one = vals[q].replace(/^[a-z]\s*=(?!=)\s*/, '').trim();
+      if (!one) return err('syntax');
+      var cx = parseChain((named ? named[1] : (ex[1] || dv || 'x')) + ' != ' + one);
+      if (cx.error) return cx;
+      if (cx.kind !== 'chain' || cx.sides[1].vars.length || !isFinite(evalAt(cx.sides[1], 0))) return err('syntax');
+      chains.push(cx);
+    }
+    return { kind: 'statement', parts: chains, conn: 'and', vars: unionVars(chains), text: s, allExcept: true };
+  }
+
+  function parseNormalized(s, dv) {
     if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
     if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
+    // only in one-variable work, where the problem's letter is known (not in a problem or a system)
+    var ae = dv ? SPECIAL_ALL_EXCEPT.exec(s) : null;
+    if (ae) return parseAllExcept(ae, s, dv);
     var pm = s.indexOf('±');
     if (pm >= 0) {
-      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1));
-      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1));
+      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1), dv);
+      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1), dv);
       if (a.error) return a;
       if (b.error) return b;
       if (a.kind !== 'statement' || b.kind !== 'statement' || a.special || b.special) return err('pm');
-      return { kind: 'statement', parts: a.parts.concat(b.parts), conn: 'or', vars: unionVars([a, b]), text: s };
+      // x ≠ ±2 means x ≠ 2 and x ≠ −2
+      var both = a.parts.concat(b.parts), neq = onlyNeq({ kind: 'statement', parts: both });
+      return { kind: 'statement', parts: both, conn: neq ? 'and' : 'or', vars: unionVars([a, b]), text: s };
     }
     var parts = [], conns = [], re = /\s+(or|and)\s+|\s*([,;])\s*/g, last = 0, m;
     while ((m = re.exec(s))) { parts.push(s.slice(last, m.index)); conns.push(m[1] || m[2]); last = re.lastIndex; }
@@ -400,17 +446,76 @@
     return { kind: 'statement', parts: chains, conn: conn, vars: unionVars(chains), text: s };
   }
 
-  function parseLine(raw) {
+  // dv (optional): the problem's letter. "all real numbers except 2" names no letter, so it is read only when
+  // dv is given (lines of one-variable work).
+  function parseLine(raw, dv) {
     var s = normalize(raw);
     if (!s) return { kind: 'empty' };
-    var r = parseNormalized(s);
+    var r = parseNormalized(s, dv);
     r.normalized = s;
     return r;
   }
 
   // ------------------------------------------------------------- statements
 
+  // ------------------------------------------------ excluded values
+  // A number that makes a denominator 0 (x = 2 in (x² − 4)/(x − 2)) is never a solution, even where
+  // rounding would give a finite value. chainHoles finds those numbers for a chain (cached on it) and keeps
+  // the denominators (ch.dens) for clearing them.
+
+  function isLetter(n) { return n.isSymbolNode && /^[a-z]$/.test(n.name); }
+  function hasLetter(node) {
+    var found = false;
+    node.traverse(function (n) { if (!found && isLetter(n)) found = true; });
+    return found;
+  }
+  // A letter in an exponent, like (1.04)^t.
+  function varInExponent(node) {
+    var found = false;
+    node.traverse(function (n) { if (!found && n.isOperatorNode && n.fn === 'pow' && hasLetter(n.args[1])) found = true; });
+    return found;
+  }
+
+  function chainHoles(ch) {
+    if (ch.holes) return ch.holes;
+    var hs = [], dens = [], seen = {};
+    ch.sides.forEach(function (ex) {
+      if (!ex.vars.length) return;
+      ex.node.traverse(function (n) {
+        var den = null;
+        if (n.isOperatorNode && n.fn === 'divide') den = n.args[1];
+        else if (n.isOperatorNode && n.fn === 'pow' && /-/.test(n.args[1].toString())) {
+          var e = constValue(n.args[1]);
+          if (e !== null && e < 0) den = n.args[0];
+        }
+        if (!den || !hasLetter(den)) return;
+        var dx = parseExpr(den.toString());
+        if (dx.error || !dx.vars.length) return;
+        if (!seen[dx.text]) { seen[dx.text] = true; dens.push(dx); }
+        var fn = function (v) { return evalAt(dx, v); };
+        // With a letter in an exponent a polynomial can fit closely enough to give zeros that aren't
+        // there ((1.001)^t), so only look for sign changes.
+        hs = hs.concat(varInExponent(dx.node) ? numericRoots(fn) : rootsOf(fn).roots);
+      });
+    });
+    ch.dens = dens;
+    ch.holes = uniqSorted(hs);
+    return ch.holes;
+  }
+  function stmtHoles(S) {
+    if (!S || S.kind !== 'statement' || S.special) return [];
+    var all = [];
+    S.parts.forEach(function (c) { all = all.concat(chainHoles(c)); });
+    return uniqSorted(all);
+  }
+  function nearAny(v, list) {
+    if (!isFinite(v)) return false;
+    for (var i = 0; list && i < list.length; i++) if (near(v, list[i], 1e-9)) return true;
+    return false;
+  }
+
   function chainTruth(ch, v) {
+    if (nearAny(v, chainHoles(ch))) return false;
     var vals = ch.sides.map(function (e) { return evalAt(e, v); });
     for (var k = 0; k < vals.length; k++) if (!isFinite(vals[k])) return false;
     for (var i = 0; i < ch.ops.length; i++) {
@@ -423,6 +528,7 @@
         case '<=': ok = eq || d < 0; break;
         case '>': ok = !eq && d > 0; break;
         case '>=': ok = eq || d > 0; break;
+        case '!=': ok = !eq; break;
         default: ok = false;
       }
       if (!ok) return false;
@@ -435,9 +541,13 @@
     var crit = [];
     for (var i = 0; i < ch.ops.length; i++) {
       var A = ch.sides[i], B = ch.sides[i + 1];
-      var info = rootsOf(function (v) { return evalAt(A, v) - evalAt(B, v); });
-      ch.polys[i] = info.poly;
-      crit = crit.concat(info.roots);
+      var fn = function (v) { return evalAt(A, v) - evalAt(B, v); };
+      var poly = fitPoly(fn), p2 = null;
+      ch.polys[i] = poly;
+      // A polynomial apart from its excluded values ((x² − 4)/(x − 2) − 4 is x − 2 for x ≠ 2): its exact roots,
+      // instead of a scan that finds a "root" at every point when the sides are equal. ch.polys stays null.
+      if (!poly && chainHoles(ch).length && !varInExponent(A.node) && !varInExponent(B.node)) p2 = fitPoly(fn, 6, ch.holes);
+      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn)));
     }
     ch.crit = uniqSorted(crit);
     return ch.crit;
@@ -449,10 +559,11 @@
     return S.parts.some(function (c) { return chainTruth(c, v); });
   }
 
+  // Where the truth of S can change: the roots of each side minus the next, and the excluded values.
   function stmtCrit(S) {
     if (S.special) return [];
     var all = [];
-    S.parts.forEach(function (c) { all = all.concat(chainCrit(c)); });
+    S.parts.forEach(function (c) { all = all.concat(chainCrit(c), chainHoles(c)); });
     return uniqSorted(all);
   }
 
@@ -472,10 +583,13 @@
     return pts;
   }
 
-  function sameSet(A, B) {
+  // Do A and B have the same solutions? skip (optional): numbers left out of the comparison, the
+  // problem's excluded values, so a step that cancels or clears a denominator still counts.
+  function sameSet(A, B, skip) {
     var crit = uniqSorted(stmtCrit(A).concat(stmtCrit(B)));
     var pts = testPoints(crit);
     for (var i = 0; i < pts.length; i++) {
+      if (skip && skip.length && nearAny(pts[i], skip)) continue;
       if (stmtTruth(A, pts[i]) !== stmtTruth(B, pts[i])) return false;
     }
     return true;
@@ -526,8 +640,19 @@
       }
     });
     var all = pieces.length === 1 && pieces[0].lo === -Infinity && pieces[0].hi === Infinity;
+    // every number except a few excluded values (x < 2 or x > 2 for (x² − 4)/(x − 2) = x + 2): the list
+    var allBut = null;
+    if (pieces.length > 1 && pieces[0].lo === -Infinity && pieces[pieces.length - 1].hi === Infinity) {
+      var sh = stmtHoles(S);
+      allBut = [];
+      for (var g = 0; g + 1 < pieces.length && allBut; g++) {
+        var p0 = pieces[g], p1 = pieces[g + 1];
+        if (p0.hi === p1.lo && !p0.hiIncl && !p1.loIncl && !p0.onlyPoint && !p1.onlyPoint && nearAny(p0.hi, sh)) allBut.push(p0.hi);
+        else allBut = null;
+      }
+    }
     return {
-      all: all, none: !pieces.length, points: points, intervals: intervals, values: values,
+      all: all, allBut: allBut, none: !pieces.length, points: points, intervals: intervals, values: values,
       text: pieces.length ? texts.join(' or ') : 'no solution'
     };
   }
@@ -884,6 +1009,7 @@
     var body = text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
     var L = parseLine(body);
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
+    if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
     if (L.error) {
       var why = errorInfo(L);
       return { ok: false, error: L.error, message: msgText('problem-unreadable') + ' ' + msgText(why.key, why.params), messageKey: 'problem-unreadable', messageParams: { reason: why.key, reasonParams: why.params } };
@@ -918,6 +1044,7 @@
         deg = pl ? pl.length - 1 : 99;
       }
       P.topic = eqOnly ? (deg >= 2 ? 'quadratic' : 'linear') : 'inequality';
+      P.holes = stmtHoles(L);   // excluded values, like 2 in (x² − 4)/(x − 2) = x + 2
       P.set = describeSet(L, v);
       P.answerText = P.set.text;
       if (P.topic === 'quadratic') {
@@ -1071,24 +1198,92 @@
   // prev (or, when prev's gap can't be worked out, in the problem P itself), so a false number line there
   // is only false arithmetic; 'n/a' when it can't be told; otherwise 'kept' or 'changed'. A step keeps the
   // gap, up to its sign, or scales it: the line still shows x with sides in proportion, or the factor is
-  // one from gapScales.
+  // one from gapScales. Clearing a denominator with x multiplies the gap by it (clearedGaps,
+  // clearedProportional below).
   function gapStep(prev, W, P) {
-    var g0 = sideGap(prev);
+    var g0 = sideGap(prev), numberLine = !!W && W.kind === 'statement' && !W.special && W.vars.length === 0;
     if (g0 === null) {
       var gp = P && P.stmt ? sideGap(P.stmt) : null;
-      return gp !== null && isNaN(gp) ? 'not-cancelled' : 'n/a';
+      if (gp !== null && isNaN(gp)) return numberLine && clearedGaps(P.stmt).length ? 'n/a' : 'not-cancelled';
+      return 'n/a';
     }
-    if (isNaN(g0)) return 'not-cancelled';
+    // The x terms don't cancel as written, but clearing a denominator can cancel them (1/x = 0 gives 1 = 0).
+    if (isNaN(g0)) return numberLine ? clearedStep(prev, W) : 'not-cancelled';
     if (near(g0, 0, 1e-9)) return 'kept';          // every number works: solution sets already decide
     var g1 = sideGap(W);
     if (g1 === null) return 'n/a';                  // not one plain equation: leave it to solution sets
-    if (isNaN(g1)) return 'changed';
+    if (isNaN(g1)) return clearedProportional(prev, W, g0) ? 'kept' : 'changed';
     var a = sideCoefs(prev, false), w = sideCoefs(W, false), half = w ? w.length / 2 : 0;
     var hasX = !!w && w.some(function (c, i) { return i % half > 0 && !near(c, 0, 1e-12); });
     if (hasX && (proportional(a, w) || proportional(a, sideCoefs(W, true)))) return 'kept';
     var scales = gapScales(a);
     for (var i = 0; i < scales.length; i++) if (near(Math.abs(g1), Math.abs(g0 * scales[i]), 1e-9)) return 'kept';
     return 'changed';
+  }
+
+  // ------------------------------------------------ clearing a denominator with x
+  // Multiplying both sides by a denominator with x is a correct step that the gap rule above doesn't cover:
+  // the gap is multiplied by that denominator. 1/x = 0 times x gives 1 = 0, and x/(x − 3) = 3/(x − 3)
+  // times x − 3 gives x = 3 (the excluded value, rejected at the final answer).
+
+  // The denominators with x of S (one plain equation) a student may clear: each alone, and all together.
+  function clearingSets(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1) return [];
+    var ch = S.parts[0];
+    if (ch.ops.length !== 1 || ch.ops[0] !== '=') return [];
+    chainHoles(ch);
+    var dens = ch.dens || [], sets = dens.map(function (d) { return [d]; });
+    if (dens.length > 1) sets.push(dens);
+    return sets;
+  }
+  function productAt(ds, x) { var p = 1; for (var k = 0; k < ds.length; k++) p *= evalAt(ds[k], x); return p; }
+
+  // The gaps of number lines a student can get by clearing the denominators of S when that makes the x
+  // terms cancel: the cleared gap, with the denominator as written or divided by its own common factor
+  // (2x or x), and then divided by a common factor too, as for a line whose x terms cancel.
+  function clearedGaps(S) {
+    var out = [];
+    clearingSets(S).forEach(function (ds) {
+      var ch = S.parts[0], g = null, n = 0;
+      for (var i = 0; i < EXPR_POINTS.length && g !== false; i++) {
+        var x = EXPR_POINTS[i], d = (evalAt(ch.sides[0], x) - evalAt(ch.sides[1], x)) * productAt(ds, x);
+        if (!isFinite(d)) continue;
+        if (g === null) g = d; else if (!near(d, g, 1e-9)) g = false;
+        n++;
+      }
+      if (g === null || g === false || n < 5 || near(g, 0, 1e-9)) return;
+      visibleScales(fitPoly(function (x) { return productAt(ds, x); })).forEach(function (s1) {
+        visibleScales([g * s1]).forEach(function (s2) { out.push(Math.abs(g * s1 * s2)); });
+      });
+    });
+    return out;
+  }
+
+  // W still shows x after clearing the denominators of prev (gap g0, the x terms cancel): is W's gap a
+  // constant multiple of g0 times the denominators? (x = 3 from x/(x − 3) = 3/(x − 3): x − 3 = 1·(x − 3).)
+  function clearedProportional(prev, W, g0) {
+    var cw = W.parts[0];
+    return clearingSets(prev).some(function (ds) {
+      var q = null, n = 0;
+      for (var i = 0; i < EXPR_POINTS.length; i++) {
+        var x = EXPR_POINTS[i], base = g0 * productAt(ds, x);
+        var r = (evalAt(cw.sides[0], x) - evalAt(cw.sides[1], x)) / base;
+        if (!isFinite(r) || !isFinite(base) || near(base, 0, 1e-12)) continue;
+        if (q === null) q = r; else if (!near(r, q, 1e-9)) return false;
+        n++;
+      }
+      return n >= 5 && q !== null && !near(q, 0, 1e-12);
+    });
+  }
+
+  // A number line W straight from prev, whose x terms cancel only once a denominator is cleared.
+  function clearedStep(prev, W) {
+    var cs = clearedGaps(prev);
+    if (!cs.length) return 'not-cancelled';
+    var g1 = sideGap(W);
+    if (g1 === null) return 'n/a';
+    if (isNaN(g1)) return 'changed';
+    return cs.some(function (c) { return near(Math.abs(g1), c, 1e-9); }) ? 'kept' : 'changed';
   }
 
   // Is W the line S itself (as simplified sides), S with its sides swapped, or S with the x terms dropped?
@@ -1141,9 +1336,12 @@
       for (var i = 0; i < pool.length; i++) if (sameExpr(pool[i], L)) return { status: 'side', note: 'one side worked separately' };
       return withMsg({ status: 'unreadable', reason: 'one-side' }, 'err-one-side');
     }
-    var none = !!(P.set && P.set.none);
+    // Lines are compared on the problem's domain: its excluded values are left out (checkExcluded looks
+    // at them in the final answer).
+    var none = !!(P.set && P.set.none), holes = P.holes || [];
     if (!L.special && L.vars.length === 0) {
-      if (sameSet(P.stmt, L)) {
+      if (hasNeq(L) && !stmtTruth(L, 0)) return { status: 'wrong', reason: 'false-arithmetic', as: L };   // 5 ≠ 5
+      if (sameSet(P.stmt, L, holes)) {
         // A false number line matches a problem with no solution. It shows that only when the x terms
         // cancelled in the line before, and only if it keeps that line's gap (6 = 5 from 2x + 6 = 2x + 5,
         // not 6 = 4). Lines whose sides aren't real numbers (√(−4)) are left as they are.
@@ -1156,11 +1354,23 @@
       if (stmtTruth(L, 0)) return { status: 'side', note: 'side calculation' };
       return { status: 'wrong', reason: 'false-arithmetic', as: L };
     }
-    if (sameSet(P.stmt, L)) {
+    if (sameSet(P.stmt, L, holes)) {
       if (none && gapStep(lastFull, L, P) === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };
       return { status: 'ok', as: L };
     }
+    if (isRestriction(L, P)) return { status: 'side', note: 'side calculation' };
     return { status: 'wrong', reason: 'changes-solutions', as: L };
+  }
+
+  // "x ≠ 2" written as a note (usually on line 1): every piece says the letter is not one of the
+  // problem's excluded values.
+  function isRestriction(L, P) {
+    if (!onlyNeq(L) || !P.holes || !P.holes.length) return false;
+    return L.parts.every(function (c) {
+      var k = c.sides[0].vars.length ? 1 : 0, n = strip(c.sides[1 - k].node);
+      if (!(n.isSymbolNode && n.name === P.variable) || c.sides[k].vars.length) return false;
+      return nearAny(evalAt(c.sides[k], 0), P.holes);
+    });
   }
 
   // ------------------------------------------------- common-mistake detectors
@@ -1404,7 +1614,7 @@
     if (wset) facts.lineSolution = wset.text;
     if (W && W.kind === 'statement') {
       var pEq = isEquationOnly(P.stmt), wEq = isEquationOnly(W);
-      if (pEq !== wEq && !W.special && W.vars.length) tags.push('changed-symbol');
+      if (pEq !== wEq && !W.special && W.vars.length && !onlyNeq(W)) tags.push('changed-symbol');   // x ≠ 2 isn't an inequality slip
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {
         var R = ref.points, S = wset.points;
         var has = function (arr, x) { return arr.some(function (y) { return near(x, y, 1e-7); }); };
@@ -1462,6 +1672,11 @@
       return isSimplified(last.node, v) ? { done: true } :
         withMsg({ done: false }, 'fin-simplify');
     }
+    // With excluded values, a true number line (2 = 2) doesn't say which numbers work, and neither does a
+    // line that divides by 0 (a check of an excluded value).
+    if (!last.special && last.vars.length === 0 && (P.holes || []).length && (stmtTruth(last, 0) || !realSides(last))) {
+      return withMsg({ done: false }, 'fin-keep-going');
+    }
     if (last.special || last.vars.length === 0) return { done: true };
     if (isolated(last, v)) {
       return constSidesSimple(last) ? { done: true } :
@@ -1469,7 +1684,7 @@
     }
     // When no x can be left by itself (no solution, or every number works), don't say "until x is by itself".
     var ans = P.set || {};
-    if (ans.all || ans.none || ans.text === 'no solution' || ans.text === 'all real numbers') return withMsg({ done: false }, 'fin-keep-going');
+    if (ans.all || ans.allBut || ans.none || ans.text === 'no solution' || ans.text === 'all real numbers') return withMsg({ done: false }, 'fin-keep-going');
     return withMsg({ done: false }, 'fin-isolate', { v: v });
   }
 
@@ -1490,8 +1705,9 @@
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
       if (stopped) continue;
-      var L = parseLine(lineTexts[i]);
+      var L = parseLine(lineTexts[i], P.variable);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
       if (L.error) {
         r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
@@ -1519,7 +1735,7 @@
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
         // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
         // solutions would give the answer away in a fact that isn't secret, so leave them out.
-        if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as)) delete r.diag.facts.lineSolution;
+        if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
         if (r.model) {
           // the student's equation doesn't match the story: name the setup slip instead of a solving slip
           r.reason = 'model-mismatch';
@@ -1531,6 +1747,11 @@
       } else if (r.status === 'unreadable') {
         firstUnreadable = i; stopped = true;
       }
+    }
+    if (firstWrong < 0 && firstUnreadable < 0) {
+      var ex = -1;
+      try { ex = checkExcluded(P, lines, lastOk, lastOkIndex); } catch (e) { ex = -1; }
+      if (ex >= 0) { firstWrong = ex; lastOkIndex = lines[ex].prevIndex; }
     }
     var state, msg = null;
     if (firstWrong >= 0) state = 'wrong';
@@ -1551,10 +1772,28 @@
     };
   }
 
+  // The final answer may not include an excluded value: "all real numbers" or "x = 2" when x = 2 makes a
+  // denominator 0. Steps are compared on the problem's domain, so only the last correct line, when it is an
+  // answer (a special line or x by itself), is checked. It becomes wrong with the reason 'excluded-value'
+  // and the existing extra-solution tag, and the lines after it (side lines) are left unchecked.
+  // Returns the index of that line, or -1.
+  function checkExcluded(P, lines, lastOk, lastOkIndex) {
+    if (!lastOk || P.kind !== 'statement' || !(P.holes || []).length || lastOk.kind !== 'statement') return -1;
+    if (!(lastOk.special || (lastOk.vars.length && isolated(lastOk, P.variable)))) return -1;
+    var allowed = P.holes.filter(function (h) { return stmtTruth(lastOk, h); });
+    if (!allowed.length) return -1;
+    var facts = { correctSolution: P.exact ? P.exact.text : P.set.text, lineSolution: describeSet(lastOk, P.variable).text, excludedValues: allowed.map(fmtNum) };
+    var wl = lines[lastOkIndex];
+    wl.status = 'wrong'; wl.reason = 'excluded-value';
+    wl.diag = { tags: ['extra-solution'], facts: facts };
+    for (var k = lastOkIndex + 1; k < lines.length; k++) if (lines[k].status !== 'empty') { lines[k].status = 'unchecked'; delete lines[k].note; }
+    return lastOkIndex;
+  }
+
   // The first counted line of a word problem is only the answer (w = 8, or just 8), not an equation.
   function answerOnly(P, line, raw) {
     if (line.readAs) return true;
-    var L = parseLine(raw);
+    var L = parseLine(raw, P.variable);
     if (L.error || L.kind !== 'statement') return false;
     return !!L.special || (L.vars.length === 1 && isolated(L, P.variable));
   }
@@ -1714,6 +1953,7 @@
     if (pm) s = names[0] + ' = ' + pm[1] + ', ' + names[1] + ' = ' + pm[2];
     var L = parseNormalized(s);
     if (L.error) return L;
+    if (hasNeq(L)) return err('neq');
     L.normalized = s;
     if (L.special) return { kind: 'special', type: L.constTruth ? 'many' : 'none', L: L };
     for (var i = 0; i < L.vars.length; i++) if (names.indexOf(L.vars[i]) < 0) return err('variable', { expected: names.join(' and ') });
@@ -1996,6 +2236,11 @@
         var sm = SPECIAL_LEAK.exec(t);
         return sm ? { form: sm[0] } : null;
       }
+      // Every number except a few excluded values: the special-answer words, "except 2", "but 2", "x ≠ 2".
+      if (st.allBut) {
+        var sb = SPECIAL_LEAK.exec(t) || ALL_BUT_LEAK.exec(t);
+        if (sb) return { form: sb[0] };
+      }
       var vals = (P.set && P.set.values) || [];
       for (var i = 0; i < vals.length; i++) {
         var forms = numberForms(vals[i]);
@@ -2045,6 +2290,10 @@
     'todos los n[uú]meros', '\\btodos los reales\\b', 'cualquier (?:n[uú]mero|valor) (?:funciona|sirve|es (?:una )?soluci[oó]n)', '\\b[a-z] puede ser cualquier (?:n[uú]mero|valor)',
     '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)'
   ].join('|'));
+
+  // Words that give away an "every number except 2" answer (checked as well as SPECIAL_LEAK): except /
+  // but / other than a number ("but 2x" is not one), and x ≠ (looseText leaves ≠ as it is).
+  var ALL_BUT_LEAK = /\b(?:except|but|other than|excluding|excepto|salvo)\s+(?:(?:for|when|at|if)\s+)?(?:[a-z]\s*=\s*)?[-±]?\s*\d+(?:\.\d+)?(?:\/\d+)?(?![0-9a-z])|[a-z]\s*(?:≠|!=|=\/=)/;
 
   function systemLeak(t, P) {
     if (P.sys.type !== 'one') {
