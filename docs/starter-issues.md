@@ -2,7 +2,7 @@
 
 Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue is sized to one pull request. Rules that apply to all of them are in `.github/copilot-instructions.md`.
 
-**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`).
+**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). Half of issue 11 is done in engine 0.7.0 (step 9a); the rest is step 9b.
 
 ---
 
@@ -114,14 +114,35 @@ Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue 
 ## 11. Engine gaps found while checking the skill map
 
 Each needs a case in `test/cases.js` that fails before and passes after. Details for each are in `docs/skill-map-engine-notes.md`.
+
+**Done in engine 0.7.0 (step 9a)**
+- [x] A false number line in a special-case equation is accepted: for 2(x + 3) = 2x + 5, "6 = 4" passes because it also has no solution. Now a line after the x terms cancel must keep the gap between the two sides, or scale both sides by a factor the student can see; "6 = 4" gets "Line 2 doesn’t follow from line 1." The same rule covers systems with no solution, and a false number line in a quadratic with no real solution ("9 − 40 = 31") is a false statement.
+- [x] Mixing up "no solution" and "infinitely many solutions" is named only for systems, not for single equations. Now single equations and linear inequalities get the same special-case hint.
+- [x] A quadratic with no real solution, written with x by itself (x = ±√(−4) for x² + 4 = 0), is told to simplify the square root instead of being told there is no real solution. Now it asks what a negative number inside the square root says about the solutions. Lines with the square root of a negative number are checked, and dropping the negative (±√(−4) → ±2) is named as a sign slip.
+- [x] An identity with an excluded value, like (x² − 4)/(x − 2) = x + 2, is finished with "every number works", but x = 2 doesn’t work. Now the excluded value is checked at the final answer, "x ≠ 2" and "all real numbers except 2" are read (English only), and "2 = 2" as the last line is "keep going".
+- [x] Also read: "infinite solutions", "no real roots", and Spanish forms of both special answers ("sin solución", "no hay solución real", "infinitas soluciones", "todos los números reales").
+
+**Still open (step 9b)**
 - Exponential equations with a base close to 1, like 1000(1.04)^t = 2000, are judged to have no solution, so a correct t ≈ 17.67 is marked as an extra solution.
-- A false number line in a special-case equation is accepted: for 2(x + 3) = 2x + 5, "6 = 4" passes because it also has no solution.
-- "prime" or "does not factor" can't be read as the answer to a Factor problem like x² + 49.
-- Lines like "a = 2, b = 5, c = −3" can't be read in quadratic formula work.
-- Mixing up "no solution" and "infinitely many solutions" is named only for systems, not for single equations.
+- "prime" or "does not factor" can’t be read as the answer to a Factor problem like x² + 49.
+- Lines like "a = 2, b = 5, c = −3" can’t be read in quadratic formula work.
+- "0x = −1" can’t be read; it is the most common way students write the line where the x terms cancel.
 - Rounded answers ("to the nearest hundredth") are marked wrong; this needs a decision on how close counts as correct.
-- A quadratic with no real solution, written with x by itself (x = ±√(−4) for x² + 4 = 0), is told to simplify the square root instead of being told there is no real solution.
-- An identity with an excluded value, like (x² − 4)/(x − 2) = x + 2, is finished with "every number works", but x = 2 doesn't work.
+
+**Related gaps found during step 9a (not fixed)**
+- x² = −5 for x² + 4 = 0 is accepted, because it has no real solutions either. x = ±2 written straight from x² = −4 is tagged extra-solution, and x = ±√4 straight from x² = −4 discriminant-sign; only after a line with √(−4) is the dropped negative named.
+- The gap rule doesn’t check chain lines (6 = 5 = 4), "or" lines, or inequalities with no solution (4 < 1 after 2x + 3 < 2x + 1). A slip that gives a true number line (3 = 3, or 0 = 0 after a no-solution line) is a side line, not flagged.
+- A false number line in a no-solution problem that isn’t a quadratic (3 = 1 after abs(x) = −2) is still accepted, and lines with non-real numbers are checked only in quadratics with no real solution (x² = √(−4) for x⁴ + 4 = 0 is accepted). Widening this needs the owner’s approval.
+- In a system with no solution, a slip whose number happens to match another allowed combination of the equations still passes (rare).
+- "0 = 3" written straight from 5x − 10 = 5x + 5 is flagged (writing "0 = 15" first is accepted). This follows decision 1 ("scales both sides").
+- "x = ±2i" gets "This line has more than one letter".
+- Unreadable answers: the Spanish "todos los números reales excepto 2", "todos los números" (without "reales") and "no tiene raíces reales". "all real numbers except 2" or "x ≠ 2" after a Simplify problem is unreadable too.
+- "x = 0" as the only line for an identity gets a tag that depends on the problem (move-term-sign, inverse-operation, divide-one-term); a proposed mistake type variable-canceled-to-zero would fit better.
+- In completing the square with no real solution, x = 1 ± √(−4) after x + 1 = ±√(−4) is tagged neg-b-dropped, whose hint is about the quadratic formula (the same tag this slip gets with real roots).
+- The special-case hint’s nudge says "Look at the line where the letters dropped out" even when the student wrote only "no solution", and its examples are equations, which students solving inequalities also see. No inequality skill in `data/skills.json` lists special-case-mixup yet.
+- The AI coach gets no extra note for a "doesn’t follow" line after the x terms cancel, or for an excluded value.
+- The leak guard blocks "What happens when x = 2?" in problems with an excluded value (on purpose: it points straight at the excluded value).
+- Some formula lines with square roots of negative numbers take 60 to 100 ms to check (as before this step).
 
 ---
 
