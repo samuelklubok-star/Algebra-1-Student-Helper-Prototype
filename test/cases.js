@@ -100,6 +100,23 @@ module.exports = {
     { id: 'L78', group: 'linear', note: 'excluded value: multiplying both sides by x − 3 gives x = 3, which is then rejected', problem: 'Solve x/(x - 3) = 3/(x - 3)', lines: ['x = 3', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L79', group: 'linear', note: 'excluded value: x = 3 as the answer of x/(x − 3) = 3/(x − 3)', problem: 'Solve x/(x - 3) = 3/(x - 3)', lines: ['x = 3'], expect: { firstWrong: 0, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
 
+    // the two special answers mixed up when the x terms cancel: "no solution" for an equation that every
+    // number solves, or "all real numbers" for one with no solution, is tagged special-mixup (as in systems),
+    // not a slip found by rebuilding the line before
+    { id: 'L80', group: 'linear', note: 'special answers mixed up: bare "no solution" for an identity is a mix-up, not a distributing slip', problem: 'Solve 2(x + 3) = 2x + 6', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', tags: ['special-mixup'], notTags: ['distribute-partial', 'move-term-sign', 'divide-one-term'], mistake: 'special-case-mixup' } },
+    { id: 'L81', group: 'linear', note: 'special answers mixed up: "no solution" after the true line 6 = 6', problem: 'Solve 2(x + 3) = 2x + 6', lines: ['2x + 6 = 2x + 6', '6 = 6', 'no solution'], expect: { firstWrong: 2, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } },
+    { id: 'L82', group: 'linear', note: 'special answers mixed up: bare "all real numbers" for a no-solution equation', problem: 'Solve 2(x + 3) = 2x + 5', lines: ['all real numbers'], expect: { firstWrong: 0, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } },
+    { id: 'L83', group: 'linear', note: 'special answers mixed up: "infinitely many solutions" after the false line 6 = 5', problem: 'Solve 2(x + 3) = 2x + 5', lines: ['2x + 6 = 2x + 5', '6 = 5', 'infinitely many solutions'], expect: { firstWrong: 2, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } },
+    { id: 'L84', group: 'linear', note: 'special answers mixed up: "no solution" for 5x + 3 − 2x = 3x + 3 (no divide-one-term)', problem: 'Solve 5x + 3 - 2x = 3x + 3', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', tags: ['special-mixup'], notTags: ['divide-one-term', 'move-term-sign'], mistake: 'special-case-mixup' } },
+    { id: 'L85', group: 'linear', note: 'special answers mixed up: "no solution" for 3x + 7 = 7 + 3x (no move-term-sign)', problem: 'Solve 3x + 7 = 7 + 3x', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', tags: ['special-mixup'], notTags: ['move-term-sign', 'divide-one-term'], mistake: 'special-case-mixup' } },
+    { id: 'L86', group: 'linear', note: 'special answers mixed up: "no solution" for 2x = 2x', problem: 'Solve 2x = 2x', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } },
+    { id: 'L87', group: 'linear', note: 'special answers mixed up: "no solution" for 6x/2 = 3x', problem: 'Solve 6x/2 = 3x', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } },
+    { id: 'L88', group: 'linear', note: 'special answers mixed up: "infinitely many solutions" for 4(x + 3) − x = 3x + 3 (no distribute-partial)', problem: 'Solve 4(x + 3) - x = 3x + 3', lines: ['infinitely many solutions'], expect: { firstWrong: 0, state: 'wrong', tags: ['special-mixup'], notTags: ['distribute-partial'], mistake: 'special-case-mixup' } },
+    { id: 'L89', group: 'linear', note: 'special answers mixed up: "all real numbers" for (x² − 4)/(x − 2) = x + 3 (x = 2 makes the bottom 0)', problem: 'Solve (x^2 - 4)/(x - 2) = x + 3', lines: ['x + 2 = x + 3', '2 = 3', 'all real numbers'], expect: { firstWrong: 2, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } },
+    { id: 'L90', group: 'linear', note: 'guard: "no solution" for x/x = 1 is not a mix-up (the answer is every number except 0)', problem: 'Solve x/x = 1', lines: ['1 = 1', 'no solution'], expect: { firstWrong: 1, state: 'wrong', notTags: ['special-mixup'] } },
+    { id: 'L91', group: 'linear', note: 'guard: x = 0 as the only line for an identity keeps its old tags (no special-mixup)', problem: 'Solve 2(x + 3) = 2x + 6', lines: ['x = 0'], expect: { firstWrong: 0, state: 'wrong', tags: ['extra-solution'], notTags: ['special-mixup'] } },
+    { id: 'L92', group: 'linear', note: 'guard: "no solution" for an equation with one solution is not a mix-up', problem: 'Solve 3x + 1 = 2x + 5', lines: ['x + 1 = 5', 'no solution'], expect: { firstWrong: 1, state: 'wrong', notTags: ['special-mixup'] } },
+
     // ---------------------------------------------------------------- inequalities
     { id: 'I01', group: 'inequality', note: 'basic', problem: 'Solve 3x - 5 > 10', lines: ['3x > 15', 'x > 5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'I02', group: 'inequality', note: 'changed > to >=', problem: 'Solve 3x - 5 > 10', lines: ['3x > 15', 'x ≥ 5'], expect: { firstWrong: 1, state: 'wrong', tags: ['endpoint'] } },
@@ -117,6 +134,9 @@ module.exports = {
     { id: 'I14', group: 'inequality', note: 'excluded value in an inequality: leaving out x = 2 is finished', problem: 'Solve (x^2 - 4)/(x - 2) > 0', lines: ['-2 < x < 2 or x > 2'], expect: { firstWrong: -1, state: 'complete', answerText: '-2 < x < 2 or x > 2' } },
     { id: 'I15', group: 'inequality', note: 'x in a denominator: 1/x > 2 means 0 < x < 1/2', problem: 'Solve 1/x > 2', lines: ['0 < x < 1/2'], expect: { firstWrong: -1, state: 'complete', answerText: '0 < x < 1/2' } },
 
+    { id: 'I16', group: 'inequality', note: 'special answers mixed up: always-true inequality called "no solution" (no inequality-flip)', problem: 'Solve 2x + 1 > 2x', lines: ['1 > 0', 'no solution'], expect: { firstWrong: 1, state: 'wrong', tags: ['special-mixup'], notTags: ['inequality-flip'], mistake: 'special-case-mixup' } },
+    { id: 'I17', group: 'inequality', note: 'special answers mixed up: never-true inequality called "all real numbers"', problem: 'Solve 2x + 1 < 2x', lines: ['all real numbers'], expect: { firstWrong: 0, state: 'wrong', tags: ['special-mixup'], notTags: ['move-term-sign', 'inequality-flip'], mistake: 'special-case-mixup' } },
+    { id: 'I18', group: 'inequality', note: 'special answers mixed up: "no solution" after the true line −3 ≤ 2', problem: 'Solve 3(x - 1) <= 3x + 2', lines: ['3x - 3 <= 3x + 2', '-3 <= 2', 'no solution'], expect: { firstWrong: 2, state: 'wrong', tags: ['special-mixup'], notTags: ['inequality-flip'], mistake: 'special-case-mixup' } },
     // ---------------------------------------------------------------- expressions
     { id: 'E01', group: 'expression', note: 'distribute and combine', problem: 'Simplify 3(x - 4) + 2x', lines: ['3x - 12 + 2x', '5x - 12'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'E02', group: 'expression', note: 'distributed to the first term only', problem: 'Simplify 3(x - 4) + 2x', lines: ['3x - 4 + 2x', '5x - 4'], expect: { firstWrong: 0, state: 'wrong', tags: ['distribute-partial'] } },
@@ -175,6 +195,7 @@ module.exports = {
     { id: 'Q30', group: 'quadratic', note: 'guard: abs(x) = −2 is not a quadratic, so x = sqrt(−2) does not get the square-root question', problem: 'Solve abs(x) = -2', lines: ['x = sqrt(−2)'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-isolated-radical' } },
     { id: 'Q31', group: 'quadratic', note: 'guard: x⁴ + 4 = 0 is not a quadratic, so x² = sqrt(−4) does not get the square-root question', problem: 'Solve x^4 + 4 = 0', lines: ['x² = sqrt(−4)'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-keep-going' } },
 
+    { id: 'Q32', group: 'quadratic', note: 'guard: "no solution" for x² − 9 = 0 keeps move-term-sign (the x terms do not cancel, so no special-mixup)', problem: 'Solve x^2 - 9 = 0', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', tags: ['move-term-sign'], notTags: ['special-mixup'] } },
     // ---------------------------------------------------------------- reading the problem and lines
     { id: 'P01', group: 'parsing', note: '"Solve for x:" prefix', problem: 'Solve for x: 2x + 3 = 7', lines: ['2x = 4', 'x = 2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'P02', group: 'parsing', note: '"Simplify:" prefix', problem: 'Simplify: 2(x + 4) - x', lines: ['2x + 8 - x', 'x + 8'], expect: { firstWrong: -1, state: 'complete' } },
@@ -280,7 +301,8 @@ module.exports = {
     { id: 'X14', group: 'spanish', note: '"conjunto vacío" (empty set), typed without the accent', problem: 'Resuelve 3x + 1 = 3x + 5', lines: ['1 = 5', 'conjunto vacio'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'X15', group: 'spanish', note: '"todos los reales" (all reals)', problem: 'Resuelve 2(x + 1) = 2x + 2', lines: ['2x + 2 = 2x + 2', 'todos los reales'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'X16', group: 'spanish', note: '"no tiene solución" when there is one is still wrong', problem: 'Resuelve 3x + 1 = 2x + 5', lines: ['no tiene solución'], expect: { firstWrong: 0, state: 'wrong' } },
-    { id: 'X17', group: 'spanish', note: '"ninguna solución" (no solution)', problem: 'Resuelve x² + 9 = 0', lines: ['x² = −9', 'ninguna solución'], expect: { firstWrong: -1, state: 'complete' } }
+    { id: 'X17', group: 'spanish', note: '"ninguna solución" (no solution)', problem: 'Resuelve x² + 9 = 0', lines: ['x² = −9', 'ninguna solución'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X18', group: 'spanish', note: '"sin solución" for an identity is the special-answer mix-up', problem: 'Resuelve 2(x + 3) = 2x + 6', lines: ['6 = 6', 'sin solución'], expect: { firstWrong: 1, state: 'wrong', tags: ['special-mixup'], mistake: 'special-case-mixup' } }
   ],
 
   leaks: [

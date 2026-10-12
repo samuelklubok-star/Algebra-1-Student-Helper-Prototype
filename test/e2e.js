@@ -226,6 +226,13 @@ let browser;
     await page.click('#btn-check');
     const sqrtFb = await text(page, '#feedback-body');
     ok('no-AI: a square root of a negative number asks what it says about the solutions', sqrtFb.includes('What does a negative number inside the square root tell you about the solutions?') && !sqrtFb.includes('perfect square'), sqrtFb.slice(0, 200));
+    // the two special answers mixed up in one equation: the special-case hint, not a distributing slip
+    await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 6');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'no solution');
+    await page.click('#btn-check');
+    const mixFb = await text(page, '#feedback-body');
+    ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is the statement that is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
     await page.click('text=Use this problem');

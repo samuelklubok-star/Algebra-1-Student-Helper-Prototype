@@ -3,11 +3,11 @@
 Engine version 0.6.0, run 2026-10-12.
 
 ```
-Step cases: 249
-  First wrong step found in the right place: 249/249 (100%)
-  Finished / unfinished state correct: 249/249 (100%)
-  Mistake type detected (where specified): 76/76 (100%)
-  Cases fully passing: 249/249 (100%)
+Step cases: 267
+  First wrong step found in the right place: 267/267 (100%)
+  Finished / unfinished state correct: 267/267 (100%)
+  Mistake type detected (where specified): 94/94 (100%)
+  Cases fully passing: 267/267 (100%)
 Answer-leak guard: 69/69
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
@@ -98,6 +98,19 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L77 | linear | no solution: 6 ≠ 5 is a true side line | none | none (complete) |  | pass |
 | L78 | linear | excluded value: multiplying both sides by x − 3 gives x = 3, which is then rejected | none | none (complete) |  | pass |
 | L79 | linear | excluded value: x = 3 as the answer of x/(x − 3) = 3/(x − 3) | line 1 | line 1 (wrong) | extra-solution | pass |
+| L80 | linear | special answers mixed up: bare "no solution" for an identity is a mix-up, not a distributing slip | line 1 | line 1 (wrong) | special-mixup | pass |
+| L81 | linear | special answers mixed up: "no solution" after the true line 6 = 6 | line 3 | line 3 (wrong) | special-mixup | pass |
+| L82 | linear | special answers mixed up: bare "all real numbers" for a no-solution equation | line 1 | line 1 (wrong) | special-mixup | pass |
+| L83 | linear | special answers mixed up: "infinitely many solutions" after the false line 6 = 5 | line 3 | line 3 (wrong) | special-mixup | pass |
+| L84 | linear | special answers mixed up: "no solution" for 5x + 3 − 2x = 3x + 3 (no divide-one-term) | line 1 | line 1 (wrong) | special-mixup | pass |
+| L85 | linear | special answers mixed up: "no solution" for 3x + 7 = 7 + 3x (no move-term-sign) | line 1 | line 1 (wrong) | special-mixup | pass |
+| L86 | linear | special answers mixed up: "no solution" for 2x = 2x | line 1 | line 1 (wrong) | special-mixup | pass |
+| L87 | linear | special answers mixed up: "no solution" for 6x/2 = 3x | line 1 | line 1 (wrong) | special-mixup | pass |
+| L88 | linear | special answers mixed up: "infinitely many solutions" for 4(x + 3) − x = 3x + 3 (no distribute-partial) | line 1 | line 1 (wrong) | special-mixup | pass |
+| L89 | linear | special answers mixed up: "all real numbers" for (x² − 4)/(x − 2) = x + 3 (x = 2 makes the bottom 0) | line 3 | line 3 (wrong) | special-mixup | pass |
+| L90 | linear | guard: "no solution" for x/x = 1 is not a mix-up (the answer is every number except 0) | line 2 | line 2 (wrong) |  | pass |
+| L91 | linear | guard: x = 0 as the only line for an identity keeps its old tags (no special-mixup) | line 1 | line 1 (wrong) | move-term-sign, extra-solution | pass |
+| L92 | linear | guard: "no solution" for an equation with one solution is not a mix-up | line 2 | line 2 (wrong) |  | pass |
 | I01 | inequality | basic | none | none (complete) |  | pass |
 | I02 | inequality | changed > to >= | line 2 | line 2 (wrong) | endpoint | pass |
 | I03 | inequality | divided by a negative and flipped | none | none (complete) |  | pass |
@@ -113,6 +126,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | I13 | inequality | excluded value in an inequality: x > −2 forgets that x = 2 makes the bottom 0 | line 2 | line 2 (wrong) | extra-solution | pass |
 | I14 | inequality | excluded value in an inequality: leaving out x = 2 is finished | none | none (complete) |  | pass |
 | I15 | inequality | x in a denominator: 1/x > 2 means 0 < x < 1/2 | none | none (complete) |  | pass |
+| I16 | inequality | special answers mixed up: always-true inequality called "no solution" (no inequality-flip) | line 2 | line 2 (wrong) | special-mixup | pass |
+| I17 | inequality | special answers mixed up: never-true inequality called "all real numbers" | line 1 | line 1 (wrong) | special-mixup | pass |
+| I18 | inequality | special answers mixed up: "no solution" after the true line −3 ≤ 2 | line 3 | line 3 (wrong) | special-mixup | pass |
 | E01 | expression | distribute and combine | none | none (complete) |  | pass |
 | E02 | expression | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
 | E03 | expression | combined unlike terms | line 1 | line 1 (wrong) | combined-unlike | pass |
@@ -167,6 +183,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q29 | quadratic | x^2 = −9: ±√(−9) became ±3 (dropped the negative): sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
 | Q30 | quadratic | guard: abs(x) = −2 is not a quadratic, so x = sqrt(−2) does not get the square-root question | none | none (incomplete) |  | pass |
 | Q31 | quadratic | guard: x⁴ + 4 = 0 is not a quadratic, so x² = sqrt(−4) does not get the square-root question | none | none (incomplete) |  | pass |
+| Q32 | quadratic | guard: "no solution" for x² − 9 = 0 keeps move-term-sign (the x terms do not cancel, so no special-mixup) | line 1 | line 1 (wrong) | move-term-sign | pass |
 | P01 | parsing | "Solve for x:" prefix | none | none (complete) |  | pass |
 | P02 | parsing | "Simplify:" prefix | none | none (complete) |  | pass |
 | P03 | parsing | "for x" at the end | none | none (complete) |  | pass |
@@ -268,6 +285,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | X15 | spanish | "todos los reales" (all reals) | none | none (complete) |  | pass |
 | X16 | spanish | "no tiene solución" when there is one is still wrong | line 1 | line 1 (wrong) |  | pass |
 | X17 | spanish | "ninguna solución" (no solution) | none | none (complete) |  | pass |
+| X18 | spanish | "sin solución" for an identity is the special-answer mix-up | line 2 | line 2 (wrong) | special-mixup | pass |
 
 ## Answer-leak guard
 

@@ -1693,9 +1693,28 @@
     return rules;
   }
 
+  // The two special answers mixed up in one equation or inequality whose x terms cancel: "no solution"
+  // when every number works (2(x + 3) = 2x + 6, 2x + 1 > 2x), or "all real numbers" (any wording) when no
+  // number does (2(x + 3) = 2x + 5). Systems tag the same mix-up in checkSystem. "Every number except 2"
+  // (x/x = 1) is neither special answer, so "no solution" there isn't this mix-up.
+  function specialMixup(P, W) {
+    if (P.kind !== 'statement' || !P.set || !W || W.kind !== 'statement' || !W.special) return false;
+    if (!xTermsCancel(P.stmt)) return false;
+    return W.constTruth ? !!P.set.none : !!P.set.all;
+  }
+
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W) {
+    // A special answer is a word, not an algebra step, so a slip found by rebuilding the line before would
+    // match it only by chance (distribute-partial for "no solution" to 2(x + 3) = 2x + 6). Name the mix-up.
+    var mix = false;
+    try { mix = specialMixup(P, W); } catch (e5) { mix = false; }
+    if (mix) {
+      var md = diagnoseShape(P, prev, W);
+      md.tags = ['special-mixup'];
+      return md;
+    }
     // A line with a square root of a negative number that the complex check refused (x = (−3 ± √(−31))/4):
     // it has no real solutions, like the problem, so the real-number detectors would match only by chance.
     // Only the formula slips found with complex values are named.
