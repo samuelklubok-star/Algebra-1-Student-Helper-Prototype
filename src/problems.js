@@ -418,7 +418,8 @@
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (line.reason === 'model-mismatch') return 'word-setup';
-    if (P.topic === 'quadratic' && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
+    // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
+    if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
     return 'other';
   }

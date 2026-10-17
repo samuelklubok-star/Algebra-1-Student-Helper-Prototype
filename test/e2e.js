@@ -281,6 +281,13 @@ let browser;
     await page.click('#btn-check');
     const calledFb = await text(page, '#feedback-body');
     ok('no-AI: "prime" for x² − 49 gets the called-prime hint', calledFb.includes('Do all the terms share a common factor?') && !calledFb.includes('multiply your factors back'), calledFb.slice(0, 200));
+    // a product with "is prime" after it is the factored answer with a note about its sums, not the "prime" answer
+    await page.fill('#custom-problem', 'Factor 2x^2 + 8');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', '2(x^2 + 4) is prime');
+    await page.click('#btn-check');
+    const productFb = await text(page, '#feedback-body');
+    ok('no-AI: "2(x² + 4) is prime" finishes as a factored answer', productFb.includes('It’s factored') && !productFb.includes('can’t be factored'), productFb.slice(0, 200));
     // a, b and c named for the quadratic formula: a side line, and the formula work after it is checked
     await page.fill('#custom-problem', 'Solve 2x^2 + 5x - 3 = 0 using the quadratic formula');
     await page.click('text=Use this problem');

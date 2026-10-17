@@ -840,6 +840,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     node.traverse(function (n) { if (!found && n.isOperatorNode && n.fn === 'pow' && hasLetter(n.args[1])) found = true; });
     return found;
   }
+  function stmtVarInExponent(S) {
+    return !!S && !S.special && S.parts.some(function (c) { return c.sides.some(function (ex) { return varInExponent(ex.node); }); });
+  }
 
   function chainHoles(ch) {
     if (ch.holes) return ch.holes;
@@ -1647,6 +1650,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         deg = pl ? pl.length - 1 : 99;
       }
       P.topic = eqOnly ? (deg >= 2 ? 'quadratic' : 'linear') : 'inequality';
+      // a letter in an exponent (2^x = 8, 1000(1.04)^t = 2000): not a polynomial, so there are no factors
+      if (stmtVarInExponent(L)) P.nonPoly = true;
       // excluded values, like 2 in (x² − 4)/(x − 2) = x + 2: where a denominator is 0 and the whole problem
       // is false (in 1/(x − 2) > 0 or x <= 2, x = 2 is a solution)
       P.holes = stmtHoles(L).filter(function (h) { return !stmtTruth(L, h); });
@@ -2117,20 +2122,31 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return { status: 'wrong', reason: 'changed-type', as: L };
   }
 
+  // Is e2 the expression e1, or e1 with its sign changed (x² + 4 for −x² − 4)?
+  function sameUpToSign(e1, e2, v) {
+    return sameExpr(e1, e2) || sameExpr(e1, nodeExpr(new math.OperatorNode('-', 'unaryMinus', [e2.node]), v));
+  }
+
   // A claim that the expression can't be factored (primeClaim). Bare, it is about the problem, or about the
   // sums left in parentheses when the last correct line is already a product (2(x² + 4), then "prime").
-  // With an expression in front, that expression says which. True about the problem: the answer. True about
-  // what is left in parentheses: a side note, and the product stays the answer. False: a wrong line. When
-  // the engine can't tell (degree 4 and up, decimals), the line can't be checked yet.
+  // With an expression in front, that expression says which (with its sign changed or not: "x² + 4 is prime"
+  // after −(x² + 4)). True about the problem: the answer. True about what is left in parentheses: a side
+  // note, and the product stays the answer. A product of the problem in front ("2(x² + 4) is prime") is
+  // that product as the answer with a note about its sums: ok (j.product, not the "prime" answer) when they
+  // can't be factored. False: a wrong line. When the engine can't tell (degree 4 and up, decimals), the
+  // line can't be checked yet.
   function judgePrimeLine(P, L, lastOk) {
     var v = P.variable;
     var parts = lastOk && lastOk.kind === 'expr' && isFactored(lastOk.node) ?
       sumFactors(lastOk.node, []).map(function (n) { return nodeExpr(n, v); }) : [];
-    var list = null;
+    var list = null, product = false;
     if (L.of) {
-      if (!sameExpr(P.expr, L.of)) {
-        if (!parts.some(function (f) { return sameExpr(f, L.of); })) return { status: 'wrong', reason: 'not-equivalent', as: L.of };
-        list = [L.of];
+      if (sameExpr(P.expr, L.of) && isFactored(L.of.node) && sumFactors(L.of.node, []).length) {
+        list = sumFactors(L.of.node, []).map(function (n) { return nodeExpr(n, v); });
+        product = true;
+      } else if (!sameExpr(P.expr, L.of)) {
+        if (parts.some(function (f) { return sameUpToSign(f, L.of, v); })) list = [L.of];
+        else if (!sameUpToSign(P.expr, L.of, v)) return { status: 'wrong', reason: 'not-equivalent', as: L.of };
       }
     } else if (parts.length) list = parts;
     var truth = list ? true : P.prime;
@@ -2143,6 +2159,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     }
     if (truth == null) return withMsg({ status: 'unreadable', reason: 'operator' }, 'err-operator');
     if (!truth) return { status: 'wrong', reason: 'not-prime', as: L };
+    if (product) return { status: 'ok', as: L.of, product: true };
     return list ? { status: 'side', note: 'side calculation' } : { status: 'ok', as: L };
   }
 
@@ -2499,7 +2516,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         var has = function (arr, x) { return arr.some(function (y) { return near(x, y, 1e-7); }); };
         if (S.length && S.length < R.length && S.every(function (s) { return has(R, s); })) tags.push('lost-solution');
         if (S.length > R.length && R.every(function (r) { return has(S, r); })) tags.push('extra-solution');
-        if (R.length && R.length === S.length && R.every(function (r) { return has(S, -r); }) && !R.every(function (r) { return near(r, 0); })) tags.push('sign');
+        // Solutions with their signs changed. With a letter in an exponent on both lines, that comes from a
+        // reciprocal ((0.98)^t = 1.25 for 800/1000), not from a sign.
+        var recip = false;
+        try { recip = !!P.nonPoly && stmtVarInExponent(W); } catch (e7) { recip = false; }
+        if (R.length && R.length === S.length && R.every(function (r) { return has(S, -r); }) && !R.every(function (r) { return near(r, 0); }) && !recip) tags.push('sign');
         // solved a x + b = 0 as x = -b: forgot to divide by the coefficient
         if (prev && prev.kind === 'statement' && !prev.special && R.length === S.length) {
           prev.parts.forEach(function (ch) {
@@ -2542,11 +2563,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
 
   // ------------------------------------------------- a, b and c for the quadratic formula
-  // A line that names the coefficients, like "a = 2, b = 5, c = −3" (commas, semicolons, "and", "y" or
-  // spaces between), some of them, or one per line. Read only in a quadratic equation that isn't a word
-  // problem and whose letter isn't a, b or c, and only when the line can't be read any other way.
+  // A line that names the coefficients, like "a = 2, b = 5, c = −3" (commas, semicolons, "and", "y", a comma
+  // and "and", or spaces between), some of them, or one per line. Read only in a quadratic equation that isn't
+  // a word problem and whose letter isn't a, b or c, and only when the line can't be read any other way.
 
-  var GIVEN_ITEM = /^([abc])\s*=\s*(.+?)\s*(?:(?:[,;]|\s(?:and|y)\s)\s*|\s+(?=[abc]\s*=)|$)/;
+  var GIVEN_ITEM = /^([abc])\s*=\s*(.+?)\s*(?:(?:[,;]\s*(?:(?:and|y)\s+)?|\s(?:and|y)\s)\s*|\s+(?=[abc]\s*=)|$)/;
 
   // The coefficients [c, b, a] of one quadratic equation with every term moved to the left, or null.
   function quadCoefs(S) {
@@ -2628,11 +2649,37 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return flip ? ['coefficient-sign'] : [];
   }
 
+  // Letters that mean something else in other methods, so a line that fits no coefficients isn't called wrong:
+  // - completing the square: c is the (b/2)² number, (b/(2a))² or b²/(4a) for a, b of the problem or the last
+  //   correct equation (c = 9 for x² + 6x = 7, b = 6 and then c = 9). With a named too, only for a perfect
+  //   square a·x² + b·x + c that is a side of one of those equations (a = 1, b = 6, c = 9 for the trinomial
+  //   of x² + 6x + 9 = 16): a = 4, b = −8, c = 1 for 4x² − 8x − 1 = 0 is a sign slip on c.
+  // - factoring: a and b (no c) on a line of their own are the two numbers that multiply to a·c and add to b
+  //   (a = 2, b = 3 for x² + 5x + 6 = 0; a = 6, b = 1 for 2x² + 7x + 3 = 0).
+  function givensOtherMethod(named, G, group, refs, eqs) {
+    var has = function (k) { return named.hasOwnProperty(k); };
+    var squareOf = function (a, b) { var h = b / (2 * a); return near(named.c, h * h, 1e-9) || near(named.c, h * h * a, 1e-9); };
+    var square = false;
+    if (has('c') && has('a')) {
+      square = named.a > 0 && has('b') && squareOf(named.a, named.b) && eqs.some(function (S) {
+        return sidesOf(S).some(function (ex) {
+          var p = exprPoly(ex);
+          return p && p.length === 3 && near(p[2], named.a, 1e-9) && near(p[1], named.b, 1e-9) && near(p[0], named.c, 1e-9);
+        });
+      });
+    } else if (has('c')) {
+      square = refs.some(function (T) { return T.a > 0 && (!has('b') || near(named.b, T.b, 1e-9)) && squareOf(T.a, T.b); });
+    }
+    if (square) return true;
+    if (group || !G.hasOwnProperty('a') || !G.hasOwnProperty('b') || G.hasOwnProperty('c')) return false;
+    return refs.some(function (T) { return near(G.a * G.b, T.a * T.c, 1e-9) && near(G.a + G.b, T.b, 1e-9); });
+  }
+
   // A line of a, b, c values (G) with the ones named on the coefficient lines just before it (group).
   // They are checked first: when they fit the problem or the last correct equation, the line is a side line.
   // Otherwise, when the line starts a group and its values are different solutions of the problem
   // (a = −2, b = −3 for x² + 5x + 6 = 0), it names answers with the wrong letters and stays unreadable
-  // (null). Anything else is a wrong line.
+  // (null), and so does a line that fits another method (givensOtherMethod). Anything else is a wrong line.
   function givensLine(P, s, group, lastFull) {
     var G = parseGivens(s);
     if (!G) return null;
@@ -2647,7 +2694,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (!nearAny(G[k], roots) || nearAny(G[k], seen)) answers = false;
       seen.push(G[k]);
     }
-    if (answers) return null;
+    if (answers || givensOtherMethod(named, G, group, refs, [P.stmt, lastFull])) return null;
     var tags = [];
     try { tags = givensTags(named, quadCoefs(lastFull) ? lastFull : P.stmt); } catch (e) { tags = []; }
     return { status: 'wrong', named: named, tags: tags };
@@ -2731,9 +2778,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;
-      if (L.kind === 'prime') r.claim = 'prime';
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
         P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
+      if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
@@ -3386,8 +3434,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // "prime factor(s)" and "número primo" talk about numbers ("Is 49 a prime number?"), so they are left alone.
   var PRIME_LEAK = new RegExp([
     '\\bprime\\b(?!\\s+(?:numbers?|factors?|factori[sz]ation)\\b)', '\\bprimos?\\b', '\\birreducible\\b',
-    "(?:does not|does ?n['’]?t|won['’]?t|will not|can['’]?t|cannot|can not) (?:be )?factor", '\\bnot factorable', '\\bunfactorable',
-    '\\bno factors\\b', 'no se (?:puede )?factoriza', 'no (?:es )?factorizable', 'no tiene factores'
+    "(?:does not|does ?n['’]?t|won['’]?t|will not|can['’]?t|cannot|can not|never) (?:be )?factor", '\\bnot factorable', '\\bunfactorable',
+    "\\bis ?n['’]?t factorable", '(?:not possible|impossible|no way|unable) to factor', '\\bno factors\\b',
+    'no se (?:puede )?factoriza', 'no (?:es )?factorizable', 'no tiene factores', 'no hay factores',
+    'no (?:puedes|puede|podemos|se deja|es posible) factoriza', 'nunca se (?:puede )?factoriza',
+    'no hay (?:forma|manera) de factoriza', 'imposible (?:de )?factoriza'
   ].join('|'), 'g');
   function primeLeak(t) {
     PRIME_LEAK.lastIndex = 0;
@@ -3875,7 +3926,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (line.reason === 'model-mismatch') return 'word-setup';
-    if (P.topic === 'quadratic' && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
+    // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
+    if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
     return 'other';
   }

@@ -45,7 +45,7 @@ typed lines ──────────────────────�
 | Path | What it is |
 | --- | --- |
 | `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. |
-| `src/problems.js` | 51 practice problems (8 of them word problems) with planted-mistake samples, solutions and the skills each one practices; 34-entry mistake catalog with built-in hints. |
+| `src/problems.js` | 51 practice problems (8 of them word problems) with planted-mistake samples, solutions and the skills each one practices; 35-entry mistake catalog with built-in hints. |
 | `src/strings.js` | Every student-facing word in English and Spanish: page text, engine messages, mistake hints, word-problem stories. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it): Claude's in-page `sample` capability in an Artifact, or the coach server. |
 | `server/index.js` | AI coach server: serves the page and `POST /api/coach`, holding the Anthropic API key (see "AI coach server" below). Also serves the teacher page at `/teacher` and the class routes under `/api/class`. |
