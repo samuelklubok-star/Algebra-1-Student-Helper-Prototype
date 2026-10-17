@@ -3,11 +3,11 @@
 Engine version 0.7.0, run 2026-10-17.
 
 ```
-Step cases: 357
-  First wrong step found in the right place: 357/357 (100%)
-  Finished / unfinished state correct: 357/357 (100%)
-  Mistake type detected (where specified): 129/129 (100%)
-  Cases fully passing: 357/357 (100%)
+Step cases: 394
+  First wrong step found in the right place: 394/394 (100%)
+  Finished / unfinished state correct: 394/394 (100%)
+  Mistake type detected (where specified): 137/137 (100%)
+  Cases fully passing: 394/394 (100%)
 Answer-leak guard: 96/96
 Example verifier: 11/11
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
@@ -376,6 +376,43 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | S38 | system | no solution: moved 3 without changing its sign; 0 = 2 is half of 0 = 4 only by chance | line 2 | line 2 (wrong) | move-term-sign | pass |
 | S39 | system | no solution: 3 ≠ −1 is a true side line | none | none (complete) |  | pass |
 | S40 | system | no solution: 3 ≠ 3 is false arithmetic | line 3 | line 3 (wrong) |  | pass |
+| R32 | quadratic | a, b, c named on one line, then the formula and the roots | none | none (complete) |  | pass |
+| R33 | quadratic | a, b, c with only spaces between (a=2 b=5 c=-3) | none | none (complete) |  | pass |
+| R34 | quadratic | a, b, c with semicolons and a unicode minus | none | none (complete) |  | pass |
+| R35 | quadratic | a, b, c one per line | none | none (complete) |  | pass |
+| R36 | quadratic | a, b, c from moving every term to the other side (−2, −5, 3) | none | none (complete) |  | pass |
+| R37 | quadratic | 2x² = 3 − 5x: a, b, c with every term moved to the left (2, 5, −3) | none | none (complete) |  | pass |
+| R38 | quadratic | 2x² = 3 − 5x: a, b, c with every term moved to the right (−2, −5, 3) | none | none (complete) |  | pass |
+| R39 | quadratic | b = −5 for 2x² + 5x − 3 = 0: a sign slip on one value | line 1 | line 1 (wrong) | coefficient-sign | pass |
+| R40 | quadratic | one per line, sign slip on the b line | line 2 | line 2 (wrong) | coefficient-sign | pass |
+| R41 | quadratic | a = 4, b = 10, c = −6 is not the equation as written or reduced: flagged | line 1 | line 1 (wrong) |  | pass |
+| R42 | quadratic | 2x² = 3 − 5x read off as a = 2, b = −5, c = 3 (moved without changing signs) | line 1 | line 1 (wrong) | move-term-sign | pass |
+| R43 | quadratic | 2x² − 8 = 0: a = 2 is a coefficient line (side line) although 2 is also a root | none | none (no-steps) |  | pass |
+| R44 | quadratic | 2x² − 8 = 0: a = 2 and c = −8 one per line, then solved | none | none (complete) |  | pass |
+| R45 | quadratic | guard: the roots written with a and b (a = −2, b = −3) stay unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| R46 | quadratic | a, b, c with the common factor 2 divided out | none | none (complete) |  | pass |
+| R47 | quadratic | a, b, c with the fractions cleared (0.5x² + x − 4 = 0 as 1, 2, −8) | none | none (complete) |  | pass |
+| R48 | quadratic | a, b, c from the student’s last correct equation (divided by 6) | none | none (complete) |  | pass |
+| R49 | quadratic | a wrong c in an equation with no real roots is caught (values compared, not solutions) | line 1 | line 1 (wrong) |  | pass |
+| R50 | quadratic | only some letters named (a = 1, c = −16) | none | none (complete) |  | pass |
+| R51 | quadratic | a, b, c joined with "and" | none | none (complete) |  | pass |
+| R52 | quadratic | one per line: a = 2 is right, then b = 2 keeps the sign of 2x on the right (not read as the roots 2 and 2) | line 2 | line 2 (wrong) | move-term-sign | pass |
+| X24 | spanish | a, b, c joined with "y" | none | none (complete) |  | pass |
+| P11 | parsing | guard: a problem in the letter a: a = 2 is the answer, not a coefficient | none | none (complete) |  | pass |
+| P12 | parsing | guard: a, b lines in a linear equation stay unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P13 | parsing | guard: a quadratic in the letter a: a, b, c lines stay unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P14 | parsing | guard: Factor problems don’t read a, b, c lines | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| W16 | word | guard: word problems don’t read a, b, c lines | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| S41 | system | guard: a system in a and b: a = 7, b = 3 is the answer | none | none (complete) |  | pass |
+| S42 | system | guard: a, b, c lines in a system in x and y stay unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| L127 | linear | no solution: 0x = −1 keeps the gap, then "no solution" | none | none (complete) |  | pass |
+| L128 | linear | no solution: 0x = −5 after 2x + 6 = 2x + 5 changes the gap | line 2 | line 2 (wrong) |  | pass |
+| L129 | linear | identity: 0x = 0, then "all real numbers" | none | none (complete) |  | pass |
+| L130 | linear | no solution: stopping at 0x = −1 is keep going | none | none (incomplete) |  | pass |
+| L131 | linear | no solution: 0x = 5 (the 6 dropped) changes the gap | line 2 | line 2 (wrong) |  | pass |
+| L132 | linear | guard: 10x and 2.0x are numbers times x, not hex | none | none (complete) |  | pass |
+| L133 | linear | guard: 0.5x and x = 0 read as before | none | none (complete) |  | pass |
+| P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 
 ## Answer-leak guard
 

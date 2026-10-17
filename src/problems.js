@@ -381,6 +381,7 @@
     'exponent': 'exponent-rules',
     'forgot-coefficient': 'inverse-operation',
     'sign': 'sign-slip',
+    'coefficient-sign': 'sign-slip',
     'substituted-same-equation': 'substituted-same-equation',
     'misaligned-terms': 'elimination-alignment',
     'special-mixup': 'special-case-mixup',

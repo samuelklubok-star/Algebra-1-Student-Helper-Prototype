@@ -628,6 +628,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     s = s.replace(/==/g, '=').replace(/=>/g, '>=').replace(/=</g, '<=');
     s = s.replace(/^=(?![=<>])\s*/, '');
     s = s.replace(/[.,;:\s]+$/, '');
+    // a lone 0 before x, b or o is 0 times the letter (0x = −1 is 0·x = −1): math.js would read 0x, 0b and
+    // 0o as the start of a hex, binary or octal number. 10x and 2.0x are left alone.
+    s = s.replace(/(^|[^0-9.a-z])0(?=[box])/g, '$10*');
     // √(…) and √5 / √x, and √−4 (a minus right after the root sign goes under it): √(−4)
     s = s.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*(-\s*)?([0-9.]+|[a-z])/g, function (m, neg, x) { return 'sqrt(' + (neg ? '-' : '') + x + ')'; });
     // a single letter right before "(" means multiply: x(x+1) -> x*(x+1)
@@ -2518,6 +2521,118 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return { tags: tags, facts: facts };
   }
 
+  // ------------------------------------------------- a, b and c for the quadratic formula
+  // A line that names the coefficients, like "a = 2, b = 5, c = −3" (commas, semicolons, "and", "y" or
+  // spaces between), some of them, or one per line. Read only in a quadratic equation that isn't a word
+  // problem and whose letter isn't a, b or c, and only when the line can't be read any other way.
+
+  var GIVEN_ITEM = /^([abc])\s*=\s*(.+?)\s*(?:(?:[,;]|\s(?:and|y)\s)\s*|\s+(?=[abc]\s*=)|$)/;
+
+  // The coefficients [c, b, a] of one quadratic equation with every term moved to the left, or null.
+  function quadCoefs(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1) return null;
+    var ch = S.parts[0];
+    if (ch.ops.length !== 1 || ch.ops[0] !== '=') return null;
+    chainCrit(ch);
+    var pl = ch.polys[0];
+    return pl && pl.length === 3 ? pl : null;
+  }
+
+  function givensEligible(P, word) {
+    return !word && P.kind === 'statement' && 'abc'.indexOf(P.variable) < 0 && !(P.holes || []).length && !!quadCoefs(P.stmt);
+  }
+
+  // { a: 2, b: 5, c: -3 } from a normalized line, or null when the line is anything else.
+  function parseGivens(s) {
+    var out = {}, n = 0, rest = s;
+    while (rest.length) {
+      var m = rest.match(GIVEN_ITEM);
+      if (!m || out.hasOwnProperty(m[1])) return null;
+      var ex = parseExpr(m[2]);
+      if (ex.error || ex.vars.length) return null;
+      var val = evalAt(ex, 0);
+      if (!isFinite(val)) return null;
+      out[m[1]] = val; n++;
+      rest = rest.slice(m[0].length);
+    }
+    return n ? out : null;
+  }
+
+  // The a, b, c that count for an equation: its coefficients with every term moved to either side, as
+  // written or times a number the student can see (a common factor divided out, fractions cleared).
+  function givenRefs(S) {
+    var pl = quadCoefs(S), out = [];
+    if (!pl) return out;
+    visibleScales(pl, S.text).forEach(function (k) {
+      [k, -k].forEach(function (m) {
+        var T = { a: pl[2] * m, b: pl[1] * m, c: pl[0] * m };
+        if (!out.some(function (U) { return near(U.a, T.a) && near(U.b, T.b) && near(U.c, T.c); })) out.push(T);
+      });
+    });
+    return out;
+  }
+
+  function givensFit(named, T) {
+    for (var k in named) if (!near(named[k], T[k], 1e-9)) return false;
+    return true;
+  }
+
+  // Which slip gives these values: a term moved to the other side without changing its sign (2x² = 3 − 5x
+  // read as a = 2, b = −5, c = 3), or only signs changed (b = −5 for 2x² + 5x − 3 = 0). Tags of existing
+  // mistakes only: move-term-sign, or coefficient-sign (shown as sign-slip).
+  function givensTags(named, S) {
+    var ch = S.parts[0], deg = { a: 2, b: 1, c: 0 }, k;
+    var L = exprPoly(ch.sides[0]), R = exprPoly(ch.sides[1]);
+    var zero = function (p) { return p.every(function (x) { return near(x, 0); }); };
+    if (L && R && L.length <= 3 && R.length <= 3 && !zero(L) && !zero(R)) {   // a term had to change sides
+      for (var s = 1; s >= -1; s -= 2) {
+        var moved = false, all = true;
+        for (k in named) {
+          var l = L[deg[k]] || 0, r = R[deg[k]] || 0;
+          if (near(named[k], s * (l - r), 1e-9)) continue;
+          if (near(named[k], l + r, 1e-9)) { moved = true; continue; }
+          all = false;
+        }
+        if (all && moved) return ['move-term-sign'];
+      }
+    }
+    var flip = givenRefs(S).some(function (T) {
+      var flipped = false;
+      for (var j in named) {
+        if (near(named[j], T[j], 1e-9)) continue;
+        if (near(named[j], -T[j], 1e-9)) { flipped = true; continue; }
+        return false;
+      }
+      return flipped;
+    });
+    return flip ? ['coefficient-sign'] : [];
+  }
+
+  // A line of a, b, c values (G) with the ones named on the coefficient lines just before it (group).
+  // They are checked first: when they fit the problem or the last correct equation, the line is a side line.
+  // Otherwise, when the line starts a group and its values are different solutions of the problem
+  // (a = −2, b = −3 for x² + 5x + 6 = 0), it names answers with the wrong letters and stays unreadable
+  // (null). Anything else is a wrong line.
+  function givensLine(P, s, group, lastFull) {
+    var G = parseGivens(s);
+    if (!G) return null;
+    var named = {}, k;
+    for (k in G) if (group && group.hasOwnProperty(k)) { group = null; break; }   // a letter named again starts over
+    for (k in group || {}) named[k] = group[k];
+    for (k in G) named[k] = G[k];
+    var refs = givenRefs(P.stmt).concat(lastFull && lastFull !== P.stmt ? givenRefs(lastFull) : []);
+    if (refs.some(function (T) { return givensFit(named, T); })) return { status: 'side', named: named };
+    var roots = (P.set && P.set.points) || [], seen = [], answers = !group;
+    for (k in G) {
+      if (!nearAny(G[k], roots) || nearAny(G[k], seen)) answers = false;
+      seen.push(G[k]);
+    }
+    if (answers) return null;
+    var tags = [];
+    try { tags = givensTags(named, quadCoefs(lastFull) ? lastFull : P.stmt); } catch (e) { tags = []; }
+    return { status: 'wrong', named: named, tags: tags };
+  }
+
   function finished(P, last) {
     var v = P.variable;
     if (P.kind === 'expr') {
@@ -2562,6 +2677,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var nonEmpty = [];
     lineTexts.forEach(function (t, i) { if (normalize(t)) nonEmpty.push(i); });
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
+    // a, b and c lines (givensLine): the values named on the coefficient lines just before
+    var canGiven = givensEligible(P, word), group = null;
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -2573,6 +2690,22 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
+      // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
+      // they are right, a wrong line (reason 'coefficients') when they aren't.
+      var jg = null;
+      if (L.error && canGiven) {
+        try { jg = givensLine(P, normalize(lineTexts[i]), group, lastFull); } catch (eg) { jg = null; }
+      }
+      group = jg && jg.status === 'side' ? jg.named : null;
+      if (jg) {
+        r.normalized = normalize(lineTexts[i]);
+        r.status = jg.status;
+        if (jg.status === 'side') { r.note = 'side calculation'; lastZeroCheck = false; continue; }
+        r.reason = 'coefficients';
+        r.prevIndex = lastOkIndex;
+        r.diag = { tags: jg.tags, facts: { correctSolution: P.exact ? P.exact.text : P.set.text } };
+        firstWrong = i; stopped = true; continue;
+      }
       if (L.error) {
         r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
         firstUnreadable = i; stopped = true; continue;
@@ -3685,6 +3818,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'exponent': 'exponent-rules',
     'forgot-coefficient': 'inverse-operation',
     'sign': 'sign-slip',
+    'coefficient-sign': 'sign-slip',
     'substituted-same-equation': 'substituted-same-equation',
     'misaligned-terms': 'elimination-alignment',
     'special-mixup': 'special-case-mixup',

@@ -281,6 +281,26 @@ let browser;
     await page.click('#btn-check');
     const calledFb = await text(page, '#feedback-body');
     ok('no-AI: "prime" for x² − 49 gets the called-prime hint', calledFb.includes('Do all the terms share a common factor?') && !calledFb.includes('multiply your factors back'), calledFb.slice(0, 200));
+    // a, b and c named for the quadratic formula: a side line, and the formula work after it is checked
+    await page.fill('#custom-problem', 'Solve 2x^2 + 5x - 3 = 0 using the quadratic formula');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'a = 2, b = 5, c = −3');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'x = (−5 ± √49)/4');
+    await page.press('#line-1', 'Enter');
+    await page.fill('#line-2', 'x = 1/2 or x = −3');
+    await page.click('#btn-check');
+    const abcMarks = await marks(page, 3);
+    ok('no-AI: an a, b, c line is a side calculation and the work finishes', abcMarks[0].status === 'side' && abcMarks[0].note === 'side calculation' && abcMarks[0].sr === 'Side calculation, not counted as a step' && isOkMark(abcMarks[1]) && isOkMark(abcMarks[2]) && (await text(page, '#feedback-body')).includes('You solved it'), JSON.stringify(abcMarks));
+    // "0x = −1" is read as 0·x = −1 where the x terms cancel
+    await page.fill('#custom-problem', 'Solve 2x + 6 = 2x + 5');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', '0x = −1');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'no solution');
+    await page.click('#btn-check');
+    const zeroFb = await text(page, '#feedback-body');
+    ok('no-AI: "0x = −1", then "no solution" finishes', zeroFb.includes('your last line shows there is no solution') && (await marks(page, 2)).every(isOkMark), zeroFb.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
     await page.click('text=Use this problem');
