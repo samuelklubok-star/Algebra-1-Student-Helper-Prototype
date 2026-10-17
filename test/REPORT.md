@@ -3,12 +3,12 @@
 Engine version 0.7.0, run 2026-10-17.
 
 ```
-Step cases: 394
-  First wrong step found in the right place: 394/394 (100%)
-  Finished / unfinished state correct: 394/394 (100%)
-  Mistake type detected (where specified): 137/137 (100%)
-  Cases fully passing: 394/394 (100%)
-Answer-leak guard: 96/96
+Step cases: 421
+  First wrong step found in the right place: 421/421 (100%)
+  Finished / unfinished state correct: 421/421 (100%)
+  Mistake type detected (where specified): 141/141 (100%)
+  Cases fully passing: 421/421 (100%)
+Answer-leak guard: 100/100
 Example verifier: 11/11
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
@@ -413,6 +413,33 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L132 | linear | guard: 10x and 2.0x are numbers times x, not hex | none | none (complete) |  | pass |
 | L133 | linear | guard: 0.5x and x = 0 read as before | none | none (complete) |  | pass |
 | P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| EX01 | exponential | 1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
+| EX02 | exponential | 5000(1.02)^t = 7000: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| EX03 | exponential | decay factor 0.98: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| EX04 | exponential | 100(1.01)^t = 200: the solution (t ≈ 69.66) is past t = 60, and "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
+| EX05 | exponential | a decimal answer accurate enough is complete, and the answer text is that number | none | none (complete) |  | pass |
+| EX06 | exponential | dividing by 1000 is a correct step; then isolate t | none | none (incomplete) |  | pass |
+| EX07 | exponential | (1.04)^t = 3 does not follow from 1000(1.04)^t = 2000 | line 1 | line 1 (wrong) |  | pass |
+| EX08 | exponential | divided, then an accurate decimal answer | none | none (complete) |  | pass |
+| EX09 | exponential | divided, then "no solution": line 2 is the one to look at | line 2 | line 2 (wrong) |  | pass |
+| EX10 | exponential | decay: divided, then an accurate decimal answer | none | none (complete) |  | pass |
+| EX11 | exponential | an answer past t = 60 | none | none (complete) |  | pass |
+| EX12 | exponential | guard: the inequality form still works | none | none (complete) |  | pass |
+| EX13 | exponential | a strict inequality keeps > in the answer text | none | none (complete) |  | pass |
+| EX14 | exponential | guard: 2400(1.03)^t = 3000 as before | none | none (complete) |  | pass |
+| EX15 | exponential | guard: 2400(1.03)^t = 3000, "no solution" is still flagged | line 1 | line 1 (wrong) |  | pass |
+| EX16 | exponential | guard: a rounded answer is still marked (the rounding rule is not decided) | line 2 | line 2 (wrong) |  | pass |
+| EX17 | exponential | doubling at 0.1% growth: the answer (t ≈ 693.5) is found | none | none (complete) |  | pass |
+| EX18 | exponential | guard: an exponential identity is still all real numbers | none | none (complete) |  | pass |
+| EX19 | exponential | guard: 1.04^t = 1.04^t + 1 still has no solution | none | none (complete) |  | pass |
+| EX20 | exponential | guard: a growth amount is never negative, so no solution | none | none (complete) |  | pass |
+| EX21 | exponential | an exponential denominator gives no made-up excluded values ((1.001)^t is never 0) | none | none (complete) |  | pass |
+| EX22 | exponential | Simplify (1.03)^t · (1.03)^2: no made-up polynomial answer | none | none (incomplete) |  | pass |
+| EX23 | exponential | Simplify 1000(1.04)^t: a wrong line gets no made-up degree-changed tag | line 1 | line 1 (wrong) |  | pass |
+| EX24 | exponential | an excluded value past t = 60 (1.01^t − 2 is 0 at t ≈ 69.66) is found: "all real numbers" leaves it in | line 1 | line 1 (wrong) | extra-solution | pass |
+| W17 | word | growth story with factor 1.02: "no solution" is not the answer | line 2 | line 2 (wrong) |  | pass |
+| W18 | word | guard: the rate 0.02 instead of the factor 1.02 is still named | line 1 | line 1 (wrong) | growth-factor-rate | pass |
+| W19 | word | guard: adding 1.02t instead of multiplying is still named | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 
 ## Answer-leak guard
 
@@ -514,6 +541,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G94 | ¿Es 49 un número primo? | no | no | pass |
 | G95 | Can you find two numbers that multiply to 49 and add to 0? | no | no | pass |
 | G96 | It is not prime. Which two numbers multiply to −49? | no | no | pass |
+| G97 | So t is about 17.67. | yes | yes | pass |
+| G98 | The answer is t = 69.66. | yes | yes | pass |
+| G99 | Look at line 1. What do you divide both sides by? | no | no | pass |
+| G100 | Divide both sides by 1000 to get 1.04^t = 2. | no | no | pass |
 
 ## AI example verifier
 

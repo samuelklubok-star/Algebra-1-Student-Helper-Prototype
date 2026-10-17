@@ -453,6 +453,35 @@ module.exports = {
     { id: 'L132', group: 'linear', note: 'guard: 10x and 2.0x are numbers times x, not hex', problem: 'Solve 2x + 3 = 7', lines: ['10x + 15 = 35', '10x = 20', '2.0x = 4', 'x = 2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L133', group: 'linear', note: 'guard: 0.5x and x = 0 read as before', problem: 'Solve 0.5x + 2 = 2', lines: ['0.5x = 0', 'x = 0'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'P15', group: 'parsing', note: '0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2', problem: 'Solve 2x + 3 = 7', lines: ['0x2 + 2x = 4'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-symbol-power' } },
+    // exponential equations with a growth factor near 1 (1.04^t): a polynomial fits so closely on the sample
+    // points that its roots were taken as the solutions, so the problem looked like "no solution"
+    { id: 'EX01', group: 'exponential', note: '1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it', problem: 'Solve 1000(1.04)^t = 2000', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', answerText: 't = 17.673' } },
+    { id: 'EX02', group: 'exponential', note: '5000(1.02)^t = 7000: "no solution" is not the answer', problem: 'Solve 5000(1.02)^t = 7000', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', answerText: 't = 16.991' } },
+    { id: 'EX03', group: 'exponential', note: 'decay factor 0.98: "no solution" is not the answer', problem: 'Solve 1000(0.98)^t = 800', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', answerText: 't = 11.045' } },
+    { id: 'EX04', group: 'exponential', note: '100(1.01)^t = 200: the solution (t ≈ 69.66) is past t = 60, and "no solution" is not it', problem: 'Solve 100(1.01)^t = 200', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', answerText: 't = 69.661' } },
+    { id: 'EX05', group: 'exponential', note: 'a decimal answer accurate enough is complete, and the answer text is that number', problem: 'Solve 1000(1.04)^t = 2000', lines: ['t = 17.672987685'], expect: { firstWrong: -1, state: 'complete', answerText: 't = 17.673' } },
+    { id: 'EX06', group: 'exponential', note: 'dividing by 1000 is a correct step; then isolate t', problem: 'Solve 1000(1.04)^t = 2000', lines: ['(1.04)^t = 2'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-isolate' } },
+    { id: 'EX07', group: 'exponential', note: '(1.04)^t = 3 does not follow from 1000(1.04)^t = 2000', problem: 'Solve 1000(1.04)^t = 2000', lines: ['(1.04)^t = 3'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'EX08', group: 'exponential', note: 'divided, then an accurate decimal answer', problem: 'Solve 5000(1.02)^t = 7000', lines: ['(1.02)^t = 1.4', 't = 16.991292700'], expect: { firstWrong: -1, state: 'complete', answerText: 't = 16.991' } },
+    { id: 'EX09', group: 'exponential', note: 'divided, then "no solution": line 2 is the one to look at', problem: 'Solve 5000(1.02)^t = 7000', lines: ['(1.02)^t = 1.4', 'no solution'], expect: { firstWrong: 1, state: 'wrong' } },
+    { id: 'EX10', group: 'exponential', note: 'decay: divided, then an accurate decimal answer', problem: 'Solve 1000(0.98)^t = 800', lines: ['(0.98)^t = 0.8', 't = 11.045230117'], expect: { firstWrong: -1, state: 'complete', answerText: 't = 11.045' } },
+    { id: 'EX11', group: 'exponential', note: 'an answer past t = 60', problem: 'Solve 100(1.01)^t = 200', lines: ['(1.01)^t = 2', 't = 69.660716894'], expect: { firstWrong: -1, state: 'complete', answerText: 't = 69.661' } },
+    { id: 'EX12', group: 'exponential', note: 'guard: the inequality form still works', problem: 'Solve 5000(1.02)^t >= 7000', lines: ['(1.02)^t >= 1.4', 't >= 16.991292700'], expect: { firstWrong: -1, state: 'complete', answerText: 't ≥ 16.991' } },
+    { id: 'EX13', group: 'exponential', note: 'a strict inequality keeps > in the answer text', problem: 'Solve 1000(1.04)^t > 2000', lines: ['t > 17.672987685'], expect: { firstWrong: -1, state: 'complete', answerText: 't > 17.673' } },
+    { id: 'EX14', group: 'exponential', note: 'guard: 2400(1.03)^t = 3000 as before', problem: 'Solve 2400(1.03)^t = 3000', lines: ['(1.03)^t = 1.25', 't = 7.549140506'], expect: { firstWrong: -1, state: 'complete', answerText: 't = 7.549' } },
+    { id: 'EX15', group: 'exponential', note: 'guard: 2400(1.03)^t = 3000, "no solution" is still flagged', problem: 'Solve 2400(1.03)^t = 3000', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'EX16', group: 'exponential', note: 'guard: a rounded answer is still marked (the rounding rule is not decided)', problem: 'Solve 1000(1.04)^t = 2000', lines: ['(1.04)^t = 2', 't = 17.67'], expect: { firstWrong: 1, state: 'wrong' } },
+    { id: 'EX17', group: 'exponential', note: 'doubling at 0.1% growth: the answer (t ≈ 693.5) is found', problem: 'Solve 1.001^t = 2', lines: ['t = 693.493696417'], expect: { firstWrong: -1, state: 'complete', answerText: 't = 693.494' } },
+    { id: 'EX18', group: 'exponential', note: 'guard: an exponential identity is still all real numbers', problem: 'Solve 1.03^(t + 1) = 1.03 * 1.03^t', lines: ['all real numbers'], expect: { firstWrong: -1, state: 'complete', answerText: 'all real numbers' } },
+    { id: 'EX19', group: 'exponential', note: 'guard: 1.04^t = 1.04^t + 1 still has no solution', problem: 'Solve 1.04^t = 1.04^t + 1', lines: ['no solution'], expect: { firstWrong: -1, state: 'complete', answerText: 'no solution' } },
+    { id: 'EX20', group: 'exponential', note: 'guard: a growth amount is never negative, so no solution', problem: 'Solve 1000(1.04)^t = -5', lines: ['no solution'], expect: { firstWrong: -1, state: 'complete', answerText: 'no solution' } },
+    { id: 'EX21', group: 'exponential', note: 'an exponential denominator gives no made-up excluded values ((1.001)^t is never 0)', problem: 'Solve 5/(1.001)^t = 2', lines: ['t = 916.748800921'], expect: { firstWrong: -1, state: 'complete', answerText: 't = 916.749' } },
+    { id: 'EX22', group: 'exponential', note: 'Simplify (1.03)^t · (1.03)^2: no made-up polynomial answer', problem: 'Simplify (1.03)^t * (1.03)^2', lines: ['(1.03)^(t + 2)'], expect: { firstWrong: -1, state: 'incomplete', answerText: null } },
+    { id: 'EX23', group: 'exponential', note: 'Simplify 1000(1.04)^t: a wrong line gets no made-up degree-changed tag', problem: 'Simplify 1000(1.04)^t', lines: ['1000 + 1.04^t'], expect: { firstWrong: 0, state: 'wrong', notTags: ['degree-changed'], answerText: null } },
+    { id: 'EX24', group: 'exponential', note: 'an excluded value past t = 60 (1.01^t − 2 is 0 at t ≈ 69.66) is found: "all real numbers" leaves it in', problem: 'Solve (1.01^t - 2)/(1.01^t - 2) = 1', lines: ['all real numbers'], expect: { firstWrong: 0, state: 'wrong', reason: 'excluded-value' } },
+    { id: 'W17', group: 'word', note: 'growth story with factor 1.02: "no solution" is not the answer', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000(1.02)^t = 7000', 'no solution'], expect: { firstWrong: 1, state: 'wrong' } },
+    { id: 'W18', group: 'word', note: 'guard: the rate 0.02 instead of the factor 1.02 is still named', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000(0.02)^t = 7000'], expect: { firstWrong: 0, state: 'wrong', mistake: 'growth-factor-rate' } },
+    { id: 'W19', group: 'word', note: 'guard: adding 1.02t instead of multiplying is still named', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000 + 1.02t = 7000'], expect: { firstWrong: 0, state: 'wrong', mistake: 'add-vs-multiply' } },
   ],
 
   leaks: [
@@ -554,7 +583,11 @@ module.exports = {
     { id: 'G93', problem: 'Factor x^2 + 49', text: 'Is 49 a prime number?', leak: false },
     { id: 'G94', problem: 'Factoriza x^2 + 49', text: '¿Es 49 un número primo?', leak: false },
     { id: 'G95', problem: 'Factor x^2 + 49', text: 'Can you find two numbers that multiply to 49 and add to 0?', leak: false },
-    { id: 'G96', problem: 'Factor x^2 - 49', text: 'It is not prime. Which two numbers multiply to −49?', leak: false }
+    { id: 'G96', problem: 'Factor x^2 - 49', text: 'It is not prime. Which two numbers multiply to −49?', leak: false },
+    { id: 'G97', problem: 'Solve 1000(1.04)^t = 2000', text: 'So t is about 17.67.', leak: true },
+    { id: 'G98', problem: 'Solve 100(1.01)^t = 200', text: 'The answer is t = 69.66.', leak: true },
+    { id: 'G99', problem: 'Solve 1000(1.04)^t = 2000', text: 'Look at line 1. What do you divide both sides by?', leak: false },
+    { id: 'G100', problem: 'Solve 1000(1.04)^t = 2000', text: 'Divide both sides by 1000 to get 1.04^t = 2.', leak: false }
   ],
 
   examples: [

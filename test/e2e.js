@@ -301,6 +301,18 @@ let browser;
     await page.click('#btn-check');
     const zeroFb = await text(page, '#feedback-body');
     ok('no-AI: "0x = −1", then "no solution" finishes', zeroFb.includes('your last line shows there is no solution') && (await marks(page, 2)).every(isOkMark), zeroFb.slice(0, 200));
+    // a growth factor near 1: 1000(1.04)^t = 2000 has a solution (t ≈ 17.673), so "no solution" needs another
+    // look, and an accurate decimal answer finishes with the usual message, not the no-solution one
+    await page.fill('#custom-problem', 'Solve 1000(1.04)^t = 2000');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'no solution');
+    await page.click('#btn-check');
+    const expFb = await text(page, '#feedback-body');
+    ok('no-AI: "no solution" for 1000(1.04)^t = 2000 needs another look', isWrongMark((await marks(page, 1))[0]) && !expFb.includes('You solved it'), expFb.slice(0, 200));
+    await page.fill('#line-0', 't = 17.672987685');
+    await page.click('#btn-check');
+    const expDone = await text(page, '#feedback-body');
+    ok('no-AI: an accurate decimal answer for 1000(1.04)^t = 2000 finishes', expDone.includes('You solved it') && !expDone.includes('there is no solution') && (await marks(page, 1)).every(isOkMark), expDone.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
     await page.click('text=Use this problem');
