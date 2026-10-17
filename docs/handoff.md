@@ -59,7 +59,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Step 9a, engine gaps (part 1): merged
 
-- **Merged** as PR #16 on October 17, 2026. Step 9b (the rest of issue #11) is in progress on branch `step-9b-engine-gaps`.
+- **Merged** as PR #16 on October 17, 2026. Step 9b (the rest of issue #11) is on branch `step-9b-engine-gaps`, with a pull request open for the owner to review (see below).
 - **Engine version:** 0.7.0.
 - **What it fixes** (half of starter issue #11):
   - **False number lines.** For 2(x + 3) = 2x + 5, a student who writes 2x + 6 = 2x + 5 and then "6 = 4" used to pass, because "6 = 4" also has no solution. Now line 2 gets "Line 2 doesn't follow from line 1."
@@ -87,9 +87,42 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
   - Solve x^2 + 4 = 0, then x^2 = -4 and x = ±√(-4): the new question about the negative under the square root.
   - Solve (x^2 - 4)/(x - 2) = x + 2, then x + 2 = x + 2 and all real numbers: line 2 "includes a number that doesn't work". Change the last line to "all real numbers except 2" to finish.
 
+## Step 9b, engine gaps (part 2): pull request open
+
+- **Branch:** `step-9b-engine-gaps`, with a pull request open for the owner to review. Not merged yet.
+- **Engine version:** 0.8.0.
+- **What it fixes** (the rest of starter issue #11, except rounding):
+  - **"prime" as an answer.** For "Factor x^2 + 49", a student can now write "prime" (or "it's prime", "can't be factored", "does not factor", "es primo", "no se puede factorizar" and similar) and finish. Writing "prime" for something that does factor, like x² − 49, gets a new hint about common factors and factoring patterns.
+  - **Naming a, b and c.** In quadratic formula work, a line like "a = 2, b = 5, c = −3" used to stop the check. Now it is a gray side calculation when the numbers are right, and the formula lines after it are checked. Wrong numbers are flagged with the existing sign hints or the general hint.
+  - **"0x = −1".** The most common way to write the line where the x terms cancel used to be unreadable. Now it is read as 0 times x = −1 and follows the step 9a rule: after 2x + 6 = 2x + 5, "0x = −1" then "no solution" is complete, and "0x = −5" doesn't follow.
+  - **Growth factors near 1.** For 1000(1.04)^t = 2000 the engine used to think there was no solution, so a student's "no solution" passed. Now it finds t ≈ 17.673, "no solution" needs another look, and an exact enough decimal answer is finished. The same goes for 5000(1.02)^t = 7000, 1000(0.98)^t = 800 and 100(1.01)^t = 200.
+- **Decisions the owner approved, in plain words:**
+  1. **Prime answers** are read only on Factor problems. Prime means "can't be factored with whole numbers": x² − 2 is prime, and (x + √2)(x − √2) is still accepted as a factoring. 2x² + 4 is not prime (it has the common factor 2). "prime" written after a product like 2(x² + 4) is a side note about the part left in parentheses. When the engine can't tell (4th powers and up, decimals), the line gets the existing "I can't check this kind of line yet." "not prime" and "none" are not read as "prime". The teacher view shows "prime" as the answer, and the answer-leak guard blocks hints that give it away, but not harmless ones like "Is 49 a prime number?".
+  2. **a, b, c lines** are accepted with the terms moved to either side (2, 5, −3 or −2, −5, 3), or with a common factor divided out or fractions cleared, from the problem or the student's last correct equation. Commas, semicolons, spaces, "and", or one letter per line all work, and a line may name only some letters. Other multiples (a = 4, b = 10, c = −6) are flagged. These lines are read only in quadratic equations (not word problems, not Factor problems, not when the problem's letter is a, b or c). "b² − 4ac = 49", "d = 49" and the letter formula are still not read.
+  3. **"0x = −1"** (also "0 x" and "0·x") is read with one small rule. Hex-looking typos like "0x2" now get "Did you mean x^2? Use ^ for powers.", like "2x2".
+  4. **Growth factors near 1:** the engine looks for solutions out to t = ±1000. Rounding is not part of this step: a rounded answer like t = 17.67 is still marked as needing another look. Its hint changes from "Does every value you found make the original problem true?" to the general hint ("Compare line 2 with line 1. What changed, and was that change allowed?" when t = 17.67 comes right after (1.04)^t = 2).
+- **New student sentences (English and Spanish), and no others:**
+  - "Every step is correct, and your last line shows it can’t be factored. You solved it." / "Todos los pasos están bien, y tu última línea muestra que no se puede factorizar. ¡Lo resolviste!"
+  - New hint "Said it can’t be factored when it can" / "Dijo que no se puede factorizar, pero sí se puede":
+    - Question: "Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?" / "¿Todos los términos tienen un factor común? ¿Se parece a un patrón que conoces, como (x + a)(x + b) o una diferencia de dos cuadrados?"
+    - Nudge: "In {n}, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know." / "En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego prueba los patrones de factorización que conoces."
+- **Tests now (end of step 9b):**
+  - 446 step cases (323 before), with 148 mistake-type checks (121 before)
+  - 112 leak cases (87 before)
+  - 11 example checks (9 before)
+  - 132 browser checks (117 before)
+  - 339 Spanish strings (335 before)
+  - 80 coach-server checks, 29 skill-map checks, 51 practice problems (unchanged)
+  - Every old test case and every practice problem gives exactly the same result as before.
+- **Example lines to try by hand** (open the "Your own" tab and type the problem):
+  - Factor x^2 + 49, then prime: finished, "your last line shows it can’t be factored". Try Factor x^2 - 49 with prime to see the new hint.
+  - Solve 2x^2 + 5x - 3 = 0 using the quadratic formula, then a = 2, b = 5, c = -3 and x = (-5 ± √49)/4 and x = 1/2 or x = -3: line 1 is a gray side calculation, and the work is finished.
+  - Solve 1000(1.04)^t = 2000, then no solution: it now needs another look.
+  - Solve 2(x + 3) = 2x + 5, then 2x + 6 = 2x + 5 and 0x = -1 and no solution: finished.
+
 ## Where things stand
 
-- **Live app:** still the step 8 version. It's being sent to one teacher, a friend, for informal feedback on made-up work only. Step 9a is merged and can be republished whenever the owner chooses.
+- **Live app:** still the step 8 version. It's being sent to one teacher, a friend, for informal feedback on made-up work only. Step 9a is merged, and step 9b will be once its pull request is; either can be republished whenever the owner chooses.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
@@ -98,13 +131,9 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Planned next work (from `docs/starter-issues.md`)
 
-- **#11 Engine gaps, step 9b** (in progress on branch `step-9b-engine-gaps`):
-  - Exponential equations with a base near 1 are judged to have no solution.
-  - "Prime" can't be read as the answer to a Factor problem.
-  - Lines like "a = 2, b = 5, c = −3" can't be read in quadratic formula work.
-  - "0x = −1" can't be read (the most common way to write the line where the x terms cancel).
-  - Rounded answers are marked wrong. This needs a decision on how close counts as correct.
-  - Smaller gaps found during 9a are listed under #11 in `docs/starter-issues.md`.
+- **#11 Engine gaps:** done in steps 9a and 9b (once the 9b pull request is merged), except one item:
+  - Rounded answers are marked wrong. This needs the owner's decision on how close counts as correct (for example, "to the nearest hundredth").
+  - Smaller gaps found during 9a and 9b are listed under #11 in `docs/starter-issues.md`.
 - **#8 Mastery estimates by skill, with the AI tutor.** A per-visit, in-page estimate (nothing stored), shown in the teacher view and used to suggest the next problem. The owner deferred the AI tutor to later.
 - **#9 Skills for problems a student types.** Map a typed problem's shape to skill ids.
 - **#10 Real-work test set by skill.** Agreement numbers broken down per skill.
@@ -118,4 +147,4 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9a are merged, and step 9b (engine gaps, part 2) is on branch `step-9b-engine-gaps`. [Say whether the step 9b pull request is merged, and paste the teacher's feedback here, if any.] If 9b is merged, propose the next step from `docs/starter-issues.md`: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9a are merged, and step 9b (engine gaps, part 2, engine 0.8.0) is on branch `step-9b-engine-gaps` with a pull request open. [Say whether the step 9b pull request is merged, and paste the teacher's feedback here, if any.] If 9b is merged, propose the next step from `docs/starter-issues.md`: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.

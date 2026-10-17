@@ -2,7 +2,7 @@
 
 Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue is sized to one pull request. Rules that apply to all of them are in `.github/copilot-instructions.md`.
 
-**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). Half of issue 11 is done in engine 0.7.0 (step 9a); the rest is step 9b.
+**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). Issue 11 is done in engine 0.7.0 (step 9a) and engine 0.8.0 (step 9b), except rounded answers, which wait on the owner's decision; the smaller gaps found along the way are listed under it.
 
 ---
 
@@ -122,15 +122,28 @@ Each needs a case in `test/cases.js` that fails before and passes after. Details
 - [x] An identity with an excluded value, like (x² − 4)/(x − 2) = x + 2, is finished with "every number works", but x = 2 doesn’t work. Now the excluded value is checked at the final answer, "x ≠ 2" and "all real numbers except 2" are read (English only), and "2 = 2" as the last line is "keep going".
 - [x] Also read: "infinite solutions", "no real roots", and Spanish forms of both special answers ("sin solución", "no hay solución real", "infinitas soluciones", "todos los números reales").
 
-**Still open (step 9b)**
-- Exponential equations with a base close to 1, like 1000(1.04)^t = 2000, are judged to have no solution, so a correct t ≈ 17.67 is marked as an extra solution.
-- "prime" or "does not factor" can’t be read as the answer to a Factor problem like x² + 49.
-- Lines like "a = 2, b = 5, c = −3" can’t be read in quadratic formula work.
-- "0x = −1" can’t be read; it is the most common way students write the line where the x terms cancel.
-- Rounded answers ("to the nearest hundredth") are marked wrong; this needs a decision on how close counts as correct.
+**Done in engine 0.8.0 (step 9b)**
+- [x] Exponential equations with a base close to 1, like 1000(1.04)^t = 2000, are judged to have no solution, so a correct t ≈ 17.67 is marked as an extra solution. Now the engine finds the solution (t ≈ 17.673; also 5000(1.02)^t = 7000, 1000(0.98)^t = 800 and 100(1.01)^t = 200), a student's "no solution" needs another look, and an answer as exact as the engine needs (t = 17.672988) is finished. Solutions are found out to t = ±1000.
+- [x] "prime" or "does not factor" can’t be read as the answer to a Factor problem like x² + 49. Now "prime" and its English and Spanish wordings ("it's prime", "can't be factored", "does not factor", "not factorable", "es primo", "no se puede factorizar", "no se factoriza") are read on Factor problems. Prime means over the integers. "prime" for something that factors gets a new hint (called-prime), and after a product like 2(x² + 4), "prime" is a side note about the factor left in parentheses. The teacher view shows "prime" as the answer, and the leak guard blocks hints that give it away (but not "Is 49 a prime number?").
+- [x] Lines like "a = 2, b = 5, c = −3" can’t be read in quadratic formula work. Now they are a side line when the numbers come from the equation (with every term moved to either side, a common factor divided out or fractions cleared), from the problem or the student's last correct equation. Wrong numbers are flagged with the existing sign-slip or move-term-sign hints, or the general one.
+- [x] "0x = −1" can’t be read; it is the most common way students write the line where the x terms cancel. Now it is read as 0·x = −1 and follows the step 9a gap rule ("0x = −5" after 2x + 6 = 2x + 5 doesn't follow).
+
+**Still open (waiting on the owner's decision)**
+- Rounded answers ("to the nearest hundredth") are marked wrong; this needs a decision on how close counts as correct. Since engine 0.8.0, a rounded answer to an exponential equation with a base near 1 (t = 17.67 for 1000(1.04)^t = 2000) gets the general hint instead of the extra-solution one.
+
+**Related gaps found during step 9b (not fixed)**
+- Exponential equations: solutions past t = ±1000 are still missed (1.0001^t = 2 is judged to have no solution). When both sides are tiny near the answer (below about 0.000001), the tolerance makes the answer text odd ("t ≥ 131.126" for 0.9^t = 0.000001; 0.5^t = 0.0000001 is "all real numbers", as before). A check of an exponential equation with a base near 1 takes 8 to 35 ms.
+- Exponential equations, unchanged from before: for 4^x = 2^(x + 3), the correct step 2x = x + 3 is marked wrong; for 5(0.1)^t = 0, "no solution" is marked wrong; for 3(2)^x = 2x + 40, "x = −20 or x = 4" is marked wrong (the root is really −19.9999986).
+- 'Simplify −1000(1.04)^t' answered with 1000(1.04)^t lost its sign-slip hint (it came from a made-up polynomial) and shows the general hint.
+- The leak guard blocks a decimal answer written to 2, 3 or 4 decimal places ("about 17.67"), but not other roundings ("about 17.7", "about 18 years"). This belongs with the rounding decision.
+- Prime: −(x² + 4) alone for −x² − 4 is still "keep going", and writing the problem again (x² + 49) doesn't hint that it is prime. "no factors", "won't factor", "x² + 49 = prime", "7 is prime" and "prime?" are still unreadable. For degree 4 and up with no whole-number root, or decimal coefficients, "prime" gets "I can’t check this kind of line yet." After a product with one leftover factor that factors and another the engine can't decide, "prime" gets the same message instead of the called-prime hint (rare). The AI coach is not told that the answer is "prime".
+- The prime leak guard also blocks "irreducible", "won't factor" and "no factors" (a little more than the brief asked).
+- a, b, c lines: with one letter per line and b first ("b = −5", then "a = 2" for 2x² + 5x − 3 = 0), the a line is the one flagged, because the values alone can't tell which line has the slip. After a full correct line, a lone "b = −5" is accepted. A wrong value that is also a root of the equation stays unreadable ("a = 2" for x² − x − 2 = 0). "a = 5" for x² = 4 now gets "doesn't follow" with the general hint instead of "Use the same letter as the problem (x)". The letter formula, "b² − 4ac = 49" and "d = 49" are still unreadable.
+- `data/skills.json`: quad-formula-irrational doesn't list move-term-sign among its common mistakes, though an a, b, c line can now show it there.
+- Hex-looking input like "0x2" (a typo for x²) now gets "Did you mean x^2? Use ^ for powers.", like "2x2"; before, it was read as the number 2.
 
 **Related gaps found during step 9a (not fixed)**
-- x² = −5 for x² + 4 = 0 is accepted, because it has no real solutions either. x = ±2 written straight from x² = −4 is tagged extra-solution, and x = ±√4 straight from x² = −4 discriminant-sign; only after a line with √(−4) is the dropped negative named.
+- x² = −5 for x² + 4 = 0 is accepted, because it has no real solutions either. (x = ±2 or x = ±√4 written straight from x² = −4 is named as a sign slip since the end of step 9a.)
 - The gap rule doesn’t check chain lines (6 = 5 = 4), "or" lines, or inequalities with no solution (4 < 1 after 2x + 3 < 2x + 1). A slip that gives a true number line (3 = 3, or 0 = 0 after a no-solution line) is a side line, not flagged.
 - A false number line in a no-solution problem that isn’t a quadratic (3 = 1 after abs(x) = −2) is still accepted, and lines with non-real numbers are checked only in quadratics with no real solution (x² = √(−4) for x⁴ + 4 = 0 is accepted). Widening this needs the owner’s approval.
 - In a system with no solution, a slip whose number happens to match another allowed combination of the equations still passes (rare).

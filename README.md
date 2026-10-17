@@ -67,7 +67,7 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 323 step cases, leak guard, example verifier, problem bank,
+npm test             # math engine: 446 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
                      #   and the skill map check (data/skills.json)
                      #   and the coach server tests (Anthropic API mocked, no key needed)
@@ -77,17 +77,17 @@ npm run check        # build + engine tests + browser tests (needs: npx playwrig
 
 Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts).
 
-## Test results (v0.7)
+## Test results (v0.8)
 
-- First wrong step found in the right place: 323/323 cases
-- Finished vs. unfinished work: 323/323
-- Mistake type detected where specified: 121/121
-- Answer-leak guard: 87/87 (including Spanish phrasings, "no solution" and "no real roots" answers, "every number except 2" answers, ± answers and answers written with superscripts)
+- First wrong step found in the right place: 446/446 cases
+- Finished vs. unfinished work: 446/446
+- Mistake type detected where specified: 148/148
+- Answer-leak guard: 112/112 (including Spanish phrasings, "no solution" and "no real roots" answers, "every number except 2" answers, "prime" and "can't be factored" answers in English and Spanish, decimal answers to exponential equations, ± answers and answers written with superscripts)
 - Problem bank: 51/51 practice problems valid, each planted mistake one of its skills' mistakes
 - Skill map: 140 skills valid, all 51 problems tagged; checker self-test 29/29
-- Spanish strings: all 335 translated, with matching placeholders; example verifier: 9/9
+- Spanish strings: all 339 translated, with matching placeholders; example verifier: 11/11
 - Coach server and class totals: 80/80, with the Anthropic API mocked
-- Browser tests: 117/117, including a full flow in Spanish and a teacher making a class while students practice. They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
+- Browser tests: 132/132, including a full flow in Spanish and a teacher making a class while students practice. They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 

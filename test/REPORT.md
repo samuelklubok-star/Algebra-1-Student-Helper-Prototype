@@ -1,6 +1,6 @@
 # Math checker test report
 
-Engine version 0.7.0, run 2026-10-17.
+Engine version 0.8.0, run 2026-10-17.
 
 ```
 Step cases: 446
