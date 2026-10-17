@@ -3312,7 +3312,8 @@
       "inverse-operation",
       "divide-one-term",
       "forgot-plus-minus",
-      "move-term-sign"
+      "move-term-sign",
+      "sign-slip"
     ],
     "proposedMistakes": [
       {

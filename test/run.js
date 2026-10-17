@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const S = require('../src/engine.js');
+const D = require('../src/problems.js');
 const { steps, leaks, examples } = require('./cases.js');
 
 const rows = [];
@@ -15,12 +16,30 @@ for (const c of steps) {
   }
   const e = c.expect;
   const locOk = r.firstWrong === e.firstWrong && (e.firstUnreadable === undefined || r.firstUnreadable === e.firstUnreadable);
-  const stateOk = r.state === e.state && (e.messageKey === undefined || r.messageKey === e.messageKey);
+  // optional: the message on the first unreadable line, and the problem's answer text (teacher view)
+  const unreadKey = r.firstUnreadable >= 0 ? r.lines[r.firstUnreadable].messageKey : undefined;
+  const lineKeyOk = e.lineMessageKey === undefined || unreadKey === e.lineMessageKey;
+  const answerOk = e.answerText === undefined || r.problem.answerText === e.answerText;
+  const finishOk = r.state === e.state && (e.messageKey === undefined || r.messageKey === e.messageKey);
+  const stateOk = finishOk && lineKeyOk && answerOk;
   let tagsOk = true, tags = [];
   if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
-  if (e.tags) {
+  // optional: tags that must not be there, the reason on the first wrong line (or the first unreadable
+  // line when none is wrong), and the mistake type the page would pick (problems.js pickMistake)
+  const lineAt = r.firstWrong >= 0 ? r.lines[r.firstWrong] : (r.firstUnreadable >= 0 ? r.lines[r.firstUnreadable] : null);
+  const reason = lineAt ? lineAt.reason : undefined;
+  const mistake = D.pickMistake(r);
+  const notTagsOk = !e.notTags || e.notTags.every((t) => !tags.includes(t));
+  const reasonOk = e.reason === undefined || reason === e.reason;
+  const mistakeOk = e.mistake === undefined || mistake === e.mistake;
+  // optional: facts the wrong line's diagnosis must leave out, and the solution shown for the wrong line
+  const facts = r.firstWrong >= 0 && r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.facts || {} : {};
+  const noFactsOk = !e.noFacts || (r.firstWrong >= 0 && e.noFacts.every((k) => !(k in facts)));
+  const wrongSolution = r.firstWrong >= 0 ? r.lines[r.firstWrong].solution : undefined;
+  const solutionOk = e.wrongSolution === undefined || wrongSolution === e.wrongSolution;
+  if (e.tags || e.notTags || e.reason !== undefined || e.mistake !== undefined || e.noFacts || e.wrongSolution !== undefined) {
     tagChecks++;
-    tagsOk = e.tags.every((t) => tags.includes(t));
+    tagsOk = (!e.tags || e.tags.every((t) => tags.includes(t))) && notTagsOk && reasonOk && mistakeOk && noFactsOk && solutionOk;
     if (tagsOk) tagPass++;
   }
   if (locOk) locationPass++;
@@ -31,8 +50,15 @@ for (const c of steps) {
     c, r, pass, tags,
     why: pass ? '' : [
       !locOk ? `first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})` : '',
-      !stateOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
-      !tagsOk ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : ''
+      !finishOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
+      !lineKeyOk ? `unreadable line message ${unreadKey} (expected ${e.lineMessageKey})` : '',
+      !answerOk ? `answer text ${r.problem.answerText} (expected ${e.answerText})` : '',
+      e.tags && !e.tags.every((t) => tags.includes(t)) ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : '',
+      !notTagsOk ? `tags [${tags.join(', ')}] (expected none of ${e.notTags.join(', ')})` : '',
+      !reasonOk ? `reason ${reason} (expected ${e.reason})` : '',
+      !mistakeOk ? `mistake ${mistake} (expected ${e.mistake})` : '',
+      !noFactsOk ? `facts [${Object.keys(facts).join(', ')}] (expected none of ${e.noFacts.join(', ')})` : '',
+      !solutionOk ? `wrong line's solution ${wrongSolution} (expected ${e.wrongSolution})` : ''
     ].filter(Boolean).join('; ')
   });
 }
@@ -40,7 +66,6 @@ for (const c of steps) {
 // Problem bank: every problem reads, every sample has a planted mistake, every solution finishes cleanly,
 // and the planted mistake is one the problem's skills, or the skills under them, list in data/skills.json
 // (commonMistakes): a slip from a prerequisite skill is a fair planted mistake too.
-const D = require('../src/problems.js');
 const SKILLS = Object.fromEntries(require('../data/skills.json').map((k) => [k.id, k]));
 const withPrerequisites = (ids) => {
   const seen = new Set();

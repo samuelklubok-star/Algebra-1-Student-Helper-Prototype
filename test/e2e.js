@@ -95,6 +95,23 @@ async function newPage(browser, opts) {
 }
 
 async function text(page, sel) { return (await page.textContent(sel)) || ''; }
+// What the first n lines show next to them: the row's status class, the icon (its first path), the
+// screen-reader label and the short note. The icons are the check mark and the "!" of src/app.js.
+const ICON_CHECK = 'M4 12.5l5 5L20 6.5', ICON_LOOK = 'M12 5v9';
+async function marks(page, n) {
+  return page.evaluate((n) => Array.from({ length: n }, (_, i) => {
+    const row = document.getElementById('row-' + i), mark = document.getElementById('mark-' + i);
+    const p = mark && mark.querySelector('.ico svg path');
+    return {
+      status: ['ok', 'side', 'wrong', 'unreadable'].filter((s) => row.classList.contains('is-' + s)).join(','),
+      icon: p ? p.getAttribute('d') : null,
+      sr: (mark && mark.querySelector('.sr-only') || {}).textContent || '',
+      note: (row.querySelector('.row-note') || {}).textContent || ''
+    };
+  }), n);
+}
+const isOkMark = (m) => m.status === 'ok' && m.icon === ICON_CHECK && m.sr === 'Correct step' && m.note === '';
+const isWrongMark = (m) => m.status === 'wrong' && m.icon === ICON_LOOK && m.sr === 'This step needs another look' && m.note === 'check this step';
 
 // A page from a running server/index.js (math.js and fonts served locally, as in newPage).
 async function serverPage(browser, url, opts) {
@@ -195,6 +212,61 @@ let browser;
     await page.click('#btn-check');
     const noneFb = await text(page, '#feedback-body');
     ok('no-AI: no-solution equation finishes with a fitting message', noneFb.includes('your last line shows there is no solution') && !noneFb.includes('is by itself'), noneFb.slice(0, 200));
+    // the x terms cancel: a number line that changes the gap between the sides doesn't follow (8 = 4, not 8 = 5)
+    await page.fill('#line-1', '8 = 4');
+    await page.click('#btn-check');
+    const gapFb = await text(page, '#feedback-body');
+    ok('no-AI: a number line that changes the gap doesn’t follow', gapFb.includes('Line 2 doesn’t follow from line 1') && !gapFb.includes('isn’t a true statement'), gapFb.slice(0, 200));
+    // the owner's example: after 2x + 6 = 2x + 5, "6 = 4" changes the gap between the sides (6 = 5 keeps it)
+    await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 5');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', '2x + 6 = 2x + 5');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', '6 = 4');
+    await page.click('#btn-check');
+    const gap2Fb = await text(page, '#feedback-body');
+    ok('no-AI: "6 = 4" after 2x + 6 = 2x + 5 doesn’t follow', gap2Fb.includes('Line 2 doesn’t follow from line 1.') && !gap2Fb.includes('You solved it'), gap2Fb.slice(0, 200));
+    const gapMarks = await marks(page, 2);
+    ok('no-AI: a gap-changed line keeps the usual status icons and labels', isOkMark(gapMarks[0]) && isWrongMark(gapMarks[1]), JSON.stringify(gapMarks));
+    // excluded values: x = 2 makes the bottom 0, so a final answer that keeps it says why (it does follow from line 1)
+    await page.fill('#custom-problem', 'Solve (x^2 - 4)/(x - 2) = 4');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'x + 2 = 4');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'x = 2');
+    await page.click('#btn-check');
+    const exFb = await text(page, '#feedback-body');
+    ok('no-AI: an answer with an excluded value says the number doesn’t work', exFb.includes('Line 2 includes a number that doesn’t work in the original problem') && !exFb.includes('doesn’t follow'), exFb.slice(0, 200));
+    const exMarks = await marks(page, 2);
+    ok('no-AI: an excluded-value line keeps the usual status icons and labels', isOkMark(exMarks[0]) && isWrongMark(exMarks[1]), JSON.stringify(exMarks));
+    await page.fill('#custom-problem', 'Solve (x^2 - 4)/(x - 2) = x + 2');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'x + 2 = x + 2');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'all real numbers except 2');
+    await page.click('#btn-check');
+    const allButFb = await text(page, '#feedback-body');
+    ok('no-AI: every number except an excluded value finishes with a fitting message', allButFb.includes('your last line shows which numbers work') && !allButFb.includes('by itself'), allButFb.slice(0, 200));
+    const allButMarks = await marks(page, 2);
+    ok('no-AI: "all real numbers except 2" shows the usual check marks', allButMarks.every(isOkMark), JSON.stringify(allButMarks));
+    // no real solution: a square root of a negative number asks what it means, instead of "simplify"
+    await page.fill('#custom-problem', 'Solve x^2 + 4 = 0');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'x^2 = -4');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'x = ±√(−4)');
+    await page.click('#btn-check');
+    const sqrtFb = await text(page, '#feedback-body');
+    ok('no-AI: a square root of a negative number asks what it says about the solutions', sqrtFb.includes('What does a negative number inside the square root tell you about the solutions?') && !sqrtFb.includes('perfect square'), sqrtFb.slice(0, 200));
+    const sqrtMarks = await marks(page, 2);
+    ok('no-AI: lines with a square root of a negative number show the usual check marks', sqrtMarks.every(isOkMark), JSON.stringify(sqrtMarks));
+    // the two special answers mixed up in one equation: the special-case hint, not a distributing slip
+    await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 6');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'no solution');
+    await page.click('#btn-check');
+    const mixFb = await text(page, '#feedback-body');
+    ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is the statement that is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
     await page.click('text=Use this problem');
@@ -359,6 +431,26 @@ let browser;
     const sysEs = await text(page, '#topic-body');
     ok('es: systems are shown in Spanish', sysEs.includes('Resuelve el sistema: y = 2x + 1, x + y = 7') && !sysEs.includes('the system') && !sysEs.includes(' and '), sysEs.slice(0, 300));
     await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Resuelve (x^2 - 4)/(x - 2) = 4');
+    await page.click('text=Usar este problema');
+    await page.fill('#line-0', 'x + 2 = 4');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'x = 2');
+    await page.click('#btn-check');
+    const exEs = await text(page, '#feedback-body');
+    ok('es: an excluded value in the answer is explained in Spanish', exEs.includes('La línea 2 incluye un número que no funciona en el problema original'), exEs.slice(0, 200));
+    await page.fill('#custom-problem', 'Resuelve (x^2 - 4)/(x - 2) = x + 2');
+    await page.click('text=Usar este problema');
+    await page.fill('#line-0', 'x ≠ 2');
+    await page.click('#btn-check');
+    const allButEs = await text(page, '#feedback-body');
+    ok('es: every number except an excluded value finishes in Spanish', allButEs.includes('tu última línea muestra qué números funcionan'), allButEs.slice(0, 200));
+    await page.fill('#custom-problem', 'Resuelve x² + 4 = 0');
+    await page.click('text=Usar este problema');
+    await page.fill('#line-0', 'x = ±√(−4)');
+    await page.click('#btn-check');
+    const sqrtEs = await text(page, '#feedback-body');
+    ok('es: a square root of a negative number asks its question in Spanish', sqrtEs.includes('¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?'), sqrtEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve 3x − 7 = 11');
     await page.click('text=Usar este problema');
     await page.fill('#line-0', '3x = 18');

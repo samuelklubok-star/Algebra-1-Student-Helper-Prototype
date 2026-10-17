@@ -1014,6 +1014,8 @@
           line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
           line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
           line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
+          // the line follows from the one before, but it keeps a number that makes a denominator 0
+          line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
             t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) });
         body.appendChild(verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end')));
         renderCoach(body, r);
@@ -1033,6 +1035,8 @@
           // An equation with no solution or every number as a solution ends without the letter by itself.
           r.problem.answerText === 'no solution' ? t('done-none') :
           r.problem.answerText === 'all real numbers' ? t('done-all') :
+          // every number except a few excluded values (x ≠ 2)
+          r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
         renderExplain(body, r);

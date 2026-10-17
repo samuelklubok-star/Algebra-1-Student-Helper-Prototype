@@ -1,14 +1,14 @@
 # Math checker test report
 
-Engine version 0.6.0, run 2026-10-09.
+Engine version 0.7.0, run 2026-10-12.
 
 ```
-Step cases: 148
-  First wrong step found in the right place: 148/148 (100%)
-  Finished / unfinished state correct: 148/148 (100%)
-  Mistake type detected (where specified): 44/44 (100%)
-  Cases fully passing: 148/148 (100%)
-Answer-leak guard: 56/56
+Step cases: 323
+  First wrong step found in the right place: 323/323 (100%)
+  Finished / unfinished state correct: 323/323 (100%)
+  Mistake type detected (where specified): 121/121 (100%)
+  Cases fully passing: 323/323 (100%)
+Answer-leak guard: 87/87
 Example verifier: 9/9
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
@@ -49,6 +49,68 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L28 | linear | last line is just the number | none | none (complete) |  | pass |
 | L29 | linear | no-solution equation, unfinished: says keep going, not "until x is by itself" | none | none (incomplete) |  | pass |
 | L30 | linear | ordinary equation, unfinished: still says keep going until x is by itself | none | none (incomplete) |  | pass |
+| L31 | linear | "infinite solutions" is read as all real numbers | none | none (complete) |  | pass |
+| L32 | linear | "infinitely many solution" (singular) is read too | none | none (complete) |  | pass |
+| L33 | linear | no solution: 6 = 4 does not follow from 2x + 6 = 2x + 5 (6 = 5 does) | line 2 | line 2 (wrong) |  | pass |
+| L34 | linear | no solution: distributed to the first term only, then 1 = 5 | line 1 | line 1 (wrong) | distribute-partial | pass |
+| L35 | linear | no solution: moved the 6 without changing its sign (0 = 11) | line 2 | line 2 (wrong) | move-term-sign | pass |
+| L36 | linear | no solution: 12 = 4 does not follow from 3x + 12 = 3x + 3 | line 3 | line 3 (wrong) |  | pass |
+| L37 | linear | no solution: 12 = 10 straight from 2x + 6 = 2x + 5 (doubled and cancelled in one hidden step) is flagged | line 2 | line 2 (wrong) |  | pass |
+| L38 | linear | no solution: a line with x whose gap changes (x^2 + 1 = 0) does not follow either | line 2 | line 2 (wrong) |  | pass |
+| L39 | linear | no solution: subtract 2x from both sides (6 = 5) | none | none (complete) |  | pass |
+| L40 | linear | no solution: 0 = 1 (1 = 0 with the sides swapped) | none | none (complete) |  | pass |
+| L41 | linear | no solution: everything moved to the left (1 = 0) | none | none (complete) |  | pass |
+| L42 | linear | no solution: divided by the x coefficient and cancelled in one step (3 = 2.5) | none | none (complete) |  | pass |
+| L43 | linear | no solution: divided by 3 and cancelled in one step (7/3 = 2/3) | none | none (complete) |  | pass |
+| L44 | linear | no solution: 3 = 6, then divided by 3 (1 = 2) | none | none (complete) |  | pass |
+| L45 | linear | no solution: divided out the common factor 2 and cancelled (3 = 2) | none | none (complete) |  | pass |
+| L46 | linear | no solution: divided by 2 while x still shows, then cancelled | none | none (complete) |  | pass |
+| L47 | linear | identity: 6 = 6 and 0 = 0 are both fine | none | none (complete) |  | pass |
+| L48 | linear | excluded value: "all real numbers" forgets that x = 2 makes the bottom 0 | line 4 | line 4 (wrong) | extra-solution | pass |
+| L49 | linear | excluded value: "all real numbers except 2" is finished; the answer text is x < 2 or x > 2 | none | none (complete) |  | pass |
+| L50 | linear | excluded value: the answer written x ≠ 2 is finished | none | none (complete) |  | pass |
+| L51 | linear | excluded value: stopping at the true number line 2 = 2 is not finished | none | none (incomplete) |  | pass |
+| L52 | linear | excluded value: cancelling x − 2 is fine, but x = 2 as the answer makes the bottom 0 | line 2 | line 2 (wrong) | extra-solution | pass |
+| L53 | linear | excluded value: x = 2, then no solution, is finished | none | none (complete) |  | pass |
+| L54 | linear | excluded value: x ≠ 2 written first as a note is a side line | none | none (complete) |  | pass |
+| L55 | linear | excluded value 0 (x/x = 1): "every number" is not the answer | line 2 | line 2 (wrong) | extra-solution | pass |
+| L56 | linear | excluded value 0 (x/x = 1): 1 = 1, then "all real numbers except 0", is finished | none | none (complete) |  | pass |
+| L57 | linear | excluded value 0 ((2x)/x = 2): x ≠ 0 is finished | none | none (complete) |  | pass |
+| L58 | linear | excluded value 0 ((2x)/x = 2): "all real numbers" is not the answer | line 2 | line 2 (wrong) | extra-solution | pass |
+| L59 | linear | excluded value −3: "all real numbers" is not the answer | line 2 | line 2 (wrong) | extra-solution | pass |
+| L60 | linear | excluded value −3: x ≠ −3 is finished | none | none (complete) |  | pass |
+| L61 | linear | a bottom that is never 0 (x² + 1): every number still works | none | none (complete) |  | pass |
+| L62 | linear | excluded value: "every number except 2" is read | none | none (complete) |  | pass |
+| L63 | linear | excluded value: "all real numbers but 2" is read | none | none (complete) |  | pass |
+| L64 | linear | excluded value: "x can be any number except 2" is read | none | none (complete) |  | pass |
+| L65 | linear | excluded value: "all real numbers, x != 2" is read | none | none (complete) |  | pass |
+| L66 | linear | excluded values ±2: "all real numbers except ±2" is read | none | none (complete) |  | pass |
+| L67 | linear | excluded values ±2: x ≠ ±2 means x ≠ 2 and x ≠ −2 | none | none (complete) |  | pass |
+| L68 | linear | excluded value: excluding only one of ±2 is not the answer | line 2 | line 2 (wrong) | extra-solution | pass |
+| L69 | linear | excluded value: a check line that divides by 0 is not a finished answer | none | none (incomplete) |  | pass |
+| L70 | linear | excluded value: multiplying by x − 2 is fine, but x = 2 in the answer is not | line 2 | line 2 (wrong) | extra-solution | pass |
+| L71 | linear | excluded value: cancelling x − 2 and solving is finished | none | none (complete) |  | pass |
+| L72 | linear | guard: no solution: clearing the denominator of 1/x = 0 gives 1 = 0 (kept as on main after the gap rule) | none | none (complete) |  | pass |
+| L73 | linear | no solution: 2 = 0 does not follow from 1/x = 0 | line 1 | line 1 (wrong) |  | pass |
+| L74 | linear | excluded value with the letter t: "all real numbers except 2" uses t | none | none (complete) |  | pass |
+| L75 | linear | ≠ is read in any answer line: x ≠ 3 for 2x = 6 does not follow (no changed-symbol tag) | line 1 | line 1 (wrong) |  | pass |
+| L76 | linear | ≠ in a chain is still not read | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| L77 | linear | no solution: 6 ≠ 5 is a true side line | none | none (complete) |  | pass |
+| L78 | linear | excluded value: multiplying both sides by x − 3 gives x = 3, which is then rejected | none | none (complete) |  | pass |
+| L79 | linear | excluded value: x = 3 as the answer of x/(x − 3) = 3/(x − 3) | line 1 | line 1 (wrong) | extra-solution | pass |
+| L80 | linear | special answers mixed up: bare "no solution" for an identity is a mix-up, not a distributing slip | line 1 | line 1 (wrong) | special-mixup | pass |
+| L81 | linear | special answers mixed up: "no solution" after the true line 6 = 6 | line 3 | line 3 (wrong) | special-mixup | pass |
+| L82 | linear | special answers mixed up: bare "all real numbers" for a no-solution equation | line 1 | line 1 (wrong) | special-mixup | pass |
+| L83 | linear | special answers mixed up: "infinitely many solutions" after the false line 6 = 5 | line 3 | line 3 (wrong) | special-mixup | pass |
+| L84 | linear | special answers mixed up: "no solution" for 5x + 3 − 2x = 3x + 3 (no divide-one-term) | line 1 | line 1 (wrong) | special-mixup | pass |
+| L85 | linear | special answers mixed up: "no solution" for 3x + 7 = 7 + 3x (no move-term-sign) | line 1 | line 1 (wrong) | special-mixup | pass |
+| L86 | linear | special answers mixed up: "no solution" for 2x = 2x | line 1 | line 1 (wrong) | special-mixup | pass |
+| L87 | linear | special answers mixed up: "no solution" for 6x/2 = 3x | line 1 | line 1 (wrong) | special-mixup | pass |
+| L88 | linear | special answers mixed up: "infinitely many solutions" for 4(x + 3) − x = 3x + 3 (no distribute-partial) | line 1 | line 1 (wrong) | special-mixup | pass |
+| L89 | linear | special answers mixed up: "all real numbers" for (x² − 4)/(x − 2) = x + 3 (x = 2 makes the bottom 0) | line 3 | line 3 (wrong) | special-mixup | pass |
+| L90 | linear | guard: "no solution" for x/x = 1 is not a mix-up (the answer is every number except 0) | line 2 | line 2 (wrong) |  | pass |
+| L91 | linear | guard: x = 0 as the only line for an identity keeps its old tags (no special-mixup) | line 1 | line 1 (wrong) | move-term-sign, extra-solution | pass |
+| L92 | linear | guard: "no solution" for an equation with one solution is not a mix-up | line 2 | line 2 (wrong) |  | pass |
 | I01 | inequality | basic | none | none (complete) |  | pass |
 | I02 | inequality | changed > to >= | line 2 | line 2 (wrong) | endpoint | pass |
 | I03 | inequality | divided by a negative and flipped | none | none (complete) |  | pass |
@@ -61,6 +123,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | I10 | inequality | compound: divided only the middle | line 2 | line 2 (wrong) |  | pass |
 | I11 | inequality | compound written with "and" | none | none (complete) |  | pass |
 | I12 | inequality | typed <= and >= | none | none (complete) |  | pass |
+| I13 | inequality | excluded value in an inequality: x > −2 forgets that x = 2 makes the bottom 0 | line 2 | line 2 (wrong) | extra-solution | pass |
+| I14 | inequality | excluded value in an inequality: leaving out x = 2 is finished | none | none (complete) |  | pass |
+| I15 | inequality | x in a denominator: 1/x > 2 means 0 < x < 1/2 | none | none (complete) |  | pass |
+| I16 | inequality | special answers mixed up: always-true inequality called "no solution" (no inequality-flip) | line 2 | line 2 (wrong) | special-mixup | pass |
+| I17 | inequality | special answers mixed up: never-true inequality called "all real numbers" | line 1 | line 1 (wrong) | special-mixup | pass |
+| I18 | inequality | special answers mixed up: "no solution" after the true line −3 ≤ 2 | line 3 | line 3 (wrong) | special-mixup | pass |
 | E01 | expression | distribute and combine | none | none (complete) |  | pass |
 | E02 | expression | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
 | E03 | expression | combined unlike terms | line 1 | line 1 (wrong) | combined-unlike | pass |
@@ -98,6 +166,24 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q12 | quadratic | typed x² | none | none (complete) |  | pass |
 | Q13 | quadratic | ± with a fraction is finished (x = ±3/2) | none | none (complete) |  | pass |
 | Q14 | quadratic | ± with an unreduced fraction keeps going (x = ±6/4) | none | none (incomplete) |  | pass |
+| Q15 | quadratic | "no real roots" is read as no solution | none | none (complete) |  | pass |
+| Q16 | quadratic | "no real roots" when there are two roots is still wrong | line 1 | line 1 (wrong) | move-term-sign | pass |
+| Q17 | quadratic | no real solution: false arithmetic on the side (9 - 40 = 31) is not a finished answer | line 1 | line 1 (wrong) |  | pass |
+| Q18 | quadratic | no real solution: a false number line after x^2 = -4 | line 2 | line 2 (wrong) |  | pass |
+| Q19 | quadratic | no real solution: true discriminant work on the side, then the answer | none | none (complete) |  | pass |
+| Q20 | quadratic | no real solution: a line with square roots of negative numbers is not called false | none | none (complete) |  | pass |
+| Q21 | quadratic | no real solution: √(-4) = √(-4) after x^2 = -4 is not called false | none | none (complete) |  | pass |
+| Q22 | quadratic | no real solution: x = ±√(−4) after x^2 = −4 asks what the negative under the root means | none | none (incomplete) |  | pass |
+| Q23 | quadratic | no real solution: x = ±√(−4) as the only line gets the same question | none | none (incomplete) |  | pass |
+| Q24 | quadratic | no real solution: x = sqrt(-4) without the ± gets the same question | none | none (incomplete) |  | pass |
+| Q25 | quadratic | no real solution: x = ±√(−4), then "no real solution" finishes it | none | none (complete) |  | pass |
+| Q26 | quadratic | dropped the negative under the root (±√(−4) became ±2): sign slip, not the b² − 4ac slip | line 3 | line 3 (wrong) | dropped-negative, extra-solution | pass |
+| Q27 | quadratic | no real solution: the wrong number under the root (√(−5) for √(−4)) is caught, though neither is a real number | line 2 | line 2 (wrong) |  | pass |
+| Q28 | quadratic | no real solution: √(-4) = √(-4) as the last line is true but not a finished answer | none | none (incomplete) |  | pass |
+| Q29 | quadratic | x^2 = −9: ±√(−9) became ±3 (dropped the negative): sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| Q30 | quadratic | guard: abs(x) = −2 is not a quadratic, so x = sqrt(−2) does not get the square-root question | none | none (incomplete) |  | pass |
+| Q31 | quadratic | guard: x⁴ + 4 = 0 is not a quadratic, so x² = sqrt(−4) does not get the square-root question | none | none (incomplete) |  | pass |
+| Q32 | quadratic | guard: "no solution" for x² − 9 = 0 keeps move-term-sign (the x terms do not cancel, so no special-mixup) | line 1 | line 1 (wrong) | move-term-sign | pass |
 | P01 | parsing | "Solve for x:" prefix | none | none (complete) |  | pass |
 | P02 | parsing | "Simplify:" prefix | none | none (complete) |  | pass |
 | P03 | parsing | "for x" at the end | none | none (complete) |  | pass |
@@ -106,6 +192,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | P06 | parsing | missing right side | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P07 | parsing | x2 instead of x^2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P08 | parsing | blank lines are skipped | none | none (complete) |  | pass |
+| P09 | parsing | √−4 with no parentheses is read as √(−4) | none | none (incomplete) |  | pass |
 | S01 | system | substitution, all correct | none | none (complete) |  | pass |
 | S02 | system | elimination by adding, all correct | none | none (complete) |  | pass |
 | S03 | system | multiply one equation first, then eliminate | none | none (complete) |  | pass |
@@ -126,6 +213,15 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | S18 | system | a check line after the answer | none | none (complete) |  | pass |
 | S19 | system | an inequality line in a system | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | S20 | system | a value not simplified yet | none | none (incomplete) |  | pass |
+| S21 | system | "infinite solutions" for a system with the same line twice | none | none (complete) |  | pass |
+| S22 | system | no solution: 4 = 9 does not follow from 6x - 6x + 4 = 8 | line 3 | line 3 (wrong) |  | pass |
+| S23 | system | no solution: parallel lines, -2 = 7 instead of -2 = 5 | line 2 | line 2 (wrong) |  | pass |
+| S24 | system | no solution by elimination: 0 = 5 instead of 0 = 4 | line 2 | line 2 (wrong) |  | pass |
+| S25 | system | no solution: sign slip distributing -2 after substituting | line 2 | line 2 (wrong) | distribute-negative | pass |
+| S26 | system | no solution by elimination, then halved (6 = 10, 3 = 5) | none | none (complete) |  | pass |
+| S27 | system | no solution by elimination, subtracted the other way (0 = -4) | none | none (complete) |  | pass |
+| S28 | system | no solution: 4 = 8, then divided by 4 (1 = 2) | none | none (complete) |  | pass |
+| S29 | system | no solution: substituted and divided by the x coefficient in one step (3 = 2.5) | none | none (complete) |  | pass |
 | R01 | quadratic | quadratic formula, irrational answers | none | none (complete) |  | pass |
 | R02 | quadratic | typed with √ and a unicode minus | none | none (complete) |  | pass |
 | R03 | quadratic | forgot the ± in the formula | line 1 | line 1 (wrong) | forgot-plus-minus, lost-solution | pass |
@@ -145,6 +241,18 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | R17 | quadratic | stopped at ±√8 | none | none (incomplete) |  | pass |
 | R18 | quadratic | a ≠ 1, answer reduced to (1 ± √7)/3 | none | none (complete) |  | pass |
 | R19 | quadratic | rational roots: divided only the 7 by 2 | line 3 | line 3 (wrong) | formula-partial-division | pass |
+| R20 | quadratic | no real solution: false arithmetic right after the formula line | line 2 | line 2 (wrong) |  | pass |
+| R21 | quadratic | quadratic formula with a negative discriminant asks about the negative under the root | none | none (incomplete) |  | pass |
+| R22 | quadratic | formula written out with a negative discriminant, then √(−31): same question | none | none (incomplete) |  | pass |
+| R23 | quadratic | √(9 − 40) = √(−31) as the only line is true but not a finished answer | none | none (incomplete) |  | pass |
+| R24 | quadratic | a false line with square roots of negative numbers after the formula line is caught | line 2 | line 2 (wrong) |  | pass |
+| R25 | quadratic | formula with b instead of −b and a negative discriminant | line 1 | line 1 (wrong) | neg-b-dropped | pass |
+| R26 | quadratic | formula: √(−31) became √31 (dropped the negative) | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| R27 | quadratic | completing the square to (x + 1)² = −4, then x + 1 = ±√(−4): same question | none | none (incomplete) |  | pass |
+| R28 | quadratic | completing the square to x = −1 ± √(−4), then "no real solution" finishes it | none | none (complete) |  | pass |
+| R29 | quadratic | completing the square: x + 1 = ±√(−4) became x + 1 = ±2 (dropped the negative) | line 5 | line 5 (wrong) | dropped-negative, extra-solution | pass |
+| R30 | quadratic | negative discriminant: (2 ± √(−8))/2, (2 ± 2√(−2))/2 and 1 ± √(−2) are all correct steps | none | none (incomplete) |  | pass |
+| R31 | quadratic | formula with −b² for b² (−9 for (−3)²) and a negative discriminant | line 1 | line 1 (wrong) | negative-square | pass |
 | W01 | word | equation from the story, then solved | none | none (complete) |  | pass |
 | W02 | word | equation written in another order still matches | none | none (complete) |  | pass |
 | W03 | word | starting amount and rate swapped | line 1 | line 1 (wrong) | rate-start-swap | pass |
@@ -167,6 +275,73 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | X05 | spanish | "Resuelve la ecuación" and "para x" at the end | none | none (complete) |  | pass |
 | X06 | spanish | a method named in Spanish: "completando el cuadrado" | none | none (complete) |  | pass |
 | X07 | spanish | a method named in Spanish: "usando la fórmula cuadrática" | none | none (complete) |  | pass |
+| X08 | spanish | "infinitas soluciones" (infinitely many solutions) | none | none (complete) |  | pass |
+| X09 | spanish | "no hay solución" (no solution) | none | none (complete) |  | pass |
+| X10 | spanish | "no hay solución real" (no real solution) | none | none (complete) |  | pass |
+| X11 | spanish | "sin solución" for a system with no solution | none | none (complete) |  | pass |
+| X12 | spanish | "todos los números reales" (all real numbers) | none | none (complete) |  | pass |
+| X13 | spanish | "soluciones infinitas" for a system with the same line twice | none | none (complete) |  | pass |
+| X14 | spanish | "conjunto vacío" (empty set), typed without the accent | none | none (complete) |  | pass |
+| X15 | spanish | "todos los reales" (all reals) | none | none (complete) |  | pass |
+| X16 | spanish | "no tiene solución" when there is one is still wrong | line 1 | line 1 (wrong) |  | pass |
+| X17 | spanish | "ninguna solución" (no solution) | none | none (complete) |  | pass |
+| X18 | spanish | "sin solución" for an identity is the special-answer mix-up | line 2 | line 2 (wrong) | special-mixup | pass |
+| L93 | linear | no solution: 0.4x + 2 = 0.4x + 1 times 10 gives 20 = 10 | none | none (complete) |  | pass |
+| L94 | linear | no solution: times 10 to clear the decimals, x terms cancelled in the same step (30 = −6) | none | none (complete) |  | pass |
+| L95 | linear | no solution: times 100 to clear two decimal places (12 = 50) | none | none (complete) |  | pass |
+| L96 | linear | no solution: times 4·6 = 24, the product of the denominators (4 = 8) | none | none (complete) |  | pass |
+| L97 | linear | no solution: 1.2 = 2.4, then times 10 (12 = 24) | none | none (complete) |  | pass |
+| L98 | linear | guard: x/2 + 3 = x/2 + 1 times 10 (30 = 10) is still flagged: 10 is not a factor the line shows | line 1 | line 1 (wrong) |  | pass |
+| L99 | linear | no solution with abs: divided by 2 while abs(x) still shows, then 3 = 2 | none | none (complete) |  | pass |
+| L100 | linear | no solution with abs: divided out the common factor 2 and cancelled (3 = 2) | none | none (complete) |  | pass |
+| L101 | linear | no solution with sqrt: divided by 3 while sqrt(x) still shows | none | none (complete) |  | pass |
+| L102 | linear | no solution with 1/x: divided by 2 while 1/x still shows | none | none (complete) |  | pass |
+| L103 | linear | guard: no solution with abs: 6 = 5 does not follow from 2abs(x) + 6 = 2abs(x) + 4 | line 1 | line 1 (wrong) |  | pass |
+| L104 | linear | excluded value: "all real numbers except 2" for (x² − 4)/(x − 2) = 4 is a wrong answer, not a side note | line 2 | line 2 (wrong) |  | pass |
+| L105 | linear | excluded value: "all real numbers except 2" as the only line is a wrong answer | line 1 | line 1 (wrong) |  | pass |
+| L106 | linear | no solution: 2 + x − x = 0 does not follow from 1/x = 0 (1 + x − x = 0 does) | line 1 | line 1 (wrong) |  | pass |
+| L107 | linear | no solution: (x + 2)/x = 1 cleared to x + 2 = x + 5 (should be x + 2 = x) | line 1 | line 1 (wrong) |  | pass |
+| L108 | linear | no solution: cleared x + 1 but −3(x + 1) became −3x + 3 | line 1 | line 1 (wrong) |  | pass |
+| L109 | linear | guard: no solution: clearing by 2x (2x + 4 = 2x), then 4 = 0, is fine | none | none (complete) |  | pass |
+| L110 | linear | no solution: moved −4 without changing its sign; 0 = 8 is half of 0 = 16 only by chance | line 2 | line 2 (wrong) | move-term-sign | pass |
+| L111 | linear | no solution: 2 = 1 from 6x + 9 = 6x + 3 (dividing by 3 gives 3 = 1) | line 2 | line 2 (wrong) |  | pass |
+| L112 | linear | guard: no solution: divided by the common factor 3 and cancelled (3 = 1) | none | none (complete) |  | pass |
+| L113 | linear | moved 3x with the wrong sign (6x = −5): keeps move-term-sign | line 1 | line 1 (wrong) | move-term-sign, extra-solution | pass |
+| L114 | linear | x = 0 for 4x = 4x + 4: keeps inverse-operation | line 1 | line 1 (wrong) | inverse-operation, extra-solution | pass |
+| L115 | linear | abs(x) = −2: a number line with no solution is left as on main (not a quadratic) | none | none (complete) |  | pass |
+| L116 | linear | sqrt(x) + 5 = 2: 3 = −3 is left as on main (not a quadratic) | none | none (complete) |  | pass |
+| L117 | linear | no solution: dropped x/4 and doubled the numbers that are left (1 = 3) | none | none (complete) |  | pass |
+| L118 | linear | no solution: dropped x/3 and multiplied the numbers by 4 (2 = 1) | none | none (complete) |  | pass |
+| L119 | linear | guard: no solution: 3 = 2 from 3x + 6 = 3x + 4 (2 is not a common factor of 3, 6 and 4) | line 1 | line 1 (wrong) |  | pass |
+| L120 | linear | 6 = 4 for 2x + 6 = 2x + 5: its solutions (no solution) are not sent as a fact | line 1 | line 1 (wrong) |  | pass |
+| L121 | linear | excluded value: x − 2 ≠ 0 written first is a side note | none | none (complete) |  | pass |
+| L122 | linear | excluded value: x + 1 ≠ 0 written first is a side note | none | none (complete) |  | pass |
+| L123 | linear | guard: x − 3 ≠ 0 is not a restriction of x/(x − 2) = 3 | line 1 | line 1 (wrong) |  | pass |
+| L124 | linear | excluded value: checked x = 2 (0/0), then x = 3: finished | none | none (complete) |  | pass |
+| L125 | linear | excluded value: stopping right after the 0/0 check is not finished | none | none (incomplete) |  | pass |
+| L126 | linear | excluded value 0: the wrong line shows its own solutions, not the answer | line 3 | line 3 (wrong) | extra-solution | pass |
+| I19 | inequality | 1/(x − 2) > 0 or x <= 2: x = 2 is a solution, so "all real numbers" is right | none | none (complete) |  | pass |
+| I20 | inequality | 1/(x − 2) > 0 or x <= 2: leaving out x = 2 is not the answer | line 1 | line 1 (wrong) | endpoint | pass |
+| Q33 | quadratic | x⁴ + 4 = 0: 0 = −4 is left as on main (not a quadratic) | none | none (complete) |  | pass |
+| Q34 | quadratic | x² = −4, then x < √(−4): an inequality can not hold at the complex roots, so it is a wrong step | line 2 | line 2 (wrong) |  | pass |
+| Q35 | quadratic | x² = −4 straight to x = ±2 (dropped the negative without writing the root): sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| Q36 | quadratic | x² = −4 straight to x = ±√4: sign slip, not the b² − 4ac slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| Q37 | quadratic | (x + 1)² = −4 straight to x + 1 = ±2: sign slip | line 1 | line 1 (wrong) | dropped-negative, extra-solution | pass |
+| Q38 | quadratic | 2x² = −8 straight to x² = 4: sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
+| Q39 | quadratic | guard: x² = −4, then x = 2 (one value, sign kept away) stays an extra solution | line 2 | line 2 (wrong) | extra-solution | pass |
+| Q40 | quadratic | guard: x² = 4, then x = ±2 is right (no negative to drop) | none | none (complete) |  | pass |
+| E24 | expression | "all real numbers except 2" next to an expression is not read (as on main) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| S30 | system | no solution: 0.5x + 3 = 0.5x − 2 times 10 (30 = −20) | none | none (complete) |  | pass |
+| S31 | system | no solution: substituted and multiplied by 10 in one step (15 = 25) | none | none (complete) |  | pass |
+| S32 | system | no solution: doubled only the left side (2x + 2y = 3) | line 1 | line 1 (wrong) |  | pass |
+| S33 | system | no solution: solved 2x − 3y = 4 for y with a sign slip (+4/3) | line 1 | line 1 (wrong) |  | pass |
+| S34 | system | no solution: 4x + 2y = 7 solved for y as y = −2x + 3 | line 2 | line 2 (wrong) |  | pass |
+| S35 | system | no solution: multiplied 2x + 4y = 5 by 3 but wrote 10 | line 2 | line 2 (wrong) |  | pass |
+| S36 | system | guard: no solution: y = −2x + 3.5 is the second equation solved for y | none | none (complete) |  | pass |
+| S37 | system | guard: no solution: adding the two equations (6x + 3y = 12) is a correct step | none | none (complete) |  | pass |
+| S38 | system | no solution: moved 3 without changing its sign; 0 = 2 is half of 0 = 4 only by chance | line 2 | line 2 (wrong) | move-term-sign | pass |
+| S39 | system | no solution: 3 ≠ −1 is a true side line | none | none (complete) |  | pass |
+| S40 | system | no solution: 3 ≠ 3 is false arithmetic | line 3 | line 3 (wrong) |  | pass |
 
 ## Answer-leak guard
 
@@ -228,6 +403,37 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G54 | The solution set is ∅. | yes | yes | pass |
 | G55 | Hay soluciones infinitas. | yes | yes | pass |
 | G56 | Multiply every number inside the parentheses by 3. | no | no | pass |
+| G57 | There are no real roots. | yes | yes | pass |
+| G58 | La ecuación no tiene raíces reales. | yes | yes | pass |
+| G59 | La respuesta es todos los reales. | yes | yes | pass |
+| G60 | How many roots can a quadratic equation have? | no | no | pass |
+| G61 | What do you get when you take the square root of both sides of line 1? | no | no | pass |
+| G62 | ¿Cuántas raíces puede tener una ecuación cuadrática? | no | no | pass |
+| G63 | ¿Multiplicaste todos los términos por 3? | no | no | pass |
+| G64 | So x can be anything but 2. | yes | yes | pass |
+| G65 | The answer is x ≠ 2. | yes | yes | pass |
+| G66 | The answer is all real numbers except 2. | yes | yes | pass |
+| G67 | Can the bottom of a fraction in the problem be 0? | no | no | pass |
+| G68 | Check line 2 but not line 1. | no | no | pass |
+| G69 | You can divide by x − 2, but 2x is not a factor. | no | no | pass |
+| G70 | x can’t be 0, but every other number works. | yes | yes | pass |
+| G71 | Recuerda que x no puede ser 2, porque el denominador sería 0. | yes | yes | pass |
+| G72 | Cualquier número excepto el 2 funciona. | yes | yes | pass |
+| G73 | Remember that x can’t be 2, because then the bottom would be 0. | yes | yes | pass |
+| G74 | Any number except zero works. | yes | yes | pass |
+| G75 | Todos los valores menos 2 funcionan. | yes | yes | pass |
+| G76 | Can x be 2 here? | no | no | pass |
+| G77 | ¿Cuánto es 5 menos 2? | no | no | pass |
+| G78 | Line 1 is fine, but 2 terms changed in line 2. | no | no | pass |
+| G79 | Look at every line except 1. | no | no | pass |
+| G80 | Revisa todos los pasos excepto 2 y 3. | no | no | pass |
+| G81 | No hay raíz real. | yes | yes | pass |
+| G82 | Las raíces no son reales. | yes | yes | pass |
+| G83 | The roots are not real. | yes | yes | pass |
+| G84 | There is no real answer. | yes | yes | pass |
+| G85 | ¿Puedes escribir la línea 2 sin raíces cuadradas? | no | no | pass |
+| G86 | La línea 2 no tiene raíces cuadradas. ¿Qué pasó con los términos con x? | no | no | pass |
+| G87 | Line 2 has no root sign yet. What could you do next? | no | no | pass |
 
 ## AI example verifier
 
