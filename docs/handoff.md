@@ -7,7 +7,7 @@ Status as of October 17, 2026.
 A practice tool for high school students who struggle with Algebra 1 (NY Algebra I Regents). A student writes their work one step per line, by typing or uploading a photo. A math engine finds the first step that went wrong. An AI coach then asks a short guiding question, so the student fixes the step themselves instead of being given the answer.
 
 - **Code:** https://github.com/samuelklubok-star/Algebra-1-Student-Helper-Prototype (branch `main`)
-- **Live app (Claude Artifact, private, version 3):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo
+- **Live app (Claude Artifact, version 4, step 9a / engine 0.7.0, anyone with the link can open it):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo
 - **No-account version:** `dist/standalone.html`. It opens in any browser and uses built-in hints only, with no AI coach and no photo reading.
 - **Project rules:** `CLAUDE.md` in the repo (short version) and `.github/copilot-instructions.md` (full version; it wins if they disagree). Planned work is in `docs/starter-issues.md`.
 
@@ -122,7 +122,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
-- **Live app:** still the step 8 version. It's being sent to one teacher, a friend, for informal feedback on made-up work only. Step 9a is merged, and step 9b will be once its pull request is; either can be republished whenever the owner chooses.
+- **Live app:** republished with step 9a (engine 0.7.0) on October 17, 2026. It's shared with one teacher, a friend, for informal feedback on made-up work only. Step 9b can be republished once its pull request is merged, whenever the owner chooses.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
