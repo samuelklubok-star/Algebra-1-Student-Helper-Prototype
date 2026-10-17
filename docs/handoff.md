@@ -1,6 +1,6 @@
 # Algebra Step Checker: project handoff
 
-Status as of October 12, 2026.
+Status as of October 17, 2026.
 
 ## What the project is
 
@@ -42,6 +42,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | 6 | Spanish: every student-facing word (332 strings); the AI coach answers in Spanish | #11 |
 | 7 | Teacher dashboard: class codes, 7/30-day class totals, delete-all, privacy review and data-privacy agreement template in `docs/privacy/` | #12 |
 | 8 | Finished skill map, plus engine fixes it exposed | #13, #14, #15 |
+| 9a | Engine gaps, part 1: false number lines, excluded values, square roots of negatives, special-answer mix-ups (engine 0.7.0) | #16 |
 
 **Step 8 in detail:**
 - **Skill map** (`data/skills.json`): 140 skills (20 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 52 partial, 55 not-yet).
@@ -56,9 +57,9 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
   - 80 coach-server checks
   - 29 skill-map checks
 
-## In progress: step 9a, engine gaps (part 1)
+## Step 9a, engine gaps (part 1): merged
 
-- **Branch:** `step-9a-engine-gaps`. All the work is committed there, with a pull request open for the owner to review. The owner merges it before step 9b starts.
+- **Merged** as PR #16 on October 17, 2026. Step 9b (the rest of issue #11) is in progress on branch `step-9b-engine-gaps`.
 - **Engine version:** 0.7.0.
 - **What it fixes** (half of starter issue #11):
   - **False number lines.** For 2(x + 3) = 2x + 5, a student who writes 2x + 6 = 2x + 5 and then "6 = 4" used to pass, because "6 = 4" also has no solution. Now line 2 gets "Line 2 doesn't follow from line 1."
@@ -88,7 +89,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
-- **Live app:** still the step 8 version. It's being sent to one teacher, a friend, for informal feedback on made-up work only. It can be republished with step 9a once that is merged, whenever the owner chooses.
+- **Live app:** still the step 8 version. It's being sent to one teacher, a friend, for informal feedback on made-up work only. Step 9a is merged and can be republished whenever the owner chooses.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
@@ -97,7 +98,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Planned next work (from `docs/starter-issues.md`)
 
-- **#11 Engine gaps, step 9b** (after 9a is merged):
+- **#11 Engine gaps, step 9b** (in progress on branch `step-9b-engine-gaps`):
   - Exponential equations with a base near 1 are judged to have no solution.
   - "Prime" can't be read as the answer to a Factor problem.
   - Lines like "a = 2, b = 5, c = −3" can't be read in quadratic formula work.
@@ -111,11 +112,10 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 - **#13 Practice problems for the 52 partial skills.**
 
 **Also waiting:**
-- The owner's review and merge of the step 9a pull request.
 - The teacher's feedback on the app.
 - A teacher review of `docs/skill-map-review.md`.
 - More real (anonymized) student work for `test/real/`.
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-8 are merged, and step 9a (engine gaps, part 1) is on branch `step-9a-engine-gaps`. [Say whether the step 9a pull request is merged, and paste the teacher's feedback here, if any.] If 9a is merged, propose step 9b (the rest of starter issue #11): what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9a are merged, and step 9b (engine gaps, part 2) is on branch `step-9b-engine-gaps`. [Say whether the step 9b pull request is merged, and paste the teacher's feedback here, if any.] If 9b is merged, propose the next step from `docs/starter-issues.md`: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
