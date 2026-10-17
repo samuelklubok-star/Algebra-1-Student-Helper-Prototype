@@ -1,15 +1,15 @@
 # Math checker test report
 
-Engine version 0.7.0, run 2026-10-12.
+Engine version 0.7.0, run 2026-10-17.
 
 ```
-Step cases: 323
-  First wrong step found in the right place: 323/323 (100%)
-  Finished / unfinished state correct: 323/323 (100%)
-  Mistake type detected (where specified): 121/121 (100%)
-  Cases fully passing: 323/323 (100%)
-Answer-leak guard: 87/87
-Example verifier: 9/9
+Step cases: 357
+  First wrong step found in the right place: 357/357 (100%)
+  Finished / unfinished state correct: 357/357 (100%)
+  Mistake type detected (where specified): 129/129 (100%)
+  Cases fully passing: 357/357 (100%)
+Answer-leak guard: 96/96
+Example verifier: 11/11
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
 
@@ -331,6 +331,40 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q39 | quadratic | guard: x² = −4, then x = 2 (one value, sign kept away) stays an extra solution | line 2 | line 2 (wrong) | extra-solution | pass |
 | Q40 | quadratic | guard: x² = 4, then x = ±2 is right (no negative to drop) | none | none (complete) |  | pass |
 | E24 | expression | "all real numbers except 2" next to an expression is not read (as on main) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| E25 | expression | prime: x² + 49 answered "prime" is finished; the teacher view shows "prime" | none | none (complete) |  | pass |
+| E26 | expression | prime: the expression in front, "x² + 36 can’t be factored" | none | none (complete) |  | pass |
+| E27 | expression | prime: a trinomial with no whole-number factors, "it is prime" | none | none (complete) |  | pass |
+| E28 | expression | prime: a ≠ 1 with no whole-number factors, "does not factor" | none | none (complete) |  | pass |
+| E29 | expression | prime: real roots that aren’t rational, "It’s prime." | none | none (complete) |  | pass |
+| E30 | expression | prime: "cannot be factored" | none | none (complete) |  | pass |
+| E31 | expression | prime: "doesn't factor" | none | none (complete) |  | pass |
+| E32 | expression | prime: "not factorable" | none | none (complete) |  | pass |
+| E33 | expression | prime: x² − 2 is prime over the integers | none | none (complete) |  | pass |
+| E34 | expression | guard: x² − 2 factored over the reals, (x + √2)(x − √2), is still accepted | none | none (complete) |  | pass |
+| E35 | expression | prime: "prime" for a difference of squares is the called-prime slip | line 1 | line 1 (wrong) | called-prime | pass |
+| E36 | expression | prime: "prime" for a trinomial that factors | line 1 | line 1 (wrong) | called-prime | pass |
+| E37 | expression | prime: "prime" when a common factor comes out (2x² + 4 = 2(x² + 2)) | line 1 | line 1 (wrong) | called-prime | pass |
+| E38 | expression | prime: 2(x² + 4), then "prime" is a side note about x² + 4; the product is the answer | none | none (complete) |  | pass |
+| E39 | expression | prime: 2(x² + 4), then "x² + 4 is prime" as a side note | none | none (complete) |  | pass |
+| E40 | expression | prime: 2(x² − 4), then "prime" for a part that still factors | line 2 | line 2 (wrong) | called-prime | pass |
+| E41 | expression | prime: x(x² + 4), then "prime": a single-letter factor is left out | none | none (complete) |  | pass |
+| E42 | expression | prime: −x² − 4 is prime (−1 is not counted as a common factor) | none | none (complete) |  | pass |
+| E43 | expression | prime: restating x² + 49, then "prime" | none | none (complete) |  | pass |
+| E44 | expression | prime: degree 4 with no rational root, the engine can’t tell: "I can’t check this kind of line yet." | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| E45 | expression | prime: a decimal coefficient, the engine can’t tell | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| E46 | expression | prime: an expression in front that is neither the problem nor a factor is a wrong line | line 1 | line 1 (wrong) |  | pass |
+| E47 | expression | guard: "not prime" is not read as the answer | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| E48 | expression | guard: "it’s not prime" is not read as the answer | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| E49 | expression | guard: "none" is not read as "prime" (an equation word: changed-type, as on main) | line 1 | line 1 (wrong) | changed-type | pass |
+| E50 | expression | guard: restating a prime problem still says keep going (no giveaway) | none | none (incomplete) |  | pass |
+| E51 | expression | guard: made-up factors for x² + 49 keep the factoring hint | line 1 | line 1 (wrong) | sign | pass |
+| E52 | expression | guard: a trinomial that factors keeps its factored answer text | none | none (complete) |  | pass |
+| P10 | parsing | guard: "prime" on a Solve problem stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| X19 | spanish | prime: "no se puede factorizar" | none | none (complete) |  | pass |
+| X20 | spanish | prime: "Es primo." | none | none (complete) |  | pass |
+| X21 | spanish | prime: "no se factoriza" | none | none (complete) |  | pass |
+| X22 | spanish | prime: "es primo" for a difference of squares is the called-prime slip | line 1 | line 1 (wrong) | called-prime | pass |
+| X23 | spanish | guard: "no es primo" is not read as the answer | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | S30 | system | no solution: 0.5x + 3 = 0.5x − 2 times 10 (30 = −20) | none | none (complete) |  | pass |
 | S31 | system | no solution: substituted and multiplied by 10 in one step (15 = 25) | none | none (complete) |  | pass |
 | S32 | system | no solution: doubled only the left side (2x + 2y = 3) | line 1 | line 1 (wrong) |  | pass |
@@ -434,6 +468,15 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G85 | ¿Puedes escribir la línea 2 sin raíces cuadradas? | no | no | pass |
 | G86 | La línea 2 no tiene raíces cuadradas. ¿Qué pasó con los términos con x? | no | no | pass |
 | G87 | Line 2 has no root sign yet. What could you do next? | no | no | pass |
+| G88 | It’s prime, so you are done. | yes | yes | pass |
+| G89 | This one can’t be factored. | yes | yes | pass |
+| G90 | Este polinomio no se puede factorizar. | yes | yes | pass |
+| G91 | Es primo. | yes | yes | pass |
+| G92 | x² + 49 does not factor. | yes | yes | pass |
+| G93 | Is 49 a prime number? | no | no | pass |
+| G94 | ¿Es 49 un número primo? | no | no | pass |
+| G95 | Can you find two numbers that multiply to 49 and add to 0? | no | no | pass |
+| G96 | It is not prime. Which two numbers multiply to −49? | no | no | pass |
 
 ## AI example verifier
 
@@ -448,6 +491,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V07 | system example with the same answer as the student problem | no | no (same-answer) | pass |
 | V08 | formula example left unsimplified | no | no (unfinished) | pass |
 | V09 | formula example simplified | yes | yes | pass |
+| V10 | a "prime" example for a student problem that factors | yes | yes | pass |
+| V11 | a "prime" example for a prime student problem has the same answer | no | no (same-answer) | pass |
 
 ## Practice problems
 

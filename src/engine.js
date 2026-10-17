@@ -753,6 +753,105 @@
     return false;
   }
 
+  // ---------------------------------------------------- prime (can't be factored)
+  // Prime over the integers, the Algebra I meaning: no common factor but 1, and no product of factors of
+  // lower degree with whole-number coefficients. x² + 49 and x² − 2 are prime; 2x² + 4 = 2(x² + 2) is not.
+  // −1 is not counted as a common factor, so −x² − 4 is prime. Over the reals x² − 2 = (x + √2)(x − √2),
+  // and that factoring is still accepted; only the word "prime" uses this rule.
+
+  function divisors(n) {
+    n = Math.abs(n);
+    var d = [];
+    for (var i = 1; i * i <= n; i++) if (n % i === 0) { d.push(i); if (i * i !== n) d.push(n / i); }
+    return d;
+  }
+  // Does q·x − p divide the polynomial c (lowest power first) with whole-number coefficients?
+  // For a real factor the running values stay far below 1e15; past that they can't be exact any more.
+  function dividesBy(c, p, q) {
+    var carry = 0;
+    for (var k = c.length - 1; k >= 1; k--) {
+      var num = c[k] + carry;
+      if (num % q !== 0) return false;
+      carry = p * (num / q);
+      if (Math.abs(carry) > 1e15) return false;
+    }
+    return c[0] + carry === 0;
+  }
+  // A rational root p/q (p divides the constant, q the leading coefficient), checked exactly.
+  function hasRationalRoot(c) {
+    if (c[0] === 0) return true;
+    var ps = divisors(c[0]), qs = divisors(c[c.length - 1]);
+    for (var i = 0; i < ps.length; i++) {
+      for (var j = 0; j < qs.length; j++) {
+        if (gcd(ps[i], qs[j]) !== 1) continue;
+        if (dividesBy(c, ps[i], qs[j]) || dividesBy(c, -ps[i], qs[j])) return true;
+      }
+    }
+    return false;
+  }
+  // true, false, or null when the engine can't tell: not a polynomial, a constant, a coefficient that isn't
+  // a whole number (or is above a million), or degree 4 and up with no rational root.
+  function isPrimeZ(c) {
+    if (!c || c.length < 2) return null;
+    for (var i = 0; i < c.length; i++) if (!Number.isInteger(c[i]) || Math.abs(c[i]) > 1e6) return null;
+    var deg = c.length - 1, g = 0;
+    for (var k = 0; k <= deg; k++) g = gcd(g, c[k]);
+    if (g > 1) return false;
+    if (deg === 1) return true;
+    if (hasRationalRoot(c)) return false;
+    // degree 2 or 3 with no rational root has no factor of degree 1, so no factor at all
+    if (deg <= 3) return true;
+    // a polynomial in x² (x⁴ + 5x² + 6) that factors as one in y = x² (y² + 5y + 6)
+    var even = [];
+    for (var e = 0; e <= deg; e++) {
+      if (e % 2) { if (c[e] !== 0) { even = null; break; } } else even.push(c[e]);
+    }
+    if (even && even.length >= 3 && hasRationalRoot(even)) return false;
+    return null;
+  }
+
+  // "prime" and the ways to say it, as the answer to a Factor problem (read only there), with the expression
+  // or a subject in front or not: "prime", "x² + 36 can't be factored", "it is prime", "es primo",
+  // "no se puede factorizar". Accents are optional. A front ending in "not" / "isn't" / "no" makes it
+  // something else ("not prime", "it isn't prime", "no es primo"), and "none" is an equation word.
+  var PRIME_WORDS = [
+    'prime(?: polynomial)?', '(?:polinomio )?primo',
+    "(?:does not|doesn'?t) factor", "(?:can'?t|cannot|can not) (?:be )?factor(?:ed)?", 'not factorable',
+    'no se (?:puede )?factorizar?', 'no es factorizable'
+  ];
+  var PRIME_RE = new RegExp("^(.*?)\\s*(?:\\b(?:is|es)\\s+|'s\\s+)?(?:(?:a|un)\\s+)?(?:" + PRIME_WORDS.join('|') + ')\\s*!*$');
+  var PRIME_SUBJECT = new RegExp('^(?:' + [
+    "it(?:'?s)?", 'this', 'that', '(?:the|this) (?:polynomial|expression|trinomial|binomial|answer|one)',
+    '(?:el|este) (?:polinomio|trinomio|binomio)', '(?:la|esta) (?:expresion|respuesta)'
+  ].join('|') + ')$');
+  // Returns null (not a claim), an error (the expression in front can't be read), or
+  // { kind: 'prime', of: the expression in front or null, vars, normalized }.
+  function primeClaim(raw) {
+    var s = normalize(raw), w = s.replace(/[‘’`´]/g, "'")
+      .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u');
+    var m = PRIME_RE.exec(w);
+    if (!m) return null;
+    var pre = m[1].trim();
+    if (/(?:^|\s)(?:not|isn'?t|no)$/.test(pre)) return null;
+    var claim = { kind: 'prime', of: null, vars: [], normalized: s };
+    if (!pre || PRIME_SUBJECT.test(pre)) return claim;
+    var ex = parseExpr(pre);
+    if (ex.error) return ex;
+    if (!ex.vars.length) return null;   // "7 is prime" is about a number, not the polynomial
+    claim.of = ex; claim.vars = ex.vars;
+    return claim;
+  }
+  // The factors of a product that are sums with a letter, like x² + 4 in 2x(x² + 4); (x + 2)² counts once.
+  function sumFactors(node, out) {
+    var n = strip(node);
+    if (n.isOperatorNode && (n.fn === 'unaryMinus' || n.fn === 'unaryPlus')) return sumFactors(n.args[0], out);
+    if (n.isOperatorNode && n.fn === 'multiply') { n.args.forEach(function (a) { sumFactors(a, out); }); return out; }
+    if (n.isOperatorNode && n.fn === 'pow' && isSum(n.args[0])) return sumFactors(n.args[0], out);
+    if (isSum(n) && hasLetter(n)) out.push(n);
+    return out;
+  }
+  function nodeExpr(n, v) { return { kind: 'expr', node: n, compiled: n.compile(), vars: [v], text: n.toString() }; }
+
   function isolated(S, v) {
     return S.parts.every(function (ch) {
       var s = ch.sides.map(function (ex) { return strip(ex.node); });
@@ -1165,6 +1264,9 @@
       if (P.verb === 'factor') {
         var ff = expressionAnswerForms(P).filter(function (f) { return f.charAt(0) === '('; });
         if (ff.length) P.answerText = ff[0];
+        // can't be factored with whole-number coefficients: the answer is "prime" (null: can't tell)
+        P.prime = isPrimeZ(P.poly);
+        if (P.prime) P.answerText = 'prime';
       }
     } else {
       P.kind = 'statement';
@@ -1648,6 +1750,35 @@
     return { status: 'wrong', reason: 'changed-type', as: L };
   }
 
+  // A claim that the expression can't be factored (primeClaim). Bare, it is about the problem, or about the
+  // sums left in parentheses when the last correct line is already a product (2(x² + 4), then "prime").
+  // With an expression in front, that expression says which. True about the problem: the answer. True about
+  // what is left in parentheses: a side note, and the product stays the answer. False: a wrong line. When
+  // the engine can't tell (degree 4 and up, decimals), the line can't be checked yet.
+  function judgePrimeLine(P, L, lastOk) {
+    var v = P.variable;
+    var parts = lastOk && lastOk.kind === 'expr' && isFactored(lastOk.node) ?
+      sumFactors(lastOk.node, []).map(function (n) { return nodeExpr(n, v); }) : [];
+    var list = null;
+    if (L.of) {
+      if (!sameExpr(P.expr, L.of)) {
+        if (!parts.some(function (f) { return sameExpr(f, L.of); })) return { status: 'wrong', reason: 'not-equivalent', as: L.of };
+        list = [L.of];
+      }
+    } else if (parts.length) list = parts;
+    var truth = list ? true : P.prime;
+    if (list) {
+      list.forEach(function (ex) {
+        var t = isPrimeZ(exprPoly(ex));
+        if (t === null) truth = null;
+        else if (!t && truth !== null) truth = false;
+      });
+    }
+    if (truth == null) return withMsg({ status: 'unreadable', reason: 'operator' }, 'err-operator');
+    if (!truth) return { status: 'wrong', reason: 'not-prime', as: L };
+    return list ? { status: 'side', note: 'side calculation' } : { status: 'ok', as: L };
+  }
+
   function judgeStatementLine(P, L, lastFull, isLast) {
     if (L.kind === 'expr') {
       if (L.vars.length === 0) {
@@ -1922,6 +2053,10 @@
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W) {
+    // "prime" for something that factors: there are no factors to compare, so name the claim itself.
+    var called = false;
+    try { called = !!W && W.kind === 'prime'; } catch (e6) { called = false; }
+    if (called) return { tags: ['called-prime'], facts: {} };
     // A special answer is a word, not an algebra step, so a slip found by rebuilding the line before would
     // match it only by chance (distribute-partial for "no solution" to 2(x + 3) = 2x + 6). Name the mix-up.
     var mix = false;
@@ -2042,6 +2177,8 @@
   function finished(P, last) {
     var v = P.variable;
     if (P.kind === 'expr') {
+      // "prime" that is true about the whole problem is the answer
+      if (last.kind === 'prime') return { done: true };
       if (P.verb === 'factor') {
         return isFactored(last.node) ? { done: true } :
           withMsg({ done: false }, 'fin-factor');
@@ -2085,8 +2222,10 @@
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
       if (stopped) continue;
+      // "prime" ("can't be factored") is read only on Factor problems.
       // "all real numbers except 2" is read only in one-variable statement work (not next to an expression)
-      var L = parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
+      var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineTexts[i])) ||
+        parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
@@ -2095,7 +2234,9 @@
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;
-      var j = P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      if (L.kind === 'prime') r.claim = 'prime';
+      var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
+        P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
       r.status = j.status;
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
@@ -2684,6 +2825,8 @@
       }
       return null;
     }
+    // A prime Factor problem's answer leaks as words ("it's prime", "can't be factored"), not as a formula.
+    if (P.prime) { var pw = primeLeak(t); if (pw) return { form: pw }; }
     var compact = t.replace(/\s+/g, '');
     var fs = expressionAnswerForms(P);
     for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };
@@ -2742,6 +2885,23 @@
     return null;
   }
 
+  // Words that give away that a Factor problem's answer is "prime", in English and Spanish. "prime number",
+  // "prime factor(s)" and "número primo" talk about numbers ("Is 49 a prime number?"), so they are left alone.
+  var PRIME_LEAK = new RegExp([
+    '\\bprime\\b(?!\\s+(?:numbers?|factors?|factori[sz]ation)\\b)', '\\bprimos?\\b', '\\birreducible\\b',
+    "(?:does not|does ?n['’]?t|won['’]?t|will not|can['’]?t|cannot|can not) (?:be )?factor", '\\bnot factorable', '\\bunfactorable',
+    '\\bno factors\\b', 'no se (?:puede )?factoriza', 'no (?:es )?factorizable', 'no tiene factores'
+  ].join('|'), 'g');
+  function primeLeak(t) {
+    PRIME_LEAK.lastIndex = 0;
+    var m;
+    while ((m = PRIME_LEAK.exec(t))) {
+      if (/^primos?$/.test(m[0]) && /(?:n[uú]meros?|factor(?:es)?)\s+$/.test(t.slice(0, m.index))) continue;
+      return m[0];
+    }
+    return null;
+  }
+
   function systemLeak(t, P) {
     if (P.sys.type !== 'one') {
       var m = /every point|same line|la misma recta/.exec(t) || SPECIAL_LEAK.exec(t);
@@ -2792,6 +2952,6 @@
     errorMessage: errorMessage,
     messages: MESSAGES,
     fillMessage: fillMessage,
-    _internal: { fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt, sideGap: sideGap, xTermsCancel: xTermsCancel }
+    _internal: { isPrimeZ: isPrimeZ, fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt, sideGap: sideGap, xTermsCancel: xTermsCancel }
   };
 }));
