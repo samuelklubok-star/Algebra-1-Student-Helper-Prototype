@@ -52,8 +52,9 @@ typed lines ──────────────────────�
 | `server/classes.js` | Class totals for the teacher dashboard: counts per class code per day, deleted after 30 days, in one JSON file (see "Teacher dashboard" below). |
 | `src/teacher.html`, `src/teacher.js`, `src/teacher.css` | The teacher page: make a class code, see the totals, delete all class data. |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
+| `src/pictures.js`, `src/pictures-config.js`, `src/pictures.css` | Visual models for like terms (algebra tiles, term groups, number line), all drawn from the engine's reading of a line (`StepCheck.terms()`). The config file holds every limit; not on the student page yet. |
 | `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host) and `dist/teacher.html` (the teacher page). |
-| `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), and Playwright browser tests (`e2e.js`). |
+| `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), pictures tests (`pictures.js`) and Playwright browser tests (`e2e.js`). |
 | `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
 | `data/skills.json` | Skill map: 140 small skills (20 grade 6-8 foundations, 118 Algebra I, 2 enrichment) tagged with NY Next Generation standards, prerequisites, common and planned mistakes, and how well the engine can check each one. `data/skill-engine-notes.json` holds per-skill engine findings. See "Skill map" below. |

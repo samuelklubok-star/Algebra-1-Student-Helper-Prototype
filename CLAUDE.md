@@ -43,6 +43,12 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
+- `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
+  chips), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`), plain ES5.
+  Scene functions return plain data (tested in Node by `test/pictures.js`); only `draw()`
+  touches the DOM (SVG via `createElementNS` + `textContent`). `src/pictures-config.js`
+  is the one config file for their limits; `src/pictures.css` holds their colors. Not on
+  the student page yet.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -85,7 +91,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
-- `src/engine.js` and `src/problems.js` stay plain ES5 (`var`, `function`).
+- `src/engine.js`, `src/problems.js` and `src/pictures*.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

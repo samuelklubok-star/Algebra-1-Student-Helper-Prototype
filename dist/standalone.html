@@ -4495,7 +4495,34 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'photo-check': 'Check that each line matches your paper. Then press Check my work.',
     'photo-check-unclear': 'Check that each line matches your paper (lines marked in blue were hard to read). Then press Check my work.',
     'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.',
-    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.'
+    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
+
+    // Visual models (src/pictures.js): the kinds of terms, terms in words, the words for each picture (also read
+    // by screen readers) and why a picture isn't drawn. {letter} is the term's letter, {n} a number, {p} a power.
+    'pic-kind-1': 'Number terms', 'pic-kind-x': '{letter} terms', 'pic-kind-x2': '{letter} squared terms',
+    'pic-kind-xp': '{letter} to the power {p} terms', 'pic-bin-parens': 'Still in parentheses', 'pic-bin-flip': 'Minus a negative',
+    'pic-term-1': '{n}', 'pic-term-1-neg': 'negative {n}', 'pic-term-x': '{n} {letter}', 'pic-term-x-neg': 'negative {n} {letter}',
+    'pic-term-x2': '{n} {letter} squared', 'pic-term-x2-neg': 'negative {n} {letter} squared',
+    'pic-term-xp': '{n} {letter} to the power {p}', 'pic-term-xp-neg': 'negative {n} {letter} to the power {p}',
+    'pic-tiles': 'Algebra tiles.', 'pic-tiles-opened': 'Algebra tiles with the parentheses opened.',
+    'pic-tiles-1-1': '1 unit tile.', 'pic-tiles-1-n': '{n} unit tiles.', 'pic-tiles-1-neg-1': '1 negative unit tile.', 'pic-tiles-1-neg-n': '{n} negative unit tiles.',
+    'pic-tiles-x-1': '1 {letter} tile.', 'pic-tiles-x-n': '{n} {letter} tiles.', 'pic-tiles-x-neg-1': '1 negative {letter} tile.', 'pic-tiles-x-neg-n': '{n} negative {letter} tiles.',
+    'pic-tiles-x2-1': '1 {letter} squared tile.', 'pic-tiles-x2-n': '{n} {letter} squared tiles.',
+    'pic-tiles-x2-neg-1': '1 negative {letter} squared tile.', 'pic-tiles-x2-neg-n': '{n} negative {letter} squared tiles.',
+    'pic-tiles-paren': 'In parentheses:', 'pic-tiles-paren-take': 'Taken away, in parentheses:', 'pic-tiles-take': 'Taken away:',
+    'pic-tiles-copies': '{n} copies of the parentheses. Each copy has:', 'pic-tiles-copies-take': '{n} copies taken away. Each copy has:',
+    'pic-tiles-group-end': 'End of the group.',
+    'pic-groups': 'Term groups.', 'pic-bin-say': '{name}: {list}.',
+    'pic-bin-parens-1': 'Still in parentheses: 1 group.', 'pic-bin-parens-n': 'Still in parentheses: {n} groups.',
+    'pic-bin-flip-1': 'Minus a negative: 1 term.', 'pic-bin-flip-n': 'Minus a negative: {n} terms.',
+    'pic-nl': '{name} on a number line.', 'pic-nl-start': 'Start at 0.', 'pic-nl-right': 'Move {n} to the right.', 'pic-nl-left': 'Move {n} to the left.',
+    'pic-nl-stay': 'Stay in the same place.', 'pic-nl-end': 'End at {n}.', 'pic-nl-end-neg': 'End at negative {n}.', 'pic-nl-ask': 'Where do you end up?',
+    'pic-symbols': 'Written as {expr}.',
+    'pic-why-fraction': 'Tiles show whole numbers only.', 'pic-why-too-many': 'That’s too many tiles to draw here.',
+    'pic-why-power': 'Tiles only go up to {letter} squared.', 'pic-why-two-letters': 'Tiles show one letter at a time.',
+    'pic-why-closed': 'Open the parentheses first.', 'pic-why-not-whole': 'This number line shows whole numbers only.',
+    'pic-why-too-far': 'These numbers are too far apart to draw.', 'pic-why-equation': 'Pictures show one expression at a time.',
+    'pic-why-other': 'This one can’t be drawn yet.'
   };
 
   var es = {
@@ -4589,6 +4616,31 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (las líneas marcadas en azul eran difíciles de leer). Luego presiona Revisar mi trabajo.',
     'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.',
     'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
+
+    'pic-kind-1': 'Términos numéricos', 'pic-kind-x': 'Términos con {letter}', 'pic-kind-x2': 'Términos con {letter} al cuadrado',
+    'pic-kind-xp': 'Términos con {letter} a la {p}', 'pic-bin-parens': 'Todavía entre paréntesis', 'pic-bin-flip': 'Menos un negativo',
+    'pic-term-1': '{n}', 'pic-term-1-neg': 'menos {n}', 'pic-term-x': '{n} {letter}', 'pic-term-x-neg': 'menos {n} {letter}',
+    'pic-term-x2': '{n} {letter} al cuadrado', 'pic-term-x2-neg': 'menos {n} {letter} al cuadrado',
+    'pic-term-xp': '{n} {letter} a la {p}', 'pic-term-xp-neg': 'menos {n} {letter} a la {p}',
+    'pic-tiles': 'Fichas de álgebra.', 'pic-tiles-opened': 'Fichas de álgebra con los paréntesis abiertos.',
+    'pic-tiles-1-1': '1 ficha de 1.', 'pic-tiles-1-n': '{n} fichas de 1.', 'pic-tiles-1-neg-1': '1 ficha negativa de 1.', 'pic-tiles-1-neg-n': '{n} fichas negativas de 1.',
+    'pic-tiles-x-1': '1 ficha de {letter}.', 'pic-tiles-x-n': '{n} fichas de {letter}.', 'pic-tiles-x-neg-1': '1 ficha negativa de {letter}.', 'pic-tiles-x-neg-n': '{n} fichas negativas de {letter}.',
+    'pic-tiles-x2-1': '1 ficha de {letter} al cuadrado.', 'pic-tiles-x2-n': '{n} fichas de {letter} al cuadrado.',
+    'pic-tiles-x2-neg-1': '1 ficha negativa de {letter} al cuadrado.', 'pic-tiles-x2-neg-n': '{n} fichas negativas de {letter} al cuadrado.',
+    'pic-tiles-paren': 'Entre paréntesis:', 'pic-tiles-paren-take': 'Se resta, entre paréntesis:', 'pic-tiles-take': 'Se resta:',
+    'pic-tiles-copies': '{n} copias del paréntesis. Cada copia tiene:', 'pic-tiles-copies-take': 'Se restan {n} copias. Cada copia tiene:',
+    'pic-tiles-group-end': 'Fin del grupo.',
+    'pic-groups': 'Grupos de términos.', 'pic-bin-say': '{name}: {list}.',
+    'pic-bin-parens-1': 'Todavía entre paréntesis: 1 grupo.', 'pic-bin-parens-n': 'Todavía entre paréntesis: {n} grupos.',
+    'pic-bin-flip-1': 'Menos un negativo: 1 término.', 'pic-bin-flip-n': 'Menos un negativo: {n} términos.',
+    'pic-nl': '{name} en una recta numérica.', 'pic-nl-start': 'Empieza en 0.', 'pic-nl-right': 'Muévete {n} a la derecha.', 'pic-nl-left': 'Muévete {n} a la izquierda.',
+    'pic-nl-stay': 'Quédate en el mismo lugar.', 'pic-nl-end': 'Termina en {n}.', 'pic-nl-end-neg': 'Termina en menos {n}.', 'pic-nl-ask': '¿Dónde terminas?',
+    'pic-symbols': 'Escrito como {expr}.',
+    'pic-why-fraction': 'Las fichas solo muestran números enteros.', 'pic-why-too-many': 'Son demasiadas fichas para dibujar aquí.',
+    'pic-why-power': 'Las fichas solo llegan hasta {letter} al cuadrado.', 'pic-why-two-letters': 'Las fichas muestran una sola letra a la vez.',
+    'pic-why-closed': 'Primero abre los paréntesis.', 'pic-why-not-whole': 'Esta recta numérica solo muestra números enteros.',
+    'pic-why-too-far': 'Estos números están demasiado lejos para dibujarlos.', 'pic-why-equation': 'Los dibujos muestran una expresión a la vez.',
+    'pic-why-other': 'Esto todavía no se puede dibujar.',
 
     topics: {
       linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
