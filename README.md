@@ -52,7 +52,7 @@ typed lines ──────────────────────�
 | `server/classes.js` | Class totals for the teacher dashboard: counts per class code per day, deleted after 30 days, in one JSON file (see "Teacher dashboard" below). |
 | `src/teacher.html`, `src/teacher.js`, `src/teacher.css` | The teacher page: make a class code, see the totals, delete all class data. |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
-| `src/pictures.js`, `src/pictures-config.js`, `src/pictures.css` | Visual models for like terms (algebra tiles, term groups, number line), all drawn from the engine's reading of a line (`StepCheck.terms()`). The config file holds every limit; not on the student page yet. |
+| `src/pictures.js`, `src/pictures-config.js`, `src/pictures.css` | Visual models for like terms (algebra tiles, term groups, number line), all drawn from the engine's reading of a line (`StepCheck.terms()`). The config file holds every limit (and, from V4, the fading and switching thresholds); not on the student page yet. |
 | `src/pictures-dev.html`, `src/pictures-dev.js` | The hidden dev page `dist/pictures-dev.html` for reviewing the pictures: type an expression or pick a test expression and see every picture with its text description (`?lang=es` for Spanish labels). No page links to it and the server doesn't serve it. |
 | `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host), `dist/teacher.html` (the teacher page) and `dist/pictures-dev.html` (the hidden dev page for the pictures). |
 | `test/` | Engine tests (`run.js`, `cases.js`, `terms-check.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), pictures tests (`pictures.js`) and Playwright browser tests (`e2e.js`). |
@@ -88,8 +88,8 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 - Problem bank: 51/51 practice problems valid, each planted mistake one of its skills' mistakes
 - Skill map: 140 skills valid, all 51 problems tagged; checker self-test 29/29
 - Written terms for the pictures (`StepCheck.terms()`): 150/150 hand cases, 2000/2000 generated expressions, 300/300 shapes that must be refused, 348/348 practice and real-work lines (260 read, 88 refused with a known reason, none disagreeing with the engine)
-- Pictures (`test/pictures.js`): 78 named expressions, every practice and real-work line and 300 generated expressions, in both states at phone and wider widths, with the end shown and hidden: 633,723 checks (counts, signs, slots, words in both languages, labels that never touch, chips the engine reads back as the number drawn)
-- Spanish strings: all 407 translated, with matching placeholders; example verifier: 11/11
+- Pictures (`test/pictures.js`): 78 named expressions, every practice and real-work line and 300 generated expressions, in both states at phone and wider widths, with the end shown and hidden: 633,746 checks (counts, signs, slots, words in both languages, labels that never touch, chips the engine reads back as the number drawn)
+- Spanish strings: all 409 translated, with matching placeholders; example verifier: 11/11
 - Coach server and class totals: 80/80, with the Anthropic API mocked
 - Browser tests: 159/159, including a full flow in Spanish, a teacher making a class while students practice, and the pictures dev page (every named expression typed in, contrast in light and dark, forced colors, label geometry with the real fonts). They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
 

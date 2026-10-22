@@ -48,7 +48,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   chips), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`), plain ES5.
   Scene functions return plain data (tested in Node by `test/pictures.js`); only `draw()`
   touches the DOM (SVG via `createElementNS` + `textContent`). `src/pictures-config.js`
-  is the one config file for their limits; `src/pictures.css` holds their colors. Not on
+  is the one config file for their limits (and later V4's fading/switching thresholds); `src/pictures.css` holds their colors. Not on
   the student page yet: `src/pictures-dev.html` + `src/pictures-dev.js` build the hidden
   dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;
   English chrome, picture labels from `src/strings.js`, `?lang=es` for Spanish).
