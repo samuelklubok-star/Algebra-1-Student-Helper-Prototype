@@ -1,6 +1,6 @@
 # Math checker test report
 
-Engine version 0.8.0, run 2026-10-17.
+Engine version 0.9.0, run 2026-10-22.
 
 ```
 Step cases: 446
@@ -11,6 +11,8 @@ Step cases: 446
 Answer-leak guard: 112/112
 Example verifier: 11/11
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
+Written terms (StepCheck.terms): hand cases 135/135; generated expressions 2000/2000; shapes that must be refused 300/300
+  Practice and real-work lines: 348/348 pass (260 read, 88 refused with a known reason, 0 mismatches)
 ```
 
 Real student work: how often the engine agrees with a teacher's marking is in [real/REPORT.md](real/REPORT.md).
@@ -655,3 +657,145 @@ prime | yes | yes | pass |
 | word-6 | Town growth (story; equation 2000(1.1)^t = 2420) | exp-write-context, exp-solve-table-graph | line 1 | growth-factor-rate | yes | pass |
 | word-7 | Two gyms (story; equation 40 + 10m = 15m) | lin-create-equation, lin-vars-both-sides | line 1 | rate-start-swap | yes | pass |
 | word-8 | Rectangle garden (story; equation 2w + 2(2w + 3) = 54) | lin-create-equation, lin-distribute | line 2 | distribute-partial | yes | pass |
+
+## Written terms (StepCheck.terms)
+
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 348 lines from the practice problems and the real-work set (260 read, 88 refused: exponent 8, letter-in-denominator 1, letter-times-group 4, power-of-group 5, product-of-groups 16, several-parts 50, unreadable:symbol 1, words 3; 0 problems).
+
+| ID | Group | Line | Read as | Result |
+| --- | --- | --- | --- | --- |
+| T01 | plain | 3x + 2 | “3x” 3 x “+ 2” 2 | pass |
+| T02 | plain | x | “x” 1 x (coefficient-1) | pass |
+| T03 | plain | −x | “-x” -1 x (coefficient-minus-1) | pass |
+| T04 | plain | 7 | “7” 7 | pass |
+| T05 | plain | −4 | “-4” -4 | pass |
+| T06 | plain | 5 − 8 | “5” 5 “- 8” -8 | pass |
+| T07 | written | 1x + 2 | “1x” 1 x “+ 2” 2 | pass |
+| T08 | written | x + x + x | “x” 1 x (coefficient-1) “+ x” 1 x (coefficient-1) “+ x” 1 x (coefficient-1) | pass |
+| T09 | written | −x + 4 − 2x | “-x” -1 x (coefficient-minus-1) “+ 4” 4 “- 2x” -2 x | pass |
+| T10 | written | 2.0x | “2.0x” 2 x | pass |
+| T11 | written | X + 3X | “x” 1 x (coefficient-1) “+ 3x” 3 x | pass |
+| T12 | written | 3 x+2  x | “3 x” 3 x “+2 x” 2 x | pass |
+| T13 | written | -x-x-x | “-x” -1 x (coefficient-minus-1) “-x” -1 x (coefficient-minus-1) “-x” -1 x (coefficient-minus-1) | pass |
+| T14 | written | x+x+x+1+1 | “x” 1 x (coefficient-1) “+x” 1 x (coefficient-1) “+x” 1 x (coefficient-1) “+1” 1 “+1” 1 | pass |
+| T15 | x-squared | x² | “x^2” 1 x^2 (coefficient-1) | pass |
+| T16 | x-squared | −x² | “-x^2” -1 x^2 (coefficient-minus-1) | pass |
+| T17 | x-squared | x^2 + 3x − x^2 | “x^2” 1 x^2 (coefficient-1) “+ 3x” 3 x “- x^2” -1 x^2 (coefficient-minus-1) | pass |
+| T18 | x-squared | x² + 3x − x² | “x^2” 1 x^2 (coefficient-1) “+ 3x” 3 x “- x^2” -1 x^2 (coefficient-minus-1) | pass |
+| T19 | x-squared | −2x² + x − 1 | “-2x^2” -2 x^2 “+ x” 1 x (coefficient-1) “- 1” -1 | pass |
+| T20 | x-squared | 3x² + 2x + x² | “3x^2” 3 x^2 “+ 2x” 2 x “+ x^2” 1 x^2 (coefficient-1) | pass |
+| T21 | x-squared | −x^2 + x | “-x^2” -1 x^2 (coefficient-minus-1) “+ x” 1 x (coefficient-1) | pass |
+| T22 | repeated | 3x + 2x − 5 | “3x” 3 x “+ 2x” 2 x “- 5” -5 | pass |
+| T23 | repeated | 2x − 5x | “2x” 2 x “- 5x” -5 x | pass |
+| T24 | repeated | 3x + 4 + 2x | “3x” 3 x “+ 4” 4 “+ 2x” 2 x | pass |
+| T25 | repeated | −4x + 7 − 2x − 3 | “-4x” -4 x “+ 7” 7 “- 2x” -2 x “- 3” -3 | pass |
+| T26 | zeros | x − x | “x” 1 x (coefficient-1) “- x” -1 x (coefficient-minus-1) | pass |
+| T27 | zeros | x + (−x) | “x” 1 x (coefficient-1) “+ (-x)” -1 x (coefficient-minus-1, parentheses) | pass |
+| T28 | zeros | 3 − 3 + x | “3” 3 “- 3” -3 “+ x” 1 x (coefficient-1) | pass |
+| T29 | zeros | 0x + 3 | “0*x” 0 x “+ 3” 3 | pass |
+| T30 | zeros | 0 | “0” 0 | pass |
+| T31 | signs | x − −3 | “x” 1 x (coefficient-1) [− no parentheses: “-3” -3 → 3 ] | pass |
+| T32 | signs | x − (−3) | “x” 1 x (coefficient-1) [−: “-3” -3 → 3 ] | pass |
+| T33 | signs | x + −3 | “x” 1 x (coefficient-1) “+ -3” -3 (double-sign) | pass |
+| T34 | signs | −(−3x) | [−: “-3x” -3 x → 3 ] | pass |
+| T35 | signs | 3 − −2 | “3” 3 [− no parentheses: “-2” -2 → 2 ] | pass |
+| T36 | signs | x − −x | “x” 1 x (coefficient-1) [− no parentheses: “-x” -1 x → 1 (coefficient-minus-1) ] | pass |
+| T37 | signs | x − (−x) | “x” 1 x (coefficient-1) [−: “-x” -1 x → 1 (coefficient-minus-1) ] | pass |
+| T38 | signs | 4 + −2x | “4” 4 “+ -2x” -2 x (double-sign) | pass |
+| T39 | signs | −(−x) + 1 | [−: “-x” -1 x → 1 (coefficient-minus-1) ] “+ 1” 1 | pass |
+| T40 | signs | x − −2x | “x” 1 x (coefficient-1) [− no parentheses: “-2x” -2 x → 2 ] | pass |
+| T41 | signs | x − (3) | “x” 1 x (coefficient-1) [−: “3” 3 → -3 ] | pass |
+| T42 | signs | x + (3) | “x” 1 x (coefficient-1) “+ (3)” 3 (parentheses) | pass |
+| T43 | signs | x − ½ | “x” 1 x (coefficient-1) “- (1/2)” -1/2 (parentheses) | pass |
+| T44 | signs | −4 − (−3x) > 2 | “-4” -4 [−: “-3x” -3 x → 3 ]  >  “2” 2 | pass |
+| T45 | groups | (7x + 6) − (x + 2) | [+: “7x” 7 x “+ 6” 6 ] [−: “x” 1 x → -1 (coefficient-1) “+ 2” 2 → -2 ] | pass |
+| T46 | groups | 3x − (2x − 5) | “3x” 3 x [−: “2x” 2 x → -2 “- 5” -5 → 5 ] | pass |
+| T47 | groups | −(x − 3) + 2x | [−: “x” 1 x → -1 (coefficient-1) “- 3” -3 → 3 ] “+ 2x” 2 x | pass |
+| T48 | groups | 2(x + 3) | [+×2: “x” 1 x → 2 (coefficient-1) “+ 3” 3 → 6 ] | pass |
+| T49 | groups | 5x − 3(x − 2) | “5x” 5 x [−×3: “x” 1 x → -3 (coefficient-1) “- 2” -2 → 6 ] | pass |
+| T50 | groups | (−3)(x − 2) | [+×-3: “x” 1 x → -3 (coefficient-1) “- 2” -2 → 6 ] | pass |
+| T51 | groups | 3(x − 4) + 2x | [+×3: “x” 1 x → 3 (coefficient-1) “- 4” -4 → -12 ] “+ 2x” 2 x | pass |
+| T52 | groups | 5x² − 3x + 2 − (2x² + x − 7) | “5x^2” 5 x^2 “- 3x” -3 x “+ 2” 2 [−: “2x^2” 2 x^2 → -2 “+ x” 1 x → -1 (coefficient-1) “- 7” -7 → 7 ] | pass |
+| T53 | groups | 2(x + 1) − 3x | [+×2: “x” 1 x → 2 (coefficient-1) “+ 1” 1 → 2 ] “- 3x” -3 x | pass |
+| T54 | groups | −3(x − 2) + 4x | [−×3: “x” 1 x → -3 (coefficient-1) “- 2” -2 → 6 ] “+ 4x” 4 x | pass |
+| T55 | groups | 5 − 3(x − 2) | “5” 5 [−×3: “x” 1 x → -3 (coefficient-1) “- 2” -2 → 6 ] | pass |
+| T56 | groups | +(x − 3) + 1 | [+: “x” 1 x (coefficient-1) “- 3” -3 ] “+ 1” 1 | pass |
+| T57 | groups | −(2)(x + 1) | [−×2: “x” 1 x → -2 (coefficient-1) “+ 1” 1 → -2 ] | pass |
+| T58 | groups | x − 2(−x + 1) | “x” 1 x (coefficient-1) [−×2: “-x” -1 x → 2 (coefficient-minus-1) “+ 1” 1 → -2 ] | pass |
+| T59 | groups | (4x^2 − 3x + 1) − (x^2 + 5x − 4) | [+: “4x^2” 4 x^2 “- 3x” -3 x “+ 1” 1 ] [−: “x^2” 1 x^2 → -1 (coefficient-1) “+ 5x” 5 x → -5 “- 4” -4 → 4 ] | pass |
+| T60 | groups | [2x + 1] − {x − 1} | [+: “2x” 2 x “+ 1” 1 ] [−: “x” 1 x → -1 (coefficient-1) “- 1” -1 → 1 ] | pass |
+| T61 | groups | 3x−(2x+1) | “3x” 3 x [−: “2x” 2 x → -2 “+1” 1 → -1 ] | pass |
+| T62 | groups | x − −3(x + 1) | “x” 1 x (coefficient-1) [−×-3: “x” 1 x → 3 (coefficient-1) “+ 1” 1 → 3 ] | pass |
+| T63 | groups | 3·−(x + 1) | [−×3: “x” 1 x → -3 (coefficient-1) “+ 1” 1 → -3 ] | pass |
+| T64 | groups | −(x + 1)/2 | [−×1/2 divided: “x” 1 x → -1/2 (coefficient-1) “+ 1” 1 → -1/2 ] | pass |
+| T65 | groups | 2(x + 1)/3 | [+×2/3 divided: “x” 1 x → 2/3 (coefficient-1) “+ 1” 1 → 2/3 ] | pass |
+| T66 | groups | (x + 1)2 | [+×2: “x” 1 x → 2 (coefficient-1) “+ 1” 1 → 2 ] | pass |
+| T67 | groups | ((x + 1)) − x | [+: “x” 1 x (coefficient-1) “+ 1” 1 ] “- x” -1 x (coefficient-minus-1) | pass |
+| T68 | groups | 2(7) | [+×2: “7” 7 → 14 ] | pass |
+| T69 | groups | 2(3x) − x | [+×2: “3x” 3 x → 6 ] “- x” -1 x (coefficient-minus-1) | pass |
+| T70 | groups | 3(x − ½) | [+×3: “x” 1 x → 3 (coefficient-1) “- (1/2)” -1/2 → -3/2 (parentheses) ] | pass |
+| T71 | groups | 0.5(6x + 8) | [+×1/2: “6x” 6 x → 3 “+ 8” 8 → 4 ] | pass |
+| T72 | letter | 3n + 2 − n | “3n” 3 n “+ 2” 2 “- n” -1 n (coefficient-minus-1) | pass |
+| T73 | letter | 3y − y | “3y” 3 y “- y” -1 y (coefficient-minus-1) | pass |
+| T74 | products | x·x + x | “x*x” 1 x^2 (coefficient-1, letter-times-letter) “+ x” 1 x (coefficient-1) | pass |
+| T75 | products | 2x·3 | “2x*3” 6 x (number-times-number) | pass |
+| T76 | products | x·x + 2x | “x*x” 1 x^2 (coefficient-1, letter-times-letter) “+ 2x” 2 x | pass |
+| T77 | products | 2·3x | “2*3x” 6 x (number-times-number) | pass |
+| T78 | products | (x)(x) − 1 | “(x)(x)” 1 x^2 (coefficient-1, parentheses, letter-times-letter) “- 1” -1 | pass |
+| T79 | products | 3x(2) + x | “3x*(2)” 6 x (parentheses, number-times-number) “+ x” 1 x (coefficient-1) | pass |
+| T80 | products | (2x)^2 | “(2x)^2” 4 x^2 (parentheses, power-of-product) | pass |
+| T81 | products | (−x)^2 + 1 | “(-x)^2” 1 x^2 (parentheses, power-of-product) “+ 1” 1 | pass |
+| T82 | products | x^0 + 1 | “x^0” 1 (power-zero) “+ 1” 1 | pass |
+| T83 | products | x^1 | “x^1” 1 x (coefficient-1, power-one) | pass |
+| T84 | no-tiles | 13x + 1 | “13x” 13 x “+ 1” 1 | pass |
+| T85 | no-tiles | 25x + 1 | “25x” 25 x “+ 1” 1 | pass |
+| T86 | no-tiles | 6(2x + 3) | [+×6: “2x” 2 x → 12 “+ 3” 3 → 18 ] | pass |
+| T87 | no-tiles | 9x² − 25 | “9x^2” 9 x^2 “- 25” -25 | pass |
+| T88 | no-tiles | 0.5x + 1.5x | “0.5x” 1/2 x “+ 1.5x” 3/2 x | pass |
+| T89 | no-tiles | 0.1x + 0.2x | “0.1x” 1/10 x “+ 0.2x” 1/5 x | pass |
+| T90 | no-tiles | 0.3x + 0.30x | “0.3x” 3/10 x “+ 0.30x” 3/10 x | pass |
+| T91 | no-tiles | 2.5x − x | “2.5x” 5/2 x “- x” -1 x (coefficient-minus-1) | pass |
+| T92 | no-tiles | x/2 + 3 | “x/2” 1/2 x “+ 3” 3 | pass |
+| T93 | no-tiles | x/2 + x | “x/2” 1/2 x “+ x” 1 x (coefficient-1) | pass |
+| T94 | no-tiles | 1/2x + 3 | “1/2x” 1/2 x “+ 3” 3 | pass |
+| T95 | no-tiles | ½x + 1 | “(1/2)x” 1/2 x (parentheses) “+ 1” 1 | pass |
+| T96 | no-tiles | −½ + x | “-(1/2)” -1/2 (parentheses) “+ x” 1 x (coefficient-1) | pass |
+| T97 | no-tiles | 2x/3 − x | “2x/3” 2/3 x “- x” -1 x (coefficient-minus-1) | pass |
+| T98 | no-tiles | (4x + 6)/2 | [+×1/2 divided: “4x” 4 x → 2 “+ 6” 6 → 3 ] | pass |
+| T99 | no-tiles | (x + 1)/2 + x | [+×1/2 divided: “x” 1 x → 1/2 (coefficient-1) “+ 1” 1 → 1/2 ] “+ x” 1 x (coefficient-1) | pass |
+| T100 | no-tiles | x³ + 2x | “x^3” 1 x^3 (coefficient-1) “+ 2x” 2 x | pass |
+| T101 | no-tiles | x^3 + x | “x^3” 1 x^3 (coefficient-1) “+ x” 1 x (coefficient-1) | pass |
+| T102 | no-tiles | 2x + 3y + x | “2x” 2 x “+ 3y” 3 y “+ x” 1 x (coefficient-1) | pass |
+| T103 | no-tiles | 3x + 2y − x | “3x” 3 x “+ 2y” 2 y “- x” -1 x (coefficient-minus-1) | pass |
+| T104 | refused | (x + 1)(x + 2) | refused: product-of-groups at "(x + 1)(x + 2)" | pass |
+| T105 | refused | x(x + 3) | refused: letter-times-group at "x*(x + 3)" | pass |
+| T106 | refused | x(x + 1) | refused: letter-times-group at "x*(x + 1)" | pass |
+| T107 | refused | (x + 3)² | refused: power-of-group at "(x + 3)^2" | pass |
+| T108 | refused | 1 - (x - 1)^2 | refused: power-of-group at "(x - 1)^2" | pass |
+| T109 | refused | 2(3(x + 1) − x) | refused: nested-groups at "3(x + 1)" | pass |
+| T110 | refused | 3(x − 4)(x + 2) | refused: product-of-groups at "3(x - 4)(x + 2)" | pass |
+| T111 | refused | x − −(3) | refused: nested-groups at "-(3)" | pass |
+| T112 | refused | x − 3·−(x + 1) | refused: nested-groups at "3*-(x + 1)" | pass |
+| T113 | refused | −−x | refused: nested-groups at "--x" | pass |
+| T114 | refused | 2(3 − −x) | refused: nested-groups at "-x" | pass |
+| T115 | refused | √x + 1 | refused: function at "sqrt(x)" | pass |
+| T116 | refused | x/2x | refused: letter-in-denominator at "x/2x" | pass |
+| T117 | refused | (x + 1)/(x + 2) | refused: letter-in-denominator at "(x + 1)/(x + 2)" | pass |
+| T118 | refused | x/0 | refused: divide-by-zero at "x/0" | pass |
+| T119 | refused | x^-1 + 2 | refused: exponent at "x^-1" | pass |
+| T120 | refused | x^100 | refused: exponent at "x^100" | pass |
+| T121 | refused | x·y + 1 | refused: two-letters-in-term at "x*y" | pass |
+| T122 | refused | pi x | refused: number at "pi" | pass |
+| T123 | refused | 2e3x | refused: number at "2e3" | pass |
+| T124 | refused | x2 + 3x | refused: unreadable:symbol at "x2 + 3x" | pass |
+| T125 | refused | x = 5 or x = −2 | refused: several-parts at "x = 5 or x = -2" | pass |
+| T126 | refused | 2x − 4 < 6 or x > 9 | refused: several-parts at "2x - 4 < 6 or x > 9" | pass |
+| T127 | refused | x + y = 3, x − y = 1 | refused: several-parts at "x + y = 3, x - y = 1" | pass |
+| T128 | refused | no solution | refused: words at "no solution" | pass |
+| T129 | refused | x ≠ 2 | refused: not-equal at "x != 2" | pass |
+| T130 | refused |  | refused: empty | pass |
+| T131 | equation | 3x + 2 = 5x − 4 | “3x” 3 x “+ 2” 2  =  “5x” 5 x “- 4” -4 | pass |
+| T132 | equation | 2(x + 3) ≤ x − 1 | [+×2: “x” 1 x → 2 (coefficient-1) “+ 3” 3 → 6 ]  <=  “x” 1 x (coefficient-1) “- 1” -1 | pass |
+| T133 | equation | 2(x − 4) − 3(x + 1) = 7 | [+×2: “x” 1 x → 2 (coefficient-1) “- 4” -4 → -8 ] [−×3: “x” 1 x → -3 (coefficient-1) “+ 1” 1 → -3 ]  =  “7” 7 | pass |
+| T134 | equation | 6 − (x + 2) = 3(x − 1) + 5 | “6” 6 [−: “x” 1 x → -1 (coefficient-1) “+ 2” 2 → -2 ]  =  [+×3: “x” 1 x → 3 (coefficient-1) “- 1” -1 → -3 ] “+ 5” 5 | pass |
+| T135 | equation | 1 < 2x + 1 < 5 | “1” 1  < <  “2x” 2 x “+ 1” 1  < <  “5” 5 | pass |

@@ -365,7 +365,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.8.0';
+  var VERSION = '0.9.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -2226,6 +2226,460 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     });
   }
 
+  // ------------------------------------------------- written terms (for the pictures)
+  // terms(input) splits a line into its terms as the student wrote them, without combining like terms:
+  // each term's number (an exact fraction {n, d}), letter and power, and the parentheses it sits in. The
+  // visual models (algebra tiles, term groups, number line) are all drawn from this one structure, so a
+  // picture can't show something other than what was written. It only reads lines: check() never uses it.
+  //
+  // input: the text of a line, or a line from check() (its normalized text is used).
+  // Positions (start, end) are indexes into the normalized text, which check() returns as line.normalized
+  // (normalize() turns − into -, x( into x*(, ½ into (1/2), 0x into 0*x).
+  //
+  // When the line can be read:
+  //   { ok: true, version: 1, kind: 'expr' | 'equation' | 'inequality', normalized, variables: ['x'], ops: ['='],
+  //     sides: [{ start, end, terms: [term], groups: [group], likes: [like] }] }
+  //   term:  { id: 't0.3', group: 'g0.1' | null, like: 'x^2' | 'x' | '1' | 'n' | 'x^3' ..., variable, power,
+  //            coef: {n, d}    the number as written inside its group, with its own sign,
+  //            value: {n, d}   coef times the group's factor (what the term is once the parentheses are opened),
+  //            text, start, end (with its own + or − in front), written: 'integer' | 'decimal' | 'fraction', notes }
+  //   group: { id: 'g0.1', parent: null, paren, sign: 1 | -1, multiplier: {n, d}, factor: {n, d} (sign × multiplier),
+  //            divided, start, end (with the sign in front), open, close (where its parentheses are, -1 when none), termIds }
+  //   like:  { like, variable, power, termIds, total: {n, d} }: one per kind of term, in first-appearance order
+  // When it can't: { ok: false, reason, at: { start, end }, normalized, error? }, where reason is one of
+  //   product-of-groups, letter-times-group, power-of-group, nested-groups, letter-in-denominator, divide-by-zero,
+  //   exponent, two-letters-in-term, function, number, several-parts, words, not-equal, unreadable:<parse error>,
+  //   empty, mismatch. It never throws (an unexpected error would come back as reason 'internal'; the tests make
+  //   sure that never happens).
+  //
+  // How a line is read (always the way the engine itself reads it):
+  //   - A term outside parentheses has group null. In 3 − 2x the 2x term has coef −2.
+  //   - −(x + 2), k(x + 2), (x + 2)/k and a plain (x + 2) are groups. −3(x − 2) and 5 − 3(x − 2) have sign −1,
+  //     multiplier 3, factor −3; (−3)(x − 2) has sign 1 and multiplier −3. 2(7) and 2(3x) are groups of one.
+  //   - Subtracting is always a flip: x − (−3), x − (3) and x − −3 are groups of one with sign −1 (x − −3 has no
+  //     parentheses: paren false). x + (−x) is a plain term with the note 'parentheses'.
+  //   - 1/2x is (1/2)x, as the engine reads it. A fraction in its own parentheses, (1/2), is one number, because
+  //     normalize writes ½ that way: −½ and x − ½ are plain terms. x·x and 2x·3 are stored by value (x², 6x) with a note.
+  //   - Notes: coefficient-1 and coefficient-minus-1 (x, −x: no number written), double-sign (+ −3), parentheses
+  //     ((−x)), letter-times-letter (x·x), number-times-number (2·3x), power-of-product ((2x)²), number-power (2²x),
+  //     power-one (x^1), power-zero (x^0).
+  //   - A group inside a group, two flips in a row (x − −(3)), a product of groups, x(…) and (…)² are refused.
+  // Every term, every group and every side is checked against the engine's own evaluation at 6 points. If any
+  // of them disagrees, the line is refused with reason 'mismatch', so a picture never disagrees with the symbols.
+
+  var WT_SAFE = 9007199254740991;
+  var WT_POINTS = [1.37, -2.11, 3.73, -0.59, 5.17, 0.83];
+  var WT_NOTES = ['coefficient-1', 'coefficient-minus-1', 'double-sign', 'parentheses', 'letter-times-letter',
+    'number-times-number', 'power-of-product', 'number-power', 'power-one', 'power-zero'];
+  var wtOverflow = false;   // set when a number gets too big to keep exact; the line is then refused ('number')
+
+  // exact fractions {n, d}, d > 0, in lowest terms
+  function wtQ(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    if (!Number.isInteger(n) || !Number.isInteger(d) || d === 0 || Math.abs(n) > WT_SAFE || d > WT_SAFE) { wtOverflow = true; return { n: 0, d: 1 }; }
+    var g = gcd(n, d) || 1;
+    return { n: (n / g) || 0, d: d / g };
+  }
+  function wtOne() { return { n: 1, d: 1 }; }
+  function wtCopy(a) { return { n: a.n, d: a.d }; }
+  function wtNeg(a) { return { n: -a.n || 0, d: a.d }; }
+  function wtMul(a, b) { return wtQ(a.n * b.n, a.d * b.d); }
+  function wtDiv(a, b) { return b.n === 0 ? null : wtQ(a.n * b.d, a.d * b.n); }
+  function wtAdd(a, b) { return wtQ(a.n * b.d + b.n * a.d, a.d * b.d); }
+  function wtPow(a, e) { var r = wtOne(); for (var i = 0; i < e; i++) r = wtMul(r, a); return r; }
+  function wtVal(a) { return a.n / a.d; }
+  // a number as written ("0.5", "12", ".25", "2.") as an exact fraction; null for 2e3 or more than 15 digits
+  function wtNumber(t) {
+    var m = /^(\d*)(?:\.(\d*))?$/.exec(t);
+    if (!m || !/\d/.test(t)) return null;
+    var frac = m[2] || '', digits = ((m[1] || '') + frac).replace(/^0+(?=\d)/, '');
+    if (digits.length > 15) return null;
+    return wtQ(parseInt(digits || '0', 10), Math.pow(10, frac.length));
+  }
+
+  function wtPrev(s, i) { i--; while (i >= 0 && s.charAt(i) === ' ') i--; return i; }
+  function wtNext(s, i) { while (i < s.length && s.charAt(i) === ' ') i++; return i; }
+  function wtIs(n, fn) { return !!n && n.isOperatorNode && n.fn === fn; }
+  function wtPush(list, x) { if (list.indexOf(x) < 0) list.push(x); }
+
+  // numbers and letters of a side in written order, paired with the math.js leaves (nodes carry no positions)
+  function wtTokens(s, start, end) {
+    var out = [], text = s.slice(start, end), re = /(\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?)|([a-z]+)|(\S)/g, m;
+    while ((m = re.exec(text))) if (!m[3]) out.push({ text: m[0], num: !!m[1], start: start + m.index, end: start + m.index + m[0].length });
+    return out;
+  }
+  function wtLeaves(n, out) {
+    var i;
+    if (n.isConstantNode || n.isSymbolNode) out.push(n);
+    else if (n.isParenthesisNode) wtLeaves(n.content, out);
+    else if (n.isOperatorNode) for (i = 0; i < n.args.length; i++) wtLeaves(n.args[i], out);
+    else if (n.isFunctionNode) { out.push(n.fn); for (i = 0; i < n.args.length; i++) wtLeaves(n.args[i], out); }
+    return out;
+  }
+  // span(node) -> { start, end, tok?, open?, close? } for every node of one side; st.bad is set when the text
+  // around a node is not what the node says (a check on the pairing)
+  function wtSpanner(s, node, start, end, st) {
+    var toks = wtTokens(s, start, end), leaves = wtLeaves(node, []), seen = [], spans = [];
+    if (toks.length !== leaves.length) return null;
+    for (var i = 0; i < leaves.length; i++) {
+      var lf = leaves[i], tk = toks[i];
+      if (lf.isSymbolNode ? (tk.num || lf.name !== tk.text) : (!tk.num || Number(tk.text) !== lf.value)) return null;
+    }
+    function span(n) {
+      var k = seen.indexOf(n);
+      if (k >= 0) return spans[k];
+      var r, li = leaves.indexOf(n);
+      if (li >= 0) r = { start: toks[li].start, end: toks[li].end, tok: toks[li].text };
+      else if (n.isParenthesisNode) {
+        var inner = span(n.content), o = wtPrev(s, inner.start), c = wtNext(s, inner.end);
+        if (s.charAt(o) !== '(' || s.charAt(c) !== ')') st.bad = true;
+        r = { start: o, end: c + 1, open: o, close: c };
+      } else if (n.isOperatorNode && n.args.length === 1) {
+        var a = span(n.args[0]), p = wtPrev(s, a.start);
+        if (s.charAt(p) !== (n.fn === 'unaryMinus' ? '-' : '+')) st.bad = true;
+        r = { start: p, end: a.end };
+      } else if (n.isOperatorNode) r = { start: span(n.args[0]).start, end: span(n.args[n.args.length - 1]).end };
+      else if (n.isFunctionNode) {
+        var close = wtNext(s, span(n.args[n.args.length - 1]).end);
+        if (s.charAt(close) !== ')') st.bad = true;
+        r = { start: span(n.fn).start, end: close + 1 };
+      } else { st.bad = true; r = { start: start, end: end }; }
+      seen.push(n); spans.push(r);
+      return r;
+    }
+    return span;
+  }
+
+  // One written term (a monomial): { q, power, variable, notes, nums, letters, decimal, fraction } or { error, node }.
+  // nums / letters count the numbers and letters multiplied together (2·3x has 2 numbers, x·x 2 letters).
+  // error 'group' means a sum turned up inside the term; the caller names the reason.
+  function wtMono(n, span) {
+    var r, i;
+    if (n.isParenthesisNode) {
+      r = wtMono(n.content, span);
+      if (!r.error) wtPush(r.notes, 'parentheses');
+      return r;
+    }
+    if (n.isConstantNode) {
+      var tok = span(n).tok, q = wtNumber(tok);
+      if (!q) return { error: 'number', node: n };
+      return { q: q, power: 0, variable: null, notes: [], nums: 1, letters: 0, decimal: tok.indexOf('.') >= 0, fraction: false };
+    }
+    if (n.isSymbolNode) {
+      if (!/^[a-z]$/.test(n.name)) return { error: 'number', node: n };   // pi
+      return { q: wtOne(), power: 1, variable: n.name, notes: [], nums: 0, letters: 1, decimal: false, fraction: false };
+    }
+    if (n.isFunctionNode) return { error: 'function', node: n };
+    if (!n.isOperatorNode) return { error: 'number', node: n };
+    if (n.fn === 'add' || n.fn === 'subtract') return { error: 'group', node: n };
+    if (n.fn === 'unaryMinus' || n.fn === 'unaryPlus') {
+      r = wtMono(n.args[0], span);
+      if (!r.error && n.fn === 'unaryMinus') r.q = wtNeg(r.q);
+      return r;
+    }
+    if (n.fn === 'pow') {
+      if (isSum(n.args[0])) return { error: 'power-of-group', node: n };
+      var e = strip(n.args[1]), ev = e.isConstantNode && Number.isInteger(e.value) ? e.value : null;
+      if (ev === null || ev < 0 || ev > 30) return { error: 'exponent', node: n };
+      var b = wtMono(n.args[0], span);
+      if (b.error) return b.error === 'group' ? { error: 'power-of-group', node: n } : b;
+      var base = strip(n.args[0]);
+      r = { q: wtPow(b.q, ev), power: b.power * ev, variable: b.power * ev ? b.variable : null, notes: b.notes.slice(),
+        nums: b.nums, letters: b.letters, decimal: b.decimal, fraction: b.fraction };
+      if (b.power === 0) wtPush(r.notes, 'number-power');                 // 2^2 x
+      else if (!base.isSymbolNode) wtPush(r.notes, 'power-of-product');   // (2x)^2, (-x)^2
+      if (b.power > 0 && ev === 1) wtPush(r.notes, 'power-one');
+      if (b.power > 0 && ev === 0) wtPush(r.notes, 'power-zero');
+      return r;
+    }
+    if (n.fn === 'multiply') {
+      r = { q: wtOne(), power: 0, variable: null, notes: [], nums: 0, letters: 0, decimal: false, fraction: false };
+      var parts = [];
+      for (i = 0; i < n.args.length; i++) {
+        var f = wtMono(n.args[i], span);
+        if (f.error === 'group') return { error: wtGroupReason(n), node: n };
+        if (f.error) return f;
+        parts.push(f);
+      }
+      for (i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (p.variable && r.variable && p.variable !== r.variable) return { error: 'two-letters-in-term', node: n };
+        if (p.variable) r.variable = p.variable;
+        r.q = wtMul(r.q, p.q); r.power += p.power; r.nums += p.nums; r.letters += p.letters;
+        r.decimal = r.decimal || p.decimal; r.fraction = r.fraction || p.fraction;
+        for (var k = 0; k < p.notes.length; k++) wtPush(r.notes, p.notes[k]);
+      }
+      return r;
+    }
+    if (n.fn === 'divide') {
+      if (hasLetter(n.args[1])) return { error: 'letter-in-denominator', node: n };
+      var top = wtMono(n.args[0], span), bot = top.error ? top : wtMono(n.args[1], span);
+      if (top.error || bot.error) { var bad = top.error ? top : bot; return bad.error === 'group' ? { error: 'nested-groups', node: n } : bad; }
+      var qq = wtDiv(top.q, bot.q);
+      if (!qq) return { error: 'divide-by-zero', node: n };
+      return { q: qq, power: top.power, variable: top.variable, notes: top.notes.concat(bot.notes.filter(function (x) { return top.notes.indexOf(x) < 0; })),
+        nums: top.nums, letters: top.letters, decimal: top.decimal || bot.decimal, fraction: true };
+    }
+    return { error: 'number', node: n };
+  }
+  // why a product with a sum inside it can't be read as one term
+  function wtGroupReason(n) {
+    var fs = wtFactors(n, false, []), sums = 0, letters = 0;
+    for (var i = 0; i < fs.length; i++) { if (wtGroupCore(fs[i].node)) sums++; else if (hasLetter(fs[i].node)) letters++; }
+    return sums > 1 ? 'product-of-groups' : (letters ? 'letter-times-group' : 'nested-groups');
+  }
+  // a product or quotient as its factors, without going into parentheses: 2(x+1)/3 -> 2, (x+1), 3 (den)
+  function wtFactors(n, den, out) {
+    if ((wtIs(n, 'multiply') || wtIs(n, 'divide')) && n.args.length === 2) {
+      wtFactors(n.args[0], den, out);
+      wtFactors(n.args[1], n.fn === 'divide' ? !den : den, out);
+    } else out.push({ node: n, den: den });
+    return out;
+  }
+  // (x + 1) or −(x + 1): a sum in parentheses, with at most one sign in front
+  function wtGroupCore(n) {
+    var signs = 0, neg = false;
+    while (wtIs(n, 'unaryMinus') || wtIs(n, 'unaryPlus')) { signs++; if (n.fn === 'unaryMinus') neg = !neg; n = n.args[0]; }
+    return n.isParenthesisNode && isSum(n) ? { paren: n, neg: neg, signs: signs } : null;
+  }
+  // (1/2): a fraction of two whole numbers in its own parentheses is one number, not a group (normalize writes
+  // ½ this way, so −½ and x − ½ are plain terms). ((1/2)) has parentheses of its own and can be a group.
+  function wtFractionParen(n) {
+    return !!n && n.isParenthesisNode && wtIs(n.content, 'divide') && strip(n.content.args[0]).isConstantNode && strip(n.content.args[1]).isConstantNode;
+  }
+  // the innermost of several parentheses around the same thing: ((x + 1)) -> (x + 1)
+  function wtInnerParen(p) { while (p.content.isParenthesisNode) p = p.content; return p; }
+  // how many minus signs a term starts with: −2x and −x² have 1, −−3 has 2 (not counting inside parentheses)
+  function wtLeadMinus(n) {
+    var c = 0;
+    for (;;) {
+      if (wtIs(n, 'unaryMinus')) { c++; n = n.args[0]; } else if (wtIs(n, 'unaryPlus')) n = n.args[0];
+      else if ((wtIs(n, 'multiply') || wtIs(n, 'divide') || wtIs(n, 'pow')) && n.args.length === 2) n = n.args[0];
+      else return c;
+    }
+  }
+  // a term inside parentheses that is itself a group: (…), 2(3x), 2(x + 1)
+  function wtGroupy(n) {
+    if (n.isParenthesisNode && isSum(n)) return true;
+    if (wtIs(n, 'unaryMinus') || wtIs(n, 'unaryPlus')) return wtGroupy(n.args[0]);
+    if (wtIs(n, 'multiply') || wtIs(n, 'divide')) {
+      return n.args.some(function (a) { return wtGroupy(a) || (a.isParenthesisNode && hasLetter(a)); });
+    }
+    return false;
+  }
+  // a number factor (no letter) as an exact fraction: { q } or { error, node }
+  function wtNumberOf(n, span) {
+    var m = wtMono(n, span);
+    if (m.error) return m.error === 'group' ? { error: 'nested-groups', node: n } : m;
+    return m.power ? { error: 'letter-times-group', node: n } : { q: m.q };
+  }
+
+  // the value of node (times sign) at the check points equals the sum of the terms' numbers times x^power
+  function wtAgrees(node, sign, list, useCoef, vars) {
+    var code;
+    try { code = node.compile(); } catch (e) { return false; }
+    for (var t = 0; t < WT_POINTS.length; t++) {
+      var scope = {}, i, want, got = 0;
+      for (i = 0; i < vars.length; i++) scope[vars[i]] = WT_POINTS[(t + 2 * i) % WT_POINTS.length] + 0.31 * i;
+      try { want = code.evaluate(scope); } catch (e2) { return false; }
+      if (typeof want !== 'number' || !isFinite(want)) return false;
+      for (i = 0; i < list.length; i++) {
+        var x = list[i], q = useCoef ? x.coef : x.value;
+        got += wtVal(q) * (x.power ? Math.pow(scope[x.variable], x.power) : 1);
+      }
+      if (!isFinite(got) || !near(sign * want, got, 1e-9)) return false;
+    }
+    return true;
+  }
+
+  // One side: its terms in written order, its groups and its kinds of terms. si: the side's number.
+  function wtSide(s, ex, start, end, si, vars) {
+    var st = { bad: false }, span = wtSpanner(s, ex.node, start, end, st);
+    var whole = { start: start, end: end };
+    if (!span) return { reason: 'mismatch', at: whole };
+    var terms = [], groups = [], checks = [], fail = null;
+    function stop(reason, n) { if (!fail) fail = { reason: reason, at: n ? { start: span(n).start, end: span(n).end } : whole }; }
+    function opBefore(i, floor) { var k = wtPrev(s, i); return k >= floor && (s.charAt(k) === '+' || s.charAt(k) === '-') ? k : -1; }
+    function addTerm(n, sign, opAt, g) {
+      var m = wtMono(n, span);
+      if (m.error) return stop(m.error === 'group' ? 'nested-groups' : m.error, m.node);
+      var sp = span(n), from = opAt >= 0 ? opAt : sp.start, coef = sign < 0 ? wtNeg(m.q) : wtCopy(m.q), notes = m.notes.slice();
+      if (m.letters > 1) wtPush(notes, 'letter-times-letter');
+      if (m.nums > 1) wtPush(notes, 'number-times-number');
+      if (m.variable && m.power && !m.nums && !m.fraction && notes.indexOf('power-of-product') < 0) wtPush(notes, coef.n < 0 ? 'coefficient-minus-1' : 'coefficient-1');
+      if (opAt >= 0 && s.charAt(opAt) === '+' && wtLeadMinus(n) > 0) wtPush(notes, 'double-sign');
+      notes.sort(function (a, b) { return WT_NOTES.indexOf(a) - WT_NOTES.indexOf(b); });
+      var variable = m.power ? m.variable : null;
+      var t = {
+        id: 't' + si + '.' + terms.length, group: g ? g.id : null,
+        like: variable ? (m.power === 1 ? variable : variable + '^' + m.power) : '1', variable: variable, power: m.power,
+        coef: coef, value: g ? wtMul(coef, g.factor) : wtCopy(coef),
+        text: s.slice(from, sp.end), start: from, end: sp.end,
+        written: m.fraction ? 'fraction' : (m.decimal ? 'decimal' : 'integer'), notes: notes
+      };
+      terms.push(t);
+      if (g) g.termIds.push(t.id);
+      checks.push({ node: n, sign: sign, list: [t], useCoef: true });
+    }
+    // a group: content is what is inside it, sign / mult its sign and number, n the whole group as written
+    // (with outerSign, the sign the walk had there), open / close its parentheses (-1 when none)
+    function addGroup(content, sign, mult, n, opAt, paren, divided, open, close, outerSign) {
+      var g = {
+        id: 'g' + si + '.' + groups.length, parent: null, paren: paren, sign: sign, multiplier: mult,
+        factor: sign < 0 ? wtNeg(mult) : wtCopy(mult), divided: divided,
+        start: opAt >= 0 ? opAt : span(n).start, end: span(n).end, open: open, close: close, termIds: []
+      };
+      groups.push(g);
+      var first = terms.length, floor = open >= 0 ? open + 1 : span(content).start;
+      (function inner(m, sg) {
+        if (fail) return;
+        if ((wtIs(m, 'add') || wtIs(m, 'subtract')) && m.args.length === 2) {
+          inner(m.args[0], sg); inner(m.args[1], m.fn === 'add' ? sg : -sg); return;
+        }
+        // a group inside the group, or a flip inside it (3 − −x, 3 − (−x), −(3)): not read in this version
+        var lead = wtLeadMinus(m);
+        var paren = m.isParenthesisNode && !wtFractionParen(m), minusParen = wtIs(m, 'unaryMinus') && m.args[0].isParenthesisNode && !wtFractionParen(m.args[0]);
+        if (wtGroupy(m) || lead > 1 || (sg < 0 && (lead > 0 || paren)) || minusParen) return stop('nested-groups', m);
+        addTerm(m, sg, opBefore(span(m).start, floor), g);
+      })(content, 1);
+      checks.push({ node: n, sign: outerSign, list: terms.slice(first), useCoef: false });
+    }
+    // k(…), (…)/k, −(…)·k, and 2(7), 2(3x): fs are the factors of n, fs[gi] the one in parentheses
+    function groupTimes(n, fs, gi, sign, opAt) {
+      var gf = fs[gi], core = wtGroupCore(gf.node) || { paren: gf.node, neg: false, signs: 0 };
+      if (gf.den) return stop(hasLetter(gf.node) ? 'letter-in-denominator' : 'nested-groups', n);
+      if (core.signs > 1 || (core.neg && sign < 0)) return stop('nested-groups', n);
+      var gsign = core.neg ? -sign : sign, mult = wtOne(), divided = false;
+      for (var i = 0; i < fs.length; i++) {
+        if (i === gi) continue;
+        var f = fs[i].node;
+        if (hasLetter(f)) return stop(fs[i].den ? 'letter-in-denominator' : 'letter-times-group', n);
+        // −3(x − 2): a minus on the first number is the group's sign, so it reads the same as 5 − 3(x − 2)
+        if (i === 0 && sign > 0 && !core.neg && wtIs(f, 'unaryMinus')) { gsign = -1; f = f.args[0]; }
+        var k = wtNumberOf(f, span);
+        if (k.error) return stop(k.error, k.node);
+        if (fs[i].den) {
+          divided = true;
+          k.q = wtDiv(wtOne(), k.q);
+          if (!k.q) return stop('divide-by-zero', n);
+        }
+        mult = wtMul(mult, k.q);
+      }
+      var p = wtInnerParen(core.paren), ps = span(p);
+      addGroup(p.content, gsign, mult, n, opAt, true, divided, ps.open, ps.close, sign);
+    }
+    (function walk(n, sign, opAt) {
+      if (fail) return;
+      var p, ps;
+      if ((wtIs(n, 'add') || wtIs(n, 'subtract')) && n.args.length === 2) {
+        walk(n.args[0], sign, opAt);
+        walk(n.args[1], n.fn === 'add' ? sign : -sign, opBefore(span(n.args[1]).start, start));
+        return;
+      }
+      if (wtIs(n, 'unaryPlus')) { walk(n.args[0], sign, opAt >= 0 ? opAt : span(n).start); return; }
+      // −(x − 3), −(−x), −(3): a minus right before parentheses
+      if (wtIs(n, 'unaryMinus') && n.args[0].isParenthesisNode && !wtFractionParen(n.args[0])) {
+        if (sign < 0) return stop('nested-groups', n);   // x − −(3): two flips
+        p = wtInnerParen(n.args[0]); ps = span(p);
+        return addGroup(p.content, -1, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+      }
+      // (x + 2) on its own, or after + or −
+      if (n.isParenthesisNode && isSum(n)) {
+        p = wtInnerParen(n); ps = span(p);
+        return addGroup(p.content, sign, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+      }
+      // x − (−3), x − (3x): one term in parentheses after a minus is a flip
+      if (n.isParenthesisNode && sign < 0 && !wtFractionParen(n)) {
+        p = wtInnerParen(n); ps = span(p);
+        return addGroup(p.content, -1, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+      }
+      if ((wtIs(n, 'multiply') || wtIs(n, 'divide')) && n.args.length === 2) {
+        var fs = wtFactors(n, false, []), gi = -1, ng = 0, i;
+        for (i = 0; i < fs.length; i++) if (wtGroupCore(fs[i].node)) { ng++; gi = i; }
+        if (ng > 1) {
+          for (i = 0; i < fs.length; i++) if (fs[i].den && hasLetter(fs[i].node)) return stop('letter-in-denominator', n);
+          return stop('product-of-groups', n);
+        }
+        if (ng === 1) return groupTimes(n, fs, gi, sign, opAt);
+        // a number times one term in parentheses, 2(7), 2(3x), (−3)(7): a group of one (k copies)
+        var a = n.args[0], b = n.args[1];
+        if (n.fn === 'multiply' && b.isParenthesisNode && !wtFractionParen(b) && !hasLetter(a)) return groupTimes(n, [{ node: a, den: false }, { node: b, den: false }], 1, sign, opAt);
+        if (a.isParenthesisNode && !wtFractionParen(a) && !hasLetter(b)) return groupTimes(n, [{ node: a, den: false }, { node: b, den: n.fn === 'divide' }], 0, sign, opAt);
+      }
+      var lead = wtLeadMinus(n);
+      if (lead > 1) return stop('nested-groups', n);   // −−x
+      // x − −3, x − −2x: a minus before a term with its own minus is a flip (a group of one, no parentheses)
+      if (sign < 0 && lead > 0) return addGroup(n, -1, wtOne(), n, opAt, false, false, -1, -1, sign);
+      addTerm(n, sign, opAt, null);
+    })(ex.node, 1, -1);
+    if (fail) return fail;
+    if (wtOverflow) return { reason: 'number', at: whole };
+    if (st.bad) return { reason: 'mismatch', at: whole };
+    checks.push({ node: ex.node, sign: 1, list: terms, useCoef: false });
+    for (var c = 0; c < checks.length; c++) {
+      if (!wtAgrees(checks[c].node, checks[c].sign, checks[c].list, checks[c].useCoef, vars)) return { reason: 'mismatch', at: whole };
+    }
+    var likes = [], keys = [];
+    terms.forEach(function (t) {
+      var k = keys.indexOf(t.like);
+      if (k < 0) { keys.push(t.like); likes.push({ like: t.like, variable: t.variable, power: t.power, termIds: [], total: { n: 0, d: 1 } }); k = likes.length - 1; }
+      likes[k].termIds.push(t.id);
+      likes[k].total = wtAdd(likes[k].total, t.value);
+    });
+    return { side: { start: start, end: end, terms: terms, groups: groups, likes: likes } };
+  }
+
+  function wtRead(s, L) {
+    var whole = { start: 0, end: s.length };
+    function no(reason, at, error) {
+      var r = { ok: false, reason: reason, at: at || whole, normalized: s };
+      if (error) r.error = error;
+      return r;
+    }
+    if (L.kind === 'empty' || !s) return no('empty');
+    if (L.kind === 'error') return no('unreadable:' + L.error, null, L.error);
+    if (L.kind === 'statement') {
+      if (L.special) return no('words');
+      if (L.parts.length !== 1) return no('several-parts');
+      if (L.parts[0].ops.indexOf('!=') >= 0) return no('not-equal');
+    }
+    var exs = L.kind === 'expr' ? [L] : L.parts[0].sides, ops = L.kind === 'expr' ? [] : L.parts[0].ops.slice();
+    // where each side sits in the line (the same split parseChain makes)
+    var bits = s.split(COMP_SPLIT), pos = 0, offs = [];
+    for (var i = 0; i < bits.length; i++) {
+      if (i % 2 === 0) {
+        var lead = bits[i].length - bits[i].replace(/^\s+/, '').length;
+        offs.push({ start: pos + lead, end: pos + lead + bits[i].trim().length });
+      }
+      pos += bits[i].length;
+    }
+    if (offs.length !== exs.length) return no('mismatch');
+    wtOverflow = false;
+    var sides = [], letters = {};
+    for (var k = 0; k < exs.length; k++) {
+      var r = wtSide(s, exs[k], offs[k].start, offs[k].end, k, L.vars || exs[k].vars || []);
+      if (!r.side) return no(r.reason, r.at);
+      sides.push(r.side);
+      r.side.terms.forEach(function (t) { if (t.variable) letters[t.variable] = true; });
+    }
+    return {
+      ok: true, version: 1,
+      kind: L.kind === 'expr' ? 'expr' : (ops.every(function (o) { return o === '='; }) ? 'equation' : 'inequality'),
+      normalized: s, variables: Object.keys(letters).sort(), ops: ops, sides: sides
+    };
+  }
+
+  function writtenTerms(input) {
+    var s = '';
+    try {
+      if (input && typeof input === 'object') s = typeof input.normalized === 'string' ? input.normalized : normalize(input.raw);
+      else s = normalize(input);
+      return wtRead(s, s ? parseNormalized(s) : { kind: 'empty' });
+    } catch (e) {
+      return { ok: false, reason: 'internal', at: { start: 0, end: s.length }, normalized: s, error: String(e && e.message || e) };
+    }
+  }
+
   // ------------------------------------------------- common-mistake detectors
   // Apply a known buggy rule to the previous line. If the result matches the
   // student's line, we know exactly which mistake was made.
@@ -3488,6 +3942,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     version: VERSION,
     normalize: normalize,
     parseLine: parseLine,
+    terms: writtenTerms,
     analyzeProblem: analyzeProblem,
     check: check,
     describeSet: describeSet,
