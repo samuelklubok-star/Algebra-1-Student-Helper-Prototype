@@ -38,7 +38,8 @@
 
     // Coefficient number line: one line per kind of term, a signed jump for each term in written order.
     numberLine: {
-      wholeOnly: true,     // V1 draws whole numbers only (0.5x gets no number line)
+      wholeOnly: true,     // V1 draws whole numbers only (0.5x gets no number line); false draws fractions and
+                           // decimals too, at their exact place, labelled the way they were written
       pad: 1,              // the range reaches 1 past 0 and past every landing on each side
       maxRange: 100,       // widest range drawn (lowest to highest tick); wider is refused ('too-far')
       steps: [             // tick step: the first one whose range fits
@@ -46,7 +47,15 @@
         { upTo: 40, step: 2 },
         { upTo: 100, step: 5 }
       ],
-      maxLabels: 12        // most tick labels; with more ticks, every 2nd, 5th or 10th tick is labelled
+      // most tick labels (0 and the end always get one): with more ticks, every 2nd, 5th, 10th, 20th, 50th, ...
+      // tick is labelled, the first of those that keeps to this number and leaves room between the labels
+      maxLabels: 12
+    },
+
+    // Term groups: one bin per kind of term. V1 keeps one order only, the order each kind first appears in the
+    // line (the engine's likes), so this is a note, not a switch yet.
+    termGroups: {
+      binOrder: 'first-appearance'
     }
   };
 }));

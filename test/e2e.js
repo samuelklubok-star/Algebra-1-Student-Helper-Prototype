@@ -183,6 +183,7 @@ function devFigures() {
       pic: f.dataset.pic, state: f.dataset.state, like: f.dataset.like || null, width: Number(f.dataset.width), ok: f.dataset.ok === '1', reason: f.dataset.reason || null,
       svgs: f.querySelectorAll('svg').length, role: svg && svg.getAttribute('role'), label: svg && svg.getAttribute('aria-label'),
       desc: (f.querySelector('.pd-desc span[lang]') || {}).textContent || '', why: (f.querySelector('.pd-why') || {}).textContent || '',
+      descHidden: !svg || (f.querySelector('.pd-desc') || { getAttribute: () => null }).getAttribute('aria-hidden') === 'true',
       counts, neg: neg.length, pos: pos.length,
       negMarked: neg.every((g) => g.querySelector('.tile__minus') && g.querySelectorAll('.tile__hatch').length > 0),
       posClean: pos.every((g) => !g.querySelector('.tile__minus') && !g.querySelector('.tile__hatch'))
@@ -203,6 +204,75 @@ function devTileColors() {
       back: minus ? getComputedStyle(minus.previousElementSibling).fill : null
     };
   });
+}
+// Geometry of every picture on the dev page, with the real fonts: text inside its picture and its chip, no text over
+// other text; on number lines the tick labels are painted last (on their patches), no jump runs through a jump
+// label, no arrowhead hides under a label or the end ring, and the start dot is painted over the end ring.
+function devGeometry() {
+  const out = [];
+  const inter = (a, b, pad) => a.x < b.x + b.width - pad && b.x < a.x + a.width - pad && a.y < b.y + b.height - pad && b.y < a.y + a.height - pad;
+  const inBox = (p, b) => p.x > b.x + 0.5 && p.x < b.x + b.width - 0.5 && p.y > b.y + 1 && p.y < b.y + b.height - 1;
+  document.querySelectorAll('#pd-out figure[data-pic] svg').forEach((svg) => {
+    const fig = svg.closest('figure'), where = fig.closest('article').dataset.expr + ' ' + fig.dataset.pic + ' ' + fig.dataset.state + (fig.dataset.like ? ' ' + fig.dataset.like : '');
+    const vb = svg.viewBox.baseVal, texts = Array.from(svg.querySelectorAll('text')).map((t) => ({ t, b: t.getBBox() }));
+    texts.forEach(({ t, b }) => {
+      if (b.x < -0.5 || b.y < -0.5 || b.x + b.width > vb.width + 0.5 || b.y + b.height > vb.height + 0.5) out.push(where + ': text "' + t.textContent + '" outside the picture');
+      const g = t.parentNode;
+      if (g.classList.contains('pic-chip') && !g.classList.contains('pic-chip--plain')) {
+        const r = g.querySelector('.pic-chip__box').getBBox();
+        if (b.x < r.x - 0.5 || b.x + b.width > r.x + r.width + 0.5 || b.y < r.y - 0.5 || b.y + b.height > r.y + r.height + 0.5) out.push(where + ': chip text "' + t.textContent + '" past its box');
+      }
+    });
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+      if (inter(texts[i].b, texts[j].b, 1)) out.push(where + ': "' + texts[i].t.textContent + '" and "' + texts[j].t.textContent + '" overlap');
+    }
+    if (fig.dataset.pic !== 'numberLine') return;
+    const labels = svg.querySelector('.pic-nl__labels');
+    if (!labels || svg.lastElementChild !== labels) out.push(where + ': tick labels not painted last');
+    const jumpLabels = Array.from(svg.querySelectorAll('.pic-nl__jump-label')).map((t) => ({ t: t.textContent, b: t.getBBox() }));
+    const tickLabels = Array.from(svg.querySelectorAll('.pic-nl__tick-label')).map((t) => ({ t: t.textContent, b: t.getBBox() }));
+    svg.querySelectorAll('path.pic-nl__jump').forEach((p) => {
+      const len = p.getTotalLength(), own = p.parentNode.querySelector('.pic-nl__jump-label').textContent, hit = {};
+      for (let s = 0; s <= len; s += 0.5) { const pt = p.getPointAtLength(s); jumpLabels.forEach((l) => { if (inBox(pt, l.b)) hit[l.t] = 1; }); }
+      if (Object.keys(hit).length) out.push(where + ': jump ' + own + ' runs through the label ' + Object.keys(hit).join(', '));
+    });
+    const end = svg.querySelector('.pic-nl__end'), start = svg.querySelector('.pic-nl__start');
+    svg.querySelectorAll('.pic-nl__arrow').forEach((a) => {
+      const pts = a.getAttribute('points').split(' ').map((q) => { const v = q.split(',').map(Number); return { x: v[0], y: v[1] }; });
+      const own = a.parentNode.querySelector('.pic-nl__jump-label').textContent;
+      jumpLabels.concat(tickLabels).forEach((l) => { if (pts.some((pt) => inBox(pt, l.b))) out.push(where + ': the arrowhead of ' + own + ' is under the label ' + l.t); });
+      if (end && (a.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING)) out.push(where + ': the end ring is painted over the arrowhead of ' + own);
+    });
+    if (end && start && (end.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_PRECEDING)) out.push(where + ': the end ring is painted over the start dot');
+  });
+  return out;
+}
+// The frames around parentheses on the dev page: frame, minus tab and "1 of 3" badge colors, and the page behind.
+function devFrameColors() {
+  const bgOf = (el) => {
+    for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c; }
+    return 'rgb(255, 255, 255)';
+  };
+  return Array.from(document.querySelectorAll('#pd-out figure[data-pic="tiles"][data-state="written"] svg g.pic-bracket')).map((g) => {
+    const cs = (sel, prop) => { const e = g.querySelector(sel); return e ? getComputedStyle(e)[prop] : null; };
+    return { bg: bgOf(g.closest('figure')), frame: cs('.pic-bracket__frame', 'stroke'), tab: cs('.pic-bracket__tab', 'fill'), tabEdge: cs('.pic-bracket__tab', 'stroke'),
+      minus: cs('.pic-bracket__minus', 'fill'), badge: cs('.pic-bracket__badge', 'fill'), badgeEdge: cs('.pic-bracket__badge', 'stroke'), badgeText: cs('.pic-bracket__badge-text', 'fill'),
+      minusW: Number((g.querySelector('.pic-bracket__minus') || { getAttribute: () => 0 }).getAttribute('width')),
+      tileMinusW: Math.max(...Array.from(g.ownerSVGElement.querySelectorAll('.tile__minus')).map((m) => Number(m.getAttribute('width')))) };
+  });
+}
+// frame parts below 3:1 (badge text below 4.5:1), or a group minus sign no bigger than a tile's
+function lowFrames(list) {
+  const low = [];
+  list.forEach((c, i) => {
+    if (!(contrast(c.frame, c.bg) >= 3)) low.push(i + ' frame ' + contrast(c.frame, c.bg).toFixed(2));
+    if (!(contrast(c.tabEdge, c.bg) >= 3)) low.push(i + ' tab edge ' + contrast(c.tabEdge, c.bg).toFixed(2));
+    if (!(contrast(c.minus, c.tab) >= 3)) low.push(i + ' minus ' + contrast(c.minus, c.tab).toFixed(2));
+    if (!(contrast(c.badgeEdge, c.bg) >= 3)) low.push(i + ' badge edge ' + contrast(c.badgeEdge, c.bg).toFixed(2));
+    if (!(contrast(c.badgeText, c.badge) >= 4.5)) low.push(i + ' badge text ' + contrast(c.badgeText, c.badge).toFixed(2));
+    if (!(c.minusW > c.tileMinusW)) low.push(i + ' minus ' + c.minusW + ' px, a tile minus ' + c.tileMinusW + ' px');
+  });
+  return low;
 }
 // WCAG contrast ratio of two computed colors ("rgb(r, g, b)"); NaN when either is missing, so a check of >= 3 fails
 function contrast(a, b) {
@@ -896,6 +966,8 @@ let browser;
     const STR = require('../src/strings.js');
     const sayEn = (txt) => PICS.words(txt, (k, p) => ENG.fillMessage(STR.en[k], p));
     const RICH = '5x² − 3x + 2 − (2x² + x − 7)';   // every kind of tile, positive and negative, and parentheses
+    const COPIES = '5x − 3(x − 2)';                // a group taken away, in 3 copies: minus tabs and "1 of 3" badges
+    const DEV_COUNT = 78;                          // the named matrix (test/pictures.js checks the dev page has the same list)
     const devErrors = [];
     // shapes with a term, counted by term and sign, the way draw() marks them (data-term, data-sign)
     const nodeCounts = (sc) => {
@@ -938,12 +1010,13 @@ let browser;
       const { page, ctx, errors } = await devPage(browser, {});
       await page.keyboard.press('Tab');
       ok('dev page: Tab reaches the expression box first', await page.evaluate(() => document.activeElement && document.activeElement.id === 'pd-input'));
-      const items = DEV.matrix.flatMap((g) => g.items), missing = [], counts = [], aria = [], refusals = [], marks = [];
+      const items = DEV.matrix.flatMap((g) => g.items), missing = [], counts = [], aria = [], refusals = [], marks = [], geometry = [];
       let pictures = 0, negTiles = 0, posTiles = 0, refusedLines = 0;
       for (const expr of items) {
         await devDraw(page, expr);
         const art = await page.$eval('#pd-out article', (a) => ({ ok: a.dataset.ok === '1', reason: a.dataset.reason || null, refused: (a.querySelector('.pd-refused') || {}).textContent || '' }));
         const figs = await page.evaluate(devFigures), T = ENG.terms(expr);
+        geometry.push(...(await page.evaluate(devGeometry)));
         if (!T.ok) {
           refusedLines++;
           if (art.ok || art.reason !== T.reason || figs.length || !art.refused.includes(T.reason) || !art.refused.includes(sayEn(PICS.symbols(T, {}).text))) refusals.push(expr + ': ' + JSON.stringify(art));
@@ -962,15 +1035,17 @@ let browser;
             continue;
           }
           if (sorted(f.counts) !== sorted(nodeCounts(sc))) counts.push(where + ': page ' + sorted(f.counts) + ', Node ' + sorted(nodeCounts(sc)));
-          if (f.svgs !== 1 || f.role !== 'img' || !f.label || !f.label.trim() || f.label !== sayEn(sc.text) || f.desc !== f.label) aria.push(where + ': ' + JSON.stringify([f.role, f.label, f.desc]));
+          if (f.svgs !== 1 || f.role !== 'img' || !f.label || !f.label.trim() || f.label !== sayEn(sc.text) || f.desc !== f.label || !f.descHidden) aria.push(where + ': ' + JSON.stringify([f.role, f.label, f.desc, f.descHidden]));
           if (!f.negMarked || !f.posClean) marks.push(where);
           negTiles += f.neg; posTiles += f.pos;
         }
       }
       ok('dev page: each of the ' + items.length + ' test expressions, typed into the box, shows its symbols, tiles as written and opened, term groups and number lines',
-        items.length === 64 && !missing.length && pictures > 300, missing.slice(0, 4).join(' | ') + ' (' + pictures + ' pictures)');
+        items.length === DEV_COUNT && !missing.length && pictures > 300, missing.slice(0, 4).join(' | ') + ' (' + pictures + ' pictures)');
       ok('dev page: the shapes counted by data-term and data-sign match the Node scenes, picture by picture', !counts.length, counts.slice(0, 4).join(' | '));
-      ok('dev page: every picture is an <svg role="img"> whose aria-label is the text description shown under it', !aria.length, aria.slice(0, 4).join(' | '));
+      ok('dev page: every picture is an <svg role="img"> whose aria-label is the text description shown under it (that copy is aria-hidden, so it isn\'t heard twice)', !aria.length, aria.slice(0, 4).join(' | '));
+      ok('dev page: no text runs past its picture or chip or over other text, nothing is drawn over a number-line label, every arrowhead shows (all ' + DEV_COUNT + ' expressions)',
+        !geometry.length, geometry.length + ': ' + geometry.slice(0, 4).join(' | '));
       ok('dev page: a picture or line that isn\'t drawn says why in words, with the same reason code as in Node', !refusals.length && refusedLines === 8, refusals.slice(0, 4).join(' | ') + ' (' + refusedLines + ' refused lines)');
       ok('dev page: negative tiles have a minus sign and stripes, positive tiles neither', !marks.length && negTiles > 50 && posTiles > 50, marks.slice(0, 4).join(' | ') + ' (' + negTiles + ' negative, ' + posTiles + ' positive)');
 
@@ -987,12 +1062,19 @@ let browser;
       ok('dev page, light: tile edges, minus signs and stripes clear 3:1 against what is behind them (every kind, both signs)',
         kindsSeen(light) === 6 && !lowContrast(light).length, kindsSeen(light) + ' kinds; ' + lowContrast(light).slice(0, 6).join(', '));
       ok('dev page, light: a negative tile has the same color as a positive one of its kind', ['x2', 'x', '1'].every((k) => new Set(light.filter((c) => c.kind === k).map((c) => c.face)).size === 1));
+      await devDraw(page, COPIES);
+      const lightFrames = await page.evaluate(devFrameColors);
+      ok('dev page, light: frames, the group minus sign and the "1 of 3" badges clear 3:1 (badge text 4.5:1)', lightFrames.length === 3 && !lowFrames(lightFrames).length, lowFrames(lightFrames).join(', '));
+      await devDraw(page, RICH);
       await page.screenshot({ path: path.join(SHOTS, 'pictures-dev-light.png'), fullPage: true });
       await page.check('input[name="pd-theme"][value="dark"]');
       const switched = await page.evaluate(devTileColors);
       ok('dev page: the theme switch turns on dark mode, and tile edges, minus signs and stripes still clear 3:1',
         (await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark' && kindsSeen(switched) === 6 && contrast(switched[0].bg, 'rgb(0, 0, 0)') < 2 &&
         !lowContrast(switched).length, (switched[0] || {}).bg + ' ' + lowContrast(switched).slice(0, 6).join(', '));
+      await devDraw(page, COPIES);
+      const switchedFrames = await page.evaluate(devFrameColors);
+      ok('dev page, dark switch: frames, the group minus sign and the "1 of 3" badges still clear 3:1 (badge text 4.5:1)', switchedFrames.length === 3 && !lowFrames(switchedFrames).length, lowFrames(switchedFrames).join(', '));
       devErrors.push(...errors.map((e) => 'light: ' + e));
       await ctx.close();
     }
@@ -1005,6 +1087,9 @@ let browser;
       ok('dev page, dark: tile edges, minus signs and stripes clear 3:1 against what is behind them (every kind, both signs)',
         kindsSeen(dark) === 6 && !lowContrast(dark).length && contrast((dark[0] || {}).bg, 'rgb(0, 0, 0)') < 2, lowContrast(dark).slice(0, 6).join(', ') + ' bg ' + (dark[0] || {}).bg);
       await page.screenshot({ path: path.join(SHOTS, 'pictures-dev-dark.png'), fullPage: true });
+      await devDraw(page, COPIES);
+      const darkFrames = await page.evaluate(devFrameColors);
+      ok('dev page, dark: frames, the group minus sign and the "1 of 3" badges clear 3:1 (badge text 4.5:1)', darkFrames.length === 3 && !lowFrames(darkFrames).length, lowFrames(darkFrames).join(', '));
       devErrors.push(...errors.map((e) => 'dark: ' + e));
       await ctx.close();
     }
@@ -1027,6 +1112,19 @@ let browser;
       });
       ok('dev page, forced colors: tile faces take the system background and edges, stripes and minus signs the system text color, so they still differ',
         sys.active && contrast(sys.canvas, sys.text) >= 3 && kindsSeen(forced) === 6 && !off.length, JSON.stringify(sys) + ' ' + off.slice(0, 4).join(', '));
+      // frames, minus tabs, badges and number-line labels on their patches take system colors too
+      await devDraw(page, COPIES);
+      const ff = await page.evaluate(devFrameColors), offF = [];
+      ff.forEach((c) => {
+        if (c.frame !== sys.text || c.tab !== sys.canvas || c.minus !== sys.text || c.badge !== sys.canvas || c.badgeText !== sys.text) offF.push(JSON.stringify(c));
+      });
+      const nl = await page.evaluate(() => Array.from(document.querySelectorAll('#pd-out .pic-nl__labels')).map((g) => {
+        const back = g.querySelector('.pic-nl__tick-back'), label = g.querySelector('.pic-nl__tick-label');
+        return { back: back && getComputedStyle(back).fill, label: label && getComputedStyle(label).fill };
+      }));
+      nl.forEach((c) => { if (c.back !== sys.canvas || c.label !== sys.text) offF.push('number line labels ' + JSON.stringify(c)); });
+      ok('dev page, forced colors: frames, the group minus sign, the "1 of 3" badges and the number-line labels on their patches take system colors',
+        ff.length === 3 && nl.length > 0 && !offF.length, offF.slice(0, 4).join(', '));
       await page.screenshot({ path: path.join(SHOTS, 'pictures-dev-forced.png'), fullPage: true });
       devErrors.push(...errors.map((e) => 'forced: ' + e));
       await ctx.close();
@@ -1046,14 +1144,17 @@ let browser;
       const { page, ctx, errors } = await devPage(browser, { viewport: { width: 390, height: 844 }, scale: 2 });
       await page.screenshot({ path: path.join(SHOTS, 'pictures-dev-phone.png'), fullPage: true });
       await page.click('#pd-all');
-      await page.waitForFunction(() => document.querySelectorAll('#pd-out article[data-done="1"]').length === 64);
+      await page.waitForFunction((n) => document.querySelectorAll('#pd-out article[data-done="1"]').length === n, DEV_COUNT);
       const r = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
         wide: Array.from(document.querySelectorAll('#pd-out svg')).filter((s) => s.getBoundingClientRect().right > window.innerWidth + 0.5).length,
         unit: Math.min.apply(null, Array.from(document.querySelectorAll('#pd-out .tile--1 .tile__face')).map((e) => e.getBoundingClientRect().width)),
         figWidth: Math.max.apply(null, Array.from(document.querySelectorAll('#pd-out figure')).map((f) => Number(f.dataset.width)))
       }));
-      ok('dev page, phone: no horizontal scroll with all 64 expressions, every picture inside the screen', !r.overflow && r.wide === 0, JSON.stringify(r));
+      ok('dev page, phone: no horizontal scroll with all ' + DEV_COUNT + ' expressions, every picture inside the screen', !r.overflow && r.wide === 0, JSON.stringify(r));
+      const geoPhone = await page.evaluate(devGeometry);
+      ok('dev page, phone: with all ' + DEV_COUNT + ' expressions, no text runs past its picture or chip or over other text, nothing is drawn over a number-line label, every arrowhead shows',
+        !geoPhone.length, geoPhone.length + ': ' + geoPhone.slice(0, 4).join(' | '));
       ok('dev page, phone: unit tiles stay at the configured size (not scaled down)', r.unit >= PCFG.tiles.unit - 0.01 && r.figWidth <= 330, JSON.stringify(r));
       devErrors.push(...errors.map((e) => 'phone: ' + e));
       await ctx.close();
@@ -1079,6 +1180,18 @@ let browser;
       await page.waitForFunction(() => /^Algebra tiles/.test((document.querySelector('figure[data-pic="tiles"] svg') || { getAttribute: () => '' }).getAttribute('aria-label') || '')).catch(() => {});
       const en = await page.evaluate(labels);
       ok('dev page: the labels switch back to English from the keyboard', en.tiles.startsWith('Algebra tiles') && en.bins.includes('x terms') && en.lang === 'en' && en.radio === 'en', JSON.stringify(en));
+      // x − −3 has no parentheses: the words ask to work out the two signs, in Spanish too, and the caption says so
+      await page.focus('input[name="pd-lang"][value="es"]');
+      await page.keyboard.press('Space');
+      await page.waitForFunction(() => /^Fichas/.test((document.querySelector('figure[data-pic="tiles"] svg') || { getAttribute: () => '' }).getAttribute('aria-label') || ''));
+      await devDraw(page, 'x − −3');
+      const flip = await page.evaluate(() => {
+        const f = document.querySelector('figure[data-pic="numberLine"][data-state="written"][data-like="1"]');
+        return { why: f ? f.querySelector('.pd-why').textContent : '', cap: (document.querySelector('figure[data-pic="tiles"][data-state="opened"] figcaption') || {}).textContent || '',
+          words: Array.from(document.querySelectorAll('#pd-out svg')).map((s) => s.getAttribute('aria-label')).concat(Array.from(document.querySelectorAll('#pd-out .pd-why span[lang]')).map((s) => s.textContent)).join(' ') };
+      });
+      ok('dev page, ?lang=es: "x − −3" asks to work out the two signs, never to open parentheses',
+        flip.why.includes('Primero resuelve los dos signos.') && flip.why.includes('closed-flip') && !/paréntesis/.test(flip.words) && flip.cap === 'Signs worked out', JSON.stringify(flip));
       devErrors.push(...errors.map((e) => 'es: ' + e));
       await ctx.close();
     }

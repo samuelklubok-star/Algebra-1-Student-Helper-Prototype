@@ -25,22 +25,26 @@
     { id: 'plain', label: 'Plain terms', items: ['3x + 2', 'x', '−x', '7', '−4', '5 − 8'] },
     { id: 'written forms', label: 'Coefficient 1 and written forms', items: ['1x + 2', 'x + x + x', '−x + 4 − 2x', '2.0x'] },
     { id: 'x squared', label: 'x squared', items: ['x²', '−x²', 'x^2 + 3x − x^2', '−2x² + x − 1', '3x² + 2x + x²'] },
-    { id: 'repeated', label: 'Repeated terms', items: ['3x + 2x − 5', '2x − 5x', '3x + 4 + 2x', '−4x + 7 − 2x − 3', '12x'] },
-    { id: 'zeros', label: 'Zeros', items: ['x − x', 'x + (−x)', '3 − 3 + x', '0x + 3', '0'] },
-    { id: 'double signs', label: 'Double signs', items: ['x − −3', 'x − (−3)', 'x + −3', '−(−3x)'] },
+    { id: 'repeated', label: 'Repeated terms', items: ['3x + 2x − 5', '2x − 5x', '3x + 4 + 2x', '−4x + 7 − 2x − 3', '12x', '10 − 9', '12x − 11x'] },
+    { id: 'zeros', label: 'Zeros', items: ['x − x', 'x + (−x)', '3 − 3 + x', '0x + 3', '0', '0(x + 1) + x'] },
+    { id: 'zero pairs', label: 'Zero pairs and alternating terms', items: ['3 − 3 + 3', 'x − x + x', '1 − 1 + 1 − 1 + 1 − 1', 'x − 2x + 3x − 4x + 5x', '10 + 1 − 1 + 1'] },
+    { id: 'double signs', label: 'Double signs', items: ['x − −3', 'x − (−3)', 'x + −3', '−(−3x)', 'x − −3/4x', '5 + −1/2x', 'x − −1/2x + 1'] },
     { id: 'groups', label: 'Parentheses', items: ['(7x + 6) − (x + 2)', '3x − (2x − 5)', '−(x − 3) + 2x', '−(x + 2) + 4', '2(x + 3)',
       '5x − 3(x − 2)', '−3(x − 2)', '(−3)(x − 2)', '3(x − 4) + 2x', '5x² − 3x + 2 − (2x² + x − 7)'] },
     { id: 'other letter', label: 'Another letter', items: ['3n + 2 − n'] },
     { id: 'products', label: 'Products written as one term', items: ['x·x + x', '2x·3'] },
     { id: 'no tiles', label: 'No tiles, other pictures drawn', items: ['13x + 1', '6(2x + 3)', '6(x + 1)', '9x² − 25', '8x + 9x + 7 + 8',
-      '0.5x + 1.5x', 'x/2 + 3', '(4x + 6)/2', 'x³ + 2x', '2x + 3y + x', '60x − 3', '200 + x'] },
+      '0.5x + 1.5x', 'x/2 + 3', '(4x + 6)/2', 'x³ + 2x', '2x + 3y + x', '60x − 3', '200 + x', '4(x + 1)/2', '2(x + 1)/2',
+      '4 − (x² + 2x + 3 + x² + 4x + 5 + x² + 6x + 7 + 8x + 9)'] },
     { id: 'refused', label: 'Refused by the engine', items: ['(x + 1)(x + 2)', 'x(x + 3)', '(x + 3)²', '2(3(x + 1) − x)', '√x + 1', 'x/2x',
       'x = 5 or x = −2', 'no solution'] },
     { id: 'equation', label: 'Equations (symbols only in V1)', items: ['3x + 2 = 5x − 4', '2(x + 3) ≤ x − 1'] }
   ];
   var FIRST = '5x − 3(x − 2)';
   var KIND_WORDS = { expr: 'an expression', equation: 'an equation', inequality: 'an inequality' };
-  var STATE_WORDS = { written: 'As written', opened: 'Parentheses opened' };
+  // the second state's caption: "Signs worked out" when the only groups are a minus before a negative (x − −3
+  // has no parentheses to open)
+  var STATE_WORDS = { written: 'As written', opened: 'Parentheses opened', signs: 'Signs worked out' };
 
   function allItems() {
     var out = [];
@@ -84,7 +88,9 @@
     function figure(parent, T, pic, state, L, note) {
       var fig = h('figure', { 'class': 'pd-fig', 'data-pic': pic, 'data-state': state, 'data-like': L ? L.like : null });
       parent.appendChild(fig);
-      fig.appendChild(h('figcaption', { 'class': 'pd-cap', text: (L ? kindLabel(L) + ' · ' : '') + STATE_WORDS[state] + (note ? ' ' + note : '') }));
+      var paren = T.sides.some(function (sd) { return sd.groups.some(function (g) { return g.paren; }); });
+      var caption = STATE_WORDS[state === 'opened' && !paren ? 'signs' : state];
+      fig.appendChild(h('figcaption', { 'class': 'pd-cap', text: (L ? kindLabel(L) + ' · ' : '') + caption + (note ? ' ' + note : '') }));
       var width = Math.floor(fig.getBoundingClientRect().width), opts = { width: width, state: state };
       if (L) opts.like = L.like;
       var sc = P[pic](T, opts), words = say(sc.text);
@@ -94,7 +100,8 @@
         var svg = P.draw(sc, doc, say);
         svg.setAttribute('lang', lang);
         fig.appendChild(svg);
-        fig.appendChild(h('p', { 'class': 'pd-desc' }, [h('span', { 'class': 'pd-tag', text: 'Screen readers hear: ' }), h('span', { lang: lang, text: words })]));
+        // for sighted reviewers only: the svg's aria-label already says it, so screen readers skip this copy
+        fig.appendChild(h('p', { 'class': 'pd-desc', 'aria-hidden': 'true' }, [h('span', { 'class': 'pd-tag', text: 'Screen readers hear: ' }), h('span', { lang: lang, text: words })]));
       } else {
         fig.setAttribute('data-reason', sc.reason);
         fig.appendChild(h('p', { 'class': 'pd-why' }, [h('strong', { text: 'Not drawn. ' }), h('span', { lang: lang, text: words }), ' Reason: ', h('code', { text: sc.reason })]));

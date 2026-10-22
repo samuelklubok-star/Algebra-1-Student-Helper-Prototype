@@ -1934,7 +1934,13 @@
   function wtNeg(a) { return { n: -a.n || 0, d: a.d }; }
   function wtMul(a, b) { return wtQ(a.n * b.n, a.d * b.d); }
   function wtDiv(a, b) { return b.n === 0 ? null : wtQ(a.n * b.d, a.d * b.n); }
-  function wtAdd(a, b) { return wtQ(a.n * b.d + b.n * a.d, a.d * b.d); }
+  // over the least common denominator, so 3x/7 + 5x/7 never multiplies 7 by 7; a product that isn't exact
+  // in floating point (past 2^53) sets wtOverflow instead of rounding to a wrong sum
+  function wtAdd(a, b) {
+    var g = gcd(a.d, b.d) || 1, ka = b.d / g, kb = a.d / g, x = a.n * ka, y = b.n * kb;
+    if (Math.abs(x) > WT_SAFE || Math.abs(y) > WT_SAFE || a.d * ka > WT_SAFE) { wtOverflow = true; return { n: 0, d: 1 }; }
+    return wtQ(x + y, a.d * ka);
+  }
   function wtPow(a, e) { var r = wtOne(); for (var i = 0; i < e; i++) r = wtMul(r, a); return r; }
   function wtVal(a) { return a.n / a.d; }
   // a number as written ("0.5", "12", ".25", "2.") as an exact fraction; null for 2e3 or more than 15 digits
@@ -2275,6 +2281,8 @@
       likes[k].termIds.push(t.id);
       likes[k].total = wtAdd(likes[k].total, t.value);
     });
+    // checked after the totals too: a total too big to keep exact is refused, never returned rounded
+    if (wtOverflow) return { reason: 'number', at: whole };
     return { side: { start: start, end: end, terms: terms, groups: groups, likes: likes } };
   }
 
@@ -2303,9 +2311,9 @@
       pos += bits[i].length;
     }
     if (offs.length !== exs.length) return no('mismatch');
-    wtOverflow = false;
     var sides = [], letters = {};
     for (var k = 0; k < exs.length; k++) {
+      wtOverflow = false;   // per side, so a refusal points at the side that overflowed
       var r = wtSide(s, exs[k], offs[k].start, offs[k].end, k, L.vars || exs[k].vars || []);
       if (!r.side) return no(r.reason, r.at);
       sides.push(r.side);

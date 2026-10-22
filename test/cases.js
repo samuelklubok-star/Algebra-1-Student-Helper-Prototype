@@ -666,7 +666,17 @@ module.exports = {
     { id: 'T132', group: 'equation', input: '2(x + 3) ≤ x − 1', kind: 'inequality', sides: [['x | 1 | x | 2 | coefficient-1', '+ 3 | 3 | 1 | 6'], ['x | 1 | x | | coefficient-1', '- 1 | -1 | 1']], groups: ['2(x + 3) | 1 | 2 | t0.0 t0.1'] },
     { id: 'T133', group: 'equation', input: '2(x − 4) − 3(x + 1) = 7', kind: 'equation', sides: [['x | 1 | x | 2 | coefficient-1', '- 4 | -4 | 1 | -8', 'x | 1 | x | -3 | coefficient-1', '+ 1 | 1 | 1 | -3'], ['7 | 7 | 1']], groups: ['2(x - 4) | 1 | 2 | t0.0 t0.1', '- 3(x + 1) | -1 | 3 | t0.2 t0.3'] },
     { id: 'T134', group: 'equation', input: '6 − (x + 2) = 3(x − 1) + 5', kind: 'equation', sides: [['6 | 6 | 1', 'x | 1 | x | -1 | coefficient-1', '+ 2 | 2 | 1 | -2'], ['x | 1 | x | 3 | coefficient-1', '- 1 | -1 | 1 | -3', '+ 5 | 5 | 1']], groups: ['- (x + 2) | -1 | 1 | t0.1 t0.2', '3(x - 1) | 1 | 3 | t1.0 t1.1'] },
-    { id: 'T135', group: 'equation', input: '1 < 2x + 1 < 5', kind: 'inequality', sides: [['1 | 1 | 1'], ['2x | 2 | x', '+ 1 | 1 | 1'], ['5 | 5 | 1']] }
+    { id: 'T135', group: 'equation', input: '1 < 2x + 1 < 5', kind: 'inequality', sides: [['1 | 1 | 1'], ['2x | 2 | x', '+ 1 | 1 | 1'], ['5 | 5 | 1']] },
+    // big numbers: a total too big to keep exact is refused at its own side, never returned rounded; totals are
+    // added over the least common denominator, so big fractions with the same denominator stay exact
+    { id: 'T136', group: 'big numbers', input: '999999999999999·9 + 999999999999999·9', reason: 'number' },
+    { id: 'T137', group: 'big numbers', input: '999999999999999x/7 + 999999999999998x/7', terms: ['999999999999999x/7 | 999999999999999/7 | x | | fraction', '+ 999999999999998x/7 | 999999999999998/7 | x | | fraction'], likes: ['x | 1999999999999997/7'] },
+    { id: 'T138', group: 'big numbers', input: '3x/7 + 999999999999999x/7 + 999999999999998x/7 − 999999999999998x/7',
+      terms: ['3x/7 | 3/7 | x | | fraction', '+ 999999999999999x/7 | 999999999999999/7 | x | | fraction', '+ 999999999999998x/7 | 999999999999998/7 | x | | fraction', '- 999999999999998x/7 | -999999999999998/7 | x | | fraction'], likes: ['x | 1000000000000002/7'] },
+    { id: 'T139', group: 'big numbers', input: '999999999999999 + 999999999999999·9x/7 − 899999999999999·10x/7',
+      terms: ['999999999999999 | 999999999999999 | 1', '+ 999999999999999*9x/7 | 8999999999999991/7 | x | | fraction, number-times-number', '- 899999999999999*10x/7 | -8999999999999990/7 | x | | fraction, number-times-number'], likes: ['1 | 999999999999999', 'x | 1/7'] },
+    { id: 'T140', group: 'big numbers', input: '999999999999999·9 + 999999999999999·9 = 1', reason: 'number', at: '999999999999999*9 + 999999999999999*9' },
+    { id: 'T141', group: 'big numbers', input: '1 = 999999999999999·9 + 999999999999999·9', reason: 'number', at: '999999999999999*9 + 999999999999999*9' }
   ],
 
   leaks: [

@@ -11,7 +11,7 @@ Step cases: 446
 Answer-leak guard: 112/112
 Example verifier: 11/11
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
-Written terms (StepCheck.terms): hand cases 135/135; generated expressions 2000/2000; shapes that must be refused 300/300
+Written terms (StepCheck.terms): hand cases 141/141; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 348/348 pass (260 read, 88 refused with a known reason, 0 mismatches)
 ```
 
@@ -799,3 +799,9 @@ The visual models are drawn from this: each line split into its terms as written
 | T133 | equation | 2(x − 4) − 3(x + 1) = 7 | [+×2: “x” 1 x → 2 (coefficient-1) “- 4” -4 → -8 ] [−×3: “x” 1 x → -3 (coefficient-1) “+ 1” 1 → -3 ]  =  “7” 7 | pass |
 | T134 | equation | 6 − (x + 2) = 3(x − 1) + 5 | “6” 6 [−: “x” 1 x → -1 (coefficient-1) “+ 2” 2 → -2 ]  =  [+×3: “x” 1 x → 3 (coefficient-1) “- 1” -1 → -3 ] “+ 5” 5 | pass |
 | T135 | equation | 1 < 2x + 1 < 5 | “1” 1  < <  “2x” 2 x “+ 1” 1  < <  “5” 5 | pass |
+| T136 | big numbers | 999999999999999·9 + 999999999999999·9 | refused: number at "999999999999999*9 + 999999999999999*9" | pass |
+| T137 | big numbers | 999999999999999x/7 + 999999999999998x/7 | “999999999999999x/7” 999999999999999/7 x “+ 999999999999998x/7” 999999999999998/7 x | pass |
+| T138 | big numbers | 3x/7 + 999999999999999x/7 + 999999999999998x/7 − 999999999999998x/7 | “3x/7” 3/7 x “+ 999999999999999x/7” 999999999999999/7 x “+ 999999999999998x/7” 999999999999998/7 x “- 999999999999998x/7” -999999999999998/7 x | pass |
+| T139 | big numbers | 999999999999999 + 999999999999999·9x/7 − 899999999999999·10x/7 | “999999999999999” 999999999999999 “+ 999999999999999*9x/7” 8999999999999991/7 x (number-times-number) “- 899999999999999*10x/7” -8999999999999990/7 x (number-times-number) | pass |
+| T140 | big numbers | 999999999999999·9 + 999999999999999·9 = 1 | refused: number at "999999999999999*9 + 999999999999999*9" | pass |
+| T141 | big numbers | 1 = 999999999999999·9 + 999999999999999·9 | refused: number at "999999999999999*9 + 999999999999999*9" | pass |

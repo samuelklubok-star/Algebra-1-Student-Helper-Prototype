@@ -42,15 +42,19 @@
 .tile__hatch { stroke: var(--k-edge); stroke-width: 1.25; }
 .tile__back { fill: var(--sheet); }
 .tile__minus { fill: var(--ink); }
-.tile__label { fill: var(--ink); font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.tile__label { fill: var(--ink); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.tile--x2 .tile__label { font-size: 17px; }
 .tile__slot { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
 .tile__zero { fill: var(--ink); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
 
-/* parentheses not opened yet: a frame around the tiles of each copy, with a minus sign on its tab when the
-   group is taken away */
+/* parentheses not opened yet: a frame around the tiles of each copy, with a big minus sign on its tab when the
+   group is taken away (bigger than any tile's own minus sign: it applies to the whole group) and a "1 of 3"
+   badge on each copy of a group with copies */
 .pic-bracket__frame { fill: none; stroke: var(--ink-2); stroke-width: 2; }
 .pic-bracket__tab { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
 .pic-bracket__minus { fill: var(--ink); }
+.pic-bracket__badge { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.pic-bracket__badge-text { fill: var(--ink); font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 
 /* term groups and symbol chips */
 .pic-bin__box { fill: none; stroke: var(--k-edge); stroke-width: 2; }
@@ -63,13 +67,14 @@
 /* number line */
 .pic-nl__title { fill: var(--ink); font-size: 13px; font-weight: 700; dominant-baseline: central; }
 .pic-nl__axis, .pic-nl__tick { stroke: var(--ink); stroke-width: 1.5; }
-.pic-nl__tick-label { fill: var(--ink-2); font-size: 11px; text-anchor: middle; }
-.pic-nl__tick-label--end { fill: var(--ink); font-weight: 700; }
+.pic-nl__tick-label { fill: var(--ink-2); font-size: 13px; text-anchor: middle; }
+.pic-nl__tick-label--end { fill: var(--ink); font-size: 14px; font-weight: 700; }
+.pic-nl__tick-back { fill: var(--sheet); }
 .pic-nl__jump { fill: none; stroke: var(--k-edge); stroke-width: 2; }
 .pic-nl__jump--neg { stroke-dasharray: 5 3; }
 .pic-nl__arrow { fill: var(--k-edge); }
 .pic-nl__stay { fill: none; stroke: var(--k-edge); stroke-width: 2; }
-.pic-nl__jump-label { fill: var(--ink); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.pic-nl__jump-label { fill: var(--ink); font-size: 14px; font-weight: 700; text-anchor: middle; }
 .pic-nl__start { fill: var(--ink); }
 .pic-nl__end { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; }
 
@@ -80,8 +85,8 @@
   .pic .tile__face, .pic .pic-bin__icon, .pic .pic-chip__box { fill: Canvas; stroke: CanvasText; }
   .pic .tile__hatch, .pic .tile__slot, .pic .pic-bracket__frame, .pic .pic-bin__box, .pic .pic-nl__axis,
   .pic .pic-nl__tick, .pic .pic-nl__jump, .pic .pic-nl__stay { stroke: CanvasText; }
-  .pic .tile__back, .pic .pic-bracket__tab, .pic .pic-nl__end { fill: Canvas; stroke: CanvasText; }
-  .pic .tile__back { stroke: none; }
+  .pic .tile__back, .pic .pic-bracket__tab, .pic .pic-bracket__badge, .pic .pic-nl__end { fill: Canvas; stroke: CanvasText; }
+  .pic .tile__back, .pic .pic-nl__tick-back { fill: Canvas; stroke: none; }
   .pic .tile__minus, .pic .pic-bracket__minus, .pic .pic-nl__arrow, .pic .pic-nl__start, .pic text { fill: CanvasText; }
   .pic .pic-chip--plain .pic-chip__box { fill: none; stroke: none; }
 }

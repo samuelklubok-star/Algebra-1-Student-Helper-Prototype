@@ -63,7 +63,7 @@ const say = (lang) => (text) => P.words(text, t(lang));
 const inside = (b, W, H) => b.x >= -EPS && b.y >= -EPS && b.x + b.w <= W + EPS && b.y + b.h <= H + EPS;
 const overlap = (a, b) => a.x < b.x + b.w - EPS && b.x < a.x + a.w - EPS && a.y < b.y + b.h - EPS && b.y < a.y + a.h - EPS;
 function closedIn(sc, g) { return !!g && sc.open.indexOf(g.id) < 0; }
-function waiting(sc, g) { return closedIn(sc, g) && g.factor.n !== g.factor.d; }
+function waiting(sc, g) { return closedIn(sc, g) && (g.factor.n !== g.factor.d || g.divided); }
 
 // ---------------------------------------------------------------------------- the named matrix
 // tiles: counts per tile kind and sign ("x2+1 x+3 1-2"), the same in both states unless { written, opened };
@@ -96,17 +96,30 @@ const MATRIX = [
   { g: 'repeated', input: '3x + 4 + 2x', tiles: 'x+5 1+4', nl: 'x=5 1=4' },
   { g: 'repeated', input: '−4x + 7 − 2x − 3', tiles: 'x-6 1+7 1-3', nl: 'x=-6 1=4' },
   { g: 'repeated', input: '12x', tiles: 'x+12', nl: 'x=12', rows: 2 },
+  { g: 'repeated', input: '10 − 9', tiles: '1+10 1-9', nl: '1=1' },
+  { g: 'repeated', input: '12x − 11x', tiles: 'x+12 x-11', nl: 'x=1' },
   // zeros
   { g: 'zeros', input: 'x − x', tiles: 'x+1 x-1', nl: 'x=0' },
   { g: 'zeros', input: 'x + (−x)', tiles: 'x+1 x-1', nl: 'x=0' },
   { g: 'zeros', input: '3 − 3 + x', tiles: 'x+1 1+3 1-3', nl: '1=0 x=1' },
   { g: 'zeros', input: '0x + 3', tiles: '1+3', empty: 1, nl: 'x=0 1=3' },
   { g: 'zeros', input: '0', tiles: '', empty: 1, nl: '1=0' },
+  { g: 'zeros', input: '0(x + 1) + x', tiles: '!zero-copies', nl: { written: CLOSED(['x', '1']), opened: 'x=1 1=0' } },
+  // zero pairs and alternating terms: jumps that go back and forth over the same span
+  { g: 'zero pairs', input: '3 − 3 + 3', tiles: '1+6 1-3', nl: '1=3' },
+  { g: 'zero pairs', input: 'x − x + x', tiles: 'x+2 x-1', nl: 'x=1' },
+  { g: 'zero pairs', input: '1 − 1 + 1 − 1 + 1 − 1', tiles: '1+3 1-3', nl: '1=0' },
+  { g: 'zero pairs', input: 'x − 2x + 3x − 4x + 5x', tiles: 'x+9 x-6', nl: 'x=3' },
+  { g: 'zero pairs', input: '10 + 1 − 1 + 1', tiles: '1+12 1-1', nl: '1=11' },
   // double signs
-  { g: 'double signs', input: 'x − −3', tiles: { written: 'x+1 1-3', opened: 'x+1 1+3' }, brackets: '1/1', nl: { written: 'x=1 1=!closed-group', opened: 'x=1 1=3' } },
+  { g: 'double signs', input: 'x − −3', tiles: { written: 'x+1 1-3', opened: 'x+1 1+3' }, brackets: '1/1', nl: { written: 'x=1 1=!closed-flip', opened: 'x=1 1=3' } },
   { g: 'double signs', input: 'x − (−3)', tiles: { written: 'x+1 1-3', opened: 'x+1 1+3' }, brackets: '1/1', nl: { written: 'x=1 1=!closed-group', opened: 'x=1 1=3' } },
   { g: 'double signs', input: 'x + −3', tiles: 'x+1 1-3', nl: 'x=1 1=-3' },
   { g: 'double signs', input: '−(−3x)', tiles: { written: 'x-3', opened: 'x+3' }, brackets: '1/1', nl: { written: 'x=!closed-group', opened: 'x=3' } },
+  // a double sign before a division: math.js reads "− −3/4x" alone as 3/(4x), so the chips must not start that way
+  { g: 'double signs', input: 'x − −3/4x', tiles: '!fraction', nl: { written: 'x=!closed-flip', opened: 'x=!not-whole' } },
+  { g: 'double signs', input: '5 + −1/2x', tiles: '!fraction', nl: '1=5 x=!not-whole' },
+  { g: 'double signs', input: 'x − −1/2x + 1', tiles: '!fraction', nl: { written: 'x=!closed-flip 1=1', opened: 'x=!not-whole 1=1' } },
   // parentheses
   { g: 'groups', input: '(7x + 6) − (x + 2)', tiles: { written: 'x+8 1+8', opened: 'x+7 x-1 1+6 1-2' }, brackets: '2/1', nl: { written: CLOSED(['x', '1']), opened: 'x=6 1=4' } },
   { g: 'groups', input: '3x − (2x − 5)', tiles: { written: 'x+5 1-5', opened: 'x+3 x-2 1+5' }, brackets: '1/1', nl: { written: CLOSED(['x', '1']), opened: 'x=1 1=5' } },
@@ -136,6 +149,11 @@ const MATRIX = [
   { g: 'no tiles', input: '2x + 3y + x', tiles: '!two-letters', nl: 'x=3 y=3' },
   { g: 'no tiles', input: '60x − 3', tiles: '!too-many-tiles', nl: 'x=60 1=-3' },
   { g: 'no tiles', input: '200 + x', tiles: '!too-many-tiles', nl: '1=!too-far x=1' },
+  // a division after parentheses: as written, 4(x + 1)/2 is not 2 copies yet, so no tiles and the others wait
+  { g: 'no tiles', input: '4(x + 1)/2', tiles: '!divided', nl: { written: CLOSED(['x', '1']), opened: 'x=2 1=2' } },
+  { g: 'no tiles', input: '2(x + 1)/2', tiles: '!divided', nl: { written: CLOSED(['x', '1']), opened: 'x=1 1=1' } },
+  // a long group: its chip wraps onto more lines instead of running past its box
+  { g: 'no tiles', input: '4 − (x² + 2x + 3 + x² + 4x + 5 + x² + 6x + 7 + 8x + 9)', tiles: '!too-many-tiles', nl: { written: CLOSED(['1', 'x^2', 'x']), opened: '1=-20 x^2=-3 x=-20' } },
   // the engine refuses these, so every picture does
   { g: 'refused', input: '(x + 1)(x + 2)', refused: 'product-of-groups' },
   { g: 'refused', input: 'x(x + 3)', refused: 'letter-times-group' },
@@ -294,6 +312,14 @@ function checkGroups(where, T, sc, W) {
   ok(chips.length === kindBins.reduce((a, b) => a + b.members.length, 0) + bins.filter((b) => !kindBins.includes(b)).reduce((a, b) => a + b.members.length, 0), `${where}: one chip per member`);
   const says = sc.text.filter((x) => x.key === 'pic-bin-say');
   ok(says.length === kindBins.length && says.every((x, i) => x.params.list.length === kindBins[i].members.length), `${where}: words don't match the bins`);
+  // each group still waiting is said in words, with every term in it
+  const groupSays = sc.text.filter((x) => x.key === 'pic-bin-parens-say' || x.key === 'pic-bin-flip-say');
+  const groupChips = chips.filter((c) => c.role === 'group');
+  ok(groupSays.length === groupChips.length && groupSays.every((x, i) => {
+    const g = groups[groupChips[i].groupId], p = x.params.group.params;
+    return x.key === (g.paren ? 'pic-bin-parens-say' : 'pic-bin-flip-say') && (p.list ? p.list.length : 1) === g.termIds.length;
+  }), `${where}: the words don't say what is in each group still waiting`);
+  checkChipText(where, chips);
 }
 
 function checkLine(where, T, L, sc, W, like) {
@@ -331,6 +357,55 @@ function checkLine(where, T, L, sc, W, like) {
   ok(labelled <= CFG.numberLine.maxLabels + 1, `${where}: ${labelled} tick labels`);
   const moves = sc.text.filter((x) => /^pic-nl-(right|left|stay)$/.test(x.key)).map((x) => x.key.slice(7));
   ok(JSON.stringify(moves) === JSON.stringify(jumps.map((j) => j.by > 0 ? 'right' : j.by < 0 ? 'left' : 'stay')), `${where}: words don't match the jumps`);
+  // the start (0) always has its number, even next to the end
+  const zero = axis.ticks.find((tk) => tk.v === 0);
+  ok(zero && zero.label === '0', `${where}: the start (0) has no tick label`);
+  checkLineGeometry(where, sc, W);
+}
+// What a student must be able to read on a number line: nothing drawn over a label, every arrowhead and the
+// start dot visible. Shared by the lines with an end and with a hidden end.
+function curve(p, n) {
+  const out = [];
+  for (let i = 0; i <= n; i++) { const t = i / n; out.push([(1 - t) * (1 - t) * p.x1 + 2 * t * (1 - t) * p.cx + t * t * p.x2, (1 - t) * (1 - t) * p.y1 + 2 * t * (1 - t) * p.cy + t * t * p.y2]); }
+  return out;
+}
+const strictlyIn = (pt, b) => pt[0] > b.x + 0.5 && pt[0] < b.x + b.w - 0.5 && pt[1] > b.y + 0.5 && pt[1] < b.y + b.h - 0.5;
+function checkLineGeometry(where, sc, W) {
+  const sh = sc.shapes, idx = (f) => sh.findIndex(f), jumps = sh.filter((s) => s.type === 'jump');
+  const end = sh.find((s) => s.type === 'end'), start = sh.find((s) => s.type === 'start'), tl = sh.find((s) => s.type === 'tickLabels');
+  // drawing order: the end ring, then the start dot (inside the ring when the end is 0), then the jumps (every
+  // arrowhead on top, the last one too), then the tick labels on their patches
+  ok(idx((s) => s.type === 'end') < idx((s) => s.type === 'start') && (!jumps.length || idx((s) => s.type === 'start') < idx((s) => s.type === 'jump')) &&
+    tl && sh.indexOf(tl) === sh.length - 1, `${where}: drawing order`);
+  ok(start.r < end.r - 1.25, `${where}: the start dot doesn't fit inside the end ring`);
+  // tick labels: each on a patch as wide as its text, none touching another
+  const ticks = tl ? tl.labels : [];
+  ticks.forEach((a) => {
+    ok(a.box.w >= P.textWidth(a.text, a.end ? 14 : 13) + 2 && a.box.x <= a.x - a.box.w / 2 + EPS && a.box.y < a.y && a.box.y + a.box.h > a.y, `${where}: tick label "${a.text}" not on its patch`);
+    ok(inside(a.box, W, sc.height), `${where}: tick label "${a.text}" outside the picture`);
+  });
+  ticks.forEach((a, i) => ticks.slice(i + 1).forEach((b) => ok(!overlap(a.box, b.box), `${where}: tick labels "${a.text}" and "${b.text}" touch`)));
+  ok(ticks.length === sc.shapes.find((s) => s.type === 'axis').ticks.filter((tk) => tk.label !== null).length, `${where}: tick labels drawn`);
+  // jump labels: never touching another jump label or a tick label
+  jumps.forEach((a, i) => {
+    ok(a.labelBox.w >= P.textWidth(a.label, 14), `${where}: jump label "${a.label}" box too small`);
+    jumps.slice(i + 1).forEach((b) => ok(!overlap(a.labelBox, b.labelBox), `${where}: jump labels "${a.label}" (${a.termId}) and "${b.label}" (${b.termId}) touch`));
+    ticks.forEach((b) => ok(!overlap(a.labelBox, b.box), `${where}: jump label "${a.label}" touches tick label "${b.text}"`));
+  });
+  // no jump, detached arrow, ring or arrowhead passes through a jump label; no arrowhead hides under a tick label
+  jumps.forEach((j) => {
+    const pts = j.path ? curve(j.path, 240) : j.line ? [].concat(...[0, 1].map((k) => {
+      const a = k ? [j.line.x2, j.line.y2] : [j.line.x1, j.line.y1], b = k ? [j.line.x3, j.line.y3] : [j.line.x2, j.line.y2];
+      return Array.from({ length: 121 }, (_, i) => [a[0] + (b[0] - a[0]) * i / 120, a[1] + (b[1] - a[1]) * i / 120]);
+    })) : [];
+    if (j.ring) for (let k = 0; k < 64; k++) pts.push([j.ring.x + j.ring.r * Math.cos(k / 10), j.ring.y + j.ring.r * Math.sin(k / 10)]);
+    const arrow = j.arrow || [];
+    jumps.forEach((o) => {
+      ok(!pts.some((pt) => strictlyIn(pt, o.labelBox)), `${where}: jump ${j.termId} runs through the label "${o.label}" of ${o.termId}`);
+      ok(!arrow.some((pt) => strictlyIn(pt, o.labelBox)), `${where}: the arrowhead of ${j.termId} touches the label "${o.label}"`);
+    });
+    ticks.forEach((b) => ok(!arrow.some((pt) => strictlyIn(pt, b.box)), `${where}: the arrowhead of ${j.termId} hides under tick label "${b.text}"`));
+  });
 }
 
 function checkSymbols(where, T, sc, state) {
@@ -345,13 +420,35 @@ function checkSymbols(where, T, sc, state) {
   } else if (T.kind === 'expr') {
     ok(S.sameExpr(S.parseLine(joined), S.parseLine(T.normalized)), `${where}: opened chips "${joined}" aren't the same expression`);
   }
-  // term chips read back as the number drawn: as written inside a group not opened, else the value
+  // the opened line is normalized text too: read back as it is (no normalize()), it is the same line
+  if (state !== 'written') {
+    const R = S.terms({ normalized: joined });
+    ok(R.ok && R.kind === T.kind && R.sides.length === T.sides.length, `${where}: opened text "${joined}" doesn't read back as normalized text (${R.reason})`);
+    if (R.ok) R.sides.forEach((sd, i) => sd.likes.forEach((l) => {
+      const o = T.sides[i].likes.find((k) => k.like === l.like);
+      ok(l.total.n === 0 ? !o || o.total.n === 0 : o && o.total.n === l.total.n && o.total.d === l.total.d, `${where}: opened text "${joined}" reads back with ${l.like} = ${l.total.n}/${l.total.d}`);
+    }));
+  }
+  // term chips read back as the number drawn: as written inside a group not opened, else the value. A chip that
+  // starts with an operator is read as that operator applied to the rest (c.op, c.body): math.js reads "+ -1/2x"
+  // alone as −1/(2x), but "-1/2x" alone as (−1/2)x, the way it reads the whole line
   const groups = byId([].concat(...T.sides.map((sd) => sd.groups))), terms = byId(all);
   chips.filter((c) => c.role === 'term').forEach((c) => {
-    const tm = terms[c.termId], q = closedIn(sc, groups[tm.group]) ? tm.coef : tm.value;
-    ok(readsAs(c.text, (x) => qv(q) * Math.pow(x, tm.power)), `${where}: chip "${c.text}" doesn't read as ${qv(q)}`);
+    const tm = terms[c.termId], q = closedIn(sc, groups[tm.group]) ? tm.coef : tm.value, sg = c.op === '-' ? -1 : 1;
+    ok(c.op + (c.op ? ' ' : '') + c.body === c.text, `${where}: chip "${c.text}" op "${c.op}" body "${c.body}"`);
+    ok(readsAs(c.body, (x) => sg * qv(q) * Math.pow(x, tm.power)), `${where}: chip "${c.text}" doesn't read as ${qv(q)}`);
   });
   chips.forEach((c) => ok(inside(c, sc.width, sc.height), `${where}: chip "${c.text}" outside the picture`));
+  checkChipText(where, chips);
+}
+// a chip's text fits inside its box: on one line, or in its lines
+function checkChipText(where, chips) {
+  chips.forEach((c) => {
+    const lines = c.lines || [c.show || c.text], room = c.w - 2 * 8 + EPS;
+    ok(lines.every((l) => P.textWidth(l, 15) <= room), `${where}: chip text "${lines.join(' / ')}" wider than its box ${c.w}`);
+    ok(c.h >= 28 + 20 * (lines.length - 1) - EPS, `${where}: chip "${c.text}" not tall enough for ${lines.length} lines`);
+    if (c.lines) ok(c.lines.join(' ') === (c.show || c.text), `${where}: chip lines "${c.lines.join(' / ')}" aren't its text`);
+  });
 }
 
 // every scene of one line, both states, both widths
@@ -379,7 +476,13 @@ function checkAll(where, input) {
       if (!T.ok) continue;
       if (sc.tiles.ok) checkTiles(`${at} tiles`, T, L, sc.tiles, W, C);
       if (sc.groups.ok) checkGroups(`${at} term groups`, T, sc.groups, W);
-      sc.lines.forEach((l) => { if (l.sc.ok) checkLine(`${at} number line ${l.like}`, T, L, l.sc, W, l.like); });
+      sc.lines.forEach((l) => {
+        if (!l.sc.ok) return;
+        checkLine(`${at} number line ${l.like}`, T, L, l.sc, W, l.like);
+        // the same line with its end hidden (for the mistake pictures): the detached arrow clears every label too
+        const hid = P.numberLine(T, { state, width: W, like: l.like, hideEnd: true });
+        if (hid.ok) checkLineGeometry(`${at} number line ${l.like} hidden end`, hid, W);
+      });
       if (sc.symbols.ok) checkSymbols(`${at} symbols`, T, sc.symbols, state);
       ok(sc.symbols.ok, `${at}: symbols refused (${sc.symbols.reason})`);
     }
@@ -493,6 +596,25 @@ function classOf(e) { return (e.attrs.class || '').split(' '); }
   ok(g3.shapes.some((s) => s.type === 'bin' && s.bin === 'parens') && g3.shapes.some((s) => s.type === 'chip' && s.role === 'group' && s.text === '3(x \u2212 4)'), 'decision 3: term groups show a "still in parentheses" chip');
   ok(P.numberLine(T3, { like: 'x' }).reason === 'closed-group' && P.numberLine(T3, { like: 'x', state: 'opened' }).ok, 'decision 3: the number line waits until the parentheses are opened');
   ok(P.termGroups(T3, { state: 'opened' }).shapes.filter((s) => s.type === 'bin').map((s) => s.bin).join(' ') === 'x 1', 'decision 3: opened, the terms are sorted');
+  // the minus sign of a group taken away is bigger than any tile's own minus sign (it applies to the whole group),
+  // and each copy of a group with copies says which copy it is ("1 of 3"), clear of the minus tab
+  const T5 = S.terms('5x − 3(x − 2)'), w5 = P.tiles(T5), f5 = w5.shapes.filter((s) => s.type === 'bracket');
+  const tileMinus = w5.shapes.filter((s) => s.type === 'tile' && s.minus).map((s) => s.minus);
+  ok(f5.length === 3 && tileMinus.length && f5.every((b) => b.tab && tileMinus.every((m) => b.tab.minus.w > m.w && b.tab.minus.h > m.h)), 'decision 3: a group\'s minus sign is bigger than a tile\'s');
+  ok(f5.every((b, i) => b.badge.box && b.badge.label && P.words([b.badge.label], t('en')) === (i + 1) + ' of 3' && P.words([b.badge.label], t('es')) === (i + 1) + ' de 3' &&
+    !overlap(b.badge.box, b.tab) && b.badge.box.x + b.badge.box.w <= b.x + b.w && inside(b.badge.box, w5.width, w5.height)), 'decision 3: each copy has a "1 of 3" badge, clear of the minus tab');
+  ok(f1[0].badge.box === null && f3.every((b) => b.badge.box && !b.tab), 'decision 3: one copy has no badge; copies without a minus have no tab');
+  const svg5 = P.draw(w5, fakeDoc(), say('en')), badgeTexts = [];
+  walk(svg5, (e) => { if (e.tagName === 'text' && classOf(e).indexOf('pic-bracket__badge-text') >= 0) badgeTexts.push(e.text); });
+  ok(badgeTexts.join('|') === '1 of 3|2 of 3|3 of 3' && find(svg5, 'pic-bracket__minus').length === 3, 'decision 3: draw() paints the badges and the minus signs');
+  // as written, 4(x + 1)/2 is 4 copies divided by 2: no tiles, and term groups and number lines wait (even 2(x + 1)/2)
+  ['4(x + 1)/2', '2(x + 1)/2'].forEach((input) => {
+    const T = S.terms(input), g = P.termGroups(T);
+    ok(P.tiles(T).reason === 'divided' && P.tiles(T, { state: 'opened' }).reason === 'divided' && P.words(P.tiles(T).text, t('en')) === 'Tiles can\u2019t show dividing yet.' &&
+      P.words(P.tiles(T).text, t('es')) === 'Las fichas todavía no muestran divisiones.', `decision 3: "${input}" gets no tiles (divided), and says why`);
+    ok(g.shapes.some((s) => s.type === 'bin' && s.bin === 'parens') && !g.shapes.some((s) => s.type === 'bin' && s.bin === 'x'), `decision 3: "${input}" term groups wait`);
+    ok(P.numberLine(T, { like: 'x' }).reason === 'closed-group' && P.numberLine(T, { like: 'x', state: 'opened' }).ok, `decision 3: "${input}" number line waits`);
+  });
   // one group opened at a time (the mistake pictures flip one group)
   const T2 = S.terms('(7x + 6) − (x + 2)'), one = P.tiles(T2, { state: { open: { 'g0.1': true } } });
   ok(one.ok && one.state === 'mixed' && one.shapes.filter((s) => s.type === 'bracket').length === 1 && tileCounts(one) === 'x+7 x-1 1+6 1-2', 'decision 3: one group opened by itself');
@@ -511,6 +633,50 @@ function classOf(e) { return (e.attrs.class || '').split(' '); }
   const a = P.numberLine(S.terms('3x + 2x'), { hideEnd: true }).shapes.find((s) => s.type === 'axis');
   const b = P.numberLine(S.terms('3x − 2x'), { hideEnd: true }).shapes.find((s) => s.type === 'axis');
   ok(a.min === b.min && a.max === b.max, 'hidden end: the range doesn\'t give away the direction');
+}
+
+// ---------------------------------------------------------------------------- a minus before a negative has no parentheses
+// x − −3 is a group without parentheses: its words never ask to open parentheses, in either language
+{
+  const T = S.terms('x − −3'), nl = P.numberLine(T, { like: '1' });
+  ok(nl.reason === 'closed-flip' && P.words(nl.text, t('en')) === 'Work out the two signs first.' && P.words(nl.text, t('es')) === 'Primero resuelve los dos signos.', 'double sign: the number line asks to work out the signs');
+  ok(P.tiles(T, { state: 'opened' }).text[0].key === 'pic-tiles-signs' && P.symbols(T, { state: 'opened' }).text[0].key === 'pic-symbols-signs', 'double sign: opened, the words say the signs were worked out');
+  ok(P.termGroups(T).text.some((x) => x.key === 'pic-bin-flip-say') && P.words(P.termGroups(T).text, t('en')).indexOf('Minus a negative: take away negative 3.') >= 0, 'double sign: term groups say what is waiting');
+  ['written', 'opened'].forEach((state) => {
+    const all = [P.tiles(T, { state }), P.termGroups(T, { state }), P.symbols(T, { state })].concat(T.sides[0].likes.map((l) => P.numberLine(T, { state, like: l.like })));
+    ok(all.every((sc) => !/parenthes/i.test(P.words(sc.text, t('en'))) && !/paréntesis/i.test(P.words(sc.text, t('es')))), `double sign: no word about parentheses (${state})`);
+  });
+  const T2 = S.terms('(7x + 6) − (x + 2)');
+  ok(P.tiles(T2, { state: 'opened' }).text[0].key === 'pic-tiles-opened' && P.symbols(T2, { state: 'opened' }).text[0].key === 'pic-symbols-opened' &&
+    P.symbols(T2).text[0].key === 'pic-symbols', 'parentheses: opened, the words say the parentheses were opened; as written, "Written as"');
+  // the term-groups words say what is in each group still waiting
+  ok(P.words(P.termGroups(S.terms('−(x + 2) + 4')).text, t('en')) === 'Term groups. Number terms: 4. Still in parentheses: take away a group of 1 x, 2.', 'term groups: the words say what is still in parentheses');
+}
+
+// ---------------------------------------------------------------------------- number lines: exact numbers, labels from the config
+{
+  // with wholeOnly off, positions and the end are exact, and the end label is written the way the terms were
+  const NOFRAC = { config: { numberLine: { wholeOnly: false } } };
+  [['0.1 + 0.2', '0.3'], ['1/3 + 1/3', '2/3'], ['0.5x + 1.5x', '2'], ['x/2 + x/3', '5/6'], ['0.25 − 1', '−0.75']].forEach(([input, want]) => {
+    const T = S.terms(input), L = T.sides[0].likes[0], sc = P.numberLine(T, Object.assign({ like: L.like }, NOFRAC));
+    const end = sc.shapes.find((s) => s.type === 'end'), jumps = sc.shapes.filter((s) => s.type === 'jump'), tl = sc.shapes.find((s) => s.type === 'tickLabels');
+    const endLabel = sc.ok ? tl.labels.find((a) => a.end) : null, words = P.words(sc.text, t('en'));
+    ok(sc.ok && P.numberLine(T, { like: L.like }).reason === 'not-whole', `wholeOnly: "${input}" is drawn only with wholeOnly off`);
+    if (!sc.ok) return;
+    ok(end.v === qv(L.total) && sc.total === qv(L.total) && jumps[jumps.length - 1].to === qv(L.total), `wholeOnly: "${input}" ends at ${end.v}, the total is ${qv(L.total)}`);
+    ok(endLabel && endLabel.text === want && readsAs(endLabel.text, () => qv(L.total)), `wholeOnly: "${input}" end label "${endLabel && endLabel.text}", want "${want}"`);
+    ok(words.endsWith('End at ' + want.replace('\u2212', 'negative ') + '.'), `wholeOnly: "${input}" words "${words}"`);
+    checkLineGeometry(`wholeOnly "${input}"`, sc, 324);
+  });
+  // tick labels: at most maxLabels besides the end, whatever range the config allows
+  [['900x + x', 1000, 600], ['250x + x', 300, 600], ['45 − 2', 50, 324]].forEach(([input, range, W]) => {
+    const sc = P.numberLine(S.terms(input), { width: W, config: { numberLine: { maxRange: range, steps: [{ upTo: range, step: 1 }] } } });
+    const axis = sc.ok && sc.shapes.find((s) => s.type === 'axis'), regular = axis ? axis.ticks.filter((tk) => tk.label !== null && !tk.end).length : -1;
+    ok(sc.ok && regular <= CFG.numberLine.maxLabels, `labels: "${input}" with range ${range}: ${regular} tick labels`);
+    if (sc.ok) checkLineGeometry(`labels "${input}"`, sc, W);
+    ok(sc.ok && P.numberLine(S.terms(input), { width: W, config: { numberLine: { maxRange: range, steps: [{ upTo: range, step: 1 }], maxLabels: 4 } } })
+      .shapes.find((s) => s.type === 'axis').ticks.filter((tk) => tk.label !== null && !tk.end).length <= 4, `labels: "${input}" keeps to maxLabels 4`);
+  });
 }
 
 // ---------------------------------------------------------------------------- refusals never throw

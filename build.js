@@ -48,4 +48,6 @@ fs.writeFileSync(path.join(__dirname, 'dist', 'algebra-step-checker.html'), html
 fs.writeFileSync(path.join(__dirname, 'dist', 'standalone.html'), standalone);
 fs.writeFileSync(path.join(__dirname, 'dist', 'teacher.html'), teacher);
 fs.writeFileSync(path.join(__dirname, 'dist', 'pictures-dev.html'), dev);
-console.log('built dist/algebra-step-checker.html (' + (html.length / 1024).toFixed(1) + ' KB), dist/standalone.html, dist/teacher.html (' + (teacher.length / 1024).toFixed(1) + ' KB) and dist/pictures-dev.html (' + (dev.length / 1024).toFixed(1) + ' KB)');
+// sizes in bytes as written (UTF-8), not characters: the math signs and the Spanish words take more than one byte
+const kb = (text) => (Buffer.byteLength(text, 'utf8') / 1024).toFixed(1) + ' KB';
+console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/teacher.html (' + kb(teacher) + ') and dist/pictures-dev.html (' + kb(dev) + ')');

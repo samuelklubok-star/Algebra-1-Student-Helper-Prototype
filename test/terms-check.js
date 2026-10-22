@@ -126,17 +126,17 @@ function problems(T, input) {
       const idx = g.termIds.map((id) => sd.terms.findIndex((x) => x.id === id));
       if (idx.some((v, i) => i && v !== idx[i - 1] + 1)) out.push(g.id + ' terms not together');
     });
-    // kinds: every term once, totals are the sums of the values
+    // kinds: every term once, totals are the sums of the values (summed with BigInt, so big numbers stay exact)
     const seen = new Set();
     sd.likes.forEach((k) => {
-      let tot = { n: 0, d: 1 };
+      let tn = 0n, td = 1n;
       k.termIds.forEach((id) => {
         const t = sd.terms.find((x) => x.id === id);
         if (!t || t.like !== k.like || seen.has(id)) out.push('like ' + k.like + ' terms');
         seen.add(id);
-        if (t) tot = { n: tot.n * t.value.d + t.value.n * tot.d, d: tot.d * t.value.d };
+        if (t) { tn = tn * BigInt(t.value.d) + BigInt(t.value.n) * td; td *= BigInt(t.value.d); }
       });
-      if (!lowest(k.total) || !same(tot, k.total)) out.push('like ' + k.like + ' total');
+      if (!lowest(k.total) || tn * BigInt(k.total.d) !== BigInt(k.total.n) * td) out.push('like ' + k.like + ' total');
     });
     if (seen.size !== sd.terms.length) out.push('likes miss a term');
     const order = [];

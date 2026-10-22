@@ -32,7 +32,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 ## Layout
 
 - `src/engine.js` – math engine. UMD (Node `require` / `window.StepCheck`),
-  depends only on math.js, no DOM code.
+  depends only on math.js, no DOM code. `StepCheck.terms(line)` lists a line's terms as
+  written (exact numbers, never combined) for the pictures; `check()` never uses it.
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`).
@@ -65,7 +66,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`). `dist/` is committed; rebuild
   before committing.
-- `test/cases.js`, `test/run.js` – engine tests; writes `test/REPORT.md`.
+- `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
+  holds the rules every `StepCheck.terms()` result must keep); writes `test/REPORT.md`.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page and the pictures dev page (counts, labels, contrast, forced colors).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`

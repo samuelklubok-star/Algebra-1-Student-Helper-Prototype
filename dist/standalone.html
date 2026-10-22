@@ -2285,7 +2285,13 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function wtNeg(a) { return { n: -a.n || 0, d: a.d }; }
   function wtMul(a, b) { return wtQ(a.n * b.n, a.d * b.d); }
   function wtDiv(a, b) { return b.n === 0 ? null : wtQ(a.n * b.d, a.d * b.n); }
-  function wtAdd(a, b) { return wtQ(a.n * b.d + b.n * a.d, a.d * b.d); }
+  // over the least common denominator, so 3x/7 + 5x/7 never multiplies 7 by 7; a product that isn't exact
+  // in floating point (past 2^53) sets wtOverflow instead of rounding to a wrong sum
+  function wtAdd(a, b) {
+    var g = gcd(a.d, b.d) || 1, ka = b.d / g, kb = a.d / g, x = a.n * ka, y = b.n * kb;
+    if (Math.abs(x) > WT_SAFE || Math.abs(y) > WT_SAFE || a.d * ka > WT_SAFE) { wtOverflow = true; return { n: 0, d: 1 }; }
+    return wtQ(x + y, a.d * ka);
+  }
   function wtPow(a, e) { var r = wtOne(); for (var i = 0; i < e; i++) r = wtMul(r, a); return r; }
   function wtVal(a) { return a.n / a.d; }
   // a number as written ("0.5", "12", ".25", "2.") as an exact fraction; null for 2e3 or more than 15 digits
@@ -2626,6 +2632,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       likes[k].termIds.push(t.id);
       likes[k].total = wtAdd(likes[k].total, t.value);
     });
+    // checked after the totals too: a total too big to keep exact is refused, never returned rounded
+    if (wtOverflow) return { reason: 'number', at: whole };
     return { side: { start: start, end: end, terms: terms, groups: groups, likes: likes } };
   }
 
@@ -2654,9 +2662,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       pos += bits[i].length;
     }
     if (offs.length !== exs.length) return no('mismatch');
-    wtOverflow = false;
     var sides = [], letters = {};
     for (var k = 0; k < exs.length; k++) {
+      wtOverflow = false;   // per side, so a refusal points at the side that overflowed
       var r = wtSide(s, exs[k], offs[k].start, offs[k].end, k, L.vars || exs[k].vars || []);
       if (!r.side) return no(r.reason, r.at);
       sides.push(r.side);
@@ -4504,23 +4512,24 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'pic-term-1': '{n}', 'pic-term-1-neg': 'negative {n}', 'pic-term-x': '{n} {letter}', 'pic-term-x-neg': 'negative {n} {letter}',
     'pic-term-x2': '{n} {letter} squared', 'pic-term-x2-neg': 'negative {n} {letter} squared',
     'pic-term-xp': '{n} {letter} to the power {p}', 'pic-term-xp-neg': 'negative {n} {letter} to the power {p}',
-    'pic-tiles': 'Algebra tiles.', 'pic-tiles-opened': 'Algebra tiles with the parentheses opened.',
+    'pic-tiles': 'Algebra tiles.', 'pic-tiles-opened': 'Algebra tiles with the parentheses opened.', 'pic-tiles-signs': 'Algebra tiles with the signs worked out.',
     'pic-tiles-1-1': '1 unit tile.', 'pic-tiles-1-n': '{n} unit tiles.', 'pic-tiles-1-neg-1': '1 negative unit tile.', 'pic-tiles-1-neg-n': '{n} negative unit tiles.',
     'pic-tiles-x-1': '1 {letter} tile.', 'pic-tiles-x-n': '{n} {letter} tiles.', 'pic-tiles-x-neg-1': '1 negative {letter} tile.', 'pic-tiles-x-neg-n': '{n} negative {letter} tiles.',
     'pic-tiles-x2-1': '1 {letter} squared tile.', 'pic-tiles-x2-n': '{n} {letter} squared tiles.',
     'pic-tiles-x2-neg-1': '1 negative {letter} squared tile.', 'pic-tiles-x2-neg-n': '{n} negative {letter} squared tiles.',
     'pic-tiles-paren': 'In parentheses:', 'pic-tiles-paren-take': 'Taken away, in parentheses:', 'pic-tiles-take': 'Taken away:',
     'pic-tiles-copies': '{n} copies of the parentheses. Each copy has:', 'pic-tiles-copies-take': '{n} copies taken away. Each copy has:',
-    'pic-tiles-group-end': 'End of the group.',
+    'pic-tiles-group-end': 'End of the group.', 'pic-tiles-copy': '{copy} of {copies}',
     'pic-groups': 'Term groups.', 'pic-bin-say': '{name}: {list}.',
-    'pic-bin-parens-1': 'Still in parentheses: 1 group.', 'pic-bin-parens-n': 'Still in parentheses: {n} groups.',
-    'pic-bin-flip-1': 'Minus a negative: 1 term.', 'pic-bin-flip-n': 'Minus a negative: {n} terms.',
+    'pic-bin-parens-say': 'Still in parentheses: {group}.', 'pic-bin-flip-say': 'Minus a negative: {group}.',
+    'pic-group': 'a group of {list}', 'pic-group-take': 'take away a group of {list}', 'pic-group-copies': '{n} copies of a group of {list}',
+    'pic-group-copies-take': 'take away {n} copies of a group of {list}', 'pic-group-times': 'a group of {list}, times {n}', 'pic-group-flip': 'take away {term}',
     'pic-nl': '{name} on a number line.', 'pic-nl-start': 'Start at 0.', 'pic-nl-right': 'Move {n} to the right.', 'pic-nl-left': 'Move {n} to the left.',
     'pic-nl-stay': 'Stay in the same place.', 'pic-nl-end': 'End at {n}.', 'pic-nl-end-neg': 'End at negative {n}.', 'pic-nl-ask': 'Where do you end up?',
-    'pic-symbols': 'Written as {expr}.',
-    'pic-why-fraction': 'Tiles show whole numbers only.', 'pic-why-too-many': 'That’s too many tiles to draw here.',
+    'pic-symbols': 'Written as {expr}.', 'pic-symbols-opened': 'With the parentheses opened: {expr}.', 'pic-symbols-signs': 'With the signs worked out: {expr}.',
+    'pic-why-fraction': 'Tiles show whole numbers only.', 'pic-why-divided': 'Tiles can’t show dividing yet.', 'pic-why-too-many': 'That’s too many tiles to draw here.',
     'pic-why-power': 'Tiles only go up to {letter} squared.', 'pic-why-two-letters': 'Tiles show one letter at a time.',
-    'pic-why-closed': 'Open the parentheses first.', 'pic-why-not-whole': 'This number line shows whole numbers only.',
+    'pic-why-closed': 'Open the parentheses first.', 'pic-why-flip': 'Work out the two signs first.', 'pic-why-not-whole': 'This number line shows whole numbers only.',
     'pic-why-too-far': 'These numbers are too far apart to draw.', 'pic-why-equation': 'Pictures show one expression at a time.',
     'pic-why-other': 'This one can’t be drawn yet.'
   };
@@ -4622,23 +4631,24 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'pic-term-1': '{n}', 'pic-term-1-neg': 'menos {n}', 'pic-term-x': '{n} {letter}', 'pic-term-x-neg': 'menos {n} {letter}',
     'pic-term-x2': '{n} {letter} al cuadrado', 'pic-term-x2-neg': 'menos {n} {letter} al cuadrado',
     'pic-term-xp': '{n} {letter} a la {p}', 'pic-term-xp-neg': 'menos {n} {letter} a la {p}',
-    'pic-tiles': 'Fichas de álgebra.', 'pic-tiles-opened': 'Fichas de álgebra con los paréntesis abiertos.',
+    'pic-tiles': 'Fichas de álgebra.', 'pic-tiles-opened': 'Fichas de álgebra con los paréntesis abiertos.', 'pic-tiles-signs': 'Fichas de álgebra con los signos resueltos.',
     'pic-tiles-1-1': '1 ficha de 1.', 'pic-tiles-1-n': '{n} fichas de 1.', 'pic-tiles-1-neg-1': '1 ficha negativa de 1.', 'pic-tiles-1-neg-n': '{n} fichas negativas de 1.',
     'pic-tiles-x-1': '1 ficha de {letter}.', 'pic-tiles-x-n': '{n} fichas de {letter}.', 'pic-tiles-x-neg-1': '1 ficha negativa de {letter}.', 'pic-tiles-x-neg-n': '{n} fichas negativas de {letter}.',
     'pic-tiles-x2-1': '1 ficha de {letter} al cuadrado.', 'pic-tiles-x2-n': '{n} fichas de {letter} al cuadrado.',
     'pic-tiles-x2-neg-1': '1 ficha negativa de {letter} al cuadrado.', 'pic-tiles-x2-neg-n': '{n} fichas negativas de {letter} al cuadrado.',
     'pic-tiles-paren': 'Entre paréntesis:', 'pic-tiles-paren-take': 'Se resta, entre paréntesis:', 'pic-tiles-take': 'Se resta:',
     'pic-tiles-copies': '{n} copias del paréntesis. Cada copia tiene:', 'pic-tiles-copies-take': 'Se restan {n} copias. Cada copia tiene:',
-    'pic-tiles-group-end': 'Fin del grupo.',
+    'pic-tiles-group-end': 'Fin del grupo.', 'pic-tiles-copy': '{copy} de {copies}',
     'pic-groups': 'Grupos de términos.', 'pic-bin-say': '{name}: {list}.',
-    'pic-bin-parens-1': 'Todavía entre paréntesis: 1 grupo.', 'pic-bin-parens-n': 'Todavía entre paréntesis: {n} grupos.',
-    'pic-bin-flip-1': 'Menos un negativo: 1 término.', 'pic-bin-flip-n': 'Menos un negativo: {n} términos.',
+    'pic-bin-parens-say': 'Todavía entre paréntesis: {group}.', 'pic-bin-flip-say': 'Menos un negativo: {group}.',
+    'pic-group': 'un grupo con {list}', 'pic-group-take': 'se resta un grupo con {list}', 'pic-group-copies': '{n} copias de un grupo con {list}',
+    'pic-group-copies-take': 'se restan {n} copias de un grupo con {list}', 'pic-group-times': 'un grupo con {list}, por {n}', 'pic-group-flip': 'se resta {term}',
     'pic-nl': '{name} en una recta numérica.', 'pic-nl-start': 'Empieza en 0.', 'pic-nl-right': 'Muévete {n} a la derecha.', 'pic-nl-left': 'Muévete {n} a la izquierda.',
     'pic-nl-stay': 'Quédate en el mismo lugar.', 'pic-nl-end': 'Termina en {n}.', 'pic-nl-end-neg': 'Termina en menos {n}.', 'pic-nl-ask': '¿Dónde terminas?',
-    'pic-symbols': 'Escrito como {expr}.',
-    'pic-why-fraction': 'Las fichas solo muestran números enteros.', 'pic-why-too-many': 'Son demasiadas fichas para dibujar aquí.',
+    'pic-symbols': 'Escrito como {expr}.', 'pic-symbols-opened': 'Con los paréntesis abiertos: {expr}.', 'pic-symbols-signs': 'Con los signos resueltos: {expr}.',
+    'pic-why-fraction': 'Las fichas solo muestran números enteros.', 'pic-why-divided': 'Las fichas todavía no muestran divisiones.', 'pic-why-too-many': 'Son demasiadas fichas para dibujar aquí.',
     'pic-why-power': 'Las fichas solo llegan hasta {letter} al cuadrado.', 'pic-why-two-letters': 'Las fichas muestran una sola letra a la vez.',
-    'pic-why-closed': 'Primero abre los paréntesis.', 'pic-why-not-whole': 'Esta recta numérica solo muestra números enteros.',
+    'pic-why-closed': 'Primero abre los paréntesis.', 'pic-why-flip': 'Primero resuelve los dos signos.', 'pic-why-not-whole': 'Esta recta numérica solo muestra números enteros.',
     'pic-why-too-far': 'Estos números están demasiado lejos para dibujarlos.', 'pic-why-equation': 'Los dibujos muestran una expresión a la vez.',
     'pic-why-other': 'Esto todavía no se puede dibujar.',
 
