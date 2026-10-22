@@ -2350,7 +2350,10 @@ html { scrollbar-gutter: stable; }
   //            value: {n, d}   coef times the group's factor (what the term is once the parentheses are opened),
   //            text, start, end (with its own + or − in front), written: 'integer' | 'decimal' | 'fraction', notes }
   //   group: { id: 'g0.1', parent: null, paren, sign: 1 | -1, multiplier: {n, d}, factor: {n, d} (sign × multiplier),
-  //            divided, start, end (with the sign in front), open, close (where its parentheses are, -1 when none), termIds }
+  //            divided, start, end (with the sign in front), open, close (where its parentheses are, -1 when none), termIds,
+  //            numbers: [{ q: {n, d}, den, written, start, end }] }: the numbers written next to its parentheses, as
+  //            written and in written order (den: it divides). 4(x + 1)/2 has 4 and 2 (den): multiplier 2, but the
+  //            pictures say it as written. A minus in front of the first number is the group's sign, not part of it.
   //   like:  { like, variable, power, termIds, total: {n, d} }: one per kind of term, in first-appearance order
   // When it can't: { ok: false, reason, at: { start, end }, normalized, error? }, where reason is one of
   //   product-of-groups, letter-times-group, power-of-group, nested-groups, letter-in-denominator, divide-by-zero,
@@ -2579,11 +2582,11 @@ html { scrollbar-gutter: stable; }
     }
     return false;
   }
-  // a number factor (no letter) as an exact fraction: { q } or { error, node }
+  // a number factor (no letter) as an exact fraction, and how it was written: { q, written } or { error, node }
   function wtNumberOf(n, span) {
     var m = wtMono(n, span);
     if (m.error) return m.error === 'group' ? { error: 'nested-groups', node: n } : m;
-    return m.power ? { error: 'letter-times-group', node: n } : { q: m.q };
+    return m.power ? { error: 'letter-times-group', node: n } : { q: m.q, written: m.fraction ? 'fraction' : (m.decimal ? 'decimal' : 'integer') };
   }
 
   // the value of node (times sign) at the check points equals the sum of the terms' numbers times x^power
@@ -2634,12 +2637,14 @@ html { scrollbar-gutter: stable; }
       checks.push({ node: n, sign: sign, list: [t], useCoef: true });
     }
     // a group: content is what is inside it, sign / mult its sign and number, n the whole group as written
-    // (with outerSign, the sign the walk had there), open / close its parentheses (-1 when none)
-    function addGroup(content, sign, mult, n, opAt, paren, divided, open, close, outerSign) {
+    // (with outerSign, the sign the walk had there), numbers the numbers written next to its parentheses,
+    // open / close its parentheses (-1 when none)
+    function addGroup(content, sign, mult, n, opAt, paren, numbers, open, close, outerSign) {
+      var divided = numbers.some(function (k) { return k.den; });
       var g = {
         id: 'g' + si + '.' + groups.length, parent: null, paren: paren, sign: sign, multiplier: mult,
         factor: sign < 0 ? wtNeg(mult) : wtCopy(mult), divided: divided,
-        start: opAt >= 0 ? opAt : span(n).start, end: span(n).end, open: open, close: close, termIds: []
+        start: opAt >= 0 ? opAt : span(n).start, end: span(n).end, open: open, close: close, termIds: [], numbers: numbers
       };
       groups.push(g);
       var first = terms.length, floor = open >= 0 ? open + 1 : span(content).start;
@@ -2661,24 +2666,24 @@ html { scrollbar-gutter: stable; }
       var gf = fs[gi], core = wtGroupCore(gf.node) || { paren: gf.node, neg: false, signs: 0 };
       if (gf.den) return stop(hasLetter(gf.node) ? 'letter-in-denominator' : 'nested-groups', n);
       if (core.signs > 1 || (core.neg && sign < 0)) return stop('nested-groups', n);
-      var gsign = core.neg ? -sign : sign, mult = wtOne(), divided = false;
+      var gsign = core.neg ? -sign : sign, mult = wtOne(), numbers = [];
       for (var i = 0; i < fs.length; i++) {
         if (i === gi) continue;
         var f = fs[i].node;
         if (hasLetter(f)) return stop(fs[i].den ? 'letter-in-denominator' : 'letter-times-group', n);
         // −3(x − 2): a minus on the first number is the group's sign, so it reads the same as 5 − 3(x − 2)
         if (i === 0 && sign > 0 && !core.neg && wtIs(f, 'unaryMinus')) { gsign = -1; f = f.args[0]; }
-        var k = wtNumberOf(f, span);
+        var k = wtNumberOf(f, span), fsp = span(f);
         if (k.error) return stop(k.error, k.node);
+        numbers.push({ q: wtCopy(k.q), den: !!fs[i].den, written: k.written, start: fsp.start, end: fsp.end });
         if (fs[i].den) {
-          divided = true;
           k.q = wtDiv(wtOne(), k.q);
           if (!k.q) return stop('divide-by-zero', n);
         }
         mult = wtMul(mult, k.q);
       }
       var p = wtInnerParen(core.paren), ps = span(p);
-      addGroup(p.content, gsign, mult, n, opAt, true, divided, ps.open, ps.close, sign);
+      addGroup(p.content, gsign, mult, n, opAt, true, numbers, ps.open, ps.close, sign);
     }
     (function walk(n, sign, opAt) {
       if (fail) return;
@@ -2693,17 +2698,17 @@ html { scrollbar-gutter: stable; }
       if (wtIs(n, 'unaryMinus') && n.args[0].isParenthesisNode && !wtFractionParen(n.args[0])) {
         if (sign < 0) return stop('nested-groups', n);   // x − −(3): two flips
         p = wtInnerParen(n.args[0]); ps = span(p);
-        return addGroup(p.content, -1, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+        return addGroup(p.content, -1, wtOne(), n, opAt, true, [], ps.open, ps.close, sign);
       }
       // (x + 2) on its own, or after + or −
       if (n.isParenthesisNode && isSum(n)) {
         p = wtInnerParen(n); ps = span(p);
-        return addGroup(p.content, sign, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+        return addGroup(p.content, sign, wtOne(), n, opAt, true, [], ps.open, ps.close, sign);
       }
       // x − (−3), x − (3x): one term in parentheses after a minus is a flip
       if (n.isParenthesisNode && sign < 0 && !wtFractionParen(n)) {
         p = wtInnerParen(n); ps = span(p);
-        return addGroup(p.content, -1, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+        return addGroup(p.content, -1, wtOne(), n, opAt, true, [], ps.open, ps.close, sign);
       }
       if ((wtIs(n, 'multiply') || wtIs(n, 'divide')) && n.args.length === 2) {
         var fs = wtFactors(n, false, []), gi = -1, ng = 0, i;
@@ -2721,7 +2726,7 @@ html { scrollbar-gutter: stable; }
       var lead = wtLeadMinus(n);
       if (lead > 1) return stop('nested-groups', n);   // −−x
       // x − −3, x − −2x: a minus before a term with its own minus is a flip (a group of one, no parentheses)
-      if (sign < 0 && lead > 0) return addGroup(n, -1, wtOne(), n, opAt, false, false, -1, -1, sign);
+      if (sign < 0 && lead > 0) return addGroup(n, -1, wtOne(), n, opAt, false, [], -1, -1, sign);
       addTerm(n, sign, opAt, null);
     })(ex.node, 1, -1);
     if (fail) return fail;
@@ -4198,7 +4203,8 @@ html { scrollbar-gutter: stable; }
     'pic-groups': 'Term groups.', 'pic-bin-say': '{name}: {list}.',
     'pic-bin-parens-say': 'Still in parentheses: {group}.', 'pic-bin-flip-say': 'Minus a negative: {group}.',
     'pic-group': 'a group of {list}', 'pic-group-take': 'take away a group of {list}', 'pic-group-copies': '{n} copies of a group of {list}',
-    'pic-group-copies-take': 'take away {n} copies of a group of {list}', 'pic-group-times': 'a group of {list}, times {n}', 'pic-group-flip': 'take away {term}',
+    'pic-group-copies-take': 'take away {n} copies of a group of {list}', 'pic-group-flip': 'take away {term}',
+    'pic-group-then': '{group}, {steps}', 'pic-group-times': 'times {n}', 'pic-group-divided': 'divided by {n}',
     'pic-nl': '{name} on a number line.', 'pic-nl-start': 'Start at 0.', 'pic-nl-right': 'Move {n} to the right.', 'pic-nl-left': 'Move {n} to the left.',
     'pic-nl-stay': 'Stay in the same place.', 'pic-nl-end': 'End at {n}.', 'pic-nl-end-neg': 'End at negative {n}.', 'pic-nl-ask': 'Where do you end up?',
     'pic-symbols': 'Written as {expr}.', 'pic-symbols-opened': 'With the parentheses opened: {expr}.', 'pic-symbols-signs': 'With the signs worked out: {expr}.',
@@ -4317,7 +4323,8 @@ html { scrollbar-gutter: stable; }
     'pic-groups': 'Grupos de términos.', 'pic-bin-say': '{name}: {list}.',
     'pic-bin-parens-say': 'Todavía entre paréntesis: {group}.', 'pic-bin-flip-say': 'Menos un negativo: {group}.',
     'pic-group': 'un grupo con {list}', 'pic-group-take': 'se resta un grupo con {list}', 'pic-group-copies': '{n} copias de un grupo con {list}',
-    'pic-group-copies-take': 'se restan {n} copias de un grupo con {list}', 'pic-group-times': 'un grupo con {list}, por {n}', 'pic-group-flip': 'se resta {term}',
+    'pic-group-copies-take': 'se restan {n} copias de un grupo con {list}', 'pic-group-flip': 'se resta {term}',
+    'pic-group-then': '{group}, {steps}', 'pic-group-times': 'por {n}', 'pic-group-divided': 'dividido entre {n}',
     'pic-nl': '{name} en una recta numérica.', 'pic-nl-start': 'Empieza en 0.', 'pic-nl-right': 'Muévete {n} a la derecha.', 'pic-nl-left': 'Muévete {n} a la izquierda.',
     'pic-nl-stay': 'Quédate en el mismo lugar.', 'pic-nl-end': 'Termina en {n}.', 'pic-nl-end-neg': 'Termina en menos {n}.', 'pic-nl-ask': '¿Dónde terminas?',
     'pic-symbols': 'Escrito como {expr}.', 'pic-symbols-opened': 'Con los paréntesis abiertos: {expr}.', 'pic-symbols-signs': 'Con los signos resueltos: {expr}.',
@@ -4552,7 +4559,8 @@ html { scrollbar-gutter: stable; }
     'pic-tiles-paren', 'pic-tiles-paren-take', 'pic-tiles-take', 'pic-tiles-copies', 'pic-tiles-copies-take', 'pic-tiles-group-end',
     'pic-tiles-copy',
     'pic-groups', 'pic-bin-say', 'pic-bin-parens-say', 'pic-bin-flip-say',
-    'pic-group', 'pic-group-take', 'pic-group-copies', 'pic-group-copies-take', 'pic-group-times', 'pic-group-flip',
+    'pic-group', 'pic-group-take', 'pic-group-copies', 'pic-group-copies-take', 'pic-group-then', 'pic-group-times', 'pic-group-divided',
+    'pic-group-flip',
     'pic-nl', 'pic-nl-start', 'pic-nl-right', 'pic-nl-left', 'pic-nl-stay', 'pic-nl-end', 'pic-nl-end-neg', 'pic-nl-ask',
     'pic-symbols', 'pic-symbols-opened', 'pic-symbols-signs',
     'pic-why-fraction', 'pic-why-divided', 'pic-why-too-many', 'pic-why-power', 'pic-why-two-letters', 'pic-why-closed', 'pic-why-flip', 'pic-why-not-whole',
@@ -5026,14 +5034,25 @@ html { scrollbar-gutter: stable; }
         if (dbl && dbl[1].indexOf('/') >= 0) return MINUS + '(' + dbl[1] + ')';
         return raw;
       }
-      // a group in words, for the text description: "take away a group of 1 x, 2"
+      // a group in words, for the text description, the way its chip is written: "take away a group of 1 x, 2",
+      // "4 copies of a group of 1 x, 1, divided by 2" for 4(x + 1)/2 (never the simplified "2 copies"). A whole
+      // number written before the parentheses is how many copies; every other number written next to them
+      // follows in written order, as written ("times 0.5", "divided by 2").
       function groupWords(g) {
         var list = g.termIds.map(function (id) { var t = terms[id]; return spoken(t.coef, t.variable, t.power, t.written); });
-        var copies = Math.abs(g.multiplier.n), take = g.factor.n < 0;
         if (!g.paren) return { key: 'pic-group-flip', params: { term: list[0] } };
-        if (g.multiplier.d !== 1 || g.divided) return { key: 'pic-group-times', params: { list: list, n: spoken(g.factor, null, 0) } };
-        if (copies === 1) return { key: take ? 'pic-group-take' : 'pic-group', params: { list: list } };
-        return { key: take ? 'pic-group-copies-take' : 'pic-group-copies', params: { n: copies, list: list } };
+        var nums = g.numbers || [], first = nums[0], take = g.sign < 0, copies = 1;
+        if (first && !first.den && first.written === 'integer' && first.q.d === 1 && first.end <= g.open) {
+          copies = Math.abs(first.q.n);
+          if (first.q.n < 0) take = !take;
+          nums = nums.slice(1);
+        }
+        var base = copies === 1 ? { key: take ? 'pic-group-take' : 'pic-group', params: { list: list } } :
+          { key: take ? 'pic-group-copies-take' : 'pic-group-copies', params: { n: copies, list: list } };
+        if (!nums.length) return base;
+        return { key: 'pic-group-then', params: { group: base, steps: nums.map(function (k) {
+          return { key: k.den ? 'pic-group-divided' : 'pic-group-times', params: { n: spoken(k.q, null, 0, k.written) } };
+        }) } };
       }
       groupBin('parens', side.groups.filter(function (g) { return waits(g, st) && g.paren; }));
       groupBin('flip', side.groups.filter(function (g) { return waits(g, st) && !g.paren; }));

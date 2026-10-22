@@ -115,6 +115,7 @@ const termRows = termCases.map((c) => {
     if (!sameList(m.sides, sides)) why.push('terms ' + JSON.stringify(m.sides.length === 1 ? m.sides[0] : m.sides));
     if (!sameList(m.groups, c.groups || [])) why.push('groups ' + JSON.stringify(m.groups));
     if (c.likes && !sameList(m.likes[0], c.likes)) why.push('likes ' + JSON.stringify(m.likes[0]));
+    if (c.numbers && !sameList(m.numbers, c.numbers)) why.push('numbers ' + JSON.stringify(m.numbers));
   }
   return { c, T, pass: !why.length, why: why.join('; ') };
 });

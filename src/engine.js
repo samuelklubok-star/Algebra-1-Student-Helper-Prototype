@@ -1893,7 +1893,10 @@
   //            value: {n, d}   coef times the group's factor (what the term is once the parentheses are opened),
   //            text, start, end (with its own + or − in front), written: 'integer' | 'decimal' | 'fraction', notes }
   //   group: { id: 'g0.1', parent: null, paren, sign: 1 | -1, multiplier: {n, d}, factor: {n, d} (sign × multiplier),
-  //            divided, start, end (with the sign in front), open, close (where its parentheses are, -1 when none), termIds }
+  //            divided, start, end (with the sign in front), open, close (where its parentheses are, -1 when none), termIds,
+  //            numbers: [{ q: {n, d}, den, written, start, end }] }: the numbers written next to its parentheses, as
+  //            written and in written order (den: it divides). 4(x + 1)/2 has 4 and 2 (den): multiplier 2, but the
+  //            pictures say it as written. A minus in front of the first number is the group's sign, not part of it.
   //   like:  { like, variable, power, termIds, total: {n, d} }: one per kind of term, in first-appearance order
   // When it can't: { ok: false, reason, at: { start, end }, normalized, error? }, where reason is one of
   //   product-of-groups, letter-times-group, power-of-group, nested-groups, letter-in-denominator, divide-by-zero,
@@ -2122,11 +2125,11 @@
     }
     return false;
   }
-  // a number factor (no letter) as an exact fraction: { q } or { error, node }
+  // a number factor (no letter) as an exact fraction, and how it was written: { q, written } or { error, node }
   function wtNumberOf(n, span) {
     var m = wtMono(n, span);
     if (m.error) return m.error === 'group' ? { error: 'nested-groups', node: n } : m;
-    return m.power ? { error: 'letter-times-group', node: n } : { q: m.q };
+    return m.power ? { error: 'letter-times-group', node: n } : { q: m.q, written: m.fraction ? 'fraction' : (m.decimal ? 'decimal' : 'integer') };
   }
 
   // the value of node (times sign) at the check points equals the sum of the terms' numbers times x^power
@@ -2177,12 +2180,14 @@
       checks.push({ node: n, sign: sign, list: [t], useCoef: true });
     }
     // a group: content is what is inside it, sign / mult its sign and number, n the whole group as written
-    // (with outerSign, the sign the walk had there), open / close its parentheses (-1 when none)
-    function addGroup(content, sign, mult, n, opAt, paren, divided, open, close, outerSign) {
+    // (with outerSign, the sign the walk had there), numbers the numbers written next to its parentheses,
+    // open / close its parentheses (-1 when none)
+    function addGroup(content, sign, mult, n, opAt, paren, numbers, open, close, outerSign) {
+      var divided = numbers.some(function (k) { return k.den; });
       var g = {
         id: 'g' + si + '.' + groups.length, parent: null, paren: paren, sign: sign, multiplier: mult,
         factor: sign < 0 ? wtNeg(mult) : wtCopy(mult), divided: divided,
-        start: opAt >= 0 ? opAt : span(n).start, end: span(n).end, open: open, close: close, termIds: []
+        start: opAt >= 0 ? opAt : span(n).start, end: span(n).end, open: open, close: close, termIds: [], numbers: numbers
       };
       groups.push(g);
       var first = terms.length, floor = open >= 0 ? open + 1 : span(content).start;
@@ -2204,24 +2209,24 @@
       var gf = fs[gi], core = wtGroupCore(gf.node) || { paren: gf.node, neg: false, signs: 0 };
       if (gf.den) return stop(hasLetter(gf.node) ? 'letter-in-denominator' : 'nested-groups', n);
       if (core.signs > 1 || (core.neg && sign < 0)) return stop('nested-groups', n);
-      var gsign = core.neg ? -sign : sign, mult = wtOne(), divided = false;
+      var gsign = core.neg ? -sign : sign, mult = wtOne(), numbers = [];
       for (var i = 0; i < fs.length; i++) {
         if (i === gi) continue;
         var f = fs[i].node;
         if (hasLetter(f)) return stop(fs[i].den ? 'letter-in-denominator' : 'letter-times-group', n);
         // −3(x − 2): a minus on the first number is the group's sign, so it reads the same as 5 − 3(x − 2)
         if (i === 0 && sign > 0 && !core.neg && wtIs(f, 'unaryMinus')) { gsign = -1; f = f.args[0]; }
-        var k = wtNumberOf(f, span);
+        var k = wtNumberOf(f, span), fsp = span(f);
         if (k.error) return stop(k.error, k.node);
+        numbers.push({ q: wtCopy(k.q), den: !!fs[i].den, written: k.written, start: fsp.start, end: fsp.end });
         if (fs[i].den) {
-          divided = true;
           k.q = wtDiv(wtOne(), k.q);
           if (!k.q) return stop('divide-by-zero', n);
         }
         mult = wtMul(mult, k.q);
       }
       var p = wtInnerParen(core.paren), ps = span(p);
-      addGroup(p.content, gsign, mult, n, opAt, true, divided, ps.open, ps.close, sign);
+      addGroup(p.content, gsign, mult, n, opAt, true, numbers, ps.open, ps.close, sign);
     }
     (function walk(n, sign, opAt) {
       if (fail) return;
@@ -2236,17 +2241,17 @@
       if (wtIs(n, 'unaryMinus') && n.args[0].isParenthesisNode && !wtFractionParen(n.args[0])) {
         if (sign < 0) return stop('nested-groups', n);   // x − −(3): two flips
         p = wtInnerParen(n.args[0]); ps = span(p);
-        return addGroup(p.content, -1, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+        return addGroup(p.content, -1, wtOne(), n, opAt, true, [], ps.open, ps.close, sign);
       }
       // (x + 2) on its own, or after + or −
       if (n.isParenthesisNode && isSum(n)) {
         p = wtInnerParen(n); ps = span(p);
-        return addGroup(p.content, sign, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+        return addGroup(p.content, sign, wtOne(), n, opAt, true, [], ps.open, ps.close, sign);
       }
       // x − (−3), x − (3x): one term in parentheses after a minus is a flip
       if (n.isParenthesisNode && sign < 0 && !wtFractionParen(n)) {
         p = wtInnerParen(n); ps = span(p);
-        return addGroup(p.content, -1, wtOne(), n, opAt, true, false, ps.open, ps.close, sign);
+        return addGroup(p.content, -1, wtOne(), n, opAt, true, [], ps.open, ps.close, sign);
       }
       if ((wtIs(n, 'multiply') || wtIs(n, 'divide')) && n.args.length === 2) {
         var fs = wtFactors(n, false, []), gi = -1, ng = 0, i;
@@ -2264,7 +2269,7 @@
       var lead = wtLeadMinus(n);
       if (lead > 1) return stop('nested-groups', n);   // −−x
       // x − −3, x − −2x: a minus before a term with its own minus is a flip (a group of one, no parentheses)
-      if (sign < 0 && lead > 0) return addGroup(n, -1, wtOne(), n, opAt, false, false, -1, -1, sign);
+      if (sign < 0 && lead > 0) return addGroup(n, -1, wtOne(), n, opAt, false, [], -1, -1, sign);
       addTerm(n, sign, opAt, null);
     })(ex.node, 1, -1);
     if (fail) return fail;

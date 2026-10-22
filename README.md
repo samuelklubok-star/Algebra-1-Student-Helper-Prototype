@@ -87,7 +87,7 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 - Answer-leak guard: 112/112 (including Spanish phrasings, "no solution" and "no real roots" answers, "every number except 2" answers, "prime" and "can't be factored" answers in English and Spanish, decimal answers to exponential equations, ± answers and answers written with superscripts)
 - Problem bank: 51/51 practice problems valid, each planted mistake one of its skills' mistakes
 - Skill map: 140 skills valid, all 51 problems tagged; checker self-test 29/29
-- Written terms for the pictures (`StepCheck.terms()`): 141/141 hand cases, 2000/2000 generated expressions, 300/300 shapes that must be refused, 348/348 practice and real-work lines (260 read, 88 refused with a known reason, none disagreeing with the engine)
+- Written terms for the pictures (`StepCheck.terms()`): 150/150 hand cases, 2000/2000 generated expressions, 300/300 shapes that must be refused, 348/348 practice and real-work lines (260 read, 88 refused with a known reason, none disagreeing with the engine)
 - Pictures (`test/pictures.js`): 78 named expressions, every practice and real-work line and 300 generated expressions, in both states at phone and wider widths, with the end shown and hidden: 633,723 checks (counts, signs, slots, words in both languages, labels that never touch, chips the engine reads back as the number drawn)
 - Spanish strings: all 407 translated, with matching placeholders; example verifier: 11/11
 - Coach server and class totals: 80/80, with the Anthropic API mocked

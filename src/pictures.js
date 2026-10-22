@@ -60,7 +60,8 @@
     'pic-tiles-paren', 'pic-tiles-paren-take', 'pic-tiles-take', 'pic-tiles-copies', 'pic-tiles-copies-take', 'pic-tiles-group-end',
     'pic-tiles-copy',
     'pic-groups', 'pic-bin-say', 'pic-bin-parens-say', 'pic-bin-flip-say',
-    'pic-group', 'pic-group-take', 'pic-group-copies', 'pic-group-copies-take', 'pic-group-times', 'pic-group-flip',
+    'pic-group', 'pic-group-take', 'pic-group-copies', 'pic-group-copies-take', 'pic-group-then', 'pic-group-times', 'pic-group-divided',
+    'pic-group-flip',
     'pic-nl', 'pic-nl-start', 'pic-nl-right', 'pic-nl-left', 'pic-nl-stay', 'pic-nl-end', 'pic-nl-end-neg', 'pic-nl-ask',
     'pic-symbols', 'pic-symbols-opened', 'pic-symbols-signs',
     'pic-why-fraction', 'pic-why-divided', 'pic-why-too-many', 'pic-why-power', 'pic-why-two-letters', 'pic-why-closed', 'pic-why-flip', 'pic-why-not-whole',
@@ -534,14 +535,25 @@
         if (dbl && dbl[1].indexOf('/') >= 0) return MINUS + '(' + dbl[1] + ')';
         return raw;
       }
-      // a group in words, for the text description: "take away a group of 1 x, 2"
+      // a group in words, for the text description, the way its chip is written: "take away a group of 1 x, 2",
+      // "4 copies of a group of 1 x, 1, divided by 2" for 4(x + 1)/2 (never the simplified "2 copies"). A whole
+      // number written before the parentheses is how many copies; every other number written next to them
+      // follows in written order, as written ("times 0.5", "divided by 2").
       function groupWords(g) {
         var list = g.termIds.map(function (id) { var t = terms[id]; return spoken(t.coef, t.variable, t.power, t.written); });
-        var copies = Math.abs(g.multiplier.n), take = g.factor.n < 0;
         if (!g.paren) return { key: 'pic-group-flip', params: { term: list[0] } };
-        if (g.multiplier.d !== 1 || g.divided) return { key: 'pic-group-times', params: { list: list, n: spoken(g.factor, null, 0) } };
-        if (copies === 1) return { key: take ? 'pic-group-take' : 'pic-group', params: { list: list } };
-        return { key: take ? 'pic-group-copies-take' : 'pic-group-copies', params: { n: copies, list: list } };
+        var nums = g.numbers || [], first = nums[0], take = g.sign < 0, copies = 1;
+        if (first && !first.den && first.written === 'integer' && first.q.d === 1 && first.end <= g.open) {
+          copies = Math.abs(first.q.n);
+          if (first.q.n < 0) take = !take;
+          nums = nums.slice(1);
+        }
+        var base = copies === 1 ? { key: take ? 'pic-group-take' : 'pic-group', params: { list: list } } :
+          { key: take ? 'pic-group-copies-take' : 'pic-group-copies', params: { n: copies, list: list } };
+        if (!nums.length) return base;
+        return { key: 'pic-group-then', params: { group: base, steps: nums.map(function (k) {
+          return { key: k.den ? 'pic-group-divided' : 'pic-group-times', params: { n: spoken(k.q, null, 0, k.written) } };
+        }) } };
       }
       groupBin('parens', side.groups.filter(function (g) { return waits(g, st) && g.paren; }));
       groupBin('flip', side.groups.filter(function (g) { return waits(g, st) && !g.paren; }));

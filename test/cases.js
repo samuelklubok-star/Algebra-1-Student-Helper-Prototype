@@ -676,7 +676,21 @@ module.exports = {
     { id: 'T139', group: 'big numbers', input: '999999999999999 + 999999999999999·9x/7 − 899999999999999·10x/7',
       terms: ['999999999999999 | 999999999999999 | 1', '+ 999999999999999*9x/7 | 8999999999999991/7 | x | | fraction, number-times-number', '- 899999999999999*10x/7 | -8999999999999990/7 | x | | fraction, number-times-number'], likes: ['1 | 999999999999999', 'x | 1/7'] },
     { id: 'T140', group: 'big numbers', input: '999999999999999·9 + 999999999999999·9 = 1', reason: 'number', at: '999999999999999*9 + 999999999999999*9' },
-    { id: 'T141', group: 'big numbers', input: '1 = 999999999999999·9 + 999999999999999·9', reason: 'number', at: '999999999999999*9 + 999999999999999*9' }
+    { id: 'T141', group: 'big numbers', input: '1 = 999999999999999·9 + 999999999999999·9', reason: 'number', at: '999999999999999*9 + 999999999999999*9' },
+    // the numbers written next to a group's parentheses, as written and in written order (the pictures say a
+    // group the way it is written: 4(x + 1)/2 is 4 copies divided by 2, not 2 copies). numbers: for each group,
+    // 'text | value | flags' (divide: it divides; decimal or fraction: how it was written). A minus in front of
+    // the first number is the group's sign, not part of the number.
+    { id: 'T142', group: 'group numbers', input: '4(x + 1)/2', terms: ['x | 1 | x | 2 | coefficient-1', '+ 1 | 1 | 1 | 2'], groups: ['4(x + 1)/2 | 1 | 2 | t0.0 t0.1 | divided'], numbers: [['4 | 4', '2 | 2 | divide']], likes: ['x | 2', '1 | 2'] },
+    { id: 'T143', group: 'group numbers', input: '−4(x + 1)/2', terms: ['x | 1 | x | -2 | coefficient-1', '+ 1 | 1 | 1 | -2'], groups: ['-4(x + 1)/2 | -1 | 2 | t0.0 t0.1 | divided'], numbers: [['4 | 4', '2 | 2 | divide']], likes: ['x | -2', '1 | -2'] },
+    { id: 'T144', group: 'group numbers', input: '(x + 1)/2·2', terms: ['x | 1 | x | | coefficient-1', '+ 1 | 1 | 1'], groups: ['(x + 1)/2*2 | 1 | 1 | t0.0 t0.1 | divided'], numbers: [['2 | 2 | divide', '2 | 2']], likes: ['x | 1', '1 | 1'] },
+    { id: 'T145', group: 'group numbers', input: '0.5(2x + 4)', terms: ['2x | 2 | x | 1', '+ 4 | 4 | 1 | 2'], groups: ['0.5(2x + 4) | 1 | 1/2 | t0.0 t0.1'], numbers: [['0.5 | 1/2 | decimal']], likes: ['x | 1', '1 | 2'] },
+    { id: 'T146', group: 'group numbers', input: '(1/2)(x + 1)', terms: ['x | 1 | x | 1/2 | coefficient-1', '+ 1 | 1 | 1 | 1/2'], groups: ['(1/2)(x + 1) | 1 | 1/2 | t0.0 t0.1'], numbers: [['(1/2) | 1/2 | fraction']], likes: ['x | 1/2', '1 | 1/2'] },
+    { id: 'T147', group: 'group numbers', input: '(−3)(x − 2)', terms: ['x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6'], groups: ['(-3)(x - 2) | 1 | -3 | t0.0 t0.1'], numbers: [['(-3) | -3']], likes: ['x | -3', '1 | 6'] },
+    { id: 'T148', group: 'group numbers', input: '−(x + 1) + (x + 2)', terms: ['x | 1 | x | -1 | coefficient-1', '+ 1 | 1 | 1 | -1', 'x | 1 | x | | coefficient-1', '+ 2 | 2 | 1'], groups: ['-(x + 1) | -1 | 1 | t0.0 t0.1', '+ (x + 2) | 1 | 1 | t0.2 t0.3'], numbers: [[], []], likes: ['x | 0', '1 | 1'] },
+    { id: 'T149', group: 'group numbers', input: '5 − 3(x − 2) = 2(x + 1)·3', kind: 'equation', sides: [['5 | 5 | 1', 'x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6'], ['x | 1 | x | 6 | coefficient-1', '+ 1 | 1 | 1 | 6']],
+      groups: ['- 3(x - 2) | -1 | 3 | t0.1 t0.2', '2(x + 1)*3 | 1 | 6 | t1.0 t1.1'], numbers: [['3 | 3'], ['2 | 2', '3 | 3']] },
+    { id: 'T150', group: 'group numbers', input: 'x − −3', terms: ['x | 1 | x | | coefficient-1', '-3 | -3 | 1 | 3'], groups: ['- -3 | -1 | 1 | t0.1 | no-paren'], numbers: [[]], likes: ['x | 1', '1 | 3'] }
   ],
 
   leaks: [

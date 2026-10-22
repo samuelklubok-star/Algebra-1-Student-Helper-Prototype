@@ -35,12 +35,18 @@ function groupLine(T, g) {
   const flags = (g.paren ? [] : ['no-paren']).concat(g.divided ? ['divided'] : []);
   return [T.normalized.slice(g.start, g.end), String(g.sign), q(g.multiplier), g.termIds.join(' ')].concat(flags.length ? [flags.join(', ')] : []).join(' | ');
 }
+// a group's numbers as written, "text | value | flags": "4 | 4", "2 | 2 | divide", "0.5 | 1/2 | decimal"
+function numberLine(T, k) {
+  const flags = (k.den ? ['divide'] : []).concat(k.written !== 'integer' ? [k.written] : []);
+  return [T.normalized.slice(k.start, k.end), q(k.q)].concat(flags.length ? [flags.join(', ')] : []).join(' | ');
+}
 function summary(T) {
   if (!T.ok) return { reason: T.reason, at: T.normalized.slice(T.at.start, T.at.end) };
   return {
     kind: T.kind,
     sides: T.sides.map((sd) => sd.terms.map(termLine)),
     groups: allGroups(T).map((g) => groupLine(T, g)),
+    numbers: allGroups(T).map((g) => (g.numbers || []).map((k) => numberLine(T, k))),
     likes: T.sides.map((sd) => sd.likes.map((k) => k.like + ' | ' + q(k.total)))
   };
 }
@@ -101,6 +107,25 @@ function problems(T, input) {
       if (g.paren !== (g.open >= 0) || (g.open >= 0) !== (g.close >= 0)) out.push(g.id + ' parentheses');
       if (g.open >= 0 && (s[g.open] !== '(' || s[g.close] !== ')')) out.push(g.id + ' open/close are not parentheses');
       if (!g.termIds.length) out.push(g.id + ' has no terms');
+      // the numbers written next to the parentheses, in written order: they multiply (or divide, den) to the
+      // multiplier, each sits in the group outside its parentheses, and only a group with parentheses has any
+      if (!Array.isArray(g.numbers)) out.push(g.id + ' numbers');
+      else {
+        let prod = { n: 1, d: 1 }, at = g.start;
+        g.numbers.forEach((k, ki) => {
+          const where = g.id + ' number ' + ki;
+          if (!lowest(k.q) || (k.den && k.q.n === 0)) out.push(where + ' value');
+          if (!['integer', 'decimal', 'fraction'].includes(k.written)) out.push(where + ' written');
+          if (k.den !== true && k.den !== false) out.push(where + ' den');
+          if (!(k.start >= at && k.end > k.start && k.end <= g.end) || (g.open >= 0 && k.start < g.close + 1 && k.end > g.open)) out.push(where + ' span');
+          if (!/[0-9]/.test(s.slice(k.start, k.end))) out.push(where + ' span has no number');
+          at = k.end;
+          prod = k.den ? { n: prod.n * k.q.d * Math.sign(k.q.n), d: prod.d * Math.abs(k.q.n) } : mul(prod, k.q);
+        });
+        if (!same(prod, g.multiplier)) out.push(g.id + ' numbers do not multiply to the multiplier');
+        if (g.divided !== g.numbers.some((k) => k.den)) out.push(g.id + ' divided but no number divides');
+        if (!g.paren && g.numbers.length) out.push(g.id + ' numbers without parentheses');
+      }
       const first = sd.terms.find((t) => t.id === g.termIds[0]);
       mark(g.start, g.open >= 0 ? g.open + 1 : (first ? first.start : g.end), g.id);
       if (g.close >= 0) mark(g.close, g.end, g.id);

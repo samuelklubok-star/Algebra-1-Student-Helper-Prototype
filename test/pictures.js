@@ -316,9 +316,15 @@ function checkGroups(where, T, sc, W) {
   const groupSays = sc.text.filter((x) => x.key === 'pic-bin-parens-say' || x.key === 'pic-bin-flip-say');
   const groupChips = chips.filter((c) => c.role === 'group');
   ok(groupSays.length === groupChips.length && groupSays.every((x, i) => {
-    const g = groups[groupChips[i].groupId], p = x.params.group.params;
-    return x.key === (g.paren ? 'pic-bin-parens-say' : 'pic-bin-flip-say') && (p.list ? p.list.length : 1) === g.termIds.length;
-  }), `${where}: the words don't say what is in each group still waiting`);
+    const g = groups[groupChips[i].groupId], said = x.params.group, then = said.key === 'pic-group-then', p = (then ? said.params.group : said).params;
+    // and every number written next to its parentheses, as written and in order: a whole number in front is the
+    // number of copies, every other one is "times" or "divided by" (so 4(x + 1)/2 is never said as 2 copies)
+    const nums = g.numbers || [], lead = nums[0] && !nums[0].den && nums[0].written === 'integer' && nums[0].q.d === 1 && nums[0].end <= g.open ? 1 : 0;
+    const steps = then ? said.params.steps : [];
+    return x.key === (g.paren ? 'pic-bin-parens-say' : 'pic-bin-flip-say') && (p.list ? p.list.length : 1) === g.termIds.length &&
+      steps.length === nums.length - lead && steps.every((st, k) => st.key === (nums[lead + k].den ? 'pic-group-divided' : 'pic-group-times')) &&
+      (!lead || (p.n === undefined ? 1 : p.n) === Math.abs(nums[0].q.n));
+  }), `${where}: the words don't say what is in each group still waiting, as written`);
   checkChipText(where, chips);
 }
 
@@ -614,6 +620,25 @@ function classOf(e) { return (e.attrs.class || '').split(' '); }
       P.words(P.tiles(T).text, t('es')) === 'Las fichas todavía no muestran divisiones.', `decision 3: "${input}" gets no tiles (divided), and says why`);
     ok(g.shapes.some((s) => s.type === 'bin' && s.bin === 'parens') && !g.shapes.some((s) => s.type === 'bin' && s.bin === 'x'), `decision 3: "${input}" term groups wait`);
     ok(P.numberLine(T, { like: 'x' }).reason === 'closed-group' && P.numberLine(T, { like: 'x', state: 'opened' }).ok, `decision 3: "${input}" number line waits`);
+  });
+  // and the term-groups words say a waiting group the way its chip is written: the numbers as written, in
+  // written order, never the simplified multiplier (2(x + 1)/2 is not "times 1", 0.5(…) is not "times 1/2")
+  const P0 = 'Still in parentheses: ', E0 = 'Todavía entre paréntesis: ';
+  [['2(x + 1)/2', '2 copies of a group of 1 x, 1, divided by 2', '2 copias de un grupo con 1 x, 1, dividido entre 2'],
+    ['4(x + 1)/2', '4 copies of a group of 1 x, 1, divided by 2', '4 copias de un grupo con 1 x, 1, dividido entre 2'],
+    ['−4(x + 1)/2', 'take away 4 copies of a group of 1 x, 1, divided by 2', 'se restan 4 copias de un grupo con 1 x, 1, dividido entre 2'],
+    ['6(x+1)/3 - x', '6 copies of a group of 1 x, 1, divided by 3', '6 copias de un grupo con 1 x, 1, dividido entre 3'],
+    ['(x+1)/2*2', 'a group of 1 x, 1, divided by 2, times 2', 'un grupo con 1 x, 1, dividido entre 2, por 2'],
+    ['−(x + 1)/2', 'take away a group of 1 x, 1, divided by 2', 'se resta un grupo con 1 x, 1, dividido entre 2'],
+    ['0.5(2x + 4)', 'a group of 2 x, 4, times 0.5', 'un grupo con 2 x, 4, por 0.5'],
+    ['(2x + 4)/0.5', 'a group of 2 x, 4, divided by 0.5', 'un grupo con 2 x, 4, dividido entre 0.5'],
+    ['(1/2)(x + 1)', 'a group of 1 x, 1, times 1/2', 'un grupo con 1 x, 1, por 1/2'],
+    ['2(x + 1)·3', '2 copies of a group of 1 x, 1, times 3', '2 copias de un grupo con 1 x, 1, por 3'],
+    ['(−3)(x − 2)', 'take away 3 copies of a group of 1 x, negative 2', 'se restan 3 copias de un grupo con 1 x, menos 2'],
+    ['5x − 3(x − 2)', 'take away 3 copies of a group of 1 x, negative 2', 'se restan 3 copias de un grupo con 1 x, menos 2'],
+    ['3(x − 4)', '3 copies of a group of 1 x, negative 4', '3 copias de un grupo con 1 x, menos 4']].forEach(([input, en, es]) => {
+    const g = P.termGroups(S.terms(input)), wEn = P.words(g.text, t('en')), wEs = P.words(g.text, t('es'));
+    ok(wEn.indexOf(P0 + en + '.') >= 0 && wEs.indexOf(E0 + es + '.') >= 0, `term groups: "${input}" says the group as written ("${wEn}" | "${wEs}")`);
   });
   // one group opened at a time (the mistake pictures flip one group)
   const T2 = S.terms('(7x + 6) − (x + 2)'), one = P.tiles(T2, { state: { open: { 'g0.1': true } } });

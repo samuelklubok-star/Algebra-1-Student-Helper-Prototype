@@ -11,7 +11,7 @@ Step cases: 446
 Answer-leak guard: 112/112
 Example verifier: 11/11
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
-Written terms (StepCheck.terms): hand cases 141/141; generated expressions 2000/2000; shapes that must be refused 300/300
+Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 348/348 pass (260 read, 88 refused with a known reason, 0 mismatches)
 ```
 
@@ -805,3 +805,12 @@ The visual models are drawn from this: each line split into its terms as written
 | T139 | big numbers | 999999999999999 + 999999999999999·9x/7 − 899999999999999·10x/7 | “999999999999999” 999999999999999 “+ 999999999999999*9x/7” 8999999999999991/7 x (number-times-number) “- 899999999999999*10x/7” -8999999999999990/7 x (number-times-number) | pass |
 | T140 | big numbers | 999999999999999·9 + 999999999999999·9 = 1 | refused: number at "999999999999999*9 + 999999999999999*9" | pass |
 | T141 | big numbers | 1 = 999999999999999·9 + 999999999999999·9 | refused: number at "999999999999999*9 + 999999999999999*9" | pass |
+| T142 | group numbers | 4(x + 1)/2 | [+×2 divided: “x” 1 x → 2 (coefficient-1) “+ 1” 1 → 2 ] | pass |
+| T143 | group numbers | −4(x + 1)/2 | [−×2 divided: “x” 1 x → -2 (coefficient-1) “+ 1” 1 → -2 ] | pass |
+| T144 | group numbers | (x + 1)/2·2 | [+ divided: “x” 1 x (coefficient-1) “+ 1” 1 ] | pass |
+| T145 | group numbers | 0.5(2x + 4) | [+×1/2: “2x” 2 x → 1 “+ 4” 4 → 2 ] | pass |
+| T146 | group numbers | (1/2)(x + 1) | [+×1/2: “x” 1 x → 1/2 (coefficient-1) “+ 1” 1 → 1/2 ] | pass |
+| T147 | group numbers | (−3)(x − 2) | [+×-3: “x” 1 x → -3 (coefficient-1) “- 2” -2 → 6 ] | pass |
+| T148 | group numbers | −(x + 1) + (x + 2) | [−: “x” 1 x → -1 (coefficient-1) “+ 1” 1 → -1 ] [+: “x” 1 x (coefficient-1) “+ 2” 2 ] | pass |
+| T149 | group numbers | 5 − 3(x − 2) = 2(x + 1)·3 | “5” 5 [−×3: “x” 1 x → -3 (coefficient-1) “- 2” -2 → 6 ]  =  [+×6: “x” 1 x → 6 (coefficient-1) “+ 1” 1 → 6 ] | pass |
+| T150 | group numbers | x − −3 | “x” 1 x (coefficient-1) [− no parentheses: “-3” -3 → 3 ] | pass |
