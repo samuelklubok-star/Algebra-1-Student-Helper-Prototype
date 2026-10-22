@@ -267,6 +267,80 @@ let browser;
     await page.click('#btn-check');
     const mixFb = await text(page, '#feedback-body');
     ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is the statement that is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
+    // a Factor problem that can't be factored is finished with "prime"; "prime" for one that factors gets its own hint
+    await page.fill('#custom-problem', 'Factor x^2 + 49');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'prime');
+    await page.click('#btn-check');
+    const primeFb = await text(page, '#feedback-body');
+    ok('no-AI: "prime" for x² + 49 finishes with a fitting message', primeFb.includes('Every step is correct, and your last line shows it can’t be factored. You solved it.') && !primeFb.includes('It’s factored') && !primeFb.includes('is by itself'), primeFb.slice(0, 200));
+    ok('no-AI: a finished "prime" line shows the usual check mark', (await marks(page, 1)).every(isOkMark));
+    await page.fill('#custom-problem', 'Factor x^2 - 49');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'prime');
+    await page.click('#btn-check');
+    const calledFb = await text(page, '#feedback-body');
+    ok('no-AI: "prime" for x² − 49 gets the called-prime hint', calledFb.includes('Do all the terms share a common factor?') && !calledFb.includes('multiply your factors back'), calledFb.slice(0, 200));
+    ok('no-AI: the called-prime question is shown word for word', calledFb.includes('Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?') && !calledFb.includes('You solved it'), calledFb.slice(0, 300));
+    ok('no-AI: a called-prime line keeps the usual status icon and label', isWrongMark((await marks(page, 1))[0]));
+    await page.click('text=I’m still stuck');
+    await page.waitForSelector('text=Hint 2');
+    const calledNudge = await text(page, '#feedback-body');
+    ok('no-AI: the called-prime nudge names the line', calledNudge.includes('In line 1, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know.'), calledNudge.slice(0, 300));
+    // a product with "is prime" after it is the factored answer with a note about its sums, not the "prime" answer
+    await page.fill('#custom-problem', 'Factor 2x^2 + 8');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', '2(x^2 + 4) is prime');
+    await page.click('#btn-check');
+    const productFb = await text(page, '#feedback-body');
+    ok('no-AI: "2(x² + 4) is prime" finishes as a factored answer', productFb.includes('It’s factored') && !productFb.includes('can’t be factored'), productFb.slice(0, 200));
+    // a, b and c named for the quadratic formula: a side line, and the formula work after it is checked
+    await page.fill('#custom-problem', 'Solve 2x^2 + 5x - 3 = 0 using the quadratic formula');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'a = 2, b = 5, c = −3');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'x = (−5 ± √49)/4');
+    await page.press('#line-1', 'Enter');
+    await page.fill('#line-2', 'x = 1/2 or x = −3');
+    await page.click('#btn-check');
+    const abcMarks = await marks(page, 3);
+    ok('no-AI: an a, b, c line is a side calculation and the work finishes', abcMarks[0].status === 'side' && abcMarks[0].note === 'side calculation' && abcMarks[0].sr === 'Side calculation, not counted as a step' && isOkMark(abcMarks[1]) && isOkMark(abcMarks[2]) && (await text(page, '#feedback-body')).includes('You solved it'), JSON.stringify(abcMarks));
+    // a sign slip on one value: the usual "needs another look" mark, "doesn't follow" and the existing sign-slip question
+    await page.fill('#line-0', 'a = 2, b = −5, c = −3');
+    await page.click('#btn-check');
+    const abcWrongFb = await text(page, '#feedback-body');
+    ok('no-AI: a sign slip in an a, b, c line gets the usual mark and the sign-slip question', isWrongMark((await marks(page, 1))[0]) && abcWrongFb.includes('Line 1 doesn’t follow from the problem.') && abcWrongFb.includes('Which signs changed between the problem and line 1?'), abcWrongFb.slice(0, 300));
+    // "0x = −1" is read as 0·x = −1 where the x terms cancel
+    await page.fill('#custom-problem', 'Solve 2x + 6 = 2x + 5');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', '0x = −1');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', 'no solution');
+    await page.click('#btn-check');
+    const zeroFb = await text(page, '#feedback-body');
+    ok('no-AI: "0x = −1", then "no solution" finishes', zeroFb.includes('your last line shows there is no solution') && (await marks(page, 2)).every(isOkMark), zeroFb.slice(0, 200));
+    // "0x = −5" after 2x + 6 = 2x + 5 changes the gap between the sides, as "6 = 4" does
+    await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 5');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', '2x + 6 = 2x + 5');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', '0x = −5');
+    await page.click('#btn-check');
+    const zeroGapFb = await text(page, '#feedback-body');
+    const zeroGapMarks = await marks(page, 2);
+    ok('no-AI: "0x = −5" after 2x + 6 = 2x + 5 doesn’t follow, with the usual marks', zeroGapFb.includes('Line 2 doesn’t follow from line 1.') && isOkMark(zeroGapMarks[0]) && isWrongMark(zeroGapMarks[1]), zeroGapFb.slice(0, 200) + JSON.stringify(zeroGapMarks));
+    // a growth factor near 1: 1000(1.04)^t = 2000 has a solution (t ≈ 17.673), so "no solution" needs another
+    // look, and an accurate decimal answer finishes with the usual message, not the no-solution one
+    await page.fill('#custom-problem', 'Solve 1000(1.04)^t = 2000');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', 'no solution');
+    await page.click('#btn-check');
+    const expFb = await text(page, '#feedback-body');
+    ok('no-AI: "no solution" for 1000(1.04)^t = 2000 needs another look', isWrongMark((await marks(page, 1))[0]) && !expFb.includes('You solved it'), expFb.slice(0, 200));
+    await page.fill('#line-0', 't = 17.672987685');
+    await page.click('#btn-check');
+    const expDone = await text(page, '#feedback-body');
+    ok('no-AI: an accurate decimal answer for 1000(1.04)^t = 2000 finishes', expDone.includes('You solved it') && !expDone.includes('there is no solution') && (await marks(page, 1)).every(isOkMark), expDone.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
     await page.click('text=Use this problem');
@@ -451,6 +525,16 @@ let browser;
     await page.click('#btn-check');
     const sqrtEs = await text(page, '#feedback-body');
     ok('es: a square root of a negative number asks its question in Spanish', sqrtEs.includes('¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?'), sqrtEs.slice(0, 200));
+    await page.fill('#custom-problem', 'Factoriza x^2 + 49');
+    await page.click('text=Usar este problema');
+    await page.fill('#line-0', 'no se puede factorizar');
+    await page.click('#btn-check');
+    const primeEs = await text(page, '#feedback-body');
+    ok('es: "no se puede factorizar" for x² + 49 finishes in Spanish', primeEs.includes('Todos los pasos están bien, y tu última línea muestra que no se puede factorizar. ¡Lo resolviste!') && !primeEs.includes('Está factorizado'), primeEs.slice(0, 200));
+    await page.fill('#line-0', 'primo');
+    await page.click('#btn-check');
+    const primoEs = await text(page, '#feedback-body');
+    ok('es: "primo" for x² + 49 shows the same Spanish message', primoEs.includes('Todos los pasos están bien, y tu última línea muestra que no se puede factorizar. ¡Lo resolviste!'), primoEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve 3x − 7 = 11');
     await page.click('text=Usar este problema');
     await page.fill('#line-0', '3x = 18');

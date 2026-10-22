@@ -1,15 +1,15 @@
 # Math checker test report
 
-Engine version 0.7.0, run 2026-10-12.
+Engine version 0.8.0, run 2026-10-17.
 
 ```
-Step cases: 323
-  First wrong step found in the right place: 323/323 (100%)
-  Finished / unfinished state correct: 323/323 (100%)
-  Mistake type detected (where specified): 121/121 (100%)
-  Cases fully passing: 323/323 (100%)
-Answer-leak guard: 87/87
-Example verifier: 9/9
+Step cases: 446
+  First wrong step found in the right place: 446/446 (100%)
+  Finished / unfinished state correct: 446/446 (100%)
+  Mistake type detected (where specified): 148/148 (100%)
+  Cases fully passing: 446/446 (100%)
+Answer-leak guard: 112/112
+Example verifier: 11/11
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 ```
 
@@ -330,7 +330,49 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q38 | quadratic | 2x² = −8 straight to x² = 4: sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
 | Q39 | quadratic | guard: x² = −4, then x = 2 (one value, sign kept away) stays an extra solution | line 2 | line 2 (wrong) | extra-solution | pass |
 | Q40 | quadratic | guard: x² = 4, then x = ±2 is right (no negative to drop) | none | none (complete) |  | pass |
+| Q41 | quadratic | guard: the factors of (x − 2)(x − 3) = 0 solved with the wrong sign keep the zero-product hint | line 1 | line 1 (wrong) | sign | pass |
 | E24 | expression | "all real numbers except 2" next to an expression is not read (as on main) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| E25 | expression | prime: x² + 49 answered "prime" is finished; the teacher view shows "prime" | none | none (complete) |  | pass |
+| E26 | expression | prime: the expression in front, "x² + 36 can’t be factored" | none | none (complete) |  | pass |
+| E27 | expression | prime: a trinomial with no whole-number factors, "it is prime" | none | none (complete) |  | pass |
+| E28 | expression | prime: a ≠ 1 with no whole-number factors, "does not factor" | none | none (complete) |  | pass |
+| E29 | expression | prime: real roots that aren’t rational, "It’s prime." | none | none (complete) |  | pass |
+| E30 | expression | prime: "cannot be factored" | none | none (complete) |  | pass |
+| E31 | expression | prime: "doesn't factor" | none | none (complete) |  | pass |
+| E32 | expression | prime: "not factorable" | none | none (complete) |  | pass |
+| E33 | expression | prime: x² − 2 is prime over the integers | none | none (complete) |  | pass |
+| E34 | expression | guard: x² − 2 factored over the reals, (x + √2)(x − √2), is still accepted | none | none (complete) |  | pass |
+| E35 | expression | prime: "prime" for a difference of squares is the called-prime slip | line 1 | line 1 (wrong) | called-prime | pass |
+| E36 | expression | prime: "prime" for a trinomial that factors | line 1 | line 1 (wrong) | called-prime | pass |
+| E37 | expression | prime: "prime" when a common factor comes out (2x² + 4 = 2(x² + 2)) | line 1 | line 1 (wrong) | called-prime | pass |
+| E38 | expression | prime: 2(x² + 4), then "prime" is a side note about x² + 4; the product is the answer | none | none (complete) |  | pass |
+| E39 | expression | prime: 2(x² + 4), then "x² + 4 is prime" as a side note | none | none (complete) |  | pass |
+| E40 | expression | prime: 2(x² − 4), then "prime" for a part that still factors | line 2 | line 2 (wrong) | called-prime | pass |
+| E41 | expression | prime: x(x² + 4), then "prime": a single-letter factor is left out | none | none (complete) |  | pass |
+| E42 | expression | prime: −x² − 4 is prime (−1 is not counted as a common factor) | none | none (complete) |  | pass |
+| E43 | expression | prime: restating x² + 49, then "prime" | none | none (complete) |  | pass |
+| E44 | expression | prime: degree 4 with no rational root, the engine can’t tell: "I can’t check this kind of line yet." | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| E45 | expression | prime: a decimal coefficient, the engine can’t tell | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| E46 | expression | prime: an expression in front that is neither the problem nor a factor is a wrong line | line 1 | line 1 (wrong) |  | pass |
+| E47 | expression | guard: "not prime" is not read as the answer | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| E48 | expression | guard: "it’s not prime" is not read as the answer | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| E49 | expression | guard: "none" is not read as "prime" (an equation word: changed-type, as on main) | line 1 | line 1 (wrong) | changed-type | pass |
+| E50 | expression | guard: restating a prime problem still says keep going (no giveaway) | none | none (incomplete) |  | pass |
+| E51 | expression | guard: made-up factors for x² + 49 keep the factoring hint | line 1 | line 1 (wrong) | sign | pass |
+| E52 | expression | guard: a trinomial that factors keeps its factored answer text | none | none (complete) |  | pass |
+| E53 | expression | prime: −(x² + 4), then "x² + 4 is prime" (the problem with its sign changed) is the answer | none | none (complete) |  | pass |
+| E54 | expression | prime: −(x² + 4x + 5), then "x² + 4x + 5 is prime" | none | none (complete) |  | pass |
+| E55 | expression | prime: −(x² − 4), then "x² − 4 is prime" is the called-prime slip (x² − 4 factors) | line 2 | line 2 (wrong) | called-prime | pass |
+| E56 | expression | prime: "2(x² + 4) is prime" on one line: the product is the answer and x² + 4 is prime | none | none (complete) |  | pass |
+| E57 | expression | prime: the product again with "is prime" after it (its factors can’t be factored) | none | none (complete) |  | pass |
+| E58 | expression | prime: "x(x² + 4) is prime" on one line | none | none (complete) |  | pass |
+| E59 | expression | guard: "2(x² − 4) is prime" is the called-prime slip (x² − 4 still factors) | line 1 | line 1 (wrong) | called-prime | pass |
+| P10 | parsing | guard: "prime" on a Solve problem stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| X19 | spanish | prime: "no se puede factorizar" | none | none (complete) |  | pass |
+| X20 | spanish | prime: "Es primo." | none | none (complete) |  | pass |
+| X21 | spanish | prime: "no se factoriza" | none | none (complete) |  | pass |
+| X22 | spanish | prime: "es primo" for a difference of squares is the called-prime slip | line 1 | line 1 (wrong) | called-prime | pass |
+| X23 | spanish | guard: "no es primo" is not read as the answer | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | S30 | system | no solution: 0.5x + 3 = 0.5x − 2 times 10 (30 = −20) | none | none (complete) |  | pass |
 | S31 | system | no solution: substituted and multiplied by 10 in one step (15 = 25) | none | none (complete) |  | pass |
 | S32 | system | no solution: doubled only the left side (2x + 2y = 3) | line 1 | line 1 (wrong) |  | pass |
@@ -342,6 +384,87 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | S38 | system | no solution: moved 3 without changing its sign; 0 = 2 is half of 0 = 4 only by chance | line 2 | line 2 (wrong) | move-term-sign | pass |
 | S39 | system | no solution: 3 ≠ −1 is a true side line | none | none (complete) |  | pass |
 | S40 | system | no solution: 3 ≠ 3 is false arithmetic | line 3 | line 3 (wrong) |  | pass |
+| R32 | quadratic | a, b, c named on one line, then the formula and the roots | none | none (complete) |  | pass |
+| R33 | quadratic | a, b, c with only spaces between (a=2 b=5 c=-3) | none | none (complete) |  | pass |
+| R34 | quadratic | a, b, c with semicolons and a unicode minus | none | none (complete) |  | pass |
+| R35 | quadratic | a, b, c one per line | none | none (complete) |  | pass |
+| R36 | quadratic | a, b, c from moving every term to the other side (−2, −5, 3) | none | none (complete) |  | pass |
+| R37 | quadratic | 2x² = 3 − 5x: a, b, c with every term moved to the left (2, 5, −3) | none | none (complete) |  | pass |
+| R38 | quadratic | 2x² = 3 − 5x: a, b, c with every term moved to the right (−2, −5, 3) | none | none (complete) |  | pass |
+| R39 | quadratic | b = −5 for 2x² + 5x − 3 = 0: a sign slip on one value | line 1 | line 1 (wrong) | coefficient-sign | pass |
+| R40 | quadratic | one per line, sign slip on the b line | line 2 | line 2 (wrong) | coefficient-sign | pass |
+| R41 | quadratic | a = 4, b = 10, c = −6 is not the equation as written or reduced: flagged | line 1 | line 1 (wrong) |  | pass |
+| R42 | quadratic | 2x² = 3 − 5x read off as a = 2, b = −5, c = 3 (moved without changing signs) | line 1 | line 1 (wrong) | move-term-sign | pass |
+| R43 | quadratic | 2x² − 8 = 0: a = 2 is a coefficient line (side line) although 2 is also a root | none | none (no-steps) |  | pass |
+| R44 | quadratic | 2x² − 8 = 0: a = 2 and c = −8 one per line, then solved | none | none (complete) |  | pass |
+| R45 | quadratic | guard: the roots written with a and b (a = −2, b = −3) stay unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| R46 | quadratic | a, b, c with the common factor 2 divided out | none | none (complete) |  | pass |
+| R47 | quadratic | a, b, c with the fractions cleared (0.5x² + x − 4 = 0 as 1, 2, −8) | none | none (complete) |  | pass |
+| R48 | quadratic | a, b, c from the student’s last correct equation (divided by 6) | none | none (complete) |  | pass |
+| R49 | quadratic | a wrong c in an equation with no real roots is caught (values compared, not solutions) | line 1 | line 1 (wrong) |  | pass |
+| R50 | quadratic | only some letters named (a = 1, c = −16) | none | none (complete) |  | pass |
+| R51 | quadratic | a, b, c joined with "and" | none | none (complete) |  | pass |
+| R52 | quadratic | one per line: a = 2 is right, then b = 2 keeps the sign of 2x on the right (not read as the roots 2 and 2) | line 2 | line 2 (wrong) | move-term-sign | pass |
+| R53 | quadratic | completing the square (bank problem quad-8): c = 4 is the (b/2)² number, not the equation’s c, so it is not read as a coefficient line (unreadable, as before) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| R54 | quadratic | completing the square: c = (4/2)² is not read as a coefficient line | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| R55 | quadratic | c = 9 for x² + 6x = 7 is (6/2)², not a wrong coefficient (no method named) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| R56 | quadratic | a = 1, b = 6, c = 9 names the perfect-square trinomial of the line before, not a wrong coefficient | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| R57 | quadratic | b = 6 is a side line, then c = 9 is (b/2)², not a wrong coefficient | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| R58 | quadratic | c = 4 after dividing 2x² + 8x = 10 by 2 is (b/2)² of the line before | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| R59 | quadratic | guard: c = 8 for x² + 6x = 7 is neither the equation’s c nor (b/2)²: still a wrong line | line 1 | line 1 (wrong) |  | pass |
+| R60 | quadratic | a = 2, b = 3 as the two numbers that multiply to 6 and add to 5 is not read as a coefficient line (unreadable, as before) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| R61 | quadratic | a = 6, b = 1 as the ac-method pair for 2x² + 7x + 3 = 0 (multiply to 6, add to 7) is not read as a coefficient line | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| R62 | quadratic | guard: a = 2, b = 3, c = 6 names c too, so it is a coefficient line with wrong values | line 1 | line 1 (wrong) |  | pass |
+| R63 | quadratic | a, b, c with a comma before "and" (a = 2, b = 5, and c = −3) | none | none (complete) |  | pass |
+| R64 | quadratic | guard: the right a, b, c in a problem that names completing the square are still a side line | none | none (incomplete) |  | pass |
+| X24 | spanish | a, b, c joined with "y" | none | none (complete) |  | pass |
+| X25 | spanish | a, b, c with a comma before "y" | none | none (complete) |  | pass |
+| X26 | spanish | completar el cuadrado: c = 9 is (6/2)², not a wrong coefficient | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| X27 | spanish | prime: −(x² + 4), then "x² + 4 es primo" | none | none (complete) |  | pass |
+| P11 | parsing | guard: a problem in the letter a: a = 2 is the answer, not a coefficient | none | none (complete) |  | pass |
+| P12 | parsing | guard: a, b lines in a linear equation stay unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P13 | parsing | guard: a quadratic in the letter a: a, b, c lines stay unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P14 | parsing | guard: Factor problems don’t read a, b, c lines | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| W16 | word | guard: word problems don’t read a, b, c lines | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| S41 | system | guard: a system in a and b: a = 7, b = 3 is the answer | none | none (complete) |  | pass |
+| S42 | system | guard: a, b, c lines in a system in x and y stay unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| L127 | linear | no solution: 0x = −1 keeps the gap, then "no solution" | none | none (complete) |  | pass |
+| L128 | linear | no solution: 0x = −5 after 2x + 6 = 2x + 5 changes the gap | line 2 | line 2 (wrong) |  | pass |
+| L129 | linear | identity: 0x = 0, then "all real numbers" | none | none (complete) |  | pass |
+| L130 | linear | no solution: stopping at 0x = −1 is keep going | none | none (incomplete) |  | pass |
+| L131 | linear | no solution: 0x = 5 (the 6 dropped) changes the gap | line 2 | line 2 (wrong) |  | pass |
+| L132 | linear | guard: 10x and 2.0x are numbers times x, not hex | none | none (complete) |  | pass |
+| L133 | linear | guard: 0.5x and x = 0 read as before | none | none (complete) |  | pass |
+| P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| EX01 | exponential | 1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
+| EX02 | exponential | 5000(1.02)^t = 7000: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| EX03 | exponential | decay factor 0.98: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| EX04 | exponential | 100(1.01)^t = 200: the solution (t ≈ 69.66) is past t = 60, and "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
+| EX05 | exponential | a decimal answer accurate enough is complete, and the answer text is that number | none | none (complete) |  | pass |
+| EX06 | exponential | dividing by 1000 is a correct step; then isolate t | none | none (incomplete) |  | pass |
+| EX07 | exponential | (1.04)^t = 3 does not follow from 1000(1.04)^t = 2000 | line 1 | line 1 (wrong) |  | pass |
+| EX08 | exponential | divided, then an accurate decimal answer | none | none (complete) |  | pass |
+| EX09 | exponential | divided, then "no solution": line 2 is the one to look at | line 2 | line 2 (wrong) |  | pass |
+| EX10 | exponential | decay: divided, then an accurate decimal answer | none | none (complete) |  | pass |
+| EX11 | exponential | an answer past t = 60 | none | none (complete) |  | pass |
+| EX12 | exponential | guard: the inequality form still works | none | none (complete) |  | pass |
+| EX13 | exponential | a strict inequality keeps > in the answer text | none | none (complete) |  | pass |
+| EX14 | exponential | guard: 2400(1.03)^t = 3000 as before | none | none (complete) |  | pass |
+| EX15 | exponential | guard: 2400(1.03)^t = 3000, "no solution" is still flagged | line 1 | line 1 (wrong) |  | pass |
+| EX16 | exponential | guard: a rounded answer is still marked (the rounding rule is not decided) | line 2 | line 2 (wrong) |  | pass |
+| EX17 | exponential | doubling at 0.1% growth: the answer (t ≈ 693.5) is found | none | none (complete) |  | pass |
+| EX18 | exponential | guard: an exponential identity is still all real numbers | none | none (complete) |  | pass |
+| EX19 | exponential | guard: 1.04^t = 1.04^t + 1 still has no solution | none | none (complete) |  | pass |
+| EX20 | exponential | guard: a growth amount is never negative, so no solution | none | none (complete) |  | pass |
+| EX21 | exponential | an exponential denominator gives no made-up excluded values ((1.001)^t is never 0) | none | none (complete) |  | pass |
+| EX22 | exponential | Simplify (1.03)^t · (1.03)^2: no made-up polynomial answer | none | none (incomplete) |  | pass |
+| EX23 | exponential | Simplify 1000(1.04)^t: a wrong line gets no made-up degree-changed tag | line 1 | line 1 (wrong) |  | pass |
+| EX24 | exponential | an excluded value past t = 60 (1.01^t − 2 is 0 at t ≈ 69.66) is found: "all real numbers" leaves it in | line 1 | line 1 (wrong) | extra-solution | pass |
+| EX25 | exponential | the reciprocal 1.25 for 800/1000 is not named as a zero-product (factor sign) slip | line 1 | line 1 (wrong) |  | pass |
+| EX26 | exponential | x = −3 for 2^x = 8 is a sign slip, not a zero-product slip (there are no factors) | line 1 | line 1 (wrong) | sign | pass |
+| W17 | word | growth story with factor 1.02: "no solution" is not the answer | line 2 | line 2 (wrong) |  | pass |
+| W18 | word | guard: the rate 0.02 instead of the factor 1.02 is still named | line 1 | line 1 (wrong) | growth-factor-rate | pass |
+| W19 | word | guard: adding 1.02t instead of multiplying is still named | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 
 ## Answer-leak guard
 
@@ -434,6 +557,32 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G85 | ¿Puedes escribir la línea 2 sin raíces cuadradas? | no | no | pass |
 | G86 | La línea 2 no tiene raíces cuadradas. ¿Qué pasó con los términos con x? | no | no | pass |
 | G87 | Line 2 has no root sign yet. What could you do next? | no | no | pass |
+| G88 | It’s prime, so you are done. | yes | yes | pass |
+| G89 | This one can’t be factored. | yes | yes | pass |
+| G90 | Este polinomio no se puede factorizar. | yes | yes | pass |
+| G91 | Es primo. | yes | yes | pass |
+| G92 | x² + 49 does not factor. | yes | yes | pass |
+| G93 | Is 49 a prime number? | no | no | pass |
+| G94 | ¿Es 49 un número primo? | no | no | pass |
+| G95 | Can you find two numbers that multiply to 49 and add to 0? | no | no | pass |
+| G96 | It is not prime. Which two numbers multiply to −49? | no | no | pass |
+| G97 | So t is about 17.67. | yes | yes | pass |
+| G98 | The answer is t = 69.66. | yes | yes | pass |
+| G99 | Look at line 1. What do you divide both sides by? | no | no | pass |
+| G100 | Divide both sides by 1000 to get 1.04^t = 2. | no | no | pass |
+| G101 | No puede factorizarse. | yes | yes | pass |
+| G102 | No puedes factorizarlo. | yes | yes | pass |
+| G103 | No hay factores. | yes | yes | pass |
+| G104 | Una suma de cuadrados nunca se factoriza. | yes | yes | pass |
+| G105 | No es posible factorizarlo con enteros. | yes | yes | pass |
+| G106 | No hay manera de factorizarlo. | yes | yes | pass |
+| G107 | Sums of squares never factor. | yes | yes | pass |
+| G108 | There is no way to factor it. | yes | yes | pass |
+| G109 | It isn’t factorable over the integers. | yes | yes | pass |
+| G110 | It’s not possible to factor this. | yes | yes | pass |
+| G111 | Factor x^2 + 25
+prime | yes | yes | pass |
+| G112 | ¿Puede factorizarse con un factor común? | no | no | pass |
 
 ## AI example verifier
 
@@ -448,6 +597,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V07 | system example with the same answer as the student problem | no | no (same-answer) | pass |
 | V08 | formula example left unsimplified | no | no (unfinished) | pass |
 | V09 | formula example simplified | yes | yes | pass |
+| V10 | a "prime" example for a student problem that factors | yes | yes | pass |
+| V11 | guard: the student’s own prime problem as the example is rejected (G111: the page’s leak check blocks a "prime" example for any prime student problem) | no | no (same-answer) | pass |
 
 ## Practice problems
 

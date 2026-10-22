@@ -1031,7 +1031,8 @@
         break;
       case 'complete': {
         var msg = r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
-          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? t('done-factor') : t('done-simplify')) :
+          // a Factor problem can end with "prime" (it can't be factored) instead of a product
+          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
           // An equation with no solution or every number as a solution ends without the letter by itself.
           r.problem.answerText === 'no solution' ? t('done-none') :
           r.problem.answerText === 'all real numbers' ? t('done-all') :

@@ -288,6 +288,9 @@
     { id: 'factoring', label: 'Factors don’t multiply back to the original',
       question: 'If you multiply your factors back together, do you get the expression from {p}?',
       nudge: 'Check {n} by multiplying the factors out. Look closely at the middle term and its sign.' },
+    { id: 'called-prime', label: 'Said it can’t be factored when it can',
+      question: 'Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?',
+      nudge: 'In {n}, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know.' },
     { id: 'zero-product', label: 'Solved the factors with the wrong sign',
       question: 'If (x − a) = 0, what value of x makes that factor equal zero?',
       nudge: 'In {n}, set each factor equal to 0 and solve each small equation separately.' },
@@ -369,6 +372,7 @@
     'missing-middle-term': 'square-binomial',
     'combined-unlike': 'combine-unlike',
     'factoring': 'factoring',
+    'called-prime': 'called-prime',
     'lost-solution': 'lost-solution',
     'extra-solution': 'extra-solution',
     'changed-symbol': 'changed-symbol',
@@ -377,6 +381,7 @@
     'exponent': 'exponent-rules',
     'forgot-coefficient': 'inverse-operation',
     'sign': 'sign-slip',
+    'coefficient-sign': 'sign-slip',
     'substituted-same-equation': 'substituted-same-equation',
     'misaligned-terms': 'elimination-alignment',
     'special-mixup': 'special-case-mixup',
@@ -408,10 +413,13 @@
     var tags = (line.diag && line.diag.tags) || [];
     var P = result.problem;
     if (line.reason === 'false-arithmetic') return 'arithmetic';
+    // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
+    if (tags.indexOf('called-prime') >= 0) return 'called-prime';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (line.reason === 'model-mismatch') return 'word-setup';
-    if (P.topic === 'quadratic' && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
+    // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
+    if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
     return 'other';
   }

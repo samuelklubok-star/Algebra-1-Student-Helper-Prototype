@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.7.0';
+  var VERSION = '0.8.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -191,14 +191,22 @@
     return uniqSorted(roots);
   }
 
-  // Roots of a non-polynomial function by scanning for sign changes.
-  function numericRoots(fn) {
-    var roots = [], lo = -60, hi = 60, N = 6000;
+  // Roots of a non-polynomial function by scanning for sign changes: every 0.02 for |x| <= 60 and, when
+  // wide (a letter in an exponent, like 100(1.01)^t = 200 with t ≈ 69.66), every 0.5 out to |x| <= 1000.
+  function numericRoots(fn, wide) {
+    var roots = [];
+    scanRoots(fn, -60, 60, 6000, roots);
+    if (wide) { scanRoots(fn, 60, 1000, 1880, roots, true); scanRoots(fn, -1000, -60, 1880, roots, true); }
+    return uniqSorted(roots);
+  }
+  // far: out past |x| = 60 a value can round to exactly 0 (5(0.1)^t for t > 323), so a 0 there counts as a
+  // root only when the values on both sides of it are not 0.
+  function scanRoots(fn, lo, hi, N, roots, far) {
     var x0 = lo, y0 = fn(x0);
     for (var i = 1; i <= N; i++) {
       var x1 = lo + (hi - lo) * i / N, y1 = fn(x1);
       if (isFinite(y0) && isFinite(y1)) {
-        if (y1 === 0) roots.push(x1);
+        if (y1 === 0) { if (!far || (y0 !== 0 && fn(lo + (hi - lo) * (i + 1) / N) !== 0)) roots.push(x1); }
         else if (y0 !== 0 && (y0 < 0) !== (y1 < 0)) {
           var a = x0, b = x1, fa = y0;
           for (var k = 0; k < 80; k++) {
@@ -212,13 +220,15 @@
       }
       x0 = x1; y0 = y1;
     }
-    return uniqSorted(roots);
   }
 
-  function rootsOf(fn) {
-    var poly = fitPoly(fn);
+  // nonPoly: a letter is in an exponent, so only a constant counts as a polynomial fit. A growth factor near
+  // 1 (1000(1.04)^t) is fitted so closely by a degree-6 polynomial on the sample points that its roots, which
+  // are off, would be taken as the solutions.
+  function rootsOf(fn, nonPoly) {
+    var poly = fitPoly(fn, nonPoly ? 0 : 6);
     if (poly) return { poly: poly, roots: polyRealRoots(poly) };
-    return { poly: null, roots: numericRoots(fn) };
+    return { poly: null, roots: numericRoots(fn, nonPoly) };
   }
 
   function polyToString(c, v) {
@@ -284,6 +294,9 @@
     s = s.replace(/==/g, '=').replace(/=>/g, '>=').replace(/=</g, '<=');
     s = s.replace(/^=(?![=<>])\s*/, '');
     s = s.replace(/[.,;:\s]+$/, '');
+    // a lone 0 before x, b or o is 0 times the letter (0x = −1 is 0·x = −1): math.js would read 0x, 0b and
+    // 0o as the start of a hex, binary or octal number. 10x and 2.0x are left alone.
+    s = s.replace(/(^|[^0-9.a-z])0(?=[box])/g, '$10*');
     // √(…) and √5 / √x, and √−4 (a minus right after the root sign goes under it): √(−4)
     s = s.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*(-\s*)?([0-9.]+|[a-z])/g, function (m, neg, x) { return 'sqrt(' + (neg ? '-' : '') + x + ')'; });
     // a single letter right before "(" means multiply: x(x+1) -> x*(x+1)
@@ -476,6 +489,9 @@
     node.traverse(function (n) { if (!found && n.isOperatorNode && n.fn === 'pow' && hasLetter(n.args[1])) found = true; });
     return found;
   }
+  function stmtVarInExponent(S) {
+    return !!S && !S.special && S.parts.some(function (c) { return c.sides.some(function (ex) { return varInExponent(ex.node); }); });
+  }
 
   function chainHoles(ch) {
     if (ch.holes) return ch.holes;
@@ -495,8 +511,8 @@
         if (!seen[dx.text]) { seen[dx.text] = true; dens.push(dx); }
         var fn = function (v) { return evalAt(dx, v); };
         // With a letter in an exponent a polynomial can fit closely enough to give zeros that aren't
-        // there ((1.001)^t), so only look for sign changes.
-        hs = hs.concat(varInExponent(dx.node) ? numericRoots(fn) : rootsOf(fn).roots);
+        // there ((1.001)^t), so only a constant fits, and the scan goes out to |t| <= 1000.
+        hs = hs.concat(rootsOf(fn, varInExponent(dx.node)).roots);
       });
     });
     ch.dens = dens;
@@ -543,12 +559,14 @@
     for (var i = 0; i < ch.ops.length; i++) {
       var A = ch.sides[i], B = ch.sides[i + 1];
       var fn = function (v) { return evalAt(A, v) - evalAt(B, v); };
-      var poly = fitPoly(fn), p2 = null;
+      // a letter in an exponent (1000(1.04)^t): only a constant counts as a polynomial (see rootsOf)
+      var nonPoly = varInExponent(A.node) || varInExponent(B.node);
+      var poly = fitPoly(fn, nonPoly ? 0 : 6), p2 = null;
       ch.polys[i] = poly;
       // A polynomial apart from its excluded values ((x² − 4)/(x − 2) − 4 is x − 2 for x ≠ 2): its exact roots,
       // instead of a scan that finds a "root" at every point when the sides are equal. ch.polys stays null.
-      if (!poly && chainHoles(ch).length && !varInExponent(A.node) && !varInExponent(B.node)) p2 = fitPoly(fn, 6, ch.holes);
-      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn)));
+      if (!poly && chainHoles(ch).length && !nonPoly) p2 = fitPoly(fn, 6, ch.holes);
+      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly)));
     }
     ch.crit = uniqSorted(crit);
     return ch.crit;
@@ -674,7 +692,8 @@
     return valid >= 5;
   }
 
-  function exprPoly(ex) { return fitPoly(function (v) { return evalAt(ex, v); }); }
+  // null when ex is not a polynomial; with a letter in an exponent ((1.03)^t) only a constant counts.
+  function exprPoly(ex) { return fitPoly(function (v) { return evalAt(ex, v); }, varInExponent(ex.node) ? 0 : 6); }
 
   // ------------------------------------------------------ shape of finished work
 
@@ -752,6 +771,105 @@
     if (n.isOperatorNode && n.fn === 'pow') return isSum(n.args[0]);
     return false;
   }
+
+  // ---------------------------------------------------- prime (can't be factored)
+  // Prime over the integers, the Algebra I meaning: no common factor but 1, and no product of factors of
+  // lower degree with whole-number coefficients. x² + 49 and x² − 2 are prime; 2x² + 4 = 2(x² + 2) is not.
+  // −1 is not counted as a common factor, so −x² − 4 is prime. Over the reals x² − 2 = (x + √2)(x − √2),
+  // and that factoring is still accepted; only the word "prime" uses this rule.
+
+  function divisors(n) {
+    n = Math.abs(n);
+    var d = [];
+    for (var i = 1; i * i <= n; i++) if (n % i === 0) { d.push(i); if (i * i !== n) d.push(n / i); }
+    return d;
+  }
+  // Does q·x − p divide the polynomial c (lowest power first) with whole-number coefficients?
+  // For a real factor the running values stay far below 1e15; past that they can't be exact any more.
+  function dividesBy(c, p, q) {
+    var carry = 0;
+    for (var k = c.length - 1; k >= 1; k--) {
+      var num = c[k] + carry;
+      if (num % q !== 0) return false;
+      carry = p * (num / q);
+      if (Math.abs(carry) > 1e15) return false;
+    }
+    return c[0] + carry === 0;
+  }
+  // A rational root p/q (p divides the constant, q the leading coefficient), checked exactly.
+  function hasRationalRoot(c) {
+    if (c[0] === 0) return true;
+    var ps = divisors(c[0]), qs = divisors(c[c.length - 1]);
+    for (var i = 0; i < ps.length; i++) {
+      for (var j = 0; j < qs.length; j++) {
+        if (gcd(ps[i], qs[j]) !== 1) continue;
+        if (dividesBy(c, ps[i], qs[j]) || dividesBy(c, -ps[i], qs[j])) return true;
+      }
+    }
+    return false;
+  }
+  // true, false, or null when the engine can't tell: not a polynomial, a constant, a coefficient that isn't
+  // a whole number (or is above a million), or degree 4 and up with no rational root.
+  function isPrimeZ(c) {
+    if (!c || c.length < 2) return null;
+    for (var i = 0; i < c.length; i++) if (!Number.isInteger(c[i]) || Math.abs(c[i]) > 1e6) return null;
+    var deg = c.length - 1, g = 0;
+    for (var k = 0; k <= deg; k++) g = gcd(g, c[k]);
+    if (g > 1) return false;
+    if (deg === 1) return true;
+    if (hasRationalRoot(c)) return false;
+    // degree 2 or 3 with no rational root has no factor of degree 1, so no factor at all
+    if (deg <= 3) return true;
+    // a polynomial in x² (x⁴ + 5x² + 6) that factors as one in y = x² (y² + 5y + 6)
+    var even = [];
+    for (var e = 0; e <= deg; e++) {
+      if (e % 2) { if (c[e] !== 0) { even = null; break; } } else even.push(c[e]);
+    }
+    if (even && even.length >= 3 && hasRationalRoot(even)) return false;
+    return null;
+  }
+
+  // "prime" and the ways to say it, as the answer to a Factor problem (read only there), with the expression
+  // or a subject in front or not: "prime", "x² + 36 can't be factored", "it is prime", "es primo",
+  // "no se puede factorizar". Accents are optional. A front ending in "not" / "isn't" / "no" makes it
+  // something else ("not prime", "it isn't prime", "no es primo"), and "none" is an equation word.
+  var PRIME_WORDS = [
+    'prime(?: polynomial)?', '(?:polinomio )?primo',
+    "(?:does not|doesn'?t) factor", "(?:can'?t|cannot|can not) (?:be )?factor(?:ed)?", 'not factorable',
+    'no se (?:puede )?factorizar?', 'no es factorizable'
+  ];
+  var PRIME_RE = new RegExp("^(.*?)\\s*(?:\\b(?:is|es)\\s+|'s\\s+)?(?:(?:a|un)\\s+)?(?:" + PRIME_WORDS.join('|') + ')\\s*!*$');
+  var PRIME_SUBJECT = new RegExp('^(?:' + [
+    "it(?:'?s)?", 'this', 'that', '(?:the|this) (?:polynomial|expression|trinomial|binomial|answer|one)',
+    '(?:el|este) (?:polinomio|trinomio|binomio)', '(?:la|esta) (?:expresion|respuesta)'
+  ].join('|') + ')$');
+  // Returns null (not a claim), an error (the expression in front can't be read), or
+  // { kind: 'prime', of: the expression in front or null, vars, normalized }.
+  function primeClaim(raw) {
+    var s = normalize(raw), w = s.replace(/[‘’`´]/g, "'")
+      .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u');
+    var m = PRIME_RE.exec(w);
+    if (!m) return null;
+    var pre = m[1].trim();
+    if (/(?:^|\s)(?:not|isn'?t|no)$/.test(pre)) return null;
+    var claim = { kind: 'prime', of: null, vars: [], normalized: s };
+    if (!pre || PRIME_SUBJECT.test(pre)) return claim;
+    var ex = parseExpr(pre);
+    if (ex.error) return ex;
+    if (!ex.vars.length) return null;   // "7 is prime" is about a number, not the polynomial
+    claim.of = ex; claim.vars = ex.vars;
+    return claim;
+  }
+  // The factors of a product that are sums with a letter, like x² + 4 in 2x(x² + 4); (x + 2)² counts once.
+  function sumFactors(node, out) {
+    var n = strip(node);
+    if (n.isOperatorNode && (n.fn === 'unaryMinus' || n.fn === 'unaryPlus')) return sumFactors(n.args[0], out);
+    if (n.isOperatorNode && n.fn === 'multiply') { n.args.forEach(function (a) { sumFactors(a, out); }); return out; }
+    if (n.isOperatorNode && n.fn === 'pow' && isSum(n.args[0])) return sumFactors(n.args[0], out);
+    if (isSum(n) && hasLetter(n)) out.push(n);
+    return out;
+  }
+  function nodeExpr(n, v) { return { kind: 'expr', node: n, compiled: n.compile(), vars: [v], text: n.toString() }; }
 
   function isolated(S, v) {
     return S.parts.every(function (ch) {
@@ -1165,6 +1283,9 @@
       if (P.verb === 'factor') {
         var ff = expressionAnswerForms(P).filter(function (f) { return f.charAt(0) === '('; });
         if (ff.length) P.answerText = ff[0];
+        // can't be factored with whole-number coefficients: the answer is "prime" (null: can't tell)
+        P.prime = isPrimeZ(P.poly);
+        if (P.prime) P.answerText = 'prime';
       }
     } else {
       P.kind = 'statement';
@@ -1178,6 +1299,8 @@
         deg = pl ? pl.length - 1 : 99;
       }
       P.topic = eqOnly ? (deg >= 2 ? 'quadratic' : 'linear') : 'inequality';
+      // a letter in an exponent (2^x = 8, 1000(1.04)^t = 2000): not a polynomial, so there are no factors
+      if (stmtVarInExponent(L)) P.nonPoly = true;
       // excluded values, like 2 in (x² − 4)/(x − 2) = x + 2: where a denominator is 0 and the whole problem
       // is false (in 1/(x − 2) > 0 or x <= 2, x = 2 is a solution)
       P.holes = stmtHoles(L).filter(function (h) { return !stmtTruth(L, h); });
@@ -1648,6 +1771,47 @@
     return { status: 'wrong', reason: 'changed-type', as: L };
   }
 
+  // Is e2 the expression e1, or e1 with its sign changed (x² + 4 for −x² − 4)?
+  function sameUpToSign(e1, e2, v) {
+    return sameExpr(e1, e2) || sameExpr(e1, nodeExpr(new math.OperatorNode('-', 'unaryMinus', [e2.node]), v));
+  }
+
+  // A claim that the expression can't be factored (primeClaim). Bare, it is about the problem, or about the
+  // sums left in parentheses when the last correct line is already a product (2(x² + 4), then "prime").
+  // With an expression in front, that expression says which (with its sign changed or not: "x² + 4 is prime"
+  // after −(x² + 4)). True about the problem: the answer. True about what is left in parentheses: a side
+  // note, and the product stays the answer. A product of the problem in front ("2(x² + 4) is prime") is
+  // that product as the answer with a note about its sums: ok (j.product, not the "prime" answer) when they
+  // can't be factored. False: a wrong line. When the engine can't tell (degree 4 and up, decimals), the
+  // line can't be checked yet.
+  function judgePrimeLine(P, L, lastOk) {
+    var v = P.variable;
+    var parts = lastOk && lastOk.kind === 'expr' && isFactored(lastOk.node) ?
+      sumFactors(lastOk.node, []).map(function (n) { return nodeExpr(n, v); }) : [];
+    var list = null, product = false;
+    if (L.of) {
+      if (sameExpr(P.expr, L.of) && isFactored(L.of.node) && sumFactors(L.of.node, []).length) {
+        list = sumFactors(L.of.node, []).map(function (n) { return nodeExpr(n, v); });
+        product = true;
+      } else if (!sameExpr(P.expr, L.of)) {
+        if (parts.some(function (f) { return sameUpToSign(f, L.of, v); })) list = [L.of];
+        else if (!sameUpToSign(P.expr, L.of, v)) return { status: 'wrong', reason: 'not-equivalent', as: L.of };
+      }
+    } else if (parts.length) list = parts;
+    var truth = list ? true : P.prime;
+    if (list) {
+      list.forEach(function (ex) {
+        var t = isPrimeZ(exprPoly(ex));
+        if (t === null) truth = null;
+        else if (!t && truth !== null) truth = false;
+      });
+    }
+    if (truth == null) return withMsg({ status: 'unreadable', reason: 'operator' }, 'err-operator');
+    if (!truth) return { status: 'wrong', reason: 'not-prime', as: L };
+    if (product) return { status: 'ok', as: L.of, product: true };
+    return list ? { status: 'side', note: 'side calculation' } : { status: 'ok', as: L };
+  }
+
   function judgeStatementLine(P, L, lastFull, isLast) {
     if (L.kind === 'expr') {
       if (L.vars.length === 0) {
@@ -1922,6 +2086,10 @@
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W) {
+    // "prime" for something that factors: there are no factors to compare, so name the claim itself.
+    var called = false;
+    try { called = !!W && W.kind === 'prime'; } catch (e6) { called = false; }
+    if (called) return { tags: ['called-prime'], facts: {} };
     // A special answer is a word, not an algebra step, so a slip found by rebuilding the line before would
     // match it only by chance (distribute-partial for "no solution" to 2(x + 3) = 2x + 6). Name the mix-up.
     var mix = false;
@@ -1997,7 +2165,11 @@
         var has = function (arr, x) { return arr.some(function (y) { return near(x, y, 1e-7); }); };
         if (S.length && S.length < R.length && S.every(function (s) { return has(R, s); })) tags.push('lost-solution');
         if (S.length > R.length && R.every(function (r) { return has(S, r); })) tags.push('extra-solution');
-        if (R.length && R.length === S.length && R.every(function (r) { return has(S, -r); }) && !R.every(function (r) { return near(r, 0); })) tags.push('sign');
+        // Solutions with their signs changed. With a letter in an exponent on both lines, that comes from a
+        // reciprocal ((0.98)^t = 1.25 for 800/1000), not from a sign.
+        var recip = false;
+        try { recip = !!P.nonPoly && stmtVarInExponent(W); } catch (e7) { recip = false; }
+        if (R.length && R.length === S.length && R.every(function (r) { return has(S, -r); }) && !R.every(function (r) { return near(r, 0); }) && !recip) tags.push('sign');
         // solved a x + b = 0 as x = -b: forgot to divide by the coefficient
         if (prev && prev.kind === 'statement' && !prev.special && R.length === S.length) {
           prev.parts.forEach(function (ch) {
@@ -2039,9 +2211,149 @@
     return { tags: tags, facts: facts };
   }
 
+  // ------------------------------------------------- a, b and c for the quadratic formula
+  // A line that names the coefficients, like "a = 2, b = 5, c = −3" (commas, semicolons, "and", "y", a comma
+  // and "and", or spaces between), some of them, or one per line. Read only in a quadratic equation that isn't
+  // a word problem and whose letter isn't a, b or c, and only when the line can't be read any other way.
+
+  var GIVEN_ITEM = /^([abc])\s*=\s*(.+?)\s*(?:(?:[,;]\s*(?:(?:and|y)\s+)?|\s(?:and|y)\s)\s*|\s+(?=[abc]\s*=)|$)/;
+
+  // The coefficients [c, b, a] of one quadratic equation with every term moved to the left, or null.
+  function quadCoefs(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1) return null;
+    var ch = S.parts[0];
+    if (ch.ops.length !== 1 || ch.ops[0] !== '=') return null;
+    chainCrit(ch);
+    var pl = ch.polys[0];
+    return pl && pl.length === 3 ? pl : null;
+  }
+
+  function givensEligible(P, word) {
+    return !word && P.kind === 'statement' && 'abc'.indexOf(P.variable) < 0 && !(P.holes || []).length && !!quadCoefs(P.stmt);
+  }
+
+  // { a: 2, b: 5, c: -3 } from a normalized line, or null when the line is anything else.
+  function parseGivens(s) {
+    var out = {}, n = 0, rest = s;
+    while (rest.length) {
+      var m = rest.match(GIVEN_ITEM);
+      if (!m || out.hasOwnProperty(m[1])) return null;
+      var ex = parseExpr(m[2]);
+      if (ex.error || ex.vars.length) return null;
+      var val = evalAt(ex, 0);
+      if (!isFinite(val)) return null;
+      out[m[1]] = val; n++;
+      rest = rest.slice(m[0].length);
+    }
+    return n ? out : null;
+  }
+
+  // The a, b, c that count for an equation: its coefficients with every term moved to either side, as
+  // written or times a number the student can see (a common factor divided out, fractions cleared).
+  function givenRefs(S) {
+    var pl = quadCoefs(S), out = [];
+    if (!pl) return out;
+    visibleScales(pl, S.text).forEach(function (k) {
+      [k, -k].forEach(function (m) {
+        var T = { a: pl[2] * m, b: pl[1] * m, c: pl[0] * m };
+        if (!out.some(function (U) { return near(U.a, T.a) && near(U.b, T.b) && near(U.c, T.c); })) out.push(T);
+      });
+    });
+    return out;
+  }
+
+  function givensFit(named, T) {
+    for (var k in named) if (!near(named[k], T[k], 1e-9)) return false;
+    return true;
+  }
+
+  // Which slip gives these values: a term moved to the other side without changing its sign (2x² = 3 − 5x
+  // read as a = 2, b = −5, c = 3), or only signs changed (b = −5 for 2x² + 5x − 3 = 0). Tags of existing
+  // mistakes only: move-term-sign, or coefficient-sign (shown as sign-slip).
+  function givensTags(named, S) {
+    var ch = S.parts[0], deg = { a: 2, b: 1, c: 0 }, k;
+    var L = exprPoly(ch.sides[0]), R = exprPoly(ch.sides[1]);
+    var zero = function (p) { return p.every(function (x) { return near(x, 0); }); };
+    if (L && R && L.length <= 3 && R.length <= 3 && !zero(L) && !zero(R)) {   // a term had to change sides
+      for (var s = 1; s >= -1; s -= 2) {
+        var moved = false, all = true;
+        for (k in named) {
+          var l = L[deg[k]] || 0, r = R[deg[k]] || 0;
+          if (near(named[k], s * (l - r), 1e-9)) continue;
+          if (near(named[k], l + r, 1e-9)) { moved = true; continue; }
+          all = false;
+        }
+        if (all && moved) return ['move-term-sign'];
+      }
+    }
+    var flip = givenRefs(S).some(function (T) {
+      var flipped = false;
+      for (var j in named) {
+        if (near(named[j], T[j], 1e-9)) continue;
+        if (near(named[j], -T[j], 1e-9)) { flipped = true; continue; }
+        return false;
+      }
+      return flipped;
+    });
+    return flip ? ['coefficient-sign'] : [];
+  }
+
+  // Letters that mean something else in other methods, so a line that fits no coefficients isn't called wrong:
+  // - completing the square: c is the (b/2)² number, (b/(2a))² or b²/(4a) for a, b of the problem or the last
+  //   correct equation (c = 9 for x² + 6x = 7, b = 6 and then c = 9). With a named too, only for a perfect
+  //   square a·x² + b·x + c that is a side of one of those equations (a = 1, b = 6, c = 9 for the trinomial
+  //   of x² + 6x + 9 = 16): a = 4, b = −8, c = 1 for 4x² − 8x − 1 = 0 is a sign slip on c.
+  // - factoring: a and b (no c) on a line of their own are the two numbers that multiply to a·c and add to b
+  //   (a = 2, b = 3 for x² + 5x + 6 = 0; a = 6, b = 1 for 2x² + 7x + 3 = 0).
+  function givensOtherMethod(named, G, group, refs, eqs) {
+    var has = function (k) { return named.hasOwnProperty(k); };
+    var squareOf = function (a, b) { var h = b / (2 * a); return near(named.c, h * h, 1e-9) || near(named.c, h * h * a, 1e-9); };
+    var square = false;
+    if (has('c') && has('a')) {
+      square = named.a > 0 && has('b') && squareOf(named.a, named.b) && eqs.some(function (S) {
+        return sidesOf(S).some(function (ex) {
+          var p = exprPoly(ex);
+          return p && p.length === 3 && near(p[2], named.a, 1e-9) && near(p[1], named.b, 1e-9) && near(p[0], named.c, 1e-9);
+        });
+      });
+    } else if (has('c')) {
+      square = refs.some(function (T) { return T.a > 0 && (!has('b') || near(named.b, T.b, 1e-9)) && squareOf(T.a, T.b); });
+    }
+    if (square) return true;
+    if (group || !G.hasOwnProperty('a') || !G.hasOwnProperty('b') || G.hasOwnProperty('c')) return false;
+    return refs.some(function (T) { return near(G.a * G.b, T.a * T.c, 1e-9) && near(G.a + G.b, T.b, 1e-9); });
+  }
+
+  // A line of a, b, c values (G) with the ones named on the coefficient lines just before it (group).
+  // They are checked first: when they fit the problem or the last correct equation, the line is a side line.
+  // Otherwise, when the line starts a group and its values are different solutions of the problem
+  // (a = −2, b = −3 for x² + 5x + 6 = 0), it names answers with the wrong letters and stays unreadable
+  // (null), and so does a line that fits another method (givensOtherMethod). Anything else is a wrong line.
+  function givensLine(P, s, group, lastFull) {
+    var G = parseGivens(s);
+    if (!G) return null;
+    var named = {}, k;
+    for (k in G) if (group && group.hasOwnProperty(k)) { group = null; break; }   // a letter named again starts over
+    for (k in group || {}) named[k] = group[k];
+    for (k in G) named[k] = G[k];
+    var refs = givenRefs(P.stmt).concat(lastFull && lastFull !== P.stmt ? givenRefs(lastFull) : []);
+    if (refs.some(function (T) { return givensFit(named, T); })) return { status: 'side', named: named };
+    var roots = (P.set && P.set.points) || [], seen = [], answers = !group;
+    for (k in G) {
+      if (!nearAny(G[k], roots) || nearAny(G[k], seen)) answers = false;
+      seen.push(G[k]);
+    }
+    if (answers || givensOtherMethod(named, G, group, refs, [P.stmt, lastFull])) return null;
+    var tags = [];
+    try { tags = givensTags(named, quadCoefs(lastFull) ? lastFull : P.stmt); } catch (e) { tags = []; }
+    return { status: 'wrong', named: named, tags: tags };
+  }
+
   function finished(P, last) {
     var v = P.variable;
     if (P.kind === 'expr') {
+      // "prime" that is true about the whole problem is the answer
+      if (last.kind === 'prime') return { done: true };
       if (P.verb === 'factor') {
         return isFactored(last.node) ? { done: true } :
           withMsg({ done: false }, 'fin-factor');
@@ -2081,21 +2393,44 @@
     var nonEmpty = [];
     lineTexts.forEach(function (t, i) { if (normalize(t)) nonEmpty.push(i); });
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
+    // a, b and c lines (givensLine): the values named on the coefficient lines just before
+    var canGiven = givensEligible(P, word), group = null;
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
       if (stopped) continue;
+      // "prime" ("can't be factored") is read only on Factor problems.
       // "all real numbers except 2" is read only in one-variable statement work (not next to an expression)
-      var L = parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
+      var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineTexts[i])) ||
+        parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
+      // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
+      // they are right, a wrong line (reason 'coefficients') when they aren't.
+      var jg = null;
+      if (L.error && canGiven) {
+        try { jg = givensLine(P, normalize(lineTexts[i]), group, lastFull); } catch (eg) { jg = null; }
+      }
+      group = jg && jg.status === 'side' ? jg.named : null;
+      if (jg) {
+        r.normalized = normalize(lineTexts[i]);
+        r.status = jg.status;
+        if (jg.status === 'side') { r.note = 'side calculation'; lastZeroCheck = false; continue; }
+        r.reason = 'coefficients';
+        r.prevIndex = lastOkIndex;
+        r.diag = { tags: jg.tags, facts: { correctSolution: P.exact ? P.exact.text : P.set.text } };
+        firstWrong = i; stopped = true; continue;
+      }
       if (L.error) {
         r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;
-      var j = P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
+        P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
+      if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
@@ -2684,6 +3019,8 @@
       }
       return null;
     }
+    // A prime Factor problem's answer leaks as words ("it's prime", "can't be factored"), not as a formula.
+    if (P.prime) { var pw = primeLeak(t); if (pw) return { form: pw }; }
     var compact = t.replace(/\s+/g, '');
     var fs = expressionAnswerForms(P);
     for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };
@@ -2742,6 +3079,26 @@
     return null;
   }
 
+  // Words that give away that a Factor problem's answer is "prime", in English and Spanish. "prime number",
+  // "prime factor(s)" and "número primo" talk about numbers ("Is 49 a prime number?"), so they are left alone.
+  var PRIME_LEAK = new RegExp([
+    '\\bprime\\b(?!\\s+(?:numbers?|factors?|factori[sz]ation)\\b)', '\\bprimos?\\b', '\\birreducible\\b',
+    "(?:does not|does ?n['’]?t|won['’]?t|will not|can['’]?t|cannot|can not|never) (?:be )?factor", '\\bnot factorable', '\\bunfactorable',
+    "\\bis ?n['’]?t factorable", '(?:not possible|impossible|no way|unable) to factor', '\\bno factors\\b',
+    'no se (?:puede )?factoriza', 'no (?:es )?factorizable', 'no tiene factores', 'no hay factores',
+    'no (?:puedes|puede|podemos|se deja|es posible) factoriza', 'nunca se (?:puede )?factoriza',
+    'no hay (?:forma|manera) de factoriza', 'imposible (?:de )?factoriza'
+  ].join('|'), 'g');
+  function primeLeak(t) {
+    PRIME_LEAK.lastIndex = 0;
+    var m;
+    while ((m = PRIME_LEAK.exec(t))) {
+      if (/^primos?$/.test(m[0]) && /(?:n[uú]meros?|factor(?:es)?)\s+$/.test(t.slice(0, m.index))) continue;
+      return m[0];
+    }
+    return null;
+  }
+
   function systemLeak(t, P) {
     if (P.sys.type !== 'one') {
       var m = /every point|same line|la misma recta/.exec(t) || SPECIAL_LEAK.exec(t);
@@ -2792,6 +3149,6 @@
     errorMessage: errorMessage,
     messages: MESSAGES,
     fillMessage: fillMessage,
-    _internal: { fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt, sideGap: sideGap, xTermsCancel: xTermsCancel }
+    _internal: { isPrimeZ: isPrimeZ, fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt, sideGap: sideGap, xTermsCancel: xTermsCancel }
   };
 }));

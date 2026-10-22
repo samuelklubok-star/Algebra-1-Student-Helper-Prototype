@@ -1047,7 +1047,8 @@
     ],
     "commonMistakes": [
       "factoring",
-      "sign-slip"
+      "sign-slip",
+      "called-prime"
     ],
     "proposedMistakes": [
       {
@@ -1077,7 +1078,8 @@
     ],
     "commonMistakes": [
       "factoring",
-      "sign-slip"
+      "sign-slip",
+      "called-prime"
     ],
     "proposedMistakes": [
       {
@@ -1113,7 +1115,8 @@
     ],
     "commonMistakes": [
       "factoring",
-      "sign-slip"
+      "sign-slip",
+      "called-prime"
     ],
     "proposedMistakes": [
       {
