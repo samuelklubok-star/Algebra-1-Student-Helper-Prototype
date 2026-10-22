@@ -48,7 +48,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   Scene functions return plain data (tested in Node by `test/pictures.js`); only `draw()`
   touches the DOM (SVG via `createElementNS` + `textContent`). `src/pictures-config.js`
   is the one config file for their limits; `src/pictures.css` holds their colors. Not on
-  the student page yet.
+  the student page yet: `src/pictures-dev.html` + `src/pictures-dev.js` build the hidden
+  dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;
+  English chrome, picture labels from `src/strings.js`, `?lang=es` for Spanish).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -60,10 +62,12 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template. Update the review when the dashboard collects or shows anything new.
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact),
-  `dist/standalone.html` and `dist/teacher.html`. `dist/` is committed; rebuild
+  `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
+  the math.js `<script>` line from `src/shell.html`). `dist/` is committed; rebuild
   before committing.
 - `test/cases.js`, `test/run.js` – engine tests; writes `test/REPORT.md`.
-- `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability.
+- `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
+  also the teacher page and the pictures dev page (counts, labels, contrast, forced colors).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.

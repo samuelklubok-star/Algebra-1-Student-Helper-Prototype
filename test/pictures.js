@@ -22,7 +22,8 @@
  *    parentheses not opened yet are frames (one per copy) with a minus sign when taken away;
  *  - draw() with a stand-in document: role="img", an aria-label, data-* on every shape, no innerHTML, no ids;
  *  - src/pictures.css: tile edges, stripes and minus signs clear 3:1 in light and dark mode; a forced-colors block;
- *  - every text key in English and Spanish; src/pictures.js and src/pictures-config.js stay plain ES5.
+ *  - every text key in English and Spanish; src/pictures.js, src/pictures-config.js and src/pictures-dev.js stay
+ *    plain ES5 with no innerHTML; the dev page's list of test expressions is this named matrix.
  */
 'use strict';
 const fs = require('fs');
@@ -681,11 +682,22 @@ P.textKeys.filter((k) => /-1$/.test(k) && /^pic-(tiles|bin)/.test(k)).forEach((k
   ok(/stroke-dasharray/.test(css) && (css.match(/stroke-dasharray/g) || []).length === 1 && /\.pic-nl__jump--neg\s*\{\s*stroke-dasharray/.test(css), 'colors: dashes only for jumps to the left');
 }
 
+// ---------------------------------------------------------------------------- the dev page's list
+// dist/pictures-dev.html shows the named matrix as buttons, and test/e2e.js types each one into it: same groups, same order
+{
+  const DEV = require('../src/pictures-dev.js');
+  const devList = DEV.matrix.map((grp) => grp.items.map((x) => grp.id + ': ' + x).join('\n')).join('\n');
+  ok(devList === MATRIX.map((row) => row.g + ': ' + row.input).join('\n'), 'dev page: its test expressions should be the named matrix (src/pictures-dev.js)');
+  ok(DEV.matrix.every((grp) => typeof grp.label === 'string' && grp.label), 'dev page: every group has a label');
+}
+
 // ---------------------------------------------------------------------------- plain ES5
-['pictures.js', 'pictures-config.js'].forEach((f) => {
+['pictures.js', 'pictures-config.js', 'pictures-dev.js'].forEach((f) => {
   const code = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/'(?:\\.|[^'\\])*'/g, "''");
   ok(!/\b(let|const|class)\s/.test(code) && !/=>/.test(code) && !/`/.test(code) && !/\.\.\.\w/.test(code), `ES5: ${f} uses newer syntax`);
-  ok(!/innerHTML|createElement\(/.test(code), `ES5: ${f} uses innerHTML or createElement`);
+  ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(code), `ES5: ${f} uses innerHTML or document.write`);
+  // the pictures make SVG only; the dev page builds its own HTML with createElement + textContent
+  if (f !== 'pictures-dev.js') ok(!/createElement\(/.test(code), `ES5: ${f} uses createElement`);
 });
 
 fails.forEach((f) => console.log('FAIL pictures: ' + f));

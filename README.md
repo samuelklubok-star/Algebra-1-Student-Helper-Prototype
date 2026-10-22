@@ -53,7 +53,8 @@ typed lines ──────────────────────�
 | `src/teacher.html`, `src/teacher.js`, `src/teacher.css` | The teacher page: make a class code, see the totals, delete all class data. |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
 | `src/pictures.js`, `src/pictures-config.js`, `src/pictures.css` | Visual models for like terms (algebra tiles, term groups, number line), all drawn from the engine's reading of a line (`StepCheck.terms()`). The config file holds every limit; not on the student page yet. |
-| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host) and `dist/teacher.html` (the teacher page). |
+| `src/pictures-dev.html`, `src/pictures-dev.js` | The hidden dev page `dist/pictures-dev.html` for reviewing the pictures: type an expression or pick a test expression and see every picture with its text description (`?lang=es` for Spanish labels). No page links to it and the server doesn't serve it. |
+| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host), `dist/teacher.html` (the teacher page) and `dist/pictures-dev.html` (the hidden dev page for the pictures). |
 | `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), pictures tests (`pictures.js`) and Playwright browser tests (`e2e.js`). |
 | `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
@@ -76,7 +77,7 @@ npm run serve        # the page plus the AI coach on http://127.0.0.1:3000 (see 
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
 ```
 
-Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts).
+Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts). Open `dist/pictures-dev.html` the same way to review the pictures for like terms (add `?lang=es` for Spanish labels).
 
 ## Test results (v0.8)
 
