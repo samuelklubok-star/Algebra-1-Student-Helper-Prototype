@@ -1,6 +1,6 @@
 # Algebra Step Checker: project handoff
 
-Status as of October 22, 2026.
+Status as of October 23, 2026.
 
 ## What the project is
 
@@ -44,6 +44,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | 8 | Finished skill map, plus engine fixes it exposed | #13, #14, #15 |
 | 9a | Engine gaps, part 1: false number lines, excluded values, square roots of negatives, special-answer mix-ups (engine 0.7.0) | #16 |
 | 9b | Engine gaps, part 2: "prime" answers, a/b/c coefficient lines, "0x = −1", exponentials with a growth factor near 1 (engine 0.8.0) | #17 |
+| V1 | Visual models: one expression, many pictures (engine 0.9.0; hidden review page only) | #18 |
 
 **Step 8 in detail:**
 - **Skill map** (`data/skills.json`): 140 skills (20 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 52 partial, 55 not-yet).
@@ -133,13 +134,13 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 ## In progress: visual models for like terms (new track, October 22, 2026)
 
 The owner's students fail Algebra 1 repeatedly and don't understand like terms, but do understand x terms shown as a visual model. This track builds pictures (algebra tiles, term groups, a coefficient number line, x and x² shapes) that always match the symbols, in five steps, one pull request each:
-- **V1: One expression, many pictures** (branch `step-v1-pictures`, engine 0.9.0; pull request open for the owner to review, not merged yet).
+- **V1: One expression, many pictures** (merged as PR #18 on October 23, 2026; engine 0.9.0).
   - **What it does, in plain words:** the engine can now list the terms of an expression exactly as they were written, without combining anything (`StepCheck.terms()`). The checking never uses it and gives exactly the same results as before. From that one list, `src/pictures.js` draws four pictures: symbol chips, algebra tiles (as written, and with the parentheses opened), term groups (which terms are the same kind) and a number line per kind of term (a jump for each term, in written order). Because every picture comes from the same list, and the list is checked against the engine's own math, a picture can't show something different from what was written. If the check fails, nothing is drawn. Every limit is in one file, `src/pictures-config.js`.
   - **Nothing new for students.** The pictures show only on the hidden review page `dist/pictures-dev.html` (open it in a browser; `?lang=es` for Spanish labels; no page links to it and the server doesn't serve it). Each picture has a written description, and when a picture can't be drawn the page says why.
   - **Approved choices:** negative tiles keep their kind's color and add a minus sign and stripes; tiles are drawn for up to 12 per term and 30 in total, and not for fractions, decimals, x³ or two letters (term groups and the number line still show); parentheses that aren't opened yet show as a frame marked with a big minus sign when taken away, and 3(…) as 3 copies marked "1 of 3", "2 of 3", "3 of 3"; term groups and number lines wait until the parentheses are opened. A minus before a negative (x − −3) asks to "work out the two signs first", not to open parentheses.
   - **Size:** the student page grew by about 35 KB (11%, about 10 KB gzipped): the engine's new reader and the 70 picture labels in `src/strings.js`, which the student page doesn't use yet.
   - **Tests now:** 446 step cases, 112 leak cases, 11 example checks, 51 practice problems, 80 coach-server checks and 29 skill-map checks (all unchanged); new: `StepCheck.terms()` 150 hand cases, 2000 generated expressions, 300 shapes that must be refused, 348 practice and real-work lines (none disagreeing with the engine); pictures 633,746 checks on 78 named expressions, every practice and real-work line and 300 generated expressions; 159 browser checks (132 before); 409 Spanish strings (339 before). `check()` gives exactly the same results as engine 0.8.0 on all 671 compared lines.
-- **V2: Like-terms explore mode** (tap a term, the model chosen from the student's answer, two-way highlighting, zero pairs that write a checked line, prediction, "Show another way", prerequisite check, keyboard for everything).
+- **V2: Like-terms explore mode** (planning, branch `step-v2-explore`; tap a term, the model chosen from the student's answer, two-way highlighting, zero pairs that write a checked line, prediction, "Show another way", prerequisite check, keyboard for everything).
 - **V3: Pictures for mistakes** flagged by the engine, with leak tests for pictures.
 - **V4: Fading and the "did it click" record**, per visit, in the teacher view (the later-day check stays "not yet").
 - **V5: Practice content**, a pilot of about 10 like-terms problems for the owner's review.
@@ -164,4 +165,4 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: V1 is on branch `step-v1-pictures` with a pull request open. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next V step: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: V1 is merged, and V2 is on branch `step-v2-explore`. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next V step: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
