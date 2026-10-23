@@ -45,7 +45,7 @@ typed lines ──────────────────────�
 | Path | What it is |
 | --- | --- |
 | `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. `StepCheck.terms()` lists a line's terms as written, for the pictures (never used by the checking). |
-| `src/problems.js` | 51 practice problems (8 of them word problems) with planted-mistake samples, solutions and the skills each one practices; 35-entry mistake catalog with built-in hints. |
+| `src/problems.js` | 54 practice problems (8 of them word problems, 3 like-terms problems for the pictures) with planted-mistake samples, solutions and the skills each one practices; 35-entry mistake catalog with built-in hints. |
 | `src/strings.js` | Every student-facing word in English and Spanish: page text, engine messages, mistake hints, word-problem stories. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it): Claude's in-page `sample` capability in an Artifact, or the coach server. |
 | `server/index.js` | AI coach server: serves the page and `POST /api/coach`, holding the Anthropic API key (see "AI coach server" below). Also serves the teacher page at `/teacher` and the class routes under `/api/class`. |
@@ -58,7 +58,7 @@ typed lines ──────────────────────�
 | `test/` | Engine tests (`run.js`, `cases.js`, `terms-check.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), pictures tests (`pictures.js`) and Playwright browser tests (`e2e.js`). |
 | `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
-| `data/skills.json` | Skill map: 140 small skills (20 grade 6-8 foundations, 118 Algebra I, 2 enrichment) tagged with NY Next Generation standards, prerequisites, common and planned mistakes, and how well the engine can check each one. `data/skill-engine-notes.json` holds per-skill engine findings. See "Skill map" below. |
+| `data/skills.json` | Skill map: 141 small skills (21 grade 6-8 foundations, 118 Algebra I, 2 enrichment) tagged with NY Next Generation standards, prerequisites, common and planned mistakes, and how well the engine can check each one. `data/skill-engine-notes.json` holds per-skill engine findings. See "Skill map" below. |
 | `scripts/` | `check-skills.js` validates the skill map, the problems' skill tags and that the review docs are up to date (part of `npm test`); `skill-map-review.js` writes `docs/skill-map-review.md` (teacher review table) and `docs/skill-map-engine-notes.md`. |
 | `docs/privacy/` | Privacy review of the teacher dashboard and a data-privacy agreement template for schools. |
 | `docs/starter-issues.md` | Ready-to-paste GitHub issues for the next features. |
@@ -85,8 +85,8 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 - Finished vs. unfinished work: 446/446
 - Mistake type detected where specified: 148/148
 - Answer-leak guard: 112/112 (including Spanish phrasings, "no solution" and "no real roots" answers, "every number except 2" answers, "prime" and "can't be factored" answers in English and Spanish, decimal answers to exponential equations, ± answers and answers written with superscripts)
-- Problem bank: 51/51 practice problems valid, each planted mistake one of its skills' mistakes
-- Skill map: 140 skills valid, all 51 problems tagged; checker self-test 29/29
+- Problem bank: 54/54 practice problems valid, each planted mistake one of its skills' mistakes
+- Skill map: 141 skills valid, all 54 problems tagged; checker self-test 29/29
 - Written terms for the pictures (`StepCheck.terms()`): 150/150 hand cases, 2000/2000 generated expressions, 300/300 shapes that must be refused, 348/348 practice and real-work lines (260 read, 88 refused with a known reason, none disagreeing with the engine)
 - Pictures (`test/pictures.js`): 78 named expressions, every practice and real-work line and 300 generated expressions, in both states at phone and wider widths, with the end shown and hidden: 633,746 checks (counts, signs, slots, words in both languages, labels that never touch, chips the engine reads back as the number drawn)
 - Spanish strings: all 409 translated, with matching placeholders; example verifier: 11/11
@@ -167,7 +167,7 @@ What the server keeps is only counts per class code per day. Days older than 30 
 
 ## Skill map
 
-`data/skills.json` breaks NY Algebra I into 140 small skills, each one something a student can learn in 10-15 minutes: 20 grade 6-8 foundations, 118 Algebra I skills and 2 enrichment skills outside NY Algebra I (kept because practice problems use them). The Algebra I units are at the brief's cap of 120 skills. Each skill has its standards, prerequisites, common mistakes (ids from the catalog in `src/problems.js`), planned mistakes not yet in the catalog, and how well the checker handles it today: 33 checkable, 52 partial, 55 not yet.
+`data/skills.json` breaks NY Algebra I into 141 small skills, each one something a student can learn in 10-15 minutes: 21 grade 6-8 foundations, 118 Algebra I skills and 2 enrichment skills outside NY Algebra I (kept because practice problems use them). The Algebra I units are at the brief's cap of 120 skills. Each skill has its standards, prerequisites, common mistakes (ids from the catalog in `src/problems.js`), planned mistakes not yet in the catalog, and how well the checker handles it today: 33 checkable, 53 partial, 55 not yet.
 
 - **Every practice problem is tagged** with the skill it practices first, then any other skill its solution uses that isn't already a prerequisite. Every skill the checker handles step by step has at least one practice problem. The teacher view shows the current problem's skills.
 - **Teacher review:** [`docs/skill-map-review.md`](docs/skill-map-review.md) lists every skill with its mistakes and a blank "OK / change" column. 22 questions for a teacher each have a **Default** the map follows until a teacher changes it.

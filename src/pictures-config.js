@@ -70,11 +70,73 @@
       gap: 12              // space between the boxes, px
     },
 
-    // V2 explore mode (the pictures the student taps). Every value is a proposal to try in class.
+    // V2 explore mode, "Explore with pictures" (src/explore.js decides the flow; the engine still decides every
+    // line). Every value is a proposal to try in class. null turns a timed help off.
     explore: {
+      // When the button shows: a Simplify / "Combine like terms" problem (or the last correct line of one) with one
+      // letter, whole numbers, powers up to maxPower, minTerms to maxTerms terms, no parentheses left, and at least
+      // minLikeTerms terms of one kind. Never while a line needs another look.
+      eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: false, minLikeTerms: 2 },
+      offerAfterIdleSeconds: 60,     // panel closed and the sheet empty this long: one quiet line offers the pictures
+      // "Tap a term with an x." with no tap: a hint after firstAfterSeconds, a hint naming one term after
+      // secondAfterSeconds (owner decision 3). Text only; nothing moves on by itself.
+      nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true },
       // Tap targets (StepCheckPictures.targets): one per term, at least minSize px each way, padded hitPad px
       // around the tiles they cover. chipHeight is the height of the page's term chips (HTML buttons).
-      targets: { minSize: 24, chipHeight: 44, hitPad: 3 }
+      targets: { minSize: 24, chipHeight: 44, hitPad: 3 },
+      // Sorting into term groups: "Sort the rest for me" shows after the student sorts this many kinds by hand. The
+      // grouped line is written only when the order changes ('never': not at all); kinds in first-appearance order
+      // ('written') or highest power first ('power').
+      sort: { byHandBeforeSortRest: 1, writesLine: 'when-order-changes', order: 'written' },
+      // Which picture comes next: the first rule for the event whose model can be drawn wins (else its fallback).
+      // combine-after-sign: combining a kind after a sign miss on an earlier guess in the same problem.
+      choose: [
+        { on: 'start-number', model: 'shapes' }, { on: 'start-x', model: 'termGroups' },
+        { on: 'sort-other-kind', model: 'shapes' }, { on: 'combine-after-sign', model: 'numberLine', fallback: 'tiles' },
+        { on: 'combine', model: 'tiles', fallback: 'numberLine' },
+        { on: 'guess-added', model: 'tiles' }, { on: 'guess-sign', model: 'numberLine' },
+        { on: 'guess-other', model: 'numberLine' }, { on: 'guess-mixed', model: 'shapes' },
+        { on: 'guess-terms', model: 'tiles' }
+      ],
+      // Before the tiles move, the student guesses a number (up to maxCount) and, when the kind has both signs,
+      // Positive / Negative / None left ('always': for every kind). The verdict always waits until the line with
+      // the result is on the sheet: that is a rule (no total before the line), not a setting.
+      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30 },
+      // Zero pairs (owner decision 4): each press takes pairsPerPress pairs and writes a NEW line ('pair'; the
+      // student's lines stay as they are). 'kind-live' would instead update one line per kind. "Remove all pairs"
+      // shows after the guess and removeAllAfter pairs by hand, and writes one line with the rest removed.
+      zeroPairs: { pairsPerPress: 1, linePer: 'pair', removeAllAfter: 2, removeAllNeedsGuess: true },
+      lastLine: 'pictures',          // the pictures may write the final line (owner decision 5); 'student' = they type it
+      anotherWay: {
+        order: ['tiles', 'numberLine', 'termGroups', 'shapes'],
+        offerAt: ['sorted', 'kind-done', 'prereq-done'],   // stopping points where "Show another way" appears
+        highlightAfterMisses: 1
+      },
+      // What kind of trouble each slip counts as: telling kinds apart, what a term means, signs
+      misses: {
+        'start-number': 'kinds', 'sort-other-kind': 'kinds', 'pair-kinds': 'kinds', 'guess-mixed': 'kinds',
+        'guess-terms': 'meaning', 'pair-same-sign': 'signs', 'guess-added': 'signs', 'guess-sign': 'signs', 'guess-other': 'signs'
+      },
+      // Quick checks (owner decision 8): after afterMisses slips of one kind of trouble in a problem, at most
+      // maxPerProblem per problem and maxPerVisit per visit; one the student passed is not asked again. "What does
+      // x² mean?" only on a problem with x². subtraction: the "a − b" items, skipping any with a number written in
+      // the problem. skills: the skill id each check is about (data/skills.json).
+      prereq: {
+        afterMisses: 2, maxPerProblem: 1, maxPerVisit: 2,
+        checks: { kinds: ['meaning-x2', 'meaning-3x'], meaning: ['meaning-3x'], signs: ['integer-subtraction'] },
+        subtraction: [[5, 8], [2, 6], [3, 7], [1, 4]],
+        skills: { 'meaning-3x': 'found-term-meaning', 'meaning-x2': 'found-powers', 'integer-subtraction': 'found-integer-add-sub' }
+      },
+      // The last "why do these go together?" question (owner decision 7): multiple choice the page judges, tries
+      // tries, then the reason is shown; then an optional own-words box the AI coach answers (never recorded).
+      why: { format: 'choice', tries: 2, freeText: true },
+      // Soft limits (owner decision 9): a kind "good place to stop" note after softProblems explore problems or
+      // softMinutes minutes in the picture helper. Never a hard stop: hardStop records that choice, and true does
+      // nothing (no hard stop is built).
+      session: { softProblems: 3, softMinutes: 15, hardStop: false },
+      // Teacher view (in the page only): a kind of trouble in persistentAfterProblems problems is marked
+      // "Trouble this visit"; so are a missed quick check and a named-term hint in flagNamedTermNudgeAfter problems.
+      teacher: { persistentAfterProblems: 2, flagPrereqMiss: true, flagNamedTermNudgeAfter: 2 }
     }
   };
 }));

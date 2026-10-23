@@ -10,9 +10,9 @@ Step cases: 453
   Cases fully passing: 453/453 (100%)
 Answer-leak guard: 112/112
 Example verifier: 11/11
-Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
+Problem bank: 54/54 problems valid; samples with a detected mistake type: 53/54; planted mistake listed by its skills: 54/54
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 348/348 pass (260 read, 88 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 362/362 pass (274 read, 88 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -641,6 +641,9 @@ prime | yes | yes | pass |
 | expr-10 | Simplify (20x⁴) ÷ (5x) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | expr-11 | Simplify (x + 4)(x² − 2x + 3) | expr-poly-product | line 2 | distribute-partial | yes | pass |
 | expr-12 | Factor 9x² − 25 | expr-factor-dos | line 2 | factoring | yes | pass |
+| expr-13 | Simplify 3x + 5 − x + 2 | found-combine-like-terms | line 2 | combine-unlike | yes | pass |
+| expr-14 | Simplify 2x − 5x + 4 − 6 | found-combine-like-terms | line 1 | sign-slip | yes | pass |
+| expr-15 | Simplify 4x − 2 + x² − x + 3x² | expr-poly-standard-form | line 2 | combine-unlike | yes | pass |
 | quad-1 | Solve x² + 3x − 10 = 0 | quad-factor-solve | line 1 | factoring | yes | pass |
 | quad-2 | Solve x² − 9x + 20 = 0 | quad-factor-solve | line 2 | zero-product | yes | pass |
 | quad-3 | Solve x² − 49 = 0 | quad-sqrt-solve | line 2 | forgot-plus-minus | yes | pass |
@@ -668,7 +671,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 348 lines from the practice problems and the real-work set (260 read, 88 refused: exponent 8, letter-in-denominator 1, letter-times-group 4, power-of-group 5, product-of-groups 16, several-parts 50, unreadable:symbol 1, words 3; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 362 lines from the practice problems and the real-work set (274 read, 88 refused: exponent 8, letter-in-denominator 1, letter-times-group 4, power-of-group 5, product-of-groups 16, several-parts 50, unreadable:symbol 1, words 3; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

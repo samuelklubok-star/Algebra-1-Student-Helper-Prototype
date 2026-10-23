@@ -47,7 +47,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | V1 | Visual models: one expression, many pictures (engine 0.9.0; hidden review page only) | #18 |
 
 **Step 8 in detail:**
-- **Skill map** (`data/skills.json`): 140 skills (20 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 52 partial, 55 not-yet).
+- **Skill map** (`data/skills.json`): 141 skills (21 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 53 partial, 55 not-yet). V2 added `found-term-meaning` ("3x means 3 copies of x"), the skill of the picture helper's 3x quick check.
 - **Practice problems:** 51, each tagged with skills. Every checkable skill has at least one.
 - **Teacher view:** shows each problem's skills.
 - **Teacher review sheet:** `docs/skill-map-review.md`, with an "OK / change" column. A teacher hasn't reviewed it yet. The open questions have defaults the map follows until a teacher decides.

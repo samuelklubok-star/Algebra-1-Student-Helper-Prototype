@@ -135,6 +135,19 @@
       sample: ['(3x)² − 5²', '(3x − 5)(3x − 5)', '(3x − 5)²'],
       solution: ['(3x)² − 5²', '(3x + 5)(3x − 5)'],
       skills: ['expr-factor-dos'] },
+    // like terms only (V2 explore mode): no parentheses, so "Explore with pictures" can start from the problem
+    { id: 'expr-13', topic: 'expression', text: 'Simplify 3x + 5 − x + 2',
+      sample: ['3x − x + 5 + 2', '9x'],
+      solution: ['3x − x + 5 + 2', '2x + 7'],
+      skills: ['found-combine-like-terms'] },
+    { id: 'expr-14', topic: 'expression', text: 'Simplify 2x − 5x + 4 − 6',
+      sample: ['3x − 2'],
+      solution: ['−3x + 4 − 6', '−3x − 2'],
+      skills: ['found-combine-like-terms'] },
+    { id: 'expr-15', topic: 'expression', text: 'Simplify 4x − 2 + x² − x + 3x²',
+      sample: ['x² + 3x² + 4x − x − 2', '7x² − 2'],
+      solution: ['x² + 3x² + 4x − x − 2', '4x² + 3x − 2'],
+      skills: ['expr-poly-standard-form'] },
 
     // ---------------------------------------------------------------- quadratics
     { id: 'quad-1', topic: 'quadratic', text: 'Solve x² + 3x − 10 = 0',

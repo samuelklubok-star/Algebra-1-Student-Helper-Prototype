@@ -109,13 +109,13 @@
     return frag;
   }
   function problemNodes(text) {
-    var m = /^\s*(solve|simplify|factor|expand|multiply)\b(?:\s+for\s+[a-z]\s*:)?\s*:?\s*/i.exec(text || '');
+    var m = /^\s*(solve|simplify|factor|expand|multiply|combine like terms(?:\s+in)?)\b(?:\s+for\s+[a-z]\s*:)?\s*:?\s*/i.exec(text || '');
     var span = h('span');
     if (m) {
       var rest = text.slice(m[0].length);
       var method = /\s+by completing the square\s*$/i.exec(rest);   // a named method, shown in the page's language
       var system = /^the system:\s*(.+?)\s+and\s+(.+)$/i.exec(rest);  // "the system: A and B", also in the page's language
-      span.appendChild(h('span', { class: 'verb', text: t('verb-' + m[1].toLowerCase()) }));
+      span.appendChild(h('span', { class: 'verb', text: t('verb-' + m[1].toLowerCase().split(' ')[0]) }));   // "Combine like terms (in)": verb-combine
       span.appendChild(document.createTextNode(' '));
       if (system) {
         span.appendChild(h('span', { class: 'verb', text: t('system-label') }));

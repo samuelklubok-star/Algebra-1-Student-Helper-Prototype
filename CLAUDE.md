@@ -53,6 +53,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   the student page yet: `src/pictures-dev.html` + `src/pictures-dev.js` build the hidden
   dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;
   English chrome, picture labels from `src/strings.js`, `?lang=es` for Spanish).
+- `src/explore.js` – the like-terms explore mode (V2): `eligible()` and a pure state machine
+  `step(state, event) → { state, effects }` (plus `view()`, `teacherSummary()`). UMD
+  (`window.StepCheckExplore`), plain ES5, no DOM, clock, storage or network. Every line it
+  writes is checked with `StepCheck.check` first; no total is said before its line is on the
+  sheet. Thresholds: the `explore` section of `src/pictures-config.js`. Tested by `test/explore.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -74,7 +79,7 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
-- `data/skills.json` – skill map (140 skills, NY standards, prerequisites, common
+- `data/skills.json` – skill map (141 skills, NY standards, prerequisites, common
   mistakes, how well the engine checks each one). Every practice problem in
   `src/problems.js` is tagged with its skill ids, and the teacher view shows them.
   Explanations and mastery estimates must carry skill ids when they are built (not
@@ -98,7 +103,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
-- `src/engine.js`, `src/problems.js` and `src/pictures*.js` stay plain ES5 (`var`, `function`).
+- `src/engine.js`, `src/problems.js`, `src/pictures*.js` and `src/explore.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
