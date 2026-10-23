@@ -2597,9 +2597,14 @@
     return isFinite(v) ? v : null;
   }
 
-  // Variants of an expression node with one product distributed incorrectly.
+  // Variants of an expression node with one product distributed incorrectly. Each variant also names the group
+  // it is about (group: { content, factor, touched, missed }): content is the parenthesized sum, factor the
+  // number that should have reached every term inside (−1 for a subtracted group, null when it isn't a plain
+  // number), touched the terms the slip reached and missed the ones it didn't. mistakeRules() turns the group
+  // of the matching variant into facts.group, so a picture can outline it.
   function distributionVariants(root) {
     var found = [];
+    var grp = function (content, factor, touched, missed) { return { content: content, factor: factor, touched: touched, missed: missed }; };
     root.traverse(function (n) {
       var f = null, sum = null;
       if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
@@ -2607,47 +2612,191 @@
         else if (n.args[0].isParenthesisNode && isSum(n.args[0])) { f = n.args[1]; sum = n.args[0]; }
       } else if (n.isOperatorNode && n.fn === 'unaryMinus' && n.args[0].isParenthesisNode && isSum(n.args[0])) {
         f = math.parse('-1'); sum = n.args[0];
+        // -(b + c) written as b + c: the minus dropped
+        var g0 = signedTerms(sum);
+        if (g0.length >= 2) found.push({ rule: 'minus-dropped', target: n, text: sum.toString(), group: grp(sum, -1, [], g0) });
       } else if (n.isOperatorNode && n.fn === 'subtract' && n.args[1].isParenthesisNode && isSum(n.args[1])) {
         // a - (b + c) written as a - b + c: the minus reached only the first term
         var g = signedTerms(n.args[1]);
         if (g.length >= 2) {
           found.push({
             rule: 'distribute-negative', target: n,
-            text: '(' + n.args[0].toString() + ') - ' + signedStr(g[0]) + ' ' + g.slice(1).map(termStr).join(' ')
+            text: '(' + n.args[0].toString() + ') - ' + signedStr(g[0]) + ' ' + g.slice(1).map(termStr).join(' '),
+            group: grp(n.args[1], -1, [g[0]], g.slice(1))
           });
+          // a - (b + c) written as a + b + c: the minus dropped
+          found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(n.args[1], -1, [], g) });
         }
         return;
       } else if (n.isOperatorNode && n.fn === 'subtract' && strip(n.args[1]).isOperatorNode && strip(n.args[1]).fn === 'multiply') {
-        // a - k(b + c) written as a - kb + kc
-        var prod = strip(n.args[1]), kf = null, grp = null;
-        if (prod.args[1].isParenthesisNode && isSum(prod.args[1])) { kf = prod.args[0]; grp = prod.args[1]; }
-        else if (prod.args[0].isParenthesisNode && isSum(prod.args[0])) { kf = prod.args[1]; grp = prod.args[0]; }
+        // a - k(b + c) written as a - kb + kc (the minus reached only the first term), as a - kb + c (k did),
+        // or as a + k(b + c) (the minus dropped)
+        var prod = strip(n.args[1]), kf = null, kg = null;
+        if (prod.args[1].isParenthesisNode && isSum(prod.args[1])) { kf = prod.args[0]; kg = prod.args[1]; }
+        else if (prod.args[0].isParenthesisNode && isSum(prod.args[0])) { kf = prod.args[1]; kg = prod.args[0]; }
         if (kf) {
-          var gt = signedTerms(grp), ks = '(' + kf.toString() + ')';
+          var gt = signedTerms(kg), ks = '(' + kf.toString() + ')', kv = constValue(kf), kfac = kv == null ? null : -kv;
           if (gt.length >= 2) {
+            var a0 = '(' + n.args[0].toString() + ') - ' + ks + '*' + signedStr(gt[0]) + ' ';
             found.push({
               rule: 'distribute-negative', target: n,
-              text: '(' + n.args[0].toString() + ') - ' + ks + '*' + signedStr(gt[0]) + ' ' +
-                gt.slice(1).map(function (t) { return '+ ' + ks + '*' + signedStr(t); }).join(' ')
+              text: a0 + gt.slice(1).map(function (t) { return '+ ' + ks + '*' + signedStr(t); }).join(' '),
+              group: grp(kg, kfac, [gt[0]], gt.slice(1))
             });
+            found.push({ rule: 'distribute-partial', target: n, text: a0 + gt.slice(1).map(termStr).join(' '), group: grp(kg, kfac, [gt[0]], gt.slice(1)) });
+            found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(kg, kfac, [], gt) });
           }
         }
       }
       if (!f) return;
       var terms = signedTerms(sum);
       if (terms.length < 2) return;
-      var fs = '(' + f.toString() + ')', rest = terms.slice(1);
+      var fs = '(' + f.toString() + ')', rest = terms.slice(1), fv = constValue(f);
       var first = fs + '*' + signedStr(terms[0]);
-      found.push({ rule: 'distribute-partial', target: n, text: first + ' ' + rest.map(termStr).join(' ') });
-      var fv = constValue(f);
+      found.push({ rule: 'distribute-partial', target: n, text: first + ' ' + rest.map(termStr).join(' '), group: grp(sum, fv, [terms[0]], rest) });
+      // every term but the last multiplied: 2(3x² − x + 5) as 6x² − 2x + 5
+      if (terms.length >= 3) {
+        var head = terms.slice(0, -1), last = terms[terms.length - 1];
+        found.push({
+          rule: 'distribute-partial', target: n,
+          text: first + ' ' + head.slice(1).map(function (t) { return '+ ' + fs + '*' + signedStr(t); }).join(' ') + ' ' + termStr(last),
+          group: grp(sum, fv, head, [last])
+        });
+      }
       if (fv != null && fv < 0) {
-        found.push({ rule: 'distribute-negative', target: n, text: first + ' ' + rest.map(function (t) { return '- ' + fs + '*' + signedStr(t); }).join(' ') });
+        found.push({ rule: 'distribute-negative', target: n, text: first + ' ' + rest.map(function (t) { return '- ' + fs + '*' + signedStr(t); }).join(' '), group: grp(sum, fv, [terms[0]], rest) });
       }
     });
     return found.map(function (vnt) {
       var replaced = root.transform(function (n) { return n === vnt.target ? math.parse('(' + vnt.text + ')') : n; });
-      return { rule: vnt.rule, text: replaced.toString() };
+      return { rule: vnt.rule, text: replaced.toString(), group: vnt.group };
     });
+  }
+
+  // ------------------------------------------------- like-terms clues (V3: pictures for mistakes)
+  // Facts that say which written terms of the line before a slip is about, by the ids StepCheck.terms() gives
+  // that line (line.prevIndex, or the problem when it is −1), so a picture can outline them. Public facts hold
+  // ids and terms as written only: never a kind's total, the corrected line or the answer. What the student
+  // missed or flipped goes in a _SECRET sibling that only the coach's notes and the teacher view may read.
+
+  // The written terms of an expression object (the problem body, a checked line or one side of a chain), or null.
+  function ltTerms(ex) {
+    try {
+      var T = writtenTerms(ex && typeof ex.normalized === 'string' ? { normalized: ex.normalized } : String((ex && ex.text) || ''));
+      return T && T.ok && T.kind === 'expr' ? T : null;
+    } catch (e) { return null; }
+  }
+  function ltSigned(t) { return (t.sign < 0 ? '-' : '') + t.node.toString(); }
+
+  // facts.group for a distributing slip: { rule, groupId, termIds, text, factor } (groupId and termIds null when
+  // the group can't be found in terms() of the line before; text is then the group as the engine prints it).
+  function groupFacts(prev, vnt) {
+    var G = vnt.group, out = { rule: vnt.rule, groupId: null, termIds: null, text: G.content.toString(), factor: G.factor };
+    var T = ltTerms(prev), want = parseExpr(G.content.toString());
+    want = want.error ? null : exprPoly(want);
+    if (T && want) {
+      var side = T.sides[0], byId = {}, hits = [];
+      side.terms.forEach(function (t) { byId[t.id] = t; });
+      side.groups.forEach(function (g) {
+        var have = [];
+        g.termIds.forEach(function (id) { var t = byId[id]; have[t.power] = (have[t.power] || 0) + wtVal(t.coef); });
+        for (var k = 0; k < Math.max(have.length, want.length); k++) if (!near(have[k] || 0, want[k] || 0, 1e-9)) return;
+        hits.push(g);
+      });
+      var g1 = hits.filter(function (g) { return G.factor != null && near(wtVal(g.factor), G.factor, 1e-9); })[0] || hits[0];
+      if (g1) { out.groupId = g1.id; out.termIds = g1.termIds.slice(); out.text = T.normalized.slice(g1.start, g1.end); }
+    }
+    return out;
+  }
+
+  // Clues about one combining step, from the written terms of the line before (pe) and the coefficients of the
+  // student's line (wc, by power). Returns { tags, facts }. Every clue is about kinds whose terms sit outside
+  // parentheses (or in plain ones), so the distributing slips keep their own story.
+  function likeTermsClues(pe, wc) {
+    var out = { tags: [], facts: {} }, Tp = ltTerms(pe);
+    if (!Tp || !wc) return out;
+    var side = Tp.sides[0], byId = {}, groupOf = {}, letter = Tp.variables[0] || 'x';
+    side.terms.forEach(function (t) { byId[t.id] = t; });
+    side.groups.forEach(function (g) { groupOf[g.id] = g; });
+    var factorOf = function (t) { return t.group === null ? 1 : wtVal(groupOf[t.group].factor); };
+    var z = function (x) { return near(x || 0, 0, 1e-12); };
+    var kinds = side.likes.map(function (L) {
+      var ts = L.termIds.map(function (id) { return byId[id]; }), vals = ts.map(function (t) { return wtVal(t.value); });
+      var s = 0, sizes = 0, prod = 1, pos = 0, neg = 0;
+      vals.forEach(function (x) { s += x; sizes += Math.abs(x); prod *= x; if (x > 0) pos++; if (x < 0) neg++; });
+      return {
+        like: L.like, power: L.power, ids: L.termIds.slice(), vals: vals, sum: s, sizes: sizes, prod: prod, mixed: pos > 0 && neg > 0,
+        got: wc[L.power] || 0, n: ts.length, loose: ts.every(function (t) { return near(factorOf(t), 1, 1e-12); })
+      };
+    });
+    var seen = {}, newPowers = [];
+    kinds.forEach(function (k) { seen[k.power] = true; });
+    for (var p = 0; p < wc.length; p++) if (!z(wc[p]) && !seen[p]) newPowers.push(p);
+    var same = function (k) { return near(k.got, k.sum, 1e-9); };
+    var unchanged = function (list) { return list.every(same); };
+    var changed = kinds.filter(function (k) { return !same(k); });
+    var termText = function (q, power) { var c = []; for (var i = 0; i < power; i++) c.push(0); c.push(q); return polyToString(c, letter); };
+    var pictureOf = function (kind, k, got) { return { kind: kind, like: k.like, power: k.power, termIds: k.ids.slice(), got: got }; };
+    var allIds = function (list) { var ids = []; list.forEach(function (k) { ids = ids.concat(k.ids); }); return ids; };
+    // (a) one kind came out as its sizes added (combine-added: 3x − x as 4x, every sign ignored), or as its total
+    //     with the other sign or with one term's sign flipped (combine-sign); every other kind as before, no new
+    //     power. With two terms of mixed signs, one flipped term and the sizes added are the same line, and the
+    //     line is called combine-added.
+    var explain = function (k) {
+      if (k.n < 2 || !k.loose) return null;
+      if (k.mixed && near(Math.abs(k.got), k.sizes, 1e-9) && !near(Math.abs(k.sum), k.sizes, 1e-9)) return { how: 'added-sizes', termId: null };
+      if (!z(k.sum) && near(k.got, -k.sum, 1e-9)) return { how: 'total-sign', termId: null };
+      for (var i = 0; i < k.vals.length; i++) if (!z(k.vals[i]) && near(k.got, k.sum - 2 * k.vals[i], 1e-9)) return { how: 'one-term-sign', termId: k.ids[i] };
+      return null;
+    };
+    if (!newPowers.length && changed.length) {
+      var ex = changed.map(explain);
+      if (ex.every(function (e) { return !!e; })) {
+        var added = ex.filter(function (e) { return e.how === 'added-sizes'; }).length;
+        var tag = added === 0 ? 'combine-sign' : added === ex.length ? 'combine-added' : null;   // two kinds slipped in different ways: no clue
+        if (tag) {
+          out.tags.push(tag);
+          out.facts.picture = pictureOf(tag, changed[0], termText(changed[0].got, changed[0].power));
+          out.facts.picture_SECRET = changed.map(function (k, i) { return { like: k.like, how: ex[i].how, termId: ex[i].termId }; });
+        }
+      }
+    }
+    // (b) like terms added with the exponent changed: a kind's terms vanish and a term with a power the line
+    //     before didn't have, k+1 or 2k, appears whose coefficient is their sum (3x + 2x as 5x²) or their product
+    //     (x + x as x², x² + x² as x⁴). Into a power the line already had (4x − x into x²) is a merge, (c).
+    kinds.forEach(function (k) {
+      if (k.power < 1 || k.n < 2 || !k.loose || !z(k.got)) return;
+      [k.power + 1, 2 * k.power].forEach(function (q) {
+        if (q === k.power || seen[q] || out.tags.indexOf('like-terms-exponent') >= 0) return;
+        var c = wc[q] || 0;
+        if (!(near(c, k.sum, 1e-9) || near(c, k.prod, 1e-9))) return;
+        if (!unchanged(kinds.filter(function (o) { return o !== k; }))) return;
+        if (newPowers.some(function (np) { return np !== q; })) return;
+        out.tags.push('like-terms-exponent');
+        out.facts.picture = pictureOf('like-terms-exponent', k, termText(wc[q], q));
+        out.facts.picture_SECRET = [{ like: k.like, how: near(c, k.sum, 1e-9) ? 'sum' : 'product', power: q }];
+      });
+    });
+    // (c) which kinds were merged into one (beside combined-unlike): the kinds that vanished went into the kind
+    //     that grew by their sum; or every kind went into one new power (x² + x as x³), by sum or by product
+    var vanished = kinds.filter(function (k) { return z(k.got) && !z(k.sum); });
+    var grown = kinds.filter(function (k) { return !z(k.got) && !same(k); });
+    if (vanished.length && grown.length === 1 && !newPowers.length) {
+      var vs = 0;
+      vanished.forEach(function (k) { vs += k.sum; });
+      if (near(grown[0].got, grown[0].sum + vs, 1e-9) && unchanged(kinds.filter(function (k) { return vanished.indexOf(k) < 0 && k !== grown[0]; }))) {
+        out.facts.merged = { into: grown[0].like, from: vanished.map(function (k) { return k.like; }), termIds: allIds(vanished.concat([grown[0]])), got: termText(grown[0].got, grown[0].power) };
+      }
+    } else if (kinds.length >= 2 && vanished.length === kinds.length && newPowers.length === 1 && wc.filter(function (x) { return !z(x); }).length === 1) {
+      var allSum = 0, allProd = 1;
+      kinds.forEach(function (k) { allSum += k.sum; k.vals.forEach(function (x) { allProd *= x; }); });
+      var q2 = newPowers[0];
+      if (near(wc[q2], allSum, 1e-9) || near(wc[q2], allProd, 1e-9)) {
+        out.tags.push('combined-unlike');
+        out.facts.merged = { into: null, from: kinds.map(function (k) { return k.like; }), termIds: allIds(kinds), got: termText(wc[q2], q2) };
+      }
+    }
+    return out;
   }
 
   function buildSides(s, mine, other, op) { return s === 0 ? mine + ' ' + op + ' ' + other : other + ' ' + op + ' ' + mine; }
@@ -2712,16 +2861,25 @@
     return out;
   }
 
-  function mistakeRules(P, prev, W) {
+  function mistakeRules(P, prev, W, facts) {
     var rules = [];
     var add = function (r) { if (rules.indexOf(r) < 0) rules.push(r); };
     if (!prev || !W) return rules;
     if (P.kind === 'expr') {
       if (prev.kind !== 'expr' || W.kind !== 'expr') return rules;
+      var hits = [];
       distributionVariants(prev.node).forEach(function (vnt) {
         var ex = parseExpr(vnt.text);
-        if (!ex.error && sameExpr(ex, W)) add(vnt.rule);
+        if (!ex.error && sameExpr(ex, W)) { add(vnt.rule); hits.push(vnt); }
       });
+      // facts.group: the group of the rule that ends up first in the tags (diagnose() puts the last rule first)
+      if (facts && hits.length && !facts.group) {
+        var top = rules[rules.length - 1], first = hits.filter(function (v) { return v.rule === top; })[0] || hits[0];
+        try {
+          facts.group = groupFacts(prev, first);
+          facts.group_SECRET = { touched: first.group.touched.map(ltSigned), missed: first.group.missed.map(ltSigned) };
+        } catch (eg) { /* best effort */ }
+      }
       return rules;
     }
     if (prev.kind !== 'statement' || prev.special || W.kind !== 'statement') return rules;
@@ -2810,7 +2968,7 @@
     }
     var d = diagnoseShape(P, prev, W);
     try {
-      mistakeRules(P, prev, W).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+      mistakeRules(P, prev, W, d.facts).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     } catch (e) { /* best effort */ }
     var nr = [];
     try { nr = negRootRules(P, prev, W); } catch (e3) { nr = []; }
@@ -2847,6 +3005,12 @@
         if (wc.length !== pc.length) tags.push('degree-changed');
         // a single term whose power changed but whose coefficient didn't: x^2*x^3 -> x^6
         if (nz(pc) === 1 && nz(wc) === 1 && pc.length !== wc.length && near(pc[pc.length - 1], wc[wc.length - 1])) tags.push('exponent');
+        // clues about the combining step itself (which kind, which written terms), ahead of the shape tags
+        try {
+          var lt = likeTermsClues(pe, wc);
+          lt.tags.forEach(function (t) { if (tags.indexOf(t) < 0) tags.unshift(t); });
+          Object.keys(lt.facts).forEach(function (k) { facts[k] = lt.facts[k]; });
+        } catch (e9) { /* best effort */ }
       }
       var x0 = 2;
       if (!isFinite(evalAt(pe, x0)) || !isFinite(evalAt(W, x0))) x0 = 3;

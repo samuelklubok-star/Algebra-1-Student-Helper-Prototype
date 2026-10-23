@@ -8,6 +8,30 @@ const TC = require('./terms-check.js');
 
 const rows = [];
 let locationPass = 0, statePass = 0, tagChecks = 0, tagPass = 0, allPass = 0;
+// JSON with the keys in order, so two facts compare the same whatever order the engine built them in
+const stable = (x) => x === undefined ? '(none)' : JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((o, kk) => { o[kk] = v[kk]; return o; }, {}) : v);
+// The picture facts (group, merged, picture) are public: every string in them is a term id or a term as written,
+// never the corrected line or the answer. Checked on every wrong line of every case and sample.
+const PICTURE_FACTS = ['group', 'merged', 'picture'];
+const factLeaks = [];
+function checkPictureFacts(where, r) {
+  if (!r.ok || r.firstWrong < 0) return;
+  const line = r.lines[r.firstWrong], f = (line.diag && line.diag.facts) || {};
+  const banned = [f.previousSimplified, r.problem.answerText].filter(Boolean).map((s) => S.normalize(s));
+  const strings = [];
+  const walk = (v) => { if (typeof v === 'string') strings.push(v); else if (v && typeof v === 'object') Object.keys(v).forEach((k) => walk(v[k])); };
+  PICTURE_FACTS.forEach((k) => walk(f[k]));
+  strings.forEach((s) => { if (banned.indexOf(S.normalize(s)) >= 0) factLeaks.push(`${where}: public fact holds "${s}"`); });
+  // every id is a term of the line before as terms() reads it, and a group's text is a piece of that line as written
+  const prevText = line.prevIndex >= 0 ? r.lines[line.prevIndex].normalized : r.problem.normalized;
+  const T = S.terms(prevText);
+  if (T.ok && T.kind === 'expr') {
+    const ids = T.sides[0].terms.map((t) => t.id);
+    PICTURE_FACTS.forEach((k) => ((f[k] && f[k].termIds) || []).forEach((id) => { if (ids.indexOf(id) < 0) factLeaks.push(`${where}: ${k}.termIds names ${id}, not a term of the line before`); }));
+    if (f.group && f.group.groupId && T.normalized.indexOf(f.group.text) < 0) factLeaks.push(`${where}: group.text "${f.group.text}" is not written in the line before`);
+  }
+  Object.keys(f).forEach((k) => { if (/_SECRET$/.test(k) && PICTURE_FACTS.indexOf(k.replace(/_SECRET$/, '')) < 0) factLeaks.push(`${where}: unexpected secret fact ${k}`); });
+}
 
 for (const c of steps) {
   const r = S.check(c.problem, c.lines, c.opts);
@@ -15,6 +39,7 @@ for (const c of steps) {
     rows.push({ c, pass: false, why: 'problem not read: ' + r.problem.message });
     continue;
   }
+  checkPictureFacts('step ' + c.id, r);
   const e = c.expect;
   const locOk = r.firstWrong === e.firstWrong && (e.firstUnreadable === undefined || r.firstUnreadable === e.firstUnreadable);
   // optional: the message on the first unreadable line, and the problem's answer text (teacher view)
@@ -36,11 +61,13 @@ for (const c of steps) {
   // optional: facts the wrong line's diagnosis must leave out, and the solution shown for the wrong line
   const facts = r.firstWrong >= 0 && r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.facts || {} : {};
   const noFactsOk = !e.noFacts || (r.firstWrong >= 0 && e.noFacts.every((k) => !(k in facts)));
+  // optional: facts the wrong line's diagnosis must hold, exactly (the picture facts: ids and written terms only)
+  const factsOk = !e.facts || (r.firstWrong >= 0 && Object.keys(e.facts).every((k) => stable(facts[k]) === stable(e.facts[k])));
   const wrongSolution = r.firstWrong >= 0 ? r.lines[r.firstWrong].solution : undefined;
   const solutionOk = e.wrongSolution === undefined || wrongSolution === e.wrongSolution;
-  if (e.tags || e.notTags || e.reason !== undefined || e.mistake !== undefined || e.noFacts || e.wrongSolution !== undefined) {
+  if (e.tags || e.notTags || e.reason !== undefined || e.mistake !== undefined || e.noFacts || e.facts || e.wrongSolution !== undefined) {
     tagChecks++;
-    tagsOk = (!e.tags || e.tags.every((t) => tags.includes(t))) && notTagsOk && reasonOk && mistakeOk && noFactsOk && solutionOk;
+    tagsOk = (!e.tags || e.tags.every((t) => tags.includes(t))) && notTagsOk && reasonOk && mistakeOk && noFactsOk && factsOk && solutionOk;
     if (tagsOk) tagPass++;
   }
   if (locOk) locationPass++;
@@ -59,6 +86,7 @@ for (const c of steps) {
       !reasonOk ? `reason ${reason} (expected ${e.reason})` : '',
       !mistakeOk ? `mistake ${mistake} (expected ${e.mistake})` : '',
       !noFactsOk ? `facts [${Object.keys(facts).join(', ')}] (expected none of ${e.noFacts.join(', ')})` : '',
+      !factsOk ? Object.keys(e.facts).filter((k) => stable(facts[k]) !== stable(e.facts[k])).map((k) => `facts.${k} ${stable(facts[k])} (expected ${stable(e.facts[k])})`).join('; ') : '',
       !solutionOk ? `wrong line's solution ${wrongSolution} (expected ${e.wrongSolution})` : ''
     ].filter(Boolean).join('; ')
   });
@@ -78,6 +106,7 @@ const bankRows = D.problems.map((p) => {
   const text = p.target || p.text, opts = p.story ? { word: true } : undefined;
   const a = S.check(text, p.sample, opts);
   const b = S.check(text, p.solution, opts);
+  checkPictureFacts('sample ' + p.id, a);
   const tags = a.ok && a.firstWrong >= 0 ? (a.lines[a.firstWrong].diag || { tags: [] }).tags : [];
   const mistake = D.pickMistake(a) || 'other';
   const skillMistakes = withPrerequisites(p.skills || []).flatMap((id) => SKILLS[id].commonMistakes);
@@ -270,7 +299,7 @@ const summary = [
   `  Finished / unfinished state correct: ${statePass}/${n} (${pct(statePass, n)})`,
   `  Mistake type detected (where specified): ${tagPass}/${tagChecks} (${pct(tagPass, tagChecks)})`,
   `  Cases fully passing: ${allPass}/${n} (${pct(allPass, n)})`,
-  `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}`,
+  `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}; picture facts (group, merged, picture) hold ids and written terms only: ${factLeaks.length ? factLeaks.length + ' problems' : 'all pass'}`,
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
   `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}; planted mistake listed by its skills: ${bankRows.filter((x) => x.fits).length}/${bankRows.length}`,
   `Written terms (StepCheck.terms): hand cases ${termRows.filter((x) => x.pass).length}/${termRows.length}; generated expressions ${termGen.ok}/${termGen.n}; shapes that must be refused ${termRefuse.ok}/${termRefuse.n}`,
@@ -280,6 +309,7 @@ const summary = [
 console.log(summary);
 rows.filter((x) => !x.pass).forEach((x) => console.log('FAIL', x.c.id, x.c.note, '->', x.why));
 leakRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL leak', x.g.id, x.g.text, 'found=', x.found));
+factLeaks.forEach((s) => console.log('FAIL picture facts', s));
 exRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL example', x.v.id, JSON.stringify(x.res)));
 termRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL terms', x.c.id, JSON.stringify(x.c.input), '->', x.why));
 termGen.fails.concat(termRefuse.fails).slice(0, 20).forEach((f) => console.log('FAIL terms generated', f));
@@ -316,7 +346,7 @@ const opText = (op) => op.type + (op.a ? ' ' + op.a + ', ' + op.b : '') + (op.co
 for (const x of rewriteRows) md += `| ${x.c.id} | ${x.c.group} | ${esc(x.c.input.length > 40 ? x.c.input.slice(0, 37) + '...' : x.c.input)} | ${esc(opText(x.c.op).length > 40 ? opText(x.c.op).slice(0, 37) + '...' : opText(x.c.op))} | ${x.r.ok ? esc(x.r.text) : 'refused: ' + x.r.reason} | ${x.pass ? 'pass' : 'FAIL: ' + esc(x.why)} |\n`;
 fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
 
-const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
+const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
   termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0 ||
   rewriteRows.some((x) => !x.pass) || rewriteGen.fails.length > 0;
 process.exitCode = failed ? 1 : 0;

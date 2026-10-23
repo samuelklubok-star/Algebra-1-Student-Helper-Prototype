@@ -409,14 +409,10 @@
       "sign-slip",
       "arithmetic",
       "exponent-rules",
-      "changed-type"
+      "changed-type",
+      "like-terms-exponent"
     ],
-    "proposedMistakes": [
-      {
-        "id": "like-terms-exponent",
-        "label": "Changed the exponent when adding like terms"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": ""
   },
@@ -844,13 +840,10 @@
       "combine-unlike",
       "arithmetic",
       "exponent-rules",
-      "changed-type"
+      "changed-type",
+      "like-terms-exponent"
     ],
     "proposedMistakes": [
-      {
-        "id": "like-terms-exponent",
-        "label": "Changed the exponent when adding like terms"
-      },
       {
         "id": "setup-reversed-order",
         "label": "Wrote a subtraction or division in reverse order"
