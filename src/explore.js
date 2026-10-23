@@ -32,12 +32,13 @@
  *       then run the page's check and send sheetChecked. Already checked ok with StepCheck.check here.
  *   { type: 'show', model: 'tiles' | 'numberLine' | 'termGroups' | 'shapes' | null, line, opts, aside }  draw
  *       StepCheckPictures[model](StepCheck.terms(line), opts); null clears the picture; aside: next to it instead.
- *   { type: 'mark', ids }  outline these terms in the chips and the picture (two-way highlight).
+ *   { type: 'mark', ids }  outline these terms in the chips and the picture (two-way highlight). Only the terms in
+ *       view().selected (the tiles picked for a zero pair) are shown as picked; the others are only outlined.
  *   { type: 'say', key, params, slot }  a sentence from src/strings.js. slot: 'note' (what just happened),
  *       'prompt' (what to do now; the whole prompt is said again when it changes), 'caption' (about the picture),
  *       'session' (the soft-limit note), 'pause', 'offer' (the quiet line while the panel is closed).
  *       Sentences come after every writeLine of the same step, so a total is never said before its line exists.
- *   { type: 'focus', target }  'prompt' | 'model' | 'guess' | 'removePair' | 'prereq' | 'why' | 'end' | 'resume' | 'entry'
+ *   { type: 'focus', target }  'prompt' | 'model' | 'guess' | 'removePair' | 'join' | 'prereq' | 'why' | 'end' | 'resume' | 'entry'
  *   { type: 'record', event }  a row for the in-page teacher view (also kept in the state; never sent or stored).
  */
 (function (root, factory) {
@@ -57,6 +58,13 @@
   var ODD_NOTES = ['letter-times-letter', 'number-times-number', 'power-of-product', 'number-power'];
   // phases a quick check may interrupt
   var CAN_INTERRUPT = { start: true, sort: true, predict: true, act: true, why: true };
+  // phases where "Show another way" is offered, once a stopping point was reached: before a guess (only the pictures
+  // that put terms together, and the guess follows the picture), at the end, and while the student types. Never
+  // while a kind is being put together (the picture that started it decides the actions), in a quick check or
+  // during the why question.
+  var ANOTHER_PHASES = { predict: true, end: true, type: true };
+  // a term the pictures can take one copy from at a time: digits (or none), then the letter and its power; or a number
+  var PLAIN_LETTER = /^(\d+\*?)?[a-z](\^\d+)?$/i, PLAIN_NUMBER = /^\d+$/;
 
   // -------------------------------------------------------------- small helpers
   function isArray(x) { return Object.prototype.toString.call(x) === '[object Array]'; }
@@ -145,6 +153,25 @@
     return out;
   }
 
+  // the tile count of each kind with 2 or more terms (|its total|): what a guess is about, so nothing shown before
+  // its line (a quick check, a picture next to the main one) may hold one of these numbers
+  function tileCounts(T) {
+    var out = [];
+    if (!T || !T.ok) return out;
+    sideOf(T).likes.forEach(function (L) {
+      if (L.termIds.length < 2) return;
+      var n = Math.abs(countOf(T, L.like).total);
+      if (!has(out, n)) out.push(n);
+    });
+    return out;
+  }
+  // a term written the way the pictures write terms (see PLAIN_LETTER)
+  function plainForm(t) {
+    if (has(t.notes, 'parentheses')) return false;
+    var s = String(t.text || '').replace(/^[+\-]\s*/, '').replace(/\s+/g, '');
+    return t.power === 0 ? PLAIN_NUMBER.test(s) : PLAIN_LETTER.test(s);
+  }
+
   // -------------------------------------------------------------- eligibility
   function no(reason, extra) { var r = { ok: false, start: null, reason: reason }; if (extra) r.at = extra; return r; }
   // the line itself: one letter, whole numbers, powers up to maxPower, no parentheses, enough terms, a kind to
@@ -165,9 +192,18 @@
       if (E.maxPower != null && t.power > E.maxPower) return no('power');
       if (t.value.n === 0) return no('zero-term');
       for (var k = 0; k < ODD_NOTES.length; k++) if (has(t.notes, ODD_NOTES[k])) return no('written-form');
+      // x·3, x(3), (3)x: the pictures could not take one copy at a time from them, so a zero pair would get stuck
+      if (!plainForm(t)) return no('written-form');
     }
     var kinds = toCombine(T, E.minLikeTerms || 2);
     if (!kinds.length) return no('nothing-to-combine');
+    // and every zero pair the student may pick must be one StepCheck.rewrite can write
+    for (i = 0; i < n; i++) {
+      for (var j = i + 1; j < n; j++) {
+        var a = sd.terms[i], b = sd.terms[j];
+        if (a.like === b.like && (a.value.n < 0) !== (b.value.n < 0) && !S.rewrite(T, { type: 'zero-pair', a: a.id, b: b.id, count: 1 }).ok) return no('written-form');
+      }
+    }
     var tilesOk = P.tiles(T, { config: over || undefined }).ok;
     for (i = 0; i < kinds.length; i++) {
       if (!tilesOk && !P.numberLine(T, { like: kinds[i], hideEnd: true, config: over || undefined }).ok) return no('no-picture');
@@ -212,18 +248,23 @@
   // What a guess shows, from the exact counts of terms(). guess: { count, sign: 1 | -1 | 0 (None left) | null (not
   // asked: the kind's own sign) } or { value } (the number line). cls, the first that fits: right, sign (the right
   // number with the other sign), added (the sizes added, no zero pairs), terms (counted the terms, not the tiles),
-  // mixed (counted another kind too, other names it: its total or its tiles added in), other.
+  // mixed (counted another kind too, other names it: its total or its tiles added in), other; or unclear (a number
+  // of tiles above 0 with None left). said: what the student gave, to quote back: the number typed, with a sign only
+  // when they chose Positive or Negative (g, the signed value it is judged by, takes the kind's own sign when no sign
+  // was asked).
   function classifyGuess(T, like, guess) {
     if (!guess || !T || !T.ok) return null;
-    var c = countOf(T, like), g;
-    if (typeof guess.value === 'number') g = guess.value;
+    var c = countOf(T, like), g, said;
+    if (typeof guess.value === 'number') g = said = guess.value;
     else {
-      var sign = guess.sign;
+      var sign = guess.sign, n = Math.abs(guess.count);
+      if (sign === 0 && n > 0) return { cls: 'unclear', g: null, said: null, total: c.total, other: null };
+      said = sign === 1 || sign === -1 ? sign * n : sign === 0 ? 0 : n;
       if (sign == null) sign = c.total < 0 ? -1 : 1;
-      g = sign === 0 ? 0 : sign * Math.abs(guess.count);
+      g = sign === 0 ? 0 : sign * n;
     }
-    g = g || 0;
-    var count = Math.abs(g), out = { cls: 'other', g: g, total: c.total, other: null };
+    g = g || 0; said = said || 0;
+    var count = Math.abs(g), out = { cls: 'other', g: g, said: said, total: c.total, other: null };
     if (g === c.total) { out.cls = 'right'; return out; }
     if (count === Math.abs(c.total) && c.total !== 0) { out.cls = 'sign'; return out; }
     if (count === c.sizes && c.sizes !== Math.abs(c.total)) { out.cls = 'added'; return out; }
@@ -241,7 +282,9 @@
   }
 
   // A quick check for a kind of trouble, or null: limits, checks already passed, x² only when the problem has x².
-  // ctx: { hasX2, numbers (written in the problem), passed: { id: true }, problemCount, visitCount, seed }
+  // ctx: { hasX2, numbers (written in the problem), avoid (the tile count of each kind to put together), passed:
+  // { id: true }, problemCount, visitCount, seed }. No item shows a number in avoid: a quick check must not give
+  // away what the student is about to guess (3x when a kind comes to 3x, "5 − 8 = −3" when the units come to −3).
   function pickPrereq(cfg, family, ctx) {
     var PR = cfg && cfg.prereq;
     ctx = ctx || {};
@@ -258,7 +301,10 @@
     return null;
   }
   function prereqItem(PR, id, ctx) {
-    var skill = (PR.skills || {})[id] || null, seed = ctx.seed || 1;
+    var skill = (PR.skills || {})[id] || null, seed = ctx.seed || 1, avoid = ctx.avoid || [];
+    // the numbers each fixed item shows (in its question, choices and answers)
+    if (id === 'meaning-3x' && has(avoid, 3)) return null;
+    if (id === 'meaning-x2' && has(avoid, 2)) return null;
     if (id === 'meaning-3x') {
       return { id: id, skill: skill, key: 'lab-pre-3x', params: {}, label: 'What does 3x mean?', choices: shuffle([
         { id: 'copies', text: 'x + x + x', right: true, fb: 'lab-pre-3x-yes' },
@@ -272,8 +318,13 @@
         { id: 'plus', text: 'x + 2', fb: 'lab-pre-x2-plus' }], seed) };
     }
     if (id === 'integer-subtraction') {
-      var pairs = isArray(PR.subtraction) && PR.subtraction.length ? PR.subtraction : [[5, 8]], nums = ctx.numbers || [];
-      var pick = find(pairs, function (p) { return !has(nums, p[0]) && !has(nums, p[1]); }) || pairs[0];
+      var pairs = isArray(PR.subtraction) && PR.subtraction.length ? PR.subtraction : [[5, 8]], nums = ctx.numbers || [], k;
+      // the config's items first, then the same items with a bigger second number (a different answer)
+      var all = pairs.slice();
+      for (k = 1; k <= 6; k++) pairs.forEach(function (p) { all.push([p[0], p[1] + k]); });
+      var safe = all.filter(function (p) { return p[0] < p[1] && !has(avoid, p[0]) && !has(avoid, p[1]) && !has(avoid, p[1] - p[0]); });
+      var pick = find(safe, function (p) { return !has(nums, p[0]) && !has(nums, p[1]); }) || safe[0];
+      if (!pick) return null;
       var a = pick[0], b = pick[1];
       return { id: id, skill: skill, key: 'lab-pre-sub', params: { a: a, b: b }, label: 'What is ' + a + ' − ' + b + '?', input: true, a: a, b: b, answer: a - b };
     }
@@ -327,15 +378,16 @@
   function newProblem(st, problem, lines, e) {
     var A = S.analyzeProblem(problem), T = e.start.T, body = S.terms(A.body);
     var x2 = sideOf(T).terms.some(function (t) { return t.power === 2; }) || (body.ok && sideOf(body).terms.some(function (t) { return t.power === 2; }));
-    var nums = writtenNumbers(T);
+    var nums = writtenNumbers(T), avoid = tileCounts(T);
     if (body.ok) writtenNumbers(body).forEach(function (n) { if (!has(nums, n)) nums.push(n); });
+    tileCounts(body).forEach(function (n) { if (!has(avoid, n)) avoid.push(n); });
     return {
-      key: A.raw, problem: problem, letter: letterOf(T), hasX2: x2, numbers: nums, seed: hash(A.raw),
+      key: A.raw, problem: problem, letter: letterOf(T), hasX2: x2, numbers: nums, avoid: avoid, seed: hash(A.raw),
       lines: trimmed(lines), lineIndex: e.start.index, startIndex: e.start.index, T: T, text: T.normalized, T0: T, complete: false,
       phase: 'start', prompt: [], note: [], model: null, modelOpts: null, modelLine: null, focus: 'prompt', blocked: null,
       idle: 0, nudged: 0, numberTaps: 0, helps: 0,
       sorted: [], sortKind: null, sortAnchor: null, sortNext: null, kindsByHand: 0, sortDone: false,
-      kind: null, kindT: null, kindMixed: false, guess: null, kindPairs: 0, usedAll: false, liveIndex: null, kindsDone: [], skipped: [], pick: [], restart: false,
+      kind: null, kindT: null, kindMixed: false, kindRun: 0, guess: null, kindPairs: 0, usedAll: false, liveIndex: null, kindsDone: [], skipped: [], pick: [], restart: false,
       written: [], misses: { kinds: 0, meaning: 0, signs: 0 }, mixedX2: false, signMiss: false,
       prereq: null, prereqCount: 0, resume: null, why: null,
       another: { offered: false, highlighted: false, prefer: null, shown: [] },
@@ -396,7 +448,8 @@
     if (chk.state === 'complete' && st.cfg.lastLine === 'student') return { held: true, index: idx, check: chk };
     c.eff.push({ type: 'writeLine', text: r.text, index: idx, replace: replace, how: how });
     p.lines = next; p.lineIndex = idx; p.T = S.terms(ln); p.text = ln.normalized; p.complete = chk.state === 'complete';
-    p.written.push({ index: idx, text: r.text, how: how, like: p.kind, replace: replace });
+    // byHand: the zero pairs taken by hand in this kind once this line is on the sheet
+    p.written.push({ index: idx, text: r.text, how: how, like: p.kind, run: p.kindRun, byHand: p.kindPairs + (how === 'pair' ? r.pairs || 0 : 0), replace: replace });
     record(c, { kind: 'line', index: idx, how: how, replace: replace });
     return { index: idx, replace: replace, check: chk };
   }
@@ -482,8 +535,11 @@
     if (ms) { show(c, ms, {}); extra(c, 'caption', 'lab-shapes', { letter: p.letter }); }
     mark(c, [t.id]);
     miss(c, 'start-number', { term: text(t) });
+    // the hint naming a term after a few number taps (explore.nudge.namedAfterNumberTaps; null, the default, is off),
+    // never in the same step as a quick check: one instruction at a time
     var N = cfg.nudge;
-    if (p.numberTaps >= 2 && p.nudged < 2 && N && N.secondNamesATerm !== false) nudge(c, 2);
+    if (N && N.namedAfterNumberTaps != null && N.secondNamesATerm !== false && p.numberTaps >= N.namedAfterNumberTaps && p.nudged < 2 &&
+        !(c.pendingPrereq && prereqFor(st, c.pendingPrereq))) nudge(c, 2);
   }
 
   // -------------------------------------------------------------- 2. sorting into term groups
@@ -568,6 +624,7 @@
       } else if (r.reason === 'already') note(c, 'lab-sort-already');
     }
     p.sorted = sideOf(p.T).terms.map(function (t) { return t.id; });
+    mark(c, []);   // the last tap's outline goes with the sorting (also when no line was written)
     show(c, 'termGroups', { sorted: p.sorted.slice() });
     offer(c, 'sorted');
     sessionNote(c, false);
@@ -606,31 +663,42 @@
       record(c, { kind: 'no-picture', like: K });
       return nextKind(c);
     }
-    var tiles = tileName(pw, p.letter), ask = (cfg.predict || {}).ask !== false;
+    var ask = (cfg.predict || {}).ask !== false;
     p.kind = K; p.kindT = p.T; p.kindMixed = mixed; p.guess = null; p.kindPairs = 0; p.liveIndex = null; p.pick = []; p.usedAll = false;
+    p.kindRun++;
     if (km.prefer) p.another.prefer = null;   // used; a picture that can't put terms together stays first for "Show another way"
     p.phase = ask ? 'predict' : 'act';
-    var prompt = [];
-    if (p.kindsDone.length) prompt.push({ key: 'lab-next-kind', params: { tiles: tiles } });
-    if (ask) {
-      if (m === 'numberLine') prompt.push({ key: 'pic-nl-ask', params: {} });
-      else if (mixed) {
-        prompt.push({ key: 'lab-predict-left', params: { tiles: tiles } });
-        if (signAsked(cfg, mixed)) prompt.push({ key: 'lab-predict-sign', params: {} });
-      } else {
-        prompt.push({ key: 'lab-predict-all', params: { tiles: tiles } });
-        if (signAsked(cfg, mixed)) prompt.push({ key: 'lab-predict-sign', params: {} });
-      }
-    } else prompt = prompt.concat(actPrompt(p, m));
+    var prompt = ask ? predictPrompt(st, K, m, true) : (p.kindsDone.length ? [{ key: 'lab-next-kind', params: { tiles: tileName(pw, p.letter) } }] : []).concat(actPrompt(p, m, false));
     show(c, m, m === 'numberLine' ? { like: K, hideEnd: true } : { pair: null });
     setPrompt(c, prompt);
-    focus(c, ask ? 'guess' : 'model');
+    focus(c, ask ? 'guess' : actFocus(p, m));
     record(c, { kind: 'combine', like: K, model: m });
   }
-  function actPrompt(p, model) {
+  // The guess for kind K on picture m: how many tiles (left after the zero pairs, or in all) and, when asked, the
+  // sign; on the number line, where the jumps end. first: the kind starts now (after another kind: "Now let's look
+  // at the unit tiles.", or on the number line "Here are the same terms on a number line.").
+  function predictPrompt(st, K, m, first) {
+    var p = st.p, tiles = tileName(powerOf(p.T, K), p.letter), prompt = [], more = first && p.kindsDone.length;
+    if (m === 'numberLine') {
+      if (more) prompt.push({ key: 'lab-way-nl', params: {} });
+      prompt.push({ key: 'pic-nl-ask', params: {} });
+      return prompt;
+    }
+    if (more) prompt.push({ key: 'lab-next-kind', params: { tiles: tiles } });
+    prompt.push({ key: p.kindMixed ? 'lab-predict-left' : 'lab-predict-all', params: { tiles: tiles } });
+    if (signAsked(st.cfg, p.kindMixed)) prompt.push({ key: 'lab-predict-sign', params: {} });
+    return prompt;
+  }
+  // what to do now while a kind is put together: take zero pairs, put the tiles together, or follow the jumps
+  // (guessed: just after the guess, or with the guess kept)
+  function actPrompt(p, model, guessed) {
     if (model === 'tiles' && pairsLeft(p.T, p.kind) > 0) return [{ key: 'lab-zp-how', params: {} }];
+    if (model === 'tiles' && ofKind(p.T, p.kind).length >= 2) return [{ key: guessed ? 'lab-guess-then-join' : 'lab-zp-none', params: {} }];
+    if (model === 'numberLine') return [{ key: guessed ? 'lab-guess-then-nl' : 'pic-nl-ask', params: {} }];
     return [];
   }
+  // where focus goes in act: the tiles while there are pairs to pick, else the one button that does the step
+  function actFocus(p, model) { return model === 'tiles' && pairsLeft(p.T, p.kind) > 0 ? 'model' : 'join'; }
   function onGuess(c, ev) {
     var st = c.st, p = st.p, cfg = st.cfg;
     if (p.phase !== 'predict') return;
@@ -650,13 +718,16 @@
       guess = { count: n, sign: sign };
     }
     var g = classifyGuess(p.T, p.kind, guess);
-    p.guess = { count: guess.count, sign: guess.sign, value: g.g, cls: g.cls, other: g.other, otherPower: g.otherPower, model: p.model };
+    // a number of tiles with None left: ask which it is
+    if (g.cls === 'unclear') { note(c, 'lab-predict-sign'); return; }
+    p.guess = { count: guess.count, sign: guess.sign, value: g.g, said: g.said, cls: g.cls, other: g.other, otherPower: g.otherPower, model: p.model };
     // kept for the explanation and the teacher view; nothing about it is said until the result is on the sheet
-    record(c, { kind: 'guess', like: p.kind, g: g.g, cls: g.cls, model: p.model });
+    record(c, { kind: 'guess', like: p.kind, g: g.said, cls: g.cls, model: p.model });
     p.phase = 'act';
-    note(c, p.model === 'numberLine' ? 'lab-guess-then-nl' : p.kindMixed ? 'lab-guess-then' : 'lab-guess-then-join');
-    setPrompt(c, actPrompt(p, p.model));
-    focus(c, 'model');
+    // with zero pairs to take, "Let's find out" is said and the prompt says how; else the prompt says both
+    if (p.model === 'tiles' && pairsLeft(p.T, p.kind) > 0) note(c, 'lab-guess-then');
+    setPrompt(c, actPrompt(p, p.model, true));
+    focus(c, actFocus(p, p.model));
   }
   function pairWhy(a, b) {
     if (a.id === b.id) return 'same-term';
@@ -670,6 +741,17 @@
     var p = c.st.p;
     if (p.model !== 'tiles') { mark(c, [t.id]); return; }   // the other pictures only highlight
     var sel = p.pick.slice(), at = sel.indexOf(t.id);
+    if (t.like !== p.kind) {
+      // a tile of another kind: never part of this kind's zero pairs (that kind gets its own guess first)
+      var a0 = sel.length === 1 ? termOf(p.T, sel[0]) : null;
+      if (a0) {
+        note(c, 'lab-zp-kinds');
+        if ((a0.power === 2 && t.power === 1) || (a0.power === 1 && t.power === 2)) p.mixedX2 = true;
+        miss(c, 'pair-kinds', { a: text(a0), b: text(t) });
+      } else note(c, 'lab-next-kind', { tiles: tileName(powerOf(p.T, p.kind), p.letter) });
+      mark(c, p.pick);
+      return;
+    }
     if (at >= 0) {
       sel.splice(at, 1); p.pick = sel;
       mark(c, sel);
@@ -685,13 +767,6 @@
       return;
     }
     var a = termOf(p.T, sel[0]), why = a ? pairWhy(a, t) : 'no-such-term';
-    if (why === 'not-like') {
-      note(c, 'lab-zp-kinds');
-      if ((a.power === 2 && t.power === 1) || (a.power === 1 && t.power === 2)) p.mixedX2 = true;
-      p.pick = [t.id]; mark(c, p.pick);
-      miss(c, 'pair-kinds', { a: text(a), b: text(t) });
-      return;
-    }
     if (why === 'same-sign') {
       note(c, a.value.n > 0 ? 'lab-zp-same-neg' : 'lab-zp-same-pos');
       p.pick = [t.id]; mark(c, p.pick);
@@ -723,13 +798,8 @@
     if (p.pick.length < 2) { note(c, p.pick.length ? 'lab-zp-other' : 'lab-zp-how'); return; }
     var n = Z.pairsPerPress || 1, r = S.rewrite(p.T, { type: 'zero-pair', a: p.pick[0], b: p.pick[1], count: n });
     if (!r.ok && r.reason === 'count') r = S.rewrite(p.T, { type: 'zero-pair', a: p.pick[0], b: p.pick[1], count: 'all' });
-    if (!r.ok) {
-      p.guard.push({ how: 'pair', reason: r.reason });
-      record(c, { kind: 'guard', how: 'pair', reason: r.reason });
-      p.pick = []; mark(c, []);
-      note(c, 'lab-zp-how');
-      return;
-    }
+    if (r.ok && r.like !== p.kind) r = { ok: false, reason: 'other-kind' };
+    if (!r.ok) return giveUpKind(c, 'pair', r.reason);
     var like = r.like, w = write(c, r, 'pair', Z.linePer === 'kind-live' ? liveOpts(p, like) : null);
     if (!w) return;
     if (w.held) return holdLast(c);
@@ -738,6 +808,17 @@
     afterLine(c, w, 'pair');
     lineNote(c, w, 'lab-zp-line');
     afterKindChange(c);
+  }
+  // StepCheck.rewrite can't write this step (eligible() turns such work away, so this is a last guard): rather than
+  // repeat the same instruction, the pictures leave this kind and go on with the next one (or the student types)
+  function giveUpKind(c, how, reason) {
+    var p = c.st.p;
+    p.guard.push({ how: how, reason: reason });
+    record(c, { kind: 'rewrite-refused', how: how, reason: reason, like: p.kind });
+    p.pick = []; mark(c, []);
+    p.skipped.push(p.kind);
+    p.kind = null;
+    nextKind(c);
   }
   function removeAllReady(st, p) {
     var Z = st.cfg.zeroPairs || {};
@@ -754,7 +835,7 @@
       if (!rr.ok) { r = null; break; }
       r = rr; T = S.terms(rr.normalized);
     }
-    if (!r || pairsLeft(T, K) > 0) { record(c, { kind: 'guard', how: 'all' }); return; }
+    if (!r || pairsLeft(T, K) > 0) return giveUpKind(c, 'all', 'refused');
     var w = write(c, r, 'all', (st.cfg.zeroPairs || {}).linePer === 'kind-live' ? liveOpts(p, K) : null);
     if (!w) return;
     if (w.held) return holdLast(c);
@@ -771,7 +852,7 @@
     var p = c.st.p, K = p.kind, cnt = countOf(p.T, K);
     if (p.complete || cnt.n <= 1) return kindDone(c);
     show(c, 'tiles', { pair: null });
-    if (Math.min(cnt.pos, cnt.neg) === 0) setPrompt(c, [{ key: 'lab-zp-none', params: {} }]);
+    if (Math.min(cnt.pos, cnt.neg) === 0) { setPrompt(c, [{ key: 'lab-zp-none', params: {} }]); focus(c, 'join'); }
   }
   function onJoin(c) {
     var st = c.st, p = st.p, K = p.kind, Z = st.cfg.zeroPairs || {};
@@ -781,7 +862,7 @@
     if (p.model === 'tiles' && pairsLeft(p.T, K) > 0) { note(c, 'lab-zp-how'); return; }
     if (p.model !== 'tiles' && p.model !== 'numberLine') return;
     var kT = p.T, nl = p.model === 'numberLine', r = S.rewrite(p.T, { type: 'combine', ids: ids });
-    if (!r.ok) { record(c, { kind: 'guard', how: 'join', reason: r.reason }); return; }
+    if (!r.ok) return giveUpKind(c, 'join', r.reason);
     var w = write(c, r, 'join', Z.linePer === 'kind-live' ? liveOpts(p, K) : null);
     if (!w) return;
     if (w.held) return holdLast(c);
@@ -798,8 +879,11 @@
   function kindDone(c) {
     var st = c.st, p = st.p, cfg = st.cfg, K = p.kind, total = countOf(p.T, K).total, g = p.guess, k = numText(total);
     if (g) {
-      var gt = numText(g.value), fbKey, fbParams = { g: gt, k: k };
-      if (g.model === 'numberLine') fbKey = g.cls === 'right' ? 'lab-fb-nl-right' : 'lab-fb-nl-off';
+      // the guess as the student gave it (the number typed; a sign only when they chose one)
+      var gt = numText(g.said != null ? g.said : g.value), fbKey, fbParams = { g: gt, k: k };
+      // "Each jump to the left takes away." only when a jump went to the left
+      var left = ofKind(p.kindT, K).some(function (t) { return t.value.n < 0; });
+      if (g.model === 'numberLine') fbKey = g.cls === 'right' ? (left ? 'lab-fb-nl-right' : 'lab-fb-nl-right-all') : 'lab-fb-nl-off';
       else if (g.cls === 'right') fbKey = total === 0 ? 'lab-fb-zero' : (p.kindMixed ? 'lab-fb-right-left' : 'lab-fb-right-all');
       else if (g.cls === 'added') fbKey = 'lab-fb-added';
       else if (g.cls === 'sign') { fbKey = total < 0 ? 'lab-fb-sign-neg' : 'lab-fb-sign-pos'; fbParams = {}; }
@@ -833,7 +917,7 @@
     var st = c.st, p = st.p, cfg = st.cfg, last = p.lines.length - 1;
     if (p.finished) return;
     p.finished = true; p.phase = 'end'; p.kind = null; p.pick = [];
-    p.byPictures = p.written.some(function (w) { return w.index === last; });
+    p.byPictures = p.written.some(function (w) { return w.index === last && w.text === p.lines[last]; });
     st.session.problems++;
     record(c, { kind: 'finished', byPictures: p.byPictures });
     note(c, 'done-simplify');
@@ -880,11 +964,15 @@
   }
 
   // -------------------------------------------------------------- quick checks
+  function prereqFor(st, fam) {
+    var p = st.p;
+    return pickPrereq(st.cfg, fam, { hasX2: p.hasX2, numbers: p.numbers, avoid: p.avoid || [], passed: st.session.passed,
+      problemCount: p.prereqCount, visitCount: st.session.prereqs, seed: p.seed + p.prereqCount });
+  }
   function flushPrereq(c) {
     var st = c.st, p = st.p, fam = c.pendingPrereq;
     if (!fam || !p || st.paused || p.blocked || !CAN_INTERRUPT[p.phase]) return;
-    var item = pickPrereq(st.cfg, fam, { hasX2: p.hasX2, numbers: p.numbers, passed: st.session.passed,
-      problemCount: p.prereqCount, visitCount: st.session.prereqs, seed: p.seed + p.prereqCount });
+    var item = prereqFor(st, fam);
     if (!item) return;
     p.resume = { phase: p.phase, prompt: p.prompt, model: p.model, modelOpts: p.modelOpts, line: p.modelLine, focus: p.focus };
     p.prereq = item; p.phase = 'prereq'; p.prereqCount++; st.session.prereqs++;
@@ -932,21 +1020,31 @@
     if (model === 'termGroups') return { sorted: p.sortDone ? sideOf(p.T).terms.map(function (t) { return t.id; }) : p.sorted.slice() };
     return {};
   }
-  function onAnother(c) {
-    var st = c.st, p = st.p, A = st.cfg.anotherWay || {};
-    if (!p.another.offered || p.phase === 'prereq') return;
-    var order = isArray(A.order) ? A.order : [], cur = p.model, cands = [], i;
-    var K = p.kind || toCombine(p.T)[0] || (sideOf(p.T).likes[0] || {}).like;
+  function anotherKind(p) { return p.kind || toCombine(p.T)[0] || (sideOf(p.T).likes[0] || {}).like; }
+  // The picture "Show another way" shows next, or null when it isn't offered now (see ANOTHER_PHASES): the one a
+  // missed guess asked for first, then the config's order. Before a guess, only a picture that can put terms
+  // together, since the guess follows the picture.
+  function anotherChoice(st, p) {
+    var A = st.cfg.anotherWay || {};
+    if (!p || !p.another.offered || !ANOTHER_PHASES[p.phase]) return null;
+    var order = isArray(A.order) ? A.order : [], cur = p.model, cands = [], i, K = anotherKind(p), guess = p.phase === 'predict';
     if (p.another.prefer && p.another.prefer !== cur) cands.push(p.another.prefer);
     var at = order.indexOf(cur);
     for (i = 1; i <= order.length; i++) cands.push(order[(at + i + order.length) % order.length]);
-    var chosen = find(cands, function (m) { return m !== cur && !!WAY_KEY[m] && canDraw(st, p.T, m, K); });
+    return find(cands, function (m) { return m !== cur && !!WAY_KEY[m] && (!guess || COMBINE[m]) && canDraw(st, p.T, m, K); });
+  }
+  function onAnother(c) {
+    var st = c.st, p = st.p, chosen = anotherChoice(st, p), K = anotherKind(p);
     if (!chosen) return;
     p.another.prefer = null;
     p.another.shown.push(chosen);
     p.pick = []; mark(c, []);
-    show(c, chosen, anotherOpts(p, chosen, K));
     note(c, WAY_KEY[chosen]);
+    if (p.phase === 'predict') {
+      // the guess follows the picture: how many tiles, or where the jumps end (the end stays hidden)
+      show(c, chosen, chosen === 'numberLine' ? { like: K, hideEnd: true } : { pair: null });
+      setPrompt(c, predictPrompt(st, K, chosen, false));
+    } else show(c, chosen, anotherOpts(p, chosen, K));
     focus(c, 'model');
     record(c, { kind: 'another', model: chosen });
   }
@@ -954,7 +1052,7 @@
   // -------------------------------------------------------------- the sheet changed
   function restartFromLine(c) {
     var p = c.st.p;
-    p.kind = null; p.pick = []; p.liveIndex = null; p.guess = null;
+    p.kind = null; p.pick = []; p.liveIndex = null; p.guess = null; p.restart = false;
     if (p.complete) return finish(c);
     if (!p.sortDone) return startPhase(c);
     nextKind(c);
@@ -964,6 +1062,8 @@
     var st = c.st, p = st.p;
     if (!chk || !chk.ok || !chk.problem || chk.problem.raw !== p.key) return 'other';
     var tl = trimmed(lines);
+    // the lines the pictures wrote that are still on the sheet as written (Undo, Clear or an edit takes them away)
+    p.written = p.written.filter(function (w) { return w.index < tl.length && tl[w.index] === w.text; });
     if (chk.state === 'wrong' || chk.state === 'unreadable') {
       p.lines = tl;
       p.blocked = (chk.firstWrong >= 0 ? chk.firstWrong : chk.firstUnreadable) + 1;
@@ -1006,10 +1106,13 @@
     // Undo (or a line typed) while a kind is being put together: keep the guess and go on from the new line
     if ((p.phase === 'act' || p.phase === 'predict') && p.kind && COMBINE[was2] && ofKind(T2, p.kind).length >= 2 && canDraw(st, T2, was2, p.kind)) {
       p.kindT = p.phase === 'predict' ? T2 : p.kindT;
+      // the zero pairs by hand that are still on the sheet: "Remove all pairs" waits for 2 of them again
+      p.kindPairs = Math.max.apply(null, [0].concat(p.written.filter(function (w) { return w.run === p.kindRun; }).map(function (w) { return w.byHand; })));
+      p.usedAll = p.written.some(function (w) { return w.how === 'all' && w.run === p.kindRun; });
       p.model = was2; p.modelOpts = was2 === 'numberLine' ? { like: p.kind, hideEnd: true } : { pair: null }; p.modelLine = T2.normalized;
       if (st.open) {
         show(c, p.model, p.modelOpts);
-        if (p.phase === 'act') setPrompt(c, actPrompt(p, p.model));
+        if (p.phase === 'act') setPrompt(c, actPrompt(p, p.model, true));
         else c.promptSet = true;
       }
       return 'changed';
@@ -1184,7 +1287,7 @@
       removeAll: live && removeAllReady(st, p),
       join: live && p.phase === 'act' && p.model === 'tiles' && !!K && ofKind(p.T, K).length >= 2 && pairsLeft(p.T, K) === 0,
       nlShow: live && p.phase === 'act' && p.model === 'numberLine' && !!K,
-      another: { offered: live && p.another.offered && p.phase !== 'prereq', highlighted: p.another.highlighted },
+      another: { offered: live && !!anotherChoice(st, p), highlighted: p.another.highlighted },
       pause: st.open && !st.paused,
       resume: st.paused,
       prereq: live && p.phase === 'prereq' && p.prereq ? { id: p.prereq.id, key: p.prereq.key, params: p.prereq.params, input: !!p.prereq.input,
@@ -1239,14 +1342,16 @@
     });
     var pairSlips = rec.filter(function (r) { return r.kind === 'miss' && (r.event === 'pair-same-sign' || r.event === 'pair-kinds'); });
     if (pairSlips.length) rows.push('Zero-pair picks that don’t make 0: ' + pairSlips.length);
-    var lines = rec.filter(function (r) { return r.kind === 'line'; }).map(function (r) { return r.index + 1; });
+    // the lines the pictures wrote that are still on the sheet (Undo, Clear or an edit takes a line away)
+    var lines = (p.written || []).map(function (w) { return w.index + 1; });
     var uniq = [];
     lines.forEach(function (n) { if (!has(uniq, n)) uniq.push(n); });
     if (uniq.length) rows.push((uniq.length === 1 ? 'Line ' : 'Lines ') + ranges(uniq) + ' written with the pictures');
     rec.filter(function (r) { return r.kind === 'prereq'; }).forEach(function (r) {
       rows.push('Quick check “' + r.label + '”: answered ' + r.answer + (r.right ? ', right' : ', not yet') + (r.skill ? ' (' + r.skill + ')' : ''));
     });
-    var why = find(rec, function (r) { return r.kind === 'why'; });
+    // the last finish counts (Undo of the last line takes a finish back)
+    var why = find(rec.slice().reverse(), function (r) { return r.kind === 'why'; });
     if (why) rows.push('Why question: ' + (why.right ? 'right on try ' + why.tries : 'reason shown after ' + why.tries + ' tries'));
     var shown = rec.filter(function (r) { return r.kind === 'another'; }).map(function (r) { return MODEL_WORDS[r.model]; });
     if (shown.length) rows.push('Show another way: ' + shown.join(', '));
@@ -1254,8 +1359,9 @@
     if (pauses) rows.push('Breaks: ' + pauses);
     var guard = rec.filter(function (r) { return r.kind === 'guard'; }).length;
     if (guard) rows.push('Lines the engine refused (not written): ' + guard);
-    var fin = find(rec, function (r) { return r.kind === 'finished'; });
-    rows.push(fin ? (fin.byPictures ? 'Finished with the pictures' : 'Finished by typing') : 'Not finished yet');
+    var gaveUp = rec.filter(function (r) { return r.kind === 'rewrite-refused'; });
+    if (gaveUp.length) rows.push('Steps the pictures could not write (typed instead): ' + gaveUp.map(function (r) { return kindWords(r.like); }).join(', '));
+    rows.push(p.finished ? (p.byPictures ? 'Finished with the pictures' : 'Finished by typing') : 'Not finished yet');
     for (i = 0; i < rows.length; i++) rows[i] = String(rows[i]);
     return rows;
   }

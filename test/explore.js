@@ -93,7 +93,7 @@ function harness(problem, opts) {
     const en = words(e, tEn), es = words(e, tEs);
     ok(!/\{[\w:.-]+\}|undefined|NaN|null|\[object/.test(en + ' ' + es), `${where()}: ${e.key} fills every placeholder (${en} / ${es})`);
     ok(['note', 'prompt', 'caption', 'session', 'pause', 'offer'].includes(e.slot), `${where()}: ${e.key} has a known slot (${e.slot})`);
-    if (!h.totals || /^lab-pre-/.test(e.key)) return;
+    if (!h.totals) return;
     // no total before the line
     const flat = flatParams(e.params, [], ''), vis = visibleTerms(), heldNow = h.totals.filter(held), heldTotals = heldNow.map((K) => K.total);
     h.totals.filter((K) => !held(K)).forEach((K) => {
@@ -130,6 +130,21 @@ function harness(problem, opts) {
       const K = h.totals.find((x) => x.like === e.opts.like);
       if (K && !held(K)) ok(e.opts.hideEnd === true && scene.total === null, `${where()}: the ${K.like} number line hides its end until a line holds the total`);
     }
+    // a picture next to the main one (the quick check's a − b): none of its numbers is a kind's tile count yet
+    if (e.aside && h.totals) {
+      const ns = sideTerms(T).map((t) => Math.abs(t.value.n)).concat(T.sides[0].likes.map((L) => Math.abs(L.total.n)));
+      h.totals.filter((K) => !held(K)).forEach((K) => ok(!ns.includes(Math.abs(K.total)), `${where()}: the picture next to the tiles (${e.line}) shows ${Math.abs(K.total)}, the ${K.like} tiles left, before a line holds it`));
+    }
+  }
+  // what a quick check shows (its question, its choices, the answer to a − b) holds no kind's tile count before a
+  // line holds that kind's total
+  function checkPrereq() {
+    const it = h.st.p && h.st.p.phase === 'prereq' ? h.st.p.prereq : null;
+    if (!it || !h.totals) return;
+    const nums = new Set();
+    [it.label].concat((it.choices || []).map((c) => c.text)).forEach((str) => (str.match(/\d+/g) || []).forEach((d) => nums.add(Number(d))));
+    if (it.input) nums.add(Math.abs(it.answer));
+    h.totals.filter((K) => !held(K) && K.total !== 0).forEach((K) => ok(!nums.has(Math.abs(K.total)), `${where()}: the quick check "${it.label}" shows ${Math.abs(K.total)}, the ${K.like} tiles left, before a line holds it`));
   }
   h.send = function (ev) {
     const before = JSON.stringify(h.st);
@@ -158,6 +173,7 @@ function harness(problem, opts) {
       else ok(['mark', 'focus'].includes(e.type), `${where()}: known effect ${e.type}`);
     });
     if (wrote) ok(['removePair', 'removeAll', 'join', 'tap', 'pick', 'sortRest'].includes(ev.type), `${where()}: only a student action writes a line (${ev.type})`);
+    checkPrereq();
     if (ev.type === 'open' && h.st.p && !h.T0) { h.T0 = h.st.p.T0; h.totals = kindTotals(h.T0); }
     if (wrote) {
       const back = h.send({ type: 'sheetChecked', result: S.check(h.problem, h.lines), lines: h.lines.slice() });
@@ -289,6 +305,20 @@ function toPredict(h) {
     if (h.view().phase === 'start') DEFAULT_POLICY.start(h); else DEFAULT_POLICY.sort(h, { rest: true });
   }
 }
+// the tile count of each kind with 2 or more terms in the problem and in the line explore started from: no quick
+// check may show one of these numbers
+function tileCountsOf(h) {
+  const A = S.analyzeProblem(h.problem), out = new Set();
+  [h.T0, S.terms(A.body)].forEach((T) => { if (T && T.ok) T.sides[0].likes.filter((L) => L.termIds.length >= 2).forEach((L) => out.add(Math.abs(counts(T, L.like).total))); });
+  return out;
+}
+// the quick check two "kinds" slips bring in a fresh visit: x² (only with x²; it shows 2) or 3x (it shows 3), or
+// none when the problem's tile counts hold those numbers
+function kindsCheckOf(h) {
+  const avoid = tileCountsOf(h);
+  if (h.p().hasX2 && !avoid.has(2)) return 'meaning-x2';
+  return avoid.has(3) ? null : 'meaning-3x';
+}
 function finishedOk(h, what, byPictures) {
   const c = S.check(h.problem, h.lines);
   ok(h.view().phase === 'end', `${h.label} (${what}): reaches the end (phase ${h.view().phase})`);
@@ -328,6 +358,16 @@ const ELIGIBLE = [
   ['Simplify', [], false, 'problem'],
   ['Simplify x + x + x + x + x + x + x + x + x', [], false, 'term-count'],
   ['Simplify 2x·3 + x', [], false, 'written-form'],
+  // a letter before its number, or a number in parentheses: a zero pair could not take one copy at a time
+  ['Simplify x*3 + 5 - x + 2', [], false, 'written-form'],
+  ['Simplify x·3 + 5 − x + 2', [], false, 'written-form'],
+  ['Simplify x×3 − x + 2', [], false, 'written-form'],
+  ['Simplify (3)x − 2x + 1', [], false, 'written-form'],
+  ['Simplify x(3) − 2x + 1', [], false, 'written-form'],
+  ['Simplify x + x·8 + 2x − x·5', [], false, 'written-form'],
+  ['Simplify x²·3 − x² + 1', [], false, 'written-form'],
+  ['Simplify 3*x − x + 2', [], true, null, -1],
+  ['Simplify 3·x + 5 − x + 2', [], true, null, -1],
   ['Simplify 0x + 2x + 1', [], false, 'zero-term'],
   ['Simplify 99x + 98x + 1', [], false, 'no-picture']
 ];
@@ -392,11 +432,22 @@ const GUESSES = [
   ['13x − 2x + 1', 'x', { value: -11 }, 'sign'],
   ['13x − 2x + 1', 'x', { value: 15 }, 'added'],
   ['−2 − 3 + x', '1', { count: 5 }, 'right'],      // no sign asked: the kind's own sign
-  ['−2 − 3 + x', '1', { count: 5, sign: 1 }, 'sign']
+  ['−2 − 3 + x', '1', { count: 5, sign: 1 }, 'sign'],
+  // what is quoted back (said): the number typed, with a sign only when the student chose one
+  ['−2x − 3x + 1', 'x', { count: 5 }, 'right', null, 5],
+  ['−2x − 3x + 1', 'x', { count: 2 }, 'terms', null, 2],
+  ['2x − 5x + 4 − 6', 'x', { count: 3, sign: -1 }, 'right', null, -3],
+  ['2x − 5x + 4 − 6', 'x', { count: 0, sign: 1 }, 'other', null, 0],
+  ['13x − 2x + 1', 'x', { value: -11 }, 'sign', null, -11],
+  // a number of tiles above 0 with None left: unclear (asked again), never judged as 0
+  ['2x − 5x + 4 − 6', 'x', { count: 3, sign: 0 }, 'unclear', null, null],
+  ['3x − 3x + 4 − 6', 'x', { count: 2, sign: 0 }, 'unclear', null, null],
+  ['3x − 3x + 4 − 6', 'x', { count: 0, sign: 0 }, 'right', null, 0]
 ];
-GUESSES.forEach(([line, like, guess, want, other]) => {
+GUESSES.forEach(([line, like, guess, want, other, said]) => {
   const g = E.classifyGuess(S.terms(line), like, guess);
   ok(g && g.cls === want && (!other || g.other === other), `classifyGuess: ${line} [${like}] ${JSON.stringify(guess)} -> ${want}${other ? ' (' + other + ')' : ''} (got ${g && g.cls} ${g && g.other})`);
+  if (said !== undefined) ok(g && g.said === said, `classifyGuess: ${line} [${like}] ${JSON.stringify(guess)} quotes ${said} (got ${g && g.said})`);
 });
 
 {
@@ -419,6 +470,14 @@ GUESSES.forEach(([line, like, guess, want, other]) => {
     const x = E.pickPrereq(CFG, id === 'meaning-x2' ? 'kinds' : 'meaning', Object.assign({}, ctx, { hasX2: id === 'meaning-x2' }));
     ok(x.choices.length === 3 && x.choices.filter((c) => c.right).length === 1, `pickPrereq: ${id} has 3 choices, one right`);
     ok(x.choices.every((c) => STR.en[c.fb] && STR.es[c.fb]), `pickPrereq: ${id} has feedback for every choice`);
+  });
+  // never a number that is a tile count still to guess (avoid): 3x when a kind comes to ±3, x² (its choices show 2)
+  // when one comes to ±2, an a − b that shows one in a, b or the answer
+  ok(E.pickPrereq(CFG, 'kinds', Object.assign({}, ctx, { avoid: [3] })) === null, 'pickPrereq: no 3x check when a kind comes to 3 tiles');
+  ok(E.pickPrereq(CFG, 'kinds', Object.assign({}, ctx, { hasX2: true, avoid: [2] })).id === 'meaning-3x', 'pickPrereq: no x² check when a kind comes to 2 tiles (its choices show 2x)');
+  [[3], [3, 4], [2, 3, 4], [3, 4, 5, 6, 7, 8]].forEach((avoid) => {
+    const x = E.pickPrereq(CFG, 'signs', Object.assign({}, ctx, { avoid }));
+    ok(x && x.a < x.b && ![x.a, x.b, Math.abs(x.answer)].some((v) => avoid.includes(v)) && x.answer === x.a - x.b, `pickPrereq: a − b with tile counts ${avoid} -> ${x && x.label} (none of them shown)`);
   });
   const a = E.pickPrereq(CFG, 'meaning', Object.assign({}, ctx, { seed: 11 })), b = E.pickPrereq(CFG, 'meaning', Object.assign({}, ctx, { seed: 11 }));
   ok(JSON.stringify(a.choices) === JSON.stringify(b.choices), 'pickPrereq: the same seed gives the same order');
@@ -560,14 +619,14 @@ PROBLEMS.forEach((pr) => {
   const p = h.p();
   ok((h.records.find((r) => r.kind === 'first-tap') || {}).power === 0 && (h.records.find((r) => r.kind === 'first-tap') || {}).model === 'shapes', `${h.label}: first tap recorded as a number -> shapes`);
   ok(p.misses.kinds >= 2, `${h.label}: two kinds misses (${p.misses.kinds})`);
-  const q = h.records.find((r) => r.kind === 'prereq-start');
-  ok(q && q.family === 'kinds' && q.item === (p.hasX2 ? 'meaning-x2' : 'meaning-3x'), `${h.label}: the kinds quick check is ${p.hasX2 ? 'x²' : '3x'} (got ${q && q.item})`);
-  ok(h.records.filter((r) => r.kind === 'prereq-start').length === 1, `${h.label}: one quick check in the problem`);
-  ok(h.says.some((s) => s.key === 'lab-pre-back'), `${h.label}: back to the problem after the quick check`);
+  const q = h.records.find((r) => r.kind === 'prereq-start'), want = kindsCheckOf(h);
+  ok(want ? q && q.family === 'kinds' && q.item === want : !q, `${h.label}: the kinds quick check is ${want || 'none (the tile counts hold 2 and 3)'} (got ${q && q.item})`);
+  ok(h.records.filter((r) => r.kind === 'prereq-start').length === (want ? 1 : 0), `${h.label}: ${want ? 'one quick check' : 'no quick check'} in the problem`);
+  if (want) ok(h.says.some((s) => s.key === 'lab-pre-back'), `${h.label}: back to the problem after the quick check`);
   if (p.hasX2) ok(p.why?.q.kind === 'why-not', `${h.label}: mixed x and x², so the why question asks why they don't go together`);
   const sum = E.teacherSummary(h.st).problem;
   ok(sum.some((r) => /^First tap: .* \(number term\) → shapes$/.test(r)), `${h.label}: teacher view shows the first tap`);
-  ok(sum.some((r) => /^Quick check “What does x?(²)? mean\?”: answered/.test(r) || /^Quick check “What does 3x mean\?”/.test(r)), `${h.label}: teacher view shows the quick check`);
+  if (want) ok(sum.some((r) => /^Quick check “What does x?(²)? mean\?”: answered/.test(r) || /^Quick check “What does 3x mean\?”/.test(r)), `${h.label}: teacher view shows the quick check`);
 });
 
 // d) pauses mid-way: once at the start and once while taking zero pairs; nothing counts or moves while paused
@@ -602,7 +661,9 @@ PROBLEMS.forEach((pr) => {
   ok(E.teacherSummary(h.st).problem.some((r) => /^Breaks: /.test(r)), `${h.label}: teacher view shows the breaks`);
 });
 
-// e) misses a quick check: two number taps at the start bring a quick check; the answer misses; back to the start
+// e) misses a quick check: two number taps at the start bring a quick check (when one fits the problem: none shows a
+// tile count); no hint naming a term comes with it (that hint is timed only, by default); the answer misses; back
+// to the start
 PROBLEMS.forEach((pr) => {
   const pol = {
     prereqRight: false,
@@ -614,8 +675,9 @@ PROBLEMS.forEach((pr) => {
           h.send({ type: 'tap', id: num.id });
           const from = h.says.length;
           h.send({ type: 'tap', id: num.id });
-          ok(h.says.slice(from).some((s) => s.key === 'lab-nudge-2'), `${h.label}: a second number tap gets the hint that names a term`);
-          ok(h.view().phase === 'prereq' && h.says.slice(from).some((s) => s.key === 'lab-pre-intro'), `${h.label}: two kinds misses bring a quick check`);
+          h.want = kindsCheckOf(h);
+          ok(!h.says.slice(from).some((s) => s.key === 'lab-nudge-2'), `${h.label}: number taps get no hint naming a term (explore.nudge.namedAfterNumberTaps is off)`);
+          ok((h.view().phase === 'prereq' && h.says.slice(from).some((s) => s.key === 'lab-pre-intro')) === !!h.want, `${h.label}: two kinds misses bring ${h.want ? 'a quick check' : 'no quick check (none fits)'}`);
           return;
         }
         DEFAULT_POLICY.start(h);
@@ -624,6 +686,7 @@ PROBLEMS.forEach((pr) => {
   };
   const { h } = run(pr, 'quick-miss', pol);
   finishedOk(h, 'quick-miss', true);
+  if (!h.want) return;
   const pre = h.records.find((r) => r.kind === 'prereq');
   ok(pre && pre.right === false, `${h.label}: the quick check is recorded as not yet`);
   ok(h.says.some((s) => s.key === 'lab-pre-back-help'), `${h.label}: "Thanks for trying. Let's go back and use the pictures."`);
@@ -644,7 +707,9 @@ PROBLEMS.forEach((pr) => {
   ok(aside && aside.model === 'numberLine' && aside.opts.hideEnd === false && S.terms(aside.line).ok, 'subtraction miss: the a − b number line shows aside, with its end');
   ok(h.p().model !== null && h.p().model !== undefined, 'subtraction miss: the main picture stays');
   const item = h.records.find((r) => r.kind === 'prereq');
-  ok(item && item.item === 'integer-subtraction' && item.skill === 'found-integer-add-sub' && /^What is 3 − 7\?$/.test(item.label), `subtraction miss: 3 − 7 (2, 4, 5 and 6 are written in the problem) (got ${item && item.label})`);
+  // 5 − 8, 3 − 7 and 1 − 4 show the x tiles left (3); 2 − 6 has a written number and shows 2 (the unit tiles
+  // left); 5 − 9 and 1 − 5 have written numbers; 1 − 7 is the first that fits
+  ok(item && item.item === 'integer-subtraction' && item.skill === 'found-integer-add-sub' && /^What is 1 − 7\?$/.test(item.label), `subtraction miss: 1 − 7 (got ${item && item.label})`);
 }
 
 // f) random students (fixed seed): random taps, picks, guesses, buttons, breaks and typed lines on generated
@@ -776,7 +841,7 @@ const fuzz = { runs: 0, events: 0, lines: 0, finished: 0 };
 {
   // three problems, each with two number taps at the start (kinds), each check missed: checks in the first two only
   const h = harness('Simplify 3x + 5 − x + 2', { label: 'visit limit' });
-  const visit = ['Simplify 3x + 5 − x + 2', 'Simplify 2x − 5x + 4 − 6', 'Combine like terms: 6 − 4x + 2x − 1'];
+  const visit = ['Simplify 3x + 5 − x + 2', 'Combine like terms: 6 − 4x + 2x − 1', 'Simplify 5x − x + 1'];
   visit.forEach((pr, i) => {
     if (i) { h.newProblem(pr); }
     h.open();
@@ -797,7 +862,7 @@ const fuzz = { runs: 0, events: 0, lines: 0, finished: 0 };
   g.send({ type: 'tap', id: n1.id }); g.send({ type: 'tap', id: n1.id });
   ok(g.view().phase === 'prereq' && g.p().prereq.id === 'meaning-3x', 'passed: the 3x check');
   play(g, { rest: true });
-  g.newProblem('Simplify 2x − 5x + 4 − 6');
+  g.newProblem('Combine like terms: 6 − 4x + 2x − 1');
   g.open();
   const n2 = g.terms().find((t) => t.power === 0);
   g.send({ type: 'tap', id: n2.id }); g.send({ type: 'tap', id: n2.id });
@@ -852,6 +917,202 @@ const fuzz = { runs: 0, events: 0, lines: 0, finished: 0 };
   play(u, { rest: true });
   finishedOk(u, 'undo', true);
   ok(u.records.some((x) => x.kind === 'kind-done' && x.cls === 'added'), 'undo: the guess still gets its explanation');
+}
+
+// -------------------------------------------------------------------------------- 6b. found in review
+const termIdOf = (h, txt) => { const t = h.terms().find((x) => P.termText(x.value, x.variable, x.power, x.written) === txt); if (!t) throw new Error(h.label + ': no term ' + txt); return t.id; };
+const lastEffects = (h) => h.log[h.log.length - 1].effects;
+{
+  // the guess quoted as the student gave it: no sign added when none was asked; None left with a number is asked again
+  const g1 = harness('Simplify −2x − 3x + 1', { label: 'quote' });
+  g1.open(); toPredict(g1);
+  ok(g1.view().controls.guess && !g1.view().controls.guess.sign, 'quote: one sign in the kind, so no sign is asked');
+  g1.send({ type: 'guess', count: 5 }); actDone(g1);
+  const fb1 = g1.lastSay('lab-fb-right-all');
+  ok(fb1 && fb1.params.g === '5' && fb1.params.k === '−5', `quote: "You guessed 5" (what was typed), not −5 (got ${fb1 && fb1.params.g})`);
+  ok(E.teacherSummary(g1.st).problem.some((r) => /^x terms: guessed 5 \(right\)/.test(r)), 'quote: the teacher view has the guess as typed');
+  const g2 = harness('Simplify 3x − 3x + 4 − 6', { label: 'none left' });
+  g2.open(); toPredict(g2);
+  g2.send({ type: 'guess', count: 2, sign: 0 });
+  ok(g2.view().phase === 'predict' && g2.lastSay('lab-predict-sign') && !g2.p().guess && !g2.records.some((r) => r.kind === 'guess'), 'none left: 2 with None left is asked again, not judged right');
+  g2.send({ type: 'guess', count: 0, sign: 0 });
+  ok(g2.view().phase === 'act' && g2.p().guess.cls === 'right', 'none left: 0 with None left is a guess');
+  const g3 = harness('Simplify 2x − 5x + 4 − 6', { label: 'none left 3' });
+  g3.open(); toPredict(g3);
+  g3.send({ type: 'guess', count: 3, sign: 0 });
+  ok(g3.view().phase === 'predict' && !g3.records.some((r) => r.kind === 'guess'), 'none left: 3 with None left is never quoted as 0');
+}
+{
+  // the number line: the next kind starts with "Here are the same terms on a number line."; the explanation says
+  // "Each jump to the left takes away." only when a jump went left
+  const h = harness('Simplify 2x − 5x + 4 + 6', { label: 'nl right' });
+  h.open(); toPredict(h);
+  h.send({ type: 'guess', count: 3, sign: 1 });   // a sign miss: the next kind goes on the number line
+  actDone(h);
+  ok(h.view().phase === 'predict' && h.p().model === 'numberLine', 'nl right: after a sign miss the unit terms go on the number line');
+  const pk = h.p().prompt.map((x) => x.key).join();
+  ok(pk === 'lab-way-nl,pic-nl-ask', `nl right: the next kind on the number line starts with "Here are the same terms on a number line." (got ${pk})`);
+  h.send({ type: 'guess', value: 10 });
+  ok(h.p().prompt.map((x) => x.key).join() === 'lab-guess-then-nl' && lastEffects(h).some((e) => e.type === 'focus' && e.target === 'join'), 'nl right: after the guess the prompt says to follow the jumps, and focus goes to "Show where I end up"');
+  h.send({ type: 'join' });
+  ok(h.lastSay('lab-fb-nl-right-all') && !h.lastSay('lab-fb-nl-right'), 'nl right: every jump to the right -> no sentence about jumps to the left');
+  const k = harness('Simplify 13x − 2x + 1', { label: 'nl left' });
+  k.open(); toPredict(k);
+  k.send({ type: 'guess', value: 11 }); k.send({ type: 'join' });
+  ok(k.lastSay('lab-fb-nl-right') && !k.lastSay('lab-fb-nl-right-all'), 'nl left: a jump to the left -> "Each jump to the left takes away."');
+}
+{
+  // the join step has a prompt, and focus goes to the one button that does it
+  const h = harness('Simplify 3x + 5 − x + 2', { label: 'join step' });
+  h.open(); toPredict(h);
+  h.send(guessOf(h, 'right')); actDone(h);
+  const r = h.send({ type: 'guess', count: 7 });
+  ok(h.p().prompt.map((x) => x.key).join() === 'lab-guess-then-join' && r.effects.filter((e) => e.type === 'say' && e.key === 'lab-guess-then-join').length === 1, 'join step: "Let’s find out. Put the tiles together and count." is the prompt, said once');
+  ok(r.effects.some((e) => e.type === 'focus' && e.target === 'join') && h.view().controls.join, 'join step: focus goes to "Put them together"');
+  const g = harness('Simplify 5x − x + 2x + 1', { label: 'last pair' });
+  g.open(); toPredict(g);
+  g.send(guessOf(g, 'right'));
+  g.send({ type: 'pick', id: termIdOf(g, '5x') }); g.send({ type: 'pick', id: termIdOf(g, '−x') });
+  const r2 = g.send({ type: 'removePair' });
+  ok(g.p().prompt.map((x) => x.key).join() === 'lab-zp-none' && r2.effects.some((e) => e.type === 'focus' && e.target === 'join') && g.view().controls.join, 'last pair: "No zero pairs are left here." and focus on "Put them together"');
+}
+{
+  // sorting done with no line written (the terms were already in groups): the last tap's outline goes
+  const h = harness('Simplify 2x − 5x + 4 − 6', { label: 'marks' });
+  h.open();
+  ['2x', '−5x', '4', '−6'].forEach((x) => h.send({ type: 'tap', id: termIdOf(h, x) }));
+  const marks = h.log.map((l) => l.effects.filter((e) => e.type === 'mark')).filter((m) => m.length).pop();
+  ok(h.writes.length === 0 && h.view().phase === 'predict' && marks && marks[marks.length - 1].ids.length === 0 && h.view().selected.length === 0, 'marks: after sorting, nothing is outlined or picked');
+}
+{
+  // the hint naming a term after number taps: off by default (owner decision 3 has only the timed hints); a config
+  // option, and never in the same step as a quick check
+  const quiet = { prereq: { afterMisses: 9 } };
+  const n1 = harness('Simplify 3x + 5 − x + 2', { label: 'taps default', config: { explore: quiet } });
+  n1.open(); ['5', '2', '5'].forEach((x) => n1.send({ type: 'tap', id: termIdOf(n1, x) }));
+  ok(!n1.lastSay('lab-nudge-2'), 'number taps: no hint naming a term by default');
+  const n2 = harness('Simplify 3x + 5 − x + 2', { label: 'taps 2', config: { explore: Object.assign({ nudge: { namedAfterNumberTaps: 2 } }, quiet) } });
+  n2.open(); n2.send({ type: 'tap', id: termIdOf(n2, '5') });
+  ok(!n2.lastSay('lab-nudge-2'), 'number taps: config 2 -> no hint after one tap');
+  n2.send({ type: 'tap', id: termIdOf(n2, '2') });
+  ok(n2.lastSay('lab-nudge-2'), 'number taps: config 2 -> the hint naming a term after the second');
+  const n3 = harness('Simplify 3x + 5 − x + 2', { label: 'taps 2 + check', config: { explore: { nudge: { namedAfterNumberTaps: 2 } } } });
+  n3.open(); n3.send({ type: 'tap', id: termIdOf(n3, '5') });
+  const r3 = n3.send({ type: 'tap', id: termIdOf(n3, '2') });
+  ok(n3.view().phase === 'prereq' && !r3.effects.some((e) => e.type === 'say' && e.key === 'lab-nudge-2'), 'number taps: the quick check comes alone, without the hint naming a term');
+}
+{
+  // Undo of the pictures' last line, then the student types it: "Finished by typing", and only the lines still on
+  // the sheet are "written with the pictures"
+  const h = harness('Simplify 3x + 5 − x + 2', { label: 'undo last' });
+  h.open();
+  play(h, { rest: true });
+  ok(h.lines.length === 3 && E.teacherSummary(h.st).problem.includes('Finished with the pictures'), 'undo last: the pictures finished it (3 lines)');
+  h.lines.pop();
+  h.send({ type: 'sheetChecked', result: S.check(h.problem, h.lines), lines: h.lines.slice() });
+  h.type('7 + 2x');
+  const rows = E.teacherSummary(h.st).problem;
+  ok(h.p().finished && !h.p().byPictures && rows.includes('Finished by typing') && !rows.includes('Finished with the pictures'), `undo last: finished by typing (${rows.slice(-1)})`);
+  ok(rows.includes('Lines 1–2 written with the pictures'), `undo last: lines 1–2 written with the pictures (${rows.filter((r) => /written/.test(r))})`);
+  // Clear and a second pass: the teacher view counts only what is on the sheet
+  const c = harness('Simplify 2x − x + 1', { label: 'clear' });
+  c.open(); play(c, { rest: true });
+  c.lines = [];
+  c.send({ type: 'sheetChecked', result: S.check(c.problem, c.lines), lines: [] });
+  c.type('x + 1');
+  const rc = E.teacherSummary(c.st).problem;
+  ok(!rc.some((r) => /written with the pictures/.test(r)) && rc.includes('Finished by typing'), `clear: nothing on the sheet was written by the pictures (${rc.join(' / ')})`);
+}
+{
+  // "Remove all pairs" waits again when the zero pairs by hand are taken off the sheet (owner decision 4)
+  const h = harness('Simplify 5x − 4x + 1', { label: 'remove all again' });
+  h.open(); toPredict(h);
+  h.send({ type: 'guess', count: 1, sign: 1 });
+  DEFAULT_POLICY.act(h, {}); DEFAULT_POLICY.act(h, {});
+  ok(h.lines.length === 2 && h.view().controls.removeAll, 'remove all again: offered after 2 pairs by hand');
+  h.lines = [];
+  h.send({ type: 'sheetChecked', result: S.check(h.problem, h.lines), lines: [] });
+  ok(h.view().phase === 'act' && h.p().guess && !h.view().controls.removeAll && h.p().kindPairs === 0, 'remove all again: both lines taken away -> the guess stays, "Remove all pairs" waits for 2 pairs by hand again');
+  const nW = h.writes.length;
+  h.send({ type: 'removeAll' });
+  ok(h.writes.length === nW, 'remove all again: the event writes nothing');
+  DEFAULT_POLICY.act(h, {});
+  ok(h.lines.length === 1 && !h.view().controls.removeAll, 'remove all again: one pair by hand is not enough');
+  h.lines.pop();
+  h.send({ type: 'sheetChecked', result: S.check(h.problem, h.lines), lines: [] });
+  DEFAULT_POLICY.act(h, {}); DEFAULT_POLICY.act(h, {});
+  ok(h.view().controls.removeAll, 'remove all again: 2 pairs by hand again -> offered');
+}
+{
+  // an old "start again" flag doesn't throw away a guess on a later close and reopen
+  const h = harness('Simplify 3x + 5 − x + 2', { label: 'restart flag' });
+  h.open();
+  h.send({ type: 'tap', id: termIdOf(h, '3x') });
+  h.send({ type: 'close' });
+  h.type('3x − x + 5 + 2');
+  h.lines = [];   // Clear, then Explore with pictures again
+  h.open();
+  toPredict(h);
+  h.send(guessOf(h, 'right'));
+  ok(h.view().phase === 'act' && h.p().guess, 'restart flag: guessed');
+  h.send({ type: 'close' });
+  h.open();
+  ok(h.view().phase === 'act' && h.p().guess && h.p().guess.cls === 'right', `restart flag: closed and opened with nothing changed -> the guess stays (phase ${h.view().phase})`);
+}
+{
+  // quick checks never show a tile count still to guess (the review's repros)
+  const a = harness('Simplify 3x + x − 9 + 6 − 2x', { label: 'leak A' });
+  a.open(); toPredict(a);
+  a.send({ type: 'guess', count: 2, sign: 1 });
+  a.send({ type: 'pick', id: termIdOf(a, '3x') }); a.send({ type: 'pick', id: termIdOf(a, 'x') }); a.send({ type: 'pick', id: termIdOf(a, '3x') });
+  const qa = a.p().prereq;
+  ok(a.view().phase === 'prereq' && qa.id === 'integer-subtraction' && ![qa.a, qa.b, Math.abs(qa.answer)].some((v) => v === 3 || v === 2), `leak A: the a − b check shows neither 3 (the unit tiles left) nor 2 (got ${qa && qa.label})`);
+  a.send({ type: 'prereqAnswer', value: qa.a + qa.b });
+  const b = harness('Simplify 2x² + 5 − x² + x', { label: 'leak B' });
+  b.open();
+  b.send({ type: 'tap', id: termIdOf(b, '5') }); b.send({ type: 'tap', id: termIdOf(b, '5') });
+  ok(b.view().phase === 'prereq' && b.p().prereq.id === 'meaning-x2', 'leak B: the x² check first');
+  b.send({ type: 'prereqAnswer', choice: b.p().prereq.choices.find((x) => x.right).id });
+  b.newProblem('Simplify 4x − 2 + x² − x + 3x²');
+  b.open();
+  b.send({ type: 'tap', id: termIdOf(b, '−2') }); b.send({ type: 'tap', id: termIdOf(b, '−2') });
+  ok(b.view().phase === 'start' && !b.records.some((r) => r.kind === 'prereq-start' && r.item === 'meaning-3x'), 'leak B: no "What does 3x mean?" while the x terms come to 3x');
+  const c = harness('Simplify 2x² + 3x − x² − x + 2 − 5', { label: 'leak C' });
+  c.open(); toPredict(c);
+  c.send({ type: 'guess', count: 3, sign: 1 }); actDone(c);
+  c.send({ type: 'guess', count: 4, sign: 1 });
+  c.send({ type: 'pick', id: termIdOf(c, '3x') }); c.send({ type: 'pick', id: termIdOf(c, '−x') }); c.send({ type: 'removePair' });
+  const qc = c.records.find((r) => r.kind === 'prereq-start');
+  ok(qc && !/\b(1|2|3)\b/.test(qc.label.replace(/^What is /, '').replace(/[−?]/g, ' ')) , `leak C: two sign misses -> an a − b check with none of the tile counts 1, 2, 3 (got ${qc && qc.label})`);
+  if (c.view().phase === 'prereq') {
+    const r = c.send({ type: 'prereqAnswer', value: c.p().prereq.a + c.p().prereq.b });
+    const aside = r.effects.find((e) => e.type === 'show' && e.aside);
+    ok(aside && Math.abs(S.terms(aside.line).sides[0].likes[0].total.n) !== 3, 'leak C: the number line next to the tiles doesn’t end at −3 (the unit tiles left)');
+  }
+}
+
+// odd written forms (x·3, (3)x, 3·x, x×3 ...): turned away, or played to the end, never stuck repeating a step
+{
+  let seed = 4242;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const pick = (list) => list[Math.floor(rnd() * list.length)];
+  const FORMS = ['kx', 'k·x', 'x·k', '(k)x', 'k*x', 'x×k', 'k', 'k', 'x', 'kx²', 'x²·k'];
+  let played = 0, refused = 0;
+  for (let i = 0; i < 300; i++) {
+    let body = '';
+    const n = 2 + Math.floor(rnd() * 4);
+    for (let j = 0; j < n; j++) body += (j ? (rnd() < 0.4 ? ' − ' : ' + ') : '') + pick(FORMS).replace('k', String(2 + Math.floor(rnd() * 7)));
+    const problem = 'Simplify ' + body;
+    const e = E.eligible(problem, []);
+    if (!e.ok) { if (e.reason === 'written-form') refused++; continue; }
+    played++;
+    const h = harness(problem, { label: 'odd form ' + i });
+    h.open();
+    play(h, { rest: true, useAll: rnd() < 0.5, guessMode: pick(['right', 'added', 'sign']) });
+    finishedOk(h, 'odd form');
+    ok(!h.records.some((r) => r.kind === 'rewrite-refused' || r.kind === 'guard'), `${h.label}: every step was written`);
+  }
+  ok(played >= 30 && refused >= 30, `odd forms: ${played} played to the end, ${refused} turned away`);
 }
 
 // -------------------------------------------------------------------------------- 7. config overrides change the behavior
@@ -932,7 +1193,26 @@ function cfgRun(config, problem, pol, label) {
   ok(a1.p().model === 'numberLine' && a1.lastSay('lab-way-nl'), 'another: tiles -> number line by default');
   ok(a1.log[a1.log.length - 1].effects.some((e) => e.type === 'focus' && e.target === 'model'), 'another: focus goes to the new picture');
   ok(a1.view().phase === 'predict' && a1.writes.length === 1, 'another: changes only the picture');
-  ok(a2.p().model === 'shapes' && a2.lastSay('lab-way-shapes'), 'config: another-way order -> shapes next');
+  // before the guess, the guess follows the picture: where the jumps end on the number line, tiles on the tiles
+  ok(a1.p().prompt.map((x) => x.key).join() === 'pic-nl-ask' && a1.view().controls.guess.numberLine, `another: on the number line the prompt asks where the jumps end, and the guess is a place on the line (${a1.p().prompt.map((x) => x.key)})`);
+  ok(a2.p().model === 'numberLine', 'another: before a guess only pictures that put terms together (shapes, next in the order, is skipped)');
+  a1.send({ type: 'another' });
+  ok(a1.p().model === 'tiles' && a1.p().prompt.map((x) => x.key).join() === 'lab-predict-left,lab-predict-sign' && a1.view().controls.guess.sign, 'another: back on the tiles, the guess asks about the tiles again');
+  // after the guess: not offered while the kind is put together, and the zero pairs can't be skipped
+  const b1 = harness('Simplify 6x − 4x + 7 − 5', { label: 'another mid-kind' });
+  b1.open(); toPredict(b1);
+  b1.send({ type: 'guess', count: 2, sign: 1 });
+  ok(b1.view().phase === 'act' && !b1.view().controls.another.offered, 'another: not offered while a kind is put together');
+  const nb = b1.writes.length;
+  b1.send({ type: 'another' }); b1.send({ type: 'join' });
+  ok(b1.p().model === 'tiles' && b1.writes.length === nb && b1.view().controls.removePair && !b1.view().controls.nlShow, 'another: guess, Show another way, then the join writes nothing: every zero pair stays to take');
+  play(b1, { rest: true });
+  ok(!E.teacherSummary(b1.st).problem.some((r) => /^Show another way/.test(r)), 'another: nothing was shown in between');
+  // the why question: not offered (it would sit under the answers); the end: offered, with any picture
+  play(a2, { rest: true, why: 'wrong-then-right', before(hh, ph) { if (ph === 'why' && !hh.sawWhy) { hh.sawWhy = true; ok(!hh.view().controls.another.offered, 'another: not offered during the why question'); } } });
+  ok(a2.sawWhy && a2.view().phase === 'end' && a2.view().controls.another.offered, 'another: offered again at the end');
+  a2.send({ type: 'another' });
+  ok(a2.p().model === 'shapes' && a2.lastSay('lab-way-shapes'), `config: another-way order -> shapes next (at the end, from ${a2.shows.filter((x) => !x.aside).slice(-2)[0].model})`);
 
   const h10 = cfgRun({ explore: { session: { softProblems: 1 } } }, 'Simplify 3x + 5 − x + 2', { rest: true }, 'soft problems');
   ok(h10.lastSay('lab-session-max') && h10.lastSay('lab-session-max').params.k === 1 && h10.lastSay('lab-session-max').slot === 'session', 'config: softProblems 1 -> the kind note after one problem');
@@ -1000,14 +1280,18 @@ function cfgRun(config, problem, pol, label) {
   ok(h.lastSay('lab-zp-other'), 'picks: one tile picked -> "Now pick a tile with the other sign."');
   h.send({ type: 'pick', id: t('x²').id });
   ok(h.lastSay('lab-zp-kinds') && h.p().misses.kinds === 1 && h.p().mixedX2, 'picks: x and x² -> different shapes, a kinds miss');
-  h.send({ type: 'pick', id: t('3x²').id });
-  ok(h.lastSay('lab-zp-same-neg') && h.p().misses.signs === 1, 'picks: two positive tiles -> "Pick one with a minus sign."');
+  ok(h.view().selected.join() === t('4x').id, 'picks: the x² tile is not picked; 4x stays picked');
   const n = h.writes.length;
   h.send({ type: 'removePair' });
   ok(h.writes.length === n && h.lastSay('lab-zp-other'), 'picks: Remove pair with one tile picked writes nothing');
   ok(h.view().controls.removePair && !h.view().controls.removePair.enabled && h.view().controls.removePair.reason.key === 'lab-zp-other', 'picks: Remove pair stays there, with a reason in words');
-  h.send({ type: 'pick', id: t('3x²').id });
+  h.send({ type: 'pick', id: t('4x').id });
   ok(h.view().selected.length === 0, 'picks: picking the same tile again lets it go');
+  // a tile of a kind that hasn't had its guess yet: back to this kind's tiles, nothing picked, no miss
+  const from = h.says.length;
+  h.send({ type: 'pick', id: t('3x²').id });
+  const back = h.says.slice(from).find((x) => x.key === 'lab-next-kind');
+  ok(back && back.params.tiles.key === 'lab-tiles-x' && h.view().selected.length === 0 && h.p().misses.kinds === 1, 'picks: an x² tile while the x tiles are put together -> "Now let’s look at the x tiles.", nothing picked');
   h.send({ type: 'pick', id: t('4x').id });
   h.send({ type: 'pick', id: t('−x').id });
   ok(h.view().controls.removePair.enabled && h.view().selected.length === 2, 'picks: a zero pair picked -> Remove pair is ready');
@@ -1015,8 +1299,27 @@ function cfgRun(config, problem, pol, label) {
   ok(shown && shown.model === 'tiles' && shown.opts.pair && shown.opts.pair.a && shown.opts.pair.b, 'picks: the tiles show the pair joined by a 0');
   h.send({ type: 'pick', id: t('−x').id });
   ok(h.view().selected.length === 1, 'picks: picking a tile again lets it go');
-  // two-way highlight: every pick marks its term
-  ok(h.log.filter((l) => l.ev.type === 'pick').every((l) => l.effects.some((e) => e.type === 'mark')), 'picks: every pick marks the term in the chips and the picture');
+  // two-way highlight: every pick marks the terms picked now in the chips and the picture
+  ok(h.log.filter((l) => l.ev.type === 'pick').every((l) => l.effects.some((e) => e.type === 'mark')), 'picks: every pick marks the terms in the chips and the picture');
+  // two tiles of one sign
+  const g = harness('Simplify 3x + x − 2x + 1', { label: 'same sign' });
+  g.open(); toPredict(g);
+  g.send(guessOf(g, 'right'));
+  const tg = (txt) => g.terms().find((x) => P.termText(x.value, x.variable, x.power, x.written) === txt);
+  g.send({ type: 'pick', id: tg('3x').id });
+  g.send({ type: 'pick', id: tg('x').id });
+  ok(g.lastSay('lab-zp-same-neg') && g.p().misses.signs === 1 && g.writes.length === 0, 'picks: two positive tiles -> "Pick one with a minus sign."');
+  // the zero pairs of a kind not guessed yet can't be taken: that kind gets its own guess and explanation
+  const u = harness('Simplify 6x − 4x + 7 − 5', { label: 'other kind' });
+  u.open(); toPredict(u);
+  u.send({ type: 'guess', count: 2, sign: 1 });
+  const tu = (txt) => u.terms().find((x) => P.termText(x.value, x.variable, x.power, x.written) === txt);
+  for (let i = 0; i < 3; i++) { u.send({ type: 'pick', id: tu('7').id }); u.send({ type: 'pick', id: tu('−5').id }); u.send({ type: 'removePair' }); }
+  ok(u.writes.length === 0 && u.view().selected.length === 0, 'other kind: unit tiles picked while the x tiles are put together write nothing');
+  play(u, { rest: true });
+  finishedOk(u, 'other kind', true);
+  ok(u.records.some((r) => r.kind === 'guess' && r.like === '1') && u.records.some((r) => r.kind === 'kind-done' && r.like === '1' && r.cls === 'right'), 'other kind: the unit tiles still get their guess and explanation');
+  ok(E.teacherSummary(u.st).problem.some((r) => /^number terms: guessed 2 \(right\)/.test(r)), 'other kind: the teacher view has a row for the number terms');
 }
 
 // -------------------------------------------------------------------------------- 8. the teacher summary
@@ -1035,7 +1338,7 @@ function cfgRun(config, problem, pol, label) {
   ok(rows.includes('First tap: 2x (x term) → term groups'), 'teacher: the first tap and the picture it led to');
   ok(rows.some((r) => r === 'x terms: guessed −7 (added the sizes) on the tiles, result −3; 2 zero pairs by hand → next picture: tiles'), 'teacher: each guess, its kind and the next picture');
   ok(rows.some((r) => /^Lines 1–\d written with the pictures$/.test(r)), 'teacher: the lines the pictures wrote');
-  ok(rows.some((r) => /^Quick check “What is 3 − 7\?”: answered −4, right \(found-integer-add-sub\)$/.test(r)), 'teacher: the quick check with its skill id');
+  ok(rows.some((r) => /^Quick check “What is 1 − 7\?”: answered −6, right \(found-integer-add-sub\)$/.test(r)), 'teacher: the quick check with its skill id');
   ok(rows.includes('Finished with the pictures'), 'teacher: finished with the pictures');
   ok(T.flags.includes('Trouble this visit: signs in 2 problems'), 'teacher: signs trouble in 2 problems is flagged');
   ok(T.flags.includes('Needed a hint naming a term in 2 problems'), 'teacher: the named-term hint in 2 problems is flagged');

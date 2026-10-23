@@ -79,8 +79,9 @@
       eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: false, minLikeTerms: 2 },
       offerAfterIdleSeconds: 60,     // panel closed and the sheet empty this long: one quiet line offers the pictures
       // "Tap a term with an x." with no tap: a hint after firstAfterSeconds, a hint naming one term after
-      // secondAfterSeconds (owner decision 3). Text only; nothing moves on by itself.
-      nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true },
+      // secondAfterSeconds (owner decision 3). Text only; nothing moves on by itself. namedAfterNumberTaps: the hint
+      // naming a term after this many taps on numbers at the start too (not part of owner decision 3, so null: off).
+      nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true, namedAfterNumberTaps: null },
       // Tap targets (StepCheckPictures.targets): one per term, at least minSize px each way, padded hitPad px
       // around the tiles they cover. chipHeight is the height of the page's term chips (HTML buttons).
       targets: { minSize: 24, chipHeight: 44, hitPad: 3 },
@@ -109,7 +110,9 @@
       lastLine: 'pictures',          // the pictures may write the final line (owner decision 5); 'student' = they type it
       anotherWay: {
         order: ['tiles', 'numberLine', 'termGroups', 'shapes'],
-        offerAt: ['sorted', 'kind-done', 'prereq-done'],   // stopping points where "Show another way" appears
+        // stopping points where "Show another way" appears. From there it shows before a guess (only pictures that
+        // put terms together: the guess follows the picture) and at the end; never while a kind is being put together.
+        offerAt: ['sorted', 'kind-done', 'prereq-done'],
         highlightAfterMisses: 1
       },
       // What kind of trouble each slip counts as: telling kinds apart, what a term means, signs
@@ -120,7 +123,9 @@
       // Quick checks (owner decision 8): after afterMisses slips of one kind of trouble in a problem, at most
       // maxPerProblem per problem and maxPerVisit per visit; one the student passed is not asked again. "What does
       // x² mean?" only on a problem with x². subtraction: the "a − b" items, skipping any with a number written in
-      // the problem. skills: the skill id each check is about (data/skills.json).
+      // the problem. No item may show the tile count of a kind to put together (3x when the x terms come to 3x,
+      // 5 − 8 = −3 when the units come to −3): such an item is skipped, and an "a − b" item then takes a bigger b.
+      // skills: the skill id each check is about (data/skills.json).
       prereq: {
         afterMisses: 2, maxPerProblem: 1, maxPerVisit: 2,
         checks: { kinds: ['meaning-x2', 'meaning-3x'], meaning: ['meaning-3x'], signs: ['integer-subtraction'] },

@@ -221,6 +221,7 @@
     'lab-fb-other': 'You guessed {g}, and the tiles show {k}. Count the tiles that are left one more time.',
     'lab-fb-nl-right': 'You guessed {g}, and the jumps end at {k}. Each jump to the left takes away.',
     'lab-fb-nl-off': 'You guessed {g}, and the jumps end at {k}. Follow each jump from 0 one more time.',
+    'lab-fb-nl-right-all': 'You guessed {g}, and the jumps end at {k}.',
     // show another way, the new shapes picture, screen-reader names
     'lab-another': 'Show another way',
     'lab-way-tiles': 'Here are the same terms as tiles.',
@@ -484,6 +485,7 @@
     'lab-fb-other': 'Dijiste {g}, y las fichas muestran {k}. Cuenta otra vez las fichas que quedan.',
     'lab-fb-nl-right': 'Dijiste {g}, y los saltos terminan en {k}. Cada salto a la izquierda resta.',
     'lab-fb-nl-off': 'Dijiste {g}, y los saltos terminan en {k}. Sigue cada salto desde 0 otra vez.',
+    'lab-fb-nl-right-all': 'Dijiste {g}, y los saltos terminan en {k}.',
     // show another way, the new shapes picture, screen-reader names
     'lab-another': 'Mostrar de otra forma',
     'lab-way-tiles': 'Aquí están los mismos términos como fichas.',
