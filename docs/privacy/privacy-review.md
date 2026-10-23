@@ -36,6 +36,7 @@ A problem a student typed in themselves is counted as `custom`. Its text is neve
 - No IP addresses in the data file or the logs. IP addresses stay in memory only for the rate limits, and are dropped when the window ends.
 - The browser stores nothing new. The class code lives only in the page address (`?class=K7M2QX`).
 - "Explore with pictures" (V2) adds nothing to this list. Its record (taps, guesses, quick checks, the why question) lives only in the open page and shows only in the in-page teacher view; it is never stored or sent. A problem finished with the pictures is counted as finished, with the same five fields. The optional "say it in your own words" box goes to the AI coach like the existing explain-a-step box, and its answer isn't kept.
+- The picture cards for mistakes (V3) add nothing either: which picture showed, whether the flip or a hint was pressed and whether the line was fixed live only in the open page's teacher view (never stored or sent), the class totals keep the same five fields, and the only request a card leads to is the hint the student asks the AI coach for, which carries the card's caption and no new student text.
 
 The server refuses any message with a field other than the five allowed ones (`code`, `problem`, `outcome`, `was`, `mistakes`). It also checks every problem id and mistake id against fixed lists. So even a bug in the page can't send student work into the file.
 

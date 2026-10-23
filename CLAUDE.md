@@ -49,7 +49,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   section shows the "Explore with pictures" panel in step 2 and carries out `src/explore.js`'s
   effects: `insertModelLine()` checks a line with `S.check` before it goes on the sheet, then
   `runCheck({byModel: true})`; `state.fromModel` drives the "Written with the pictures" badge;
-  records stay in `state.explore` (memory only, English rows in the teacher view).
+  records stay in `state.explore` (memory only, English rows in the teacher view). Its "pictures for
+  mistakes" section (V3) shows `StepCheckExplore.forMistake`'s card in the coach box on Check (`state.hint.picture`;
+  hint 1 waits behind "I'd like a hint" with `mistakes.offer: 'first'`), the flip demo, the read-only card while
+  the line is edited, the "Yes" after a fix (`state.confirm`), and `state.session.pictures` (memory only) for the
+  teacher view's "Pictures for mistakes" rows; the AI coach gets the caption in `hints_already_given`.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
   chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),

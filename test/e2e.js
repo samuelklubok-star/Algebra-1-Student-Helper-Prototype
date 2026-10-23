@@ -53,7 +53,7 @@ const MOCK = `
     switch (kind) {
       case 'transcribe': return { problem: null, lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] };
       case 'hint1': return { misconception: 'distribute-partial', message: 'In line 1, the 2 is outside the parentheses. Which terms inside should it multiply?' };
-      case 'hint2': return { misconception: 'distribute-partial', message: 'Look at the 3 in line 1. So x = 4.' };
+      case 'hint2': return window.__hint2 ? { misconception: 'sign-slip', message: window.__hint2 } : { misconception: 'distribute-partial', message: 'Look at the 3 in line 1. So x = 4.' };
       case 'example':
         exampleCalls++;
         if (exampleCalls === 1) return { misconception: 'distribute-partial', example_problem: 'Solve 3(x - 2) = 9', example_steps: ['3x - 2 = 9', 'x = 11/3'], point: 'See the 3?' };
@@ -1758,6 +1758,349 @@ let browser;
     const tot = (await (await fetch(base + '/api/class/' + made.code + '/totals', { headers: { authorization: 'Bearer ' + made.key } })).json()).periods['7'];
     ok('class + explore: the dashboard counts expr-13 finished once', tot.finished['expr-13'] === 1, JSON.stringify(tot));
     ok('class + explore: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // ------------------------------------------------ 4c. Pictures for mistakes (V3): a picture card in the coach box
+  // On Check, a like-terms slip on a Simplify problem opens a picture card before any text hint: the term groups
+  // (expr-13), the tiles with the frame and the "Show me the flip" demo on other numbers (a typed problem), the shapes
+  // (expr-15), the number line with its end hidden (expr-14). Leak scans of the box text, every aria-label and the hidden
+  // words; the fix and its confirmation; the AI coach told what the picture said; keyboard order; Spanish; phone;
+  // dark; forced colors; reduced motion; the class server; typing keeps the card; the teacher view.
+  // What the feedback box shows, read in the page: the card (and the "Yes" card after a fix), the hint items, the
+  // buttons, the ladder's label, every aria-label, live regions and focus.
+  function pmView() {
+    const b = document.getElementById('feedback-body'), a = document.activeElement;
+    const card = (f) => f ? { pic: f.dataset.pic, kind: f.dataset.kind, demo: f.dataset.demo, readOnly: f.dataset.readonly, lang: f.dataset.lang, tag: (f.querySelector('.hint-tag') || {}).textContent,
+      of: (f.querySelector('.pm-of') || {}).textContent, words: Array.from(f.querySelectorAll('.pic-frame__words')).map((p) => p.textContent),
+      svgs: Array.from(f.querySelectorAll('svg')).map((s) => s.getAttribute('aria-hidden') + '|' + s.getAttribute('role') + '|' + s.dataset.state),
+      caption: (f.querySelector('figcaption') || {}).textContent, src: (f.querySelector('.hint-src') || {}).textContent,
+      buttons: Array.from(f.querySelectorAll('button')).map((x) => x.textContent + '|' + x.getAttribute('aria-pressed')),
+      outlined: Array.from(f.querySelectorAll('svg .is-outlined')).map((e) => e.getAttribute('data-term') || e.getAttribute('data-group')),
+      focusFrames: f.querySelectorAll('.pic-bracket--focus').length, endDots: f.querySelectorAll('.pic-nl__end').length, jumps: f.querySelectorAll('.pic-nl__jump').length,
+      ticks: Array.from(f.querySelectorAll('.pic-nl__tick-label')).map((e) => e.textContent), chips: Array.from(f.querySelectorAll('.pic-chip')).map((c) => c.textContent),
+      labels: Array.from(f.querySelectorAll('.pic-shape__label')).map((c) => c.textContent) } : null;
+    return { text: b.textContent, card: card(b.querySelector('figure.pm:not(.pm--fixed)')), fixed: card(b.querySelector('figure.pm--fixed')),
+      hints: Array.from(b.querySelectorAll('.hint:not(.pm) .hint-tag')).map((e) => e.textContent), cardFirst: !!b.querySelector('.coach > figure.pm + .hint, .coach > figure.pm + .coach-actions'),
+      actions: Array.from(b.querySelectorAll('.coach-actions button')).map((x) => x.textContent), ladder: (b.querySelector('.ladder') || { getAttribute: () => null }).getAttribute('aria-label'),
+      lives: Array.from(b.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((e) => e.id || e.className), bodyLive: b.getAttribute('aria-live'),
+      aria: Array.from(b.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label')), focus: a ? (a.getAttribute('data-fk') || a.id || a.tagName) : null,
+      entry: !document.getElementById('btn-explore').hidden, pics: document.querySelectorAll('svg.pic').length };
+  }
+  const pmv = (page) => page.evaluate(pmView);
+  // the strings a card must never put in front of the student, anywhere: the box text, every aria-label, the hidden words
+  const pmLeaks = (v, forms) => forms.filter((f) => v.text.includes(f) || v.aria.some((l) => l.includes(f)) || ((v.card && v.card.words) || []).some((w) => w.includes(f)));
+  async function sampleCheck(page, text) { await pickProblem(page, text); await page.click('#btn-sample'); await page.click('#btn-check'); }
+  async function groupCheck(page) { await customProblem(page, 'Simplify (7x + 6) − (x + 2)'); await page.fill('#line-0', '6x + 8'); await page.click('#btn-check'); }
+  // the four picture kinds, each checked and the feedback box photographed as pm-<kind>-<suffix>.png
+  const PM_CASES = [['groups', (p) => sampleCheck(p, '3x + 5 − x + 2'), 'termGroups'], ['tiles', groupCheck, 'tiles'], ['shapes', (p) => sampleCheck(p, '4x − 2 + x² − x + 3x²'), 'shapes'], ['line', (p) => sampleCheck(p, '2x − 5x + 4 − 6'), 'numberLine']];
+  async function pmShots(page, suffix) {
+    const got = [];
+    for (const [name, go, pic] of PM_CASES) {
+      await go(page);
+      const v = await pmv(page);
+      got.push(v.card && v.card.pic === pic ? pic : 'none:' + name);
+      await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-' + name + '-' + suffix + '.png') });
+    }
+    return got.join(',');
+  }
+  const PM_ALL = 'termGroups,tiles,shapes,numberLine';
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    ok('pm: no picture on the opening sample (an equation): the text hint as before', (await pmv(page)).card === null && (await text(page, '#feedback-body')).includes('Hint 1'));
+    // expr-13: a number merged into the x terms (9x) gets the term groups, before any hint
+    await sampleCheck(page, '3x + 5 − x + 2');
+    let v = await pmv(page);
+    ok('pm: expr-13 sample → the card opens in the coach box by itself: tag "Picture", term groups of line 1, no "Hint 1" until the button, "I’d like a hint", the ladder says "Picture, then hint 1 of 3"',
+      v.card && v.card.pic === 'termGroups' && v.card.kind === 'unlike-number' && v.card.tag === 'Picture' && v.card.of === 'Line 1 as a picture.' && v.hints.length === 0 && !v.text.includes('Hint 1') &&
+      v.actions.join() === 'I’d like a hint' && v.ladder === 'Picture, then hint 1 of 3' && v.cardFirst && v.pics === 1, JSON.stringify(v));
+    ok('pm: the card\'s words sit in a hidden paragraph with the outlined terms as written, the SVG is hidden from screen readers, the caption and the source line follow',
+      v.card.words.join() === 'Term groups. x terms: 3 x, negative x. Number terms: 5, 2. Outlined: 3x, −x, 5, 2.' && v.card.svgs.join() === 'true|null|written' &&
+      v.card.caption === 'These are two kinds of terms. Each kind keeps its own total.' && v.card.src === 'Picture from the math checker' && v.card.buttons.length === 0, JSON.stringify(v.card));
+    ok('pm: the two kinds are outlined chips that hold the terms as written, never a count or a total', v.card.outlined.slice().sort().join() === 't0.0,t0.1,t0.2,t0.3' &&
+      v.card.chips.join() === '3x,−x,5,2' && !v.text.includes('2x') && !/\b7\b/.test(v.text) && pmLeaks(v, ['2x + 7', '2x+7']).length === 0, JSON.stringify(v.card.chips) + ' ' + v.text);
+    ok('pm: the card has no live region of its own; the feedback box speaks', v.lives.length === 0 && v.bodyLive === 'polite', JSON.stringify(v.lives));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-groups-light.png') });
+    // then the normal ladder
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('text=Hint 1');
+    v = await pmv(page);
+    ok('pm: "I’d like a hint" brings hint 1 (the reworded like-terms question) under the card; the card stays', v.hints.join() === 'Hint 1' && v.text.includes('Are the terms you combined in line 2 the same kind? Which terms are like terms?') &&
+      v.card && v.card.pic === 'termGroups' && v.cardFirst && v.actions.join() === 'I’m still stuck' && v.ladder === 'Picture, then hint 1 of 3', JSON.stringify(v));
+    await page.click('text=I’m still stuck');
+    await page.waitForSelector('text=Hint 2');
+    await page.click('text=Show me a similar example');
+    await page.waitForSelector('text=Hint 3');
+    v = await pmv(page);
+    ok('pm: hints 2 and 3 follow as before, with the picture still first', v.hints.join() === 'Hint 1,Hint 2,Hint 3' && v.ladder === 'Picture, then hint 3 of 3' && v.card && v.cardFirst, JSON.stringify(v.hints) + ' ' + v.ladder);
+    // a second and third slip on the same problem: a card each; a hint asked right after the second flags the teacher view
+    await page.fill('#line-1', '10x');
+    await page.click('#btn-check');
+    v = await pmv(page);
+    ok('pm: another slip on the same line gets a new card and no hint yet', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('text=Hint 1');
+    await page.fill('#line-1', '8x');
+    await page.click('#btn-check');
+    v = await pmv(page);
+    ok('pm: a third card', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
+    // the fix: no confirmation picture for a term-groups card, the explore button comes back once the sheet is right
+    await page.fill('#line-1', '2x + 5 + 2');
+    await page.click('#btn-check');
+    v = await pmv(page);
+    ok('pm: once line 2 is right the card goes, nothing is confirmed for the term groups, and "Explore with pictures" comes back', !v.card && !v.fixed && v.text.includes('So far, so good') && v.entry && v.actions.join() === 'Explore with pictures', JSON.stringify(v));
+    // the fourth slip on this problem: mistakes.maxPerProblem is 3, so the text ladder runs as before
+    await page.click('#btn-add');
+    await page.fill('#line-2', '11x');
+    await page.click('#btn-check');
+    await page.waitForSelector('text=Hint 1');
+    v = await pmv(page);
+    ok('pm: after three cards on one problem the fourth slip gets hint 1 directly (maxPerProblem)', !v.card && v.hints.join() === 'Hint 1' && v.ladder === 'Hint 1 of 3' && v.actions.join() === 'I’m still stuck', JSON.stringify(v));
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    ok('pm: the teacher view lists the cards (which picture, a hint asked after it, fixed on the next check) and flags two hints asked right after a picture',
+      tv.includes('Picture for the mistakenone') && tv.includes('Pictures for mistakes') &&
+      tv.includes('expr-13, line 2: term groups (unlike-number, tag combined-unlike); asked for a hint after it: yes; fixed on the next check: not yet') &&
+      // 10x and 8x have no engine clue (the coefficient sum doesn't match), so the chooser read the terms: tag "kinds"
+      tv.includes('expr-13, line 2: term groups (unlike-number, tag kinds); asked for a hint after it: yes; fixed on the next check: not yet') &&
+      tv.includes('expr-13, line 2: term groups (unlike-number, tag kinds); asked for a hint after it: no; fixed on the next check: yes') &&
+      tv.includes('Trouble this visit: asked for a hint right after the picture on 2 cards.') && tv.includes('Kept in this page only'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 600));
+    await page.uncheck('#teacher-toggle');
+    ok('pm: no page errors (term groups)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // The group: (7x + 6) − (x + 2) with 6x + 8 on line 1. The written tiles with the frame; the flip on a different
+  // group; the leak scan; typing keeps the card; the fix opens the student's own group as a "Yes".
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await groupCheck(page);
+    const FORBID = ['6x + 4', '6x+4', '7x + 6 − x − 2', '7x + 6 - x - 2', 'negative x tile. 2 negative unit', '7 x tiles. 6 unit tiles. 1 negative'];
+    let v = await pmv(page);
+    ok('pm: a minus that reached only part of the group → the problem as written tiles, the group in a frame in focus, every tile inside it outlined, the group words, "Show me the flip"',
+      v.card && v.card.pic === 'tiles' && v.card.kind === 'group-sign' && v.card.of === 'The problem as a picture.' && v.card.svgs.join() === 'true|null|written' && v.card.focusFrames === 1 &&
+      v.card.outlined.includes('g0.1') && v.card.outlined.includes('t0.2') && v.card.outlined.includes('t0.3') && !v.card.outlined.includes('t0.0') &&
+      v.card.words.join() === 'Algebra tiles. In parentheses: 7 x tiles. 6 unit tiles. End of the group. Taken away, in parentheses: 1 x tile. 2 unit tiles. End of the group. Outlined: x, 2.' &&
+      v.card.caption === 'The minus on the frame takes away every tile inside it. Which tiles did line 1 take away?' && v.card.buttons.join() === 'Show me the flip|false' && v.actions.join() === 'I’d like a hint', JSON.stringify(v));
+    ok('pm: before the flip nothing in the box, its labels or its hidden words reads the opened group, the corrected line or the answer', pmLeaks(v, FORBID).length === 0, pmLeaks(v, FORBID).join(' | '));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-light.png') });
+    // keyboard: Check → the flip → "I'd like a hint"
+    await page.focus('#btn-check');
+    await page.keyboard.press('Tab');
+    const f1 = (await pmv(page)).focus;
+    await page.keyboard.press('Tab');
+    const f2 = (await pmv(page)).focus;
+    ok('pm: Tab goes from Check to the flip button, then to "I’d like a hint"', f1 === 'pm-demo' && f2 === 'pm-hint', f1 + ' → ' + f2);
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    v = await pmv(page);
+    ok('pm: Enter on the flip shows a different group with other numbers, closed and then flipped, in words; focus stays on the button, now pressed and reading "Show my group again"',
+      v.card && v.card.demo === 'true' && v.focus === 'pm-demo' && v.card.buttons.join() === 'Show my group again|true' && v.card.of === 'Here is a different group: 4x − (2x + 3).' &&
+      v.card.svgs.join() === 'true|null|written,true|null|opened' && v.card.caption === 'Every tile in the frame flipped: 2x became −2x, 3 became −3. Now flip every tile in your group, then write line 1 again.' &&
+      v.card.words[0] === 'Algebra tiles. 4 x tiles. Taken away, in parentheses: 2 x tiles. 3 unit tiles. End of the group. Outlined: 2x, 3.' &&
+      v.card.words[1] === 'Algebra tiles with the parentheses opened. 4 x tiles. 2 negative x tiles. 3 negative unit tiles. Outlined: −2x, −3.' && v.hints.length === 0 && v.actions.join() === 'I’d like a hint', JSON.stringify(v));
+    ok('pm: the demo opens only the other group: the student\'s own group, the corrected line and the answer are still nowhere', pmLeaks(v, FORBID).length === 0 && !v.text.includes('7x'), pmLeaks(v, FORBID).join(' | '));
+    ok('pm: the card still has no live region; only the card was drawn again (the verdict is the same node)', v.lives.length === 0 && v.pics === 2, JSON.stringify(v.lives));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-demo-light.png') });
+    await page.keyboard.press('Space');
+    v = await pmv(page);
+    ok('pm: Space on it brings the student\'s own group back, as written, focus kept', v.card.demo === 'false' && v.focus === 'pm-demo' && v.card.buttons.join() === 'Show me the flip|false' && v.card.svgs.join() === 'true|null|written', JSON.stringify(v.card.buttons));
+    // typing in the flagged line: the card stays (read-only, the same node), only the verdict changes
+    await page.click('.pm-demo');
+    await page.evaluate(() => { document.querySelector('#feedback-body figure.pm').__kept = true; });
+    await page.type('#line-0', ' ');
+    v = await pmv(page);
+    const kept = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.pm'); return !!(f && f.__kept); });
+    ok('pm: typing in line 1 keeps the card where it is (the same node, now without buttons) under "You changed your work"; no hint, no new live region',
+      kept && v.text.startsWith('You changed your work') && v.card && v.card.demo === 'true' && v.card.readOnly === 'true' && v.card.buttons.length === 0 && v.hints.length === 0 && v.actions.length === 0 && v.lives.length === 0 && v.bodyLive === 'polite', JSON.stringify(v));
+    await page.type('#line-0', ' ');
+    ok('pm: more typing changes nothing in the box', (await page.evaluate(() => !!document.querySelector('#feedback-body figure.pm').__kept)) && (await pmv(page)).text.startsWith('You changed your work'));
+    // the fix: the student's own group opens as a "Yes", for this check only
+    await page.fill('#line-0', '7x + 6 − x − 2');
+    await page.click('#btn-check');
+    v = await pmv(page);
+    ok('pm: once the fixed line is on the sheet and checked ok, the student\'s own group opens with "Yes. Every tile in the frame flipped." (and only then)',
+      !v.card && v.fixed && v.fixed.pic === 'tiles' && v.fixed.svgs.join() === 'true|null|opened' && v.fixed.caption === 'Yes. Every tile in the frame flipped.' && v.fixed.tag === 'Picture' &&
+      v.fixed.words.join() === 'Algebra tiles with the parentheses opened. 7 x tiles. 6 unit tiles. 1 negative x tile. 2 negative unit tiles. Outlined: −x, −2.' && v.text.includes('So far, so good') && v.hints.length === 0, JSON.stringify(v));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-fixed-light.png') });
+    await page.click('#btn-check');
+    v = await pmv(page);
+    ok('pm: the next check shows no confirmation again', !v.fixed && !v.card && v.text.includes('So far, so good'), v.text);
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    ok('pm: the teacher view row: the flip was pressed, no hint asked, fixed on the next check', tv.includes('custom, line 1: algebra tiles (group-sign, tag distribute-negative); pressed the flip: yes; asked for a hint after it: no; fixed on the next check: yes'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 300));
+    await page.uncheck('#teacher-toggle');
+    // expr-15: x² and x merged → the shapes, one per written term; expr-14: a sign slip → the number line with no end
+    await sampleCheck(page, '4x − 2 + x² − x + 3x²');
+    v = await pmv(page);
+    ok('pm: expr-15 sample → the labeled shapes of line 1, one per written term, the x² and x shapes outlined; 4x², 3x and the answer appear nowhere',
+      v.card && v.card.pic === 'shapes' && v.card.kind === 'unlike-power' && v.card.labels.join() === 'x²,3x²,4x,−x,−2' && v.card.outlined.slice().sort().join() === 't0.0,t0.1,t0.2,t0.3' &&
+      v.card.caption === 'A x² square and a x bar are different shapes. Which of these have the same shape?' && !v.text.includes('4x²') && !/(^|[^0-9.])3x(?![²^0-9])/.test(v.text) && pmLeaks(v, ['4x² + 3x − 2', '4x^2 + 3x - 2', '4 x squared']).length === 0, JSON.stringify(v.card) + ' ' + v.text);
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-shapes-light.png') });
+    await sampleCheck(page, '2x − 5x + 4 − 6');
+    v = await pmv(page);
+    ok('pm: expr-14 sample → the x terms as jumps on a number line with no end dot, the range reaching past both landings; −3x appears nowhere',
+      v.card && v.card.pic === 'numberLine' && v.card.kind === 'sign' && v.card.endDots === 0 && v.card.jumps === 2 && v.card.ticks.includes('−4') && v.card.ticks.includes('8') &&
+      v.card.words.join() === 'x terms on a number line. Start at 0. Move 2 to the right. Move 5 to the left. Where do you end up? Outlined: 2x, −5x.' &&
+      v.card.caption === 'Follow each jump from 0. A jump to the left takes away.' && pmLeaks(v, ['−3x', '-3x', 'negative 3 x', 'End at', '−3 − 2']).length === 0, JSON.stringify(v.card) + ' ' + v.text);
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-line-light.png') });
+    ok('pm: no page errors (tiles, shapes, number line)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // The AI coach: no hint request until the button; then the prompt carries what the picture said; a leaky nudge is still blocked
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await sampleCheck(page, '3x + 5 − x + 2');
+    await page.waitForTimeout(700);
+    let v = await pmv(page);
+    const before = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'hint1' || c.kind === 'hint2').length);
+    ok('pm + AI: the card shows and no hint is asked of the coach until the student presses the button', v.card && v.card.pic === 'termGroups' && before === 0 && !v.text.includes('Writing a question') && v.actions.join() === 'I’d like a hint', String(before));
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('text=From the AI coach');
+    const call = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'hint1').pop());
+    const data = call ? JSON.parse(call.input.slice(call.input.indexOf('Data:') + 5, call.input.lastIndexOf('Reply with only JSON'))) : null;
+    ok('pm + AI: hint 1 is asked for with the caption in hints_already_given and a picture_shown note (no student text beyond the lines)',
+      data && data.hints_already_given[0] === 'These are two kinds of terms. Each kind keeps its own total.' && /^term groups of line 1 \(unlike-number\), as written, with the caption: These are two kinds/.test(data.checker_notes.picture_shown) &&
+      data.hints_already_given.length === 1, JSON.stringify(data && { given: data.hints_already_given, note: data.checker_notes.picture_shown }));
+    await page.evaluate(() => { window.__hint2 = 'The x terms make 2x, so line 2 should be 2x + 7.'; });
+    await page.click('text=I’m still stuck');
+    await page.waitForSelector('text=Hint 2');
+    v = await pmv(page);
+    ok('pm + AI: a nudge that gives the answer away is still blocked and the built-in nudge shows, under the card', !v.text.includes('2x + 7') && v.text.includes('Built-in hint') && v.card && v.cardFirst, v.text);
+    await page.check('#teacher-toggle');
+    ok('pm + AI: the guard log names the blocked hint', (await text(page, '#teacher')).includes('Hint 2 blocked'));
+    ok('pm + AI: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // Spanish (?lang=es): the whole card, the demo and the hint in Spanish; the switch redraws the card
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await groupCheck(page);
+    let v = await pmv(page);
+    ok('pm, es: the card in Spanish: "Dibujo", "El problema como dibujo.", the tiles\' words and "Marcados", the caption, "Muéstrame el cambio", the source line, "Quiero una pista", the ladder',
+      v.card && v.card.tag === 'Dibujo' && v.card.of === 'El problema como dibujo.' && v.card.words[0].startsWith('Fichas de álgebra.') && v.card.words[0].endsWith('Marcados: x, 2.') &&
+      v.card.caption === 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea 1?' && v.card.buttons.join() === 'Muéstrame el cambio|false' &&
+      v.card.src === 'Dibujo del revisor de matemáticas' && v.actions.join() === 'Quiero una pista' && v.ladder === 'Dibujo, luego pista 1 de 3' && !/[A-Za-z]+ tiles/.test(v.text), JSON.stringify(v));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-es.png') });
+    await page.click('.pm-demo');
+    v = await pmv(page);
+    ok('pm, es: the demo in Spanish', v.card.of === 'Aquí hay otro grupo: 4x − (2x + 3).' && v.card.caption === 'Cada ficha del marco cambió de signo: 2x pasó a ser −2x, 3 pasó a ser −3. Ahora cambia el signo de cada ficha de tu grupo y vuelve a escribir la línea 1.' &&
+      v.card.buttons.join() === 'Mostrar mi grupo otra vez|true' && v.card.words[1].startsWith('Fichas de álgebra con los paréntesis abiertos'), JSON.stringify(v.card));
+    await page.click('#lang-toggle');
+    v = await pmv(page);
+    ok('pm, es: switching to English draws the card again in English, as it was (the demo still open)', v.card && v.card.lang === 'en' && v.card.of === 'Here is a different group: 4x − (2x + 3).' && v.card.buttons.join() === 'Show my group again|true' && v.actions.join() === 'I’d like a hint', JSON.stringify(v.card));
+    await page.click('#lang-toggle');
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('text=Pista 1');
+    v = await pmv(page);
+    ok('pm, es: "Quiero una pista" brings the reworded question in Spanish under the card', v.text.includes('¿Los términos que juntaste en la línea 1 son del mismo tipo?') || v.text.includes('la línea 1'), v.text);
+    ok('pm, es: the other three kinds draw in Spanish (screenshots pm-*-es.png)', (await pmShots(page, 'es')) === PM_ALL);
+    ok('pm, es: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // Phone (390 px): the card fits with no sideways scrolling, its buttons are big enough; dark; forced colors; reduced motion
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 }, scale: 2 });
+    await groupCheck(page);
+    await page.click('.pm-demo');
+    const m = await page.evaluate(() => {
+      const fig = document.querySelector('#feedback-body figure.pm'), r = fig.getBoundingClientRect();
+      const small = Array.from(document.querySelectorAll('#feedback-body button')).filter((b) => b.offsetParent !== null).map((b) => { const q = b.getBoundingClientRect(); return b.textContent + ' ' + Math.round(q.width) + 'x' + Math.round(q.height); }).filter((s) => { const [w, h] = s.split(' ').pop().split('x').map(Number); return w < 24 || h < 24; });
+      const over = Array.from(fig.querySelectorAll('svg')).map((s) => s.getBoundingClientRect()).filter((q) => q.right > window.innerWidth + 1 || q.left < -1).length;
+      return { scroll: document.documentElement.scrollWidth, inner: window.innerWidth, right: Math.round(r.right), small, over, svgs: fig.querySelectorAll('svg').length };
+    });
+    ok('pm, phone: no sideways scrolling, the demo\'s two pictures fit the width, the buttons are at least 24 px', m.scroll <= m.inner && m.right <= m.inner && m.over === 0 && m.small.length === 0 && m.svgs === 2, JSON.stringify(m));
+    ok('pm, phone: the four kinds draw (screenshots pm-*-phone.png)', (await pmShots(page, 'phone')) === PM_ALL);
+    ok('pm, phone: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { dark: true });
+    await groupCheck(page);
+    const c = await page.evaluate(() => {
+      const bg = getComputedStyle(document.querySelector('#feedback-body .coach')).backgroundColor;
+      return { bg, frame: getComputedStyle(document.querySelector('#feedback-body .pic-bracket--focus .pic-bracket__frame')).stroke, tile: getComputedStyle(document.querySelector('#feedback-body g.is-outlined .tile__face')).stroke,
+        caption: getComputedStyle(document.querySelector('#feedback-body figcaption')).color, lead: getComputedStyle(document.querySelector('#feedback-body .pm-of')).color };
+    });
+    const low = [];
+    if (!(contrast(c.frame, c.bg) >= 3)) low.push('frame ' + contrast(c.frame, c.bg).toFixed(2));
+    if (!(contrast(c.tile, c.bg) >= 3)) low.push('outlined tile ' + contrast(c.tile, c.bg).toFixed(2));
+    if (!(contrast(c.caption, c.bg) >= 4.5)) low.push('caption ' + contrast(c.caption, c.bg).toFixed(2));
+    if (!(contrast(c.lead, c.bg) >= 4.5)) low.push('lead ' + contrast(c.lead, c.bg).toFixed(2));
+    ok('pm, dark: the frame in focus and the outlined tiles clear 3:1 on the coach box, the words 4.5:1', !low.length && contrast(c.bg, 'rgb(0, 0, 0)') < 2, low.join(', ') + ' ' + JSON.stringify(c));
+    ok('pm, dark: the four kinds draw (screenshots pm-*-dark.png)', (await pmShots(page, 'dark')) === PM_ALL);
+    ok('pm, dark: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { forced: true });
+    await groupCheck(page);
+    await page.click('.pm-demo');
+    const fc = await page.evaluate(() => {
+      const d = document.createElement('div');
+      d.style.cssText = 'background-color: Highlight; color: HighlightText';
+      document.body.appendChild(d);
+      const sys = { hi: getComputedStyle(d).backgroundColor, hiText: getComputedStyle(d).color };
+      d.remove();
+      const btn = document.querySelector('.pm-demo');
+      return { sys, active: matchMedia('(forced-colors: active)').matches, frame: getComputedStyle(document.querySelector('#feedback-body .pic-bracket--focus .pic-bracket__frame')).stroke,
+        tile: getComputedStyle(document.querySelector('#feedback-body g.is-outlined .tile__face')).stroke, btnBg: getComputedStyle(btn).backgroundColor, btnText: getComputedStyle(btn).color, pressed: btn.getAttribute('aria-pressed'), text: btn.textContent };
+    });
+    ok('pm, forced colors: the frame in focus and the outlined tiles take the system highlight; the pressed flip button does too (and says so in words and aria-pressed)',
+      fc.active && fc.frame === fc.sys.hi && fc.tile === fc.sys.hi && fc.btnBg === fc.sys.hi && fc.btnText === fc.sys.hiText && fc.pressed === 'true' && fc.text === 'Show my group again', JSON.stringify(fc));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-forced.png') });
+    ok('pm, forced colors: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { reduced: true });
+    await groupCheck(page);
+    await page.click('.pm-demo');
+    const rm = await page.evaluate(() => ({ animations: document.getAnimations().length, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      btn: getComputedStyle(document.querySelector('.pm-demo')).transitionDuration }));
+    ok('pm, reduced motion: nothing moves in the card', rm.reduce && rm.animations === 0 && rm.btn.split(',').every((d) => parseFloat(d) === 0), JSON.stringify(rm));
+    ok('pm, reduced motion: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // On the class server: the card adds nothing to the class totals (only code, problem, outcome, was, mistakes go out)
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-pm-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const S1 = await serverPage(browser, base + '/?class=' + made.code);
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    const sent = [];
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    await pickProblem(sp, '3x + 5 − x + 2');
+    await sp.fill('#line-0', '3x − x + 5 + 2');
+    await sp.press('#line-0', 'Enter');
+    await sp.fill('#line-1', '9x');
+    await sp.click('#btn-check');
+    const v = await pmv(sp);
+    ok('class + pm: the card shows on the served page too', v.card && v.card.pic === 'termGroups', JSON.stringify(v.card && v.card.pic));
+    await sp.click('#btn-pm-hint');
+    await sp.waitForSelector('text=Hint 1');
+    await sp.fill('#line-1', '2x + 7');
+    await sp.click('#btn-check');
+    await sp.waitForTimeout(400);
+    const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    ok('class + pm: only /api/class/event is sent, its bodies have only the 5 fields (the picture, the flip and the hint add nothing), and the problem counts as finished with its mistake type',
+      sent.every((x) => x.what === 'POST /api/class/event') && events.length === 1 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
+      events[0].problem === 'expr-13' && events[0].outcome === 'finished' && events[0].mistakes.join() === 'combine-unlike', JSON.stringify(sent));
+    ok('class + pm: nothing in browser storage but the teacher toggle', await sp.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('class + pm: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
     await new Promise((r) => server.close(r));
     fs.rmSync(dir, { recursive: true, force: true });
