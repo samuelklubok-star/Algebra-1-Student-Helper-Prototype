@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const S = require('../src/engine.js');
 const D = require('../src/problems.js');
-const { steps, terms: termCases, leaks, examples } = require('./cases.js');
+const { steps, terms: termCases, rewrites: rewriteCases, leaks, examples } = require('./cases.js');
 const TC = require('./terms-check.js');
 
 const rows = [];
@@ -123,6 +123,145 @@ const termGen = TC.generated(2000, 20261022);
 const termRefuse = TC.refusals(300, 7);
 const termCorpus = TC.corpus();
 
+// StepCheck.rewrite(): the lines the pictures write in explore mode. Every line written must be a line check()
+// marks ok (it is checked again on the page, like a typed line), have the same value as the line before, read
+// back with terms(), and take exactly 2 tiles away for each zero pair.
+const REWRITE_REASONS = ['unreadable', 'not-an-expression', 'unknown-op', 'no-such-term', 'too-few', 'same-term', 'in-group',
+  'not-like', 'zero-term', 'same-sign', 'not-whole', 'count', 'written-form', 'double-sign', 'already', 'number'];
+const idMapText = (m) => Object.keys(m).map((k) => k + '>' + (m[k] || '-')).join(' ');
+// what every written line must keep: [] when it does, else what went wrong
+function rewriteProblems(problem, before, beforeLines, r, op) {
+  const why = [];
+  if (S.normalize(r.text) !== r.normalized) why.push(`text "${r.text}" doesn't normalize to "${r.normalized}"`);
+  const T0 = S.terms(before), T1 = S.terms(r.normalized);
+  if (!T1.ok) { why.push('terms() refuses the line written: ' + T1.reason); return why; }
+  if (!S.sameExpr(S.parseLine(T0.normalized), S.parseLine(r.normalized))) why.push('not the same value as the line before');
+  const res = S.check(problem, beforeLines.concat([r.text]));
+  if (!res.ok) why.push('problem not read');
+  else if (res.lines.some((l) => l.status !== 'ok')) why.push('check(): ' + res.lines.map((l) => l.status).join(', '));
+  // per kind of term the total is the same, and each zero pair takes 2 tiles (one from each term)
+  const totals = (T) => T.sides[0].likes.filter((L) => L.total.n !== 0).map((L) => L.like + ' ' + L.total.n + '/' + L.total.d).sort().join(', ');
+  if (totals(T0) !== totals(T1)) why.push(`kind totals ${totals(T0)} -> ${totals(T1)}`);
+  const whole = (T) => T.sides[0].terms.every((t) => t.value.d === 1);
+  const tiles = (T) => T.sides[0].terms.reduce((a, t) => a + Math.abs(t.value.n), 0);
+  if (whole(T0) && whole(T1)) {
+    if (op.type === 'zero-pair' && tiles(T0) - tiles(T1) !== 2 * r.pairs) why.push(`tiles ${tiles(T0)} -> ${tiles(T1)} for ${r.pairs} pair(s)`);
+    if (op.type === 'group' && tiles(T0) !== tiles(T1)) why.push(`tiles ${tiles(T0)} -> ${tiles(T1)} when only moving terms`);
+    if (op.type === 'combine' && tiles(T0) < tiles(T1)) why.push(`tiles ${tiles(T0)} -> ${tiles(T1)} when putting terms together`);
+  }
+  // every term of the line before is in the id map, and the ids it points to are terms of the new line
+  const newIds = T1.sides[0].terms.map((t) => t.id), olds = T0.sides[0].terms.map((t) => t.id);
+  const targets = olds.map((k) => r.idMap[k]).filter(Boolean);
+  if (!olds.every((k) => k in r.idMap) || targets.some((k) => newIds.indexOf(k) < 0) || new Set(targets).size !== targets.length) why.push('id map ' + idMapText(r.idMap));
+  return why;
+}
+const rewriteRows = rewriteCases.map((c) => {
+  const T = S.terms(c.input);
+  if (c.tamper) c.tamper(T);
+  const r = S.rewrite(T, c.op), why = [];
+  if (c.reason !== undefined) {
+    if (r.ok) why.push(`wrote "${r.text}", expected refused: ${c.reason}`);
+    else if (r.reason !== c.reason) why.push(`reason ${r.reason} (expected ${c.reason})`);
+  } else if (!r.ok) why.push('refused: ' + r.reason);
+  else {
+    const problem = c.problem || 'Simplify ' + c.input, before = c.before || [];
+    if (r.text !== c.text) why.push(`wrote "${r.text}" (expected "${c.text}")`);
+    why.push(...rewriteProblems(problem, c.input, before, r, c.op));
+    const res = S.check(problem, before.concat([r.text]));
+    if (c.state && res.ok && res.state !== c.state) why.push(`state ${res.state} (expected ${c.state})`);
+    if (c.pairs !== undefined && r.pairs !== c.pairs) why.push(`pairs ${r.pairs} (expected ${c.pairs})`);
+    if (c.idMap !== undefined && idMapText(r.idMap) !== c.idMap) why.push(`id map ${idMapText(r.idMap)} (expected ${c.idMap})`);
+  }
+  return { c, r, pass: !why.length, why: why.join('; ') };
+});
+// Fixed-seed fuzz: like-terms lines in the forms students write (x and x² terms and numbers, 3x, 3*x, 3·x, 3 x,
+// + −3, + (−3x), with and without spaces, now and then 0.5x, (1/2)x, 2x·3), every action on every pair of terms,
+// and the explore flow: one line per zero pair, then putting each kind together, until the work is finished.
+function rewriteFuzz(N, seed) {
+  let a = seed >>> 0;
+  const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = (xs) => xs[Math.floor(rnd() * xs.length)];
+  const out = { lines: 0, ops: 0, written: 0, refused: {}, flows: 0, flowLines: 0, fails: [] };
+  const fail = (s) => { if (out.fails.length < 30) out.fails.push(s); };
+  for (let it = 0; it < N; it++) {
+    const v = pick(['x', 'x', 'x', 'n', 'y']), compact = rnd() < 0.2, sp = compact ? '' : ' ';
+    const n = 2 + Math.floor(rnd() * 6);
+    let line = '';
+    for (let k = 0; k < n; k++) {
+      const kind = pick(['x', 'x', 'x2', '1', '1']), neg = rnd() < 0.45, c = pick([1, 1, 2, 2, 3, 3, 4, 5, 6, 7, 9, 12]);
+      const lp = kind === 'x' ? v : kind === 'x2' ? pick([v + '²', v + '^2']) : '';
+      const style = rnd();
+      let body;
+      if (!lp) body = style < 0.05 ? pick(['0.5', '1.5']) : String(c);
+      else if (style < 0.04) body = pick(['0.5', '1.5', '(1/2)']) + lp;
+      else if (style < 0.07 && kind === 'x') body = '2' + v + '·' + c;
+      else if (c === 1) body = lp;
+      else body = c + pick(['', '', '', '', '*', '·', ' ']) + lp;
+      if (k === 0) line += (neg ? '−' : '') + body;
+      else if (!neg) line += sp + '+' + sp + body;
+      else { const f = rnd(); line += f < 0.8 ? sp + '−' + sp + body : f < 0.9 ? sp + '+' + sp + '−' + body : sp + '+' + sp + '(−' + body + ')'; }
+    }
+    if (line.indexOf(v) < 0) continue;   // numbers only: not a problem the page takes
+    const problem = 'Simplify ' + line, P = S.analyzeProblem(problem);
+    if (!P.ok) { fail(`problem not read: ${problem}`); continue; }
+    const T = S.terms(P.body);
+    if (!T.ok) { fail(`terms() refuses ${P.body}: ${T.reason}`); continue; }
+    out.lines++;
+    const ts = T.sides[0].terms;
+    const run = (op) => {
+      out.ops++;
+      const r = S.rewrite(T, op);
+      if (!r.ok) {
+        out.refused[r.reason] = (out.refused[r.reason] || 0) + 1;
+        if (REWRITE_REASONS.indexOf(r.reason) < 0) fail(`${JSON.stringify(P.body)} ${JSON.stringify(op)}: refused ${r.reason}${r.tried ? ' "' + r.tried + '"' : ''}${r.error ? ' ' + r.error : ''}`);
+        return;
+      }
+      out.written++;
+      const why = rewriteProblems(problem, P.body, [], r, op);
+      if (why.length) fail(`${JSON.stringify(P.body)} ${JSON.stringify(op)} -> ${JSON.stringify(r.text)}: ${why.join('; ')}`);
+    };
+    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+      run({ type: 'zero-pair', a: ts[i].id, b: ts[j].id });
+      run({ type: 'zero-pair', a: ts[j].id, b: ts[i].id, count: 'all' });
+      run({ type: 'combine', ids: [ts[i].id, ts[j].id] });
+    }
+    T.sides[0].likes.forEach((L) => { if (L.termIds.length > 2) run({ type: 'combine', ids: L.termIds.slice() }); });
+    run({ type: 'group' });
+    run({ type: 'group', order: 'power' });
+    // the flow: a random zero pair while there is one, then each kind put together; every line checked in order
+    const lines = [];
+    let cur = P.body, guard = 0;
+    for (;;) {
+      if (++guard > 60) { fail(`flow does not end: ${problem}`); break; }
+      const C = S.terms(cur), cs = C.sides[0].terms, pairs = [];
+      for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+        if (cs[i].like !== cs[j].like || (cs[i].value.n < 0) === (cs[j].value.n < 0)) continue;
+        const r = S.rewrite(C, { type: 'zero-pair', a: cs[i].id, b: cs[j].id });
+        if (r.ok) pairs.push(r);
+      }
+      let r = pairs.length ? pick(pairs) : null;
+      if (!r) {
+        const L = C.sides[0].likes.find((k) => k.termIds.length > 1);
+        if (!L) break;
+        r = S.rewrite(C, { type: 'combine', ids: L.termIds.slice() });
+        if (!r.ok) { fail(`flow: can't put together ${L.like} in ${JSON.stringify(cur)}: ${r.reason}`); break; }
+      }
+      lines.push(r.text);
+      cur = r.normalized;
+    }
+    if (lines.length) {
+      out.flows++;
+      out.flowLines += lines.length;
+      // finished, unless a term left on its own is written in a form that still needs simplifying (2x·3)
+      const plain = S.terms(cur).sides[0].terms.every((t) => t.notes.every((x) => ['coefficient-1', 'coefficient-minus-1', 'double-sign', 'parentheses'].indexOf(x) >= 0));
+      const res = S.check(problem, lines);
+      if (!res.ok || res.lines.some((l) => l.status !== 'ok') || (plain && res.state !== 'complete')) fail(`flow ${problem} | ${JSON.stringify(lines)}: ${res.ok ? res.state + ' ' + res.lines.map((l) => l.status).join(',') : 'not read'}`);
+    }
+  }
+  return out;
+}
+const rewriteGen = rewriteFuzz(Number(process.env.REWRITE_FUZZ) || 200, 20261023);   // REWRITE_FUZZ=5000 for a longer run
+
 const n = steps.length;
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 100) + '%';
 const summary = [
@@ -135,7 +274,8 @@ const summary = [
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
   `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}; planted mistake listed by its skills: ${bankRows.filter((x) => x.fits).length}/${bankRows.length}`,
   `Written terms (StepCheck.terms): hand cases ${termRows.filter((x) => x.pass).length}/${termRows.length}; generated expressions ${termGen.ok}/${termGen.n}; shapes that must be refused ${termRefuse.ok}/${termRefuse.n}`,
-  `  Practice and real-work lines: ${termCorpus.n - termCorpus.fails.length}/${termCorpus.n} pass (${termCorpus.ok} read, ${termCorpus.refused} refused with a known reason, ${termCorpus.reasons.mismatch || 0} mismatches)`
+  `  Practice and real-work lines: ${termCorpus.n - termCorpus.fails.length}/${termCorpus.n} pass (${termCorpus.ok} read, ${termCorpus.refused} refused with a known reason, ${termCorpus.reasons.mismatch || 0} mismatches)`,
+  `Lines the pictures write (StepCheck.rewrite): hand cases ${rewriteRows.filter((x) => x.pass).length}/${rewriteRows.length}; fuzz ${rewriteGen.lines} lines, ${rewriteGen.ops} actions, ${rewriteGen.written} lines written, ${rewriteGen.flows} explore flows (${rewriteGen.flowLines} lines): ${rewriteGen.fails.length ? rewriteGen.fails.length + ' problems' : 'all pass'}`
 ].join('\n');
 console.log(summary);
 rows.filter((x) => !x.pass).forEach((x) => console.log('FAIL', x.c.id, x.c.note, '->', x.why));
@@ -144,6 +284,8 @@ exRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL example', x.v.id,
 termRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL terms', x.c.id, JSON.stringify(x.c.input), '->', x.why));
 termGen.fails.concat(termRefuse.fails).slice(0, 20).forEach((f) => console.log('FAIL terms generated', f));
 termCorpus.fails.forEach((f) => console.log('FAIL terms corpus', f));
+rewriteRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL rewrite', x.c.id, JSON.stringify(x.c.input), JSON.stringify(x.c.op), '->', x.why));
+rewriteGen.fails.forEach((f) => console.log('FAIL rewrite fuzz', f));
 bankRows.forEach((x) => console.log((x.pass ? 'bank ' : 'FAIL bank ') + x.p.id.padEnd(7) + ' sample wrong at line ' + x.wrongLine + ' -> ' + x.mistake + ' [' + x.tags.join(', ') + '] solution: ' + x.solState + (x.fits ? '' : ' (mistake not in the commonMistakes of skills ' + (x.p.skills || []).join(', ') + ' or the skills under them)')));
 
 // Markdown report
@@ -167,8 +309,14 @@ md += '\n## Written terms (StepCheck.terms)\n\nThe visual models are drawn from 
 md += `Also checked: ${termGen.n} generated expressions (${termGen.ok} pass), ${termRefuse.n} shapes that must be refused (${termRefuse.ok} pass), and ${termCorpus.n} lines from the practice problems and the real-work set (${termCorpus.ok} read, ${termCorpus.refused} refused: ${Object.keys(termCorpus.reasons).sort().map((k) => k + ' ' + termCorpus.reasons[k]).join(', ')}; ${termCorpus.fails.length} problems).\n\n`;
 md += '| ID | Group | Line | Read as | Result |\n| --- | --- | --- | --- | --- |\n';
 for (const x of termRows) md += `| ${x.c.id} | ${x.c.group} | ${esc(x.c.input)} | ${esc(TC.oneLine(x.T))} | ${x.pass ? 'pass' : 'FAIL: ' + esc(x.why)} |\n`;
+md += '\n## Lines the pictures write (StepCheck.rewrite)\n\nIn explore mode each picture action (take away a zero pair, put terms of one kind together, move each kind together) writes the next line. Each line written is checked with check() like a typed line, has the same value as the line before, and takes exactly 2 tiles away for each zero pair. ';
+md += `Also checked: ${rewriteGen.lines} generated like-terms lines, ${rewriteGen.ops} actions (${rewriteGen.written} lines written; refused: ${Object.keys(rewriteGen.refused).sort().map((k) => k + ' ' + rewriteGen.refused[k]).join(', ')}) and ${rewriteGen.flows} explore flows, one line per zero pair until the work is finished (${rewriteGen.flowLines} lines; ${rewriteGen.fails.length} problems).\n\n`;
+md += '| ID | Group | Line | Action | Line written | Result |\n| --- | --- | --- | --- | --- | --- |\n';
+const opText = (op) => op.type + (op.a ? ' ' + op.a + ', ' + op.b : '') + (op.count !== undefined ? ' (' + op.count + ')' : '') + (op.ids ? ' ' + op.ids.join(', ') : '') + (op.order ? ' (' + op.order + ')' : '');
+for (const x of rewriteRows) md += `| ${x.c.id} | ${x.c.group} | ${esc(x.c.input.length > 40 ? x.c.input.slice(0, 37) + '...' : x.c.input)} | ${esc(opText(x.c.op).length > 40 ? opText(x.c.op).slice(0, 37) + '...' : opText(x.c.op))} | ${x.r.ok ? esc(x.r.text) : 'refused: ' + x.r.reason} | ${x.pass ? 'pass' : 'FAIL: ' + esc(x.why)} |\n`;
 fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
 
 const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
-  termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0;
+  termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0 ||
+  rewriteRows.some((x) => !x.pass) || rewriteGen.fails.length > 0;
 process.exitCode = failed ? 1 : 0;

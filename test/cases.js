@@ -16,6 +16,7 @@
  *
  * terms: cases for StepCheck.terms() (the written terms the pictures are drawn from); their format is
  * described above the list. test/terms-check.js holds the rules every result must keep.
+ * rewrites: cases for StepCheck.rewrite() (the lines the pictures write); their format is described above the list.
  */
 module.exports = {
   steps: [
@@ -510,6 +511,14 @@ module.exports = {
     { id: 'W17', group: 'word', note: 'growth story with factor 1.02: "no solution" is not the answer', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000(1.02)^t = 7000', 'no solution'], expect: { firstWrong: 1, state: 'wrong' } },
     { id: 'W18', group: 'word', note: 'guard: the rate 0.02 instead of the factor 1.02 is still named', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000(0.02)^t = 7000'], expect: { firstWrong: 0, state: 'wrong', mistake: 'growth-factor-rate' } },
     { id: 'W19', group: 'word', note: 'guard: adding 1.02t instead of multiplying is still named', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000 + 1.02t = 7000'], expect: { firstWrong: 0, state: 'wrong', mistake: 'add-vs-multiply' } },
+    // ---------------------------------------------------------------- "combine like terms" typed in Spanish
+    { id: 'X28', group: 'spanish', note: '"Combina los términos semejantes:" is read as simplify', problem: 'Combina los términos semejantes: 3x + 5 − 2x', lines: ['x + 5'], expect: { firstWrong: -1, state: 'complete', answerText: 'x + 5' } },
+    { id: 'X29', group: 'spanish', note: '"Combinar términos semejantes en" (no "los")', problem: 'Combinar términos semejantes en 2x − 5x + 4 − 6', lines: ['−3x − 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X30', group: 'spanish', note: '"Reduce los términos semejantes:" with x² terms', problem: 'Reduce los términos semejantes: 4x − 2 + x² − x + 3x²', lines: ['x² + 3x² + 4x − x − 2', '4x² + 3x − 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X31', group: 'spanish', note: '"Reducir" alone, with unlike terms combined', problem: 'Reducir 3x + 2 + 4x', lines: ['9x'], expect: { firstWrong: 0, state: 'wrong', tags: ['combined-unlike'], mistake: 'combine-unlike' } },
+    { id: 'X32', group: 'spanish', note: '"Combine los términos semejantes de" (the formal "combine")', problem: 'Combine los términos semejantes de 3x + 5 − 2x', lines: ['3x − 2x + 5', 'x + 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X33', group: 'spanish', note: 'lower case, "terminos" without the accent, then "en la expresión"', problem: 'combina los terminos semejantes en la expresión 3x + 5 − x + 2', lines: ['2x + 7'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X34', group: 'spanish', note: '"Reduce" with a sign slip on the x terms', problem: 'Reduce 2x − 5x + 4 − 6', lines: ['3x − 2'], expect: { firstWrong: 0, state: 'wrong', tags: ['sign'], mistake: 'sign-slip' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
@@ -691,6 +700,78 @@ module.exports = {
     { id: 'T149', group: 'group numbers', input: '5 − 3(x − 2) = 2(x + 1)·3', kind: 'equation', sides: [['5 | 5 | 1', 'x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6'], ['x | 1 | x | 6 | coefficient-1', '+ 1 | 1 | 1 | 6']],
       groups: ['- 3(x - 2) | -1 | 3 | t0.1 t0.2', '2(x + 1)*3 | 1 | 6 | t1.0 t1.1'], numbers: [['3 | 3'], ['2 | 2', '3 | 3']] },
     { id: 'T150', group: 'group numbers', input: 'x − −3', terms: ['x | 1 | x | | coefficient-1', '-3 | -3 | 1 | 3'], groups: ['- -3 | -1 | 1 | t0.1 | no-paren'], numbers: [[]], likes: ['x | 1', '1 | 3'] }
+  ],
+
+  // StepCheck.rewrite(): the line the pictures write after one action in explore mode. input: the line before;
+  // op: the action; text: the line written (as the line input shows it). It is checked with check() as the next
+  // line of problem (default "Simplify <input>") after the lines in before; state: the work's state then.
+  // idMap: 'old>new' for each term of the line before ('old>-' when the term is gone); pairs: copies taken from
+  // each term of a zero pair. reason: an action that must be refused. tamper: changes made to the terms()
+  // result first, to show the self-check catching a line that would not have the same value.
+  rewrites: [
+    // a zero pair: one copy from each term (or count, or 'all'); everything else stays as written
+    { id: 'RW01', group: 'zero-pair', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, text: '2x + 5 − x', state: 'incomplete', pairs: 1, idMap: 't0.0>t0.0 t0.1>t0.1 t0.2>t0.2' },
+    { id: 'RW02', group: 'zero-pair', input: '2x + 5 − x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, problem: 'Simplify 3x + 5 − 2x', before: ['2x + 5 − x'], text: 'x + 5', state: 'complete', idMap: 't0.0>t0.0 t0.1>t0.1 t0.2>-' },
+    { id: 'RW03', group: 'zero-pair', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.2', b: 't0.0', count: 'all' }, text: 'x + 5', state: 'complete', pairs: 2 },
+    { id: 'RW04', group: 'zero-pair', input: '3x+5-2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, text: '2x+5−x', state: 'incomplete' },
+    { id: 'RW05', group: 'zero-pair', input: 'x + 3 − x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, text: '3', state: 'complete', idMap: 't0.0>- t0.1>t0.0 t0.2>-' },
+    { id: 'RW06', group: 'zero-pair', input: 'x − x', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, text: '0', state: 'complete', idMap: 't0.0>- t0.1>-' },
+    { id: 'RW07', group: 'zero-pair', input: '3x + (−2x)', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, text: '2x + (−x)', state: 'incomplete' },
+    { id: 'RW08', group: 'zero-pair', input: '5 + −3 + x', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, text: '4 + −2 + x', state: 'incomplete' },
+    { id: 'RW09', group: 'zero-pair', input: '−x + 4 − 2x + x', op: { type: 'zero-pair', a: 't0.0', b: 't0.3' }, text: '4 − 2x', state: 'complete', idMap: 't0.0>- t0.1>t0.0 t0.2>t0.1 t0.3>-' },
+    { id: 'RW10', group: 'zero-pair', input: '4x² − 3x + 2 − x² + 5x − 6', op: { type: 'zero-pair', a: 't0.0', b: 't0.3' }, text: '3x² − 3x + 2 + 5x − 6', state: 'incomplete', idMap: 't0.0>t0.0 t0.1>t0.1 t0.2>t0.2 t0.3>- t0.4>t0.3 t0.5>t0.4' },
+    { id: 'RW11', group: 'zero-pair', input: '3*x + 2 − 2*x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, text: '2·x + 2 − x', state: 'incomplete' },
+    { id: 'RW12', group: 'zero-pair', input: '0.5x + 2 − 0.5x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, text: '2', state: 'complete', pairs: 1 },
+    { id: 'RW13', group: 'zero-pair', input: '2x·3 − 6x', op: { type: 'zero-pair', a: 't0.0', b: 't0.1', count: 'all' }, text: '0', state: 'complete', pairs: 6 },
+    { id: 'RW14', group: 'zero-pair', input: '5x − 3(x − 2) − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.3' }, text: '4x − 3(x − 2) − x', state: 'incomplete', idMap: 't0.0>t0.0 t0.1>t0.1 t0.2>t0.2 t0.3>t0.3' },
+    { id: 'RW15', group: 'zero-pair', input: '2x − 5x + 4 − 6', op: { type: 'zero-pair', a: 't0.2', b: 't0.3', count: 2 }, text: '2x − 5x + 2 − 4', state: 'incomplete', pairs: 2 },
+    { id: 'RW16', group: 'zero-pair', input: '3 x + 2 − 2 x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2', count: 2 }, text: 'x + 2', state: 'complete' },
+    { id: 'RW17', group: 'zero-pair', input: 'x − x + −3', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, text: '−3', state: 'complete' },
+    { id: 'RW18', group: 'zero-pair', input: '0 + x − x', op: { type: 'zero-pair', a: 't0.1', b: 't0.2' }, text: '0', state: 'complete', idMap: 't0.0>t0.0 t0.1>- t0.2>-' },
+    // put terms of one kind together into one term, where the first of them was
+    { id: 'RW19', group: 'combine', input: '3x + 5 − 2x', op: { type: 'combine', ids: ['t0.2', 't0.0'] }, text: 'x + 5', state: 'complete', idMap: 't0.0>t0.0 t0.1>t0.1 t0.2>-' },
+    { id: 'RW20', group: 'combine', input: '3x + 2x − 5', op: { type: 'combine', ids: ['t0.0', 't0.1'] }, text: '5x − 5', state: 'complete' },
+    { id: 'RW21', group: 'combine', input: 'x+5+2', op: { type: 'combine', ids: ['t0.1', 't0.2'] }, text: 'x+7', state: 'complete' },
+    { id: 'RW22', group: 'combine', input: '−4x + 7 − 2x − 3', op: { type: 'combine', ids: ['t0.1', 't0.3'] }, text: '−4x + 4 − 2x', state: 'incomplete' },
+    { id: 'RW23', group: 'combine', input: 'x + x + x', op: { type: 'combine', ids: ['t0.0', 't0.1', 't0.2'] }, text: '3x', state: 'complete' },
+    { id: 'RW24', group: 'combine', input: '5 − 3x + 3x', op: { type: 'combine', ids: ['t0.1', 't0.2'] }, text: '5', state: 'complete', idMap: 't0.0>t0.0 t0.1>- t0.2>-' },
+    { id: 'RW25', group: 'combine', input: '−3 − 4 + x', op: { type: 'combine', ids: ['t0.0', 't0.1'] }, text: '−7 + x', state: 'complete' },
+    { id: 'RW26', group: 'combine', input: '(1/2)x + 3 + (1/4)x', op: { type: 'combine', ids: ['t0.0', 't0.2'] }, text: '(3/4)x + 3', state: 'complete' },
+    { id: 'RW27', group: 'combine', input: '0.5x + 1.25x', op: { type: 'combine', ids: ['t0.0', 't0.1'] }, text: '1.75x', state: 'complete' },
+    // move each kind of term together (the terms as written)
+    { id: 'RW28', group: 'group', input: '3x + 5 − x + 2', op: { type: 'group' }, text: '3x − x + 5 + 2', state: 'incomplete', idMap: 't0.0>t0.0 t0.1>t0.2 t0.2>t0.1 t0.3>t0.3' },
+    { id: 'RW29', group: 'group', input: '3x+5-2x', op: { type: 'group', order: 'written' }, text: '3x−2x+5', state: 'incomplete' },
+    { id: 'RW30', group: 'group', input: '4x − 2 + x² − x + 3x²', op: { type: 'group', order: 'power' }, text: 'x² + 3x² + 4x − x − 2', state: 'incomplete' },
+    { id: 'RW31', group: 'group', input: '4x − 2 + x² − x + 3x²', op: { type: 'group' }, text: '4x − x − 2 + x² + 3x²', state: 'incomplete' },
+    { id: 'RW32', group: 'group', input: '5 − 3x + 2 + x', op: { type: 'group', order: 'power' }, text: '−3x + x + 5 + 2', state: 'incomplete' },
+    { id: 'RW33', group: 'group', input: '3x + 5 + −2x', op: { type: 'group' }, text: '3x + −2x + 5', state: 'incomplete' },
+    // refused, with the reason
+    { id: 'RW34', group: 'refused', input: '3(x + 1)(x + 2)', op: { type: 'group' }, reason: 'unreadable' },
+    { id: 'RW35', group: 'refused', input: '2x + 3 = 7', op: { type: 'group' }, reason: 'not-an-expression' },
+    { id: 'RW36', group: 'refused', input: '3x + 5 − 2x', op: { type: 'split' }, reason: 'unknown-op' },
+    { id: 'RW37', group: 'refused', input: '3x + 5 − 2x', op: { type: 'group', order: 'size' }, reason: 'unknown-op' },
+    { id: 'RW38', group: 'refused', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.9' }, reason: 'no-such-term' },
+    { id: 'RW39', group: 'refused', input: '3x + 5 − 2x', op: { type: 'combine', ids: ['t0.0'] }, reason: 'too-few' },
+    { id: 'RW40', group: 'refused', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.0' }, reason: 'same-term' },
+    { id: 'RW41', group: 'refused', input: '3x + 5 − 2x', op: { type: 'combine', ids: ['t0.0', 't0.2', 't0.0'] }, reason: 'same-term' },
+    { id: 'RW42', group: 'refused', input: '5x − 3(x − 2)', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, reason: 'in-group' },
+    { id: 'RW43', group: 'refused', input: '5x − 3(x − 2)', op: { type: 'group' }, reason: 'in-group' },
+    { id: 'RW44', group: 'refused', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, reason: 'not-like' },
+    { id: 'RW45', group: 'refused', input: '3x + 5 − 2x', op: { type: 'combine', ids: ['t0.0', 't0.1'] }, reason: 'not-like' },
+    { id: 'RW46', group: 'refused', input: '4x² − x', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, reason: 'not-like' },
+    { id: 'RW47', group: 'refused', input: '3 + 0 − 2', op: { type: 'zero-pair', a: 't0.1', b: 't0.2' }, reason: 'zero-term' },
+    { id: 'RW48', group: 'refused', input: '3x + 5 + 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, reason: 'same-sign' },
+    { id: 'RW49', group: 'refused', input: '0.5x + 2 − 1.5x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, reason: 'not-whole' },
+    { id: 'RW50', group: 'refused', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2', count: 3 }, reason: 'count' },
+    { id: 'RW51', group: 'refused', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2', count: 0 }, reason: 'count' },
+    { id: 'RW52', group: 'refused', input: '2x·3 − x', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, reason: 'written-form' },
+    { id: 'RW53', group: 'refused', input: '2.0x − x', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, reason: 'written-form' },
+    { id: 'RW54', group: 'refused', input: 'x·3 − x', op: { type: 'zero-pair', a: 't0.0', b: 't0.1' }, reason: 'written-form' },
+    { id: 'RW55', group: 'refused', input: 'x − −3 − x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, reason: 'double-sign' },
+    { id: 'RW56', group: 'refused', input: '3x − 2x + 5', op: { type: 'group' }, reason: 'already' },
+    { id: 'RW57', group: 'refused', input: Array(10).fill('999999999999999x − 999999999999999x').join(' + '), op: { type: 'combine', ids: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18].map((k) => 't0.' + k) }, reason: 'number' },
+    { id: 'RW58', group: 'refused', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, tamper: (T) => { T.sides[0].terms[2].value = { n: -1, d: 1 }; }, reason: 'mismatch' },
+    { id: 'RW59', group: 'refused', input: '3x + 5 − 2x', op: { type: 'zero-pair', a: 't0.0', b: 't0.2' }, tamper: (T) => { T.sides[0].terms = null; }, reason: 'internal' }
   ],
 
   leaks: [

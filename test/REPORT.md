@@ -1,18 +1,19 @@
 # Math checker test report
 
-Engine version 0.9.0, run 2026-10-22.
+Engine version 0.9.0, run 2026-10-23.
 
 ```
-Step cases: 446
-  First wrong step found in the right place: 446/446 (100%)
-  Finished / unfinished state correct: 446/446 (100%)
-  Mistake type detected (where specified): 148/148 (100%)
-  Cases fully passing: 446/446 (100%)
+Step cases: 453
+  First wrong step found in the right place: 453/453 (100%)
+  Finished / unfinished state correct: 453/453 (100%)
+  Mistake type detected (where specified): 150/150 (100%)
+  Cases fully passing: 453/453 (100%)
 Answer-leak guard: 112/112
 Example verifier: 11/11
 Problem bank: 51/51 problems valid; samples with a detected mistake type: 50/51; planted mistake listed by its skills: 51/51
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 348/348 pass (260 read, 88 refused with a known reason, 0 mismatches)
+Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
 Real student work: how often the engine agrees with a teacher's marking is in [real/REPORT.md](real/REPORT.md).
@@ -467,6 +468,13 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | W17 | word | growth story with factor 1.02: "no solution" is not the answer | line 2 | line 2 (wrong) |  | pass |
 | W18 | word | guard: the rate 0.02 instead of the factor 1.02 is still named | line 1 | line 1 (wrong) | growth-factor-rate | pass |
 | W19 | word | guard: adding 1.02t instead of multiplying is still named | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| X28 | spanish | "Combina los términos semejantes:" is read as simplify | none | none (complete) |  | pass |
+| X29 | spanish | "Combinar términos semejantes en" (no "los") | none | none (complete) |  | pass |
+| X30 | spanish | "Reduce los términos semejantes:" with x² terms | none | none (complete) |  | pass |
+| X31 | spanish | "Reducir" alone, with unlike terms combined | line 1 | line 1 (wrong) | combined-unlike | pass |
+| X32 | spanish | "Combine los términos semejantes de" (the formal "combine") | none | none (complete) |  | pass |
+| X33 | spanish | lower case, "terminos" without the accent, then "en la expresión" | none | none (complete) |  | pass |
+| X34 | spanish | "Reduce" with a sign slip on the x terms | line 1 | line 1 (wrong) | sign | pass |
 
 ## Answer-leak guard
 
@@ -814,3 +822,69 @@ The visual models are drawn from this: each line split into its terms as written
 | T148 | group numbers | −(x + 1) + (x + 2) | [−: “x” 1 x → -1 (coefficient-1) “+ 1” 1 → -1 ] [+: “x” 1 x (coefficient-1) “+ 2” 2 ] | pass |
 | T149 | group numbers | 5 − 3(x − 2) = 2(x + 1)·3 | “5” 5 [−×3: “x” 1 x → -3 (coefficient-1) “- 2” -2 → 6 ]  =  [+×6: “x” 1 x → 6 (coefficient-1) “+ 1” 1 → 6 ] | pass |
 | T150 | group numbers | x − −3 | “x” 1 x (coefficient-1) [− no parentheses: “-3” -3 → 3 ] | pass |
+
+## Lines the pictures write (StepCheck.rewrite)
+
+In explore mode each picture action (take away a zero pair, put terms of one kind together, move each kind together) writes the next line. Each line written is checked with check() like a typed line, has the same value as the line before, and takes exactly 2 tiles away for each zero pair. Also checked: 192 generated like-terms lines, 5836 actions (1456 lines written; refused: already 125, not-like 3579, not-whole 70, same-sign 590, written-form 16) and 163 explore flows, one line per zero pair until the work is finished (672 lines; 0 problems).
+
+| ID | Group | Line | Action | Line written | Result |
+| --- | --- | --- | --- | --- | --- |
+| RW01 | zero-pair | 3x + 5 − 2x | zero-pair t0.0, t0.2 | 2x + 5 − x | pass |
+| RW02 | zero-pair | 2x + 5 − x | zero-pair t0.0, t0.2 | x + 5 | pass |
+| RW03 | zero-pair | 3x + 5 − 2x | zero-pair t0.2, t0.0 (all) | x + 5 | pass |
+| RW04 | zero-pair | 3x+5-2x | zero-pair t0.0, t0.2 | 2x+5−x | pass |
+| RW05 | zero-pair | x + 3 − x | zero-pair t0.0, t0.2 | 3 | pass |
+| RW06 | zero-pair | x − x | zero-pair t0.0, t0.1 | 0 | pass |
+| RW07 | zero-pair | 3x + (−2x) | zero-pair t0.0, t0.1 | 2x + (−x) | pass |
+| RW08 | zero-pair | 5 + −3 + x | zero-pair t0.0, t0.1 | 4 + −2 + x | pass |
+| RW09 | zero-pair | −x + 4 − 2x + x | zero-pair t0.0, t0.3 | 4 − 2x | pass |
+| RW10 | zero-pair | 4x² − 3x + 2 − x² + 5x − 6 | zero-pair t0.0, t0.3 | 3x² − 3x + 2 + 5x − 6 | pass |
+| RW11 | zero-pair | 3*x + 2 − 2*x | zero-pair t0.0, t0.2 | 2·x + 2 − x | pass |
+| RW12 | zero-pair | 0.5x + 2 − 0.5x | zero-pair t0.0, t0.2 | 2 | pass |
+| RW13 | zero-pair | 2x·3 − 6x | zero-pair t0.0, t0.1 (all) | 0 | pass |
+| RW14 | zero-pair | 5x − 3(x − 2) − 2x | zero-pair t0.0, t0.3 | 4x − 3(x − 2) − x | pass |
+| RW15 | zero-pair | 2x − 5x + 4 − 6 | zero-pair t0.2, t0.3 (2) | 2x − 5x + 2 − 4 | pass |
+| RW16 | zero-pair | 3 x + 2 − 2 x | zero-pair t0.0, t0.2 (2) | x + 2 | pass |
+| RW17 | zero-pair | x − x + −3 | zero-pair t0.0, t0.1 | −3 | pass |
+| RW18 | zero-pair | 0 + x − x | zero-pair t0.1, t0.2 | 0 | pass |
+| RW19 | combine | 3x + 5 − 2x | combine t0.2, t0.0 | x + 5 | pass |
+| RW20 | combine | 3x + 2x − 5 | combine t0.0, t0.1 | 5x − 5 | pass |
+| RW21 | combine | x+5+2 | combine t0.1, t0.2 | x+7 | pass |
+| RW22 | combine | −4x + 7 − 2x − 3 | combine t0.1, t0.3 | −4x + 4 − 2x | pass |
+| RW23 | combine | x + x + x | combine t0.0, t0.1, t0.2 | 3x | pass |
+| RW24 | combine | 5 − 3x + 3x | combine t0.1, t0.2 | 5 | pass |
+| RW25 | combine | −3 − 4 + x | combine t0.0, t0.1 | −7 + x | pass |
+| RW26 | combine | (1/2)x + 3 + (1/4)x | combine t0.0, t0.2 | (3/4)x + 3 | pass |
+| RW27 | combine | 0.5x + 1.25x | combine t0.0, t0.1 | 1.75x | pass |
+| RW28 | group | 3x + 5 − x + 2 | group | 3x − x + 5 + 2 | pass |
+| RW29 | group | 3x+5-2x | group (written) | 3x−2x+5 | pass |
+| RW30 | group | 4x − 2 + x² − x + 3x² | group (power) | x² + 3x² + 4x − x − 2 | pass |
+| RW31 | group | 4x − 2 + x² − x + 3x² | group | 4x − x − 2 + x² + 3x² | pass |
+| RW32 | group | 5 − 3x + 2 + x | group (power) | −3x + x + 5 + 2 | pass |
+| RW33 | group | 3x + 5 + −2x | group | 3x + −2x + 5 | pass |
+| RW34 | refused | 3(x + 1)(x + 2) | group | refused: unreadable | pass |
+| RW35 | refused | 2x + 3 = 7 | group | refused: not-an-expression | pass |
+| RW36 | refused | 3x + 5 − 2x | split | refused: unknown-op | pass |
+| RW37 | refused | 3x + 5 − 2x | group (size) | refused: unknown-op | pass |
+| RW38 | refused | 3x + 5 − 2x | zero-pair t0.0, t0.9 | refused: no-such-term | pass |
+| RW39 | refused | 3x + 5 − 2x | combine t0.0 | refused: too-few | pass |
+| RW40 | refused | 3x + 5 − 2x | zero-pair t0.0, t0.0 | refused: same-term | pass |
+| RW41 | refused | 3x + 5 − 2x | combine t0.0, t0.2, t0.0 | refused: same-term | pass |
+| RW42 | refused | 5x − 3(x − 2) | zero-pair t0.0, t0.1 | refused: in-group | pass |
+| RW43 | refused | 5x − 3(x − 2) | group | refused: in-group | pass |
+| RW44 | refused | 3x + 5 − 2x | zero-pair t0.0, t0.1 | refused: not-like | pass |
+| RW45 | refused | 3x + 5 − 2x | combine t0.0, t0.1 | refused: not-like | pass |
+| RW46 | refused | 4x² − x | zero-pair t0.0, t0.1 | refused: not-like | pass |
+| RW47 | refused | 3 + 0 − 2 | zero-pair t0.1, t0.2 | refused: zero-term | pass |
+| RW48 | refused | 3x + 5 + 2x | zero-pair t0.0, t0.2 | refused: same-sign | pass |
+| RW49 | refused | 0.5x + 2 − 1.5x | zero-pair t0.0, t0.2 | refused: not-whole | pass |
+| RW50 | refused | 3x + 5 − 2x | zero-pair t0.0, t0.2 (3) | refused: count | pass |
+| RW51 | refused | 3x + 5 − 2x | zero-pair t0.0, t0.2 (0) | refused: count | pass |
+| RW52 | refused | 2x·3 − x | zero-pair t0.0, t0.1 | refused: written-form | pass |
+| RW53 | refused | 2.0x − x | zero-pair t0.0, t0.1 | refused: written-form | pass |
+| RW54 | refused | x·3 − x | zero-pair t0.0, t0.1 | refused: written-form | pass |
+| RW55 | refused | x − −3 − x | zero-pair t0.0, t0.2 | refused: double-sign | pass |
+| RW56 | refused | 3x − 2x + 5 | group | refused: already | pass |
+| RW57 | refused | 999999999999999x − 999999999999999x +... | combine t0.0, t0.2, t0.4, t0.6, t0.8,... | refused: number | pass |
+| RW58 | refused | 3x + 5 − 2x | zero-pair t0.0, t0.2 | refused: mismatch | pass |
+| RW59 | refused | 3x + 5 − 2x | zero-pair t0.0, t0.2 | refused: internal | pass |

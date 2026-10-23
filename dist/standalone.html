@@ -1594,10 +1594,13 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // ------------------------------------------------------------- the problem
 
   // English verbs, plus the Spanish ones a student may type (Resuelve, Simplifica, Factoriza, ...).
-  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar)(?![a-záéíóúñ])/i;
+  // "Combina / Combinar / Reduce / Reducir (los) términos semejantes (en|de)" is Spanish for "Combine like terms":
+  // read as simplify.
+  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir)(?![a-záéíóúñ])/i;
   var SPANISH_VERBS = { resuelve: 'solve', resolver: 'solve', simplifica: 'simplify', simplificar: 'simplify', factoriza: 'factor', factorizar: 'factor',
-    desarrolla: 'expand', desarrollar: 'expand', multiplica: 'multiply', multiplicar: 'multiply' };
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+    desarrolla: 'expand', desarrollar: 'expand', multiplica: 'multiply', multiplicar: 'multiply',
+    combina: 'simplify', combinar: 'simplify', reduce: 'simplify', reducir: 'simplify' };
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
 
   // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
   var METHOD_TAIL = /\s*,?\s*(?:(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando)\s*\.?\s*$/i;
@@ -2690,6 +2693,235 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       return wtRead(s, s ? parseNormalized(s) : { kind: 'empty' });
     } catch (e) {
       return { ok: false, reason: 'internal', at: { start: 0, end: s.length }, normalized: s, error: String(e && e.message || e) };
+    }
+  }
+
+  // ------------------------------------------------- lines the pictures write (explore mode)
+  // rewrite(T, op): the next line after one picture action, built from a terms() result T (or a line's text).
+  // Everything the action doesn't touch stays as the student wrote it: 3x + (−2x) -> 2x + (−x), 5 + −3 ->
+  // 4 + −2, 3x+5-2x -> 2x+5-x. A term left with 0 copies is dropped, and a line with nothing left is "0".
+  //   { type: 'zero-pair', a, b, count }  take count copies (1 when left out, or 'all') from term a and from term
+  //       b: two terms of the same kind (like) with opposite signs, outside parentheses. A term that isn't a
+  //       whole number only goes as a whole pair (0.5x and −0.5x together).
+  //   { type: 'combine', ids }  add 2 or more terms of the same kind, outside parentheses, into one term written
+  //       where the first of them was: 3x + 5 − 2x [t0.0, t0.2] -> x + 5.
+  //   { type: 'group', order }  move the terms so each kind sits together: kinds in first-appearance order
+  //       ('written', when left out) or highest power first ('power'), terms of a kind in written order:
+  //       3x + 5 − 2x -> 3x − 2x + 5. Only lines without parentheses.
+  // Returns { ok: true, text (for the line input, with − · ²), normalized, idMap: { old term id: new term id or
+  //   null when it is gone }, changes: [{ from, to, before, after }], pairs (zero-pair: copies taken from each
+  //   term), like }, or { ok: false, reason } with reason one of
+  //   unreadable (T is not a line terms() could read), not-an-expression, unknown-op, no-such-term, too-few
+  //   (combine with under 2 terms), same-term, in-group (a term inside parentheses, or group on a line with
+  //   parentheses), not-like, zero-term, same-sign, not-whole, count, written-form (a term left with fewer copies
+  //   isn't written as digits then letters, as in 2x·3, 3x·x, (2x)², 2²x, x·3, 2.0x), double-sign (the new line
+  //   would start with two signs: x − −3 − x), already (group: nothing moves), number (too big to keep exact),
+  //   mismatch (the self-check below failed).
+  // It checks itself: the new line must have the same value as the old one (sameExpr), read back with terms()
+  // to exactly the terms it meant to write, and its text must normalize back to it; else reason 'mismatch'. The
+  // page still judges every line written this way with check(), like a typed line. check() never uses this.
+  var WR_SUP = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+  var WR_DIGITS = /^([+-]\s*)?(\(\s*)?([+-]\s*)?(\d+)(?![\d.\/])/;
+  var WR_KEEP = ['coefficient-1', 'coefficient-minus-1', 'double-sign', 'parentheses', 'power-one', 'power-zero'];
+
+  function wrPretty(s) {
+    return String(s).replace(/\*/g, '·').replace(/\^(\d+)/g, function (m, d) {
+      var out = '';
+      for (var i = 0; i < d.length; i++) out += WR_SUP[+d.charAt(i)];
+      return out;
+    }).replace(/-/g, '−');
+  }
+  function wrNo(reason) { return { ok: false, reason: reason }; }
+  function wrSameQ(a, b) { return a.n === b.n && a.d === b.d; }
+  // how a term starts: { first: it starts the line, sign: '+' | '-' | '', gap: the spaces after the sign };
+  // null for a later term with no sign in front (not seen in lines terms() reads)
+  function wrLead(t, side) {
+    var m = /^([+-])(\s*)/.exec(t.text);
+    if (t.start === side.start) return { first: true, sign: m ? m[1] : '', gap: m ? m[2] : '' };
+    return m ? { first: false, sign: m[1], gap: m[2] } : null;
+  }
+  // a term's number and letters, no sign, written fresh: 3x, x, x^2, 7, (3/4)x, 3/4, 0.75x
+  function wrBody(q, t, written) {
+    var n = Math.abs(q.n), num, lp = !t.power ? '' : (t.power === 1 ? t.variable : t.variable + '^' + t.power);
+    if (q.d === 1) num = String(n);
+    else if (written === 'decimal') num = String(n / q.d);
+    else num = lp ? '(' + n + '/' + q.d + ')' : n + '/' + q.d;
+    if (!lp) return num;
+    return n === 1 && q.d === 1 ? lp : num + lp;
+  }
+  // term t with k copies instead of its own: its digits changed, the rest as written ("- 3x" -> "- 2x",
+  // "+ (-3x)" -> "+ (-x)", "+ -3" -> "+ -2"); null when k is 0; false when it isn't written as digits then letters
+  function wrWithCount(t, k) {
+    if (k === 0) return null;
+    if (t.written !== 'integer' || t.coef.d !== 1) return false;
+    for (var i = 0; i < t.notes.length; i++) if (WR_KEEP.indexOf(t.notes[i]) < 0) return false;
+    var m = WR_DIGITS.exec(t.text);
+    if (!m) return false;
+    var at = m[0].length - m[4].length, rest = t.text.slice(m[0].length), digits = String(k);
+    if (t.variable && k === 1) { digits = ''; rest = rest.replace(/^\s*\*?\s*/, ''); }
+    return t.text.slice(0, at) + digits + rest;
+  }
+  // the side's new text from edits [{ start, end, text | null (removed) }] (no overlaps), tidied where it now
+  // starts ("+ 5" -> "5", "- x" -> "-x", nothing left -> "0"); false when it would start with two signs
+  function wrSplice(s, side, edits) {
+    var out = s.slice(side.start, side.end), base = side.start, es = edits.slice();
+    es.sort(function (a, b) { return b.start - a.start; });
+    for (var i = 0; i < es.length; i++) out = out.slice(0, es[i].start - base) + (es[i].text || '') + out.slice(es[i].end - base);
+    out = out.replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    if (/^-\s*[+-]/.test(out)) return false;
+    return out.replace(/^\+\s*/, '').replace(/^-\s+/, '-') || '0';
+  }
+  // the new line, checked: want lists the terms it must read back to, in written order:
+  // [{ from: old term id, like, value, loose: outside parentheses }]
+  function wrFinish(T, sideText, want, changes, extra) {
+    var s = T.normalized, side = T.sides[0], text = s.slice(0, side.start) + sideText + s.slice(side.end);
+    var bad = { ok: false, reason: 'mismatch', tried: text }, i;
+    if (normalize(text) !== text) return bad;
+    var a = parseLine(s), b = parseLine(text);
+    if (a.kind !== 'expr' || b.kind !== 'expr' || !sameExpr(a, b)) return bad;
+    var T2 = writtenTerms(text);
+    if (!T2.ok || T2.kind !== 'expr') return bad;
+    var got = sideText === '0' && !want.length ? [] : T2.sides[0].terms;   // "0": nothing left (not a 0 the student wrote)
+    if (got.length !== want.length) return bad;
+    var idMap = {};
+    for (i = 0; i < side.terms.length; i++) idMap[side.terms[i].id] = null;
+    for (i = 0; i < want.length; i++) {
+      var w = want[i], t = got[i];
+      if (t.like !== w.like || !wrSameQ(t.value, w.value) || (t.group === null) !== w.loose) return bad;
+      idMap[w.from] = t.id;
+    }
+    var pretty = wrPretty(text);
+    if (normalize(pretty) !== text) pretty = text;
+    for (i = 0; i < changes.length; i++) changes[i].to = idMap[changes[i].from];
+    var r = { ok: true, text: pretty, normalized: text, idMap: idMap, changes: changes };
+    for (var k in extra) if (extra.hasOwnProperty(k)) r[k] = extra[k];
+    return r;
+  }
+  function wrTerm(side, id) {
+    for (var i = 0; i < side.terms.length; i++) if (side.terms[i].id === id) return side.terms[i];
+    return null;
+  }
+  function wrKeep(t) { return { from: t.id, like: t.like, value: t.value, loose: t.group === null }; }
+
+  function wrZeroPair(T, op) {
+    var side = T.sides[0], a = wrTerm(side, op.a), b = wrTerm(side, op.b);
+    if (!a || !b) return wrNo('no-such-term');
+    if (a === b) return wrNo('same-term');
+    if (a.group || b.group) return wrNo('in-group');
+    if (a.like !== b.like) return wrNo('not-like');
+    if (a.value.n === 0 || b.value.n === 0) return wrNo('zero-term');
+    if ((a.value.n < 0) === (b.value.n < 0)) return wrNo('same-sign');
+    var count = op.count == null ? 1 : op.count, n, most = Math.min(Math.abs(a.value.n), Math.abs(b.value.n));
+    if (a.value.d !== 1 || b.value.d !== 1) {
+      if (a.value.n !== -b.value.n || a.value.d !== b.value.d) return wrNo('not-whole');
+      if (count !== 1 && count !== 'all') return wrNo('count');
+      n = null;   // the whole pair at once
+    } else {
+      n = count === 'all' ? most : count;
+      if (typeof n !== 'number' || n !== Math.floor(n) || n < 1 || n > most) return wrNo('count');
+    }
+    var edits = [], changes = [], left = {}, pair = [a, b], i;
+    for (i = 0; i < 2; i++) {
+      var t = pair[i], k = n === null ? 0 : Math.abs(t.value.n) - n, nt = wrWithCount(t, k);
+      if (nt === false) return wrNo('written-form');
+      left[t.id] = k;
+      edits.push({ start: t.start, end: t.end, text: nt });
+      changes.push({ from: t.id, before: wrPretty(t.text), after: nt === null ? null : wrPretty(nt) });
+    }
+    var sideText = wrSplice(T.normalized, side, edits);
+    if (sideText === false) return wrNo('double-sign');
+    var want = [];
+    side.terms.forEach(function (t) {
+      if (!(t.id in left)) want.push(wrKeep(t));
+      else if (left[t.id] > 0) want.push({ from: t.id, like: t.like, value: wtQ(t.value.n < 0 ? -left[t.id] : left[t.id], 1), loose: true });
+    });
+    return wrFinish(T, sideText, want, changes, { pairs: n === null ? 1 : n, like: a.like });
+  }
+
+  function wrCombine(T, op) {
+    var side = T.sides[0], ids = op.ids, ts = [], i;
+    if (!ids || typeof ids.length !== 'number' || typeof ids === 'string') return wrNo('unknown-op');
+    for (i = 0; i < ids.length; i++) {
+      var t = wrTerm(side, ids[i]);
+      if (!t) return wrNo('no-such-term');
+      if (ts.indexOf(t) >= 0) return wrNo('same-term');
+      ts.push(t);
+    }
+    if (ts.length < 2) return wrNo('too-few');
+    for (i = 0; i < ts.length; i++) if (ts[i].group) return wrNo('in-group');
+    for (i = 1; i < ts.length; i++) if (ts[i].like !== ts[0].like) return wrNo('not-like');
+    ts.sort(function (x, y) { return x.start - y.start; });
+    var total = { n: 0, d: 1 }, written = 'integer';
+    wtOverflow = false;
+    for (i = 0; i < ts.length; i++) {
+      total = wtAdd(total, ts[i].value);
+      if (ts[i].written === 'fraction') written = 'fraction';
+      else if (ts[i].written === 'decimal' && written === 'integer') written = 'decimal';
+    }
+    if (wtOverflow) { wtOverflow = false; return wrNo('number'); }
+    var first = ts[0], lead = wrLead(first, side);
+    if (!lead) return wrNo('written-form');
+    var body = wrBody(total, first, written), nt = null;
+    if (total.n !== 0) nt = lead.first ? (total.n < 0 ? '-' : '') + body : (total.n < 0 ? '-' : '+') + lead.gap + body;
+    var edits = [{ start: first.start, end: first.end, text: nt }];
+    var changes = [{ from: first.id, before: wrPretty(first.text), after: nt === null ? null : wrPretty(nt) }];
+    for (i = 1; i < ts.length; i++) {
+      edits.push({ start: ts[i].start, end: ts[i].end, text: null });
+      changes.push({ from: ts[i].id, before: wrPretty(ts[i].text), after: null });
+    }
+    var sideText = wrSplice(T.normalized, side, edits);
+    if (sideText === false) return wrNo('double-sign');
+    var want = [];
+    side.terms.forEach(function (t) {
+      if (t === first) { if (nt !== null) want.push({ from: t.id, like: t.like, value: total, loose: true }); }
+      else if (ts.indexOf(t) < 0) want.push(wrKeep(t));
+    });
+    return wrFinish(T, sideText, want, changes, { like: first.like });
+  }
+
+  function wrGroup(T, op) {
+    var side = T.sides[0], order = op.order == null ? 'written' : op.order, i;
+    if (order !== 'written' && order !== 'power') return wrNo('unknown-op');
+    if (side.groups.length) return wrNo('in-group');
+    var kinds = side.likes.map(function (L, k) { return { L: L, k: k }; });
+    if (order === 'power') kinds.sort(function (x, y) { return (y.L.power - x.L.power) || (x.k - y.k); });
+    var ids = [];
+    kinds.forEach(function (x) { x.L.termIds.forEach(function (id) { ids.push(id); }); });
+    var moved = false;
+    for (i = 0; i < ids.length; i++) if (side.terms[i].id !== ids[i]) moved = true;
+    if (!moved) return wrNo('already');
+    // spaces as the student wrote them: around the signs (3x + 5) or not (3x+5), whichever is more common
+    var ops = 0, spaced = 0, gaps = 0, parts = [], changes = [], want = [];
+    for (i = 0; i < side.terms.length; i++) {
+      var l = wrLead(side.terms[i], side);
+      if (!l) return wrNo('written-form');
+      if (!l.first) { ops++; if (T.normalized.charAt(side.terms[i].start - 1) === ' ') spaced++; if (l.gap) gaps++; }
+    }
+    var sep = spaced * 2 >= ops ? ' ' : '', gap = gaps * 2 >= ops ? ' ' : '';
+    for (i = 0; i < ids.length; i++) {
+      var t = wrTerm(side, ids[i]), lead = wrLead(t, side);
+      var rest = t.text.slice(lead.sign.length + lead.gap.length), neg = lead.sign === '-', part;
+      if (i === 0) part = (neg ? '-' : '') + rest;
+      else part = (neg ? '-' : '+') + (lead.first ? gap : lead.gap) + rest;
+      parts.push(part);
+      changes.push({ from: t.id, before: wrPretty(t.text), after: wrPretty(part) });
+      want.push(wrKeep(t));
+    }
+    return wrFinish(T, parts.join(sep), want, changes, { order: ids });
+  }
+
+  function rewrite(T, op) {
+    try {
+      if (typeof T === 'string' || (T && typeof T === 'object' && !T.sides && T.ok !== false)) T = writtenTerms(T);
+      if (!T || !T.ok || !T.sides) return wrNo('unreadable');
+      if (T.kind !== 'expr') return wrNo('not-an-expression');
+      var type = op && op.type;
+      if (type === 'zero-pair') return wrZeroPair(T, op);
+      if (type === 'combine') return wrCombine(T, op);
+      if (type === 'group') return wrGroup(T, op);
+      return wrNo('unknown-op');
+    } catch (e) {
+      return { ok: false, reason: 'internal', error: String(e && e.message || e) };
     }
   }
 
@@ -3956,6 +4188,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     normalize: normalize,
     parseLine: parseLine,
     terms: writtenTerms,
+    rewrite: rewrite,
     analyzeProblem: analyzeProblem,
     check: check,
     describeSet: describeSet,
