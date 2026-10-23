@@ -1,8 +1,12 @@
 /*
- * Builds three files from src/:
+ * Builds four files from src/:
  *  - dist/algebra-step-checker.html  page content for a Claude Artifact (the host adds <html>, <head>, <body>)
  *  - dist/standalone.html            a complete page for any web host or for opening locally (AI coach off)
  *  - dist/teacher.html               the teacher page that server/index.js serves at /teacher (class totals)
+ *  - dist/pictures-dev.html          the hidden dev page for reviewing the visual models (src/pictures*.js):
+ *                                    not linked from any page and not served by server/index.js
+ * The dev page loads math.js with the <script> line copied from src/shell.html, so the math.js version stays
+ * pinned in three places only (package.json, src/shell.html, test/e2e.js).
  */
 const fs = require('fs');
 const path = require('path');
@@ -24,6 +28,15 @@ function fill(template, parts) {
 html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@ENGINE@@*/': src('engine.js'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames, '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
+// The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
+const mathjsTag = (src('shell.html').match(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/mathjs@[0-9.]+\/lib\/browser\/math\.js"><\/script>/) || [])[0];
+if (!mathjsTag) throw new Error('math.js <script> line not found in shell.html');
+const devTemplate = src('pictures-dev.html');
+if (!devTemplate.includes('<!--@@MATHJS@@-->')) throw new Error('placeholder <!--@@MATHJS@@--> missing');
+const dev = fill(devTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'),
+  '/*@@ENGINE@@*/': src('engine.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'),
+  '/*@@PICTURES@@*/': src('pictures.js'), '/*@@DEV@@*/': src('pictures-dev.js') });
+
 const split = html.indexOf('<div class="page">');
 if (split < 0) throw new Error('page wrapper not found in shell.html');
 const standalone = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
@@ -34,4 +47,7 @@ fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'algebra-step-checker.html'), html);
 fs.writeFileSync(path.join(__dirname, 'dist', 'standalone.html'), standalone);
 fs.writeFileSync(path.join(__dirname, 'dist', 'teacher.html'), teacher);
-console.log('built dist/algebra-step-checker.html (' + (html.length / 1024).toFixed(1) + ' KB), dist/standalone.html and dist/teacher.html (' + (teacher.length / 1024).toFixed(1) + ' KB)');
+fs.writeFileSync(path.join(__dirname, 'dist', 'pictures-dev.html'), dev);
+// sizes in bytes as written (UTF-8), not characters: the math signs and the Spanish words take more than one byte
+const kb = (text) => (Buffer.byteLength(text, 'utf8') / 1024).toFixed(1) + ' KB';
+console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/teacher.html (' + kb(teacher) + ') and dist/pictures-dev.html (' + kb(dev) + ')');

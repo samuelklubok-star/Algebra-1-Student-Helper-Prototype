@@ -1,0 +1,92 @@
+/* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
+   Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
+   The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
+   and a minus sign, never by color alone: a negative tile has the same color as a positive one of its kind
+   (owner decision 1), so −2x and 3x look like the same kind of thing. Dashed lines mean only one thing:
+   a jump to the left on a number line. Colors are checked in test/pictures.js: edges, stripes and the minus
+   sign clear 3:1 against what is behind them, in light and dark mode. */
+
+:root {
+  --tile-x2: #d6e2ff; --tile-x2-edge: #2a4fb3;
+  --tile-x: #d3f0dd; --tile-x-edge: #1d6b43;
+  --tile-1: #fff0b3; --tile-1-edge: #7a5c00;
+  --tile-other: #ece6f7; --tile-other-edge: #5b3fa0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tile-x2: #22325e; --tile-x2-edge: #9db4ff;
+    --tile-x: #173a28; --tile-x-edge: #72d9a0;
+    --tile-1: #3d3412; --tile-1-edge: #f0cf55;
+    --tile-other: #2e2445; --tile-other-edge: #c7b2ff;
+  }
+}
+:root[data-theme="dark"] {
+  --tile-x2: #22325e; --tile-x2-edge: #9db4ff;
+  --tile-x: #173a28; --tile-x-edge: #72d9a0;
+  --tile-1: #3d3412; --tile-1-edge: #f0cf55;
+  --tile-other: #2e2445; --tile-other-edge: #c7b2ff;
+}
+
+/* one color pair per kind of term; every part below uses --k-face and --k-edge */
+.pic-k-x2 { --k-face: var(--tile-x2); --k-edge: var(--tile-x2-edge); }
+.pic-k-x { --k-face: var(--tile-x); --k-edge: var(--tile-x-edge); }
+.pic-k-1 { --k-face: var(--tile-1); --k-edge: var(--tile-1-edge); }
+.pic-k-other { --k-face: var(--tile-other); --k-edge: var(--tile-other-edge); }
+.pic-k-group, .pic-k-plain { --k-face: var(--sheet); --k-edge: var(--ink-2); }
+
+/* laid out for the width it gets; max-width only guards against a wrong measurement */
+.pic { display: block; max-width: 100%; height: auto; overflow: visible; font-family: var(--font-body); }
+
+/* tiles */
+.tile__face { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.tile__hatch { stroke: var(--k-edge); stroke-width: 1.25; }
+.tile__back { fill: var(--sheet); }
+.tile__minus { fill: var(--ink); }
+.tile__label { fill: var(--ink); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.tile--x2 .tile__label { font-size: 17px; }
+.tile__slot { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.tile__zero { fill: var(--ink); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+
+/* parentheses not opened yet: a frame around the tiles of each copy, with a big minus sign on its tab when the
+   group is taken away (bigger than any tile's own minus sign: it applies to the whole group) and a "1 of 3"
+   badge on each copy of a group with copies */
+.pic-bracket__frame { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+.pic-bracket__tab { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.pic-bracket__minus { fill: var(--ink); }
+.pic-bracket__badge { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.pic-bracket__badge-text { fill: var(--ink); font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+
+/* term groups and symbol chips */
+.pic-bin__box { fill: none; stroke: var(--k-edge); stroke-width: 2; }
+.pic-bin__icon { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.pic-bin__label { fill: var(--ink); font-size: 14px; font-weight: 700; dominant-baseline: central; }
+.pic-chip__box { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.pic-chip--plain .pic-chip__box { fill: none; stroke: none; }
+.pic-chip__text { fill: var(--ink); font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+
+/* number line */
+.pic-nl__title { fill: var(--ink); font-size: 13px; font-weight: 700; dominant-baseline: central; }
+.pic-nl__axis, .pic-nl__tick { stroke: var(--ink); stroke-width: 1.5; }
+.pic-nl__tick-label { fill: var(--ink-2); font-size: 13px; text-anchor: middle; }
+.pic-nl__tick-label--end { fill: var(--ink); font-size: 14px; font-weight: 700; }
+.pic-nl__tick-back { fill: var(--sheet); }
+.pic-nl__jump { fill: none; stroke: var(--k-edge); stroke-width: 2; }
+.pic-nl__jump--neg { stroke-dasharray: 5 3; }
+.pic-nl__arrow { fill: var(--k-edge); }
+.pic-nl__stay { fill: none; stroke: var(--k-edge); stroke-width: 2; }
+.pic-nl__jump-label { fill: var(--ink); font-size: 14px; font-weight: 700; text-anchor: middle; }
+.pic-nl__start { fill: var(--ink); }
+.pic-nl__end { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; }
+
+/* High contrast (Windows and others): browsers don't recolor SVG, so map every part to system colors.
+   Faces become the background, edges, stripes and minus signs the text color; the sign still shows by the
+   stripes and the minus sign. These selectors are more specific than the ones above on purpose. */
+@media (forced-colors: active) {
+  .pic .tile__face, .pic .pic-bin__icon, .pic .pic-chip__box { fill: Canvas; stroke: CanvasText; }
+  .pic .tile__hatch, .pic .tile__slot, .pic .pic-bracket__frame, .pic .pic-bin__box, .pic .pic-nl__axis,
+  .pic .pic-nl__tick, .pic .pic-nl__jump, .pic .pic-nl__stay { stroke: CanvasText; }
+  .pic .tile__back, .pic .pic-bracket__tab, .pic .pic-bracket__badge, .pic .pic-nl__end { fill: Canvas; stroke: CanvasText; }
+  .pic .tile__back, .pic .pic-nl__tick-back { fill: Canvas; stroke: none; }
+  .pic .tile__minus, .pic .pic-bracket__minus, .pic .pic-nl__arrow, .pic .pic-nl__start, .pic text { fill: CanvasText; }
+  .pic .pic-chip--plain .pic-chip__box { fill: none; stroke: none; }
+}

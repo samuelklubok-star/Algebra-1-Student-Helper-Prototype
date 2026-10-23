@@ -1,13 +1,13 @@
 # Algebra Step Checker: project handoff
 
-Status as of October 17, 2026.
+Status as of October 22, 2026.
 
 ## What the project is
 
 A practice tool for high school students who struggle with Algebra 1 (NY Algebra I Regents). A student writes their work one step per line, by typing or uploading a photo. A math engine finds the first step that went wrong. An AI coach then asks a short guiding question, so the student fixes the step themselves instead of being given the answer.
 
 - **Code:** https://github.com/samuelklubok-star/Algebra-1-Student-Helper-Prototype (branch `main`)
-- **Live app (Claude Artifact, version 4, step 9a / engine 0.7.0, anyone with the link can open it):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo
+- **Live app (Claude Artifact, version 5, step 9b / engine 0.8.0, republished October 22, 2026, anyone with the link can open it):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo
 - **No-account version:** `dist/standalone.html`. It opens in any browser and uses built-in hints only, with no AI coach and no photo reading.
 - **Project rules:** `CLAUDE.md` in the repo (short version) and `.github/copilot-instructions.md` (full version; it wins if they disagree). Planned work is in `docs/starter-issues.md`.
 
@@ -43,6 +43,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | 7 | Teacher dashboard: class codes, 7/30-day class totals, delete-all, privacy review and data-privacy agreement template in `docs/privacy/` | #12 |
 | 8 | Finished skill map, plus engine fixes it exposed | #13, #14, #15 |
 | 9a | Engine gaps, part 1: false number lines, excluded values, square roots of negatives, special-answer mix-ups (engine 0.7.0) | #16 |
+| 9b | Engine gaps, part 2: "prime" answers, a/b/c coefficient lines, "0x = −1", exponentials with a growth factor near 1 (engine 0.8.0) | #17 |
 
 **Step 8 in detail:**
 - **Skill map** (`data/skills.json`): 140 skills (20 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 52 partial, 55 not-yet).
@@ -59,7 +60,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Step 9a, engine gaps (part 1): merged
 
-- **Merged** as PR #16 on October 17, 2026. Step 9b (the rest of issue #11) is on branch `step-9b-engine-gaps`, with a pull request open for the owner to review (see below).
+- **Merged** as PR #16 on October 17, 2026.
 - **Engine version:** 0.7.0.
 - **What it fixes** (half of starter issue #11):
   - **False number lines.** For 2(x + 3) = 2x + 5, a student who writes 2x + 6 = 2x + 5 and then "6 = 4" used to pass, because "6 = 4" also has no solution. Now line 2 gets "Line 2 doesn't follow from line 1."
@@ -87,9 +88,9 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
   - Solve x^2 + 4 = 0, then x^2 = -4 and x = ±√(-4): the new question about the negative under the square root.
   - Solve (x^2 - 4)/(x - 2) = x + 2, then x + 2 = x + 2 and all real numbers: line 2 "includes a number that doesn't work". Change the last line to "all real numbers except 2" to finish.
 
-## Step 9b, engine gaps (part 2): pull request open
+## Step 9b, engine gaps (part 2): merged
 
-- **Branch:** `step-9b-engine-gaps`, with a pull request open for the owner to review. Not merged yet.
+- **Merged** as PR #17 on October 22, 2026.
 - **Engine version:** 0.8.0.
 - **What it fixes** (the rest of starter issue #11, except rounding):
   - **"prime" as an answer.** For "Factor x^2 + 49", a student can now write "prime" (or "it's prime", "can't be factored", "does not factor", "es primo", "no se puede factorizar" and similar) and finish. Writing "prime" for something that does factor, like x² − 49, gets a new hint about common factors and factoring patterns.
@@ -122,16 +123,32 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
-- **Live app:** republished with step 9a (engine 0.7.0) on October 17, 2026. It's shared with one teacher, a friend, for informal feedback on made-up work only. Step 9b can be republished once its pull request is merged, whenever the owner chooses.
+- **Live app:** republished with step 9b (engine 0.8.0) on October 22, 2026 (version 5; anyone with the link can open it). It's shared with one teacher, a friend, for informal feedback on made-up work only. V1 adds nothing students can see, so it doesn't need a republish.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
   - Has no class dashboard.
   - The viewer needs a Claude account to open it.
 
+## In progress: visual models for like terms (new track, October 22, 2026)
+
+The owner's students fail Algebra 1 repeatedly and don't understand like terms, but do understand x terms shown as a visual model. This track builds pictures (algebra tiles, term groups, a coefficient number line, x and x² shapes) that always match the symbols, in five steps, one pull request each:
+- **V1: One expression, many pictures** (branch `step-v1-pictures`, engine 0.9.0; pull request open for the owner to review, not merged yet).
+  - **What it does, in plain words:** the engine can now list the terms of an expression exactly as they were written, without combining anything (`StepCheck.terms()`). The checking never uses it and gives exactly the same results as before. From that one list, `src/pictures.js` draws four pictures: symbol chips, algebra tiles (as written, and with the parentheses opened), term groups (which terms are the same kind) and a number line per kind of term (a jump for each term, in written order). Because every picture comes from the same list, and the list is checked against the engine's own math, a picture can't show something different from what was written. If the check fails, nothing is drawn. Every limit is in one file, `src/pictures-config.js`.
+  - **Nothing new for students.** The pictures show only on the hidden review page `dist/pictures-dev.html` (open it in a browser; `?lang=es` for Spanish labels; no page links to it and the server doesn't serve it). Each picture has a written description, and when a picture can't be drawn the page says why.
+  - **Approved choices:** negative tiles keep their kind's color and add a minus sign and stripes; tiles are drawn for up to 12 per term and 30 in total, and not for fractions, decimals, x³ or two letters (term groups and the number line still show); parentheses that aren't opened yet show as a frame marked with a big minus sign when taken away, and 3(…) as 3 copies marked "1 of 3", "2 of 3", "3 of 3"; term groups and number lines wait until the parentheses are opened. A minus before a negative (x − −3) asks to "work out the two signs first", not to open parentheses.
+  - **Size:** the student page grew by about 35 KB (11%, about 10 KB gzipped): the engine's new reader and the 70 picture labels in `src/strings.js`, which the student page doesn't use yet.
+  - **Tests now:** 446 step cases, 112 leak cases, 11 example checks, 51 practice problems, 80 coach-server checks and 29 skill-map checks (all unchanged); new: `StepCheck.terms()` 150 hand cases, 2000 generated expressions, 300 shapes that must be refused, 348 practice and real-work lines (none disagreeing with the engine); pictures 633,746 checks on 78 named expressions, every practice and real-work line and 300 generated expressions; 159 browser checks (132 before); 409 Spanish strings (339 before). `check()` gives exactly the same results as engine 0.8.0 on all 671 compared lines.
+- **V2: Like-terms explore mode** (tap a term, the model chosen from the student's answer, two-way highlighting, zero pairs that write a checked line, prediction, "Show another way", prerequisite check, keyboard for everything).
+- **V3: Pictures for mistakes** flagged by the engine, with leak tests for pictures.
+- **V4: Fading and the "did it click" record**, per visit, in the teacher view (the later-day check stays "not yet").
+- **V5: Practice content**, a pilot of about 10 like-terms problems for the owner's review.
+- **Reference:** the owner's prototype `docs/prototypes/like-terms-lab.html` (to be added to the repo).
+- Steps 10–13 below are paused behind this track.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
-- **#11 Engine gaps:** done in steps 9a and 9b (once the 9b pull request is merged), except one item:
+- **#11 Engine gaps:** done in steps 9a and 9b, except one item:
   - Rounded answers are marked wrong. This needs the owner's decision on how close counts as correct (for example, "to the nearest hundredth").
   - Smaller gaps found during 9a and 9b are listed under #11 in `docs/starter-issues.md`.
 - **#8 Mastery estimates by skill, with the AI tutor.** A per-visit, in-page estimate (nothing stored), shown in the teacher view and used to suggest the next problem. The owner deferred the AI tutor to later.
@@ -147,4 +164,4 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9a are merged, and step 9b (engine gaps, part 2, engine 0.8.0) is on branch `step-9b-engine-gaps` with a pull request open. [Say whether the step 9b pull request is merged, and paste the teacher's feedback here, if any.] If 9b is merged, propose the next step from `docs/starter-issues.md`: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: V1 is on branch `step-v1-pictures` with a pull request open. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next V step: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.

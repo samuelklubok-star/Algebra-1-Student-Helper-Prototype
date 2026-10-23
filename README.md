@@ -44,7 +44,7 @@ typed lines ──────────────────────�
 
 | Path | What it is |
 | --- | --- |
-| `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. |
+| `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. `StepCheck.terms()` lists a line's terms as written, for the pictures (never used by the checking). |
 | `src/problems.js` | 51 practice problems (8 of them word problems) with planted-mistake samples, solutions and the skills each one practices; 35-entry mistake catalog with built-in hints. |
 | `src/strings.js` | Every student-facing word in English and Spanish: page text, engine messages, mistake hints, word-problem stories. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it): Claude's in-page `sample` capability in an Artifact, or the coach server. |
@@ -52,8 +52,10 @@ typed lines ──────────────────────�
 | `server/classes.js` | Class totals for the teacher dashboard: counts per class code per day, deleted after 30 days, in one JSON file (see "Teacher dashboard" below). |
 | `src/teacher.html`, `src/teacher.js`, `src/teacher.css` | The teacher page: make a class code, see the totals, delete all class data. |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
-| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host) and `dist/teacher.html` (the teacher page). |
-| `test/` | Engine tests (`run.js`, `cases.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), and Playwright browser tests (`e2e.js`). |
+| `src/pictures.js`, `src/pictures-config.js`, `src/pictures.css` | Visual models for like terms (algebra tiles, term groups, number line), all drawn from the engine's reading of a line (`StepCheck.terms()`). The config file holds every limit (and, from V4, the fading and switching thresholds); not on the student page yet. |
+| `src/pictures-dev.html`, `src/pictures-dev.js` | The hidden dev page `dist/pictures-dev.html` for reviewing the pictures: type an expression or pick a test expression and see every picture with its text description (`?lang=es` for Spanish labels). No page links to it and the server doesn't serve it. |
+| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host), `dist/teacher.html` (the teacher page) and `dist/pictures-dev.html` (the hidden dev page for the pictures). |
+| `test/` | Engine tests (`run.js`, `cases.js`, `terms-check.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), pictures tests (`pictures.js`) and Playwright browser tests (`e2e.js`). |
 | `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
 | `data/skills.json` | Skill map: 140 small skills (20 grade 6-8 foundations, 118 Algebra I, 2 enrichment) tagged with NY Next Generation standards, prerequisites, common and planned mistakes, and how well the engine can check each one. `data/skill-engine-notes.json` holds per-skill engine findings. See "Skill map" below. |
@@ -75,9 +77,9 @@ npm run serve        # the page plus the AI coach on http://127.0.0.1:3000 (see 
 npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
 ```
 
-Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts).
+Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts). Open `dist/pictures-dev.html` the same way to review the pictures for like terms (add `?lang=es` for Spanish labels).
 
-## Test results (v0.8)
+## Test results (v0.9)
 
 - First wrong step found in the right place: 446/446 cases
 - Finished vs. unfinished work: 446/446
@@ -85,9 +87,11 @@ Open `dist/standalone.html` in a browser to try it without the AI coach (it need
 - Answer-leak guard: 112/112 (including Spanish phrasings, "no solution" and "no real roots" answers, "every number except 2" answers, "prime" and "can't be factored" answers in English and Spanish, decimal answers to exponential equations, ± answers and answers written with superscripts)
 - Problem bank: 51/51 practice problems valid, each planted mistake one of its skills' mistakes
 - Skill map: 140 skills valid, all 51 problems tagged; checker self-test 29/29
-- Spanish strings: all 339 translated, with matching placeholders; example verifier: 11/11
+- Written terms for the pictures (`StepCheck.terms()`): 150/150 hand cases, 2000/2000 generated expressions, 300/300 shapes that must be refused, 348/348 practice and real-work lines (260 read, 88 refused with a known reason, none disagreeing with the engine)
+- Pictures (`test/pictures.js`): 78 named expressions, every practice and real-work line and 300 generated expressions, in both states at phone and wider widths, with the end shown and hidden: 633,746 checks (counts, signs, slots, words in both languages, labels that never touch, chips the engine reads back as the number drawn)
+- Spanish strings: all 409 translated, with matching placeholders; example verifier: 11/11
 - Coach server and class totals: 80/80, with the Anthropic API mocked
-- Browser tests: 132/132, including a full flow in Spanish and a teacher making a class while students practice. They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
+- Browser tests: 159/159, including a full flow in Spanish, a teacher making a class while students practice, and the pictures dev page (every named expression typed in, contrast in light and dark, forced colors, label geometry with the real fonts). They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 

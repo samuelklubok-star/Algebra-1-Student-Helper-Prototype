@@ -32,7 +32,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 ## Layout
 
 - `src/engine.js` – math engine. UMD (Node `require` / `window.StepCheck`),
-  depends only on math.js, no DOM code.
+  depends only on math.js, no DOM code. `StepCheck.terms(line)` lists a line's terms as
+  written (exact numbers, never combined) for the pictures; `check()` never uses it.
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`).
@@ -43,6 +44,14 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
+- `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
+  chips), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`), plain ES5.
+  Scene functions return plain data (tested in Node by `test/pictures.js`); only `draw()`
+  touches the DOM (SVG via `createElementNS` + `textContent`). `src/pictures-config.js`
+  is the one config file for their limits (and later V4's fading/switching thresholds); `src/pictures.css` holds their colors. Not on
+  the student page yet: `src/pictures-dev.html` + `src/pictures-dev.js` build the hidden
+  dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;
+  English chrome, picture labels from `src/strings.js`, `?lang=es` for Spanish).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -54,10 +63,13 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template. Update the review when the dashboard collects or shows anything new.
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact),
-  `dist/standalone.html` and `dist/teacher.html`. `dist/` is committed; rebuild
+  `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
+  the math.js `<script>` line from `src/shell.html`). `dist/` is committed; rebuild
   before committing.
-- `test/cases.js`, `test/run.js` – engine tests; writes `test/REPORT.md`.
-- `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability.
+- `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
+  holds the rules every `StepCheck.terms()` result must keep); writes `test/REPORT.md`.
+- `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
+  also the teacher page and the pictures dev page (counts, labels, contrast, forced colors).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
@@ -85,7 +97,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
-- `src/engine.js` and `src/problems.js` stay plain ES5 (`var`, `function`).
+- `src/engine.js`, `src/problems.js` and `src/pictures*.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

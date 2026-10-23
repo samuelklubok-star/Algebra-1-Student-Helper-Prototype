@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const S = require('../src/engine.js');
 const D = require('../src/problems.js');
-const { steps, leaks, examples } = require('./cases.js');
+const { steps, terms: termCases, leaks, examples } = require('./cases.js');
+const TC = require('./terms-check.js');
 
 const rows = [];
 let locationPass = 0, statePass = 0, tagChecks = 0, tagPass = 0, allPass = 0;
@@ -95,6 +96,33 @@ const exRows = examples.map((v) => {
   return { v, pass: res.ok === v.ok, res };
 });
 
+// StepCheck.terms(): hand cases, generated expressions (fixed seeds), shapes that must be refused, and every
+// line of the practice problems and the real-work set (test/terms-check.js)
+const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const termRows = termCases.map((c) => {
+  const T = S.terms(c.input), m = TC.summary(T), why = TC.problems(T, c.input);
+  if (c.reason !== undefined) {
+    if (T.ok) why.push('read, expected refused: ' + c.reason);
+    else {
+      if (m.reason !== c.reason) why.push(`reason ${m.reason} (expected ${c.reason})`);
+      const at = c.at === undefined ? T.normalized : c.at;
+      if (m.at !== at) why.push(`points at "${m.at}" (expected "${at}")`);
+    }
+  } else if (!T.ok) why.push('refused: ' + T.reason);
+  else {
+    const sides = c.sides || [c.terms];
+    if (m.kind !== (c.kind || 'expr')) why.push(`kind ${m.kind} (expected ${c.kind || 'expr'})`);
+    if (!sameList(m.sides, sides)) why.push('terms ' + JSON.stringify(m.sides.length === 1 ? m.sides[0] : m.sides));
+    if (!sameList(m.groups, c.groups || [])) why.push('groups ' + JSON.stringify(m.groups));
+    if (c.likes && !sameList(m.likes[0], c.likes)) why.push('likes ' + JSON.stringify(m.likes[0]));
+    if (c.numbers && !sameList(m.numbers, c.numbers)) why.push('numbers ' + JSON.stringify(m.numbers));
+  }
+  return { c, T, pass: !why.length, why: why.join('; ') };
+});
+const termGen = TC.generated(2000, 20261022);
+const termRefuse = TC.refusals(300, 7);
+const termCorpus = TC.corpus();
+
 const n = steps.length;
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 100) + '%';
 const summary = [
@@ -105,12 +133,17 @@ const summary = [
   `  Cases fully passing: ${allPass}/${n} (${pct(allPass, n)})`,
   `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}`,
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
-  `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}; planted mistake listed by its skills: ${bankRows.filter((x) => x.fits).length}/${bankRows.length}`
+  `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}; planted mistake listed by its skills: ${bankRows.filter((x) => x.fits).length}/${bankRows.length}`,
+  `Written terms (StepCheck.terms): hand cases ${termRows.filter((x) => x.pass).length}/${termRows.length}; generated expressions ${termGen.ok}/${termGen.n}; shapes that must be refused ${termRefuse.ok}/${termRefuse.n}`,
+  `  Practice and real-work lines: ${termCorpus.n - termCorpus.fails.length}/${termCorpus.n} pass (${termCorpus.ok} read, ${termCorpus.refused} refused with a known reason, ${termCorpus.reasons.mismatch || 0} mismatches)`
 ].join('\n');
 console.log(summary);
 rows.filter((x) => !x.pass).forEach((x) => console.log('FAIL', x.c.id, x.c.note, '->', x.why));
 leakRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL leak', x.g.id, x.g.text, 'found=', x.found));
 exRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL example', x.v.id, JSON.stringify(x.res)));
+termRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL terms', x.c.id, JSON.stringify(x.c.input), '->', x.why));
+termGen.fails.concat(termRefuse.fails).slice(0, 20).forEach((f) => console.log('FAIL terms generated', f));
+termCorpus.fails.forEach((f) => console.log('FAIL terms corpus', f));
 bankRows.forEach((x) => console.log((x.pass ? 'bank ' : 'FAIL bank ') + x.p.id.padEnd(7) + ' sample wrong at line ' + x.wrongLine + ' -> ' + x.mistake + ' [' + x.tags.join(', ') + '] solution: ' + x.solState + (x.fits ? '' : ' (mistake not in the commonMistakes of skills ' + (x.p.skills || []).join(', ') + ' or the skills under them)')));
 
 // Markdown report
@@ -130,7 +163,12 @@ md += '\n## AI example verifier\n\n| ID | Case | Should accept | Accepted | Resu
 for (const x of exRows) md += `| ${x.v.id} | ${esc(x.v.note)} | ${x.v.ok ? 'yes' : 'no'} | ${x.res.ok ? 'yes' : 'no (' + x.res.reason + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
 md += '\n## Practice problems\n\n| ID | Problem | Skills | Sample work: first wrong line | Mistake detected | Correct solution accepted | Result |\n| --- | --- | --- | --- | --- | --- | --- |\n';
 for (const x of bankRows) md += `| ${x.p.id} | ${esc(x.p.story ? x.p.title + ' (story; equation ' + x.p.target + ')' : x.p.text)} | ${esc((x.p.skills || []).join(', '))} | line ${x.wrongLine} | ${x.mistake}${x.fits ? '' : ' (not a mistake of these skills)'} | ${x.solState === 'complete' ? 'yes' : 'no (' + x.solState + ')'} | ${x.pass ? 'pass' : 'FAIL'} |\n`;
+md += '\n## Written terms (StepCheck.terms)\n\nThe visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. ';
+md += `Also checked: ${termGen.n} generated expressions (${termGen.ok} pass), ${termRefuse.n} shapes that must be refused (${termRefuse.ok} pass), and ${termCorpus.n} lines from the practice problems and the real-work set (${termCorpus.ok} read, ${termCorpus.refused} refused: ${Object.keys(termCorpus.reasons).sort().map((k) => k + ' ' + termCorpus.reasons[k]).join(', ')}; ${termCorpus.fails.length} problems).\n\n`;
+md += '| ID | Group | Line | Read as | Result |\n| --- | --- | --- | --- | --- |\n';
+for (const x of termRows) md += `| ${x.c.id} | ${x.c.group} | ${esc(x.c.input)} | ${esc(TC.oneLine(x.T))} | ${x.pass ? 'pass' : 'FAIL: ' + esc(x.why)} |\n`;
 fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
 
-const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass);
+const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
+  termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0;
 process.exitCode = failed ? 1 : 0;

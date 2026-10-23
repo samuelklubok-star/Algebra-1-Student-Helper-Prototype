@@ -13,6 +13,9 @@
  *   expect.messageKey: the message shown for the whole work (keep going, ...).
  *   expect.lineMessageKey: the message on the first unreadable line.
  *   expect.answerText: the problem's answer as the teacher view shows it.
+ *
+ * terms: cases for StepCheck.terms() (the written terms the pictures are drawn from); their format is
+ * described above the list. test/terms-check.js holds the rules every result must keep.
  */
 module.exports = {
   steps: [
@@ -507,6 +510,187 @@ module.exports = {
     { id: 'W17', group: 'word', note: 'growth story with factor 1.02: "no solution" is not the answer', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000(1.02)^t = 7000', 'no solution'], expect: { firstWrong: 1, state: 'wrong' } },
     { id: 'W18', group: 'word', note: 'guard: the rate 0.02 instead of the factor 1.02 is still named', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000(0.02)^t = 7000'], expect: { firstWrong: 0, state: 'wrong', mistake: 'growth-factor-rate' } },
     { id: 'W19', group: 'word', note: 'guard: adding 1.02t instead of multiplying is still named', problem: '5000(1.02)^t = 7000', opts: { word: true }, lines: ['5000 + 1.02t = 7000'], expect: { firstWrong: 0, state: 'wrong', mistake: 'add-vs-multiply' } },
+  ],
+
+  // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
+  // terms: one string per term, 'text | coef | like | value | notes'. value is there only when it differs from
+  // coef (a term inside a group with a sign or a number); notes start with decimal or fraction when the number
+  // wasn't written as a whole number. sides: the same for each side of an equation or inequality.
+  // groups: 'text | sign | multiplier | term ids | flags' (no-paren, divided); a case without groups has none.
+  // likes: 'like | total' for each kind of term, in first-appearance order (totals are after opening groups).
+  // reason / at: a line that is refused, and the text it points at (the whole line when at is left out).
+  terms: [
+    // plain
+    { id: 'T01', group: 'plain', input: '3x + 2', terms: ['3x | 3 | x', '+ 2 | 2 | 1'], likes: ['x | 3', '1 | 2'] },
+    { id: 'T02', group: 'plain', input: 'x', terms: ['x | 1 | x | | coefficient-1'], likes: ['x | 1'] },
+    { id: 'T03', group: 'plain', input: '−x', terms: ['-x | -1 | x | | coefficient-minus-1'], likes: ['x | -1'] },
+    { id: 'T04', group: 'plain', input: '7', terms: ['7 | 7 | 1'], likes: ['1 | 7'] },
+    { id: 'T05', group: 'plain', input: '−4', terms: ['-4 | -4 | 1'], likes: ['1 | -4'] },
+    { id: 'T06', group: 'plain', input: '5 − 8', terms: ['5 | 5 | 1', '- 8 | -8 | 1'], likes: ['1 | -3'] },
+    // written
+    { id: 'T07', group: 'written', input: '1x + 2', terms: ['1x | 1 | x', '+ 2 | 2 | 1'], likes: ['x | 1', '1 | 2'] },
+    { id: 'T08', group: 'written', input: 'x + x + x', terms: ['x | 1 | x | | coefficient-1', '+ x | 1 | x | | coefficient-1', '+ x | 1 | x | | coefficient-1'], likes: ['x | 3'] },
+    { id: 'T09', group: 'written', input: '−x + 4 − 2x', terms: ['-x | -1 | x | | coefficient-minus-1', '+ 4 | 4 | 1', '- 2x | -2 | x'], likes: ['x | -3', '1 | 4'] },
+    { id: 'T10', group: 'written', input: '2.0x', terms: ['2.0x | 2 | x | | decimal'], likes: ['x | 2'] },
+    { id: 'T11', group: 'written', input: 'X + 3X', terms: ['x | 1 | x | | coefficient-1', '+ 3x | 3 | x'], likes: ['x | 4'] },
+    { id: 'T12', group: 'written', input: '3 x+2  x', terms: ['3 x | 3 | x', '+2 x | 2 | x'], likes: ['x | 5'] },
+    { id: 'T13', group: 'written', input: '-x-x-x', terms: ['-x | -1 | x | | coefficient-minus-1', '-x | -1 | x | | coefficient-minus-1', '-x | -1 | x | | coefficient-minus-1'], likes: ['x | -3'] },
+    { id: 'T14', group: 'written', input: 'x+x+x+1+1', terms: ['x | 1 | x | | coefficient-1', '+x | 1 | x | | coefficient-1', '+x | 1 | x | | coefficient-1', '+1 | 1 | 1', '+1 | 1 | 1'], likes: ['x | 3', '1 | 2'] },
+    // x-squared
+    { id: 'T15', group: 'x-squared', input: 'x²', terms: ['x^2 | 1 | x^2 | | coefficient-1'], likes: ['x^2 | 1'] },
+    { id: 'T16', group: 'x-squared', input: '−x²', terms: ['-x^2 | -1 | x^2 | | coefficient-minus-1'], likes: ['x^2 | -1'] },
+    { id: 'T17', group: 'x-squared', input: 'x^2 + 3x − x^2', terms: ['x^2 | 1 | x^2 | | coefficient-1', '+ 3x | 3 | x', '- x^2 | -1 | x^2 | | coefficient-minus-1'], likes: ['x^2 | 0', 'x | 3'] },
+    { id: 'T18', group: 'x-squared', input: 'x² + 3x − x²', terms: ['x^2 | 1 | x^2 | | coefficient-1', '+ 3x | 3 | x', '- x^2 | -1 | x^2 | | coefficient-minus-1'], likes: ['x^2 | 0', 'x | 3'] },
+    { id: 'T19', group: 'x-squared', input: '−2x² + x − 1', terms: ['-2x^2 | -2 | x^2', '+ x | 1 | x | | coefficient-1', '- 1 | -1 | 1'], likes: ['x^2 | -2', 'x | 1', '1 | -1'] },
+    { id: 'T20', group: 'x-squared', input: '3x² + 2x + x²', terms: ['3x^2 | 3 | x^2', '+ 2x | 2 | x', '+ x^2 | 1 | x^2 | | coefficient-1'], likes: ['x^2 | 4', 'x | 2'] },
+    { id: 'T21', group: 'x-squared', input: '−x^2 + x', terms: ['-x^2 | -1 | x^2 | | coefficient-minus-1', '+ x | 1 | x | | coefficient-1'], likes: ['x^2 | -1', 'x | 1'] },
+    // repeated
+    { id: 'T22', group: 'repeated', input: '3x + 2x − 5', terms: ['3x | 3 | x', '+ 2x | 2 | x', '- 5 | -5 | 1'], likes: ['x | 5', '1 | -5'] },
+    { id: 'T23', group: 'repeated', input: '2x − 5x', terms: ['2x | 2 | x', '- 5x | -5 | x'], likes: ['x | -3'] },
+    { id: 'T24', group: 'repeated', input: '3x + 4 + 2x', terms: ['3x | 3 | x', '+ 4 | 4 | 1', '+ 2x | 2 | x'], likes: ['x | 5', '1 | 4'] },
+    { id: 'T25', group: 'repeated', input: '−4x + 7 − 2x − 3', terms: ['-4x | -4 | x', '+ 7 | 7 | 1', '- 2x | -2 | x', '- 3 | -3 | 1'], likes: ['x | -6', '1 | 4'] },
+    // zeros
+    { id: 'T26', group: 'zeros', input: 'x − x', terms: ['x | 1 | x | | coefficient-1', '- x | -1 | x | | coefficient-minus-1'], likes: ['x | 0'] },
+    { id: 'T27', group: 'zeros', input: 'x + (−x)', terms: ['x | 1 | x | | coefficient-1', '+ (-x) | -1 | x | | coefficient-minus-1, parentheses'], likes: ['x | 0'] },
+    { id: 'T28', group: 'zeros', input: '3 − 3 + x', terms: ['3 | 3 | 1', '- 3 | -3 | 1', '+ x | 1 | x | | coefficient-1'], likes: ['1 | 0', 'x | 1'] },
+    { id: 'T29', group: 'zeros', input: '0x + 3', terms: ['0*x | 0 | x', '+ 3 | 3 | 1'], likes: ['x | 0', '1 | 3'] },
+    { id: 'T30', group: 'zeros', input: '0', terms: ['0 | 0 | 1'], likes: ['1 | 0'] },
+    // signs
+    { id: 'T31', group: 'signs', input: 'x − −3', terms: ['x | 1 | x | | coefficient-1', '-3 | -3 | 1 | 3'], groups: ['- -3 | -1 | 1 | t0.1 | no-paren'], likes: ['x | 1', '1 | 3'] },
+    { id: 'T32', group: 'signs', input: 'x − (−3)', terms: ['x | 1 | x | | coefficient-1', '-3 | -3 | 1 | 3'], groups: ['- (-3) | -1 | 1 | t0.1'], likes: ['x | 1', '1 | 3'] },
+    { id: 'T33', group: 'signs', input: 'x + −3', terms: ['x | 1 | x | | coefficient-1', '+ -3 | -3 | 1 | | double-sign'], likes: ['x | 1', '1 | -3'] },
+    { id: 'T34', group: 'signs', input: '−(−3x)', terms: ['-3x | -3 | x | 3'], groups: ['-(-3x) | -1 | 1 | t0.0'], likes: ['x | 3'] },
+    { id: 'T35', group: 'signs', input: '3 − −2', terms: ['3 | 3 | 1', '-2 | -2 | 1 | 2'], groups: ['- -2 | -1 | 1 | t0.1 | no-paren'], likes: ['1 | 5'] },
+    { id: 'T36', group: 'signs', input: 'x − −x', terms: ['x | 1 | x | | coefficient-1', '-x | -1 | x | 1 | coefficient-minus-1'], groups: ['- -x | -1 | 1 | t0.1 | no-paren'], likes: ['x | 2'] },
+    { id: 'T37', group: 'signs', input: 'x − (−x)', terms: ['x | 1 | x | | coefficient-1', '-x | -1 | x | 1 | coefficient-minus-1'], groups: ['- (-x) | -1 | 1 | t0.1'], likes: ['x | 2'] },
+    { id: 'T38', group: 'signs', input: '4 + −2x', terms: ['4 | 4 | 1', '+ -2x | -2 | x | | double-sign'], likes: ['1 | 4', 'x | -2'] },
+    { id: 'T39', group: 'signs', input: '−(−x) + 1', terms: ['-x | -1 | x | 1 | coefficient-minus-1', '+ 1 | 1 | 1'], groups: ['-(-x) | -1 | 1 | t0.0'], likes: ['x | 1', '1 | 1'] },
+    { id: 'T40', group: 'signs', input: 'x − −2x', terms: ['x | 1 | x | | coefficient-1', '-2x | -2 | x | 2'], groups: ['- -2x | -1 | 1 | t0.1 | no-paren'], likes: ['x | 3'] },
+    { id: 'T41', group: 'signs', input: 'x − (3)', terms: ['x | 1 | x | | coefficient-1', '3 | 3 | 1 | -3'], groups: ['- (3) | -1 | 1 | t0.1'], likes: ['x | 1', '1 | -3'] },
+    { id: 'T42', group: 'signs', input: 'x + (3)', terms: ['x | 1 | x | | coefficient-1', '+ (3) | 3 | 1 | | parentheses'], likes: ['x | 1', '1 | 3'] },
+    { id: 'T43', group: 'signs', input: 'x − ½', terms: ['x | 1 | x | | coefficient-1', '- (1/2) | -1/2 | 1 | | fraction, parentheses'], likes: ['x | 1', '1 | -1/2'] },
+    { id: 'T44', group: 'signs', input: '−4 − (−3x) > 2', kind: 'inequality', sides: [['-4 | -4 | 1', '-3x | -3 | x | 3'], ['2 | 2 | 1']], groups: ['- (-3x) | -1 | 1 | t0.1'] },
+    // groups
+    { id: 'T45', group: 'groups', input: '(7x + 6) − (x + 2)', terms: ['7x | 7 | x', '+ 6 | 6 | 1', 'x | 1 | x | -1 | coefficient-1', '+ 2 | 2 | 1 | -2'], groups: ['(7x + 6) | 1 | 1 | t0.0 t0.1', '- (x + 2) | -1 | 1 | t0.2 t0.3'], likes: ['x | 6', '1 | 4'] },
+    { id: 'T46', group: 'groups', input: '3x − (2x − 5)', terms: ['3x | 3 | x', '2x | 2 | x | -2', '- 5 | -5 | 1 | 5'], groups: ['- (2x - 5) | -1 | 1 | t0.1 t0.2'], likes: ['x | 1', '1 | 5'] },
+    { id: 'T47', group: 'groups', input: '−(x − 3) + 2x', terms: ['x | 1 | x | -1 | coefficient-1', '- 3 | -3 | 1 | 3', '+ 2x | 2 | x'], groups: ['-(x - 3) | -1 | 1 | t0.0 t0.1'], likes: ['x | 1', '1 | 3'] },
+    { id: 'T48', group: 'groups', input: '2(x + 3)', terms: ['x | 1 | x | 2 | coefficient-1', '+ 3 | 3 | 1 | 6'], groups: ['2(x + 3) | 1 | 2 | t0.0 t0.1'], likes: ['x | 2', '1 | 6'] },
+    { id: 'T49', group: 'groups', input: '5x − 3(x − 2)', terms: ['5x | 5 | x', 'x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6'], groups: ['- 3(x - 2) | -1 | 3 | t0.1 t0.2'], likes: ['x | 2', '1 | 6'] },
+    { id: 'T50', group: 'groups', input: '(−3)(x − 2)', terms: ['x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6'], groups: ['(-3)(x - 2) | 1 | -3 | t0.0 t0.1'], likes: ['x | -3', '1 | 6'] },
+    { id: 'T51', group: 'groups', input: '3(x − 4) + 2x', terms: ['x | 1 | x | 3 | coefficient-1', '- 4 | -4 | 1 | -12', '+ 2x | 2 | x'], groups: ['3(x - 4) | 1 | 3 | t0.0 t0.1'], likes: ['x | 5', '1 | -12'] },
+    { id: 'T52', group: 'groups', input: '5x² − 3x + 2 − (2x² + x − 7)', terms: ['5x^2 | 5 | x^2', '- 3x | -3 | x', '+ 2 | 2 | 1', '2x^2 | 2 | x^2 | -2', '+ x | 1 | x | -1 | coefficient-1', '- 7 | -7 | 1 | 7'], groups: ['- (2x^2 + x - 7) | -1 | 1 | t0.3 t0.4 t0.5'], likes: ['x^2 | 3', 'x | -4', '1 | 9'] },
+    { id: 'T53', group: 'groups', input: '2(x + 1) − 3x', terms: ['x | 1 | x | 2 | coefficient-1', '+ 1 | 1 | 1 | 2', '- 3x | -3 | x'], groups: ['2(x + 1) | 1 | 2 | t0.0 t0.1'], likes: ['x | -1', '1 | 2'] },
+    { id: 'T54', group: 'groups', input: '−3(x − 2) + 4x', terms: ['x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6', '+ 4x | 4 | x'], groups: ['-3(x - 2) | -1 | 3 | t0.0 t0.1'], likes: ['x | 1', '1 | 6'] },
+    { id: 'T55', group: 'groups', input: '5 − 3(x − 2)', terms: ['5 | 5 | 1', 'x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6'], groups: ['- 3(x - 2) | -1 | 3 | t0.1 t0.2'], likes: ['1 | 11', 'x | -3'] },
+    { id: 'T56', group: 'groups', input: '+(x − 3) + 1', terms: ['x | 1 | x | | coefficient-1', '- 3 | -3 | 1', '+ 1 | 1 | 1'], groups: ['+(x - 3) | 1 | 1 | t0.0 t0.1'], likes: ['x | 1', '1 | -2'] },
+    { id: 'T57', group: 'groups', input: '−(2)(x + 1)', terms: ['x | 1 | x | -2 | coefficient-1', '+ 1 | 1 | 1 | -2'], groups: ['-(2)(x + 1) | -1 | 2 | t0.0 t0.1'], likes: ['x | -2', '1 | -2'] },
+    { id: 'T58', group: 'groups', input: 'x − 2(−x + 1)', terms: ['x | 1 | x | | coefficient-1', '-x | -1 | x | 2 | coefficient-minus-1', '+ 1 | 1 | 1 | -2'], groups: ['- 2(-x + 1) | -1 | 2 | t0.1 t0.2'], likes: ['x | 3', '1 | -2'] },
+    { id: 'T59', group: 'groups', input: '(4x^2 − 3x + 1) − (x^2 + 5x − 4)', terms: ['4x^2 | 4 | x^2', '- 3x | -3 | x', '+ 1 | 1 | 1', 'x^2 | 1 | x^2 | -1 | coefficient-1', '+ 5x | 5 | x | -5', '- 4 | -4 | 1 | 4'], groups: ['(4x^2 - 3x + 1) | 1 | 1 | t0.0 t0.1 t0.2', '- (x^2 + 5x - 4) | -1 | 1 | t0.3 t0.4 t0.5'], likes: ['x^2 | 3', 'x | -8', '1 | 5'] },
+    { id: 'T60', group: 'groups', input: '[2x + 1] − {x − 1}', terms: ['2x | 2 | x', '+ 1 | 1 | 1', 'x | 1 | x | -1 | coefficient-1', '- 1 | -1 | 1 | 1'], groups: ['(2x + 1) | 1 | 1 | t0.0 t0.1', '- (x - 1) | -1 | 1 | t0.2 t0.3'], likes: ['x | 1', '1 | 2'] },
+    { id: 'T61', group: 'groups', input: '3x−(2x+1)', terms: ['3x | 3 | x', '2x | 2 | x | -2', '+1 | 1 | 1 | -1'], groups: ['-(2x+1) | -1 | 1 | t0.1 t0.2'], likes: ['x | 1', '1 | -1'] },
+    { id: 'T62', group: 'groups', input: 'x − −3(x + 1)', terms: ['x | 1 | x | | coefficient-1', 'x | 1 | x | 3 | coefficient-1', '+ 1 | 1 | 1 | 3'], groups: ['- -3(x + 1) | -1 | -3 | t0.1 t0.2'], likes: ['x | 4', '1 | 3'] },
+    { id: 'T63', group: 'groups', input: '3·−(x + 1)', terms: ['x | 1 | x | -3 | coefficient-1', '+ 1 | 1 | 1 | -3'], groups: ['3*-(x + 1) | -1 | 3 | t0.0 t0.1'], likes: ['x | -3', '1 | -3'] },
+    { id: 'T64', group: 'groups', input: '−(x + 1)/2', terms: ['x | 1 | x | -1/2 | coefficient-1', '+ 1 | 1 | 1 | -1/2'], groups: ['-(x + 1)/2 | -1 | 1/2 | t0.0 t0.1 | divided'], likes: ['x | -1/2', '1 | -1/2'] },
+    { id: 'T65', group: 'groups', input: '2(x + 1)/3', terms: ['x | 1 | x | 2/3 | coefficient-1', '+ 1 | 1 | 1 | 2/3'], groups: ['2(x + 1)/3 | 1 | 2/3 | t0.0 t0.1 | divided'], likes: ['x | 2/3', '1 | 2/3'] },
+    { id: 'T66', group: 'groups', input: '(x + 1)2', terms: ['x | 1 | x | 2 | coefficient-1', '+ 1 | 1 | 1 | 2'], groups: ['(x + 1)2 | 1 | 2 | t0.0 t0.1'], likes: ['x | 2', '1 | 2'] },
+    { id: 'T67', group: 'groups', input: '((x + 1)) − x', terms: ['x | 1 | x | | coefficient-1', '+ 1 | 1 | 1', '- x | -1 | x | | coefficient-minus-1'], groups: ['((x + 1)) | 1 | 1 | t0.0 t0.1'], likes: ['x | 0', '1 | 1'] },
+    { id: 'T68', group: 'groups', input: '2(7)', terms: ['7 | 7 | 1 | 14'], groups: ['2(7) | 1 | 2 | t0.0'], likes: ['1 | 14'] },
+    { id: 'T69', group: 'groups', input: '2(3x) − x', terms: ['3x | 3 | x | 6', '- x | -1 | x | | coefficient-minus-1'], groups: ['2(3x) | 1 | 2 | t0.0'], likes: ['x | 5'] },
+    { id: 'T70', group: 'groups', input: '3(x − ½)', terms: ['x | 1 | x | 3 | coefficient-1', '- (1/2) | -1/2 | 1 | -3/2 | fraction, parentheses'], groups: ['3(x - (1/2)) | 1 | 3 | t0.0 t0.1'], likes: ['x | 3', '1 | -3/2'] },
+    { id: 'T71', group: 'groups', input: '0.5(6x + 8)', terms: ['6x | 6 | x | 3', '+ 8 | 8 | 1 | 4'], groups: ['0.5(6x + 8) | 1 | 1/2 | t0.0 t0.1'], likes: ['x | 3', '1 | 4'] },
+    // letter
+    { id: 'T72', group: 'letter', input: '3n + 2 − n', terms: ['3n | 3 | n', '+ 2 | 2 | 1', '- n | -1 | n | | coefficient-minus-1'], likes: ['n | 2', '1 | 2'] },
+    { id: 'T73', group: 'letter', input: '3y − y', terms: ['3y | 3 | y', '- y | -1 | y | | coefficient-minus-1'], likes: ['y | 2'] },
+    // products
+    { id: 'T74', group: 'products', input: 'x·x + x', terms: ['x*x | 1 | x^2 | | coefficient-1, letter-times-letter', '+ x | 1 | x | | coefficient-1'], likes: ['x^2 | 1', 'x | 1'] },
+    { id: 'T75', group: 'products', input: '2x·3', terms: ['2x*3 | 6 | x | | number-times-number'], likes: ['x | 6'] },
+    { id: 'T76', group: 'products', input: 'x·x + 2x', terms: ['x*x | 1 | x^2 | | coefficient-1, letter-times-letter', '+ 2x | 2 | x'], likes: ['x^2 | 1', 'x | 2'] },
+    { id: 'T77', group: 'products', input: '2·3x', terms: ['2*3x | 6 | x | | number-times-number'], likes: ['x | 6'] },
+    { id: 'T78', group: 'products', input: '(x)(x) − 1', terms: ['(x)(x) | 1 | x^2 | | coefficient-1, parentheses, letter-times-letter', '- 1 | -1 | 1'], likes: ['x^2 | 1', '1 | -1'] },
+    { id: 'T79', group: 'products', input: '3x(2) + x', terms: ['3x*(2) | 6 | x | | parentheses, number-times-number', '+ x | 1 | x | | coefficient-1'], likes: ['x | 7'] },
+    { id: 'T80', group: 'products', input: '(2x)^2', terms: ['(2x)^2 | 4 | x^2 | | parentheses, power-of-product'], likes: ['x^2 | 4'] },
+    { id: 'T81', group: 'products', input: '(−x)^2 + 1', terms: ['(-x)^2 | 1 | x^2 | | parentheses, power-of-product', '+ 1 | 1 | 1'], likes: ['x^2 | 1', '1 | 1'] },
+    { id: 'T82', group: 'products', input: 'x^0 + 1', terms: ['x^0 | 1 | 1 | | power-zero', '+ 1 | 1 | 1'], likes: ['1 | 2'] },
+    { id: 'T83', group: 'products', input: 'x^1', terms: ['x^1 | 1 | x | | coefficient-1, power-one'], likes: ['x | 1'] },
+    // no-tiles
+    { id: 'T84', group: 'no-tiles', input: '13x + 1', terms: ['13x | 13 | x', '+ 1 | 1 | 1'], likes: ['x | 13', '1 | 1'] },
+    { id: 'T85', group: 'no-tiles', input: '25x + 1', terms: ['25x | 25 | x', '+ 1 | 1 | 1'], likes: ['x | 25', '1 | 1'] },
+    { id: 'T86', group: 'no-tiles', input: '6(2x + 3)', terms: ['2x | 2 | x | 12', '+ 3 | 3 | 1 | 18'], groups: ['6(2x + 3) | 1 | 6 | t0.0 t0.1'], likes: ['x | 12', '1 | 18'] },
+    { id: 'T87', group: 'no-tiles', input: '9x² − 25', terms: ['9x^2 | 9 | x^2', '- 25 | -25 | 1'], likes: ['x^2 | 9', '1 | -25'] },
+    { id: 'T88', group: 'no-tiles', input: '0.5x + 1.5x', terms: ['0.5x | 1/2 | x | | decimal', '+ 1.5x | 3/2 | x | | decimal'], likes: ['x | 2'] },
+    { id: 'T89', group: 'no-tiles', input: '0.1x + 0.2x', terms: ['0.1x | 1/10 | x | | decimal', '+ 0.2x | 1/5 | x | | decimal'], likes: ['x | 3/10'] },
+    { id: 'T90', group: 'no-tiles', input: '0.3x + 0.30x', terms: ['0.3x | 3/10 | x | | decimal', '+ 0.30x | 3/10 | x | | decimal'], likes: ['x | 3/5'] },
+    { id: 'T91', group: 'no-tiles', input: '2.5x − x', terms: ['2.5x | 5/2 | x | | decimal', '- x | -1 | x | | coefficient-minus-1'], likes: ['x | 3/2'] },
+    { id: 'T92', group: 'no-tiles', input: 'x/2 + 3', terms: ['x/2 | 1/2 | x | | fraction', '+ 3 | 3 | 1'], likes: ['x | 1/2', '1 | 3'] },
+    { id: 'T93', group: 'no-tiles', input: 'x/2 + x', terms: ['x/2 | 1/2 | x | | fraction', '+ x | 1 | x | | coefficient-1'], likes: ['x | 3/2'] },
+    { id: 'T94', group: 'no-tiles', input: '1/2x + 3', terms: ['1/2x | 1/2 | x | | fraction', '+ 3 | 3 | 1'], likes: ['x | 1/2', '1 | 3'] },
+    { id: 'T95', group: 'no-tiles', input: '½x + 1', terms: ['(1/2)x | 1/2 | x | | fraction, parentheses', '+ 1 | 1 | 1'], likes: ['x | 1/2', '1 | 1'] },
+    { id: 'T96', group: 'no-tiles', input: '−½ + x', terms: ['-(1/2) | -1/2 | 1 | | fraction, parentheses', '+ x | 1 | x | | coefficient-1'], likes: ['1 | -1/2', 'x | 1'] },
+    { id: 'T97', group: 'no-tiles', input: '2x/3 − x', terms: ['2x/3 | 2/3 | x | | fraction', '- x | -1 | x | | coefficient-minus-1'], likes: ['x | -1/3'] },
+    { id: 'T98', group: 'no-tiles', input: '(4x + 6)/2', terms: ['4x | 4 | x | 2', '+ 6 | 6 | 1 | 3'], groups: ['(4x + 6)/2 | 1 | 1/2 | t0.0 t0.1 | divided'], likes: ['x | 2', '1 | 3'] },
+    { id: 'T99', group: 'no-tiles', input: '(x + 1)/2 + x', terms: ['x | 1 | x | 1/2 | coefficient-1', '+ 1 | 1 | 1 | 1/2', '+ x | 1 | x | | coefficient-1'], groups: ['(x + 1)/2 | 1 | 1/2 | t0.0 t0.1 | divided'], likes: ['x | 3/2', '1 | 1/2'] },
+    { id: 'T100', group: 'no-tiles', input: 'x³ + 2x', terms: ['x^3 | 1 | x^3 | | coefficient-1', '+ 2x | 2 | x'], likes: ['x^3 | 1', 'x | 2'] },
+    { id: 'T101', group: 'no-tiles', input: 'x^3 + x', terms: ['x^3 | 1 | x^3 | | coefficient-1', '+ x | 1 | x | | coefficient-1'], likes: ['x^3 | 1', 'x | 1'] },
+    { id: 'T102', group: 'no-tiles', input: '2x + 3y + x', terms: ['2x | 2 | x', '+ 3y | 3 | y', '+ x | 1 | x | | coefficient-1'], likes: ['x | 3', 'y | 3'] },
+    { id: 'T103', group: 'no-tiles', input: '3x + 2y − x', terms: ['3x | 3 | x', '+ 2y | 2 | y', '- x | -1 | x | | coefficient-minus-1'], likes: ['x | 2', 'y | 2'] },
+    // refused
+    { id: 'T104', group: 'refused', input: '(x + 1)(x + 2)', reason: 'product-of-groups' },
+    { id: 'T105', group: 'refused', input: 'x(x + 3)', reason: 'letter-times-group' },
+    { id: 'T106', group: 'refused', input: 'x(x + 1)', reason: 'letter-times-group' },
+    { id: 'T107', group: 'refused', input: '(x + 3)²', reason: 'power-of-group' },
+    { id: 'T108', group: 'refused', input: '1 - (x - 1)^2', reason: 'power-of-group', at: '(x - 1)^2' },
+    { id: 'T109', group: 'refused', input: '2(3(x + 1) − x)', reason: 'nested-groups', at: '3(x + 1)' },
+    { id: 'T110', group: 'refused', input: '3(x − 4)(x + 2)', reason: 'product-of-groups' },
+    { id: 'T111', group: 'refused', input: 'x − −(3)', reason: 'nested-groups', at: '-(3)' },
+    { id: 'T112', group: 'refused', input: 'x − 3·−(x + 1)', reason: 'nested-groups', at: '3*-(x + 1)' },
+    { id: 'T113', group: 'refused', input: '−−x', reason: 'nested-groups' },
+    { id: 'T114', group: 'refused', input: '2(3 − −x)', reason: 'nested-groups', at: '-x' },
+    { id: 'T115', group: 'refused', input: '√x + 1', reason: 'function', at: 'sqrt(x)' },
+    { id: 'T116', group: 'refused', input: 'x/2x', reason: 'letter-in-denominator' },
+    { id: 'T117', group: 'refused', input: '(x + 1)/(x + 2)', reason: 'letter-in-denominator' },
+    { id: 'T118', group: 'refused', input: 'x/0', reason: 'divide-by-zero' },
+    { id: 'T119', group: 'refused', input: 'x^-1 + 2', reason: 'exponent', at: 'x^-1' },
+    { id: 'T120', group: 'refused', input: 'x^100', reason: 'exponent' },
+    { id: 'T121', group: 'refused', input: 'x·y + 1', reason: 'two-letters-in-term', at: 'x*y' },
+    { id: 'T122', group: 'refused', input: 'pi x', reason: 'number', at: 'pi' },
+    { id: 'T123', group: 'refused', input: '2e3x', reason: 'number', at: '2e3' },
+    { id: 'T124', group: 'refused', input: 'x2 + 3x', reason: 'unreadable:symbol' },
+    { id: 'T125', group: 'refused', input: 'x = 5 or x = −2', reason: 'several-parts' },
+    { id: 'T126', group: 'refused', input: '2x − 4 < 6 or x > 9', reason: 'several-parts' },
+    { id: 'T127', group: 'refused', input: 'x + y = 3, x − y = 1', reason: 'several-parts' },
+    { id: 'T128', group: 'refused', input: 'no solution', reason: 'words' },
+    { id: 'T129', group: 'refused', input: 'x ≠ 2', reason: 'not-equal' },
+    { id: 'T130', group: 'refused', input: '', reason: 'empty' },
+    // equation
+    { id: 'T131', group: 'equation', input: '3x + 2 = 5x − 4', kind: 'equation', sides: [['3x | 3 | x', '+ 2 | 2 | 1'], ['5x | 5 | x', '- 4 | -4 | 1']] },
+    { id: 'T132', group: 'equation', input: '2(x + 3) ≤ x − 1', kind: 'inequality', sides: [['x | 1 | x | 2 | coefficient-1', '+ 3 | 3 | 1 | 6'], ['x | 1 | x | | coefficient-1', '- 1 | -1 | 1']], groups: ['2(x + 3) | 1 | 2 | t0.0 t0.1'] },
+    { id: 'T133', group: 'equation', input: '2(x − 4) − 3(x + 1) = 7', kind: 'equation', sides: [['x | 1 | x | 2 | coefficient-1', '- 4 | -4 | 1 | -8', 'x | 1 | x | -3 | coefficient-1', '+ 1 | 1 | 1 | -3'], ['7 | 7 | 1']], groups: ['2(x - 4) | 1 | 2 | t0.0 t0.1', '- 3(x + 1) | -1 | 3 | t0.2 t0.3'] },
+    { id: 'T134', group: 'equation', input: '6 − (x + 2) = 3(x − 1) + 5', kind: 'equation', sides: [['6 | 6 | 1', 'x | 1 | x | -1 | coefficient-1', '+ 2 | 2 | 1 | -2'], ['x | 1 | x | 3 | coefficient-1', '- 1 | -1 | 1 | -3', '+ 5 | 5 | 1']], groups: ['- (x + 2) | -1 | 1 | t0.1 t0.2', '3(x - 1) | 1 | 3 | t1.0 t1.1'] },
+    { id: 'T135', group: 'equation', input: '1 < 2x + 1 < 5', kind: 'inequality', sides: [['1 | 1 | 1'], ['2x | 2 | x', '+ 1 | 1 | 1'], ['5 | 5 | 1']] },
+    // big numbers: a total too big to keep exact is refused at its own side, never returned rounded; totals are
+    // added over the least common denominator, so big fractions with the same denominator stay exact
+    { id: 'T136', group: 'big numbers', input: '999999999999999·9 + 999999999999999·9', reason: 'number' },
+    { id: 'T137', group: 'big numbers', input: '999999999999999x/7 + 999999999999998x/7', terms: ['999999999999999x/7 | 999999999999999/7 | x | | fraction', '+ 999999999999998x/7 | 999999999999998/7 | x | | fraction'], likes: ['x | 1999999999999997/7'] },
+    { id: 'T138', group: 'big numbers', input: '3x/7 + 999999999999999x/7 + 999999999999998x/7 − 999999999999998x/7',
+      terms: ['3x/7 | 3/7 | x | | fraction', '+ 999999999999999x/7 | 999999999999999/7 | x | | fraction', '+ 999999999999998x/7 | 999999999999998/7 | x | | fraction', '- 999999999999998x/7 | -999999999999998/7 | x | | fraction'], likes: ['x | 1000000000000002/7'] },
+    { id: 'T139', group: 'big numbers', input: '999999999999999 + 999999999999999·9x/7 − 899999999999999·10x/7',
+      terms: ['999999999999999 | 999999999999999 | 1', '+ 999999999999999*9x/7 | 8999999999999991/7 | x | | fraction, number-times-number', '- 899999999999999*10x/7 | -8999999999999990/7 | x | | fraction, number-times-number'], likes: ['1 | 999999999999999', 'x | 1/7'] },
+    { id: 'T140', group: 'big numbers', input: '999999999999999·9 + 999999999999999·9 = 1', reason: 'number', at: '999999999999999*9 + 999999999999999*9' },
+    { id: 'T141', group: 'big numbers', input: '1 = 999999999999999·9 + 999999999999999·9', reason: 'number', at: '999999999999999*9 + 999999999999999*9' },
+    // the numbers written next to a group's parentheses, as written and in written order (the pictures say a
+    // group the way it is written: 4(x + 1)/2 is 4 copies divided by 2, not 2 copies). numbers: for each group,
+    // 'text | value | flags' (divide: it divides; decimal or fraction: how it was written). A minus in front of
+    // the first number is the group's sign, not part of the number.
+    { id: 'T142', group: 'group numbers', input: '4(x + 1)/2', terms: ['x | 1 | x | 2 | coefficient-1', '+ 1 | 1 | 1 | 2'], groups: ['4(x + 1)/2 | 1 | 2 | t0.0 t0.1 | divided'], numbers: [['4 | 4', '2 | 2 | divide']], likes: ['x | 2', '1 | 2'] },
+    { id: 'T143', group: 'group numbers', input: '−4(x + 1)/2', terms: ['x | 1 | x | -2 | coefficient-1', '+ 1 | 1 | 1 | -2'], groups: ['-4(x + 1)/2 | -1 | 2 | t0.0 t0.1 | divided'], numbers: [['4 | 4', '2 | 2 | divide']], likes: ['x | -2', '1 | -2'] },
+    { id: 'T144', group: 'group numbers', input: '(x + 1)/2·2', terms: ['x | 1 | x | | coefficient-1', '+ 1 | 1 | 1'], groups: ['(x + 1)/2*2 | 1 | 1 | t0.0 t0.1 | divided'], numbers: [['2 | 2 | divide', '2 | 2']], likes: ['x | 1', '1 | 1'] },
+    { id: 'T145', group: 'group numbers', input: '0.5(2x + 4)', terms: ['2x | 2 | x | 1', '+ 4 | 4 | 1 | 2'], groups: ['0.5(2x + 4) | 1 | 1/2 | t0.0 t0.1'], numbers: [['0.5 | 1/2 | decimal']], likes: ['x | 1', '1 | 2'] },
+    { id: 'T146', group: 'group numbers', input: '(1/2)(x + 1)', terms: ['x | 1 | x | 1/2 | coefficient-1', '+ 1 | 1 | 1 | 1/2'], groups: ['(1/2)(x + 1) | 1 | 1/2 | t0.0 t0.1'], numbers: [['(1/2) | 1/2 | fraction']], likes: ['x | 1/2', '1 | 1/2'] },
+    { id: 'T147', group: 'group numbers', input: '(−3)(x − 2)', terms: ['x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6'], groups: ['(-3)(x - 2) | 1 | -3 | t0.0 t0.1'], numbers: [['(-3) | -3']], likes: ['x | -3', '1 | 6'] },
+    { id: 'T148', group: 'group numbers', input: '−(x + 1) + (x + 2)', terms: ['x | 1 | x | -1 | coefficient-1', '+ 1 | 1 | 1 | -1', 'x | 1 | x | | coefficient-1', '+ 2 | 2 | 1'], groups: ['-(x + 1) | -1 | 1 | t0.0 t0.1', '+ (x + 2) | 1 | 1 | t0.2 t0.3'], numbers: [[], []], likes: ['x | 0', '1 | 1'] },
+    { id: 'T149', group: 'group numbers', input: '5 − 3(x − 2) = 2(x + 1)·3', kind: 'equation', sides: [['5 | 5 | 1', 'x | 1 | x | -3 | coefficient-1', '- 2 | -2 | 1 | 6'], ['x | 1 | x | 6 | coefficient-1', '+ 1 | 1 | 1 | 6']],
+      groups: ['- 3(x - 2) | -1 | 3 | t0.1 t0.2', '2(x + 1)*3 | 1 | 6 | t1.0 t1.1'], numbers: [['3 | 3'], ['2 | 2', '3 | 3']] },
+    { id: 'T150', group: 'group numbers', input: 'x − −3', terms: ['x | 1 | x | | coefficient-1', '-3 | -3 | 1 | 3'], groups: ['- -3 | -1 | 1 | t0.1 | no-paren'], numbers: [[]], likes: ['x | 1', '1 | 3'] }
   ],
 
   leaks: [
