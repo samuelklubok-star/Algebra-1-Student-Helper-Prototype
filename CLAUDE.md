@@ -34,6 +34,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/engine.js` – math engine. UMD (Node `require` / `window.StepCheck`),
   depends only on math.js, no DOM code. `StepCheck.terms(line)` lists a line's terms as
   written (exact numbers, never combined) for the pictures; `check()` never uses it.
+  `StepCheck.rewrite(T, op)` writes the next line after one picture action (a zero pair,
+  putting a kind together, grouping), keeps the student's written form, checks itself and
+  refuses with a reason as data; `check()` never uses it either.
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`).
@@ -53,8 +56,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   plain ES5. Scene functions and `targets()` (tap boxes) return plain data (tested in Node by
   `test/pictures.js`); only `draw()` and `mark()` touch the DOM (SVG via `createElementNS` +
   `textContent`; explore mode's `draw(..., {interactive: true})` adds an HTML frame the same way). `src/pictures-config.js`
-  is the one config file for their limits (and later V4's fading/switching thresholds); `src/pictures.css` holds their colors. On the
-  student page through the explore panel (V2). `src/pictures-dev.html` + `src/pictures-dev.js` also build the hidden
+  is the one config file for their limits; its `explore` section is the one place for explore mode's
+  thresholds and switching rules (wait times, misses, quick-check limits, which picture comes next; later
+  V4's fading too). Never hard-code one in `src/explore.js` or `src/app.js`. `src/pictures.css` holds their
+  colors. On the student page through the explore panel (V2). `src/pictures-dev.html` + `src/pictures-dev.js` also build the hidden
   dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;
   English chrome, picture labels from `src/strings.js`, `?lang=es` for Spanish).
 - `src/explore.js` – the like-terms explore mode (V2): `eligible()` and a pure state machine
@@ -78,7 +83,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   the math.js `<script>` line from `src/shell.html`). `dist/` is committed; rebuild
   before committing.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
-  holds the rules every `StepCheck.terms()` result must keep); writes `test/REPORT.md`.
+  holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
+  `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`.
+- `test/explore.js` – explore mode in Node (in `npm test`): eligibility, scripted and
+  random students, every written line ok in `check()`, no total before its line, timers,
+  quick-check limits, config overrides, teacher summary.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent).
