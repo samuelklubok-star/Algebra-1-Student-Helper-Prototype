@@ -533,6 +533,7 @@ PROBLEMS.forEach((pr) => {
   ok(h.says.filter((s) => /^lab-fb-/.test(s.key)).every((s) => /right|zero/.test(s.key)), `${h.label}: every explanation is a "right" one`);
   ok(h.lastSay('lab-why-yes') && p.why?.right && p.why?.tries === 1, `${h.label}: why question right on try 1`);
   ok(h.says.some((s) => s.key === 'done-simplify'), `${h.label}: says the work is finished`);
+  ok(p.prompt.map((x) => x.key).join() === 'done-simplify', `${h.label}: the end keeps a bold line (the work is finished), not an empty prompt`);
   const first = h.says.find((s) => s.slot === 'prompt');
   ok(first && first.key === (p.letter === 'x' ? 'lab-start' : 'lab-start-v'), `${h.label}: starts with "Tap a term with an ${p.letter}."`);
   if (p.letter !== 'x') ok(first.params.letter === p.letter, `${h.label}: the start names the letter ${p.letter}`);

@@ -925,15 +925,15 @@
     p.byPictures = lastByPictures(p);
     st.session.problems++;
     record(c, { kind: 'finished', byPictures: p.byPictures });
-    note(c, 'done-simplify');
     var W = cfg.why || {}, q = W.format === 'choice' ? whyQuestion(p.T0, { mixedX2: p.mixedX2, seed: p.seed }) : null;
     if (q) {
+      note(c, 'done-simplify');
       p.why = { q: q, tries: 0, done: false, right: null, shown: false };
       p.phase = 'why';
       setPrompt(c, [{ key: q.key, params: q.params }]);
       focus(c, 'why');
     } else {
-      setPrompt(c, []);
+      setPrompt(c, [{ key: 'done-simplify' }]);   // the end has a bold line too: the work is finished
       focus(c, 'end');
     }
     sessionNote(c, true);
@@ -964,7 +964,7 @@
     p.why.done = true;
     p.phase = 'end';
     record(c, { kind: 'why', right: p.why.right, tries: p.why.tries, shown: p.why.shown });
-    setPrompt(c, []);
+    setPrompt(c, [{ key: 'done-simplify' }]);   // the end has a bold line too: the work is finished
     focus(c, 'end');
   }
 

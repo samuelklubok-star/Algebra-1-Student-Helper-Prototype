@@ -1126,6 +1126,7 @@ let browser;
       v.focus === 'own' && (await text(page, '#explore')).includes('Write your reason, then compare it with your class notes.') && !v.buttons.includes('Check my reason') &&
       v.buttons.includes('Try another problem') && v.buttons.includes('Stop for today') && (await page.$eval('label[for="explore-own"]', (l) => l.textContent)) === 'Say it in your own words (optional)', JSON.stringify(v));
     ok('explore: at the end, one textarea and one "Try another problem" on the whole page', v.textareas === 1 && v.nextButtons === 1, JSON.stringify([v.textareas, v.nextButtons]));
+    ok('explore: the end keeps a bold line: the work is finished', v.prompt === 'It’s fully simplified, and every step is correct.', v.prompt);
     ok('explore: at the end "Show another way" is offered again', v.buttons.includes('Show another way'), JSON.stringify(v.buttons));
     await page.check('#teacher-toggle');
     const tv = await text(page, '#teacher');
