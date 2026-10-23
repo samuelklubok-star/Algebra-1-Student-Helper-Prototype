@@ -59,10 +59,10 @@
   // phases a quick check may interrupt
   var CAN_INTERRUPT = { start: true, sort: true, predict: true, act: true, why: true };
   // phases where "Show another way" is offered, once a stopping point was reached: before a guess (only the pictures
-  // that put terms together, and the guess follows the picture), at the end, and while the student types. Never
-  // while a kind is being put together (the picture that started it decides the actions), in a quick check or
-  // during the why question.
-  var ANOTHER_PHASES = { predict: true, end: true, type: true };
+  // that put terms together, and the guess follows the picture), back at the start or the sorting after a quick
+  // check, at the end, and while the student types. Never while a kind is being put together (the picture that
+  // started it decides the actions), in a quick check or during the why question.
+  var ANOTHER_PHASES = { start: true, sort: true, predict: true, end: true, type: true };
   // a term the pictures can take one copy from at a time: digits (or none), then the letter and its power; or a number
   var PLAIN_LETTER = /^(\d+\*?)?[a-z](\^\d+)?$/i, PLAIN_NUMBER = /^\d+$/;
 
@@ -913,11 +913,16 @@
   }
 
   // -------------------------------------------------------------- 4. finished: the why question, then the end
+  // the last line on the sheet is one the pictures wrote, as they wrote it
+  function lastByPictures(p) {
+    var last = p.lines.length - 1;
+    return p.written.some(function (w) { return w.index === last && w.text === p.lines[last]; });
+  }
   function finish(c) {
-    var st = c.st, p = st.p, cfg = st.cfg, last = p.lines.length - 1;
+    var st = c.st, p = st.p, cfg = st.cfg;
     if (p.finished) return;
     p.finished = true; p.phase = 'end'; p.kind = null; p.pick = [];
-    p.byPictures = p.written.some(function (w) { return w.index === last && w.text === p.lines[last]; });
+    p.byPictures = lastByPictures(p);
     st.session.problems++;
     record(c, { kind: 'finished', byPictures: p.byPictures });
     note(c, 'done-simplify');
@@ -1089,7 +1094,11 @@
     p.model = null; p.modelOpts = null; p.modelLine = null;
     p.T = T2.ok ? T2 : p.T; p.text = text2; p.lineIndex = idx; p.pick = []; p.liveIndex = null;
     p.complete = chk.state === 'complete';
-    if (p.complete) { if (!p.finished) finish(c); return 'finished'; }
+    if (p.complete) {
+      if (!p.finished) finish(c);
+      else p.byPictures = lastByPictures(p);   // a new last line in place of the old one (the student typed it, or Undo and retype)
+      return 'finished';
+    }
     if (p.finished) {
       // the finished work changed (Undo of the last line): not finished any more, so the pictures go on from the line
       p.finished = false; p.byPictures = false; p.why = null;

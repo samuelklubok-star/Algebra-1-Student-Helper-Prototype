@@ -379,6 +379,7 @@
     explain: null,
     session: { checks: 0, finished: {}, fixed: {}, explore: null },
     explore: null,      // the explore flow for this visit (StepCheckExplore state, in memory only, never stored or sent)
+    feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
     guardLog: [],
     teacher: false,
     photo: { file: null, url: null, ctl: null, busy: false },
@@ -629,7 +630,7 @@
   function removeLine(i, fromButton) {
     if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
-    remapUnclear(i + 1, -1);
+    remapRemoved(i);
     markStale();
     renderSheet(fromButton ? Math.min(i, state.lines.length - 1) : Math.max(0, i - 1));
     renderFeedback();
@@ -642,6 +643,19 @@
       Object.keys(map).forEach(function (k) {
         var n = Number(k);
         if (n >= from) { if (n + delta >= from) next[n + delta] = true; } else next[n] = true;
+      });
+      return next;
+    };
+    state.unclear = move(state.unclear);
+    state.fromModel = move(state.fromModel);
+  }
+  // Line i was taken away: its marks go with it, and the marks of the lines below move up one.
+  function remapRemoved(i) {
+    var move = function (map) {
+      var next = {};
+      Object.keys(map).forEach(function (k) {
+        var n = Number(k);
+        if (n < i) next[n] = true; else if (n > i) next[n - 1] = true;
       });
       return next;
     };
@@ -689,6 +703,8 @@
     var r = S.check(text, state.lines, checkOpts());
     var key = problemKey();
     state.result = r; state.stale = false;
+    // the student pressed Check and a line needs another look: the feedback box speaks even with the panel open
+    state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
     // opts.byModel: the check after a line the pictures wrote. It counts a finish (and the class totals), but
     // it isn't one of the student's checks.
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
@@ -1026,10 +1042,12 @@
   }
 
   function renderFeedback() {
-    var body = clear($('feedback-body'));
+    var body = $('feedback-body');
     var r = state.result;
-    // while the picture helper is open, only its own status line speaks: the feedback box updates quietly
-    body.setAttribute('aria-live', exploreIsOpen() ? 'off' : 'polite');
+    // while the picture helper is open, only its own status line speaks: the feedback box updates quietly, except
+    // after the student's own Check of a line that needs another look (its hint is read too; set before the change)
+    body.setAttribute('aria-live', exploreIsOpen() && !state.feedbackLive ? 'off' : 'polite');
+    clear(body);
     renderEntry();
     if (!r) {
       body.appendChild(verdict('info', t('ready-t'), t('ready-b')));
@@ -1076,7 +1094,8 @@
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
-        renderExplain(body, r);
+        // the picture helper has its own "own words" box and "Try another problem" at its end: one of each on the page
+        if (!explorePanelEnds()) renderExplain(body, r);
         break;
       }
       case 'need-equation':
@@ -1259,6 +1278,8 @@
   };
   function exploreReady() { return !!(P && E && PC && state.explore); }
   function exploreIsOpen() { return !!(state.explore && state.explore.open && state.explore.p); }
+  // the panel is at its why question or its end, where it has its own "own words" box and "Try another problem"
+  function explorePanelEnds() { var ph = exploreIsOpen() ? state.explore.p.phase : null; return ph === 'why' || ph === 'end'; }
   function say(text) { return P.words(text, t); }               // a scene's text, or a list of { key, params }
   function sayOne(item) { return item ? P.words([item], t) : ''; }
   function sheetEmpty() { return !state.lines.some(function (l) { return String(l == null ? '' : l).trim(); }); }
@@ -1351,17 +1372,18 @@
     X.queue.push({ ev: ev, how: how || {} });
     if (X.busy) return;
     X.busy = true;
-    var batch = { says: [], focus: null, effects: 0, shown: false, captions: null };
+    var batch = { says: [], focus: null, effects: 0, shown: false, captions: null }, ends = explorePanelEnds();
     try {
       while (X.queue.length) {
         var item = X.queue.shift();
-        if (item.how.user) X.aside = null;   // a picture next to the main one stays until the student's next action
+        if (item.how.user) { X.aside = null; state.feedbackLive = false; }   // a picture next to the main one stays until the student's next action
         var r = E.step(state.explore, item.ev);
         state.explore = r.state;
         state.session.explore = r.state.session;
         r.effects.forEach(function (fx) { exploreEffect(fx, item, batch); });
       }
     } finally { X.busy = false; }
+    if (ends !== explorePanelEnds() && state.result) renderFeedback();   // its explain box goes, or comes back
     if (!batch.effects) { renderOffer(); return; }
     if (batch.captions) X.caption = batch.captions; else if (batch.shown) X.caption = [];
     renderExplore(batch);
@@ -1455,11 +1477,12 @@
     if (X.sessionNote && !st.paused) content.appendChild(h('p', { class: 'explore-session', text: sayOne(X.sessionNote) }));
 
     if (batch && batch.says.length) {
-      // what this step said, once, on the panel's status line (the prompt is left out when focus moves to it)
-      var said = [];
+      // what this step said, once, on the panel's status line. The prompt is left out when focus moves to it, or into
+      // a group of answers named by it (the quick check, the why question): it is read there.
+      var said = [], named = { prompt: true, prereq: !!c.prereq && !c.prereq.input, why: !!c.why };
       batch.says.forEach(function (x) {
         var w = sayOne(x);
-        if (w && !(batch.focus === 'prompt' && x.slot === 'prompt') && said.indexOf(w) < 0) said.push(w);
+        if (w && !(named[batch.focus] && x.slot === 'prompt') && said.indexOf(w) < 0) said.push(w);
       });
       setStatus(said.join(' '));
     }
@@ -1477,8 +1500,9 @@
     var fks = v.chips.terms.map(function (x) { return 'chip:' + x.id; });
     if (fks.indexOf(X.ui.chip) < 0) X.ui.chip = fks[0];
     v.chips.terms.forEach(function (x) {
-      var on = X.marked.indexOf(x.id) >= 0, fk = 'chip:' + x.id;
-      var b = h('button', { type: 'button', class: 'explore-chip' + (on ? ' is-marked' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': sayOne(x.spoken),
+      // picked (pressed, with a check): only the tiles picked for a zero pair; any other highlight is an outline
+      var on = v.selected.indexOf(x.id) >= 0, lit = !on && X.marked.indexOf(x.id) >= 0, fk = 'chip:' + x.id;
+      var b = h('button', { type: 'button', class: 'explore-chip' + (on ? ' is-marked' : lit ? ' is-outlined' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': sayOne(x.spoken),
         'data-term': x.id, 'data-fk': fk, tabindex: fk === X.ui.chip ? '0' : '-1',
         onclick: function () { X.ui.chip = fk; exploreAct({ type: 'tap', id: x.id }); } }, on ? icon('check') : null, h('span', { class: 'explore-chip__text', text: x.text }));
       b.style.minHeight = chipH + 'px';
@@ -1565,19 +1589,22 @@
       if (X.pic.scene && X.pic.scene.text) box.appendChild(h('p', { class: 'field-note', text: say(X.pic.scene.text) }));
       return;
     }
-    var f = X.pic.frame, old = f.querySelector('.explore-hits');
+    var f = X.pic.frame, old = f.querySelector('.explore-hits'), picked = v.selected || [];
+    var lit = X.marked.filter(function (id) { return picked.indexOf(id) < 0; });
     if (old) old.remove();
     box.appendChild(f);
-    P.mark(f, X.marked);
+    P.mark(f, picked);
+    P.mark(f, lit, 'is-outlined');
     if (!X.pic.targets.length) return;
-    var hits = h('div', { class: 'explore-hits', role: 'group', 'aria-labelledby': 'explore-pic-words', 'aria-describedby': 'explore-keys' });
+    // a short name (the picture's first words, "Algebra tiles."); its full words stay in the frame for reading
+    var hits = h('div', { class: 'explore-hits', role: 'group', 'aria-label': X.pic.scene.text && X.pic.scene.text.length ? say([X.pic.scene.text[0]]) : t('lab-panel'), 'aria-describedby': 'explore-keys' });
     var W = X.pic.scene.width, H = X.pic.scene.height, fks = X.pic.targets.map(function (g) { return 'hit:' + g.id; });
     if (fks.indexOf(X.ui.hit) < 0) X.ui.hit = fks[0];
     X.pic.targets.forEach(function (g) {
-      var term = null, fk = 'hit:' + g.id, on = X.marked.indexOf(g.termId) >= 0;
+      var term = null, fk = 'hit:' + g.id, on = picked.indexOf(g.termId) >= 0, out = !on && lit.indexOf(g.termId) >= 0;
       X.pic.T.sides[0].terms.forEach(function (x) { if (x.id === g.termId) term = x; });
       var name = term ? sayOne(P.spoken(term.value, term.variable, term.power, term.written)) : String(g.termId);
-      var b = h('button', { type: 'button', class: 'explore-hit' + (on ? ' is-marked' : ''), 'aria-pressed': on ? 'true' : 'false',
+      var b = h('button', { type: 'button', class: 'explore-hit' + (on ? ' is-marked' : out ? ' is-outlined' : ''), 'aria-pressed': on ? 'true' : 'false',
         'aria-label': X.pic.scene.kind === 'tiles' ? t('lab-tiles-btn', { term: name }) : name, 'data-term': g.termId, 'data-fk': fk,
         tabindex: fk === X.ui.hit ? '0' : '-1', onclick: function () { X.ui.hit = fk; exploreAct({ type: 'pick', id: g.termId }); } },
         on ? h('span', { class: 'explore-hit__check' }, icon('check')) : null);
@@ -1594,6 +1621,12 @@
     var a = X.aside, T2 = S.terms(a.line), opts = { width: Math.max(PC.minWidth || 160, Math.floor(picBox.clientWidth || PC.width || 324)) }, k;
     for (k in a.opts) if (Object.prototype.hasOwnProperty.call(a.opts, k)) opts[k] = a.opts[k];
     var sc = T2.ok && typeof P[a.model] === 'function' ? P[a.model](T2, opts) : null;
+    if (sc && sc.ok) {
+      // it is about the quick check's numbers, not the problem's terms: no title ("Number terms") and no name in its words
+      sc = Object.create(sc);
+      sc.shapes = sc.shapes.filter(function (s) { return s.type !== 'title'; });
+      sc.text = sc.text.filter(function (x) { return x.key !== 'pic-nl'; });
+    }
     var svg = sc && sc.ok ? P.draw(sc, document, say) : null;
     if (svg) content.appendChild(h('div', { class: 'explore-aside' }, svg));
   }
@@ -1750,7 +1783,7 @@
     var el = null;
     if (target === 'model') el = box.querySelector('.explore-hit[tabindex="0"]') || box.querySelector('.explore-pic:not([hidden])');
     else {
-      var sel = { prompt: '#explore-prompt', guess: '[data-fk="guess"]', removePair: '[data-fk="removePair"]', prereq: '[data-fk^="prereq"]',
+      var sel = { prompt: '#explore-prompt', guess: '[data-fk="guess"]', removePair: '[data-fk="removePair"]', join: '[data-fk="join"]', prereq: '[data-fk^="prereq"]',
         why: '[data-fk^="why:"]', end: '[data-fk="own"], [data-fk="next"]', resume: '[data-fk="resume"]' }[target];
       el = sel ? box.querySelector(sel) : null;
     }

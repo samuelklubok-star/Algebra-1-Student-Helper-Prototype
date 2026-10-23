@@ -99,6 +99,11 @@
 .pic .is-marked .pic-shape__slot { stroke: var(--pen); stroke-width: 3.5; }
 .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke-width: 4; }
 .pic .is-marked .pic-nl__jump-label, .pic .is-marked .pic-shape__label { text-decoration: underline; }
+/* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): a thinner
+   outline, not dashed (dashes mean a jump to the left). The page's buttons over the picture say picked or not. */
+.pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-chip__box, .pic .is-outlined .pic-shape__body,
+.pic .is-outlined .pic-shape__slot { stroke: var(--pen); stroke-width: 2.5; }
+.pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke-width: 3.5; }
 
 /* explore mode: the picture in a box the page lays its buttons over, and its words for screen readers only */
 .pic-frame { position: relative; width: max-content; max-width: 100%; }
@@ -118,4 +123,6 @@
   .pic .pic-chip--plain .pic-chip__box { fill: none; stroke: none; }
   .pic .is-marked .tile__face, .pic .is-marked .tile__slot, .pic .is-marked .pic-chip__box, .pic .is-marked .pic-shape__body,
   .pic .is-marked .pic-shape__slot, .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke: Highlight; }
+  .pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-chip__box, .pic .is-outlined .pic-shape__body,
+  .pic .is-outlined .pic-shape__slot, .pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke: Highlight; }
 }

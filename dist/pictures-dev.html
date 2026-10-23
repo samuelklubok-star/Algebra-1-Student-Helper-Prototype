@@ -285,7 +285,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .explore-prompt:focus { outline: none; }
 .explore-prompt:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 4px; }
 .explore-notes { display: flex; flex-direction: column; gap: .3rem; color: var(--ink-2); overflow-wrap: anywhere; }
-.explore-label { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.explore-label { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 .explore-terms { display: flex; flex-direction: column; gap: .35rem; }
 .explore-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .explore-chip { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; padding: 0 .85rem; border: 2px solid var(--rule);
@@ -293,6 +293,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   transition: background-color .12s ease, border-color .12s ease, color .12s ease; }
 .explore-chip:hover { border-color: var(--ink-3); }
 .explore-chip[aria-pressed="true"] { background: var(--pen); border-color: var(--pen); color: var(--pen-ink); }
+/* outlined, not picked (a hint, a tap while sorting or guessing): a dashed edge, no fill, no check */
+.explore-chip.is-outlined { border-style: dashed; border-color: var(--pen); }
 .explore-chip .ico { display: inline-grid; }
 .explore-chip .ico svg { width: 1rem; height: 1rem; }
 .explore-pic { min-width: 0; border-radius: 6px; }
@@ -302,8 +304,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .explore-hit { position: absolute; margin: 0; padding: 0; border: 2px solid transparent; border-radius: 6px; background: transparent; cursor: pointer;
   transition: border-color .12s ease; }
 .explore-hit:hover { border-color: var(--ink-3); border-style: dashed; }
-.explore-hit:focus-visible { outline: 3px solid var(--pen); outline-offset: 1px; }
+/* focus: a ring in the text color with a gap, so it never looks like picked (a frame in the pen color with a check) */
+.explore-hit:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .explore-hit[aria-pressed="true"] { border: 3px solid var(--pen); }
+.explore-hit.is-outlined { border: 2px dashed var(--pen); }
 .explore-hit__check { position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; border-radius: 50%; background: var(--pen); color: var(--pen-ink);
   display: grid; place-items: center; box-shadow: 0 0 0 2px var(--sheet); }
 .explore-hit__check .ico { display: grid; }
@@ -347,6 +351,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 @media (forced-colors: active) {
   .explore-chip[aria-pressed="true"], .explore-slider__thumb, .explore-hit__check { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .explore-hit[aria-pressed="true"], .explore-sign:has(input:checked), .explore-another.is-suggested { border-color: Highlight; }
+  .explore-chip.is-outlined, .explore-hit.is-outlined { border-color: Highlight; }
+  .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
 }
 
@@ -461,6 +467,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pic .is-marked .pic-shape__slot { stroke: var(--pen); stroke-width: 3.5; }
 .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke-width: 4; }
 .pic .is-marked .pic-nl__jump-label, .pic .is-marked .pic-shape__label { text-decoration: underline; }
+/* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): a thinner
+   outline, not dashed (dashes mean a jump to the left). The page's buttons over the picture say picked or not. */
+.pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-chip__box, .pic .is-outlined .pic-shape__body,
+.pic .is-outlined .pic-shape__slot { stroke: var(--pen); stroke-width: 2.5; }
+.pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke-width: 3.5; }
 
 /* explore mode: the picture in a box the page lays its buttons over, and its words for screen readers only */
 .pic-frame { position: relative; width: max-content; max-width: 100%; }
@@ -480,6 +491,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .pic .pic-chip--plain .pic-chip__box { fill: none; stroke: none; }
   .pic .is-marked .tile__face, .pic .is-marked .tile__slot, .pic .is-marked .pic-chip__box, .pic .is-marked .pic-shape__body,
   .pic .is-marked .pic-shape__slot, .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke: Highlight; }
+  .pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-chip__box, .pic .is-outlined .pic-shape__body,
+  .pic .is-outlined .pic-shape__slot, .pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke: Highlight; }
 }
 
 /* Dev page only (dist/pictures-dev.html). Builds on the tokens in style.css. */
@@ -4652,6 +4665,7 @@ html { scrollbar-gutter: stable; }
     'lab-fb-other': 'You guessed {g}, and the tiles show {k}. Count the tiles that are left one more time.',
     'lab-fb-nl-right': 'You guessed {g}, and the jumps end at {k}. Each jump to the left takes away.',
     'lab-fb-nl-off': 'You guessed {g}, and the jumps end at {k}. Follow each jump from 0 one more time.',
+    'lab-fb-nl-right-all': 'You guessed {g}, and the jumps end at {k}.',
     // show another way, the new shapes picture, screen-reader names
     'lab-another': 'Show another way',
     'lab-way-tiles': 'Here are the same terms as tiles.',
@@ -4915,6 +4929,7 @@ html { scrollbar-gutter: stable; }
     'lab-fb-other': 'Dijiste {g}, y las fichas muestran {k}. Cuenta otra vez las fichas que quedan.',
     'lab-fb-nl-right': 'Dijiste {g}, y los saltos terminan en {k}. Cada salto a la izquierda resta.',
     'lab-fb-nl-off': 'Dijiste {g}, y los saltos terminan en {k}. Sigue cada salto desde 0 otra vez.',
+    'lab-fb-nl-right-all': 'Dijiste {g}, y los saltos terminan en {k}.',
     // show another way, the new shapes picture, screen-reader names
     'lab-another': 'Mostrar de otra forma',
     'lab-way-tiles': 'Aquí están los mismos términos como fichas.',
@@ -5151,8 +5166,9 @@ html { scrollbar-gutter: stable; }
       eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: false, minLikeTerms: 2 },
       offerAfterIdleSeconds: 60,     // panel closed and the sheet empty this long: one quiet line offers the pictures
       // "Tap a term with an x." with no tap: a hint after firstAfterSeconds, a hint naming one term after
-      // secondAfterSeconds (owner decision 3). Text only; nothing moves on by itself.
-      nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true },
+      // secondAfterSeconds (owner decision 3). Text only; nothing moves on by itself. namedAfterNumberTaps: the hint
+      // naming a term after this many taps on numbers at the start too (not part of owner decision 3, so null: off).
+      nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true, namedAfterNumberTaps: null },
       // Tap targets (StepCheckPictures.targets): one per term, at least minSize px each way, padded hitPad px
       // around the tiles they cover. chipHeight is the height of the page's term chips (HTML buttons).
       targets: { minSize: 24, chipHeight: 44, hitPad: 3 },
@@ -5181,7 +5197,9 @@ html { scrollbar-gutter: stable; }
       lastLine: 'pictures',          // the pictures may write the final line (owner decision 5); 'student' = they type it
       anotherWay: {
         order: ['tiles', 'numberLine', 'termGroups', 'shapes'],
-        offerAt: ['sorted', 'kind-done', 'prereq-done'],   // stopping points where "Show another way" appears
+        // stopping points where "Show another way" appears. From there it shows before a guess (only pictures that
+        // put terms together: the guess follows the picture) and at the end; never while a kind is being put together.
+        offerAt: ['sorted', 'kind-done', 'prereq-done'],
         highlightAfterMisses: 1
       },
       // What kind of trouble each slip counts as: telling kinds apart, what a term means, signs
@@ -5192,7 +5210,9 @@ html { scrollbar-gutter: stable; }
       // Quick checks (owner decision 8): after afterMisses slips of one kind of trouble in a problem, at most
       // maxPerProblem per problem and maxPerVisit per visit; one the student passed is not asked again. "What does
       // x² mean?" only on a problem with x². subtraction: the "a − b" items, skipping any with a number written in
-      // the problem. skills: the skill id each check is about (data/skills.json).
+      // the problem. No item may show the tile count of a kind to put together (3x when the x terms come to 3x,
+      // 5 − 8 = −3 when the units come to −3): such an item is skipped, and an "a − b" item then takes a bigger b.
+      // skills: the skill id each check is about (data/skills.json).
       prereq: {
         afterMisses: 2, maxPerProblem: 1, maxPerVisit: 2,
         checks: { kinds: ['meaning-x2', 'meaning-3x'], meaning: ['meaning-3x'], signs: ['integer-subtraction'] },

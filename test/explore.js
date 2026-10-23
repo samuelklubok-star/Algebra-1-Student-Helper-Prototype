@@ -1014,6 +1014,13 @@ const lastEffects = (h) => h.log[h.log.length - 1].effects;
   const rows = E.teacherSummary(h.st).problem;
   ok(h.p().finished && !h.p().byPictures && rows.includes('Finished by typing') && !rows.includes('Finished with the pictures'), `undo last: finished by typing (${rows.slice(-1)})`);
   ok(rows.includes('Lines 1–2 written with the pictures'), `undo last: lines 1–2 written with the pictures (${rows.filter((r) => /written/.test(r))})`);
+  // the last line replaced in one go (deleted and typed again before Check): no check in between
+  const d = harness('Simplify 3x + 5 − x + 2', { label: 'retype last' });
+  d.open(); play(d, { rest: true });
+  d.lines[2] = '7 + 2x';
+  d.send({ type: 'sheetChecked', result: S.check(d.problem, d.lines), lines: d.lines.slice() });
+  const rd = E.teacherSummary(d.st).problem;
+  ok(rd.includes('Finished by typing') && rd.includes('Lines 1–2 written with the pictures'), `retype last: finished by typing, lines 1–2 by the pictures (${rd.slice(-3).join(' / ')})`);
   // Clear and a second pass: the teacher view counts only what is on the sheet
   const c = harness('Simplify 2x − x + 1', { label: 'clear' });
   c.open(); play(c, { rest: true });

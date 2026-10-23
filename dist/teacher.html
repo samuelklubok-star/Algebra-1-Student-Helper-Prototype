@@ -284,7 +284,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .explore-prompt:focus { outline: none; }
 .explore-prompt:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 4px; }
 .explore-notes { display: flex; flex-direction: column; gap: .3rem; color: var(--ink-2); overflow-wrap: anywhere; }
-.explore-label { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.explore-label { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 .explore-terms { display: flex; flex-direction: column; gap: .35rem; }
 .explore-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .explore-chip { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; padding: 0 .85rem; border: 2px solid var(--rule);
@@ -292,6 +292,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   transition: background-color .12s ease, border-color .12s ease, color .12s ease; }
 .explore-chip:hover { border-color: var(--ink-3); }
 .explore-chip[aria-pressed="true"] { background: var(--pen); border-color: var(--pen); color: var(--pen-ink); }
+/* outlined, not picked (a hint, a tap while sorting or guessing): a dashed edge, no fill, no check */
+.explore-chip.is-outlined { border-style: dashed; border-color: var(--pen); }
 .explore-chip .ico { display: inline-grid; }
 .explore-chip .ico svg { width: 1rem; height: 1rem; }
 .explore-pic { min-width: 0; border-radius: 6px; }
@@ -301,8 +303,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .explore-hit { position: absolute; margin: 0; padding: 0; border: 2px solid transparent; border-radius: 6px; background: transparent; cursor: pointer;
   transition: border-color .12s ease; }
 .explore-hit:hover { border-color: var(--ink-3); border-style: dashed; }
-.explore-hit:focus-visible { outline: 3px solid var(--pen); outline-offset: 1px; }
+/* focus: a ring in the text color with a gap, so it never looks like picked (a frame in the pen color with a check) */
+.explore-hit:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .explore-hit[aria-pressed="true"] { border: 3px solid var(--pen); }
+.explore-hit.is-outlined { border: 2px dashed var(--pen); }
 .explore-hit__check { position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; border-radius: 50%; background: var(--pen); color: var(--pen-ink);
   display: grid; place-items: center; box-shadow: 0 0 0 2px var(--sheet); }
 .explore-hit__check .ico { display: grid; }
@@ -346,6 +350,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 @media (forced-colors: active) {
   .explore-chip[aria-pressed="true"], .explore-slider__thumb, .explore-hit__check { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .explore-hit[aria-pressed="true"], .explore-sign:has(input:checked), .explore-another.is-suggested { border-color: Highlight; }
+  .explore-chip.is-outlined, .explore-hit.is-outlined { border-color: Highlight; }
+  .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
 }
 
