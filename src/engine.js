@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.10.0';
+  var VERSION = '0.11.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -2601,7 +2601,9 @@
   // it is about (group: { content, factor, touched, missed }): content is the parenthesized sum, factor the
   // number that should have reached every term inside (−1 for a subtracted group, null when it isn't a plain
   // number), touched the terms the slip reached and missed the ones it didn't. mistakeRules() turns the group
-  // of the matching variant into facts.group, so a picture can outline it.
+  // of the matching variant into facts.group, so a picture can outline it. The variants added in V3 (a dropped
+  // minus, k reaching one term or every term but the last) carry exprOnly: they name slips on Simplify problems;
+  // equations keep the tags they had before V3.
   function distributionVariants(root) {
     var found = [];
     var grp = function (content, factor, touched, missed) { return { content: content, factor: factor, touched: touched, missed: missed }; };
@@ -2614,7 +2616,7 @@
         f = math.parse('-1'); sum = n.args[0];
         // -(b + c) written as b + c: the minus dropped
         var g0 = signedTerms(sum);
-        if (g0.length >= 2) found.push({ rule: 'minus-dropped', target: n, text: sum.toString(), group: grp(sum, -1, [], g0) });
+        if (g0.length >= 2) found.push({ rule: 'minus-dropped', target: n, text: sum.toString(), group: grp(sum, -1, [], g0), exprOnly: true });
       } else if (n.isOperatorNode && n.fn === 'subtract' && n.args[1].isParenthesisNode && isSum(n.args[1])) {
         // a - (b + c) written as a - b + c: the minus reached only the first term
         var g = signedTerms(n.args[1]);
@@ -2625,7 +2627,7 @@
             group: grp(n.args[1], -1, [g[0]], g.slice(1))
           });
           // a - (b + c) written as a + b + c: the minus dropped
-          found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(n.args[1], -1, [], g) });
+          found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(n.args[1], -1, [], g), exprOnly: true });
         }
         return;
       } else if (n.isOperatorNode && n.fn === 'subtract' && strip(n.args[1]).isOperatorNode && strip(n.args[1]).fn === 'multiply') {
@@ -2643,8 +2645,8 @@
               text: a0 + gt.slice(1).map(function (t) { return '+ ' + ks + '*' + signedStr(t); }).join(' '),
               group: grp(kg, kfac, [gt[0]], gt.slice(1))
             });
-            found.push({ rule: 'distribute-partial', target: n, text: a0 + gt.slice(1).map(termStr).join(' '), group: grp(kg, kfac, [gt[0]], gt.slice(1)) });
-            found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(kg, kfac, [], gt) });
+            found.push({ rule: 'distribute-partial', target: n, text: a0 + gt.slice(1).map(termStr).join(' '), group: grp(kg, kfac, [gt[0]], gt.slice(1)), exprOnly: true });
+            found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(kg, kfac, [], gt), exprOnly: true });
           }
         }
       }
@@ -2660,7 +2662,7 @@
         found.push({
           rule: 'distribute-partial', target: n,
           text: first + ' ' + head.slice(1).map(function (t) { return '+ ' + fs + '*' + signedStr(t); }).join(' ') + ' ' + termStr(last),
-          group: grp(sum, fv, head, [last])
+          group: grp(sum, fv, head, [last]), exprOnly: true
         });
       }
       if (fv != null && fv < 0) {
@@ -2669,7 +2671,7 @@
     });
     return found.map(function (vnt) {
       var replaced = root.transform(function (n) { return n === vnt.target ? math.parse('(' + vnt.text + ')') : n; });
-      return { rule: vnt.rule, text: replaced.toString(), group: vnt.group };
+      return { rule: vnt.rule, text: replaced.toString(), group: vnt.group, exprOnly: !!vnt.exprOnly };
     });
   }
 
@@ -2899,6 +2901,9 @@
       candidates = candidates.concat(equationVariants(ch));
       [0, 1].forEach(function (s) {
         distributionVariants(ch.sides[s].node).forEach(function (vnt) {
+          // the V3 variants (a dropped minus, k reaching one term or every term but the last) name slips on
+          // Simplify problems only: an equation keeps the tags and hints it had before them (owner decision 7)
+          if (vnt.exprOnly) return;
           candidates.push({ rule: vnt.rule, text: buildSides(s, vnt.text, ch.sides[1 - s].node.toString(), ch.ops[0]) });
         });
       });
