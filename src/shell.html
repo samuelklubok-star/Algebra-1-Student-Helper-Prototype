@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Caveat:wght@600&display=swap">
 <style>
 /*@@CSS@@*/
+/*@@PICTURES_CSS@@*/
 </style>
 <div class="page">
   <header class="masthead">
@@ -31,6 +32,7 @@
       <h2 class="step-title" id="work-title"><span class="step-no" aria-hidden="true">2</span><span data-i18n="step2">Show your work</span></h2>
       <div class="sheet-actions">
         <button type="button" class="btn btn--quiet" id="btn-sample" data-i18n="btn-sample">Load sample work</button>
+        <button type="button" class="btn btn--ghost explore-entry" id="btn-explore" data-i18n="lab-open" hidden>Explore with pictures</button>
         <button type="button" class="btn btn--quiet" id="btn-clear" data-i18n="btn-clear">Clear</button>
       </div>
     </div>
@@ -40,6 +42,11 @@
     <div class="sheet-tools">
       <button type="button" class="btn btn--ghost" id="btn-add" data-i18n="btn-add">+ Add a line</button>
       <div class="keys" id="keys" role="group" aria-label="Insert a math symbol" data-i18n-aria="aria-keys"></div>
+    </div>
+    <p class="explore-offer" id="explore-offer" hidden></p>
+    <div class="explore" id="explore" role="region" aria-labelledby="explore-title" hidden>
+      <div class="explore-content" id="explore-content"></div>
+      <p class="sr-only" id="explore-status" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     <div class="photo" id="photo" hidden>
       <div class="photo-row">
@@ -89,6 +96,15 @@
 </script>
 <script>
 /*@@SKILLS@@*/
+</script>
+<script>
+/*@@PICTURES_CONFIG@@*/
+</script>
+<script>
+/*@@PICTURES@@*/
+</script>
+<script>
+/*@@EXPLORE@@*/
 </script>
 <script>
 /*@@APP@@*/
