@@ -45,9 +45,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
-  chips), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`), plain ES5.
-  Scene functions return plain data (tested in Node by `test/pictures.js`); only `draw()`
-  touches the DOM (SVG via `createElementNS` + `textContent`). `src/pictures-config.js`
+  chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
+  plain ES5. Scene functions and `targets()` (tap boxes) return plain data (tested in Node by
+  `test/pictures.js`); only `draw()` and `mark()` touch the DOM (SVG via `createElementNS` +
+  `textContent`; explore mode's `draw(..., {interactive: true})` adds an HTML frame the same way). `src/pictures-config.js`
   is the one config file for their limits (and later V4's fading/switching thresholds); `src/pictures.css` holds their colors. Not on
   the student page yet: `src/pictures-dev.html` + `src/pictures-dev.js` build the hidden
   dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;

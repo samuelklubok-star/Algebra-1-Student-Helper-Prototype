@@ -130,7 +130,13 @@
     'pic-why-power': 'Tiles only go up to {letter} squared.', 'pic-why-two-letters': 'Tiles show one letter at a time.',
     'pic-why-closed': 'Open the parentheses first.', 'pic-why-flip': 'Work out the two signs first.', 'pic-why-not-whole': 'This number line shows whole numbers only.',
     'pic-why-too-far': 'These numbers are too far apart to draw.', 'pic-why-equation': 'Pictures show one expression at a time.',
-    'pic-why-other': 'This one can’t be drawn yet.'
+    'pic-why-other': 'This one can’t be drawn yet.',
+    // V2 explore mode: the tray of terms not sorted yet, the shapes picture, and a coefficient of 1 said as a
+    // student says it ("x", "negative x", not "1 x")
+    'pic-bin-unsorted': 'Not sorted yet',
+    'pic-shapes': 'Shapes with labels.', 'pic-shape-x': '{term} is a long {letter} bar.', 'pic-shape-x2': '{term} is a big {letter}² square.',
+    'pic-shape-1': '{term} is a small number square.',
+    'pic-term-x-1': '{letter}', 'pic-term-x-neg-1': 'negative {letter}', 'pic-term-x2-1': '{letter} squared', 'pic-term-x2-neg-1': 'negative {letter} squared'
   };
 
   var es = {
@@ -251,6 +257,10 @@
     'pic-why-closed': 'Primero abre los paréntesis.', 'pic-why-flip': 'Primero resuelve los dos signos.', 'pic-why-not-whole': 'Esta recta numérica solo muestra números enteros.',
     'pic-why-too-far': 'Estos números están demasiado lejos para dibujarlos.', 'pic-why-equation': 'Los dibujos muestran una expresión a la vez.',
     'pic-why-other': 'Esto todavía no se puede dibujar.',
+    'pic-bin-unsorted': 'Sin ordenar todavía',
+    'pic-shapes': 'Formas con nombre.', 'pic-shape-x': '{term} es una barra larga de {letter}.', 'pic-shape-x2': '{term} es un cuadrado grande de {letter}².',
+    'pic-shape-1': '{term} es un cuadrito de número.',
+    'pic-term-x-1': '{letter}', 'pic-term-x-neg-1': 'menos {letter}', 'pic-term-x2-1': '{letter} al cuadrado', 'pic-term-x2-neg-1': 'menos {letter} al cuadrado',
 
     topics: {
       linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',

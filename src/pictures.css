@@ -33,19 +33,34 @@
 .pic-k-1 { --k-face: var(--tile-1); --k-edge: var(--tile-1-edge); }
 .pic-k-other { --k-face: var(--tile-other); --k-edge: var(--tile-other-edge); }
 .pic-k-group, .pic-k-plain { --k-face: var(--sheet); --k-edge: var(--ink-2); }
+/* a term not sorted yet (explore mode) has no kind color: the color would sort it for the student */
+.pic-k-unsorted { --k-face: var(--sheet); --k-edge: var(--ink-2); }
 
 /* laid out for the width it gets; max-width only guards against a wrong measurement */
 .pic { display: block; max-width: 100%; height: auto; overflow: visible; font-family: var(--font-body); }
 
 /* tiles */
 .tile__face { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
-.tile__hatch { stroke: var(--k-edge); stroke-width: 1.25; }
+.tile__hatch { fill: none; stroke: var(--k-edge); stroke-width: 1.25; }
 .tile__back { fill: var(--sheet); }
 .tile__minus { fill: var(--ink); }
 .tile__label { fill: var(--ink); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .tile--x2 .tile__label { font-size: 17px; }
 .tile__slot { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
 .tile__zero { fill: var(--ink); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+
+/* a zero pair picked (explore mode): the two tiles get a heavy outline, and a line joins them with a "0" on it
+   (on a halo of the page color, so it reads over anything it crosses) */
+.tile--paired .tile__face { stroke: var(--ink); stroke-width: 3; }
+.pic-pair__halo { fill: none; stroke: var(--sheet); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.pic-pair__line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.pic-pair__badge { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.pic-pair__zero { fill: var(--ink); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+
+/* shapes with labels: the tiles' shapes, one per term, with the term written under it */
+.pic-shape__body { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.pic-shape__slot { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.pic-shape__label { fill: var(--ink); font-size: 18px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 
 /* parentheses not opened yet: a frame around the tiles of each copy, with a big minus sign on its tab when the
    group is taken away (bigger than any tile's own minus sign: it applies to the whole group) and a "1 of 3"
@@ -78,15 +93,29 @@
 .pic-nl__start { fill: var(--ink); }
 .pic-nl__end { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; }
 
+/* a term picked in explore mode (StepCheckPictures.mark): a thick outline in every picture, so it shows by its
+   shape and not by color alone (the page's buttons over the picture add a check icon) */
+.pic .is-marked .tile__face, .pic .is-marked .tile__slot, .pic .is-marked .pic-chip__box, .pic .is-marked .pic-shape__body,
+.pic .is-marked .pic-shape__slot { stroke: var(--pen); stroke-width: 3.5; }
+.pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke-width: 4; }
+.pic .is-marked .pic-nl__jump-label, .pic .is-marked .pic-shape__label { text-decoration: underline; }
+
+/* explore mode: the picture in a box the page lays its buttons over, and its words for screen readers only */
+.pic-frame { position: relative; width: max-content; max-width: 100%; }
+.pic-frame__words { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
 /* High contrast (Windows and others): browsers don't recolor SVG, so map every part to system colors.
    Faces become the background, edges, stripes and minus signs the text color; the sign still shows by the
    stripes and the minus sign. These selectors are more specific than the ones above on purpose. */
 @media (forced-colors: active) {
-  .pic .tile__face, .pic .pic-bin__icon, .pic .pic-chip__box { fill: Canvas; stroke: CanvasText; }
+  .pic .tile__face, .pic .pic-bin__icon, .pic .pic-chip__box, .pic .pic-shape__body { fill: Canvas; stroke: CanvasText; }
   .pic .tile__hatch, .pic .tile__slot, .pic .pic-bracket__frame, .pic .pic-bin__box, .pic .pic-nl__axis,
-  .pic .pic-nl__tick, .pic .pic-nl__jump, .pic .pic-nl__stay { stroke: CanvasText; }
-  .pic .tile__back, .pic .pic-bracket__tab, .pic .pic-bracket__badge, .pic .pic-nl__end { fill: Canvas; stroke: CanvasText; }
+  .pic .pic-nl__tick, .pic .pic-nl__jump, .pic .pic-nl__stay, .pic .pic-shape__slot, .pic .pic-pair__line { stroke: CanvasText; }
+  .pic .tile__back, .pic .pic-bracket__tab, .pic .pic-bracket__badge, .pic .pic-nl__end, .pic .pic-pair__badge { fill: Canvas; stroke: CanvasText; }
   .pic .tile__back, .pic .pic-nl__tick-back { fill: Canvas; stroke: none; }
+  .pic .pic-pair__halo { stroke: Canvas; }
   .pic .tile__minus, .pic .pic-bracket__minus, .pic .pic-nl__arrow, .pic .pic-nl__start, .pic text { fill: CanvasText; }
   .pic .pic-chip--plain .pic-chip__box { fill: none; stroke: none; }
+  .pic .is-marked .tile__face, .pic .is-marked .tile__slot, .pic .is-marked .pic-chip__box, .pic .is-marked .pic-shape__body,
+  .pic .is-marked .pic-shape__slot, .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke: Highlight; }
 }

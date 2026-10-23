@@ -180,7 +180,8 @@ function devFigures() {
     if (svg) svg.querySelectorAll('[data-term]').forEach((e) => { const k = e.getAttribute('data-term') + '|' + (e.getAttribute('data-sign') || ''); counts[k] = (counts[k] || 0) + 1; });
     const neg = svg ? Array.from(svg.querySelectorAll('g.tile--neg')) : [], pos = svg ? Array.from(svg.querySelectorAll('g.tile--pos')) : [];
     return {
-      pic: f.dataset.pic, state: f.dataset.state, like: f.dataset.like || null, width: Number(f.dataset.width), ok: f.dataset.ok === '1', reason: f.dataset.reason || null,
+      pic: f.dataset.pic, state: f.dataset.state, like: f.dataset.like || null, variant: f.dataset.variant || '', extra: f.dataset.opts ? JSON.parse(f.dataset.opts) : null,
+      width: Number(f.dataset.width), ok: f.dataset.ok === '1', reason: f.dataset.reason || null,
       svgs: f.querySelectorAll('svg').length, role: svg && svg.getAttribute('role'), label: svg && svg.getAttribute('aria-label'),
       desc: (f.querySelector('.pd-desc span[lang]') || {}).textContent || '', why: (f.querySelector('.pd-why') || {}).textContent || '',
       descHidden: !svg || (f.querySelector('.pd-desc') || { getAttribute: () => null }).getAttribute('aria-hidden') === 'true',
@@ -967,7 +968,7 @@ let browser;
     const sayEn = (txt) => PICS.words(txt, (k, p) => ENG.fillMessage(STR.en[k], p));
     const RICH = '5x² − 3x + 2 − (2x² + x − 7)';   // every kind of tile, positive and negative, and parentheses
     const COPIES = '5x − 3(x − 2)';                // a group taken away, in 3 copies: minus tabs and "1 of 3" badges
-    const DEV_COUNT = 78;                          // the named matrix (test/pictures.js checks the dev page has the same list)
+    const DEV_COUNT = 81;                          // the named matrix (test/pictures.js checks the dev page has the same list)
     const devErrors = [];
     // shapes with a term, counted by term and sign, the way draw() marks them (data-term, data-sign)
     const nodeCounts = (sc) => {
@@ -992,13 +993,23 @@ let browser;
       return low;
     };
     const kindsSeen = (colors) => new Set(colors.map((c) => c.kind + (c.neg ? '-' : '+'))).size;
-    // the pictures the page should show for a structure: [pic, state, like]
+    // the pictures the page should show for a structure: [pic, state, like, explore-mode view]. The explore views:
+    // the tiles with a zero pair picked (when a kind has a positive and a negative term outside parentheses), and
+    // the term groups before sorting and with one kind sorted (when a kind has a term not waiting in parentheses)
     const expected = (T) => {
       const side = T.sides[0], expr = T.kind === 'expr', states = expr && side.groups.length ? ['written', 'opened'] : ['written'], out = [];
-      ['symbols', 'tiles', 'termGroups'].forEach((pic) => states.forEach((st) => out.push([pic, st, null])));
-      if (!expr) out.push(['numberLine', 'written', null]);
-      else side.likes.forEach((L) => states.forEach((st) => out.push(['numberLine', st, L.like])));
-      return out.map((x) => x.join(' ')).join(', ');
+      const terms = expr ? Object.fromEntries(side.terms.map((t) => [t.id, t])) : {}, groups = expr ? Object.fromEntries(side.groups.map((g) => [g.id, g])) : {};
+      const free = (id) => { const g = groups[terms[id].group]; return !g || (g.factor.n === g.factor.d && !g.divided); };
+      const hasPair = expr && side.likes.some((L) => { const loose = L.termIds.map((id) => terms[id]).filter((t) => !t.group && t.value.n); return loose.some((t) => t.value.n < 0) && loose.some((t) => t.value.n > 0); });
+      const hasKind = expr && side.likes.some((L) => L.termIds.some(free));
+      ['symbols', 'tiles'].forEach((pic) => states.forEach((st) => out.push([pic, st, null, ''])));
+      if (hasPair) out.push(['tiles', 'written', null, 'pair']);
+      ['shapes', 'termGroups'].forEach((pic) => states.forEach((st) => out.push([pic, st, null, ''])));
+      if (expr) out.push(['termGroups', 'written', null, 'unsorted']);
+      if (hasKind) out.push(['termGroups', 'written', null, 'part-sorted']);
+      if (!expr) out.push(['numberLine', 'written', null, '']);
+      else side.likes.forEach((L) => states.forEach((st) => out.push(['numberLine', st, L.like, ''])));
+      return out.map((x) => x.join(' ').replace(/ +/g, ' ').trim()).join(', ');
     };
 
     ok('dev page: not linked from the student or teacher pages, not served by the server, and noindex',
@@ -1010,7 +1021,7 @@ let browser;
       const { page, ctx, errors } = await devPage(browser, {});
       await page.keyboard.press('Tab');
       ok('dev page: Tab reaches the expression box first', await page.evaluate(() => document.activeElement && document.activeElement.id === 'pd-input'));
-      const items = DEV.matrix.flatMap((g) => g.items), missing = [], counts = [], aria = [], refusals = [], marks = [], geometry = [];
+      const items = DEV.matrix.flatMap((g) => g.items), missing = [], counts = [], aria = [], refusals = [], marks = [], geometry = [], views = {};
       let pictures = 0, negTiles = 0, posTiles = 0, refusedLines = 0;
       for (const expr of items) {
         await devDraw(page, expr);
@@ -1022,12 +1033,19 @@ let browser;
           if (art.ok || art.reason !== T.reason || figs.length || !art.refused.includes(T.reason) || !art.refused.includes(sayEn(PICS.symbols(T, {}).text))) refusals.push(expr + ': ' + JSON.stringify(art));
           continue;
         }
-        const shown = figs.map((f) => [f.pic, f.state, f.like].join(' ')).join(', ');
+        const shown = figs.map((f) => [f.pic, f.state, f.like || '', f.variant].join(' ').replace(/ +/g, ' ').trim()).join(', ');
         if (shown !== expected(T)) missing.push(expr + ': shows ' + shown + '; want ' + expected(T));
+        // the explore views use the line's own terms: its first zero pair, and the terms of its first kind
+        const more = DEV.explore(T);
         for (const f of figs) {
-          const opts = { width: f.width, state: f.state };
+          if (f.variant === 'pair' && JSON.stringify(f.extra) !== JSON.stringify({ pair: more.pair })) missing.push(expr + ': zero pair ' + JSON.stringify(f.extra));
+          if (f.variant === 'part-sorted' && JSON.stringify(f.extra) !== JSON.stringify({ sorted: more.kind })) missing.push(expr + ': sorted ' + JSON.stringify(f.extra));
+          if (f.variant) views[f.variant] = (views[f.variant] || 0) + (f.ok ? 1 : 0);
+        }
+        for (const f of figs) {
+          const opts = Object.assign({ width: f.width, state: f.state }, f.extra || {});
           if (f.like) opts.like = f.like;
-          const sc = PICS[f.pic](T, opts), where = expr + ' ' + f.pic + ' ' + f.state + (f.like ? ' ' + f.like : '');
+          const sc = PICS[f.pic](T, opts), where = expr + ' ' + f.pic + ' ' + f.state + (f.like ? ' ' + f.like : '') + (f.variant ? ' ' + f.variant : '');
           pictures++;
           if (sc.ok !== f.ok) { counts.push(where + ': drawn on the page ' + f.ok + ', in Node ' + sc.ok); continue; }
           if (!sc.ok) {
@@ -1040,14 +1058,33 @@ let browser;
           negTiles += f.neg; posTiles += f.pos;
         }
       }
-      ok('dev page: each of the ' + items.length + ' test expressions, typed into the box, shows its symbols, tiles as written and opened, term groups and number lines',
-        items.length === DEV_COUNT && !missing.length && pictures > 300, missing.slice(0, 4).join(' | ') + ' (' + pictures + ' pictures)');
+      ok('dev page: each of the ' + items.length + ' test expressions, typed into the box, shows its symbols, tiles as written and opened, shapes, term groups and number lines, and the explore views (a zero pair, before sorting, one kind sorted)',
+        items.length === DEV_COUNT && !missing.length && pictures > 300 && views.pair > 10 && views.unsorted > 50 && views['part-sorted'] > 50, missing.slice(0, 4).join(' | ') + ' (' + pictures + ' pictures, ' + JSON.stringify(views) + ')');
       ok('dev page: the shapes counted by data-term and data-sign match the Node scenes, picture by picture', !counts.length, counts.slice(0, 4).join(' | '));
       ok('dev page: every picture is an <svg role="img"> whose aria-label is the text description shown under it (that copy is aria-hidden, so it isn\'t heard twice)', !aria.length, aria.slice(0, 4).join(' | '));
       ok('dev page: no text runs past its picture or chip or over other text, nothing is drawn over a number-line label, every arrowhead shows (all ' + DEV_COUNT + ' expressions)',
         !geometry.length, geometry.length + ': ' + geometry.slice(0, 4).join(' | '));
       ok('dev page: a picture or line that isn\'t drawn says why in words, with the same reason code as in Node', !refusals.length && refusedLines === 8, refusals.slice(0, 4).join(' | ') + ' (' + refusedLines + ' refused lines)');
       ok('dev page: negative tiles have a minus sign and stripes, positive tiles neither', !marks.length && negTiles > 50 && posTiles > 50, marks.slice(0, 4).join(' | ') + ' (' + negTiles + ' negative, ' + posTiles + ' positive)');
+
+      // the explore views on a like-terms line: the picked pair is drawn (2 outlined tiles, a line, a 0), the tray
+      // chips have no kind (no kind color class, no data-like), one kind sorted, and the shapes picture
+      await devDraw(page, '3x + 5 − x + 2');
+      const ex = await page.evaluate(() => {
+        const fig = (v) => document.querySelector('#pd-out figure[data-variant="' + v + '"]');
+        const pair = fig('pair'), tray = fig('unsorted'), part = fig('part-sorted');
+        return {
+          paired: pair.querySelectorAll('g.tile--paired').length, lines: pair.querySelectorAll('.pic-pair__line').length, zero: (pair.querySelector('.pic-pair__zero') || {}).textContent,
+          trayChips: tray.querySelectorAll('g.pic-chip.pic-k-unsorted').length, trayLike: tray.querySelectorAll('g.pic-chip[data-like]').length,
+          trayWords: tray.querySelector('svg').getAttribute('aria-label'), partWords: part.querySelector('svg').getAttribute('aria-label'),
+          shapes: Array.from(document.querySelectorAll('#pd-out figure[data-pic="shapes"] g.pic-shape')).map((g) => g.getAttribute('data-term')),
+          shapeWords: document.querySelector('#pd-out figure[data-pic="shapes"] svg').getAttribute('aria-label')
+        };
+      });
+      ok('dev page: the explore views of "3x + 5 − x + 2": a zero pair drawn with a 0, the tray before sorting lists the terms only (no kind color or data-like), one kind sorted, the shapes picture',
+        ex.paired === 2 && ex.lines === 1 && ex.zero === '0' && ex.trayChips === 4 && ex.trayLike === 0 && ex.trayWords === 'Term groups. Not sorted yet: 3 x, 5, negative x, 2.' &&
+        ex.partWords === 'Term groups. Not sorted yet: 5, 2. x terms: 3 x, negative x.' && ex.shapes.join(' ') === 't0.0 t0.1 t0.2 t0.3' &&
+        ex.shapeWords === 'Shapes with labels. 3 x is a long x bar. 5 is a small number square. negative x is a long x bar. 2 is a small number square.', JSON.stringify(ex));
 
       // a test-expression button from the keyboard
       await page.focus('.pd-ex[data-expr="3x + 2"]');

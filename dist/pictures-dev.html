@@ -308,19 +308,34 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pic-k-1 { --k-face: var(--tile-1); --k-edge: var(--tile-1-edge); }
 .pic-k-other { --k-face: var(--tile-other); --k-edge: var(--tile-other-edge); }
 .pic-k-group, .pic-k-plain { --k-face: var(--sheet); --k-edge: var(--ink-2); }
+/* a term not sorted yet (explore mode) has no kind color: the color would sort it for the student */
+.pic-k-unsorted { --k-face: var(--sheet); --k-edge: var(--ink-2); }
 
 /* laid out for the width it gets; max-width only guards against a wrong measurement */
 .pic { display: block; max-width: 100%; height: auto; overflow: visible; font-family: var(--font-body); }
 
 /* tiles */
 .tile__face { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
-.tile__hatch { stroke: var(--k-edge); stroke-width: 1.25; }
+.tile__hatch { fill: none; stroke: var(--k-edge); stroke-width: 1.25; }
 .tile__back { fill: var(--sheet); }
 .tile__minus { fill: var(--ink); }
 .tile__label { fill: var(--ink); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .tile--x2 .tile__label { font-size: 17px; }
 .tile__slot { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
 .tile__zero { fill: var(--ink); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+
+/* a zero pair picked (explore mode): the two tiles get a heavy outline, and a line joins them with a "0" on it
+   (on a halo of the page color, so it reads over anything it crosses) */
+.tile--paired .tile__face { stroke: var(--ink); stroke-width: 3; }
+.pic-pair__halo { fill: none; stroke: var(--sheet); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.pic-pair__line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.pic-pair__badge { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.pic-pair__zero { fill: var(--ink); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+
+/* shapes with labels: the tiles' shapes, one per term, with the term written under it */
+.pic-shape__body { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.pic-shape__slot { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.pic-shape__label { fill: var(--ink); font-size: 18px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 
 /* parentheses not opened yet: a frame around the tiles of each copy, with a big minus sign on its tab when the
    group is taken away (bigger than any tile's own minus sign: it applies to the whole group) and a "1 of 3"
@@ -353,17 +368,31 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pic-nl__start { fill: var(--ink); }
 .pic-nl__end { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; }
 
+/* a term picked in explore mode (StepCheckPictures.mark): a thick outline in every picture, so it shows by its
+   shape and not by color alone (the page's buttons over the picture add a check icon) */
+.pic .is-marked .tile__face, .pic .is-marked .tile__slot, .pic .is-marked .pic-chip__box, .pic .is-marked .pic-shape__body,
+.pic .is-marked .pic-shape__slot { stroke: var(--pen); stroke-width: 3.5; }
+.pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke-width: 4; }
+.pic .is-marked .pic-nl__jump-label, .pic .is-marked .pic-shape__label { text-decoration: underline; }
+
+/* explore mode: the picture in a box the page lays its buttons over, and its words for screen readers only */
+.pic-frame { position: relative; width: max-content; max-width: 100%; }
+.pic-frame__words { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
 /* High contrast (Windows and others): browsers don't recolor SVG, so map every part to system colors.
    Faces become the background, edges, stripes and minus signs the text color; the sign still shows by the
    stripes and the minus sign. These selectors are more specific than the ones above on purpose. */
 @media (forced-colors: active) {
-  .pic .tile__face, .pic .pic-bin__icon, .pic .pic-chip__box { fill: Canvas; stroke: CanvasText; }
+  .pic .tile__face, .pic .pic-bin__icon, .pic .pic-chip__box, .pic .pic-shape__body { fill: Canvas; stroke: CanvasText; }
   .pic .tile__hatch, .pic .tile__slot, .pic .pic-bracket__frame, .pic .pic-bin__box, .pic .pic-nl__axis,
-  .pic .pic-nl__tick, .pic .pic-nl__jump, .pic .pic-nl__stay { stroke: CanvasText; }
-  .pic .tile__back, .pic .pic-bracket__tab, .pic .pic-bracket__badge, .pic .pic-nl__end { fill: Canvas; stroke: CanvasText; }
+  .pic .pic-nl__tick, .pic .pic-nl__jump, .pic .pic-nl__stay, .pic .pic-shape__slot, .pic .pic-pair__line { stroke: CanvasText; }
+  .pic .tile__back, .pic .pic-bracket__tab, .pic .pic-bracket__badge, .pic .pic-nl__end, .pic .pic-pair__badge { fill: Canvas; stroke: CanvasText; }
   .pic .tile__back, .pic .pic-nl__tick-back { fill: Canvas; stroke: none; }
+  .pic .pic-pair__halo { stroke: Canvas; }
   .pic .tile__minus, .pic .pic-bracket__minus, .pic .pic-nl__arrow, .pic .pic-nl__start, .pic text { fill: CanvasText; }
   .pic .pic-chip--plain .pic-chip__box { fill: none; stroke: none; }
+  .pic .is-marked .tile__face, .pic .is-marked .tile__slot, .pic .is-marked .pic-chip__box, .pic .is-marked .pic-shape__body,
+  .pic .is-marked .pic-shape__slot, .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke: Highlight; }
 }
 
 /* Dev page only (dist/pictures-dev.html). Builds on the tokens in style.css. */
@@ -4445,7 +4474,13 @@ html { scrollbar-gutter: stable; }
     'pic-why-power': 'Tiles only go up to {letter} squared.', 'pic-why-two-letters': 'Tiles show one letter at a time.',
     'pic-why-closed': 'Open the parentheses first.', 'pic-why-flip': 'Work out the two signs first.', 'pic-why-not-whole': 'This number line shows whole numbers only.',
     'pic-why-too-far': 'These numbers are too far apart to draw.', 'pic-why-equation': 'Pictures show one expression at a time.',
-    'pic-why-other': 'This one can’t be drawn yet.'
+    'pic-why-other': 'This one can’t be drawn yet.',
+    // V2 explore mode: the tray of terms not sorted yet, the shapes picture, and a coefficient of 1 said as a
+    // student says it ("x", "negative x", not "1 x")
+    'pic-bin-unsorted': 'Not sorted yet',
+    'pic-shapes': 'Shapes with labels.', 'pic-shape-x': '{term} is a long {letter} bar.', 'pic-shape-x2': '{term} is a big {letter}² square.',
+    'pic-shape-1': '{term} is a small number square.',
+    'pic-term-x-1': '{letter}', 'pic-term-x-neg-1': 'negative {letter}', 'pic-term-x2-1': '{letter} squared', 'pic-term-x2-neg-1': 'negative {letter} squared'
   };
 
   var es = {
@@ -4566,6 +4601,10 @@ html { scrollbar-gutter: stable; }
     'pic-why-closed': 'Primero abre los paréntesis.', 'pic-why-flip': 'Primero resuelve los dos signos.', 'pic-why-not-whole': 'Esta recta numérica solo muestra números enteros.',
     'pic-why-too-far': 'Estos números están demasiado lejos para dibujarlos.', 'pic-why-equation': 'Los dibujos muestran una expresión a la vez.',
     'pic-why-other': 'Esto todavía no se puede dibujar.',
+    'pic-bin-unsorted': 'Sin ordenar todavía',
+    'pic-shapes': 'Formas con nombre.', 'pic-shape-x': '{term} es una barra larga de {letter}.', 'pic-shape-x2': '{term} es un cuadrado grande de {letter}².',
+    'pic-shape-1': '{term} es un cuadrito de número.',
+    'pic-term-x-1': '{letter}', 'pic-term-x-neg-1': 'menos {letter}', 'pic-term-x2-1': '{letter} al cuadrado', 'pic-term-x2-neg-1': 'menos {letter} al cuadrado',
 
     topics: {
       linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -4671,7 +4710,8 @@ html { scrollbar-gutter: stable; }
  * Every limit the pictures use lives here, so a teacher-facing change ("allow 15 tiles") is one edit.
  * Later steps add their thresholds here too: V4's fading and switching rules (when a picture fades out,
  * when a student switches between pictures and symbols) belong in this file, not in the drawing code.
- * Scene functions take opts.config to override any part of it ({ tiles: { perTerm: 15 } }); the tests do.
+ * Scene functions take opts.config to override any part of it ({ tiles: { perTerm: 15 } }, or deeper:
+ * { explore: { targets: { minSize: 30 } } }); the overrides merge into this file at every level. The tests do.
  * UMD like src/engine.js: Node require / window.StepCheckPicturesConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -4721,9 +4761,27 @@ html { scrollbar-gutter: stable; }
     },
 
     // Term groups: one bin per kind of term. V1 keeps one order only, the order each kind first appears in the
-    // line (the engine's likes), so this is a note, not a switch yet.
+    // line (the engine's likes), so this is a note, not a switch yet. While a student sorts (V2 explore mode,
+    // opts.sorted), a bin shows up when its first term is sorted, in the order the student sorted them.
     termGroups: {
       binOrder: 'first-appearance'
+    },
+
+    // Shapes with labels (V2): one shape per term, whatever its number (13x is still one bar), with the term
+    // written under it. x² is a big square, x a long bar, a number a small square: the same shapes as the tiles.
+    shapes: {
+      unit: 18,            // side of the small number square, px; also the short side of the x bar
+      long: 44,            // long side of the x bar and side of the x² square, px
+      minSize: 44,         // smallest box for one shape with its label (its tap target), px
+      pad: 6,              // space inside each shape's box, px
+      gap: 12              // space between the boxes, px
+    },
+
+    // V2 explore mode (the pictures the student taps). Every value is a proposal to try in class.
+    explore: {
+      // Tap targets (StepCheckPictures.targets): one per term, at least minSize px each way, padded hitPad px
+      // around the tiles they cover. chipHeight is the height of the page's term chips (HTML buttons).
+      targets: { minSize: 24, chipHeight: 44, hitPad: 3 }
     }
   };
 }));
@@ -4737,19 +4795,27 @@ html { scrollbar-gutter: stable; }
  * disagree, and this file never decides what is right: it only draws.
  *
  * Two layers:
- *  - Scene functions, with no DOM: tiles(T, opts), termGroups(T, opts), numberLine(T, opts), symbols(T, opts).
- *    T is a StepCheck.terms() result. Each returns plain data that the tests check in Node:
+ *  - Scene functions, with no DOM: tiles(T, opts), termGroups(T, opts), numberLine(T, opts), symbols(T, opts),
+ *    shapes(T, opts). T is a StepCheck.terms() result. Each returns plain data that the tests check in Node:
  *      { ok: true, version, kind, side, state, open, width, height, shapes: [...], text: [{ key, params }] }
  *      or a refusal { ok: false, kind, reason, at, shapes: [], text: [{ key, params }] }. They never throw.
- *  - draw(scene, doc, say): the only DOM code. Builds one <svg role="img"> with createElementNS and textContent
- *    (never innerHTML, no ids, no <pattern>, no url(#)), classes instead of colors (src/pictures.css), and
- *    data-term / data-group / data-like / data-sign / data-slot on every shape. say(text) turns a scene's text
- *    into words: pass function (text) { return StepCheckPictures.words(text, t); } with the page's t().
+ *    targets(scene, opts) gives the tap boxes of a scene (V2 explore mode): one per term, plain data too.
+ *  - draw(scene, doc, say, opts): the only DOM code. Builds one <svg role="img"> with createElementNS and
+ *    textContent (never innerHTML, no ids, no <pattern>, no url(#)), classes instead of colors (src/pictures.css),
+ *    and data-term / data-group / data-like / data-sign / data-slot on every shape. say(text) turns a scene's
+ *    text into words: pass function (text) { return StepCheckPictures.words(text, t); } with the page's t().
+ *    With opts.interactive (explore mode, where the page lays buttons over the picture) it returns a
+ *    <div class="pic-frame"> holding a visually hidden <p> with the words and the <svg aria-hidden="true">.
+ *    mark(root, ids) outlines the terms with those ids in every picture under root (a class on [data-term]).
  *
  * opts: { state: 'written' (default) | 'opened' | { open: { 'g0.1': true } } (one group opened),
  *         width: px to lay out for (default and limits in src/pictures-config.js), config: overrides of that file,
  *         like: 'x' (numberLine: which kind of term, default the first), hideEnd: true (numberLine: the end is
- *         left for the student to find; kept for the mistake pictures in a later step) }
+ *         left for the student to find: explore mode keeps it hidden until the student has guessed),
+ *         sorted: ['t0.0', ...] (termGroups: only these terms are in their groups yet, in the order sorted; the
+ *         rest wait in a "Not sorted yet" tray, so the picture never shows a grouping the student hasn't made),
+ *         pair: { a: 't0.0', b: 't0.2' } (tiles: one tile of each term is picked as a zero pair, joined by a "0";
+ *         pair: null makes the same room for it without one, so picking a pair moves nothing) }
  *
  * States. 'written' draws parentheses as written: −(x + 2) is its tiles inside a frame with a minus sign, 3(x − 4)
  * is 3 copies of the frame, and the tiles keep the signs written inside. 'opened' draws the same tile slots in the
@@ -4768,6 +4834,10 @@ html { scrollbar-gutter: stable; }
  *  title, axis { min, max, step, ticks }, end { v, r } (v null when the end is hidden), start { v: 0, r },
  *  jump    { termId, from, to, by, side, dashed, label, path | line | ring, arrow, labelAt, labelBox },
  *  tickLabels { labels: [{ v, x, y, text, end, box }] } (drawn last, on a patch of the page color)
+ *  tile ... paired: true (opts.pair: the picked tile of each term), pair { a, b, slots, like, path: [[x, y]],
+ *          badge: { x, y, w, h }, label: '0' } (the line joining the two picked tiles, with its "0")
+ *  shape   { shape: 'x2' | 'x' | '1', letter, sign, termId, groupId, like, x, y, w, h (its box, with the label),
+ *            body: { x, y, w, h }, hatch, minus (negative only), zero (a term with 0 copies), label: { text, x, y } }
  * UMD like src/engine.js: Node require / window.StepCheckPictures. Plain ES5.
  */
 (function (root, factory) {
@@ -4778,6 +4848,7 @@ html { scrollbar-gutter: stable; }
 
   var VERSION = 1;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var HTML_NS = 'http://www.w3.org/1999/xhtml';
   var MINUS = '−';
   var SUP = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
 
@@ -4797,7 +4868,9 @@ html { scrollbar-gutter: stable; }
     'pic-nl', 'pic-nl-start', 'pic-nl-right', 'pic-nl-left', 'pic-nl-stay', 'pic-nl-end', 'pic-nl-end-neg', 'pic-nl-ask',
     'pic-symbols', 'pic-symbols-opened', 'pic-symbols-signs',
     'pic-why-fraction', 'pic-why-divided', 'pic-why-too-many', 'pic-why-power', 'pic-why-two-letters', 'pic-why-closed', 'pic-why-flip', 'pic-why-not-whole',
-    'pic-why-too-far', 'pic-why-equation', 'pic-why-other'
+    'pic-why-too-far', 'pic-why-equation', 'pic-why-other',
+    'pic-bin-unsorted', 'pic-shapes', 'pic-shape-x', 'pic-shape-x2', 'pic-shape-1',
+    'pic-term-x-1', 'pic-term-x-neg-1', 'pic-term-x2-1', 'pic-term-x2-neg-1'
   ];
   // why a picture wasn't drawn -> the words for it (anything else, like the engine's own reasons: pic-why-other)
   var WHY = {
@@ -4819,6 +4892,11 @@ html { scrollbar-gutter: stable; }
   var NL_TITLE = 20, NL_SIDE = 16, NL_ABOVE = 16, NL_BELOW = 30, NL_LEVEL = 28, NL_RAISE = 6, NL_LABEL_GAP = 2;
   var NL_TICK_FONT = 13, NL_END_FONT = 14, NL_TICK_BASE = 22, NL_TICK_GAP = 6, NL_JUMP_FONT = 14, NL_DETACHED = 34;
   var NL_START_R = 4.5, NL_END_R = 6;
+  // a zero pair (opts.pair): the gap under each row of tiles that the line joining the two picked tiles runs in,
+  // and the "0" on it
+  var PAIR_GAP = 28, PAIR_BADGE_W = 26, PAIR_BADGE_H = 20;
+  // shapes with labels: the term under its shape, and the space between them
+  var SHAPE_FONT = 18, SHAPE_LABEL_GAP = 6;
 
   // -------------------------------------------------------------- small helpers
   function r2(v) { return Math.round(v * 100) / 100; }
@@ -4876,9 +4954,11 @@ html { scrollbar-gutter: stable; }
     return String(s).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·')
       .replace(/\^(\d+)/g, function (m, d) { return supDigits(d); }).replace(/-/g, MINUS);
   }
-  // a term in words for the text description: "negative 3 x squared"
+  // a term in words for the text description: "negative 3 x squared". A coefficient of 1 is said the way a
+  // student says it: "x", "negative x squared" (never "1 x"); the number 1 stays "1".
   function spoken(q, variable, power, written) {
     var k = power === 0 ? '1' : power === 1 ? 'x' : power === 2 ? 'x2' : 'xp', n = numText({ n: Math.abs(q.n), d: q.d }, written);
+    if ((k === 'x' || k === 'x2') && Math.abs(q.n) === 1 && q.d === 1) return { key: 'pic-term-' + k + (q.n < 0 ? '-neg' : '') + '-1', params: { letter: variable } };
     var params = power === 0 ? { n: n } : (k === 'xp' ? { n: n, letter: variable, p: power } : { n: n, letter: variable });
     return { key: 'pic-term-' + k + (q.n < 0 ? '-neg' : ''), params: params };
   }
@@ -4909,19 +4989,17 @@ html { scrollbar-gutter: stable; }
   }
 
   // -------------------------------------------------------------- shared setup
-  function configOf(opts) {
-    var base = getConfig() || {}, over = (opts && opts.config) || {}, out = {};
+  // the config file with opts.config merged in at every level (lists are replaced, not merged)
+  function isPlain(x) { return !!x && typeof x === 'object' && !isArray(x); }
+  function merged(base, over) {
+    var out = {};
     Object.keys(base).forEach(function (k) { out[k] = base[k]; });
-    Object.keys(over).forEach(function (k) {
-      var b = out[k], o = over[k];
-      if (b && o && typeof b === 'object' && typeof o === 'object' && !isArray(b) && !isArray(o)) {
-        var m = {};
-        Object.keys(b).forEach(function (kk) { m[kk] = b[kk]; });
-        Object.keys(o).forEach(function (kk) { m[kk] = o[kk]; });
-        out[k] = m;
-      } else out[k] = o;
-    });
+    Object.keys(over).forEach(function (k) { out[k] = isPlain(out[k]) && isPlain(over[k]) ? merged(out[k], over[k]) : over[k]; });
     return out;
+  }
+  function configOf(opts) {
+    var base = getConfig() || {}, over = (opts && opts.config) || {};
+    return merged(isPlain(base) ? base : {}, isPlain(over) ? over : {});
   }
   function refuse(kind, reason, at, params) {
     return { ok: false, version: VERSION, kind: kind, reason: reason, at: at || null, width: 0, height: 0, shapes: [],
@@ -5154,7 +5232,10 @@ html { scrollbar-gutter: stable; }
         }
       });
       if (narrow) return refuse('tiles', 'too-narrow');
-      var used = flow(items, room, C.termGap, C.rowGap);
+      // with opts.pair (even null), every row has room under it for the line that joins a zero pair, so picking a
+      // pair (or a different one) never moves a tile
+      var pairing = P.opts.pair !== undefined, rowGap = pairing ? Math.max(C.rowGap, PAIR_GAP) : C.rowGap;
+      var used = flow(items, room, C.termGap, rowGap);
       var ox = margin, oy = margin + (hasTop ? TAB_H / 2 : 0);
 
       // 3. Shapes. The state only decides the signs drawn and whether the frames are drawn.
@@ -5205,6 +5286,39 @@ html { scrollbar-gutter: stable; }
         it.inner.forEach(function (c) { emit(c, x0 + pad + c.x, y0 + pad + c.y, gr); });
       });
 
+      // 3b. A zero pair: one tile of each picked term, joined by a line with a "0" on it. Nothing moves.
+      var width = r2(ox + used.w + margin), height = r2(oy + used.h + (pairing ? rowGap : 0) + margin), pair = null;
+      if (pairing) {
+        pair = pairOf(side, P.opts.pair);
+        if (pair && pair.ok) pairShape(pair);
+      }
+      // The line runs in the gap under the row of the term written first (E): down from E's last tile, along the
+      // gap, then to a tile of the other term (L): up to a tile of L's last tile row when L is in the same row
+      // (nothing is under a cluster's last tile row in its row), or down to L's first tile when L is in the next
+      // row (a cluster starts at the top of its row). Rows further down are crossed (the line has a halo).
+      function pairShape(pr) {
+        var at = {}, k;
+        items.forEach(function (it, i) { if (it.cluster && (it.cluster.t.id === pr.a || it.cluster.t.id === pr.b)) at[it.cluster.t.id] = i; });
+        var iE = Math.min(at[pr.a], at[pr.b]), iL = Math.max(at[pr.a], at[pr.b]), E = items[iE], L = items[iL];
+        var same = E.y === L.y, rowBottom = 0;
+        items.forEach(function (it) { if (it.y === E.y) rowBottom = Math.max(rowBottom, it.y + it.h); });
+        var cE = E.cluster, cL = L.cluster, kE = cE.count, kL = same ? (cL.rows - 1) * cL.cols + 1 : 1;
+        var tE = null, tL = null;
+        for (k = 0; k < shapes.length; k++) {
+          if (shapes[k].slot === cE.t.id + '/c1/n' + kE) tE = shapes[k];
+          if (shapes[k].slot === cL.t.id + '/c1/n' + kL) tL = shapes[k];
+        }
+        tE.paired = true; tL.paired = true;
+        var ex = r2(tE.x + tE.w / 2), lx = r2(tL.x + tL.w / 2), gy = r2(oy + rowBottom + rowGap / 2);
+        var path = [[ex, r2(tE.y + tE.h)], [ex, gy], [lx, gy], [lx, same ? r2(tL.y + tL.h) : tL.y]];
+        var bx = r2(clamp((ex + lx) / 2 - PAIR_BADGE_W / 2, margin, width - margin - PAIR_BADGE_W));
+        var badge = { x: bx, y: r2(gy - PAIR_BADGE_H / 2), w: PAIR_BADGE_W, h: PAIR_BADGE_H };
+        var box = boundsOf(path.concat([[badge.x, badge.y], [badge.x + badge.w, badge.y + badge.h]]));
+        pr.slots = [tE.slot, tL.slot];
+        shapes.push({ type: 'pair', a: pr.a, b: pr.b, slots: pr.slots.slice(), like: pr.like, path: path, badge: badge, label: '0',
+          x: r2(box.x), y: r2(box.y), w: r2(box.w), h: r2(box.h) });
+      }
+
       // 4. The same picture in words, counting the same tiles.
       function tileWords(term, q) {
         var cnt = Math.abs(q.n), kind = kindOf(term.power);
@@ -5225,34 +5339,69 @@ html { scrollbar-gutter: stable; }
         text.push({ key: 'pic-tiles-group-end' });
       });
 
-      return { ok: true, version: VERSION, kind: 'tiles', side: 0, state: st.name, open: st.ids.slice(),
-        width: r2(ox + used.w + margin), height: r2(oy + used.h + margin), unit: unit, shapes: shapes, text: text };
+      var out = { ok: true, version: VERSION, kind: 'tiles', side: 0, state: st.name, open: st.ids.slice(),
+        width: width, height: height, unit: unit, shapes: shapes, text: text };
+      if (pairing) out.pair = pair;
+      return out;
     });
+  }
+  // opts.pair checked against the line: { ok: true, a, b, like } for two terms of one kind with opposite signs,
+  // outside parentheses (the zero pairs StepCheck.rewrite can take away), else { ok: false, reason }; null for none
+  function pairOf(side, pr) {
+    if (pr === null) return null;
+    var terms = index(side.terms), ta = pr && typeof pr === 'object' ? terms[pr.a] : null, tb = pr && typeof pr === 'object' ? terms[pr.b] : null;
+    if (!ta || !tb) return { ok: false, reason: 'no-such-term' };
+    if (ta === tb) return { ok: false, reason: 'same-term' };
+    if (ta.group || tb.group) return { ok: false, reason: 'in-group' };
+    if (ta.like !== tb.like) return { ok: false, reason: 'not-like' };
+    if (!ta.value.n || !tb.value.n) return { ok: false, reason: 'zero-term' };
+    if ((ta.value.n < 0) === (tb.value.n < 0)) return { ok: false, reason: 'same-sign' };
+    return { ok: true, a: ta.id, b: tb.id, like: ta.like };
   }
 
   // -------------------------------------------------------------- term groups
   // One bin per kind of term in first-appearance order, each with its terms in written order (never combined).
   // Terms inside parentheses that aren't opened yet stay together as one chip in a "still in parentheses" bin.
+  // With opts.sorted (explore mode: the terms the student has sorted so far, in the order sorted), only those
+  // terms are in their bins, and a bin shows up when its first term is sorted. Every other term waits in a "Not
+  // sorted yet" tray on top, in written order, with no kind of its own: no kind color, no data-like, and words
+  // that list the terms only. So the picture shows the grouping the student has made, never more.
   function termGroups(T, opts) {
     return guard('termGroups', function () {
       var P = prepare(T, 'termGroups', opts);
       if (P.fail) return P.fail;
       var side = P.side, st = P.state, groups = index(side.groups), terms = index(side.terms), m = P.C.tiles.margin, W = P.W;
+      var free = function (id) { return !!terms[id] && !waits(groups[terms[id].group], st); };
+      var sorting = P.opts.sorted != null && typeof P.opts.sorted === 'object', rank = {}, sortedIds = [];
+      if (sorting) {
+        var given = isArray(P.opts.sorted) ? P.opts.sorted : side.terms.map(function (t) { return t.id; }).filter(function (id) { return P.opts.sorted[id] === true; });
+        given.forEach(function (id) { if (typeof id === 'string' && free(id) && !(id in rank)) { rank[id] = sortedIds.length; sortedIds.push(id); } });
+      }
+      function chipOf(t, plain) {
+        return { type: 'chip', role: 'term', termId: t.id, groupId: t.group, like: plain ? null : t.like, kind: plain ? 'unsorted' : kindOf(t.power),
+          sign: t.value.n < 0 ? -1 : (t.value.n > 0 ? 1 : 0), text: termText(t.value, t.variable, t.power, t.written) };
+      }
       var bins = [];
       side.likes.forEach(function (L) {
-        var members = L.termIds.filter(function (id) { return !waits(groups[terms[id].group], st); });
+        var members = L.termIds.filter(function (id) { return free(id) && (!sorting || id in rank); });
         if (!members.length) return;
-        bins.push({ bin: L.like, L: L, kind: kindOf(L.power), label: kindName(L), members: members, chips: members.map(function (id) {
-          var t = terms[id];
-          return { type: 'chip', role: 'term', termId: t.id, groupId: t.group, like: t.like, kind: kindOf(t.power),
-            sign: t.value.n < 0 ? -1 : (t.value.n > 0 ? 1 : 0), text: termText(t.value, t.variable, t.power, t.written) };
-        }) });
+        bins.push({ bin: L.like, L: L, kind: kindOf(L.power), label: kindName(L), members: members,
+          first: sorting ? Math.min.apply(null, members.map(function (id) { return rank[id]; })) : 0,
+          chips: members.map(function (id) { return chipOf(terms[id], false); }) });
       });
+      if (sorting) {
+        bins.sort(function (a, b) { return a.first - b.first; });
+        var waiting = side.terms.filter(function (t) { return free(t.id) && !(t.id in rank); });
+        if (waiting.length) {
+          bins.unshift({ bin: 'unsorted', L: null, kind: 'unsorted', label: { key: 'pic-bin-unsorted', params: {} }, members: waiting.map(function (t) { return t.id; }),
+            chips: waiting.map(function (t) { return chipOf(t, true); }) });
+        }
+      }
       function groupBin(name, list) {
         if (!list.length) return;
         bins.push({ bin: name, L: null, kind: 'group', label: { key: 'pic-bin-' + name, params: {} },
           members: list.map(function (g) { return g.id; }), groups: list, chips: list.map(function (g) {
-            return { type: 'chip', role: 'group', termId: null, groupId: g.id, like: null, kind: 'group', sign: g.factor.n < 0 ? -1 : 1, text: groupChipText(g) };
+            return { type: 'chip', role: 'group', termId: null, termIds: g.termIds.slice(), groupId: g.id, like: null, kind: 'group', sign: g.factor.n < 0 ? -1 : 1, text: groupChipText(g) };
           }) });
       }
       // A group as written, without the + in front ("+ 2(x + 1)" is "2(x + 1)") and with its − next to it. A
@@ -5305,14 +5454,19 @@ html { scrollbar-gutter: stable; }
       var text = [{ key: 'pic-groups' }];
       bins.forEach(function (b) {
         // the groups still waiting, one sentence each, saying what is in them
-        if (!b.L) { b.groups.forEach(function (g) { text.push({ key: 'pic-bin-' + b.bin + '-say', params: { group: groupWords(g) } }); }); return; }
+        if (b.groups) { b.groups.forEach(function (g) { text.push({ key: 'pic-bin-' + b.bin + '-say', params: { group: groupWords(g) } }); }); return; }
         text.push({ key: 'pic-bin-say', params: { name: b.label, list: b.members.map(function (id) {
           var t = terms[id];
           return spoken(t.value, t.variable, t.power, t.written);
         }) } });
       });
-      return { ok: true, version: VERSION, kind: 'termGroups', side: 0, state: st.name, open: st.ids.slice(),
+      var out = { ok: true, version: VERSION, kind: 'termGroups', side: 0, state: st.name, open: st.ids.slice(),
         width: W, height: r2(Math.max(y - BIN_GAP, m) + m), shapes: shapes, text: text };
+      if (sorting) {
+        out.sorted = sortedIds;
+        out.unsorted = side.terms.filter(function (t) { return free(t.id) && !(t.id in rank); }).map(function (t) { return t.id; });
+      }
+      return out;
     });
   }
 
@@ -5587,6 +5741,119 @@ html { scrollbar-gutter: stable; }
     });
   }
 
+  // -------------------------------------------------------------- shapes with labels (V2)
+  // One shape per term in written order, whatever its number: x² a big square, x a long bar, a number a small
+  // square (the tiles' shapes), with the term written under it. It shows what kind each term is, so it works
+  // where tiles can't be drawn (13x). A negative term has the tiles' stripes and minus sign; a term with 0
+  // copies is the shape's outline. No shapes for x³ or two letters (no shape of their own), or while
+  // parentheses wait to be opened (the terms inside aren't what they will be yet).
+  function shapes(T, opts) {
+    return guard('shapes', function () {
+      var P = prepare(T, 'shapes', opts);
+      if (P.fail) return P.fail;
+      var side = P.side, st = P.state, C = P.C.shapes, groups = index(side.groups), m = P.C.tiles.margin, W = P.W, i, t, letter = null;
+      var whole = { start: side.start, end: side.end };
+      for (i = 0; i < side.terms.length; i++) {
+        t = side.terms[i];
+        if (t.variable && letter && t.variable !== letter) return refuse('shapes', 'two-letters', whole);
+        if (t.variable) letter = t.variable;
+      }
+      for (i = 0; i < side.terms.length; i++) if (side.terms[i].power > 2) return refuse('shapes', 'power-above-2', spanOf(side.terms[i]), { letter: side.terms[i].variable });
+      for (i = 0; i < side.groups.length; i++) {
+        if (waits(side.groups[i], st)) return refuse('shapes', side.groups[i].paren ? 'closed-group' : 'closed-flip', spanOf(side.groups[i]));
+      }
+      var room = W - 2 * m, top = C.pad + C.long + SHAPE_LABEL_GAP, h = r2(Math.max(C.minSize, top + SHAPE_FONT + 4 + C.pad)), cards = [];
+      for (i = 0; i < side.terms.length; i++) {
+        t = side.terms[i];
+        var kind = kindOf(t.power), bw = kind === 'x2' ? C.long : C.unit, bh = kind === '1' ? C.unit : C.long;
+        var label = termText(t.value, t.variable, t.power, t.written), w = r2(Math.max(C.minSize, bw + 2 * C.pad, textWidth(label, SHAPE_FONT) + 2 * C.pad + 4));
+        if (w > room) return refuse('shapes', 'too-narrow', spanOf(t));
+        cards.push({ t: t, kind: kind, bw: bw, bh: bh, label: label, w: w, h: h });
+      }
+      var used = flow(cards, room, C.gap, C.gap), hatchStep = P.C.tiles.hatchStep, out = [];
+      cards.forEach(function (c) {
+        var x = r2(m + c.x), y = r2(m + c.y), q = c.t.value, sign = q.n < 0 ? -1 : (q.n > 0 ? 1 : 0);
+        var body = { x: r2(x + (c.w - c.bw) / 2), y: r2(y + C.pad + (C.long - c.bh) / 2), w: c.bw, h: c.bh };
+        out.push({ type: 'shape', shape: c.kind, letter: c.kind === '1' ? null : c.t.variable, sign: sign, zero: sign === 0, termId: c.t.id,
+          groupId: c.t.group, like: c.t.like, x: x, y: y, w: c.w, h: c.h, body: body,
+          hatch: sign < 0 ? hatch(body.x, body.y, body.w, body.h, hatchStep) : [], minus: sign < 0 ? minusBar(body.x, body.y, body.w, body.h) : null,
+          label: { text: c.label, x: r2(x + c.w / 2), y: r2(y + top + SHAPE_FONT / 2 + 2) } });
+      });
+      var text = [{ key: 'pic-shapes' }];
+      side.terms.forEach(function (term) {
+        text.push({ key: 'pic-shape-' + kindOf(term.power), params: { term: spoken(term.value, term.variable, term.power, term.written), letter: term.variable } });
+      });
+      return { ok: true, version: VERSION, kind: 'shapes', side: 0, state: st.name, open: st.ids.slice(),
+        width: r2(used.w + 2 * m), height: r2(used.h + 2 * m), shapes: out, text: text };
+    });
+  }
+
+  // -------------------------------------------------------------- tap targets (V2)
+  // targets(scene, opts): where a student can tap a term, as plain data for the page's buttons laid over the
+  // picture: [{ id, termId, termIds, groupId, like, kind, copy, box: { x, y, w, h } }] in reading order (the
+  // order the scene lays the terms out). One per term: a term's tiles (one per copy of a group), its chip or its
+  // shape; a group still in parentheses is one chip. Each box covers what it stands for, padded hitPad px around
+  // tiles (tiles are 22 px, so a term's whole block is the target, never one tile), and is at least minSize px
+  // each way (both in src/pictures-config.js, explore.targets). Boxes never overlap: where padding would make
+  // two meet, both stop halfway between what they cover. Number-line jumps are highlighted only, never tapped
+  // (their labels crowd on alternating lines), so a number line has no targets; nor has a refusal.
+  function targets(scene, opts) {
+    if (!scene || !scene.ok || !isArray(scene.shapes) || scene.kind === 'numberLine') return [];
+    var C = configOf(opts), TC = (C.explore && C.explore.targets) || {}, min = Number(TC.minSize) || 0, pad = scene.kind === 'tiles' ? Number(TC.hitPad) || 0 : 0;
+    var by = {}, order = [];
+    function put(key, s, ids) {
+      var b = { x: s.x, y: s.y, w: s.w, h: s.h }, o = by[key];
+      if (!o) {
+        by[key] = { id: key, termId: s.termId || null, termIds: ids, groupId: s.groupId || null, like: s.like || null,
+          kind: s.tile || s.shape || s.kind || null, copy: s.copy || 1, raw: b };
+        order.push(key);
+        return;
+      }
+      var x0 = Math.min(o.raw.x, b.x), y0 = Math.min(o.raw.y, b.y);
+      o.raw = { x: x0, y: y0, w: Math.max(o.raw.x + o.raw.w, b.x + b.w) - x0, h: Math.max(o.raw.y + o.raw.h, b.y + b.h) - y0 };
+    }
+    scene.shapes.forEach(function (s) {
+      if ((s.type === 'tile' || s.type === 'empty') && s.termId) put(s.termId + '/c' + s.copy, s, [s.termId]);
+      else if (s.type === 'chip' && s.role === 'term' && s.termId) put(s.termId, s, [s.termId]);
+      else if (s.type === 'chip' && s.role === 'group' && s.groupId) put(s.groupId, s, (s.termIds || []).slice());
+      else if (s.type === 'shape' && s.termId) put(s.termId, s, [s.termId]);
+    });
+    var list = order.map(function (k) {
+      var t = by[k], r = t.raw, w = Math.max(r.w + 2 * pad, min), h = Math.max(r.h + 2 * pad, min);
+      var x = r.x + r.w / 2 - w / 2, y = r.y + r.h / 2 - h / 2;
+      // kept inside the picture when it fits (moved, not shrunk)
+      if (w <= scene.width) x = clamp(x, 0, scene.width - w);
+      if (h <= scene.height) y = clamp(y, 0, scene.height - h);
+      t.box = { x: x, y: y, w: w, h: h };
+      return t;
+    });
+    for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) apart(list[i], list[j]);
+    return list.map(function (t) {
+      var b = t.box, x0 = r2(b.x), y0 = r2(b.y);
+      return { id: t.id, termId: t.termId, termIds: t.termIds, groupId: t.groupId, like: t.like, kind: t.kind, copy: t.copy,
+        box: { x: x0, y: y0, w: r2(b.x + b.w - x0), h: r2(b.y + b.h - y0) } };
+    });
+  }
+  // two boxes that meet are cut back to the middle of the space between what they cover (which never meets:
+  // the scenes lay out terms apart), across the way that space is widest
+  function apart(a, b) {
+    var A = a.box, B = b.box;
+    if (!(A.x < B.x + B.w && B.x < A.x + A.w && A.y < B.y + B.h && B.y < A.y + A.h)) return;
+    var ra = a.raw, rb = b.raw, gx = Math.max(rb.x - (ra.x + ra.w), ra.x - (rb.x + rb.w)), gy = Math.max(rb.y - (ra.y + ra.h), ra.y - (rb.y + rb.h));
+    var first, second, mid;
+    if (gx >= gy) {
+      first = ra.x <= rb.x ? a : b; second = first === a ? b : a;
+      mid = r2((first.raw.x + first.raw.w + second.raw.x) / 2);
+      if (first.box.x + first.box.w > mid) first.box.w = Math.max(0, mid - first.box.x);
+      if (second.box.x < mid) { second.box.w = Math.max(0, second.box.x + second.box.w - mid); second.box.x = mid; }
+    } else {
+      first = ra.y <= rb.y ? a : b; second = first === a ? b : a;
+      mid = r2((first.raw.y + first.raw.h + second.raw.y) / 2);
+      if (first.box.y + first.box.h > mid) first.box.h = Math.max(0, mid - first.box.y);
+      if (second.box.y < mid) { second.box.h = Math.max(0, second.box.y + second.box.h - mid); second.box.y = mid; }
+    }
+  }
+
   // -------------------------------------------------------------- SVG (the only DOM code)
   function el(doc, tag, attrs, parent) {
     var e = doc.createElementNS(SVG_NS, tag);
@@ -5607,12 +5874,17 @@ html { scrollbar-gutter: stable; }
     return { 'class': cls, 'data-term': s.termId || null, 'data-group': s.groupId || null, 'data-like': s.like || null,
       'data-sign': s.sign == null ? null : s.sign, 'data-slot': s.slot || null };
   }
+  // a negative tile's stripes as one path (one element per tile, not one per stripe: a picture redraws fast)
+  function hatchPath(lines) { return lines.map(function (l) { return 'M' + l[0] + ' ' + l[1] + 'L' + l[2] + ' ' + l[3]; }).join(''); }
+  function marks(doc, g, s) {
+    if (s.hatch && s.hatch.length) el(doc, 'path', { 'class': 'tile__hatch', d: hatchPath(s.hatch) }, g);
+    if (s.minus) { rect(doc, g, 'tile__back', s.minus.back, 1.5); rect(doc, g, 'tile__minus', s.minus, 1); }
+  }
   var PAINT = {
     tile: function (doc, svg, s) {
-      var g = el(doc, 'g', dataOf(s, 'tile tile--' + s.tile + ' pic-k-' + s.tile + (s.sign < 0 ? ' tile--neg' : ' tile--pos')), svg);
+      var g = el(doc, 'g', dataOf(s, 'tile tile--' + s.tile + ' pic-k-' + s.tile + (s.sign < 0 ? ' tile--neg' : ' tile--pos') + (s.paired ? ' tile--paired' : '')), svg);
       rect(doc, g, 'tile__face', s, 2);
-      s.hatch.forEach(function (l) { el(doc, 'line', { 'class': 'tile__hatch', x1: l[0], y1: l[1], x2: l[2], y2: l[3] }, g); });
-      if (s.minus) { rect(doc, g, 'tile__back', s.minus.back, 1.5); rect(doc, g, 'tile__minus', s.minus, 1); }
+      marks(doc, g, s);
       if (s.label) {
         if (s.label.back) rect(doc, g, 'tile__back', s.label.back, 3);
         textEl(doc, g, 'tile__label', s.label.x, s.label.y, s.label.text);
@@ -5676,16 +5948,76 @@ html { scrollbar-gutter: stable; }
     end: function (doc, svg, s) {
       if (s.v === null) return;
       el(doc, 'circle', { 'class': 'pic-nl__end', cx: s.x, cy: s.y, r: s.r }, svg);
+    },
+    // the line joining a zero pair (on a halo of the page color, so it shows over anything it crosses) and its "0"
+    pair: function (doc, svg, s) {
+      var g = el(doc, 'g', { 'class': 'pic-pair', 'data-pair': s.a + ' ' + s.b, 'data-like': s.like }, svg);
+      var d = 'M' + s.path.map(function (pt) { return pt[0] + ' ' + pt[1]; }).join(' L');
+      el(doc, 'path', { 'class': 'pic-pair__halo', d: d }, g);
+      el(doc, 'path', { 'class': 'pic-pair__line', d: d }, g);
+      rect(doc, g, 'pic-pair__badge', s.badge, 9);
+      textEl(doc, g, 'pic-pair__zero', r2(s.badge.x + s.badge.w / 2), r2(s.badge.y + s.badge.h / 2), s.label);
+    },
+    shape: function (doc, svg, s) {
+      var g = el(doc, 'g', dataOf(s, 'pic-shape pic-shape--' + s.shape + ' pic-k-' + s.shape + (s.zero ? ' pic-shape--zero' : (s.sign < 0 ? ' pic-shape--neg' : ' pic-shape--pos'))), svg);
+      rect(doc, g, s.zero ? 'pic-shape__slot' : 'pic-shape__body', s.body, 2);
+      marks(doc, g, s);
+      textEl(doc, g, 'pic-shape__label', s.label.x, s.label.y, s.label.text);
     }
   };
-  // draw(scene, doc, say): an <svg> for a scene, or null for a refusal (show words(scene.text, t) instead).
-  function draw(scene, doc, say) {
+  // draw(scene, doc, say, opts): an <svg role="img"> for a scene, its words as the aria-label; null for a refusal
+  // (show words(scene.text, t) instead). With opts.interactive (explore mode: the page lays a button over each
+  // target, and the buttons are what a screen reader meets), a <div class="pic-frame"> instead: a visually hidden
+  // <p> with the words, then the <svg aria-hidden="true">, which has no role and no label of its own. The frame
+  // is the box the page puts the buttons in: its top left corner is the picture's (0, 0), in px.
+  function draw(scene, doc, say, opts) {
     if (!scene || !scene.ok || !doc || typeof doc.createElementNS !== 'function') return null;
     var speak = typeof say === 'function' ? say : function (text) { return words(text, function (k) { return k; }); };
+    var live = !!(opts && opts.interactive);
     var svg = el(doc, 'svg', { 'class': 'pic pic--' + scene.kind, viewBox: '0 0 ' + scene.width + ' ' + scene.height,
-      width: scene.width, height: scene.height, role: 'img', 'aria-label': speak(scene.text), 'data-state': scene.state, focusable: 'false' });
+      width: scene.width, height: scene.height, role: live ? null : 'img', 'aria-label': live ? null : speak(scene.text),
+      'aria-hidden': live ? 'true' : null, 'data-state': scene.state, focusable: 'false' });
     scene.shapes.forEach(function (s) { if (PAINT[s.type]) PAINT[s.type](doc, svg, s, speak); });
-    return svg;
+    if (!live) return svg;
+    var frame = doc.createElementNS(HTML_NS, 'div'), p = doc.createElementNS(HTML_NS, 'p');
+    frame.setAttribute('class', 'pic-frame pic-frame--' + scene.kind);
+    frame.setAttribute('data-pic', scene.kind);
+    p.setAttribute('class', 'pic-frame__words sr-only');
+    p.textContent = speak(scene.text);
+    frame.appendChild(p);
+    frame.appendChild(svg);
+    return frame;
+  }
+
+  // mark(root, ids, cls): outline the terms with these ids (a term id or a list; none clears) in every picture
+  // under root at once, by a class (default 'is-marked') on each element with a data-term: tiles, chips, shapes,
+  // number-line jumps. The ids are the same in every scene of one StepCheck.terms() result, so nothing is redrawn.
+  // Returns how many elements are marked.
+  function mark(root, ids, cls) {
+    var name = typeof cls === 'string' && cls ? cls : 'is-marked', want = {}, n = 0;
+    (isArray(ids) ? ids : (ids == null ? [] : [ids])).forEach(function (id) { want[id] = true; });
+    function one(e) {
+      var id = e && typeof e.getAttribute === 'function' ? e.getAttribute('data-term') : null;
+      if (!id) return;
+      var on = want[id] === true, list = String(e.getAttribute('class') || '').split(/\s+/).filter(function (c) { return c; }), at = list.indexOf(name);
+      if (on) n++;
+      if (on && at < 0) list.push(name);
+      else if (!on && at >= 0) list.splice(at, 1);
+      else return;
+      e.setAttribute('class', list.join(' '));
+    }
+    function walk(e) {
+      one(e);
+      var kids = (e && (e.children || e.childNodes)) || [];
+      for (var i = 0; i < kids.length; i++) walk(kids[i]);
+    }
+    if (!root) return 0;
+    if (typeof root.querySelectorAll === 'function') {
+      one(root);
+      var all = root.querySelectorAll('[data-term]');
+      for (var i = 0; i < all.length; i++) one(all[i]);
+    } else walk(root);
+    return n;
   }
 
   return {
@@ -5694,8 +6026,12 @@ html { scrollbar-gutter: stable; }
     termGroups: termGroups,
     numberLine: numberLine,
     symbols: symbols,
+    shapes: shapes,
+    targets: targets,
     draw: draw,
+    mark: mark,
     words: words,
+    spoken: spoken,
     numText: numText,
     termText: termText,
     pretty: pretty,
@@ -5715,13 +6051,16 @@ html { scrollbar-gutter: stable; }
  * from src/strings.js, so ?lang=es (or the "Picture labels" switch) previews them in Spanish.
  *
  * For each expression the page shows the symbol chips, the algebra tiles as written and with the parentheses
- * opened, the term groups and one number line per kind of term, each with its text description visible
- * under it. When a picture isn't drawn it shows why, in the student's words and as the reason code. Every
- * picture is laid out for the width its box measures (redrawn when the window is resized), never scaled.
+ * opened, the shapes with labels, the term groups and one number line per kind of term, each with its text
+ * description visible under it. The V2 explore-mode views are there too: the tiles with a zero pair picked,
+ * and the term groups before sorting and with one kind sorted. When a picture isn't drawn it shows why, in the
+ * student's words and as the reason code. Every picture is laid out for the width its box measures (redrawn
+ * when the window is resized), never scaled.
  *
- * In Node, require() returns { matrix }: the named test expressions of test/pictures.js, grouped. That test
- * checks the two lists agree, and test/e2e.js types each one into the page. Plain ES5; the DOM is built
- * with createElement and textContent (never innerHTML).
+ * In Node, require() returns { matrix, explore }: the named test expressions of test/pictures.js, grouped (that
+ * test checks the two lists agree, and test/e2e.js types each one into the page), and explore(T), the
+ * explore-mode views a line gets. Plain ES5; the DOM is built with createElement and textContent (never
+ * innerHTML).
  */
 (function (root, factory) {
   var dev = factory();
@@ -5736,6 +6075,7 @@ html { scrollbar-gutter: stable; }
     { id: 'written forms', label: 'Coefficient 1 and written forms', items: ['1x + 2', 'x + x + x', '−x + 4 − 2x', '2.0x'] },
     { id: 'x squared', label: 'x squared', items: ['x²', '−x²', 'x^2 + 3x − x^2', '−2x² + x − 1', '3x² + 2x + x²'] },
     { id: 'repeated', label: 'Repeated terms', items: ['3x + 2x − 5', '2x − 5x', '3x + 4 + 2x', '−4x + 7 − 2x − 3', '12x', '10 − 9', '12x − 11x'] },
+    { id: 'like terms', label: 'Like terms (the V2 practice problems)', items: ['3x + 5 − x + 2', '2x − 5x + 4 − 6', '4x − 2 + x² − x + 3x²'] },
     { id: 'zeros', label: 'Zeros', items: ['x − x', 'x + (−x)', '3 − 3 + x', '0x + 3', '0', '0(x + 1) + x'] },
     { id: 'zero pairs', label: 'Zero pairs and alternating terms', items: ['3 − 3 + 3', 'x − x + x', '1 − 1 + 1 − 1 + 1 − 1', 'x − 2x + 3x − 4x + 5x', '10 + 1 − 1 + 1'] },
     { id: 'double signs', label: 'Double signs', items: ['x − −3', 'x − (−3)', 'x + −3', '−(−3x)', 'x − −3/4x', '5 + −1/2x', 'x − −1/2x + 1'] },
@@ -5755,6 +6095,28 @@ html { scrollbar-gutter: stable; }
   // the second state's caption: "Signs worked out" when the only groups are a minus before a negative (x − −3
   // has no parentheses to open)
   var STATE_WORDS = { written: 'As written', opened: 'Parentheses opened', signs: 'Signs worked out' };
+
+  // The explore-mode views of a line (a terms() result): the first zero pair the tiles could take away (the first
+  // kind with a positive and a negative term outside parentheses: its first term and the first one of the other
+  // sign), and the terms of the first kind that isn't waiting in parentheses (sorted as one kind).
+  // { pair: { a, b } | null, kind: [ids] | null }
+  function explore(T) {
+    var out = { pair: null, kind: null };
+    if (!T || !T.ok || T.kind !== 'expr') return out;
+    var side = T.sides[0], terms = {}, groups = {};
+    side.terms.forEach(function (t) { terms[t.id] = t; });
+    side.groups.forEach(function (g) { groups[g.id] = g; });
+    side.likes.forEach(function (L) {
+      var free = L.termIds.filter(function (id) { var g = groups[terms[id].group]; return !g || (g.factor.n === g.factor.d && !g.divided); });
+      if (!out.kind && free.length) out.kind = free;
+      if (out.pair) return;
+      var loose = L.termIds.filter(function (id) { return !terms[id].group && terms[id].value.n !== 0; });
+      if (!loose.length) return;
+      var a = loose[0], neg = terms[a].value.n < 0, b = loose.filter(function (id) { return (terms[id].value.n < 0) !== neg; })[0];
+      if (b) out.pair = { a: a, b: b };
+    });
+    return out;
+  }
 
   function allItems() {
     var out = [];
@@ -5794,15 +6156,18 @@ html { scrollbar-gutter: stable; }
     function kindLabel(L) { return L.power === 0 ? 'Number terms' : P.pretty(L.like) + ' terms'; }
     function kindShort(L) { return L.power === 0 ? 'numbers' : P.pretty(L.like); }
 
-    // one picture: a caption, the SVG (or why it isn't drawn) and the text description under it
-    function figure(parent, T, pic, state, L, note) {
-      var fig = h('figure', { 'class': 'pd-fig', 'data-pic': pic, 'data-state': state, 'data-like': L ? L.like : null });
+    // one picture: a caption, the SVG (or why it isn't drawn) and the text description under it. extra: an
+    // explore-mode view { variant, caption, opts } (opts is also kept on the figure as data-opts, for the tests)
+    function figure(parent, T, pic, state, L, note, extra) {
+      var fig = h('figure', { 'class': 'pd-fig', 'data-pic': pic, 'data-state': state, 'data-like': L ? L.like : null,
+        'data-variant': extra ? extra.variant : null, 'data-opts': extra ? JSON.stringify(extra.opts) : null });
       parent.appendChild(fig);
       var paren = T.sides.some(function (sd) { return sd.groups.some(function (g) { return g.paren; }); });
-      var caption = STATE_WORDS[state === 'opened' && !paren ? 'signs' : state];
-      fig.appendChild(h('figcaption', { 'class': 'pd-cap', text: (L ? kindLabel(L) + ' · ' : '') + caption + (note ? ' ' + note : '') }));
+      var caption = extra ? extra.caption : STATE_WORDS[state === 'opened' && !paren ? 'signs' : state];
+      fig.appendChild(h('figcaption', { 'class': 'pd-cap', text: (L ? kindLabel(L) + ' · ' : '') + caption + (note && !extra ? ' ' + note : '') }));
       var width = Math.floor(fig.getBoundingClientRect().width), opts = { width: width, state: state };
       if (L) opts.like = L.like;
+      if (extra) Object.keys(extra.opts).forEach(function (k) { opts[k] = extra.opts[k]; });
       var sc = P[pic](T, opts), words = say(sc.text);
       fig.setAttribute('data-width', String(width));
       fig.setAttribute('data-ok', sc.ok ? '1' : '0');
@@ -5852,12 +6217,27 @@ html { scrollbar-gutter: stable; }
       } else meta.push('. The pictures draw one expression at a time for now; the symbols still show.');
       art.appendChild(h('p', { 'class': 'pd-meta' }, meta));
 
-      var row = pair(section(art, 'Symbols'));
+      var row = pair(section(art, 'Symbols')), more = explore(T), terms = {};
+      side.terms.forEach(function (t) { terms[t.id] = t; });
+      function said(id) { var t = terms[id]; return P.termText(t.value, t.variable, t.power, t.written); }
       states.forEach(function (st) { figure(row, T, 'symbols', st, null, note); });
       row = pair(section(art, 'Algebra tiles'));
       states.forEach(function (st) { figure(row, T, 'tiles', st, null, note); });
+      if (more.pair) {
+        figure(row, T, 'tiles', 'written', null, '', { variant: 'pair', opts: { pair: more.pair },
+          caption: 'Explore: zero pair ' + said(more.pair.a) + ' and ' + said(more.pair.b) + ' picked' });
+      }
+      row = pair(section(art, 'Shapes with labels'));
+      states.forEach(function (st) { figure(row, T, 'shapes', st, null, note); });
       row = pair(section(art, 'Term groups'));
       states.forEach(function (st) { figure(row, T, 'termGroups', st, null, note); });
+      if (expression) {
+        figure(row, T, 'termGroups', 'written', null, '', { variant: 'unsorted', opts: { sorted: [] }, caption: 'Explore: before sorting' });
+        if (more.kind) {
+          figure(row, T, 'termGroups', 'written', null, '', { variant: 'part-sorted', opts: { sorted: more.kind },
+            caption: 'Explore: ' + more.kind.map(said).join(', ') + ' sorted' });
+        }
+      }
       var lines = section(art, 'Number lines');
       if (!expression) figure(pair(lines), T, 'numberLine', 'written');
       else side.likes.forEach(function (L) {
@@ -5929,7 +6309,7 @@ html { scrollbar-gutter: stable; }
     draw([FIRST], false);
   }
 
-  return { matrix: MATRIX, start: start };
+  return { matrix: MATRIX, explore: explore, start: start };
 }));
 
 </script>
