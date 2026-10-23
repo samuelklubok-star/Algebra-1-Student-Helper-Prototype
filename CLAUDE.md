@@ -36,9 +36,12 @@ the student fixes it themselves. See `README.md` for the full picture and
   written (exact numbers, never combined) for the pictures; `check()` never uses it.
   `StepCheck.rewrite(T, op)` writes the next line after one picture action (a zero pair,
   putting a kind together, grouping), keeps the student's written form, checks itself and
-  refuses with a reason as data; `check()` never uses it either. The like-terms slip detectors added in V3 (a
-  dropped minus, a number reaching one term, sign slips and sizes added while combining, a power raised) name slips
-  on Simplify problems only (`exprOnly` variants): equations keep the tags and hints they had in 0.10.0.
+  refuses with a reason as data; `check()` never uses it either. The like-terms slip detectors added in V3 (tags
+  `minus-dropped`, two more `distribute-partial` shapes, `combine-sign`, `combine-added`, `like-terms-exponent`, and the
+  facts `group` / `merged` / `picture` that name the written terms a picture may outline; a `_SECRET` sibling holds
+  what was missed or flipped and never reaches a scene) name slips on Simplify problems only (`exprOnly` variants):
+  equations keep the tags and hints they had in 0.10.0. `check()`'s status and reason changed for no old case or
+  practice problem; only tags and facts grew.
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`).
@@ -100,13 +103,22 @@ the student fixes it themselves. See `README.md` for the full picture and
   before committing.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
-  `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`.
+  `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's
+  `expect.facts` checks the V3 facts, and `run.js` guards that every public fact holds ids and written terms
+  only, never the corrected line or the answer.
 - `test/explore.js` – explore mode in Node (in `npm test`): eligibility, scripted and
   random students, every written line ok in `check()`, no total before its line, timers,
-  quick-check limits, config overrides, teacher summary.
+  quick-check limits, config overrides, teacher summary. Also the picture cards for mistakes (V3): the
+  chooser table (owner examples, practice samples, the 98-line slip corpus), the picture leak tests on every
+  card in English and Spanish (scene drawn as written with no group open, number line with no landing spot,
+  every word, label, DOM text and aria label against the corrected line, each kind's total and the answer),
+  the flip demo (other numbers, engine-checked), a 300-slip fuzz and the `mistakes` config switches.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
-  explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent).
+  explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
+  mistakes (the card before any hint, "I'd like a hint" and the ladder by keyboard with focus on each new
+  hint, the flip demo, the "Yes" after a fix, a leak scan of the box text and every aria label, nothing read
+  twice, Spanish, phone width and rotation, dark and forced colors, five-field class bodies only).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.

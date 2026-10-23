@@ -2,7 +2,7 @@
 
 Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue is sized to one pull request. Rules that apply to all of them are in `.github/copilot-instructions.md`.
 
-**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). Issue 11 is done in engine 0.7.0 (step 9a) and engine 0.8.0 (step 9b), except rounded answers, which wait on the owner's decision; the smaller gaps found along the way are listed under it. The visual-models track for like terms (V1 to V5: the pictures, then "Explore with pictures" in V2) is planned in `docs/handoff.md`, not as starter issues.
+**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). Issue 11 is done in engine 0.7.0 (step 9a) and engine 0.8.0 (step 9b), except rounded answers, which wait on the owner's decision; the smaller gaps found along the way are listed under it. The visual-models track for like terms (V1 to V5) is planned in `docs/handoff.md`, not as starter issues: V1 (the pictures) and V2 ("Explore with pictures") are merged, V3 (a picture card in the coach box for a flagged like-terms slip; engine 0.11.0 names five more like-terms slips) is built on branch `step-v3-mistake-pictures` with its pull request open, V4 (fading) and V5 (pilot problems) are next.
 
 ---
 
