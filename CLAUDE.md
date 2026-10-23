@@ -34,6 +34,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/engine.js` – math engine. UMD (Node `require` / `window.StepCheck`),
   depends only on math.js, no DOM code. `StepCheck.terms(line)` lists a line's terms as
   written (exact numbers, never combined) for the pictures; `check()` never uses it.
+  `StepCheck.rewrite(T, op)` writes the next line after one picture action (a zero pair,
+  putting a kind together, grouping), keeps the student's written form, checks itself and
+  refuses with a reason as data; `check()` never uses it either.
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`).
@@ -42,16 +45,29 @@ the student fixes it themselves. See `README.md` for the full picture and
   The language comes from `?lang=` or the browser and is not stored. The AI coach
   answers in the chosen language; the teacher view stays in English.
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
-  `h()` and `textContent`. Never put student input or AI output in `innerHTML`.
+  `h()` and `textContent`. Never put student input or AI output in `innerHTML`. Its explore
+  section shows the "Explore with pictures" panel in step 2 and carries out `src/explore.js`'s
+  effects: `insertModelLine()` checks a line with `S.check` before it goes on the sheet, then
+  `runCheck({byModel: true})`; `state.fromModel` drives the "Written with the pictures" badge;
+  records stay in `state.explore` (memory only, English rows in the teacher view).
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
-  chips), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`), plain ES5.
-  Scene functions return plain data (tested in Node by `test/pictures.js`); only `draw()`
-  touches the DOM (SVG via `createElementNS` + `textContent`). `src/pictures-config.js`
-  is the one config file for their limits (and later V4's fading/switching thresholds); `src/pictures.css` holds their colors. Not on
-  the student page yet: `src/pictures-dev.html` + `src/pictures-dev.js` build the hidden
+  chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
+  plain ES5. Scene functions and `targets()` (tap boxes) return plain data (tested in Node by
+  `test/pictures.js`); only `draw()` and `mark()` touch the DOM (SVG via `createElementNS` +
+  `textContent`; explore mode's `draw(..., {interactive: true})` adds an HTML frame the same way). `src/pictures-config.js`
+  is the one config file for their limits; its `explore` section is the one place for explore mode's
+  thresholds and switching rules (wait times, misses, quick-check limits, which picture comes next; later
+  V4's fading too). Never hard-code one in `src/explore.js` or `src/app.js`. `src/pictures.css` holds their
+  colors. On the student page through the explore panel (V2). `src/pictures-dev.html` + `src/pictures-dev.js` also build the hidden
   dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;
   English chrome, picture labels from `src/strings.js`, `?lang=es` for Spanish).
+- `src/explore.js` – the like-terms explore mode (V2): `eligible()` and a pure state machine
+  `step(state, event) → { state, effects }` (plus `view()`, `teacherSummary()`). UMD
+  (`window.StepCheckExplore`), plain ES5, no DOM, clock, storage or network. Every line it
+  writes is checked with `StepCheck.check` first; no total is said before its line is on the
+  sheet. Thresholds: the `explore` section of `src/pictures-config.js`. Tested by `test/explore.js`;
+  the panel by `test/e2e.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -62,18 +78,23 @@ the student fixes it themselves. See `README.md` for the full picture and
   class code, 7/30-day totals, delete all). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template. Update the review when the dashboard collects or shows anything new.
-- `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact),
-  `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
+- `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures and
+  explore code inline), `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`). `dist/` is committed; rebuild
   before committing.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
-  holds the rules every `StepCheck.terms()` result must keep); writes `test/REPORT.md`.
+  holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
+  `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`.
+- `test/explore.js` – explore mode in Node (in `npm test`): eligibility, scripted and
+  random students, every written line ok in `check()`, no total before its line, timers,
+  quick-check limits, config overrides, teacher summary.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
-  also the teacher page and the pictures dev page (counts, labels, contrast, forced colors).
+  also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
+  explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
-- `data/skills.json` – skill map (140 skills, NY standards, prerequisites, common
+- `data/skills.json` – skill map (141 skills, NY standards, prerequisites, common
   mistakes, how well the engine checks each one). Every practice problem in
   `src/problems.js` is tagged with its skill ids, and the teacher view shows them.
   Explanations and mastery estimates must carry skill ids when they are built (not
@@ -97,7 +118,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
-- `src/engine.js`, `src/problems.js` and `src/pictures*.js` stay plain ES5 (`var`, `function`).
+- `src/engine.js`, `src/problems.js`, `src/pictures*.js` and `src/explore.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

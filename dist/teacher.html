@@ -131,7 +131,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 /* ---------------------------------------------------------------- the sheet */
 .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
-.sheet-actions { display: flex; gap: .25rem; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
 .problem-line { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-line .verb { color: var(--ink-3); font-weight: 500; }
 .problem-line .story { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400; line-height: 1.55; }
@@ -264,12 +264,105 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .status-ok { color: var(--ok); font-weight: 700; }
 .status-wrong, .status-unreadable { color: var(--warn); font-weight: 700; }
 
+/* ---------------------------------------------------------------- explore with pictures (V2, like terms)
+   The picture helper sits in step 2 under the student's lines. Status always shows by words or an icon as well as
+   color: a picked term has a check icon and aria-pressed, a written line has a badge, a suggested button an icon.
+   The pictures' own colors are in pictures.css. */
+.explore-entry .ico svg, .explore-fb .ico svg { width: 1.1rem; height: 1.1rem; }
+.explore-entry .ico, .explore-fb .ico { display: inline-grid; }
+.explore-fb { margin-top: .85rem; }
+.explore-offer { font-size: .95rem; color: var(--ink-2); background: var(--pen-soft); border-radius: 8px; padding: .45rem .7rem; }
+.explore { border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: var(--radius); background: var(--sheet); padding: 1rem; min-width: 0; }
+.explore-content { display: flex; flex-direction: column; gap: .85rem; min-width: 0; }
+.explore-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; }
+.explore-title { display: inline-flex; align-items: center; gap: .45rem; font-size: 1.1rem; }
+.explore-title .ico { display: inline-grid; color: var(--pen); }
+.explore-title .ico svg { width: 1.3rem; height: 1.3rem; }
+.explore-tools { display: flex; flex-wrap: wrap; gap: .25rem; }
+.explore-prompt { font-size: 1.15rem; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.explore-prompt:empty { display: none; }
+.explore-prompt:focus { outline: none; }
+.explore-prompt:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 4px; }
+.explore-notes { display: flex; flex-direction: column; gap: .3rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.explore-label { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.explore-terms { display: flex; flex-direction: column; gap: .35rem; }
+.explore-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.explore-chip { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; padding: 0 .85rem; border: 2px solid var(--rule);
+  border-radius: 12px; background: var(--sheet); color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background-color .12s ease, border-color .12s ease, color .12s ease; }
+.explore-chip:hover { border-color: var(--ink-3); }
+.explore-chip[aria-pressed="true"] { background: var(--pen); border-color: var(--pen); color: var(--pen-ink); }
+/* outlined, not picked (a hint, a tap while sorting or guessing): a dashed edge, no fill, no check */
+.explore-chip.is-outlined { border-style: dashed; border-color: var(--pen); }
+.explore-chip .ico { display: inline-grid; }
+.explore-chip .ico svg { width: 1rem; height: 1rem; }
+.explore-pic { min-width: 0; border-radius: 6px; }
+.explore-pic:focus { outline: none; }
+.explore-pic:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.explore-hits { position: absolute; inset: 0; }
+.explore-hit { position: absolute; margin: 0; padding: 0; border: 2px solid transparent; border-radius: 6px; background: transparent; cursor: pointer;
+  transition: border-color .12s ease; }
+.explore-hit:hover { border-color: var(--ink-3); border-style: dashed; }
+/* focus: a ring in the text color with a gap, so it never looks like picked (a frame in the pen color with a check) */
+.explore-hit:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.explore-hit[aria-pressed="true"] { border: 3px solid var(--pen); }
+.explore-hit.is-outlined { border: 2px dashed var(--pen); }
+.explore-hit__check { position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; border-radius: 50%; background: var(--pen); color: var(--pen-ink);
+  display: grid; place-items: center; box-shadow: 0 0 0 2px var(--sheet); }
+.explore-hit__check .ico { display: grid; }
+.explore-hit__check svg { width: 13px; height: 13px; }
+.explore-aside { min-width: 0; }
+.explore-controls, .explore-end, .explore-guess { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+.explore-controls .btn--ghost, .explore-end .btn--ghost { align-self: auto; }
+.explore-field { display: flex; flex-direction: column; gap: .25rem; font-weight: 700; min-width: 0; }
+.explore-field input { width: 7rem; min-height: 44px; border: 1px solid var(--rule); border-radius: var(--radius); padding: .5rem .7rem; background: var(--sheet);
+  font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.explore-signs { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.explore-sign { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .85rem; border: 2px solid var(--rule); border-radius: 12px; cursor: pointer; }
+.explore-sign input { width: 24px; height: 24px; margin: 0; accent-color: var(--pen); }
+.explore-sign:has(input:checked) { border-color: var(--pen); background: var(--pen-soft); }
+.explore-slider { position: relative; display: block; width: min(100%, 20rem); height: 44px; border: 2px solid var(--rule); border-radius: 22px; background: var(--desk);
+  cursor: pointer; touch-action: none; }
+.explore-slider__track { position: absolute; left: 22px; right: 22px; top: 50%; height: 2px; background: var(--ink-3); }
+.explore-slider__thumb { position: absolute; top: 50%; transform: translate(-50%, -50%); min-width: 40px; height: 34px; padding: 0 .45rem; border-radius: 17px;
+  background: var(--pen); color: var(--pen-ink); display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.explore-reason { flex-basis: 100%; font-size: .92rem; color: var(--ink-2); }
+.explore-another.is-suggested { border: 2px solid var(--pen); }
+.explore-another .ico { display: inline-grid; color: var(--pen); }
+.explore-another .ico svg { width: 1.1rem; height: 1.1rem; }
+.explore-choices { display: flex; flex-direction: column; gap: .4rem; align-items: stretch; }
+.explore-choice { justify-content: flex-start; text-align: left; min-height: 44px; font-weight: 600; }
+.explore-choices .btn--ghost { align-self: stretch; }
+.explore-own { padding-top: .85rem; }
+.explore-paused { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+.explore-session { background: var(--mark-soft); border-radius: 8px; padding: .45rem .7rem; color: var(--ink); }
+.row-badge { grid-column: 2 / 4; display: inline-flex; align-items: center; gap: .35rem; padding: 0 .75rem .45rem; font-size: .85rem; font-weight: 700; color: var(--pen); }
+.row-badge .ico { display: inline-grid; }
+.row-badge svg { width: 1rem; height: 1rem; }
+.explore-rows { margin: 0; padding-left: 1.2rem; font-size: .92rem; }
+.explore-rows__head { font-weight: 700; color: var(--ink); font-size: .92rem; }
+@media (prefers-reduced-motion: reduce) {
+  .explore-chip, .explore-hit, .explore-sign, .explore-slider__thumb { transition: none; }
+}
+/* High contrast: a picked chip, the slider and the check icon take the system's highlight colors (the check icon
+   and aria-pressed still say it in shape and words) */
+@media (forced-colors: active) {
+  .explore-chip[aria-pressed="true"], .explore-slider__thumb, .explore-hit__check { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .explore-hit[aria-pressed="true"], .explore-sign:has(input:checked), .explore-another.is-suggested { border-color: Highlight; }
+  .explore-chip.is-outlined, .explore-hit.is-outlined { border-color: Highlight; }
+  .explore-hit:focus-visible { outline-color: CanvasText; }
+  .explore { border-left-color: Highlight; }
+}
+
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
   .panel { padding: 1rem; }
   .problem-line { font-size: 1.2rem; }
   .line-input { font-size: 1.1rem; padding-inline: .6rem; }
   .btn--primary { width: 100%; }
+  .explore { padding: .75rem; }
+  .explore .btn--primary { width: auto; }
 }
 
 /* Teacher page (dist/teacher.html). Builds on the tokens and components in style.css. */
@@ -506,6 +599,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       sample: ['(3x)² − 5²', '(3x − 5)(3x − 5)', '(3x − 5)²'],
       solution: ['(3x)² − 5²', '(3x + 5)(3x − 5)'],
       skills: ['expr-factor-dos'] },
+    // like terms only (V2 explore mode): no parentheses, so "Explore with pictures" can start from the problem
+    { id: 'expr-13', topic: 'expression', text: 'Simplify 3x + 5 − x + 2',
+      sample: ['3x − x + 5 + 2', '9x'],
+      solution: ['3x − x + 5 + 2', '2x + 7'],
+      skills: ['found-combine-like-terms'] },
+    { id: 'expr-14', topic: 'expression', text: 'Simplify 2x − 5x + 4 − 6',
+      sample: ['3x − 2'],
+      solution: ['−3x + 4 − 6', '−3x − 2'],
+      skills: ['found-combine-like-terms'] },
+    { id: 'expr-15', topic: 'expression', text: 'Simplify 4x − 2 + x² − x + 3x²',
+      sample: ['x² + 3x² + 4x − x − 2', '7x² − 2'],
+      solution: ['x² + 3x² + 4x − x − 2', '4x² + 3x − 2'],
+      skills: ['expr-poly-standard-form'] },
 
     // ---------------------------------------------------------------- quadratics
     { id: 'quad-1', topic: 'quadratic', text: 'Solve x² + 3x − 10 = 0',

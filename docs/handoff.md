@@ -1,6 +1,6 @@
 # Algebra Step Checker: project handoff
 
-Status as of October 22, 2026.
+Status as of October 23, 2026.
 
 ## What the project is
 
@@ -44,9 +44,10 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | 8 | Finished skill map, plus engine fixes it exposed | #13, #14, #15 |
 | 9a | Engine gaps, part 1: false number lines, excluded values, square roots of negatives, special-answer mix-ups (engine 0.7.0) | #16 |
 | 9b | Engine gaps, part 2: "prime" answers, a/b/c coefficient lines, "0x = −1", exponentials with a growth factor near 1 (engine 0.8.0) | #17 |
+| V1 | Visual models: one expression, many pictures (engine 0.9.0; hidden review page only) | #18 |
 
 **Step 8 in detail:**
-- **Skill map** (`data/skills.json`): 140 skills (20 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 52 partial, 55 not-yet).
+- **Skill map** (`data/skills.json`): 141 skills (21 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 53 partial, 55 not-yet). V2 added `found-term-meaning` ("3x means 3 copies of x"), the skill of the picture helper's 3x quick check.
 - **Practice problems:** 51, each tagged with skills. Every checkable skill has at least one.
 - **Teacher view:** shows each problem's skills.
 - **Teacher review sheet:** `docs/skill-map-review.md`, with an "OK / change" column. A teacher hasn't reviewed it yet. The open questions have defaults the map follows until a teacher decides.
@@ -123,7 +124,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
-- **Live app:** republished with step 9b (engine 0.8.0) on October 22, 2026 (version 5; anyone with the link can open it). It's shared with one teacher, a friend, for informal feedback on made-up work only. V1 adds nothing students can see, so it doesn't need a republish.
+- **Live app:** republished with step 9b (engine 0.8.0) on October 22, 2026 (version 5; anyone with the link can open it). It's shared with one teacher, a friend, for informal feedback on made-up work only. V1 added nothing students can see. V2 does: once the owner merges the V2 pull request, the live app can be republished from `dist/algebra-step-checker.html` (engine 0.10.0), and students opening it would see "Explore with pictures" on like-terms problems. Until then the live app stays at step 9b.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
@@ -133,17 +134,36 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 ## In progress: visual models for like terms (new track, October 22, 2026)
 
 The owner's students fail Algebra 1 repeatedly and don't understand like terms, but do understand x terms shown as a visual model. This track builds pictures (algebra tiles, term groups, a coefficient number line, x and x² shapes) that always match the symbols, in five steps, one pull request each:
-- **V1: One expression, many pictures** (branch `step-v1-pictures`, engine 0.9.0; pull request open for the owner to review, not merged yet).
+- **V1: One expression, many pictures** (merged as PR #18 on October 23, 2026; engine 0.9.0).
   - **What it does, in plain words:** the engine can now list the terms of an expression exactly as they were written, without combining anything (`StepCheck.terms()`). The checking never uses it and gives exactly the same results as before. From that one list, `src/pictures.js` draws four pictures: symbol chips, algebra tiles (as written, and with the parentheses opened), term groups (which terms are the same kind) and a number line per kind of term (a jump for each term, in written order). Because every picture comes from the same list, and the list is checked against the engine's own math, a picture can't show something different from what was written. If the check fails, nothing is drawn. Every limit is in one file, `src/pictures-config.js`.
   - **Nothing new for students.** The pictures show only on the hidden review page `dist/pictures-dev.html` (open it in a browser; `?lang=es` for Spanish labels; no page links to it and the server doesn't serve it). Each picture has a written description, and when a picture can't be drawn the page says why.
   - **Approved choices:** negative tiles keep their kind's color and add a minus sign and stripes; tiles are drawn for up to 12 per term and 30 in total, and not for fractions, decimals, x³ or two letters (term groups and the number line still show); parentheses that aren't opened yet show as a frame marked with a big minus sign when taken away, and 3(…) as 3 copies marked "1 of 3", "2 of 3", "3 of 3"; term groups and number lines wait until the parentheses are opened. A minus before a negative (x − −3) asks to "work out the two signs first", not to open parentheses.
   - **Size:** the student page grew by about 35 KB (11%, about 10 KB gzipped): the engine's new reader and the 70 picture labels in `src/strings.js`, which the student page doesn't use yet.
   - **Tests now:** 446 step cases, 112 leak cases, 11 example checks, 51 practice problems, 80 coach-server checks and 29 skill-map checks (all unchanged); new: `StepCheck.terms()` 150 hand cases, 2000 generated expressions, 300 shapes that must be refused, 348 practice and real-work lines (none disagreeing with the engine); pictures 633,746 checks on 78 named expressions, every practice and real-work line and 300 generated expressions; 159 browser checks (132 before); 409 Spanish strings (339 before). `check()` gives exactly the same results as engine 0.8.0 on all 671 compared lines.
-- **V2: Like-terms explore mode** (tap a term, the model chosen from the student's answer, two-way highlighting, zero pairs that write a checked line, prediction, "Show another way", prerequisite check, keyboard for everything).
+- **V2: Like-terms explore mode** (on branch `step-v2-explore`, with a pull request open for the owner; engine 0.10.0).
+  - **What it does, in plain words:** on a "Simplify" or "Combine like terms" problem, a student who is stuck presses **Explore with pictures** in step 2. A picture helper opens under their own lines and starts small: "Tap a term with an x." The student sorts the terms into groups, guesses how many tiles will be left (a number plus Positive / Negative / None left), then takes away zero pairs one at a time. Each zero pair writes a new line on the sheet, marked "Written with the pictures", and the math engine checks every one of those lines before it goes on the sheet and again like a typed line. Only after the line is there does the student get a short explanation tied to their guess. Then comes a last question, "Why do 3x and −x go together?". Along the way: algebra tiles, a number line (when tiles can't be drawn, like 13x, or after a sign slip), term groups and labeled shapes ("Show another way"), "Help me start", "Take a break", and a quick check of a basic skill after repeated trouble. The pictures never show a total before the student's line with that total is on the sheet. Everything works by keyboard and in Spanish. The teacher view (English) gets an "Explore with pictures" section; nothing is saved or sent.
+  - **When the button shows:** one letter, whole numbers, powers up to x², 2 to 8 terms with at least two of one kind, no parentheses left, and no line that needs another look. It also shows from the student's own last correct line (for example after "2x + 6 + x" on "Simplify 2(x + 3) + x").
+  - **The engine:** reads Spanish "Combina los términos semejantes", "combinar", "reduce" and "reducir" as Simplify, and has a new `StepCheck.rewrite()` that writes the next line after one picture action. `check()` gives exactly the same results as engine 0.9.0 on every old case and practice problem.
+  - **Approved choices:**
+    1. The button sits next to "Load sample work" in step 2, and in the feedback box when the sheet is empty or not finished; only on like-terms work.
+    2. Three new practice problems under "Simplify & factor": 3x + 5 − x + 2, 2x − 5x + 4 − 6, and 4x − 2 + x² − x + 3x².
+    3. "Help me start" is always there; text hints at 30 and 60 seconds (the second names one term); one quiet line offers the pictures after 60 seconds on an empty sheet. No popups, and nothing moves on by itself.
+    4. **Each zero pair writes a new line** (one line per pair, so the student's own lines stay as they were). "Remove all pairs" shows only after the guess and 2 pairs by hand, and writes one line. A line written with the pictures is taken away like any line (the × at the end of the line); the pictures then go on from the line before, and the guess stays. There is no separate Undo button in the panel.
+    5. The pictures may write the last line. It is marked "Written with the pictures", and the teacher view says "Finished with the pictures".
+    6. The guess is a number plus Positive / Negative / None left, and the verdict waits until the tiles show the result.
+    7. The why question is multiple choice, judged by the app with 2 tries (the result goes in the teacher view). An optional own-words box follows, answered by the AI coach when it's on; that answer is never recorded and changes nothing. Without the AI coach there is a short note instead.
+    8. Quick checks: "What does 3x mean?", "What does x² mean?" (only with x²) and an "a − b" subtraction, after 2 slips of one kind, at most 1 per problem and 2 per visit. They are tagged with skill ids; a new grade 6 skill, `found-term-meaning` ("3x means 3 copies of x", NY-6.EE.2b), was added for the first one.
+    9. Soft limits: after 3 explore problems or 15 minutes, a kind "good place to stop" note. No hard stop.
+    10. The in-page teacher view only. No dashboard or class-total changes (a problem finished with the pictures counts as finished, with the same five fields). Nothing new is stored or sent, apart from the existing AI coach call for the optional own-words box.
+  - **Every rule and number** (wait times, misses, quick-check limits, which picture comes next) is in one place, the `explore` section of `src/pictures-config.js`, so it can change after classroom tries.
+  - **New sentences:** 136 new strings in English and Spanish: the 134 approved ones word for word, plus 2 added during the build ("You guessed {g}, and the jumps end at {k}." for a number line with no jump to the left, and "Now type the last line yourself." used only if the last line is switched to the student).
+  - **Size:** the student page grew from 368 KB to 631 KB (104 KB to 179 KB gzipped), still one file plus math.js.
+  - **Tests now:** 453 step cases (446 before), 150 mistake-type checks (148 before), 112 leak cases, 11 example checks, 54 practice problems (51 before), 141 skills (140 before), 80 coach-server checks and 29 skill-map checks; written terms 150 hand cases, 2000 generated, 300 refused, 362 practice and real-work lines (348 before); new: 59 `rewrite()` hand cases plus a fuzz of 5,836 picture actions (1,456 lines written, every one checked ok); pictures 1,014,327 checks (633,746 before); explore mode 108,272 checks with 55 scripted and 122 random students; 294 browser checks (159 before); 545 Spanish strings (409 before). `check()` gives exactly the same results as engine 0.9.0 on all 671 old compared lines; the 13 new lines are the Spanish verbs and the three new problems.
+  - **To check by hand:** screen readers (VoiceOver, NVDA) and browser zoom; the Spanish wording ("fichas", "par cero", "dibujos") with a Spanish-speaking teacher; whether `found-term-meaning` should stay a prerequisite of combining like terms.
 - **V3: Pictures for mistakes** flagged by the engine, with leak tests for pictures.
 - **V4: Fading and the "did it click" record**, per visit, in the teacher view (the later-day check stays "not yet").
 - **V5: Practice content**, a pilot of about 10 like-terms problems for the owner's review.
-- **Reference:** the owner's prototype `docs/prototypes/like-terms-lab.html` (to be added to the repo).
+- **Reference:** the owner's prototype `docs/prototypes/like-terms-lab.html` is still not in the repo, so V2 was built from the approved plan alone. If it is added, the differences can be listed then.
 - Steps 10–13 below are paused behind this track.
 
 ## Planned next work (from `docs/starter-issues.md`)
@@ -164,4 +184,4 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: V1 is on branch `step-v1-pictures` with a pull request open. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next V step: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: V1 is merged, and V2 ("Explore with pictures") is in a pull request from branch `step-v2-explore`. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next V step: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.

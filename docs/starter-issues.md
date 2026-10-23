@@ -2,7 +2,7 @@
 
 Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue is sized to one pull request. Rules that apply to all of them are in `.github/copilot-instructions.md`.
 
-**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). Issue 11 is done in engine 0.7.0 (step 9a) and engine 0.8.0 (step 9b), except rounded answers, which wait on the owner's decision; the smaller gaps found along the way are listed under it.
+**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). Issue 11 is done in engine 0.7.0 (step 9a) and engine 0.8.0 (step 9b), except rounded answers, which wait on the owner's decision; the smaller gaps found along the way are listed under it. The visual-models track for like terms (V1 to V5: the pictures, then "Explore with pictures" in V2) is planned in `docs/handoff.md`, not as starter issues.
 
 ---
 
@@ -87,6 +87,7 @@ Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue 
 - A per-skill estimate for the current visit, keyed by skill ids from `data/skills.json`: credit the problem's main skill on a clean finish, and the skill whose `commonMistakes` holds the detected mistake on an error. Leave out skills marked [enrichment].
 - Keep it in the page only (no storage), following rule 4, unless a server with a signed data-privacy agreement exists.
 - Show it in the teacher view, and use it to suggest the next practice problem.
+- Explore mode's quick checks already carry skill ids (`found-term-meaning`, `found-powers`, `found-integer-add-sub`) in the per-visit record (`state.explore`); use them too.
 
 **Done when:** a browser test works three problems and the teacher view shows the matching skills moving.
 

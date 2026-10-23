@@ -45,7 +45,8 @@ const MOCK = `
     else if (input.includes('guiding question')) kind = 'hint1';
     else if (input.includes('specific nudge')) kind = 'hint2';
     else if (input.includes('explained one step')) kind = 'explain';
-    calls.push({ kind, modelTier: opts.modelTier, images: !!opts.images, input });
+    else if (input.includes('why two terms go together')) kind = 'why';
+    calls.push({ kind, task: opts.task, modelTier: opts.modelTier, images: !!opts.images, input });
     await wait(400);
     if (opts.signal && opts.signal.aborted) throw { code: 'cancelled', message: 'stopped' };
     if (window.__failNext) { window.__failNext = false; throw { code: 'rate_limited', message: 'slow down' }; }
@@ -58,6 +59,7 @@ const MOCK = `
         if (exampleCalls === 1) return { misconception: 'distribute-partial', example_problem: 'Solve 3(x - 2) = 9', example_steps: ['3x - 2 = 9', 'x = 11/3'], point: 'See the 3?' };
         return { misconception: 'distribute-partial', example_problem: 'Solve 3(x - 2) = 9', example_steps: ['3x - 6 = 9', '3x = 15', 'x = 5'], point: 'Notice that the 3 multiplies both the x and the 2.' };
       case 'explain': return { verdict: 'good', feedback: 'Yes! Subtracting 6 from both sides keeps the equation balanced.' };
+      case 'why': return { verdict: 'good', feedback: 'Yes! 3x and −x are both x terms, so they count the same thing.' };
       default: return {};
     }
   };
@@ -73,7 +75,8 @@ function ok(name, cond, detail) {
 }
 
 async function newPage(browser, opts) {
-  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1 });
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1,
+    forcedColors: opts.forced ? 'active' : 'none', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -87,6 +90,7 @@ async function newPage(browser, opts) {
     r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
   });
   if (opts.mock) await page.addInitScript(MOCK);
+  if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });   // timers move only when the test says
   dbg('goto');
   await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
   dbg('loaded');
@@ -180,7 +184,8 @@ function devFigures() {
     if (svg) svg.querySelectorAll('[data-term]').forEach((e) => { const k = e.getAttribute('data-term') + '|' + (e.getAttribute('data-sign') || ''); counts[k] = (counts[k] || 0) + 1; });
     const neg = svg ? Array.from(svg.querySelectorAll('g.tile--neg')) : [], pos = svg ? Array.from(svg.querySelectorAll('g.tile--pos')) : [];
     return {
-      pic: f.dataset.pic, state: f.dataset.state, like: f.dataset.like || null, width: Number(f.dataset.width), ok: f.dataset.ok === '1', reason: f.dataset.reason || null,
+      pic: f.dataset.pic, state: f.dataset.state, like: f.dataset.like || null, variant: f.dataset.variant || '', extra: f.dataset.opts ? JSON.parse(f.dataset.opts) : null,
+      width: Number(f.dataset.width), ok: f.dataset.ok === '1', reason: f.dataset.reason || null,
       svgs: f.querySelectorAll('svg').length, role: svg && svg.getAttribute('role'), label: svg && svg.getAttribute('aria-label'),
       desc: (f.querySelector('.pd-desc span[lang]') || {}).textContent || '', why: (f.querySelector('.pd-why') || {}).textContent || '',
       descHidden: !svg || (f.querySelector('.pd-desc') || { getAttribute: () => null }).getAttribute('aria-hidden') === 'true',
@@ -285,6 +290,68 @@ function contrast(a, b) {
   const x = lum(a), y = lum(b);
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
+
+
+// ------------------------------------------------ the picture helper ("Explore with pictures", V2)
+// What the panel shows, read in the page: prompt, notes, status line, picture, term chips and the buttons over the
+// picture (pressed or not, with the check icon), the sheet's lines and badges, and where focus is.
+function exploreView() {
+  const $ = (s) => document.querySelector(s), all = (s) => Array.from(document.querySelectorAll(s));
+  const frame = $('#explore-pic .pic-frame'), a = document.activeElement;
+  return {
+    open: !$('#explore').hidden, entry: !$('#btn-explore').hidden, offer: !$('#explore-offer').hidden ? $('#explore-offer').textContent : null,
+    prompt: ($('#explore-prompt') || {}).textContent || '', notes: all('.explore-notes p').map((p) => p.textContent),
+    status: $('#explore-status').textContent.trim(), pic: frame ? frame.dataset.pic : null, session: ($('.explore-session') || {}).textContent || '',
+    chips: all('.explore-chip').map((b) => ({ id: b.dataset.term, text: b.textContent, pressed: b.getAttribute('aria-pressed') === 'true', check: !!b.querySelector('.ico svg'), tab: b.tabIndex, label: b.getAttribute('aria-label'), outlined: b.classList.contains('is-outlined') })),
+    hits: all('.explore-hit').map((b) => ({ id: b.dataset.term, label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed') === 'true', check: !!b.querySelector('.explore-hit__check svg'), tab: b.tabIndex, outlined: b.classList.contains('is-outlined') })),
+    marked: all('#explore-pic svg [data-term].is-marked').map((g) => g.dataset.term), outlinedTiles: all('#explore-pic svg [data-term].is-outlined').map((g) => g.dataset.term),
+    textareas: all('textarea').filter((x) => x.offsetParent !== null).length, nextButtons: all('button').filter((b) => b.offsetParent !== null && b.textContent.trim() === 'Try another problem').length,
+    buttons: all('#explore-content button').map((b) => b.textContent.trim()).filter(Boolean),
+    lines: all('.line-input').map((i) => i.value), badges: all('.row-badge').map((b) => b.id + ':' + b.textContent),
+    focus: a ? (a.getAttribute('data-fk') || a.id || a.tagName) : null, focusText: a ? a.textContent.trim() : '',
+    lives: all('#explore [aria-live], #explore [role="status"], #explore [role="alert"]').map((e) => e.id), feedbackLive: $('#feedback-body').getAttribute('aria-live')
+  };
+}
+const exView = (page) => page.evaluate(exploreView);
+async function chipId(page, text) { return page.$$eval('.explore-chip', (bs, t) => { const b = bs.find((x) => x.textContent === t); return b ? b.dataset.term : null; }, text); }
+async function tapChip(page, text) { const id = await chipId(page, text); await page.click('.explore-chip[data-term="' + id + '"]'); }
+// the button over a term's tiles (the same term ids as the chips)
+async function pickTile(page, text) { const id = await chipId(page, text); await page.click('.explore-hit[data-term="' + id + '"]'); }
+async function exBtn(page, fk) { await page.click('#explore [data-fk="' + fk + '"]'); }
+async function guessTiles(page, count, sign) {
+  await page.fill('#explore-count', String(count));
+  if (sign != null) await page.check('input[name="explore-sign"][value="' + sign + '"]');
+  await exBtn(page, 'guess-go');
+}
+async function pickProblem(page, text) {
+  await page.click('#tab-expression');
+  await page.click('.problem-btn:has-text("' + text + '")');
+}
+async function customProblem(page, text) {
+  await page.click('#tab-custom');
+  await page.fill('#custom-problem', text);
+  await page.click('#topic-body .custom-row button');
+}
+// "Simplify 3x + 5 − x + 2" (expr-13) all the way with the mouse: sort, guess, one zero pair, put the units together
+async function explore13(page) {
+  await pickProblem(page, '3x + 5 − x + 2');
+  await page.click('#btn-explore');
+  for (const c of ['3x', '−x', '5', '2']) await tapChip(page, c);
+  await guessTiles(page, 2, 1);
+  await pickTile(page, '3x');
+  await pickTile(page, '−x');
+  await exBtn(page, 'removePair');
+  await guessTiles(page, 7);
+  await exBtn(page, 'join');
+}
+async function tabUntil(page, pred, back) {
+  for (let i = 0; i < 40; i++) {
+    if (await page.evaluate(pred)) return true;
+    await page.keyboard.press(back ? 'Shift+Tab' : 'Tab');
+  }
+  return page.evaluate(pred);
+}
+const EX13_LINES = ['3x − x + 5 + 2', '2x + 5 + 2', '2x + 7'];
 
 let browser;
 (async () => {
@@ -955,6 +1022,747 @@ let browser;
     await ctx.close();
   }
 
+  // ------------------------------------------------ 4b. Explore with pictures (V2): the picture helper on the student page
+  // A full flow with the mouse, then with the keyboard only; the two-way highlight; a zero pair writing a new line;
+  // the feedback for each kind of guess; "Show another way"; a break with a fake clock; a quick check; the why
+  // question with and without the AI coach; Spanish; the teacher view; nothing stored or sent; phone, contrast,
+  // forced colors and reduced motion.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const requests = [];
+    page.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com/.test(r.url())) requests.push(r.method() + ' ' + r.url()); });
+    ok('explore: no "Explore with pictures" on the opening sample work (an equation)', !(await exView(page)).entry);
+    await pickProblem(page, '3x + 5 − x + 2');
+    let v = await exView(page);
+    const entryPlace = await page.evaluate(() => { const b = document.getElementById('btn-explore'); return b.parentElement.className + '|' + (b.previousElementSibling || {}).id + '|' + b.textContent; });
+    ok('explore: on a like-terms problem the button shows in step 2, next to "Load sample work"', v.entry && entryPlace === 'sheet-actions|btn-sample|Explore with pictures', entryPlace);
+    await page.click('#btn-check');
+    ok('explore: after a Check on the empty sheet the feedback box offers the pictures too', (await page.$eval('#btn-explore-fb', (b) => b.textContent)) === 'Explore with pictures');
+    await page.click('#btn-explore-fb');
+    v = await exView(page);
+    ok('explore: the panel opens under the lines with "Tap a term with an x.", focus on the prompt, the terms as chips and no picture yet',
+      v.open && !v.entry && v.prompt === 'Tap a term with an x.' && v.focus === 'prompt' && v.chips.map((c) => c.text).join(' ') === '3x 5 −x 2' && !v.pic &&
+      await page.evaluate(() => { const e = document.getElementById('explore'); return e.previousElementSibling.id === 'explore-offer' && e.parentElement.querySelector('.sheet-tools').compareDocumentPosition(e) === Node.DOCUMENT_POSITION_FOLLOWING; }), JSON.stringify(v));
+    const bar = await page.$eval('.explore-chips', (b) => b.getAttribute('role') + '|' + b.getAttribute('aria-label') + '|' + document.getElementById(b.getAttribute('aria-describedby')).textContent);
+    ok('explore: the chips are one toolbar named "Terms of the problem" with one Tab stop, each named in words ("negative x"), with a keyboard hint',
+      bar === 'toolbar|Terms of the problem|Use the arrow keys to move between terms. Press Enter to pick one.' && v.chips.map((c) => c.tab).join() === '0,-1,-1,-1' && v.chips[2].label === 'negative x', bar + ' ' + JSON.stringify(v.chips));
+    ok('explore: only the panel\'s own status line speaks while it is open (the feedback box goes quiet)', v.lives.join() === 'explore-status' && v.feedbackLive === 'off', JSON.stringify([v.lives, v.feedbackLive]));
+    await tapChip(page, '5');
+    v = await exView(page);
+    ok('explore: a number tapped first gets a kind sentence and the labeled shapes; the prompt stays the same',
+      v.notes.join(' | ') === '5 is just a number. It has no x. | Look at the shapes. x tiles are long, and number tiles are small squares.' && v.pic === 'shapes' && v.prompt === 'Tap a term with an x.' &&
+      v.status === '5 is just a number. It has no x. Look at the shapes. x tiles are long, and number tiles are small squares.', JSON.stringify(v));
+    await tapChip(page, '3x');
+    v = await exView(page);
+    ok('explore: tapping 3x says why and starts sorting, with term groups that hold only what was sorted', v.notes[0] === 'Yes, 3x has x in it.' && v.prompt === 'Now tap the other terms that go with 3x.' &&
+      v.pic === 'termGroups' && v.hits.length === 4 && (await page.$eval('#explore-pic-words', (p) => p.textContent)) === 'Term groups. Not sorted yet: 5, negative x, 2. x terms: 3 x.', JSON.stringify(v));
+    await pickTile(page, '−x');   // the button over −x in the "Not sorted yet" tray
+    v = await exView(page);
+    ok('explore: the buttons over the picture work too: −x joins 3x, and "Sort the rest for me" appears after one kind by hand',
+      v.notes.join(' | ') === 'Yes, −x goes with them. | You found every term that goes with 3x.' && v.prompt === 'Now tap a number term.' && v.buttons.includes('Sort the rest for me'), JSON.stringify(v));
+    await tapChip(page, '5');
+    await tapChip(page, '2');
+    v = await exView(page);
+    let m = await marks(page, 1);
+    ok('explore: sorting by hand writes the grouped line as line 1, checked by the engine: the usual check mark plus "Written with the pictures"',
+      v.lines.join(' | ') === EX13_LINES[0] && isOkMark(m[0]) && v.badges.join() === 'badge-0:Written with the pictures' && v.notes.includes('Line 1 shows the same terms in groups.') &&
+      (await page.$eval('#line-0', (i) => i.getAttribute('aria-describedby'))) === 'badge-0', JSON.stringify(v) + JSON.stringify(m));
+    ok('explore: then the guess: how many x tiles will be left, positive or negative, as a number box and three labeled choices',
+      v.prompt === 'How many x tiles will be left after the zero pairs go? Will they be positive or negative?' && v.pic === 'tiles' && v.focus === 'guess' &&
+      (await page.$$eval('.explore-sign', (ls) => ls.map((l) => l.textContent).join('|'))) === 'Positive|Negative|None left' &&
+      (await page.$eval('label[for="explore-count"]', (l) => l.textContent)) === 'Number of tiles', JSON.stringify(v));
+    const panelWords = () => page.evaluate(() => { const e = document.getElementById('explore'); return e.textContent + ' ' + Array.from(e.querySelectorAll('[aria-label]')).map((x) => x.getAttribute('aria-label')).join(' '); });
+    ok('explore: no total before the line: nothing in the panel says 2x before a line holds it', !/\b2 ?x\b/.test(await panelWords()), await panelWords());
+    await page.click('#explore [data-fk="guess-go"]');
+    ok('explore: a guess without a number gets "Type a number first."', (await exView(page)).notes.join() === 'Type a number first.');
+    await guessTiles(page, 2, 1);
+    v = await exView(page);
+    const rp = await page.$eval('#explore [data-fk="removePair"]', (b) => ({ dis: b.getAttribute('aria-disabled'), by: b.getAttribute('aria-describedby'), tab: b.tabIndex, disabled: b.disabled }));
+    ok('explore: after the guess no verdict yet ("Let’s find out"), and "Remove pair" stays focusable with aria-disabled and its reason in words',
+      v.notes.join() === 'Let’s find out. Remove the zero pairs and watch.' && v.prompt.startsWith('A tile and a minus tile of the same shape make 0.') && rp.dis === 'true' && rp.by === 'explore-prompt' && rp.tab === 0 && !rp.disabled && v.focus.startsWith('hit:'),
+      JSON.stringify(v) + JSON.stringify(rp));
+    await page.click('#explore [data-fk="removePair"]', { force: true });   // aria-disabled, so Playwright would wait for it
+    ok('explore: pressing it then only says how (nothing is written)', (await exView(page)).lines.length === 1 && (await exView(page)).notes.join().startsWith('A tile and a minus tile'));
+    await pickTile(page, '3x');
+    await pickTile(page, '−x');
+    v = await exView(page);
+    ok('explore: picking 3x and −x presses their buttons (check icons) and outlines their tiles; focus goes to "Remove pair", now usable',
+      v.hits.filter((x) => x.pressed && x.check).length === 2 && v.marked.filter((id) => id === 't0.0').length === 3 && v.marked.filter((id) => id === 't0.1').length === 1 &&
+      v.focus === 'removePair' && (await page.$eval('#explore [data-fk="removePair"]', (b) => b.getAttribute('aria-disabled'))) === null && (await page.$$eval('#explore-pic .pic-pair', (x) => x.length)) === 1, JSON.stringify(v));
+    await page.click('#explore [data-fk="removePair"]');
+    v = await exView(page);
+    m = await marks(page, 2);
+    ok('explore: the zero pair writes a NEW line 2 (line 1 stays), with the usual check mark and the badge', v.lines.join(' | ') === EX13_LINES.slice(0, 2).join(' | ') && m.every(isOkMark) &&
+      v.badges.length === 2 && v.notes[0] === 'Zero pair removed. Line 2 shows what is left.', JSON.stringify(v) + JSON.stringify(m));
+    ok('explore: only now, with the line on the sheet, the explanation tied to the guess', v.notes[1] === 'You guessed 2, and the tiles show 2. Each zero pair made 0.' &&
+      v.prompt === 'Now let’s look at the unit tiles. How many unit tiles are there in all?' && !(await page.$('.explore-signs')), JSON.stringify(v));
+    ok('explore: no total before the line: nothing says 7 before line 3', !/(^|[^0-9])7([^0-9]|$)/.test(await panelWords()));
+    await guessTiles(page, 7);
+    v = await exView(page);
+    ok('explore: units all positive: "Put them together" instead of zero pairs, as the bold prompt (said once), with focus on that button',
+      v.prompt === 'Let’s find out. Put the tiles together and count.' && v.notes.length === 0 && v.buttons.includes('Put them together') && v.focus === 'join' && v.status === v.prompt, JSON.stringify(v));
+    await exBtn(page, 'join');
+    v = await exView(page);
+    m = await marks(page, 3);
+    ok('explore: the last line is written with the pictures and the work is finished, with the usual marks and feedback',
+      v.lines.join(' | ') === EX13_LINES.join(' | ') && m.every(isOkMark) && v.badges.length === 3 && (await text(page, '#feedback-body')).includes('Every step checks out') &&
+      v.notes.join(' | ') === 'Line 3 shows them as one term. | You guessed 7, and the tiles show 7. You counted every tile. | It’s fully simplified, and every step is correct.', JSON.stringify(v));
+    ok('explore: lines the pictures write count a finish but not a check (the student pressed Check once)', (await text(page, '#session')).includes('1 check') && (await text(page, '#session')).includes('1 problem finished'), await text(page, '#session'));
+    ok('explore: the last question, with the reasons as buttons and focus on the first', v.prompt === 'Last question: why do 3x and −x go together?' && v.focus.startsWith('why:') &&
+      (await page.$$eval('#explore [data-fk^="why:"]', (b) => b.length)) === 4, JSON.stringify(v));
+    ok('explore: the question is read once: by the group of reasons focus moves into (named by the prompt), not on the status line too',
+      !v.status.includes('Last question') && (await page.$eval('#explore .explore-choices', (g) => g.getAttribute('aria-labelledby'))) === 'explore-prompt', v.status);
+    ok('explore: no "Show another way" under the reasons (it would look like one more answer)', !v.buttons.includes('Show another way'), JSON.stringify(v.buttons));
+    ok('explore: at the finish, one own-words box and one "Try another problem" on the page: the feedback box leaves out its own while the panel has them',
+      !(await page.$('#explain-text')) && (await text(page, '#feedback-body')).includes('Every step checks out'), await text(page, '#feedback-body'));
+    // by keyboard: focus stays on that reason, inside the group the new prompt names
+    await page.focus('#explore [data-fk="why:next"]');
+    await page.keyboard.press('Enter');
+    v = await exView(page);
+    ok('explore: a first reason that isn\'t it gets a kind hint and one more try', v.notes.join() === 'Where a term sits doesn’t matter. Look at the letter and power of each one.' && v.prompt === 'Try once more. Which reason is about the kind of term?', JSON.stringify(v));
+    ok('explore: the retry question is read once: by the group of reasons focus stays in (named by the prompt), not on the status line too',
+      v.focus === 'why:next' && v.status === 'Where a term sits doesn’t matter. Look at the letter and power of each one.' &&
+      (await page.evaluate(() => document.activeElement.closest('[role="group"]').getAttribute('aria-labelledby'))) === 'explore-prompt', JSON.stringify(v));
+    await exBtn(page, 'why:sign');
+    v = await exView(page);
+    ok('explore: after 2 tries the reason is shown; then the own-words box with the offline note (no AI coach here) and no AI button',
+      v.notes.join(' | ') === 'Signs don’t decide it. Look at the letter and power of each one. | Here is the reason: They are both x terms, so they count the same thing.' &&
+      v.focus === 'own' && (await text(page, '#explore')).includes('Write your reason, then compare it with your class notes.') && !v.buttons.includes('Check my reason') &&
+      v.buttons.includes('Try another problem') && v.buttons.includes('Stop for today') && (await page.$eval('label[for="explore-own"]', (l) => l.textContent)) === 'Say it in your own words (optional)', JSON.stringify(v));
+    ok('explore: at the end, one textarea and one "Try another problem" on the whole page', v.textareas === 1 && v.nextButtons === 1, JSON.stringify([v.textareas, v.nextButtons]));
+    ok('explore: the end keeps a bold line: the work is finished', v.prompt === 'It’s fully simplified, and every step is correct.', v.prompt);
+    ok('explore: at the end "Show another way" is offered again', v.buttons.includes('Show another way'), JSON.stringify(v.buttons));
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    const rows = ['Explored from the problem', 'First tap: 5 (number term) → shapes', 'Sorting: no slips', 'x terms: guessed 2 (right) on the tiles, result 2; 1 zero pair by hand',
+      'number terms: guessed 7 (right) on the tiles, result 7', 'Lines 1–3 written with the pictures', 'Why question: reason shown after 2 tries', 'Finished with the pictures',
+      'Explore problems finished this visit: 1'];
+    ok('teacher view: the Explore section (English) says how the pictures went, and the line table marks the lines written with the pictures',
+      tv.includes('Explore with pictures') && rows.every((r) => tv.includes(r)) && (tv.match(/written with the pictures/g) || []).length >= 3, rows.filter((r) => !tv.includes(r)).join(' | ') + ' // ' + tv.slice(-900));
+    await page.uncheck('#teacher-toggle');
+    // the student edits a line the pictures wrote: its badge goes, and the panel waits for Check
+    await page.fill('#line-2', '7 + 2x');
+    v = await exView(page);
+    ok('explore: editing a written line takes its badge away, and the panel waits for Check (nothing is judged early)', v.badges.length === 2 && !v.badges.some((b) => b.startsWith('badge-2')) &&
+      v.prompt === 'Line 3 changed. Press Check my work to keep going with the pictures.' && !v.buttons.includes('Try another problem'), JSON.stringify(v));
+    await page.click('#btn-check');
+    ok('explore: after Check the panel goes on', (await exView(page)).buttons.includes('Try another problem') && (await marks(page, 3)).every(isOkMark));
+    const stored = await page.evaluate(async () => ({ local: Object.keys(localStorage), session: sessionStorage.length, idb: indexedDB.databases ? (await indexedDB.databases()).length : 0 }));
+    ok('explore: nothing stored: localStorage holds only the teacher-view switch, sessionStorage is empty, no IndexedDB', stored.local.join() === 'stepcheck-teacher' && stored.session === 0 && stored.idb === 0, JSON.stringify(stored));
+    ok('explore: no network requests during the whole flow', requests.length === 0, requests.join(' | '));
+    await exBtn(page, 'stop');
+    v = await exView(page);
+    ok('explore: "Stop for today" closes the panel and focus goes back to the button (or Check when there is nothing left to explore)', !v.open && ['btn-explore', 'btn-check'].includes(v.focus) && v.feedbackLive === 'polite', JSON.stringify(v));
+    ok('explore: with the panel closed, the feedback box has its own-words box and "Try another problem" again', !!(await page.$('#explain-text')) && v.textareas === 1 && v.nextButtons === 1, JSON.stringify([v.textareas, v.nextButtons]));
+    ok('explore: no page errors (mouse flow)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // Two-way highlight, "Show another way" and where focus goes; the light screenshot and the selected style's contrast
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-explore');
+    await tapChip(page, '3x');
+    await tapChip(page, '−x');
+    await exBtn(page, 'sortRest');
+    let v = await exView(page);
+    ok('explore: "Sort the rest for me" sorts the other kinds and writes the grouped line', v.lines.join() === EX13_LINES[0] && v.pic === 'tiles' && (await marks(page, 1)).every(isOkMark), JSON.stringify(v));
+    await tapChip(page, '3x');
+    v = await exView(page);
+    const c3 = v.chips.find((c) => c.text === '3x'), h3 = v.hits.find((x) => x.id === c3.id);
+    ok('explore: before the guess, the chip 3x outlines itself (dashed edge), the button over its tiles and all 3 of its tiles, but nothing is shown as picked (no pressed state, no check)',
+      c3.outlined && !c3.pressed && !c3.check && h3.outlined && !h3.pressed && !h3.check && h3.label === 'Tiles for 3 x' && v.outlinedTiles.join() === [c3.id, c3.id, c3.id].join() && !v.marked.length &&
+      v.notes.join() === 'Picked 3x: 3 x tiles.', JSON.stringify(v));
+    await pickTile(page, '−x');
+    v = await exView(page);
+    const cx = v.chips.find((c) => c.text === '−x');
+    ok('explore: the tiles of −x outline its chip and let go of 3x (1 tile outlined)', cx.outlined && !cx.pressed && !v.chips.find((c) => c.text === '3x').outlined && v.outlinedTiles.join() === cx.id &&
+      v.hits.filter((x) => x.pressed || x.outlined).length === 1, JSON.stringify(v));
+    // the same from the keyboard: arrows move along the toolbar (roving tabindex), Enter picks
+    await page.focus('.explore-chip[tabindex="0"]');
+    const before = await page.evaluate(() => document.activeElement.textContent);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowRight');
+    const moved = await page.evaluate(() => ({ text: document.activeElement.textContent, tabs: Array.from(document.querySelectorAll('.explore-chip')).map((b) => b.tabIndex).join() }));
+    await page.keyboard.press('Enter');
+    v = await exView(page);
+    ok('explore: chips by keyboard: Home, End and the arrows move one Tab stop along; Enter taps and the chip stays focused',
+      moved.text === '−x' && moved.tabs === '-1,0,-1,-1' && v.focus === 'chip:' + cx.id && v.chips.find((c) => c.text === '−x').outlined, before + ' ' + JSON.stringify(moved) + JSON.stringify(v));
+    await page.keyboard.press('Space');
+    ok('explore: Space taps too', (await exView(page)).notes.join() === 'Picked −x: 1 negative x tile.');
+    // "Show another way" before the guess: only pictures that put terms together, and the guess follows the picture
+    await exBtn(page, 'another');
+    v = await exView(page);
+    ok('explore: "Show another way" shows the same terms on a number line, focus on the picture; the prompt and the guess follow it (where do you end up, a slider)',
+      v.pic === 'numberLine' && v.focus === 'pic' && v.notes.join() === 'Here are the same terms on a number line.' && v.lines.length === 1 && v.prompt === 'Where do you end up?' &&
+      (await page.$eval('#explore [role="slider"]', (s) => s.getAttribute('aria-label') + '|' + s.getAttribute('aria-valuenow'))) === 'Your guess on the number line|0' &&
+      (await page.$eval('#explore-pic-words', (p) => p.textContent)).endsWith('Where do you end up?'), JSON.stringify(v));
+    ok('explore: "Where do you end up?" is read once: in the words of the picture focus moves to, not on the status line too',
+      v.status === 'Here are the same terms on a number line.' && (await page.evaluate(() => document.activeElement.id === 'explore-pic' && document.activeElement.contains(document.getElementById('explore-pic-words')))), JSON.stringify([v.status, v.focus]));
+    await exBtn(page, 'another');
+    v = await exView(page);
+    ok('explore: again: back to the tiles (term groups and shapes wait until after the guess), with the tile question and the number box',
+      v.pic === 'tiles' && v.notes.join() === 'Here are the same terms as tiles.' && v.prompt === 'How many x tiles will be left after the zero pairs go? Will they be positive or negative?' &&
+      !!(await page.$('#explore-count')), JSON.stringify(v));
+    // the buttons sit on their tiles, and are laid out again (with the picture) when the width changes
+    const fit = () => page.evaluate(() => ({ width: document.querySelector('#explore-pic .pic-frame').dataset.width, svg: Number(document.querySelector('#explore-pic svg').getAttribute('width')), hits: Array.from(document.querySelectorAll('.explore-hit')).map((b) => {
+      const r = b.getBoundingClientRect(), tiles = Array.from(document.querySelectorAll('#explore-pic svg g.tile[data-term="' + b.dataset.term + '"]')).map((g) => g.getBoundingClientRect());
+      return tiles.length > 0 && r.width >= 24 && r.height >= 24 && tiles.every((x) => x.left >= r.left - 0.5 && x.right <= r.right + 0.5 && x.top >= r.top - 0.5 && x.bottom <= r.bottom + 0.5);
+    }) }));
+    const wide = await fit();
+    await page.setViewportSize({ width: 600, height: 900 });
+    await page.waitForFunction((w) => document.querySelector('#explore-pic .pic-frame').dataset.width !== w, wide.width).catch(() => {});
+    const narrow = await fit();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.waitForFunction((w) => document.querySelector('#explore-pic .pic-frame').dataset.width === w, wide.width).catch(() => {});
+    ok('explore: the buttons over the picture cover their tiles, and are laid out again with the picture when the window gets narrower',
+      wide.hits.length === 4 && wide.hits.every(Boolean) && narrow.hits.length === 4 && narrow.hits.every(Boolean) && Number(narrow.width) < Number(wide.width) && narrow.svg <= Number(narrow.width), JSON.stringify([wide, narrow]));
+    await guessTiles(page, 2, 1);
+    v = await exView(page);
+    ok('explore: while the zero pairs are taken there is no "Show another way", so every step the prompt names has its button',
+      !v.buttons.includes('Show another way') && v.buttons.includes('Remove pair') && v.prompt.endsWith('then press Remove pair.'), JSON.stringify(v.buttons));
+    await pickTile(page, '3x');
+    await pickTile(page, '−x');
+    v = await exView(page);
+    const p3 = v.chips.find((c) => c.text === '3x');
+    ok('explore: a real pick (the zero pair) presses the chip and the button over its tiles, with check icons, and frames its tiles',
+      p3.pressed && p3.check && !p3.outlined && v.hits.filter((x) => x.pressed && x.check).length === 2 && v.marked.filter((id) => id === p3.id).length === 3 && !v.outlinedTiles.length, JSON.stringify(v));
+    await page.locator('section:has(#explore)').screenshot({ path: path.join(SHOTS, 'explore-light.png') });
+    const sel = await page.evaluate(() => {
+      const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+      const chip = document.querySelector('.explore-chip[aria-pressed="true"]'), hit = document.querySelector('.explore-hit[aria-pressed="true"]'), tick = hit.querySelector('.explore-hit__check');
+      const tile = document.querySelector('#explore-pic g.tile.is-marked .tile__face');
+      return { chipText: getComputedStyle(chip).color, chipBg: getComputedStyle(chip).backgroundColor, chipEdge: getComputedStyle(chip).borderTopColor, page: bgOf(chip.parentElement),
+        hitEdge: getComputedStyle(hit).borderTopColor, hitW: getComputedStyle(hit).borderTopWidth, tick: getComputedStyle(tick).color, tickBg: getComputedStyle(tick).backgroundColor,
+        tile: getComputedStyle(tile).stroke, tileW: getComputedStyle(tile).strokeWidth, focusRing: getComputedStyle(chip).outlineColor,
+        label: getComputedStyle(document.querySelector('.explore-label')).color, labelBg: bgOf(document.querySelector('.explore-label')) };
+    });
+    const lowSel = (c) => {
+      const low = [];
+      if (!(contrast(c.chipText, c.chipBg) >= 4.5)) low.push('chip text ' + contrast(c.chipText, c.chipBg).toFixed(2));
+      if (!(contrast(c.chipEdge, c.page) >= 3)) low.push('chip edge ' + contrast(c.chipEdge, c.page).toFixed(2));
+      if (!(contrast(c.hitEdge, c.page) >= 3)) low.push('picked tiles\' frame ' + contrast(c.hitEdge, c.page).toFixed(2));
+      if (!(contrast(c.tick, c.tickBg) >= 3)) low.push('check icon ' + contrast(c.tick, c.tickBg).toFixed(2));
+      if (!(contrast(c.tile, c.page) >= 3)) low.push('outlined tile ' + contrast(c.tile, c.page).toFixed(2));
+      if (!(contrast(c.label, c.labelBg) >= 4.5)) low.push('small label ' + contrast(c.label, c.labelBg).toFixed(2));
+      return low;
+    };
+    ok('explore, light: the selected style clears contrast (chip text and the small labels 4.5:1; chip edge, the frame of the picked tiles, the check icon and the outlined tiles 3:1)', !lowSel(sel).length && sel.hitW === '3px', lowSel(sel).join(', ') + ' ' + JSON.stringify(sel));
+    // keyboard focus on a tile block looks different from picked: a ring in the text color with a gap, not the pen-colored frame
+    await page.focus('.explore-hit[aria-pressed="false"]');
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowLeft');
+    const ring = await page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a), pick = document.querySelector('.explore-hit[aria-pressed="true"]');
+      return { fk: a.getAttribute('data-fk'), style: cs.outlineStyle, color: cs.outlineColor, offset: parseFloat(cs.outlineOffset), pickEdge: getComputedStyle(pick).borderTopColor, pressed: a.getAttribute('aria-pressed') }; });
+    ok('explore: a focused tile block (not picked) has a ring in another color with a gap, so focus never looks like picked', /^hit:/.test(ring.fk) && ring.style === 'solid' && ring.offset >= 3 && ring.color !== ring.pickEdge, JSON.stringify(ring));
+    await page.click('#btn-clear');
+    ok('explore: Clear (a reset of the work) closes the panel', !(await exView(page)).open && (await exView(page)).lines.join() === '' && (await exView(page)).entry);
+    ok('explore: no page errors (highlight, another way)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // The whole flow with the keyboard only (expr-14: two zero pairs by hand, then "Remove all pairs")
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await pickProblem(page, '2x − 5x + 4 − 6');
+    await page.focus('#btn-sample');
+    await page.keyboard.press('Tab');
+    const onEntry = await page.evaluate(() => document.activeElement.id);
+    await page.keyboard.press('Enter');
+    let v = await exView(page);
+    ok('keyboard: Tab from "Load sample work" reaches "Explore with pictures"; Enter opens the panel with focus on the prompt', onEntry === 'btn-explore' && v.open && v.focus === 'prompt', onEntry + JSON.stringify(v));
+    await page.keyboard.press('Tab');
+    ok('keyboard: Tab goes from the prompt to the term chips', (await exView(page)).focus === 'chip:t0.0');
+    await page.keyboard.press('Enter');                      // 2x
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');                      // −5x
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');                      // 4
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');                      // −6
+    v = await exView(page);
+    ok('keyboard: the terms sorted with arrows and Enter; already in groups, so no line is written; focus goes to the guess',
+      v.lines.join() === '' && v.notes.includes('These terms are already in groups.') && v.focus === 'guess' && v.prompt.startsWith('How many x tiles will be left'), JSON.stringify(v));
+    ok('keyboard: after sorting nothing looks picked or outlined (the last tap\'s outline goes, too, when no line is written)',
+      v.chips.every((c) => !c.pressed && !c.outlined && !c.check) && v.hits.every((x) => !x.pressed && !x.outlined) && !v.marked.length && !v.outlinedTiles.length, JSON.stringify(v));
+    await page.keyboard.type('3');
+    await page.keyboard.press('Tab');                        // the sign choices (radios)
+    await page.keyboard.press('ArrowRight');                 // Negative
+    const signFocus = await page.evaluate(() => document.activeElement.value + '|' + document.activeElement.checked);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');                      // That's my guess
+    v = await exView(page);
+    ok('keyboard: number, sign (arrow keys in the radio group) and "That’s my guess"; focus moves to the buttons over the tiles', signFocus === '-1|true' && v.focus === 'hit:t0.0/c1' &&
+      v.notes.join() === 'Let’s find out. Remove the zero pairs and watch.', signFocus + JSON.stringify(v));
+    const grp = await page.$eval('#explore .explore-hits', (g) => g.getAttribute('aria-label') + '|' + g.getAttribute('aria-labelledby') + '|' + g.getAttribute('aria-describedby'));
+    ok('keyboard: the group of tile buttons has a short name ("Algebra tiles."), and the arrow-key hint as its description', grp === 'Algebra tiles.|null|explore-keys', grp);
+    // back (Shift+Tab) to the buttons over the tiles, then Home, ArrowRight × skip, Enter, ArrowRight, Enter, Enter
+    const pair = async (skip) => {
+      await tabUntil(page, () => /^hit:/.test(document.activeElement.getAttribute('data-fk') || ''), true);
+      await page.keyboard.press('Home');
+      for (let i = 0; i < (skip || 0); i++) await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      const f = await page.evaluate(() => document.activeElement.getAttribute('data-fk'));
+      await page.keyboard.press('Enter');
+      return f;
+    };
+    const f1 = await pair();
+    v = await exView(page);
+    ok('keyboard: Home, Enter, ArrowRight, Enter picks a zero pair, focus lands on "Remove pair", Enter writes line 1', f1 === 'removePair' && v.lines.join() === 'x − 4x + 4 − 6' && (await marks(page, 1)).every(isOkMark), f1 + JSON.stringify(v));
+    // Esc lets go of a picked tile
+    await tabUntil(page, () => /^hit:/.test(document.activeElement.getAttribute('data-fk') || ''), true);
+    await page.keyboard.press('Enter');
+    const picked = (await exView(page)).hits.filter((x) => x.pressed).length;
+    await page.keyboard.press('Escape');
+    ok('keyboard: Esc lets go of a picked tile', picked === 1 && (await exView(page)).hits.filter((x) => x.pressed).length === 0 && (await exView(page)).open);
+    await pair();
+    v = await exView(page);
+    ok('keyboard: the second pair finishes the x terms (line 2), and the explanation matches the guess', v.lines.join(' | ') === 'x − 4x + 4 − 6 | −3x + 4 − 6' &&
+      v.notes.includes('You guessed −3, and the tiles show −3. Each zero pair made 0.') && v.focus === 'guess', JSON.stringify(v));
+    await page.keyboard.type('2');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await pair(1);                                           // 4 and −6 (−3x is first)
+    v = await exView(page);
+    ok('keyboard: "Remove all pairs" is not there after only 1 pair by hand', !v.buttons.includes('Remove all pairs') && v.lines.length === 3, JSON.stringify(v));
+    await pair(1);
+    v = await exView(page);
+    ok('keyboard: after the guess and 2 pairs by hand, "Remove all pairs" appears', v.buttons.includes('Remove all pairs') && v.lines.length === 4, JSON.stringify(v));
+    await tabUntil(page, () => document.activeElement.getAttribute('data-fk') === 'removeAll');
+    await page.keyboard.press('Enter');
+    v = await exView(page);
+    ok('keyboard: "Remove all pairs" writes one line with the rest removed and finishes the work: 5 new lines, each checked ok with its badge',
+      v.lines.join(' | ') === 'x − 4x + 4 − 6 | −3x + 4 − 6 | −3x + 3 − 5 | −3x + 2 − 4 | −3x − 2' && (await marks(page, 5)).every(isOkMark) && v.badges.length === 5 &&
+      v.notes.includes('Line 5 now reads −3x − 2.') && v.focus.startsWith('why:'), JSON.stringify(v));
+    await tabUntil(page, () => document.activeElement.textContent === 'They are both x terms, so they count the same thing.');
+    await page.keyboard.press('Enter');
+    v = await exView(page);
+    ok('keyboard: the why question answered with Tab and Enter; focus moves on to the own-words box', v.notes.join() === 'Yes. Terms with the same letter and power are called like terms.' && v.focus === 'own', JSON.stringify(v));
+    const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle + ' ' + getComputedStyle(document.activeElement).outlineWidth);
+    await page.focus('.explore-chip[tabindex="0"]');
+    const chipRing = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+    ok('keyboard: focus is visible (an outline on the focused control)', chipRing === 'solid', ring + ' / ' + chipRing);
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    ok('teacher view: "Remove all pairs" and the lines written are in the Explore rows', tv.includes('number terms: guessed −2 (right) on the tiles, result −2; 2 zero pairs by hand, then Remove all pairs') &&
+      tv.includes('Lines 1–5 written with the pictures') && tv.includes('Why question: right on try 1'), tv.slice(-700));
+    ok('keyboard: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // The feedback for each kind of guess (a fresh problem for each, so no quick check comes in), the number line,
+  // and the soft session note after 3 explore problems
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const cases = [
+      ['right', 'Simplify 4x − x + 3', '4x', 3, 1, 'You guessed 3, and the tiles show 3. Each zero pair made 0.'],
+      ['added the sizes', 'Simplify 5x − x + 2', '5x', 6, 1, 'You guessed 6, and the tiles show 4. Each zero pair takes away one tile of each sign.'],
+      ['sign', 'Simplify 3x − x + 4', '3x', 2, -1, 'The number is right. The tiles left have no minus sign, so they are positive.'],
+      ['counted terms', 'Simplify 6x − x + 1', '6x', 2, 1, 'You guessed 2, the number of terms. 6x stands for 6 tiles, so count every tile.'],
+      ['counted another kind', 'Simplify 5x − x + 1', '5x', 5, 1, 'You guessed 5. That counts the unit tiles too, but they are a different shape.'],
+      ['other', 'Simplify 2x − x + 9', '2x', 7, 1, 'You guessed 7, and the tiles show 1. Count the tiles that are left one more time.']
+    ];
+    const got = [];
+    let third = '';
+    for (let i = 0; i < cases.length; i++) {
+      const [kind, problem, first, count, sign, want] = cases[i];
+      await customProblem(page, problem);
+      await page.click('#btn-explore');
+      await tapChip(page, first);
+      await tapChip(page, '−x');
+      await exBtn(page, 'sortRest');
+      const before = await exView(page);
+      await guessTiles(page, count, sign);
+      const mid = await exView(page);
+      await pickTile(page, first);
+      await pickTile(page, '−x');
+      await exBtn(page, 'removePair');
+      const v = await exView(page);
+      if (!v.notes.includes(want) || mid.notes.join() !== 'Let’s find out. Remove the zero pairs and watch.' || !before.notes.includes('These terms are already in groups.')) got.push(kind + ': ' + JSON.stringify([before.notes, mid.notes, v.notes]));
+      if (i === 2) third = v.session;
+    }
+    ok('explore: the explanation after the result fits each kind of guess: right, added the sizes, sign, counted the terms, counted another kind, other', !got.length, got.join(' || '));
+    ok('explore: after 3 explore problems a kind note suggests stopping (no hard stop)', third === 'You did 3 problems. This is a great place to stop.', third);
+    // 13x has too many tiles: the number line, with the guess on a slider
+    await customProblem(page, 'Simplify 13x − 2x + 1');
+    await page.click('#btn-explore');
+    await tapChip(page, '13x');
+    await tapChip(page, '−2x');
+    await exBtn(page, 'sortRest');
+    let v = await exView(page);
+    ok('explore: 13x can\'t be tiles, so the number line asks "Where do you end up?" with its end hidden, and focus is on the slider', v.pic === 'numberLine' && v.prompt === 'Where do you end up?' &&
+      v.focus === 'guess' && (await page.$$eval('#explore-pic .pic-nl__end', (e) => e.length)) === 0, JSON.stringify(v));
+    for (let i = 0; i < 11; i++) await page.keyboard.press('ArrowRight');
+    const sl = await page.$eval('#explore [role="slider"]', (s) => s.getAttribute('aria-valuenow') + '|' + s.getAttribute('aria-valuetext') + '|' + s.textContent);
+    await page.keyboard.press('Enter');
+    v = await exView(page);
+    ok('explore: the slider moves with the arrow keys (value and words), Enter makes the guess; the prompt says to follow the jumps and focus goes to "Show where I end up"',
+      sl === '11|11|11' && v.prompt === 'Let’s find out. Follow the jumps from 0.' && v.buttons.includes('Show where I end up') && v.focus === 'join', sl + JSON.stringify(v));
+    await exBtn(page, 'join');
+    v = await exView(page);
+    ok('explore: "Show where I end up" writes 11x + 1, then the number line shows its end and the explanation', v.lines.join() === '11x + 1' && (await marks(page, 1)).every(isOkMark) &&
+      v.notes.includes('You guessed 11, and the jumps end at 11. Each jump to the left takes away.') && (await page.$$eval('#explore-pic .pic-nl__end', (e) => e.length)) === 1, JSON.stringify(v));
+    ok('explore: no page errors (guesses)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // Found in review: Check with the panel open speaks its hint; a deleted line takes its badge with it; Undo of the
+  // pictures' last line in the teacher view; "Show another way" after a kind; the number line next to a quick check
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-explore');
+    await tapChip(page, '3x');
+    await tapChip(page, '−x');
+    await exBtn(page, 'sortRest');
+    // the student types line 2 and presses Check while the panel is open
+    await page.click('#btn-add');
+    await page.fill('#line-1', '3x + 7');
+    await page.click('#btn-check');
+    let v = await exView(page);
+    ok('review: Check with the panel open and a line to look at: the feedback box speaks (its hint too), and the panel says to fix line 2 first',
+      v.feedbackLive === 'polite' && (await text(page, '#feedback-body')).includes('Line 2 needs another look') && v.prompt === 'Fix line 2 first. Then we can keep going with the pictures.', JSON.stringify(v));
+    await page.fill('#line-1', '2x + 5 + 2');
+    await page.click('#btn-check');
+    v = await exView(page);
+    ok('review: once line 2 checks out, the feedback box is quiet again while the panel is open', v.feedbackLive === 'off' && v.open, JSON.stringify(v));
+    // delete line 1 (written with the pictures): its badge goes with it, and the student's own line keeps none
+    await exBtn(page, 'close');
+    await page.click('button[aria-label="Delete step 1"]');
+    v = await exView(page);
+    ok('review: deleting line 1 (written with the pictures) takes its badge away; the student\'s line that moves up has no badge', v.lines.join(' | ') === '2x + 5 + 2' && v.badges.length === 0, JSON.stringify(v));
+    await page.click('#btn-check');
+    await page.check('#teacher-toggle');
+    const lineNotes = await page.$$eval('#teacher tbody tr', (rs) => rs.map((r) => Array.from(r.cells).map((c) => c.textContent).join(' | ')));
+    ok('review: the teacher line table doesn\'t call the student\'s line "written with the pictures"', lineNotes.length === 1 && !lineNotes[0].includes('written with the pictures'), JSON.stringify(lineNotes));
+    await page.uncheck('#teacher-toggle');
+    ok('review: no page errors (check, delete)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await explore13(page);
+    // Undo of the last line written by the pictures, then the student types it: finished by typing
+    await page.click('button[aria-label="Delete step 3"]');
+    await page.click('#btn-add');
+    await page.fill('#line-2', '7 + 2x');
+    await page.click('#btn-check');
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    ok('review: the pictures\' last line taken away and typed by the student: the teacher view says "Finished by typing" and lines 1–2 written with the pictures',
+      tv.includes('Finished by typing') && !tv.includes('Finished with the pictures') && tv.includes('Lines 1–2 written with the pictures'), JSON.stringify((await exView(page)).lines) + ' ' + tv.slice(-700));
+    await page.uncheck('#teacher-toggle');
+    ok('review: no page errors (undo)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await customProblem(page, 'Simplify 3x − x + 4 − 6');
+    await page.click('#btn-explore');
+    await tapChip(page, '3x');
+    await tapChip(page, '−x');
+    await exBtn(page, 'sortRest');
+    await guessTiles(page, 2, -1);            // the right number with the other sign
+    await pickTile(page, '3x');
+    await pickTile(page, '−x');
+    await exBtn(page, 'removePair');
+    let v = await exView(page);
+    ok('review: after a kind, the next kind on the number line starts with "Here are the same terms on a number line."',
+      v.pic === 'numberLine' && v.prompt === 'Here are the same terms on a number line. Where do you end up?' && v.buttons.includes('Show another way'), JSON.stringify(v));
+    await exBtn(page, 'another');
+    v = await exView(page);
+    ok('review: "Show another way" before this guess goes to the tiles, and the prompt asks about the unit tiles', v.pic === 'tiles' && v.prompt === 'How many unit tiles will be left after the zero pairs go? Will they be positive or negative?', JSON.stringify(v));
+    await exBtn(page, 'another');
+    await page.focus('#explore [role="slider"]');
+    for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');        // 2: the other sign again (the units come to −2)
+    await exBtn(page, 'join');
+    v = await exView(page);
+    ok('review: two sign misses bring the a − b quick check', v.prompt.startsWith('Here is a quick question first. What is '), JSON.stringify(v));
+    const q = v.prompt.match(/What is (\d+) − (\d+)\?/);
+    await page.fill('#explore-answer', '99');
+    await exBtn(page, 'prereq-go');
+    const aside = await page.$eval('#explore .explore-aside svg', (s) => ({ label: s.getAttribute('aria-label'), title: s.querySelectorAll('.pic-nl__title').length })).catch(() => null);
+    ok('review: the number line next to the tiles is about the quick check only: no "Number terms" title or name, and it doesn\'t end at −2 (the unit tiles left)',
+      q && aside && aside.title === 0 && aside.label.startsWith('Start at 0. Move ' + q[1] + ' to the right.') && !/Number terms/.test(aside.label) && !/negative 2\./.test(aside.label), JSON.stringify([q, aside]));
+    ok('review: no page errors (another way, aside)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // A fake clock: the quiet offer, hints at 30 s and 60 s, a break that stops them, a hidden page that stops them
+  {
+    const { page, ctx, errors } = await newPage(browser, { clock: true });
+    await pickProblem(page, '2x − 5x + 4 − 6');
+    await page.clock.runFor(59000);
+    ok('clock: no offer before 60 s on an empty sheet', (await exView(page)).offer === null);
+    await page.clock.runFor(1000);
+    ok('clock: after 60 s on an empty sheet, one quiet line offers the pictures (nothing opens by itself)', (await exView(page)).offer === 'Not sure how to start? Try the pictures.' && !(await exView(page)).open &&
+      (await page.$eval('#explore-offer', (e) => e.getAttribute('aria-live') === null && e.getAttribute('role') === null)));
+    await page.fill('#line-0', '2x');
+    ok('clock: typing takes the offer away', (await exView(page)).offer === null);
+    await page.fill('#line-0', '');
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-explore');
+    await page.clock.runFor(29000);
+    ok('clock: no hint before 30 s', (await exView(page)).notes.length === 0);
+    await page.clock.runFor(1000);
+    let v = await exView(page);
+    ok('clock: a text hint at 30 s, said once on the status line; the prompt stays', v.notes.join() === 'Look for the letter x. Tap any term that has it.' && v.status === v.notes[0] && v.prompt === 'Tap a term with an x.', JSON.stringify(v));
+    await exBtn(page, 'pause');
+    v = await exView(page);
+    ok('clock: "Take a break" shows a kind note and "I’m back" (focused); the work waits', (await text(page, '#explore')).includes('Take your time. Your work stays here while this page is open.') && v.focus === 'resume' &&
+      !v.chips.length && v.status === 'Take your time. Your work stays here while this page is open.', JSON.stringify(v));
+    await page.clock.runFor(120000);
+    ok('clock: no hint during the break', !(await text(page, '#explore')).includes('Here is one'));
+    await exBtn(page, 'resume');
+    v = await exView(page);
+    ok('clock: "I’m back" returns to the same spot', v.prompt === 'Tap a term with an x.' && v.chips.length === 4 && v.focus === 'prompt', JSON.stringify(v));
+    await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.clock.runFor(120000);
+    ok('clock: no hint while the page is hidden', !(await exView(page)).notes.some((n) => n.startsWith('Here is one')));
+    await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.clock.runFor(30000);
+    v = await exView(page);
+    const named = v.chips.find((c) => c.text === '3x');
+    ok('clock: back on the page, the second hint at 60 s names one term and outlines its chip (not shown as tapped: no pressed state, no check)',
+      v.notes.join() === 'Here is one: 3x. Tap it.' && named.outlined && !named.pressed && !named.check, JSON.stringify(v));
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    ok('teacher view: the hints and the break are in the Explore rows', tv.includes('Help to start: a hint that named a term') && tv.includes('Breaks: 1'), tv.slice(-500));
+    ok('clock: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // A quick check after 2 slips of one kind (x mixed up with x²), and "Show another way" suggested after a slip
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await pickProblem(page, '4x − 2 + x² − x + 3x²');
+    await page.click('#btn-explore');
+    await tapChip(page, '4x');
+    await tapChip(page, 'x²');
+    let v = await exView(page);
+    ok('quick check: x² tapped with the x terms gets why (x · x) and the shapes', v.notes.join(' | ') === 'x² has x · x. It goes in its own group. | x² tiles are big squares. They are a different shape from x tiles.' && v.pic === 'shapes', JSON.stringify(v));
+    await tapChip(page, '3x²');
+    v = await exView(page);
+    const choices = await page.$$eval('#explore [data-fk^="prereq:"]', (b) => b.map((x) => x.textContent).sort().join(' | '));
+    ok('quick check: after the second slip, one quick question about x² (the problem has x²), its choices as buttons, focus on the first',
+      v.prompt === 'Here is a quick question first. What does x² mean?' && choices === '2x | x + 2 | x · x' && v.focus.startsWith('prereq:'), choices + JSON.stringify(v));
+    ok('quick check: the question is read once, by the group focus moves into, not on the status line too', !v.status.includes('What does x² mean?') && v.status.includes('x² has x · x.'), v.status);
+    ok('quick check: the slipped term is outlined, never shown as picked', v.chips.every((c) => !c.pressed && !c.check), JSON.stringify(v.chips));
+    await page.click('#explore [data-fk="prereq:double"]');
+    v = await exView(page);
+    ok('quick check: an answer that isn\'t it gets a short explanation, then back to the same spot', v.notes.join(' | ') === '2x means x + x. x² means x · x. | Thanks for trying. Let’s go back and use the pictures.' &&
+      v.prompt === 'Now tap the other terms that go with 4x.', JSON.stringify(v));
+    ok('quick check: "Show another way" is offered now, and suggested (an icon, not only color) after the slips',
+      await page.$eval('#explore [data-fk="another"]', (b) => b.classList.contains('is-suggested') && !!b.querySelector('.ico svg')));
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    ok('teacher view: the quick check with its skill id, and the slips', tv.includes('Quick check “What does x² mean?”: answered 2x, not yet (found-powers)') && tv.includes('Sorting: 2 slips (x², 3x²)') &&
+      tv.includes('Quick check missed: “What does x² mean?” (found-powers)'), tv.slice(-700));
+    ok('quick check: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // With the AI coach (mock): the why question's own-words box is answered through the AI object; nothing recorded
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await explore13(page);
+    await exBtn(page, 'why:same');
+    await page.fill('#explore-own', 'They both have x, so they count x tiles.');
+    await exBtn(page, 'own-go');
+    await page.waitForSelector('#explore .explain-fb');
+    const fb = await page.$eval('#explore .explain-fb', (e) => e.textContent);
+    const call = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'why').pop());
+    ok('AI: the own-words reason goes through the AI object (task explain) and the reply is shown', fb === 'Nice reasoning. Yes! 3x and −x are both x terms, so they count the same thing.' &&
+      call && call.task === 'explain' && call.input.includes('They both have x') && call.input.includes('Question: Last question: why do 3x and −x go together?'), fb + ' ' + JSON.stringify(call && call.task));
+    ok('AI: the reply is read once on the panel\'s status line', (await exView(page)).status === fb);
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    ok('AI: the AI reply is never recorded (the teacher view has the choice, not the reply)', tv.includes('Why question: right on try 1') && !tv.includes('count the same thing') && !tv.includes('They both have x'), tv.slice(-400));
+    ok('AI: no page errors (explore)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // Spanish (?lang=es): the whole flow, and "Combine like terms" read and shown in Spanish
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await pickProblem(page, '3x + 5 − x + 2');
+    ok('es: the button in Spanish', (await text(page, '#btn-explore')) === 'Explorar con dibujos');
+    await page.click('#btn-explore');
+    let v = await exView(page);
+    const head = await page.$eval('#explore-title', (e) => e.textContent) + ' | ' + v.buttons.slice(0, 2).join(' | ');
+    ok('es: the panel in Spanish', v.prompt === 'Toca un término que tenga x.' && head === 'Ayuda con dibujos | Tomar un descanso | Volver a escribir' &&
+      (await page.$eval('.explore-chips', (b) => b.getAttribute('aria-label'))) === 'Términos del problema' && v.chips[2].label === 'menos x', head + JSON.stringify(v));
+    for (const c of ['3x', '−x', '5', '2']) await tapChip(page, c);
+    v = await exView(page);
+    ok('es: the grouped line with its Spanish badge, and the guess in Spanish', v.badges.join() === 'badge-0:Escrita con los dibujos' &&
+      v.prompt === '¿Cuántas fichas de x quedarán cuando se vayan los pares cero? ¿Serán positivas o negativas?' &&
+      (await page.$$eval('.explore-sign', (ls) => ls.map((l) => l.textContent).join('|'))) === 'Positivas|Negativas|No queda ninguna' && v.hits[0].label === 'Fichas de 3 x', JSON.stringify(v));
+    await guessTiles(page, 2, 1);
+    await pickTile(page, '3x');
+    await pickTile(page, '−x');
+    await page.locator('section:has(#explore)').screenshot({ path: path.join(SHOTS, 'explore-es.png') });
+    await exBtn(page, 'removePair');
+    await guessTiles(page, 7);
+    await exBtn(page, 'join');
+    v = await exView(page);
+    ok('es: finished in Spanish, with the why question', v.lines.join(' | ') === EX13_LINES.join(' | ') && v.notes.includes('Dijiste 7, y las fichas muestran 7. Contaste todas las fichas.') &&
+      v.prompt === 'Última pregunta: ¿por qué 3x y −x van juntos?' && (await marks(page, 3)).every((x) => x.status === 'ok'), JSON.stringify(v));
+    await exBtn(page, 'why:same');
+    ok('es: the offline note in Spanish', (await text(page, '#explore')).includes('Escribe tu razón y compárala con tus apuntes de clase.'));
+    await page.check('#teacher-toggle');
+    ok('es: the teacher view stays in English', (await text(page, '#teacher')).includes('Finished with the pictures'));
+    await page.uncheck('#teacher-toggle');
+    await customProblem(page, 'Combine like terms: 2x + 3 + 4x');
+    ok('es: "Combine like terms" is shown in Spanish', (await text(page, '#problem-line')) === 'Combina los términos semejantes 2x + 3 + 4x', await text(page, '#problem-line'));
+    await customProblem(page, 'Combina los términos semejantes: 3x + 5 − 2x');
+    ok('es: a problem typed in Spanish ("Combina los términos semejantes") is read as simplify and gets the pictures', !(await page.$('#topic-body .field-error')) && (await exView(page)).entry);
+    ok('es: no page errors (explore)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // Phone: no sideways scrolling and tap targets of at least 24 px, measured, at each stage of the flow
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 }, scale: 2 });
+    const measure = () => page.evaluate(() => {
+      const small = [];
+      document.querySelectorAll('#explore button, #explore [role="slider"], #explore input:not([type="radio"]), #explore textarea, #explore .explore-sign, #explore input[type="radio"], #btn-explore').forEach((e) => {
+        const r = e.getBoundingClientRect();
+        if (e.offsetParent === null) return;
+        if (r.width < 24 || r.height < 24) small.push((e.getAttribute('data-fk') || e.id || e.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+      });
+      const wide = Array.from(document.querySelectorAll('#explore svg')).filter((s) => s.getBoundingClientRect().right > window.innerWidth + 0.5).length;
+      return { overflow: document.documentElement.scrollWidth > window.innerWidth + 1, small, wide, count: document.querySelectorAll('#explore button').length };
+    });
+    const stages = [];
+    await pickProblem(page, '4x − 2 + x² − x + 3x²');
+    await page.click('#btn-explore');
+    stages.push(['start', await measure()]);
+    await tapChip(page, '4x');
+    stages.push(['sort', await measure()]);
+    await tapChip(page, '−x');
+    await exBtn(page, 'sortRest');
+    stages.push(['predict', await measure()]);
+    await page.locator('section:has(#explore)').screenshot({ path: path.join(SHOTS, 'explore-phone.png') });
+    await guessTiles(page, 3, 1);
+    await pickTile(page, '4x');
+    await pickTile(page, '−x');
+    stages.push(['act', await measure()]);
+    const bad = stages.filter(([, r]) => r.overflow || r.small.length || r.wide);
+    ok('explore, phone 390 px: no horizontal scroll, every picture inside the screen, every control and tap target at least 24 × 24 px (start, sort, guess, zero pair)',
+      !bad.length && stages.every(([, r]) => r.count > 3), JSON.stringify(bad.length ? bad : stages.map(([s, r]) => s + ':' + r.count)));
+    const chipH = await page.$$eval('.explore-chip', (b) => Math.min(...b.map((x) => x.getBoundingClientRect().height)));
+    ok('explore, phone: term chips are 44 px tall', chipH >= 44, String(chipH));
+    ok('explore, phone: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // Dark mode: the screenshot and the selected style's contrast
+  {
+    const { page, ctx, errors } = await newPage(browser, { dark: true });
+    await pickProblem(page, '2x − 5x + 4 − 6');
+    await page.click('#btn-explore');
+    for (const c of ['2x', '−5x', '4', '−6']) await tapChip(page, c);
+    await guessTiles(page, 3, -1);
+    await pickTile(page, '2x');
+    await pickTile(page, '−5x');
+    await page.locator('section:has(#explore)').screenshot({ path: path.join(SHOTS, 'explore-dark.png') });
+    await tapChip(page, '−5x');   // let go of −5x: 2x stays picked
+    const sel = await page.evaluate(() => {
+      const chip = document.querySelector('.explore-chip[aria-pressed="true"]'), hit = document.querySelector('.explore-hit[aria-pressed="true"]'), tick = hit.querySelector('.explore-hit__check');
+      const tile = document.querySelector('#explore-pic g.tile.is-marked .tile__face'), bg = getComputedStyle(document.getElementById('explore')).backgroundColor;
+      return { chipText: getComputedStyle(chip).color, chipBg: getComputedStyle(chip).backgroundColor, chipEdge: getComputedStyle(chip).borderTopColor, page: bg,
+        hitEdge: getComputedStyle(hit).borderTopColor, tick: getComputedStyle(tick).color, tickBg: getComputedStyle(tick).backgroundColor, tile: getComputedStyle(tile).stroke };
+    });
+    const low = [];
+    if (!(contrast(sel.chipText, sel.chipBg) >= 4.5)) low.push('chip text');
+    if (!(contrast(sel.chipEdge, sel.page) >= 3)) low.push('chip edge');
+    if (!(contrast(sel.hitEdge, sel.page) >= 3)) low.push('frame');
+    if (!(contrast(sel.tick, sel.tickBg) >= 3)) low.push('check');
+    if (!(contrast(sel.tile, sel.page) >= 3)) low.push('tile');
+    ok('explore, dark: the selected style clears contrast too (chip text 4.5:1; edges, frame, check icon and outlined tiles 3:1)', !low.length && contrast(sel.page, 'rgb(0, 0, 0)') < 2, low.join(', ') + ' ' + JSON.stringify(sel));
+    ok('explore, dark: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // Forced colors (Windows high contrast) and reduced motion
+  {
+    const { page, ctx, errors } = await newPage(browser, { forced: true });
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-explore');
+    await tapChip(page, '3x');
+    await tapChip(page, '−x');
+    await exBtn(page, 'sortRest');
+    await guessTiles(page, 2, 1);
+    await tapChip(page, '3x');
+    const fc = await page.evaluate(() => {
+      const d = document.createElement('div');
+      d.style.cssText = 'background-color: Highlight; color: HighlightText; border-color: Canvas';
+      document.body.appendChild(d);
+      const sys = { hi: getComputedStyle(d).backgroundColor, hiText: getComputedStyle(d).color, canvas: getComputedStyle(d).borderTopColor };
+      d.remove();
+      const on = document.querySelector('.explore-chip[aria-pressed="true"]'), off = document.querySelector('.explore-chip[aria-pressed="false"]'), hit = document.querySelector('.explore-hit[aria-pressed="true"]');
+      return { sys, active: matchMedia('(forced-colors: active)').matches, onBg: getComputedStyle(on).backgroundColor, onText: getComputedStyle(on).color, offBg: getComputedStyle(off).backgroundColor,
+        check: !!on.querySelector('.ico svg'), hitEdge: getComputedStyle(hit).borderTopColor, tile: getComputedStyle(document.querySelector('#explore-pic g.is-marked .tile__face')).stroke };
+    });
+    ok('explore, forced colors: a picked chip takes the system highlight (and keeps its check icon), the picked tiles\' frame and outline too, so it still differs',
+      fc.active && fc.onBg === fc.sys.hi && fc.onText === fc.sys.hiText && fc.onBg !== fc.offBg && fc.check && fc.hitEdge === fc.sys.hi && fc.tile === fc.sys.hi, JSON.stringify(fc));
+    await page.locator('section:has(#explore)').screenshot({ path: path.join(SHOTS, 'explore-forced.png') });
+    ok('explore, forced colors: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { reduced: true });
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-explore');
+    await tapChip(page, '3x');
+    const rm = await page.evaluate(() => ({ chip: getComputedStyle(document.querySelector('.explore-chip')).transitionDuration, hit: getComputedStyle(document.querySelector('.explore-hit')).transitionDuration,
+      animations: document.getAnimations().length, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches }));
+    ok('explore, reduced motion: no transitions or animations in the panel', rm.reduce && rm.chip.split(',').every((d) => parseFloat(d) === 0) && rm.hit.split(',').every((d) => parseFloat(d) === 0) && rm.animations === 0, JSON.stringify(rm));
+    ok('explore, reduced motion: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // On the class server: exploring adds no fields to the class totals (only code, problem, outcome, was, mistakes go
+  // out), a problem finished with the pictures counts as finished, and nothing else is requested
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-explore-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const S1 = await serverPage(browser, base + '/?class=' + made.code);
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    const sent = [];
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    await explore13(sp);
+    await sp.waitForTimeout(400);
+    const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    ok('class + explore: only /api/class/event is sent while exploring, its bodies have only the 5 fields, and the problem counts as finished',
+      sent.every((x) => x.what === 'POST /api/class/event') && events.length === 1 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
+      events[0].problem === 'expr-13' && events[0].outcome === 'finished' && events[0].mistakes.length === 0, JSON.stringify(sent));
+    server.classes.flush();
+    const tot = (await (await fetch(base + '/api/class/' + made.code + '/totals', { headers: { authorization: 'Bearer ' + made.key } })).json()).periods['7'];
+    ok('class + explore: the dashboard counts expr-13 finished once', tot.finished['expr-13'] === 1, JSON.stringify(tot));
+    ok('class + explore: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
   // ------------------------------------------------ 5. The hidden dev page for the pictures (dist/pictures-dev.html)
   // Each named test expression is typed into the page's labelled box; what the page draws must match the scenes
   // src/pictures.js gives in Node for the same structure, width and state.
@@ -967,7 +1775,7 @@ let browser;
     const sayEn = (txt) => PICS.words(txt, (k, p) => ENG.fillMessage(STR.en[k], p));
     const RICH = '5x² − 3x + 2 − (2x² + x − 7)';   // every kind of tile, positive and negative, and parentheses
     const COPIES = '5x − 3(x − 2)';                // a group taken away, in 3 copies: minus tabs and "1 of 3" badges
-    const DEV_COUNT = 78;                          // the named matrix (test/pictures.js checks the dev page has the same list)
+    const DEV_COUNT = 81;                          // the named matrix (test/pictures.js checks the dev page has the same list)
     const devErrors = [];
     // shapes with a term, counted by term and sign, the way draw() marks them (data-term, data-sign)
     const nodeCounts = (sc) => {
@@ -992,13 +1800,23 @@ let browser;
       return low;
     };
     const kindsSeen = (colors) => new Set(colors.map((c) => c.kind + (c.neg ? '-' : '+'))).size;
-    // the pictures the page should show for a structure: [pic, state, like]
+    // the pictures the page should show for a structure: [pic, state, like, explore-mode view]. The explore views:
+    // the tiles with a zero pair picked (when a kind has a positive and a negative term outside parentheses), and
+    // the term groups before sorting and with one kind sorted (when a kind has a term not waiting in parentheses)
     const expected = (T) => {
       const side = T.sides[0], expr = T.kind === 'expr', states = expr && side.groups.length ? ['written', 'opened'] : ['written'], out = [];
-      ['symbols', 'tiles', 'termGroups'].forEach((pic) => states.forEach((st) => out.push([pic, st, null])));
-      if (!expr) out.push(['numberLine', 'written', null]);
-      else side.likes.forEach((L) => states.forEach((st) => out.push(['numberLine', st, L.like])));
-      return out.map((x) => x.join(' ')).join(', ');
+      const terms = expr ? Object.fromEntries(side.terms.map((t) => [t.id, t])) : {}, groups = expr ? Object.fromEntries(side.groups.map((g) => [g.id, g])) : {};
+      const free = (id) => { const g = groups[terms[id].group]; return !g || (g.factor.n === g.factor.d && !g.divided); };
+      const hasPair = expr && side.likes.some((L) => { const loose = L.termIds.map((id) => terms[id]).filter((t) => !t.group && t.value.n); return loose.some((t) => t.value.n < 0) && loose.some((t) => t.value.n > 0); });
+      const hasKind = expr && side.likes.some((L) => L.termIds.some(free));
+      ['symbols', 'tiles'].forEach((pic) => states.forEach((st) => out.push([pic, st, null, ''])));
+      if (hasPair) out.push(['tiles', 'written', null, 'pair']);
+      ['shapes', 'termGroups'].forEach((pic) => states.forEach((st) => out.push([pic, st, null, ''])));
+      if (expr) out.push(['termGroups', 'written', null, 'unsorted']);
+      if (hasKind) out.push(['termGroups', 'written', null, 'part-sorted']);
+      if (!expr) out.push(['numberLine', 'written', null, '']);
+      else side.likes.forEach((L) => states.forEach((st) => out.push(['numberLine', st, L.like, ''])));
+      return out.map((x) => x.join(' ').replace(/ +/g, ' ').trim()).join(', ');
     };
 
     ok('dev page: not linked from the student or teacher pages, not served by the server, and noindex',
@@ -1010,7 +1828,7 @@ let browser;
       const { page, ctx, errors } = await devPage(browser, {});
       await page.keyboard.press('Tab');
       ok('dev page: Tab reaches the expression box first', await page.evaluate(() => document.activeElement && document.activeElement.id === 'pd-input'));
-      const items = DEV.matrix.flatMap((g) => g.items), missing = [], counts = [], aria = [], refusals = [], marks = [], geometry = [];
+      const items = DEV.matrix.flatMap((g) => g.items), missing = [], counts = [], aria = [], refusals = [], marks = [], geometry = [], views = {};
       let pictures = 0, negTiles = 0, posTiles = 0, refusedLines = 0;
       for (const expr of items) {
         await devDraw(page, expr);
@@ -1022,12 +1840,19 @@ let browser;
           if (art.ok || art.reason !== T.reason || figs.length || !art.refused.includes(T.reason) || !art.refused.includes(sayEn(PICS.symbols(T, {}).text))) refusals.push(expr + ': ' + JSON.stringify(art));
           continue;
         }
-        const shown = figs.map((f) => [f.pic, f.state, f.like].join(' ')).join(', ');
+        const shown = figs.map((f) => [f.pic, f.state, f.like || '', f.variant].join(' ').replace(/ +/g, ' ').trim()).join(', ');
         if (shown !== expected(T)) missing.push(expr + ': shows ' + shown + '; want ' + expected(T));
+        // the explore views use the line's own terms: its first zero pair, and the terms of its first kind
+        const more = DEV.explore(T);
         for (const f of figs) {
-          const opts = { width: f.width, state: f.state };
+          if (f.variant === 'pair' && JSON.stringify(f.extra) !== JSON.stringify({ pair: more.pair })) missing.push(expr + ': zero pair ' + JSON.stringify(f.extra));
+          if (f.variant === 'part-sorted' && JSON.stringify(f.extra) !== JSON.stringify({ sorted: more.kind })) missing.push(expr + ': sorted ' + JSON.stringify(f.extra));
+          if (f.variant) views[f.variant] = (views[f.variant] || 0) + (f.ok ? 1 : 0);
+        }
+        for (const f of figs) {
+          const opts = Object.assign({ width: f.width, state: f.state }, f.extra || {});
           if (f.like) opts.like = f.like;
-          const sc = PICS[f.pic](T, opts), where = expr + ' ' + f.pic + ' ' + f.state + (f.like ? ' ' + f.like : '');
+          const sc = PICS[f.pic](T, opts), where = expr + ' ' + f.pic + ' ' + f.state + (f.like ? ' ' + f.like : '') + (f.variant ? ' ' + f.variant : '');
           pictures++;
           if (sc.ok !== f.ok) { counts.push(where + ': drawn on the page ' + f.ok + ', in Node ' + sc.ok); continue; }
           if (!sc.ok) {
@@ -1040,14 +1865,33 @@ let browser;
           negTiles += f.neg; posTiles += f.pos;
         }
       }
-      ok('dev page: each of the ' + items.length + ' test expressions, typed into the box, shows its symbols, tiles as written and opened, term groups and number lines',
-        items.length === DEV_COUNT && !missing.length && pictures > 300, missing.slice(0, 4).join(' | ') + ' (' + pictures + ' pictures)');
+      ok('dev page: each of the ' + items.length + ' test expressions, typed into the box, shows its symbols, tiles as written and opened, shapes, term groups and number lines, and the explore views (a zero pair, before sorting, one kind sorted)',
+        items.length === DEV_COUNT && !missing.length && pictures > 300 && views.pair > 10 && views.unsorted > 50 && views['part-sorted'] > 50, missing.slice(0, 4).join(' | ') + ' (' + pictures + ' pictures, ' + JSON.stringify(views) + ')');
       ok('dev page: the shapes counted by data-term and data-sign match the Node scenes, picture by picture', !counts.length, counts.slice(0, 4).join(' | '));
       ok('dev page: every picture is an <svg role="img"> whose aria-label is the text description shown under it (that copy is aria-hidden, so it isn\'t heard twice)', !aria.length, aria.slice(0, 4).join(' | '));
       ok('dev page: no text runs past its picture or chip or over other text, nothing is drawn over a number-line label, every arrowhead shows (all ' + DEV_COUNT + ' expressions)',
         !geometry.length, geometry.length + ': ' + geometry.slice(0, 4).join(' | '));
       ok('dev page: a picture or line that isn\'t drawn says why in words, with the same reason code as in Node', !refusals.length && refusedLines === 8, refusals.slice(0, 4).join(' | ') + ' (' + refusedLines + ' refused lines)');
       ok('dev page: negative tiles have a minus sign and stripes, positive tiles neither', !marks.length && negTiles > 50 && posTiles > 50, marks.slice(0, 4).join(' | ') + ' (' + negTiles + ' negative, ' + posTiles + ' positive)');
+
+      // the explore views on a like-terms line: the picked pair is drawn (2 outlined tiles, a line, a 0), the tray
+      // chips have no kind (no kind color class, no data-like), one kind sorted, and the shapes picture
+      await devDraw(page, '3x + 5 − x + 2');
+      const ex = await page.evaluate(() => {
+        const fig = (v) => document.querySelector('#pd-out figure[data-variant="' + v + '"]');
+        const pair = fig('pair'), tray = fig('unsorted'), part = fig('part-sorted');
+        return {
+          paired: pair.querySelectorAll('g.tile--paired').length, lines: pair.querySelectorAll('.pic-pair__line').length, zero: (pair.querySelector('.pic-pair__zero') || {}).textContent,
+          trayChips: tray.querySelectorAll('g.pic-chip.pic-k-unsorted').length, trayLike: tray.querySelectorAll('g.pic-chip[data-like]').length,
+          trayWords: tray.querySelector('svg').getAttribute('aria-label'), partWords: part.querySelector('svg').getAttribute('aria-label'),
+          shapes: Array.from(document.querySelectorAll('#pd-out figure[data-pic="shapes"] g.pic-shape')).map((g) => g.getAttribute('data-term')),
+          shapeWords: document.querySelector('#pd-out figure[data-pic="shapes"] svg').getAttribute('aria-label')
+        };
+      });
+      ok('dev page: the explore views of "3x + 5 − x + 2": a zero pair drawn with a 0, the tray before sorting lists the terms only (no kind color or data-like), one kind sorted, the shapes picture',
+        ex.paired === 2 && ex.lines === 1 && ex.zero === '0' && ex.trayChips === 4 && ex.trayLike === 0 && ex.trayWords === 'Term groups. Not sorted yet: 3 x, 5, negative x, 2.' &&
+        ex.partWords === 'Term groups. Not sorted yet: 5, 2. x terms: 3 x, negative x.' && ex.shapes.join(' ') === 't0.0 t0.1 t0.2 t0.3' &&
+        ex.shapeWords === 'Shapes with labels. 3 x is a long x bar. 5 is a small number square. negative x is a long x bar. 2 is a small number square.', JSON.stringify(ex));
 
       // a test-expression button from the keyboard
       await page.focus('.pd-ex[data-expr="3x + 2"]');
@@ -1197,11 +2041,13 @@ let browser;
     }
     ok('dev page: no page errors', devErrors.length === 0, devErrors.join(' | '));
 
-    // The student page has no pictures in V1
+    // The student page carries the pictures and the explore flow (V2), and draws nothing until the student asks
     {
       const { page, ctx, errors } = await newPage(browser, {});
-      ok('student page: no pictures yet (no picture elements, no pictures code)', await page.evaluate(() =>
-        document.querySelectorAll('svg.pic, .pic, g.tile, [data-slot], #pd-out').length === 0 && typeof window.StepCheckPictures === 'undefined' && typeof window.StepCheck.terms === 'function'));
+      ok('student page: the pictures code is on the page (one file plus math.js), and no picture is drawn until "Explore with pictures" is pressed', await page.evaluate(() =>
+        document.querySelectorAll('svg.pic, .pic, g.tile, [data-slot], #pd-out').length === 0 && typeof window.StepCheckPictures === 'object' && typeof window.StepCheckExplore === 'object' &&
+        typeof window.StepCheckPicturesConfig === 'object' && typeof window.StepCheck.terms === 'function' && document.getElementById('explore').hidden &&
+        Array.from(document.scripts).filter((s) => s.src).map((s) => s.src).join() === 'https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js'));
       ok('student page: no page errors next to the dev page checks', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

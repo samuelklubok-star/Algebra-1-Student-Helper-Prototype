@@ -5,13 +5,16 @@
  * from src/strings.js, so ?lang=es (or the "Picture labels" switch) previews them in Spanish.
  *
  * For each expression the page shows the symbol chips, the algebra tiles as written and with the parentheses
- * opened, the term groups and one number line per kind of term, each with its text description visible
- * under it. When a picture isn't drawn it shows why, in the student's words and as the reason code. Every
- * picture is laid out for the width its box measures (redrawn when the window is resized), never scaled.
+ * opened, the shapes with labels, the term groups and one number line per kind of term, each with its text
+ * description visible under it. The V2 explore-mode views are there too: the tiles with a zero pair picked,
+ * and the term groups before sorting and with one kind sorted. When a picture isn't drawn it shows why, in the
+ * student's words and as the reason code. Every picture is laid out for the width its box measures (redrawn
+ * when the window is resized), never scaled.
  *
- * In Node, require() returns { matrix }: the named test expressions of test/pictures.js, grouped. That test
- * checks the two lists agree, and test/e2e.js types each one into the page. Plain ES5; the DOM is built
- * with createElement and textContent (never innerHTML).
+ * In Node, require() returns { matrix, explore }: the named test expressions of test/pictures.js, grouped (that
+ * test checks the two lists agree, and test/e2e.js types each one into the page), and explore(T), the
+ * explore-mode views a line gets. Plain ES5; the DOM is built with createElement and textContent (never
+ * innerHTML).
  */
 (function (root, factory) {
   var dev = factory();
@@ -26,6 +29,7 @@
     { id: 'written forms', label: 'Coefficient 1 and written forms', items: ['1x + 2', 'x + x + x', '−x + 4 − 2x', '2.0x'] },
     { id: 'x squared', label: 'x squared', items: ['x²', '−x²', 'x^2 + 3x − x^2', '−2x² + x − 1', '3x² + 2x + x²'] },
     { id: 'repeated', label: 'Repeated terms', items: ['3x + 2x − 5', '2x − 5x', '3x + 4 + 2x', '−4x + 7 − 2x − 3', '12x', '10 − 9', '12x − 11x'] },
+    { id: 'like terms', label: 'Like terms (the V2 practice problems)', items: ['3x + 5 − x + 2', '2x − 5x + 4 − 6', '4x − 2 + x² − x + 3x²'] },
     { id: 'zeros', label: 'Zeros', items: ['x − x', 'x + (−x)', '3 − 3 + x', '0x + 3', '0', '0(x + 1) + x'] },
     { id: 'zero pairs', label: 'Zero pairs and alternating terms', items: ['3 − 3 + 3', 'x − x + x', '1 − 1 + 1 − 1 + 1 − 1', 'x − 2x + 3x − 4x + 5x', '10 + 1 − 1 + 1'] },
     { id: 'double signs', label: 'Double signs', items: ['x − −3', 'x − (−3)', 'x + −3', '−(−3x)', 'x − −3/4x', '5 + −1/2x', 'x − −1/2x + 1'] },
@@ -45,6 +49,28 @@
   // the second state's caption: "Signs worked out" when the only groups are a minus before a negative (x − −3
   // has no parentheses to open)
   var STATE_WORDS = { written: 'As written', opened: 'Parentheses opened', signs: 'Signs worked out' };
+
+  // The explore-mode views of a line (a terms() result): the first zero pair the tiles could take away (the first
+  // kind with a positive and a negative term outside parentheses: its first term and the first one of the other
+  // sign), and the terms of the first kind that isn't waiting in parentheses (sorted as one kind).
+  // { pair: { a, b } | null, kind: [ids] | null }
+  function explore(T) {
+    var out = { pair: null, kind: null };
+    if (!T || !T.ok || T.kind !== 'expr') return out;
+    var side = T.sides[0], terms = {}, groups = {};
+    side.terms.forEach(function (t) { terms[t.id] = t; });
+    side.groups.forEach(function (g) { groups[g.id] = g; });
+    side.likes.forEach(function (L) {
+      var free = L.termIds.filter(function (id) { var g = groups[terms[id].group]; return !g || (g.factor.n === g.factor.d && !g.divided); });
+      if (!out.kind && free.length) out.kind = free;
+      if (out.pair) return;
+      var loose = L.termIds.filter(function (id) { return !terms[id].group && terms[id].value.n !== 0; });
+      if (!loose.length) return;
+      var a = loose[0], neg = terms[a].value.n < 0, b = loose.filter(function (id) { return (terms[id].value.n < 0) !== neg; })[0];
+      if (b) out.pair = { a: a, b: b };
+    });
+    return out;
+  }
 
   function allItems() {
     var out = [];
@@ -84,15 +110,18 @@
     function kindLabel(L) { return L.power === 0 ? 'Number terms' : P.pretty(L.like) + ' terms'; }
     function kindShort(L) { return L.power === 0 ? 'numbers' : P.pretty(L.like); }
 
-    // one picture: a caption, the SVG (or why it isn't drawn) and the text description under it
-    function figure(parent, T, pic, state, L, note) {
-      var fig = h('figure', { 'class': 'pd-fig', 'data-pic': pic, 'data-state': state, 'data-like': L ? L.like : null });
+    // one picture: a caption, the SVG (or why it isn't drawn) and the text description under it. extra: an
+    // explore-mode view { variant, caption, opts } (opts is also kept on the figure as data-opts, for the tests)
+    function figure(parent, T, pic, state, L, note, extra) {
+      var fig = h('figure', { 'class': 'pd-fig', 'data-pic': pic, 'data-state': state, 'data-like': L ? L.like : null,
+        'data-variant': extra ? extra.variant : null, 'data-opts': extra ? JSON.stringify(extra.opts) : null });
       parent.appendChild(fig);
       var paren = T.sides.some(function (sd) { return sd.groups.some(function (g) { return g.paren; }); });
-      var caption = STATE_WORDS[state === 'opened' && !paren ? 'signs' : state];
-      fig.appendChild(h('figcaption', { 'class': 'pd-cap', text: (L ? kindLabel(L) + ' · ' : '') + caption + (note ? ' ' + note : '') }));
+      var caption = extra ? extra.caption : STATE_WORDS[state === 'opened' && !paren ? 'signs' : state];
+      fig.appendChild(h('figcaption', { 'class': 'pd-cap', text: (L ? kindLabel(L) + ' · ' : '') + caption + (note && !extra ? ' ' + note : '') }));
       var width = Math.floor(fig.getBoundingClientRect().width), opts = { width: width, state: state };
       if (L) opts.like = L.like;
+      if (extra) Object.keys(extra.opts).forEach(function (k) { opts[k] = extra.opts[k]; });
       var sc = P[pic](T, opts), words = say(sc.text);
       fig.setAttribute('data-width', String(width));
       fig.setAttribute('data-ok', sc.ok ? '1' : '0');
@@ -142,12 +171,27 @@
       } else meta.push('. The pictures draw one expression at a time for now; the symbols still show.');
       art.appendChild(h('p', { 'class': 'pd-meta' }, meta));
 
-      var row = pair(section(art, 'Symbols'));
+      var row = pair(section(art, 'Symbols')), more = explore(T), terms = {};
+      side.terms.forEach(function (t) { terms[t.id] = t; });
+      function said(id) { var t = terms[id]; return P.termText(t.value, t.variable, t.power, t.written); }
       states.forEach(function (st) { figure(row, T, 'symbols', st, null, note); });
       row = pair(section(art, 'Algebra tiles'));
       states.forEach(function (st) { figure(row, T, 'tiles', st, null, note); });
+      if (more.pair) {
+        figure(row, T, 'tiles', 'written', null, '', { variant: 'pair', opts: { pair: more.pair },
+          caption: 'Explore: zero pair ' + said(more.pair.a) + ' and ' + said(more.pair.b) + ' picked' });
+      }
+      row = pair(section(art, 'Shapes with labels'));
+      states.forEach(function (st) { figure(row, T, 'shapes', st, null, note); });
       row = pair(section(art, 'Term groups'));
       states.forEach(function (st) { figure(row, T, 'termGroups', st, null, note); });
+      if (expression) {
+        figure(row, T, 'termGroups', 'written', null, '', { variant: 'unsorted', opts: { sorted: [] }, caption: 'Explore: before sorting' });
+        if (more.kind) {
+          figure(row, T, 'termGroups', 'written', null, '', { variant: 'part-sorted', opts: { sorted: more.kind },
+            caption: 'Explore: ' + more.kind.map(said).join(', ') + ' sorted' });
+        }
+      }
       var lines = section(art, 'Number lines');
       if (!expression) figure(pair(lines), T, 'numberLine', 'written');
       else side.likes.forEach(function (L) {
@@ -219,5 +263,5 @@
     draw([FIRST], false);
   }
 
-  return { matrix: MATRIX, start: start };
+  return { matrix: MATRIX, explore: explore, start: start };
 }));

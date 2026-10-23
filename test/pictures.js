@@ -45,6 +45,7 @@ const POINTS = [-2.5, -1, 0, 1, 2, 3.7];
 const WIDTHS = [324, 600];
 const STATES = ['written', 'opened'];
 const EPS = 0.011;   // coordinates are rounded to 0.01 px
+const SVG_NS = 'http://www.w3.org/2000/svg', HTML_NS = 'http://www.w3.org/1999/xhtml';
 
 const near = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 const qv = (q) => q.n / q.d;
@@ -98,6 +99,10 @@ const MATRIX = [
   { g: 'repeated', input: '12x', tiles: 'x+12', nl: 'x=12', rows: 2 },
   { g: 'repeated', input: '10 − 9', tiles: '1+10 1-9', nl: '1=1' },
   { g: 'repeated', input: '12x − 11x', tiles: 'x+12 x-11', nl: 'x=1' },
+  // the V2 like-terms practice problems (explore mode)
+  { g: 'like terms', input: '3x + 5 − x + 2', tiles: 'x+3 x-1 1+7', nl: 'x=2 1=7' },
+  { g: 'like terms', input: '2x − 5x + 4 − 6', tiles: 'x+2 x-5 1+4 1-6', nl: 'x=-3 1=-2' },
+  { g: 'like terms', input: '4x − 2 + x² − x + 3x²', tiles: 'x2+4 x+4 x-1 1-2', nl: 'x=3 1=-2 x^2=4' },
   // zeros
   { g: 'zeros', input: 'x − x', tiles: 'x+1 x-1', nl: 'x=0' },
   { g: 'zeros', input: 'x + (−x)', tiles: 'x+1 x-1', nl: 'x=0' },
@@ -457,6 +462,208 @@ function checkChipText(where, chips) {
   });
 }
 
+// ---------------------------------------------------------------------------- V2 explore mode
+// Tap targets: one per term (per copy of a group: tiles), chip or shape, in the order the scene lays them out
+// (reading order), each at least minSize px each way (default config), covering what it stands for, inside the
+// picture, and never overlapping another. A number line and a refusal have none.
+const TCFG = CFG.explore.targets;
+function targetIds(sc) {
+  const out = [];
+  sc.shapes.forEach((s) => {
+    let id = null;
+    if ((s.type === 'tile' || s.type === 'empty') && s.termId) id = s.termId + '/c' + s.copy;
+    else if (s.type === 'chip' && s.role === 'term' && s.termId) id = s.termId;
+    else if (s.type === 'chip' && s.role === 'group' && sc.kind === 'termGroups') id = s.groupId;
+    else if (s.type === 'shape') id = s.termId;
+    if (id && out.indexOf(id) < 0) out.push(id);
+  });
+  return out;
+}
+function shapesOf(sc, t) {
+  return sc.shapes.filter((s) => ((s.type === 'tile' || s.type === 'empty') && s.termId + '/c' + s.copy === t.id) ||
+    (s.type === 'chip' && (s.role === 'term' ? s.termId === t.id : (s.role === 'group' && s.groupId === t.id))) || (s.type === 'shape' && s.termId === t.id));
+}
+let targetsChecked = 0;
+function checkTargets(where, sc, opts) {
+  const ts = P.targets(sc, opts);
+  if (!sc.ok || sc.kind === 'numberLine') { ok(Array.isArray(ts) && ts.length === 0, `${where}: targets of a ${sc.ok ? 'number line' : 'refusal'} should be none`); return ts; }
+  targetsChecked += ts.length;
+  ok(JSON.stringify(ts.map((t) => t.id)) === JSON.stringify(targetIds(sc)), `${where}: targets ${ts.map((t) => t.id).join(' ')} aren't one per term in reading order (${targetIds(sc).join(' ')})`);
+  const pad = sc.kind === 'tiles' ? TCFG.hitPad : 0;
+  ts.forEach((t) => {
+    ok(t.box.w >= TCFG.minSize - EPS && t.box.h >= TCFG.minSize - EPS, `${where}: target ${t.id} is ${t.box.w}×${t.box.h}, under ${TCFG.minSize} px`);
+    ok(inside(t.box, sc.width, sc.height), `${where}: target ${t.id} outside the picture`);
+    const mine = shapesOf(sc, t);
+    ok(mine.length > 0 && mine.every((s) => s.x - pad >= t.box.x - EPS && s.y - pad >= t.box.y - EPS && s.x + s.w + pad <= t.box.x + t.box.w + EPS && s.y + s.h + pad <= t.box.y + t.box.h + EPS),
+      `${where}: target ${t.id} doesn't cover its ${mine.length} shapes, padded ${pad} px`);
+    ok(t.termIds.length >= 1 && (t.termId ? t.termIds.length === 1 && t.termIds[0] === t.termId : !!t.groupId), `${where}: target ${t.id} terms`);
+  });
+  ts.forEach((a, i) => ts.slice(i + 1).forEach((b) => ok(!overlap(a.box, b.box), `${where}: targets ${a.id} and ${b.id} overlap`)));
+  // reading order on the page: the next target is further right in the same row, or in a lower row (tiles in
+  // frames read a frame's rows first, so they only keep written order)
+  if (!(sc.kind === 'tiles' && ts.some((t) => t.groupId))) {
+    const at = ts.map((t) => shapesOf(sc, t)[0]);
+    at.forEach((a, i) => { if (i) { const b = at[i - 1]; ok(a.y > b.y + EPS || (Math.abs(a.y - b.y) <= EPS && a.x > b.x), `${where}: target ${ts[i].id} comes before ${ts[i - 1].id} on the page`); } });
+  }
+  return ts;
+}
+
+// Term groups while sorting: only the sorted terms are in bins, the rest wait in the tray in written order, with
+// no kind of their own; nothing in the scene, its words or its drawing tells how the unsorted terms group.
+function freeTerms(T, sc) {
+  const side = T.sides[0], groups = byId(side.groups);
+  return side.terms.filter((t) => !waiting(sc, groups[t.group]));
+}
+function checkSorted(where, T, W) {
+  const side = T.sides[0], terms = byId(side.terms), base = P.termGroups(T, { width: W });
+  if (!base.ok) return;
+  const free = freeTerms(T, base).map((t) => t.id), firstKind = side.likes.map((L) => L.termIds.filter((id) => free.indexOf(id) >= 0)).find((l) => l.length) || [];
+  const tries = [[], free.slice(0, 1), firstKind, free.slice().reverse(), free.concat(['nope', free[0]])];
+  tries.forEach((sorted, k) => {
+    const at = `${where} sorted #${k} [${sorted.join(' ')}]`, sc = P.termGroups(T, { width: W, sorted }), want = [];
+    sorted.forEach((id) => { if (free.indexOf(id) >= 0 && want.indexOf(id) < 0) want.push(id); });
+    const rest = free.filter((id) => want.indexOf(id) < 0);
+    ok(sc.ok && JSON.stringify(sc.sorted) === JSON.stringify(want) && JSON.stringify(sc.unsorted) === JSON.stringify(rest), `${at}: sorted ${sc.sorted} unsorted ${sc.unsorted}`);
+    if (!sc.ok) return;
+    const bins = sc.shapes.filter((s) => s.type === 'bin'), chips = sc.shapes.filter((s) => s.type === 'chip');
+    const tray = bins.filter((b) => b.bin === 'unsorted');
+    ok(rest.length ? tray.length === 1 && bins[0] === tray[0] && JSON.stringify(tray[0].members) === JSON.stringify(rest) : !tray.length, `${at}: the tray should hold ${rest.join(' ')} first`);
+    // tray chips: written order, no kind (no like, the neutral 'unsorted' look)
+    const trayChips = chips.filter((c) => c.kind === 'unsorted');
+    ok(JSON.stringify(trayChips.map((c) => c.termId)) === JSON.stringify(rest) && trayChips.every((c) => c.like === null && c.role === 'term'), `${at}: tray chips`);
+    ok(!tray.length || (tray[0].like === null && tray[0].icon === null && tray[0].label.key === 'pic-bin-unsorted'), `${at}: the tray has no kind`);
+    // kind bins hold the sorted terms only, each once, in their own kind, the bins in the order sorted
+    const kindBins = bins.filter((b) => b.bin !== 'unsorted' && b.bin !== 'parens' && b.bin !== 'flip');
+    const inBins = [].concat(...kindBins.map((b) => b.members));
+    ok(inBins.length === want.length && want.every((id) => inBins.indexOf(id) >= 0) && kindBins.every((b) => b.members.every((id) => terms[id].like === b.like)), `${at}: bins hold ${inBins.join(' ')}`);
+    const firsts = kindBins.map((b) => Math.min(...b.members.map((id) => want.indexOf(id))));
+    ok(firsts.every((v, i) => !i || v > firsts[i - 1]), `${at}: bins not in the order sorted`);
+    // words: the tray lists its terms, the bins only the sorted ones, and no kind is named for a term not sorted
+    const says = sc.text.filter((x) => x.key === 'pic-bin-say');
+    ok(says.length === kindBins.length + tray.length && (!tray.length || (says[0].params.name.key === 'pic-bin-unsorted' && says[0].params.list.length === rest.length)), `${at}: words for the tray and bins`);
+    const kindsNamed = says.filter((x) => /^pic-kind-/.test(x.params.name.key)).map((x) => x.params.name.key + JSON.stringify(x.params.name.params));
+    ok(kindsNamed.length === kindBins.length, `${at}: kinds named ${kindsNamed.join(' ')}`);
+    // the drawing: tray chips have the neutral class and no data-like
+    const svg = P.draw(sc, fakeDoc(), say('en'));
+    const trayEls = find(svg, 'pic-k-unsorted').filter((e) => classOf(e).indexOf('pic-chip') >= 0);
+    ok(trayEls.length === rest.length && trayEls.every((e) => !('data-like' in e.attrs) && e.attrs['data-term']), `${at}: drawn tray chips`);
+    checkChipText(at, chips);
+    chips.filter((c) => c.role === 'term').forEach((c) => { const tm = terms[c.termId]; ok(readsAs(c.text, (x) => qv(tm.value) * Math.pow(x, tm.power)), `${at}: chip "${c.text}"`); });
+    sc.shapes.forEach((sh) => ok(inside(sh, sc.width, sc.height), `${at}: ${sh.type} outside the picture`));
+    checkTargets(at, sc);
+    // the core rule: before any sorting, the scene is the same whatever the kinds are (it only lists the terms)
+    if (!sorted.length) ok(kindBins.length === 0 && chips.every((c) => c.role === 'group' || c.kind === 'unsorted') && !sc.text.some((x) => x.params && x.params.name && /^pic-kind-/.test(x.params.name.key)),
+      `${at}: before sorting, nothing groups the terms`);
+  });
+  // everything sorted, in written order: the same bins as without opts.sorted, and no tray (the very same scene
+  // when nothing waits in parentheses; else the bins may come in another order, since first appearance counts
+  // a term still in parentheses)
+  const all = P.termGroups(T, { width: W, sorted: free }), binsOf = (sc) => sc.shapes.filter((x) => x.type === 'bin').map((b) => b.bin + ':' + b.members.join(',')).sort().join(' ');
+  if (free.length === side.terms.length) ok(JSON.stringify(all.shapes) === JSON.stringify(base.shapes) && JSON.stringify(all.text) === JSON.stringify(base.text), `${where}: all sorted in written order should be the usual term groups`);
+  else ok(binsOf(all) === binsOf(base) && !all.shapes.some((x) => x.bin === 'unsorted'), `${where}: all sorted should give the usual bins (${binsOf(all)} | ${binsOf(base)})`);
+}
+
+// A zero pair picked: one tile of each term marked, joined by a line with a "0" on it in the gap under a row; the
+// tiles don't move (pair: null makes the same room); the line and its "0" never run over a tile, except rows the
+// line has to cross on its way down to a term two or more rows lower.
+let pairsChecked = 0;
+function checkPairs(where, T, L, W) {
+  const side = T.sides[0], base = P.tiles(T, { width: W, pair: null });
+  if (!base.ok) return;
+  ok(base.pair === null && !base.shapes.some((s) => s.paired || s.type === 'pair'), `${where}: pair: null picks nothing`);
+  const pos = (sc) => JSON.stringify(sc.shapes.filter((s) => s.type === 'tile' || s.type === 'empty' || s.type === 'bracket').map((s) => [s.slot || s.groupId, s.x, s.y, s.w, s.h]));
+  const basePos = pos(base), tilesOf = (sc) => sc.shapes.filter((s) => s.type === 'tile');
+  const loose = side.terms.filter((t) => !t.group && t.value.n !== 0);
+  loose.forEach((a) => loose.forEach((b) => {
+    if (a === b || a.like !== b.like || (a.value.n < 0) === (b.value.n < 0)) return;
+    const at = `${where} pair ${a.id} ${b.id}`, sc = P.tiles(T, { width: W, pair: { a: a.id, b: b.id } });
+    pairsChecked++;
+    ok(sc.ok && sc.pair && sc.pair.ok && sc.pair.a === a.id && sc.pair.b === b.id && sc.width === base.width && sc.height === base.height && pos(sc) === basePos, `${at}: the tiles moved or the pair was refused (${sc.pair && sc.pair.reason})`);
+    if (!sc.ok || !sc.pair || !sc.pair.ok) return;
+    const paired = tilesOf(sc).filter((s) => s.paired), shape = sc.shapes.filter((s) => s.type === 'pair');
+    ok(paired.length === 2 && paired.some((s) => s.termId === a.id) && paired.some((s) => s.termId === b.id) && sc.pair.slots.every((sl) => paired.some((s) => s.slot === sl)), `${at}: one tile of each term picked`);
+    ok(shape.length === 1 && sc.shapes[sc.shapes.length - 1] === shape[0] && shape[0].label === '0', `${at}: one pair line, drawn last, with a 0`);
+    if (paired.length !== 2 || shape.length !== 1) return;
+    const pr = shape[0], pts = pr.path, first = paired.find((s) => s.slot === sc.pair.slots[0]), second = paired.find((s) => s.slot === sc.pair.slots[1]);
+    ok(pts.length === 4 && pts.every((p, i) => !i || p[0] === pts[i - 1][0] || p[1] === pts[i - 1][1]), `${at}: the line goes straight down, along and up or down`);
+    ok(near(pts[0][0], first.x + first.w / 2) && near(pts[0][1], first.y + first.h) && near(pts[3][0], second.x + second.w / 2) &&
+      (near(pts[3][1], second.y + second.h) || near(pts[3][1], second.y)), `${at}: the line runs from one picked tile to the other`);
+    const tl = tilesOf(sc), crosses = (x1, y1, x2, y2, t) => segmentHits(x1, y1, x2, y2, t);
+    ok(!tl.some((t) => crosses(pts[0][0], pts[0][1], pts[1][0], pts[1][1], t) || crosses(pts[1][0], pts[1][1], pts[2][0], pts[2][1], t)), `${at}: the line runs over a tile on its way to the gap`);
+    const over = tl.filter((t) => crosses(pts[2][0], pts[2][1], pts[3][0], pts[3][1], t));
+    ok(over.every((t) => t.y > pts[2][1] && t.y + t.h < second.y), `${at}: the line runs over a tile it doesn't need to cross`);
+    ok(!tl.some((t) => overlap(t, pr.badge)) && inside(pr.badge, sc.width, sc.height) && near(pr.badge.y + pr.badge.h / 2, pts[1][1]) && pr.badge.x <= Math.max(pts[1][0], pts[2][0]) && pr.badge.x + pr.badge.w >= Math.min(pts[1][0], pts[2][0]),
+      `${at}: the 0 sits on the line, clear of every tile`);
+    ok(inside(pr, sc.width, sc.height) && pts.every((p) => p[0] >= 0 && p[0] <= sc.width && p[1] >= 0 && p[1] <= sc.height), `${at}: the line outside the picture`);
+    checkTiles(at, T, L, sc, W, CFG);
+  }));
+  // picks that aren't a zero pair: said why, nothing marked, nothing moved
+  const bad = [];
+  if (loose.length) bad.push([{ a: loose[0].id, b: loose[0].id }, 'same-term'], [{ a: loose[0].id, b: 'nope' }, 'no-such-term']);
+  loose.forEach((a) => loose.forEach((b) => {
+    if (a === b) return;
+    if (a.like !== b.like) bad.push([{ a: a.id, b: b.id }, 'not-like']);
+    else if ((a.value.n < 0) === (b.value.n < 0)) bad.push([{ a: a.id, b: b.id }, 'same-sign']);
+  }));
+  side.terms.filter((t) => t.group).slice(0, 1).forEach((g) => { if (loose.length) bad.push([{ a: g.id, b: loose[0].id }, 'in-group']); });
+  side.terms.filter((t) => !t.group && t.value.n === 0).slice(0, 1).forEach((z) => { const o = loose.find((t) => t.like === z.like); if (o) bad.push([{ a: z.id, b: o.id }, 'zero-term']); });
+  bad.slice(0, 8).forEach(([pr, reason]) => {
+    const sc = P.tiles(T, { width: W, pair: pr });
+    ok(sc.ok && sc.pair && sc.pair.ok === false && sc.pair.reason === reason && !sc.shapes.some((s) => s.paired || s.type === 'pair') && pos(sc) === basePos,
+      `${where}: pair ${pr.a} ${pr.b} should be refused (${reason}), got ${sc.pair && sc.pair.reason}`);
+  });
+}
+// does the segment pass through the inside of box b (not just touch its edge)?
+function segmentHits(x1, y1, x2, y2, b) {
+  const n = 60;
+  for (let i = 0; i <= n; i++) {
+    const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n;
+    if (x > b.x + 0.5 && x < b.x + b.w - 0.5 && y > b.y + 0.5 && y < b.y + b.h - 0.5) return true;
+  }
+  return false;
+}
+
+// Shapes with labels: one shape per term in written order, its kind's shape, the term written under it (read
+// back, it is the term's value), at least minSize px, apart from the others; the sign by stripes and a minus sign.
+let shapesDrawn = 0;
+function shapesReason(T, state) {
+  const side = T.sides[0], letters = new Set(side.terms.filter((t) => t.variable).map((t) => t.variable));
+  if (letters.size > 1) return 'two-letters';
+  if (side.terms.some((t) => t.power > 2)) return 'power-above-2';
+  const sc = { open: state === 'opened' ? side.groups.map((g) => g.id) : [] }, g = side.groups.find((x) => waiting(sc, x));
+  return g ? (g.paren ? 'closed-group' : 'closed-flip') : null;
+}
+function checkShapes(where, T, sc, W, state) {
+  const side = T.sides[0], why = shapesReason(T, state), C = CFG.shapes;
+  if (why) { ok(!sc.ok && sc.reason === why, `${where}: shapes should be refused (${why}), got ${sc.ok ? 'shapes' : sc.reason}`); return; }
+  ok(sc.ok, `${where}: shapes refused (${sc.reason})`);
+  if (!sc.ok) return;
+  shapesDrawn++;
+  const sh = sc.shapes.filter((s) => s.type === 'shape');
+  ok(sh.length === sc.shapes.length && JSON.stringify(sh.map((s) => s.termId)) === JSON.stringify(side.terms.map((t) => t.id)), `${where}: one shape per term, in written order`);
+  ok(sc.width <= W + EPS, `${where}: width ${sc.width} > ${W}`);
+  const terms = byId(side.terms);
+  sh.forEach((s) => {
+    const tm = terms[s.termId], q = tm.value, sign = q.n < 0 ? -1 : q.n > 0 ? 1 : 0;
+    ok(s.shape === (tm.power === 0 ? '1' : tm.power === 1 ? 'x' : 'x2') && s.sign === sign && s.zero === (sign === 0) && s.like === tm.like, `${where}: shape of ${tm.id}`);
+    ok(readsAs(s.label.text, (x) => qv(q) * Math.pow(x, tm.power)), `${where}: shape label "${s.label.text}" isn't ${tm.id}'s value`);
+    ok(s.w >= C.minSize - EPS && s.h >= C.minSize - EPS, `${where}: shape ${tm.id} is ${s.w}×${s.h}, under ${C.minSize} px`);
+    ok(inside(s, sc.width, sc.height), `${where}: shape ${tm.id} outside the picture`);
+    ok(inside({ x: s.body.x - s.x, y: s.body.y - s.y, w: s.body.w, h: s.body.h }, s.w, s.h), `${where}: shape ${tm.id} body outside its box`);
+    const lw = P.textWidth(s.label.text, 18);
+    ok(s.label.x - lw / 2 >= s.x - EPS && s.label.x + lw / 2 <= s.x + s.w + EPS && s.label.y + 9 <= s.y + s.h + EPS && s.label.y - 9 >= s.body.y + s.body.h, `${where}: label of ${tm.id} outside its box or over the shape`);
+    // the tiles' proportions: x² is long × long, x is unit × long, a number unit × unit
+    ok(s.body.w === (s.shape === 'x2' ? C.long : C.unit) && s.body.h === (s.shape === '1' ? C.unit : C.long), `${where}: shape ${tm.id} size`);
+    if (sign < 0) ok(s.hatch.length > 0 && s.minus && s.hatch.every((l) => l[0] >= s.body.x - EPS && l[2] <= s.body.x + s.body.w + EPS && Math.min(l[1], l[3]) >= s.body.y - EPS && Math.max(l[1], l[3]) <= s.body.y + s.body.h + EPS), `${where}: negative shape ${tm.id} needs stripes and a minus sign inside it`);
+    else ok(!s.hatch.length && !s.minus, `${where}: shape ${tm.id} has stripes or a minus sign`);
+  });
+  sh.forEach((a, i) => sh.slice(i + 1).forEach((b) => ok(!overlap(a, b), `${where}: shapes ${a.termId} and ${b.termId} overlap`)));
+  ok(sc.text[0].key === 'pic-shapes' && sc.text.length === side.terms.length + 1 && sc.text.slice(1).every((x, i) => {
+    const tm = side.terms[i];
+    return x.key === 'pic-shape-' + (tm.power === 0 ? '1' : tm.power === 1 ? 'x' : 'x2') && x.params.letter === tm.variable && x.params.term.key.indexOf('pic-term-') === 0;
+  }), `${where}: shapes words`);
+}
+
 // every scene of one line, both states, both widths
 function scenes(T, state, W, opts) {
   const o = Object.assign({ state, width: W }, opts || {});
@@ -491,6 +698,16 @@ function checkAll(where, input) {
       });
       if (sc.symbols.ok) checkSymbols(`${at} symbols`, T, sc.symbols, state);
       ok(sc.symbols.ok, `${at}: symbols refused (${sc.symbols.reason})`);
+      // V2 explore mode: shapes, tap targets on every picture, the sorting tray and zero pairs
+      const shp = P.shapes(T, { state, width: W });
+      ok(shp.reason !== 'internal', `${at}: shapes failed inside: ${shp.error}`);
+      shp.text.forEach((it) => ALL_KEYS.add(it.key));
+      if (T.kind === 'expr') checkShapes(`${at} shapes`, T, shp, W, state);
+      [sc.tiles, sc.groups, sc.symbols, shp].concat(sc.lines.map((l) => l.sc)).forEach((x) => checkTargets(`${at} ${x.kind} targets`, x));
+      if (state === 'written' && T.kind === 'expr') {
+        checkSorted(`${at} term groups`, T, W);
+        checkPairs(`${at} tiles`, T, L, W);
+      }
     }
     if (T.ok && res['written' + W].tiles.ok) checkSlots(`${where} [${W}px]`, res['written' + W].tiles, res['opened' + W].tiles);
     if (T.ok) ok(res['written' + W].tiles.ok === res['opened' + W].tiles.ok, `${where}: tiles drawn in one state only`);
@@ -542,17 +759,24 @@ MATRIX.forEach((row) => {
 // ---------------------------------------------------------------------------- the owner's decisions
 // 1. A negative tile has its kind's color: the same kind classes as a positive one; the sign is the stripes and
 //    the minus sign. In the CSS, nothing about a negative tile changes a fill.
+// SVG elements only, plus (explore mode's draw(..., { interactive: true })) the HTML frame and its words, made with
+// createElementNS in the XHTML namespace
 function fakeDoc() {
   function Elem(ns, tag) { this.ns = ns; this.tagName = tag; this.attrs = {}; this.children = []; this.text = null; }
   Elem.prototype.setAttribute = function (k, v) {
     if (typeof v !== 'string') throw new Error('attribute ' + k + ' is not a string');
     this.attrs[k] = v;
   };
+  Elem.prototype.getAttribute = function (k) { return k in this.attrs ? this.attrs[k] : null; };
   Elem.prototype.appendChild = function (c) { this.children.push(c); return c; };
   Object.defineProperty(Elem.prototype, 'textContent', { get() { return this.text; }, set(v) { this.text = String(v); } });
   Object.defineProperty(Elem.prototype, 'innerHTML', { get() { return ''; }, set() { throw new Error('innerHTML used'); } });
   return {
-    createElementNS(ns, tag) { if (ns !== 'http://www.w3.org/2000/svg') throw new Error('not SVG'); return new Elem(ns, tag); },
+    createElementNS(ns, tag) {
+      if (ns === HTML_NS && (tag === 'div' || tag === 'p')) return new Elem(ns, tag);
+      if (ns !== SVG_NS) throw new Error('not SVG');
+      return new Elem(ns, tag);
+    },
     createElement() { throw new Error('createElement used: that makes HTML elements, not SVG'); }
   };
 }
@@ -624,19 +848,19 @@ function classOf(e) { return (e.attrs.class || '').split(' '); }
   // and the term-groups words say a waiting group the way its chip is written: the numbers as written, in
   // written order, never the simplified multiplier (2(x + 1)/2 is not "times 1", 0.5(…) is not "times 1/2")
   const P0 = 'Still in parentheses: ', E0 = 'Todavía entre paréntesis: ';
-  [['2(x + 1)/2', '2 copies of a group of 1 x, 1, divided by 2', '2 copias de un grupo con 1 x, 1, dividido entre 2'],
-    ['4(x + 1)/2', '4 copies of a group of 1 x, 1, divided by 2', '4 copias de un grupo con 1 x, 1, dividido entre 2'],
-    ['−4(x + 1)/2', 'take away 4 copies of a group of 1 x, 1, divided by 2', 'se restan 4 copias de un grupo con 1 x, 1, dividido entre 2'],
-    ['6(x+1)/3 - x', '6 copies of a group of 1 x, 1, divided by 3', '6 copias de un grupo con 1 x, 1, dividido entre 3'],
-    ['(x+1)/2*2', 'a group of 1 x, 1, divided by 2, times 2', 'un grupo con 1 x, 1, dividido entre 2, por 2'],
-    ['−(x + 1)/2', 'take away a group of 1 x, 1, divided by 2', 'se resta un grupo con 1 x, 1, dividido entre 2'],
+  [['2(x + 1)/2', '2 copies of a group of x, 1, divided by 2', '2 copias de un grupo con x, 1, dividido entre 2'],
+    ['4(x + 1)/2', '4 copies of a group of x, 1, divided by 2', '4 copias de un grupo con x, 1, dividido entre 2'],
+    ['−4(x + 1)/2', 'take away 4 copies of a group of x, 1, divided by 2', 'se restan 4 copias de un grupo con x, 1, dividido entre 2'],
+    ['6(x+1)/3 - x', '6 copies of a group of x, 1, divided by 3', '6 copias de un grupo con x, 1, dividido entre 3'],
+    ['(x+1)/2*2', 'a group of x, 1, divided by 2, times 2', 'un grupo con x, 1, dividido entre 2, por 2'],
+    ['−(x + 1)/2', 'take away a group of x, 1, divided by 2', 'se resta un grupo con x, 1, dividido entre 2'],
     ['0.5(2x + 4)', 'a group of 2 x, 4, times 0.5', 'un grupo con 2 x, 4, por 0.5'],
     ['(2x + 4)/0.5', 'a group of 2 x, 4, divided by 0.5', 'un grupo con 2 x, 4, dividido entre 0.5'],
-    ['(1/2)(x + 1)', 'a group of 1 x, 1, times 1/2', 'un grupo con 1 x, 1, por 1/2'],
-    ['2(x + 1)·3', '2 copies of a group of 1 x, 1, times 3', '2 copias de un grupo con 1 x, 1, por 3'],
-    ['(−3)(x − 2)', 'take away 3 copies of a group of 1 x, negative 2', 'se restan 3 copias de un grupo con 1 x, menos 2'],
-    ['5x − 3(x − 2)', 'take away 3 copies of a group of 1 x, negative 2', 'se restan 3 copias de un grupo con 1 x, menos 2'],
-    ['3(x − 4)', '3 copies of a group of 1 x, negative 4', '3 copias de un grupo con 1 x, menos 4']].forEach(([input, en, es]) => {
+    ['(1/2)(x + 1)', 'a group of x, 1, times 1/2', 'un grupo con x, 1, por 1/2'],
+    ['2(x + 1)·3', '2 copies of a group of x, 1, times 3', '2 copias de un grupo con x, 1, por 3'],
+    ['(−3)(x − 2)', 'take away 3 copies of a group of x, negative 2', 'se restan 3 copias de un grupo con x, menos 2'],
+    ['5x − 3(x − 2)', 'take away 3 copies of a group of x, negative 2', 'se restan 3 copias de un grupo con x, menos 2'],
+    ['3(x − 4)', '3 copies of a group of x, negative 4', '3 copias de un grupo con x, menos 4']].forEach(([input, en, es]) => {
     const g = P.termGroups(S.terms(input)), wEn = P.words(g.text, t('en')), wEs = P.words(g.text, t('es'));
     ok(wEn.indexOf(P0 + en + '.') >= 0 && wEs.indexOf(E0 + es + '.') >= 0, `term groups: "${input}" says the group as written ("${wEn}" | "${wEs}")`);
   });
@@ -675,7 +899,7 @@ function classOf(e) { return (e.attrs.class || '').split(' '); }
   ok(P.tiles(T2, { state: 'opened' }).text[0].key === 'pic-tiles-opened' && P.symbols(T2, { state: 'opened' }).text[0].key === 'pic-symbols-opened' &&
     P.symbols(T2).text[0].key === 'pic-symbols', 'parentheses: opened, the words say the parentheses were opened; as written, "Written as"');
   // the term-groups words say what is in each group still waiting
-  ok(P.words(P.termGroups(S.terms('−(x + 2) + 4')).text, t('en')) === 'Term groups. Number terms: 4. Still in parentheses: take away a group of 1 x, 2.', 'term groups: the words say what is still in parentheses');
+  ok(P.words(P.termGroups(S.terms('−(x + 2) + 4')).text, t('en')) === 'Term groups. Number terms: 4. Still in parentheses: take away a group of x, 2.', 'term groups: the words say what is still in parentheses');
 }
 
 // ---------------------------------------------------------------------------- number lines: exact numbers, labels from the config
@@ -709,13 +933,26 @@ function classOf(e) { return (e.attrs.class || '').split(' '); }
   const junk = [null, undefined, 0, 'x', {}, { ok: true }, { ok: true, sides: [] }, { ok: true, kind: 'expr', normalized: 'x', sides: [{}] },
     { ok: false }, { ok: false, reason: 'words' }, S.terms(''), S.terms('2 +'), S.terms('x2 + 3x'), S.terms('x ≠ 2')];
   junk.forEach((T, i) => {
-    ['tiles', 'termGroups', 'numberLine', 'symbols'].forEach((f) => {
+    ['tiles', 'termGroups', 'numberLine', 'symbols', 'shapes'].forEach((f) => {
       let r;
-      try { r = P[f](T, { state: 'opened' }); } catch (e) { r = null; ok(false, `refusals: ${f}(junk ${i}) threw ${e.message}`); }
+      try { r = P[f](T, { state: 'opened', sorted: ['x'], pair: { a: 1 } }); } catch (e) { r = null; ok(false, `refusals: ${f}(junk ${i}) threw ${e.message}`); }
       if (r) ok(r.ok === false && typeof r.reason === 'string' && r.shapes.length === 0 && r.text.length === 1, `refusals: ${f}(junk ${i}) should refuse with data (got ${r.ok} ${r.reason})`);
+      let tg;
+      try { tg = P.targets(r); } catch (e) { tg = null; ok(false, `refusals: targets(junk ${i}) threw ${e.message}`); }
+      if (tg) ok(Array.isArray(tg) && !tg.length, `refusals: targets(junk ${i})`);
     });
   });
   ok(P.draw(P.tiles(S.terms('13x')), fakeDoc(), say('en')) === null, 'refusals: draw() of a refusal is null');
+  // odd opts never throw either: junk pairs are refused, junk sorted lists ignored
+  const T3 = S.terms('3x + 5 − x');
+  [undefined, 'x', 7, [], { a: 't0.0' }, { a: 't0.0', b: 't0.0' }].forEach((pr, i) => {
+    const sc = P.tiles(T3, { pair: pr });
+    ok(sc.ok && (pr === undefined ? sc.pair === undefined : sc.pair && sc.pair.ok === false), `refusals: odd pair #${i} is refused, the tiles still drawn`);
+  });
+  ['x', 7, [1, null, 't0.9'], {}].forEach((sorted, i) => {
+    const sc = P.termGroups(T3, { sorted });
+    ok(sc.ok && (typeof sorted !== 'object' ? !sc.unsorted : !!sc.sorted && sc.sorted.length === 0 && !!sc.unsorted && sc.unsorted.length === 3), `refusals: odd sorted #${i}`);
+  });
   ok(P.tiles(S.terms('3x + 2'), { width: 50 }).reason === 'too-narrow', 'refusals: too narrow to draw');
   ok(P.numberLine(S.terms('3x + 2'), { like: 'x^2' }).reason === 'no-such-kind', 'refusals: a kind the line doesn\'t have');
 }
@@ -754,6 +991,10 @@ function checkDraw(where, sc) {
       ok(e.attrs['data-term'] === s.termId && e.attrs['data-sign'] === String(s.sign) && e.attrs['data-slot'] === s.slot && e.attrs['data-like'] === s.like &&
         (s.groupId ? e.attrs['data-group'] === s.groupId : !('data-group' in e.attrs)), `${where}: data-* on tile ${s.slot}`);
       ok((find(e, 'tile__hatch').length > 0) === (s.sign < 0) && (find(e, 'tile__minus').length === 1) === (s.sign < 0), `${where}: stripes and minus on ${s.slot}`);
+      // the stripes are one <path> per tile, with one stroke per stripe of the scene
+      const hp = find(e, 'tile__hatch');
+      ok(s.sign < 0 ? hp.length === 1 && hp[0].tagName === 'path' && (hp[0].attrs.d.match(/M/g) || []).length === s.hatch.length && (hp[0].attrs.d.match(/L/g) || []).length === s.hatch.length : !hp.length,
+        `${where}: stripes of ${s.slot} should be one path with ${s.hatch.length} strokes`);
     });
   }
   if (sc.kind === 'termGroups' || sc.kind === 'symbols') {
@@ -786,7 +1027,102 @@ checkDraw('draw hidden end', P.numberLine(S.terms('3x + 2x'), { hideEnd: true })
 });
 ok(P.words(P.tiles(S.terms('−x² + 2x − 3')).text, t('en')) === 'Algebra tiles. 1 negative x squared tile. 2 x tiles. 3 negative unit tiles.', 'words: tiles in English');
 ok(P.words(P.numberLine(S.terms('5x − 3x'), { like: 'x' }).text, t('en')) === 'x terms on a number line. Start at 0. Move 5 to the right. Move 3 to the left. End at 2.', 'words: number line in English');
-ok(P.words(P.termGroups(S.terms('3x − 2 + x')).text, t('es')) === 'Grupos de términos. Términos con x: 3 x, 1 x. Términos numéricos: menos 2.', 'words: term groups in Spanish');
+ok(P.words(P.termGroups(S.terms('3x − 2 + x')).text, t('es')) === 'Grupos de términos. Términos con x: 3 x, x. Términos numéricos: menos 2.', 'words: term groups in Spanish');
+
+// ---------------------------------------------------------------------------- V2: a coefficient of 1 said as a student says it
+{
+  const T = S.terms('x − x + x² − x² + 1 − 1');
+  ok(P.words(P.termGroups(T).text, t('en')) === 'Term groups. x terms: x, negative x. x squared terms: x squared, negative x squared. Number terms: 1, negative 1.', 'spoken: "x", "negative x", "x squared" (never "1 x"); 1 stays "1"');
+  ok(P.words(P.termGroups(T).text, t('es')) === 'Grupos de términos. Términos con x: x, menos x. Términos con x al cuadrado: x al cuadrado, menos x al cuadrado. Términos numéricos: 1, menos 1.', 'spoken: in Spanish, "menos x", "x al cuadrado"');
+  ok(P.words(P.termGroups(S.terms('3n − n')).text, t('en')) === 'Term groups. n terms: 3 n, negative n.', 'spoken: another letter');
+  ok(P.words(P.termGroups(S.terms('x − −x')).text, t('en')).indexOf('Minus a negative: take away negative x.') >= 0, 'spoken: inside a group too');
+  ok(JSON.stringify(P.spoken({ n: -1, d: 1 }, 'x', 1)) === JSON.stringify({ key: 'pic-term-x-neg-1', params: { letter: 'x' } }) && P.spoken({ n: 1, d: 2 }, 'x', 1, 'fraction').key === 'pic-term-x' &&
+    P.spoken({ n: 1, d: 1 }, null, 0).key === 'pic-term-1', 'spoken: the -1 keys only for a whole coefficient of 1 on x or x²');
+}
+
+// ---------------------------------------------------------------------------- V2: the explore-mode pictures, worked examples
+{
+  const T = S.terms('3x + 5 − x + 2');
+  // the tray before sorting lists the terms and nothing else, in both languages
+  const g0 = P.termGroups(T, { sorted: [] }), g1 = P.termGroups(T, { sorted: ['t0.0', 't0.2'] });
+  ok(P.words(g0.text, t('en')) === 'Term groups. Not sorted yet: 3 x, 5, negative x, 2.' && P.words(g0.text, t('es')) === 'Grupos de términos. Sin ordenar todavía: 3 x, 5, menos x, 2.', 'sorting: before sorting, the words list the terms only');
+  ok(P.words(g1.text, t('en')) === 'Term groups. Not sorted yet: 5, 2. x terms: 3 x, negative x.', 'sorting: the x terms sorted, the numbers still waiting');
+  ok(P.words(P.termGroups(T, { sorted: ['t0.3', 't0.0'] }).text, t('en')) === 'Term groups. Not sorted yet: 5, negative x. Number terms: 2. x terms: 3 x.', 'sorting: bins in the order sorted');
+  ok(P.words(P.termGroups(T, { sorted: { 't0.1': true } }).text, t('en')) === 'Term groups. Not sorted yet: 3 x, negative x, 2. Number terms: 5.', 'sorting: sorted can be a map of term ids');
+  // a picked zero pair: 3x's last tile and −x's tile, a line under the row, a "0" on it
+  const pr = P.tiles(T, { pair: { a: 't0.2', b: 't0.0' } }), line = pr.shapes.find((s) => s.type === 'pair');
+  ok(!!pr.pair && pr.pair.ok && pr.pair.slots.join(' ') === 't0.0/c1/n3 t0.2/c1/n1' && line && line.a === 't0.2' && line.b === 't0.0' && line.label === '0', 'pair: 3x and −x picked (either order)');
+  ok(P.words(pr.text, t('en')) === P.words(P.tiles(T).text, t('en')), 'pair: the words stay the same (the page says what was picked)');
+  ok(P.tiles(T).pair === undefined && P.tiles(T, { pair: null }).height > P.tiles(T).height, 'pair: without opts.pair the tiles are as before; pair: null makes room for the line');
+  // shapes: one per term, in words
+  ok(P.words(P.shapes(T).text, t('en')) === 'Shapes with labels. 3 x is a long x bar. 5 is a small number square. negative x is a long x bar. 2 is a small number square.', 'shapes: words in English');
+  ok(P.words(P.shapes(S.terms('4x − 2 + x² − x + 3x²')).text, t('es')) === 'Formas con nombre. 4 x es una barra larga de x. menos 2 es un cuadrito de número. x al cuadrado es un cuadrado grande de x². menos x es una barra larga de x. 3 x al cuadrado es un cuadrado grande de x².', 'shapes: words in Spanish');
+  // any whole number: 13x and 60x get no tiles but one shape each; 0x is the shape's outline
+  [['13x − 2x + 1', 3], ['60x − 3', 2], ['0x + 3', 2], ['x/2 + 3', 2]].forEach(([input, n]) => {
+    const sc = P.shapes(S.terms(input));
+    ok(sc.ok && sc.shapes.length === n && sc.shapes.every((x) => x.w >= 44 && x.h >= 44), `shapes: "${input}" draws ${n} shapes of 44 px or more`);
+  });
+  const z0 = P.shapes(S.terms('0x + 3')).shapes[0];
+  ok(!!z0 && z0.zero && z0.label.text === '0x', 'shapes: 0x is drawn as an outline labelled 0x');
+  [['x³ + 2x', 'power-above-2'], ['2x + 3y', 'two-letters'], ['3(x − 4)', 'closed-group'], ['x − −3', 'closed-flip'], ['3x + 2 = 5', 'not-an-expression']].forEach(([input, reason]) => {
+    const sc = P.shapes(S.terms(input));
+    ok(!sc.ok && sc.reason === reason && STR.en[sc.text[0].key] && STR.es[sc.text[0].key], `shapes: "${input}" refused (${reason}) with words`);
+  });
+  ok(P.shapes(S.terms('3(x − 4)'), { state: 'opened' }).ok, 'shapes: drawn once the parentheses are opened');
+  // targets: the sizes from the config
+  const tl = P.tiles(T), ts = P.targets(tl);
+  ok(ts.length === 4 && ts.every((x) => x.box.w >= 24 && x.box.h >= 24) && ts[1].box.h === 22 + 2 * TCFG.hitPad, 'targets: tile blocks padded by hitPad');
+  if (ts.length !== 4) ts.push({ box: { x: 0, y: 0, w: 0, h: 0 } }, { box: { x: 0, y: 0, w: 0, h: 0 } });
+  const big = P.targets(tl, { config: { explore: { targets: { hitPad: 10, minSize: 60 } } } });
+  ok(big.length === 4 && big.every((x) => x.box.w > ts[0].box.w - 80) && big.every((a, i) => big.slice(i + 1).every((b) => !overlap(a.box, b.box))) && big[1].box.h > ts[1].box.h,
+    'targets: config overrides change the boxes (merged one level deep), and boxes still never overlap');
+  ok(P.config({ config: { explore: { targets: { minSize: 30 } } } }).explore.targets.hitPad === TCFG.hitPad, 'config: overrides merge at every level');
+  ok(P.targets(P.numberLine(T, { like: 'x' })).length === 0 && P.targets(P.tiles(S.terms('13x'))).length === 0 && P.targets(null).length === 0, 'targets: none for a number line or a refusal');
+  const gt = P.targets(P.termGroups(S.terms('3x − (2x − 5)')));
+  ok(gt.some((x) => x.groupId === 'g0.0' && x.termId === null && x.termIds.join(' ') === 't0.1 t0.2'), 'targets: a group still in parentheses is one target with its terms');
+}
+
+// ---------------------------------------------------------------------------- V2: interactive draw and mark()
+{
+  const T = S.terms('3x + 5 − x + 2'), en = say('en');
+  const frame = P.draw(P.tiles(T), fakeDoc(), en, { interactive: true });
+  ok(frame && frame.ns === HTML_NS && frame.tagName === 'div' && classOf(frame).indexOf('pic-frame') >= 0 && frame.attrs['data-pic'] === 'tiles', 'interactive draw: an HTML frame');
+  const p = frame.children[0] || { attrs: {} }, svg = frame.children[1] || { attrs: {} };
+  ok(frame.children.length === 2 && p.tagName === 'p' && p.ns === HTML_NS && classOf(p).indexOf('pic-frame__words') >= 0 && classOf(p).indexOf('sr-only') >= 0 &&
+    p.text === P.words(P.tiles(T).text, t('en')), 'interactive draw: a visually hidden description with the words');
+  ok(svg.tagName === 'svg' && svg.attrs['aria-hidden'] === 'true' && !('role' in svg.attrs) && !('aria-label' in svg.attrs) && svg.attrs.focusable === 'false', 'interactive draw: the SVG is aria-hidden, with no role or label');
+  ['termGroups', 'symbols', 'shapes', 'numberLine'].forEach((k) => {
+    const f = P.draw(P[k](T, k === 'termGroups' ? { sorted: [] } : {}), fakeDoc(), en, { interactive: true });
+    const words = f && f.children[0] ? String(f.children[0].text || '') : '';
+    ok(f && f.tagName === 'div' && f.children[1].attrs['aria-hidden'] === 'true' && words.length > 3 && !/\{|missing/.test(words), `interactive draw: ${k}`);
+  });
+  const plain = P.draw(P.tiles(T), fakeDoc(), en);
+  ok(plain.tagName === 'svg' && plain.attrs.role === 'img' && !('aria-hidden' in plain.attrs), 'draw: without interactive, still an <svg role="img">');
+  ok(P.draw(P.tiles(S.terms('13x')), fakeDoc(), en, { interactive: true }) === null, 'interactive draw: a refusal draws nothing');
+  // mark(): the same term outlined in every picture at once, by data-term; [] clears
+  const box = fakeDoc().createElementNS(HTML_NS, 'div');
+  [P.tiles(T), P.termGroups(T), P.symbols(T), P.shapes(T), P.numberLine(T, { like: 'x' })].forEach((sc) => { const d = P.draw(sc, fakeDoc(), en, { interactive: true }); if (d) box.appendChild(d); });
+  const marked = () => { const out = []; walk(box, (e) => { if (classOf(e).indexOf('is-marked') >= 0) out.push(e); }); return out; };
+  const n = P.mark(box, ['t0.0', 't0.2']), m1 = marked();
+  // 3 + 1 tiles, 2 chips in term groups, 2 in symbols, 2 shapes, 2 jumps
+  ok(n === 12 && m1.length === 12 && m1.every((e) => ['t0.0', 't0.2'].indexOf(e.attrs['data-term']) >= 0), `mark: 3x and −x outlined in all five pictures (${n}, ${m1.length})`);
+  const before = m1.length ? classOf(m1[0]).filter((c) => c !== 'is-marked').join(' ') : 'none';
+  P.mark(box, 't0.1');
+  ok(marked().length === 5 + 1 + 1 + 1 && marked().every((e) => e.attrs['data-term'] === 't0.1'), 'mark: a new pick replaces the old one');
+  ok(m1.length > 0 && classOf(m1[0]).join(' ') === before, 'mark: unmarking leaves the other classes alone');
+  ok(P.mark(box, []) === 0 && marked().length === 0 && P.mark(null, ['t0.0']) === 0, 'mark: [] clears; no root, nothing');
+  ok(P.mark(box, ['t0.0'], 'is-picked') === 3 + 1 + 1 + 1 + 1 && marked().length === 0, 'mark: another class name');
+  // the drawn pair and shapes
+  const pairSvg = P.draw(P.tiles(T, { pair: { a: 't0.0', b: 't0.2' } }), fakeDoc(), en);
+  ok(find(pairSvg, 'tile--paired').length === 2 && find(pairSvg, 'pic-pair').length === 1 && find(pairSvg, 'pic-pair__line').length === 1 && find(pairSvg, 'pic-pair__halo').length === 1 &&
+    (find(pairSvg, 'pic-pair__zero')[0] || {}).text === '0' && !('data-term' in (find(pairSvg, 'pic-pair')[0] || { attrs: {} }).attrs), 'draw: the pair line, its halo and its 0 (no data-term on it)');
+  const shSvg = P.draw(P.shapes(S.terms('3x − x² + 0x − 2')), fakeDoc(), en) || fakeDoc().createElementNS(SVG_NS, 'svg'), gs = find(shSvg, 'pic-shape');
+  ok(gs.length === 4 && gs.map((e) => e.attrs['data-term'] + ' ' + e.attrs['data-sign']).join('|') === 't0.0 1|t0.1 -1|t0.2 0|t0.3 -1' && find(shSvg, 'pic-shape--zero').length === 1 &&
+    gs.length === 4 && find(gs[1], 'tile__hatch').length === 1 && find(gs[1], 'tile__minus').length === 1 && !find(gs[0], 'tile__hatch').length, 'draw: shapes with data-term, data-sign, stripes and minus signs on negatives');
+  const texts = [];
+  walk(shSvg, (e) => { if (e.tagName === 'text') texts.push(e.text); });
+  ok(texts.join(' ') === '3x −x² 0x −2', 'draw: each shape has its term written under it');
+}
 
 // ---------------------------------------------------------------------------- numbers as students write them
 [[{ n: 3, d: 10 }, 'decimal', '0.3'], [{ n: -3, d: 10 }, 'decimal', '\u22120.3'], [{ n: 1, d: 2 }, 'fraction', '1/2'], [{ n: 1, d: 2 }, 'decimal', '0.5'],
@@ -871,6 +1207,13 @@ P.textKeys.filter((k) => /-1$/.test(k) && /^pic-(tiles|bin)/.test(k)).forEach((k
   const forced = block(css, /@media \(forced-colors: active\)\s*\{([\s\S]*)\}\s*$/);
   ok(/\.pic \.tile__face[^{]*\{[^}]*fill:\s*Canvas;\s*stroke:\s*CanvasText/.test(forced) && /\.tile__hatch/.test(forced) && /\.tile__minus[^{]*\{[^}]*fill:\s*CanvasText/.test(forced), 'colors: forced-colors maps faces, stripes and minus signs to system colors');
   ok(/stroke-dasharray/.test(css) && (css.match(/stroke-dasharray/g) || []).length === 1 && /\.pic-nl__jump--neg\s*\{\s*stroke-dasharray/.test(css), 'colors: dashes only for jumps to the left');
+  // V2: the stripes are a path (no fill), the new parts take system colors in forced colors, a marked term's
+  // outline clears 3:1 and is thicker than a plain edge (so it doesn't rely on color), a tray chip has no kind color
+  ok(/\.tile__hatch\s*\{[^}]*fill:\s*none/.test(css), 'colors: the stripes path has no fill');
+  ok(/\.pic-shape__body/.test(forced) && /\.pic-pair__line/.test(forced) && /\.pic-pair__badge/.test(forced) && /\.is-marked[^{]*\{[^}]*stroke:\s*Highlight/.test(forced), 'colors: forced colors cover shapes, the pair line and marked terms');
+  [['light', light], ['dark', darkMedia]].forEach(([name, k]) => ok(ratio(k.pen, k.sheet) >= 3 && ratio(k.ink, k.sheet) >= 4.5, `colors ${name}: a marked outline and the pair line vs the page`));
+  ok(/\.is-marked \.tile__face[^{]*\{[^}]*stroke-width:\s*3\.5/.test(css) && /\.pic-k-unsorted\s*\{\s*--k-face:\s*var\(--sheet\);\s*--k-edge:\s*var\(--ink-2\)/.test(css), 'colors: marked = a thick outline; a tray chip has no kind color');
+  ok(/\.pic-frame__words\s*\{[^}]*clip:/.test(css) && /\.pic-frame\s*\{[^}]*position:\s*relative/.test(css), 'css: the explore frame holds the page\'s buttons, its words are visually hidden');
 }
 
 // ---------------------------------------------------------------------------- the dev page's list
@@ -887,10 +1230,11 @@ P.textKeys.filter((k) => /-1$/.test(k) && /^pic-(tiles|bin)/.test(k)).forEach((k
   const code = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/'(?:\\.|[^'\\])*'/g, "''");
   ok(!/\b(let|const|class)\s/.test(code) && !/=>/.test(code) && !/`/.test(code) && !/\.\.\.\w/.test(code), `ES5: ${f} uses newer syntax`);
   ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(code), `ES5: ${f} uses innerHTML or document.write`);
-  // the pictures make SVG only; the dev page builds its own HTML with createElement + textContent
+  // the pictures make SVG (and explore mode's frame) with createElementNS only; the dev page builds its own HTML
+  // with createElement + textContent
   if (f !== 'pictures-dev.js') ok(!/createElement\(/.test(code), `ES5: ${f} uses createElement`);
 });
 
 fails.forEach((f) => console.log('FAIL pictures: ' + f));
-console.log(`Pictures: ${matrixRows} named expressions, ${corpus.length} practice and real-work lines, ${gen.length} generated, ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Pictures: ${matrixRows} named expressions, ${corpus.length} practice and real-work lines, ${gen.length} generated (${targetsChecked} tap targets, ${pairsChecked} zero pairs, ${shapesDrawn} shapes pictures), ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
