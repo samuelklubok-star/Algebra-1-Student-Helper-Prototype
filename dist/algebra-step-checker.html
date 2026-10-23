@@ -232,7 +232,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pm-pics .pic-frame { max-width: 100%; }
 .pm-caption { font-size: 1.08rem; line-height: 1.5; }
 .pm-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.pm-demo[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.pm-demo.is-on { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+/* focus that a hint request moves by script (the thinking row, the new hint): the same ring as every control */
+.thinking:focus-visible, .hint:focus-visible { outline: 3px solid var(--pen); outline-offset: 6px; border-radius: 4px; }
 .coach-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .ladder { display: flex; gap: .3rem; align-items: center; font-size: .8rem; color: var(--ink-3); }
 .ladder i { width: 1.5rem; height: .35rem; border-radius: 999px; background: var(--rule); }
@@ -356,7 +358,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .explore-chip[aria-pressed="true"], .explore-slider__thumb, .explore-hit__check { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .explore-hit[aria-pressed="true"], .explore-sign:has(input:checked), .explore-another.is-suggested { border-color: Highlight; }
   .explore-chip.is-outlined, .explore-hit.is-outlined { border-color: Highlight; }
-  .pm-demo[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .pm-demo.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .pm-demo.is-on:focus-visible { outline-color: CanvasText; }
   .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
 }
@@ -480,11 +483,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pic .is-marked .pic-shape__slot { stroke: var(--pen); stroke-width: 3.5; }
 .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke-width: 4; }
 .pic .is-marked .pic-nl__jump-label, .pic .is-marked .pic-shape__label { text-decoration: underline; }
-/* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): a thinner
-   outline, not dashed (dashes mean a jump to the left). The page's buttons over the picture say picked or not. */
-.pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-chip__box, .pic .is-outlined .pic-shape__body,
-.pic .is-outlined .pic-shape__slot { stroke: var(--pen); stroke-width: 2.5; }
+/* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): not dashed
+   (dashes mean a jump to the left). Tiles and shapes get a heavy ring in the ink color (the pen blue is too close to
+   the x² edge to show) and their label underlined, so the outline reads by weight and by text, not by color alone.
+   The page's buttons over the picture say picked or not. */
+.pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-shape__body, .pic .is-outlined .pic-shape__slot { stroke: var(--ink); stroke-width: 3; }
+.pic .is-outlined .pic-chip__box { stroke: var(--pen); stroke-width: 2.5; }
 .pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke-width: 3.5; }
+.pic .is-outlined .pic-shape__label, .pic .is-outlined .tile__label { text-decoration: underline; }
 
 /* explore mode: the picture in a box the page lays its buttons over, and its words for screen readers only */
 .pic-frame { position: relative; width: max-content; max-width: 100%; }
@@ -607,7 +613,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.10.0';
+  var VERSION = '0.11.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -3194,7 +3200,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // it is about (group: { content, factor, touched, missed }): content is the parenthesized sum, factor the
   // number that should have reached every term inside (−1 for a subtracted group, null when it isn't a plain
   // number), touched the terms the slip reached and missed the ones it didn't. mistakeRules() turns the group
-  // of the matching variant into facts.group, so a picture can outline it.
+  // of the matching variant into facts.group, so a picture can outline it. The variants added in V3 (a dropped
+  // minus, k reaching one term or every term but the last) carry exprOnly: they name slips on Simplify problems;
+  // equations keep the tags they had before V3.
   function distributionVariants(root) {
     var found = [];
     var grp = function (content, factor, touched, missed) { return { content: content, factor: factor, touched: touched, missed: missed }; };
@@ -3207,7 +3215,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         f = math.parse('-1'); sum = n.args[0];
         // -(b + c) written as b + c: the minus dropped
         var g0 = signedTerms(sum);
-        if (g0.length >= 2) found.push({ rule: 'minus-dropped', target: n, text: sum.toString(), group: grp(sum, -1, [], g0) });
+        if (g0.length >= 2) found.push({ rule: 'minus-dropped', target: n, text: sum.toString(), group: grp(sum, -1, [], g0), exprOnly: true });
       } else if (n.isOperatorNode && n.fn === 'subtract' && n.args[1].isParenthesisNode && isSum(n.args[1])) {
         // a - (b + c) written as a - b + c: the minus reached only the first term
         var g = signedTerms(n.args[1]);
@@ -3218,7 +3226,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
             group: grp(n.args[1], -1, [g[0]], g.slice(1))
           });
           // a - (b + c) written as a + b + c: the minus dropped
-          found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(n.args[1], -1, [], g) });
+          found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(n.args[1], -1, [], g), exprOnly: true });
         }
         return;
       } else if (n.isOperatorNode && n.fn === 'subtract' && strip(n.args[1]).isOperatorNode && strip(n.args[1]).fn === 'multiply') {
@@ -3236,8 +3244,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
               text: a0 + gt.slice(1).map(function (t) { return '+ ' + ks + '*' + signedStr(t); }).join(' '),
               group: grp(kg, kfac, [gt[0]], gt.slice(1))
             });
-            found.push({ rule: 'distribute-partial', target: n, text: a0 + gt.slice(1).map(termStr).join(' '), group: grp(kg, kfac, [gt[0]], gt.slice(1)) });
-            found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(kg, kfac, [], gt) });
+            found.push({ rule: 'distribute-partial', target: n, text: a0 + gt.slice(1).map(termStr).join(' '), group: grp(kg, kfac, [gt[0]], gt.slice(1)), exprOnly: true });
+            found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(kg, kfac, [], gt), exprOnly: true });
           }
         }
       }
@@ -3253,7 +3261,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         found.push({
           rule: 'distribute-partial', target: n,
           text: first + ' ' + head.slice(1).map(function (t) { return '+ ' + fs + '*' + signedStr(t); }).join(' ') + ' ' + termStr(last),
-          group: grp(sum, fv, head, [last])
+          group: grp(sum, fv, head, [last]), exprOnly: true
         });
       }
       if (fv != null && fv < 0) {
@@ -3262,7 +3270,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     });
     return found.map(function (vnt) {
       var replaced = root.transform(function (n) { return n === vnt.target ? math.parse('(' + vnt.text + ')') : n; });
-      return { rule: vnt.rule, text: replaced.toString(), group: vnt.group };
+      return { rule: vnt.rule, text: replaced.toString(), group: vnt.group, exprOnly: !!vnt.exprOnly };
     });
   }
 
@@ -3492,6 +3500,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       candidates = candidates.concat(equationVariants(ch));
       [0, 1].forEach(function (s) {
         distributionVariants(ch.sides[s].node).forEach(function (vnt) {
+          // the V3 variants (a dropped minus, k reaching one term or every term but the last) name slips on
+          // Simplify problems only: an equation keeps the tags and hints it had before them (owner decision 7)
+          if (vnt.exprOnly) return;
           candidates.push({ rule: vnt.rule, text: buildSides(s, vnt.text, ch.sides[1 - s].node.toString(), ch.ops[0]) });
         });
       });
@@ -5354,11 +5365,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'pm-src': 'Picture from the math checker',
     'pm-hint': 'I’d like a hint',
     'pm-ladder': 'Picture, then hint {n} of 3',
+    'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
     'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
     'pm-copies': 'Every copy has the same tiles. Count the tiles in all the copies.',
     'pm-kinds': 'These are two kinds of terms. Each kind keeps its own total.',
-    'pm-shapes': 'A {letter}² square and a {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-shapes': 'An {letter}² square and an {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-shapes-a': 'A {letter}² square and a {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-shapes-x': 'The outlined terms are all {letter} bars, the same shape. Does adding bars of the same shape make a new shape?',
+    'pm-shapes-x2': 'The outlined terms are all {letter}² squares, the same shape. Does adding squares of the same shape make a new shape?',
     'pm-jumps': 'Follow each jump from 0. A jump to the left takes away.',
     'pm-flip': 'Show me the flip',
     'pm-flip-back': 'Show my group again',
@@ -5643,11 +5658,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'pm-src': 'Dibujo del revisor de matemáticas',
     'pm-hint': 'Quiero una pista',
     'pm-ladder': 'Dibujo, luego pista {n} de 3',
+    'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
     'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
     'pm-copies': 'Cada copia tiene las mismas fichas. Cuenta las fichas de todas las copias.',
     'pm-kinds': 'Son dos tipos de términos. Cada tipo tiene su propio total.',
     'pm-shapes': 'Un cuadrado de {letter}² y una barra de {letter} tienen formas distintas. ¿Cuáles tienen la misma forma?',
+    'pm-shapes-a': 'Un cuadrado de {letter}² y una barra de {letter} tienen formas distintas. ¿Cuáles tienen la misma forma?',
+    'pm-shapes-x': 'Los términos marcados son todos barras de {letter}, la misma forma. ¿Sumar barras de la misma forma crea una forma nueva?',
+    'pm-shapes-x2': 'Los términos marcados son todos cuadrados de {letter}², la misma forma. ¿Sumar cuadrados de la misma forma crea una forma nueva?',
     'pm-jumps': 'Sigue cada salto desde 0. Un salto a la izquierda resta.',
     'pm-flip': 'Muéstrame el cambio',
     'pm-flip-back': 'Mostrar mi grupo otra vez',
@@ -5920,12 +5939,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       keepWhileEditing: true,      // the card stays (read-only, no new announcement) while the flagged line is edited
       confirmAfterFix: true,       // once the fixed line is checked ok, the student's own group opens as a "Yes"
       maxPerProblem: 3,            // most cards in one problem; after that the text ladder runs as before
-      // "Show me the flip" (group pictures with a minus): the same move on a different group with other numbers,
-      // never the student's own group before their fixed line is on the sheet. shift: how far the group's numbers
-      // move for the demo, tried as +1, −1, +2, −2; tries: most candidates the engine checks before the button is
-      // left out (each must draw in both states, have other numbers and totals, pass the leak check and be a
-      // line StepCheck.check calls ok)
-      demo: { enabled: true, shift: [1, 2], tries: 6 },
+      // "Show me the flip" (a minus that reached only part of a group, or was dropped: group-sign on tiles): the same
+      // move on a different group with other numbers, never the student's own group before their fixed line is on
+      // the sheet. shift: how far the group's numbers move for the demo, tried as +1, −1, +2, −2, +3, −3; outside:
+      // how far above the first inside number the term outside the parentheses is tried, in this order; perList:
+      // how many outside terms are tried per list of inside numbers; tries: most candidates the engine checks before
+      // the button is left out (each must draw in both states, have numbers that are neither the student's written
+      // numbers nor their kind totals, opened totals that differ, pass the leak check and be a line StepCheck.check
+      // calls ok)
+      demo: { enabled: true, shift: [1, 2, 3], outside: [2, 3, 1, 4, 5], perList: 2, tries: 6 },
       hintToAI: true,              // the AI coach is told what the picture already said (hints_already_given)
       numberLine: { pin: false },  // a marker at the student's own landing on the number line: not drawn in V3
       // Which picture for which slip: the first rule for the kind whose model can be drawn (and has a caption that
@@ -8654,6 +8676,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     for (i = 0; i < sd.groups.length; i++) if (sd.groups[i].multiplier.d !== 1 || sd.groups[i].factor.d !== 1) return false;
     return true;
   }
+  // every term written as a number, a letter or a number before a letter: a product like x·x or 3x·2x gets no card
+  // (its picture would label the term x², the very step the student has to see; left to V5)
+  function plainTerms(T) {
+    var ts = sideOf(T).terms, i;
+    for (i = 0; i < ts.length; i++) {
+      if (has(ts[i].notes || [], 'letter-times-letter') || has(ts[i].notes || [], 'number-times-number') || /[*·×]/.test(String(ts[i].text))) return false;
+    }
+    return true;
+  }
   function idsOf(T, ids) { return (isArray(ids) ? ids : []).filter(function (id) { return !!termOf(T, id); }); }
   // the scene options of a card: the student's line as written (never opened), the group in focus, a number
   // line with its end hidden
@@ -8669,24 +8700,40 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (over) o.config = over;
     return !!P[model](T, o).ok;
   }
-  function captionFor(kind, model, b) {
-    var key = (PM_CAPTION[kind] || {})[model];
+  // "an x bar" but "a y bar": the English article before a letter's name (a, e, f, h, i, l, m, n, o, r, s and x start
+  // with a vowel sound), so the two-shapes caption comes in two English spellings; Spanish has its own articles
+  function anLetter(letter) { return /^[aefhilmnorsx]$/i.test(String(letter)); }
+  // The caption that fits the kind on this picture, or null (the model is then not drawn): "two kinds of terms"
+  // only when the drawn line has two kinds; the shapes caption names an x² square and an x bar only when both are
+  // in the picture, and with one letter kind it speaks of the outlined terms (all x bars, or all x² squares).
+  function captionFor(kind, model, b, marks) {
+    var key = (PM_CAPTION[kind] || {})[model], sd = sideOf(b.T), params = {};
     if (!key) return null;
-    if (key === 'pm-kinds' && sideOf(b.T).likes.length < 2) return null;   // "two kinds of terms" must be true
-    var params = {};
+    if (key === 'pm-kinds' && sd.likes.length < 2) return null;   // "two kinds of terms" must be true
+    if (key === 'pm-shapes') {
+      var letterKinds = sd.likes.filter(function (K) { return K.power >= 1; }), powers = [];
+      (marks || []).forEach(function (id) { var t = termOf(b.T, id); if (t && t.power >= 1 && !has(powers, t.power)) powers.push(t.power); });
+      if (letterKinds.length < 2) {
+        if (powers.length !== 1 || (powers[0] !== 1 && powers[0] !== 2)) return null;
+        key = powers[0] === 1 ? 'pm-shapes-x' : 'pm-shapes-x2';
+      } else if (!anLetter(b.letter)) key = 'pm-shapes-a';
+      params.letter = b.letter;
+    }
     if (key === 'pm-group' || key === 'pm-group-terms' || key === 'pm-copies-terms') params.n = b.lineNo;
-    if (key === 'pm-shapes') params.letter = b.letter;
     return { key: key, params: params };
   }
   function finishCard(b, kind, tag, x) {
     var T = b.T, like = x.like || null, groupId = x.groupId || null;
-    var model = chooseModel(kind, function (m) { return !!captionFor(kind, m, b) && drawsCard(T, m, cardOpts(m, like, groupId), b.over); }, b.cfg);
+    var model = chooseModel(kind, function (m) { return !!captionFor(kind, m, b, x.marks) && drawsCard(T, m, cardOpts(m, like, groupId), b.over); }, b.cfg);
     if (!model) return null;
     var card = { kind: kind, model: model, tag: tag, line: T.normalized, prevIndex: b.prevIndex, lineNo: b.lineNo, letter: b.letter,
       of: b.prevIndex >= 0 ? { key: 'line', params: { n: b.prevIndex + 1 } } : { key: 'the-problem', params: {} },
-      like: like, groupId: groupId, marks: x.marks.slice(), opts: cardOpts(model, like, groupId), caption: captionFor(kind, model, b),
+      like: like, groupId: groupId, marks: x.marks.slice(), opts: cardOpts(model, like, groupId), caption: captionFor(kind, model, b, x.marks),
       demo: null, confirm: null, pin: null };
-    if (x.group && x.group.factor.n < 0 && model === 'tiles') {
+    // the flip (the demo, and the "Yes" that opens the student's own group after the fix) belongs to a minus that
+    // reached only part of a group or was dropped; a number outside that reached one term (group-copies) shows the
+    // copies and nothing to press: flipping is not its move
+    if (kind === 'group-sign' && x.group && x.group.factor.n < 0 && model === 'tiles') {
       card.demo = demoFor(b, x.group);
       if (b.cfg.confirmAfterFix !== false) card.confirm = { model: 'tiles', opts: { state: 'opened', focus: x.group.id }, caption: { key: 'pm-fixed', params: {} } };
     }
@@ -8704,6 +8751,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!kind) return null;
     // every term in the frame, and the group itself (its chip when the picture has no tiles)
     return finishCard(b, kind, G.rule, { groupId: g.id, marks: g.termIds.concat([g.id]), group: g });
+  }
+  // is n the sum of some of the kind's own written terms (whole numbers; kinds of up to 12 terms)?
+  function ownSum(T, K, n) {
+    var vals = K.termIds.map(function (id) { var t = termOf(T, id); return t && t.value.d === 1 ? t.value.n : null; }), i, m, sum, bit;
+    if (vals.length > 12 || vals.some(function (v) { return v === null; })) return false;
+    for (m = 1; m < (1 << vals.length); m++) {
+      sum = 0;
+      for (i = 0, bit = 1; i < vals.length; i++, bit <<= 1) if (m & bit) sum += vals[i];
+      if (sum === n) return true;
+    }
+    return false;
   }
   // 2. kinds merged into one: a power raised when adding (facts.picture like-terms-exponent) or unlike terms
   //    combined (facts.merged); with no clue from the engine, the terms themselves: a kind of the line before
@@ -8729,13 +8787,18 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (!find(sd.likes, function (K) { return K.like === wl[i].like; })) return null;   // a new kind: not a merge of these
       byLike[wl[i].like] = wl[i];
     }
-    var vanished = [], changed = [];
+    var vanished = [], changed = [], dropped = false;
     sd.likes.forEach(function (K) {
       var W = byLike[K.like];
       if (!W) { if (K.total.n !== 0) vanished.push(K); }
-      else if (W.total.n * K.total.d !== K.total.n * W.total.d) changed.push(K);
+      else if (W.total.n * K.total.d !== K.total.n * W.total.d) {
+        changed.push(K);
+        // a new total the kind's own written terms add up to (3x + 5 − x + 2 as 3x): terms were left out, nothing
+        // merged into this kind, so no picture of two kinds
+        if (W.total.d === 1 && ownSum(T, K, W.total.n)) dropped = true;
+      }
     });
-    if (!vanished.length || !changed.length) return null;
+    if (!vanished.length || !changed.length || dropped) return null;
     kinds = vanished.concat(changed); ids = [];
     kinds.forEach(function (K) { ids = ids.concat(K.termIds); });
     return finishCard(b, powerKind(kinds.map(function (K) { return K.power; })), 'kinds', { marks: ids });
@@ -8756,7 +8819,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!Pb || Pb.kind !== 'expr' || Pb.verb !== 'simplify' || !line || line.reason !== 'not-equivalent') return null;
     var prevIndex = typeof line.prevIndex === 'number' ? line.prevIndex : -1;
     var T = S.terms(prevIndex >= 0 ? r.lines[prevIndex] : Pb.body);
-    if (!T || !T.ok || T.kind !== 'expr' || T.variables.length !== 1 || !wholeLine(T)) return null;
+    if (!T || !T.ok || T.kind !== 'expr' || T.variables.length !== 1 || !wholeLine(T) || !plainTerms(T)) return null;
     var facts = (line.diag && line.diag.facts) || {};
     var b = { lineNo: r.firstWrong + 1, prevIndex: prevIndex, letter: letterOf(T), T: T, over: over, cfg: cfg, problem: Pb, line: line };
     return groupCard(b, facts) || unlikeCard(b, facts) || signCard(b, facts) || null;
@@ -8764,9 +8827,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
   // "Show me the flip": the same move on a different group with other numbers. The group's numbers move by
   // mistakes.demo.shift (all by +1, −1, +2, −2; then each by the first that fits it, and each in turn by the next),
-  // and the terms outside the parentheses become one term of the group's first kind. A candidate is taken only when
-  // none of its numbers is a number written in the line before (as written or with its sign worked out, kind by
-  // kind), both tile states draw, every opened total differs from the student's corrected totals, the opened line
+  // and the terms outside the parentheses become one term of the group's first kind (mistakes.demo.outside: how far
+  // above the first inside number; perList: how many to try per list). A candidate is taken only when none of its
+  // numbers is a number written in the line before or a kind's total of it (as written or with its sign worked out,
+  // kind by kind), both tile states draw, every opened total differs from the student's corrected totals, the opened line
   // passes the leak check against the student's problem, and StepCheck.check calls the opened line ok (the engine
   // vouches for it, as it does for the AI's worked examples). null when no candidate passes within
   // mistakes.demo.tries (the totals are checked before a try is spent).
@@ -8778,7 +8842,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var avoid = {}, totals = {}, perTerm = C.perTerm || 12, p0 = inside[0].power;
     function avoidAdd(p, n) { if (!avoid[p]) avoid[p] = []; if (!has(avoid[p], Math.abs(n))) avoid[p].push(Math.abs(n)); }
     sd.terms.forEach(function (t) { avoidAdd(t.power, t.coef.n); avoidAdd(t.power, t.value.n); });
-    sd.likes.forEach(function (K) { totals[K.power] = K.total.n; });
+    // and no number of the demo is a kind's combined total of the student's line (written or flipped: |c| covers both)
+    sd.likes.forEach(function (K) { totals[K.power] = K.total.n; avoidAdd(K.power, K.total.n); });
     function fits(t, c) { return c !== 0 && Math.abs(c) <= perTerm && !has(avoid[t.power], Math.abs(c)); }
     // the opened total of a kind: the outside term (for the first kind) less the terms inside
     function opened(coefs, power, o) {
@@ -8787,7 +8852,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       return sum;
     }
     function otherTotal(coefs, power, o) { return totals[power] != null && Math.abs(opened(coefs, power, o)) === Math.abs(totals[power]); }
-    var shifts = isArray(D.shift) && D.shift.length ? D.shift : [1, 2], deltas = [], tries = D.tries == null ? 6 : D.tries, tried = 0, i, j, k;
+    var shifts = isArray(D.shift) && D.shift.length ? D.shift : [1, 2, 3], deltas = [], tries = D.tries == null ? 6 : D.tries, tried = 0, i, j, k;
+    var outside = isArray(D.outside) && D.outside.length ? D.outside : [2, 3, 1, 4, 5], perList = D.perList == null ? 2 : D.perList;
     shifts.forEach(function (x) { deltas.push(x, -x); });
     function fitting(t) { return deltas.filter(function (d) { return fits(t, t.coef.n + d); }); }
     // the coefficient lists to try: every term moved the same way; each term moved the first way that fits it; and
@@ -8812,9 +8878,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     }
     for (i = 0; i < lists.length && tried < tries; i++) {
       var coefs = lists[i], outs = [], c1 = Math.abs(coefs[0]);
-      [2, 3, 1, 4, 5].forEach(function (d) {
+      outside.forEach(function (d) {
         var o = c1 + d;
-        if (outs.length < 2 && o <= perTerm && !has(avoid[p0], o) && !has(outs, o) && !otherTotal(coefs, p0, o)) outs.push(o);
+        if (outs.length < perList && o <= perTerm && !has(avoid[p0], o) && !has(outs, o) && !otherTotal(coefs, p0, o)) outs.push(o);
       });
       for (j = 0; j < outs.length && tried < tries; j++) {
         tried++;
@@ -8836,8 +8902,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var gd = find(sideOf(Td).groups, function (x) { return x.paren && x.factor.n === -1 && x.factor.d === 1; });
     if (!gd) return null;
     if (!P.tiles(Td, { state: 'written', focus: gd.id, config: over }).ok || !P.tiles(Td, { state: 'opened', focus: gd.id, config: over }).ok) return null;
-    var likes = sideOf(Td).likes, i;
+    var likes = sideOf(Td).likes, dts = sideOf(Td).terms, i;
     for (i = 0; i < likes.length; i++) if (totals[likes[i].power] != null && Math.abs(likes[i].total.n) === Math.abs(totals[likes[i].power])) return null;
+    for (i = 0; i < dts.length; i++) if (totals[dts[i].power] != null && Math.abs(dts[i].value.n) === Math.abs(totals[dts[i].power])) return null;
     var op = P.symbols(Td, { state: 'opened', config: over });
     if (!op.ok) return null;
     var chk = S.check('Simplify ' + txt, [op.joined]);
@@ -8854,6 +8921,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         { key: 'pm-demo-then', params: { n: b.lineNo } }] };
   }
 
+  // After the fix (mistakes.confirmAfterFix): the student's own group may open as a "Yes" only when the line that
+  // fixed the slip really opened it, that is, it reads as an expression with no parentheses left (the engine has
+  // already called the line ok). A restated problem, or a line that keeps the group closed, is ok too, but opening
+  // the group then would read out the corrected line before the student wrote it (owner decision 2).
+  function confirmFits(card, line) {
+    if (!card || !card.confirm) return false;
+    var Tf = S.terms(line);
+    if (!Tf || !Tf.ok || Tf.kind !== 'expr') return false;
+    var gs = sideOf(Tf).groups, i;
+    for (i = 0; i < gs.length; i++) if (gs[i].paren) return false;
+    return true;
+  }
+
   return {
     version: VERSION,
     init: init,
@@ -8866,6 +8946,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     whyQuestion: whyQuestion,
     teacherSummary: teacherSummary,
     forMistake: forMistake,
+    confirmFits: confirmFits,
     mistakesConfig: mistakesConfig,
     tileName: tileName,
     configOf: configOf
@@ -9809,8 +9890,13 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function requestHint(level, opts) {
     var H = state.hint;
     if (!H || H.loading) return;
-    H.loading = true; H.error = ''; H.loadingLevel = level;
+    // focus follows the request only when it came from a control in the feedback box (the ladder's buttons): a
+    // keyboard user lands on the thinking row and then on the new hint, not back at the top of the page. A check
+    // or a sample's own first hint moves nothing.
+    var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
+    H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     renderFeedback();
+    if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
     var useAI = AI.usable() && !(opts && opts.noAI) && !(level === 3 && modelLine);
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
@@ -9820,7 +9906,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
       renderFeedback(); renderTeacher();
+      if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + H.items.length + '"]'); }
     });
+  }
+  // focus lands on one element of the feedback box (a hint, the thinking row): focusable by script only
+  function pmLand(sel) {
+    var el = $('feedback-body').querySelector(sel);
+    if (!el) return;
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    el.focus();
   }
 
   // ---------------------------------------------------------------- feedback panel
@@ -9847,29 +9941,66 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return node;
   }
 
+  // The coach box: the label, the picture card (V3) and then its tail: the hint items, the thinking row, the error
+  // and the buttons. The tail is what a hint request changes, so pmUpdateCoach can draw it alone and leave the
+  // verdict and the card where they are (nothing is read twice).
+  function coachKey(H) { return H.key + '|' + H.lineIndex + '|' + H.raw; }
   function renderCoach(body, r) {
     var H = state.hint;
     if (!H) return;
-    var coach = h('div', { class: 'coach' }, h('span', { class: 'coach-label', text: t('coach') }));
+    var coach = h('div', { class: 'coach', 'data-hint': coachKey(H), 'data-lang': lang }, h('span', { class: 'coach-label', text: t('coach') }));
     body.appendChild(coach);   // in the page first, so the picture card is laid out for the width it gets
     if (H.picture) pmFigure(coach, H, false, null);   // the picture card (V3), before any text hint
-    H.items.forEach(function (it) { coach.appendChild(hintNode(it)); });
+    coachTail(coach, H);
+  }
+  function coachTail(coach, H) {
+    H.items.forEach(function (it, i) { var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n); });
     if (H.loading) {
       var label = H.loadingLevel === 3 ? t('thinking-example') : t('thinking-question');
-      var row = h('div', { class: 'thinking', role: 'status' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), label);
-      if (H.ctl) row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', onclick: function () { if (H.ctl) H.ctl.abort(); } }, t('stop')));
+      var row = h('div', { class: 'thinking', role: 'status', tabindex: '-1', 'data-fk': 'pm-thinking' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), label);
+      if (H.ctl) row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'pm-stop', onclick: function () { if (H.ctl) H.ctl.abort(); } }, t('stop')));
       coach.appendChild(row);
     }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     var actions = h('div', { class: 'coach-actions' });
     // with a picture card and no hint yet, hint 1 waits behind this button (V3)
     if (!H.loading && H.level === 0 && H.picture) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
-    if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { requestHint(2); } }, t('still-stuck')));
-    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { requestHint(3); } }, t('show-example')));
-    var ladder = h('span', { class: 'ladder', 'aria-label': t(H.picture ? 'pm-ladder' : 'ladder', { n: Math.max(H.level, 1) }) });
+    if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2); } }, t('still-stuck')));
+    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3); } }, t('show-example')));
+    // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
+    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) : t('ladder', { n: Math.max(H.level, 1) }) });
     for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
+  }
+  // A hint request on the same flagged line (the ladder: "I'd like a hint", "I'm still stuck", the example) changes
+  // only the coach box's tail: the verdict and the picture card stay the same nodes, so a screen reader hears the new
+  // hint and not the verdict and the card again. false when the box doesn't show this hint and verdict yet, or the
+  // card changed (then the box is built as a whole, as before).
+  function pmUpdateCoach(body, vnode) {
+    var H = state.hint, coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict');
+    if (!H || !coach || !old || state.stale || state.confirm) return false;
+    if (coach.getAttribute('data-hint') !== coachKey(H) || coach.getAttribute('data-lang') !== lang || old.textContent !== vnode.textContent) return false;
+    var fig = coach.querySelector('figure.pm');
+    if (H.picture ? !(fig && fig.getAttribute('data-src') === pmSrc(H.picture) && fig.getAttribute('data-demo') === (H.demo ? 'true' : 'false') &&
+      fig.getAttribute('data-readonly') === 'false' && fig.getAttribute('data-lang') === lang) : !!fig) return false;
+    Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== old && c !== coach) body.removeChild(c); });
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && !c.classList.contains('coach-label')) coach.removeChild(c); });
+    coachTail(coach, H);
+    return true;
+  }
+  // the verdict of the first wrong line
+  function wrongVerdict(r) {
+    var k = r.firstWrong, line = r.lines[k];
+    var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
+    var why = line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
+      line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
+      line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
+      line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
+      // the line follows from the one before, but it keeps a number that makes a denominator 0
+      line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
+        t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) });
+    return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'));
   }
 
   function okSteps(r) {
@@ -9944,14 +10075,26 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     selectProblem(list[(idx + 1) % list.length].id);
   }
 
+  // The feedback box is drawn again as a whole, except: while the flagged line is edited a picture card stays
+  // (pmKeepWhileEditing), and a hint request on the same line changes only the coach box's tail (pmUpdateCoach).
+  // Focus stays on the control it was on (data-fk, as the explore panel does), when that control is still there.
   function renderFeedback() {
-    var body = $('feedback-body');
+    var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
+    renderFeedbackBox(body);
+    if (fk && !body.contains(document.activeElement)) {
+      var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
+      if (land) land.focus();
+    }
+  }
+  function renderFeedbackBox(body) {
     var r = state.result;
     // while the picture helper is open, only its own status line speaks: the feedback box updates quietly, except
     // after the student's own Check of a line that needs another look (its hint is read too; set before the change)
     body.setAttribute('aria-live', exploreIsOpen() && !state.feedbackLive ? 'off' : 'polite');
     // while the flagged line is edited, a picture card stays where it is (V3, decision 6): nothing is read again
     if (r && state.stale && pmKeepWhileEditing(body)) { renderEntry(); return; }
+    // the same flagged line, a hint more or a hint on its way: only the coach box's tail changes
+    if (r && !state.stale && r.ok && r.state === 'wrong' && state.hint && pmUpdateCoach(body, wrongVerdict(r))) { renderEntry(); return; }
     clear(body);
     renderEntry();
     if (!r) {
@@ -9966,16 +10109,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var v = r.problem.variable;
     switch (r.state) {
       case 'wrong': {
-        var k = r.firstWrong, line = r.lines[k];
-        var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
-        var why = line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
-          line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
-          line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
-          line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
-          // the line follows from the one before, but it keeps a number that makes a denominator 0
-          line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
-            t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) });
-        body.appendChild(verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end')));
+        body.appendChild(wrongVerdict(r));
         pmConfirm(body);
         renderCoach(body, r);
         break;
@@ -10143,7 +10277,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!card) return;
     if (H.record && H.record.open) { H.record.fixed = H.record.checks <= 1 ? 'next' : 'later'; H.record.open = false; }
     var line = r.lines[P0.line];
-    if (card.confirm && pmConfig().confirmAfterFix !== false && line && line.status === 'ok' && pmSameBefore(r, P0.line, card)) {
+    // and only when the fixed line really opened the group (E.confirmFits: no parentheses left): a restated problem or
+    // the group kept closed is ok to the engine too, but the opened picture would then read out the corrected line
+    // before the student wrote it (owner decision 2)
+    if (card.confirm && pmConfig().confirmAfterFix !== false && line && line.status === 'ok' && pmSameBefore(r, P0.line, card) && E.confirmFits(card, line)) {
       state.confirm = { key: key, card: card, lineIndex: P0.line };
     }
   }
@@ -10178,34 +10315,74 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       .map(function (x) { return P.termText(opened ? x.value : x.coef, x.variable, x.power, x.written); });
     return list.length ? t('pm-outlined', { list: list.join(', ') }) : '';
   }
-  // One picture into box (already in the page, so it is laid out for the width it gets; at the config's width when
-  // this one refuses, and the SVG scales down): the frame of draw(..., { interactive: true }), whose words sit in a
-  // hidden <p> with the outlined terms added, and whose SVG is hidden from screen readers; the terms outlined.
-  function pmDraw(box, model, line, opts, marks, extra, width) {
-    var T2 = S.terms(line), sc = null, frame = null, tries, i, k;
-    if (!T2 || !T2.ok || typeof P[model] !== 'function') return null;
-    tries = [Math.max(PC.minWidth || 160, Math.floor(width || box.clientWidth || PC.width || 324)), PC.width || 324];
+  // the width a picture is drawn at: the box's (it is in the page already), or half of it for the demo's two
+  // pictures side by side when that leaves room for a picture
+  function pmWidth(box, half) {
+    var w = Math.floor(box.clientWidth || PC.width || 324), hw = Math.floor((w - 16) / 2);
+    if (half && hw >= (PC.minWidth || 160)) w = hw;
+    return Math.max(PC.minWidth || 160, w);
+  }
+  // the scene at this width, or at the config's width when this one refuses (the SVG then scales down)
+  function pmScene(model, T2, opts, width) {
+    var tries = [width, PC.width || 324], sc = null, i, k;
     for (i = 0; i < tries.length && !(sc && sc.ok); i++) {
       var o = { width: tries[i] };
       for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
       sc = P[model](T2, o);
     }
+    return sc;
+  }
+  // One picture into box: the frame of draw(..., { interactive: true }), whose words sit in a hidden <p> with the
+  // outlined terms added, and whose SVG is hidden from screen readers; the terms outlined. What was drawn stays on
+  // the frame (frame.__pm), so pmRedraw can draw the SVG again at another width after a phone rotation.
+  function pmDraw(box, model, line, opts, marks, extra, half) {
+    var T2 = S.terms(line), sc = null, frame = null, width;
+    if (!T2 || !T2.ok || typeof P[model] !== 'function') return null;
+    width = pmWidth(box, half);
+    sc = pmScene(model, T2, opts, width);
     frame = sc && sc.ok ? P.draw(sc, document, say, { interactive: true }) : null;
     if (!frame) { if (sc && sc.text) box.appendChild(h('p', { class: 'field-note', text: say(sc.text) })); return null; }
     var w = frame.querySelector('.pic-frame__words');
     if (w && extra) w.textContent = w.textContent + ' ' + extra;
     P.mark(frame, marks || [], 'is-outlined');
+    frame.__pm = { model: model, line: line, opts: opts, marks: marks || [], half: !!half, width: width };
     box.appendChild(frame);
     return frame;
+  }
+  // After a resize (a phone turned): every card picture whose box changed width is drawn again, the SVG only. The
+  // hidden words, the figure, the buttons and focus stay as they are, so nothing is read again.
+  var pmResizeTimer = null;
+  function pmOnResize() {
+    if (pmResizeTimer) clearTimeout(pmResizeTimer);
+    pmResizeTimer = setTimeout(pmRedraw, 150);
+  }
+  function pmRedraw() {
+    pmResizeTimer = null;
+    if (!pmReady()) return;
+    Array.prototype.slice.call(document.querySelectorAll('#feedback-body figure.pm .pic-frame')).forEach(function (frame) {
+      var d = frame.__pm, box = frame.parentNode, svg = frame.querySelector('svg'), width, T2, sc, fresh, ns;
+      if (!d || !box || !svg) return;
+      width = pmWidth(box, d.half);
+      if (width === d.width) return;
+      T2 = S.terms(d.line);
+      sc = T2 && T2.ok ? pmScene(d.model, T2, d.opts, width) : null;
+      fresh = sc && sc.ok ? P.draw(sc, document, say, { interactive: true }) : null;
+      ns = fresh && fresh.querySelector('svg');
+      if (!ns) return;
+      P.mark(fresh, d.marks, 'is-outlined');
+      frame.replaceChild(ns, svg);
+      d.width = width;
+    });
   }
   // The card: a figure in the coach box, laid out like a hint (the tag "Picture", then the body). Student state: "Line
   // 1 as a picture.", the line before drawn as written with the terms (and group) outlined, the caption, the flip
   // button (group pictures with a minus) and the source line. Demo state: "Here is a different group: ...", that
   // group closed and then flipped, the flipped terms in words. readOnly (while the flagged line is edited): no buttons.
   // It goes into parent before `before` (so it is laid out for its width before the pictures are drawn).
+  function pmSrc(card) { return card.line + '|' + card.prevIndex + '|' + card.model + '|' + card.kind; }
   function pmFigure(parent, H, readOnly, before) {
     var card = H.picture, demo = H.demo && card.demo ? card.demo : null;
-    var fig = h('figure', { class: 'hint pm', 'data-pic': demo ? 'tiles' : card.model, 'data-kind': card.kind, 'data-lang': lang,
+    var fig = h('figure', { class: 'hint pm', 'data-pic': demo ? 'tiles' : card.model, 'data-kind': card.kind, 'data-lang': lang, 'data-src': pmSrc(card),
       'data-demo': demo ? 'true' : 'false', 'data-readonly': readOnly ? 'true' : 'false' });
     var body = h('div', { class: 'pm-body' }), pics = h('div', { class: 'pm-pics' });
     fig.appendChild(h('span', { class: 'hint-tag', text: t('pm-tag') }));
@@ -10214,17 +10391,18 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     body.appendChild(pics);
     parent.insertBefore(fig, before || null);
     if (demo) {
-      var half = Math.floor(((pics.clientWidth || PC.width || 324) - 16) / 2), two = half >= (PC.minWidth || 160) ? half : null;
-      pmDraw(pics, 'tiles', demo.line, { state: 'written', focus: demo.groupId }, demo.marks, pmOutlined(demo.line, demo.marks, false), two);
-      pmDraw(pics, 'tiles', demo.line, { state: 'opened', focus: demo.groupId }, demo.marks, pmOutlined(demo.line, demo.marks, true), two);
+      pmDraw(pics, 'tiles', demo.line, { state: 'written', focus: demo.groupId }, demo.marks, pmOutlined(demo.line, demo.marks, false), true);
+      pmDraw(pics, 'tiles', demo.line, { state: 'opened', focus: demo.groupId }, demo.marks, pmOutlined(demo.line, demo.marks, true), true);
       body.appendChild(h('figcaption', { class: 'pm-caption', text: say(demo.words.slice(1)) }));
     } else {
       pmDraw(pics, card.model, card.line, card.opts, card.marks, pmOutlined(card.line, card.marks, false));
       body.appendChild(h('figcaption', { class: 'pm-caption', text: say([card.caption]) }));
     }
     if (!readOnly && card.demo) {
-      body.appendChild(h('div', { class: 'pm-actions' }, h('button', { type: 'button', class: 'btn btn--ghost pm-demo', 'data-fk': 'pm-demo',
-        'aria-pressed': demo ? 'true' : 'false', onclick: pmToggleDemo }, t(demo ? 'pm-flip-back' : 'pm-flip'))));
+      // one plain button whose label says what it does next ("Show me the flip" / "Show my group again"), not a toggle:
+      // its name and its state can never disagree; .is-on only styles it while the demo is shown
+      body.appendChild(h('div', { class: 'pm-actions' }, h('button', { type: 'button', class: 'btn btn--ghost pm-demo' + (demo ? ' is-on' : ''), 'data-fk': 'pm-demo',
+        onclick: pmToggleDemo }, t(demo ? 'pm-flip-back' : 'pm-flip'))));
     }
     body.appendChild(h('span', { class: 'hint-src', text: t('pm-src') }));
     return fig;
@@ -10243,9 +10421,13 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       body.insertBefore(v, coach);
     }
     Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && !c.classList.contains('coach-label')) coach.removeChild(c); });
-    if (fig.getAttribute('data-lang') !== lang) {   // the language changed meanwhile: the card is drawn again in the new one
+    if (fig.getAttribute('data-lang') !== lang) {   // the language changed meanwhile: the card, the verdict and the label in the new one
       pmFigure(coach, H, true, fig);
       coach.removeChild(fig);
+      var sv = body.querySelector('.verdict--stale'), nv = verdict('info', t('stale-t'), t('stale-b')), lab = coach.querySelector('.coach-label');
+      nv.classList.add('verdict--stale');
+      if (sv) body.replaceChild(nv, sv);
+      if (lab) lab.textContent = t('coach');
     } else if (fig.getAttribute('data-readonly') !== 'true') {
       Array.prototype.slice.call(fig.querySelectorAll('button')).forEach(function (b) { b.parentNode.removeChild(b); });
       fig.setAttribute('data-readonly', 'true');
@@ -11002,6 +11184,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     $('btn-undo').addEventListener('click', undoPhoto);
     $('class-toggle').addEventListener('click', openClassForm);
     initExplore();
+    window.addEventListener('resize', pmOnResize);
     // Leaving the page ends the problem: count it as unfinished (it moves to finished if the student comes back and finishes).
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });
     window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });

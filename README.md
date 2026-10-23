@@ -48,7 +48,7 @@ typed lines ──────────────────────�
 | Path | What it is |
 | --- | --- |
 | `src/engine.js` | Math engine (Node + browser). Parsing, solution sets, first wrong step, finished-or-not, mistake detectors, answer-leak guard, example verifier. `StepCheck.terms()` lists a line's terms as written, for the pictures, and `StepCheck.rewrite()` writes the next line after a picture action, such as one zero pair (neither is used by the checking). |
-| `src/problems.js` | 54 practice problems (8 of them word problems, 3 like-terms problems for the pictures) with planted-mistake samples, solutions and the skills each one practices; 35-entry mistake catalog with built-in hints. |
+| `src/problems.js` | 54 practice problems (8 of them word problems, 3 like-terms problems for the pictures) with planted-mistake samples, solutions and the skills each one practices; 36-entry mistake catalog with built-in hints. |
 | `src/strings.js` | Every student-facing word in English and Spanish: page text, engine messages, mistake hints, word-problem stories. |
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it): Claude's in-page `sample` capability in an Artifact, or the coach server. Also the "Explore with pictures" panel (V2), which shows what `src/explore.js` decides and checks every line the pictures write before it goes on the sheet, and the picture cards for like-terms mistakes (V3): on Check, `src/explore.js`'s `forMistake` card opens in the coach box before any text hint, with "I'd like a hint" for the usual ladder and "Show me the flip" for a demo on other numbers. |
 | `server/index.js` | AI coach server: serves the page and `POST /api/coach`, holding the Anthropic API key (see "AI coach server" below). Also serves the teacher page at `/teacher` and the class routes under `/api/class`. |
@@ -73,7 +73,7 @@ typed lines ──────────────────────�
 ```bash
 npm install
 npm run build        # writes dist/
-npm test             # math engine: 453 step cases, leak guard, example verifier, problem bank,
+npm test             # math engine: 479 step cases, leak guard, example verifier, problem bank,
                      #   plus the real-work comparison (test/real/REPORT.md)
                      #   and the skill map check (data/skills.json)
                      #   and the pictures and explore mode tests

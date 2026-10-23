@@ -104,11 +104,14 @@
 .pic .is-marked .pic-shape__slot { stroke: var(--pen); stroke-width: 3.5; }
 .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke-width: 4; }
 .pic .is-marked .pic-nl__jump-label, .pic .is-marked .pic-shape__label { text-decoration: underline; }
-/* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): a thinner
-   outline, not dashed (dashes mean a jump to the left). The page's buttons over the picture say picked or not. */
-.pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-chip__box, .pic .is-outlined .pic-shape__body,
-.pic .is-outlined .pic-shape__slot { stroke: var(--pen); stroke-width: 2.5; }
+/* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): not dashed
+   (dashes mean a jump to the left). Tiles and shapes get a heavy ring in the ink color (the pen blue is too close to
+   the x² edge to show) and their label underlined, so the outline reads by weight and by text, not by color alone.
+   The page's buttons over the picture say picked or not. */
+.pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-shape__body, .pic .is-outlined .pic-shape__slot { stroke: var(--ink); stroke-width: 3; }
+.pic .is-outlined .pic-chip__box { stroke: var(--pen); stroke-width: 2.5; }
 .pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke-width: 3.5; }
+.pic .is-outlined .pic-shape__label, .pic .is-outlined .tile__label { text-decoration: underline; }
 
 /* explore mode: the picture in a box the page lays its buttons over, and its words for screen readers only */
 .pic-frame { position: relative; width: max-content; max-width: 100%; }

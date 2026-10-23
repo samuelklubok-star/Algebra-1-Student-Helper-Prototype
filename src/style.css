@@ -227,7 +227,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pm-pics .pic-frame { max-width: 100%; }
 .pm-caption { font-size: 1.08rem; line-height: 1.5; }
 .pm-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.pm-demo[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.pm-demo.is-on { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+/* focus that a hint request moves by script (the thinking row, the new hint): the same ring as every control */
+.thinking:focus-visible, .hint:focus-visible { outline: 3px solid var(--pen); outline-offset: 6px; border-radius: 4px; }
 .coach-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .ladder { display: flex; gap: .3rem; align-items: center; font-size: .8rem; color: var(--ink-3); }
 .ladder i { width: 1.5rem; height: .35rem; border-radius: 999px; background: var(--rule); }
@@ -351,7 +353,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .explore-chip[aria-pressed="true"], .explore-slider__thumb, .explore-hit__check { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .explore-hit[aria-pressed="true"], .explore-sign:has(input:checked), .explore-another.is-suggested { border-color: Highlight; }
   .explore-chip.is-outlined, .explore-hit.is-outlined { border-color: Highlight; }
-  .pm-demo[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .pm-demo.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .pm-demo.is-on:focus-visible { outline-color: CanvasText; }
   .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
 }

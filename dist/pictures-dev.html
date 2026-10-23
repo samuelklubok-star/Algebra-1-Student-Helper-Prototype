@@ -238,7 +238,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pm-pics .pic-frame { max-width: 100%; }
 .pm-caption { font-size: 1.08rem; line-height: 1.5; }
 .pm-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.pm-demo[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.pm-demo.is-on { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+/* focus that a hint request moves by script (the thinking row, the new hint): the same ring as every control */
+.thinking:focus-visible, .hint:focus-visible { outline: 3px solid var(--pen); outline-offset: 6px; border-radius: 4px; }
 .coach-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .ladder { display: flex; gap: .3rem; align-items: center; font-size: .8rem; color: var(--ink-3); }
 .ladder i { width: 1.5rem; height: .35rem; border-radius: 999px; background: var(--rule); }
@@ -362,7 +364,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .explore-chip[aria-pressed="true"], .explore-slider__thumb, .explore-hit__check { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .explore-hit[aria-pressed="true"], .explore-sign:has(input:checked), .explore-another.is-suggested { border-color: Highlight; }
   .explore-chip.is-outlined, .explore-hit.is-outlined { border-color: Highlight; }
-  .pm-demo[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .pm-demo.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .pm-demo.is-on:focus-visible { outline-color: CanvasText; }
   .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
 }
@@ -486,11 +489,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pic .is-marked .pic-shape__slot { stroke: var(--pen); stroke-width: 3.5; }
 .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke-width: 4; }
 .pic .is-marked .pic-nl__jump-label, .pic .is-marked .pic-shape__label { text-decoration: underline; }
-/* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): a thinner
-   outline, not dashed (dashes mean a jump to the left). The page's buttons over the picture say picked or not. */
-.pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-chip__box, .pic .is-outlined .pic-shape__body,
-.pic .is-outlined .pic-shape__slot { stroke: var(--pen); stroke-width: 2.5; }
+/* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): not dashed
+   (dashes mean a jump to the left). Tiles and shapes get a heavy ring in the ink color (the pen blue is too close to
+   the x² edge to show) and their label underlined, so the outline reads by weight and by text, not by color alone.
+   The page's buttons over the picture say picked or not. */
+.pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-shape__body, .pic .is-outlined .pic-shape__slot { stroke: var(--ink); stroke-width: 3; }
+.pic .is-outlined .pic-chip__box { stroke: var(--pen); stroke-width: 2.5; }
 .pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke-width: 3.5; }
+.pic .is-outlined .pic-shape__label, .pic .is-outlined .tile__label { text-decoration: underline; }
 
 /* explore mode: the picture in a box the page lays its buttons over, and its words for screen readers only */
 .pic-frame { position: relative; width: max-content; max-width: 100%; }
@@ -621,7 +627,7 @@ html { scrollbar-gutter: stable; }
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.10.0';
+  var VERSION = '0.11.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -3208,7 +3214,9 @@ html { scrollbar-gutter: stable; }
   // it is about (group: { content, factor, touched, missed }): content is the parenthesized sum, factor the
   // number that should have reached every term inside (−1 for a subtracted group, null when it isn't a plain
   // number), touched the terms the slip reached and missed the ones it didn't. mistakeRules() turns the group
-  // of the matching variant into facts.group, so a picture can outline it.
+  // of the matching variant into facts.group, so a picture can outline it. The variants added in V3 (a dropped
+  // minus, k reaching one term or every term but the last) carry exprOnly: they name slips on Simplify problems;
+  // equations keep the tags they had before V3.
   function distributionVariants(root) {
     var found = [];
     var grp = function (content, factor, touched, missed) { return { content: content, factor: factor, touched: touched, missed: missed }; };
@@ -3221,7 +3229,7 @@ html { scrollbar-gutter: stable; }
         f = math.parse('-1'); sum = n.args[0];
         // -(b + c) written as b + c: the minus dropped
         var g0 = signedTerms(sum);
-        if (g0.length >= 2) found.push({ rule: 'minus-dropped', target: n, text: sum.toString(), group: grp(sum, -1, [], g0) });
+        if (g0.length >= 2) found.push({ rule: 'minus-dropped', target: n, text: sum.toString(), group: grp(sum, -1, [], g0), exprOnly: true });
       } else if (n.isOperatorNode && n.fn === 'subtract' && n.args[1].isParenthesisNode && isSum(n.args[1])) {
         // a - (b + c) written as a - b + c: the minus reached only the first term
         var g = signedTerms(n.args[1]);
@@ -3232,7 +3240,7 @@ html { scrollbar-gutter: stable; }
             group: grp(n.args[1], -1, [g[0]], g.slice(1))
           });
           // a - (b + c) written as a + b + c: the minus dropped
-          found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(n.args[1], -1, [], g) });
+          found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(n.args[1], -1, [], g), exprOnly: true });
         }
         return;
       } else if (n.isOperatorNode && n.fn === 'subtract' && strip(n.args[1]).isOperatorNode && strip(n.args[1]).fn === 'multiply') {
@@ -3250,8 +3258,8 @@ html { scrollbar-gutter: stable; }
               text: a0 + gt.slice(1).map(function (t) { return '+ ' + ks + '*' + signedStr(t); }).join(' '),
               group: grp(kg, kfac, [gt[0]], gt.slice(1))
             });
-            found.push({ rule: 'distribute-partial', target: n, text: a0 + gt.slice(1).map(termStr).join(' '), group: grp(kg, kfac, [gt[0]], gt.slice(1)) });
-            found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(kg, kfac, [], gt) });
+            found.push({ rule: 'distribute-partial', target: n, text: a0 + gt.slice(1).map(termStr).join(' '), group: grp(kg, kfac, [gt[0]], gt.slice(1)), exprOnly: true });
+            found.push({ rule: 'minus-dropped', target: n, text: '(' + n.args[0].toString() + ') + ' + n.args[1].toString(), group: grp(kg, kfac, [], gt), exprOnly: true });
           }
         }
       }
@@ -3267,7 +3275,7 @@ html { scrollbar-gutter: stable; }
         found.push({
           rule: 'distribute-partial', target: n,
           text: first + ' ' + head.slice(1).map(function (t) { return '+ ' + fs + '*' + signedStr(t); }).join(' ') + ' ' + termStr(last),
-          group: grp(sum, fv, head, [last])
+          group: grp(sum, fv, head, [last]), exprOnly: true
         });
       }
       if (fv != null && fv < 0) {
@@ -3276,7 +3284,7 @@ html { scrollbar-gutter: stable; }
     });
     return found.map(function (vnt) {
       var replaced = root.transform(function (n) { return n === vnt.target ? math.parse('(' + vnt.text + ')') : n; });
-      return { rule: vnt.rule, text: replaced.toString(), group: vnt.group };
+      return { rule: vnt.rule, text: replaced.toString(), group: vnt.group, exprOnly: !!vnt.exprOnly };
     });
   }
 
@@ -3506,6 +3514,9 @@ html { scrollbar-gutter: stable; }
       candidates = candidates.concat(equationVariants(ch));
       [0, 1].forEach(function (s) {
         distributionVariants(ch.sides[s].node).forEach(function (vnt) {
+          // the V3 variants (a dropped minus, k reaching one term or every term but the last) name slips on
+          // Simplify problems only: an equation keeps the tags and hints it had before them (owner decision 7)
+          if (vnt.exprOnly) return;
           candidates.push({ rule: vnt.rule, text: buildSides(s, vnt.text, ch.sides[1 - s].node.toString(), ch.ops[0]) });
         });
       });
@@ -4915,11 +4926,15 @@ html { scrollbar-gutter: stable; }
     'pm-src': 'Picture from the math checker',
     'pm-hint': 'I’d like a hint',
     'pm-ladder': 'Picture, then hint {n} of 3',
+    'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
     'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
     'pm-copies': 'Every copy has the same tiles. Count the tiles in all the copies.',
     'pm-kinds': 'These are two kinds of terms. Each kind keeps its own total.',
-    'pm-shapes': 'A {letter}² square and a {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-shapes': 'An {letter}² square and an {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-shapes-a': 'A {letter}² square and a {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-shapes-x': 'The outlined terms are all {letter} bars, the same shape. Does adding bars of the same shape make a new shape?',
+    'pm-shapes-x2': 'The outlined terms are all {letter}² squares, the same shape. Does adding squares of the same shape make a new shape?',
     'pm-jumps': 'Follow each jump from 0. A jump to the left takes away.',
     'pm-flip': 'Show me the flip',
     'pm-flip-back': 'Show my group again',
@@ -5204,11 +5219,15 @@ html { scrollbar-gutter: stable; }
     'pm-src': 'Dibujo del revisor de matemáticas',
     'pm-hint': 'Quiero una pista',
     'pm-ladder': 'Dibujo, luego pista {n} de 3',
+    'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
     'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
     'pm-copies': 'Cada copia tiene las mismas fichas. Cuenta las fichas de todas las copias.',
     'pm-kinds': 'Son dos tipos de términos. Cada tipo tiene su propio total.',
     'pm-shapes': 'Un cuadrado de {letter}² y una barra de {letter} tienen formas distintas. ¿Cuáles tienen la misma forma?',
+    'pm-shapes-a': 'Un cuadrado de {letter}² y una barra de {letter} tienen formas distintas. ¿Cuáles tienen la misma forma?',
+    'pm-shapes-x': 'Los términos marcados son todos barras de {letter}, la misma forma. ¿Sumar barras de la misma forma crea una forma nueva?',
+    'pm-shapes-x2': 'Los términos marcados son todos cuadrados de {letter}², la misma forma. ¿Sumar cuadrados de la misma forma crea una forma nueva?',
     'pm-jumps': 'Sigue cada salto desde 0. Un salto a la izquierda resta.',
     'pm-flip': 'Muéstrame el cambio',
     'pm-flip-back': 'Mostrar mi grupo otra vez',
@@ -5478,12 +5497,15 @@ html { scrollbar-gutter: stable; }
       keepWhileEditing: true,      // the card stays (read-only, no new announcement) while the flagged line is edited
       confirmAfterFix: true,       // once the fixed line is checked ok, the student's own group opens as a "Yes"
       maxPerProblem: 3,            // most cards in one problem; after that the text ladder runs as before
-      // "Show me the flip" (group pictures with a minus): the same move on a different group with other numbers,
-      // never the student's own group before their fixed line is on the sheet. shift: how far the group's numbers
-      // move for the demo, tried as +1, −1, +2, −2; tries: most candidates the engine checks before the button is
-      // left out (each must draw in both states, have other numbers and totals, pass the leak check and be a
-      // line StepCheck.check calls ok)
-      demo: { enabled: true, shift: [1, 2], tries: 6 },
+      // "Show me the flip" (a minus that reached only part of a group, or was dropped: group-sign on tiles): the same
+      // move on a different group with other numbers, never the student's own group before their fixed line is on
+      // the sheet. shift: how far the group's numbers move for the demo, tried as +1, −1, +2, −2, +3, −3; outside:
+      // how far above the first inside number the term outside the parentheses is tried, in this order; perList:
+      // how many outside terms are tried per list of inside numbers; tries: most candidates the engine checks before
+      // the button is left out (each must draw in both states, have numbers that are neither the student's written
+      // numbers nor their kind totals, opened totals that differ, pass the leak check and be a line StepCheck.check
+      // calls ok)
+      demo: { enabled: true, shift: [1, 2, 3], outside: [2, 3, 1, 4, 5], perList: 2, tries: 6 },
       hintToAI: true,              // the AI coach is told what the picture already said (hints_already_given)
       numberLine: { pin: false },  // a marker at the student's own landing on the number line: not drawn in V3
       // Which picture for which slip: the first rule for the kind whose model can be drawn (and has a caption that

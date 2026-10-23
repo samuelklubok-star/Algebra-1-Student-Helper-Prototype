@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.10.0, run 2026-10-23.
+Engine version 0.11.0, run 2026-10-23.
 
 ```
-Step cases: 477
-  First wrong step found in the right place: 477/477 (100%)
-  Finished / unfinished state correct: 477/477 (100%)
-  Mistake type detected (where specified): 174/174 (100%)
-  Cases fully passing: 477/477 (100%)
+Step cases: 479
+  First wrong step found in the right place: 479/479 (100%)
+  Finished / unfinished state correct: 479/479 (100%)
+  Mistake type detected (where specified): 176/176 (100%)
+  Cases fully passing: 479/479 (100%)
 Answer-leak guard: 112/112; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 54/54 problems valid; samples with a detected mistake type: 53/54; planted mistake listed by its skills: 54/54
@@ -461,7 +461,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L131 | linear | no solution: 0x = 5 (the 6 dropped) changes the gap | line 2 | line 2 (wrong) |  | pass |
 | L132 | linear | guard: 10x and 2.0x are numbers times x, not hex | none | none (complete) |  | pass |
 | L133 | linear | guard: 0.5x and x = 0 read as before | none | none (complete) |  | pass |
-| L134 | linear | a dropped minus in an equation is named too (expressions only get the group fact) | line 1 | line 1 (wrong) | minus-dropped, move-term-sign | pass |
+| L134 | linear | equations stay as before V3: a dropped minus in an equation keeps its old name (move-term-sign), no minus-dropped tag and no group fact | line 1 | line 1 (wrong) | move-term-sign | pass |
+| L135 | linear | equations stay as before V3: k reaching one term of a subtracted group (a − kb + c) is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
+| L136 | linear | equations stay as before V3: every term but the last multiplied is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
 | P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | EX01 | exponential | 1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
 | EX02 | exponential | 5000(1.02)^t = 7000: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |

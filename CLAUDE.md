@@ -36,7 +36,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   written (exact numbers, never combined) for the pictures; `check()` never uses it.
   `StepCheck.rewrite(T, op)` writes the next line after one picture action (a zero pair,
   putting a kind together, grouping), keeps the student's written form, checks itself and
-  refuses with a reason as data; `check()` never uses it either.
+  refuses with a reason as data; `check()` never uses it either. The like-terms slip detectors added in V3 (a
+  dropped minus, a number reaching one term, sign slips and sizes added while combining, a power raised) name slips
+  on Simplify problems only (`exprOnly` variants): equations keep the tags and hints they had in 0.10.0.
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`).
@@ -52,8 +54,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   records stay in `state.explore` (memory only, English rows in the teacher view). Its "pictures for
   mistakes" section (V3) shows `StepCheckExplore.forMistake`'s card in the coach box on Check (`state.hint.picture`;
   hint 1 waits behind "I'd like a hint" with `mistakes.offer: 'first'`), the flip demo, the read-only card while
-  the line is edited, the "Yes" after a fix (`state.confirm`), and `state.session.pictures` (memory only) for the
-  teacher view's "Pictures for mistakes" rows; the AI coach gets the caption in `hints_already_given`.
+  the line is edited, the "Yes" after a fix (`state.confirm`, only when the fixed line has no parentheses left:
+  `StepCheckExplore.confirmFits`), the in-place redraw of the coach box's tail on a hint request (`pmUpdateCoach`:
+  the verdict and the card stay the same nodes; focus moves to the thinking row, then to the new hint), and
+  `state.session.pictures` (memory only) for the teacher view's "Pictures for mistakes" rows; the AI coach gets
+  the caption in `hints_already_given`.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
   chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
@@ -75,7 +80,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   sheet. Thresholds: the `explore` section of `src/pictures-config.js`. Tested by `test/explore.js`;
   the panel by `test/e2e.js`. Also `forMistake(checkResult, {config})` (V3): the picture card for a
   like-terms slip as plain data (which picture, the line before as written, the terms to outline, the
-  caption key, the flip demo on other numbers that the engine vouches for); its switches are the
+  caption key, the flip demo on other numbers, neither the student's written numbers nor their kind totals,
+  that the engine vouches for; group-sign only) and `confirmFits(card, line)`; its switches are the
   `mistakes` section of `src/pictures-config.js`. A card never shows the corrected line, a kind's
   total or the answer: `test/explore.js` scans every word, label and DOM text of every card, EN and ES.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
