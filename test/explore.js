@@ -1380,8 +1380,8 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
   }
   const walkDom = (e, fn) => { fn(e); e.children.forEach((c) => walkDom(c, fn)); };
   const SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
-  // math text in one tight form: "7x + 6 − x − 2", "7x+6-x-2" and "7*x + 6 - x - 2" meet; x² is x^2
-  const tight = (s) => String(s).toLowerCase().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => '^' + m.split('').map((c) => SUPS[c]).join('')).replace(/−/g, '-').replace(/[\s*·]+/g, '');
+  // math text in one tight form: "7x + 6 − x − 2", "7x+6-x-2" and "7*x + 6 - x - 2" meet; x² is x^2; 1x is x
+  const tight = (s) => String(s).toLowerCase().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => '^' + m.split('').map((c) => SUPS[c]).join('')).replace(/−/g, '-').replace(/[\s*·]+/g, '').replace(/(^|[^0-9.])1(?=[a-z])/g, '$1');
   // does tight text a hold tight form b as a whole term (not inside 16x or 2x^2)?
   function tokenHas(a, b) {
     if (!b) return false;
@@ -1405,6 +1405,9 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
     t.split(/[,.;:!?¿¡()]+/).forEach((segment) => {   // a list's items never join across a comma or a period
       const tokens = segment.split(/\s+/).filter(Boolean).reduce((acc, tk) => {   // "negative 7 x" is −7x, never 7x
         if (acc.length && acc[acc.length - 1] === '-') acc[acc.length - 1] = '-' + tk; else acc.push(tk);
+        return acc;
+      }, []).reduce((acc, tk) => {   // a count of negative tiles: "4 negative x" is −4x (four tiles of −x), "1 negative x" is −x
+        if (acc.length && /^\d+$/.test(acc[acc.length - 1]) && /^-[a-z]/.test(tk)) acc[acc.length - 1] = '-' + (acc[acc.length - 1] === '1' ? '' : acc[acc.length - 1]) + tk.slice(1); else acc.push(tk);
         return acc;
       }, []);
       for (let i = 0; i < tokens.length; i++) for (let len = 1; len <= 7 && i + len <= tokens.length; len++) {
@@ -1544,6 +1547,25 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
     ok(P.mark(svg, card.marks, 'is-outlined') >= 1, `${where}: mark() outlines the marked terms`);
     if (card.demo) checkDemo(where, r, card, F);
     if (card.confirm) ok(card.model === 'tiles' && card.demo !== undefined && card.confirm.opts.state === 'opened' && card.confirm.opts.focus === card.groupId && card.confirm.caption.key === 'pm-fixed', `${where}: the confirmation opens the student's own group only after the fix`);
+    // the flip (demo and confirmation) belongs to a minus that reached part of a group or was dropped, never to the copies
+    if (card.kind !== 'group-sign') ok(card.demo === null && card.confirm === null, `${where}: a ${card.kind} card has no flip demo and no flipped confirmation`);
+    if (card.confirm) {
+      // the "Yes" may open the student's own group only for a line with no parentheses left: a restated problem or the
+      // group kept closed is ok to the engine, but opening it then would read out the corrected line
+      const restated = r.problem.body, opened = P.symbols(T, { state: 'opened' }), kept = '1 + ' + restated;
+      ok(!E.confirmFits(card, restated) && !E.confirmFits(card, kept) && !E.confirmFits(card, '(' + restated + ')'), `${where}: no confirmation for a line that keeps the group closed (${restated})`);
+      ok(opened.ok && E.confirmFits(card, opened.joined) && E.confirmFits(card, S.check('Simplify ' + card.line, [opened.joined]).lines[0]), `${where}: the confirmation fits the opened line ${opened.joined}`);
+      ok(!E.confirmFits(card, '') && !E.confirmFits(card, 'x = 2') && !E.confirmFits({ confirm: null }, opened.joined), `${where}: confirmFits refuses what is not an expression, and a card with no confirmation`);
+    }
+    // the shapes captions name what the picture holds: both shapes, or the outlined terms of one shape
+    if (card.caption.key === 'pm-shapes' || card.caption.key === 'pm-shapes-a') {
+      const en = say([card.caption], 'en'), an = /^[aefhilmnorsx]$/.test(F.letter);
+      ok(T.sides[0].likes.filter((L) => L.power >= 1).length >= 2 && card.caption.key === (an ? 'pm-shapes' : 'pm-shapes-a') && (an ? /^An [a-z]² square and an [a-z] bar/ : /^A [a-z]² square and a [a-z] bar/).test(en), `${where}: "an x² square and an x bar" (or "a y² square and a y bar") only with both shapes drawn (${en})`);
+    }
+    if (card.caption.key === 'pm-shapes-x' || card.caption.key === 'pm-shapes-x2') {
+      const pw = card.caption.key === 'pm-shapes-x' ? 1 : 2, marked = card.marks.map((id) => T.sides[0].terms.find((t) => t.id === id)).filter(Boolean);
+      ok(T.sides[0].likes.filter((L) => L.power >= 1).length === 1 && marked.length >= 2 && marked.every((t) => t.power === pw), `${where}: the one-shape caption only when every outlined term is that shape (${card.caption.key})`);
+    }
     return drawn;
   }
   // the demo: other numbers than the student's (every coefficient, kind by kind), opened totals that differ from the
@@ -1558,6 +1580,10 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
     ok(g && g.paren && g.factor.n === -1 && g.termIds.join() === d.marks.join(), `${where} demo: a group taken away, its terms marked`);
     const mine = {}; sd.terms.forEach((t) => { (mine[t.power] = mine[t.power] || []).push(Math.abs(t.coef.n), Math.abs(t.value.n)); });
     ok(dd.terms.every((t) => !(mine[t.power] || []).includes(Math.abs(t.coef.n))), `${where} demo: every number differs from the student's (${d.line} vs ${card.line})`);
+    // and from every kind's combined total of the student's line, written or flipped (a demo term that reads like the
+    // student's x total, even in another expression, is a total shown before its line)
+    const totals = {}; sd.likes.forEach((L) => { totals[L.power] = Math.abs(L.total.n); });
+    ok(dd.terms.every((t) => totals[t.power] === undefined || (Math.abs(t.coef.n) !== totals[t.power] && Math.abs(t.value.n) !== totals[t.power])), `${where} demo: no number of it is a kind's total of the student's line (${d.line} vs totals ${JSON.stringify(totals)})`);
     sd.likes.forEach((L) => {
       const Ld = dd.likes.find((x) => x.power === L.power);
       if (Ld && L.termIds.length >= 2) ok(Math.abs(Ld.total.n) !== Math.abs(L.total.n), `${where} demo: the ${L.like} total ${Ld.total.n} differs from the student's ${L.total.n}`);
@@ -1572,13 +1598,13 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
     ok(d.words.map((x) => x.key).join() === 'pm-demo-intro,pm-demo-flipped,pm-demo-then' && d.words[2].params.n === card.lineNo, `${where} demo: its three sentences`);
     ['en', 'es'].forEach((lang) => {
       d.words.forEach((item) => ok(fills(item, lang) !== null, `${where} demo (${lang}): ${item.key} fills its placeholders`));
-      // the student's corrected line, the line before simplified and the answer never appear in the demo (its numbers
-      // differ from the student's, so a term of it may by chance read like a total: that is another expression)
+      // the student's corrected line, the line before simplified, the answer and the kind totals never appear in the
+      // demo: in its words, its chip and tile labels, its drawn DOM, or its sentences
       [w, o].forEach((scn) => {
-        visibleStrings(scn, lang).forEach(({ from, s }) => stringHits('demo ' + from, s, F.lines, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`)));
-        domHits(scn, F.lines, lang, null, F.letter).forEach((h) => ok(false, `${where} demo (${lang}): ${h}`));
+        visibleStrings(scn, lang).forEach(({ from, s }) => stringHits('demo ' + from, s, F.all, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`)));
+        domHits(scn, F.all, lang, null, F.letter).forEach((h) => ok(false, `${where} demo (${lang}): ${h}`));
       });
-      stringHits('demo words', say(d.words, lang), F.lines, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`));
+      stringHits('demo words', say(d.words, lang), F.all, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`));
       ok(S.leakCheck([say(w.text, lang), say(o.text, lang), say(d.words, lang), d.opened].join(' '), r.problem) === null, `${where} demo (${lang}): the leak guard passes its words`);
     });
   }
@@ -1592,15 +1618,20 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
     ['owner A3', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 − x + 2', '6x + 8'], K('group-sign', 'tiles', { prevIndex: -1, groupId: 'g0.1' })],
     ['owner B', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 + x + 2'], K('group-sign', 'tiles', { groupId: 'g0.1', tag: 'minus-dropped', demo: '4x − (2x + 3)' })],
     ['owner C1', 'Simplify 5x − 3(x − 2)', ['5x − 3x − 6'], K('group-sign', 'tiles', { groupId: 'g0.0', caption: 'pm-group', demo: true })],
-    ['owner C2', 'Simplify 5x − 3(x − 2)', ['5x − 3x − 2'], K('group-copies', 'tiles', { groupId: 'g0.0', caption: 'pm-copies', tag: 'distribute-partial' })],
+    ['owner C2', 'Simplify 5x − 3(x − 2)', ['5x − 3x − 2'], K('group-copies', 'tiles', { groupId: 'g0.0', caption: 'pm-copies', tag: 'distribute-partial', demo: false, confirm: false })],
+    ['copies with a minus', 'Simplify −2(x − 3) + 4', ['−2x − 3 + 4'], K('group-copies', 'tiles', { groupId: 'g0.0', caption: 'pm-copies', demo: false, confirm: false })],
     ['owner C3', 'Simplify 3(x − 4) + 2x', ['3x − 4 + 2x'], K('group-copies', 'tiles', { groupId: 'g0.0', caption: 'pm-copies', demo: false, confirm: false })],
     ['owner D1', 'Simplify 3x − x + 5 + 2', ['9x'], K('unlike-number', 'termGroups', { caption: 'pm-kinds', tag: 'combined-unlike' })],
     ['owner D2', 'Simplify 3x + 5 − x + 2', ['10x'], K('unlike-number', 'termGroups', { tag: 'kinds', marks: ['t0.1', 't0.3', 't0.0', 't0.2'] })],
     ['owner D3', 'Simplify 2x + 3', ['5'], K('unlike-number', 'termGroups')],
     ['owner E1', 'Simplify x² + 3x', ['4x²'], K('unlike-power', 'shapes', { caption: 'pm-shapes' })],
-    ['owner E2', 'Simplify x + x', ['2x²'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent', marks: ['t0.0', 't0.1'] })],
-    ['owner E3', 'Simplify 3x + 2x', ['5x²'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent' })],
-    ['owner E4', 'Simplify x² + x²', ['x⁴'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent' })],
+    ['owner E1 with y', 'Simplify y² + 3y', ['4y²'], K('unlike-power', 'shapes', { caption: 'pm-shapes-a' })],
+    ['owner E1 with n', 'Simplify n² + 3n', ['4n²'], K('unlike-power', 'shapes', { caption: 'pm-shapes' })],
+    ['owner E2', 'Simplify x + x', ['2x²'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent', marks: ['t0.0', 't0.1'], caption: 'pm-shapes-x' })],
+    ['owner E3', 'Simplify 3x + 2x', ['5x²'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent', caption: 'pm-shapes-x' })],
+    ['owner E4', 'Simplify x² + x²', ['x⁴'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent', caption: 'pm-shapes-x2' })],
+    ['one shape with a number', 'Simplify 2x + 3x + 1', ['5x² + 1'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent', marks: ['t0.0', 't0.1'], caption: 'pm-shapes-x' })],
+    ['two shapes, the power raised', 'Simplify 4x − 2 + x² − x + 3x²', ['4x³ + 3x − 2'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent', caption: 'pm-shapes' })],
     ['owner F1', 'Simplify 3x − 5x', ['2x'], K('sign', 'numberLine', { like: 'x', caption: 'pm-jumps', tag: 'combine-sign' })],
     ['owner F2', 'Simplify 3x + 5 − 2x', ['5x + 5'], K('added', 'numberLine', { like: 'x', tag: 'combine-added' })],
     ['owner F3', 'Simplify −4x + 7 − 2x', ['−2x + 7'], K('sign', 'numberLine', { like: 'x' })],
@@ -1624,6 +1655,12 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
     ['arithmetic 2', 'Simplify 3x + 5 − x + 2', ['2x + 10'], null],
     ['term left out', 'Simplify 3x + 5 − x + 2', ['2x + 5'], null],
     ['kind left out', 'Simplify 3x + 5 − x + 2', ['2x'], null],
+    ['terms left out', 'Simplify 3x + 5 − x + 2', ['3x'], null],
+    ['terms left out 2', 'Simplify 3x + 5 − x + 2', ['−x'], null],
+    ['x · x with x', 'Simplify x·x + x', ['2x + x'], null],
+    ['x · x with x, combined', 'Simplify x·x + x', ['3x'], null],
+    ['x · x with 2x', 'Simplify x·x + 2x', ['4x'], null],
+    ['3x · 2x with x', 'Simplify 3x·2x + x', ['5x² + x'], null],
     ['reversed', 'Simplify (5x + 8) − (2x + 3)', ['(2x + 3) − (5x + 8)'], null],
     ['x · x', 'Simplify x · x', ['2x'], null],
     ['correct', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 − x − 2', '6x + 4'], null],
@@ -1794,7 +1831,11 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
     const M = E.mistakesConfig();
     ok(M.offer === 'first' && M.keepWhileEditing === true && M.confirmAfterFix === true && M.maxPerProblem === 3 && M.demo.enabled === true && M.hintToAI === true && M.numberLine.pin === false &&
       Array.isArray(M.choose) && M.choose.length === 6 && M.teacher.flagHintAfterPictures === 2, 'config: the mistakes section has every switch of the plan');
-    ok(E.mistakesConfig({ mistakes: { offer: 'off' } }).offer === 'off' && E.mistakesConfig({ mistakes: { demo: { tries: 2 } } }).demo.shift.length === 2, 'config: overrides merge at every level');
+    ok(E.mistakesConfig({ mistakes: { offer: 'off' } }).offer === 'off' && E.mistakesConfig({ mistakes: { demo: { tries: 2 } } }).demo.shift.length === 3, 'config: overrides merge at every level');
+    ok(M.demo.shift.join() === '1,2,3' && M.demo.outside.join() === '2,3,1,4,5' && M.demo.perList === 2, 'config: the demo search (shift, outside, perList) is config, not code');
+    const o1 = E.forMistake(r, { config: { mistakes: { demo: { outside: [1] } } } });
+    ok(o1 && o1.demo && /^3x − \(2x \+ 3\)$/.test(o1.demo.expr), `config: demo.outside sets the term outside the parentheses (${o1 && o1.demo && o1.demo.expr})`);
+    ok(E.forMistake(r, { config: { mistakes: { demo: { perList: 0 } } } }).demo === null, 'config: demo.perList 0 tries no outside term, so no button');
     ok(E.forMistake(null) === null && E.forMistake({ ok: false }) === null && E.forMistake(S.check('Solve 2x = 4', ['x = 3'])) === null, 'forMistake: nothing to draw gives null');
   }
 
@@ -1802,10 +1843,10 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
   {
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'explore.js'), 'utf8');
     const used = new Set((src.match(/'pm-[a-z0-9-]*[a-z0-9]'/g) || []).map((x) => x.slice(1, -1)));
-    const PAGE = ['pm-tag', 'pm-of', 'pm-src', 'pm-hint', 'pm-ladder', 'pm-outlined', 'pm-flip', 'pm-flip-back'];
+    const PAGE = ['pm-tag', 'pm-of', 'pm-src', 'pm-hint', 'pm-ladder', 'pm-ladder-0', 'pm-outlined', 'pm-flip', 'pm-flip-back'];
     Object.keys(STR.en).filter((k) => /^pm-/.test(k)).forEach((k) => ok(used.has(k) || PAGE.includes(k), `strings: ${k} is said by forMistake or shown by the page`));
     [...used].forEach((k) => ok(typeof STR.en[k] === 'string' && typeof STR.es[k] === 'string', `strings: ${k} (used by forMistake) is in English and Spanish`));
-    ['pm-group', 'pm-copies', 'pm-kinds', 'pm-shapes', 'pm-jumps', 'pm-demo-intro', 'pm-demo-flipped', 'pm-became', 'pm-demo-then', 'pm-fixed'].forEach((k) => ok(used.has(k), `strings: ${k} is used`));
+    ['pm-group', 'pm-copies', 'pm-kinds', 'pm-shapes', 'pm-shapes-a', 'pm-shapes-x', 'pm-shapes-x2', 'pm-jumps', 'pm-demo-intro', 'pm-demo-flipped', 'pm-became', 'pm-demo-then', 'pm-fixed'].forEach((k) => ok(used.has(k), `strings: ${k} is used`));
   }
 }
 

@@ -155,12 +155,15 @@
       keepWhileEditing: true,      // the card stays (read-only, no new announcement) while the flagged line is edited
       confirmAfterFix: true,       // once the fixed line is checked ok, the student's own group opens as a "Yes"
       maxPerProblem: 3,            // most cards in one problem; after that the text ladder runs as before
-      // "Show me the flip" (group pictures with a minus): the same move on a different group with other numbers,
-      // never the student's own group before their fixed line is on the sheet. shift: how far the group's numbers
-      // move for the demo, tried as +1, −1, +2, −2; tries: most candidates the engine checks before the button is
-      // left out (each must draw in both states, have other numbers and totals, pass the leak check and be a
-      // line StepCheck.check calls ok)
-      demo: { enabled: true, shift: [1, 2], tries: 6 },
+      // "Show me the flip" (a minus that reached only part of a group, or was dropped: group-sign on tiles): the same
+      // move on a different group with other numbers, never the student's own group before their fixed line is on
+      // the sheet. shift: how far the group's numbers move for the demo, tried as +1, −1, +2, −2, +3, −3; outside:
+      // how far above the first inside number the term outside the parentheses is tried, in this order; perList:
+      // how many outside terms are tried per list of inside numbers; tries: most candidates the engine checks before
+      // the button is left out (each must draw in both states, have numbers that are neither the student's written
+      // numbers nor their kind totals, opened totals that differ, pass the leak check and be a line StepCheck.check
+      // calls ok)
+      demo: { enabled: true, shift: [1, 2, 3], outside: [2, 3, 1, 4, 5], perList: 2, tries: 6 },
       hintToAI: true,              // the AI coach is told what the picture already said (hints_already_given)
       numberLine: { pin: false },  // a marker at the student's own landing on the number line: not drawn in V3
       // Which picture for which slip: the first rule for the kind whose model can be drawn (and has a caption that
