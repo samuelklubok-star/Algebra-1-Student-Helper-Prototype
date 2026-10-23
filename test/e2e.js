@@ -1116,9 +1116,14 @@ let browser;
     ok('explore: no "Show another way" under the reasons (it would look like one more answer)', !v.buttons.includes('Show another way'), JSON.stringify(v.buttons));
     ok('explore: at the finish, one own-words box and one "Try another problem" on the page: the feedback box leaves out its own while the panel has them',
       !(await page.$('#explain-text')) && (await text(page, '#feedback-body')).includes('Every step checks out'), await text(page, '#feedback-body'));
-    await exBtn(page, 'why:next');
+    // by keyboard: focus stays on that reason, inside the group the new prompt names
+    await page.focus('#explore [data-fk="why:next"]');
+    await page.keyboard.press('Enter');
     v = await exView(page);
     ok('explore: a first reason that isn\'t it gets a kind hint and one more try', v.notes.join() === 'Where a term sits doesn’t matter. Look at the letter and power of each one.' && v.prompt === 'Try once more. Which reason is about the kind of term?', JSON.stringify(v));
+    ok('explore: the retry question is read once: by the group of reasons focus stays in (named by the prompt), not on the status line too',
+      v.focus === 'why:next' && v.status === 'Where a term sits doesn’t matter. Look at the letter and power of each one.' &&
+      (await page.evaluate(() => document.activeElement.closest('[role="group"]').getAttribute('aria-labelledby'))) === 'explore-prompt', JSON.stringify(v));
     await exBtn(page, 'why:sign');
     v = await exView(page);
     ok('explore: after 2 tries the reason is shown; then the own-words box with the offline note (no AI coach here) and no AI button',
@@ -1196,6 +1201,8 @@ let browser;
       v.pic === 'numberLine' && v.focus === 'pic' && v.notes.join() === 'Here are the same terms on a number line.' && v.lines.length === 1 && v.prompt === 'Where do you end up?' &&
       (await page.$eval('#explore [role="slider"]', (s) => s.getAttribute('aria-label') + '|' + s.getAttribute('aria-valuenow'))) === 'Your guess on the number line|0' &&
       (await page.$eval('#explore-pic-words', (p) => p.textContent)).endsWith('Where do you end up?'), JSON.stringify(v));
+    ok('explore: "Where do you end up?" is read once: in the words of the picture focus moves to, not on the status line too',
+      v.status === 'Here are the same terms on a number line.' && (await page.evaluate(() => document.activeElement.id === 'explore-pic' && document.activeElement.contains(document.getElementById('explore-pic-words')))), JSON.stringify([v.status, v.focus]));
     await exBtn(page, 'another');
     v = await exView(page);
     ok('explore: again: back to the tiles (term groups and shapes wait until after the guess), with the tile question and the number box',

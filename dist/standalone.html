@@ -9830,21 +9830,31 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     }
     if (X.sessionNote && !st.paused) content.appendChild(h('p', { class: 'explore-session', text: sayOne(X.sessionNote) }));
 
+    // where focus lands after this step: where the step moves it, else back on the control it was on (data-fk)
+    var land = batch && batch.focus ? exploreFocusEl(batch.focus) : fk ? content.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]') || $('explore-prompt') : null;
     if (batch && batch.says.length) {
       // what this step said, once, on the panel's status line. The prompt is left out when focus moves to it, or into
-      // a group of answers named by it (the quick check, the why question): it is read there.
-      var said = [], named = { prompt: true, prereq: !!c.prereq && !c.prereq.input, why: !!c.why };
+      // a group of answers named by it (the quick check, the why question): it is read there. So is any sentence of
+      // it that the control focus lands on reads anyway (a retry inside the same group, a picture's own words).
+      var said = [], named = { prompt: true, prereq: !!c.prereq && !c.prereq.input, why: !!c.why }, heard = focusWords(land);
       batch.says.forEach(function (x) {
         var w = sayOne(x);
-        if (w && !(named[batch.focus] && x.slot === 'prompt') && said.indexOf(w) < 0) said.push(w);
+        if (w && !(x.slot === 'prompt' && (named[batch.focus] || heard.indexOf(w) >= 0)) && said.indexOf(w) < 0) said.push(w);
       });
       setStatus(said.join(' '));
     }
-    if (batch && batch.focus) exploreFocus(batch.focus);
-    else if (fk) {
-      var again = content.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
-      (again || $('explore-prompt')).focus();
-    }
+    if (land) land.focus();
+  }
+  // the words a screen reader reads when focus lands on el: its name (its label, or its own text) and its
+  // description, and the name of the group or toolbar it sits in
+  function focusWords(el) {
+    if (!el) return '';
+    var out = [], ids = function (a) { (a || '').split(/\s+/).forEach(function (id) { var n = id && document.getElementById(id); if (n) out.push(n.textContent); }); };
+    out.push(el.getAttribute('aria-label') || el.textContent || '');
+    ids(el.getAttribute('aria-labelledby')); ids(el.getAttribute('aria-describedby'));
+    var g = el.parentNode && el.parentNode.closest ? el.parentNode.closest('[role="group"], [role="toolbar"]') : null;
+    if (g) { out.push(g.getAttribute('aria-label') || ''); ids(g.getAttribute('aria-labelledby')); }
+    return out.join(' ');
   }
 
   // the term chips, the picture with its buttons, and the controls the flow offers now
@@ -10130,10 +10140,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     });
   }
 
-  function exploreFocus(target) {
-    if (target === 'entry') { var b = $('btn-explore'); (b && !b.hidden ? b : $('btn-check')).focus(); return; }
+  function exploreFocus(target) { var el = exploreFocusEl(target); if (el) el.focus(); }
+  // the control a focus target names (null while the panel is closed, except the entry button)
+  function exploreFocusEl(target) {
+    if (target === 'entry') { var b = $('btn-explore'); return b && !b.hidden ? b : $('btn-check'); }
     var box = $('explore-content');
-    if (!box || $('explore').hidden) return;
+    if (!box || $('explore').hidden) return null;
     var el = null;
     if (target === 'model') el = box.querySelector('.explore-hit[tabindex="0"]') || box.querySelector('.explore-pic:not([hidden])');
     else {
@@ -10141,7 +10153,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         why: '[data-fk^="why:"]', end: '[data-fk="own"], [data-fk="next"]', resume: '[data-fk="resume"]' }[target];
       el = sel ? box.querySelector(sel) : null;
     }
-    (el || $('explore-prompt')).focus();
+    return el || $('explore-prompt');
   }
 
   // the teacher view (English, like the rest of it): how the picture helper went, from StepCheckExplore
