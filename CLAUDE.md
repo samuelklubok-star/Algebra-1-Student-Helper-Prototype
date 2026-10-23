@@ -58,7 +58,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   `textContent`; explore mode's `draw(..., {interactive: true})` adds an HTML frame the same way). `src/pictures-config.js`
   is the one config file for their limits; its `explore` section is the one place for explore mode's
   thresholds and switching rules (wait times, misses, quick-check limits, which picture comes next; later
-  V4's fading too). Never hard-code one in `src/explore.js` or `src/app.js`. `src/pictures.css` holds their
+  V4's fading too) and its `mistakes` section for the picture cards for mistakes (V3: when a card shows,
+  which picture for which slip and its fallback, the demo, the limit per problem). Never hard-code one in
+  `src/explore.js` or `src/app.js`. `src/pictures.css` holds their
   colors. On the student page through the explore panel (V2). `src/pictures-dev.html` + `src/pictures-dev.js` also build the hidden
   dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;
   English chrome, picture labels from `src/strings.js`, `?lang=es` for Spanish).
@@ -67,7 +69,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`window.StepCheckExplore`), plain ES5, no DOM, clock, storage or network. Every line it
   writes is checked with `StepCheck.check` first; no total is said before its line is on the
   sheet. Thresholds: the `explore` section of `src/pictures-config.js`. Tested by `test/explore.js`;
-  the panel by `test/e2e.js`.
+  the panel by `test/e2e.js`. Also `forMistake(checkResult, {config})` (V3): the picture card for a
+  like-terms slip as plain data (which picture, the line before as written, the terms to outline, the
+  caption key, the flip demo on other numbers that the engine vouches for); its switches are the
+  `mistakes` section of `src/pictures-config.js`. A card never shows the corrected line, a kind's
+  total or the answer: `test/explore.js` scans every word, label and DOM text of every card, EN and ES.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.

@@ -20,6 +20,12 @@
  *    breaks, typed lines and Undo on generated problems, under the same harness checks;
  *  - nudges at 30 s and 60 s and none while paused or hidden; the quiet offer on an empty sheet;
  *  - quick-check limits over a visit; config overrides change the behavior; the teacher summary;
+ *  - pictures for mistakes (V3, forMistake): the chooser table (the owner's examples, the practice samples, the scouts'
+ *    corpus), picture leak tests for every card in English and Spanish (the student's scene as written with no group
+ *    open, a number line with its end hidden and a direction-neutral range; no word, chip, label, badge, caption, DOM
+ *    text or aria-label holds the corrected line, the line before simplified, the answer or a kind's total unless a
+ *    sheet line holds it; StepCheck.leakCheck passes), the demo on other numbers (numbers and totals differ, the
+ *    engine calls its opened line ok), a fuzz of generated slips, config overrides, every pm- caption in both languages;
  *  - src/explore.js stays plain ES5 with no DOM, clock, randomness, storage or network.
  */
 'use strict';
@@ -1354,6 +1360,455 @@ function cfgRun(config, problem, pol, label) {
   ok(JSON.stringify(T).indexOf('undefined') < 0 && [].concat(T.problem, T.visit, rows).every((r) => typeof r === 'string' && r.length), 'teacher: rows are plain English text');
 }
 
+// -------------------------------------------------------------------------------- 8b. pictures for mistakes (V3)
+// forMistake(result): the chooser table (the owner's examples, the practice samples, the scouts' corpus), the picture
+// leak tests for every card in English and Spanish (the scene data, every word and label, the drawn DOM), the demo
+// on other numbers, a fuzz of generated like-terms lines with scripted slips, config overrides and the captions.
+const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
+{
+  const SVG_NS = 'http://www.w3.org/2000/svg', HTML_NS = 'http://www.w3.org/1999/xhtml';
+  // a stand-in document, like test/pictures.js: SVG elements, plus the HTML frame of draw(..., { interactive: true })
+  function fakeDoc() {
+    function Elem(ns, tag) { this.ns = ns; this.tagName = tag; this.attrs = {}; this.children = []; this.text = null; }
+    Elem.prototype.setAttribute = function (k, v) { if (typeof v !== 'string') throw new Error('attribute ' + k + ' is not a string'); this.attrs[k] = v; };
+    Elem.prototype.getAttribute = function (k) { return k in this.attrs ? this.attrs[k] : null; };
+    Elem.prototype.appendChild = function (c) { this.children.push(c); return c; };
+    Object.defineProperty(Elem.prototype, 'textContent', { get() { return this.text; }, set(v) { this.text = String(v); } });
+    Object.defineProperty(Elem.prototype, 'innerHTML', { get() { return ''; }, set() { throw new Error('innerHTML used'); } });
+    return { createElementNS(ns, tag) { if (ns !== SVG_NS && !(ns === HTML_NS && (tag === 'div' || tag === 'p'))) throw new Error('not SVG'); return new Elem(ns, tag); },
+      createElement() { throw new Error('createElement used'); } };
+  }
+  const walkDom = (e, fn) => { fn(e); e.children.forEach((c) => walkDom(c, fn)); };
+  const SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+  // math text in one tight form: "7x + 6 − x − 2", "7x+6-x-2" and "7*x + 6 - x - 2" meet; x² is x^2
+  const tight = (s) => String(s).toLowerCase().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => '^' + m.split('').map((c) => SUPS[c]).join('')).replace(/−/g, '-').replace(/[\s*·]+/g, '');
+  // does tight text a hold tight form b as a whole term (not inside 16x or 2x^2)?
+  function tokenHas(a, b) {
+    if (!b) return false;
+    let i = a.indexOf(b);
+    while (i >= 0) {
+      const before = i > 0 ? a[i - 1] : '', after = i + b.length < a.length ? a[i + b.length] : '';
+      // a form with its own minus (−4x) may follow anything (9x² − 4x holds it); one without must follow neither a
+      // digit or letter nor a minus (−4x holds no 4x), so a negative written term never passes for a positive total
+      const boundary = b[0] === '-' ? true : !/[0-9a-z.^-]/.test(before);
+      if (boundary && !/[0-9a-z.^/]/.test(after)) return true;
+      i = a.indexOf(b, i + 1);
+    }
+    return false;
+  }
+  // a sentence's math, token by token: "negative 2 x" reads −2x, "x squared" x², so a total said in words is found;
+  // a bare number alone is a count of something (a per-term key says a written term's own count: skipped here, and
+  // checked parameter by parameter instead)
+  function sentenceForms(s) {
+    const t = String(s).toLowerCase().replace(/−/g, '-').replace(/\bnegative\b/g, '-').replace(/\bmenos\b/g, '-').replace(/ squared\b/g, '^2').replace(/ al cuadrado\b/g, '^2');
+    const out = [];
+    t.split(/[,.;:!?¿¡()]+/).forEach((segment) => {   // a list's items never join across a comma or a period
+      const tokens = segment.split(/\s+/).filter(Boolean).reduce((acc, tk) => {   // "negative 7 x" is −7x, never 7x
+        if (acc.length && acc[acc.length - 1] === '-') acc[acc.length - 1] = '-' + tk; else acc.push(tk);
+        return acc;
+      }, []);
+      for (let i = 0; i < tokens.length; i++) for (let len = 1; len <= 7 && i + len <= tokens.length; len++) {
+        const f = tight(tokens.slice(i, i + len).join(''));
+        if (/[a-z+\-^]/.test(f)) out.push(f);
+      }
+    });
+    return out;
+  }
+  const say = (text, lang) => P.words(text, lang === 'es' ? tEs : tEn);
+  // Everything a card must not show, as tight forms: the line before with its parentheses opened (the opened tiles
+  // read it out word for word), the line before simplified, the answer, and each kind's total as a term when the
+  // kind has 2 or more terms and no line on the sheet (the problem and the lines up to the flagged one) holds it.
+  function forbiddenOf(r, card) {
+    const fw = r.firstWrong, facts = (r.lines[fw].diag && r.lines[fw].diag.facts) || {}, T = S.terms(card.line), sd = T.sides[0];
+    const lines = [], totals = [], add = (list, f, why) => { if (f && f !== '0' && !list.some((x) => x.f === f)) list.push({ f, why }); };
+    if (sd.groups.length) { const op = P.symbols(T, { state: 'opened' }); if (op.ok) add(lines, tight(op.joined), 'the opened line ' + op.joined); }
+    if (facts.previousSimplified) add(lines, tight(facts.previousSimplified), 'the line before simplified (' + facts.previousSimplified + ')');
+    if (r.problem.answerText) add(lines, tight(r.problem.answerText), 'the answer ' + r.problem.answerText);
+    const sheet = [r.problem.body].concat(r.lines.slice(0, fw + 1).map((l) => l.raw)).map(tight);
+    sd.likes.forEach((L) => {
+      if (L.termIds.length < 2) return;
+      const term = P.termText(L.total, L.variable || T.variables[0], L.power, 'integer'), tt = tight(term);
+      if (sheet.some((v) => tokenHas(v, tt))) return;
+      add(totals, tt, 'the ' + L.like + ' total ' + term);
+    });
+    return { lines, totals, all: lines.concat(totals), letter: T.variables[0] };
+  }
+  // every string a drawn scene puts in front of a student, with where it came from (both languages)
+  function visibleStrings(sc, lang) {
+    const out = [{ from: 'words', s: say(sc.text, lang) }];
+    sc.shapes.forEach((s) => {
+      if (s.type === 'chip') out.push({ from: 'chip', s: s.show || s.text });
+      if (s.type === 'shape') out.push({ from: 'shape label', s: s.label.text });
+      if (s.type === 'tile' && s.label) out.push({ from: 'tile label', s: s.label.text });
+      if (s.type === 'empty') out.push({ from: 'empty slot', s: s.label.text });
+      if (s.type === 'bin') out.push({ from: 'bin label', s: say([s.label], lang) });
+      if (s.type === 'bracket' && s.badge.label) out.push({ from: 'badge', s: say([s.badge.label], lang) });
+      if (s.type === 'jump') out.push({ from: 'jump label', s: s.label });
+      if (s.type === 'tickLabels') s.labels.forEach((a) => { if (a.end) out.push({ from: 'end tick', s: a.text }); });
+      if (s.type === 'title') out.push({ from: 'title', s: say([s.label], lang) });
+      if (s.type === 'pair') out.push({ from: 'pair', s: s.label });
+    });
+    return out;
+  }
+  // a string against the forbidden forms: as math (whole terms) and as a sentence (token by token)
+  // (the bare letter in a sentence, "x terms", is the letter, not a total of x: the parameter check exempts it too)
+  function stringHits(from, s, forms, letter) {
+    const hits = [], ts = tight(s), sf = sentenceForms(s);
+    forms.forEach((x) => {
+      if (tokenHas(ts, x.f) || (sf.includes(x.f) && x.f !== letter)) hits.push(`${from} "${s}" holds ${x.why}`);
+    });
+    return hits;
+  }
+  const SKIP_PARAM = /(^|\.)(n|letter|p|copy|copies)$/;
+  // the words of a scene (and the caption) parameter by parameter, the way checkSay does: no parameter is a
+  // forbidden form, no key reads an opened line or a number line's end
+  function paramHits(items, forms, letter) {
+    const hits = [];
+    items.forEach((item) => {
+      if (/^pic-nl-end/.test(item.key)) hits.push(`${item.key} says where the jumps end`);
+      if (/^pic-(symbols|tiles)-(opened|signs)$/.test(item.key)) hits.push(`${item.key} reads the opened line`);
+      flatParams(item.params, [], '').forEach(([name, val]) => {
+        if (SKIP_PARAM.test(name)) return;
+        const tv = tight(String(val).replace(/\bnegative\b/g, '-').replace(/\bmenos\b/g, '-').replace(/ squared\b/g, '^2').replace(/ al cuadrado\b/g, '^2'));
+        if (tv === letter) return;
+        forms.forEach((x) => { if (tv === x.f) hits.push(`${item.key} ${name} = "${val}" is ${x.why}`); });
+      });
+    });
+    return hits;
+  }
+  // draw() into the stand-in document: every text node and aria-label (plain tick labels are the axis: exempt)
+  function domHits(sc, forms, lang, caption, letter) {
+    const hits = [];
+    [true, false].forEach((live) => {
+      let root;
+      try { root = P.draw(sc, fakeDoc(), (text) => say(text, lang), { interactive: live }); } catch (e) { hits.push('draw threw ' + e.message); return; }
+      if (!root) { hits.push('draw gave nothing'); return; }
+      walkDom(root, (e) => {
+        const cls = ' ' + (e.attrs.class || '') + ' ';
+        if (cls.indexOf(' pic-nl__tick-label ') >= 0 && cls.indexOf('--end') < 0) return;
+        if (e.text != null) stringHits((live ? 'frame' : 'svg') + ' text', e.text, forms, letter).forEach((h) => hits.push(h));
+        if (e.attrs['aria-label']) stringHits('aria-label', e.attrs['aria-label'], forms, letter).forEach((h) => hits.push(h));
+      });
+      if (live) {
+        const p = root.children[0];
+        if (!p || p.tagName !== 'p' || p.text !== say(sc.text, lang)) hits.push('the frame has no hidden words');
+      }
+    });
+    if (caption) stringHits('caption', say([caption], lang), forms, letter).forEach((h) => hits.push(h));
+    return hits;
+  }
+  function nlHits(sc) {
+    const hits = [], end = sc.shapes.find((s) => s.type === 'end'), jumps = sc.shapes.filter((s) => s.type === 'jump'), axis = sc.shapes.find((s) => s.type === 'axis');
+    if (sc.total !== null) hits.push('number line: total shown');
+    if (!end || end.v !== null || end.x !== null) hits.push('number line: the end is drawn');
+    if (!jumps.length || !jumps[jumps.length - 1].detached || jumps[jumps.length - 1].to !== null) hits.push('number line: the last jump lands');
+    if (sc.shapes.some((s) => s.type === 'tickLabels' && s.labels.some((a) => a.end))) hits.push('number line: an end tick label');
+    if (sc.text.some((x) => /^pic-nl-end/.test(x.key)) || !sc.text.some((x) => x.key === 'pic-nl-ask')) hits.push('number line: the words say the end');
+    // direction-neutral: the range reaches |last jump| past 0 and every shown landing on both sides
+    const last = jumps[jumps.length - 1], seen = [0].concat(jumps.slice(0, -1).map((j) => j.to));
+    if (last && axis && !(axis.min <= Math.min(...seen) - Math.abs(last.by) && axis.max >= Math.max(...seen) + Math.abs(last.by))) hits.push(`number line: the range ${axis.min}..${axis.max} tells which way the last jump goes`);
+    return hits;
+  }
+  const fills = (item, lang) => { const w = words(item, lang === 'es' ? tEs : tEn); return !/\{[\w:.-]+\}|undefined|NaN|null|\[object/.test(w) ? w : null; };
+  // the picture leak tests of one card: the student's scene as written with no group open; every string, word and
+  // DOM text clean in both languages; the engine's own leak guard; the demo on other numbers
+  function checkCard(where, r, card) {
+    pm.cards++;
+    const T = S.terms(card.line), F = forbiddenOf(r, card);
+    ok(T.ok && T.normalized === card.line && ['tiles', 'termGroups', 'numberLine', 'shapes', 'symbols'].includes(card.model), `${where}: a readable line and a known picture (${card.model})`);
+    ok(card.marks.length > 0 && card.marks.every((id) => T.sides[0].terms.some((t) => t.id === id) || (id === card.groupId && T.sides[0].groups.some((g) => g.id === id))), `${where}: marks are term ids of the line before (and the group's own id)`);
+    ok(card.caption && typeof STR.en[card.caption.key] === 'string' && typeof STR.es[card.caption.key] === 'string' && fills(card.caption, 'en') && fills(card.caption, 'es'), `${where}: caption ${card.caption && card.caption.key} is in English and Spanish with every placeholder filled`);
+    ok(card.lineNo === r.firstWrong + 1 && (card.prevIndex === -1 ? card.of.key === 'the-problem' : card.of.key === 'line' && card.of.params.n === card.prevIndex + 1), `${where}: line numbers`);
+    const sc = P[card.model](T, card.opts);
+    ok(sc.ok, `${where}: ${card.model} draws (${sc.reason})`);
+    if (!sc.ok) return;
+    ok(sc.state === 'written' && sc.open.length === 0, `${where}: the student's picture is as written with no group open`);
+    if (card.model === 'tiles' || card.model === 'symbols') ok(card.opts.state === 'written' && (!card.groupId || card.opts.focus === card.groupId), `${where}: written state, group in focus`);
+    if (card.model === 'tiles' && card.groupId) ok(sc.shapes.some((s) => s.type === 'bracket' && s.groupId === card.groupId && s.focus === true), `${where}: the frame of ${card.groupId} is in focus`);
+    if (card.model === 'numberLine') {
+      ok(card.opts.hideEnd === true && card.opts.like === card.like, `${where}: the number line hides its end`);
+      nlHits(sc).forEach((h) => ok(false, `${where}: ${h}`));
+    }
+    let drawn = 0;
+    ['en', 'es'].forEach((lang) => {
+      visibleStrings(sc, lang).forEach(({ from, s }) => stringHits(from, s, F.all, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`)));
+      paramHits(sc.text.concat([card.caption]), F.all, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`));
+      domHits(sc, F.all, lang, card.caption, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`));
+      const all = [say(sc.text, lang), say([card.caption], lang)].concat(card.demo ? [say(card.demo.words, lang)] : []).join(' ');
+      ok(S.leakCheck(all, r.problem) === null, `${where} (${lang}): StepCheck.leakCheck passes the words (${JSON.stringify(S.leakCheck(all, r.problem))})`);
+      drawn++;
+    });
+    checks += 1;
+    // the marks outline something in the drawn picture
+    const svg = P.draw(sc, fakeDoc(), (text) => say(text, 'en'));
+    ok(P.mark(svg, card.marks, 'is-outlined') >= 1, `${where}: mark() outlines the marked terms`);
+    if (card.demo) checkDemo(where, r, card, F);
+    if (card.confirm) ok(card.model === 'tiles' && card.demo !== undefined && card.confirm.opts.state === 'opened' && card.confirm.opts.focus === card.groupId && card.confirm.caption.key === 'pm-fixed', `${where}: the confirmation opens the student's own group only after the fix`);
+    return drawn;
+  }
+  // the demo: other numbers than the student's (every coefficient, kind by kind), opened totals that differ from the
+  // student's corrected totals, a line the engine calls ok, the leak guard, both tile states, and nothing from the
+  // student's corrected line or answer in any of its strings
+  function checkDemo(where, r, card, F) {
+    pm.demos++;
+    const d = card.demo, T = S.terms(card.line), Td = S.terms(d.line);
+    ok(Td.ok && Td.normalized === d.line && d.expr === P.pretty(d.line), `${where} demo: a readable group (${d.line})`);
+    if (!Td.ok) return;
+    const sd = T.sides[0], dd = Td.sides[0], g = dd.groups.find((x) => x.id === d.groupId);
+    ok(g && g.paren && g.factor.n === -1 && g.termIds.join() === d.marks.join(), `${where} demo: a group taken away, its terms marked`);
+    const mine = {}; sd.terms.forEach((t) => { (mine[t.power] = mine[t.power] || []).push(Math.abs(t.coef.n), Math.abs(t.value.n)); });
+    ok(dd.terms.every((t) => !(mine[t.power] || []).includes(Math.abs(t.coef.n))), `${where} demo: every number differs from the student's (${d.line} vs ${card.line})`);
+    sd.likes.forEach((L) => {
+      const Ld = dd.likes.find((x) => x.power === L.power);
+      if (Ld && L.termIds.length >= 2) ok(Math.abs(Ld.total.n) !== Math.abs(L.total.n), `${where} demo: the ${L.like} total ${Ld.total.n} differs from the student's ${L.total.n}`);
+    });
+    const chk = S.check('Simplify ' + d.line, [d.opened]);
+    ok(chk.ok && chk.lines[0].status === 'ok' && chk.state !== 'wrong', `${where} demo: the engine calls the opened line ${d.opened} ok`);
+    const opened = P.symbols(Td, { state: 'opened' });
+    ok(opened.ok && opened.joined === d.opened, `${where} demo: the opened line is the symbols picture's`);
+    const w = P.tiles(Td, { state: 'written', focus: d.groupId }), o = P.tiles(Td, { state: 'opened', focus: d.groupId });
+    ok(w.ok && o.ok && w.state === 'written' && o.state === 'opened', `${where} demo: both tile states draw`);
+    ok(d.flipped.length === g.termIds.length && d.flipped.every((f, i) => { const t = dd.terms.find((x) => x.id === g.termIds[i]); return f.a === P.termText(t.coef, t.variable, t.power, t.written) && f.b === P.termText(t.value, t.variable, t.power, t.written); }), `${where} demo: "a became b" lists each term as written and flipped`);
+    ok(d.words.map((x) => x.key).join() === 'pm-demo-intro,pm-demo-flipped,pm-demo-then' && d.words[2].params.n === card.lineNo, `${where} demo: its three sentences`);
+    ['en', 'es'].forEach((lang) => {
+      d.words.forEach((item) => ok(fills(item, lang) !== null, `${where} demo (${lang}): ${item.key} fills its placeholders`));
+      // the student's corrected line, the line before simplified and the answer never appear in the demo (its numbers
+      // differ from the student's, so a term of it may by chance read like a total: that is another expression)
+      [w, o].forEach((scn) => {
+        visibleStrings(scn, lang).forEach(({ from, s }) => stringHits('demo ' + from, s, F.lines, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`)));
+        domHits(scn, F.lines, lang, null, F.letter).forEach((h) => ok(false, `${where} demo (${lang}): ${h}`));
+      });
+      stringHits('demo words', say(d.words, lang), F.lines, F.letter).forEach((h) => ok(false, `${where} (${lang}): ${h}`));
+      ok(S.leakCheck([say(w.text, lang), say(o.text, lang), say(d.words, lang), d.opened].join(' '), r.problem) === null, `${where} demo (${lang}): the leak guard passes its words`);
+    });
+  }
+
+  // a) the chooser table: expected kind and picture (null: no card, the text hints as before)
+  const K = (kind, model, more) => Object.assign({ kind, model }, more || {});
+  const TABLE = [
+    // the owner's examples (plan sections B and C)
+    ['owner A', 'Simplify (7x + 6) − (x + 2)', ['6x + 8'], K('group-sign', 'tiles', { prevIndex: -1, groupId: 'g0.1', marks: ['t0.2', 't0.3', 'g0.1'], caption: 'pm-group', demo: '4x − (2x + 3)', tag: 'distribute-negative' })],
+    ['owner A2', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 − x + 2'], K('group-sign', 'tiles', { groupId: 'g0.1', demo: '4x − (2x + 3)' })],
+    ['owner A3', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 − x + 2', '6x + 8'], K('group-sign', 'tiles', { prevIndex: -1, groupId: 'g0.1' })],
+    ['owner B', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 + x + 2'], K('group-sign', 'tiles', { groupId: 'g0.1', tag: 'minus-dropped', demo: '4x − (2x + 3)' })],
+    ['owner C1', 'Simplify 5x − 3(x − 2)', ['5x − 3x − 6'], K('group-sign', 'tiles', { groupId: 'g0.0', caption: 'pm-group', demo: true })],
+    ['owner C2', 'Simplify 5x − 3(x − 2)', ['5x − 3x − 2'], K('group-copies', 'tiles', { groupId: 'g0.0', caption: 'pm-copies', tag: 'distribute-partial' })],
+    ['owner C3', 'Simplify 3(x − 4) + 2x', ['3x − 4 + 2x'], K('group-copies', 'tiles', { groupId: 'g0.0', caption: 'pm-copies', demo: false, confirm: false })],
+    ['owner D1', 'Simplify 3x − x + 5 + 2', ['9x'], K('unlike-number', 'termGroups', { caption: 'pm-kinds', tag: 'combined-unlike' })],
+    ['owner D2', 'Simplify 3x + 5 − x + 2', ['10x'], K('unlike-number', 'termGroups', { tag: 'kinds', marks: ['t0.1', 't0.3', 't0.0', 't0.2'] })],
+    ['owner D3', 'Simplify 2x + 3', ['5'], K('unlike-number', 'termGroups')],
+    ['owner E1', 'Simplify x² + 3x', ['4x²'], K('unlike-power', 'shapes', { caption: 'pm-shapes' })],
+    ['owner E2', 'Simplify x + x', ['2x²'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent', marks: ['t0.0', 't0.1'] })],
+    ['owner E3', 'Simplify 3x + 2x', ['5x²'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent' })],
+    ['owner E4', 'Simplify x² + x²', ['x⁴'], K('unlike-power', 'shapes', { tag: 'like-terms-exponent' })],
+    ['owner F1', 'Simplify 3x − 5x', ['2x'], K('sign', 'numberLine', { like: 'x', caption: 'pm-jumps', tag: 'combine-sign' })],
+    ['owner F2', 'Simplify 3x + 5 − 2x', ['5x + 5'], K('added', 'numberLine', { like: 'x', tag: 'combine-added' })],
+    ['owner F3', 'Simplify −4x + 7 − 2x', ['−2x + 7'], K('sign', 'numberLine', { like: 'x' })],
+    ['owner F4', 'Simplify 3x + 5 − x + 2', ['4x + 7'], K('added', 'numberLine', { like: 'x', marks: ['t0.0', 't0.2'] })],
+    ['owner F5', 'Simplify 2x − 5x + 4 − 6', ['−3x + 10'], K('added', 'numberLine', { like: '1', marks: ['t0.2', 't0.3'] })],
+    // the practice samples
+    ['expr-1', 'Simplify 3(x − 4) + 2x', ['3x − 4 + 2x', '5x − 4'], K('group-copies', 'tiles', { prevIndex: -1, groupId: 'g0.0' })],
+    ['expr-5', 'Simplify 4x² − 3x + 2 − (x² − 5x + 6)', ['4x² − 3x + 2 − x² − 5x + 6', '3x² − 8x + 8'], K('group-sign', 'tiles', { prevIndex: -1, groupId: 'g0.0', marks: ['t0.3', 't0.4', 't0.5', 'g0.0'], demo: true })],
+    ['expr-7', 'Simplify 5x − 3(x − 2)', ['5x − 3x − 6', '2x − 6'], K('group-sign', 'tiles', { prevIndex: -1, groupId: 'g0.0' })],
+    ['expr-13', 'Simplify 3x + 5 − x + 2', ['3x − x + 5 + 2', '9x'], K('unlike-number', 'termGroups', { prevIndex: 0, marks: ['t0.2', 't0.3', 't0.0', 't0.1'] })],
+    ['expr-14', 'Simplify 2x − 5x + 4 − 6', ['3x − 2'], K('sign', 'numberLine', { prevIndex: -1, like: 'x', marks: ['t0.0', 't0.1'] })],
+    ['expr-15', 'Simplify 4x − 2 + x² − x + 3x²', ['x² + 3x² + 4x − x − 2', '7x² − 2'], K('unlike-power', 'shapes', { prevIndex: 0, marks: ['t0.2', 't0.3', 't0.0', 't0.1'] })],
+    // no picture: equations, x³ alone, fractions and decimals, two letters, a slip in the arithmetic, a term left out,
+    // two kinds changed in different ways, a reversed subtraction, a correct sheet
+    ['equation', 'Solve 3x + 8 − 5x = 2', ['2x + 8 = 2'], null],
+    ['x³', 'Simplify x³ + 2x³', ['3x⁶'], null],
+    ['fraction', 'Simplify 1/2 x + 3/2 x', ['x'], null],
+    ['decimal', 'Simplify 0.5x + 1.5x + 1', ['x + 1'], null],
+    ['two letters', 'Simplify 3x + 2y + x', ['4x + 2y + x'], null],
+    ['arithmetic', 'Simplify 3x + 2x', ['6x'], null],
+    ['arithmetic 2', 'Simplify 3x + 5 − x + 2', ['2x + 10'], null],
+    ['term left out', 'Simplify 3x + 5 − x + 2', ['2x + 5'], null],
+    ['kind left out', 'Simplify 3x + 5 − x + 2', ['2x'], null],
+    ['reversed', 'Simplify (5x + 8) − (2x + 3)', ['(2x + 3) − (5x + 8)'], null],
+    ['x · x', 'Simplify x · x', ['2x'], null],
+    ['correct', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 − x − 2', '6x + 4'], null],
+    ['incomplete', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 − x − 2'], null],
+    ['unreadable', 'Simplify (7x + 6) − (x + 2)', ['7x + 6 − x − ('], null],
+    // the fallbacks: too many tiles for a group picture (term groups, the caption for terms), a sign slip too far
+    // for a number line is also too many tiles (no card)
+    ['big group', 'Simplify 20x − (x + 15)', ['19x + 15'], K('group-sign', 'termGroups', { caption: 'pm-group-terms', demo: false })],
+    ['big sizes', 'Simplify 13x + 2 − 3x + 5', ['16x + 7'], K('added', 'numberLine', { like: 'x' })],
+    ['x³ with x', 'Simplify x³ + x', ['x⁴'], K('unlike-power', 'termGroups', { caption: 'pm-kinds' })]
+  ];
+  // the scouts' corpus (98 lines students write on like-terms and polynomial-subtraction work): kind and picture
+  const G = ['group-sign', 'tiles'], GC = ['group-copies', 'tiles'], UN = ['unlike-number', 'termGroups'], UP = ['unlike-power', 'shapes'], SG = ['sign', 'numberLine'], AD = ['added', 'numberLine'];
+  const CORPUS = [
+    ['A1', 'Simplify (7x + 6) - (x + 2)', ['6x + 8'], G], ['A2', 'Simplify (7x + 6) - (x + 2)', ['7x + 6 - x + 2'], G], ['A3', 'Simplify (7x + 6) - (x + 2)', ['7x + 6 - x + 2', '6x + 8'], G],
+    ['A4', 'Simplify 4x^2 - 3x + 2 - (x^2 - 5x + 6)', ['4x^2 - 3x + 2 - x^2 - 5x + 6'], G], ['A5', 'Simplify 5x - 3(x - 2)', ['5x - 3x - 6'], G], ['A6', 'Simplify 7 - 2(x + 3)', ['7 - 2x + 6'], G],
+    ['A7', 'Simplify (3x^2 + 2x - 1) - (x^2 - 4x + 3)', ['3x^2 + 2x - 1 - x^2 - 4x + 3'], G], ['A8', 'Simplify (3x^2 + 2x - 1) - (x^2 - 4x + 3)', ['2x^2 - 2x + 2'], G],
+    ['A9', 'Simplify -(x - 4) + 3x', ['-x - 4 + 3x'], G], ['A10', 'Simplify 2x - (3x - 5)', ['2x - 3x - 5'], G], ['A11', 'Simplify 8 - (2x + 3)', ['8 - 2x + 3'], G],
+    ['A12', 'Simplify (5x + 1) - (2x - 7)', ['5x + 1 - 2x - 7', '3x - 6'], G], ['A13', 'Simplify (5x + 8) - (2x + 3)', ['5x + 8 - 2x + 3', '3x + 11'], G], ['A14', 'Simplify -(2x - 3) + 5x', ['-2x - 3 + 5x'], G],
+    ['A15', 'Simplify 6x - 2(x - 1)', ['6x - 2x - 2', '4x - 2'], G], ['A16', 'Simplify (x^2 + 3x) - (2x^2 - x) + 4', ['x^2 + 3x - 2x^2 - x + 4'], G],
+    ['A17', 'Simplify (4x - 1) - (x - 3) - (2x + 5)', ['4x - 1 - x + 3 - 2x + 5'], G], ['A18', 'Simplify (4x - 1) - (x - 3) - (2x + 5)', ['4x - 1 - x - 3 - 2x - 5'], G],
+    ['B1', 'Simplify (7x + 6) - (x + 2)', ['7x + 6 + x + 2'], G], ['B2', 'Simplify (7x + 6) - (x + 2)', ['8x + 8'], G], ['B3', 'Simplify 2x - (3x - 5)', ['2x + 3x - 5'], G],
+    ['B4', 'Simplify 4x^2 - 3x + 2 - (x^2 - 5x + 6)', ['5x^2 - 8x + 8'], G], ['B5', 'Simplify 7 - 2(x + 3)', ['7 + 2x + 6'], G],
+    ['C1', 'Simplify 3(x - 4) + 2x', ['3x - 4 + 2x'], GC], ['C2', 'Simplify 2(3x + 1) - x', ['6x + 1 - x'], GC], ['C3', 'Simplify -2(x - 3) + 4', ['-2x - 3 + 4'], GC], ['C4', 'Simplify 5x - 3(x - 2)', ['5x - 3x - 2'], GC],
+    ['C5', 'Simplify 4(2x - 3)', ['8x - 3'], GC], ['C6', 'Simplify 2(3x^2 - x + 5)', ['6x^2 - 2x + 5'], GC], ['C7', 'Simplify 3(x - 4) + 2x', ['5x - 4'], GC],
+    ['D1', 'Simplify 3x + 7', ['10x'], UN], ['D2', 'Simplify 3x + 2', ['5x'], UN], ['D3', 'Simplify 3x + 2 + 4x', ['9x'], UN], ['D4', 'Simplify 3x + 5 - x + 2', ['9x'], UN],
+    ['D5', 'Simplify 3x + 5 - x + 2', ['3x - x + 5 + 2', '9x'], UN], ['D6', 'Simplify 5x + 3 - 2x + 7', ['13x'], UN], ['D7', 'Simplify 2x + 3 + 4', ['9x'], UN], ['D8', 'Simplify 6x + 4 - 2', ['8x'], UN],
+    ['D9', 'Simplify 4x - 2 + x^2 - x + 3x^2', ['7x^2 - 2'], UP], ['D10', 'Simplify 3x + 5 - x + 2', ['2x + 7x'], UN], ['D11', 'Simplify 2x + 3', ['5'], UN], ['D12', 'Simplify 3x + 5 - x + 2', ['2x + 7', '9x'], UN],
+    ['E1', 'Simplify 3x^2 + 2x', ['5x^2'], UP], ['E2', 'Simplify 3x^2 + 2x', ['5x^3'], UP], ['E3', 'Simplify x^2 + 3x + 2x^2', ['6x^2'], UP], ['E4', 'Simplify x^2 + x', ['x^3'], UP], ['E5', 'Simplify x^2 + x', ['2x^2'], UP],
+    ['E6', 'Simplify 4x - 2 + x^2 - x + 3x^2', ['4x^2 + 3x - 2', '7x^2 - 2'], UP], ['E7', 'Simplify x + x', ['x^2'], UP], ['E8', 'Simplify 3x + 2x', ['5x^2'], UP], ['E9', 'Simplify 3x^2 + x^2', ['4x^4'], UP],
+    ['E10', 'Simplify x^2 + x^2', ['x^4'], UP], ['E11', 'Simplify x * x', ['2x'], null], ['E12', 'Simplify 3x * 2x', ['5x^2'], null], ['E13', 'Simplify 4x - 2 + x^2 - x + 3x^2', ['4x^3 + 3x - 2'], UP], ['E14', 'Simplify 2x + 3x + 1', ['5x^2 + 1'], UP],
+    ['F1', 'Simplify 3x - 5x', ['2x'], SG], ['F2', 'Simplify 3x - 5x + 1', ['2x + 1'], SG], ['F3', 'Simplify -4x + 7 - 2x', ['-2x + 7'], SG], ['F4', 'Simplify 3x + 5 - 2x', ['5x + 5'], AD], ['F5', 'Simplify 3x + 5 - x + 2', ['4x + 7'], AD],
+    ['F6', 'Simplify 2x - 5x + 4 - 6', ['3x - 2'], SG], ['F7', 'Simplify 2x - 5x + 4 - 6', ['-3x + 2'], SG], ['F8', 'Simplify 5x - 3 - 2x + 7', ['3x - 10'], AD], ['F9', 'Simplify 5x - 3 - 2x + 7', ['3x - 4'], SG],
+    ['F10', 'Simplify -3x - 4x', ['7x'], SG], ['F11', 'Simplify -3x - 4x', ['-x'], SG], ['F12', 'Simplify 7 - 2x + 3x', ['7 - 5x'], AD], ['F13', 'Simplify 4x^2 - 3x + 2 - x^2 + 5x - 6', ['3x^2 - 2x - 4'], SG],
+    ['F14', 'Simplify 4x^2 - 3x + 2 - x^2 + 5x - 6', ['3x^2 + 2x + 4'], SG], ['F15', 'Simplify 2x - 5x + 4 - 6', ['3x + 2'], SG], ['F16', 'Simplify 3x + 5 - x + 2', ['3x - x + 5 + 2', '4x + 7'], AD],
+    ['F17', 'Simplify -x + 4 - 3x', ['2x + 4'], SG], ['F18', 'Simplify 6 - 9 + 2x', ['3 + 2x'], SG],
+    ['G1', 'Simplify 3x + 5 - x + 2', ['2x + 5'], null], ['G2', 'Simplify 5x + 3 - 2x + 7', ['3x + 7'], null], ['G3', 'Simplify 4x - 2 + x^2 - x + 3x^2', ['4x^2 + 4x - 2'], null], ['G4', 'Simplify (7x + 6) - (x + 2)', ['6x + 6'], null], ['G5', 'Simplify 3x + 5 - x + 2', ['3x + 7'], null],
+    ['H1', 'Simplify 3x + 2x', ['6x'], null], ['H2', 'Simplify 3x + 2x + 4', ['6x + 4'], null], ['H3', 'Simplify 3x + 5 - x + 2', ['2x + 10'], null], ['H4', 'Simplify 2x + 3x', ['5'], null], ['H5', 'Simplify 7x - x', ['7'], null], ['H6', 'Simplify 7x - x', ['7x'], null],
+    ['I1', 'Simplify (5x + 8) - (2x + 3)', ['(2x + 3) - (5x + 8)'], null], ['I2', 'Simplify (5x + 8) - (2x + 3)', ['2x + 3 - 5x - 8', '-3x - 5'], null], ['I3', 'Simplify (2x^2 + 5) - (x^2 - 3x)', ['-x^2 - 3x - 5'], null],
+    ['J1', 'Simplify 3x + 5 - x + 2', ['3x + 5 - x + 2 = 9x'], UN], ['J2', 'Simplify 3x + 5 - x + 2', ['3x - x = 2x + 5 + 2 = 2x + 7'], null], ['J3', 'Simplify (7x + 6) - (x + 2)', ['(7x + 6) - (x + 2) = 7x + 6 - x + 2 = 6x + 8'], G],
+    ['J4', 'Simplify 3x + 5 - x + 2', ['= 4x + 7'], AD], ['J5', 'Simplify 3x + 5 - x + 2', ['2x + 7 = 0'], null],
+    ['K1', 'Simplify (7x + 6) - (x + 2)', ['7x + 6 - x - 2', '6x + 4'], null], ['K2', 'Simplify 3x + 5 - x + 2', ['3x + 5 - x + 2 = 2x + 7'], null], ['K3', 'Simplify x + x', ['2x'], null], ['K4', 'Simplify 5x + 3 - 2x + 7', ['3x + 10'], null], ['K5', 'Simplify 3 - 2(x + 3)', ['1(x + 3)'], null]
+  ];
+  function expectCard(where, r, card, e) {
+    if (e === null) { ok(card === null, `${where}: no card (got ${card && card.kind + ' ' + card.model})`); return; }
+    ok(!!card, `${where}: a card`);
+    if (!card) return;
+    ok(card.kind === e.kind && card.model === e.model, `${where}: ${e.kind} on ${e.model} (got ${card.kind} on ${card.model})`);
+    if (e.prevIndex !== undefined) ok(card.prevIndex === e.prevIndex, `${where}: drawn from ${e.prevIndex < 0 ? 'the problem' : 'line ' + (e.prevIndex + 1)}`);
+    if (e.groupId !== undefined) ok(card.groupId === e.groupId, `${where}: group ${e.groupId} (got ${card.groupId})`);
+    if (e.like !== undefined) ok(card.like === e.like, `${where}: kind ${e.like} (got ${card.like})`);
+    if (e.marks !== undefined) ok(card.marks.join() === e.marks.join(), `${where}: marks ${e.marks} (got ${card.marks})`);
+    if (e.caption !== undefined) ok(card.caption.key === e.caption, `${where}: caption ${e.caption} (got ${card.caption.key})`);
+    if (e.tag !== undefined) ok(card.tag === e.tag, `${where}: tag ${e.tag} (got ${card.tag})`);
+    if (e.demo === true) ok(!!card.demo, `${where}: a demo on other numbers`);
+    if (e.demo === false) ok(card.demo === null, `${where}: no demo`);
+    if (typeof e.demo === 'string') ok(!!card.demo && card.demo.expr === e.demo, `${where}: demo ${e.demo} (got ${card.demo && card.demo.expr})`);
+    if (e.confirm === false) ok(card.confirm === null, `${where}: no confirmation (nothing flips)`);
+    checkCard(where, r, card);
+  }
+  TABLE.forEach(([label, problem, lines, e]) => {
+    const r = S.check(problem, lines), before = JSON.stringify(r);
+    let card = null;
+    try { card = E.forMistake(r); } catch (err) { ok(false, `${label}: forMistake threw ${err.message}`); return; }
+    ok(JSON.stringify(r) === before, `${label}: the check result is not changed`);
+    expectCard(label, r, card, e);
+  });
+  CORPUS.forEach(([id, problem, lines, e]) => {
+    const r = S.check(problem, lines);
+    let card = null;
+    try { card = E.forMistake(r); } catch (err) { ok(false, `corpus ${id}: forMistake threw ${err.message}`); return; }
+    expectCard('corpus ' + id, r, card, e === null ? null : { kind: e[0], model: e[1] });
+  });
+  // the same card in Spanish is the same data (the words come from the page's strings)
+  ok(JSON.stringify(E.forMistake(S.check('Simplify (7x + 6) − (x + 2)', ['6x + 8']))) === JSON.stringify(E.forMistake(S.check('Simplify (7x + 6) − (x + 2)', ['6x + 8']))), 'forMistake: the same input gives the same card');
+
+  // b) a fuzz of generated like-terms lines with scripted slips: flip one kind's sign, add the sizes, merge a number
+  //    into x, raise the power, a minus that reaches part of a group, a minus dropped. The chooser never throws, every
+  //    card passes the leak tests, the check result is never changed.
+  {
+    let seed = Number(process.env.EXPLORE_FUZZ_SEED) || 20261023;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const pick = (list) => list[Math.floor(rnd() * list.length)];
+    const int = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+    const termText = (c, p) => P.termText({ n: c, d: 1 }, 'x', p, 'integer');
+    const join = (terms) => terms.map((t, i) => (i === 0 ? termText(t.c, t.p) : (t.c < 0 ? ' − ' : ' + ') + termText(Math.abs(t.c), t.p))).join('');
+    const polyText = (byPower) => { const ts = Object.keys(byPower).map(Number).sort((a, b) => b - a).filter((p) => byPower[p] !== 0).map((p) => ({ c: byPower[p], p })); return ts.length ? join(ts) : '0'; };
+    const N = Number(process.env.EXPLORE_PM_FUZZ) || 300, kinds = {};
+    let made = 0, cards = 0, tries = 0;
+    while (made < N && tries++ < N * 4) {
+      const withX2 = rnd() < 0.3, powers = withX2 ? [2, 1, 0] : [1, 0], terms = [];
+      powers.forEach((p) => { const n = int(1, 3); for (let i = 0; i < n; i++) terms.push({ c: int(1, 9) * (rnd() < 0.4 ? -1 : 1), p }); });
+      for (let i = terms.length - 1; i > 0; i--) { const j = int(0, i), t = terms[i]; terms[i] = terms[j]; terms[j] = t; }
+      const totals = {}; terms.forEach((t) => { totals[t.p] = (totals[t.p] || 0) + t.c; });
+      const sizes = {}; terms.forEach((t) => { sizes[t.p] = (sizes[t.p] || 0) + Math.abs(t.c); });
+      const count = {}; terms.forEach((t) => { count[t.p] = (count[t.p] || 0) + 1; });
+      let body, slip, line;
+      const shape = rnd() < 0.35 ? pick(['minus', 'k-minus', 'k-plus']) : 'plain';
+      if (shape === 'plain') {
+        body = join(terms);
+        const multi = Object.keys(totals).map(Number).filter((p) => count[p] >= 2), mixed = multi.filter((p) => sizes[p] !== Math.abs(totals[p]));
+        const options = [];
+        if (multi.some((p) => totals[p] !== 0)) options.push('flip');
+        if (mixed.length) options.push('added');
+        if (totals[1] && totals[0]) options.push('merge');
+        if (count[1] >= 2 && !withX2 && totals[1]) options.push('power');
+        if (!options.length) continue;
+        slip = pick(options);
+        const got = Object.assign({}, totals);
+        if (slip === 'flip') { const p = pick(multi.filter((q) => totals[q] !== 0)); got[p] = -totals[p]; }
+        if (slip === 'added') { const p = pick(mixed); got[p] = sizes[p]; }
+        if (slip === 'merge') { got[1] = totals[1] + totals[0]; got[0] = 0; }
+        if (slip === 'power') { got[2] = totals[1]; got[1] = 0; }
+        line = polyText(got);
+      } else {
+        // a − (b + c), a − k(b + c), k(b + c) + a: the group is two terms of different kinds, the rest outside
+        const inside = [terms.find((t) => t.p === 1), terms.find((t) => t.p === 0)].map((t) => ({ c: Math.abs(t.c) * (rnd() < 0.3 ? -1 : 1), p: t.p }));
+        const outside = terms.filter((t) => t !== terms.find((x) => x.p === 1) && t !== terms.find((x) => x.p === 0)).slice(0, 2);
+        if (!outside.length) continue;
+        const k = int(2, 3), out = join(outside), grp = join(inside);
+        if (shape === 'minus') { body = out + ' − (' + grp + ')'; slip = pick(['partial', 'dropped']); line = slip === 'partial' ? out + ' − ' + join([inside[0]]).replace(/^−/, '') + (inside[1].c < 0 ? ' − ' : ' + ') + termText(Math.abs(inside[1].c), 0) : out + ' + ' + grp; }
+        else if (shape === 'k-minus') { body = out + ' − ' + k + '(' + grp + ')'; slip = pick(['partial', 'dropped']); line = slip === 'partial' ? out + ' − ' + termText(k * Math.abs(inside[0].c), 1) + (inside[1].c * k < 0 ? ' + ' : ' − ') + termText(Math.abs(inside[1].c) * k, 0) : out + ' + ' + k + '(' + grp + ')'; }
+        else { body = k + '(' + grp + ') + ' + out; slip = 'k-partial'; line = termText(k * inside[0].c, 1) + (inside[1].c < 0 ? ' − ' : ' + ') + termText(Math.abs(inside[1].c), 0) + ' + ' + out; }
+        if (inside[0].c < 0 && shape !== 'k-plus') continue;   // keep the generated slips readable
+      }
+      const r = S.check('Simplify ' + body, [line]);
+      if (!r.ok || r.state !== 'wrong') continue;
+      made++;
+      const before = JSON.stringify(r);
+      let card = null;
+      try { card = E.forMistake(r); } catch (err) { ok(false, `fuzz ${body} | ${line} (${slip}): forMistake threw ${err.message}`); continue; }
+      ok(JSON.stringify(r) === before, `fuzz ${body} | ${line}: the check result is not changed`);
+      if (!card) continue;
+      cards++;
+      kinds[card.kind + '/' + card.model] = (kinds[card.kind + '/' + card.model] || 0) + 1;
+      checkCard(`fuzz ${body} | ${line} (${slip})`, r, card);
+    }
+    pm.fuzz = made; pm.fuzzCards = cards; pm.kinds = kinds;
+    ok(made >= Math.min(N, 100) && cards >= made / 2, `fuzz: ${made} slips made, ${cards} cards (${JSON.stringify(kinds)})`);
+    ok(['group-sign', 'group-copies', 'unlike-number', 'unlike-power', 'sign', 'added'].every((k) => Object.keys(kinds).some((x) => x.indexOf(k + '/') === 0)), `fuzz: every kind of card came up (${JSON.stringify(kinds)})`);
+  }
+
+  // c) config: offer 'off', the limit per problem, a choose override that picks the fallback, the demo switches
+  {
+    const r = S.check('Simplify (7x + 6) − (x + 2)', ['6x + 8']);
+    ok(E.forMistake(r, { config: { mistakes: { offer: 'off' } } }) === null, 'config: offer off gives no card');
+    ok(E.forMistake(r, { config: { mistakes: { offer: 'with-hint' } } }) !== null, 'config: offer with-hint still gives the card (the page shows hint 1 with it)');
+    ok(E.forMistake(r, { count: 3 }) === null && E.forMistake(r, { count: 2 }) !== null, 'config: maxPerProblem 3 stops the fourth card');
+    ok(E.forMistake(r, { count: 3, config: { mistakes: { maxPerProblem: 5 } } }) !== null, 'config: maxPerProblem can be raised');
+    const fb = E.forMistake(r, { config: { mistakes: { choose: [{ on: 'group-sign', model: 'numberLine', fallback: 'termGroups' }] } } });
+    ok(fb && fb.model === 'termGroups' && fb.caption.key === 'pm-group-terms' && fb.demo === null, 'config: a choose override picks the fallback when its model cannot draw a closed group');
+    if (fb) checkCard('config fallback', r, fb);
+    const sy = E.forMistake(r, { config: { mistakes: { choose: [{ on: 'group-sign', model: 'symbols' }] } } });
+    ok(sy && sy.model === 'symbols' && sy.opts.focus === 'g0.1' && sy.caption.key === 'pm-group-terms', 'config: the symbols picture with the group in focus');
+    if (sy) { checkCard('config symbols', r, sy); const scn = P.symbols(S.terms(sy.line), sy.opts); ok(scn.shapes.filter((c) => c.focus).map((c) => c.text).join(' ') === '- ( x + 2 )', 'config symbols: the chips of the group are in focus'); }
+    ok(E.forMistake(r, { config: { mistakes: { choose: [{ on: 'group-sign', model: 'shapes' }] } } }) === null, 'config: a model with no caption for the kind gives no card');
+    ok(E.forMistake(r, { config: { mistakes: { demo: { enabled: false } } } }).demo === null, 'config: demo off');
+    const d3 = E.forMistake(r, { config: { mistakes: { demo: { shift: [3] } } } });
+    ok(d3 && d3.demo && d3.demo.expr !== E.forMistake(r).demo.expr && /\(4x \+ 5\)/.test(d3.demo.expr), `config: demo.shift moves the numbers (${d3 && d3.demo && d3.demo.expr})`);
+    if (d3 && d3.demo) checkCard('config shift 3', r, d3);
+    ok(E.forMistake(r, { config: { mistakes: { demo: { tries: 0 } } } }).demo === null, 'config: demo.tries 0 leaves the button out');
+    ok(E.forMistake(r, { config: { mistakes: { confirmAfterFix: false } } }).confirm === null, 'config: confirmAfterFix off');
+    const s = S.check('Simplify 3x − 5x', ['2x']);
+    const st = E.forMistake(s, { config: { mistakes: { choose: [{ on: 'sign', model: 'shapes', fallback: 'tiles' }] } } });
+    ok(st && st.model === 'tiles' && st.caption.key === 'pm-tiles-signs' && st.opts.state === 'written' && !('focus' in st.opts), 'config: a sign slip falls back to written tiles with their own caption');
+    if (st) checkCard('config sign tiles', s, st);
+    ok(E.forMistake(S.check('Simplify 3x + 5 − x + 2', ['10x']), { config: { mistakes: { choose: [{ on: 'unlike-number', model: 'numberLine' }] } } }) === null, 'config: a number line has no caption for merged kinds');
+    const M = E.mistakesConfig();
+    ok(M.offer === 'first' && M.keepWhileEditing === true && M.confirmAfterFix === true && M.maxPerProblem === 3 && M.demo.enabled === true && M.hintToAI === true && M.numberLine.pin === false &&
+      Array.isArray(M.choose) && M.choose.length === 6 && M.teacher.flagHintAfterPictures === 2, 'config: the mistakes section has every switch of the plan');
+    ok(E.mistakesConfig({ mistakes: { offer: 'off' } }).offer === 'off' && E.mistakesConfig({ mistakes: { demo: { tries: 2 } } }).demo.shift.length === 2, 'config: overrides merge at every level');
+    ok(E.forMistake(null) === null && E.forMistake({ ok: false }) === null && E.forMistake(S.check('Solve 2x = 4', ['x = 3'])) === null, 'forMistake: nothing to draw gives null');
+  }
+
+  // d) every pm- sentence has a home: said by forMistake or shown by the page (stage 3), in English and Spanish
+  {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'explore.js'), 'utf8');
+    const used = new Set((src.match(/'pm-[a-z0-9-]*[a-z0-9]'/g) || []).map((x) => x.slice(1, -1)));
+    const PAGE = ['pm-tag', 'pm-of', 'pm-src', 'pm-hint', 'pm-ladder', 'pm-outlined', 'pm-flip', 'pm-flip-back'];
+    Object.keys(STR.en).filter((k) => /^pm-/.test(k)).forEach((k) => ok(used.has(k) || PAGE.includes(k), `strings: ${k} is said by forMistake or shown by the page`));
+    [...used].forEach((k) => ok(typeof STR.en[k] === 'string' && typeof STR.es[k] === 'string', `strings: ${k} (used by forMistake) is in English and Spanish`));
+    ['pm-group', 'pm-copies', 'pm-kinds', 'pm-shapes', 'pm-jumps', 'pm-demo-intro', 'pm-demo-flipped', 'pm-became', 'pm-demo-then', 'pm-fixed'].forEach((k) => ok(used.has(k), `strings: ${k} is used`));
+  }
+}
+
 // -------------------------------------------------------------------------------- 9. the code itself
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'explore.js'), 'utf8');
@@ -1379,5 +1834,5 @@ function cfgRun(config, problem, pol, label) {
 }
 
 fails.forEach((f) => console.log('FAIL explore: ' + f));
-console.log(`Explore mode: ${ELIGIBLE.length} eligibility rows, ${GUESSES.length} guesses classified, ${stats.runs} scripted students (${stats.lines} lines written and checked ok, ${stats.pairs} zero pairs, one new line each), ${fuzz.runs} random students (${fuzz.events} events, ${fuzz.lines} lines, ${fuzz.finished} finished), ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Explore mode: ${ELIGIBLE.length} eligibility rows, ${GUESSES.length} guesses classified, ${stats.runs} scripted students (${stats.lines} lines written and checked ok, ${stats.pairs} zero pairs, one new line each), ${fuzz.runs} random students (${fuzz.events} events, ${fuzz.lines} lines, ${fuzz.finished} finished); pictures for mistakes: ${pm.cards} cards through the leak tests in English and Spanish (${pm.demos} demos; ${pm.fuzz} generated slips, ${pm.fuzzCards} cards), ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

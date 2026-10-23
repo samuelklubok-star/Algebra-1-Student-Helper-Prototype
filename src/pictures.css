@@ -70,6 +70,11 @@
 .pic-bracket__minus { fill: var(--ink); }
 .pic-bracket__badge { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
 .pic-bracket__badge-text { fill: var(--ink); font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+/* the group a picture for a mistake is about (V3, opts.focus): a heavier frame and tab in the pen color; the same
+   on the group's chips in the symbols picture */
+.pic .pic-bracket--focus .pic-bracket__frame { stroke: var(--pen); stroke-width: 3; }
+.pic .pic-bracket--focus .pic-bracket__tab, .pic .pic-bracket--focus .pic-bracket__badge { stroke: var(--pen); stroke-width: 2; }
+.pic .pic-chip--focus .pic-chip__box { stroke: var(--pen); stroke-width: 2.5; }
 
 /* term groups and symbol chips */
 .pic-bin__box { fill: none; stroke: var(--k-edge); stroke-width: 2; }
@@ -125,4 +130,6 @@
   .pic .is-marked .pic-shape__slot, .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke: Highlight; }
   .pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-chip__box, .pic .is-outlined .pic-shape__body,
   .pic .is-outlined .pic-shape__slot, .pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke: Highlight; }
+  .pic .pic-bracket--focus .pic-bracket__frame, .pic .pic-bracket--focus .pic-bracket__tab, .pic .pic-bracket--focus .pic-bracket__badge,
+  .pic .pic-chip--focus .pic-chip__box { stroke: Highlight; }
 }

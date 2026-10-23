@@ -276,7 +276,34 @@
     'lab-session-max': 'You did {k} problems. This is a great place to stop.',
     'lab-stop': 'Stop for today',
     // extra (not in the approved list; config lastLine: 'student' only): the student types the final line
-    'lab-type-last': 'Now type the last line yourself.'
+    'lab-type-last': 'Now type the last line yourself.',
+
+    // V3 pictures for mistakes (src/explore.js forMistake, the card in the coach box): word for word from the
+    // approved plan. {L} = "Line 1" / "The problem", {n} = the flagged line, {letter} = the problem's letter,
+    // {list} = terms as written ("x, 2"), {expr} = the demo group, {a} / {b} = a term before and after the flip
+    'pm-tag': 'Picture',
+    'pm-of': '{L} as a picture.',
+    'pm-src': 'Picture from the math checker',
+    'pm-hint': 'I’d like a hint',
+    'pm-ladder': 'Picture, then hint {n} of 3',
+    'pm-outlined': 'Outlined: {list}.',
+    'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
+    'pm-copies': 'Every copy has the same tiles. Count the tiles in all the copies.',
+    'pm-kinds': 'These are two kinds of terms. Each kind keeps its own total.',
+    'pm-shapes': 'A {letter}² square and a {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-jumps': 'Follow each jump from 0. A jump to the left takes away.',
+    'pm-flip': 'Show me the flip',
+    'pm-flip-back': 'Show my group again',
+    'pm-demo-intro': 'Here is a different group: {expr}.',
+    'pm-demo-flipped': 'Every tile in the frame flipped: {list}.',
+    'pm-became': '{a} became {b}',
+    'pm-demo-then': 'Now flip every tile in your group, then write line {n} again.',
+    'pm-fixed': 'Yes. Every tile in the frame flipped.',
+    // extra (not in the approved list): the captions when a group picture can't be tiles (term groups instead) and
+    // when a sign slip's number line can't be drawn (tiles instead); see docs of the V3 build
+    'pm-group-terms': 'The minus in front of the parentheses takes away every term inside. Which terms did line {n} take away?',
+    'pm-copies-terms': 'The number in front of the parentheses multiplies every term inside. Did line {n} multiply each one?',
+    'pm-tiles-signs': 'A striped tile is a negative. One plain tile and one striped tile of the same kind make 0.'
   };
 
   var es = {
@@ -541,6 +568,29 @@
     'lab-stop': 'Parar por hoy',
     // extra (not in the approved list; config lastLine: 'student' only): the student types the final line
     'lab-type-last': 'Ahora escribe tú la última línea.',
+
+    // V3 pictures for mistakes
+    'pm-tag': 'Dibujo',
+    'pm-of': '{L} como dibujo.',
+    'pm-src': 'Dibujo del revisor de matemáticas',
+    'pm-hint': 'Quiero una pista',
+    'pm-ladder': 'Dibujo, luego pista {n} de 3',
+    'pm-outlined': 'Marcados: {list}.',
+    'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
+    'pm-copies': 'Cada copia tiene las mismas fichas. Cuenta las fichas de todas las copias.',
+    'pm-kinds': 'Son dos tipos de términos. Cada tipo tiene su propio total.',
+    'pm-shapes': 'Un cuadrado de {letter}² y una barra de {letter} tienen formas distintas. ¿Cuáles tienen la misma forma?',
+    'pm-jumps': 'Sigue cada salto desde 0. Un salto a la izquierda resta.',
+    'pm-flip': 'Muéstrame el cambio',
+    'pm-flip-back': 'Mostrar mi grupo otra vez',
+    'pm-demo-intro': 'Aquí hay otro grupo: {expr}.',
+    'pm-demo-flipped': 'Cada ficha del marco cambió de signo: {list}.',
+    'pm-became': '{a} pasó a ser {b}',
+    'pm-demo-then': 'Ahora cambia el signo de cada ficha de tu grupo y vuelve a escribir la línea {n}.',
+    'pm-fixed': 'Sí. Cada ficha del marco cambió de signo.',
+    'pm-group-terms': 'El menos delante del paréntesis resta todos los términos de adentro. ¿Qué términos restó la línea {n}?',
+    'pm-copies-terms': 'El número delante del paréntesis multiplica todos los términos de adentro. ¿La línea {n} multiplicó cada uno?',
+    'pm-tiles-signs': 'Una ficha rayada es negativa. Una ficha lisa y una ficha rayada del mismo tipo hacen 0.',
 
     topics: {
       linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
