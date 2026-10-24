@@ -2288,8 +2288,9 @@ let browser;
   const pathv = (page) => page.evaluate(pathViewIn);
   // the lines of the problem on the sheet, as the pictures would write them (the engine checked each one)
   async function pathLines(page) {
-    const prob = (await pathv(page)).problem.replace(/^\s*(Simplify|Simplifica)\s*/, '');
-    const w = Fd.worked('Simplify ' + prob);
+    // "Simplify ..." (or "Simplifica ..."), "Combine like terms in ...", or a V5 pilot's "Subtract A from B"
+    const shown = (await pathv(page)).problem.trim();
+    const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms(?: in)?|Combina los términos semejantes)\s*/, ''));
     return w.ok ? w.lines.map((l) => l.text) : [];
   }
   // type the rest of the work (after any line done for the student) and check it, by keyboard
@@ -2575,6 +2576,46 @@ let browser;
     await S1.ctx.close();
     await new Promise((r) => server.close(r));
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // ------------------------------------------------ 4e. The like-terms pilot (V5): "Subtract A from B" and a negative times parentheses
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await pickProblem(page, 'Subtract (x² − 3x + 4) from (5x² + x − 2)');
+    let pl = await text(page, '#problem-line');
+    ok('pilot: "Subtract A from B" shows with its verb and "from"', /^Subtract\s*\(x² − 3x \+ 4\)\s*from\s*\(5x² \+ x − 2\)/.test(pl.trim()), pl);
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    let fb = await text(page, '#feedback-body');
+    ok('pilot: the reversed subtraction gets no picture, and its own first hint', !(await page.$('#feedback-body figure.pm')) && fb.includes('When you subtract A from B, which one do you start with? Check the order in line 1.'), fb.slice(0, 400));
+    await page.check('#teacher-toggle');
+    ok('pilot: the teacher view names it', (await text(page, '#teacher')).includes('Wrote a subtraction in reverse order'));
+    await page.uncheck('#teacher-toggle');
+    // a negative number times parentheses: the V3 card (no explore button, as before)
+    await pickProblem(page, '−2(x − 4) + 3x');
+    ok('pilot: −2(x − 4) + 3x has no explore button', await page.evaluate(() => document.getElementById('btn-explore').hidden));
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    const card = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.pm'); return f ? f.dataset.pic + '/' + f.dataset.kind : null; });
+    ok('pilot: its planted sign slip gets the tiles with the frame', card === 'tiles/group-sign', String(card));
+    // the solution of a pilot problem checks complete on the page
+    await pickProblem(page, '9x − (4x − 6)');
+    await page.fill('#line-0', '9x − 4x + 6');
+    await page.press('#line-0', 'Enter');
+    await page.fill('#line-1', '5x + 6');
+    await page.click('#btn-check');
+    ok('pilot: 9x − (4x − 6) solved', (await text(page, '#feedback-body')).includes('Every step checks out'));
+    ok('pilot: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const ES = await newPage(browser, { query: '?lang=es' });
+    await pickProblem(ES.page, 'Resta (x² − 3x + 4) de (5x² + x − 2)');
+    pl = await text(ES.page, '#problem-line');
+    ok('pilot, Spanish: "Resta A de B"', /^Resta\s*\(x² − 3x \+ 4\)\s*de\s*\(5x² \+ x − 2\)/.test(pl.trim()), pl);
+    await ES.page.click('#btn-sample');
+    await ES.page.click('#btn-check');
+    ok('pilot, Spanish: the first hint in Spanish', (await text(ES.page, '#feedback-body')).includes('Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en la línea 1.'));
+    ok('pilot, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
+    await ES.ctx.close();
   }
 
   // ------------------------------------------------ 5. The hidden dev page for the pictures (dist/pictures-dev.html)

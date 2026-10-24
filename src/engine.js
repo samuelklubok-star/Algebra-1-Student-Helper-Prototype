@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.11.0';
+  var VERSION = '0.12.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -1254,14 +1254,37 @@
   // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
   var METHOD_TAIL = /\s*,?\s*(?:(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando)\s*\.?\s*$/i;
 
+  // "Subtract A from B" / "Resta A de B" (V5): the expression B − (A), a Simplify problem. Each part must read as an
+  // expression on its own; a part already in parentheses keeps just one pair. null when the text isn't that wording.
+  var SUBTRACT_RE = /^\s*(?:subtract|resta|restar)\s+(.+?)\s+(?:from|de)\s+(.+?)\s*\.?\s*$/i;
+  function unwrapParens(t) {
+    t = String(t).trim();
+    if (t.charAt(0) !== '(' || t.charAt(t.length - 1) !== ')') return t;
+    var depth = 0;
+    for (var i = 0; i < t.length; i++) {
+      if (t.charAt(i) === '(') depth++;
+      else if (t.charAt(i) === ')') { depth--; if (depth === 0 && i < t.length - 1) return t; }
+    }
+    return t.slice(1, -1).trim();
+  }
+  function subtractFrom(text) {
+    var m = String(text).match(SUBTRACT_RE);
+    if (!m) return null;
+    var a = unwrapParens(m[1]), b = unwrapParens(m[2]);
+    var La = parseLine(a), Lb = parseLine(b);
+    if (La.kind !== 'expr' || Lb.kind !== 'expr' || La.error || Lb.error) return null;
+    return { a: a, b: b, body: '(' + b + ') - (' + a + ')' };
+  }
+
   function analyzeProblem(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
-    var vm = text0.match(VERB_RE);
-    var verb = vm ? vm[1].toLowerCase() : null;
+    var sub = subtractFrom(text0);
+    var vm = sub ? null : text0.match(VERB_RE);
+    var verb = sub ? 'simplify' : vm ? vm[1].toLowerCase() : null;
     if (verb && SPANISH_VERBS[verb]) verb = SPANISH_VERBS[verb];
     if (verb && verb.indexOf('factor') === 0) verb = 'factor';
-    var body = text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
+    var body = sub ? sub.body : text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
     var L = parseLine(body);
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
@@ -1279,6 +1302,7 @@
       if (verb === 'solve') return withMsg({ ok: false, error: 'solve-expr' }, 'problem-solve-expr');
       P.kind = 'expr';
       P.expr = L;
+      if (sub) P.subtractFrom = { a: sub.a, b: sub.b };
       P.verb = verb === 'factor' ? 'factor' : (verb === 'expand' || verb === 'multiply' ? 'expand' : 'simplify');
       P.topic = P.verb === 'factor' ? 'factoring' : 'expression';
       P.poly = exprPoly(L);
@@ -2874,6 +2898,12 @@
         var ex = parseExpr(vnt.text);
         if (!ex.error && sameExpr(ex, W)) { add(vnt.rule); hits.push(vnt); }
       });
+      // "Subtract A from B" written as A − B (V5): every term has the other sign of the line before. Added last, so
+      // diagnose() puts it first (ahead of the shape tag 'sign')
+      if (P.subtractFrom) {
+        var negPrev = nodeExpr(new math.OperatorNode('-', 'unaryMinus', [prev.node]), P.variable);
+        if (sameExpr(negPrev, W) && !sameExpr(prev, W)) add('subtract-order');
+      }
       // facts.group: the group of the rule that ends up first in the tags (diagnose() puts the last rule first)
       if (facts && hits.length && !facts.group) {
         var top = rules[rules.length - 1], first = hits.filter(function (v) { return v.rule === top; })[0] || hits[0];

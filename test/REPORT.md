@@ -1,18 +1,18 @@
 # Math checker test report
 
-Engine version 0.11.0, run 2026-10-24.
+Engine version 0.12.0, run 2026-10-24.
 
 ```
-Step cases: 479
-  First wrong step found in the right place: 479/479 (100%)
-  Finished / unfinished state correct: 479/479 (100%)
-  Mistake type detected (where specified): 176/176 (100%)
-  Cases fully passing: 479/479 (100%)
+Step cases: 489
+  First wrong step found in the right place: 489/489 (100%)
+  Finished / unfinished state correct: 489/489 (100%)
+  Mistake type detected (where specified): 181/181 (100%)
+  Cases fully passing: 489/489 (100%)
 Answer-leak guard: 112/112; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
-Problem bank: 54/54 problems valid; samples with a detected mistake type: 53/54; planted mistake listed by its skills: 54/54
+Problem bank: 64/64 problems valid; samples with a detected mistake type: 63/64; planted mistake listed by its skills: 64/64
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 362/362 pass (274 read, 88 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 412/412 pass (324 read, 88 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -393,6 +393,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | E80 | expression | guard: a merged line whose total does not match stays unnamed | line 1 | line 1 (wrong) |  | pass |
 | E81 | expression | guard: two kinds slipped in different ways (sizes added and a flipped total): no clue | line 1 | line 1 (wrong) |  | pass |
 | E82 | expression | guard: a slip inside a subtracted group is the distributing story, not a combining one | line 1 | line 1 (wrong) | distribute-negative, sign | pass |
+| E83 | expression | Subtract A from B: restated, opened, combined | none | none (complete) |  | pass |
+| E84 | expression | Subtract A from B: the answer straight away | none | none (complete) |  | pass |
+| E85 | expression | Subtract A from B written as A − B: the reversed subtraction | line 1 | line 1 (wrong) | subtract-order, sign | pass |
+| E86 | expression | the reversed subtraction already simplified | line 1 | line 1 (wrong) | subtract-order, sign | pass |
+| E87 | expression | Spanish: Resta A de B | none | none (complete) |  | pass |
+| E88 | expression | Subtract with parentheses written in the problem | none | none (complete) |  | pass |
+| E89 | expression | Subtract A from B: the minus reached only the first term (as for (B) − (A)) | line 1 | line 1 (wrong) | distribute-negative | pass |
+| E90 | expression | guard: every sign flipped on a plain Simplify problem is a sign slip, not the reversed subtraction | line 1 | line 1 (wrong) | sign | pass |
+| E91 | expression | Subtract one term from another | none | none (complete) |  | pass |
+| E92 | expression | the reversed subtraction after a right first line | line 2 | line 2 (wrong) | subtract-order, combine-sign, sign | pass |
 | P10 | parsing | guard: "prime" on a Solve problem stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | X19 | spanish | prime: "no se puede factorizar" | none | none (complete) |  | pass |
 | X20 | spanish | prime: "Es primo." | none | none (complete) |  | pass |
@@ -670,6 +680,16 @@ prime | yes | yes | pass |
 | expr-13 | Simplify 3x + 5 − x + 2 | found-combine-like-terms | line 2 | combine-unlike | yes | pass |
 | expr-14 | Simplify 2x − 5x + 4 − 6 | found-combine-like-terms | line 1 | sign-slip | yes | pass |
 | expr-15 | Simplify 4x − 2 + x² − x + 3x² | expr-poly-standard-form | line 2 | combine-unlike | yes | pass |
+| expr-16 | Simplify 6x + 3 + 2x + 5 | found-combine-like-terms | line 2 | combine-unlike | yes | pass |
+| expr-17 | Combine like terms in 4x + 1 + 3x + 6 | found-combine-like-terms | line 2 | like-terms-exponent | yes | pass |
+| expr-18 | Simplify 5x − 7 − 8x + 2 | found-combine-like-terms | line 2 | sign-slip | yes | pass |
+| expr-19 | Simplify −3x + 4 + x − 9 | found-combine-like-terms | line 2 | sign-slip | yes | pass |
+| expr-20 | Simplify 2x² + 5x − x² − 3x + 1 | expr-poly-standard-form | line 2 | combine-unlike | yes | pass |
+| expr-21 | Simplify 9x − (4x − 6) | found-distribute-negative, found-combine-like-terms | line 1 | distribute-negative | yes | pass |
+| expr-22 | Simplify 3 − (2x + 5) + 6x | found-distribute-negative, found-combine-like-terms | line 1 | distribute-negative | yes | pass |
+| expr-23 | Simplify −2(x − 4) + 3x | found-distribute-negative, found-combine-like-terms | line 1 | distribute-negative | yes | pass |
+| expr-24 | Simplify (5x² − 2x + 3) − (2x² + 4x − 1) | expr-add-sub-poly | line 1 | distribute-negative | yes | pass |
+| expr-25 | Subtract (x² − 3x + 4) from (5x² + x − 2) | expr-add-sub-poly | line 1 | setup-reversed-order | yes | pass |
 | quad-1 | Solve x² + 3x − 10 = 0 | quad-factor-solve | line 1 | factoring | yes | pass |
 | quad-2 | Solve x² − 9x + 20 = 0 | quad-factor-solve | line 2 | zero-product | yes | pass |
 | quad-3 | Solve x² − 49 = 0 | quad-sqrt-solve | line 2 | forgot-plus-minus | yes | pass |
@@ -697,7 +717,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 362 lines from the practice problems and the real-work set (274 read, 88 refused: exponent 8, letter-in-denominator 1, letter-times-group 4, power-of-group 5, product-of-groups 16, several-parts 50, unreadable:symbol 1, words 3; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 412 lines from the practice problems and the real-work set (324 read, 88 refused: exponent 8, letter-in-denominator 1, letter-times-group 4, power-of-group 5, product-of-groups 16, several-parts 50, unreadable:symbol 1, words 3; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

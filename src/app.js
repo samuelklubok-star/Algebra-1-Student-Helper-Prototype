@@ -121,6 +121,12 @@
     return frag;
   }
   function problemNodes(text) {
+    // "Subtract A from B" (V5): the verb and "from" in the page's language, A and B as math
+    var sub = /^\s*subtract\s+(.+?)\s+from\s+(.+?)\s*\.?\s*$/i.exec(text || '');
+    if (sub) {
+      return h('span', null, h('span', { class: 'verb', text: t('verb-subtract') }), ' ', mathNodes(sub[1]),
+        h('span', { class: 'verb', text: t('subtract-from') }), mathNodes(sub[2]));
+    }
     var m = /^\s*(solve|simplify|factor|expand|multiply|combine like terms(?:\s+in)?)\b(?:\s+for\s+[a-z]\s*:)?\s*:?\s*/i.exec(text || '');
     var span = h('span');
     if (m) {

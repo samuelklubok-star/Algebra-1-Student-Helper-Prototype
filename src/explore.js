@@ -1640,6 +1640,9 @@
     var T = S.terms(prevIndex >= 0 ? r.lines[prevIndex] : Pb.body);
     if (!T || !T.ok || T.kind !== 'expr' || T.variables.length !== 1 || !wholeLine(T) || !plainTerms(T)) return null;
     var facts = (line.diag && line.diag.facts) || {};
+    // "Subtract A from B" written as A − B (V5, the engine's subtract-order): the order is the slip, and no picture
+    // fits it; the text hints only
+    if (line.diag && line.diag.tags && line.diag.tags[0] === 'subtract-order') return null;
     var b = { lineNo: r.firstWrong + 1, prevIndex: prevIndex, letter: letterOf(T), T: T, over: over, cfg: cfg, problem: Pb, line: line };
     return groupCard(b, facts) || unlikeCard(b, facts) || signCard(b, facts) || null;
   }
