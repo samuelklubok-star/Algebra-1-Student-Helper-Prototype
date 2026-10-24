@@ -1,6 +1,6 @@
 # Algebra Step Checker: project handoff
 
-Status as of October 23, 2026.
+Status as of October 24, 2026.
 
 ## What the project is
 
@@ -46,6 +46,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | 9b | Engine gaps, part 2: "prime" answers, a/b/c coefficient lines, "0x = −1", exponentials with a growth factor near 1 (engine 0.8.0) | #17 |
 | V1 | Visual models: one expression, many pictures (engine 0.9.0; hidden review page only) | #18 |
 | V2 | "Explore with pictures" for combining like terms (engine 0.10.0; the first picture step students can see) | #19 |
+| V3 | A picture for each type of like-terms mistake, ahead of the text hint (engine 0.11.0) | #20 |
 
 **Step 8 in detail:**
 - **Skill map** (`data/skills.json`): 141 skills (21 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 53 partial, 55 not-yet). V2 added `found-term-meaning` ("3x means 3 copies of x"), the skill of the picture helper's 3x quick check.
@@ -125,7 +126,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
-- **Live app:** republished with step 9b (engine 0.8.0) on October 22, 2026 (version 5; anyone with the link can open it). It's shared with one teacher, a friend, for informal feedback on made-up work only. V1 added nothing students can see. V2 (merged October 23, 2026) does, and so does V3 (built, reviewed, pull request open): once V3 is merged, the live app can be republished from `dist/algebra-step-checker.html` (engine 0.11.0) whenever the owner chooses, and students opening it would then see "Explore with pictures" on like-terms problems and a picture card in the coach box when a like-terms slip is flagged. Until then the live app stays at step 9b.
+- **Live app:** republished with step 9b (engine 0.8.0) on October 22, 2026 (version 5; anyone with the link can open it). It's shared with one teacher, a friend, for informal feedback on made-up work only. V1 added nothing students can see. V2 (merged October 23, 2026) does, and so does V3 (merged October 24, 2026): the live app can be republished from `dist/algebra-step-checker.html` (engine 0.11.0) whenever the owner chooses, and students opening it would then see "Explore with pictures" on like-terms problems and a picture card in the coach box when a like-terms slip is flagged.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
@@ -161,7 +162,7 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
   - **Size:** the student page grew from 368 KB to 631 KB (104 KB to 179 KB gzipped), still one file plus math.js.
   - **Tests now:** 453 step cases (446 before), 150 mistake-type checks (148 before), 112 leak cases, 11 example checks, 54 practice problems (51 before), 141 skills (140 before), 80 coach-server checks and 29 skill-map checks; written terms 150 hand cases, 2000 generated, 300 refused, 362 practice and real-work lines (348 before); new: 59 `rewrite()` hand cases plus a fuzz of 5,836 picture actions (1,456 lines written, every one checked ok); pictures 1,014,327 checks (633,746 before); explore mode 108,272 checks with 55 scripted and 122 random students; 294 browser checks (159 before); 545 Spanish strings (409 before). `check()` gives exactly the same results as engine 0.9.0 on all 671 old compared lines; the 13 new lines are the Spanish verbs and the three new problems.
   - **To check by hand:** screen readers (VoiceOver, NVDA) and browser zoom; the Spanish wording ("fichas", "par cero", "dibujos") with a Spanish-speaking teacher; whether `found-term-meaning` should stay a prerequisite of combining like terms.
-- **V3: Pictures for mistakes** (on branch `step-v3-mistake-pictures`, engine 0.11.0; three reviews and their fixes applied; its pull request is open for the owner's review and merge).
+- **V3: Pictures for mistakes** (merged as PR #20 on October 24, 2026; engine 0.11.0).
   - **What it does, in plain words:** when Check flags a like-terms slip on a "Simplify" problem, the coach box opens with a picture of the line the student got right (or of the problem itself when line 1 is the slip) instead of a text hint: algebra tiles with the taken-away group in a frame and every tile inside it outlined, the term groups, the x and x² shapes, or a number line of the jumps with the landing spot hidden, plus one or two short sentences. The text hints wait behind a new button, "I'd like a hint"; after that the three-rung ladder works as before and the AI coach is told what the picture already said. Try it with the samples of expr-13 (9x), expr-14 (3x − 2), expr-15 (7x² − 2) and expr-7 (5x − 3x − 6), or type "Simplify (7x + 6) − (x + 2)" with "6x + 8" on line 1.
   - **The engine** names five more like-terms slips it called "other" before (a dropped minus, a number outside the parentheses reaching one term or every term but the last, a sign slip inside one kind, sizes added, a power raised when adding), with one new mistake id, `like-terms-exponent` ("Changed the exponent when adding like terms"), and the rest mapped to ids that already exist (`distribute-negative`, `distribute-partial`, `sign-slip`). `check()` gives exactly the same status and reason as 0.10.0 on every old case and practice problem; only tags and facts grew (X34 and the expr-14 sample gain `combine-sign` next to `sign`, same id). The new detectors apply to Simplify problems only: equations keep the tags and hints they had (checked against 1,200 random equation lines).
   - **Which picture for which slip** (the chooser in `src/explore.js`, rules in the `mistakes` section of `src/pictures-config.js`; the student's own line is always drawn as written, and the picture never shows the corrected line, a kind's total or the answer):
@@ -186,7 +187,7 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
   - **Tests now:** 479 step cases (453 before), 176 mistake-type checks (150 before), 112 leak cases, 11 example checks, 54 practice problems, 141 skills, 80 coach-server checks and 29 skill-map checks; pictures 1,014,336 checks; explore mode and the picture cards 114,873 checks (411 cards through the picture leak tests in English and Spanish, 46 demos, 300 generated slips); 371 browser checks (347 before); 573 Spanish strings.
   - **To check by hand:** screen readers (VoiceOver, NVDA) through Check → the flip → "I'd like a hint" → the ladder; the Spanish wording ("marco", "cambió de signo", "Dibujo", "términos marcados", "todavía sin pista") with a Spanish-speaking teacher; whether the one-shape caption ("The outlined terms are all x bars...") reads well to students; the pressed look of the flip button.
   - **After the merge:** the live app (still step 9b) can be republished from `dist/algebra-step-checker.html` (engine 0.11.0) whenever the owner chooses; students would then see both "Explore with pictures" (V2) and the picture cards for mistakes (V3). Nothing else is needed: no server change, no new storage, no new strings to approve.
-- **V4: Fading and the "did it click" record**, per visit, in the teacher view (the later-day check stays "not yet").
+- **V4: Fading (planning, branch `step-v4-fading`) and the "did it click" record**, per visit, in the teacher view (the later-day check stays "not yet").
 - **V5: Practice content**, a pilot of about 10 like-terms problems for the owner's review.
 - **Reference:** the owner's prototype `docs/prototypes/like-terms-lab.html` is still not in the repo, so V2 was built from the approved plan alone. If it is added, the differences can be listed then.
 - Steps 10–13 below are paused behind this track.
@@ -209,4 +210,4 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: V1 and V2 are merged, and V3 (pictures for flagged mistakes, engine 0.11.0) is built and reviewed on branch `step-v3-mistake-pictures` with its pull request open, waiting for my merge. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next V step: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: V1, V2 and V3 are merged, and V4 (fading and the "did it click" record) is on branch `step-v4-fading`. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next V step: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
