@@ -1,9 +1,9 @@
 /*
  * Algebra Step Checker: the one config file for the visual models (src/pictures.js).
  * Every limit the pictures use lives here, so a teacher-facing change ("allow 15 tiles") is one edit.
- * Later steps add their thresholds here too: V4's fading and switching rules (when a picture fades out,
- * when a student switches between pictures and symbols) belong in this file, not in the drawing code. The explore
- * section is explore mode's (V2), the mistakes section the picture cards for mistakes (V3).
+ * Later steps add their thresholds here too, not in the drawing code. The explore section is explore mode's (V2), the
+ * mistakes section the picture cards for mistakes (V3), the fading section the "Like terms practice" path and the
+ * clicked section the "did it click" record (V4).
  * Scene functions take opts.config to override any part of it ({ tiles: { perTerm: 15 } }, or deeper:
  * { explore: { targets: { minSize: 30 } } }); the overrides merge into this file at every level. The tests do.
  * UMD like src/engine.js: Node require / window.StepCheckPicturesConfig. Plain ES5.
@@ -75,9 +75,11 @@
     // line). Every value is a proposal to try in class. null turns a timed help off.
     explore: {
       // When the button shows: a Simplify / "Combine like terms" problem (or the last correct line of one) with one
-      // letter, whole numbers, powers up to maxPower, minTerms to maxTerms terms, no parentheses left, and at least
-      // minLikeTerms terms of one kind. Never while a line needs another look.
-      eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: false, minLikeTerms: 2 },
+      // letter, whole numbers, powers up to maxPower, minTerms to maxTerms terms, and at least minLikeTerms terms of
+      // one kind. Never while a line needs another look. parentheses: false (none left), or 'opens' (V4: parentheses
+      // with +1 or −1 in front, like 7x + 8 − (4x − 4), which the panel opens first with "Open the frame"; a number in
+      // front, like 3(x − 4), still keeps the button away).
+      eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: 'opens', minLikeTerms: 2 },
       offerAfterIdleSeconds: 60,     // panel closed and the sheet empty this long: one quiet line offers the pictures
       // "Tap a term with an x." with no tap: a hint after firstAfterSeconds, a hint naming one term after
       // secondAfterSeconds (owner decision 3). Text only; nothing moves on by itself. namedAfterNumberTaps: the hint
@@ -181,6 +183,82 @@
       ],
       // Teacher view (in the page only): "asked for a hint right after the picture" is flagged after this many cards
       teacher: { flagHintAfterPictures: 2 }
+    },
+
+    // V4 fading, the "Like terms practice" tab (src/fading.js decides the path; the engine still decides every line).
+    // Each level fades the help in three stages: Watch (the pictures work a problem one line at a time), Finish (a new
+    // problem with its first line done for the student, pictures on) and On your own (no pictures; a hint waits until
+    // the student asks). Every move happens when the student presses "Next problem", never by itself.
+    fading: {
+      // the levels in order. finish: the Finish problems of the level, in order ('first-line': line 1 is done for the
+      // student; 'none': nothing is). skills: data/skills.json ids, main skill first. anchors: problems to use before
+      // generated ones (V5's pilot problems go here), as "Simplify ..." texts.
+      levels: [
+        { id: 'like-x', template: 'like-x', finish: ['first-line'], skills: ['found-combine-like-terms'], anchors: [] },
+        { id: 'like-x2', template: 'like-x2', finish: ['first-line'], skills: ['expr-poly-standard-form', 'found-combine-like-terms'], anchors: [] },
+        { id: 'minus-group', template: 'minus-group', finish: ['first-line', 'none'], skills: ['found-distribute-negative', 'found-combine-like-terms'], anchors: [] },
+        { id: 'poly-sub', template: 'poly-sub', finish: ['first-line', 'none'], skills: ['expr-add-sub-poly'], anchors: [] }
+      ],
+      afterLast: 'mixed',            // after the last level: 'mixed' (On your own problems from every level) or 'stay'
+      // How problems are made. Each term: p (power: 0 number, 1 x, 2 x²), c (the smallest and largest size), sign
+      // ('+' always positive; left out: either sign, from the seed). first: the terms before; firstParens: first is
+      // written in parentheses; minus: the terms of a group with a minus in front, after first. A problem is kept only
+      // when every planned line checks ok, its pictures draw, no kind adds up to 0, every kind has 2 or more terms,
+      // at least minNegative terms are negative, and it repeats no problem, answer or worked number of this visit.
+      templates: {
+        'like-x': { first: [{ p: 1, c: [2, 9], sign: '+' }, { p: 0, c: [1, 6] }, { p: 1, c: [1, 6] }, { p: 0, c: [1, 6] }], minNegative: 1 },
+        'like-x2': { first: [{ p: 1, c: [1, 5], sign: '+' }, { p: 0, c: [1, 5] }, { p: 2, c: [1, 3], sign: '+' }, { p: 1, c: [1, 4] }, { p: 2, c: [1, 3] }, { p: 0, c: [1, 5] }], minNegative: 1 },
+        'minus-group': { first: [{ p: 1, c: [3, 9], sign: '+' }, { p: 0, c: [1, 6] }], minus: [{ p: 1, c: [1, 6], sign: '+' }, { p: 0, c: [1, 6] }], minNegative: 0 },
+        'poly-sub': { first: [{ p: 2, c: [2, 5], sign: '+' }, { p: 1, c: [1, 5] }, { p: 0, c: [1, 6] }], firstParens: true,
+          minus: [{ p: 2, c: [1, 3], sign: '+' }, { p: 1, c: [1, 4] }, { p: 0, c: [1, 5] }], minNegative: 0 }
+      },
+      tries: 60,                     // most candidates tried for one problem before the level's anchors and earlier rules relax
+      // Watch: the lines the pictures write, in this order: open the parentheses (one line), put each kind together
+      // (one line, kinds highest power first: 'power', or 'written'), then one line per kind (zero pairs, then join).
+      // models: the pictures tried for a kind's line, first that draws.
+      worked: { groupLine: true, groupOrder: 'power', models: ['tiles', 'numberLine', 'termGroups'] },
+      // Finish: up when finished with no hint asked and no line written by the pictures; again (a new Finish problem
+      // like it, at most `again` times per level) when finished with hints or with the pictures' lines, then the level's
+      // next Finish problem; back to Watch when the hint ladder reached backHintLevel or backFlaggedChecks
+      // checks flagged a line. Pictures and the picture cards for mistakes are on.
+      partial: { again: 1, backHintLevel: 3, backFlaggedChecks: 3, pictures: true, cards: true },
+      // On your own: up a level after upWithoutHelp problems finished with no help; back to Finish when a hint was
+      // asked (backOnHint), backFlaggedChecks checks flagged a line, or the problem was left unfinished. No pictures,
+      // no picture cards, and hint 1 waits behind "I'd like a hint" (hintWaits).
+      fresh: { upWithoutHelp: 1, backOnHint: true, backFlaggedChecks: 3, backOnLeave: true, pictures: false, cards: false, hintWaits: true },
+      // after afterMovesBack moves back at one level, one quick check (explore.prereq items) about that level's
+      // trouble; checks: which explore.prereq family each level asks about
+      prereq: { afterMovesBack: 2, checks: { 'like-x': 'signs', 'like-x2': 'kinds', 'minus-group': 'signs', 'poly-sub': 'kinds' } }
+    },
+
+    // V4 "did it click" record (src/clicked.js; English rows in the teacher view, in this page's memory only, never
+    // stored or sent). It clicked this visit when all three parts hold: need different problems finished without
+    // help, of at least varied.distinctShapes kinds (and every kind in mustInclude); the why question right on the
+    // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which is always "not
+    // yet": it needs the app to remember students between visits, a privacy decision the owner hasn't made.
+    clicked: {
+      // which problems count: Simplify with one letter, whole numbers and powers up to maxPower
+      scope: { maxPower: 2 },
+      need: 3,
+      varied: { distinctShapes: 2, mustInclude: [] },
+      // what counts as help (a problem with any of them is "finished with help"): the hints (built-in or AI), a picture
+      // card and its flip, the explore panel opened, a line the pictures wrote, sample work loaded, a Watch or Finish
+      // problem. 'flagged' (a line the engine flagged that the student fixed alone) is not in the list: allowed.
+      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+      sameProblemAfterHelp: 'not',   // a problem seen worked or done with help this visit doesn't count when done again
+      // the why question after the first finish without help (when the visit has none that counts yet): at most
+      // maxAsks times per visit, with a Skip button, tries tries
+      explanation: { counts: 'right-first-try', ask: true, maxAsks: 2, tries: 2, skip: true },
+      // the kinds of problem (from StepCheck.terms of the problem) and the skill ids a typed problem of each kind is
+      // about (a practice problem uses its own skills)
+      shapeSkills: {
+        flat: ['found-combine-like-terms'],
+        'flat-x2': ['expr-poly-standard-form'],
+        'times-group': ['found-distribute', 'found-combine-like-terms'],
+        'negative-times-group': ['found-distribute-negative', 'found-combine-like-terms'],
+        'minus-group': ['found-distribute-negative', 'found-combine-like-terms']
+      },
+      laterDay: 'not-yet'
     }
   };
 }));

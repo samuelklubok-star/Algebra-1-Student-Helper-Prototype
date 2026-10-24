@@ -344,6 +344,49 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .row-badge svg { width: 1rem; height: 1rem; }
 .explore-rows { margin: 0; padding-left: 1.2rem; font-size: .92rem; }
 .explore-rows__head { font-weight: 700; color: var(--ink); font-size: .92rem; }
+/* V4: "Like terms practice", where the help fades: the strip says where the student is in icons and words (not color
+   alone), Watch shows the worked lines one at a time, and the why question sits under a finished problem */
+.path { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; }
+.path-intro { margin: 0; color: var(--ink-2); }
+.path-strip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.path-stage { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: .25rem .8rem; border: 1px solid var(--rule); border-radius: 999px;
+  font-size: .9rem; color: var(--ink-2); }
+.path-stage.is-now { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); font-weight: 700; }
+.path-stage.is-done { border-color: var(--ok); color: var(--ok); }
+.path-stage__mark { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 2px solid currentColor; border-radius: 50%; }
+.path-stage__mark .ico { display: grid; }
+.path-stage__mark svg { width: .8rem; height: .8rem; }
+.path-level { margin: 0; font-size: 1.1rem; }
+.path-msg { margin: 0; display: flex; gap: .5rem; align-items: flex-start; padding: .55rem .8rem; border-radius: 8px; background: var(--ok-soft); color: var(--ink); }
+.path-msg .ico { display: inline-grid; color: var(--ok); }
+.path-msg svg { width: 1.1rem; height: 1.1rem; }
+.path-stage-intro { margin: 0; font-weight: 600; }
+.path-actions { margin-top: 0; }
+.path-watch { display: flex; flex-direction: column; gap: .6rem; padding: .25rem 0 .25rem 1rem; border-left: 4px solid var(--pen); }
+.path-watch__title { margin: 0; font-size: 1rem; }
+.path-problem { margin: 0; font-size: 1.2rem; }
+.path-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.path-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: .1rem .5rem; padding: .45rem .65rem; border: 1px solid var(--rule);
+  border-radius: 8px; background: var(--sheet); }
+.path-line__no { color: var(--ink-3); font-weight: 700; text-align: right; }
+.path-line__text { font-size: 1.15rem; min-width: 0; overflow-wrap: anywhere; }
+.path-line .row-badge { grid-column: 2; padding: 0; }
+.path-pic { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.path-pic__box { min-width: 0; }
+.path-pic svg { max-width: 100%; height: auto; }
+.path-check { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 2px solid var(--mark); border-radius: var(--radius); background: var(--mark-soft); }
+.path-check__q, .path-check__fb { margin: 0; }
+.path-check__fb:focus { outline: none; }
+.path-check__fb:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.row-badge--done { color: var(--ok); }
+.ck-why { display: flex; flex-direction: column; gap: .5rem; margin-top: .85rem; padding: .75rem; border: 1px solid var(--rule); border-radius: var(--radius); }
+.ck-why__q { margin: 0; font-weight: 700; }
+.ck-why__notes p { margin: 0; }
+.ck-why__notes:empty { display: none; }
+.ck-why__notes:focus { outline: none; }
+.ck-why__notes:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.ck-line { margin: .2rem 0; font-size: .92rem; }
+.ck-sub td:first-child { padding-left: 1.2rem; }
 @media (prefers-reduced-motion: reduce) {
   .explore-chip, .explore-hit, .explore-sign, .explore-slider__thumb { transition: none; }
 }
@@ -357,6 +400,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .pm-demo.is-on:focus-visible { outline-color: CanvasText; }
   .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
+  .path-stage.is-now, .path-check { border-color: Highlight; }
+  .path-watch { border-left-color: Highlight; }
 }
 
 @media (max-width: 30rem) {

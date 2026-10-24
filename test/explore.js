@@ -178,7 +178,7 @@ function harness(problem, opts) {
       else if (e.type === 'record') h.records.push(e.event);
       else ok(['mark', 'focus'].includes(e.type), `${where()}: known effect ${e.type}`);
     });
-    if (wrote) ok(['removePair', 'removeAll', 'join', 'tap', 'pick', 'sortRest'].includes(ev.type), `${where()}: only a student action writes a line (${ev.type})`);
+    if (wrote) ok(['removePair', 'removeAll', 'join', 'tap', 'pick', 'sortRest', 'openFrame'].includes(ev.type), `${where()}: only a student action writes a line (${ev.type})`);
     checkPrereq();
     if (ev.type === 'open' && h.st.p && !h.T0) { h.T0 = h.st.p.T0; h.totals = kindTotals(h.T0); }
     if (wrote) {
@@ -287,7 +287,8 @@ function play(h, pol) {
     const ph = h.view().phase;
     if (pol.before) pol.before(h, ph);
     if (h.view().phase !== ph) continue;
-    if (ph === 'start') P2.start(h, pol);
+    if (ph === 'flip') h.send({ type: 'openFrame' });
+    else if (ph === 'start') P2.start(h, pol);
     else if (ph === 'sort') P2.sort(h, pol);
     else if (ph === 'predict') h.send(P2.guess(h, pol));
     else if (ph === 'act') P2.act(h, pol);
@@ -1850,6 +1851,83 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
   }
 }
 
+// -------------------------------------------------------------------------------- 8b. V4: "Open the frame"
+// explore.eligible.parentheses 'opens': a line whose parentheses all have +1 or −1 in front starts in the flip phase
+// (the tiles with their frames, closed); "Open the frame" writes the opened line, checked like every line the pictures
+// write, and the caption about the flip comes after it. A number in front (3(x − 4), −3(x − 2)) still keeps it away.
+const flipStats = { runs: 0, finished: 0 };
+{
+  const F = require('../src/fading.js');
+  [['Simplify 4x² − 3x + 2 − (x² − 5x + 6)', true], ['Simplify 7x + 8 − (4x − 4)', true], ['Simplify (3x² − 3x − 2) − (x² + 3x − 5)', true],
+    ['Simplify (2x + 3) + (x − 5)', true], ['Simplify 5x − 3(x − 2)', false], ['Simplify 3(x − 4) + 2x', false], ['Simplify 2x − (x − (3 − x))', false]].forEach(([prob, want]) => {
+    const e = E.eligible(prob, []);
+    ok(e.ok === want, `flip: ${prob} is ${want ? '' : 'not '}offered (${e.reason})`);
+    if (!want) ok(e.reason === 'parentheses' || e.reason === 'unreadable' || e.reason === 'problem', `flip: ${prob} is refused for its parentheses (${e.reason})`);
+    const off = E.eligible(prob, [], null, { config: { explore: { eligible: { parentheses: false } } } });
+    ok(!off.ok && (off.reason === 'parentheses' || off.reason === e.reason), `flip: with parentheses false, ${prob} is refused (${off.reason})`);
+  });
+  // one student, step by step on expr-5
+  const prob = 'Simplify 4x² − 3x + 2 − (x² − 5x + 6)', h = harness(prob, { label: 'flip expr-5' });
+  const r0 = h.open();
+  ok(h.view().phase === 'flip' && h.view().controls.openFrame === true, 'flip: the panel starts at "Open the frame"');
+  ok(!h.view().controls.helpStart && !h.view().controls.another.offered, 'flip: nothing else to press yet');
+  const sh = r0.effects.find((e) => e.type === 'show');
+  ok(sh && sh.model === 'tiles' && sh.opts.state === 'written', 'flip: the tiles show the frames closed');
+  ok(r0.effects.some((e) => e.type === 'focus' && e.target === 'flip'), 'flip: focus goes to Open the frame');
+  ok(r0.effects.some((e) => e.type === 'say' && e.key === 'lab-flip'), 'flip: the prompt names the minus frame');
+  ok(!r0.effects.some((e) => e.type === 'writeLine'), 'flip: opening the panel writes nothing');
+  h.send({ type: 'tap', id: h.terms()[0].id });
+  ok(h.view().phase === 'flip' && !trimmed(h.lines).length, 'flip: a tap on a term writes nothing');
+  const r1 = h.send({ type: 'openFrame' }), w = r1.effects.filter((e) => e.type === 'writeLine');
+  ok(w.length === 1 && w[0].index === 0 && S.normalize(w[0].text) === S.normalize('4x² − 3x + 2 − x² + 5x − 6'), `flip: Open the frame writes the opened line (${w[0] && w[0].text})`);
+  const keys = r1.effects.filter((e) => e.type === 'say').map((e) => e.key);
+  ok(keys[0] === 'lab-flip-line' && keys.includes('lab-start'), `flip: the flip caption, then the usual start (${keys.join(', ')})`);
+  ok(h.view().phase === 'start', 'flip: then the usual start');
+  ok(h.records.some((x) => x.kind === 'opened'), 'flip: the teacher record says the frame was opened');
+  ok(play(h, {}), 'flip: expr-5 finishes after the flip');
+  ok(E.teacherSummary(h.st).problem.some((x) => /Opened the parentheses with the pictures/.test(x)), 'flip: the teacher rows say so');
+  ok(h.st.p.why && h.st.p.why.q.params.a && !/\(/.test(h.st.p.why.q.params.a + h.st.p.why.q.params.b), 'flip: the why question names opened terms');
+  // a plain frame (nothing in front) says so
+  const hp = harness('Simplify (2x + 3) + (x − 5)', { label: 'flip plain' });
+  hp.open();
+  ok(hp.lastSay('lab-flip-plain'), 'flip: a plain frame has its own prompt');
+  hp.send({ type: 'openFrame' });
+  ok(hp.lastSay('lab-flip-line-plain'), 'flip: and its own caption');
+  // the student opens the parentheses themselves while the panel waits: the flow goes on from their line
+  const ht = harness('Simplify 7x + 8 − (4x − 4)', { label: 'flip typed' });
+  ht.open();
+  ht.type('7x + 8 − 4x + 4');
+  ok(ht.view().phase === 'start', `flip: a typed opened line moves on to the start (${ht.view().phase})`);
+  // the opened line undone after sorting: back to Open the frame, never a guess on a line with parentheses
+  const hu = harness('Simplify 7x + 8 − (4x − 4)', { label: 'flip undone' });
+  hu.open();
+  hu.send({ type: 'openFrame' });
+  toPredict(hu);
+  ok(hu.view().phase === 'predict', `flip undone: sorted and at the guess (${hu.view().phase})`);
+  hu.lines = [];
+  hu.send({ type: 'sheetChecked', result: S.check(hu.problem, []), lines: [] });
+  ok(hu.view().phase === 'flip' && hu.view().controls.openFrame, `flip undone: Undo of every line goes back to Open the frame (${hu.view().phase})`);
+  ok(play(hu, {}), 'flip undone: and the problem still finishes');
+  // a typed line that keeps the frame (restated) stays at the flip
+  const hk = harness('Simplify 7x + 8 − (4x − 4)', { label: 'flip kept' });
+  hk.open();
+  hk.type('8 + 7x − (4x − 4)');
+  ok(hk.view().phase === 'flip', `flip: a line that keeps the frame stays at Open the frame (${hk.view().phase})`);
+  // generated problems of the parentheses levels (src/fading.js), played to the end
+  ['minus-group', 'poly-sub'].forEach((lv) => {
+    for (let seed = 1; seed <= 25; seed++) {
+      const g = F.generate(lv, seed, null);
+      if (!ok(g.ok, `flip: ${lv} seed ${seed} makes a problem`)) continue;
+      const hg = harness(g.problem.text, { label: lv + ' ' + seed, quiet: true });
+      hg.open();
+      ok(hg.view().phase === 'flip', `flip: ${g.problem.text} starts at the flip`);
+      flipStats.runs++;
+      if (play(hg, { guessMode: seed % 3 === 0 ? 'added' : 'right', rest: seed % 2 === 0 })) flipStats.finished++;
+      ok(S.check(hg.problem, hg.lines).state === 'complete', `flip: ${g.problem.text} ends complete`);
+    }
+  });
+}
+
 // -------------------------------------------------------------------------------- 9. the code itself
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'explore.js'), 'utf8');
@@ -1861,7 +1939,8 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
   // every lab- sentence has a home: said by src/explore.js, or a label the page shows (stage 4 builds the panel)
   const PAGE = ['lab-open', 'lab-panel', 'lab-close', 'lab-chips', 'lab-chips-problem', 'lab-keys', 'lab-changed', 'lab-line-badge', 'lab-help-start',
     'lab-sort-rest', 'lab-count', 'lab-pos', 'lab-neg', 'lab-none', 'lab-nl-guess', 'lab-guess', 'lab-zp-remove', 'lab-zp-remove-all', 'lab-join',
-    'lab-nl-show', 'lab-tiles-btn', 'lab-another', 'lab-pause', 'lab-resume', 'lab-pre-answer', 'lab-why-own', 'lab-why-placeholder', 'lab-stop', 'lab-offer'];
+    'lab-nl-show', 'lab-tiles-btn', 'lab-another', 'lab-pause', 'lab-resume', 'lab-pre-answer', 'lab-why-own', 'lab-why-placeholder', 'lab-stop', 'lab-offer',
+    'lab-flip-btn'];
   const used = new Set((src.match(/'lab-[a-z0-9-]*[a-z0-9]'/g) || []).map((s) => s.slice(1, -1)));
   // keys built from parts in src/explore.js
   ['lab-why-same-x', 'lab-why-same-x2', 'lab-why-same-1', 'lab-tiles-x', 'lab-tiles-x2', 'lab-tiles-1'].forEach((k) => used.add(k));
@@ -1875,5 +1954,5 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
 }
 
 fails.forEach((f) => console.log('FAIL explore: ' + f));
-console.log(`Explore mode: ${ELIGIBLE.length} eligibility rows, ${GUESSES.length} guesses classified, ${stats.runs} scripted students (${stats.lines} lines written and checked ok, ${stats.pairs} zero pairs, one new line each), ${fuzz.runs} random students (${fuzz.events} events, ${fuzz.lines} lines, ${fuzz.finished} finished); pictures for mistakes: ${pm.cards} cards through the leak tests in English and Spanish (${pm.demos} demos; ${pm.fuzz} generated slips, ${pm.fuzzCards} cards), ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Explore mode: ${ELIGIBLE.length} eligibility rows, ${GUESSES.length} guesses classified, ${stats.runs} scripted students (${stats.lines} lines written and checked ok, ${stats.pairs} zero pairs, one new line each), ${fuzz.runs} random students (${fuzz.events} events, ${fuzz.lines} lines, ${fuzz.finished} finished); the flip on ${flipStats.runs} generated parentheses problems (${flipStats.finished} finished); pictures for mistakes: ${pm.cards} cards through the leak tests in English and Spanish (${pm.demos} demos; ${pm.fuzz} generated slips, ${pm.fuzzCards} cards), ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

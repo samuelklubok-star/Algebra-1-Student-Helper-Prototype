@@ -28,7 +28,8 @@
  *   'removeAll' }, { type: 'join' } ("Put them together", or "Show where I end up" on the number line), { type:
  *   'another' } ("Show another way"), { type: 'pause' }, { type: 'resume' }, { type: 'visibility', hidden },
  *   { type: 'prereqAnswer', choice | value }, { type: 'whyChoice', choice }, { type: 'sheetChecked', result, lines }
- *   (after every check of the sheet, including the ones that follow a written line).
+ *   (after every check of the sheet, including the ones that follow a written line), { type: 'openFrame' } ("Open the
+ *   frame", V4: a line with parentheses and +1 or −1 in front of each, explore.eligible.parentheses 'opens').
  * Effects, in the order to carry them out:
  *   { type: 'writeLine', text, index, replace, how }  put text at line index + 1 (replace: instead of that line),
  *       then run the page's check and send sheetChecked. Already checked ok with StepCheck.check here.
@@ -40,7 +41,7 @@
  *       'prompt' (what to do now; the whole prompt is said again when it changes), 'caption' (about the picture),
  *       'session' (the soft-limit note), 'pause', 'offer' (the quiet line while the panel is closed).
  *       Sentences come after every writeLine of the same step, so a total is never said before its line exists.
- *   { type: 'focus', target }  'prompt' | 'model' | 'guess' | 'removePair' | 'join' | 'prereq' | 'why' | 'end' | 'resume' | 'entry'
+ *   { type: 'focus', target }  'prompt' | 'model' | 'guess' | 'removePair' | 'join' | 'prereq' | 'why' | 'end' | 'resume' | 'entry' | 'flip'
  *   { type: 'record', event }  a row for the in-page teacher view (also kept in the state; never sent or stored).
  */
 (function (root, factory) {
@@ -177,12 +178,14 @@
   // -------------------------------------------------------------- eligibility
   function no(reason, extra) { var r = { ok: false, start: null, reason: reason }; if (extra) r.at = extra; return r; }
   // the line itself: one letter, whole numbers, powers up to maxPower, no parentheses, enough terms, a kind to
-  // put together, and a picture that can do it
+  // put together, and a picture that can do it. With eligible.parentheses 'opens' (V4), a line whose parentheses all
+  // have +1 or −1 in front is usable too when its opened line is: the panel opens the frame first (the flip phase).
   function usable(T, cfg, over) {
     var E = cfg.eligible || {}, i, t;
     if (!T || !T.ok) return no('unreadable');
     if (T.kind !== 'expr') return no('not-an-expression');
     var sd = sideOf(T);
+    if (sd.groups.length && E.parentheses === 'opens') return usableOpened(T, cfg, over);
     if (E.parentheses === false && sd.groups.length) return no('parentheses');
     if (T.variables.length > 1) return no('letters');
     if (!T.variables.length) return no('no-letter');
@@ -211,6 +214,28 @@
       if (!tilesOk && !P.numberLine(T, { like: kinds[i], hideEnd: true, config: over || undefined }).ok) return no('no-picture');
     }
     return { ok: true, kinds: kinds };
+  }
+  // the parentheses the flip phase can open: each group in parentheses, not inside another, with +1 or −1 in front
+  // (a number before parentheses, like 3(x − 4), is not a flip: left to V5)
+  function opensOnly(T) {
+    return sideOf(T).groups.every(function (g) { return g.paren && !g.parent && g.multiplier.n === 1 && g.multiplier.d === 1 && (g.factor.n === 1 || g.factor.n === -1) && g.factor.d === 1; });
+  }
+  // the line with its frames opened (StepCheckPictures.symbols), or null
+  function openedLine(T, over) {
+    var op = P.symbols(T, { state: 'opened', config: over || undefined });
+    if (!op.ok) return null;
+    var To = S.terms(op.joined);
+    return To.ok && To.kind === 'expr' && !sideOf(To).groups.length ? { text: P.pretty(op.joined), T: To } : null;
+  }
+  function usableOpened(T, cfg, over) {
+    if (!opensOnly(T)) return no('parentheses');
+    var o = over || undefined;
+    if (!P.tiles(T, { state: 'written', config: o }).ok || !P.tiles(T, { state: 'opened', config: o }).ok) return no('no-picture');
+    var op = openedLine(T, over);
+    if (!op) return no('parentheses');
+    var u = usable(op.T, cfg, over);
+    if (!u.ok) return u;
+    return { ok: true, kinds: u.kinds, opens: true };
   }
   function eligible(problem, lines, checkResult, opts) {
     var over = opts && isPlain(opts.config) ? opts.config : null, cfg = configOf(over);
@@ -512,6 +537,7 @@
   // -------------------------------------------------------------- 1. start: "Tap a term with an x."
   function startPhase(c) {
     var p = c.st.p;
+    if (sideOf(p.T).groups.length) return flipPhase(c);
     p.phase = 'start'; p.idle = 0;
     p.sorted = []; p.sortKind = null; p.sortAnchor = null; p.sortNext = null; p.sortDone = false;
     show(c, null);
@@ -542,6 +568,33 @@
     var N = cfg.nudge;
     if (N && N.namedAfterNumberTaps != null && N.secondNamesATerm !== false && p.numberTaps >= N.namedAfterNumberTaps && p.nudged < 2 &&
         !(c.pendingPrereq && prereqFor(st, c.pendingPrereq))) nudge(c, 2);
+  }
+
+  // -------------------------------------------------------------- 0. the flip (V4): "Open the frame"
+  // A line with parentheses (+1 or −1 in front, eligible.parentheses 'opens'): the tiles with their frames, closed,
+  // and one button that writes the opened line (checked with StepCheck.check first, like every line the pictures
+  // write). The caption about the flip is said once that line is on the sheet.
+  function flipPhase(c) {
+    var p = c.st.p, minus = sideOf(p.T).groups.some(function (g) { return g.factor.n < 0; });
+    p.phase = 'flip'; p.idle = 0; p.flipMinus = minus;
+    p.sorted = []; p.sortKind = null; p.sortAnchor = null; p.sortNext = null; p.sortDone = false;
+    show(c, 'tiles', { state: 'written' });
+    setPrompt(c, [{ key: minus ? 'lab-flip' : 'lab-flip-plain', params: {} }]);
+    focus(c, 'flip');
+  }
+  function onOpenFrame(c) {
+    var st = c.st, p = st.p;
+    if (p.phase !== 'flip') return;
+    var op = openedLine(p.T, st.over);
+    if (!op) { record(c, { kind: 'guard', how: 'open', text: '' }); return; }
+    var minus = p.flipMinus, w = write(c, { text: op.text }, 'open');
+    if (!w) return;
+    if (w.held) return holdLast(c);
+    record(c, { kind: 'opened', minus: !!minus });
+    if (minus) note(c, 'lab-flip-line', { n: w.index + 1 });
+    else note(c, 'lab-flip-line-plain', { n: w.index + 1 });
+    if (p.complete) return finish(c);
+    startPhase(c);
   }
 
   // -------------------------------------------------------------- 2. sorting into term groups
@@ -1061,6 +1114,8 @@
     var p = c.st.p;
     p.kind = null; p.pick = []; p.liveIndex = null; p.guess = null; p.restart = false;
     if (p.complete) return finish(c);
+    // a line with parentheses again (the opened line undone): back to "Open the frame"
+    if (sideOf(p.T).groups.length) p.sortDone = false;
     if (!p.sortDone) return startPhase(c);
     nextKind(c);
   }
@@ -1115,7 +1170,7 @@
       return 'changed';
     }
     // Undo (or a line typed) while a kind is being put together: keep the guess and go on from the new line
-    if ((p.phase === 'act' || p.phase === 'predict') && p.kind && COMBINE[was2] && ofKind(T2, p.kind).length >= 2 && canDraw(st, T2, was2, p.kind)) {
+    if ((p.phase === 'act' || p.phase === 'predict') && p.kind && COMBINE[was2] && !sideOf(T2).groups.length && ofKind(T2, p.kind).length >= 2 && canDraw(st, T2, was2, p.kind)) {
       p.kindT = p.phase === 'predict' ? T2 : p.kindT;
       // the zero pairs by hand that are still on the sheet: "Remove all pairs" waits for 2 of them again
       p.kindPairs = Math.max.apply(null, [0].concat(p.written.filter(function (w) { return w.run === p.kindRun; }).map(function (w) { return w.byHand; })));
@@ -1256,6 +1311,7 @@
       case 'another': return onAnother(c);
       case 'prereqAnswer': return onPrereqAnswer(c, ev);
       case 'whyChoice': return onWhyChoice(c, ev);
+      case 'openFrame': return onOpenFrame(c);
     }
   }
 
@@ -1291,6 +1347,7 @@
     var removeReason = p.pick.length === 1 ? { key: 'lab-zp-other', params: {} } : (p.pick.length ? null : { key: 'lab-zp-how', params: {} });
     v.controls = {
       helpStart: live && p.phase === 'start',
+      openFrame: live && p.phase === 'flip',
       sortRest: live && sortRestReady(st, p),
       guess: live && p.phase === 'predict' ? { model: p.model, tiles: tiles, sign: p.model !== 'numberLine' && signAsked(cfg, p.kindMixed),
         numberLine: p.model === 'numberLine', max: p.model === 'numberLine' ? null : (cfg.predict || {}).maxCount } : null,
@@ -1351,6 +1408,7 @@
         ', result ' + numText(r.total) + (r.pairs ? '; ' + r.pairs + (r.pairs === 1 ? ' zero pair' : ' zero pairs') + ' by hand' : '') + (r.all ? ', then Remove all pairs' : '') +
         (r.next ? ' → next picture: ' + MODEL_WORDS[r.next] : ''));
     });
+    if (find(rec, function (r) { return r.kind === 'opened'; })) rows.push('Opened the parentheses with the pictures (Open the frame)');
     var pairSlips = rec.filter(function (r) { return r.kind === 'miss' && (r.event === 'pair-same-sign' || r.event === 'pair-kinds'); });
     if (pairSlips.length) rows.push('Zero-pair picks that don’t make 0: ' + pairSlips.length);
     // the lines the pictures wrote that are still on the sheet (Undo, Clear or an edit takes a line away)
