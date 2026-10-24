@@ -5697,8 +5697,9 @@ html { scrollbar-gutter: stable; }
       // (one line, kinds highest power first: 'power', or 'written'), then one line per kind (zero pairs, then join).
       // models: the pictures tried for a kind's line, first that draws.
       worked: { groupLine: true, groupOrder: 'power', models: ['tiles', 'numberLine', 'termGroups'] },
-      // Finish: up when finished with no hint asked; again (a new Finish problem like it, at most `again` times per
-      // level) when finished with hints; back to Watch when the hint ladder reached backHintLevel or backFlaggedChecks
+      // Finish: up when finished with no hint asked and no line written by the pictures; again (a new Finish problem
+      // like it, at most `again` times per level) when finished with hints or with the pictures' lines, then the level's
+      // next Finish problem; back to Watch when the hint ladder reached backHintLevel or backFlaggedChecks
       // checks flagged a line. Pictures and the picture cards for mistakes are on.
       partial: { again: 1, backHintLevel: 3, backFlaggedChecks: 3, pictures: true, cards: true },
       // On your own: up a level after upWithoutHelp problems finished with no help; back to Finish when a hint was

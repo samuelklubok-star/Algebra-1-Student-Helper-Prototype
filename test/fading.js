@@ -260,6 +260,30 @@ const say = (r) => r.effects.filter((e) => e.type === 'say').map((e) => e.key);
   stats.events = events;
 }
 
+{
+  // review fixes: hints in Finish on a level with two Finish problems still reach the one with nothing done; lines
+  // the pictures wrote in Finish count like a hint; a path with no problem tries again on Next problem
+  const h = harness({ seed: 81, config: { fading: { levels: [PC.fading.levels[2]] } } });
+  h.send({ type: 'start' }); h.watch();
+  ok(h.v().finishKind === 'first-line', 'finish order: Finish 1 has line 1 done');
+  h.next({ hintLevel: 1, help: ['hint-1'] });
+  ok(h.v().finishKind === 'first-line' && h.where() === 'minus-group/partial', 'finish order: with a hint, one more like it');
+  h.next({ hintLevel: 1, help: ['hint-1'] });
+  ok(h.v().finishKind === 'none' && h.where() === 'minus-group/partial', `finish order: with hints again, the Finish with nothing done (not straight On your own) (${h.v().finishKind})`);
+  h.next({ hintLevel: 1, help: ['hint-1'] });
+  ok(h.where() === 'minus-group/fresh', 'finish order: then On your own');
+  const hp = harness({ seed: 82 });
+  hp.send({ type: 'start' }); hp.watch();
+  const r = hp.next({ help: ['pictures-wrote'] });
+  ok(hp.where() === 'like-x/partial' && say(r)[0] === 'fd-again-partial', 'Finish with lines the pictures wrote: one more like it, not up');
+  const hf = harness({ seed: 83, config: { fading: { tries: 0 } } });
+  hf.send({ type: 'start' });
+  hf.st.cfg.tries = 60; hf.st.over.fading.tries = 60;
+  hf.st.stage = 'partial';
+  hf.next();
+  ok(!!hf.st.problem && hf.problems.length === 1, 'a path left with no problem makes one on Next problem');
+}
+
 // -------------------------------------------------------------------------------- 3. leaks across problems
 // The Watch problem of a level is not a later problem, its answer is not a later answer, and no term of its worked
 // lines is a kind total of a later problem at any level.

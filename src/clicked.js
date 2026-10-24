@@ -22,7 +22,7 @@
  *       [its prerequisite skill ids] } (data/skills.json), for the prerequisite rows under each skill
  *
  * Events: { type: 'start', id, problem: id | 'custom' | 'path', text, skills, source: 'page' | 'path', level,
- *   stage: 'worked' | 'partial' | 'fresh' | null }, { type: 'help', id, kind }, { type: 'check', id, flagged },
+ *   stage: 'worked' | 'partial' | 'fresh' | null, prefilled (a Finish problem with a line done for the student) }, { type: 'help', id, kind }, { type: 'check', id, flagged },
  *   { type: 'finish', id }, { type: 'whyAsked', id }, { type: 'why', id, source: 'explore' | 'path' | 'page', right,
  *   tries, skipped }, { type: 'prereq', item, skill, label, right, source }. Events for an attempt that is out of
  *   scope (or unknown) change nothing.
@@ -105,7 +105,8 @@
     var problem = ev.problem === 'custom' || ev.problem === 'path' ? ev.problem : String(ev.problem || 'custom');
     // a practice problem keeps its own skills; a typed or made one gets the skills of its kind
     var skills = isArray(ev.skills) && ev.skills.length ? ev.skills.slice() : ((st.cfg.shapeSkills || {})[s.shape] || []).slice();
-    var help = ev.stage === 'worked' ? ['worked'] : ev.stage === 'partial' ? ['partial'] : [];
+    // a Finish problem is help when a line was done for the student (its 'none' problems are the student's own lines)
+    var help = ev.stage === 'worked' ? ['worked'] : ev.stage === 'partial' && ev.prefilled !== false ? ['partial'] : [];
     st.attempts.push({ id: ev.id, n: st.attempts.length + 1, problem: problem, sig: s.sig, shape: s.shape, skills: skills, source: ev.source === 'path' ? 'path' : 'page',
       level: ev.level == null ? null : ev.level, stage: ev.stage || null, help: help, checks: 0, flagged: 0, finished: false });
   }

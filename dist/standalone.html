@@ -6147,8 +6147,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       // (one line, kinds highest power first: 'power', or 'written'), then one line per kind (zero pairs, then join).
       // models: the pictures tried for a kind's line, first that draws.
       worked: { groupLine: true, groupOrder: 'power', models: ['tiles', 'numberLine', 'termGroups'] },
-      // Finish: up when finished with no hint asked; again (a new Finish problem like it, at most `again` times per
-      // level) when finished with hints; back to Watch when the hint ladder reached backHintLevel or backFlaggedChecks
+      // Finish: up when finished with no hint asked and no line written by the pictures; again (a new Finish problem
+      // like it, at most `again` times per level) when finished with hints or with the pictures' lines, then the level's
+      // next Finish problem; back to Watch when the hint ladder reached backHintLevel or backFlaggedChecks
       // checks flagged a line. Pictures and the picture cards for mistakes are on.
       partial: { again: 1, backHintLevel: 3, backFlaggedChecks: 3, pictures: true, cards: true },
       // On your own: up a level after upWithoutHelp problems finished with no help; back to Finish when a hint was
@@ -8576,6 +8577,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var p = c.st.p;
     p.kind = null; p.pick = []; p.liveIndex = null; p.guess = null; p.restart = false;
     if (p.complete) return finish(c);
+    // a line with parentheses again (the opened line undone): back to "Open the frame"
+    if (sideOf(p.T).groups.length) p.sortDone = false;
     if (!p.sortDone) return startPhase(c);
     nextKind(c);
   }
@@ -8630,7 +8633,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       return 'changed';
     }
     // Undo (or a line typed) while a kind is being put together: keep the guess and go on from the new line
-    if ((p.phase === 'act' || p.phase === 'predict') && p.kind && COMBINE[was2] && ofKind(T2, p.kind).length >= 2 && canDraw(st, T2, was2, p.kind)) {
+    if ((p.phase === 'act' || p.phase === 'predict') && p.kind && COMBINE[was2] && !sideOf(T2).groups.length && ofKind(T2, p.kind).length >= 2 && canDraw(st, T2, was2, p.kind)) {
       p.kindT = p.phase === 'predict' ? T2 : p.kindT;
       // the zero pairs by hand that are still on the sheet: "Remove all pairs" waits for 2 of them again
       p.kindPairs = Math.max.apply(null, [0].concat(p.written.filter(function (w) { return w.run === p.kindRun; }).map(function (w) { return w.byHand; })));
@@ -9259,7 +9262,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  *
  * Events: { type: 'start' }, { type: 'reveal' } (Watch: "Next step"), { type: 'myTurn' } (Watch: "My turn"),
  *   { type: 'next', result: { finished, hintLevel, flaggedChecks, help: [kinds] } } ("Next problem": how the problem
- *   on the sheet went; help lists the kinds of help it had, from the click record), { type: 'prereqAnswer', id,
+ *   on the sheet went: hintLevel is the highest hint the student asked for (not one that opened by itself), help
+ *   lists the kinds of help it had, from the click record; in Finish, 'pictures-wrote' counts like a hint), { type: 'prereqAnswer', id,
  *   skill, label, right }, { type: 'avoid', text } (a problem shown worked out elsewhere, like the AI coach's example: no
  *   later problem is it or has its answer).
  * Effects, in order: { type: 'setProblem', text, level, levelId, stage, prefill: [lines], pictures, cards, hintWaits,
@@ -9564,7 +9568,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // "Next problem": how the problem went decides the next stage (the moves in the fading section of the config)
   function onNext(c, ev) {
     var st = c.st, L = cur(st), p = st.problem, res = isPlain(ev.result) ? ev.result : {};
-    if (!L || !p || st.stage === 'worked') return;
+    if (!L || st.stage === 'worked') return;
+    // no problem could be made last time (st.failed): try again rather than stay stuck
+    if (!p) { newProblem(c); return; }
     var levels = levelsOf(st.cfg), F = isArray(L.finish) && L.finish.length ? L.finish : ['first-line'];
     var finished = !!res.finished, hint = Number(res.hintLevel) || 0, flagged = Number(res.flaggedChecks) || 0;
     var help = isArray(res.help) ? res.help.filter(function (k) { return k !== 'worked' && k !== 'partial' && k !== 'flagged'; }) : [];
@@ -9575,11 +9581,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       var P2 = st.cfg.partial || {};
       if ((P2.backHintLevel != null && hint >= P2.backHintLevel) || (P2.backFlaggedChecks != null && flagged >= P2.backFlaggedChecks)) {
         move = 'back'; st.stage = 'worked'; msg = 'fd-back-worked'; movedBack(c, L);
-      } else if (finished && !hint) {
+      } else if (finished && !hint && !has(help, 'pictures-wrote')) {
         if (st.finishAt + 1 < F.length) { move = 'finish-next'; st.finishAt++; msg = 'fd-again-partial'; } else { move = 'up'; st.stage = 'fresh'; msg = 'fd-up-fresh'; }
       } else if (finished) {
+        // finished with a hint asked, or with lines the pictures wrote: one more like it (partial.again), then the
+        // level's next Finish problem (the one with nothing done), and only then On your own
         st.again[L.id] = st.again[L.id] || 0;
-        if (st.again[L.id] < (P2.again == null ? 1 : P2.again)) { move = 'again'; st.again[L.id]++; msg = 'fd-again-partial'; } else { move = 'up'; st.stage = 'fresh'; msg = 'fd-up-fresh'; }
+        if (st.again[L.id] < (P2.again == null ? 1 : P2.again)) { move = 'again'; st.again[L.id]++; msg = 'fd-again-partial'; }
+        else if (st.finishAt + 1 < F.length) { move = 'finish-next'; st.finishAt++; msg = 'fd-again-partial'; }
+        else { move = 'up'; st.stage = 'fresh'; msg = 'fd-up-fresh'; }
       }
     } else if (st.stage === 'fresh') {
       var Fr = st.cfg.fresh || {};
@@ -9703,7 +9713,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  *       [its prerequisite skill ids] } (data/skills.json), for the prerequisite rows under each skill
  *
  * Events: { type: 'start', id, problem: id | 'custom' | 'path', text, skills, source: 'page' | 'path', level,
- *   stage: 'worked' | 'partial' | 'fresh' | null }, { type: 'help', id, kind }, { type: 'check', id, flagged },
+ *   stage: 'worked' | 'partial' | 'fresh' | null, prefilled (a Finish problem with a line done for the student) }, { type: 'help', id, kind }, { type: 'check', id, flagged },
  *   { type: 'finish', id }, { type: 'whyAsked', id }, { type: 'why', id, source: 'explore' | 'path' | 'page', right,
  *   tries, skipped }, { type: 'prereq', item, skill, label, right, source }. Events for an attempt that is out of
  *   scope (or unknown) change nothing.
@@ -9786,7 +9796,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var problem = ev.problem === 'custom' || ev.problem === 'path' ? ev.problem : String(ev.problem || 'custom');
     // a practice problem keeps its own skills; a typed or made one gets the skills of its kind
     var skills = isArray(ev.skills) && ev.skills.length ? ev.skills.slice() : ((st.cfg.shapeSkills || {})[s.shape] || []).slice();
-    var help = ev.stage === 'worked' ? ['worked'] : ev.stage === 'partial' ? ['partial'] : [];
+    // a Finish problem is help when a line was done for the student (its 'none' problems are the student's own lines)
+    var help = ev.stage === 'worked' ? ['worked'] : ev.stage === 'partial' && ev.prefilled !== false ? ['partial'] : [];
     st.attempts.push({ id: ev.id, n: st.attempts.length + 1, problem: problem, sig: s.sig, shape: s.shape, skills: skills, source: ev.source === 'path' ? 'path' : 'page',
       level: ev.level == null ? null : ev.level, stage: ev.stage || null, help: help, checks: 0, flagged: 0, finished: false });
   }
@@ -10160,10 +10171,13 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   var attemptSeq = 0;
   function startAttempt() {
     reportAttempt('unfinished');
+    // back on the practice tab with the same problem: the same attempt (its hints, flagged checks and help still count)
+    if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     state.attempt = {
       key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' ? 'custom' : state.problemId,
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0
     };
+    if (state.topic === 'path') state.pathAttempt = state.attempt;
     ckStart();
   }
   function countCheck(r) {
@@ -10304,7 +10318,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // V4, in memory only, never stored or sent: the practice path (StepCheckFading state), its current problem and its
     // switches (pathSet: the setProblem effect), the quick check it asked for, the "did it click" record
     // (StepCheckClicked state) and the why question after a problem done on one's own
-    path: null, pathProblem: '', pathSet: null, pathPrereq: null, clicked: null, ckWhy: null,
+    path: null, pathProblem: '', pathSet: null, pathPrereq: null, pathAttempt: null, clicked: null, ckWhy: null,
     feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
     guardLog: [],
     teacher: false,
@@ -10891,7 +10905,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
       ckHelp('hint-' + level);
-      if (state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
+      // the highest hint the student asked for (not hint 1 opening by itself on a check): the practice path's moves
+      if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
       // the AI coach's example is a worked problem too: the practice path never asks for it, or its answer, later
       if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
@@ -10954,8 +10969,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var actions = h('div', { class: 'coach-actions' });
     // with a picture card and no hint yet, hint 1 waits behind this button (V3)
     if (!H.loading && H.level === 0 && (H.picture || pathHintWaits())) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
-    if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2); } }, t('still-stuck')));
-    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3); } }, t('show-example')));
+    if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
+    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
     var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
       H.level === 0 && pathHintWaits() ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
@@ -11284,7 +11299,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var H = state.hint;
     if (!H || H.loading || H.level > 0) return;
     if (H.record) H.record.hintAfter = true;
-    requestHint(1);
+    requestHint(1, { asked: true });
   }
   // "Show me the flip" / "Show my group again": only the card is drawn again, and focus goes back to the button
   function pmToggleDemo() {
@@ -12173,6 +12188,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // a new problem from the path: Watch keeps the sheet hidden; Finish puts its line 1 on the sheet ("Done for you")
   function pathSet(fx) {
     state.pathSet = fx;
+    // a quick check not answered yet is picked again for this problem (its numbers avoid this problem's totals)
+    if (state.pathPrereq && !state.pathPrereq.answered) { state.pathPrereq.pending = true; state.pathPrereq.item = null; }
     state.pathProblem = fx.text;
     resetWork(fx.prefill.length ? fx.prefill.concat(['']) : ['']);
     state.prefilled = fx.prefill.length ? { 0: true } : {};
@@ -12366,7 +12383,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var A = state.attempt, path = state.topic === 'path', tagged = state.topic === 'custom' || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
     if (!A || !ckReady() || wordProblem()) return;
     ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' ? 'custom' : state.problemId, text: problemText(),
-      skills: set ? set.skills : tagged ? tagged.skills : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null });
+      skills: set ? set.skills : tagged ? tagged.skills : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null,
+      prefilled: set ? set.prefill.length > 0 : null });
   }
   function ckHelp(kind) { var id = ckId(); if (id != null) ckSend({ type: 'help', id: id, kind: kind }); }
   function ckAttempt() {
@@ -12392,6 +12410,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function ckWhyStart() {
     var id = ckId();
     if (id == null || !ckReady() || !CK.whyDue(state.clicked, id) || explorePanelEnds() || !E) return;
+    if (state.ckWhy && state.ckWhy.key === problemKey()) return;   // asked once per problem (a re-check, or after Skip)
     var A = S.analyzeProblem(problemText()), T2 = A.ok ? S.terms(A.body) : null, q = T2 && T2.ok ? E.whyQuestion(T2, { seed: id * 7919 }) : null;
     if (!q) return;
     state.ckWhy = { id: id, key: problemKey(), q: q, tries: 0, done: false, right: null, notes: [] };
@@ -12431,11 +12450,20 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       } else W.notes.push({ key: 'lab-why-try', params: {} });
     }
     if (W.done) ckSend({ type: 'why', id: W.id, source: 'page', right: W.right, tries: W.tries });
-    // only the box changes; when it is done focus moves to its answer (read once: that part is not live)
-    var old = $('feedback-body').querySelector('.ck-why'), fresh = ckWhyNode();
-    if (old) old.parentNode.replaceChild(fresh, old);
-    if (W.done) fresh.querySelector('.ck-why__notes').focus();
-    else { var b = fresh.querySelector('[data-fk="ck:' + choice + '"]'); if (b) b.focus(); }
+    // only the answer changes: the question and the choices stay the same nodes, so only the new words are read. A
+    // try again is read by the live feedback box with focus on the choice; once it is done the choices go and focus
+    // moves to the answer, which is then not live (read once)
+    var box = $('feedback-body').querySelector('.ck-why');
+    if (!box) { renderFeedback(); renderTeacher(); return; }
+    var notes = box.querySelector('.ck-why__notes');
+    if (W.done) {
+      notes.setAttribute('aria-live', 'off');
+      Array.prototype.slice.call(box.children).forEach(function (c) { if (c !== notes && !c.classList.contains('ck-why__q')) box.removeChild(c); });
+    }
+    clear(notes);
+    W.notes.forEach(function (n) { notes.appendChild(h('p', { text: sayOne(n) })); });
+    if (W.done) notes.focus();
+    else { var bt = box.querySelector('[data-fk="ck:' + choice + '"]'); if (bt) bt.focus(); }
     renderTeacher();
   }
   function ckWhySkip() {

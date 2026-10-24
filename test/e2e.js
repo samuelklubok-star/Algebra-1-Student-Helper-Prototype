@@ -2378,6 +2378,53 @@ let browser;
     await ctx.close();
   }
   {
+    // review fixes: a slip in Finish fixed alone (hint 1 opened by itself) still moves up; hints On your own survive a
+    // trip to another tab; the why question keeps its nodes, and stays away after Skip and a second Check
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#tab-path');
+    await pathMyTurn(page);
+    await pathSolve(page, 1);
+    let v = await pathv(page);
+    ok('fixes: a slip in Finish opens hint 1 by itself (no card for this slip)', v.fb.includes('Hint 1') || v.card, v.fb.slice(0, 200));
+    const fx = await pathLines(page);
+    await page.fill('#line-1', fx[1]);
+    await page.click('#btn-check');
+    await pathNextKey(page);
+    v = await pathv(page);
+    ok('fixes: fixed alone, with no hint asked for: up to On your own', v.msg === 'You finished it. Next, try one on your own.', v.msg);
+    await pathSolve(page, 1);
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    const fy = await pathLines(page);
+    await page.fill('#line-1', fy[1]);
+    await page.click('#btn-check');
+    await page.click('#tab-expression');
+    await page.click('#tab-path');
+    await pathNextKey(page);
+    v = await pathv(page);
+    ok('fixes: a hint On your own still counts after a trip to another tab: back to Finish', v.msg === 'Good effort. Let’s do the next one with a little help.', v.msg);
+    await page.check('#teacher-toggle');
+    // the path rows only (the Simplify tab's first problem, expr-1, has its own row)
+    const rows = await page.$$eval('#teacher table', (ts) => ts.length > 1 ? Array.from(ts[1].querySelectorAll('tbody tr')).filter((r) => r.cells[1].textContent === 'path').length : 0);
+    ok('fixes: the trip to another tab adds no path row to "Did it click?" (Watch, Finish, On your own, Finish)', rows === 4, String(rows));
+    await page.uncheck('#teacher-toggle');
+    // a new visit for the why question
+    const P2 = await newPage(browser, {});
+    const p2 = P2.page;
+    await p2.click('#tab-path'); await pathMyTurn(p2); await pathSolve(p2); await pathNextKey(p2); await pathSolve(p2);
+    await p2.evaluate(() => { document.querySelector('.ck-why__q').__mark = 1; });
+    const ch = await p2.$$eval('.ck-why .explore-choice', (bs) => bs.map((b) => b.textContent));
+    const wrong = ch.findIndex((c) => !/count the same thing/.test(c));
+    await p2.click('.ck-why [data-fk^="ck:"]:nth-child(' + (wrong + 1) + ')');
+    ok('fixes: a try again keeps the question and the choices as they were (only the answer is new)', await p2.evaluate(() => document.querySelector('.ck-why__q').__mark === 1 && document.querySelectorAll('.ck-why .explore-choice').length === 4));
+    await p2.click('.ck-why [data-fk="ck-skip"]');
+    await p2.click('#btn-check');
+    ok('fixes: after Skip, a second Check doesn\'t bring the question back', (await pathv(p2)).ckWhy === '');
+    ok('fixes: no page errors', errors.length === 0 && P2.errors.length === 0, errors.concat(P2.errors).join(' | '));
+    await P2.ctx.close();
+    await ctx.close();
+  }
+  {
     // the climb with the why question, then the parentheses levels
     const { page, ctx, errors } = await newPage(browser, {});
     await page.click('#tab-path');

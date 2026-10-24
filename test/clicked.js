@@ -115,6 +115,9 @@ ok(C.inScope('Simplify 3x + 5 − x + 2').sig === C.inScope('Simplify 3x+5-x+2')
   const v5 = visit();
   v5.done(FLAT[1], { problem: 'path', source: 'path', level: 0, stage: 'partial' });
   ok(v5.sum().withoutHelp === 0 && /line 1 done for them/.test(v5.sum().rows[0].help), 'a Finish problem is with help');
+  const v5b = visit();
+  v5b.done(FLAT[1], { problem: 'path', source: 'path', level: 2, stage: 'partial', prefilled: false });
+  ok(v5b.sum().withoutHelp === 1 && v5b.sum().rows[0].help === 'none', 'a Finish problem with nothing done for the student is the student\'s own');
   const v6 = visit();
   v6.problem(FLAT[2]);
   ok(v6.sum().rows[0].result === 'not finished' && v6.sum().withoutHelp === 0, 'unfinished work');

@@ -252,10 +252,13 @@
   var attemptSeq = 0;
   function startAttempt() {
     reportAttempt('unfinished');
+    // back on the practice tab with the same problem: the same attempt (its hints, flagged checks and help still count)
+    if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     state.attempt = {
       key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' ? 'custom' : state.problemId,
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0
     };
+    if (state.topic === 'path') state.pathAttempt = state.attempt;
     ckStart();
   }
   function countCheck(r) {
@@ -396,7 +399,7 @@
     // V4, in memory only, never stored or sent: the practice path (StepCheckFading state), its current problem and its
     // switches (pathSet: the setProblem effect), the quick check it asked for, the "did it click" record
     // (StepCheckClicked state) and the why question after a problem done on one's own
-    path: null, pathProblem: '', pathSet: null, pathPrereq: null, clicked: null, ckWhy: null,
+    path: null, pathProblem: '', pathSet: null, pathPrereq: null, pathAttempt: null, clicked: null, ckWhy: null,
     feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
     guardLog: [],
     teacher: false,
@@ -983,7 +986,8 @@
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
       ckHelp('hint-' + level);
-      if (state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
+      // the highest hint the student asked for (not hint 1 opening by itself on a check): the practice path's moves
+      if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
       // the AI coach's example is a worked problem too: the practice path never asks for it, or its answer, later
       if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
@@ -1046,8 +1050,8 @@
     var actions = h('div', { class: 'coach-actions' });
     // with a picture card and no hint yet, hint 1 waits behind this button (V3)
     if (!H.loading && H.level === 0 && (H.picture || pathHintWaits())) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
-    if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2); } }, t('still-stuck')));
-    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3); } }, t('show-example')));
+    if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
+    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
     var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
       H.level === 0 && pathHintWaits() ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
@@ -1376,7 +1380,7 @@
     var H = state.hint;
     if (!H || H.loading || H.level > 0) return;
     if (H.record) H.record.hintAfter = true;
-    requestHint(1);
+    requestHint(1, { asked: true });
   }
   // "Show me the flip" / "Show my group again": only the card is drawn again, and focus goes back to the button
   function pmToggleDemo() {
@@ -2265,6 +2269,8 @@
   // a new problem from the path: Watch keeps the sheet hidden; Finish puts its line 1 on the sheet ("Done for you")
   function pathSet(fx) {
     state.pathSet = fx;
+    // a quick check not answered yet is picked again for this problem (its numbers avoid this problem's totals)
+    if (state.pathPrereq && !state.pathPrereq.answered) { state.pathPrereq.pending = true; state.pathPrereq.item = null; }
     state.pathProblem = fx.text;
     resetWork(fx.prefill.length ? fx.prefill.concat(['']) : ['']);
     state.prefilled = fx.prefill.length ? { 0: true } : {};
@@ -2458,7 +2464,8 @@
     var A = state.attempt, path = state.topic === 'path', tagged = state.topic === 'custom' || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
     if (!A || !ckReady() || wordProblem()) return;
     ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' ? 'custom' : state.problemId, text: problemText(),
-      skills: set ? set.skills : tagged ? tagged.skills : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null });
+      skills: set ? set.skills : tagged ? tagged.skills : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null,
+      prefilled: set ? set.prefill.length > 0 : null });
   }
   function ckHelp(kind) { var id = ckId(); if (id != null) ckSend({ type: 'help', id: id, kind: kind }); }
   function ckAttempt() {
@@ -2484,6 +2491,7 @@
   function ckWhyStart() {
     var id = ckId();
     if (id == null || !ckReady() || !CK.whyDue(state.clicked, id) || explorePanelEnds() || !E) return;
+    if (state.ckWhy && state.ckWhy.key === problemKey()) return;   // asked once per problem (a re-check, or after Skip)
     var A = S.analyzeProblem(problemText()), T2 = A.ok ? S.terms(A.body) : null, q = T2 && T2.ok ? E.whyQuestion(T2, { seed: id * 7919 }) : null;
     if (!q) return;
     state.ckWhy = { id: id, key: problemKey(), q: q, tries: 0, done: false, right: null, notes: [] };
@@ -2523,11 +2531,20 @@
       } else W.notes.push({ key: 'lab-why-try', params: {} });
     }
     if (W.done) ckSend({ type: 'why', id: W.id, source: 'page', right: W.right, tries: W.tries });
-    // only the box changes; when it is done focus moves to its answer (read once: that part is not live)
-    var old = $('feedback-body').querySelector('.ck-why'), fresh = ckWhyNode();
-    if (old) old.parentNode.replaceChild(fresh, old);
-    if (W.done) fresh.querySelector('.ck-why__notes').focus();
-    else { var b = fresh.querySelector('[data-fk="ck:' + choice + '"]'); if (b) b.focus(); }
+    // only the answer changes: the question and the choices stay the same nodes, so only the new words are read. A
+    // try again is read by the live feedback box with focus on the choice; once it is done the choices go and focus
+    // moves to the answer, which is then not live (read once)
+    var box = $('feedback-body').querySelector('.ck-why');
+    if (!box) { renderFeedback(); renderTeacher(); return; }
+    var notes = box.querySelector('.ck-why__notes');
+    if (W.done) {
+      notes.setAttribute('aria-live', 'off');
+      Array.prototype.slice.call(box.children).forEach(function (c) { if (c !== notes && !c.classList.contains('ck-why__q')) box.removeChild(c); });
+    }
+    clear(notes);
+    W.notes.forEach(function (n) { notes.appendChild(h('p', { text: sayOne(n) })); });
+    if (W.done) notes.focus();
+    else { var bt = box.querySelector('[data-fk="ck:' + choice + '"]'); if (bt) bt.focus(); }
     renderTeacher();
   }
   function ckWhySkip() {

@@ -23,7 +23,8 @@
  *
  * Events: { type: 'start' }, { type: 'reveal' } (Watch: "Next step"), { type: 'myTurn' } (Watch: "My turn"),
  *   { type: 'next', result: { finished, hintLevel, flaggedChecks, help: [kinds] } } ("Next problem": how the problem
- *   on the sheet went; help lists the kinds of help it had, from the click record), { type: 'prereqAnswer', id,
+ *   on the sheet went: hintLevel is the highest hint the student asked for (not one that opened by itself), help
+ *   lists the kinds of help it had, from the click record; in Finish, 'pictures-wrote' counts like a hint), { type: 'prereqAnswer', id,
  *   skill, label, right }, { type: 'avoid', text } (a problem shown worked out elsewhere, like the AI coach's example: no
  *   later problem is it or has its answer).
  * Effects, in order: { type: 'setProblem', text, level, levelId, stage, prefill: [lines], pictures, cards, hintWaits,
@@ -328,7 +329,9 @@
   // "Next problem": how the problem went decides the next stage (the moves in the fading section of the config)
   function onNext(c, ev) {
     var st = c.st, L = cur(st), p = st.problem, res = isPlain(ev.result) ? ev.result : {};
-    if (!L || !p || st.stage === 'worked') return;
+    if (!L || st.stage === 'worked') return;
+    // no problem could be made last time (st.failed): try again rather than stay stuck
+    if (!p) { newProblem(c); return; }
     var levels = levelsOf(st.cfg), F = isArray(L.finish) && L.finish.length ? L.finish : ['first-line'];
     var finished = !!res.finished, hint = Number(res.hintLevel) || 0, flagged = Number(res.flaggedChecks) || 0;
     var help = isArray(res.help) ? res.help.filter(function (k) { return k !== 'worked' && k !== 'partial' && k !== 'flagged'; }) : [];
@@ -339,11 +342,15 @@
       var P2 = st.cfg.partial || {};
       if ((P2.backHintLevel != null && hint >= P2.backHintLevel) || (P2.backFlaggedChecks != null && flagged >= P2.backFlaggedChecks)) {
         move = 'back'; st.stage = 'worked'; msg = 'fd-back-worked'; movedBack(c, L);
-      } else if (finished && !hint) {
+      } else if (finished && !hint && !has(help, 'pictures-wrote')) {
         if (st.finishAt + 1 < F.length) { move = 'finish-next'; st.finishAt++; msg = 'fd-again-partial'; } else { move = 'up'; st.stage = 'fresh'; msg = 'fd-up-fresh'; }
       } else if (finished) {
+        // finished with a hint asked, or with lines the pictures wrote: one more like it (partial.again), then the
+        // level's next Finish problem (the one with nothing done), and only then On your own
         st.again[L.id] = st.again[L.id] || 0;
-        if (st.again[L.id] < (P2.again == null ? 1 : P2.again)) { move = 'again'; st.again[L.id]++; msg = 'fd-again-partial'; } else { move = 'up'; st.stage = 'fresh'; msg = 'fd-up-fresh'; }
+        if (st.again[L.id] < (P2.again == null ? 1 : P2.again)) { move = 'again'; st.again[L.id]++; msg = 'fd-again-partial'; }
+        else if (st.finishAt + 1 < F.length) { move = 'finish-next'; st.finishAt++; msg = 'fd-again-partial'; }
+        else { move = 'up'; st.stage = 'fresh'; msg = 'fd-up-fresh'; }
       }
     } else if (st.stage === 'fresh') {
       var Fr = st.cfg.fresh || {};

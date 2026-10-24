@@ -1898,6 +1898,16 @@ const flipStats = { runs: 0, finished: 0 };
   ht.open();
   ht.type('7x + 8 − 4x + 4');
   ok(ht.view().phase === 'start', `flip: a typed opened line moves on to the start (${ht.view().phase})`);
+  // the opened line undone after sorting: back to Open the frame, never a guess on a line with parentheses
+  const hu = harness('Simplify 7x + 8 − (4x − 4)', { label: 'flip undone' });
+  hu.open();
+  hu.send({ type: 'openFrame' });
+  toPredict(hu);
+  ok(hu.view().phase === 'predict', `flip undone: sorted and at the guess (${hu.view().phase})`);
+  hu.lines = [];
+  hu.send({ type: 'sheetChecked', result: S.check(hu.problem, []), lines: [] });
+  ok(hu.view().phase === 'flip' && hu.view().controls.openFrame, `flip undone: Undo of every line goes back to Open the frame (${hu.view().phase})`);
+  ok(play(hu, {}), 'flip undone: and the problem still finishes');
   // a typed line that keeps the frame (restated) stays at the flip
   const hk = harness('Simplify 7x + 8 − (4x − 4)', { label: 'flip kept' });
   hk.open();

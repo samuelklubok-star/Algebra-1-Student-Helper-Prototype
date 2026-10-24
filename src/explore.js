@@ -1114,6 +1114,8 @@
     var p = c.st.p;
     p.kind = null; p.pick = []; p.liveIndex = null; p.guess = null; p.restart = false;
     if (p.complete) return finish(c);
+    // a line with parentheses again (the opened line undone): back to "Open the frame"
+    if (sideOf(p.T).groups.length) p.sortDone = false;
     if (!p.sortDone) return startPhase(c);
     nextKind(c);
   }
@@ -1168,7 +1170,7 @@
       return 'changed';
     }
     // Undo (or a line typed) while a kind is being put together: keep the guess and go on from the new line
-    if ((p.phase === 'act' || p.phase === 'predict') && p.kind && COMBINE[was2] && ofKind(T2, p.kind).length >= 2 && canDraw(st, T2, was2, p.kind)) {
+    if ((p.phase === 'act' || p.phase === 'predict') && p.kind && COMBINE[was2] && !sideOf(T2).groups.length && ofKind(T2, p.kind).length >= 2 && canDraw(st, T2, was2, p.kind)) {
       p.kindT = p.phase === 'predict' ? T2 : p.kindT;
       // the zero pairs by hand that are still on the sheet: "Remove all pairs" waits for 2 of them again
       p.kindPairs = Math.max.apply(null, [0].concat(p.written.filter(function (w) { return w.run === p.kindRun; }).map(function (w) { return w.byHand; })));
