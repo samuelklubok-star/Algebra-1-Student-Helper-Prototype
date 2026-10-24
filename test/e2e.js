@@ -2290,7 +2290,7 @@ let browser;
   async function pathLines(page) {
     // "Simplify ..." (or "Simplifica ..."), "Combine like terms in ...", or a V5 pilot's "Subtract A from B"
     const shown = (await pathv(page)).problem.trim();
-    const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms in|Combina los términos semejantes)\s*/, ''));
+    const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms(?: in)?|Combina los términos semejantes)\s*/, ''));
     return w.ok ? w.lines.map((l) => l.text) : [];
   }
   // type the rest of the work (after any line done for the student) and check it, by keyboard
