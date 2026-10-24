@@ -1916,7 +1916,8 @@ const flipStats = { runs: 0, finished: 0 };
   // generated problems of the parentheses levels (src/fading.js), played to the end
   ['minus-group', 'poly-sub'].forEach((lv) => {
     for (let seed = 1; seed <= 25; seed++) {
-      const g = F.generate(lv, seed, null);
+      // the generator alone (the levels' anchors, the V5 pilot problems, would come first for every seed)
+      const g = F.generate(lv, seed, null, { config: { fading: { levels: require('../src/pictures-config.js').fading.levels.map((L) => Object.assign({}, L, { anchors: [] })) } } });
       if (!ok(g.ok, `flip: ${lv} seed ${seed} makes a problem`)) continue;
       const hg = harness(g.problem.text, { label: lv + ' ' + seed, quiet: true });
       hg.open();
