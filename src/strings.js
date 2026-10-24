@@ -276,7 +276,38 @@
     'lab-session-max': 'You did {k} problems. This is a great place to stop.',
     'lab-stop': 'Stop for today',
     // extra (not in the approved list; config lastLine: 'student' only): the student types the final line
-    'lab-type-last': 'Now type the last line yourself.'
+    'lab-type-last': 'Now type the last line yourself.',
+
+    // V3 pictures for mistakes (src/explore.js forMistake, the card in the coach box): word for word from the
+    // approved plan. {L} = "Line 1" / "The problem", {n} = the flagged line, {letter} = the problem's letter,
+    // {list} = terms as written ("x, 2"), {expr} = the demo group, {a} / {b} = a term before and after the flip
+    'pm-tag': 'Picture',
+    'pm-of': '{L} as a picture.',
+    'pm-src': 'Picture from the math checker',
+    'pm-hint': 'I’d like a hint',
+    'pm-ladder': 'Picture, then hint {n} of 3',
+    'pm-ladder-0': 'Picture, no hint yet',
+    'pm-outlined': 'Outlined: {list}.',
+    'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
+    'pm-copies': 'Every copy has the same tiles. Count the tiles in all the copies.',
+    'pm-kinds': 'These are two kinds of terms. Each kind keeps its own total.',
+    'pm-shapes': 'An {letter}² square and an {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-shapes-a': 'A {letter}² square and a {letter} bar are different shapes. Which of these have the same shape?',
+    'pm-shapes-x': 'The outlined terms are all {letter} bars, the same shape. Does adding bars of the same shape make a new shape?',
+    'pm-shapes-x2': 'The outlined terms are all {letter}² squares, the same shape. Does adding squares of the same shape make a new shape?',
+    'pm-jumps': 'Follow each jump from 0. A jump to the left takes away.',
+    'pm-flip': 'Show me the flip',
+    'pm-flip-back': 'Show my group again',
+    'pm-demo-intro': 'Here is a different group: {expr}.',
+    'pm-demo-flipped': 'Every tile in the frame flipped: {list}.',
+    'pm-became': '{a} became {b}',
+    'pm-demo-then': 'Now flip every tile in your group, then write line {n} again.',
+    'pm-fixed': 'Yes. Every tile in the frame flipped.',
+    // extra (not in the approved list): the captions when a group picture can't be tiles (term groups instead) and
+    // when a sign slip's number line can't be drawn (tiles instead); see docs of the V3 build
+    'pm-group-terms': 'The minus in front of the parentheses takes away every term inside. Which terms did line {n} take away?',
+    'pm-copies-terms': 'The number in front of the parentheses multiplies every term inside. Did line {n} multiply each one?',
+    'pm-tiles-signs': 'A striped tile is a negative. One plain tile and one striped tile of the same kind make 0.'
   };
 
   var es = {
@@ -542,6 +573,33 @@
     // extra (not in the approved list; config lastLine: 'student' only): the student types the final line
     'lab-type-last': 'Ahora escribe tú la última línea.',
 
+    // V3 pictures for mistakes
+    'pm-tag': 'Dibujo',
+    'pm-of': '{L} como dibujo.',
+    'pm-src': 'Dibujo del revisor de matemáticas',
+    'pm-hint': 'Quiero una pista',
+    'pm-ladder': 'Dibujo, luego pista {n} de 3',
+    'pm-ladder-0': 'Dibujo, todavía sin pista',
+    'pm-outlined': 'Marcados: {list}.',
+    'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
+    'pm-copies': 'Cada copia tiene las mismas fichas. Cuenta las fichas de todas las copias.',
+    'pm-kinds': 'Son dos tipos de términos. Cada tipo tiene su propio total.',
+    'pm-shapes': 'Un cuadrado de {letter}² y una barra de {letter} tienen formas distintas. ¿Cuáles tienen la misma forma?',
+    'pm-shapes-a': 'Un cuadrado de {letter}² y una barra de {letter} tienen formas distintas. ¿Cuáles tienen la misma forma?',
+    'pm-shapes-x': 'Los términos marcados son todos barras de {letter}, la misma forma. ¿Sumar barras de la misma forma crea una forma nueva?',
+    'pm-shapes-x2': 'Los términos marcados son todos cuadrados de {letter}², la misma forma. ¿Sumar cuadrados de la misma forma crea una forma nueva?',
+    'pm-jumps': 'Sigue cada salto desde 0. Un salto a la izquierda resta.',
+    'pm-flip': 'Muéstrame el cambio',
+    'pm-flip-back': 'Mostrar mi grupo otra vez',
+    'pm-demo-intro': 'Aquí hay otro grupo: {expr}.',
+    'pm-demo-flipped': 'Cada ficha del marco cambió de signo: {list}.',
+    'pm-became': '{a} pasó a ser {b}',
+    'pm-demo-then': 'Ahora cambia el signo de cada ficha de tu grupo y vuelve a escribir la línea {n}.',
+    'pm-fixed': 'Sí. Cada ficha del marco cambió de signo.',
+    'pm-group-terms': 'El menos delante del paréntesis resta todos los términos de adentro. ¿Qué términos restó la línea {n}?',
+    'pm-copies-terms': 'El número delante del paréntesis multiplica todos los términos de adentro. ¿La línea {n} multiplicó cada uno?',
+    'pm-tiles-signs': 'Una ficha rayada es negativa. Una ficha lisa y una ficha rayada del mismo tipo hacen 0.',
+
     topics: {
       linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
       quadratic: 'Cuadráticas', system: 'Sistemas', word: 'Problemas verbales'
@@ -556,7 +614,7 @@
       'inverse-operation': ['Usó la operación opuesta equivocada', '¿Qué operación une el número con la x, y qué operación la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
       'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con los de {p}, un término a la vez.'],
       'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.'],
-      'combine-unlike': ['Combinó términos que no son semejantes', '¿Se pueden sumar un término con x y un número solo en un solo término? ¿Qué términos son semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
+      'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
       'inequality-flip': ['No invirtió la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que haga verdadera {p}. ¿También hace verdadera {n}? Luego mira el símbolo.'],
       'inequality-endpoint': ['Cambió si el número del borde está incluido (< o ≤)', '¿El número del borde es una solución? ¿Qué símbolo lo muestra?', 'Compara los símbolos de desigualdad en {p} y {n}. ¿Algún paso cambió si el borde está incluido?'],
       'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
@@ -565,6 +623,7 @@
       'zero-product': ['Resolvió los factores con el signo equivocado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
       'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
       'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
+      'like-terms-exponent': ['Cambió el exponente al sumar términos semejantes', 'En {n} hay una potencia más alta que en {p}. Al sumar x y x, ¿se obtiene x por x, o dos copias de x?', 'En {n}, cuenta las fichas de x. Al sumar términos semejantes cambia el número de adelante, no la potencia.'],
       'exponent-rules': ['Error con las reglas de los exponentes', 'Si escribes cada x, como x · x · x, ¿cuántas x te quedan?', 'En {n}, escribe todas las x. Al multiplicar, cuéntalas todas; al dividir, tacha las que se cancelan.'],
       'fraction-clearing': ['No multiplicó cada término al quitar una fracción', 'Cuando multiplicas los dos lados para quitar una fracción, ¿se multiplica cada término?', 'En {n}, revisa que cada término de los dos lados se multiplicara por el mismo número.'],
       'changed-symbol': ['Cambió el símbolo entre líneas', '¿Qué símbolo (=, <, ≤, >, ≥) debe seguir en cada línea?', 'Compara el símbolo de {n} con el de {p}.'],

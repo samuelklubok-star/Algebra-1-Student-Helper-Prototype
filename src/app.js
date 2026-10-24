@@ -374,10 +374,13 @@
     unclear: {},
     fromModel: {},      // lines the pictures wrote ({ index: true }): the "Written with the pictures" badge
     undoLines: null,
-    hint: null,
+    hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
     pending: null,
+    confirm: null,      // after a fix: the student's own group opened as a "Yes" (V3), for this one check
     explain: null,
-    session: { checks: 0, finished: {}, fixed: {}, explore: null },
+    // pictures: one row per picture card this visit (which picture, the flip pressed, a hint asked after it, fixed on
+    // the next check), in memory only for the teacher view; never stored or sent
+    session: { checks: 0, finished: {}, fixed: {}, explore: null, pictures: [] },
     explore: null,      // the explore flow for this visit (StepCheckExplore state, in memory only, never stored or sent)
     feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
     guardLog: [],
@@ -466,7 +469,8 @@
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
     state.lines = lines && lines.length ? lines.slice() : [''];
-    state.result = null; state.stale = false; state.hint = null; state.explain = null;
+    pmClose();
+    state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null;
     state.unclear = {}; state.fromModel = {}; state.sampleShown = !!sample;
     exploreClose(true);
   }
@@ -708,10 +712,13 @@
     // opts.byModel: the check after a line the pictures wrote. It counts a finish (and the class totals), but
     // it isn't one of the student's checks.
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
+    state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
+      if (!opts.auto && !opts.byModel) pmCountCheck(key);
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
+        pmFixed(r, key);
         state.pending = null;
       }
       if (r.state === 'complete' && !opts.auto) state.session.finished[key] = true;
@@ -721,10 +728,19 @@
         var same = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && state.hint.raw === line.raw;
         if (!same) {
           if (state.hint && state.hint.ctl) state.hint.ctl.abort();
-          state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: mid, aiMistake: null, loading: false, error: '' };
+          pmClose();
+          state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
+          pmAttach(r, key);
+        } else if (state.hint.picture && !pmSameBefore(r, r.firstWrong, state.hint.picture)) {
+          // the same flagged line, but the line before it changed: the card is drawn from the line before, so a new one
+          pmClose();
+          state.hint.picture = null; state.hint.demo = false; state.hint.record = null;
+          pmAttach(r, key);
         }
         state.pending = { key: key, line: r.firstWrong, mistake: mid };
-        if (!same) requestHint(1, { noAI: !!opts.auto });
+        // a picture card opens by itself and hint 1 waits behind "I'd like a hint" (mistakes.offer 'first'); with
+        // 'with-hint' the two come together; without a card the text ladder starts as before
+        if (!same) { if (!state.hint.picture || pmConfig().offer !== 'first') requestHint(1, { noAI: !!opts.auto }); }
         else if (!opts.auto && AI.usable() && !state.hint.loading && state.hint.items.length === 1 && state.hint.items[0].source === 'built-in') {
           // the sample opened with a built-in hint; now that the student asked, let the AI coach write one
           state.hint.items = []; state.hint.level = 0;
@@ -732,6 +748,7 @@
         }
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
+        pmClose();
         state.hint = null;
       }
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
@@ -787,6 +804,13 @@
     if (f.lineSolution) notes.solution_of_wrong_line = f.lineSolution;
     if (f.previousSimplified) notes.previous_line_simplified_SECRET = f.previousSimplified;
     if (f.lineSimplified) notes.wrong_line_simplified = f.lineSimplified;
+    // the picture card already said something (V3, mistakes.hintToAI): the coach shouldn't say it again
+    var given = H.items.map(function (it) { return it.text; }), card = H.picture;
+    if (card && pmConfig().hintToAI !== false) {
+      notes.picture_shown = PM_NAMES[card.model] + ' of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') + ' (' + card.kind + '), as written, with the caption: ' +
+        pmWords([card.caption], 'en') + (H.demo && card.demo ? ' The flip was shown on a different group: ' + card.demo.expr + '.' : '');
+      given.unshift(pmWords([card.caption]));
+    }
     return {
       problem: wordProblem() ? wordProblem().story : P.raw,
       model_equation_SECRET: wordProblem() ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
@@ -796,7 +820,7 @@
       last_correct: lineLabel(line.prevIndex),
       first_wrong: 'line ' + (k + 1),
       checker_notes: notes,
-      hints_already_given: H.items.map(function (it) { return it.text; })
+      hints_already_given: given
     };
   }
 
@@ -909,8 +933,13 @@
   function requestHint(level, opts) {
     var H = state.hint;
     if (!H || H.loading) return;
-    H.loading = true; H.error = ''; H.loadingLevel = level;
+    // focus follows the request only when it came from a control in the feedback box (the ladder's buttons): a
+    // keyboard user lands on the thinking row and then on the new hint, not back at the top of the page. A check
+    // or a sample's own first hint moves nothing.
+    var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
+    H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     renderFeedback();
+    if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
     var useAI = AI.usable() && !(opts && opts.noAI) && !(level === 3 && modelLine);
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
@@ -920,7 +949,15 @@
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
       renderFeedback(); renderTeacher();
+      if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + H.items.length + '"]'); }
     });
+  }
+  // focus lands on one element of the feedback box (a hint, the thinking row): focusable by script only
+  function pmLand(sel) {
+    var el = $('feedback-body').querySelector(sel);
+    if (!el) return;
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    el.focus();
   }
 
   // ---------------------------------------------------------------- feedback panel
@@ -947,26 +984,66 @@
     return node;
   }
 
+  // The coach box: the label, the picture card (V3) and then its tail: the hint items, the thinking row, the error
+  // and the buttons. The tail is what a hint request changes, so pmUpdateCoach can draw it alone and leave the
+  // verdict and the card where they are (nothing is read twice).
+  function coachKey(H) { return H.key + '|' + H.lineIndex + '|' + H.raw; }
   function renderCoach(body, r) {
     var H = state.hint;
     if (!H) return;
-    var coach = h('div', { class: 'coach' }, h('span', { class: 'coach-label', text: t('coach') }));
-    H.items.forEach(function (it) { coach.appendChild(hintNode(it)); });
+    var coach = h('div', { class: 'coach', 'data-hint': coachKey(H), 'data-lang': lang }, h('span', { class: 'coach-label', text: t('coach') }));
+    body.appendChild(coach);   // in the page first, so the picture card is laid out for the width it gets
+    if (H.picture) pmFigure(coach, H, false, null);   // the picture card (V3), before any text hint
+    coachTail(coach, H);
+  }
+  function coachTail(coach, H) {
+    H.items.forEach(function (it, i) { var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n); });
     if (H.loading) {
       var label = H.loadingLevel === 3 ? t('thinking-example') : t('thinking-question');
-      var row = h('div', { class: 'thinking', role: 'status' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), label);
-      if (H.ctl) row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', onclick: function () { if (H.ctl) H.ctl.abort(); } }, t('stop')));
+      var row = h('div', { class: 'thinking', role: 'status', tabindex: '-1', 'data-fk': 'pm-thinking' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), label);
+      if (H.ctl) row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'pm-stop', onclick: function () { if (H.ctl) H.ctl.abort(); } }, t('stop')));
       coach.appendChild(row);
     }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     var actions = h('div', { class: 'coach-actions' });
-    if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { requestHint(2); } }, t('still-stuck')));
-    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { requestHint(3); } }, t('show-example')));
-    var ladder = h('span', { class: 'ladder', 'aria-label': t('ladder', { n: Math.max(H.level, 1) }) });
+    // with a picture card and no hint yet, hint 1 waits behind this button (V3)
+    if (!H.loading && H.level === 0 && H.picture) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
+    if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2); } }, t('still-stuck')));
+    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3); } }, t('show-example')));
+    // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
+    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) : t('ladder', { n: Math.max(H.level, 1) }) });
     for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
-    body.appendChild(coach);
+  }
+  // A hint request on the same flagged line (the ladder: "I'd like a hint", "I'm still stuck", the example) changes
+  // only the coach box's tail: the verdict and the picture card stay the same nodes, so a screen reader hears the new
+  // hint and not the verdict and the card again. false when the box doesn't show this hint and verdict yet, or the
+  // card changed (then the box is built as a whole, as before).
+  function pmUpdateCoach(body, vnode) {
+    var H = state.hint, coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict');
+    if (!H || !coach || !old || state.stale || state.confirm) return false;
+    if (coach.getAttribute('data-hint') !== coachKey(H) || coach.getAttribute('data-lang') !== lang || old.textContent !== vnode.textContent) return false;
+    var fig = coach.querySelector('figure.pm');
+    if (H.picture ? !(fig && fig.getAttribute('data-src') === pmSrc(H.picture) && fig.getAttribute('data-demo') === (H.demo ? 'true' : 'false') &&
+      fig.getAttribute('data-readonly') === 'false' && fig.getAttribute('data-lang') === lang) : !!fig) return false;
+    Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== old && c !== coach) body.removeChild(c); });
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && !c.classList.contains('coach-label')) coach.removeChild(c); });
+    coachTail(coach, H);
+    return true;
+  }
+  // the verdict of the first wrong line
+  function wrongVerdict(r) {
+    var k = r.firstWrong, line = r.lines[k];
+    var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
+    var why = line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
+      line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
+      line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
+      line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
+      // the line follows from the one before, but it keeps a number that makes a denominator 0
+      line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
+        t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) });
+    return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'));
   }
 
   function okSteps(r) {
@@ -1041,12 +1118,26 @@
     selectProblem(list[(idx + 1) % list.length].id);
   }
 
+  // The feedback box is drawn again as a whole, except: while the flagged line is edited a picture card stays
+  // (pmKeepWhileEditing), and a hint request on the same line changes only the coach box's tail (pmUpdateCoach).
+  // Focus stays on the control it was on (data-fk, as the explore panel does), when that control is still there.
   function renderFeedback() {
-    var body = $('feedback-body');
+    var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
+    renderFeedbackBox(body);
+    if (fk && !body.contains(document.activeElement)) {
+      var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
+      if (land) land.focus();
+    }
+  }
+  function renderFeedbackBox(body) {
     var r = state.result;
     // while the picture helper is open, only its own status line speaks: the feedback box updates quietly, except
     // after the student's own Check of a line that needs another look (its hint is read too; set before the change)
     body.setAttribute('aria-live', exploreIsOpen() && !state.feedbackLive ? 'off' : 'polite');
+    // while the flagged line is edited, a picture card stays where it is (V3, decision 6): nothing is read again
+    if (r && state.stale && pmKeepWhileEditing(body)) { renderEntry(); return; }
+    // the same flagged line, a hint more or a hint on its way: only the coach box's tail changes
+    if (r && !state.stale && r.ok && r.state === 'wrong' && state.hint && pmUpdateCoach(body, wrongVerdict(r))) { renderEntry(); return; }
     clear(body);
     renderEntry();
     if (!r) {
@@ -1061,16 +1152,8 @@
     var v = r.problem.variable;
     switch (r.state) {
       case 'wrong': {
-        var k = r.firstWrong, line = r.lines[k];
-        var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
-        var why = line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
-          line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
-          line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
-          line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
-          // the line follows from the one before, but it keeps a number that makes a denominator 0
-          line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
-            t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) });
-        body.appendChild(verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end')));
+        body.appendChild(wrongVerdict(r));
+        pmConfirm(body);
         renderCoach(body, r);
         break;
       }
@@ -1081,6 +1164,7 @@
       }
       case 'incomplete':
         body.appendChild(verdict('info', t('incomplete-t'), engineText(r) || t('incomplete-default')));
+        pmConfirm(body);
         exploreFeedbackButton(body);
         break;
       case 'complete': {
@@ -1094,6 +1178,7 @@
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
+        pmConfirm(body);
         // the picture helper has its own "own words" box and "Try another problem" at its end: one of each on the page
         if (!explorePanelEnds()) renderExplain(body, r);
         break;
@@ -1149,6 +1234,8 @@
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
       row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
+      var card = state.hint.picture;
+      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') + ' (' + card.kind + ', tag ' + card.tag + ')' : 'none');
     }
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
@@ -1176,12 +1263,255 @@
       el.appendChild(h('div', { class: 'table-wrap' }, table));
     }
     renderExploreTeacher(el);
+    renderPicturesTeacher(el);
     if (state.guardLog.length) {
       el.appendChild(h('h3', { text: 'Guard log' }));
       var ul = h('ul');
       state.guardLog.slice(-8).forEach(function (g) { ul.appendChild(h('li', null, g.what + ' — ', h('em', { text: g.text }))); });
       el.appendChild(ul);
     }
+  }
+
+  // ---------------------------------------------------------------- pictures for mistakes (V3)
+  // On Check, a like-terms slip on a Simplify problem opens a picture card in the coach box: StepCheckExplore.forMistake
+  // (src/explore.js) decides which picture from the engine's facts, and every switch is the mistakes section of
+  // src/pictures-config.js (nothing is hard-coded here). The engine still decides every line; the card shows the line
+  // before the slip as written and never the corrected line, a kind's total or the answer. "Show me the flip" shows
+  // the same move on a different group with other numbers (the engine vouched for it); the student's own group opens
+  // only after their fixed line is on the sheet and checked ok (pmConfirm). Records stay in state.session.pictures,
+  // in memory only (English rows in the teacher view); nothing is stored or sent.
+  var PM_NAMES = { tiles: 'algebra tiles', termGroups: 'term groups', numberLine: 'number line', shapes: 'labeled shapes', symbols: 'symbol chips' };
+  function pmReady() { return !!(P && E && PC && typeof E.forMistake === 'function'); }
+  function pmConfig() { return pmReady() ? E.mistakesConfig() : {}; }
+  // the words of a list of { key, params } in the page's language (or English, for the teacher view and the AI coach)
+  function pmWords(items, inLang) {
+    if (!inLang || inLang === lang) return say(items);
+    return P.words(items, function (k, p) { var tb = T[inLang] || T.en; return S.fillMessage(tb[k] != null ? tb[k] : (T.en[k] != null ? T.en[k] : k), p); });
+  }
+  function pmRecords(key) { return state.session.pictures.filter(function (x) { return x.key === key; }); }
+  // the card for the first wrong line of r, and its record (count: the cards this problem already had, for
+  // mistakes.maxPerProblem); nothing when forMistake has no picture for this slip
+  function pmAttach(r, key) {
+    var H = state.hint, card = null;
+    if (!H || !pmReady()) return;
+    try { card = E.forMistake(r, { count: pmRecords(key).length }); } catch (e) { card = null; }
+    if (!card) return;
+    H.picture = card; H.demo = false;
+    H.record = { key: key, problem: state.topic === 'custom' ? 'custom' : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
+      caption: card.caption.key, canDemo: !!card.demo, demo: false, hintAfter: false, checks: 0, fixed: false, open: true };
+    state.session.pictures.push(H.record);
+  }
+  // the card's record is closed: the hint it belonged to is over (a new line flagged, the work reset, the line fixed)
+  function pmClose() { var H = state.hint; if (H && H.record) H.record.open = false; }
+  // one of the student's own checks after a card: "fixed on the next check" counts these
+  function pmCountCheck(key) { state.session.pictures.forEach(function (x) { if (x.open && x.key === key) x.checks++; }); }
+  // the line at index idx still has the line before that the card was drawn from
+  function pmSameBefore(r, idx, card) {
+    var line = r.lines[idx], prev = line && typeof line.prevIndex === 'number' ? line.prevIndex : -1;
+    if (!line || prev !== card.prevIndex) return false;
+    var T2 = S.terms(prev >= 0 ? r.lines[prev] : r.problem.body);
+    return !!(T2 && T2.ok && T2.normalized === card.line);
+  }
+  // the flagged line was fixed (state.pending, before it is cleared): the record says so, and with a group picture the
+  // student's own group opens as a "Yes" on this check (mistakes.confirmAfterFix), now that the fixed line is on the
+  // sheet and checked ok
+  function pmFixed(r, key) {
+    var H = state.hint, P0 = state.pending, card = H && H.key === key && H.lineIndex === P0.line ? H.picture : null;
+    if (!card) return;
+    if (H.record && H.record.open) { H.record.fixed = H.record.checks <= 1 ? 'next' : 'later'; H.record.open = false; }
+    var line = r.lines[P0.line];
+    // and only when the fixed line really opened the group (E.confirmFits: no parentheses left): a restated problem or
+    // the group kept closed is ok to the engine too, but the opened picture would then read out the corrected line
+    // before the student wrote it (owner decision 2)
+    if (card.confirm && pmConfig().confirmAfterFix !== false && line && line.status === 'ok' && pmSameBefore(r, P0.line, card) && E.confirmFits(card, line)) {
+      state.confirm = { key: key, card: card, lineIndex: P0.line };
+    }
+  }
+  // "I'd like a hint": hint 1, then the ladder as before
+  function pmAskHint() {
+    var H = state.hint;
+    if (!H || H.loading || H.level > 0) return;
+    if (H.record) H.record.hintAfter = true;
+    requestHint(1);
+  }
+  // "Show me the flip" / "Show my group again": only the card is drawn again, and focus goes back to the button
+  function pmToggleDemo() {
+    var H = state.hint;
+    if (!H || !H.picture || !H.picture.demo) return;
+    H.demo = !H.demo;
+    if (H.demo && H.record) H.record.demo = true;
+    var old = document.querySelector('#feedback-body .coach > figure.pm:not(.pm--fixed)');
+    if (!old) { renderFeedback(); return; }
+    var active = document.activeElement, fk = active && old.contains(active) ? active.getAttribute('data-fk') : null;
+    var fresh = pmFigure(old.parentNode, H, false, old);
+    old.parentNode.removeChild(old);
+    var land = fk ? fresh.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]') : null;
+    if (land) land.focus();
+    renderTeacher();
+  }
+  // the terms outlined in a picture, as a sentence for the hidden words ("Outlined: x, 2."): the terms as written,
+  // or with their signs worked out when the group is open (the demo's flipped group, the "Yes" after a fix)
+  function pmOutlined(line, marks, opened) {
+    var T2 = S.terms(line);
+    if (!T2 || !T2.ok) return '';
+    var list = T2.sides[0].terms.filter(function (x) { return marks.indexOf(x.id) >= 0; })
+      .map(function (x) { return P.termText(opened ? x.value : x.coef, x.variable, x.power, x.written); });
+    return list.length ? t('pm-outlined', { list: list.join(', ') }) : '';
+  }
+  // the width a picture is drawn at: the box's (it is in the page already), or half of it for the demo's two
+  // pictures side by side when that leaves room for a picture
+  function pmWidth(box, half) {
+    var w = Math.floor(box.clientWidth || PC.width || 324), hw = Math.floor((w - 16) / 2);
+    if (half && hw >= (PC.minWidth || 160)) w = hw;
+    return Math.max(PC.minWidth || 160, w);
+  }
+  // the scene at this width, or at the config's width when this one refuses (the SVG then scales down)
+  function pmScene(model, T2, opts, width) {
+    var tries = [width, PC.width || 324], sc = null, i, k;
+    for (i = 0; i < tries.length && !(sc && sc.ok); i++) {
+      var o = { width: tries[i] };
+      for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+      sc = P[model](T2, o);
+    }
+    return sc;
+  }
+  // One picture into box: the frame of draw(..., { interactive: true }), whose words sit in a hidden <p> with the
+  // outlined terms added, and whose SVG is hidden from screen readers; the terms outlined. What was drawn stays on
+  // the frame (frame.__pm), so pmRedraw can draw the SVG again at another width after a phone rotation.
+  function pmDraw(box, model, line, opts, marks, extra, half) {
+    var T2 = S.terms(line), sc = null, frame = null, width;
+    if (!T2 || !T2.ok || typeof P[model] !== 'function') return null;
+    width = pmWidth(box, half);
+    sc = pmScene(model, T2, opts, width);
+    frame = sc && sc.ok ? P.draw(sc, document, say, { interactive: true }) : null;
+    if (!frame) { if (sc && sc.text) box.appendChild(h('p', { class: 'field-note', text: say(sc.text) })); return null; }
+    var w = frame.querySelector('.pic-frame__words');
+    if (w && extra) w.textContent = w.textContent + ' ' + extra;
+    P.mark(frame, marks || [], 'is-outlined');
+    frame.__pm = { model: model, line: line, opts: opts, marks: marks || [], half: !!half, width: width };
+    box.appendChild(frame);
+    return frame;
+  }
+  // After a resize (a phone turned): every card picture whose box changed width is drawn again, the SVG only. The
+  // hidden words, the figure, the buttons and focus stay as they are, so nothing is read again.
+  var pmResizeTimer = null;
+  function pmOnResize() {
+    if (pmResizeTimer) clearTimeout(pmResizeTimer);
+    pmResizeTimer = setTimeout(pmRedraw, 150);
+  }
+  function pmRedraw() {
+    pmResizeTimer = null;
+    if (!pmReady()) return;
+    Array.prototype.slice.call(document.querySelectorAll('#feedback-body figure.pm .pic-frame')).forEach(function (frame) {
+      var d = frame.__pm, box = frame.parentNode, svg = frame.querySelector('svg'), width, T2, sc, fresh, ns;
+      if (!d || !box || !svg) return;
+      width = pmWidth(box, d.half);
+      if (width === d.width) return;
+      T2 = S.terms(d.line);
+      sc = T2 && T2.ok ? pmScene(d.model, T2, d.opts, width) : null;
+      fresh = sc && sc.ok ? P.draw(sc, document, say, { interactive: true }) : null;
+      ns = fresh && fresh.querySelector('svg');
+      if (!ns) return;
+      P.mark(fresh, d.marks, 'is-outlined');
+      frame.replaceChild(ns, svg);
+      d.width = width;
+    });
+  }
+  // The card: a figure in the coach box, laid out like a hint (the tag "Picture", then the body). Student state: "Line
+  // 1 as a picture.", the line before drawn as written with the terms (and group) outlined, the caption, the flip
+  // button (group pictures with a minus) and the source line. Demo state: "Here is a different group: ...", that
+  // group closed and then flipped, the flipped terms in words. readOnly (while the flagged line is edited): no buttons.
+  // It goes into parent before `before` (so it is laid out for its width before the pictures are drawn).
+  function pmSrc(card) { return card.line + '|' + card.prevIndex + '|' + card.model + '|' + card.kind; }
+  function pmFigure(parent, H, readOnly, before) {
+    var card = H.picture, demo = H.demo && card.demo ? card.demo : null;
+    var fig = h('figure', { class: 'hint pm', 'data-pic': demo ? 'tiles' : card.model, 'data-kind': card.kind, 'data-lang': lang, 'data-src': pmSrc(card),
+      'data-demo': demo ? 'true' : 'false', 'data-readonly': readOnly ? 'true' : 'false' });
+    var body = h('div', { class: 'pm-body' }), pics = h('div', { class: 'pm-pics' });
+    fig.appendChild(h('span', { class: 'hint-tag', text: t('pm-tag') }));
+    fig.appendChild(body);
+    body.appendChild(h('p', { class: 'pm-of', text: demo ? say([demo.words[0]]) : t('pm-of', { L: cap(t(card.of.key, card.of.params)) }) }));
+    body.appendChild(pics);
+    parent.insertBefore(fig, before || null);
+    if (demo) {
+      pmDraw(pics, 'tiles', demo.line, { state: 'written', focus: demo.groupId }, demo.marks, pmOutlined(demo.line, demo.marks, false), true);
+      pmDraw(pics, 'tiles', demo.line, { state: 'opened', focus: demo.groupId }, demo.marks, pmOutlined(demo.line, demo.marks, true), true);
+      body.appendChild(h('figcaption', { class: 'pm-caption', text: say(demo.words.slice(1)) }));
+    } else {
+      pmDraw(pics, card.model, card.line, card.opts, card.marks, pmOutlined(card.line, card.marks, false));
+      body.appendChild(h('figcaption', { class: 'pm-caption', text: say([card.caption]) }));
+    }
+    if (!readOnly && card.demo) {
+      // one plain button whose label says what it does next ("Show me the flip" / "Show my group again"), not a toggle:
+      // its name and its state can never disagree; .is-on only styles it while the demo is shown
+      body.appendChild(h('div', { class: 'pm-actions' }, h('button', { type: 'button', class: 'btn btn--ghost pm-demo' + (demo ? ' is-on' : ''), 'data-fk': 'pm-demo',
+        onclick: pmToggleDemo }, t(demo ? 'pm-flip-back' : 'pm-flip'))));
+    }
+    body.appendChild(h('span', { class: 'hint-src', text: t('pm-src') }));
+    return fig;
+  }
+  // Decision 6: while the flagged line is edited, the card stays where it is, read-only. Only the verdict changes and
+  // the hint items and buttons go, so the card is not read again (a new node in the live region would be). false when
+  // there is no card to keep: the box is rebuilt as before.
+  function pmKeepWhileEditing(body) {
+    var H = state.hint, fig = body.querySelector('.coach > figure.pm:not(.pm--fixed)');
+    if (!H || !H.picture || !fig || pmConfig().keepWhileEditing === false) return false;
+    var coach = fig.parentNode;
+    Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== coach && !c.classList.contains('verdict--stale')) body.removeChild(c); });
+    if (!body.querySelector('.verdict--stale')) {
+      var v = verdict('info', t('stale-t'), t('stale-b'));
+      v.classList.add('verdict--stale');
+      body.insertBefore(v, coach);
+    }
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && !c.classList.contains('coach-label')) coach.removeChild(c); });
+    if (fig.getAttribute('data-lang') !== lang) {   // the language changed meanwhile: the card, the verdict and the label in the new one
+      pmFigure(coach, H, true, fig);
+      coach.removeChild(fig);
+      var sv = body.querySelector('.verdict--stale'), nv = verdict('info', t('stale-t'), t('stale-b')), lab = coach.querySelector('.coach-label');
+      nv.classList.add('verdict--stale');
+      if (sv) body.replaceChild(nv, sv);
+      if (lab) lab.textContent = t('coach');
+    } else if (fig.getAttribute('data-readonly') !== 'true') {
+      Array.prototype.slice.call(fig.querySelectorAll('button')).forEach(function (b) { b.parentNode.removeChild(b); });
+      fig.setAttribute('data-readonly', 'true');
+    }
+    return true;
+  }
+  // After the fix: the student's own group opened (the card's confirm picture) with "Yes. Every tile in the frame
+  // flipped.", for the check that fixed the line (state.confirm) and nothing else
+  function pmConfirm(body) {
+    var c = state.confirm;
+    if (!c || c.key !== problemKey() || !pmReady()) return;
+    var card = c.card, box = h('div', { class: 'coach pm-confirm' }, h('span', { class: 'coach-label', text: t('coach') }));
+    var fig = h('figure', { class: 'hint pm pm--fixed', 'data-pic': card.confirm.model, 'data-kind': card.kind, 'data-lang': lang });
+    var fb = h('div', { class: 'pm-body' }), pics = h('div', { class: 'pm-pics' });
+    fig.appendChild(h('span', { class: 'hint-tag', text: t('pm-tag') }));
+    fig.appendChild(fb);
+    fb.appendChild(h('p', { class: 'pm-of', text: t('pm-of', { L: cap(t(card.of.key, card.of.params)) }) }));
+    fb.appendChild(pics);
+    box.appendChild(fig);
+    body.appendChild(box);
+    pmDraw(pics, card.confirm.model, card.line, card.confirm.opts, card.marks, pmOutlined(card.line, card.marks, true));
+    fb.appendChild(h('figcaption', { class: 'pm-caption', text: say([card.confirm.caption]) }));
+    fb.appendChild(h('span', { class: 'hint-src', text: t('pm-src') }));
+  }
+  // the teacher view (English): one row per card this visit, and a flag after mistakes.teacher.flagHintAfterPictures
+  // cards where a hint was asked for right after the picture
+  function renderPicturesTeacher(el) {
+    var rows = state.session.pictures, cfg = pmConfig(), after = (cfg.teacher || {}).flagHintAfterPictures;
+    if (!rows.length) return;
+    var yn = function (b) { return b ? 'yes' : 'no'; };
+    el.appendChild(h('h3', { text: 'Pictures for mistakes' }));
+    var ul = h('ul', { class: 'explore-rows' });
+    rows.forEach(function (x) {
+      ul.appendChild(h('li', { text: x.problem + ', line ' + x.lineNo + ': ' + PM_NAMES[x.model] + ' (' + x.kind + ', tag ' + x.tag + ')' +
+        (x.canDemo ? '; pressed the flip: ' + yn(x.demo) : '') + '; asked for a hint after it: ' + yn(x.hintAfter) +
+        '; fixed on the next check: ' + (x.fixed === 'next' ? 'yes' : x.fixed === 'later' ? 'later' : 'not yet') }));
+    });
+    el.appendChild(ul);
+    var asked = rows.filter(function (x) { return x.hintAfter; }).length;
+    if (after && asked >= after) el.appendChild(h('p', { class: 'explore-rows__head', text: 'Trouble this visit: asked for a hint right after the picture on ' + asked + ' cards.' }));
+    el.appendChild(h('p', { class: 'explore-rows__head', text: 'Kept in this page only; nothing here is stored or sent.' }));
   }
 
   // ---------------------------------------------------------------- photo of handwritten work
@@ -1897,6 +2227,7 @@
     $('btn-undo').addEventListener('click', undoPhoto);
     $('class-toggle').addEventListener('click', openClassForm);
     initExplore();
+    window.addEventListener('resize', pmOnResize);
     // Leaving the page ends the problem: count it as unfinished (it moves to finished if the student comes back and finishes).
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });
     window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });

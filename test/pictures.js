@@ -21,6 +21,7 @@
  *    for fractions, decimals, x³, two letters or too many tiles while term groups and number lines still draw;
  *    parentheses not opened yet are frames (one per copy) with a minus sign when taken away;
  *  - draw() with a stand-in document: role="img", an aria-label, data-* on every shape, no innerHTML, no ids;
+ *    opts.focus (V3) puts a group's frames and chips in focus by a class only, and mark() takes a group's id too;
  *  - src/pictures.css: tile edges, stripes and minus signs clear 3:1 in light and dark mode; a forced-colors block;
  *  - every text key in English and Spanish; src/pictures.js, src/pictures-config.js and src/pictures-dev.js stay
  *    plain ES5 with no innerHTML; the dev page's list of test expressions is this named matrix.
@@ -1112,6 +1113,28 @@ ok(P.words(P.termGroups(S.terms('3x − 2 + x')).text, t('es')) === 'Grupos de t
   ok(m1.length > 0 && classOf(m1[0]).join(' ') === before, 'mark: unmarking leaves the other classes alone');
   ok(P.mark(box, []) === 0 && marked().length === 0 && P.mark(null, ['t0.0']) === 0, 'mark: [] clears; no root, nothing');
   ok(P.mark(box, ['t0.0'], 'is-picked') === 3 + 1 + 1 + 1 + 1 && marked().length === 0, 'mark: another class name');
+  // V3 pictures for mistakes: opts.focus puts a group's frames (tiles) and chips (symbols) in focus, by a class only;
+  // nothing else in the scene changes, and the group stays as written. mark() takes a group's id too: the group's
+  // own chip (term groups, the parentheses chips of the symbols), which has no term.
+  const Tg = S.terms('5x − 3(x − 2) + (x + 1)'), plainT = P.tiles(Tg), focusT = P.tiles(Tg, { focus: 'g0.0' });
+  const strip = (sc) => JSON.stringify(sc.shapes.map((x) => { const o = Object.assign({}, x); delete o.focus; return o; }));
+  ok(focusT.ok && focusT.state === 'written' && strip(focusT) === strip(plainT) && focusT.text.length === plainT.text.length, 'focus: the tiles scene is the written one, only the frames know');
+  ok(focusT.shapes.filter((x) => x.type === 'bracket' && x.groupId === 'g0.0').every((x) => x.focus === true) && focusT.shapes.filter((x) => x.type === 'bracket' && x.groupId === 'g0.0').length === 3 &&
+    focusT.shapes.filter((x) => x.type === 'bracket' && x.groupId !== 'g0.0').every((x) => !('focus' in x)) && plainT.shapes.every((x) => !('focus' in x)), 'focus: every copy of the group has it, the other group and a plain scene do not');
+  const fsvg = P.draw(focusT, fakeDoc(), en), fb = find(fsvg, 'pic-bracket--focus');
+  ok(fb.length === 3 && fb.every((e) => e.attrs['data-group'] === 'g0.0' && classOf(e).indexOf('pic-bracket') >= 0) && find(P.draw(plainT, fakeDoc(), en), 'pic-bracket--focus').length === 0, 'focus: pic-bracket--focus on the frames of that group only');
+  const focusS = P.symbols(Tg, { focus: 'g0.1' }), fchips = focusS.shapes.filter((c) => c.focus);
+  ok(focusS.ok && focusS.joined === P.symbols(Tg).joined && fchips.map((c) => c.text).join(' ') === '+ ( x + 1 )' && fchips.every((c) => c.groupId === 'g0.1'), 'focus: the symbols chips of the group (parentheses and terms), the line unchanged');
+  ok(find(P.draw(focusS, fakeDoc(), en), 'pic-chip--focus').length === 4 && find(P.draw(P.symbols(Tg), fakeDoc(), en), 'pic-chip--focus').length === 0, 'focus: pic-chip--focus on those chips only');
+  ok(P.tiles(Tg, { focus: 'nope' }).shapes.every((x) => !('focus' in x)) && P.tiles(Tg, { focus: 'g0.0', state: 'opened' }).shapes.every((x) => x.type !== 'bracket'), 'focus: an unknown id or an opened group puts nothing in focus');
+  const gbox = fakeDoc().createElementNS(HTML_NS, 'div');
+  [P.tiles(Tg, { focus: 'g0.0' }), P.termGroups(Tg), P.symbols(Tg, { focus: 'g0.0' })].forEach((sc) => { const d = P.draw(sc, fakeDoc(), en, { interactive: true }); if (d) gbox.appendChild(d); });
+  const outlined = () => { const out = []; walk(gbox, (e) => { if (classOf(e).indexOf('is-outlined') >= 0) out.push(e); }); return out; };
+  const ng = P.mark(gbox, ['t0.1', 't0.2', 'g0.0'], 'is-outlined'), og = outlined();
+  // tiles: 3 copies × (1 + 2 tiles) and 3 frames; term groups: the group's chip; symbols: 2 term chips + "− 3(" and ")"
+  ok(ng === 9 + 3 + 1 + 2 + 2 && og.length === ng && og.every((e) => e.attrs['data-term'] ? ['t0.1', 't0.2'].indexOf(e.attrs['data-term']) >= 0 : e.attrs['data-group'] === 'g0.0'), `mark: a group id outlines its tiles, frames and chips (${ng}, ${og.length})`);
+  ok(P.mark(gbox, ['g0.0'], 'is-outlined') === 3 + 1 + 2 && outlined().every((e) => !e.attrs['data-term'] && e.attrs['data-group'] === 'g0.0'), 'mark: a group id alone outlines only what stands for the whole group');
+  ok(P.mark(gbox, [], 'is-outlined') === 0 && outlined().length === 0, 'mark: cleared again');
   // the drawn pair and shapes
   const pairSvg = P.draw(P.tiles(T, { pair: { a: 't0.0', b: 't0.2' } }), fakeDoc(), en);
   ok(find(pairSvg, 'tile--paired').length === 2 && find(pairSvg, 'pic-pair').length === 1 && find(pairSvg, 'pic-pair__line').length === 1 && find(pairSvg, 'pic-pair__halo').length === 1 &&

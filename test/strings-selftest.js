@@ -34,11 +34,11 @@ D.problems.filter((p) => p.story).forEach((p) => {
 });
 Object.keys(S.messages).forEach((k) => same('engine ' + k, S.messages[k], T.es.engine[k]));
 
-// The picture helper's words (lab-…, V2 explore mode): short and kind. At most 2 sentences (a {placeholder}
+// The picture helper's words (lab-…, V2 explore mode) and the picture cards for mistakes (pm-…, V3): short and kind. At most 2 sentences (a {placeholder}
 // counts as a word, 0.5 is not a sentence end) and none of the words a student should never read from it.
 const BANNED = { en: /\b(wrong|incorrect|incorrectly|mistakes?|errors?)\b/i, es: /(^|[^a-záéíóúñ])(mal|incorrect[oa]s?|equivocad[oa]s?|err[oó]r(es)?)(?![a-záéíóúñ])/i };
 const sentences = (s) => s.replace(/\{\w+\}/g, 'X').replace(/(\d)\.(\d)/g, '$1$2').split(/(?<=[.?!…])\s+(?=\S)/).filter((p) => p.trim()).length;
-const labKeys = Object.keys(T.en).filter((k) => /^lab-/.test(k));
+const labKeys = Object.keys(T.en).filter((k) => /^(lab|pm)-/.test(k));
 labKeys.forEach((k) => {
   ['en', 'es'].forEach((lang) => {
     const s = T[lang][k];
@@ -56,5 +56,5 @@ if (sentences('From {a}, move {b} to the left to end at {c}.') !== 1 || sentence
 
 problems.forEach((p) => console.log('FAIL strings: ' + p));
 const total = Object.keys(T.en).length + D.topics.length + D.mistakes.length * 3 + D.problems.filter((p) => p.story).length * 2 + Object.keys(S.messages).length;
-console.log(`Spanish strings: ${problems.length ? problems.length + ' problems' : 'all ' + total + ' translated'}; picture helper words (lab-): ${labKeys.length} keys, each at most 2 sentences with no banned words`);
+console.log(`Spanish strings: ${problems.length ? problems.length + ' problems' : 'all ' + total + ' translated'}; picture words (lab-, pm-): ${labKeys.length} keys, each at most 2 sentences with no banned words`);
 process.exitCode = problems.length ? 1 : 0;

@@ -287,7 +287,7 @@
       question: 'Check the arithmetic in {n}. What do you get if you work that part out again slowly?',
       nudge: 'Redo the calculation in {n} on the side of your paper, one operation at a time.' },
     { id: 'combine-unlike', label: 'Combined unlike terms',
-      question: 'Can an x-term and a plain number be added into one term? Which terms are like terms?',
+      question: 'Are the terms you combined in {n} the same kind? Which terms are like terms?',
       nudge: 'In {n}, only terms with the same variable part (like 3x and 2x) can be combined.' },
     { id: 'inequality-flip', label: 'Didn’t flip the inequality after multiplying or dividing by a negative',
       question: 'What happens to the inequality symbol when you multiply or divide both sides by a negative number?',
@@ -316,6 +316,9 @@
     { id: 'exponent-rules', label: 'Exponent rule error',
       question: 'If you write out every x, like x · x · x, how many x’s do you end up with?',
       nudge: 'In {n}, write out the x’s. When you multiply, count them all; when you divide, cross out the ones that cancel.' },
+    { id: 'like-terms-exponent', label: 'Changed the exponent when adding like terms',
+      question: '{n} has a higher power than {p}. When you add x and x, do you get x times x, or two copies of x?',
+      nudge: 'In {n}, count the x tiles instead. Adding like terms changes the number in front, not the power.' },
     { id: 'fraction-clearing', label: 'Didn’t multiply every term when clearing a fraction',
       question: 'When you multiply both sides to clear a fraction, does every term get multiplied?',
       nudge: 'In {n}, check that each term on both sides was multiplied by the same number.' },
@@ -372,10 +375,13 @@
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
   ];
 
-  // Engine tags -> catalog ids (first match wins, in tag order)
+  // Engine tags -> catalog ids (first match wins, in tag order: the engine puts a rule it rebuilt the line with,
+  // like distribute-negative or minus-dropped, and the like-terms clues, like combine-sign or like-terms-exponent,
+  // ahead of the shape tags, so they win over sign and exponent)
   var tagToMistake = {
     'distribute-partial': 'distribute-partial',
     'distribute-negative': 'distribute-negative',
+    'minus-dropped': 'distribute-negative',
     'move-term-sign': 'move-term-sign',
     'divide-one-term': 'divide-one-term',
     'inverse-operation': 'inverse-operation',
@@ -392,8 +398,11 @@
     'changed-type': 'changed-type',
     'fraction-clearing': 'fraction-clearing',
     'exponent': 'exponent-rules',
+    'like-terms-exponent': 'like-terms-exponent',
     'forgot-coefficient': 'inverse-operation',
     'sign': 'sign-slip',
+    'combine-sign': 'sign-slip',
+    'combine-added': 'sign-slip',
     'coefficient-sign': 'sign-slip',
     'substituted-same-equation': 'substituted-same-equation',
     'misaligned-terms': 'elimination-alignment',

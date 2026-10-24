@@ -2,7 +2,8 @@
  * Algebra Step Checker: the one config file for the visual models (src/pictures.js).
  * Every limit the pictures use lives here, so a teacher-facing change ("allow 15 tiles") is one edit.
  * Later steps add their thresholds here too: V4's fading and switching rules (when a picture fades out,
- * when a student switches between pictures and symbols) belong in this file, not in the drawing code.
+ * when a student switches between pictures and symbols) belong in this file, not in the drawing code. The explore
+ * section is explore mode's (V2), the mistakes section the picture cards for mistakes (V3).
  * Scene functions take opts.config to override any part of it ({ tiles: { perTerm: 15 } }, or deeper:
  * { explore: { targets: { minSize: 30 } } }); the overrides merge into this file at every level. The tests do.
  * UMD like src/engine.js: Node require / window.StepCheckPicturesConfig. Plain ES5.
@@ -142,6 +143,44 @@
       // Teacher view (in the page only): a kind of trouble in persistentAfterProblems problems is marked
       // "Trouble this visit"; so are a missed quick check and a named-term hint in flagNamedTermNudgeAfter problems.
       teacher: { persistentAfterProblems: 2, flagPrereqMiss: true, flagNamedTermNudgeAfter: 2 }
+    },
+
+    // V3 pictures for mistakes: on Check, a like-terms slip on a Simplify problem opens a picture card in the coach
+    // box (src/explore.js forMistake decides which picture; src/app.js shows the card). The engine still decides
+    // every line: a picture never changes a line's status, and the student's own line is always drawn as written.
+    mistakes: {
+      // when the card shows: 'first' (the picture by itself; hint 1 waits behind "I'd like a hint"), 'with-hint'
+      // (the picture and hint 1 together, for a classroom A/B), 'off' (no cards: the text hints exactly as before)
+      offer: 'first',
+      keepWhileEditing: true,      // the card stays (read-only, no new announcement) while the flagged line is edited
+      confirmAfterFix: true,       // once the fixed line is checked ok, the student's own group opens as a "Yes"
+      maxPerProblem: 3,            // most cards in one problem; after that the text ladder runs as before
+      // "Show me the flip" (a minus that reached only part of a group, or was dropped: group-sign on tiles): the same
+      // move on a different group with other numbers, never the student's own group before their fixed line is on
+      // the sheet. shift: how far the group's numbers move for the demo, tried as +1, −1, +2, −2, +3, −3; outside:
+      // how far above the first inside number the term outside the parentheses is tried, in this order; perList:
+      // how many outside terms are tried per list of inside numbers; tries: most candidates the engine checks before
+      // the button is left out (each must draw in both states, have numbers that are neither the student's written
+      // numbers nor their kind totals, opened totals that differ, pass the leak check and be a line StepCheck.check
+      // calls ok)
+      demo: { enabled: true, shift: [1, 2, 3], outside: [2, 3, 1, 4, 5], perList: 2, tries: 6 },
+      hintToAI: true,              // the AI coach is told what the picture already said (hints_already_given)
+      numberLine: { pin: false },  // a marker at the student's own landing on the number line: not drawn in V3
+      // Which picture for which slip: the first rule for the kind whose model can be drawn (and has a caption that
+      // fits), else its fallback; no picture when neither fits. group-sign: a minus that reached only part of a
+      // group, or was dropped; group-copies: a number outside the parentheses that reached one term; unlike-power:
+      // x with x² merged, or a power raised when adding; unlike-number: a number merged into an x term; sign: a
+      // sign slip inside one kind; added: the sizes added
+      choose: [
+        { on: 'group-sign', model: 'tiles', fallback: 'termGroups' },
+        { on: 'group-copies', model: 'tiles', fallback: 'termGroups' },
+        { on: 'unlike-power', model: 'shapes', fallback: 'termGroups' },
+        { on: 'unlike-number', model: 'termGroups' },
+        { on: 'sign', model: 'numberLine', fallback: 'tiles' },
+        { on: 'added', model: 'numberLine', fallback: 'tiles' }
+      ],
+      // Teacher view (in the page only): "asked for a hint right after the picture" is flagged after this many cards
+      teacher: { flagHintAfterPictures: 2 }
     }
   };
 }));

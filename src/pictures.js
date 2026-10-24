@@ -16,7 +16,8 @@
  *    text into words: pass function (text) { return StepCheckPictures.words(text, t); } with the page's t().
  *    With opts.interactive (explore mode, where the page lays buttons over the picture) it returns a
  *    <div class="pic-frame"> holding a visually hidden <p> with the words and the <svg aria-hidden="true">.
- *    mark(root, ids) outlines the terms with those ids in every picture under root (a class on [data-term]).
+ *    mark(root, ids) outlines the terms with those ids in every picture under root (a class on [data-term]; a
+ *    group id marks a group's own chip, [data-group] with no term).
  *
  * opts: { state: 'written' (default) | 'opened' | { open: { 'g0.1': true } } (one group opened),
  *         width: px to lay out for (default and limits in src/pictures-config.js), config: overrides of that file,
@@ -25,7 +26,10 @@
  *         sorted: ['t0.0', ...] (termGroups: only these terms are in their groups yet, in the order sorted; the
  *         rest wait in a "Not sorted yet" tray, so the picture never shows a grouping the student hasn't made),
  *         pair: { a: 't0.0', b: 't0.2' } (tiles: one tile of each term is picked as a zero pair, joined by a "0";
- *         pair: null makes the same room for it without one, so picking a pair moves nothing) }
+ *         pair: null makes the same room for it without one, so picking a pair moves nothing),
+ *         focus: 'g0.1' (tiles and symbols, V3 pictures for mistakes: the group a picture is about; its frames get
+ *         the class pic-bracket--focus and its chips pic-chip--focus, a heavier outline, Highlight in forced colors;
+ *         nothing else changes: the group stays as written unless opts.state opens it) }
  *
  * States. 'written' draws parentheses as written: −(x + 2) is its tiles inside a frame with a minus sign, 3(x − 4)
  * is 3 copies of the frame, and the tiles keep the signs written inside. 'opened' draws the same tile slots in the
@@ -36,8 +40,9 @@
  *  tile    { tile: 'x2' | 'x' | '1', letter, sign, termId, groupId, like, copy, slot: 't0.3/c1/n2', x, y, w, h,
  *            hatch: [[x1, y1, x2, y2]] (negative only), minus: { x, y, w, h, back } (negative only), label }
  *  empty   a term with 0 tiles (0x): the tile's outline with a 0 in it
- *  bracket { groupId, copy, copies, paren, x, y, w, h, badge: { sign, multiplier, copy, copies, label, box }, tab }
- *          (tab: the minus sign of a group taken away; badge.label/box: "1 of 3" on each copy of a group with copies)
+ *  bracket { groupId, copy, copies, paren, x, y, w, h, badge: { sign, multiplier, copy, copies, label, box }, tab, focus }
+ *          (tab: the minus sign of a group taken away; badge.label/box: "1 of 3" on each copy of a group with copies;
+ *          focus: true on the frames of opts.focus)
  *  bin     { bin: like | 'parens' | 'flip', like, kind, label: { key, params }, members, x, y, w, h, icon, labelAt }
  *  chip    { role: 'term' | 'group' | 'open' | 'close' | 'op', termId, groupId, like, kind, text, x, y, w, h,
  *            lines (a chip too wide for its room, in lines; else null), op and body (symbols' term chips) }
@@ -485,13 +490,15 @@
         if (it.cluster) { emit(it.cluster, x0, y0, null); return; }
         var gr = it.group, neg = gr.factor.n < 0;
         if (!st.open[gr.id]) {
-          shapes.push({ type: 'bracket', groupId: gr.id, copy: it.copy, copies: it.copies, paren: gr.paren,
+          var br = { type: 'bracket', groupId: gr.id, copy: it.copy, copies: it.copies, paren: gr.paren,
             x: r2(x0), y: r2(y0), w: it.w, h: it.h,
             badge: { sign: neg ? -1 : 1, multiplier: { n: Math.abs(gr.factor.n), d: gr.factor.d }, copy: it.copy, copies: it.copies,
               label: it.copies > 1 ? { key: 'pic-tiles-copy', params: { copy: it.copy, copies: it.copies } } : null,
               box: it.copies > 1 ? { x: r2(x0 + it.w - 8 - BADGE_W), y: r2(y0 - BADGE_H / 2), w: BADGE_W, h: BADGE_H } : null },
             tab: neg ? { x: r2(x0 + TAB_X), y: r2(y0 - TAB_H / 2), w: TAB_W, h: TAB_H,
-              minus: { x: r2(x0 + TAB_X + (TAB_W - TAB_BAR_W) / 2), y: r2(y0 - TAB_BAR_H / 2), w: TAB_BAR_W, h: TAB_BAR_H } } : null });
+              minus: { x: r2(x0 + TAB_X + (TAB_W - TAB_BAR_W) / 2), y: r2(y0 - TAB_BAR_H / 2), w: TAB_BAR_W, h: TAB_BAR_H } } : null };
+          if (P.opts.focus != null && P.opts.focus === gr.id) br.focus = true;
+          shapes.push(br);
         }
         it.inner.forEach(function (c) { emit(c, x0 + pad + c.x, y0 + pad + c.y, gr); });
       });
@@ -929,9 +936,10 @@
           first = false;
         });
       });
-      var joined = '';
+      var joined = '', focus = P.opts.focus;
       chips.forEach(function (c) {
         joined += c.before + c.text;
+        if (focus != null && c.groupId === focus) c.focus = true;
         if (c.role === 'term') {
           var opm = /^([+-]) (.*)$/.exec(c.text);
           c.op = opm ? opm[1] : '';
@@ -1106,7 +1114,7 @@
       textEl(doc, g, 'tile__zero', s.label.x, s.label.y, s.label.text);
     },
     bracket: function (doc, svg, s, say) {
-      var g = el(doc, 'g', { 'class': 'pic-bracket' + (s.badge.sign < 0 ? ' pic-bracket--take' : ''), 'data-group': s.groupId, 'data-copy': s.copy,
+      var g = el(doc, 'g', { 'class': 'pic-bracket' + (s.badge.sign < 0 ? ' pic-bracket--take' : '') + (s.focus ? ' pic-bracket--focus' : ''), 'data-group': s.groupId, 'data-copy': s.copy,
         'data-copies': s.copies, 'data-sign': s.badge.sign }, svg);
       rect(doc, g, 'pic-bracket__frame', s, 8);
       if (s.tab) { rect(doc, g, 'pic-bracket__tab', s.tab, 4); rect(doc, g, 'pic-bracket__minus', s.tab.minus, 1.5); }
@@ -1123,7 +1131,7 @@
     },
     chip: function (doc, svg, s) {
       var plain = s.role === 'open' || s.role === 'close' || s.role === 'op';
-      var g = el(doc, 'g', dataOf(s, 'pic-chip pic-chip--' + s.role + ' pic-k-' + s.kind + (plain ? ' pic-chip--plain' : '')), svg);
+      var g = el(doc, 'g', dataOf(s, 'pic-chip pic-chip--' + s.role + ' pic-k-' + s.kind + (plain ? ' pic-chip--plain' : '') + (s.focus ? ' pic-chip--focus' : '')), svg);
       rect(doc, g, 'pic-chip__box', s, 6);
       if (s.lines) s.lines.forEach(function (line, i) { textEl(doc, g, 'pic-chip__text', r2(s.x + s.w / 2), r2(s.y + CHIP_H / 2 + i * CHIP_LINE), line); });
       else textEl(doc, g, 'pic-chip__text', r2(s.x + s.w / 2), r2(s.y + s.h / 2), s.show || s.text);
@@ -1201,13 +1209,15 @@
 
   // mark(root, ids, cls): outline the terms with these ids (a term id or a list; none clears) in every picture
   // under root at once, by a class (default 'is-marked') on each element with a data-term: tiles, chips, shapes,
-  // number-line jumps. The ids are the same in every scene of one StepCheck.terms() result, so nothing is redrawn.
-  // Returns how many elements are marked.
+  // number-line jumps. A group id (V3) marks what stands for the whole group and has no term of its own: a
+  // group's chip in the term groups, the parentheses chips of the symbols. The ids are the same in every scene
+  // of one StepCheck.terms() result, so nothing is redrawn. Returns how many elements are marked.
   function mark(root, ids, cls) {
     var name = typeof cls === 'string' && cls ? cls : 'is-marked', want = {}, n = 0;
     (isArray(ids) ? ids : (ids == null ? [] : [ids])).forEach(function (id) { want[id] = true; });
     function one(e) {
-      var id = e && typeof e.getAttribute === 'function' ? e.getAttribute('data-term') : null;
+      if (!e || typeof e.getAttribute !== 'function') return;
+      var id = e.getAttribute('data-term') || e.getAttribute('data-group');
       if (!id) return;
       var on = want[id] === true, list = String(e.getAttribute('class') || '').split(/\s+/).filter(function (c) { return c; }), at = list.indexOf(name);
       if (on) n++;
@@ -1224,7 +1234,7 @@
     if (!root) return 0;
     if (typeof root.querySelectorAll === 'function') {
       one(root);
-      var all = root.querySelectorAll('[data-term]');
+      var all = root.querySelectorAll('[data-term], [data-group]');
       for (var i = 0; i < all.length; i++) one(all[i]);
     } else walk(root);
     return n;

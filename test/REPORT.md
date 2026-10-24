@@ -1,14 +1,14 @@
 # Math checker test report
 
-Engine version 0.10.0, run 2026-10-23.
+Engine version 0.11.0, run 2026-10-23.
 
 ```
-Step cases: 453
-  First wrong step found in the right place: 453/453 (100%)
-  Finished / unfinished state correct: 453/453 (100%)
-  Mistake type detected (where specified): 150/150 (100%)
-  Cases fully passing: 453/453 (100%)
-Answer-leak guard: 112/112
+Step cases: 479
+  First wrong step found in the right place: 479/479 (100%)
+  Finished / unfinished state correct: 479/479 (100%)
+  Mistake type detected (where specified): 176/176 (100%)
+  Cases fully passing: 479/479 (100%)
+Answer-leak guard: 112/112; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 54/54 problems valid; samples with a detected mistake type: 53/54; planted mistake listed by its skills: 54/54
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
@@ -370,6 +370,29 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | E57 | expression | prime: the product again with "is prime" after it (its factors can’t be factored) | none | none (complete) |  | pass |
 | E58 | expression | prime: "x(x² + 4) is prime" on one line | none | none (complete) |  | pass |
 | E59 | expression | guard: "2(x² − 4) is prime" is the called-prime slip (x² − 4 still factors) | line 1 | line 1 (wrong) | called-prime | pass |
+| E60 | expression | minus dropped: the group added instead of subtracted; the facts name the group as written | line 1 | line 1 (wrong) | minus-dropped | pass |
+| E61 | expression | minus dropped, then combined in the same line | line 1 | line 1 (wrong) | minus-dropped | pass |
+| E62 | expression | minus dropped in front of a number times a group (a − k(b + c) as a + k(b + c)) | line 1 | line 1 (wrong) | minus-dropped | pass |
+| E63 | expression | minus dropped in front of a lone group (−(b + c) as b + c) | line 1 | line 1 (wrong) | minus-dropped | pass |
+| E64 | expression | a − k(b + c) as a − kb + c: the number reached the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
+| E65 | expression | every term but the last multiplied | line 1 | line 1 (wrong) | distribute-partial | pass |
+| E66 | expression | minus reached the first term only: the facts hold the group's ids and written text, not the opened terms | line 1 | line 1 (wrong) | distribute-negative | pass |
+| E67 | expression | three groups, the last one mis-flipped: the facts point at that group | line 1 | line 1 (wrong) | distribute-negative | pass |
+| E68 | expression | one term's sign flipped while combining one kind (−4x − 2x as −2x) | line 1 | line 1 (wrong) | combine-sign | pass |
+| E69 | expression | sizes added while combining (3x − 2x as 5x) | line 1 | line 1 (wrong) | combine-added | pass |
+| E70 | expression | sizes added: 3x − x as 4x | line 1 | line 1 (wrong) | combine-added | pass |
+| E71 | expression | the total with the other sign: combine-sign beside sign, same mistake | line 1 | line 1 (wrong) | combine-sign, sign | pass |
+| E72 | expression | x + x as 2x²: the exponent changed when adding like terms | line 1 | line 1 (wrong) | like-terms-exponent, degree-changed, exponent | pass |
+| E73 | expression | x² + x² as x⁴ | line 1 | line 1 (wrong) | like-terms-exponent, degree-changed | pass |
+| E74 | expression | 3x + 2x as 5x²: like-terms-exponent wins over the exponent shape | line 1 | line 1 (wrong) | like-terms-exponent, degree-changed, exponent | pass |
+| E75 | expression | expr-15 sample: x merged into x² (a power the line already had): combined-unlike with the kinds named, not like-terms-exponent | line 2 | line 2 (wrong) | combined-unlike | pass |
+| E76 | expression | number merged into x: the facts name the two kinds by their written ids | line 2 | line 2 (wrong) | combined-unlike | pass |
+| E77 | expression | x² + x as x³: every kind merged into one new power | line 1 | line 1 (wrong) | combined-unlike, degree-changed | pass |
+| E78 | expression | guard: an arithmetic slip on the coefficient gets no like-terms clue and no picture fact | line 1 | line 1 (wrong) |  | pass |
+| E79 | expression | guard: 2x + 3x as 5 is not a like-terms clue (no picture fact) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| E80 | expression | guard: a merged line whose total does not match stays unnamed | line 1 | line 1 (wrong) |  | pass |
+| E81 | expression | guard: two kinds slipped in different ways (sizes added and a flipped total): no clue | line 1 | line 1 (wrong) |  | pass |
+| E82 | expression | guard: a slip inside a subtracted group is the distributing story, not a combining one | line 1 | line 1 (wrong) | distribute-negative, sign | pass |
 | P10 | parsing | guard: "prime" on a Solve problem stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | X19 | spanish | prime: "no se puede factorizar" | none | none (complete) |  | pass |
 | X20 | spanish | prime: "Es primo." | none | none (complete) |  | pass |
@@ -438,6 +461,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L131 | linear | no solution: 0x = 5 (the 6 dropped) changes the gap | line 2 | line 2 (wrong) |  | pass |
 | L132 | linear | guard: 10x and 2.0x are numbers times x, not hex | none | none (complete) |  | pass |
 | L133 | linear | guard: 0.5x and x = 0 read as before | none | none (complete) |  | pass |
+| L134 | linear | equations stay as before V3: a dropped minus in an equation keeps its old name (move-term-sign), no minus-dropped tag and no group fact | line 1 | line 1 (wrong) | move-term-sign | pass |
+| L135 | linear | equations stay as before V3: k reaching one term of a subtracted group (a − kb + c) is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
+| L136 | linear | equations stay as before V3: every term but the last multiplied is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
 | P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | EX01 | exponential | 1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
 | EX02 | exponential | 5000(1.02)^t = 7000: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
@@ -474,7 +500,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | X31 | spanish | "Reducir" alone, with unlike terms combined | line 1 | line 1 (wrong) | combined-unlike | pass |
 | X32 | spanish | "Combine los términos semejantes de" (the formal "combine") | none | none (complete) |  | pass |
 | X33 | spanish | lower case, "terminos" without the accent, then "en la expresión" | none | none (complete) |  | pass |
-| X34 | spanish | "Reduce" with a sign slip on the x terms | line 1 | line 1 (wrong) | sign | pass |
+| X34 | spanish | "Reduce" with a sign slip on the x terms | line 1 | line 1 (wrong) | combine-sign, sign | pass |
 
 ## Answer-leak guard
 

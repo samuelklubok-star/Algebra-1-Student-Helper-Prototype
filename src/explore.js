@@ -1,5 +1,6 @@
 /*
- * Algebra Step Checker: the like-terms explore mode (V2), "Explore with pictures".
+ * Algebra Step Checker: the like-terms explore mode (V2), "Explore with pictures", and the chooser of the
+ * picture cards for like-terms mistakes (V3, forMistake at the end of this file).
  * A student on a Simplify / "Combine like terms" problem taps terms, sorts them into groups, guesses how many
  * tiles will be left, and takes away zero pairs. Each action that changes the work writes the next line, and
  * every such line is checked with StepCheck.check before it is written (the engine decides right and wrong, as
@@ -17,6 +18,7 @@
  *   view(state)                   what the panel shows now (prompt, note, picture, controls)
  *   chooseModel(on, canDraw, cfg), classifyGuess(T, like, guess), pickPrereq(cfg, family, ctx),
  *   whyQuestion(T, opts), teacherSummary(state)
+ *   forMistake(checkResult, { config, count }) -> card | null   (V3, pictures for mistakes: see its comment)
  *
  * Events: { type: 'open', problem, lines, check }, { type: 'close' }, { type: 'tick', seconds, sheetEmpty,
  *   eligible, problem } (sheetEmpty/eligible/problem are only read while the panel is closed, for the quiet offer),
@@ -1401,6 +1403,298 @@
     };
   }
 
+  // -------------------------------------------------------------- V3: a picture for a like-terms slip
+  // forMistake(result, { config, count }) -> card | null. result is StepCheck.check() of the sheet; count is how
+  // many cards this problem has had (mistakes.maxPerProblem in src/pictures-config.js). On Check, the page shows
+  // the card in the coach box before any text hint (mistakes.offer). Only the facts the engine put in the flagged
+  // line's diagnosis and the pictures of src/pictures.js decide it: the engine still decides every line, and a
+  // picture never changes a line's status. The card is plain data:
+  //   { kind: 'group-sign' | 'group-copies' | 'unlike-power' | 'unlike-number' | 'sign' | 'added', model, tag (the
+  //     engine's clue), line (the line before the slip, normalized: what the picture draws), prevIndex (−1: the
+  //     problem), lineNo (the flagged line, 1-based), letter, of: { key: 'line' | 'the-problem', params }, like (the
+  //     kind a number line shows), groupId, marks (ids to outline with StepCheckPictures.mark(root, marks,
+  //     'is-outlined'): term ids, plus the group's own id for a group picture), opts (for
+  //     StepCheckPictures[model](StepCheck.terms(line), opts)), caption: { key, params }, demo, confirm, pin }
+  // The student's own line is drawn as written and never opened, and a number line never shows its end: the
+  // opened tiles read out the corrected line word for word. demo ("Show me the flip", a group with a minus drawn as
+  // tiles): the same move on a different group with other numbers, vouched for by the engine (demoFor). confirm:
+  // how the student's own group opens once their fixed line is checked ok (mistakes.confirmAfterFix).
+  var SCENES = { tiles: true, termGroups: true, numberLine: true, shapes: true, symbols: true };
+  // the caption that fits each kind on each picture; a model with no caption for the kind is not drawn
+  var PM_CAPTION = {
+    'group-sign': { tiles: 'pm-group', termGroups: 'pm-group-terms', symbols: 'pm-group-terms' },
+    'group-copies': { tiles: 'pm-copies', termGroups: 'pm-copies-terms', symbols: 'pm-copies-terms' },
+    'unlike-power': { shapes: 'pm-shapes', termGroups: 'pm-kinds' },
+    'unlike-number': { termGroups: 'pm-kinds' },
+    sign: { numberLine: 'pm-jumps', tiles: 'pm-tiles-signs' },
+    added: { numberLine: 'pm-jumps', tiles: 'pm-tiles-signs' }
+  };
+  function mistakesConfig(over) { var c = fullConfig(over).mistakes; return isPlain(c) ? c : {}; }
+  // whole numbers everywhere: every term and every number before parentheses
+  function wholeLine(T) {
+    var sd = sideOf(T), i;
+    for (i = 0; i < sd.terms.length; i++) if (sd.terms[i].value.d !== 1 || sd.terms[i].coef.d !== 1 || sd.terms[i].written !== 'integer') return false;
+    for (i = 0; i < sd.groups.length; i++) if (sd.groups[i].multiplier.d !== 1 || sd.groups[i].factor.d !== 1) return false;
+    return true;
+  }
+  // every term written as a number, a letter or a number before a letter: a product like x·x or 3x·2x gets no card
+  // (its picture would label the term x², the very step the student has to see; left to V5)
+  function plainTerms(T) {
+    var ts = sideOf(T).terms, i;
+    for (i = 0; i < ts.length; i++) {
+      if (has(ts[i].notes || [], 'letter-times-letter') || has(ts[i].notes || [], 'number-times-number') || /[*·×]/.test(String(ts[i].text))) return false;
+    }
+    return true;
+  }
+  function idsOf(T, ids) { return (isArray(ids) ? ids : []).filter(function (id) { return !!termOf(T, id); }); }
+  // the scene options of a card: the student's line as written (never opened), the group in focus, a number
+  // line with its end hidden
+  function cardOpts(model, like, groupId) {
+    if (model === 'tiles' || model === 'symbols') { var o = { state: 'written' }; if (groupId) o.focus = groupId; return o; }
+    if (model === 'numberLine') return { like: like, hideEnd: true };
+    return {};
+  }
+  function drawsCard(T, model, opts, over) {
+    if (!SCENES[model]) return false;
+    var o = {}, k;
+    for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    if (over) o.config = over;
+    return !!P[model](T, o).ok;
+  }
+  // "an x bar" but "a y bar": the English article before a letter's name (a, e, f, h, i, l, m, n, o, r, s and x start
+  // with a vowel sound), so the two-shapes caption comes in two English spellings; Spanish has its own articles
+  function anLetter(letter) { return /^[aefhilmnorsx]$/i.test(String(letter)); }
+  // The caption that fits the kind on this picture, or null (the model is then not drawn): "two kinds of terms"
+  // only when the drawn line has two kinds; the shapes caption names an x² square and an x bar only when both are
+  // in the picture, and with one letter kind it speaks of the outlined terms (all x bars, or all x² squares).
+  function captionFor(kind, model, b, marks) {
+    var key = (PM_CAPTION[kind] || {})[model], sd = sideOf(b.T), params = {};
+    if (!key) return null;
+    if (key === 'pm-kinds' && sd.likes.length < 2) return null;   // "two kinds of terms" must be true
+    if (key === 'pm-shapes') {
+      var letterKinds = sd.likes.filter(function (K) { return K.power >= 1; }), powers = [];
+      (marks || []).forEach(function (id) { var t = termOf(b.T, id); if (t && t.power >= 1 && !has(powers, t.power)) powers.push(t.power); });
+      if (letterKinds.length < 2) {
+        if (powers.length !== 1 || (powers[0] !== 1 && powers[0] !== 2)) return null;
+        key = powers[0] === 1 ? 'pm-shapes-x' : 'pm-shapes-x2';
+      } else if (!anLetter(b.letter)) key = 'pm-shapes-a';
+      params.letter = b.letter;
+    }
+    if (key === 'pm-group' || key === 'pm-group-terms' || key === 'pm-copies-terms') params.n = b.lineNo;
+    return { key: key, params: params };
+  }
+  function finishCard(b, kind, tag, x) {
+    var T = b.T, like = x.like || null, groupId = x.groupId || null;
+    var model = chooseModel(kind, function (m) { return !!captionFor(kind, m, b, x.marks) && drawsCard(T, m, cardOpts(m, like, groupId), b.over); }, b.cfg);
+    if (!model) return null;
+    var card = { kind: kind, model: model, tag: tag, line: T.normalized, prevIndex: b.prevIndex, lineNo: b.lineNo, letter: b.letter,
+      of: b.prevIndex >= 0 ? { key: 'line', params: { n: b.prevIndex + 1 } } : { key: 'the-problem', params: {} },
+      like: like, groupId: groupId, marks: x.marks.slice(), opts: cardOpts(model, like, groupId), caption: captionFor(kind, model, b, x.marks),
+      demo: null, confirm: null, pin: null };
+    // the flip (the demo, and the "Yes" that opens the student's own group after the fix) belongs to a minus that
+    // reached only part of a group or was dropped; a number outside that reached one term (group-copies) shows the
+    // copies and nothing to press: flipping is not its move
+    if (kind === 'group-sign' && x.group && x.group.factor.n < 0 && model === 'tiles') {
+      card.demo = demoFor(b, x.group);
+      if (b.cfg.confirmAfterFix !== false) card.confirm = { model: 'tiles', opts: { state: 'opened', focus: x.group.id }, caption: { key: 'pm-fixed', params: {} } };
+    }
+    return card;
+  }
+  // 1. a group the slip is about (facts.group, from the engine's distributing rules): a minus that reached only
+  //    part of it or was dropped (group-sign), or a number outside that reached one term (group-copies)
+  function groupCard(b, facts) {
+    var G = facts.group;
+    if (!G || !G.groupId) return null;
+    var g = find(sideOf(b.T).groups, function (x) { return x.id === G.groupId; });
+    if (!g || !g.paren) return null;
+    var copies = Math.abs(g.multiplier.n), neg = g.factor.n < 0;
+    var kind = G.rule === 'distribute-partial' && copies > 1 ? 'group-copies' : (neg ? 'group-sign' : null);
+    if (!kind) return null;
+    // every term in the frame, and the group itself (its chip when the picture has no tiles)
+    return finishCard(b, kind, G.rule, { groupId: g.id, marks: g.termIds.concat([g.id]), group: g });
+  }
+  // is n the sum of some of the kind's own written terms (whole numbers; kinds of up to 12 terms)?
+  function ownSum(T, K, n) {
+    var vals = K.termIds.map(function (id) { var t = termOf(T, id); return t && t.value.d === 1 ? t.value.n : null; }), i, m, sum, bit;
+    if (vals.length > 12 || vals.some(function (v) { return v === null; })) return false;
+    for (m = 1; m < (1 << vals.length); m++) {
+      sum = 0;
+      for (i = 0, bit = 1; i < vals.length; i++, bit <<= 1) if (m & bit) sum += vals[i];
+      if (sum === n) return true;
+    }
+    return false;
+  }
+  // 2. kinds merged into one: a power raised when adding (facts.picture like-terms-exponent) or unlike terms
+  //    combined (facts.merged); with no clue from the engine, the terms themselves: a kind of the line before
+  //    vanished and another kind's total changed (3x + 5 − x + 2 as 10x, 2x + 3 as 5)
+  function unlikeCard(b, facts) {
+    var T = b.T, sd = sideOf(T), pic = facts.picture, M = facts.merged, kinds, pw, ids;
+    // letter kinds of two powers merged (x with x²): the shapes; a number merged into a letter kind: term groups
+    function powerKind(list) {
+      var pws = [];
+      list.forEach(function (p) { if (p >= 1 && !has(pws, p)) pws.push(p); });
+      return pws.length >= 2 ? 'unlike-power' : 'unlike-number';
+    }
+    if (pic && pic.kind === 'like-terms-exponent') return finishCard(b, 'unlike-power', pic.kind, { marks: idsOf(T, pic.termIds), like: pic.like });
+    if (M && isArray(M.termIds)) {
+      kinds = (M.from || []).concat(M.into ? [M.into] : []);
+      pw = kinds.map(function (k) { return powerOf(T, k); });
+      return finishCard(b, powerKind(pw), 'combined-unlike', { marks: idsOf(T, M.termIds) });
+    }
+    var Tw = S.terms(b.line);
+    if (!Tw || !Tw.ok || Tw.kind !== 'expr' || sd.likes.length < 2) return null;
+    var wl = sideOf(Tw).likes, byLike = {}, i;
+    for (i = 0; i < wl.length; i++) {
+      if (!find(sd.likes, function (K) { return K.like === wl[i].like; })) return null;   // a new kind: not a merge of these
+      byLike[wl[i].like] = wl[i];
+    }
+    var vanished = [], changed = [], dropped = false;
+    sd.likes.forEach(function (K) {
+      var W = byLike[K.like];
+      if (!W) { if (K.total.n !== 0) vanished.push(K); }
+      else if (W.total.n * K.total.d !== K.total.n * W.total.d) {
+        changed.push(K);
+        // a new total the kind's own written terms add up to (3x + 5 − x + 2 as 3x): terms were left out, nothing
+        // merged into this kind, so no picture of two kinds
+        if (W.total.d === 1 && ownSum(T, K, W.total.n)) dropped = true;
+      }
+    });
+    if (!vanished.length || !changed.length || dropped) return null;
+    kinds = vanished.concat(changed); ids = [];
+    kinds.forEach(function (K) { ids = ids.concat(K.termIds); });
+    return finishCard(b, powerKind(kinds.map(function (K) { return K.power; })), 'kinds', { marks: ids });
+  }
+  // 3. one kind came out with a sign slip (combine-sign) or with its sizes added (combine-added)
+  function signCard(b, facts) {
+    var pic = facts.picture;
+    if (!pic || (pic.kind !== 'combine-sign' && pic.kind !== 'combine-added')) return null;
+    var L = find(sideOf(b.T).likes, function (K) { return K.like === pic.like; });
+    if (!L || L.termIds.length < 2) return null;
+    return finishCard(b, pic.kind === 'combine-sign' ? 'sign' : 'added', pic.kind, { marks: idsOf(b.T, pic.termIds), like: L.like });
+  }
+  function forMistake(result, opts) {
+    var r = result, over = opts && isPlain(opts.config) ? opts.config : null, cfg = mistakesConfig(over);
+    if (!r || !r.ok || r.state !== 'wrong' || !(r.firstWrong >= 0) || cfg.offer === 'off') return null;
+    if (cfg.maxPerProblem != null && ((opts && opts.count) || 0) >= cfg.maxPerProblem) return null;
+    var Pb = r.problem, line = r.lines[r.firstWrong];
+    if (!Pb || Pb.kind !== 'expr' || Pb.verb !== 'simplify' || !line || line.reason !== 'not-equivalent') return null;
+    var prevIndex = typeof line.prevIndex === 'number' ? line.prevIndex : -1;
+    var T = S.terms(prevIndex >= 0 ? r.lines[prevIndex] : Pb.body);
+    if (!T || !T.ok || T.kind !== 'expr' || T.variables.length !== 1 || !wholeLine(T) || !plainTerms(T)) return null;
+    var facts = (line.diag && line.diag.facts) || {};
+    var b = { lineNo: r.firstWrong + 1, prevIndex: prevIndex, letter: letterOf(T), T: T, over: over, cfg: cfg, problem: Pb, line: line };
+    return groupCard(b, facts) || unlikeCard(b, facts) || signCard(b, facts) || null;
+  }
+
+  // "Show me the flip": the same move on a different group with other numbers. The group's numbers move by
+  // mistakes.demo.shift (all by +1, −1, +2, −2; then each by the first that fits it, and each in turn by the next),
+  // and the terms outside the parentheses become one term of the group's first kind (mistakes.demo.outside: how far
+  // above the first inside number; perList: how many to try per list). A candidate is taken only when none of its
+  // numbers is a number written in the line before or a kind's total of it (as written or with its sign worked out,
+  // kind by kind), both tile states draw, every opened total differs from the student's corrected totals, the opened line
+  // passes the leak check against the student's problem, and StepCheck.check calls the opened line ok (the engine
+  // vouches for it, as it does for the AI's worked examples). null when no candidate passes within
+  // mistakes.demo.tries (the totals are checked before a try is spent).
+  function demoFor(b, g) {
+    var D = b.cfg.demo || {}, T = b.T, sd = sideOf(T), C = P.config({ config: b.over || undefined }).tiles || {};
+    if (D.enabled === false || !g.paren || g.factor.n >= 0) return null;
+    var inside = g.termIds.map(function (id) { return termOf(T, id); });
+    if (!inside.length || inside.some(function (t) { return !t; })) return null;
+    var avoid = {}, totals = {}, perTerm = C.perTerm || 12, p0 = inside[0].power;
+    function avoidAdd(p, n) { if (!avoid[p]) avoid[p] = []; if (!has(avoid[p], Math.abs(n))) avoid[p].push(Math.abs(n)); }
+    sd.terms.forEach(function (t) { avoidAdd(t.power, t.coef.n); avoidAdd(t.power, t.value.n); });
+    // and no number of the demo is a kind's combined total of the student's line (written or flipped: |c| covers both)
+    sd.likes.forEach(function (K) { totals[K.power] = K.total.n; avoidAdd(K.power, K.total.n); });
+    function fits(t, c) { return c !== 0 && Math.abs(c) <= perTerm && !has(avoid[t.power], Math.abs(c)); }
+    // the opened total of a kind: the outside term (for the first kind) less the terms inside
+    function opened(coefs, power, o) {
+      var sum = power === p0 ? o : 0;
+      inside.forEach(function (t, k) { if (t.power === power) sum -= coefs[k]; });
+      return sum;
+    }
+    function otherTotal(coefs, power, o) { return totals[power] != null && Math.abs(opened(coefs, power, o)) === Math.abs(totals[power]); }
+    var shifts = isArray(D.shift) && D.shift.length ? D.shift : [1, 2, 3], deltas = [], tries = D.tries == null ? 6 : D.tries, tried = 0, i, j, k;
+    var outside = isArray(D.outside) && D.outside.length ? D.outside : [2, 3, 1, 4, 5], perList = D.perList == null ? 2 : D.perList;
+    shifts.forEach(function (x) { deltas.push(x, -x); });
+    function fitting(t) { return deltas.filter(function (d) { return fits(t, t.coef.n + d); }); }
+    // the coefficient lists to try: every term moved the same way; each term moved the first way that fits it; and
+    // that list with one term moved the next way instead. A list whose inside kinds already come to a student's
+    // total is left out.
+    var lists = [], seen = {};
+    function offer(coefs) {
+      var key = coefs.join(',');
+      if (seen[key] || !coefs.every(function (c, n) { return fits(inside[n], c); })) return;
+      seen[key] = true;
+      for (var q = 0; q < inside.length; q++) if (inside[q].power !== p0 && otherTotal(coefs, inside[q].power, 0)) return;
+      lists.push(coefs);
+    }
+    deltas.forEach(function (d) { offer(inside.map(function (t) { return t.coef.n + d; })); });
+    var firsts = inside.map(fitting), base = inside.map(function (t, n) { return firsts[n].length ? t.coef.n + firsts[n][0] : 0; });
+    offer(base);
+    for (k = 0; k < inside.length; k++) {
+      if (firsts[k].length < 2) continue;
+      var bumped = base.slice();
+      bumped[k] = inside[k].coef.n + firsts[k][1];
+      offer(bumped);
+    }
+    for (i = 0; i < lists.length && tried < tries; i++) {
+      var coefs = lists[i], outs = [], c1 = Math.abs(coefs[0]);
+      outside.forEach(function (d) {
+        var o = c1 + d;
+        if (outs.length < perList && o <= perTerm && !has(avoid[p0], o) && !has(outs, o) && !otherTotal(coefs, p0, o)) outs.push(o);
+      });
+      for (j = 0; j < outs.length && tried < tries; j++) {
+        tried++;
+        var d = demoCandidate(b, inside, coefs, outs[j], totals);
+        if (d) return d;
+      }
+    }
+    return null;
+  }
+  function demoCandidate(b, inside, coefs, o, totals) {
+    var letter = b.letter, over = b.over || undefined, txt = P.termText({ n: o, d: 1 }, letter, inside[0].power, 'integer') + ' − (';
+    inside.forEach(function (t, k) {
+      var c = coefs[k], body = P.termText({ n: Math.abs(c), d: 1 }, letter, t.power, 'integer');
+      txt += (k === 0 ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ')) + body;
+    });
+    txt += ')';
+    var Td = S.terms(txt);
+    if (!Td || !Td.ok || Td.kind !== 'expr') return null;
+    var gd = find(sideOf(Td).groups, function (x) { return x.paren && x.factor.n === -1 && x.factor.d === 1; });
+    if (!gd) return null;
+    if (!P.tiles(Td, { state: 'written', focus: gd.id, config: over }).ok || !P.tiles(Td, { state: 'opened', focus: gd.id, config: over }).ok) return null;
+    var likes = sideOf(Td).likes, dts = sideOf(Td).terms, i;
+    for (i = 0; i < likes.length; i++) if (totals[likes[i].power] != null && Math.abs(likes[i].total.n) === Math.abs(totals[likes[i].power])) return null;
+    for (i = 0; i < dts.length; i++) if (totals[dts[i].power] != null && Math.abs(dts[i].value.n) === Math.abs(totals[dts[i].power])) return null;
+    var op = P.symbols(Td, { state: 'opened', config: over });
+    if (!op.ok) return null;
+    var chk = S.check('Simplify ' + txt, [op.joined]);
+    if (!chk || !chk.ok || !chk.lines[0] || chk.lines[0].status !== 'ok') return null;
+    var expr = P.pretty(Td.normalized), flipped = gd.termIds.map(function (id) {
+      var t = termOf(Td, id);
+      return { a: P.termText(t.coef, t.variable, t.power, t.written), b: P.termText(t.value, t.variable, t.power, t.written) };
+    });
+    var words = [expr, P.pretty(op.joined)].concat(flipped.map(function (f) { return f.a + ' ' + f.b; })).join('. ');
+    if (S.leakCheck(words, b.problem)) return null;
+    return { expr: expr, line: Td.normalized, opened: op.joined, groupId: gd.id, marks: gd.termIds.slice(), flipped: flipped,
+      words: [{ key: 'pm-demo-intro', params: { expr: expr } },
+        { key: 'pm-demo-flipped', params: { list: flipped.map(function (f) { return { key: 'pm-became', params: { a: f.a, b: f.b } }; }) } },
+        { key: 'pm-demo-then', params: { n: b.lineNo } }] };
+  }
+
+  // After the fix (mistakes.confirmAfterFix): the student's own group may open as a "Yes" only when the line that
+  // fixed the slip really opened it, that is, it reads as an expression with no parentheses left (the engine has
+  // already called the line ok). A restated problem, or a line that keeps the group closed, is ok too, but opening
+  // the group then would read out the corrected line before the student wrote it (owner decision 2).
+  function confirmFits(card, line) {
+    if (!card || !card.confirm) return false;
+    var Tf = S.terms(line);
+    if (!Tf || !Tf.ok || Tf.kind !== 'expr') return false;
+    var gs = sideOf(Tf).groups, i;
+    for (i = 0; i < gs.length; i++) if (gs[i].paren) return false;
+    return true;
+  }
+
   return {
     version: VERSION,
     init: init,
@@ -1412,6 +1706,9 @@
     pickPrereq: pickPrereq,
     whyQuestion: whyQuestion,
     teacherSummary: teacherSummary,
+    forMistake: forMistake,
+    confirmFits: confirmFits,
+    mistakesConfig: mistakesConfig,
     tileName: tileName,
     configOf: configOf
   };
