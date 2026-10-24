@@ -672,7 +672,7 @@ html { scrollbar-gutter: stable; }
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.11.0';
+  var VERSION = '0.12.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -1912,14 +1912,37 @@ html { scrollbar-gutter: stable; }
   // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
   var METHOD_TAIL = /\s*,?\s*(?:(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando)\s*\.?\s*$/i;
 
+  // "Subtract A from B" / "Resta A de B" (V5): the expression B − (A), a Simplify problem. Each part must read as an
+  // expression on its own; a part already in parentheses keeps just one pair. null when the text isn't that wording.
+  var SUBTRACT_RE = /^\s*(?:subtract|resta|restar)\s+(.+?)\s+(?:from|de)\s+(.+?)\s*\.?\s*$/i;
+  function unwrapParens(t) {
+    t = String(t).trim();
+    if (t.charAt(0) !== '(' || t.charAt(t.length - 1) !== ')') return t;
+    var depth = 0;
+    for (var i = 0; i < t.length; i++) {
+      if (t.charAt(i) === '(') depth++;
+      else if (t.charAt(i) === ')') { depth--; if (depth === 0 && i < t.length - 1) return t; }
+    }
+    return t.slice(1, -1).trim();
+  }
+  function subtractFrom(text) {
+    var m = String(text).match(SUBTRACT_RE);
+    if (!m) return null;
+    var a = unwrapParens(m[1]), b = unwrapParens(m[2]);
+    var La = parseLine(a), Lb = parseLine(b);
+    if (La.kind !== 'expr' || Lb.kind !== 'expr' || La.error || Lb.error) return null;
+    return { a: a, b: b, body: '(' + b + ') - (' + a + ')' };
+  }
+
   function analyzeProblem(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
-    var vm = text0.match(VERB_RE);
-    var verb = vm ? vm[1].toLowerCase() : null;
+    var sub = subtractFrom(text0);
+    var vm = sub ? null : text0.match(VERB_RE);
+    var verb = sub ? 'simplify' : vm ? vm[1].toLowerCase() : null;
     if (verb && SPANISH_VERBS[verb]) verb = SPANISH_VERBS[verb];
     if (verb && verb.indexOf('factor') === 0) verb = 'factor';
-    var body = text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
+    var body = sub ? sub.body : text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
     var L = parseLine(body);
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
@@ -1937,6 +1960,7 @@ html { scrollbar-gutter: stable; }
       if (verb === 'solve') return withMsg({ ok: false, error: 'solve-expr' }, 'problem-solve-expr');
       P.kind = 'expr';
       P.expr = L;
+      if (sub) P.subtractFrom = { a: sub.a, b: sub.b };
       P.verb = verb === 'factor' ? 'factor' : (verb === 'expand' || verb === 'multiply' ? 'expand' : 'simplify');
       P.topic = P.verb === 'factor' ? 'factoring' : 'expression';
       P.poly = exprPoly(L);
@@ -3532,6 +3556,12 @@ html { scrollbar-gutter: stable; }
         var ex = parseExpr(vnt.text);
         if (!ex.error && sameExpr(ex, W)) { add(vnt.rule); hits.push(vnt); }
       });
+      // "Subtract A from B" written as A − B (V5): every term has the other sign of the line before. Added last, so
+      // diagnose() puts it first (ahead of the shape tag 'sign')
+      if (P.subtractFrom) {
+        var negPrev = nodeExpr(new math.OperatorNode('-', 'unaryMinus', [prev.node]), P.variable);
+        if (sameExpr(negPrev, W) && !sameExpr(prev, W)) add('subtract-order');
+      }
       // facts.group: the group of the rule that ends up first in the tags (diagnose() puts the last rule first)
       if (facts && hits.length && !facts.group) {
         var top = rules[rules.length - 1], first = hits.filter(function (v) { return v.rule === top; })[0] || hits[0];
@@ -4736,6 +4766,7 @@ html { scrollbar-gutter: stable; }
     'story-verb': 'Story', 'type-own': 'Type your own problem above.',
     'sample-a': 'Sample work.', 'sample-b': ' It has a mistake on purpose so you can see how the checker works. Press Clear to start your own.',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms',
+    'verb-subtract': 'Subtract', 'subtract-from': ' from ',
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'Correct step', 'sr-side': 'Side calculation, not counted as a step', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
@@ -5083,6 +5114,7 @@ html { scrollbar-gutter: stable; }
     'story-verb': 'Historia', 'type-own': 'Escribe tu propio problema arriba.',
     'sample-a': 'Ejemplo.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar para empezar el tuyo.',
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes',
+    'verb-subtract': 'Resta', 'subtract-from': ' de ',
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Paso correcto', 'sr-side': 'Cálculo aparte, no cuenta como paso', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía no revisado',
@@ -5401,6 +5433,7 @@ html { scrollbar-gutter: stable; }
       'zero-product': ['Resolvió los factores con el signo equivocado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
       'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
       'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
+      'setup-reversed-order': ['Escribió una resta en el orden contrario', 'Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.', '“Resta A de B” significa B − A. En {n}, pon primero la expresión que va después de “de”.'],
       'like-terms-exponent': ['Cambió el exponente al sumar términos semejantes', 'En {n} hay una potencia más alta que en {p}. Al sumar x y x, ¿se obtiene x por x, o dos copias de x?', 'En {n}, cuenta las fichas de x. Al sumar términos semejantes cambia el número de adelante, no la potencia.'],
       'exponent-rules': ['Error con las reglas de los exponentes', 'Si escribes cada x, como x · x · x, ¿cuántas x te quedan?', 'En {n}, escribe todas las x. Al multiplicar, cuéntalas todas; al dividir, tacha las que se cancelan.'],
       'fraction-clearing': ['No multiplicó cada término al quitar una fracción', 'Cuando multiplicas los dos lados para quitar una fracción, ¿se multiplica cada término?', 'En {n}, revisa que cada término de los dos lados se multiplicara por el mismo número.'],
@@ -5672,12 +5705,19 @@ html { scrollbar-gutter: stable; }
     fading: {
       // the levels in order. finish: the Finish problems of the level, in order ('first-line': line 1 is done for the
       // student; 'none': nothing is). skills: data/skills.json ids, main skill first. anchors: problems to use before
-      // generated ones (V5's pilot problems go here), as "Simplify ..." texts.
+      // generated ones, in order, as problem texts ("Simplify ...", "Subtract A from B"); an anchor that doesn't fit
+      // the level's checks, or came up before in the visit, is skipped.
       levels: [
-        { id: 'like-x', template: 'like-x', finish: ['first-line'], skills: ['found-combine-like-terms'], anchors: [] },
-        { id: 'like-x2', template: 'like-x2', finish: ['first-line'], skills: ['expr-poly-standard-form', 'found-combine-like-terms'], anchors: [] },
-        { id: 'minus-group', template: 'minus-group', finish: ['first-line', 'none'], skills: ['found-distribute-negative', 'found-combine-like-terms'], anchors: [] },
-        { id: 'poly-sub', template: 'poly-sub', finish: ['first-line', 'none'], skills: ['expr-add-sub-poly'], anchors: [] }
+        // anchors: the V5 pilot problems (src/problems.js, pilot 1-10), used in this order before generated ones;
+        // −2(x − 4) + 3x (pilot 8) isn't one: the path doesn't open a number times parentheses yet
+        { id: 'like-x', template: 'like-x', finish: ['first-line'], skills: ['found-combine-like-terms'],
+          anchors: ['Simplify 6x + 3 + 2x + 5', 'Combine like terms in 4x + 1 + 3x + 6', 'Simplify 5x − 7 − 8x + 2', 'Simplify −3x + 4 + x − 9'] },
+        { id: 'like-x2', template: 'like-x2', finish: ['first-line'], skills: ['expr-poly-standard-form', 'found-combine-like-terms'],
+          anchors: ['Simplify 2x² + 5x − x² − 3x + 1'] },
+        { id: 'minus-group', template: 'minus-group', finish: ['first-line', 'none'], skills: ['found-distribute-negative', 'found-combine-like-terms'],
+          anchors: ['Simplify 9x − (4x − 6)', 'Simplify 3 − (2x + 5) + 6x'] },
+        { id: 'poly-sub', template: 'poly-sub', finish: ['first-line', 'none'], skills: ['expr-add-sub-poly'],
+          anchors: ['Simplify (5x² − 2x + 3) − (2x² + 4x − 1)', 'Subtract (x² − 3x + 4) from (5x² + x − 2)'] }
       ],
       afterLast: 'mixed',            // after the last level: 'mixed' (On your own problems from every level) or 'stay'
       // How problems are made. Each term: p (power: 0 number, 1 x, 2 x²), c (the smallest and largest size), sign

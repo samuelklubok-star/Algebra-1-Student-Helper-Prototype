@@ -34,7 +34,10 @@ const FLAT = ['Simplify 3x + 5 − x + 2', 'Simplify 2x − 5x + 4 − 6', 'Simp
 const MINUS = 'Simplify 7x + 8 − (4x − 4)', X2 = 'Simplify 4x − 2 + x² − x + 3x²';
 
 // -------------------------------------------------------------------------------- 1. scope and kinds
-const SCOPE = { 'expr-1': 'times-group', 'expr-5': 'minus-group', 'expr-7': 'negative-times-group', 'expr-13': 'flat', 'expr-14': 'flat', 'expr-15': 'flat-x2' };
+const SCOPE = { 'expr-1': 'times-group', 'expr-5': 'minus-group', 'expr-7': 'negative-times-group', 'expr-13': 'flat', 'expr-14': 'flat', 'expr-15': 'flat-x2',
+  // the V5 pilot
+  'expr-16': 'flat', 'expr-17': 'flat', 'expr-18': 'flat', 'expr-19': 'flat', 'expr-20': 'flat-x2', 'expr-21': 'minus-group', 'expr-22': 'minus-group',
+  'expr-23': 'negative-times-group', 'expr-24': 'minus-group', 'expr-25': 'minus-group' };
 D.problems.forEach((p) => {
   const s = C.inScope(p.target || p.text);
   if (SCOPE[p.id]) ok(s.ok && s.shape === SCOPE[p.id], `scope: ${p.id} counts as ${SCOPE[p.id]} (${s.shape || s.reason})`);

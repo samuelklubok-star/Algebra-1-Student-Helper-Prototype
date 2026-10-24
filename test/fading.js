@@ -41,6 +41,9 @@ function ok(cond, what) {
 const tr = (lang) => (k, p) => S.fillMessage(STR[lang][k] != null ? STR[lang][k] : '{missing:' + k + '}', p);
 const tEn = tr('en'), tEs = tr('es');
 const LEVELS = PC.fading.levels.map((L) => L.id);
+// the generator alone, without the levels' anchors (the V5 pilot problems, checked in section 1b)
+const NOANCHORS = { fading: { levels: PC.fading.levels.map((L) => Object.assign({}, L, { anchors: [] })) } };
+const noAnchors = (extra) => ({ fading: Object.assign({}, NOANCHORS.fading, extra || {}) });
 const termKey = (t) => t.power + ':' + t.value.n + '/' + t.value.d;
 const bodyOf = (text) => S.terms(S.analyzeProblem(text).body);
 const answerKeys = (text) => bodyOf(text).sides[0].likes.filter((L) => L.total.n !== 0).map((L) => L.power + ':' + L.total.n + '/' + L.total.d);
@@ -60,11 +63,11 @@ LEVELS.forEach((lv) => {
   const maxC = { 0: 0, 1: 0, 2: 0 };
   tpl.first.concat(tpl.minus || []).forEach((s) => { maxC[s.p] = Math.max(maxC[s.p], s.c[1]); });
   for (let seed = 1; seed <= 300; seed++) {
-    const g = F.generate(lv, seed, null), w = `${lv} seed ${seed}`;
+    const g = F.generate(lv, seed, null, { config: NOANCHORS }), w = `${lv} seed ${seed}`;
     if (!ok(g.ok, `${w}: makes a problem (${g.reason})`)) continue;
     const p = g.problem;
     stats.problems++;
-    const again = F.generate(lv, seed, null);
+    const again = F.generate(lv, seed, null, { config: NOANCHORS });
     ok(again.ok && again.problem.text === p.text, `${w}: the same seed makes the same problem`);
     const A = S.analyzeProblem(p.text);
     ok(A.ok && A.kind === 'expr' && A.verb === 'simplify' && /^Simplify /.test(p.text), `${w}: ${p.text} is a Simplify problem`);
@@ -112,6 +115,40 @@ LEVELS.forEach((lv) => {
     if (T.sides[0].groups.length) ok(E.eligible(p.text, []).ok, `${w}: the explore panel can start from the problem (Open the frame)`);
   }
 });
+
+// -------------------------------------------------------------------------------- 1b. the anchors (V5 pilot problems)
+// Every anchor is a pilot problem of src/problems.js; on its own each one is used (it passes every check of a level's
+// problem); along a visit, each level's first problems are its anchors in order.
+{
+  const D = require('../src/problems.js');
+  const pilots = D.problems.filter((p) => p.pilot);
+  PC.fading.levels.forEach((L) => {
+    L.anchors.forEach((text) => {
+      ok(pilots.some((p) => p.text === text), `anchors: ${text} is a pilot problem`);
+      const one = { fading: { levels: PC.fading.levels.map((M) => Object.assign({}, M, { anchors: M.id === L.id ? [text] : [] })) } };
+      const g = F.generate(L.id, 1, null, { config: one });
+      ok(g.ok && g.problem.anchor && g.problem.text === text, `anchors: ${text} passes the ${L.id} checks (${g.reason || ''})`);
+    });
+  });
+  // the pilot problems the path can open (+1 or −1 before parentheses) are all anchors somewhere
+  const used = [].concat(...PC.fading.levels.map((L) => L.anchors));
+  pilots.forEach((p) => {
+    const w = F.worked(p.text);
+    ok(used.includes(p.text) === w.ok, `anchors: pilot ${p.id} (${p.text}) is ${w.ok ? '' : 'not '}an anchor, as the path can${w.ok ? '' : "'t"} work it`);
+  });
+  // a visit climbing with no help meets the anchors first
+  const h0 = F.init({ seed: 5 });
+  let st = h0, first = {};
+  for (let i = 0; i < 40; i++) {
+    const p = st.problem;
+    if (p && !first[p.level + '/' + p.stage]) first[p.level + '/' + p.stage] = p.text;
+    const ev = !p ? { type: 'start' } : st.stage === 'worked' ? { type: 'myTurn' } : { type: 'next', result: { finished: true, hintLevel: 0, flaggedChecks: 0, help: [] } };
+    st = F.step(st, ev).state;
+  }
+  ok(first['like-x/worked'] === PC.fading.levels[0].anchors[0] && first['like-x/partial'] === PC.fading.levels[0].anchors[1] && first['like-x/fresh'] === PC.fading.levels[0].anchors[2],
+    `anchors: level 1 Watch, Finish and On your own are the first three anchors (${JSON.stringify(first)})`);
+  ok(first['poly-sub/partial'] && /^Subtract/.test(first['poly-sub/partial']), `anchors: the "Subtract A from B" pilot is a Finish problem of level 4 (${first['poly-sub/partial']})`);
+}
 
 // -------------------------------------------------------------------------------- 2. the path, by events
 function harness(opts) {
@@ -276,7 +313,7 @@ const say = (r) => r.effects.filter((e) => e.type === 'say').map((e) => e.key);
   hp.send({ type: 'start' }); hp.watch();
   const r = hp.next({ help: ['pictures-wrote'] });
   ok(hp.where() === 'like-x/partial' && say(r)[0] === 'fd-again-partial', 'Finish with lines the pictures wrote: one more like it, not up');
-  const hf = harness({ seed: 83, config: { fading: { tries: 0 } } });
+  const hf = harness({ seed: 83, config: noAnchors({ tries: 0 }) });
   hf.send({ type: 'start' });
   hf.st.cfg.tries = 60; hf.st.over.fading.tries = 60;
   hf.st.stage = 'partial';
@@ -333,7 +370,7 @@ const say = (r) => r.effects.filter((e) => e.type === 'say').map((e) => e.key);
   const w1 = F.worked('Simplify 7x − 4 + 5x + 2', { config: { fading: { worked: { groupLine: false } } } });
   ok(w1.ok && !w1.lines.some((l) => l.step === 'group') && w1.lines.length === 2, 'config: worked.groupLine false writes no grouping line');
   // then line 1 puts a kind together, so it can't be a Finish line: no problem is made for a 'first-line' Finish
-  ok(!F.generate('like-x', 5, null, { config: { fading: { worked: { groupLine: false } } } }).ok, 'config: with no grouping line, no Finish line that gives away a total');
+  ok(!F.generate('like-x', 5, null, { config: noAnchors({ worked: { groupLine: false } }) }).ok, 'config: with no grouping line, no Finish line that gives away a total');
   const g2 = F.generate('like-x', 5, null, { config: { fading: { worked: { groupOrder: 'written' } } } });
   ok(g2.ok, 'config: worked.groupOrder written works');
   const anchor = 'Simplify 6x + 2 − 4x + 5';
@@ -341,11 +378,11 @@ const say = (r) => r.effects.filter((e) => e.type === 'say').map((e) => e.key);
   ok(g3.ok && g3.problem.anchor && g3.problem.text === anchor, 'config: a level\'s anchors come first');
   const g4 = F.generate('like-x', 5, { bodies: [S.terms('6x + 2 - 4x + 5').normalized] }, { config: { fading: { levels: [{ id: 'like-x', template: 'like-x', finish: ['first-line'], skills: ['x'], anchors: [anchor] }] } } });
   ok(g4.ok && !g4.problem.anchor, 'config: an anchor already used this visit is skipped');
-  const g5 = F.generate('like-x', 5, null, { config: { fading: { templates: { 'like-x': { first: [{ p: 1, c: [11, 12], sign: '+' }, { p: 0, c: [1, 2] }, { p: 1, c: [1, 2] }, { p: 0, c: [1, 2] }] } } } } });
+  const g5 = F.generate('like-x', 5, null, { config: noAnchors({ templates: { 'like-x': { first: [{ p: 1, c: [11, 12], sign: '+' }, { p: 0, c: [1, 2] }, { p: 1, c: [1, 2] }, { p: 0, c: [1, 2] }] } } }) });
   ok(g5.ok && S.terms(S.analyzeProblem(g5.problem.text).body).sides[0].terms[0].coef.n >= 11, 'config: templates decide the sizes');
-  const g6 = F.generate('like-x', 5, null, { config: { fading: { tries: 0 } } });
+  const g6 = F.generate('like-x', 5, null, { config: noAnchors({ tries: 0 }) });
   ok(!g6.ok, 'config: tries 0 makes nothing');
-  h = harness({ seed: 1, config: { fading: { tries: 0 } } });
+  h = harness({ seed: 1, config: noAnchors({ tries: 0 }) });
   h.send({ type: 'start' });
   ok(h.st.failed === 1 && F.teacherSummary(h.st).rows.some((x) => /No new problem could be made/.test(x)), 'config: a level with no problem is said in the teacher rows');
   ok(F.generate('nope', 1, null).reason === 'level', 'generate: an unknown level is refused');

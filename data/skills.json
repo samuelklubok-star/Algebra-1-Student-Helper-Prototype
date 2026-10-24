@@ -346,13 +346,10 @@
       "found-order-of-operations"
     ],
     "commonMistakes": [
-      "word-setup"
+      "word-setup",
+      "setup-reversed-order"
     ],
     "proposedMistakes": [
-      {
-        "id": "setup-reversed-order",
-        "label": "Wrote a subtraction or division in reverse order"
-      },
       {
         "id": "missing-grouping",
         "label": "Left out needed parentheses"
@@ -841,14 +838,10 @@
       "arithmetic",
       "exponent-rules",
       "changed-type",
-      "like-terms-exponent"
+      "like-terms-exponent",
+      "setup-reversed-order"
     ],
-    "proposedMistakes": [
-      {
-        "id": "setup-reversed-order",
-        "label": "Wrote a subtraction or division in reverse order"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "Merges the drafted expr-add-poly and expr-subtract-poly skills."
   },
@@ -1442,14 +1435,10 @@
     "commonMistakes": [
       "setup-wrong-operation",
       "rate-start-swap",
-      "word-setup"
+      "word-setup",
+      "setup-reversed-order"
     ],
-    "proposedMistakes": [
-      {
-        "id": "setup-reversed-order",
-        "label": "Wrote a subtraction or division in reverse order"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "AI-A.CED.1 is only building the model; solving it is a separate skill. Since this skill only builds the model, lin-two-step could be loosened to found-one-step-equation; it is kept because students usually write equations after they can solve them."
   },

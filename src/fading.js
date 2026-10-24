@@ -202,7 +202,8 @@
     if (extra && extra.negatives < ((tpl && tpl.minNegative) || 0)) return { ok: false, reason: 'negatives' };
     var likes = sideOf(T).likes;
     if (likes.some(function (L) { return L.total.n === 0; })) return { ok: false, reason: 'zero-kind' };
-    if (likes.some(function (L) { return L.termIds.length < 2; })) return { ok: false, reason: 'lone-kind' };
+    // a generated problem has 2 or more terms of every kind; an anchor (the owner's own problem) may have a lone one
+    if (tpl && likes.some(function (L) { return L.termIds.length < 2; })) return { ok: false, reason: 'lone-kind' };
     var w = worked(A.raw, { config: over });
     if (!w.ok) return { ok: false, reason: 'worked-' + w.reason };
     var answer = answerTerms(T), body = T.normalized;
@@ -212,7 +213,10 @@
     if (answer.some(function (a) { return has(avoid.seen, a); })) return { ok: false, reason: 'seen-term' };
     var prefill = w.lines[0].text, pc = S.check(A.raw, [prefill]);
     if (!pc.ok || pc.state !== 'incomplete') return { ok: false, reason: 'prefill-state' };
+    // a term the problem shows outside parentheses, or the only term of its kind (an anchor's lone number: opening
+    // the parentheses shows it, and no kind is put together), may be an answer term; any other may not
     var outside = sideOf(T).terms.filter(function (t) { return !t.group; }).map(function (t) { return key(t.power, t.value); });
+    likes.forEach(function (L) { if (L.termIds.length === 1) outside.push(key(L.power, L.total)); });
     var Tp = S.terms(pc.lines[0]);
     if (!Tp.ok || termKeys(Tp).some(function (k) { return has(answer, k) && !has(outside, k); })) return { ok: false, reason: 'prefill-answer' };
     var seen = termKeys(T);

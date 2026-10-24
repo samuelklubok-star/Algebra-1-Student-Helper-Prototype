@@ -192,12 +192,19 @@
     fading: {
       // the levels in order. finish: the Finish problems of the level, in order ('first-line': line 1 is done for the
       // student; 'none': nothing is). skills: data/skills.json ids, main skill first. anchors: problems to use before
-      // generated ones (V5's pilot problems go here), as "Simplify ..." texts.
+      // generated ones, in order, as problem texts ("Simplify ...", "Subtract A from B"); an anchor that doesn't fit
+      // the level's checks, or came up before in the visit, is skipped.
       levels: [
-        { id: 'like-x', template: 'like-x', finish: ['first-line'], skills: ['found-combine-like-terms'], anchors: [] },
-        { id: 'like-x2', template: 'like-x2', finish: ['first-line'], skills: ['expr-poly-standard-form', 'found-combine-like-terms'], anchors: [] },
-        { id: 'minus-group', template: 'minus-group', finish: ['first-line', 'none'], skills: ['found-distribute-negative', 'found-combine-like-terms'], anchors: [] },
-        { id: 'poly-sub', template: 'poly-sub', finish: ['first-line', 'none'], skills: ['expr-add-sub-poly'], anchors: [] }
+        // anchors: the V5 pilot problems (src/problems.js, pilot 1-10), used in this order before generated ones;
+        // −2(x − 4) + 3x (pilot 8) isn't one: the path doesn't open a number times parentheses yet
+        { id: 'like-x', template: 'like-x', finish: ['first-line'], skills: ['found-combine-like-terms'],
+          anchors: ['Simplify 6x + 3 + 2x + 5', 'Combine like terms in 4x + 1 + 3x + 6', 'Simplify 5x − 7 − 8x + 2', 'Simplify −3x + 4 + x − 9'] },
+        { id: 'like-x2', template: 'like-x2', finish: ['first-line'], skills: ['expr-poly-standard-form', 'found-combine-like-terms'],
+          anchors: ['Simplify 2x² + 5x − x² − 3x + 1'] },
+        { id: 'minus-group', template: 'minus-group', finish: ['first-line', 'none'], skills: ['found-distribute-negative', 'found-combine-like-terms'],
+          anchors: ['Simplify 9x − (4x − 6)', 'Simplify 3 − (2x + 5) + 6x'] },
+        { id: 'poly-sub', template: 'poly-sub', finish: ['first-line', 'none'], skills: ['expr-add-sub-poly'],
+          anchors: ['Simplify (5x² − 2x + 3) − (2x² + 4x − 1)', 'Subtract (x² − 3x + 4) from (5x² + x − 2)'] }
       ],
       afterLast: 'mixed',            // after the last level: 'mixed' (On your own problems from every level) or 'stay'
       // How problems are made. Each term: p (power: 0 number, 1 x, 2 x²), c (the smallest and largest size), sign

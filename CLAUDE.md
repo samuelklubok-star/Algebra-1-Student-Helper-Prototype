@@ -41,10 +41,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   facts `group` / `merged` / `picture` that name the written terms a picture may outline; a `_SECRET` sibling holds
   what was missed or flipped and never reaches a scene) name slips on Simplify problems only (`exprOnly` variants):
   equations keep the tags and hints they had in 0.10.0. `check()`'s status and reason changed for no old case or
-  practice problem; only tags and facts grew.
+  practice problem; only tags and facts grew. V5 (0.12.0): `analyzeProblem` reads "Subtract A from B" / "Resta A de B"
+  as the Simplify problem B − (A) (`P.subtractFrom`), and the tag `subtract-order` (mistake `setup-reversed-order`)
+  names a line equal to A − B; `forMistake` gives it no picture.
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
-  (`window.StepCheckData`).
+  (`window.StepCheckData`). The V5 like-terms pilot (expr-16 to expr-25) adds `pilot` (its number) and `likely`
+  (likely mistakes: lines, the mistake id, the V3 picture `kind/model` or null); `test/pilot.js` checks every one and
+  `scripts/pilot-review.js` writes `docs/like-terms-pilot.md` from them (run it after editing them: `npm test` fails
+  while it is out of date). The pilot problems the path can work are the `fading` levels' `anchors`.
 - `src/strings.js` – every student-facing word in English and Spanish, plus Spanish
   engine messages, mistake hints and word-problem stories. UMD (`window.StepCheckStrings`).
   The language comes from `?lang=` or the browser and is not stored. The AI coach
@@ -131,6 +136,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   card in English and Spanish (scene drawn as written with no group open, number line with no landing spot,
   every word, label, DOM text and aria label against the corrected line, each kind's total and the answer),
   the flip demo (other numbers, engine-checked), a 300-slip fuzz and the `mistakes` config switches.
+- `test/pilot.js` – the V5 like-terms pilot (in `npm test`): each solution complete, each sample's planted mistake,
+  each likely mistake named and given its listed picture card, the cards' words through the leak guard in English and
+  Spanish, and the review sheet up to date.
 - `test/fading.js`, `test/clicked.js` – the practice path (1200 generated problems, worked lines, Finish lines,
   leaks across a visit, scripted and random students, config overrides) and the click record (scope, help kinds,
   the why question, config, a privacy fuzz). Both in `npm test`.
