@@ -1440,7 +1440,8 @@ let browser;
     ok('review: deleting line 1 (written with the pictures) takes its badge away; the student\'s line that moves up has no badge', v.lines.join(' | ') === '2x + 5 + 2' && v.badges.length === 0, JSON.stringify(v));
     await page.click('#btn-check');
     await page.check('#teacher-toggle');
-    const lineNotes = await page.$$eval('#teacher tbody tr', (rs) => rs.map((r) => Array.from(r.cells).map((c) => c.textContent).join(' | ')));
+    // the line table is the first table of the teacher view (the "did it click" tables of V4 come after it)
+    const lineNotes = await page.$$eval('#teacher .table-wrap:first-of-type tbody tr', (rs) => rs.map((r) => Array.from(r.cells).map((c) => c.textContent).join(' | ')));
     ok('review: the teacher line table doesn\'t call the student\'s line "written with the pictures"', lineNotes.length === 1 && !lineNotes[0].includes('written with the pictures'), JSON.stringify(lineNotes));
     await page.uncheck('#teacher-toggle');
     ok('review: no page errors (check, delete)', errors.length === 0, errors.join(' | '));
@@ -2257,6 +2258,273 @@ let browser;
       events[0].problem === 'expr-13' && events[0].outcome === 'finished' && events[0].mistakes.join() === 'combine-unlike', JSON.stringify(sent));
     ok('class + pm: nothing in browser storage but the teacher toggle', await sp.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
     ok('class + pm: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // ------------------------------------------------ 4d. "Like terms practice" (V4): the help fades, and "did it click"
+  // The path by keyboard only: Watch (each Next step adds one line with its badge, then the caption is said; focus stays
+  // on Next step, then My turn), Finish (line 1 "Done for you", the explore button there), On your own (no explore
+  // button, no picture card on a slip, the hint waits behind "I'd like a hint", the ladder says "No hint yet"); the why
+  // question after a problem done on one's own; the parentheses levels with "Open the frame"; expr-5 in the explore
+  // panel; Spanish; phone width and rotation; dark and forced colors; the teacher view; nothing stored or sent; the
+  // class server gets five-field bodies with "custom", and nothing for Watch.
+  const Fd = require('../src/fading.js');
+  function pathViewIn() {
+    const q = (s) => document.querySelector(s), qa = (s) => Array.from(document.querySelectorAll(s)), a = document.activeElement;
+    return {
+      strip: qa('.path-stage').map((e) => e.textContent + (e.getAttribute('aria-current') === 'step' ? '*' : '')), level: (q('.path-level') || {}).textContent || '',
+      msg: (q('.path-msg') || {}).textContent || '', intro: (q('.path-stage-intro') || {}).textContent || '', watchLines: qa('.path-line .path-line__text').map((e) => e.textContent),
+      badges: qa('.path-line .row-badge').map((e) => e.textContent), picture: qa('.path-pic svg').map((s) => s.getAttribute('role') + '|' + (s.getAttribute('aria-label') || '').length),
+      caption: (q('.path-pic figcaption') || {}).textContent || '', buttons: qa('#topic-body .path button').map((b) => b.textContent),
+      workHidden: q('#work').hidden, feedbackHidden: q('#feedback').hidden, status: q('#path-status').textContent.trim(),
+      lines: qa('.line-input').map((e) => e.value), rowBadges: qa('#lines .row-badge').map((e) => e.textContent), described: (q('#line-0') || { getAttribute: () => null }).getAttribute('aria-describedby'),
+      problem: (q('#problem-line') || {}).textContent || '', explore: !q('#btn-explore').hidden, focus: a ? a.id || a.getAttribute('data-fk') || a.tagName : null,
+      fb: (q('#feedback-body') || {}).textContent || '', card: !!q('#feedback-body figure.pm'), ladder: (q('.ladder') || { getAttribute: () => null }).getAttribute('aria-label'),
+      ckWhy: (q('.ck-why') || {}).textContent || '', tabs: qa('.tab').map((b) => b.textContent)
+    };
+  }
+  const pathv = (page) => page.evaluate(pathViewIn);
+  // the lines of the problem on the sheet, as the pictures would write them (the engine checked each one)
+  async function pathLines(page) {
+    const prob = (await pathv(page)).problem.replace(/^\s*(Simplify|Simplifica)\s*/, '');
+    const w = Fd.worked('Simplify ' + prob);
+    return w.ok ? w.lines.map((l) => l.text) : [];
+  }
+  // type the rest of the work (after any line done for the student) and check it, by keyboard
+  async function pathSolve(page, wrongAt) {
+    const lines = await pathLines(page), v = await pathv(page);
+    let i = v.lines[0] && v.lines[0] === lines[0] ? 1 : 0;
+    for (let k = i; k < lines.length; k++) {
+      await page.focus('#line-' + k);
+      await page.fill('#line-' + k, k === wrongAt ? '99x + 1' : lines[k]);
+      if (k < lines.length - 1) { await page.press('#line-' + k, 'Enter'); }
+    }
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    return lines;
+  }
+  async function pathWatchAll(page) { for (let n = 0; n < 10 && await page.$('#path-next-step'); n++) await page.keyboard.press('Enter'); }
+  async function pathMyTurn(page) { await page.focus('#path-my-turn'); await page.keyboard.press('Enter'); }
+  async function pathNextKey(page) { await page.focus('#path-next'); await page.keyboard.press('Enter'); }
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+    let v = await pathv(page);
+    ok('path: the tab "Like terms practice" comes last', v.tabs[v.tabs.length - 1] === 'Like terms practice', JSON.stringify(v.tabs));
+    await page.focus('#tab-path');
+    await page.keyboard.press('Enter');
+    v = await pathv(page);
+    ok('path: starts at Level 1, Watch: the strip says where the student is in words (Watch: now, with aria-current), the level, the stage\'s first sentence',
+      v.strip.join() === 'Watch: now*,Finish: later,On your own: later' && v.level === 'Level 1 of 4: Terms with x and numbers' &&
+      v.intro === 'Watch the pictures work this problem. Press Next step to see each line.' && v.status.includes('Watch the pictures work this problem.'), JSON.stringify(v));
+    ok('path: in Watch there is no sheet to type on and nothing to check (step 2 and 3 are hidden), no line is shown yet, focus is on Next step',
+      v.workHidden && v.feedbackHidden && v.watchLines.length === 0 && v.focus === 'path-next-step' && v.buttons.join() === 'Next step,My turn', JSON.stringify(v));
+    const plan = await pathLines(page);
+    await page.keyboard.press('Enter');
+    v = await pathv(page);
+    ok('path: Next step puts line 1 on the list with "Written with the pictures", then says "Step 1 of n." with the line and its caption; focus stays on Next step',
+      v.watchLines.length === 1 && v.watchLines[0].endsWith(plan[0]) && v.badges.join() === 'Written with the pictures' && v.status.startsWith('Step 1 of ' + plan.length + '. Line 1: ' + plan[0] + '.') &&
+      v.status.includes('Line 1 puts each kind of term together.') && v.focus === 'path-next-step', JSON.stringify(v));
+    ok('path: the picture of the step is an image with its words, outlined terms named', v.picture.length === 1 && /^img\|\d+/.test(v.picture[0]) && v.caption === 'Line 1 puts each kind of term together.', JSON.stringify(v.picture));
+    await pathWatchAll(page);
+    v = await pathv(page);
+    ok('path: after the last step, every line is on the list, the last caption says it is finished, Next step is gone and focus is on My turn',
+      v.watchLines.length === plan.length && v.caption.endsWith('No two terms are the same kind now, so it is finished. Now you finish one.') && v.buttons.join() === 'My turn' && v.focus === 'path-my-turn', JSON.stringify(v));
+    await page.screenshot({ path: path.join(SHOTS, 'path-watch.png'), fullPage: true });
+    await page.keyboard.press('Enter');
+    v = await pathv(page);
+    ok('path: My turn moves to Finish: a new problem, line 1 done for the student with the "Done for you" badge (read with the line), focus on line 2, the explore button is there',
+      v.strip.join() === 'Watch: done,Finish: now*,On your own: later' && !v.workHidden && v.lines[0] && v.rowBadges.join() === 'Done for you' && v.described === 'badge-0' &&
+      v.focus === 'line-1' && v.explore && v.status.includes('Line 1 is done for you.') && v.intro === 'Line 1 is done for you. Finish the problem, then press Check my work.', JSON.stringify(v));
+    await page.screenshot({ path: path.join(SHOTS, 'path-finish.png'), fullPage: true });
+    await pathSolve(page);
+    v = await pathv(page);
+    ok('path: Finish done: the usual "Every step checks out"', v.fb.includes('Every step checks out'), v.fb.slice(0, 120));
+    ok('path: no why question after a Finish problem (it had help)', v.ckWhy === '', v.ckWhy);
+    await pathNextKey(page);
+    v = await pathv(page);
+    ok('path: Next problem after a Finish with no hint: On your own, with the move said and shown; no explore button, no line done',
+      v.strip.join() === 'Watch: done,Finish: done,On your own: now*' && v.msg === 'You finished it. Next, try one on your own.' && !v.explore && !v.rowBadges.length &&
+      v.status === 'You finished it. Next, try one on your own. This one is all yours, with no pictures. You can still ask for a hint.' && v.focus === 'line-0', JSON.stringify(v));
+    // a slip On your own: no card, the hint waits
+    await pathSolve(page, 1);
+    v = await pathv(page);
+    ok('path: a slip On your own gets no picture card and no hint yet: "I’d like a hint", the ladder says "No hint yet"', !v.card && !v.fb.includes('Hint 1') && v.fb.includes('I’d like a hint') && v.ladder === 'No hint yet', JSON.stringify(v));
+    await page.screenshot({ path: path.join(SHOTS, 'path-own-slip.png'), fullPage: true });
+    await page.focus('#btn-pm-hint');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    ok('path: "I’d like a hint" by keyboard brings hint 1, and focus lands on it', await page.evaluate(() => document.activeElement.getAttribute('data-fk')) === 'hint-1');
+    const fix = await pathLines(page);
+    await page.fill('#line-1', fix[1]);
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await pathNextKey(page);
+    v = await pathv(page);
+    ok('path: a hint On your own: back to Finish, kindly', v.strip.join() === 'Watch: done,Finish: now*,On your own: later' && v.msg === 'Good effort. Let’s do the next one with a little help.', JSON.stringify(v));
+    // the teacher view
+    await page.check('#teacher-toggle');
+    const tv = await page.textContent('#teacher');
+    ok('path, teacher view: "Did it click?" with the path, the three parts, a row per problem (Watch, Finish, On your own) and the skill rows',
+      tv.includes('Did it click? (this visit)') && tv.includes('Path: Level 1 of 4 (Terms with x and numbers), Finish.') && tv.includes('0 of 3 parts this visit') &&
+      tv.includes('Level 1 Watch') && tv.includes('worked example') && tv.includes('Level 1 On your own') && tv.includes('finished with help') && tv.includes('hint 1') &&
+      tv.includes('found-combine-like-terms') && tv.includes('↳ found-integer-add-sub') && tv.includes('Later-day check: not yet') && tv.includes('done for the student (practice path)'), tv.slice(-1200));
+    ok('path, teacher view: the path rows say each move', tv.includes('Finish (Terms with x and numbers): finished without help → up to On your own') && tv.includes('On your own (Terms with x and numbers): finished with help, hints up to 1, 1 check flagged a line → back a stage'), tv.slice(-900));
+    ok('path: nothing sent anywhere, nothing in browser storage but the teacher toggle', sent.length === 0 &&
+      await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), JSON.stringify(sent));
+    ok('path: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the climb with the why question, then the parentheses levels
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#tab-path');
+    await page.keyboard.press('Enter');   // one step, then My turn early
+    await pathMyTurn(page);
+    await pathSolve(page);
+    await pathNextKey(page);
+    await pathSolve(page);
+    let v = await pathv(page);
+    ok('why: after a problem done on one\'s own, one quick question under "Every step checks out", with Skip', /^One quick question: why do .+ and .+ go together\?/.test(v.ckWhy) && v.ckWhy.includes('Skip'), v.ckWhy);
+    const choices = await page.$$eval('.ck-why .explore-choice', (bs) => bs.map((b) => b.textContent));
+    const right = choices.findIndex((c) => /count the same thing/.test(c));
+    const wrong = choices.findIndex((c, i) => i !== right);
+    await page.focus('.ck-why [data-fk^="ck:"]:nth-child(' + (wrong + 1) + ')');
+    await page.keyboard.press('Enter');
+    v = await pathv(page);
+    ok('why: a reason that isn\'t it gets its answer and "Try once more", focus stays on the choices', v.ckWhy.includes('Try once more.') && /^ck:/.test(v.focus), v.ckWhy + ' ' + v.focus);
+    await page.focus('.ck-why [data-fk^="ck:"]:nth-child(' + (right + 1) + ')');
+    await page.keyboard.press('Enter');
+    v = await pathv(page);
+    ok('why: the right reason on try 2: "Yes. ...", the choices go, focus on the answer', v.ckWhy.includes('Yes. Terms with the same letter and power are called like terms.') && !v.ckWhy.includes('Skip') &&
+      await page.evaluate(() => document.activeElement.classList.contains('ck-why__notes')), v.ckWhy);
+    await page.check('#teacher-toggle');
+    let tv = await page.textContent('#teacher');
+    ok('why, teacher view: right on try 2 does not count (try 1 only); 1 of 3 without help', tv.includes('right on try 2 (after a problem; counts only on try 1)') && tv.includes('Without help: 1 of 3 varied problems') && tv.includes('pressed My turn early'), tv.slice(-1500));
+    await page.uncheck('#teacher-toggle');
+    await pathNextKey(page);
+    v = await pathv(page);
+    ok('path: up a level after a problem done on one\'s own: "You did that one on your own. Next up: Terms with x² too."', v.msg === 'You did that one on your own. Next up: Terms with x² too.' && v.level === 'Level 2 of 4: Terms with x² too' && v.strip[0] === 'Watch: now*', JSON.stringify(v));
+    // level 2 quickly, skipping the why question
+    await pathMyTurn(page); await pathSolve(page); await pathNextKey(page); await pathSolve(page);
+    v = await pathv(page);
+    ok('why: asked again (at most twice a visit) while none counts', /^One quick question/.test(v.ckWhy), v.ckWhy);
+    await page.click('.ck-why [data-fk="ck-skip"]');
+    ok('why: Skip takes the question away', (await pathv(page)).ckWhy === '');
+    await pathNextKey(page);
+    v = await pathv(page);
+    ok('path: level 3, a minus sign before parentheses, Watch', v.level === 'Level 3 of 4: A minus sign before parentheses', v.level);
+    await page.keyboard.press('Enter');
+    v = await pathv(page);
+    ok('path, level 3: the first worked line opens the parentheses with the flip caption, and the tiles show the frame opened', v.watchLines.length === 1 && !v.watchLines[0].includes('(') &&
+      v.caption === 'The minus on the frame takes away every tile inside it, so each tile flips. Line 1 shows the parentheses opened.' && v.picture.length === 1, JSON.stringify(v));
+    await page.screenshot({ path: path.join(SHOTS, 'path-watch-flip.png'), fullPage: true });
+    await pathMyTurn(page);
+    v = await pathv(page);
+    ok('path, level 3 Finish 1: the opened line is done for the student', v.lines[0] && !v.lines[0].includes('(') && v.problem.includes('(') && v.rowBadges.join() === 'Done for you', JSON.stringify(v));
+    await pathSolve(page);
+    await pathNextKey(page);
+    v = await pathv(page);
+    ok('path, level 3 Finish 2: nothing done this time, the student opens the parentheses (the pictures are there)', v.lines.join('') === '' && v.msg === 'You finished it. Let’s finish one more like it.' &&
+      v.intro === 'This time you open the parentheses. The pictures are here if you want them.' && v.explore, JSON.stringify(v));
+    await page.click('#btn-explore');
+    await page.waitForSelector('#explore [data-fk="openFrame"]');
+    ok('explore: the panel starts at "Open the frame" with the prompt about the minus frame', (await text(page, '#explore-prompt')).startsWith('The minus on the frame takes away every tile inside it. Press Open the frame.') &&
+      await page.evaluate(() => document.activeElement.getAttribute('data-fk')) === 'openFrame');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('#line-0') && document.querySelector('#line-0').value.trim() !== '');
+    v = await pathv(page);
+    ok('explore: Open the frame writes the opened line (checked ok) with "Written with the pictures", and the usual start follows', !v.lines[0].includes('(') && v.rowBadges.join() === 'Written with the pictures' &&
+      (await text(page, '#explore-status')).includes('Line 1 shows the parentheses opened.') && (await text(page, '#explore-prompt')).includes('Tap a term'), JSON.stringify(v) + (await text(page, '#explore-status')));
+    ok('path, explore: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // expr-5 on the Simplify tab: the explore button now shows (decision 4), and starts at Open the frame
+    const { page, ctx, errors } = await newPage(browser, {});
+    await pickProblem(page, '4x² − 3x + 2 − (x² − 5x + 6)');
+    ok('explore: expr-5 now offers the pictures', await page.evaluate(() => !document.getElementById('btn-explore').hidden));
+    await page.click('#btn-explore');
+    await page.waitForSelector('#explore [data-fk="openFrame"]');
+    await exBtn(page, 'openFrame');
+    await page.waitForFunction(() => document.querySelector('#line-0').value.trim() !== '');
+    ok('explore: expr-5 opened by the pictures', /4x² − 3x \+ 2 − x² \+ 5x − 6/.test(await page.inputValue('#line-0')), await page.inputValue('#line-0'));
+    await pickProblem(page, '5x − 3(x − 2)');
+    ok('explore: expr-7 (a number before parentheses) still has no button', await page.evaluate(() => document.getElementById('btn-explore').hidden));
+    ok('explore expr-5: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // Spanish
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await page.click('#tab-path');
+    let v = await pathv(page);
+    ok('path, Spanish: the tab, the strip, the level and the buttons in Spanish', v.tabs.includes('Práctica de términos semejantes') && v.strip.join() === 'Mira: ahora*,Termina: después,Por tu cuenta: después' &&
+      v.level === 'Nivel 1 de 4: Términos con x y números' && v.buttons.join() === 'Siguiente paso,Me toca', JSON.stringify(v));
+    await page.click('#path-next-step');
+    v = await pathv(page);
+    ok('path, Spanish: "Paso 1 de n." and the caption in Spanish', v.status.startsWith('Paso 1 de') && v.status.includes('La línea 1: ') && v.caption === 'La línea 1 junta cada tipo de término.', v.status);
+    await page.click('#path-my-turn');
+    v = await pathv(page);
+    ok('path, Spanish: "Hecha para ti"', v.rowBadges.join() === 'Hecha para ti' && v.intro.startsWith('La línea 1 ya está hecha.'), JSON.stringify(v));
+    await pathSolve(page); await pathNextKey(page); await pathSolve(page);
+    v = await pathv(page);
+    ok('path, Spanish: the why question in Spanish', /^Una pregunta rápida: ¿por qué .+ van juntos\?/.test(v.ckWhy) && v.ckWhy.includes('Saltar'), v.ckWhy);
+    await page.screenshot({ path: path.join(SHOTS, 'path-es.png'), fullPage: true });
+    ok('path, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  for (const look of [{ name: 'phone', viewport: { width: 390, height: 844 } }, { name: 'phone-dark', viewport: { width: 390, height: 844 }, dark: true }, { name: 'phone-forced', viewport: { width: 390, height: 844 }, forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, look);
+    await page.click('#tab-path');
+    for (let n = 0; n < 3; n++) if (await page.$('#path-next-step')) await page.click('#path-next-step');
+    const fit = await page.evaluate(() => ({ page: document.documentElement.scrollWidth <= window.innerWidth + 1, pic: Array.from(document.querySelectorAll('.path-pic svg')).every((s) => s.getBoundingClientRect().right <= document.querySelector('.path-pic__box').getBoundingClientRect().right + 1) }));
+    ok('path, ' + look.name + ': nothing wider than the screen, the picture fits its box', fit.page && fit.pic, JSON.stringify(fit));
+    await page.screenshot({ path: path.join(SHOTS, 'path-' + look.name + '.png'), fullPage: true });
+    if (look.name === 'phone') {
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForTimeout(300);
+      const fit2 = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && document.querySelectorAll('.path-pic svg').length === 1);
+      ok('path, phone turned: the picture is drawn again for the new width, nothing too wide', fit2);
+      await page.click('#path-my-turn');
+      const fin = await pathv(page);
+      ok('path, phone: Finish with its badge', fin.rowBadges.join() === 'Done for you', JSON.stringify(fin.rowBadges));
+    }
+    ok('path, ' + look.name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the class server: Watch sends nothing; Finish and On your own count as "custom" with the five fields
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-path-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const S1 = await serverPage(browser, base + '/?class=' + made.code);
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    const sent = [];
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    await sp.click('#tab-path');
+    for (let n = 0; n < 8 && await sp.$('#path-next-step'); n++) await sp.click('#path-next-step');
+    await sp.waitForTimeout(200);
+    ok('class + path: Watch sends nothing', sent.length === 0, JSON.stringify(sent));
+    await sp.click('#path-my-turn');
+    await pathSolve(sp);
+    await sp.waitForTimeout(400);
+    await sp.click('#path-next');
+    await pathSolve(sp, 1);
+    await sp.waitForTimeout(400);
+    const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    ok('class + path: only five-field bodies with problem "custom" (Finish finished; On your own counted when checked)', sent.every((x) => x.what === 'POST /api/class/event') && events.length >= 1 &&
+      events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k)) && b.problem === 'custom') && events[0].outcome === 'finished', JSON.stringify(events));
+    ok('class + path: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
     await new Promise((r) => server.close(r));
     fs.rmSync(dir, { recursive: true, force: true });

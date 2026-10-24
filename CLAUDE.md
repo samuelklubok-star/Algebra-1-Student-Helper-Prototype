@@ -61,7 +61,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   `StepCheckExplore.confirmFits`), the in-place redraw of the coach box's tail on a hint request (`pmUpdateCoach`:
   the verdict and the card stay the same nodes; focus moves to the thinking row, then to the new hint), and
   `state.session.pictures` (memory only) for the teacher view's "Pictures for mistakes" rows; the AI coach gets
-  the caption in `hints_already_given`.
+  the caption in `hints_already_given`. Its "Like terms practice" section (V4) shows the path tab (`state.path`,
+  `state.pathSet`; Watch hides steps 2 and 3; `state.prefilled` drives the "Done for you" badge; `pathHintWaits()`,
+  `pathNoCards()`, `pathPictures()` switch the hint, cards and explore button by stage) and its "did it click"
+  section feeds `state.clicked` (`ckHelp`, `ckCheck`, the why question `state.ckWhy`) and the teacher view's "Did it
+  click?" tables. Path problems count as "custom" in class totals; Watch problems never count.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
   chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
@@ -69,10 +73,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   `test/pictures.js`); only `draw()` and `mark()` touch the DOM (SVG via `createElementNS` +
   `textContent`; explore mode's `draw(..., {interactive: true})` adds an HTML frame the same way). `src/pictures-config.js`
   is the one config file for their limits; its `explore` section is the one place for explore mode's
-  thresholds and switching rules (wait times, misses, quick-check limits, which picture comes next; later
-  V4's fading too) and its `mistakes` section for the picture cards for mistakes (V3: when a card shows,
-  which picture for which slip and its fallback, the demo, the limit per problem). Never hard-code one in
-  `src/explore.js` or `src/app.js`. `src/pictures.css` holds their
+  thresholds and switching rules (wait times, misses, quick-check limits, which picture comes next, whether
+  parentheses are opened first) and its `mistakes` section for the picture cards for mistakes (V3: when a card shows,
+  which picture for which slip and its fallback, the demo, the limit per problem); V4 adds `fading` (levels,
+  templates, the moves between Watch, Finish and On your own) and `clicked` (what "did it click" needs). Never
+  hard-code one in `src/explore.js`, `src/fading.js`, `src/clicked.js` or `src/app.js`. `src/pictures.css` holds their
   colors. On the student page through the explore panel (V2). `src/pictures-dev.html` + `src/pictures-dev.js` also build the hidden
   dev page `dist/pictures-dev.html` for review (noindex, linked from no page, not served;
   English chrome, picture labels from `src/strings.js`, `?lang=es` for Spanish).
@@ -86,7 +91,20 @@ the student fixes it themselves. See `README.md` for the full picture and
   caption key, the flip demo on other numbers, neither the student's written numbers nor their kind totals,
   that the engine vouches for; group-sign only) and `confirmFits(card, line)`; its switches are the
   `mistakes` section of `src/pictures-config.js`. A card never shows the corrected line, a kind's
-  total or the answer: `test/explore.js` scans every word, label and DOM text of every card, EN and ES.
+  total or the answer: `test/explore.js` scans every word, label and DOM text of every card, EN and ES. V4 adds
+  the flip phase: with `explore.eligible.parentheses: 'opens'` a line whose parentheses have +1 or −1 in front
+  starts at "Open the frame", which writes the opened line (checked first).
+- `src/fading.js` – "Like terms practice" (V4): `generate(levelId, seed, avoid)` makes a level's problem from the
+  `fading` templates (anchors first), `worked(text)` plans the Watch lines (open the parentheses, group, one line
+  per kind; each checked with `StepCheck.check`), and a pure `step(state, event)` decides the path (Watch → Finish
+  with line 1 done → On your own; moves only on "Next problem"), plus `view()` and `teacherSummary()`. UMD
+  (`window.StepCheckFading`), plain ES5, no DOM, clock, storage or network (the page picks the seed). A Finish line
+  is never the answer and never puts a kind together; no Watch line is a kind total of a later problem at its
+  level. Tested by `test/fading.js`.
+- `src/clicked.js` – the "did it click" record of one visit (V4) for the teacher view: `inScope()`, `step()`,
+  `whyDue()`, `summary()`. Keeps a practice id or "custom" / "path" and a hash, never problem text or work; the
+  later-day check is always "not yet". Thresholds: the `clicked` section. UMD (`window.StepCheckClicked`), plain
+  ES5. Tested by `test/clicked.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -97,8 +115,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   class code, 7/30-day totals, delete all). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template. Update the review when the dashboard collects or shows anything new.
-- `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures and
-  explore code inline), `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
+- `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
+  click-record code inline, and each skill's prerequisites as `window.StepCheckSkillPrereqs`), `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`). `dist/` is committed; rebuild
   before committing.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
@@ -113,12 +131,18 @@ the student fixes it themselves. See `README.md` for the full picture and
   card in English and Spanish (scene drawn as written with no group open, number line with no landing spot,
   every word, label, DOM text and aria label against the corrected line, each kind's total and the answer),
   the flip demo (other numbers, engine-checked), a 300-slip fuzz and the `mistakes` config switches.
+- `test/fading.js`, `test/clicked.js` – the practice path (1200 generated problems, worked lines, Finish lines,
+  leaks across a visit, scripted and random students, config overrides) and the click record (scope, help kinds,
+  the why question, config, a privacy fuzz). Both in `npm test`.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
   mistakes (the card before any hint, "I'd like a hint" and the ladder by keyboard with focus on each new
   hint, the flip demo, the "Yes" after a fix, a leak scan of the box text and every aria label, nothing read
-  twice, Spanish, phone width and rotation, dark and forced colors, five-field class bodies only).
+  twice, Spanish, phone width and rotation, dark and forced colors, five-field class bodies only) and "Like terms
+  practice" (V4: the path by keyboard only, Watch, Finish's "Done for you", On your own with the hint waiting and
+  no card or explore button, the why question, "Open the frame", Spanish, phone, dark, forced colors, the teacher
+  rows, nothing stored or sent, five-field "custom" class bodies and nothing for Watch).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
@@ -146,7 +170,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
-- `src/engine.js`, `src/problems.js`, `src/pictures*.js` and `src/explore.js` stay plain ES5 (`var`, `function`).
+- `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js` and `src/clicked.js` stay
+  plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

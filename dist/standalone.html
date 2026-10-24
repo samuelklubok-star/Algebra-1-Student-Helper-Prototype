@@ -354,6 +354,49 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .row-badge svg { width: 1rem; height: 1rem; }
 .explore-rows { margin: 0; padding-left: 1.2rem; font-size: .92rem; }
 .explore-rows__head { font-weight: 700; color: var(--ink); font-size: .92rem; }
+/* V4: "Like terms practice", where the help fades: the strip says where the student is in icons and words (not color
+   alone), Watch shows the worked lines one at a time, and the why question sits under a finished problem */
+.path { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; }
+.path-intro { margin: 0; color: var(--ink-2); }
+.path-strip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.path-stage { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: .25rem .8rem; border: 1px solid var(--rule); border-radius: 999px;
+  font-size: .9rem; color: var(--ink-2); }
+.path-stage.is-now { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); font-weight: 700; }
+.path-stage.is-done { border-color: var(--ok); color: var(--ok); }
+.path-stage__mark { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 2px solid currentColor; border-radius: 50%; }
+.path-stage__mark .ico { display: grid; }
+.path-stage__mark svg { width: .8rem; height: .8rem; }
+.path-level { margin: 0; font-size: 1.1rem; }
+.path-msg { margin: 0; display: flex; gap: .5rem; align-items: flex-start; padding: .55rem .8rem; border-radius: 8px; background: var(--ok-soft); color: var(--ink); }
+.path-msg .ico { display: inline-grid; color: var(--ok); }
+.path-msg svg { width: 1.1rem; height: 1.1rem; }
+.path-stage-intro { margin: 0; font-weight: 600; }
+.path-actions { margin-top: 0; }
+.path-watch { display: flex; flex-direction: column; gap: .6rem; padding: .25rem 0 .25rem 1rem; border-left: 4px solid var(--pen); }
+.path-watch__title { margin: 0; font-size: 1rem; }
+.path-problem { margin: 0; font-size: 1.2rem; }
+.path-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.path-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: .1rem .5rem; padding: .45rem .65rem; border: 1px solid var(--rule);
+  border-radius: 8px; background: var(--sheet); }
+.path-line__no { color: var(--ink-3); font-weight: 700; text-align: right; }
+.path-line__text { font-size: 1.15rem; min-width: 0; overflow-wrap: anywhere; }
+.path-line .row-badge { grid-column: 2; padding: 0; }
+.path-pic { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.path-pic__box { min-width: 0; }
+.path-pic svg { max-width: 100%; height: auto; }
+.path-check { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 2px solid var(--mark); border-radius: var(--radius); background: var(--mark-soft); }
+.path-check__q, .path-check__fb { margin: 0; }
+.path-check__fb:focus { outline: none; }
+.path-check__fb:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.row-badge--done { color: var(--ok); }
+.ck-why { display: flex; flex-direction: column; gap: .5rem; margin-top: .85rem; padding: .75rem; border: 1px solid var(--rule); border-radius: var(--radius); }
+.ck-why__q { margin: 0; font-weight: 700; }
+.ck-why__notes p { margin: 0; }
+.ck-why__notes:empty { display: none; }
+.ck-why__notes:focus { outline: none; }
+.ck-why__notes:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.ck-line { margin: .2rem 0; font-size: .92rem; }
+.ck-sub td:first-child { padding-left: 1.2rem; }
 @media (prefers-reduced-motion: reduce) {
   .explore-chip, .explore-hit, .explore-sign, .explore-slider__thumb { transition: none; }
 }
@@ -367,6 +410,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .pm-demo.is-on:focus-visible { outline-color: CanvasText; }
   .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
+  .path-stage.is-now, .path-check { border-color: Highlight; }
+  .path-watch { border-left-color: Highlight; }
 }
 
 @media (max-width: 30rem) {
@@ -543,9 +588,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
     <div class="tabs" role="tablist" aria-label="Topics" data-i18n-aria="aria-topics" id="topic-tabs"></div>
     <div id="topic-body"></div>
+    <p class="sr-only" id="path-status" role="status" aria-live="polite" aria-atomic="true"></p>
   </section>
 
-  <section class="panel" aria-labelledby="work-title">
+  <section class="panel" id="work" aria-labelledby="work-title">
     <div class="sheet-head">
       <h2 class="step-title" id="work-title"><span class="step-no" aria-hidden="true">2</span><span data-i18n="step2">Show your work</span></h2>
       <div class="sheet-actions">
@@ -5393,7 +5439,55 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // when a sign slip's number line can't be drawn (tiles instead); see docs of the V3 build
     'pm-group-terms': 'The minus in front of the parentheses takes away every term inside. Which terms did line {n} take away?',
     'pm-copies-terms': 'The number in front of the parentheses multiplies every term inside. Did line {n} multiply each one?',
-    'pm-tiles-signs': 'A striped tile is a negative. One plain tile and one striped tile of the same kind make 0.'
+    'pm-tiles-signs': 'A striped tile is a negative. One plain tile and one striped tile of the same kind make 0.',
+    // V4: "Open the frame" in the explore panel (a minus or nothing before parentheses)
+    'lab-flip': 'The minus on the frame takes away every tile inside it. Press Open the frame.',
+    'lab-flip-plain': 'Nothing in front of these parentheses changes the tiles. Press Open the frame.',
+    'lab-flip-btn': 'Open the frame',
+    'lab-flip-line': 'Every tile in the minus frame flipped. Line {n} shows the parentheses opened.',
+    'lab-flip-line-plain': 'Line {n} shows the parentheses opened, with the same tiles.',
+    // V4: the "Like terms practice" path (Watch, Finish, On your own)
+    'tab-path': 'Like terms practice',
+    'fd-intro': 'Watch one, finish one, then do one on your own.',
+    'fd-progress': 'Where you are',
+    'fd-level': 'Level {n} of {k}: {name}',
+    'fd-level-like-x': 'Terms with x and numbers',
+    'fd-level-like-x2': 'Terms with x² too',
+    'fd-level-minus-group': 'A minus sign before parentheses',
+    'fd-level-poly-sub': 'Subtracting polynomials',
+    'fd-level-mixed': 'Mixed practice',
+    'fd-stage-worked': 'Watch', 'fd-stage-partial': 'Finish', 'fd-stage-fresh': 'On your own',
+    'fd-stage-now': '{stage}: now', 'fd-stage-done': '{stage}: done', 'fd-stage-later': '{stage}: later',
+    'fd-worked-title': 'Watch the pictures',
+    'fd-worked-start': 'Watch the pictures work this problem. Press Next step to see each line.',
+    'fd-next-step': 'Next step',
+    'fd-step': 'Step {i} of {n}.',
+    'fd-w-frame': 'The minus on the frame takes away every tile inside it, so each tile flips. Line {n} shows the parentheses opened.',
+    'fd-w-plain': 'Nothing is in front of these parentheses, so the tiles stay the same. Line {n} shows the parentheses opened.',
+    'fd-w-group': 'Line {n} puts each kind of term together.',
+    'fd-w-pairs': 'Each zero pair makes 0. Line {n} shows the {tiles} that are left.',
+    'fd-w-join': 'Line {n} puts the {tiles} together as one term.',
+    'fd-w-zero': 'All the {tiles} made zero pairs, so none are left in line {n}.',
+    'fd-w-done': 'No two terms are the same kind now, so it is finished. Now you finish one.',
+    'fd-your-turn': 'My turn',
+    'fd-badge': 'Done for you',
+    'fd-partial-start': 'Line 1 is done for you. Finish the problem, then press Check my work.',
+    'fd-partial-open': 'This time you open the parentheses. The pictures are here if you want them.',
+    'fd-fresh-start': 'This one is all yours, with no pictures. You can still ask for a hint.',
+    'fd-ladder-0': 'No hint yet',
+    'fd-up-fresh': 'You finished it. Next, try one on your own.',
+    'fd-again-partial': 'You finished it. Let’s finish one more like it.',
+    'fd-up-level': 'You did that one on your own. Next up: {name}.',
+    'fd-up-level-stay': 'You did that one on your own. Here is another one.',
+    'fd-back-partial': 'Good effort. Let’s do the next one with a little help.',
+    'fd-back-worked': 'Let’s watch one more first.',
+    'fd-last': 'You finished every level. Here are more to practice.',
+    'fd-next': 'Next problem',
+    // V4: the why question after a problem done on your own (the choices and answers are the lab-why ones)
+    'ck-why': 'One quick question: why do {a} and {b} go together?',
+    'ck-why-not': 'One quick question: why don’t {a} and {b} go together?',
+    'ck-why-skip': 'Skip',
+    'ck-why-aria': 'Why these terms go together'
   };
 
   var es = {
@@ -5685,6 +5779,51 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'pm-group-terms': 'El menos delante del paréntesis resta todos los términos de adentro. ¿Qué términos restó la línea {n}?',
     'pm-copies-terms': 'El número delante del paréntesis multiplica todos los términos de adentro. ¿La línea {n} multiplicó cada uno?',
     'pm-tiles-signs': 'Una ficha rayada es negativa. Una ficha lisa y una ficha rayada del mismo tipo hacen 0.',
+    'lab-flip': 'El menos del marco resta todas las fichas de adentro. Presiona Abrir el marco.',
+    'lab-flip-plain': 'Nada delante de este paréntesis cambia las fichas. Presiona Abrir el marco.',
+    'lab-flip-btn': 'Abrir el marco',
+    'lab-flip-line': 'Cada ficha del marco con menos cambió de signo. La línea {n} muestra el paréntesis abierto.',
+    'lab-flip-line-plain': 'La línea {n} muestra el paréntesis abierto, con las mismas fichas.',
+    'tab-path': 'Práctica de términos semejantes',
+    'fd-intro': 'Mira uno, termina uno y luego haz uno por tu cuenta.',
+    'fd-progress': 'Dónde estás',
+    'fd-level': 'Nivel {n} de {k}: {name}',
+    'fd-level-like-x': 'Términos con x y números',
+    'fd-level-like-x2': 'También términos con x²',
+    'fd-level-minus-group': 'Un signo menos antes de un paréntesis',
+    'fd-level-poly-sub': 'Restar polinomios',
+    'fd-level-mixed': 'Práctica mixta',
+    'fd-stage-worked': 'Mira', 'fd-stage-partial': 'Termina', 'fd-stage-fresh': 'Por tu cuenta',
+    'fd-stage-now': '{stage}: ahora', 'fd-stage-done': '{stage}: hecho', 'fd-stage-later': '{stage}: después',
+    'fd-worked-title': 'Mira los dibujos',
+    'fd-worked-start': 'Mira cómo los dibujos resuelven este problema. Presiona Siguiente paso para ver cada línea.',
+    'fd-next-step': 'Siguiente paso',
+    'fd-step': 'Paso {i} de {n}.',
+    'fd-w-frame': 'El menos del marco resta todas las fichas de adentro, así que cada ficha cambia de signo. La línea {n} muestra el paréntesis abierto.',
+    'fd-w-plain': 'No hay nada delante de este paréntesis, así que las fichas quedan igual. La línea {n} muestra el paréntesis abierto.',
+    'fd-w-group': 'La línea {n} junta cada tipo de término.',
+    'fd-w-pairs': 'Cada par cero da 0. La línea {n} muestra las {tiles} que quedan.',
+    'fd-w-join': 'La línea {n} junta las {tiles} en un solo término.',
+    'fd-w-zero': 'Todas las {tiles} formaron pares cero, así que no queda ninguna en la línea {n}.',
+    'fd-w-done': 'Ya no hay dos términos del mismo tipo, así que está terminado. Ahora termina tú uno.',
+    'fd-your-turn': 'Me toca',
+    'fd-badge': 'Hecha para ti',
+    'fd-partial-start': 'La línea 1 ya está hecha. Termina el problema y luego presiona Revisar mi trabajo.',
+    'fd-partial-open': 'Esta vez tú abres el paréntesis. Los dibujos están aquí si los quieres.',
+    'fd-fresh-start': 'Este es todo tuyo, sin dibujos. Igual puedes pedir una pista.',
+    'fd-ladder-0': 'Todavía sin pista',
+    'fd-up-fresh': 'Lo terminaste. Ahora intenta uno por tu cuenta.',
+    'fd-again-partial': 'Lo terminaste. Terminemos otro parecido.',
+    'fd-up-level': 'Ese lo hiciste por tu cuenta. Lo que sigue: {name}.',
+    'fd-up-level-stay': 'Ese lo hiciste por tu cuenta. Aquí tienes otro.',
+    'fd-back-partial': 'Buen esfuerzo. Hagamos el siguiente con un poco de ayuda.',
+    'fd-back-worked': 'Primero veamos uno más.',
+    'fd-last': 'Terminaste todos los niveles. Aquí tienes más para practicar.',
+    'fd-next': 'Siguiente problema',
+    'ck-why': 'Una pregunta rápida: ¿por qué {a} y {b} van juntos?',
+    'ck-why-not': 'Una pregunta rápida: ¿por qué {a} y {b} no van juntos?',
+    'ck-why-skip': 'Saltar',
+    'ck-why-aria': 'Por qué estos términos van juntos',
 
     topics: {
       linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -5786,15 +5925,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 </script>
 <script>
-(function (root) { root.StepCheckSkills = {"found-integer-add-sub":"Add and subtract integers","found-integer-mult-div":"Multiply and divide integers","found-plot-points":"Plot and read points on a number line and the coordinate plane","found-inequality-graph":"Use inequality symbols and graph a simple inequality on a number line","found-gcf":"Find the greatest common factor and use it to simplify a fraction","found-fraction-add-sub":"Add and subtract fractions with unlike denominators","found-fraction-mult-div":"Multiply and divide fractions","found-powers":"Evaluate whole-number powers, including negative bases","found-perfect-square-roots":"Find square roots of perfect squares","found-classify-rational":"Classify a number as rational or irrational","found-order-of-operations":"Use the order of operations on a numerical expression","found-evaluate-expression":"Evaluate an algebraic expression for given values","found-write-expression":"Translate a verbal phrase into an algebraic expression","found-term-meaning":"Read a term: 3x means 3 copies of x","found-combine-like-terms":"Combine like terms in a linear expression","found-distribute":"Distribute a positive number over a sum or difference","found-distribute-negative":"Distribute a negative number over a sum or difference","found-one-step-equation":"Solve a one-step linear equation","found-unit-rate":"Find a unit rate from a ratio or a table","found-percent-of":"Find a percent of a number or the whole from a part","found-percent-change":"Apply a percent increase or decrease with a multiplier","num-unit-conversion":"Convert units using conversion factors","num-accuracy":"Choose a sensible level of accuracy when reporting an answer","num-simplify-sqrt":"Simplify the square root of a whole number","num-add-sub-radicals":"Add and subtract square roots","num-mult-div-radicals":"Multiply and divide square roots","num-rationalize":"Rationalize a denominator of the form a/√b","num-classify-sum-product":"Classify a sum or product of rational and irrational numbers","expr-poly-standard-form":"Write a polynomial in standard form and name its parts","expr-interpret-context":"Interpret the parts of an expression in a real-world context","expr-add-sub-poly":"Add and subtract polynomials","expr-mult-monomials":"Multiply monomials using the product rule","expr-power-monomial":"Raise a monomial to a power","expr-divide-monomials":"Divide monomials and use the zero exponent","expr-mono-times-poly":"Multiply a polynomial by a monomial","expr-binomial-product":"Multiply two binomials","expr-square-binomial":"Square a binomial","expr-poly-product":"Multiply a binomial by a trinomial","expr-factor-gcf":"Factor out the greatest common factor","expr-factor-trinomial":"Factor a trinomial x² + bx + c","expr-factor-dos":"Factor a difference of two squares","expr-factor-completely":"Factor completely: take out the GCF, then factor what is left","expr-factor-structure":"Factor by treating x² (or another expression) as one quantity","expr-exp-rewrite":"Rewrite an exponential expression using exponent rules","lin-two-step":"Solve a two-step linear equation","lin-combine-first":"Solve a linear equation that needs like terms combined first","lin-distribute":"Solve a linear equation that needs the distributive property","lin-vars-both-sides":"Solve a linear equation with variables on both sides","lin-fractions-decimals":"Solve a linear equation with fraction or decimal coefficients","lin-special-cases":"Recognize a linear equation with no solution or infinitely many solutions","lin-justify-steps":"Justify each step of solving an equation with a property","lin-create-equation":"Write a one-variable linear equation for a real-world situation","lin-ineq-two-step":"Solve a two-step linear inequality","lin-ineq-flip":"Solve a linear inequality that requires reversing the sign","lin-ineq-create":"Write a one-variable linear inequality for a real-world situation","lin-interpret-solution":"Interpret the solution of an equation or inequality in context","lin-formula-rearrange":"Rewrite a formula or a two-variable equation to solve for a given variable","lin-literal-coef":"Solve a linear equation whose coefficients are letters","lin-ineq-compound":"Solve a compound inequality (and / or) [enrichment]","sys-graph-solve":"Solve a system of two linear equations by graphing","sys-substitution":"Solve a system of linear equations by substitution","sys-elimination":"Solve a system of linear equations by elimination","sys-number-of-solutions":"Determine whether a linear system has one, no, or infinitely many solutions","sys-create":"Write a system of linear equations for a real-world situation","sys-create-ineq":"Write a linear inequality or a system of linear inequalities in two variables for a real-world situation","sys-ineq-graph":"Graph a linear inequality in two variables","sys-ineq-system-graph":"Graph a system of linear inequalities and identify its solution region","sys-intersect-solve":"Solve f(x) = g(x) using the intersection of two graphs or a table","sys-linquad-solve":"Solve a linear-quadratic system algebraically","func-is-function":"Decide whether a relation is a function","func-evaluate":"Evaluate a function at a given input from a rule, table, or graph","func-interpret-notation":"Interpret a function notation statement in context","func-domain-range":"State the domain and range from points, a table, or a graph","func-domain-context":"Choose an appropriate domain for a function in context","func-intercepts-sign":"Identify intercepts and where a function is positive or negative","func-increase-decrease":"Identify where a function increases or decreases and its maximum or minimum","func-graph-story":"Sketch or choose a graph that matches a description of a situation","func-avg-rate":"Calculate and interpret average rate of change over an interval","func-compare":"Compare properties of two functions shown in different ways","func-graph-abs-sqrt":"Graph absolute value and square root functions and show key features","func-piecewise":"Evaluate a piecewise function, including a step function","func-piecewise-graph":"Graph a piecewise function, including a step function","func-transform-vertical":"Describe the effect of f(x) + k on a graph and find k","func-transform-horizontal":"Describe the effect of f(x + k) on a graph","func-transform-stretch":"Describe the effect of k·f(x) on a graph","linf-slope-graph":"Find the slope of a line from its graph","linf-slope-points":"Find the slope (rate of change) from two points or a table","linf-graph-slope-intercept":"Graph a line from slope-intercept form","linf-horizontal-vertical":"Recognize zero and undefined slope and graph horizontal and vertical lines","linf-point-on-line":"Check whether an ordered pair is a solution of an equation, an inequality, or a system","linf-graph-intercepts":"Find the intercepts of a line and use them to graph it","linf-write-equation":"Write the equation of a line from its slope and a point, or from two points","linf-interpret":"Interpret the slope and y-intercept of a linear function in context","linf-model":"Write and use a linear function to model a situation","exp-linear-or-exp-table":"Decide whether a table shows a linear or an exponential function","exp-linear-or-exp-context":"Decide whether a situation is linear or exponential from its description","exp-interpret-params":"Identify the starting amount, growth or decay factor, and percent rate in a(b)^x","exp-evaluate":"Evaluate an exponential function or model for a given input","exp-write-context":"Write an exponential function from a description","exp-graph":"Graph an exponential function and identify its key features","exp-write-points":"Write an exponential function from a table, a graph, or two points","exp-solve-table-graph":"Solve an exponential equation in context using a table or graph","exp-compare-growth":"Show that exponential growth eventually exceeds linear and quadratic growth","seq-identify-type":"Read subscript notation and identify an arithmetic or geometric sequence","seq-arith-term":"Find a term of an arithmetic sequence from its explicit formula","seq-arith-write":"Write an explicit formula for an arithmetic sequence","seq-arith-find-n":"Find the term number of a given value in an arithmetic sequence","seq-geom-term":"Find a term of a geometric sequence from its explicit formula","seq-geom-write":"Write an explicit formula for a geometric sequence","quad-zero-product":"Solve a factored quadratic equation using the zero product property","quad-factor-solve":"Solve x² + bx + c = 0 by factoring","quad-factor-rearrange":"Solve a quadratic by factoring after moving all terms to one side","quad-factor-gcf":"Solve a quadratic by factoring out a common factor first","quad-factor-a-not-1":"Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]","quad-zeros-factors":"Connect zeros, factors, and x-intercepts of a quadratic function","quad-sqrt-solve":"Solve x² = k by taking square roots (±)","quad-sqrt-binomial":"Solve (x − p)² = q by taking square roots","quad-complete-square":"Solve a quadratic equation by completing the square","quad-formula-rational":"Identify a, b, and c and solve with the quadratic formula when the answers are rational","quad-formula-irrational":"Solve with the quadratic formula when the answers are irrational","quad-discriminant":"Use the discriminant to find the number of real solutions","quad-axis-vertex":"Find the axis of symmetry and the vertex from standard form","quad-vertex-form-read":"Read the vertex and whether it is a maximum or minimum from vertex form","quad-vertex-form-convert":"Rewrite a quadratic function in vertex form by completing the square","quad-graph-features":"Graph a quadratic function and label its key features","quad-interpret-context":"Interpret the vertex, zeros and y-intercept of a quadratic model in context","quad-create-equation":"Write a quadratic equation or function for a real-world situation","stat-dot-plot-histogram":"Make and read a dot plot or histogram","stat-mean-median":"Find the mean and median of a data set","stat-five-number-iqr":"Find the five-number summary and interquartile range","stat-box-plot":"Make and read a box plot","stat-std-dev":"Find and interpret sample standard deviation with technology","stat-shape-center":"Choose center and spread based on shape and outliers","stat-compare-distributions":"Compare two data distributions in context","stat-two-way-table":"Complete a two-way table and find joint and marginal relative frequencies","stat-conditional-association":"Find conditional relative frequencies and identify an association","stat-scatter-association":"Make a scatter plot and describe the association","stat-regression-line":"Find a linear regression line with technology and use it to predict","stat-interpret-slope-intercept":"Interpret the slope and intercept of a linear model in context","stat-correlation-r":"Find and interpret the correlation coefficient","stat-correlation-causation":"Distinguish correlation from causation"}; }(typeof self !== 'undefined' ? self : this));
+(function (root) { root.StepCheckSkills = {"found-integer-add-sub":"Add and subtract integers","found-integer-mult-div":"Multiply and divide integers","found-plot-points":"Plot and read points on a number line and the coordinate plane","found-inequality-graph":"Use inequality symbols and graph a simple inequality on a number line","found-gcf":"Find the greatest common factor and use it to simplify a fraction","found-fraction-add-sub":"Add and subtract fractions with unlike denominators","found-fraction-mult-div":"Multiply and divide fractions","found-powers":"Evaluate whole-number powers, including negative bases","found-perfect-square-roots":"Find square roots of perfect squares","found-classify-rational":"Classify a number as rational or irrational","found-order-of-operations":"Use the order of operations on a numerical expression","found-evaluate-expression":"Evaluate an algebraic expression for given values","found-write-expression":"Translate a verbal phrase into an algebraic expression","found-term-meaning":"Read a term: 3x means 3 copies of x","found-combine-like-terms":"Combine like terms in a linear expression","found-distribute":"Distribute a positive number over a sum or difference","found-distribute-negative":"Distribute a negative number over a sum or difference","found-one-step-equation":"Solve a one-step linear equation","found-unit-rate":"Find a unit rate from a ratio or a table","found-percent-of":"Find a percent of a number or the whole from a part","found-percent-change":"Apply a percent increase or decrease with a multiplier","num-unit-conversion":"Convert units using conversion factors","num-accuracy":"Choose a sensible level of accuracy when reporting an answer","num-simplify-sqrt":"Simplify the square root of a whole number","num-add-sub-radicals":"Add and subtract square roots","num-mult-div-radicals":"Multiply and divide square roots","num-rationalize":"Rationalize a denominator of the form a/√b","num-classify-sum-product":"Classify a sum or product of rational and irrational numbers","expr-poly-standard-form":"Write a polynomial in standard form and name its parts","expr-interpret-context":"Interpret the parts of an expression in a real-world context","expr-add-sub-poly":"Add and subtract polynomials","expr-mult-monomials":"Multiply monomials using the product rule","expr-power-monomial":"Raise a monomial to a power","expr-divide-monomials":"Divide monomials and use the zero exponent","expr-mono-times-poly":"Multiply a polynomial by a monomial","expr-binomial-product":"Multiply two binomials","expr-square-binomial":"Square a binomial","expr-poly-product":"Multiply a binomial by a trinomial","expr-factor-gcf":"Factor out the greatest common factor","expr-factor-trinomial":"Factor a trinomial x² + bx + c","expr-factor-dos":"Factor a difference of two squares","expr-factor-completely":"Factor completely: take out the GCF, then factor what is left","expr-factor-structure":"Factor by treating x² (or another expression) as one quantity","expr-exp-rewrite":"Rewrite an exponential expression using exponent rules","lin-two-step":"Solve a two-step linear equation","lin-combine-first":"Solve a linear equation that needs like terms combined first","lin-distribute":"Solve a linear equation that needs the distributive property","lin-vars-both-sides":"Solve a linear equation with variables on both sides","lin-fractions-decimals":"Solve a linear equation with fraction or decimal coefficients","lin-special-cases":"Recognize a linear equation with no solution or infinitely many solutions","lin-justify-steps":"Justify each step of solving an equation with a property","lin-create-equation":"Write a one-variable linear equation for a real-world situation","lin-ineq-two-step":"Solve a two-step linear inequality","lin-ineq-flip":"Solve a linear inequality that requires reversing the sign","lin-ineq-create":"Write a one-variable linear inequality for a real-world situation","lin-interpret-solution":"Interpret the solution of an equation or inequality in context","lin-formula-rearrange":"Rewrite a formula or a two-variable equation to solve for a given variable","lin-literal-coef":"Solve a linear equation whose coefficients are letters","lin-ineq-compound":"Solve a compound inequality (and / or) [enrichment]","sys-graph-solve":"Solve a system of two linear equations by graphing","sys-substitution":"Solve a system of linear equations by substitution","sys-elimination":"Solve a system of linear equations by elimination","sys-number-of-solutions":"Determine whether a linear system has one, no, or infinitely many solutions","sys-create":"Write a system of linear equations for a real-world situation","sys-create-ineq":"Write a linear inequality or a system of linear inequalities in two variables for a real-world situation","sys-ineq-graph":"Graph a linear inequality in two variables","sys-ineq-system-graph":"Graph a system of linear inequalities and identify its solution region","sys-intersect-solve":"Solve f(x) = g(x) using the intersection of two graphs or a table","sys-linquad-solve":"Solve a linear-quadratic system algebraically","func-is-function":"Decide whether a relation is a function","func-evaluate":"Evaluate a function at a given input from a rule, table, or graph","func-interpret-notation":"Interpret a function notation statement in context","func-domain-range":"State the domain and range from points, a table, or a graph","func-domain-context":"Choose an appropriate domain for a function in context","func-intercepts-sign":"Identify intercepts and where a function is positive or negative","func-increase-decrease":"Identify where a function increases or decreases and its maximum or minimum","func-graph-story":"Sketch or choose a graph that matches a description of a situation","func-avg-rate":"Calculate and interpret average rate of change over an interval","func-compare":"Compare properties of two functions shown in different ways","func-graph-abs-sqrt":"Graph absolute value and square root functions and show key features","func-piecewise":"Evaluate a piecewise function, including a step function","func-piecewise-graph":"Graph a piecewise function, including a step function","func-transform-vertical":"Describe the effect of f(x) + k on a graph and find k","func-transform-horizontal":"Describe the effect of f(x + k) on a graph","func-transform-stretch":"Describe the effect of k·f(x) on a graph","linf-slope-graph":"Find the slope of a line from its graph","linf-slope-points":"Find the slope (rate of change) from two points or a table","linf-graph-slope-intercept":"Graph a line from slope-intercept form","linf-horizontal-vertical":"Recognize zero and undefined slope and graph horizontal and vertical lines","linf-point-on-line":"Check whether an ordered pair is a solution of an equation, an inequality, or a system","linf-graph-intercepts":"Find the intercepts of a line and use them to graph it","linf-write-equation":"Write the equation of a line from its slope and a point, or from two points","linf-interpret":"Interpret the slope and y-intercept of a linear function in context","linf-model":"Write and use a linear function to model a situation","exp-linear-or-exp-table":"Decide whether a table shows a linear or an exponential function","exp-linear-or-exp-context":"Decide whether a situation is linear or exponential from its description","exp-interpret-params":"Identify the starting amount, growth or decay factor, and percent rate in a(b)^x","exp-evaluate":"Evaluate an exponential function or model for a given input","exp-write-context":"Write an exponential function from a description","exp-graph":"Graph an exponential function and identify its key features","exp-write-points":"Write an exponential function from a table, a graph, or two points","exp-solve-table-graph":"Solve an exponential equation in context using a table or graph","exp-compare-growth":"Show that exponential growth eventually exceeds linear and quadratic growth","seq-identify-type":"Read subscript notation and identify an arithmetic or geometric sequence","seq-arith-term":"Find a term of an arithmetic sequence from its explicit formula","seq-arith-write":"Write an explicit formula for an arithmetic sequence","seq-arith-find-n":"Find the term number of a given value in an arithmetic sequence","seq-geom-term":"Find a term of a geometric sequence from its explicit formula","seq-geom-write":"Write an explicit formula for a geometric sequence","quad-zero-product":"Solve a factored quadratic equation using the zero product property","quad-factor-solve":"Solve x² + bx + c = 0 by factoring","quad-factor-rearrange":"Solve a quadratic by factoring after moving all terms to one side","quad-factor-gcf":"Solve a quadratic by factoring out a common factor first","quad-factor-a-not-1":"Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]","quad-zeros-factors":"Connect zeros, factors, and x-intercepts of a quadratic function","quad-sqrt-solve":"Solve x² = k by taking square roots (±)","quad-sqrt-binomial":"Solve (x − p)² = q by taking square roots","quad-complete-square":"Solve a quadratic equation by completing the square","quad-formula-rational":"Identify a, b, and c and solve with the quadratic formula when the answers are rational","quad-formula-irrational":"Solve with the quadratic formula when the answers are irrational","quad-discriminant":"Use the discriminant to find the number of real solutions","quad-axis-vertex":"Find the axis of symmetry and the vertex from standard form","quad-vertex-form-read":"Read the vertex and whether it is a maximum or minimum from vertex form","quad-vertex-form-convert":"Rewrite a quadratic function in vertex form by completing the square","quad-graph-features":"Graph a quadratic function and label its key features","quad-interpret-context":"Interpret the vertex, zeros and y-intercept of a quadratic model in context","quad-create-equation":"Write a quadratic equation or function for a real-world situation","stat-dot-plot-histogram":"Make and read a dot plot or histogram","stat-mean-median":"Find the mean and median of a data set","stat-five-number-iqr":"Find the five-number summary and interquartile range","stat-box-plot":"Make and read a box plot","stat-std-dev":"Find and interpret sample standard deviation with technology","stat-shape-center":"Choose center and spread based on shape and outliers","stat-compare-distributions":"Compare two data distributions in context","stat-two-way-table":"Complete a two-way table and find joint and marginal relative frequencies","stat-conditional-association":"Find conditional relative frequencies and identify an association","stat-scatter-association":"Make a scatter plot and describe the association","stat-regression-line":"Find a linear regression line with technology and use it to predict","stat-interpret-slope-intercept":"Interpret the slope and intercept of a linear model in context","stat-correlation-r":"Find and interpret the correlation coefficient","stat-correlation-causation":"Distinguish correlation from causation"}; root.StepCheckSkillPrereqs = {"found-integer-mult-div":["found-integer-add-sub"],"found-inequality-graph":["found-plot-points"],"found-fraction-add-sub":["found-gcf","found-integer-add-sub"],"found-fraction-mult-div":["found-gcf","found-integer-mult-div"],"found-powers":["found-integer-mult-div"],"found-perfect-square-roots":["found-powers"],"found-classify-rational":["found-perfect-square-roots"],"found-order-of-operations":["found-powers"],"found-evaluate-expression":["found-order-of-operations"],"found-write-expression":["found-order-of-operations"],"found-combine-like-terms":["found-integer-add-sub","found-term-meaning"],"found-distribute":["found-integer-mult-div"],"found-distribute-negative":["found-distribute"],"found-one-step-equation":["found-integer-mult-div"],"found-unit-rate":["found-fraction-mult-div"],"found-percent-of":["found-fraction-mult-div"],"found-percent-change":["found-percent-of"],"num-unit-conversion":["found-unit-rate"],"num-simplify-sqrt":["found-perfect-square-roots"],"num-add-sub-radicals":["num-simplify-sqrt","found-combine-like-terms"],"num-mult-div-radicals":["num-simplify-sqrt"],"num-rationalize":["num-mult-div-radicals","found-fraction-mult-div"],"num-classify-sum-product":["found-classify-rational","num-mult-div-radicals","num-add-sub-radicals"],"expr-poly-standard-form":["found-combine-like-terms","found-powers"],"expr-interpret-context":["expr-poly-standard-form","found-write-expression"],"expr-add-sub-poly":["expr-poly-standard-form","found-distribute-negative"],"expr-mult-monomials":["found-powers"],"expr-power-monomial":["expr-mult-monomials"],"expr-divide-monomials":["expr-mult-monomials","found-gcf"],"expr-mono-times-poly":["expr-mult-monomials","found-distribute-negative"],"expr-binomial-product":["expr-mono-times-poly","found-combine-like-terms"],"expr-square-binomial":["expr-binomial-product","expr-power-monomial"],"expr-poly-product":["expr-binomial-product"],"expr-factor-gcf":["expr-divide-monomials","expr-mono-times-poly"],"expr-factor-trinomial":["expr-square-binomial"],"expr-factor-dos":["expr-binomial-product","expr-power-monomial","found-perfect-square-roots"],"expr-factor-completely":["expr-factor-gcf","expr-factor-trinomial","expr-factor-dos"],"expr-factor-structure":["expr-factor-completely"],"expr-exp-rewrite":["expr-power-monomial"],"lin-two-step":["found-one-step-equation"],"lin-combine-first":["lin-two-step","found-combine-like-terms"],"lin-distribute":["lin-combine-first","found-distribute-negative"],"lin-vars-both-sides":["lin-combine-first"],"lin-fractions-decimals":["lin-distribute","found-fraction-mult-div","found-fraction-add-sub"],"lin-special-cases":["lin-distribute","lin-vars-both-sides"],"lin-justify-steps":["lin-distribute"],"lin-create-equation":["lin-two-step","found-write-expression"],"lin-ineq-two-step":["lin-two-step","found-inequality-graph"],"lin-ineq-flip":["lin-ineq-two-step"],"lin-ineq-create":["lin-create-equation","found-inequality-graph"],"lin-interpret-solution":["lin-ineq-create","lin-ineq-two-step","num-accuracy"],"lin-formula-rearrange":["lin-two-step","found-fraction-mult-div"],"lin-literal-coef":["lin-formula-rearrange","lin-distribute","expr-factor-gcf"],"lin-ineq-compound":["lin-ineq-flip"],"sys-graph-solve":["linf-point-on-line","linf-graph-slope-intercept"],"sys-substitution":["linf-point-on-line","lin-distribute","lin-vars-both-sides","lin-formula-rearrange"],"sys-elimination":["linf-point-on-line","lin-distribute","expr-add-sub-poly"],"sys-number-of-solutions":["sys-graph-solve","lin-special-cases","sys-substitution"],"sys-create":["linf-model"],"sys-create-ineq":["lin-ineq-create","sys-create"],"sys-ineq-graph":["linf-point-on-line","lin-ineq-flip","linf-graph-slope-intercept"],"sys-ineq-system-graph":["sys-ineq-graph"],"sys-intersect-solve":["sys-graph-solve","func-evaluate"],"sys-linquad-solve":["sys-substitution","quad-factor-rearrange"],"func-is-function":["found-plot-points"],"func-evaluate":["func-is-function","found-evaluate-expression"],"func-interpret-notation":["func-evaluate"],"func-domain-range":["func-is-function","found-inequality-graph"],"func-domain-context":["func-domain-range","func-interpret-notation"],"func-intercepts-sign":["func-evaluate","func-domain-range"],"func-increase-decrease":["func-intercepts-sign"],"func-graph-story":["func-increase-decrease"],"func-avg-rate":["func-evaluate","linf-slope-points"],"func-compare":["func-avg-rate","func-increase-decrease"],"func-graph-abs-sqrt":["func-increase-decrease","found-perfect-square-roots"],"func-piecewise":["func-evaluate","found-inequality-graph"],"func-piecewise-graph":["func-piecewise","linf-graph-slope-intercept","func-domain-range"],"func-transform-vertical":["func-graph-abs-sqrt"],"func-transform-horizontal":["func-transform-vertical"],"func-transform-stretch":["func-transform-vertical"],"linf-slope-graph":["found-plot-points","found-unit-rate"],"linf-slope-points":["linf-slope-graph"],"linf-graph-slope-intercept":["linf-slope-graph"],"linf-horizontal-vertical":["linf-slope-points","linf-graph-slope-intercept","func-is-function"],"linf-point-on-line":["found-evaluate-expression","found-inequality-graph"],"linf-graph-intercepts":["func-intercepts-sign","linf-point-on-line","found-one-step-equation"],"linf-write-equation":["linf-point-on-line","linf-slope-points","found-distribute-negative","found-one-step-equation","linf-graph-slope-intercept"],"linf-interpret":["linf-graph-slope-intercept","func-interpret-notation","expr-interpret-context"],"linf-model":["linf-interpret","linf-write-equation","lin-create-equation"],"exp-linear-or-exp-table":["linf-slope-points"],"exp-linear-or-exp-context":["exp-linear-or-exp-table","found-percent-of"],"exp-interpret-params":["exp-linear-or-exp-context","found-percent-change","expr-interpret-context"],"exp-evaluate":["func-evaluate","num-accuracy"],"exp-write-context":["exp-interpret-params","func-evaluate"],"exp-graph":["exp-evaluate","exp-interpret-params","func-increase-decrease"],"exp-write-points":["exp-write-context","exp-graph","found-one-step-equation","found-perfect-square-roots"],"exp-solve-table-graph":["exp-graph","exp-write-context","sys-intersect-solve","lin-interpret-solution"],"exp-compare-growth":["exp-graph","func-compare"],"seq-identify-type":["func-evaluate","func-domain-range","found-fraction-mult-div"],"seq-arith-term":["seq-identify-type"],"seq-arith-write":["seq-arith-term","found-distribute-negative","found-combine-like-terms"],"seq-arith-find-n":["seq-arith-term","lin-distribute"],"seq-geom-term":["seq-identify-type"],"seq-geom-write":["seq-geom-term"],"quad-zero-product":["lin-two-step"],"quad-factor-solve":["quad-zero-product","expr-factor-trinomial"],"quad-factor-rearrange":["quad-factor-solve","expr-poly-standard-form","expr-factor-gcf"],"quad-factor-gcf":["quad-factor-solve","expr-factor-completely"],"quad-factor-a-not-1":["quad-factor-solve"],"quad-zeros-factors":["quad-factor-solve","func-intercepts-sign","expr-factor-dos"],"quad-sqrt-solve":["num-simplify-sqrt","lin-two-step"],"quad-sqrt-binomial":["quad-sqrt-solve"],"quad-complete-square":["quad-sqrt-binomial","expr-factor-trinomial"],"quad-formula-rational":["expr-poly-standard-form","found-evaluate-expression","quad-sqrt-solve"],"quad-formula-irrational":["quad-formula-rational","num-accuracy"],"quad-discriminant":["quad-formula-rational"],"quad-axis-vertex":["expr-poly-standard-form","func-evaluate","found-fraction-mult-div"],"quad-vertex-form-read":["func-transform-horizontal","func-transform-stretch"],"quad-vertex-form-convert":["quad-complete-square","quad-vertex-form-read"],"quad-graph-features":["quad-axis-vertex","quad-zeros-factors"],"quad-interpret-context":["quad-axis-vertex","quad-zeros-factors","func-domain-context"],"quad-create-equation":["lin-create-equation"],"stat-dot-plot-histogram":["found-plot-points"],"stat-mean-median":["found-order-of-operations","found-inequality-graph"],"stat-five-number-iqr":["stat-mean-median"],"stat-box-plot":["stat-five-number-iqr","stat-dot-plot-histogram"],"stat-std-dev":["stat-mean-median","num-accuracy"],"stat-shape-center":["stat-dot-plot-histogram","stat-five-number-iqr","stat-std-dev"],"stat-compare-distributions":["stat-shape-center","stat-box-plot"],"stat-two-way-table":["found-percent-of"],"stat-conditional-association":["stat-two-way-table"],"stat-scatter-association":["found-plot-points"],"stat-regression-line":["stat-scatter-association","linf-graph-slope-intercept","func-evaluate","num-accuracy"],"stat-interpret-slope-intercept":["stat-regression-line","linf-interpret"],"stat-correlation-r":["stat-regression-line"],"stat-correlation-causation":["stat-scatter-association"]}; }(typeof self !== 'undefined' ? self : this));
 </script>
 <script>
 /*
  * Algebra Step Checker: the one config file for the visual models (src/pictures.js).
  * Every limit the pictures use lives here, so a teacher-facing change ("allow 15 tiles") is one edit.
- * Later steps add their thresholds here too: V4's fading and switching rules (when a picture fades out,
- * when a student switches between pictures and symbols) belong in this file, not in the drawing code. The explore
- * section is explore mode's (V2), the mistakes section the picture cards for mistakes (V3).
+ * Later steps add their thresholds here too, not in the drawing code. The explore section is explore mode's (V2), the
+ * mistakes section the picture cards for mistakes (V3), the fading section the "Like terms practice" path and the
+ * clicked section the "did it click" record (V4).
  * Scene functions take opts.config to override any part of it ({ tiles: { perTerm: 15 } }, or deeper:
  * { explore: { targets: { minSize: 30 } } }); the overrides merge into this file at every level. The tests do.
  * UMD like src/engine.js: Node require / window.StepCheckPicturesConfig. Plain ES5.
@@ -5866,9 +6005,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // line). Every value is a proposal to try in class. null turns a timed help off.
     explore: {
       // When the button shows: a Simplify / "Combine like terms" problem (or the last correct line of one) with one
-      // letter, whole numbers, powers up to maxPower, minTerms to maxTerms terms, no parentheses left, and at least
-      // minLikeTerms terms of one kind. Never while a line needs another look.
-      eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: false, minLikeTerms: 2 },
+      // letter, whole numbers, powers up to maxPower, minTerms to maxTerms terms, and at least minLikeTerms terms of
+      // one kind. Never while a line needs another look. parentheses: false (none left), or 'opens' (V4: parentheses
+      // with +1 or −1 in front, like 7x + 8 − (4x − 4), which the panel opens first with "Open the frame"; a number in
+      // front, like 3(x − 4), still keeps the button away).
+      eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: 'opens', minLikeTerms: 2 },
       offerAfterIdleSeconds: 60,     // panel closed and the sheet empty this long: one quiet line offers the pictures
       // "Tap a term with an x." with no tap: a hint after firstAfterSeconds, a hint naming one term after
       // secondAfterSeconds (owner decision 3). Text only; nothing moves on by itself. namedAfterNumberTaps: the hint
@@ -5972,6 +6113,81 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       ],
       // Teacher view (in the page only): "asked for a hint right after the picture" is flagged after this many cards
       teacher: { flagHintAfterPictures: 2 }
+    },
+
+    // V4 fading, the "Like terms practice" tab (src/fading.js decides the path; the engine still decides every line).
+    // Each level fades the help in three stages: Watch (the pictures work a problem one line at a time), Finish (a new
+    // problem with its first line done for the student, pictures on) and On your own (no pictures; a hint waits until
+    // the student asks). Every move happens when the student presses "Next problem", never by itself.
+    fading: {
+      // the levels in order. finish: the Finish problems of the level, in order ('first-line': line 1 is done for the
+      // student; 'none': nothing is). skills: data/skills.json ids, main skill first. anchors: problems to use before
+      // generated ones (V5's pilot problems go here), as "Simplify ..." texts.
+      levels: [
+        { id: 'like-x', template: 'like-x', finish: ['first-line'], skills: ['found-combine-like-terms'], anchors: [] },
+        { id: 'like-x2', template: 'like-x2', finish: ['first-line'], skills: ['expr-poly-standard-form', 'found-combine-like-terms'], anchors: [] },
+        { id: 'minus-group', template: 'minus-group', finish: ['first-line', 'none'], skills: ['found-distribute-negative', 'found-combine-like-terms'], anchors: [] },
+        { id: 'poly-sub', template: 'poly-sub', finish: ['first-line', 'none'], skills: ['expr-add-sub-poly'], anchors: [] }
+      ],
+      afterLast: 'mixed',            // after the last level: 'mixed' (On your own problems from every level) or 'stay'
+      // How problems are made. Each term: p (power: 0 number, 1 x, 2 x²), c (the smallest and largest size), sign
+      // ('+' always positive; left out: either sign, from the seed). first: the terms before; firstParens: first is
+      // written in parentheses; minus: the terms of a group with a minus in front, after first. A problem is kept only
+      // when every planned line checks ok, its pictures draw, no kind adds up to 0, every kind has 2 or more terms,
+      // at least minNegative terms are negative, and it repeats no problem, answer or worked number of this visit.
+      templates: {
+        'like-x': { first: [{ p: 1, c: [2, 9], sign: '+' }, { p: 0, c: [1, 6] }, { p: 1, c: [1, 6] }, { p: 0, c: [1, 6] }], minNegative: 1 },
+        'like-x2': { first: [{ p: 1, c: [1, 5], sign: '+' }, { p: 0, c: [1, 5] }, { p: 2, c: [1, 3], sign: '+' }, { p: 1, c: [1, 4] }, { p: 2, c: [1, 3] }, { p: 0, c: [1, 5] }], minNegative: 1 },
+        'minus-group': { first: [{ p: 1, c: [3, 9], sign: '+' }, { p: 0, c: [1, 6] }], minus: [{ p: 1, c: [1, 6], sign: '+' }, { p: 0, c: [1, 6] }], minNegative: 0 },
+        'poly-sub': { first: [{ p: 2, c: [2, 5], sign: '+' }, { p: 1, c: [1, 5] }, { p: 0, c: [1, 6] }], firstParens: true,
+          minus: [{ p: 2, c: [1, 3], sign: '+' }, { p: 1, c: [1, 4] }, { p: 0, c: [1, 5] }], minNegative: 0 }
+      },
+      tries: 60,                     // most candidates tried for one problem before the level's anchors and earlier rules relax
+      // Watch: the lines the pictures write, in this order: open the parentheses (one line), put each kind together
+      // (one line, kinds highest power first: 'power', or 'written'), then one line per kind (zero pairs, then join).
+      // models: the pictures tried for a kind's line, first that draws.
+      worked: { groupLine: true, groupOrder: 'power', models: ['tiles', 'numberLine', 'termGroups'] },
+      // Finish: up when finished with no hint asked; again (a new Finish problem like it, at most `again` times per
+      // level) when finished with hints; back to Watch when the hint ladder reached backHintLevel or backFlaggedChecks
+      // checks flagged a line. Pictures and the picture cards for mistakes are on.
+      partial: { again: 1, backHintLevel: 3, backFlaggedChecks: 3, pictures: true, cards: true },
+      // On your own: up a level after upWithoutHelp problems finished with no help; back to Finish when a hint was
+      // asked (backOnHint), backFlaggedChecks checks flagged a line, or the problem was left unfinished. No pictures,
+      // no picture cards, and hint 1 waits behind "I'd like a hint" (hintWaits).
+      fresh: { upWithoutHelp: 1, backOnHint: true, backFlaggedChecks: 3, backOnLeave: true, pictures: false, cards: false, hintWaits: true },
+      // after afterMovesBack moves back at one level, one quick check (explore.prereq items) about that level's
+      // trouble; checks: which explore.prereq family each level asks about
+      prereq: { afterMovesBack: 2, checks: { 'like-x': 'signs', 'like-x2': 'kinds', 'minus-group': 'signs', 'poly-sub': 'kinds' } }
+    },
+
+    // V4 "did it click" record (src/clicked.js; English rows in the teacher view, in this page's memory only, never
+    // stored or sent). It clicked this visit when all three parts hold: need different problems finished without
+    // help, of at least varied.distinctShapes kinds (and every kind in mustInclude); the why question right on the
+    // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which is always "not
+    // yet": it needs the app to remember students between visits, a privacy decision the owner hasn't made.
+    clicked: {
+      // which problems count: Simplify with one letter, whole numbers and powers up to maxPower
+      scope: { maxPower: 2 },
+      need: 3,
+      varied: { distinctShapes: 2, mustInclude: [] },
+      // what counts as help (a problem with any of them is "finished with help"): the hints (built-in or AI), a picture
+      // card and its flip, the explore panel opened, a line the pictures wrote, sample work loaded, a Watch or Finish
+      // problem. 'flagged' (a line the engine flagged that the student fixed alone) is not in the list: allowed.
+      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+      sameProblemAfterHelp: 'not',   // a problem seen worked or done with help this visit doesn't count when done again
+      // the why question after the first finish without help (when the visit has none that counts yet): at most
+      // maxAsks times per visit, with a Skip button, tries tries
+      explanation: { counts: 'right-first-try', ask: true, maxAsks: 2, tries: 2, skip: true },
+      // the kinds of problem (from StepCheck.terms of the problem) and the skill ids a typed problem of each kind is
+      // about (a practice problem uses its own skills)
+      shapeSkills: {
+        flat: ['found-combine-like-terms'],
+        'flat-x2': ['expr-poly-standard-form'],
+        'times-group': ['found-distribute', 'found-combine-like-terms'],
+        'negative-times-group': ['found-distribute-negative', 'found-combine-like-terms'],
+        'minus-group': ['found-distribute-negative', 'found-combine-like-terms']
+      },
+      laterDay: 'not-yet'
     }
   };
 }));
@@ -7274,7 +7490,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  *   'removeAll' }, { type: 'join' } ("Put them together", or "Show where I end up" on the number line), { type:
  *   'another' } ("Show another way"), { type: 'pause' }, { type: 'resume' }, { type: 'visibility', hidden },
  *   { type: 'prereqAnswer', choice | value }, { type: 'whyChoice', choice }, { type: 'sheetChecked', result, lines }
- *   (after every check of the sheet, including the ones that follow a written line).
+ *   (after every check of the sheet, including the ones that follow a written line), { type: 'openFrame' } ("Open the
+ *   frame", V4: a line with parentheses and +1 or −1 in front of each, explore.eligible.parentheses 'opens').
  * Effects, in the order to carry them out:
  *   { type: 'writeLine', text, index, replace, how }  put text at line index + 1 (replace: instead of that line),
  *       then run the page's check and send sheetChecked. Already checked ok with StepCheck.check here.
@@ -7286,7 +7503,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  *       'prompt' (what to do now; the whole prompt is said again when it changes), 'caption' (about the picture),
  *       'session' (the soft-limit note), 'pause', 'offer' (the quiet line while the panel is closed).
  *       Sentences come after every writeLine of the same step, so a total is never said before its line exists.
- *   { type: 'focus', target }  'prompt' | 'model' | 'guess' | 'removePair' | 'join' | 'prereq' | 'why' | 'end' | 'resume' | 'entry'
+ *   { type: 'focus', target }  'prompt' | 'model' | 'guess' | 'removePair' | 'join' | 'prereq' | 'why' | 'end' | 'resume' | 'entry' | 'flip'
  *   { type: 'record', event }  a row for the in-page teacher view (also kept in the state; never sent or stored).
  */
 (function (root, factory) {
@@ -7423,12 +7640,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // -------------------------------------------------------------- eligibility
   function no(reason, extra) { var r = { ok: false, start: null, reason: reason }; if (extra) r.at = extra; return r; }
   // the line itself: one letter, whole numbers, powers up to maxPower, no parentheses, enough terms, a kind to
-  // put together, and a picture that can do it
+  // put together, and a picture that can do it. With eligible.parentheses 'opens' (V4), a line whose parentheses all
+  // have +1 or −1 in front is usable too when its opened line is: the panel opens the frame first (the flip phase).
   function usable(T, cfg, over) {
     var E = cfg.eligible || {}, i, t;
     if (!T || !T.ok) return no('unreadable');
     if (T.kind !== 'expr') return no('not-an-expression');
     var sd = sideOf(T);
+    if (sd.groups.length && E.parentheses === 'opens') return usableOpened(T, cfg, over);
     if (E.parentheses === false && sd.groups.length) return no('parentheses');
     if (T.variables.length > 1) return no('letters');
     if (!T.variables.length) return no('no-letter');
@@ -7457,6 +7676,28 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (!tilesOk && !P.numberLine(T, { like: kinds[i], hideEnd: true, config: over || undefined }).ok) return no('no-picture');
     }
     return { ok: true, kinds: kinds };
+  }
+  // the parentheses the flip phase can open: each group in parentheses, not inside another, with +1 or −1 in front
+  // (a number before parentheses, like 3(x − 4), is not a flip: left to V5)
+  function opensOnly(T) {
+    return sideOf(T).groups.every(function (g) { return g.paren && !g.parent && g.multiplier.n === 1 && g.multiplier.d === 1 && (g.factor.n === 1 || g.factor.n === -1) && g.factor.d === 1; });
+  }
+  // the line with its frames opened (StepCheckPictures.symbols), or null
+  function openedLine(T, over) {
+    var op = P.symbols(T, { state: 'opened', config: over || undefined });
+    if (!op.ok) return null;
+    var To = S.terms(op.joined);
+    return To.ok && To.kind === 'expr' && !sideOf(To).groups.length ? { text: P.pretty(op.joined), T: To } : null;
+  }
+  function usableOpened(T, cfg, over) {
+    if (!opensOnly(T)) return no('parentheses');
+    var o = over || undefined;
+    if (!P.tiles(T, { state: 'written', config: o }).ok || !P.tiles(T, { state: 'opened', config: o }).ok) return no('no-picture');
+    var op = openedLine(T, over);
+    if (!op) return no('parentheses');
+    var u = usable(op.T, cfg, over);
+    if (!u.ok) return u;
+    return { ok: true, kinds: u.kinds, opens: true };
   }
   function eligible(problem, lines, checkResult, opts) {
     var over = opts && isPlain(opts.config) ? opts.config : null, cfg = configOf(over);
@@ -7758,6 +7999,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // -------------------------------------------------------------- 1. start: "Tap a term with an x."
   function startPhase(c) {
     var p = c.st.p;
+    if (sideOf(p.T).groups.length) return flipPhase(c);
     p.phase = 'start'; p.idle = 0;
     p.sorted = []; p.sortKind = null; p.sortAnchor = null; p.sortNext = null; p.sortDone = false;
     show(c, null);
@@ -7788,6 +8030,33 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var N = cfg.nudge;
     if (N && N.namedAfterNumberTaps != null && N.secondNamesATerm !== false && p.numberTaps >= N.namedAfterNumberTaps && p.nudged < 2 &&
         !(c.pendingPrereq && prereqFor(st, c.pendingPrereq))) nudge(c, 2);
+  }
+
+  // -------------------------------------------------------------- 0. the flip (V4): "Open the frame"
+  // A line with parentheses (+1 or −1 in front, eligible.parentheses 'opens'): the tiles with their frames, closed,
+  // and one button that writes the opened line (checked with StepCheck.check first, like every line the pictures
+  // write). The caption about the flip is said once that line is on the sheet.
+  function flipPhase(c) {
+    var p = c.st.p, minus = sideOf(p.T).groups.some(function (g) { return g.factor.n < 0; });
+    p.phase = 'flip'; p.idle = 0; p.flipMinus = minus;
+    p.sorted = []; p.sortKind = null; p.sortAnchor = null; p.sortNext = null; p.sortDone = false;
+    show(c, 'tiles', { state: 'written' });
+    setPrompt(c, [{ key: minus ? 'lab-flip' : 'lab-flip-plain', params: {} }]);
+    focus(c, 'flip');
+  }
+  function onOpenFrame(c) {
+    var st = c.st, p = st.p;
+    if (p.phase !== 'flip') return;
+    var op = openedLine(p.T, st.over);
+    if (!op) { record(c, { kind: 'guard', how: 'open', text: '' }); return; }
+    var minus = p.flipMinus, w = write(c, { text: op.text }, 'open');
+    if (!w) return;
+    if (w.held) return holdLast(c);
+    record(c, { kind: 'opened', minus: !!minus });
+    if (minus) note(c, 'lab-flip-line', { n: w.index + 1 });
+    else note(c, 'lab-flip-line-plain', { n: w.index + 1 });
+    if (p.complete) return finish(c);
+    startPhase(c);
   }
 
   // -------------------------------------------------------------- 2. sorting into term groups
@@ -8502,6 +8771,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       case 'another': return onAnother(c);
       case 'prereqAnswer': return onPrereqAnswer(c, ev);
       case 'whyChoice': return onWhyChoice(c, ev);
+      case 'openFrame': return onOpenFrame(c);
     }
   }
 
@@ -8537,6 +8807,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var removeReason = p.pick.length === 1 ? { key: 'lab-zp-other', params: {} } : (p.pick.length ? null : { key: 'lab-zp-how', params: {} });
     v.controls = {
       helpStart: live && p.phase === 'start',
+      openFrame: live && p.phase === 'flip',
       sortRest: live && sortRestReady(st, p),
       guess: live && p.phase === 'predict' ? { model: p.model, tiles: tiles, sign: p.model !== 'numberLine' && signAsked(cfg, p.kindMixed),
         numberLine: p.model === 'numberLine', max: p.model === 'numberLine' ? null : (cfg.predict || {}).maxCount } : null,
@@ -8597,6 +8868,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         ', result ' + numText(r.total) + (r.pairs ? '; ' + r.pairs + (r.pairs === 1 ? ' zero pair' : ' zero pairs') + ' by hand' : '') + (r.all ? ', then Remove all pairs' : '') +
         (r.next ? ' → next picture: ' + MODEL_WORDS[r.next] : ''));
     });
+    if (find(rec, function (r) { return r.kind === 'opened'; })) rows.push('Opened the parentheses with the pictures (Open the frame)');
     var pairSlips = rec.filter(function (r) { return r.kind === 'miss' && (r.event === 'pair-same-sign' || r.event === 'pair-kinds'); });
     if (pairSlips.length) rows.push('Zero-pair picks that don’t make 0: ' + pairSlips.length);
     // the lines the pictures wrote that are still on the sheet (Undo, Clear or an edit takes a line away)
@@ -8963,6 +9235,678 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 </script>
 <script>
 /*
+ * Algebra Step Checker: the "Like terms practice" path (V4), where the help fades.
+ * Four levels (x terms and numbers; x² terms too; a minus sign before parentheses; subtracting polynomials, written
+ * "Simplify (A) − (B)"). Each level has three stages: Watch (the pictures work a problem one line at a time), Finish
+ * (a new problem with its first line done for the student, pictures on) and On your own (a fresh problem with no
+ * pictures; a hint waits until the student asks). The student moves up or back only when they press "Next problem".
+ * Problems are made here from the templates in the fading section of src/pictures-config.js, with a seed the page
+ * picks for each visit (nothing is stored), and every planned line is checked with StepCheck.check before it is
+ * used: the engine decides right and wrong. No DOM, no clock, no storage, no network. UMD like src/engine.js: Node
+ * require / window.StepCheckFading. Plain ES5.
+ *
+ * API
+ *   init({ config, seed })            a new visit (config: overrides of src/pictures-config.js, like { fading: {...} })
+ *   generate(levelId, seed, avoid, { config }) -> { ok, problem } | { ok: false, reason }
+ *       problem: { text ("Simplify ..."), level, body (normalized), answer (key), answerTerms, lines (the worked
+ *       plan, see worked()), prefill (line 1 for a Finish problem), seen (every term of the problem and its worked
+ *       lines, as 'power:value'), anchor }
+ *   worked(text, { config }) -> { ok, lines: [{ text, step: 'open' | 'group' | 'kind', like, model, line, opts,
+ *       marks, caption: [{ key, params }] }] }   every line already checked ok with StepCheck.check
+ *   step(state, event) -> { state, effects }   pure: the state passed in is never changed
+ *   view(state)                       what the path shows now (level, stages, intro, the worked lines shown so far)
+ *   teacherSummary(state)             English rows for the in-page teacher view
+ *
+ * Events: { type: 'start' }, { type: 'reveal' } (Watch: "Next step"), { type: 'myTurn' } (Watch: "My turn"),
+ *   { type: 'next', result: { finished, hintLevel, flaggedChecks, help: [kinds] } } ("Next problem": how the problem
+ *   on the sheet went; help lists the kinds of help it had, from the click record), { type: 'prereqAnswer', id,
+ *   skill, label, right }, { type: 'avoid', text } (a problem shown worked out elsewhere, like the AI coach's example: no
+ *   later problem is it or has its answer).
+ * Effects, in order: { type: 'setProblem', text, level, levelId, stage, prefill: [lines], pictures, cards, hintWaits,
+ *   skills }, { type: 'reveal', index } (a worked line goes on), { type: 'say', key, params, slot: 'move' | 'step' },
+ *   { type: 'prereq', family, level } (one quick check), { type: 'focus', target: 'next-step' | 'my-turn' | 'sheet' |
+ *   'path' }, { type: 'record', event } (a row for the teacher view, kept in the state; never sent or stored).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./engine.js'), require('./pictures.js'), require('./explore.js'), function () { return require('./pictures-config.js'); });
+  } else {
+    root.StepCheckFading = factory(root.StepCheck, root.StepCheckPictures, root.StepCheckExplore, function () { return root.StepCheckPicturesConfig; });
+  }
+}(typeof self !== 'undefined' ? self : this, function (S, P, E, getConfig) {
+  'use strict';
+
+  var VERSION = 1;
+  var STAGES = ['worked', 'partial', 'fresh'];
+  // English, for the teacher view only (the student's words are in src/strings.js: fd-level-*, fd-stage-*)
+  var LEVEL_WORDS = { 'like-x': 'Terms with x and numbers', 'like-x2': 'Terms with x² too', 'minus-group': 'A minus sign before parentheses',
+    'poly-sub': 'Subtracting polynomials', mixed: 'Mixed practice' };
+  var STAGE_WORDS = { worked: 'Watch', partial: 'Finish', fresh: 'On your own' };
+
+  // -------------------------------------------------------------- small helpers
+  function isArray(x) { return Object.prototype.toString.call(x) === '[object Array]'; }
+  function isPlain(x) { return !!x && typeof x === 'object' && !isArray(x); }
+  function merged(base, over) {
+    var out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    Object.keys(over).forEach(function (k) { out[k] = isPlain(out[k]) && isPlain(over[k]) ? merged(out[k], over[k]) : over[k]; });
+    return out;
+  }
+  function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
+  function has(list, x) { return !!list && list.indexOf(x) >= 0; }
+  function find(list, fn) { for (var i = 0; i < (list || []).length; i++) if (fn(list[i], i)) return list[i]; return null; }
+  function hash(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483647; return h || 1; }
+  // a seeded stream of numbers in [0, 1): the same seed always makes the same problem
+  function stream(seed) {
+    var x = Math.abs(Math.floor(Number(seed) || 1)) % 2147483647;
+    if (x <= 0) x += 2147483646;
+    // a few steps first, so seeds next to each other (1, 2, 3) don't start with nearly the same number
+    for (var i = 0; i < 4; i++) x = x * 16807 % 2147483647;
+    return function () { x = x * 16807 % 2147483647; return (x - 1) / 2147483646; };
+  }
+  function between(r, lo, hi) { return lo + Math.floor(r() * (hi - lo + 1)); }
+
+  function fullConfig(over) {
+    var base = getConfig() || {};
+    return merged(isPlain(base) ? base : {}, isPlain(over) ? over : {});
+  }
+  function configOf(over) { var c = fullConfig(over).fading; return isPlain(c) ? c : {}; }
+  function levelsOf(cfg) { return isArray(cfg.levels) ? cfg.levels.filter(isPlain) : []; }
+  function levelById(cfg, id) { return find(levelsOf(cfg), function (L) { return L.id === id; }); }
+
+  // -------------------------------------------------------------- terms
+  function sideOf(T) { return T.sides[0]; }
+  function termOf(T, id) { return find(sideOf(T).terms, function (t) { return t.id === id; }); }
+  function letterOf(T) { return (T && T.variables && T.variables[0]) || 'x'; }
+  function key(power, q) { return power + ':' + q.n + '/' + q.d; }
+  // the answer of a Simplify problem: each kind's exact total (terms() works out the signs of every group)
+  function answerTerms(T) {
+    return sideOf(T).likes.filter(function (L) { return L.total.n !== 0; }).map(function (L) { return key(L.power, L.total); }).sort();
+  }
+  function termKeys(T) { return sideOf(T).terms.map(function (t) { return key(t.power, t.value); }); }
+
+  // -------------------------------------------------------------- making a problem
+  // one term of a template: its size from c, its sign from the seed (or '+')
+  function draw(spec, r) {
+    var c = isArray(spec.c) ? spec.c : [1, 5], n = between(r, c[0], c[1]);
+    return { p: spec.p || 0, n: spec.sign === '+' ? n : (r() < 0.5 ? -n : n) };
+  }
+  function joined(list, letter) {
+    return list.map(function (t, i) {
+      var body = P.termText({ n: Math.abs(t.n), d: 1 }, letter, t.p, 'integer');
+      return i === 0 ? (t.n < 0 ? '−' : '') + body : (t.n < 0 ? ' − ' : ' + ') + body;
+    }).join('');
+  }
+  function fromTemplate(tpl, r) {
+    var first = (tpl.first || []).map(function (s) { return draw(s, r); }), minus = isArray(tpl.minus) ? tpl.minus.map(function (s) { return draw(s, r); }) : null;
+    var txt = joined(first, 'x');
+    if (tpl.firstParens) txt = '(' + txt + ')';
+    if (minus) txt += ' − (' + joined(minus, 'x') + ')';
+    var neg = first.concat(minus || []).filter(function (t) { return t.n < 0; }).length;
+    return { text: 'Simplify ' + txt, negatives: neg };
+  }
+
+  // The lines the pictures write for a problem, each checked with StepCheck.check on the sheet so far: open the
+  // parentheses (StepCheckPictures.symbols opened), put each kind together (StepCheck.rewrite group), then one line
+  // per kind (zero pairs, then join, chained with StepCheck.rewrite). Each line carries the picture that shows it
+  // and its caption, said only once the line is on the sheet.
+  function worked(text, opts) {
+    var over = opts && isPlain(opts.config) ? opts.config : null, cfg = configOf(over), W = cfg.worked || {};
+    var A = S.analyzeProblem(String(text || ''));
+    if (!A.ok || A.kind !== 'expr' || A.verb !== 'simplify') return { ok: false, reason: 'problem' };
+    var T = S.terms(A.body), lines = [], out = [], o = over || undefined;
+    if (!T.ok || T.kind !== 'expr' || T.variables.length !== 1) return { ok: false, reason: 'unreadable' };
+    var letter = letterOf(T);
+    function push(txt, item) {
+      var chk = S.check(A.raw, lines.concat([txt])), ln = chk && chk.ok ? chk.lines[lines.length] : null;
+      if (!ln || ln.status !== 'ok') return null;
+      lines.push(txt);
+      item.text = txt;
+      out.push(item);
+      return S.terms(ln);
+    }
+    // 1. open the parentheses: every group in parentheses with +1 or −1 in front (a number before parentheses is V5's)
+    var groups = sideOf(T).groups;
+    if (groups.length) {
+      if (groups.some(function (g) { return !g.paren || g.multiplier.n !== 1 || g.multiplier.d !== 1 || g.parent; })) return { ok: false, reason: 'group' };
+      var op = P.symbols(T, { state: 'opened', config: o });
+      if (!op.ok || !P.tiles(T, { state: 'opened', config: o }).ok) return { ok: false, reason: 'open' };
+      var minus = groups.some(function (g) { return g.factor.n < 0; });
+      var T1 = push(P.pretty(op.joined), { step: 'open', like: null, model: 'tiles', line: T.normalized, opts: { state: 'opened' },
+        marks: [], caption: [{ key: minus ? 'fd-w-frame' : 'fd-w-plain', params: { n: lines.length + 1 } }] });
+      if (!T1) return { ok: false, reason: 'open-check' };
+      T = T1;
+    }
+    // 2. each kind together
+    if (W.groupLine !== false) {
+      var g = S.rewrite(T, { type: 'group', order: W.groupOrder === 'written' ? 'written' : 'power' });
+      if (g.ok) {
+        var Tg = S.terms(g.normalized), n = lines.length + 1;
+        var T2 = push(g.text, { step: 'group', like: null, model: 'termGroups', line: Tg.normalized,
+          opts: { sorted: sideOf(Tg).terms.map(function (t) { return t.id; }) }, marks: [], caption: [{ key: 'fd-w-group', params: { n: n } }] });
+        if (!T2) return { ok: false, reason: 'group-check' };
+        T = T2;
+      } else if (g.reason !== 'already') return { ok: false, reason: 'group-' + g.reason };
+    }
+    // 3. one line per kind with 2 or more terms
+    var kinds = sideOf(T).likes.filter(function (L) { return L.termIds.length >= 2; }).map(function (L) { return L.like; });
+    for (var k = 0; k < kinds.length; k++) {
+      var like = kinds[k], cur = T, r = null, guard = 0, before = T;
+      var L0 = find(sideOf(before).likes, function (L) { return L.like === like; });
+      var ts0 = L0.termIds.map(function (id) { return termOf(before, id); });
+      var pos = ts0.some(function (t) { return t.value.n > 0; }), neg = ts0.some(function (t) { return t.value.n < 0; });
+      while (guard++ < 12) {
+        var ks = sideOf(cur).terms.filter(function (t) { return t.like === like; });
+        if (ks.length < 2) break;
+        var a = find(ks, function (t) { return t.value.n > 0; }), b = find(ks, function (t) { return t.value.n < 0; });
+        r = a && b ? S.rewrite(cur, { type: 'zero-pair', a: a.id, b: b.id, count: 'all' }) : S.rewrite(cur, { type: 'combine', ids: ks.map(function (t) { return t.id; }) });
+        if (!r.ok) return { ok: false, reason: 'rewrite-' + r.reason };
+        cur = S.terms(r.normalized);
+        if (!cur.ok) return { ok: false, reason: 'reread' };
+      }
+      if (!r) continue;
+      var model = null, mopts = null, models = isArray(W.models) && W.models.length ? W.models : ['tiles', 'numberLine', 'termGroups'];
+      for (var m = 0; m < models.length && !model; m++) {
+        var mo = models[m] === 'numberLine' ? { like: like, hideEnd: false } : models[m] === 'termGroups' ? { sorted: sideOf(before).terms.map(function (t) { return t.id; }) } : {};
+        mo.config = o;
+        if (typeof P[models[m]] === 'function' && P[models[m]](before, mo).ok) { model = models[m]; delete mo.config; mopts = mo; }
+      }
+      var lineNo = lines.length + 1, total = L0.total.n, tiles = E.tileName(L0.power, letter);
+      var cap = total === 0 ? { key: 'fd-w-zero', params: { n: lineNo, tiles: tiles } } :
+        pos && neg ? { key: 'fd-w-pairs', params: { n: lineNo, tiles: tiles } } : { key: 'fd-w-join', params: { n: lineNo, tiles: tiles } };
+      var Tk = push(r.text, { step: 'kind', like: like, model: model, line: before.normalized, opts: mopts || {}, marks: L0.termIds.slice(), caption: [cap] });
+      if (!Tk) return { ok: false, reason: 'kind-check' };
+      T = Tk;
+    }
+    if (!out.length) return { ok: false, reason: 'nothing' };
+    var end = S.check(A.raw, lines);
+    if (!end.ok || end.state !== 'complete') return { ok: false, reason: 'not-complete' };
+    out[out.length - 1].caption.push({ key: 'fd-w-done', params: {} });
+    return { ok: true, problem: A.raw, lines: out };
+  }
+
+  // Is this problem one to use? The checks of the fading section's templates comment, plus the Finish line: it is
+  // line 1 of the worked plan, checks incomplete (never the answer), and holds no answer term that isn't written in
+  // the problem outside parentheses. avoid: { bodies, answers, seen } from earlier problems this visit.
+  function vet(text, tpl, avoid, over, extra) {
+    var A = S.analyzeProblem(text);
+    if (!A.ok || A.kind !== 'expr' || A.verb !== 'simplify') return { ok: false, reason: 'problem' };
+    var T = S.terms(A.body), o = over || undefined;
+    if (!T.ok || T.kind !== 'expr') return { ok: false, reason: 'unreadable' };
+    if (!P.tiles(T, { state: 'written', config: o }).ok || !P.tiles(T, { state: 'opened', config: o }).ok) return { ok: false, reason: 'tiles' };
+    if (extra && extra.negatives < ((tpl && tpl.minNegative) || 0)) return { ok: false, reason: 'negatives' };
+    var likes = sideOf(T).likes;
+    if (likes.some(function (L) { return L.total.n === 0; })) return { ok: false, reason: 'zero-kind' };
+    if (likes.some(function (L) { return L.termIds.length < 2; })) return { ok: false, reason: 'lone-kind' };
+    var w = worked(A.raw, { config: over });
+    if (!w.ok) return { ok: false, reason: 'worked-' + w.reason };
+    var answer = answerTerms(T), body = T.normalized;
+    avoid = avoid || {};
+    if (has(avoid.bodies, body)) return { ok: false, reason: 'same-problem' };
+    if (has(avoid.answers, answer.join(' '))) return { ok: false, reason: 'same-answer' };
+    if (answer.some(function (a) { return has(avoid.seen, a); })) return { ok: false, reason: 'seen-term' };
+    var prefill = w.lines[0].text, pc = S.check(A.raw, [prefill]);
+    if (!pc.ok || pc.state !== 'incomplete') return { ok: false, reason: 'prefill-state' };
+    var outside = sideOf(T).terms.filter(function (t) { return !t.group; }).map(function (t) { return key(t.power, t.value); });
+    var Tp = S.terms(pc.lines[0]);
+    if (!Tp.ok || termKeys(Tp).some(function (k) { return has(answer, k) && !has(outside, k); })) return { ok: false, reason: 'prefill-answer' };
+    var seen = termKeys(T);
+    w.lines.forEach(function (l) { var Tl = S.terms(l.text); if (Tl.ok) termKeys(Tl).forEach(function (k) { if (!has(seen, k)) seen.push(k); }); });
+    return { ok: true, problem: { text: A.raw, body: body, answer: answer.join(' '), answerTerms: answer, lines: w.lines, prefill: prefill, seen: seen } };
+  }
+
+  // A problem for a level: its anchors first (in order), then candidates from its template, made from the seed.
+  function generate(levelId, seed, avoid, opts) {
+    var over = opts && isPlain(opts.config) ? opts.config : null, cfg = configOf(over), L = levelById(cfg, levelId);
+    if (!L) return { ok: false, reason: 'level' };
+    var tpl = (cfg.templates || {})[L.template || L.id], tries = cfg.tries == null ? 60 : cfg.tries, i, v, last = 'none';
+    var anchors = isArray(L.anchors) ? L.anchors : [];
+    for (i = 0; i < anchors.length; i++) {
+      v = vet(String(anchors[i]), null, avoid, over, null);
+      if (v.ok) { v.problem.level = L.id; v.problem.anchor = true; return v; }
+    }
+    if (!isPlain(tpl)) return { ok: false, reason: 'template' };
+    var r = stream(hash(levelId + ':' + seed));
+    for (i = 0; i < tries; i++) {
+      var c = fromTemplate(tpl, r);
+      v = vet(c.text, tpl, avoid, over, c);
+      if (v.ok) { v.problem.level = L.id; v.problem.anchor = false; return v; }
+      last = v.reason;
+    }
+    return { ok: false, reason: last };
+  }
+
+  // -------------------------------------------------------------- the path
+  function init(opts) {
+    opts = opts || {};
+    var over = isPlain(opts.config) ? clone(opts.config) : null;
+    return {
+      v: VERSION, over: over, cfg: configOf(over), seed: Math.abs(Math.floor(Number(opts.seed) || 1)) || 1, count: 0,
+      level: 0, stage: 'worked', finishAt: 0, mixed: false, again: {}, back: {}, prereqAsked: {}, up: 0, down: 0,
+      problem: null, shown: 0, message: null, avoid: { bodies: [], answers: [], seen: {} }, history: [], prereqs: [], failed: 0, relaxed: 0
+    };
+  }
+  function cur(st) { return levelsOf(st.cfg)[st.level] || null; }
+  function say(c, key, params, slot) { c.eff.push({ type: 'say', key: key, params: params || {}, slot: slot || 'move' }); }
+  function record(c, ev) { c.st.history.push(ev); c.eff.push({ type: 'record', event: ev }); }
+  function levelName(L) { return { key: 'fd-level-' + L.id, params: {} }; }
+
+  // a new problem for the level and stage the path is at now
+  function newProblem(c) {
+    var st = c.st, levels = levelsOf(st.cfg), L = cur(st);
+    if (!L) return;
+    if (st.mixed) {
+      st.level = Math.floor(stream(hash(st.seed + ':mix:' + st.count))() * levels.length);
+      L = cur(st);
+    }
+    // what to avoid: every problem and answer of this visit, and every number of this level's worked examples (no
+    // Watch line may be a kind total of a later problem at its level)
+    var seen = st.avoid.seen[L.id] || [], seed = hash(st.seed + ':' + st.count);
+    var g = generate(L.id, seed, { bodies: st.avoid.bodies, answers: st.avoid.answers, seen: seen }, { config: st.over });
+    // when no candidate is left: first an answer may repeat, then a worked number (still never the same problem)
+    if (!g.ok) { st.relaxed++; g = generate(L.id, seed, { bodies: st.avoid.bodies, answers: [], seen: seen }, { config: st.over }); }
+    if (!g.ok) g = generate(L.id, seed, { bodies: st.avoid.bodies, answers: [], seen: [] }, { config: st.over });
+    st.count++;
+    if (!g.ok) { st.failed++; st.problem = null; record(c, { kind: 'no-problem', level: L.id, reason: g.reason }); return; }
+    var p = g.problem, F = isArray(L.finish) && L.finish.length ? L.finish : ['first-line'];
+    var prefill = st.stage === 'partial' && F[Math.min(st.finishAt, F.length - 1)] === 'first-line' ? [p.prefill] : [];
+    st.problem = { text: p.text, body: p.body, answer: p.answer, answerTerms: p.answerTerms, lines: p.lines, prefill: prefill, level: L.id, stage: st.stage, anchor: p.anchor };
+    st.shown = 0;
+    st.avoid.bodies.push(p.body);
+    st.avoid.answers.push(p.answer);
+    // a problem shown worked: none of its numbers may be the total of a kind in a later problem
+    if (st.stage === 'worked') {
+      st.avoid.seen[L.id] = seen.slice();
+      p.seen.forEach(function (k) { if (!has(st.avoid.seen[L.id], k)) st.avoid.seen[L.id].push(k); });
+    }
+    var stg = st.stage === 'worked' ? {} : st.cfg[st.stage] || {};
+    c.eff.push({ type: 'setProblem', text: p.text, level: st.level, levelId: L.id, stage: st.stage, prefill: prefill.slice(),
+      pictures: st.stage === 'partial' && stg.pictures !== false, cards: st.stage === 'partial' && stg.cards !== false,
+      hintWaits: st.stage === 'fresh' && stg.hintWaits !== false, skills: (L.skills || []).slice(), mixed: st.mixed });
+    record(c, { kind: 'problem', level: L.id, stage: st.stage, finish: st.stage === 'partial' ? F[Math.min(st.finishAt, F.length - 1)] : null, text: p.text, mixed: st.mixed });
+    c.eff.push({ type: 'focus', target: st.stage === 'worked' ? 'next-step' : 'sheet' });
+  }
+  function onStart(c) {
+    var st = c.st;
+    if (st.problem) return;
+    var L = cur(st);
+    if (!L) return;
+    newProblem(c);
+  }
+  function onReveal(c) {
+    var st = c.st, p = st.problem;
+    if (!p || st.stage !== 'worked' || st.shown >= p.lines.length) return;
+    c.eff.push({ type: 'reveal', index: st.shown });
+    st.shown++;
+    var l = p.lines[st.shown - 1];
+    say(c, 'fd-step', { i: st.shown, n: p.lines.length }, 'step');
+    l.caption.forEach(function (x) { say(c, x.key, x.params, 'step'); });
+    c.eff.push({ type: 'focus', target: st.shown >= p.lines.length ? 'my-turn' : 'next-step' });
+  }
+  function onMyTurn(c) {
+    var st = c.st, p = st.problem;
+    if (!p || st.stage !== 'worked') return;
+    record(c, { kind: 'watched', level: p.level, shown: st.shown, of: p.lines.length, early: st.shown < p.lines.length });
+    st.stage = 'partial'; st.finishAt = 0;
+    st.message = null;
+    newProblem(c);
+  }
+  // a move back at a level: after prereq.afterMovesBack of them, one quick check about the level's trouble
+  function movedBack(c, L) {
+    var st = c.st, R = st.cfg.prereq || {};
+    st.back[L.id] = (st.back[L.id] || 0) + 1;
+    st.down++;
+    if (R.afterMovesBack != null && st.back[L.id] >= R.afterMovesBack && !st.prereqAsked[L.id]) {
+      var fam = (R.checks || {})[L.id];
+      if (fam) { st.prereqAsked[L.id] = true; c.eff.push({ type: 'prereq', family: fam, level: L.id }); record(c, { kind: 'prereq-offer', level: L.id, family: fam }); }
+    }
+  }
+  // "Next problem": how the problem went decides the next stage (the moves in the fading section of the config)
+  function onNext(c, ev) {
+    var st = c.st, L = cur(st), p = st.problem, res = isPlain(ev.result) ? ev.result : {};
+    if (!L || !p || st.stage === 'worked') return;
+    var levels = levelsOf(st.cfg), F = isArray(L.finish) && L.finish.length ? L.finish : ['first-line'];
+    var finished = !!res.finished, hint = Number(res.hintLevel) || 0, flagged = Number(res.flaggedChecks) || 0;
+    var help = isArray(res.help) ? res.help.filter(function (k) { return k !== 'worked' && k !== 'partial' && k !== 'flagged'; }) : [];
+    var outcome = finished ? (help.length || hint ? 'with-help' : 'without-help') : 'not-finished', move = 'stay', msg = null;
+    if (st.mixed) {
+      move = 'mixed';
+    } else if (st.stage === 'partial') {
+      var P2 = st.cfg.partial || {};
+      if ((P2.backHintLevel != null && hint >= P2.backHintLevel) || (P2.backFlaggedChecks != null && flagged >= P2.backFlaggedChecks)) {
+        move = 'back'; st.stage = 'worked'; msg = 'fd-back-worked'; movedBack(c, L);
+      } else if (finished && !hint) {
+        if (st.finishAt + 1 < F.length) { move = 'finish-next'; st.finishAt++; msg = 'fd-again-partial'; } else { move = 'up'; st.stage = 'fresh'; msg = 'fd-up-fresh'; }
+      } else if (finished) {
+        st.again[L.id] = st.again[L.id] || 0;
+        if (st.again[L.id] < (P2.again == null ? 1 : P2.again)) { move = 'again'; st.again[L.id]++; msg = 'fd-again-partial'; } else { move = 'up'; st.stage = 'fresh'; msg = 'fd-up-fresh'; }
+      }
+    } else if (st.stage === 'fresh') {
+      var Fr = st.cfg.fresh || {};
+      var back = (Fr.backOnHint !== false && (hint > 0 || help.length > 0)) || (Fr.backFlaggedChecks != null && flagged >= Fr.backFlaggedChecks) || (Fr.backOnLeave !== false && !finished);
+      if (back) { move = 'back'; st.stage = 'partial'; st.finishAt = 0; msg = 'fd-back-partial'; movedBack(c, L); } else if (outcome === 'without-help') {
+        st.ownLevel = (st.ownLevel || 0) + 1;
+        if (st.ownLevel >= (Fr.upWithoutHelp == null ? 1 : Fr.upWithoutHelp)) {
+          st.ownLevel = 0; st.up++;
+          if (st.level + 1 < levels.length) { move = 'level'; st.level++; st.stage = 'worked'; st.finishAt = 0; msg = 'fd-up-level'; } else if (st.cfg.afterLast === 'stay') { move = 'stay'; msg = 'fd-up-level-stay'; } else { move = 'last'; st.mixed = true; msg = 'fd-last'; }
+        }
+      }
+    }
+    if (move === 'back' || move === 'level') st.ownLevel = 0;
+    record(c, { kind: 'done', level: p.level, stage: p.stage, outcome: outcome, hintLevel: hint, flaggedChecks: flagged, help: help, move: move });
+    st.message = msg ? { key: msg, params: msg === 'fd-up-level' ? { name: levelName(cur(st)) } : {} } : null;
+    if (st.message) say(c, st.message.key, st.message.params, 'move');
+    newProblem(c);
+  }
+  function onPrereq(c, ev) {
+    var st = c.st;
+    var row = { id: String(ev.id || ''), skill: ev.skill || null, label: String(ev.label || ''), right: !!ev.right, level: (cur(st) || {}).id };
+    st.prereqs.push(row);
+    record(c, { kind: 'prereq', id: row.id, skill: row.skill, label: row.label, right: row.right, level: row.level });
+  }
+  // a problem the page showed worked out some other way (the AI coach's example): no later problem of this visit is
+  // that problem or has its answer
+  function onAvoid(c, ev) {
+    var A = S.analyzeProblem(String(ev.text || ''));
+    if (!A.ok || A.kind !== 'expr') return;
+    var T = S.terms(A.body);
+    if (!T.ok || T.kind !== 'expr') return;
+    if (!has(c.st.avoid.bodies, T.normalized)) c.st.avoid.bodies.push(T.normalized);
+    var a = answerTerms(T).join(' ');
+    if (!has(c.st.avoid.answers, a)) c.st.avoid.answers.push(a);
+  }
+  function step(state, ev) {
+    var st = state ? clone(state) : init(), c = { st: st, eff: [] };
+    ev = ev || {};
+    if (ev.type === 'start') onStart(c);
+    else if (ev.type === 'reveal') onReveal(c);
+    else if (ev.type === 'myTurn') onMyTurn(c);
+    else if (ev.type === 'next') onNext(c, ev);
+    else if (ev.type === 'prereqAnswer') onPrereq(c, ev);
+    else if (ev.type === 'avoid') onAvoid(c, ev);
+    return { state: st, effects: c.eff };
+  }
+
+  // -------------------------------------------------------------- what the path shows now
+  function view(state) {
+    var st = state, levels = levelsOf(st.cfg), L = cur(st), p = st.problem;
+    var v = { level: st.level, levels: levels.length, levelId: L ? L.id : null, mixed: !!st.mixed, stage: st.stage, message: st.message, problem: p ? p.text : null };
+    v.name = st.mixed ? { key: 'fd-level-mixed', params: {} } : L ? levelName(L) : null;
+    v.stages = STAGES.map(function (s, i) {
+      var at = STAGES.indexOf(st.stage);
+      return { id: s, key: 'fd-stage-' + s, status: st.mixed ? (s === 'fresh' ? 'now' : 'done') : i < at ? 'done' : i === at ? 'now' : 'later' };
+    });
+    var F = L && isArray(L.finish) && L.finish.length ? L.finish : ['first-line'];
+    v.intro = st.stage === 'worked' ? { key: 'fd-worked-start', params: {} } :
+      st.stage === 'partial' ? (p && p.prefill.length ? { key: 'fd-partial-start', params: {} } : { key: 'fd-partial-open', params: {} }) : { key: 'fd-fresh-start', params: {} };
+    v.finishKind = st.stage === 'partial' ? F[Math.min(st.finishAt, F.length - 1)] : null;
+    v.worked = st.stage === 'worked' && p ? { shown: st.shown, total: p.lines.length, lines: p.lines.slice(0, st.shown), done: st.shown >= p.lines.length } : null;
+    return v;
+  }
+
+  // -------------------------------------------------------------- the teacher view (English, in the page only)
+  function teacherSummary(state) {
+    var st = state, L = cur(st), levels = levelsOf(st.cfg), rows = [];
+    if (!L) return { path: '', rows: rows };
+    var where = st.mixed ? 'Mixed practice (all ' + levels.length + ' levels done), ' + STAGE_WORDS.fresh :
+      'Level ' + (st.level + 1) + ' of ' + levels.length + ' (' + (LEVEL_WORDS[L.id] || L.id) + '), ' + STAGE_WORDS[st.stage];
+    st.history.forEach(function (h) {
+      if (h.kind === 'watched') rows.push('Watched a worked example (' + (LEVEL_WORDS[h.level] || h.level) + '): ' + h.shown + ' of ' + h.of + ' steps' + (h.early ? ', pressed My turn early' : ''));
+      else if (h.kind === 'done') {
+        rows.push((STAGE_WORDS[h.stage] || h.stage) + ' (' + (LEVEL_WORDS[h.level] || h.level) + '): ' + (h.outcome === 'without-help' ? 'finished without help' : h.outcome === 'with-help' ? 'finished with help' : 'not finished') +
+          (h.hintLevel ? ', hints up to ' + h.hintLevel : '') + (h.flaggedChecks ? ', ' + h.flaggedChecks + (h.flaggedChecks === 1 ? ' check' : ' checks') + ' flagged a line' : '') +
+          ' → ' + ({ up: 'up to On your own', level: 'up a level', last: 'all levels done', back: 'back a stage', again: 'one more like it', 'finish-next': 'next Finish problem', stay: 'stays', mixed: 'mixed practice' }[h.move] || h.move));
+      } else if (h.kind === 'prereq') rows.push('Quick check “' + h.label + '”: ' + (h.right ? 'right' : 'not yet') + (h.skill ? ' (' + h.skill + ')' : ''));
+      else if (h.kind === 'no-problem') rows.push('No new problem could be made for ' + (LEVEL_WORDS[h.level] || h.level) + ' (' + h.reason + ')');
+    });
+    var flag = Object.keys(st.back).filter(function (k) { return st.back[k] >= 2; }).map(function (k) { return 'Moved back ' + st.back[k] + ' times at ' + (LEVEL_WORDS[k] || k); });
+    return { path: 'Path: ' + where + '.', rows: rows, moves: { up: st.up, back: st.down }, flags: flag };
+  }
+
+  return {
+    version: VERSION,
+    init: init,
+    generate: generate,
+    worked: worked,
+    step: step,
+    view: view,
+    teacherSummary: teacherSummary,
+    configOf: configOf,
+    levelWords: LEVEL_WORDS,
+    stageWords: STAGE_WORDS
+  };
+}));
+
+</script>
+<script>
+/*
+ * Algebra Step Checker: the "did it click" record of one visit (V4), for the teacher view.
+ * The page tells it what happens (a like-terms problem started, each kind of help, each check, a finish, the why
+ * question, a quick check), and summary() answers with English rows for the in-page teacher view. It clicked this
+ * visit when all three parts hold: `need` different problems finished without help, of at least
+ * varied.distinctShapes kinds; the why question right on the first try; and the later-day check, which is always
+ * "not yet" (it needs the app to remember students between visits, a privacy decision the owner hasn't made). The
+ * thresholds are the clicked section of src/pictures-config.js.
+ * What it keeps: the practice problem's id or the word "custom" (typed) or "path" (made by the practice tab), the
+ * kind of problem, skill ids, kinds of help and counts. Never the problem text a student typed or any line of work: a
+ * typed problem is told apart from the others by a number made from it (a hash), never by its text. Nothing is
+ * stored or sent. No DOM, no clock, no storage, no network. UMD like src/engine.js: Node require /
+ * window.StepCheckClicked. Plain ES5.
+ *
+ * API
+ *   init({ config })                     a new visit
+ *   inScope(problemText, { config })     -> { ok, shape, reason }: a Simplify problem with one letter, whole numbers,
+ *       powers up to clicked.scope.maxPower; shape: flat | flat-x2 | times-group | negative-times-group | minus-group
+ *   step(state, event) -> { state }      pure: the state passed in is never changed
+ *   whyDue(state, id)                    should the page ask the why question now (after this attempt's finish)?
+ *   summary(state, { prereqs })          { status, parts, rows, bySkill, why, laterDay, notes }; prereqs: { skill id:
+ *       [its prerequisite skill ids] } (data/skills.json), for the prerequisite rows under each skill
+ *
+ * Events: { type: 'start', id, problem: id | 'custom' | 'path', text, skills, source: 'page' | 'path', level,
+ *   stage: 'worked' | 'partial' | 'fresh' | null }, { type: 'help', id, kind }, { type: 'check', id, flagged },
+ *   { type: 'finish', id }, { type: 'whyAsked', id }, { type: 'why', id, source: 'explore' | 'path' | 'page', right,
+ *   tries, skipped }, { type: 'prereq', item, skill, label, right, source }. Events for an attempt that is out of
+ *   scope (or unknown) change nothing.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./engine.js'), function () { return require('./pictures-config.js'); });
+  } else {
+    root.StepCheckClicked = factory(root.StepCheck, function () { return root.StepCheckPicturesConfig; });
+  }
+}(typeof self !== 'undefined' ? self : this, function (S, getConfig) {
+  'use strict';
+
+  var VERSION = 1;
+  var SHAPES = ['flat', 'flat-x2', 'times-group', 'negative-times-group', 'minus-group'];
+  // written forms that are another skill (products of letters, powers of a product): not like-terms problems
+  var ODD_NOTES = ['letter-times-letter', 'number-times-number', 'power-of-product', 'number-power', 'letter-times-group'];
+  // English, for the teacher view only
+  var SHAPE_WORDS = { flat: 'no parentheses', 'flat-x2': 'x² terms', 'times-group': 'a number times parentheses',
+    'negative-times-group': 'a negative number times parentheses', 'minus-group': 'a minus before parentheses' };
+  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', card: 'a picture card', 'card-demo': 'the flip',
+    explore: 'the explore panel', 'pictures-wrote': 'lines written with the pictures', sample: 'sample work', worked: 'a worked example',
+    partial: 'line 1 done for them', flagged: 'a flagged line' };
+  var STAGE_WORDS = { worked: 'Watch', partial: 'Finish', fresh: 'On your own' };
+
+  function isArray(x) { return Object.prototype.toString.call(x) === '[object Array]'; }
+  function isPlain(x) { return !!x && typeof x === 'object' && !isArray(x); }
+  function merged(base, over) {
+    var out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    Object.keys(over).forEach(function (k) { out[k] = isPlain(out[k]) && isPlain(over[k]) ? merged(out[k], over[k]) : over[k]; });
+    return out;
+  }
+  function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
+  function has(list, x) { return !!list && list.indexOf(x) >= 0; }
+  function find(list, fn) { for (var i = 0; i < (list || []).length; i++) if (fn(list[i], i)) return list[i]; return null; }
+  function hash(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483647; return h || 1; }
+  function configOf(over) {
+    var base = getConfig() || {}, all = merged(isPlain(base) ? base : {}, isPlain(over) ? over : {});
+    return isPlain(all.clicked) ? all.clicked : {};
+  }
+
+  // -------------------------------------------------------------- which problems count, and their kind
+  function inScope(text, opts) {
+    var cfg = configOf(opts && isPlain(opts.config) ? opts.config : null), maxPower = (cfg.scope || {}).maxPower == null ? 2 : cfg.scope.maxPower;
+    var A = S.analyzeProblem(String(text || ''));
+    if (!A.ok) return { ok: false, reason: 'problem' };
+    if (A.kind !== 'expr' || A.verb !== 'simplify') return { ok: false, reason: 'not-simplify' };
+    var T = S.terms(A.body);
+    if (!T.ok || T.kind !== 'expr') return { ok: false, reason: 'unreadable' };
+    if (T.variables.length !== 1) return { ok: false, reason: 'letters' };
+    var sd = T.sides[0], i, k, x2 = false;
+    for (i = 0; i < sd.terms.length; i++) {
+      var t = sd.terms[i];
+      if (t.value.d !== 1 || t.coef.d !== 1 || t.written !== 'integer') return { ok: false, reason: 'not-whole' };
+      if (t.power > maxPower) return { ok: false, reason: 'power' };
+      for (k = 0; k < ODD_NOTES.length; k++) if (has(t.notes, ODD_NOTES[k])) return { ok: false, reason: 'written-form' };
+      if (t.power === 2) x2 = true;
+    }
+    for (i = 0; i < sd.groups.length; i++) if (sd.groups[i].multiplier.d !== 1 || sd.groups[i].factor.d !== 1) return { ok: false, reason: 'not-whole' };
+    var groups = sd.groups.filter(function (g) { return g.factor.n !== 1; }), shape;
+    if (find(groups, function (g) { return g.factor.n === -1; })) shape = 'minus-group';
+    else if (find(groups, function (g) { return g.factor.n < 0; })) shape = 'negative-times-group';
+    else if (groups.length) shape = 'times-group';
+    else shape = x2 ? 'flat-x2' : 'flat';
+    // a body told apart from others by a number made from its normalized text (the text itself is not kept)
+    return { ok: true, shape: shape, sig: hash(T.normalized.replace(/\s+/g, '')) };
+  }
+
+  // -------------------------------------------------------------- the record
+  function init(opts) {
+    var over = opts && isPlain(opts.config) ? clone(opts.config) : null;
+    return { v: VERSION, over: over, cfg: configOf(over), attempts: [], why: [], asks: 0, prereqs: [] };
+  }
+  function attemptOf(st, id) { return find(st.attempts, function (a) { return a.id === id; }); }
+  function onStart(st, ev) {
+    if (attemptOf(st, ev.id)) return;
+    var s = inScope(ev.text, { config: st.over });
+    if (!s.ok) return;
+    var problem = ev.problem === 'custom' || ev.problem === 'path' ? ev.problem : String(ev.problem || 'custom');
+    // a practice problem keeps its own skills; a typed or made one gets the skills of its kind
+    var skills = isArray(ev.skills) && ev.skills.length ? ev.skills.slice() : ((st.cfg.shapeSkills || {})[s.shape] || []).slice();
+    var help = ev.stage === 'worked' ? ['worked'] : ev.stage === 'partial' ? ['partial'] : [];
+    st.attempts.push({ id: ev.id, n: st.attempts.length + 1, problem: problem, sig: s.sig, shape: s.shape, skills: skills, source: ev.source === 'path' ? 'path' : 'page',
+      level: ev.level == null ? null : ev.level, stage: ev.stage || null, help: help, checks: 0, flagged: 0, finished: false });
+  }
+  function step(state, ev) {
+    var st = state ? clone(state) : init(), a;
+    ev = ev || {};
+    if (ev.type === 'start') onStart(st, ev);
+    else if (ev.type === 'help') { a = attemptOf(st, ev.id); if (a && ev.kind && !has(a.help, ev.kind)) a.help.push(String(ev.kind)); }
+    else if (ev.type === 'check') { a = attemptOf(st, ev.id); if (a) { a.checks++; if (ev.flagged) { a.flagged++; if (!has(a.help, 'flagged')) a.help.push('flagged'); } } }
+    else if (ev.type === 'finish') { a = attemptOf(st, ev.id); if (a) a.finished = true; }   // final once seen, like the page's own "finished"
+    else if (ev.type === 'whyAsked') st.asks++;
+    else if (ev.type === 'why') st.why.push({ source: ev.source || 'page', right: !!ev.right, tries: Number(ev.tries) || 0, skipped: !!ev.skipped });
+    else if (ev.type === 'prereq') st.prereqs.push({ item: String(ev.item || ''), skill: ev.skill || null, label: String(ev.label || ''), right: !!ev.right, source: ev.source || 'explore' });
+    return { state: st };
+  }
+
+  // -------------------------------------------------------------- the summary
+  function counted(cfg, a) { var kinds = isArray(cfg.helpKinds) ? cfg.helpKinds : []; return a.help.filter(function (k) { return has(kinds, k); }); }
+  // an attempt counts when it was finished with no help, and no earlier attempt at the same problem had help
+  // (clicked.sameProblemAfterHelp 'not'): a problem seen worked, or done with help, doesn't count when done again
+  function judged(st) {
+    var cfg = st.cfg, helpedSigs = [];
+    return st.attempts.map(function (a) {
+      var help = counted(cfg, a), earlier = has(helpedSigs, a.sig) && cfg.sameProblemAfterHelp !== 'counts';
+      var result = a.stage === 'worked' ? 'worked example' : !a.finished ? 'not finished' : help.length ? 'finished with help' : earlier ? 'finished without help, but seen with help earlier' : 'finished without help';
+      if (help.length) helpedSigs.push(a.sig);
+      return { a: a, help: help, counts: a.finished && !help.length && !earlier && a.stage !== 'worked', result: result };
+    });
+  }
+  function explanation(st) {
+    var cfg = st.cfg, X = cfg.explanation || {};
+    var good = find(st.why, function (w) { return !w.skipped && w.right && (X.counts === 'right' || w.tries === 1); });
+    return { counts: !!good, good: good, source: good ? good.source : null, rows: st.why };
+  }
+  function whyWords(st) {
+    var e = explanation(st), last = st.why.length ? st.why[st.why.length - 1] : null, src = function (w) { return w.source === 'explore' ? 'explore panel' : 'after a problem'; };
+    if (e.counts) return 'right on try ' + e.good.tries + ' (' + src(e.good) + ')';
+    if (!last) return 'not asked yet';
+    if (last.skipped) return 'skipped';
+    return last.right ? 'right on try ' + last.tries + ' (' + src(last) + '; counts only on try 1)' : 'reason shown after ' + last.tries + ' tries (' + src(last) + ')';
+  }
+  // should the page ask the why question after attempt id's finish? Only after a finish without help that counts,
+  // while no explanation counts yet and the visit has asks left
+  function whyDue(state, id) {
+    var st = state, X = st.cfg.explanation || {};
+    if (X.ask === false || st.asks >= (X.maxAsks == null ? 2 : X.maxAsks) || explanation(st).counts) return false;
+    var j = find(judged(st), function (x) { return x.a.id === id; });
+    return !!(j && j.counts);
+  }
+  function summary(state, opts) {
+    var st = state, cfg = st.cfg, V = cfg.varied || {}, need = cfg.need == null ? 3 : cfg.need, prereqMap = (opts && isPlain(opts.prereqs)) ? opts.prereqs : {};
+    var js = judged(st), sigs = [], shapes = [];
+    js.forEach(function (x) { if (x.counts && !has(sigs, x.a.sig)) { sigs.push(x.a.sig); if (!has(shapes, x.a.shape)) shapes.push(x.a.shape); } });
+    var must = isArray(V.mustInclude) ? V.mustInclude : [], distinct = V.distinctShapes == null ? 2 : V.distinctShapes;
+    var part1 = sigs.length >= need && shapes.length >= distinct && must.every(function (m) { return has(shapes, m); });
+    var part2 = explanation(st).counts, parts = (part1 ? 1 : 0) + (part2 ? 1 : 0);
+    var rows = js.map(function (x) {
+      var a = x.a;
+      return { n: a.n, problem: a.problem, where: a.source === 'path' ? 'Level ' + (a.level + 1) + ' ' + (STAGE_WORDS[a.stage] || '') : 'practice', kind: SHAPE_WORDS[a.shape], skills: a.skills.slice(),
+        result: x.result, help: x.help.length ? x.help.map(function (k) { return HELP_WORDS[k] || k; }).join(', ') : (a.flagged ? 'none (fixed ' + a.flagged + (a.flagged === 1 ? ' flagged check' : ' flagged checks') + ' alone)' : 'none') };
+    });
+    // by skill: the skills practiced, each with its prerequisite skills under it (quick checks by skill id)
+    var bySkill = [], listed = [];
+    function counts(id) {
+      var c = { without: 0, withHelp: 0, notFinished: 0 };
+      js.forEach(function (x) {
+        if (!has(x.a.skills, id) || x.a.stage === 'worked') return;
+        if (x.counts) c.without++; else if (x.a.finished) c.withHelp++; else c.notFinished++;
+      });
+      return c;
+    }
+    function checks(id) {
+      var list = st.prereqs.filter(function (p) { return p.skill === id; });
+      return list.length ? list.map(function (p) { return '“' + p.label + '”: ' + (p.right ? 'right' : 'not yet'); }).join('; ') : 'none';
+    }
+    js.forEach(function (x) {
+      x.a.skills.forEach(function (id) {
+        if (has(listed, id)) return;
+        listed.push(id);
+        var c = counts(id);
+        bySkill.push({ skill: id, depth: 0, without: c.without, withHelp: c.withHelp, notFinished: c.notFinished, checks: checks(id) });
+        (prereqMap[id] || []).forEach(function (pid) {
+          var pc = counts(pid), practiced = pc.without + pc.withHelp + pc.notFinished > 0;
+          bySkill.push({ skill: pid, depth: 1, under: id, practiced: practiced, without: pc.without, withHelp: pc.withHelp, notFinished: pc.notFinished, checks: checks(pid) });
+        });
+      });
+    });
+    // quick checks about a skill no problem practiced
+    st.prereqs.forEach(function (p) {
+      if (p.skill && !find(bySkill, function (b) { return b.skill === p.skill; })) bySkill.push({ skill: p.skill, depth: 0, without: 0, withHelp: 0, notFinished: 0, checks: checks(p.skill), practiced: false });
+    });
+    var status = parts + ' of 3 parts this visit. Without help: ' + sigs.length + ' of ' + need + ' varied problems' +
+      (shapes.length ? ' (kinds: ' + shapes.map(function (s) { return SHAPE_WORDS[s]; }).join('; ') + ')' : '') +
+      (sigs.length >= need && !part1 ? '; needs ' + distinct + ' kinds' + (must.length ? ' including ' + must.map(function (s) { return SHAPE_WORDS[s]; }).join(', ') : '') : '') + '.';
+    return {
+      status: status, parts: parts, part1: part1, part2: part2, withoutHelp: sigs.length, shapes: shapes,
+      why: 'Why terms go together: ' + whyWords(st) + '. Picking a reason shows recognizing it, not explaining it in their own words.',
+      laterDay: 'Later-day check: not yet (needs the app to remember students between visits; that is the owner’s privacy decision).',
+      rows: rows, bySkill: bySkill,
+      notes: ['Outside the practice tab, a line that needs another look brings hint 1 by itself, so only a clean finish counts as without help there.',
+        'Kept in this page only; nothing here is stored or sent.']
+    };
+  }
+
+  return {
+    version: VERSION,
+    init: init,
+    inScope: inScope,
+    step: step,
+    whyDue: whyDue,
+    summary: summary,
+    configOf: configOf,
+    shapes: SHAPES.slice(),
+    shapeWords: SHAPE_WORDS
+  };
+}));
+
+</script>
+<script>
+/*
  * Algebra Step Checker: page logic.
  * Needs math.js, StepCheck (the math engine) and StepCheckData (problems + mistake catalog).
  * Every call to Claude goes through the AI object below. It has two modes: Claude's in-page sample
@@ -8971,6 +9915,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  * "Explore with pictures" (V2, like terms): StepCheckExplore (src/explore.js) decides the flow and
  * StepCheckPictures (src/pictures.js) draws; this file shows the panel and carries out what they ask. Every line
  * the pictures write is checked with StepCheck.check before it goes on the sheet (insertModelLine below).
+ * "Like terms practice" (V4): StepCheckFading (src/fading.js) decides the path where the help fades (Watch, Finish,
+ * On your own) and StepCheckClicked (src/clicked.js) keeps the "did it click" record for the teacher view; this
+ * file shows the tab and tells them what happens. Both live in this page's memory only.
  */
 (function () {
   'use strict';
@@ -8978,6 +9925,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   var S = window.StepCheck, D = window.StepCheckData, T = window.StepCheckStrings;
   // the pictures and the explore flow (V2); the page still works without them (no "Explore with pictures" button)
   var P = window.StepCheckPictures, E = window.StepCheckExplore, PC = window.StepCheckPicturesConfig;
+  // the "Like terms practice" path and the "did it click" record (V4); without them there is no practice tab
+  var Fd = window.StepCheckFading, CK = window.StepCheckClicked;
 
   // ---------------------------------------------------------------- language
   // English or Spanish. Chosen from ?lang=es, else the browser's language; the switch button changes it
@@ -9205,12 +10154,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
   // One attempt is one problem, from picking it until the next problem or leaving the page. It counts once the
   // student checks work that isn't the untouched sample. Mistake types count only in work the student wrote.
+  // A problem of the practice path (V4) counts as 'custom', like a typed one: the server knows only the practice ids.
+  // A Watch problem is never checked, so it is never counted. id, flagged and hintTop are for the page itself (the
+  // path's next move and the "did it click" record) and are never sent.
+  var attemptSeq = 0;
   function startAttempt() {
     reportAttempt('unfinished');
     state.attempt = {
-      key: problemKey(), problem: state.topic === 'custom' ? 'custom' : state.problemId,
-      counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null
+      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' ? 'custom' : state.problemId,
+      counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0
     };
+    ckStart();
   }
   function countCheck(r) {
     var A = state.attempt;
@@ -9337,6 +10291,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     focusIndex: 0,
     unclear: {},
     fromModel: {},      // lines the pictures wrote ({ index: true }): the "Written with the pictures" badge
+    prefilled: {},      // lines the practice path filled in for a Finish problem ({ index: true }): the "Done for you" badge
     undoLines: null,
     hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
     pending: null,
@@ -9346,6 +10301,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // the next check), in memory only for the teacher view; never stored or sent
     session: { checks: 0, finished: {}, fixed: {}, explore: null, pictures: [] },
     explore: null,      // the explore flow for this visit (StepCheckExplore state, in memory only, never stored or sent)
+    // V4, in memory only, never stored or sent: the practice path (StepCheckFading state), its current problem and its
+    // switches (pathSet: the setProblem effect), the quick check it asked for, the "did it click" record
+    // (StepCheckClicked state) and the why question after a problem done on one's own
+    path: null, pathProblem: '', pathSet: null, pathPrereq: null, clicked: null, ckWhy: null,
     feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
     guardLog: [],
     teacher: false,
@@ -9360,24 +10319,26 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
   function problemText() {
     if (state.topic === 'custom') return state.custom;
+    if (state.topic === 'path') return state.pathProblem || '';
     var p = practice(state.problemId);
     return p ? (p.target || p.text) : '';
   }
   // The word problem being worked on, or null. Its story is shown; its target equation stays hidden.
   function wordProblem() {
-    var p = state.topic === 'custom' ? null : practice(state.problemId);
+    var p = state.topic === 'custom' || state.topic === 'path' ? null : practice(state.problemId);
     return p && p.story ? p : null;
   }
   function checkOpts() { return wordProblem() ? { word: true } : undefined; }
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   function problemKey() {
+    if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
     return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom) : state.problemId;
   }
 
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }]).forEach(function (tp) {
+    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
         'aria-selected': state.topic === tp.id ? 'true' : 'false',
@@ -9388,6 +10349,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
   function renderTopicBody() {
     var body = clear($('topic-body'));
+    // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
+    $('work').hidden = pathWatching();
+    $('feedback').hidden = pathWatching();
+    if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'custom') {
       var input = h('input', {
         type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false',
@@ -9425,23 +10390,25 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       note.appendChild(h('strong', { text: t('sample-a') }));
       note.appendChild(document.createTextNode(t('sample-b')));
     }
-    $('btn-sample').disabled = state.topic === 'custom';
+    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path';
   }
 
   function resetWork(lines, sample) {
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
+    if (sample) ckHelp('sample');
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
-    state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null;
-    state.unclear = {}; state.fromModel = {}; state.sampleShown = !!sample;
+    state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null; state.ckWhy = null;
+    state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     exploreClose(true);
   }
 
   function selectTopic(id) {
     if (state.topic === id) return;
     state.topic = id;
+    if (id === 'path') { pathEnter(); return; }
     if (id !== 'custom') {
       var first = D.problems.filter(function (p) { return p.topic === id; })[0];
       state.problemId = first.id;
@@ -9525,9 +10492,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       } else if (state.unclear[i]) {
         row.appendChild(h('span', { class: 'row-note', text: t('note-unclear') }));
       }
-      // a line the pictures wrote (checked like any typed line): a badge, also read with the line
-      if (state.fromModel[i]) {
-        row.appendChild(h('span', { class: 'row-badge', id: 'badge-' + i }, icon('tiles'), t('lab-line-badge')));
+      // a line the pictures wrote (checked like any typed line), or one the practice path filled in for a Finish
+      // problem: a badge, also read with the line
+      if (state.fromModel[i] || state.prefilled[i]) {
+        row.appendChild(h('span', { class: 'row-badge' + (state.prefilled[i] ? ' row-badge--done' : ''), id: 'badge-' + i },
+          icon(state.prefilled[i] ? 'check' : 'tiles'), t(state.prefilled[i] ? 'fd-badge' : 'lab-line-badge')));
         if (input) input.setAttribute('aria-describedby', 'badge-' + i);
       }
     });
@@ -9558,6 +10527,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     state.lines[i] = input.value;
     if (state.unclear[i]) { delete state.unclear[i]; applyStatuses(); }
     if (state.fromModel[i]) { delete state.fromModel[i]; applyStatuses(); }   // the student's own line now
+    if (state.prefilled[i]) { delete state.prefilled[i]; applyStatuses(); }
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     markStale();
     exploreSheetEdited();
@@ -9596,7 +10566,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
-    if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
+    if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
     remapRemoved(i);
     markStale();
@@ -9616,6 +10586,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     };
     state.unclear = move(state.unclear);
     state.fromModel = move(state.fromModel);
+    state.prefilled = move(state.prefilled);
   }
   // Line i was taken away: its marks go with it, and the marks of the lines below move up one.
   function remapRemoved(i) {
@@ -9629,6 +10600,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     };
     state.unclear = move(state.unclear);
     state.fromModel = move(state.fromModel);
+    state.prefilled = move(state.prefilled);
   }
 
   var KEYS = [
@@ -9676,6 +10648,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // opts.byModel: the check after a line the pictures wrote. It counts a finish (and the class totals), but
     // it isn't one of the student's checks.
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
+    if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
       if (!opts.auto && !opts.byModel) pmCountCheck(key);
@@ -9685,7 +10658,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         pmFixed(r, key);
         state.pending = null;
       }
-      if (r.state === 'complete' && !opts.auto) state.session.finished[key] = true;
+      if (r.state === 'complete' && !opts.auto) { state.session.finished[key] = true; ckSend({ type: 'finish', id: ckId() }); }
       if (r.firstWrong >= 0) {
         var mid = D.pickMistake(r);
         var line = r.lines[r.firstWrong];
@@ -9703,8 +10676,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         }
         state.pending = { key: key, line: r.firstWrong, mistake: mid };
         // a picture card opens by itself and hint 1 waits behind "I'd like a hint" (mistakes.offer 'first'); with
-        // 'with-hint' the two come together; without a card the text ladder starts as before
-        if (!same) { if (!state.hint.picture || pmConfig().offer !== 'first') requestHint(1, { noAI: !!opts.auto }); }
+        // 'with-hint' the two come together; without a card the text ladder starts as before. On your own in the
+        // practice path (V4, fading.fresh.hintWaits), hint 1 waits behind "I'd like a hint" too, with no card.
+        if (!same) { if ((!state.hint.picture || pmConfig().offer !== 'first') && !pathHintWaits()) requestHint(1, { noAI: !!opts.auto }); }
         else if (!opts.auto && AI.usable() && !state.hint.loading && state.hint.items.length === 1 && state.hint.items[0].source === 'built-in') {
           // the sample opened with a built-in hint; now that the student asked, let the AI coach write one
           state.hint.items = []; state.hint.level = 0;
@@ -9716,6 +10690,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         state.hint = null;
       }
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
+      if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
@@ -9775,6 +10750,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         pmWords([card.caption], 'en') + (H.demo && card.demo ? ' The flip was shown on a different group: ' + card.demo.expr + '.' : '');
       given.unshift(pmWords([card.caption]));
     }
+    // lines the practice path filled in (V4): the coach shouldn't call them the student's own work
+    var pre = Object.keys(state.prefilled).map(function (k) { return 'line ' + (Number(k) + 1); });
+    if (pre.length) notes.prefilled_lines = pre.join(', ') + ' (filled in by the app, not written by the student)';
     return {
       problem: wordProblem() ? wordProblem().story : P.raw,
       model_equation_SECRET: wordProblem() ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
@@ -9912,6 +10890,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
+      ckHelp('hint-' + level);
+      if (state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
+      // the AI coach's example is a worked problem too: the practice path never asks for it, or its answer, later
+      if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
       if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + H.items.length + '"]'); }
     });
@@ -9971,11 +10953,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     var actions = h('div', { class: 'coach-actions' });
     // with a picture card and no hint yet, hint 1 waits behind this button (V3)
-    if (!H.loading && H.level === 0 && H.picture) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
+    if (!H.loading && H.level === 0 && (H.picture || pathHintWaits())) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3); } }, t('show-example')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
-    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) : t('ladder', { n: Math.max(H.level, 1) }) });
+    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
+      H.level === 0 && pathHintWaits() ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
     for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
@@ -10076,6 +11059,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
 
   function nextProblem() {
+    if (state.topic === 'path') { pathNext(); return; }
     if (state.topic === 'custom') { state.custom = ''; resetWork(['']); renderAll(); return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
@@ -10143,8 +11127,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
         pmConfirm(body);
-        // the picture helper has its own "own words" box and "Try another problem" at its end: one of each on the page
-        if (!explorePanelEnds()) renderExplain(body, r);
+        // the why question after a problem done on one's own (V4), then the "own words" box. The picture helper has
+        // its own why question, "own words" box and "Try another problem" at its end: one of each on the page
+        if (!explorePanelEnds()) { ckWhyBox(body); renderExplain(body, r); }
         break;
       }
       case 'need-equation':
@@ -10191,8 +11176,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       row('Answer', mathNodes(P.answerText || 'n/a'));
     }
     // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
-    var tagged = state.topic === 'custom' ? null : practice(state.problemId);
-    if (tagged && tagged.skills && window.StepCheckSkills) {
+    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : practice(state.problemId);
+    if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) {
       row('Skills', tagged.skills.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '));
     }
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
@@ -10216,6 +11201,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         if (l.message) notes.push(l.message);
         if (l.diag && l.diag.tags.length) notes.push('tags: ' + l.diag.tags.join(', '));
         if (state.fromModel[l.index]) notes.push('written with the pictures');
+        if (state.prefilled[l.index]) notes.push('done for the student (practice path)');
         tb.appendChild(h('tr', null,
           h('td', { text: String(l.index + 1) }),
           h('td', null, mathNodes(l.raw)),
@@ -10228,6 +11214,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     }
     renderExploreTeacher(el);
     renderPicturesTeacher(el);
+    renderClickedTeacher(el);
     if (state.guardLog.length) {
       el.appendChild(h('h3', { text: 'Guard log' }));
       var ul = h('ul');
@@ -10257,11 +11244,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // mistakes.maxPerProblem); nothing when forMistake has no picture for this slip
   function pmAttach(r, key) {
     var H = state.hint, card = null;
-    if (!H || !pmReady()) return;
+    if (!H || !pmReady() || pathNoCards()) return;   // no cards On your own in the practice path (V4)
     try { card = E.forMistake(r, { count: pmRecords(key).length }); } catch (e) { card = null; }
     if (!card) return;
     H.picture = card; H.demo = false;
-    H.record = { key: key, problem: state.topic === 'custom' ? 'custom' : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
+    ckHelp('card');
+    H.record = { key: key, problem: state.topic === 'custom' || state.topic === 'path' ? state.topic : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
       caption: card.caption.key, canDemo: !!card.demo, demo: false, hintAfter: false, checks: 0, fixed: false, open: true };
     state.session.pictures.push(H.record);
   }
@@ -10304,6 +11292,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!H || !H.picture || !H.picture.demo) return;
     H.demo = !H.demo;
     if (H.demo && H.record) H.record.demo = true;
+    if (H.demo) ckHelp('card-demo');
     var old = document.querySelector('#feedback-body .coach > figure.pm:not(.pm--fixed)');
     if (!old) { renderFeedback(); return; }
     var active = document.activeElement, fk = active && old.contains(active) ? active.getAttribute('data-fk') : null;
@@ -10594,6 +11583,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!exploreReady()) return null;
     var text = problemText();
     if (!text || wordProblem()) return null;
+    if (state.topic === 'path' && !pathPictures()) return null;   // the practice path: pictures only in Finish (V4)
     var empty = sheetEmpty(), fresh = !!(state.result && state.result.ok && !state.stale);
     if (!empty && !fresh) return null;
     var key = text + '\n' + (empty ? '' : state.lines.join('\n')) + '\n' + (fresh ? state.result.state : '-');
@@ -10693,6 +11683,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (fx.slot === 'session') X.sessionNote = fx;
       if (fx.slot !== 'offer') batch.says.push(fx);   // the offer is a quiet line: shown, not announced
     } else if (fx.type === 'focus' && !item.how.fromCheck && !item.how.noFocus) batch.focus = fx.target;
+    else if (fx.type === 'record') ckFromExplore(fx.event);
   }
 
   // A line from the pictures goes on the sheet only when StepCheck.check, run here on the sheet with the line added,
@@ -10716,6 +11707,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     state.lines = next;
     Object.keys(state.unclear).forEach(function (k) { if (Number(k) >= idx) delete state.unclear[k]; });
     state.fromModel[idx] = true;
+    delete state.prefilled[idx];
+    ckHelp('pictures-wrote');
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     renderSheet();
     runCheck({ byModel: true });
@@ -10824,6 +11817,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (c.prereq) content.appendChild(explorePrereq(c.prereq));
     if (c.why) content.appendChild(exploreWhy(c.why));
     var row = h('div', { class: 'explore-controls' });
+    if (c.openFrame) row.appendChild(btn('lab-flip-btn', 'openFrame', function () { exploreAct({ type: 'openFrame' }); }, 'btn btn--primary'));
     if (c.helpStart) row.appendChild(btn('lab-help-start', 'help', function () { exploreAct({ type: 'help' }); }));
     if (c.sortRest) row.appendChild(btn('lab-sort-rest', 'sortRest', function () { exploreAct({ type: 'sortRest' }); }));
     if (c.removePair) {
@@ -11089,7 +12083,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var el = null;
     if (target === 'model') el = box.querySelector('.explore-hit[tabindex="0"]') || box.querySelector('.explore-pic:not([hidden])');
     else {
-      var sel = { prompt: '#explore-prompt', guess: '[data-fk="guess"]', removePair: '[data-fk="removePair"]', join: '[data-fk="join"]', prereq: '[data-fk^="prereq"]',
+      var sel = { flip: '[data-fk="openFrame"]', prompt: '#explore-prompt', guess: '[data-fk="guess"]', removePair: '[data-fk="removePair"]', join: '[data-fk="join"]', prereq: '[data-fk^="prereq"]',
         why: '[data-fk^="why:"]', end: '[data-fk="own"], [data-fk="next"]', resume: '[data-fk="resume"]' }[target];
       el = sel ? box.querySelector(sel) : null;
     }
@@ -11127,6 +12121,370 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       if (!text) return;
       exploreSend({ type: 'tick', seconds: 1, sheetEmpty: sheetEmpty(), eligible: !open && !!exploreEligible(), problem: open ? '' : problemRaw(text) });
     }, 1000);
+  }
+
+  // ---------------------------------------------------------------- "Like terms practice": the help fades (V4)
+  // StepCheckFading (src/fading.js) decides the path: which level, which stage (Watch, Finish, On your own), which
+  // problem (made from a template and checked by the engine), and where "Next problem" goes. This section shows the
+  // tab and carries out its effects: Watch shows the worked lines one at a time with a picture and a caption; Finish
+  // puts line 1 on the sheet with a "Done for you" badge and the pictures on; On your own has no pictures and hint 1
+  // waits behind "I'd like a hint". The seed is picked here once per visit, so the problems differ from visit to visit;
+  // nothing is stored or sent.
+  var PATH = { resizeTimer: null };
+  function pathReady() { return !!(Fd && CK && E && P && PC); }
+  function pathStage() { return state.topic === 'path' && state.path && state.pathSet ? state.pathSet.stage : null; }
+  function pathPictures() { return pathStage() === 'partial' && !!state.pathSet.pictures; }
+  function pathNoCards() { return state.topic === 'path' && !!state.pathSet && !state.pathSet.cards; }
+  function pathHintWaits() { return state.topic === 'path' && !!state.pathSet && !!state.pathSet.hintWaits; }
+  function pathWatching() { return pathStage() === 'worked'; }
+  function pathStatus(text) {
+    var el = $('path-status');
+    if (!el || !text) return;
+    PATH.flip = !PATH.flip;   // the same words twice in a row are still read
+    el.textContent = text + (PATH.flip ? ' ' : '');
+  }
+  function pathEnter() {
+    if (!pathReady()) return;
+    if (!state.path) {
+      state.path = Fd.init({ seed: Math.floor(Math.random() * 2147483646) + 1 });
+      pathAfter(pathSend({ type: 'start' }), true);
+      return;
+    }
+    // back to the tab: the same problem, from a fresh sheet (as for any other tab)
+    var pre = state.pathSet && state.pathSet.prefill.length ? state.pathSet.prefill.concat(['']) : [''];
+    resetWork(pre);
+    if (state.pathSet && state.pathSet.prefill.length) state.prefilled = { 0: true };
+    pathAfter({ says: [], focus: null }, false);
+  }
+  // one event through the path; the effects that change the page are carried out here, the rest by pathAfter
+  function pathSend(ev) {
+    var out = { says: [], focus: null };
+    if (!pathReady() || !state.path) return out;
+    var r = Fd.step(state.path, ev);
+    state.path = r.state;
+    r.effects.forEach(function (fx) {
+      if (fx.type === 'setProblem') pathSet(fx);
+      else if (fx.type === 'say') out.says.push(fx);
+      else if (fx.type === 'prereq') pathPrereqStart(fx);
+      else if (fx.type === 'focus') out.focus = fx.target;
+    });
+    return out;
+  }
+  // a new problem from the path: Watch keeps the sheet hidden; Finish puts its line 1 on the sheet ("Done for you")
+  function pathSet(fx) {
+    state.pathSet = fx;
+    state.pathProblem = fx.text;
+    resetWork(fx.prefill.length ? fx.prefill.concat(['']) : ['']);
+    state.prefilled = fx.prefill.length ? { 0: true } : {};
+  }
+  // after a path event: draw the page, check a line done for the student (quietly: it counts nothing), say what
+  // happened on the path's status line, and move focus where the path asks
+  function pathAfter(out, announce) {
+    renderAll();
+    if (state.pathSet && state.pathSet.prefill.length && !pathWatching()) runCheck({ auto: true });
+    var v = state.path ? Fd.view(state.path) : null, said = out.says.map(sayOne);
+    if (announce && v) said.push(sayOne(v.intro));
+    pathStatus(said.join(' '));
+    pathFocus(out.focus);
+  }
+  function pathFocus(target) {
+    if (target === 'next-step') { var b = $('path-next-step') || $('path-my-turn'); if (b) b.focus(); }
+    else if (target === 'my-turn') { var m = $('path-my-turn'); if (m) m.focus(); }
+    else if (target === 'sheet') {
+      var i = state.lines.length - 1;
+      for (var k = 0; k < state.lines.length; k++) if (!state.prefilled[k] && !String(state.lines[k] || '').trim()) { i = k; break; }
+      focusLine(i);
+    }
+  }
+  // "Next problem": how the problem on the sheet went decides where the path goes next
+  function pathNext() {
+    if (!state.path) return;
+    var key = problemKey(), A = state.attempt && state.attempt.key === key ? state.attempt : null, ck = ckAttempt();
+    var res = { finished: !!state.session.finished[key], hintLevel: A ? A.hintTop || 0 : 0, flaggedChecks: A ? A.flagged || 0 : 0, help: ck ? ck.help.slice() : [] };
+    state.pathPrereq = null;
+    var out = pathSend({ type: 'next', result: res });
+    pathAfter(out, true);
+  }
+  function pathReveal() {
+    var out = pathSend({ type: 'reveal' }), v = Fd.view(state.path), l = v.worked && v.worked.lines[v.worked.shown - 1];
+    renderTopicBody();
+    // "Step 2 of 4. Line 2: 3x − 4 + 6. Each zero pair makes 0. ..." (the line is on the list before it is said)
+    var said = out.says.map(sayOne);
+    if (l) said.splice(1, 0, cap(t('line', { n: v.worked.shown })) + ': ' + l.text + '.');
+    pathStatus(said.join(' '));
+    pathFocus(out.focus);
+  }
+  function pathMyTurn() { pathAfter(pathSend({ type: 'myTurn' }), true); }
+
+  // the tab: where the student is (a strip with an icon and words for each stage), the level, the last move, the
+  // stage's first sentence, and in Watch the worked lines with the picture of the last one
+  function renderPath(body) {
+    var st = state.path;
+    if (!pathReady() || !st) return;
+    var v = Fd.view(st), box = h('div', { class: 'path', role: 'tabpanel', 'aria-labelledby': 'tab-path' });
+    body.appendChild(box);
+    box.appendChild(h('p', { class: 'path-intro', text: t('fd-intro') }));
+    var strip = h('ol', { class: 'path-strip', 'aria-label': t('fd-progress') });
+    v.stages.forEach(function (sg) {
+      strip.appendChild(h('li', { class: 'path-stage is-' + sg.status, 'aria-current': sg.status === 'now' ? 'step' : null },
+        h('span', { class: 'path-stage__mark', 'aria-hidden': 'true' }, sg.status === 'done' ? icon('check') : sg.status === 'now' ? icon('dot') : null),
+        h('span', { text: t('fd-stage-' + sg.status, { stage: t(sg.key) }) })));
+    });
+    box.appendChild(strip);
+    box.appendChild(h('h3', { class: 'path-level', id: 'path-level', text: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }) }));
+    if (v.message) box.appendChild(h('p', { class: 'path-msg' }, icon('info'), h('span', { text: sayOne(v.message) })));
+    if (state.pathPrereq) box.appendChild(pathPrereqNode());
+    box.appendChild(h('p', { class: 'path-stage-intro', text: sayOne(v.intro) }));
+    if (v.worked) { pathWatch(box, v); return; }
+    box.appendChild(h('div', { class: 'coach-actions path-actions' },
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'path-next', onclick: pathNext }, t('fd-next'))));
+  }
+  function pathWatch(box, v) {
+    var W = v.worked, region = h('section', { class: 'path-watch', 'aria-labelledby': 'path-watch-title' },
+      h('h4', { class: 'path-watch__title', id: 'path-watch-title', text: t('fd-worked-title') }),
+      h('p', { class: 'path-problem' }, problemNodes(v.problem)));
+    box.appendChild(region);
+    if (W.lines.length) {
+      var ol = h('ol', { class: 'path-lines', 'aria-label': t('fd-worked-title') });
+      W.lines.forEach(function (l, i) {
+        ol.appendChild(h('li', { class: 'path-line' }, h('span', { class: 'path-line__no', 'aria-hidden': 'true', text: String(i + 1) }),
+          h('span', { class: 'path-line__text' }, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(l.text)),
+          h('span', { class: 'row-badge' }, icon('tiles'), t('lab-line-badge'))));
+      });
+      region.appendChild(ol);
+      var last = W.lines[W.lines.length - 1], fig = h('figure', { class: 'path-pic' }), pics = h('div', { class: 'path-pic__box' });
+      fig.appendChild(pics);
+      region.appendChild(fig);
+      pathPicture(pics, last);
+      fig.appendChild(h('figcaption', { class: 'pm-caption', text: say(last.caption) }));
+    }
+    var row = h('div', { class: 'coach-actions path-actions' });
+    if (!W.done) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'path-next-step', onclick: pathReveal }, t('fd-next-step')));
+    row.appendChild(h('button', { type: 'button', class: W.done ? 'btn btn--primary' : 'btn btn--ghost', id: 'path-my-turn', onclick: pathMyTurn }, t('fd-your-turn')));
+    region.appendChild(row);
+  }
+  // the picture of a worked line, laid out for the width of its box (drawn again when that changes); its words are
+  // its label, with the outlined terms
+  function pathPicture(box, l) {
+    var T2 = S.terms(l.line);
+    if (!l.model || !T2.ok || typeof P[l.model] !== 'function') return;
+    var sc = pmScene(l.model, T2, l.opts || {}, pmWidth(box, false)), svg = sc && sc.ok ? P.draw(sc, document, say) : null;
+    if (!svg) return;
+    P.mark(svg, l.marks || [], 'is-outlined');
+    var out = pmOutlined(l.line, l.marks || [], false);
+    if (out) svg.setAttribute('aria-label', svg.getAttribute('aria-label') + ' ' + out);
+    box.appendChild(svg);
+  }
+  function pathOnResize() {
+    if (PATH.resizeTimer) clearTimeout(PATH.resizeTimer);
+    PATH.resizeTimer = setTimeout(function () {
+      if (!pathWatching()) return;
+      var active = document.activeElement, id = active && active.id;
+      renderTopicBody();
+      if (id && $(id)) $(id).focus();
+    }, 150);
+  }
+  // after 2 moves back at a level: one quick check (the explore panel's items, StepCheckExplore.pickPrereq), none of
+  // whose numbers is a kind's total of the problem that comes with it
+  function pathPrereqStart(fx) {
+    state.pathPrereq = { family: fx.family, item: null, answered: false, fb: null, answer: '', pending: true, level: fx.level };
+  }
+  // the item is picked once the new problem is known (its numbers are avoided)
+  function pathPrereqItem() {
+    var Q = state.pathPrereq;
+    if (!Q || !Q.pending) return Q;
+    Q.pending = false;
+    var A = S.analyzeProblem(state.pathProblem || ''), T2 = A.ok ? S.terms(A.body) : null, nums = [], avoid = [];
+    if (T2 && T2.ok) {
+      T2.sides[0].terms.forEach(function (x) { var n = Math.abs(x.coef.n); if (nums.indexOf(n) < 0) nums.push(n); });
+      T2.sides[0].likes.forEach(function (L) { var n = Math.abs(L.total.n); if (avoid.indexOf(n) < 0) avoid.push(n); });
+    }
+    var passed = state.explore && state.explore.session ? state.explore.session.passed : {};
+    var hasX2 = !!(T2 && T2.ok && T2.sides[0].terms.some(function (x) { return x.power === 2; }));
+    Q.item = E.pickPrereq(E.configOf(), Q.family, { hasX2: hasX2, numbers: nums, avoid: avoid, passed: passed, problemCount: 0, visitCount: 0, seed: attemptSeq + 1 });
+    if (!Q.item) state.pathPrereq = null;
+    return state.pathPrereq;
+  }
+  function pathPrereqNode() {
+    var Q = pathPrereqItem();
+    if (!Q) return null;
+    var it = Q.item, box = h('div', { class: 'path-check', role: 'group', 'aria-labelledby': 'path-check-q' });
+    box.appendChild(h('p', { class: 'path-check__q', id: 'path-check-q', text: t('lab-pre-intro') + ' ' + sayOne({ key: it.key, params: it.params }) }));
+    if (Q.answered) {
+      box.appendChild(h('p', { class: 'path-check__fb', id: 'path-check-fb', tabindex: '-1', text: sayOne(Q.fb) }));
+      return box;
+    }
+    if (it.input) {
+      var input = h('input', { type: 'text', id: 'path-check-answer', autocomplete: 'off', maxlength: '6' });
+      input.value = Q.answer;
+      input.addEventListener('input', function () { Q.answer = input.value; });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pathPrereqAnswer({ value: Q.answer }); } });
+      box.appendChild(h('div', { class: 'explore-field' }, h('label', { for: 'path-check-answer', text: t('lab-pre-answer') }), input));
+      box.appendChild(h('button', { type: 'button', class: 'btn btn--primary', onclick: function () { pathPrereqAnswer({ value: Q.answer }); } }, t('lab-guess')));
+    } else {
+      var group = h('div', { class: 'explore-choices' });
+      it.choices.forEach(function (ch) {
+        group.appendChild(h('button', { type: 'button', class: 'btn btn--ghost explore-choice', onclick: function () { pathPrereqAnswer({ choice: ch.id }); } }, mathNodes(ch.text)));
+      });
+      box.appendChild(group);
+    }
+    return box;
+  }
+  function pathPrereqAnswer(a) {
+    var Q = state.pathPrereq, it = Q && Q.item, right;
+    if (!it || Q.answered) return;
+    if (it.input) {
+      var v = Number(String(a.value == null ? '' : a.value).trim().replace('−', '-'));
+      if (String(a.value || '').trim() === '' || !isFinite(v)) { pathStatus(t('lab-guess-empty')); return; }
+      right = v === it.answer;
+      Q.fb = right ? { key: 'lab-pre-sub-yes', params: { a: it.a, b: it.b, c: P.numText({ n: it.answer, d: 1 }) } } : { key: 'lab-pre-sub-not', params: { a: it.a, b: it.b } };
+    } else {
+      var ch = it.choices.filter(function (x) { return x.id === a.choice; })[0];
+      if (!ch) return;
+      right = !!ch.right;
+      Q.fb = { key: ch.fb, params: {} };
+    }
+    Q.answered = true;
+    if (right && state.explore && state.explore.session) state.explore.session.passed[it.id] = true;
+    ckSend({ type: 'prereq', item: it.id, skill: it.skill, label: it.label, right: right, source: 'path' });
+    pathSend({ type: 'prereqAnswer', id: it.id, skill: it.skill, label: it.label, right: right });
+    renderTopicBody();
+    var fb = $('path-check-fb');
+    if (fb) fb.focus();
+    renderTeacher();
+  }
+
+  // ---------------------------------------------------------------- "did it click" (V4): the record for the teacher
+  // StepCheckClicked (src/clicked.js) is told what happens on a like-terms Simplify problem (the attempt, each kind of
+  // help, each check, the finish, the why question, a quick check) and answers with the teacher view's rows. It keeps
+  // the practice problem's id or "custom" / "path", never what the student typed. In memory only; nothing is stored
+  // or sent, and the class totals keep their five fields.
+  function ckReady() { return !!(CK && state.clicked); }
+  function ckSend(ev) { if (ckReady()) state.clicked = CK.step(state.clicked, ev).state; }
+  function ckId() { var A = state.attempt; return A && A.key === problemKey() ? A.id : null; }
+  function ckStart() {
+    var A = state.attempt, path = state.topic === 'path', tagged = state.topic === 'custom' || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
+    if (!A || !ckReady() || wordProblem()) return;
+    ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' ? 'custom' : state.problemId, text: problemText(),
+      skills: set ? set.skills : tagged ? tagged.skills : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null });
+  }
+  function ckHelp(kind) { var id = ckId(); if (id != null) ckSend({ type: 'help', id: id, kind: kind }); }
+  function ckAttempt() {
+    var id = ckId();
+    return id != null && ckReady() ? state.clicked.attempts.filter(function (a) { return a.id === id; })[0] || null : null;
+  }
+  // one of the student's own checks: a line the engine flagged counts toward the path's moves (fixed alone, it is
+  // still "without help" in the record: clicked.helpKinds)
+  function ckCheck(r) {
+    var flagged = r.firstWrong >= 0;
+    if (flagged && state.attempt && state.attempt.key === problemKey()) state.attempt.flagged = (state.attempt.flagged || 0) + 1;
+    ckSend({ type: 'check', id: ckId(), flagged: flagged });
+  }
+  // what the explore panel did (its records): it opened, the why question, a quick check
+  function ckFromExplore(ev) {
+    if (!ev) return;
+    if (ev.kind === 'open') ckHelp('explore');
+    else if (ev.kind === 'why') ckSend({ type: 'why', source: 'explore', right: !!ev.right, tries: ev.tries });
+    else if (ev.kind === 'prereq') ckSend({ type: 'prereq', item: ev.item, skill: ev.skill, label: ev.label, right: !!ev.right, source: 'explore' });
+  }
+  // after a finish without help, while no explanation counts this visit: the why question (clicked.explanation), the
+  // same choices and answers as the explore panel's, judged by the page (never by the AI coach)
+  function ckWhyStart() {
+    var id = ckId();
+    if (id == null || !ckReady() || !CK.whyDue(state.clicked, id) || explorePanelEnds() || !E) return;
+    var A = S.analyzeProblem(problemText()), T2 = A.ok ? S.terms(A.body) : null, q = T2 && T2.ok ? E.whyQuestion(T2, { seed: id * 7919 }) : null;
+    if (!q) return;
+    state.ckWhy = { id: id, key: problemKey(), q: q, tries: 0, done: false, right: null, notes: [] };
+    ckSend({ type: 'whyAsked', id: id });
+  }
+  function ckWhyBox(body) {
+    var W = state.ckWhy;
+    if (!W || W.key !== problemKey() || (W.done && W.skipped)) return;
+    body.appendChild(ckWhyNode());
+  }
+  function ckWhyNode() {
+    var W = state.ckWhy, q = W.q, box = h('div', { class: 'ck-why', role: 'group', 'aria-label': t('ck-why-aria') });
+    box.appendChild(h('p', { class: 'ck-why__q', id: 'ck-why-q', text: t(q.kind === 'why-not' ? 'ck-why-not' : 'ck-why', q.params) }));
+    var notes = h('div', { class: 'ck-why__notes', tabindex: '-1', 'aria-live': W.done ? 'off' : null });
+    W.notes.forEach(function (n) { notes.appendChild(h('p', { text: sayOne(n) })); });
+    box.appendChild(notes);
+    if (!W.done) {
+      var group = h('div', { class: 'explore-choices', role: 'group', 'aria-labelledby': 'ck-why-q' });
+      q.choices.forEach(function (ch) {
+        group.appendChild(h('button', { type: 'button', class: 'btn btn--ghost explore-choice', 'data-fk': 'ck:' + ch.id, onclick: function () { ckWhyAnswer(ch.id); } }, sayOne(ch)));
+      });
+      box.appendChild(group);
+      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'ck-skip', onclick: ckWhySkip }, t('ck-why-skip'))));
+    }
+    return box;
+  }
+  function ckWhyAnswer(choice) {
+    var W = state.ckWhy, X = (CK.configOf().explanation || {}), ch = W && W.q.choices.filter(function (x) { return x.id === choice; })[0];
+    if (!W || W.done || !ch) return;
+    W.tries++;
+    if (ch.right) { W.notes = [{ key: 'lab-why-yes', params: {} }]; W.done = true; W.right = true; } else {
+      W.notes = [{ key: ch.fb, params: ch.fbParams || {} }];
+      if (W.tries >= (X.tries || 2)) {
+        var rc = W.q.choices.filter(function (x) { return x.right; })[0];
+        W.notes.push({ key: 'lab-why-reason', params: { reason: { key: rc.key, params: rc.params } } });
+        W.done = true; W.right = false;
+      } else W.notes.push({ key: 'lab-why-try', params: {} });
+    }
+    if (W.done) ckSend({ type: 'why', id: W.id, source: 'page', right: W.right, tries: W.tries });
+    // only the box changes; when it is done focus moves to its answer (read once: that part is not live)
+    var old = $('feedback-body').querySelector('.ck-why'), fresh = ckWhyNode();
+    if (old) old.parentNode.replaceChild(fresh, old);
+    if (W.done) fresh.querySelector('.ck-why__notes').focus();
+    else { var b = fresh.querySelector('[data-fk="ck:' + choice + '"]'); if (b) b.focus(); }
+    renderTeacher();
+  }
+  function ckWhySkip() {
+    var W = state.ckWhy;
+    if (!W || W.done) return;
+    W.done = true; W.skipped = true;
+    ckSend({ type: 'why', id: W.id, source: 'page', skipped: true });
+    var old = $('feedback-body').querySelector('.ck-why'), next = old && old.parentNode.querySelector('.explain select, .explain button');
+    if (old) old.parentNode.removeChild(old);
+    (next || $('btn-check')).focus();
+    renderTeacher();
+  }
+  // the teacher view (English): the path, the three parts, one row per problem, by skill with the prerequisites
+  function renderClickedTeacher(el) {
+    if (!ckReady()) return;
+    var st = state.clicked, path = state.path && Fd ? Fd.teacherSummary(state.path) : null;
+    if (!st.attempts.length && !st.why.length && !st.prereqs.length && !(path && path.path)) return;
+    var s = CK.summary(st, { prereqs: window.StepCheckSkillPrereqs || {} }), names = window.StepCheckSkills || {};
+    el.appendChild(h('h3', { text: 'Did it click? (this visit)' }));
+    if (path && path.path) el.appendChild(h('p', { class: 'explore-rows__head', text: path.path }));
+    [s.status, s.why, s.laterDay].forEach(function (x) { el.appendChild(h('p', { class: 'ck-line', text: x })); });
+    var cell = function (x) { return h('td', { text: String(x) }); };
+    if (s.rows.length) {
+      var t1 = h('table', null, h('caption', { class: 'sr-only', text: 'Problems this visit' }),
+        h('thead', null, h('tr', null, ['#', 'Problem', 'Where', 'Kind', 'Skills', 'Result', 'Help used'].map(function (x) { return h('th', { text: x }); }))));
+      var b1 = h('tbody');
+      s.rows.forEach(function (r) { b1.appendChild(h('tr', null, cell(r.n), cell(r.problem), cell(r.where), cell(r.kind), cell(r.skills.join(', ')), cell(r.result), cell(r.help))); });
+      t1.appendChild(b1);
+      el.appendChild(h('div', { class: 'table-wrap' }, t1));
+    }
+    if (s.bySkill.length) {
+      var t2 = h('table', null, h('caption', { class: 'sr-only', text: 'By skill this visit' }),
+        h('thead', null, h('tr', null, ['Skill id', 'Skill', 'Without help', 'With help', 'Not finished', 'Quick checks'].map(function (x) { return h('th', { text: x }); }))));
+      var b2 = h('tbody');
+      s.bySkill.forEach(function (r) {
+        var none = r.depth === 1 && !r.practiced;
+        b2.appendChild(h('tr', { class: r.depth ? 'ck-sub' : null }, cell((r.depth ? '↳ ' : '') + r.skill + (r.depth ? ' (supports ' + r.under + ')' : '')), cell(names[r.skill] || ''),
+          cell(none ? 'not practiced' : r.without), cell(none ? '' : r.withHelp), cell(none ? '' : r.notFinished), cell(r.checks)));
+      });
+      t2.appendChild(b2);
+      el.appendChild(h('div', { class: 'table-wrap' }, t2));
+    }
+    if (path && path.rows.length) {
+      el.appendChild(h('p', { class: 'explore-rows__head', text: 'Like terms practice, step by step' }));
+      var ul = h('ul', { class: 'explore-rows' });
+      path.rows.concat(path.flags).forEach(function (x) { ul.appendChild(h('li', { text: x })); });
+      el.appendChild(ul);
+    }
+    s.notes.forEach(function (x) { el.appendChild(h('p', { class: 'explore-rows__head', text: x })); });
   }
 
   // ---------------------------------------------------------------- top level
@@ -11180,7 +12538,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     $('btn-add').addEventListener('click', function () { insertLines(state.lines.length, ['']); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
-      if (!p || state.topic === 'custom') return;
+      if (!p || state.topic === 'custom' || state.topic === 'path') return;
       resetWork(p.sample, true);
       renderAll();
     });
@@ -11191,6 +12549,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     $('btn-undo').addEventListener('click', undoPhoto);
     $('class-toggle').addEventListener('click', openClassForm);
     initExplore();
+    if (CK) state.clicked = CK.init();
+    window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);
     // Leaving the page ends the problem: count it as unfinished (it moves to finished if the student comes back and finishes).
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });

@@ -7,6 +7,9 @@
  * "Explore with pictures" (V2, like terms): StepCheckExplore (src/explore.js) decides the flow and
  * StepCheckPictures (src/pictures.js) draws; this file shows the panel and carries out what they ask. Every line
  * the pictures write is checked with StepCheck.check before it goes on the sheet (insertModelLine below).
+ * "Like terms practice" (V4): StepCheckFading (src/fading.js) decides the path where the help fades (Watch, Finish,
+ * On your own) and StepCheckClicked (src/clicked.js) keeps the "did it click" record for the teacher view; this
+ * file shows the tab and tells them what happens. Both live in this page's memory only.
  */
 (function () {
   'use strict';
@@ -14,6 +17,8 @@
   var S = window.StepCheck, D = window.StepCheckData, T = window.StepCheckStrings;
   // the pictures and the explore flow (V2); the page still works without them (no "Explore with pictures" button)
   var P = window.StepCheckPictures, E = window.StepCheckExplore, PC = window.StepCheckPicturesConfig;
+  // the "Like terms practice" path and the "did it click" record (V4); without them there is no practice tab
+  var Fd = window.StepCheckFading, CK = window.StepCheckClicked;
 
   // ---------------------------------------------------------------- language
   // English or Spanish. Chosen from ?lang=es, else the browser's language; the switch button changes it
@@ -241,12 +246,17 @@
 
   // One attempt is one problem, from picking it until the next problem or leaving the page. It counts once the
   // student checks work that isn't the untouched sample. Mistake types count only in work the student wrote.
+  // A problem of the practice path (V4) counts as 'custom', like a typed one: the server knows only the practice ids.
+  // A Watch problem is never checked, so it is never counted. id, flagged and hintTop are for the page itself (the
+  // path's next move and the "did it click" record) and are never sent.
+  var attemptSeq = 0;
   function startAttempt() {
     reportAttempt('unfinished');
     state.attempt = {
-      key: problemKey(), problem: state.topic === 'custom' ? 'custom' : state.problemId,
-      counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null
+      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' ? 'custom' : state.problemId,
+      counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0
     };
+    ckStart();
   }
   function countCheck(r) {
     var A = state.attempt;
@@ -373,6 +383,7 @@
     focusIndex: 0,
     unclear: {},
     fromModel: {},      // lines the pictures wrote ({ index: true }): the "Written with the pictures" badge
+    prefilled: {},      // lines the practice path filled in for a Finish problem ({ index: true }): the "Done for you" badge
     undoLines: null,
     hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
     pending: null,
@@ -382,6 +393,10 @@
     // the next check), in memory only for the teacher view; never stored or sent
     session: { checks: 0, finished: {}, fixed: {}, explore: null, pictures: [] },
     explore: null,      // the explore flow for this visit (StepCheckExplore state, in memory only, never stored or sent)
+    // V4, in memory only, never stored or sent: the practice path (StepCheckFading state), its current problem and its
+    // switches (pathSet: the setProblem effect), the quick check it asked for, the "did it click" record
+    // (StepCheckClicked state) and the why question after a problem done on one's own
+    path: null, pathProblem: '', pathSet: null, pathPrereq: null, clicked: null, ckWhy: null,
     feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
     guardLog: [],
     teacher: false,
@@ -396,24 +411,26 @@
   }
   function problemText() {
     if (state.topic === 'custom') return state.custom;
+    if (state.topic === 'path') return state.pathProblem || '';
     var p = practice(state.problemId);
     return p ? (p.target || p.text) : '';
   }
   // The word problem being worked on, or null. Its story is shown; its target equation stays hidden.
   function wordProblem() {
-    var p = state.topic === 'custom' ? null : practice(state.problemId);
+    var p = state.topic === 'custom' || state.topic === 'path' ? null : practice(state.problemId);
     return p && p.story ? p : null;
   }
   function checkOpts() { return wordProblem() ? { word: true } : undefined; }
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   function problemKey() {
+    if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
     return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom) : state.problemId;
   }
 
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }]).forEach(function (tp) {
+    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
         'aria-selected': state.topic === tp.id ? 'true' : 'false',
@@ -424,6 +441,10 @@
 
   function renderTopicBody() {
     var body = clear($('topic-body'));
+    // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
+    $('work').hidden = pathWatching();
+    $('feedback').hidden = pathWatching();
+    if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'custom') {
       var input = h('input', {
         type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false',
@@ -461,23 +482,25 @@
       note.appendChild(h('strong', { text: t('sample-a') }));
       note.appendChild(document.createTextNode(t('sample-b')));
     }
-    $('btn-sample').disabled = state.topic === 'custom';
+    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path';
   }
 
   function resetWork(lines, sample) {
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
+    if (sample) ckHelp('sample');
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
-    state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null;
-    state.unclear = {}; state.fromModel = {}; state.sampleShown = !!sample;
+    state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null; state.ckWhy = null;
+    state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     exploreClose(true);
   }
 
   function selectTopic(id) {
     if (state.topic === id) return;
     state.topic = id;
+    if (id === 'path') { pathEnter(); return; }
     if (id !== 'custom') {
       var first = D.problems.filter(function (p) { return p.topic === id; })[0];
       state.problemId = first.id;
@@ -561,9 +584,11 @@
       } else if (state.unclear[i]) {
         row.appendChild(h('span', { class: 'row-note', text: t('note-unclear') }));
       }
-      // a line the pictures wrote (checked like any typed line): a badge, also read with the line
-      if (state.fromModel[i]) {
-        row.appendChild(h('span', { class: 'row-badge', id: 'badge-' + i }, icon('tiles'), t('lab-line-badge')));
+      // a line the pictures wrote (checked like any typed line), or one the practice path filled in for a Finish
+      // problem: a badge, also read with the line
+      if (state.fromModel[i] || state.prefilled[i]) {
+        row.appendChild(h('span', { class: 'row-badge' + (state.prefilled[i] ? ' row-badge--done' : ''), id: 'badge-' + i },
+          icon(state.prefilled[i] ? 'check' : 'tiles'), t(state.prefilled[i] ? 'fd-badge' : 'lab-line-badge')));
         if (input) input.setAttribute('aria-describedby', 'badge-' + i);
       }
     });
@@ -594,6 +619,7 @@
     state.lines[i] = input.value;
     if (state.unclear[i]) { delete state.unclear[i]; applyStatuses(); }
     if (state.fromModel[i]) { delete state.fromModel[i]; applyStatuses(); }   // the student's own line now
+    if (state.prefilled[i]) { delete state.prefilled[i]; applyStatuses(); }
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     markStale();
     exploreSheetEdited();
@@ -632,7 +658,7 @@
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
-    if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
+    if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
     remapRemoved(i);
     markStale();
@@ -652,6 +678,7 @@
     };
     state.unclear = move(state.unclear);
     state.fromModel = move(state.fromModel);
+    state.prefilled = move(state.prefilled);
   }
   // Line i was taken away: its marks go with it, and the marks of the lines below move up one.
   function remapRemoved(i) {
@@ -665,6 +692,7 @@
     };
     state.unclear = move(state.unclear);
     state.fromModel = move(state.fromModel);
+    state.prefilled = move(state.prefilled);
   }
 
   var KEYS = [
@@ -712,6 +740,7 @@
     // opts.byModel: the check after a line the pictures wrote. It counts a finish (and the class totals), but
     // it isn't one of the student's checks.
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
+    if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
       if (!opts.auto && !opts.byModel) pmCountCheck(key);
@@ -721,7 +750,7 @@
         pmFixed(r, key);
         state.pending = null;
       }
-      if (r.state === 'complete' && !opts.auto) state.session.finished[key] = true;
+      if (r.state === 'complete' && !opts.auto) { state.session.finished[key] = true; ckSend({ type: 'finish', id: ckId() }); }
       if (r.firstWrong >= 0) {
         var mid = D.pickMistake(r);
         var line = r.lines[r.firstWrong];
@@ -739,8 +768,9 @@
         }
         state.pending = { key: key, line: r.firstWrong, mistake: mid };
         // a picture card opens by itself and hint 1 waits behind "I'd like a hint" (mistakes.offer 'first'); with
-        // 'with-hint' the two come together; without a card the text ladder starts as before
-        if (!same) { if (!state.hint.picture || pmConfig().offer !== 'first') requestHint(1, { noAI: !!opts.auto }); }
+        // 'with-hint' the two come together; without a card the text ladder starts as before. On your own in the
+        // practice path (V4, fading.fresh.hintWaits), hint 1 waits behind "I'd like a hint" too, with no card.
+        if (!same) { if ((!state.hint.picture || pmConfig().offer !== 'first') && !pathHintWaits()) requestHint(1, { noAI: !!opts.auto }); }
         else if (!opts.auto && AI.usable() && !state.hint.loading && state.hint.items.length === 1 && state.hint.items[0].source === 'built-in') {
           // the sample opened with a built-in hint; now that the student asked, let the AI coach write one
           state.hint.items = []; state.hint.level = 0;
@@ -752,6 +782,7 @@
         state.hint = null;
       }
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
+      if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
@@ -811,6 +842,9 @@
         pmWords([card.caption], 'en') + (H.demo && card.demo ? ' The flip was shown on a different group: ' + card.demo.expr + '.' : '');
       given.unshift(pmWords([card.caption]));
     }
+    // lines the practice path filled in (V4): the coach shouldn't call them the student's own work
+    var pre = Object.keys(state.prefilled).map(function (k) { return 'line ' + (Number(k) + 1); });
+    if (pre.length) notes.prefilled_lines = pre.join(', ') + ' (filled in by the app, not written by the student)';
     return {
       problem: wordProblem() ? wordProblem().story : P.raw,
       model_equation_SECRET: wordProblem() ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
@@ -948,6 +982,10 @@
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
+      ckHelp('hint-' + level);
+      if (state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
+      // the AI coach's example is a worked problem too: the practice path never asks for it, or its answer, later
+      if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
       if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + H.items.length + '"]'); }
     });
@@ -1007,11 +1045,12 @@
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     var actions = h('div', { class: 'coach-actions' });
     // with a picture card and no hint yet, hint 1 waits behind this button (V3)
-    if (!H.loading && H.level === 0 && H.picture) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
+    if (!H.loading && H.level === 0 && (H.picture || pathHintWaits())) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3); } }, t('show-example')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
-    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) : t('ladder', { n: Math.max(H.level, 1) }) });
+    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
+      H.level === 0 && pathHintWaits() ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
     for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
@@ -1112,6 +1151,7 @@
   }
 
   function nextProblem() {
+    if (state.topic === 'path') { pathNext(); return; }
     if (state.topic === 'custom') { state.custom = ''; resetWork(['']); renderAll(); return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
@@ -1179,8 +1219,9 @@
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
         pmConfirm(body);
-        // the picture helper has its own "own words" box and "Try another problem" at its end: one of each on the page
-        if (!explorePanelEnds()) renderExplain(body, r);
+        // the why question after a problem done on one's own (V4), then the "own words" box. The picture helper has
+        // its own why question, "own words" box and "Try another problem" at its end: one of each on the page
+        if (!explorePanelEnds()) { ckWhyBox(body); renderExplain(body, r); }
         break;
       }
       case 'need-equation':
@@ -1227,8 +1268,8 @@
       row('Answer', mathNodes(P.answerText || 'n/a'));
     }
     // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
-    var tagged = state.topic === 'custom' ? null : practice(state.problemId);
-    if (tagged && tagged.skills && window.StepCheckSkills) {
+    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : practice(state.problemId);
+    if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) {
       row('Skills', tagged.skills.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '));
     }
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
@@ -1252,6 +1293,7 @@
         if (l.message) notes.push(l.message);
         if (l.diag && l.diag.tags.length) notes.push('tags: ' + l.diag.tags.join(', '));
         if (state.fromModel[l.index]) notes.push('written with the pictures');
+        if (state.prefilled[l.index]) notes.push('done for the student (practice path)');
         tb.appendChild(h('tr', null,
           h('td', { text: String(l.index + 1) }),
           h('td', null, mathNodes(l.raw)),
@@ -1264,6 +1306,7 @@
     }
     renderExploreTeacher(el);
     renderPicturesTeacher(el);
+    renderClickedTeacher(el);
     if (state.guardLog.length) {
       el.appendChild(h('h3', { text: 'Guard log' }));
       var ul = h('ul');
@@ -1293,11 +1336,12 @@
   // mistakes.maxPerProblem); nothing when forMistake has no picture for this slip
   function pmAttach(r, key) {
     var H = state.hint, card = null;
-    if (!H || !pmReady()) return;
+    if (!H || !pmReady() || pathNoCards()) return;   // no cards On your own in the practice path (V4)
     try { card = E.forMistake(r, { count: pmRecords(key).length }); } catch (e) { card = null; }
     if (!card) return;
     H.picture = card; H.demo = false;
-    H.record = { key: key, problem: state.topic === 'custom' ? 'custom' : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
+    ckHelp('card');
+    H.record = { key: key, problem: state.topic === 'custom' || state.topic === 'path' ? state.topic : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
       caption: card.caption.key, canDemo: !!card.demo, demo: false, hintAfter: false, checks: 0, fixed: false, open: true };
     state.session.pictures.push(H.record);
   }
@@ -1340,6 +1384,7 @@
     if (!H || !H.picture || !H.picture.demo) return;
     H.demo = !H.demo;
     if (H.demo && H.record) H.record.demo = true;
+    if (H.demo) ckHelp('card-demo');
     var old = document.querySelector('#feedback-body .coach > figure.pm:not(.pm--fixed)');
     if (!old) { renderFeedback(); return; }
     var active = document.activeElement, fk = active && old.contains(active) ? active.getAttribute('data-fk') : null;
@@ -1630,6 +1675,7 @@
     if (!exploreReady()) return null;
     var text = problemText();
     if (!text || wordProblem()) return null;
+    if (state.topic === 'path' && !pathPictures()) return null;   // the practice path: pictures only in Finish (V4)
     var empty = sheetEmpty(), fresh = !!(state.result && state.result.ok && !state.stale);
     if (!empty && !fresh) return null;
     var key = text + '\n' + (empty ? '' : state.lines.join('\n')) + '\n' + (fresh ? state.result.state : '-');
@@ -1729,6 +1775,7 @@
       if (fx.slot === 'session') X.sessionNote = fx;
       if (fx.slot !== 'offer') batch.says.push(fx);   // the offer is a quiet line: shown, not announced
     } else if (fx.type === 'focus' && !item.how.fromCheck && !item.how.noFocus) batch.focus = fx.target;
+    else if (fx.type === 'record') ckFromExplore(fx.event);
   }
 
   // A line from the pictures goes on the sheet only when StepCheck.check, run here on the sheet with the line added,
@@ -1752,6 +1799,8 @@
     state.lines = next;
     Object.keys(state.unclear).forEach(function (k) { if (Number(k) >= idx) delete state.unclear[k]; });
     state.fromModel[idx] = true;
+    delete state.prefilled[idx];
+    ckHelp('pictures-wrote');
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     renderSheet();
     runCheck({ byModel: true });
@@ -1860,6 +1909,7 @@
     if (c.prereq) content.appendChild(explorePrereq(c.prereq));
     if (c.why) content.appendChild(exploreWhy(c.why));
     var row = h('div', { class: 'explore-controls' });
+    if (c.openFrame) row.appendChild(btn('lab-flip-btn', 'openFrame', function () { exploreAct({ type: 'openFrame' }); }, 'btn btn--primary'));
     if (c.helpStart) row.appendChild(btn('lab-help-start', 'help', function () { exploreAct({ type: 'help' }); }));
     if (c.sortRest) row.appendChild(btn('lab-sort-rest', 'sortRest', function () { exploreAct({ type: 'sortRest' }); }));
     if (c.removePair) {
@@ -2125,7 +2175,7 @@
     var el = null;
     if (target === 'model') el = box.querySelector('.explore-hit[tabindex="0"]') || box.querySelector('.explore-pic:not([hidden])');
     else {
-      var sel = { prompt: '#explore-prompt', guess: '[data-fk="guess"]', removePair: '[data-fk="removePair"]', join: '[data-fk="join"]', prereq: '[data-fk^="prereq"]',
+      var sel = { flip: '[data-fk="openFrame"]', prompt: '#explore-prompt', guess: '[data-fk="guess"]', removePair: '[data-fk="removePair"]', join: '[data-fk="join"]', prereq: '[data-fk^="prereq"]',
         why: '[data-fk^="why:"]', end: '[data-fk="own"], [data-fk="next"]', resume: '[data-fk="resume"]' }[target];
       el = sel ? box.querySelector(sel) : null;
     }
@@ -2163,6 +2213,370 @@
       if (!text) return;
       exploreSend({ type: 'tick', seconds: 1, sheetEmpty: sheetEmpty(), eligible: !open && !!exploreEligible(), problem: open ? '' : problemRaw(text) });
     }, 1000);
+  }
+
+  // ---------------------------------------------------------------- "Like terms practice": the help fades (V4)
+  // StepCheckFading (src/fading.js) decides the path: which level, which stage (Watch, Finish, On your own), which
+  // problem (made from a template and checked by the engine), and where "Next problem" goes. This section shows the
+  // tab and carries out its effects: Watch shows the worked lines one at a time with a picture and a caption; Finish
+  // puts line 1 on the sheet with a "Done for you" badge and the pictures on; On your own has no pictures and hint 1
+  // waits behind "I'd like a hint". The seed is picked here once per visit, so the problems differ from visit to visit;
+  // nothing is stored or sent.
+  var PATH = { resizeTimer: null };
+  function pathReady() { return !!(Fd && CK && E && P && PC); }
+  function pathStage() { return state.topic === 'path' && state.path && state.pathSet ? state.pathSet.stage : null; }
+  function pathPictures() { return pathStage() === 'partial' && !!state.pathSet.pictures; }
+  function pathNoCards() { return state.topic === 'path' && !!state.pathSet && !state.pathSet.cards; }
+  function pathHintWaits() { return state.topic === 'path' && !!state.pathSet && !!state.pathSet.hintWaits; }
+  function pathWatching() { return pathStage() === 'worked'; }
+  function pathStatus(text) {
+    var el = $('path-status');
+    if (!el || !text) return;
+    PATH.flip = !PATH.flip;   // the same words twice in a row are still read
+    el.textContent = text + (PATH.flip ? ' ' : '');
+  }
+  function pathEnter() {
+    if (!pathReady()) return;
+    if (!state.path) {
+      state.path = Fd.init({ seed: Math.floor(Math.random() * 2147483646) + 1 });
+      pathAfter(pathSend({ type: 'start' }), true);
+      return;
+    }
+    // back to the tab: the same problem, from a fresh sheet (as for any other tab)
+    var pre = state.pathSet && state.pathSet.prefill.length ? state.pathSet.prefill.concat(['']) : [''];
+    resetWork(pre);
+    if (state.pathSet && state.pathSet.prefill.length) state.prefilled = { 0: true };
+    pathAfter({ says: [], focus: null }, false);
+  }
+  // one event through the path; the effects that change the page are carried out here, the rest by pathAfter
+  function pathSend(ev) {
+    var out = { says: [], focus: null };
+    if (!pathReady() || !state.path) return out;
+    var r = Fd.step(state.path, ev);
+    state.path = r.state;
+    r.effects.forEach(function (fx) {
+      if (fx.type === 'setProblem') pathSet(fx);
+      else if (fx.type === 'say') out.says.push(fx);
+      else if (fx.type === 'prereq') pathPrereqStart(fx);
+      else if (fx.type === 'focus') out.focus = fx.target;
+    });
+    return out;
+  }
+  // a new problem from the path: Watch keeps the sheet hidden; Finish puts its line 1 on the sheet ("Done for you")
+  function pathSet(fx) {
+    state.pathSet = fx;
+    state.pathProblem = fx.text;
+    resetWork(fx.prefill.length ? fx.prefill.concat(['']) : ['']);
+    state.prefilled = fx.prefill.length ? { 0: true } : {};
+  }
+  // after a path event: draw the page, check a line done for the student (quietly: it counts nothing), say what
+  // happened on the path's status line, and move focus where the path asks
+  function pathAfter(out, announce) {
+    renderAll();
+    if (state.pathSet && state.pathSet.prefill.length && !pathWatching()) runCheck({ auto: true });
+    var v = state.path ? Fd.view(state.path) : null, said = out.says.map(sayOne);
+    if (announce && v) said.push(sayOne(v.intro));
+    pathStatus(said.join(' '));
+    pathFocus(out.focus);
+  }
+  function pathFocus(target) {
+    if (target === 'next-step') { var b = $('path-next-step') || $('path-my-turn'); if (b) b.focus(); }
+    else if (target === 'my-turn') { var m = $('path-my-turn'); if (m) m.focus(); }
+    else if (target === 'sheet') {
+      var i = state.lines.length - 1;
+      for (var k = 0; k < state.lines.length; k++) if (!state.prefilled[k] && !String(state.lines[k] || '').trim()) { i = k; break; }
+      focusLine(i);
+    }
+  }
+  // "Next problem": how the problem on the sheet went decides where the path goes next
+  function pathNext() {
+    if (!state.path) return;
+    var key = problemKey(), A = state.attempt && state.attempt.key === key ? state.attempt : null, ck = ckAttempt();
+    var res = { finished: !!state.session.finished[key], hintLevel: A ? A.hintTop || 0 : 0, flaggedChecks: A ? A.flagged || 0 : 0, help: ck ? ck.help.slice() : [] };
+    state.pathPrereq = null;
+    var out = pathSend({ type: 'next', result: res });
+    pathAfter(out, true);
+  }
+  function pathReveal() {
+    var out = pathSend({ type: 'reveal' }), v = Fd.view(state.path), l = v.worked && v.worked.lines[v.worked.shown - 1];
+    renderTopicBody();
+    // "Step 2 of 4. Line 2: 3x − 4 + 6. Each zero pair makes 0. ..." (the line is on the list before it is said)
+    var said = out.says.map(sayOne);
+    if (l) said.splice(1, 0, cap(t('line', { n: v.worked.shown })) + ': ' + l.text + '.');
+    pathStatus(said.join(' '));
+    pathFocus(out.focus);
+  }
+  function pathMyTurn() { pathAfter(pathSend({ type: 'myTurn' }), true); }
+
+  // the tab: where the student is (a strip with an icon and words for each stage), the level, the last move, the
+  // stage's first sentence, and in Watch the worked lines with the picture of the last one
+  function renderPath(body) {
+    var st = state.path;
+    if (!pathReady() || !st) return;
+    var v = Fd.view(st), box = h('div', { class: 'path', role: 'tabpanel', 'aria-labelledby': 'tab-path' });
+    body.appendChild(box);
+    box.appendChild(h('p', { class: 'path-intro', text: t('fd-intro') }));
+    var strip = h('ol', { class: 'path-strip', 'aria-label': t('fd-progress') });
+    v.stages.forEach(function (sg) {
+      strip.appendChild(h('li', { class: 'path-stage is-' + sg.status, 'aria-current': sg.status === 'now' ? 'step' : null },
+        h('span', { class: 'path-stage__mark', 'aria-hidden': 'true' }, sg.status === 'done' ? icon('check') : sg.status === 'now' ? icon('dot') : null),
+        h('span', { text: t('fd-stage-' + sg.status, { stage: t(sg.key) }) })));
+    });
+    box.appendChild(strip);
+    box.appendChild(h('h3', { class: 'path-level', id: 'path-level', text: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }) }));
+    if (v.message) box.appendChild(h('p', { class: 'path-msg' }, icon('info'), h('span', { text: sayOne(v.message) })));
+    if (state.pathPrereq) box.appendChild(pathPrereqNode());
+    box.appendChild(h('p', { class: 'path-stage-intro', text: sayOne(v.intro) }));
+    if (v.worked) { pathWatch(box, v); return; }
+    box.appendChild(h('div', { class: 'coach-actions path-actions' },
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'path-next', onclick: pathNext }, t('fd-next'))));
+  }
+  function pathWatch(box, v) {
+    var W = v.worked, region = h('section', { class: 'path-watch', 'aria-labelledby': 'path-watch-title' },
+      h('h4', { class: 'path-watch__title', id: 'path-watch-title', text: t('fd-worked-title') }),
+      h('p', { class: 'path-problem' }, problemNodes(v.problem)));
+    box.appendChild(region);
+    if (W.lines.length) {
+      var ol = h('ol', { class: 'path-lines', 'aria-label': t('fd-worked-title') });
+      W.lines.forEach(function (l, i) {
+        ol.appendChild(h('li', { class: 'path-line' }, h('span', { class: 'path-line__no', 'aria-hidden': 'true', text: String(i + 1) }),
+          h('span', { class: 'path-line__text' }, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(l.text)),
+          h('span', { class: 'row-badge' }, icon('tiles'), t('lab-line-badge'))));
+      });
+      region.appendChild(ol);
+      var last = W.lines[W.lines.length - 1], fig = h('figure', { class: 'path-pic' }), pics = h('div', { class: 'path-pic__box' });
+      fig.appendChild(pics);
+      region.appendChild(fig);
+      pathPicture(pics, last);
+      fig.appendChild(h('figcaption', { class: 'pm-caption', text: say(last.caption) }));
+    }
+    var row = h('div', { class: 'coach-actions path-actions' });
+    if (!W.done) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'path-next-step', onclick: pathReveal }, t('fd-next-step')));
+    row.appendChild(h('button', { type: 'button', class: W.done ? 'btn btn--primary' : 'btn btn--ghost', id: 'path-my-turn', onclick: pathMyTurn }, t('fd-your-turn')));
+    region.appendChild(row);
+  }
+  // the picture of a worked line, laid out for the width of its box (drawn again when that changes); its words are
+  // its label, with the outlined terms
+  function pathPicture(box, l) {
+    var T2 = S.terms(l.line);
+    if (!l.model || !T2.ok || typeof P[l.model] !== 'function') return;
+    var sc = pmScene(l.model, T2, l.opts || {}, pmWidth(box, false)), svg = sc && sc.ok ? P.draw(sc, document, say) : null;
+    if (!svg) return;
+    P.mark(svg, l.marks || [], 'is-outlined');
+    var out = pmOutlined(l.line, l.marks || [], false);
+    if (out) svg.setAttribute('aria-label', svg.getAttribute('aria-label') + ' ' + out);
+    box.appendChild(svg);
+  }
+  function pathOnResize() {
+    if (PATH.resizeTimer) clearTimeout(PATH.resizeTimer);
+    PATH.resizeTimer = setTimeout(function () {
+      if (!pathWatching()) return;
+      var active = document.activeElement, id = active && active.id;
+      renderTopicBody();
+      if (id && $(id)) $(id).focus();
+    }, 150);
+  }
+  // after 2 moves back at a level: one quick check (the explore panel's items, StepCheckExplore.pickPrereq), none of
+  // whose numbers is a kind's total of the problem that comes with it
+  function pathPrereqStart(fx) {
+    state.pathPrereq = { family: fx.family, item: null, answered: false, fb: null, answer: '', pending: true, level: fx.level };
+  }
+  // the item is picked once the new problem is known (its numbers are avoided)
+  function pathPrereqItem() {
+    var Q = state.pathPrereq;
+    if (!Q || !Q.pending) return Q;
+    Q.pending = false;
+    var A = S.analyzeProblem(state.pathProblem || ''), T2 = A.ok ? S.terms(A.body) : null, nums = [], avoid = [];
+    if (T2 && T2.ok) {
+      T2.sides[0].terms.forEach(function (x) { var n = Math.abs(x.coef.n); if (nums.indexOf(n) < 0) nums.push(n); });
+      T2.sides[0].likes.forEach(function (L) { var n = Math.abs(L.total.n); if (avoid.indexOf(n) < 0) avoid.push(n); });
+    }
+    var passed = state.explore && state.explore.session ? state.explore.session.passed : {};
+    var hasX2 = !!(T2 && T2.ok && T2.sides[0].terms.some(function (x) { return x.power === 2; }));
+    Q.item = E.pickPrereq(E.configOf(), Q.family, { hasX2: hasX2, numbers: nums, avoid: avoid, passed: passed, problemCount: 0, visitCount: 0, seed: attemptSeq + 1 });
+    if (!Q.item) state.pathPrereq = null;
+    return state.pathPrereq;
+  }
+  function pathPrereqNode() {
+    var Q = pathPrereqItem();
+    if (!Q) return null;
+    var it = Q.item, box = h('div', { class: 'path-check', role: 'group', 'aria-labelledby': 'path-check-q' });
+    box.appendChild(h('p', { class: 'path-check__q', id: 'path-check-q', text: t('lab-pre-intro') + ' ' + sayOne({ key: it.key, params: it.params }) }));
+    if (Q.answered) {
+      box.appendChild(h('p', { class: 'path-check__fb', id: 'path-check-fb', tabindex: '-1', text: sayOne(Q.fb) }));
+      return box;
+    }
+    if (it.input) {
+      var input = h('input', { type: 'text', id: 'path-check-answer', autocomplete: 'off', maxlength: '6' });
+      input.value = Q.answer;
+      input.addEventListener('input', function () { Q.answer = input.value; });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pathPrereqAnswer({ value: Q.answer }); } });
+      box.appendChild(h('div', { class: 'explore-field' }, h('label', { for: 'path-check-answer', text: t('lab-pre-answer') }), input));
+      box.appendChild(h('button', { type: 'button', class: 'btn btn--primary', onclick: function () { pathPrereqAnswer({ value: Q.answer }); } }, t('lab-guess')));
+    } else {
+      var group = h('div', { class: 'explore-choices' });
+      it.choices.forEach(function (ch) {
+        group.appendChild(h('button', { type: 'button', class: 'btn btn--ghost explore-choice', onclick: function () { pathPrereqAnswer({ choice: ch.id }); } }, mathNodes(ch.text)));
+      });
+      box.appendChild(group);
+    }
+    return box;
+  }
+  function pathPrereqAnswer(a) {
+    var Q = state.pathPrereq, it = Q && Q.item, right;
+    if (!it || Q.answered) return;
+    if (it.input) {
+      var v = Number(String(a.value == null ? '' : a.value).trim().replace('−', '-'));
+      if (String(a.value || '').trim() === '' || !isFinite(v)) { pathStatus(t('lab-guess-empty')); return; }
+      right = v === it.answer;
+      Q.fb = right ? { key: 'lab-pre-sub-yes', params: { a: it.a, b: it.b, c: P.numText({ n: it.answer, d: 1 }) } } : { key: 'lab-pre-sub-not', params: { a: it.a, b: it.b } };
+    } else {
+      var ch = it.choices.filter(function (x) { return x.id === a.choice; })[0];
+      if (!ch) return;
+      right = !!ch.right;
+      Q.fb = { key: ch.fb, params: {} };
+    }
+    Q.answered = true;
+    if (right && state.explore && state.explore.session) state.explore.session.passed[it.id] = true;
+    ckSend({ type: 'prereq', item: it.id, skill: it.skill, label: it.label, right: right, source: 'path' });
+    pathSend({ type: 'prereqAnswer', id: it.id, skill: it.skill, label: it.label, right: right });
+    renderTopicBody();
+    var fb = $('path-check-fb');
+    if (fb) fb.focus();
+    renderTeacher();
+  }
+
+  // ---------------------------------------------------------------- "did it click" (V4): the record for the teacher
+  // StepCheckClicked (src/clicked.js) is told what happens on a like-terms Simplify problem (the attempt, each kind of
+  // help, each check, the finish, the why question, a quick check) and answers with the teacher view's rows. It keeps
+  // the practice problem's id or "custom" / "path", never what the student typed. In memory only; nothing is stored
+  // or sent, and the class totals keep their five fields.
+  function ckReady() { return !!(CK && state.clicked); }
+  function ckSend(ev) { if (ckReady()) state.clicked = CK.step(state.clicked, ev).state; }
+  function ckId() { var A = state.attempt; return A && A.key === problemKey() ? A.id : null; }
+  function ckStart() {
+    var A = state.attempt, path = state.topic === 'path', tagged = state.topic === 'custom' || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
+    if (!A || !ckReady() || wordProblem()) return;
+    ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' ? 'custom' : state.problemId, text: problemText(),
+      skills: set ? set.skills : tagged ? tagged.skills : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null });
+  }
+  function ckHelp(kind) { var id = ckId(); if (id != null) ckSend({ type: 'help', id: id, kind: kind }); }
+  function ckAttempt() {
+    var id = ckId();
+    return id != null && ckReady() ? state.clicked.attempts.filter(function (a) { return a.id === id; })[0] || null : null;
+  }
+  // one of the student's own checks: a line the engine flagged counts toward the path's moves (fixed alone, it is
+  // still "without help" in the record: clicked.helpKinds)
+  function ckCheck(r) {
+    var flagged = r.firstWrong >= 0;
+    if (flagged && state.attempt && state.attempt.key === problemKey()) state.attempt.flagged = (state.attempt.flagged || 0) + 1;
+    ckSend({ type: 'check', id: ckId(), flagged: flagged });
+  }
+  // what the explore panel did (its records): it opened, the why question, a quick check
+  function ckFromExplore(ev) {
+    if (!ev) return;
+    if (ev.kind === 'open') ckHelp('explore');
+    else if (ev.kind === 'why') ckSend({ type: 'why', source: 'explore', right: !!ev.right, tries: ev.tries });
+    else if (ev.kind === 'prereq') ckSend({ type: 'prereq', item: ev.item, skill: ev.skill, label: ev.label, right: !!ev.right, source: 'explore' });
+  }
+  // after a finish without help, while no explanation counts this visit: the why question (clicked.explanation), the
+  // same choices and answers as the explore panel's, judged by the page (never by the AI coach)
+  function ckWhyStart() {
+    var id = ckId();
+    if (id == null || !ckReady() || !CK.whyDue(state.clicked, id) || explorePanelEnds() || !E) return;
+    var A = S.analyzeProblem(problemText()), T2 = A.ok ? S.terms(A.body) : null, q = T2 && T2.ok ? E.whyQuestion(T2, { seed: id * 7919 }) : null;
+    if (!q) return;
+    state.ckWhy = { id: id, key: problemKey(), q: q, tries: 0, done: false, right: null, notes: [] };
+    ckSend({ type: 'whyAsked', id: id });
+  }
+  function ckWhyBox(body) {
+    var W = state.ckWhy;
+    if (!W || W.key !== problemKey() || (W.done && W.skipped)) return;
+    body.appendChild(ckWhyNode());
+  }
+  function ckWhyNode() {
+    var W = state.ckWhy, q = W.q, box = h('div', { class: 'ck-why', role: 'group', 'aria-label': t('ck-why-aria') });
+    box.appendChild(h('p', { class: 'ck-why__q', id: 'ck-why-q', text: t(q.kind === 'why-not' ? 'ck-why-not' : 'ck-why', q.params) }));
+    var notes = h('div', { class: 'ck-why__notes', tabindex: '-1', 'aria-live': W.done ? 'off' : null });
+    W.notes.forEach(function (n) { notes.appendChild(h('p', { text: sayOne(n) })); });
+    box.appendChild(notes);
+    if (!W.done) {
+      var group = h('div', { class: 'explore-choices', role: 'group', 'aria-labelledby': 'ck-why-q' });
+      q.choices.forEach(function (ch) {
+        group.appendChild(h('button', { type: 'button', class: 'btn btn--ghost explore-choice', 'data-fk': 'ck:' + ch.id, onclick: function () { ckWhyAnswer(ch.id); } }, sayOne(ch)));
+      });
+      box.appendChild(group);
+      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'ck-skip', onclick: ckWhySkip }, t('ck-why-skip'))));
+    }
+    return box;
+  }
+  function ckWhyAnswer(choice) {
+    var W = state.ckWhy, X = (CK.configOf().explanation || {}), ch = W && W.q.choices.filter(function (x) { return x.id === choice; })[0];
+    if (!W || W.done || !ch) return;
+    W.tries++;
+    if (ch.right) { W.notes = [{ key: 'lab-why-yes', params: {} }]; W.done = true; W.right = true; } else {
+      W.notes = [{ key: ch.fb, params: ch.fbParams || {} }];
+      if (W.tries >= (X.tries || 2)) {
+        var rc = W.q.choices.filter(function (x) { return x.right; })[0];
+        W.notes.push({ key: 'lab-why-reason', params: { reason: { key: rc.key, params: rc.params } } });
+        W.done = true; W.right = false;
+      } else W.notes.push({ key: 'lab-why-try', params: {} });
+    }
+    if (W.done) ckSend({ type: 'why', id: W.id, source: 'page', right: W.right, tries: W.tries });
+    // only the box changes; when it is done focus moves to its answer (read once: that part is not live)
+    var old = $('feedback-body').querySelector('.ck-why'), fresh = ckWhyNode();
+    if (old) old.parentNode.replaceChild(fresh, old);
+    if (W.done) fresh.querySelector('.ck-why__notes').focus();
+    else { var b = fresh.querySelector('[data-fk="ck:' + choice + '"]'); if (b) b.focus(); }
+    renderTeacher();
+  }
+  function ckWhySkip() {
+    var W = state.ckWhy;
+    if (!W || W.done) return;
+    W.done = true; W.skipped = true;
+    ckSend({ type: 'why', id: W.id, source: 'page', skipped: true });
+    var old = $('feedback-body').querySelector('.ck-why'), next = old && old.parentNode.querySelector('.explain select, .explain button');
+    if (old) old.parentNode.removeChild(old);
+    (next || $('btn-check')).focus();
+    renderTeacher();
+  }
+  // the teacher view (English): the path, the three parts, one row per problem, by skill with the prerequisites
+  function renderClickedTeacher(el) {
+    if (!ckReady()) return;
+    var st = state.clicked, path = state.path && Fd ? Fd.teacherSummary(state.path) : null;
+    if (!st.attempts.length && !st.why.length && !st.prereqs.length && !(path && path.path)) return;
+    var s = CK.summary(st, { prereqs: window.StepCheckSkillPrereqs || {} }), names = window.StepCheckSkills || {};
+    el.appendChild(h('h3', { text: 'Did it click? (this visit)' }));
+    if (path && path.path) el.appendChild(h('p', { class: 'explore-rows__head', text: path.path }));
+    [s.status, s.why, s.laterDay].forEach(function (x) { el.appendChild(h('p', { class: 'ck-line', text: x })); });
+    var cell = function (x) { return h('td', { text: String(x) }); };
+    if (s.rows.length) {
+      var t1 = h('table', null, h('caption', { class: 'sr-only', text: 'Problems this visit' }),
+        h('thead', null, h('tr', null, ['#', 'Problem', 'Where', 'Kind', 'Skills', 'Result', 'Help used'].map(function (x) { return h('th', { text: x }); }))));
+      var b1 = h('tbody');
+      s.rows.forEach(function (r) { b1.appendChild(h('tr', null, cell(r.n), cell(r.problem), cell(r.where), cell(r.kind), cell(r.skills.join(', ')), cell(r.result), cell(r.help))); });
+      t1.appendChild(b1);
+      el.appendChild(h('div', { class: 'table-wrap' }, t1));
+    }
+    if (s.bySkill.length) {
+      var t2 = h('table', null, h('caption', { class: 'sr-only', text: 'By skill this visit' }),
+        h('thead', null, h('tr', null, ['Skill id', 'Skill', 'Without help', 'With help', 'Not finished', 'Quick checks'].map(function (x) { return h('th', { text: x }); }))));
+      var b2 = h('tbody');
+      s.bySkill.forEach(function (r) {
+        var none = r.depth === 1 && !r.practiced;
+        b2.appendChild(h('tr', { class: r.depth ? 'ck-sub' : null }, cell((r.depth ? '↳ ' : '') + r.skill + (r.depth ? ' (supports ' + r.under + ')' : '')), cell(names[r.skill] || ''),
+          cell(none ? 'not practiced' : r.without), cell(none ? '' : r.withHelp), cell(none ? '' : r.notFinished), cell(r.checks)));
+      });
+      t2.appendChild(b2);
+      el.appendChild(h('div', { class: 'table-wrap' }, t2));
+    }
+    if (path && path.rows.length) {
+      el.appendChild(h('p', { class: 'explore-rows__head', text: 'Like terms practice, step by step' }));
+      var ul = h('ul', { class: 'explore-rows' });
+      path.rows.concat(path.flags).forEach(function (x) { ul.appendChild(h('li', { text: x })); });
+      el.appendChild(ul);
+    }
+    s.notes.forEach(function (x) { el.appendChild(h('p', { class: 'explore-rows__head', text: x })); });
   }
 
   // ---------------------------------------------------------------- top level
@@ -2216,7 +2630,7 @@
     $('btn-add').addEventListener('click', function () { insertLines(state.lines.length, ['']); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
-      if (!p || state.topic === 'custom') return;
+      if (!p || state.topic === 'custom' || state.topic === 'path') return;
       resetWork(p.sample, true);
       renderAll();
     });
@@ -2227,6 +2641,8 @@
     $('btn-undo').addEventListener('click', undoPhoto);
     $('class-toggle').addEventListener('click', openClassForm);
     initExplore();
+    if (CK) state.clicked = CK.init();
+    window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);
     // Leaving the page ends the problem: count it as unfinished (it moves to finished if the student comes back and finishes).
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });

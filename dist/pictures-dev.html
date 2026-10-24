@@ -355,6 +355,49 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .row-badge svg { width: 1rem; height: 1rem; }
 .explore-rows { margin: 0; padding-left: 1.2rem; font-size: .92rem; }
 .explore-rows__head { font-weight: 700; color: var(--ink); font-size: .92rem; }
+/* V4: "Like terms practice", where the help fades: the strip says where the student is in icons and words (not color
+   alone), Watch shows the worked lines one at a time, and the why question sits under a finished problem */
+.path { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; }
+.path-intro { margin: 0; color: var(--ink-2); }
+.path-strip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.path-stage { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: .25rem .8rem; border: 1px solid var(--rule); border-radius: 999px;
+  font-size: .9rem; color: var(--ink-2); }
+.path-stage.is-now { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); font-weight: 700; }
+.path-stage.is-done { border-color: var(--ok); color: var(--ok); }
+.path-stage__mark { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 2px solid currentColor; border-radius: 50%; }
+.path-stage__mark .ico { display: grid; }
+.path-stage__mark svg { width: .8rem; height: .8rem; }
+.path-level { margin: 0; font-size: 1.1rem; }
+.path-msg { margin: 0; display: flex; gap: .5rem; align-items: flex-start; padding: .55rem .8rem; border-radius: 8px; background: var(--ok-soft); color: var(--ink); }
+.path-msg .ico { display: inline-grid; color: var(--ok); }
+.path-msg svg { width: 1.1rem; height: 1.1rem; }
+.path-stage-intro { margin: 0; font-weight: 600; }
+.path-actions { margin-top: 0; }
+.path-watch { display: flex; flex-direction: column; gap: .6rem; padding: .25rem 0 .25rem 1rem; border-left: 4px solid var(--pen); }
+.path-watch__title { margin: 0; font-size: 1rem; }
+.path-problem { margin: 0; font-size: 1.2rem; }
+.path-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.path-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: .1rem .5rem; padding: .45rem .65rem; border: 1px solid var(--rule);
+  border-radius: 8px; background: var(--sheet); }
+.path-line__no { color: var(--ink-3); font-weight: 700; text-align: right; }
+.path-line__text { font-size: 1.15rem; min-width: 0; overflow-wrap: anywhere; }
+.path-line .row-badge { grid-column: 2; padding: 0; }
+.path-pic { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.path-pic__box { min-width: 0; }
+.path-pic svg { max-width: 100%; height: auto; }
+.path-check { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 2px solid var(--mark); border-radius: var(--radius); background: var(--mark-soft); }
+.path-check__q, .path-check__fb { margin: 0; }
+.path-check__fb:focus { outline: none; }
+.path-check__fb:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.row-badge--done { color: var(--ok); }
+.ck-why { display: flex; flex-direction: column; gap: .5rem; margin-top: .85rem; padding: .75rem; border: 1px solid var(--rule); border-radius: var(--radius); }
+.ck-why__q { margin: 0; font-weight: 700; }
+.ck-why__notes p { margin: 0; }
+.ck-why__notes:empty { display: none; }
+.ck-why__notes:focus { outline: none; }
+.ck-why__notes:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.ck-line { margin: .2rem 0; font-size: .92rem; }
+.ck-sub td:first-child { padding-left: 1.2rem; }
 @media (prefers-reduced-motion: reduce) {
   .explore-chip, .explore-hit, .explore-sign, .explore-slider__thumb { transition: none; }
 }
@@ -368,6 +411,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .pm-demo.is-on:focus-visible { outline-color: CanvasText; }
   .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
+  .path-stage.is-now, .path-check { border-color: Highlight; }
+  .path-watch { border-left-color: Highlight; }
 }
 
 @media (max-width: 30rem) {
@@ -4947,7 +4992,55 @@ html { scrollbar-gutter: stable; }
     // when a sign slip's number line can't be drawn (tiles instead); see docs of the V3 build
     'pm-group-terms': 'The minus in front of the parentheses takes away every term inside. Which terms did line {n} take away?',
     'pm-copies-terms': 'The number in front of the parentheses multiplies every term inside. Did line {n} multiply each one?',
-    'pm-tiles-signs': 'A striped tile is a negative. One plain tile and one striped tile of the same kind make 0.'
+    'pm-tiles-signs': 'A striped tile is a negative. One plain tile and one striped tile of the same kind make 0.',
+    // V4: "Open the frame" in the explore panel (a minus or nothing before parentheses)
+    'lab-flip': 'The minus on the frame takes away every tile inside it. Press Open the frame.',
+    'lab-flip-plain': 'Nothing in front of these parentheses changes the tiles. Press Open the frame.',
+    'lab-flip-btn': 'Open the frame',
+    'lab-flip-line': 'Every tile in the minus frame flipped. Line {n} shows the parentheses opened.',
+    'lab-flip-line-plain': 'Line {n} shows the parentheses opened, with the same tiles.',
+    // V4: the "Like terms practice" path (Watch, Finish, On your own)
+    'tab-path': 'Like terms practice',
+    'fd-intro': 'Watch one, finish one, then do one on your own.',
+    'fd-progress': 'Where you are',
+    'fd-level': 'Level {n} of {k}: {name}',
+    'fd-level-like-x': 'Terms with x and numbers',
+    'fd-level-like-x2': 'Terms with x² too',
+    'fd-level-minus-group': 'A minus sign before parentheses',
+    'fd-level-poly-sub': 'Subtracting polynomials',
+    'fd-level-mixed': 'Mixed practice',
+    'fd-stage-worked': 'Watch', 'fd-stage-partial': 'Finish', 'fd-stage-fresh': 'On your own',
+    'fd-stage-now': '{stage}: now', 'fd-stage-done': '{stage}: done', 'fd-stage-later': '{stage}: later',
+    'fd-worked-title': 'Watch the pictures',
+    'fd-worked-start': 'Watch the pictures work this problem. Press Next step to see each line.',
+    'fd-next-step': 'Next step',
+    'fd-step': 'Step {i} of {n}.',
+    'fd-w-frame': 'The minus on the frame takes away every tile inside it, so each tile flips. Line {n} shows the parentheses opened.',
+    'fd-w-plain': 'Nothing is in front of these parentheses, so the tiles stay the same. Line {n} shows the parentheses opened.',
+    'fd-w-group': 'Line {n} puts each kind of term together.',
+    'fd-w-pairs': 'Each zero pair makes 0. Line {n} shows the {tiles} that are left.',
+    'fd-w-join': 'Line {n} puts the {tiles} together as one term.',
+    'fd-w-zero': 'All the {tiles} made zero pairs, so none are left in line {n}.',
+    'fd-w-done': 'No two terms are the same kind now, so it is finished. Now you finish one.',
+    'fd-your-turn': 'My turn',
+    'fd-badge': 'Done for you',
+    'fd-partial-start': 'Line 1 is done for you. Finish the problem, then press Check my work.',
+    'fd-partial-open': 'This time you open the parentheses. The pictures are here if you want them.',
+    'fd-fresh-start': 'This one is all yours, with no pictures. You can still ask for a hint.',
+    'fd-ladder-0': 'No hint yet',
+    'fd-up-fresh': 'You finished it. Next, try one on your own.',
+    'fd-again-partial': 'You finished it. Let’s finish one more like it.',
+    'fd-up-level': 'You did that one on your own. Next up: {name}.',
+    'fd-up-level-stay': 'You did that one on your own. Here is another one.',
+    'fd-back-partial': 'Good effort. Let’s do the next one with a little help.',
+    'fd-back-worked': 'Let’s watch one more first.',
+    'fd-last': 'You finished every level. Here are more to practice.',
+    'fd-next': 'Next problem',
+    // V4: the why question after a problem done on your own (the choices and answers are the lab-why ones)
+    'ck-why': 'One quick question: why do {a} and {b} go together?',
+    'ck-why-not': 'One quick question: why don’t {a} and {b} go together?',
+    'ck-why-skip': 'Skip',
+    'ck-why-aria': 'Why these terms go together'
   };
 
   var es = {
@@ -5239,6 +5332,51 @@ html { scrollbar-gutter: stable; }
     'pm-group-terms': 'El menos delante del paréntesis resta todos los términos de adentro. ¿Qué términos restó la línea {n}?',
     'pm-copies-terms': 'El número delante del paréntesis multiplica todos los términos de adentro. ¿La línea {n} multiplicó cada uno?',
     'pm-tiles-signs': 'Una ficha rayada es negativa. Una ficha lisa y una ficha rayada del mismo tipo hacen 0.',
+    'lab-flip': 'El menos del marco resta todas las fichas de adentro. Presiona Abrir el marco.',
+    'lab-flip-plain': 'Nada delante de este paréntesis cambia las fichas. Presiona Abrir el marco.',
+    'lab-flip-btn': 'Abrir el marco',
+    'lab-flip-line': 'Cada ficha del marco con menos cambió de signo. La línea {n} muestra el paréntesis abierto.',
+    'lab-flip-line-plain': 'La línea {n} muestra el paréntesis abierto, con las mismas fichas.',
+    'tab-path': 'Práctica de términos semejantes',
+    'fd-intro': 'Mira uno, termina uno y luego haz uno por tu cuenta.',
+    'fd-progress': 'Dónde estás',
+    'fd-level': 'Nivel {n} de {k}: {name}',
+    'fd-level-like-x': 'Términos con x y números',
+    'fd-level-like-x2': 'También términos con x²',
+    'fd-level-minus-group': 'Un signo menos antes de un paréntesis',
+    'fd-level-poly-sub': 'Restar polinomios',
+    'fd-level-mixed': 'Práctica mixta',
+    'fd-stage-worked': 'Mira', 'fd-stage-partial': 'Termina', 'fd-stage-fresh': 'Por tu cuenta',
+    'fd-stage-now': '{stage}: ahora', 'fd-stage-done': '{stage}: hecho', 'fd-stage-later': '{stage}: después',
+    'fd-worked-title': 'Mira los dibujos',
+    'fd-worked-start': 'Mira cómo los dibujos resuelven este problema. Presiona Siguiente paso para ver cada línea.',
+    'fd-next-step': 'Siguiente paso',
+    'fd-step': 'Paso {i} de {n}.',
+    'fd-w-frame': 'El menos del marco resta todas las fichas de adentro, así que cada ficha cambia de signo. La línea {n} muestra el paréntesis abierto.',
+    'fd-w-plain': 'No hay nada delante de este paréntesis, así que las fichas quedan igual. La línea {n} muestra el paréntesis abierto.',
+    'fd-w-group': 'La línea {n} junta cada tipo de término.',
+    'fd-w-pairs': 'Cada par cero da 0. La línea {n} muestra las {tiles} que quedan.',
+    'fd-w-join': 'La línea {n} junta las {tiles} en un solo término.',
+    'fd-w-zero': 'Todas las {tiles} formaron pares cero, así que no queda ninguna en la línea {n}.',
+    'fd-w-done': 'Ya no hay dos términos del mismo tipo, así que está terminado. Ahora termina tú uno.',
+    'fd-your-turn': 'Me toca',
+    'fd-badge': 'Hecha para ti',
+    'fd-partial-start': 'La línea 1 ya está hecha. Termina el problema y luego presiona Revisar mi trabajo.',
+    'fd-partial-open': 'Esta vez tú abres el paréntesis. Los dibujos están aquí si los quieres.',
+    'fd-fresh-start': 'Este es todo tuyo, sin dibujos. Igual puedes pedir una pista.',
+    'fd-ladder-0': 'Todavía sin pista',
+    'fd-up-fresh': 'Lo terminaste. Ahora intenta uno por tu cuenta.',
+    'fd-again-partial': 'Lo terminaste. Terminemos otro parecido.',
+    'fd-up-level': 'Ese lo hiciste por tu cuenta. Lo que sigue: {name}.',
+    'fd-up-level-stay': 'Ese lo hiciste por tu cuenta. Aquí tienes otro.',
+    'fd-back-partial': 'Buen esfuerzo. Hagamos el siguiente con un poco de ayuda.',
+    'fd-back-worked': 'Primero veamos uno más.',
+    'fd-last': 'Terminaste todos los niveles. Aquí tienes más para practicar.',
+    'fd-next': 'Siguiente problema',
+    'ck-why': 'Una pregunta rápida: ¿por qué {a} y {b} van juntos?',
+    'ck-why-not': 'Una pregunta rápida: ¿por qué {a} y {b} no van juntos?',
+    'ck-why-skip': 'Saltar',
+    'ck-why-aria': 'Por qué estos términos van juntos',
 
     topics: {
       linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -5343,9 +5481,9 @@ html { scrollbar-gutter: stable; }
 /*
  * Algebra Step Checker: the one config file for the visual models (src/pictures.js).
  * Every limit the pictures use lives here, so a teacher-facing change ("allow 15 tiles") is one edit.
- * Later steps add their thresholds here too: V4's fading and switching rules (when a picture fades out,
- * when a student switches between pictures and symbols) belong in this file, not in the drawing code. The explore
- * section is explore mode's (V2), the mistakes section the picture cards for mistakes (V3).
+ * Later steps add their thresholds here too, not in the drawing code. The explore section is explore mode's (V2), the
+ * mistakes section the picture cards for mistakes (V3), the fading section the "Like terms practice" path and the
+ * clicked section the "did it click" record (V4).
  * Scene functions take opts.config to override any part of it ({ tiles: { perTerm: 15 } }, or deeper:
  * { explore: { targets: { minSize: 30 } } }); the overrides merge into this file at every level. The tests do.
  * UMD like src/engine.js: Node require / window.StepCheckPicturesConfig. Plain ES5.
@@ -5417,9 +5555,11 @@ html { scrollbar-gutter: stable; }
     // line). Every value is a proposal to try in class. null turns a timed help off.
     explore: {
       // When the button shows: a Simplify / "Combine like terms" problem (or the last correct line of one) with one
-      // letter, whole numbers, powers up to maxPower, minTerms to maxTerms terms, no parentheses left, and at least
-      // minLikeTerms terms of one kind. Never while a line needs another look.
-      eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: false, minLikeTerms: 2 },
+      // letter, whole numbers, powers up to maxPower, minTerms to maxTerms terms, and at least minLikeTerms terms of
+      // one kind. Never while a line needs another look. parentheses: false (none left), or 'opens' (V4: parentheses
+      // with +1 or −1 in front, like 7x + 8 − (4x − 4), which the panel opens first with "Open the frame"; a number in
+      // front, like 3(x − 4), still keeps the button away).
+      eligible: { minTerms: 2, maxTerms: 8, maxPower: 2, wholeNumbers: true, parentheses: 'opens', minLikeTerms: 2 },
       offerAfterIdleSeconds: 60,     // panel closed and the sheet empty this long: one quiet line offers the pictures
       // "Tap a term with an x." with no tap: a hint after firstAfterSeconds, a hint naming one term after
       // secondAfterSeconds (owner decision 3). Text only; nothing moves on by itself. namedAfterNumberTaps: the hint
@@ -5523,6 +5663,81 @@ html { scrollbar-gutter: stable; }
       ],
       // Teacher view (in the page only): "asked for a hint right after the picture" is flagged after this many cards
       teacher: { flagHintAfterPictures: 2 }
+    },
+
+    // V4 fading, the "Like terms practice" tab (src/fading.js decides the path; the engine still decides every line).
+    // Each level fades the help in three stages: Watch (the pictures work a problem one line at a time), Finish (a new
+    // problem with its first line done for the student, pictures on) and On your own (no pictures; a hint waits until
+    // the student asks). Every move happens when the student presses "Next problem", never by itself.
+    fading: {
+      // the levels in order. finish: the Finish problems of the level, in order ('first-line': line 1 is done for the
+      // student; 'none': nothing is). skills: data/skills.json ids, main skill first. anchors: problems to use before
+      // generated ones (V5's pilot problems go here), as "Simplify ..." texts.
+      levels: [
+        { id: 'like-x', template: 'like-x', finish: ['first-line'], skills: ['found-combine-like-terms'], anchors: [] },
+        { id: 'like-x2', template: 'like-x2', finish: ['first-line'], skills: ['expr-poly-standard-form', 'found-combine-like-terms'], anchors: [] },
+        { id: 'minus-group', template: 'minus-group', finish: ['first-line', 'none'], skills: ['found-distribute-negative', 'found-combine-like-terms'], anchors: [] },
+        { id: 'poly-sub', template: 'poly-sub', finish: ['first-line', 'none'], skills: ['expr-add-sub-poly'], anchors: [] }
+      ],
+      afterLast: 'mixed',            // after the last level: 'mixed' (On your own problems from every level) or 'stay'
+      // How problems are made. Each term: p (power: 0 number, 1 x, 2 x²), c (the smallest and largest size), sign
+      // ('+' always positive; left out: either sign, from the seed). first: the terms before; firstParens: first is
+      // written in parentheses; minus: the terms of a group with a minus in front, after first. A problem is kept only
+      // when every planned line checks ok, its pictures draw, no kind adds up to 0, every kind has 2 or more terms,
+      // at least minNegative terms are negative, and it repeats no problem, answer or worked number of this visit.
+      templates: {
+        'like-x': { first: [{ p: 1, c: [2, 9], sign: '+' }, { p: 0, c: [1, 6] }, { p: 1, c: [1, 6] }, { p: 0, c: [1, 6] }], minNegative: 1 },
+        'like-x2': { first: [{ p: 1, c: [1, 5], sign: '+' }, { p: 0, c: [1, 5] }, { p: 2, c: [1, 3], sign: '+' }, { p: 1, c: [1, 4] }, { p: 2, c: [1, 3] }, { p: 0, c: [1, 5] }], minNegative: 1 },
+        'minus-group': { first: [{ p: 1, c: [3, 9], sign: '+' }, { p: 0, c: [1, 6] }], minus: [{ p: 1, c: [1, 6], sign: '+' }, { p: 0, c: [1, 6] }], minNegative: 0 },
+        'poly-sub': { first: [{ p: 2, c: [2, 5], sign: '+' }, { p: 1, c: [1, 5] }, { p: 0, c: [1, 6] }], firstParens: true,
+          minus: [{ p: 2, c: [1, 3], sign: '+' }, { p: 1, c: [1, 4] }, { p: 0, c: [1, 5] }], minNegative: 0 }
+      },
+      tries: 60,                     // most candidates tried for one problem before the level's anchors and earlier rules relax
+      // Watch: the lines the pictures write, in this order: open the parentheses (one line), put each kind together
+      // (one line, kinds highest power first: 'power', or 'written'), then one line per kind (zero pairs, then join).
+      // models: the pictures tried for a kind's line, first that draws.
+      worked: { groupLine: true, groupOrder: 'power', models: ['tiles', 'numberLine', 'termGroups'] },
+      // Finish: up when finished with no hint asked; again (a new Finish problem like it, at most `again` times per
+      // level) when finished with hints; back to Watch when the hint ladder reached backHintLevel or backFlaggedChecks
+      // checks flagged a line. Pictures and the picture cards for mistakes are on.
+      partial: { again: 1, backHintLevel: 3, backFlaggedChecks: 3, pictures: true, cards: true },
+      // On your own: up a level after upWithoutHelp problems finished with no help; back to Finish when a hint was
+      // asked (backOnHint), backFlaggedChecks checks flagged a line, or the problem was left unfinished. No pictures,
+      // no picture cards, and hint 1 waits behind "I'd like a hint" (hintWaits).
+      fresh: { upWithoutHelp: 1, backOnHint: true, backFlaggedChecks: 3, backOnLeave: true, pictures: false, cards: false, hintWaits: true },
+      // after afterMovesBack moves back at one level, one quick check (explore.prereq items) about that level's
+      // trouble; checks: which explore.prereq family each level asks about
+      prereq: { afterMovesBack: 2, checks: { 'like-x': 'signs', 'like-x2': 'kinds', 'minus-group': 'signs', 'poly-sub': 'kinds' } }
+    },
+
+    // V4 "did it click" record (src/clicked.js; English rows in the teacher view, in this page's memory only, never
+    // stored or sent). It clicked this visit when all three parts hold: need different problems finished without
+    // help, of at least varied.distinctShapes kinds (and every kind in mustInclude); the why question right on the
+    // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which is always "not
+    // yet": it needs the app to remember students between visits, a privacy decision the owner hasn't made.
+    clicked: {
+      // which problems count: Simplify with one letter, whole numbers and powers up to maxPower
+      scope: { maxPower: 2 },
+      need: 3,
+      varied: { distinctShapes: 2, mustInclude: [] },
+      // what counts as help (a problem with any of them is "finished with help"): the hints (built-in or AI), a picture
+      // card and its flip, the explore panel opened, a line the pictures wrote, sample work loaded, a Watch or Finish
+      // problem. 'flagged' (a line the engine flagged that the student fixed alone) is not in the list: allowed.
+      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+      sameProblemAfterHelp: 'not',   // a problem seen worked or done with help this visit doesn't count when done again
+      // the why question after the first finish without help (when the visit has none that counts yet): at most
+      // maxAsks times per visit, with a Skip button, tries tries
+      explanation: { counts: 'right-first-try', ask: true, maxAsks: 2, tries: 2, skip: true },
+      // the kinds of problem (from StepCheck.terms of the problem) and the skill ids a typed problem of each kind is
+      // about (a practice problem uses its own skills)
+      shapeSkills: {
+        flat: ['found-combine-like-terms'],
+        'flat-x2': ['expr-poly-standard-form'],
+        'times-group': ['found-distribute', 'found-combine-like-terms'],
+        'negative-times-group': ['found-distribute-negative', 'found-combine-like-terms'],
+        'minus-group': ['found-distribute-negative', 'found-combine-like-terms']
+      },
+      laterDay: 'not-yet'
     }
   };
 }));
