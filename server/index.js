@@ -25,12 +25,15 @@
  * The math engine still decides right and wrong, and the page still runs every hint through
  * leakCheck() and every example through verifyExample(); this server only carries the words.
  *
- * Usage: ANTHROPIC_API_KEY=... node server/index.js   (see README.md, "AI coach server")
+ * Usage: ANTHROPIC_API_KEY=... node server/index.js   (see README.md, "AI coach server"), or put ANTHROPIC_API_KEY in
+ * a .env file at the repo root (git-ignored). The file is read with dotenv into this process's settings only: it
+ * never changes process.env, and the key is never printed or logged. A variable set in the shell wins over .env.
  */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk');
+const dotenv = require('dotenv');
 const { createClassStore, validateEvent, RETENTION_DAYS } = require('./classes.js');
 
 const PAGE = path.join(__dirname, '..', 'dist', 'standalone.html');
@@ -325,8 +328,13 @@ function createServer(options) {
   return server;
 }
 
+// The repo root's .env as plain values ({} when there is none): parsed, not loaded, so nothing global changes.
+function envFile(file) {
+  try { return dotenv.parse(fs.readFileSync(file)); } catch (e) { return {}; }
+}
+
 if (require.main === module) {
-  const s = settingsFromEnv(process.env);
+  const s = settingsFromEnv(Object.assign({}, envFile(path.join(__dirname, '..', '.env')), process.env));
   if (!fs.existsSync(PAGE)) console.warn('dist/standalone.html is missing. Run npm run build first.');
   if (!s.apiKey) console.warn('ANTHROPIC_API_KEY is not set: the page will work with built-in hints only.');
   const server = createServer(s).listen(s.port, s.host, () => {
@@ -339,4 +347,4 @@ if (require.main === module) {
   process.on('SIGTERM', stop);
 }
 
-module.exports = { createServer, settingsFromEnv, parseJsonReply, validate, TASKS, SYSTEM };
+module.exports = { createServer, settingsFromEnv, envFile, parseJsonReply, validate, TASKS, SYSTEM };

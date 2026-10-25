@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.131.0",
+    "dotenv": "16.4.7",
     "mathjs": "15.2.0"
   },
   "devDependencies": {

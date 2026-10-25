@@ -132,6 +132,10 @@ npm run serve          # http://127.0.0.1:3000
 
 With no API key the page works with built-in hints only, and the AI coach pill says "off".
 
+**The API key in `.env`:** put `ANTHROPIC_API_KEY=...` in a `.env` file at the repo root (it is in `.gitignore`, so it is never committed). `npm run serve` reads it with `dotenv` into the server's own settings, without changing your shell's environment; a key set in the shell wins. The key is never printed or logged.
+
+**Headless Claude Code tasks on your API credits:** `scripts/headless.sh "your prompt" [more claude -p options]` reads `ANTHROPIC_API_KEY` from `.env` and runs `claude -p` with it for that one run only (it is not exported to your shell).
+
 ### Add your own API key later
 
 1. Create an API key in the Anthropic Console (console.anthropic.com → API Keys). Usage is billed to that account.
