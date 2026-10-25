@@ -153,7 +153,7 @@ To check that it really is using your key, ask for a hint and look at the server
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | (none) | Your API key. Without it, the coach is off. |
 | `COACH_MODEL_QUICK` | `claude-haiku-4-5` | Model for hints and explanation feedback. |
-| `COACH_MODEL_DEFAULT` | `claude-opus-5-5` | Model for worked examples and reading photos. Requests to it use Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety check declines is retried on another model instead of failing. |
+| `COACH_MODEL_DEFAULT` | `claude-sonnet-5-5` | Model for worked examples and reading photos (Sonnet 5.5: much cheaper per request than Opus; set `claude-opus-5-5` here for the strongest model). Requests to it use Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety check declines is retried on another model instead of failing. |
 | `COACH_TIMEOUT_MS` | `10000` | Time limit for hints and explanations (10 seconds). |
 | `COACH_SLOW_TIMEOUT_MS` | `30000` | Time limit for worked examples and photos (30 seconds). |
 | `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each address may make 30 coach requests per 5 minutes. |

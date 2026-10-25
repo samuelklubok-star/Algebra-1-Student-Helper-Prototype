@@ -65,7 +65,7 @@ function settingsFromEnv(env) {
     apiKey: env.ANTHROPIC_API_KEY || '',
     port: num(env.PORT, 3000),
     host: env.HOST || '127.0.0.1',
-    models: { quick: env.COACH_MODEL_QUICK || 'claude-haiku-4-5', default: env.COACH_MODEL_DEFAULT || 'claude-opus-5-5' },
+    models: { quick: env.COACH_MODEL_QUICK || 'claude-haiku-4-5', default: env.COACH_MODEL_DEFAULT || 'claude-sonnet-5-5' },
     timeouts: { quick: num(env.COACH_TIMEOUT_MS, 10000), slow: num(env.COACH_SLOW_TIMEOUT_MS, 30000) },
     rateLimit: { max: num(env.COACH_RATE_LIMIT, 30), windowMs: num(env.COACH_RATE_WINDOW_MS, 5 * 60 * 1000) },
     trustProxy: env.COACH_TRUST_PROXY === '1',
