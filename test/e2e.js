@@ -2528,6 +2528,8 @@ let browser;
     const { page, ctx, errors } = await newPage(browser, look);
     await page.click('#tab-path');
     for (let n = 0; n < 3; n++) if (await page.$('#path-next-step')) await page.click('#path-next-step');
+    const tabsFit = await page.evaluate(() => Array.from(document.querySelectorAll('#topic-tabs .tab')).map((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; }));
+    ok('path, ' + look.name + ': the topic tabs wrap, so every tab (the last, "Like terms practice", too) is on screen', tabsFit.length >= 8 && tabsFit.every(Boolean), JSON.stringify(tabsFit));
     const fit = await page.evaluate(() => ({ page: document.documentElement.scrollWidth <= window.innerWidth + 1, pic: Array.from(document.querySelectorAll('.path-pic svg')).every((s) => s.getBoundingClientRect().right <= document.querySelector('.path-pic__box').getBoundingClientRect().right + 1) }));
     ok('path, ' + look.name + ': nothing wider than the screen, the picture fits its box', fit.page && fit.pic, JSON.stringify(fit));
     await page.screenshot({ path: path.join(SHOTS, 'path-' + look.name + '.png'), fullPage: true });

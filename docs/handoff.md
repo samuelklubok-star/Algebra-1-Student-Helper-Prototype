@@ -48,6 +48,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | V2 | "Explore with pictures" for combining like terms (engine 0.10.0; the first picture step students can see) | #19 |
 | V3 | A picture for each type of like-terms mistake, ahead of the text hint (engine 0.11.0) | #20 |
 | V4 | "Like terms practice": the help fades (Watch, Finish, On your own), the "did it click" record, "Open the frame" (engine unchanged, 0.11.0) | #21 |
+| V5 | Like-terms pilot: 10 problems with likely mistakes mapped to pictures, "Subtract A from B" (engine 0.12.0) | #22 |
 
 **Step 8 in detail:**
 - **Skill map** (`data/skills.json`): 141 skills (21 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 53 partial, 55 not-yet). V2 added `found-term-meaning` ("3x means 3 copies of x"), the skill of the picture helper's 3x quick check.
@@ -127,7 +128,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
-- **Live app:** republished with step 9b (engine 0.8.0) on October 22, 2026 (version 5; anyone with the link can open it). It's shared with one teacher, a friend, for informal feedback on made-up work only. V1 added nothing students can see. V2 (merged October 23, 2026) does, and so do V3 and V4 (merged October 24, 2026): the live app can be republished from `dist/algebra-step-checker.html` (engine 0.11.0) whenever the owner chooses, and students opening it would then see "Explore with pictures" on like-terms problems, a picture card in the coach box when a like-terms slip is flagged, and the "Like terms practice" tab.
+- **Live app:** republished with step 9b (engine 0.8.0) on October 22, 2026 (version 5; anyone with the link can open it). It's shared with one teacher, a friend, for informal feedback on made-up work only. V1 added nothing students can see. V2 (merged October 23, 2026) does, and so do V3, V4 and V5 (merged October 24, 2026): the live app can be republished from `dist/algebra-step-checker.html` (engine 0.12.0) whenever the owner chooses, and students opening it would then see "Explore with pictures" on like-terms problems, a picture card in the coach box when a like-terms slip is flagged, the "Like terms practice" tab and the 10 pilot problems.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
@@ -198,9 +199,16 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
   - **Size:** the student page grew from 699 KB to about 790 KB, still one file plus math.js.
   - **Tests now:** 479 step cases (unchanged); explore and the picture cards 134,861 checks (114,873 before); new `test/fading.js` 97,723 checks (1,200 generated problems, 4,800 worked lines) and `test/clicked.js` 1,219 checks; 429 browser checks (371 before); 622 Spanish strings (573 before).
   - **To check by hand:** the whole path with a screen reader; whether the levels and moves feel right with real students; the Spanish wording ("Hecha para ti", "Me toca", "Abrir el marco").
-- **V5: Practice content** (planning, branch `step-v5-pilot`), a pilot of about 10 like-terms problems for the owner's review.
+- **V5: Practice content** (merged as PR #22 on October 24, 2026; engine 0.12.0).
+  - **What it does, in plain words:** 10 original like-terms problems under "Simplify & factor" (expr-16 to expr-25): simple combining, negatives, x², a minus before parentheses, −2(x − 4), polynomial subtraction and "Subtract (x² − 3x + 4) from (5x² + x − 2)". Each has sample work with a planted mistake, a solution, skill ids and 2 or 3 likely mistakes, each mapped to the V3 picture card it gets (28 in all, 26 with a picture; `test/pilot.js` proves every one). They are the first problems of each level of "Like terms practice" (except −2(x − 4) + 3x, which the path can't open yet).
+  - **The engine** reads "Subtract A from B" (Spanish "Resta A de B") as B − (A) and names A − B as a new mistake type, "Wrote a subtraction in reverse order" (`setup-reversed-order`), with its own hint and no picture. `check()` gives the same results as 0.11.0 on every old case and practice problem.
+  - **The owner's review sheet:** `docs/like-terms-pilot.md` (written by `node scripts/pilot-review.js`), one section per problem with an "OK / change" line. **Not reviewed yet.**
+  - **Approved choices:** the reversed-subtraction hint with no picture; −2(x − 4) in the pilot with picture cards but no explore panel or practice-tab support; the problems under "Simplify & factor" and as the practice tab's first problems.
+  - **New sentences:** "Subtract" / "Resta", "from" / "de", the mistake's name and its two hints (listed in PR #22).
+  - **Tests now:** 489 step cases (479 before), 181 mistake-type checks, 64 practice problems (54 before), `test/pilot.js` 314 checks, 439 browser checks (429 before), 627 Spanish strings.
+- **The visual-models track (V1–V5) is complete.** Open items from it: the owner's review of the pilot sheet; explore and practice-tab support for a number times parentheses (−2(x − 4)); "the difference of A and B" wording; the later-day check (needs the privacy decision on remembering students).
 - **Reference:** the owner's prototype `docs/prototypes/like-terms-lab.html` is still not in the repo, so V2 was built from the approved plan alone. If it is added, the differences can be listed then.
-- Steps 10–13 below are paused behind this track.
+- Steps 10–13 below were paused behind this track and can resume.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
@@ -220,4 +228,4 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: V1 to V4 are merged, and V5 (a pilot of about 10 like-terms practice problems) is on branch `step-v5-pilot`. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next V step: what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: The visual-models track (V1-V5) is merged and complete. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next step (the owner's review of `docs/like-terms-pilot.md`, republishing the live app, or steps 10-13): what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
