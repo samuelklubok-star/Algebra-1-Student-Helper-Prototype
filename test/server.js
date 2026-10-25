@@ -102,7 +102,7 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       const r = await post(base, { task: 'example', prompt: PROMPT });
       const c = m.calls[0];
       ok('example: 200, text read past the thinking block', r.status === 200 && r.body.result.example_steps.length === 2, r);
-      ok('example: Opus 5.5 with fallbacks "default", its beta header and an effort', c.kind === 'beta' && c.params.model === 'claude-opus-5-5' && c.params.fallbacks === 'default' &&
+      ok('example: Sonnet 5.5 with fallbacks "default", its beta header and an effort', c.kind === 'beta' && c.params.model === 'claude-sonnet-5-5' && c.params.fallbacks === 'default' &&
         c.params.betas.includes('server-side-fallback-2026-07-01') && c.params.output_config.effort === 'medium', c.params);
       ok('example: 30-second timeout', c.opts.timeout === 30000);
     });
@@ -314,7 +314,7 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
 
   // ---------------------------------------------------------------- settings
   const s = settingsFromEnv({ ANTHROPIC_API_KEY: 'k', COACH_MODEL_QUICK: 'claude-opus-5-5', COACH_TIMEOUT_MS: '5000', COACH_RATE_LIMIT: '10' });
-  ok('settings: models, timeouts and limits come from the environment', s.apiKey === 'k' && s.models.quick === 'claude-opus-5-5' && s.models.default === 'claude-opus-5-5' &&
+  ok('settings: models, timeouts and limits come from the environment', s.apiKey === 'k' && s.models.quick === 'claude-opus-5-5' && s.models.default === 'claude-sonnet-5-5' &&
     s.timeouts.quick === 5000 && s.timeouts.slow === 30000 && s.rateLimit.max === 10, s);
   const cs = settingsFromEnv({ CLASS_DATA_FILE: '/srv/classes.json', CLASS_MAX: '7', CLASS_CREATE_LIMIT: '2', CLASS_EVENT_LIMIT: '50' });
   ok('settings: class totals file, cap and limits come from the environment', cs.classes.file === '/srv/classes.json' && cs.classes.max === 7 &&
@@ -324,7 +324,7 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
   ok('settings: class defaults are 500 classes, 5 new codes per hour and 300 messages per 5 minutes per address, in server/.data/', d.classes.max === 500 &&
     d.classes.createLimit.max === 5 && d.classes.createLimit.windowMs === 3600000 && d.classes.eventLimit.max === 300 && d.classes.eventLimit.windowMs === 300000 &&
     d.classes.file.endsWith(path.join('server', '.data', 'classes.json')), d.classes);
-  ok('settings: defaults are Haiku 4.5 / Opus 5.5, 10 s / 30 s, 30 requests per 5 minutes, localhost only', d.models.quick === 'claude-haiku-4-5' && d.models.default === 'claude-opus-5-5' &&
+  ok('settings: defaults are Haiku 4.5 / Sonnet 5.5, 10 s / 30 s, 30 requests per 5 minutes, localhost only', d.models.quick === 'claude-haiku-4-5' && d.models.default === 'claude-sonnet-5-5' &&
     d.timeouts.quick === 10000 && d.timeouts.slow === 30000 && d.rateLimit.max === 30 && d.rateLimit.windowMs === 300000 && d.host === '127.0.0.1' && d.apiKey === '', d);
 
   tempDirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true }));

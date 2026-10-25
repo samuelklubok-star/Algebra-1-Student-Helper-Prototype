@@ -132,6 +132,10 @@ npm run serve          # http://127.0.0.1:3000
 
 With no API key the page works with built-in hints only, and the AI coach pill says "off".
 
+**The API key in `.env`:** put `ANTHROPIC_API_KEY=...` in a `.env` file at the repo root (it is in `.gitignore`, so it is never committed). `npm run serve` reads it with `dotenv` into the server's own settings, without changing your shell's environment; a key set in the shell wins. The key is never printed or logged.
+
+**Headless Claude Code tasks on your API credits:** `scripts/headless.sh "your prompt" [more claude -p options]` reads `ANTHROPIC_API_KEY` from `.env` and runs `claude -p` with it for that one run only (it is not exported to your shell).
+
 ### Add your own API key later
 
 1. Create an API key in the Anthropic Console (console.anthropic.com → API Keys). Usage is billed to that account.
@@ -149,7 +153,7 @@ To check that it really is using your key, ask for a hint and look at the server
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | (none) | Your API key. Without it, the coach is off. |
 | `COACH_MODEL_QUICK` | `claude-haiku-4-5` | Model for hints and explanation feedback. |
-| `COACH_MODEL_DEFAULT` | `claude-opus-5-5` | Model for worked examples and reading photos. Requests to it use Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety check declines is retried on another model instead of failing. |
+| `COACH_MODEL_DEFAULT` | `claude-sonnet-5-5` | Model for worked examples and reading photos (Sonnet 5.5: much cheaper per request than Opus; set `claude-opus-5-5` here for the strongest model). Requests to it use Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety check declines is retried on another model instead of failing. |
 | `COACH_TIMEOUT_MS` | `10000` | Time limit for hints and explanations (10 seconds). |
 | `COACH_SLOW_TIMEOUT_MS` | `30000` | Time limit for worked examples and photos (30 seconds). |
 | `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each address may make 30 coach requests per 5 minutes. |
