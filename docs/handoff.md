@@ -49,6 +49,8 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | V3 | A picture for each type of like-terms mistake, ahead of the text hint (engine 0.11.0) | #20 |
 | V4 | "Like terms practice": the help fades (Watch, Finish, On your own), the "did it click" record, "Open the frame" (engine unchanged, 0.11.0) | #21 |
 | V5 | Like-terms pilot: 10 problems with likely mistakes mapped to pictures, "Subtract A from B" (engine 0.12.0) | #22 |
+| Tabs | The topic tabs wrap onto more lines, so every tab ("Like terms practice" too) shows on a narrow screen | #23 |
+| Setup | The coach server reads the Anthropic API key from a `.env` file (never printed or set globally); `scripts/headless.sh`; worked examples and photo reading default to Claude Sonnet 5.5, which costs less (`COACH_MODEL_DEFAULT` still overrides) | #24 |
 
 **Step 8 in detail:**
 - **Skill map** (`data/skills.json`): 141 skills (21 grade 6-8 foundations, 118 Algebra I, 2 enrichment), each with NY standards, prerequisites, common mistakes and how well the engine checks it (33 checkable, 53 partial, 55 not-yet). V2 added `found-term-meaning` ("3x means 3 copies of x"), the skill of the picture helper's 3x quick check.
@@ -209,6 +211,11 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
 - **The visual-models track (V1–V5) is complete.** Open items from it: the owner's review of the pilot sheet; explore and practice-tab support for a number times parentheses (−2(x − 4)); "the difference of A and B" wording; the later-day check (needs the privacy decision on remembering students).
 - **Reference:** the owner's prototype `docs/prototypes/like-terms-lab.html` is still not in the repo, so V2 was built from the approved plan alone. If it is added, the differences can be listed then.
 - Steps 10–13 below were paused behind this track and can resume.
+- **Step 10: Skills for typed problems** (PR open on branch `step-10-typed-skills`; engine unchanged, 0.12.0).
+  - **What it does, in plain words:** when a student types their own problem, the teacher view now shows which skills it practices, worked out from the problem's shape ("Skills (from the problem's shape)"). If the shape is one it doesn't know (like x³ = 8), it says "Skills: not sure for this problem". The "did it click" record uses these skills for typed problems too.
+  - **Choices (approved):** a quadratic that factors over the integers lists factoring first, and the quadratic formula second when the x² number isn't 1; one that doesn't factor lists the formula only; "by completing the square" always means completing the square. So quad-12 (tagged as the formula) gets factoring first and the formula second.
+  - **New sentences:** none for students. Two teacher-view labels, English only like the rest of the teacher view.
+  - **Tests now:** new `test/typed-skills.js` 735 checks (all 56 practice problems with text, 62 hand cases, Spanish wording, `check()` unchanged); 444 browser checks (442 before).
 
 ## Planned next work (from `docs/starter-issues.md`)
 
@@ -216,7 +223,7 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
   - Rounded answers are marked wrong. This needs the owner's decision on how close counts as correct (for example, "to the nearest hundredth").
   - Smaller gaps found during 9a and 9b are listed under #11 in `docs/starter-issues.md`.
 - **#8 Mastery estimates by skill, with the AI tutor.** A per-visit, in-page estimate (nothing stored), shown in the teacher view and used to suggest the next problem. The owner deferred the AI tutor to later.
-- **#9 Skills for problems a student types.** Map a typed problem's shape to skill ids.
+- **#9 Skills for problems a student types.** Done in Step 10 (PR open).
 - **#10 Real-work test set by skill.** Agreement numbers broken down per skill.
 - **#12 Spanish skill descriptions** before any page shows skill descriptions to students.
 - **#13 Practice problems for the 52 partial skills.**

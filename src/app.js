@@ -429,6 +429,8 @@
     var p = state.topic === 'custom' || state.topic === 'path' ? null : practice(state.problemId);
     return p && p.story ? p : null;
   }
+  // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
+  function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
   function checkOpts() { return wordProblem() ? { word: true } : undefined; }
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   function problemKey() {
@@ -1279,8 +1281,13 @@
     }
     // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
     var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : practice(state.problemId);
-    if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) {
-      row('Skills', tagged.skills.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '));
+    var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
+    if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
+    // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
+    if (state.topic === 'custom' && problemText() && window.StepCheckSkills) {
+      var typed = typedSkills();
+      if (typed.length) row("Skills (from the problem's shape)", skillNames(typed));
+      else row('Skills', 'not sure for this problem');
     }
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
@@ -2467,10 +2474,10 @@
   function ckSend(ev) { if (ckReady()) state.clicked = CK.step(state.clicked, ev).state; }
   function ckId() { var A = state.attempt; return A && A.key === problemKey() ? A.id : null; }
   function ckStart() {
-    var A = state.attempt, path = state.topic === 'path', tagged = state.topic === 'custom' || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
+    var A = state.attempt, path = state.topic === 'path', custom = state.topic === 'custom', tagged = custom || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
     if (!A || !ckReady() || wordProblem()) return;
     ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' ? 'custom' : state.problemId, text: problemText(),
-      skills: set ? set.skills : tagged ? tagged.skills : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null,
+      skills: set ? set.skills : tagged ? tagged.skills : custom ? typedSkills() : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null,
       prefilled: set ? set.prefill.length > 0 : null });
   }
   function ckHelp(kind) { var id = ckId(); if (id != null) ckSend({ type: 'help', id: id, kind: kind }); }
