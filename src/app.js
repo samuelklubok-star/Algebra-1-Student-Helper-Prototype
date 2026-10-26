@@ -535,6 +535,7 @@
     var P = S.analyzeProblem(text);
     if (!P.ok) { state.customError = engineText(P); renderTopicBody(); return; }
     state.custom = text.trim(); state.customError = ''; state.customLike = null;
+    if (state.boss && S.normalize(state.custom) !== S.normalize(state.boss.problem)) state.boss = null;
     resetWork(['']);
     renderAll();
     focusLine(0);
@@ -765,6 +766,8 @@
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
+        // fixing a flagged line with no help asked earns XP (T5)
+        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) gameXp('fixed');
         pmFixed(r, key);
         state.pending = null;
       }
@@ -2710,23 +2713,28 @@
     var A = state.attempt, skills = attemptSkills();
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
+    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete' || A.progressed) return;
     A.progressed = true;
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
     if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
     var changes = progSend({ type: 'solved', key: progressKey(), skills: skills, help: help });
+    var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
+    var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
-      opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }) };
+      opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
   }
   function progressExplained(text) {
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
     if (!skills.length) return;
     var changes = progSend({ type: 'explained', skills: skills, words: words });
+    var g2 = gameReady() ? gameExplainedDone(changes) : null;
     if (state.treeNote && state.treeNote.key === problemKey()) {
       state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
       changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
+      if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); }
     }
   }
   // Under "You solved it": where the main skill stands on the tree
@@ -2741,6 +2749,15 @@
         (v.clean >= v.need && v.needExplanation && !v.explained ? ' ' + t('tree-fb-explain') : ''));
     }
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
+    var Gn = N.game;
+    if (Gn) {
+      if (Gn.launch) lines.unshift(t('game-launch', { branch: branchName(Gn.launch) }));
+      if (Gn.bossRetry) lines.push(t('game-boss-retry'));
+      Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
+      if (Gn.quest) lines.push(t('game-quest'));
+      if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
+      if (Gn.xp) lines.push(t('game-xp', { n: Gn.xp }));
+    }
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true', text: '▲' }));
     var col = h('div');
@@ -2873,6 +2890,7 @@
     m.freezes = Math.max(m.freezes, sn.freezes);
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
+    if (gameReady()) gameAbilities();
     tree.saveNote = { key: 'save-loaded', n: sn.done.length };
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
@@ -2906,6 +2924,172 @@
       el.appendChild(note);
       if (focusNote && N.key !== 'save-copied') note.focus();
     }
+  }
+
+  // ---- the game layer (T5): StepCheckGame (src/game.js; numbers in the `game` section of src/tree-config.js). XP,
+  // the streak with freeze days and the abilities and launches live in tree.meta, which the save code carries; the
+  // day's quest lives in tree.quest for the visit. Nothing is stored.
+  var GM = window.StepCheckGame;
+  function gameReady() { return !!(progReady() && GM); }
+  function isDoneId(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
+  function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
+  function unitOf(id) { var n = tree.layout ? tree.layout.byId[id] : null; if (n) return n.unit; var s = MAP.filter(function (x) { return x.id === id; })[0]; return s ? s.unit : null; }
+  function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
+  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }); }
+  function leastFresh() {
+    var best = null, bestDay = null;
+    tree.cat.ids.forEach(function (id) {
+      var r = tree.prog.skills[id];
+      if (!r || !r.done || !tree.cat.byId[id].canFinish) return;
+      if (!best || (r.freshOn || '') < bestDay) { best = id; bestDay = r.freshOn || ''; }
+    });
+    return best;
+  }
+  function gameQuest() {
+    if (!tree.quest || tree.quest.day !== today()) tree.quest = GM.quest(today(), gamePath(), leastFresh());
+    return tree.quest;
+  }
+  // after progress changed: new abilities, and what the feedback line should say
+  function gameAbilities() {
+    var have = tree.meta.abilities, fresh = [];
+    GM.abilitiesFor(isDoneId).forEach(function (a) { if (have.indexOf(a) < 0) { have.push(a); fresh.push(a); } });
+    return fresh;
+  }
+  // A problem finished on the Practice tab (called by progressCheck)
+  function gameSolved(skills, clean, changes) {
+    var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null };
+    gameXp('solved');
+    var m = GM.dayDone(tree.meta, today());
+    if (m.streak !== tree.meta.streak || m.streakDay !== tree.meta.streakDay) note.streak = { days: m.streak, used: m.usedFreezes || 0 };
+    delete m.usedFreezes;
+    tree.meta = m;
+    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') gameXp('skillDone'); });
+    note.abilities = gameAbilities();
+    var Q = gameQuest();
+    if (!Q.done && clean) {
+      if (Q.skill && skills.indexOf(Q.skill) >= 0) Q.solved = Math.min(Q.need, Q.solved + 1);
+      if (Q.refresh && skills.indexOf(Q.refresh) >= 0) Q.refreshed = true;
+      if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; gameXp('quest'); }
+    }
+    // a boss problem: solved with no help is a launch
+    if (state.topic === 'custom' && state.boss && S.normalize(problemText()) === S.normalize(state.boss.problem)) {
+      if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
+        tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
+      } else if (!clean) note.bossRetry = state.boss.branch;
+    }
+    note.xp = tree.meta.xp - before;
+    return note;
+  }
+  function gameExplainedDone(changes) {
+    var before = tree.meta.xp;
+    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') gameXp('skillDone'); });
+    return { xp: tree.meta.xp - before, abilities: gameAbilities() };
+  }
+  function practiceBoss(b) {
+    showView('practice');
+    selectTopic('custom');
+    state.custom = b.problem; state.customError = ''; state.customLike = null;
+    state.boss = { branch: b.branch, problem: b.problem };
+    resetWork(['']);
+    renderAll();
+    $('pick-title').scrollIntoView({ block: 'start' });
+    focusLine(0);
+  }
+  // The rocket: 8 parts drawn as plain shapes, more of them as skills get done; a flame after each launch
+  var ROCKET = [
+    ['rect', { x: 18, y: 112, width: 64, height: 6, rx: 3 }],                                     // launch pad
+    ['rect', { x: 38, y: 82, width: 24, height: 28, rx: 3 }],                                     // lower body
+    ['path', { d: 'M38 90 L26 108 L38 106 Z M62 90 L74 108 L62 106 Z' }],                          // fins
+    ['rect', { x: 38, y: 56, width: 24, height: 26, rx: 2 }],                                     // middle body
+    ['circle', { cx: 50, cy: 66, r: 6 }],                                                          // window
+    ['rect', { x: 40, y: 38, width: 20, height: 18, rx: 2 }],                                     // upper body
+    ['path', { d: 'M40 38 Q50 12 60 38 Z' }],                                                      // nose cone
+    ['path', { d: 'M50 12 L50 4 L58 7 L50 10' }]                                                   // flag
+  ];
+  function rocketSvg(parts, launches) {
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 130'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    ROCKET.forEach(function (p, i) {
+      var e = document.createElementNS(NS, p[0]);
+      Object.keys(p[1]).forEach(function (k) { e.setAttribute(k, p[1][k]); });
+      e.setAttribute('class', 'rocket__part' + (i < parts ? ' is-built' : ''));
+      svg.appendChild(e);
+    });
+    if (launches) {
+      var f = document.createElementNS(NS, 'path');
+      f.setAttribute('d', 'M42 110 Q50 128 58 110 Z'); f.setAttribute('class', 'rocket__flame');
+      svg.appendChild(f);
+    }
+    return svg;
+  }
+  var ABILITY_ICON = { 'zero-pairs': '±', balance: '⚖', 'flip-group': '⇅', 'check-number': '✓', 'factor-finder': '×', 'pattern-spotter': '◆', 'graph-glasses': '◎', 'formula-key': '√' };
+  function renderGame() {
+    var hud = clear($('tree-hud')), qel = clear($('tree-quest')), mel = clear($('tree-missions')), tel = clear($('tree-tools'));
+    hud.hidden = qel.hidden = mel.hidden = tel.hidden = !gameReady();
+    if (hud.hidden) return;
+    gameAbilities();   // a skill done by the check-up or a loaded code earns its tool too
+    var w = gameWeights(), ready = GM.regentsReady(w, isDoneId), doneCount = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
+    var parts = GM.rocketParts(doneCount), B = GM.bosses(tree.cat, unitOf, isDoneId, tree.meta), launches = B.filter(function (b) { return b.status === 'launched'; }).length;
+    var streak = GM.streakNow(tree.meta, today()), next = gamePath()[0];
+    // the bar over the tree: XP, the streak, Regents ready, the rocket, next on the path
+    var stats = h('ul', { class: 'hud-stats' },
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp')),
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t('hud-freezes')));
+    var bar = h('div', { class: 'hud-ready' },
+      h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
+      h('div', { class: 'hud-ready__bar', role: 'progressbar', 'aria-valuenow': String(ready), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('hud-ready-aria') },
+        h('span', { style: 'width:' + ready + '%' })),
+      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') }));
+    var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(parts, launches),
+      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: ROCKET.length, launches: launches, missions: B.length }) }));
+    var nextBox = h('div', { class: 'hud-next' });
+    if (next) {
+      nextBox.appendChild(h('p', null, h('strong', { text: t('hud-next') + ' ' }), h('span', Object.assign({ text: skillName(next) }, lang !== 'en' ? { lang: 'en' } : {}))));
+      if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') {
+        nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
+      } else nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
+    }
+    hud.appendChild(h('div', { class: 'hud-main' }, rocket, h('div', { class: 'hud-side' }, stats, bar, nextBox)));
+    tree.justLaunched = false;
+    // the day's quest
+    var Q = gameQuest();
+    qel.appendChild(h('h3', null, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('quest-title')));
+    var ql = h('ul', { class: 'quest-list' });
+    if (Q.skill) ql.appendChild(h('li', { class: Q.solved >= Q.need || Q.done ? 'is-done' : '' }, h('span', { class: 'quest-mark', 'aria-hidden': 'true', text: Q.solved >= Q.need || Q.done ? '✓' : '○' }),
+      t('quest-skill', { n: Q.need, skill: skillName(Q.skill) }) + ' ' + t('quest-count', { n: Q.solved, need: Q.need })));
+    if (Q.refresh) ql.appendChild(h('li', { class: Q.refreshed || Q.done ? 'is-done' : '' }, h('span', { class: 'quest-mark', 'aria-hidden': 'true', text: Q.refreshed || Q.done ? '✓' : '○' }),
+      t('quest-refresh', { skill: skillName(Q.refresh) })));
+    if (!Q.skill && !Q.refresh) ql.appendChild(h('li', { text: t('quest-none') }));
+    qel.appendChild(ql);
+    qel.appendChild(h('p', { class: 'field-note', text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
+    if (!Q.done && (Q.skill || Q.refresh)) {
+      var target = Q.skill && Q.solved < Q.need ? Q.skill : Q.refresh;
+      if (target && PG.status(tree.cat, tree.prog, target, today()) !== 'locked') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'quest-go', onclick: function () { practiceSkill(target); } }, t('quest-go')));
+    }
+    // the missions: one boss problem per branch
+    mel.appendChild(h('h3', { text: t('missions-title') }));
+    var ml = h('ul', { class: 'missions' });
+    B.forEach(function (b) {
+      var li = h('li', { class: 'mission mission--' + b.status, 'data-branch': b.branch },
+        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '▲' : '○' }),
+        h('span', { class: 'mission__name', text: branchName(b.branch) }),
+        h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }) }));
+      if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: 'btn btn--primary mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
+      ml.appendChild(li);
+    });
+    mel.appendChild(ml);
+    // the toolbox: abilities kept once their skill is done
+    tel.appendChild(h('h3', { text: t('tools-title') }));
+    var tl = h('ul', { class: 'tools' });
+    GM.config.abilities.forEach(function (a) {
+      var has = tree.meta.abilities.indexOf(a.id) >= 0;
+      tl.appendChild(h('li', { class: 'tool' + (has ? ' is-earned' : ''), 'data-ability': a.id },
+        h('span', { class: 'tool__icon', 'aria-hidden': 'true', text: ABILITY_ICON[a.id] || '•' }),
+        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ', has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }))));
+    });
+    tel.appendChild(tl);
   }
 
   // ---- the tabs
@@ -2978,6 +3162,15 @@
     });
     canvas.classList.toggle('is-review', tree.review || tree.tutor);
     box.appendChild(canvas);
+    // a skill that opened since the tree was last drawn: a short animation, no sound (none with reduced motion)
+    if (progReady()) {
+      var prev = tree.prevStatus || null, nowSt = {};
+      tree.cat.ids.forEach(function (id) { nowSt[id] = nodeStatus(id); });
+      if (prev) tree.cat.ids.forEach(function (id) {
+        if (prev[id] === 'locked' && (nowSt[id] === 'open' || nowSt[id] === 'working')) { var nb = canvas.querySelector('.tree-node[data-id="' + id + '"]'); if (nb) nb.classList.add('just-opened'); }
+      });
+      tree.prevStatus = nowSt;
+    }
     var group = canvas.querySelector('.tree-nodes');
     group.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.tree-node');
@@ -3004,6 +3197,7 @@
     renderTreeDetails();
     renderTreeTutor();
     renderTreeLegend();
+    renderGame();
     if (!tree.diag || tree.diag.finished) renderDiag();   // a question in progress keeps its input as it is
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
   }
@@ -3068,6 +3262,8 @@
     var sk = MAP.filter(function (x) { return x.id === n.id; })[0], en = lang !== 'en' ? { lang: 'en' } : {};
     var v = progReady() ? PG.view(tree.cat, tree.prog, n.id, today()) : null;
     el.appendChild(h('h3', Object.assign({ text: n.name }, en)));
+    var nick = t('nick-' + n.id);
+    if (nick !== 'nick-' + n.id) el.appendChild(h('p', { class: 'tree-details__nick' }, h('span', { text: t('tree-nickname') + ' ' }), h('strong', { text: nick })));
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
     if (v) {
       // where the skill stands, in words as well as the box's look

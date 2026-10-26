@@ -142,6 +142,12 @@ the student fixes it themselves. See `README.md` for the full picture and
   frozen: a new skill map adds version 2. Nothing is stored: the code is shown, copied on request and typed back in
   (`docs/privacy/privacy-review.md` lists exactly what it holds). `src/progress.js` gives `snapshot()` and takes
   `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`.
+- `src/game.js` – the game layer (T5): Regents weights (`weights()`, `regentsReady()`: each category's share is the middle
+  of the NYSED range in the `game.regents` section of `src/tree-config.js`, split over its Algebra I skills), `path()`
+  (next on the path), `xp()`, `dayDone()` / `streakNow()` (streaks with freeze days), `abilitiesFor()`, `rocketParts()`,
+  `bosses()` (one original boss problem per branch; solved with no help = a launch) and `quest()`. The page keeps
+  `tree.meta` (XP, streak, freeze days, abilities and launches), which the save code carries. Every number is in the
+  `game` section of `src/tree-config.js`. UMD (`window.StepCheckGame`), plain ES5. Tested by `test/game.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -185,6 +191,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   engine, 600 simulated students (no false credit; all decided in at most 20 questions; 93% right with the cap of 15).
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
+- `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
+  and freeze days, abilities, the rocket, bosses (original, finished by the engine), the quest, ES5.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -224,7 +232,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js` and `src/savecode.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js` and `src/game.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

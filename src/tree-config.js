@@ -1,8 +1,8 @@
 /*
  * Algebra Step Checker: the one config file for the skill tree (src/tree.js, the "Skill tree" tab).
  * T1: the layout (sizes in px, the order of the branches). T2: the progress rules (the done rule, what counts as help,
- * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. Later steps add
- * theirs here too, not in the code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
+ * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. T5: the game layer
+ * (XP, streaks, the quest, Regents weights, abilities, the rocket, bosses). Change them here, not in the code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
  * UMD like src/engine.js: Node require / window.StepCheckTreeConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -59,6 +59,49 @@
     // The check-up (T3, src/diagnostic.js): at most maxQuestions questions, about secondsEach seconds each
     // (15 × 40 s is 10 minutes). Deciding all 37 skills it can ask about takes 18 to 20; with 15, simulated students
     // get 93% of them decided right, and a skill it doesn't reach just isn't marked done.
-    diagnostic: { maxQuestions: 15, secondsEach: 40 }
+    diagnostic: { maxQuestions: 15, secondsEach: 40 },
+
+    // The game layer (T5, src/game.js). Every number here can change after testing.
+    game: {
+      // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
+      // a problem solved, a skill done, the daily quest, a launch (a branch's boss problem solved with no help)
+      xp: { attempt: 2, fixed: 10, solved: 10, skillDone: 100, quest: 50, launch: 200 },
+      // A streak counts days with at least one problem solved. A freeze day covers one missed day; one is earned at
+      // every `freezeEvery` days of streak, `maxFreezes` at most.
+      streak: { freezeEvery: 7, maxFreezes: 3 },
+      // The daily quest, about 10 minutes: `problems` problems of the next skill on the path with no hints, plus one
+      // problem of the done skill that's least fresh (when there is a done skill)
+      quest: { problems: 2 },
+      // "Regents ready": each conceptual category's share of the Regents Examination in Algebra I credits, from NYSED's
+      // Educator Guide to the Regents Examination in Algebra I (Next Generation), updated October 2023: the middle of
+      // each range. A skill's category is its first Algebra I standard (AI-N, AI-A, AI-F, AI-S); a category's share is
+      // split evenly over its Algebra I skills. Foundations and bonus skills don't count.
+      regents: {
+        source: 'NYSED, Educator Guide to the Regents Examination in Algebra I (Next Generation), October 2023: percent of test credits',
+        categories: { N: [4, 10], A: [48, 61], F: [24, 32], S: [7, 15] }
+      },
+      // Abilities: a tool the student keeps once its skill is done (ids match src/savecode.js)
+      abilities: [
+        { id: 'zero-pairs', skill: 'found-combine-like-terms' },
+        { id: 'balance', skill: 'found-one-step-equation' },
+        { id: 'flip-group', skill: 'found-distribute-negative' },
+        { id: 'check-number', skill: 'lin-two-step' },
+        { id: 'factor-finder', skill: 'expr-factor-trinomial' },
+        { id: 'pattern-spotter', skill: 'expr-factor-dos' },
+        { id: 'graph-glasses', skill: 'sys-number-of-solutions' },
+        { id: 'formula-key', skill: 'quad-formula-rational' }
+      ],
+      // The rocket: a part is added at each of these counts of done skills (8 parts)
+      rocket: { parts: [1, 3, 6, 10, 15, 20, 28, 39] },
+      // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
+      // can be finished now is done; solving it with no help is a launch. Branches with no skill to finish yet have none.
+      bosses: [
+        { branch: 'expressions', problem: 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)' },
+        { branch: 'linear-equations', problem: 'Solve 2(3x − 4) − 5 = 4(x + 2) + 1' },
+        { branch: 'systems', problem: 'Solve the system: 3x + 4y = 10 and 5x − 2y = 34' },
+        { branch: 'exponential', problem: 'Solve 3 · 2^x = 96' },
+        { branch: 'quadratics', problem: 'Solve 2x² + 3x − 20 = 0' }
+      ]
+    }
   };
 }));

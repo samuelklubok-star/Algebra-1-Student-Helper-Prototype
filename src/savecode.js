@@ -8,7 +8,7 @@
  * I and L as 1; dashes and spaces are skipped) in groups of 4, with 2 check characters at the end:
  *    6  format version (1)                      12  the day it was made (days since 2026-01-01)
  *   20  XP                                       10  streak days            3  freeze days left
- *   16  abilities (one bit each, in ABILITIES order)
+ *   16  abilities and launches (one bit each, in ABILITIES order)
  *    then which skills are done, in V1 order: a flag, then either one bit per skill or, when shorter, runs (the
  *    first bit, then each run's length in Elias gamma)
  *    then, for the done skills in the same order, how fresh each one is: 0 = this week, 1 = last week, 2 = two weeks
@@ -62,8 +62,9 @@
     'stat-interpret-slope-intercept', 'stat-correlation-r', 'stat-correlation-causation'
   ];
   var LISTS = { 1: V1 };
-  // The abilities (T5) in bit order: add new ones at the end only.
-  var ABILITIES = ['zero-pairs', 'check-number', 'flip-group', 'balance', 'factor-finder', 'graph-glasses', 'pattern-spotter', 'data-lens'];
+  // The abilities and launches (T5) in bit order, 16 at most: add new ones at the end only.
+  var ABILITIES = ['zero-pairs', 'check-number', 'flip-group', 'balance', 'factor-finder', 'graph-glasses', 'pattern-spotter', 'formula-key',
+    'launch-expressions', 'launch-linear-equations', 'launch-systems', 'launch-exponential', 'launch-quadratics'];
   var VERSION = 1;
 
   function dayNum(s) {

@@ -3084,6 +3084,89 @@ let browser;
     }
   }
 
+  // ------------------------------------------------ 4j. The game layer (T5): XP, streak, quest, Regents ready, rocket, missions, toolbox
+  {
+    const SCODE = require('../src/savecode.js');
+    const PRG = require('../src/progress.js');
+    const PDATA = require('../src/problems.js');
+    const MAPJ = require('../data/skills.json');
+    const catJ = PRG.catalog(MAPJ, PDATA.problems, PDATA.typedSkillIds);
+    // a save code with every skill of the expressions branch done (and what's under them), made today
+    const dayStr = await (async () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+    const under = new Set();
+    const down = (id) => (catJ.byId[id].prerequisites || []).forEach((p) => { if (!under.has(p)) { under.add(p); down(p); } });
+    const exprIds = MAPJ.filter((s) => s.unit === 'expressions' && catJ.byId[s.id].canFinish).map((s) => s.id);
+    exprIds.forEach((id) => { under.add(id); down(id); });
+    const exprCode = SCODE.encode({ day: dayStr, done: [...under], fresh: {}, xp: 400, streak: 0, freezes: 0, abilities: [] });
+    let afterLaunch = '';
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      const hud = await text(page, '#tree-hud');
+      ok('game: the bar over the tree: XP, streak, freeze days, Regents ready 0%, the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
+        hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 8 parts built. Launches: 0 of 5.') && hud.includes('Next on your path:'), hud);
+      ok('game: the progress bar is labelled with its value', await page.$eval('#tree-hud [role="progressbar"]', (b) => b.getAttribute('aria-valuenow') === '0' && b.getAttribute('aria-label') === 'Regents ready'));
+      ok('game: the quest, 5 missions locked, 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest (about 10 minutes)') &&
+        await page.$$eval('.mission--locked', (x) => x.length) === 5 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
+      // next on the path: practice, solve it with no hints
+      await page.click('#hud-practice');
+      const pid = await page.evaluate(() => document.getElementById('problem-line').textContent);
+      const prob = PDATA.problems.find((p) => p.text && pid.replace(/\s+/g, ' ').includes(p.text.replace(/^(Solve|Simplify|Factor)\s+/, '').trim()));
+      if (prob) {
+        for (let i = 0; i < prob.solution.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
+        await page.click('#btn-check');
+      }
+      const fb = await text(page, '#feedback-body');
+      ok('game: a problem solved with no hints: XP and a new streak, said under "You solved it"', !!prob && fb.includes('+10 XP') && fb.includes('Streak started: 1 day.'), (prob ? prob.id : 'no problem') + ' ' + fb.slice(0, 400));
+      await page.click('#view-tab-tree');
+      ok('game: the bar shows the new XP, the streak and the quest count', (await text(page, '#hud-xp')) === '12' && (await text(page, '#hud-streak')) === '1' && (await text(page, '#tree-quest')).includes('(1 of 2)'),
+        [await text(page, '#hud-xp'), await text(page, '#hud-streak'), await text(page, '#tree-quest')].join(' | '));
+      // a save code with the starting skills done: the skills over them open, with a short animation
+      await page.fill('#save-input', SCODE.encode({ day: dayStr, done: ['found-one-step-equation', 'found-combine-like-terms', 'found-distribute', 'found-distribute-negative', 'expr-mult-monomials'] }));
+      await page.click('#save-load');
+      ok('game: a skill that just opened gets a short animation', await page.$$eval('.tree-node.just-opened', (x) => x.length) > 0);
+      // a save code with the expressions branch done: the mission opens, its tools are earned
+      await page.fill('#save-input', exprCode);
+      await page.click('#save-load');
+      ok('game: loading a tree opens the branch\'s mission, earns its tools, raises Regents ready, builds rocket parts', await page.$('.mission--ready[data-branch="expressions"] .mission__go') !== null &&
+        await page.$$eval('.tool.is-earned', (x) => x.map((e) => e.dataset.ability).join()) !== '' && (await page.$eval('.tool[data-ability="factor-finder"]', (e) => e.classList.contains('is-earned'))) &&
+        !/Regents ready: 0%/.test(await text(page, '#tree-hud')) && !/Rocket: 0 of 8/.test(await text(page, '#tree-hud')), await text(page, '#tree-hud'));
+      await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+      ok('game: "Try the launch" opens the boss problem on Practice', (await page.$eval('#custom-problem', (e) => e.value)) === 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)');
+      await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² + 5x − 2');
+      await page.click('#btn-add');
+      await page.fill('#line-1', 'x² − 14');
+      await page.click('#btn-check');
+      const launch = await text(page, '#feedback-body');
+      ok('game: the boss solved with no hints is a launch, with its XP', launch.includes('Launch! You finished the Expressions and polynomials mission.') && launch.includes('XP'), launch.slice(0, 400));
+      await page.click('#view-tab-tree');
+      ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 5') && await page.$('.rocket__flame') !== null);
+      afterLaunch = await page.$eval('#save-code', (e) => e.textContent);
+      ok('game: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
+      ok('game: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, { reduced: true });
+      await page.click('#view-tab-tree');
+      await page.fill('#save-input', afterLaunch);
+      await page.click('#save-load');
+      ok('game: the save code carries XP, the streak and the launch', Number(await text(page, '#hud-xp')) > 400 && (await text(page, '#hud-streak')) === '1' && await page.$('.mission--launched[data-branch="expressions"]') !== null);
+      ok('game, reduced motion: no animation on opened skills or the rocket', await page.evaluate(() =>
+        Array.from(document.querySelectorAll('.tree-node.just-opened, .rocket')).every((e) => getComputedStyle(e).animationName === 'none')));
+      ok('game (load, reduced motion): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      const es = await page.evaluate(() => ({ hud: document.getElementById('tree-hud').textContent, q: document.getElementById('tree-quest').textContent, tools: document.getElementById('tree-tools').textContent, w: document.documentElement.scrollWidth }));
+      ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Listo para el Regents: 0%') && es.q.includes('Misión de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
+      ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   // ------------------------------------------------ 5. The hidden dev page for the pictures (dist/pictures-dev.html)
   // Each named test expression is typed into the page's labelled box; what the page draws must match the scenes
   // src/pictures.js gives in Node for the same structure, width and state.

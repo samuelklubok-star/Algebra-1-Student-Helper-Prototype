@@ -1,0 +1,120 @@
+/*
+ * Checks the game layer (src/game.js, T5) in Node.
+ * Usage: node test/game.js
+ *
+ *  - Regents weights: only Algebra I skills, by their first AI- standard, adding up to 100, each category's share the
+ *    middle of the NYSED range in src/tree-config.js; "Regents ready" from done skills;
+ *  - the path: open skills first, bigger Regents share first, never a done or coming-soon skill;
+ *  - XP for each kind; the streak day by day, freeze days used and earned, a lapsed streak; nothing given is changed;
+ *  - abilities by skill, the rocket's parts, the bosses (locked, ready, launched), the quest;
+ *  - every boss problem is original (not a practice problem), and the engine finishes it with a worked answer;
+ *  - every ability and launch has a bit in the save code;
+ *  - ES5, no DOM, storage, network or clock.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const GM = require('../src/game.js');
+const P = require('../src/progress.js');
+const S = require('../src/engine.js');
+const D = require('../src/problems.js');
+const C = require('../src/savecode.js');
+const CFG = require('../src/tree-config.js');
+const skills = require('../data/skills.json');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
+const cat = P.catalog(skills, D.problems, D.typedSkillIds);
+const byId = Object.fromEntries(skills.map((s) => [s.id, s]));
+const DAY = '2026-10-26';
+const plus = (n) => C.dayStr(C.dayNum(DAY) + n);
+
+// ------------------------------------------------------------------ 1. Regents weights
+const w = GM.weights(skills);
+const total = Object.values(w).reduce((a, b) => a + b, 0);
+ok(Math.abs(total - 100) < 1e-9, `weights add up to 100 (${total})`);
+Object.keys(w).forEach((id) => ok(byId[id].unit !== 'foundations' && !/\[enrichment\]/.test(byId[id].name), `${id}: an Algebra I skill`));
+ok(skills.filter((s) => s.unit !== 'foundations' && !/\[enrichment\]/.test(s.name)).every((s) => w[s.id] > 0), 'every Algebra I skill has a share');
+const cats = CFG.game.regents.categories, mids = Object.fromEntries(Object.entries(cats).map(([k, r]) => [k, (r[0] + r[1]) / 2]));
+const midTotal = Object.values(mids).reduce((a, b) => a + b, 0);
+Object.keys(cats).forEach((k) => {
+  const share = Object.keys(w).filter((id) => GM.category(byId[id]) === k).reduce((a, id) => a + w[id], 0);
+  ok(Math.abs(share - mids[k] / midTotal * 100) < 1e-9, `category ${k}: ${share.toFixed(1)}% (the middle of ${cats[k].join('–')}%)`);
+});
+ok(/NYSED/.test(CFG.game.regents.source), 'the weights name their source');
+ok(GM.regentsReady(w, () => false) === 0 && GM.regentsReady(w, () => true) === 100, 'Regents ready: 0% with nothing done, 100% with everything');
+ok(GM.regentsReady(w, (id) => GM.category(byId[id]) === 'A') === Math.round(mids.A / midTotal * 100), 'Regents ready: all of Algebra is its share');
+
+// ------------------------------------------------------------------ 2. the path
+const st0 = P.init(), statusOf = (prog) => (id) => P.status(cat, prog, id, DAY);
+const p0 = GM.path(cat.ids, w, statusOf(st0));
+ok(p0.length > 0 && p0.every((id) => ['open', 'working', 'locked'].includes(statusOf(st0)(id))), 'the path holds only skills to work on');
+const firstLocked = p0.findIndex((id) => statusOf(st0)(id) === 'locked');
+ok(firstLocked > 0 && p0.slice(0, firstLocked).every((id) => statusOf(st0)(id) !== 'locked') && p0.slice(firstLocked).every((id) => statusOf(st0)(id) === 'locked'), 'open skills before locked ones');
+for (let i = 1; i < firstLocked; i++) ok(w[p0[i - 1]] >= w[p0[i]], `bigger Regents share first (${p0[i - 1]}, ${p0[i]})`);
+ok(!p0.some((id) => !cat.byId[id].canFinish), 'no coming-soon skill on the path');
+
+// ------------------------------------------------------------------ 3. XP and the streak
+const m0 = { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [] };
+const frozen = JSON.stringify(m0);
+Object.keys(CFG.game.xp).forEach((k) => ok(GM.xp(m0, k).xp === CFG.game.xp[k], `XP for ${k}: ${CFG.game.xp[k]}`));
+ok(JSON.stringify(m0) === frozen, 'xp() changes nothing it is given');
+let m = GM.dayDone(m0, DAY);
+ok(m.streak === 1 && m.streakDay === DAY && JSON.stringify(m0) === frozen, 'the first day: a streak of 1');
+ok(GM.dayDone(m, DAY).streak === 1, 'a second problem the same day: still 1');
+for (let d = 1; d < 7; d++) m = GM.dayDone(m, plus(d));
+ok(m.streak === 7 && m.freezes === 1, `7 days in a row: a freeze day earned (${m.streak}, ${m.freezes})`);
+const skip1 = GM.dayDone(m, plus(8));
+ok(skip1.streak === 8 && skip1.freezes === 0 && skip1.usedFreezes === 1, 'one missed day: a freeze day covers it');
+ok(GM.streakNow(m, plus(8)) === 7 && GM.streakNow(m, plus(9)) === 0, 'the streak as it stands: covered by a freeze day, then lapsed');
+const skip2 = GM.dayDone(m, plus(9));
+ok(skip2.streak === 1 && skip2.freezes === 1, 'two missed days with one freeze day: the streak starts again, the freeze day kept');
+let many = m0;
+for (let d = 0; d < 40; d++) many = GM.dayDone(many, plus(d));
+ok(many.freezes === CFG.game.streak.maxFreezes, `freeze days stop at ${CFG.game.streak.maxFreezes}`);
+
+// ------------------------------------------------------------------ 4. abilities, rocket, bosses, quest
+const allDone = () => true;
+ok(GM.abilitiesFor(allDone).length === CFG.game.abilities.length && GM.abilitiesFor(() => false).length === 0, 'abilities follow their skills');
+CFG.game.abilities.forEach((a) => {
+  ok(byId[a.skill] && cat.byId[a.skill].canFinish, `${a.id}: earned with ${a.skill}, a skill that can be finished now`);
+  ok(C.abilities.includes(a.id), `${a.id}: has a bit in the save code`);
+});
+CFG.game.bosses.forEach((b) => ok(C.abilities.includes('launch-' + b.branch), `launch-${b.branch}: has a bit in the save code`));
+ok(C.abilities.length <= 16, 'the save code has room for every ability and launch');
+ok(GM.rocketParts(0) === 0 && GM.rocketParts(1) === 1 && GM.rocketParts(39) === 8 && GM.rocketParts(100) === 8, 'the rocket: 0 to 8 parts');
+const unitOf = (id) => byId[id].unit;
+let B = GM.bosses(cat, unitOf, () => false, m0);
+ok(B.length === 5 && B.every((b) => b.status === 'locked' && b.left.length > 0), 'every boss locked at the start');
+const exprDone = (id) => byId[id].unit === 'expressions';
+B = GM.bosses(cat, unitOf, exprDone, m0);
+ok(B.find((b) => b.branch === 'expressions').status === 'ready' && B.filter((b) => b.status === 'ready').length === 1, 'a branch with every skill done: its boss is ready');
+B = GM.bosses(cat, unitOf, exprDone, Object.assign({}, m0, { abilities: ['launch-expressions'] }));
+ok(B.find((b) => b.branch === 'expressions').status === 'launched', 'after the launch: launched');
+const Q = GM.quest(DAY, p0, 'found-distribute');
+ok(Q.skill === p0[0] && Q.refresh === 'found-distribute' && Q.need === CFG.game.quest.problems && !Q.done, 'the quest: the next skill on the path and the least fresh done skill');
+
+// ------------------------------------------------------------------ 5. boss problems
+const BOSS_WORK = {
+  expressions: ['2x² − 8x + 3x − 12 − x² + 5x − 2', 'x² − 14'],
+  'linear-equations': ['6x − 8 − 5 = 4x + 8 + 1', '6x − 13 = 4x + 9', '2x = 22', 'x = 11'],
+  systems: ['5x − 2y = 34', '10x − 4y = 68', '13x = 78', 'x = 6, y = −2'],
+  exponential: ['2^x = 32', 'x = 5'],
+  quadratics: ['(2x − 5)(x + 4) = 0', 'x = 5/2 or x = −4']
+};
+CFG.game.bosses.forEach((b) => {
+  ok(!D.problems.some((p) => p.text && S.normalize(p.text) === S.normalize(b.problem)), `${b.branch}: the boss problem is not a practice problem`);
+  const r = S.check(b.problem, BOSS_WORK[b.branch]);
+  ok(r.ok && r.state === 'complete', `${b.branch}: the engine finishes "${b.problem}" (${r.state})`);
+  ok(cat.ids.some((id) => byId[id].unit === b.branch && cat.byId[id].canFinish), `${b.branch}: has skills to finish`);
+});
+
+// ------------------------------------------------------------------ 6. code
+const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'game.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+ok(!/=>|\blet\b|\bconst\b|`/.test(src), 'game.js is plain ES5');
+ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), 'game.js: no DOM, storage, network or clock');
+
+fails.slice(0, 30).forEach((f) => console.log('FAIL game: ' + f));
+console.log(`Game layer: Regents weights from NYSED (N ${(mids.N / midTotal * 100).toFixed(1)}%, A ${(mids.A / midTotal * 100).toFixed(1)}%, F ${(mids.F / midTotal * 100).toFixed(1)}%, S ${(mids.S / midTotal * 100).toFixed(1)}%), streaks, abilities, 5 boss problems; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+process.exitCode = fails.length ? 1 : 0;

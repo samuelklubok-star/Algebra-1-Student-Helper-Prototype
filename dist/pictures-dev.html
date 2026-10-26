@@ -517,6 +517,52 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .save button { min-height: 44px; }
 .save-note--bad { color: var(--warn); font-weight: 700; }
 .save-note:focus { outline: none; }
+/* the game layer (T5): clean shapes, words beside every number, no sound */
+.hud { border: 1px solid var(--rule); border-radius: 14px; padding: .9rem 1rem; background: var(--sheet); }
+.hud-main { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.hud-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; color: var(--ink-2); }
+.hud-stats strong { color: var(--ink); font-size: 1.15rem; }
+.hud-icon { color: var(--pen); margin-right: .3rem; }
+.hud-ready__label { font-size: 1rem; }
+.hud-ready__bar { height: .7rem; border-radius: 999px; background: var(--grid); border: 1px solid var(--rule); overflow: hidden; max-width: 28rem; }
+.hud-ready__bar span { display: block; height: 100%; background: var(--ok); }
+.hud-ready__note { max-width: 36rem; }
+.hud-next { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
+.hud-next button { min-height: 44px; }
+.hud-rocket { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.hud-rocket__words { font-size: .78rem; color: var(--ink-2); text-align: center; }
+.rocket { width: 6rem; height: auto; overflow: visible; }
+.rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
+.rocket__flame { fill: var(--mark); stroke: var(--warn); stroke-width: 1.5; }
+.rocket--launch { animation: rocket-lift 1.4s ease-out 1; }
+@keyframes rocket-lift { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
+.game-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.quest, .missions-box, .tools-box { border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.quest h3, .missions-box h3, .tools-box h3 { font-size: 1.05rem; }
+.quest-list, .missions, .tools { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.quest-list li { display: flex; gap: .5rem; align-items: baseline; }
+.quest-list li.is-done { color: var(--ok); font-weight: 700; }
+.quest-mark { flex: none; width: 1.2rem; text-align: center; }
+.quest button, .mission__go { align-self: flex-start; min-height: 44px; }
+.mission { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .2rem .5rem; align-items: center; padding: .3rem 0; border-bottom: 1px dashed var(--rule); }
+.mission:last-child { border-bottom: 0; }
+.mission__state { font-size: .85rem; color: var(--ink-2); grid-column: 2 / 4; }
+.mission__name { font-weight: 700; }
+.mission--launched .mission__mark { color: var(--ok); }
+.mission--ready .mission__mark { color: var(--pen); }
+.mission__go { grid-column: 2 / 4; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .5rem; }
+.tool { display: flex; gap: .6rem; align-items: flex-start; padding: .5rem .6rem; border: 1px dashed var(--rule); border-radius: 10px; color: var(--ink-2); font-size: .9rem; }
+.tool.is-earned { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.tool__icon { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-weight: 700; }
+.tree-details__nick { color: var(--ink-2); font-size: .92rem; }
+.tree-node.just-opened { animation: node-open 1.2s ease-out 1; }
+@keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
+@media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
@@ -4926,6 +4972,99 @@ html { scrollbar-gutter: stable; }
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
     'save-newer': 'This code is from a newer version of the app. Ask your tutor.',
     'save-loaded': 'Welcome back! Your tree is loaded with {n} done skills.',
+    // the game layer (T5): the bar over the tree, the quest, the missions, the toolbox, nicknames (proposed)
+    'hud-aria': 'Your rocket and score',
+    'hud-xp': 'XP',
+    'hud-streak': 'day streak',
+    'hud-streak-one': 'day streak',
+    'hud-freezes': 'freeze days',
+    'hud-ready': 'Regents ready: {n}%',
+    'hud-ready-aria': 'Regents ready',
+    'hud-ready-note': 'The share of the Algebra 1 Regents your done skills cover, using how much each topic counts on the test.',
+    'hud-rocket': 'Rocket: {parts} of {all} parts built. Launches: {launches} of {missions}.',
+    'hud-next': 'Next on your path:',
+    'hud-see': 'See it on the tree',
+    'quest-aria': 'Today’s quest',
+    'quest-title': 'Today’s quest (about 10 minutes)',
+    'quest-skill': 'Solve {n} problems of {skill} with no hints.',
+    'quest-count': '({n} of {need})',
+    'quest-refresh': 'Refresh {skill}: solve one problem with no hints.',
+    'quest-none': 'Take the check-up or practice any open skill.',
+    'quest-reward': 'Finish the quest for {xp} XP.',
+    'quest-done': 'Quest done! You earned {xp} XP today.',
+    'quest-go': 'Start the quest',
+    'missions-aria': 'Missions',
+    'missions-title': 'Missions',
+    'mission-locked': 'Finish {n} more skills to unlock the launch.',
+    'mission-ready': 'Ready for launch!',
+    'mission-launched': 'Launched',
+    'mission-go': 'Try the launch',
+    'tools-aria': 'Your toolbox',
+    'tools-title': 'Your toolbox',
+    'tool-locked': 'Finish {skill} to earn it.',
+    'ab-zero-pairs': 'Zero pairs',
+    'ab-zero-pairs-tip': 'A term and its opposite add up to 0, so they cancel.',
+    'ab-balance': 'Balance',
+    'ab-balance-tip': 'Do the same thing to both sides, and the equation stays true.',
+    'ab-flip-group': 'Flip the group',
+    'ab-flip-group-tip': 'A minus sign in front of parentheses flips the sign of every term inside.',
+    'ab-check-number': 'Check with a number',
+    'ab-check-number-tip': 'Put your answer back into the problem. Both sides should match.',
+    'ab-factor-finder': 'Factor finder',
+    'ab-factor-finder-tip': 'For x² + bx + c, look for two numbers that multiply to c and add to b.',
+    'ab-pattern-spotter': 'Pattern spotter',
+    'ab-pattern-spotter-tip': 'A square minus a square always splits into two groups: (a + b)(a − b).',
+    'ab-graph-glasses': 'Graph glasses',
+    'ab-graph-glasses-tip': 'Picture each equation as a line. Where the lines cross is the solution.',
+    'ab-formula-key': 'Formula key',
+    'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
+    'game-xp': '+{n} XP',
+    'game-ability': 'New tool for your toolbox: {name}.',
+    'game-quest': 'Today’s quest is done!',
+    'game-streak': 'Streak: {n} days.', 'game-streak-one': 'Streak started: 1 day.',
+    'game-streak-freeze': 'Streak: {n} days. A freeze day covered the day you missed.',
+    'game-launch': 'Launch! You finished the {branch} mission.',
+    'game-boss-retry': 'Almost there. Try the launch again with no hints.',
+    'tree-nickname': 'Nickname:',
+    'nick-found-combine-like-terms': 'Sorting Bay',
+    'nick-found-distribute': 'Fuel Splitter',
+    'nick-found-distribute-negative': 'Sign Flipper',
+    'nick-found-one-step-equation': 'First Step',
+    'nick-expr-poly-standard-form': 'Lineup Deck',
+    'nick-expr-add-sub-poly': 'Cargo Merge',
+    'nick-expr-mult-monomials': 'Booster Stack',
+    'nick-expr-power-monomial': 'Power Cell',
+    'nick-expr-divide-monomials': 'Payload Split',
+    'nick-expr-mono-times-poly': 'Wide Spread',
+    'nick-expr-binomial-product': 'Twin Engines',
+    'nick-expr-square-binomial': 'Square Thruster',
+    'nick-expr-poly-product': 'Full Assembly',
+    'nick-expr-factor-trinomial': 'Unpack the Crate',
+    'nick-expr-factor-dos': 'Mirror Pair',
+    'nick-lin-two-step': 'Two-Stage Burn',
+    'nick-lin-combine-first': 'Clean the Deck',
+    'nick-lin-distribute': 'Open the Hatch',
+    'nick-lin-vars-both-sides': 'Docking Maneuver',
+    'nick-lin-fractions-decimals': 'Fine Tuning',
+    'nick-lin-special-cases': 'Strange Signals',
+    'nick-lin-create-equation': 'Mission Log',
+    'nick-lin-ineq-two-step': 'Safe Range',
+    'nick-lin-ineq-flip': 'Reverse Thrust',
+    'nick-lin-ineq-compound': 'Narrow Window',
+    'nick-sys-substitution': 'Swap Module',
+    'nick-sys-elimination': 'Cancel Course',
+    'nick-sys-number-of-solutions': 'Orbit Check',
+    'nick-exp-solve-table-graph': 'Growth Chart',
+    'nick-quad-zero-product': 'Zero Gravity',
+    'nick-quad-factor-solve': 'Split Landing',
+    'nick-quad-factor-rearrange': 'Realign',
+    'nick-quad-factor-gcf': 'Strip the Common Part',
+    'nick-quad-factor-a-not-1': 'Heavy Lift',
+    'nick-quad-sqrt-solve': 'Root Drill',
+    'nick-quad-sqrt-binomial': 'Root Capsule',
+    'nick-quad-complete-square': 'Square Up',
+    'nick-quad-formula-rational': 'Formula Engine',
+    'nick-quad-formula-irrational': 'Deep Space Formula',
     'tree-bonus': 'Bonus', 'tree-bonus-note': 'A bonus skill. It goes past the Algebra 1 Regents.',
     'tree-pick': 'Pick a skill to see what it needs first and what it opens up.',
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
@@ -5333,6 +5472,98 @@ html { scrollbar-gutter: stable; }
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, y prueba otra vez.',
     'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu tutor.',
     'save-loaded': '¡Bienvenido de nuevo! Tu árbol está cargado con {n} habilidades hechas.',
+    'hud-aria': 'Tu cohete y tus puntos',
+    'hud-xp': 'XP',
+    'hud-streak': 'días seguidos',
+    'hud-streak-one': 'día seguido',
+    'hud-freezes': 'días de pausa',
+    'hud-ready': 'Listo para el Regents: {n}%',
+    'hud-ready-aria': 'Listo para el Regents',
+    'hud-ready-note': 'La parte del Regents de Álgebra 1 que cubren tus habilidades hechas, según cuánto cuenta cada tema en el examen.',
+    'hud-rocket': 'Cohete: {parts} de {all} piezas armadas. Lanzamientos: {launches} de {missions}.',
+    'hud-next': 'Lo siguiente en tu camino:',
+    'hud-see': 'Verla en el árbol',
+    'quest-aria': 'Misión de hoy',
+    'quest-title': 'Misión de hoy (unos 10 minutos)',
+    'quest-skill': 'Resuelve {n} problemas de {skill} sin pistas.',
+    'quest-count': '({n} de {need})',
+    'quest-refresh': 'Repasa {skill}: resuelve un problema sin pistas.',
+    'quest-none': 'Haz la prueba inicial o practica cualquier habilidad abierta.',
+    'quest-reward': 'Termina la misión y gana {xp} XP.',
+    'quest-done': '¡Misión terminada! Ganaste {xp} XP hoy.',
+    'quest-go': 'Empezar la misión',
+    'missions-aria': 'Lanzamientos',
+    'missions-title': 'Lanzamientos',
+    'mission-locked': 'Termina {n} habilidades más para abrir el lanzamiento.',
+    'mission-ready': '¡Listo para despegar!',
+    'mission-launched': 'Lanzado',
+    'mission-go': 'Intentar el lanzamiento',
+    'tools-aria': 'Tu caja de herramientas',
+    'tools-title': 'Tu caja de herramientas',
+    'tool-locked': 'Termina {skill} para ganarla.',
+    'ab-zero-pairs': 'Pares cero',
+    'ab-zero-pairs-tip': 'Un término y su opuesto suman 0, así que se cancelan.',
+    'ab-balance': 'Balanza',
+    'ab-balance-tip': 'Haz lo mismo en los dos lados y la ecuación sigue siendo verdadera.',
+    'ab-flip-group': 'Voltear el grupo',
+    'ab-flip-group-tip': 'Un signo menos delante de un paréntesis cambia el signo de cada término de adentro.',
+    'ab-check-number': 'Comprobar con un número',
+    'ab-check-number-tip': 'Pon tu respuesta en el problema. Los dos lados deben ser iguales.',
+    'ab-factor-finder': 'Buscafactores',
+    'ab-factor-finder-tip': 'Para x² + bx + c, busca dos números que multiplicados den c y sumados den b.',
+    'ab-pattern-spotter': 'Ojo de patrones',
+    'ab-pattern-spotter-tip': 'Un cuadrado menos un cuadrado siempre se separa en dos grupos: (a + b)(a − b).',
+    'ab-graph-glasses': 'Lentes de gráficas',
+    'ab-graph-glasses-tip': 'Imagina cada ecuación como una recta. Donde se cruzan está la solución.',
+    'ab-formula-key': 'Llave de la fórmula',
+    'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
+    'game-xp': '+{n} XP',
+    'game-ability': 'Nueva herramienta en tu caja: {name}.',
+    'game-quest': '¡La misión de hoy está terminada!',
+    'game-streak': 'Racha: {n} días.', 'game-streak-one': 'Empezó tu racha: 1 día.',
+    'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
+    'game-launch': '¡Despegue! Terminaste el lanzamiento de {branch}.',
+    'game-boss-retry': 'Casi. Intenta el lanzamiento otra vez sin pistas.',
+    'tree-nickname': 'Apodo:',
+    'nick-found-combine-like-terms': 'Bahía de orden',
+    'nick-found-distribute': 'Repartidor de combustible',
+    'nick-found-distribute-negative': 'Volteador de signos',
+    'nick-found-one-step-equation': 'Primer paso',
+    'nick-expr-poly-standard-form': 'Cubierta de formación',
+    'nick-expr-add-sub-poly': 'Unión de carga',
+    'nick-expr-mult-monomials': 'Pila de propulsores',
+    'nick-expr-power-monomial': 'Celda de poder',
+    'nick-expr-divide-monomials': 'División de carga',
+    'nick-expr-mono-times-poly': 'Gran reparto',
+    'nick-expr-binomial-product': 'Motores gemelos',
+    'nick-expr-square-binomial': 'Propulsor cuadrado',
+    'nick-expr-poly-product': 'Ensamble completo',
+    'nick-expr-factor-trinomial': 'Abrir la caja',
+    'nick-expr-factor-dos': 'Par espejo',
+    'nick-lin-two-step': 'Encendido en dos etapas',
+    'nick-lin-combine-first': 'Ordenar la cubierta',
+    'nick-lin-distribute': 'Abrir la escotilla',
+    'nick-lin-vars-both-sides': 'Maniobra de acople',
+    'nick-lin-fractions-decimals': 'Ajuste fino',
+    'nick-lin-special-cases': 'Señales raras',
+    'nick-lin-create-equation': 'Bitácora de misión',
+    'nick-lin-ineq-two-step': 'Rango seguro',
+    'nick-lin-ineq-flip': 'Empuje inverso',
+    'nick-lin-ineq-compound': 'Ventana estrecha',
+    'nick-sys-substitution': 'Módulo de cambio',
+    'nick-sys-elimination': 'Curso de cancelación',
+    'nick-sys-number-of-solutions': 'Revisión de órbita',
+    'nick-exp-solve-table-graph': 'Carta de crecimiento',
+    'nick-quad-zero-product': 'Gravedad cero',
+    'nick-quad-factor-solve': 'Aterrizaje dividido',
+    'nick-quad-factor-rearrange': 'Realinear',
+    'nick-quad-factor-gcf': 'Quitar lo común',
+    'nick-quad-factor-a-not-1': 'Carga pesada',
+    'nick-quad-sqrt-solve': 'Taladro de raíz',
+    'nick-quad-sqrt-binomial': 'Cápsula de raíz',
+    'nick-quad-complete-square': 'Completar el cuadrado',
+    'nick-quad-formula-rational': 'Motor de la fórmula',
+    'nick-quad-formula-irrational': 'Fórmula del espacio profundo',
     'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del examen Regents de Álgebra 1.',
     'tree-pick': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',
