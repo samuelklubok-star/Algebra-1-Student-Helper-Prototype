@@ -203,7 +203,8 @@
   }
 
   // opts: { label(node) -> the button's accessible name, branchName(unit) -> words, bonusText, meta(node) -> optional
-  // second line (the map review, the tutor view), status(node) -> { status, text } (T2: an icon and words), selected: id }
+  // second line (the map review, the tutor view), status(node) -> { status, text } (T2: an icon and words), name(node) -> the
+  // name in the page's language (T6), selected: id }
   function draw(L, doc, opts) {
     opts = opts || {};
     function el(ns, tag, attrs, text) {
@@ -237,7 +238,7 @@
         'data-id': n.id, tabindex: n.id === first ? '0' : '-1', style: 'left:' + px(n.x) + ';top:' + px(n.y) + ';width:' + px(n.w) + ';height:' + px(n.h) });
       b.setAttribute('aria-label', opts.label ? opts.label(n) : n.name);
       if (st) b.setAttribute('data-status', st.status);
-      b.appendChild(el(HTML_NS, 'span', { class: 'tree-node__name' }, n.name));
+      b.appendChild(el(HTML_NS, 'span', { class: 'tree-node__name' }, opts.name ? opts.name(n) : n.name));
       if (st) {
         var line = el(HTML_NS, 'span', { class: 'tree-node__status' });
         line.appendChild(icon(doc, st.status));

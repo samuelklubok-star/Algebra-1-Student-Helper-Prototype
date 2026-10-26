@@ -207,6 +207,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
+- `data/skills-es.json` – every skill's name and student description in Spanish (T6), shown in the skill tree tab
+  when the page is in Spanish (`window.StepCheckSkillMapEs`, from `build.js`); `test/strings-selftest.js` checks every
+  skill is there, the math matches the English, and no banned words. The tutor view and map review stay English.
 - `data/skills.json` – skill map (141 skills, NY standards, prerequisites, common
   mistakes, how well the engine checks each one). Every practice problem in
   `src/problems.js` is tagged with its skill ids, and the teacher view shows them.

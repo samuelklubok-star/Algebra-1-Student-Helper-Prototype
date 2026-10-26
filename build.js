@@ -22,6 +22,8 @@ const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify
   '; root.StepCheckSkillMap = ' + JSON.stringify(skills.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards,
     studentDescription: s.studentDescription, prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport,
     reviewNotes: s.reviewNotes || '' })), null, 0) +
+  // the skill names and student descriptions in Spanish (T6), from data/skills-es.json
+  '; root.StepCheckSkillMapEs = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skills-es.json'), 'utf8')), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {

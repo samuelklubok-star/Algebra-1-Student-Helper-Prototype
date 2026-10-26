@@ -2651,7 +2651,12 @@
   function progReady() { return !!(treeReady() && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
   function treeNode(id) { return $('tree-scroll').querySelector('.tree-node[data-id="' + id + '"]'); }
-  function skillName(id) { var n = tree.layout && tree.layout.byId[id]; return n ? n.name : TR && MAP ? TR.plainName(MAP.filter(function (x) { return x.id === id; })[0] || { name: id }) : id; }
+  // A skill's name and description in the page's language (T6: Spanish from data/skills-es.json, window.StepCheckSkillMapEs);
+  // the tutor view and the map review stay English (skillNameEn)
+  var MAP_ES = window.StepCheckSkillMapEs || {};
+  function skillNameEn(id) { var n = tree.layout && tree.layout.byId[id]; return n ? n.name : TR && MAP ? TR.plainName(MAP.filter(function (x) { return x.id === id; })[0] || { name: id }) : id; }
+  function skillName(id) { return lang === 'es' && MAP_ES[id] && MAP_ES[id].name ? MAP_ES[id].name : skillNameEn(id); }
+  function skillDescription(sk) { return lang === 'es' && MAP_ES[sk.id] && MAP_ES[sk.id].studentDescription ? MAP_ES[sk.id].studentDescription : sk.studentDescription; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function skillProblems() {
     if (tree.problems) return tree.problems;
@@ -3046,7 +3051,7 @@
       h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: ROCKET.length, launches: launches, missions: B.length }) }));
     var nextBox = h('div', { class: 'hud-next' });
     if (next) {
-      nextBox.appendChild(h('p', null, h('strong', { text: t('hud-next') + ' ' }), h('span', Object.assign({ text: skillName(next) }, lang !== 'en' ? { lang: 'en' } : {}))));
+      nextBox.appendChild(h('p', null, h('strong', { text: t('hud-next') + ' ' }), h('span', { text: skillName(next) })));
       if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') {
         nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
       } else nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
@@ -3149,8 +3154,9 @@
     var canvas = TR.draw(L, document, {
       label: function (n) {
         var st = nodeStatus(n.id), words = st ? t(ST_ICON[st]) : '';
-        return t(n.bonus ? 'tree-node-aria-bonus' : 'tree-node-aria', { name: n.name, branch: branchName(n.unit), status: words });
+        return t(n.bonus ? 'tree-node-aria-bonus' : 'tree-node-aria', { name: skillName(n.id), branch: branchName(n.unit), status: words });
       },
+      name: function (n) { return skillName(n.id); },
       status: progReady() ? function (n) { var st = nodeStatus(n.id); return { status: st, text: t(ST_ICON[st]) }; } : null,
       branchName: branchName, bonusText: t('tree-bonus'), groupLabel: t('tree-aria'), selected: focusId || tree.selected,
       meta: tree.review || tree.tutor ? function (n) {
@@ -3250,8 +3256,8 @@
     var L = tree.layout, ul = h('ul');
     ids.forEach(function (id) {
       var o = L.byId[id], st = nodeStatus(id);
-      ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: o.name }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
-        onclick: function () { selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', Object.assign({ text: o.name }, en)),
+      ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
+        onclick: function () { selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }),
         st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
     });
     return ul;
@@ -3259,9 +3265,9 @@
   function renderTreeDetails() {
     var el = clear($('tree-details')), L = tree.layout, n = tree.selected && L && L.byId[tree.selected];
     if (!n) { el.appendChild(h('p', { class: 'tree-details__pick', text: t('tree-pick') })); return; }
-    var sk = MAP.filter(function (x) { return x.id === n.id; })[0], en = lang !== 'en' ? { lang: 'en' } : {};
+    var sk = MAP.filter(function (x) { return x.id === n.id; })[0], en = {};
     var v = progReady() ? PG.view(tree.cat, tree.prog, n.id, today()) : null;
-    el.appendChild(h('h3', Object.assign({ text: n.name }, en)));
+    el.appendChild(h('h3', { text: skillName(n.id) }));
     var nick = t('nick-' + n.id);
     if (nick !== 'nick-' + n.id) el.appendChild(h('p', { class: 'tree-details__nick' }, h('span', { text: t('tree-nickname') + ' ' }), h('strong', { text: nick })));
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
@@ -3280,7 +3286,7 @@
       }
       el.appendChild(stBox);
     }
-    if (sk.studentDescription) el.appendChild(h('p', Object.assign({ text: sk.studentDescription }, en)));
+    if (sk.studentDescription) el.appendChild(h('p', { text: skillDescription(sk) }));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids, en) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     if (tree.tutor && v) el.appendChild(tutorDetails(n, v));
@@ -3334,14 +3340,14 @@
     var item = function (g) {
       var help = 0;
       Object.keys(g.help).forEach(function (k) { help += g.help[k]; });
-      return h('li', null, h('button', { type: 'button', class: 'tree-go', onclick: function () { selectSkill(g.id, true); } }, skillName(g.id) +
+      return h('li', null, h('button', { type: 'button', class: 'tree-go', onclick: function () { selectSkill(g.id, true); } }, skillNameEn(g.id) +
         ' — ' + [g.clean + ' clean', (g.helped || help) + ' with help', g.flagged + ' flagged'].join(', ')));
     };
     el.appendChild(h('h4', { text: 'Gaps (help needed or lines flagged, not done yet)' }));
     el.appendChild(T2.gaps.length ? h('ul', null, T2.gaps.map(item)) : h('p', { text: 'None yet this visit.' }));
     el.appendChild(h('h4', { text: 'Done this visit' }));
-    el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillName).join('; ') : 'None yet.' }));
-    if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillName).join('; ') })); }
+    el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
+    if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.

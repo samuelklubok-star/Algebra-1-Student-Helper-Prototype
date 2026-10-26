@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const SKILL_NAME = Object.fromEntries(require('../data/skills.json').map((s) => [s.id, s.name]));
+const ES_SKILLS = require('../data/skills-es.json');
 // Use the Playwright that matches the preinstalled Chromium; fall back to a local install elsewhere.
 let chromium;
 try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catch (e) { ({ chromium } = require('playwright')); }
@@ -2746,15 +2747,18 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
       await page.click('#view-tab-tree');
       const es = await page.evaluate(() => ({ tab: document.getElementById('view-tab-tree').textContent, title: document.getElementById('tree-title').textContent,
-        names: Array.from(document.querySelectorAll('.tree-branch-name')).map((x) => x.textContent), note: document.querySelector('.tree-names').textContent,
-        label: document.querySelector('.tree-node').getAttribute('aria-label'), bonus: document.querySelector('.tree-node--bonus').textContent }));
-      ok('skill tree, Spanish: tab, title, branch names, the note that skill names are in English for now, and "Extra"', es.tab.includes('Árbol de habilidades') && es.title === 'Tu árbol de habilidades' &&
-        es.names.includes('Bases (grados 6–8)') && es.names.includes('Cuadráticas') && es.note.includes('inglés') && es.bonus.includes('Extra') && /Bases \(grados 6–8\)/.test(es.label), JSON.stringify(es).slice(0, 300));
+        names: Array.from(document.querySelectorAll('.tree-branch-name')).map((x) => x.textContent), note: !!document.querySelector('.tree-names'),
+        label: document.querySelector('.tree-node').getAttribute('aria-label'), bonus: document.querySelector('.tree-node--bonus').textContent,
+        skill: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__name').textContent }));
+      ok('skill tree, Spanish: tab, title, branch names, skill names in Spanish (T6), and "Extra"', es.tab.includes('Árbol de habilidades') && es.title === 'Tu árbol de habilidades' &&
+        es.names.includes('Bases (grados 6–8)') && es.names.includes('Cuadráticas') && !es.note && es.bonus.includes('Extra') && /Bases \(grados 6–8\)/.test(es.label) &&
+        es.skill === ES_SKILLS['lin-distribute'].name, JSON.stringify(es).slice(0, 300));
       await page.click('.tree-node[data-id="lin-distribute"]');
-      ok('skill tree, Spanish: details in Spanish around the English skill name, which is marked lang="en"', await page.evaluate(() => {
+      ok('skill tree, Spanish: details all in Spanish: the skill\'s name and description (T6)', await page.evaluate((w) => {
         const d = document.getElementById('tree-details');
-        return d.textContent.includes('Necesita antes') && d.textContent.includes('Abre') && d.querySelector('h3').getAttribute('lang') === 'en';
-      }));
+        return d.textContent.includes('Necesita antes') && d.textContent.includes('Abre') && d.querySelector('h3').textContent === w.name && !d.querySelector('h3').getAttribute('lang') &&
+          d.textContent.includes(w.studentDescription);
+      }, ES_SKILLS['lin-distribute']));
       await page.click('#lang-toggle');
       ok('skill tree: switching language redraws the tree in English with the same skill picked', await page.evaluate(() =>
         document.getElementById('view-tab-tree').textContent.includes('Skill tree') && Array.from(document.querySelectorAll('.tree-branch-name')).some((x) => x.textContent === 'Quadratics') &&
@@ -3161,6 +3165,11 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
       const es = await page.evaluate(() => ({ hud: document.getElementById('tree-hud').textContent, q: document.getElementById('tree-quest').textContent, tools: document.getElementById('tree-tools').textContent, w: document.documentElement.scrollWidth }));
+      const allEs = await page.evaluate((W) => Array.from(document.querySelectorAll('.tree-node')).every((b) => {
+        const w = W[b.dataset.id]; return w && b.querySelector('.tree-node__name').textContent === w.name && b.getAttribute('aria-label').startsWith(w.name);
+      }), ES_SKILLS);
+      ok('Spanish (T6): every one of the 141 skills shows its Spanish name, also in its label', allEs);
+      ok('Spanish (T6): the next skill on the path and the quest name skills in Spanish', Object.values(ES_SKILLS).some((w) => es.hud.includes(w.name)) && Object.values(ES_SKILLS).some((w) => es.q.includes(w.name)));
       ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Listo para el Regents: 0%') && es.q.includes('Misión de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
       ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();

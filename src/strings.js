@@ -51,7 +51,6 @@
     'tree-title': 'Your skill tree',
     'tree-intro': 'Each box is one skill. A line joins a skill to a skill it needs first, below it.',
     'tree-scroll': 'Scroll inside the tree to see all of it. Use the arrow keys to move from skill to skill.',
-    'tree-names': '',
     'tree-aria': 'Skills, from the starting skills at the bottom to the hardest at the top',
     'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, bonus skill, {status}.',
     // progress on the tree (T2)
@@ -554,7 +553,6 @@
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada caja es una habilidad. Una línea une una habilidad con otra que necesita antes, más abajo.',
     'tree-scroll': 'Desplázate dentro del árbol para verlo todo. Usa las flechas para ir de una habilidad a otra.',
-    'tree-names': 'Por ahora, los nombres de las habilidades están en inglés.',
     'tree-aria': 'Habilidades, desde las de inicio abajo hasta las más difíciles arriba',
     'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, habilidad extra, {status}.',
     'tree-legend': 'Qué significan las marcas',
