@@ -20,6 +20,12 @@
     <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.</p>
   </header>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
+  <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
+    <button type="button" class="view-tab" role="tab" id="view-tab-practice" aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">&#9998;</span><span data-i18n="view-practice">Practice</span></button>
+    <button type="button" class="view-tab" role="tab" id="view-tab-tree" aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true">&#9650;</span><span data-i18n="view-tree">Skill tree</span></button>
+  </div>
+
+  <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
 
   <section class="panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
@@ -72,6 +78,19 @@
   </section>
 
   <div class="session" id="session"></div>
+  </div>
+
+  <div class="view" id="view-tree" role="tabpanel" aria-labelledby="view-tab-tree" hidden>
+    <section class="panel tree-panel" aria-labelledby="tree-title">
+      <h2 class="step-title" id="tree-title"><span data-i18n="tree-title">Your skill tree</span></h2>
+      <p class="tree-intro" data-i18n="tree-intro">Each box is one skill. A line joins a skill to a skill it needs first, below it.</p>
+      <p class="tree-scroll-note" data-i18n="tree-scroll">Scroll inside the tree to see all of it. Use the arrow keys to move from skill to skill.</p>
+      <p class="tree-names" data-i18n="tree-names"></p>
+      <div class="tree-scroll" id="tree-scroll"></div>
+      <div class="tree-details" id="tree-details"></div>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span>Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
+    </section>
+  </div>
 
   <footer class="foot">
     <details>
@@ -97,6 +116,12 @@
 </script>
 <script>
 /*@@SKILLS@@*/
+</script>
+<script>
+/*@@TREE_CONFIG@@*/
+</script>
+<script>
+/*@@TREE@@*/
 </script>
 <script>
 /*@@PICTURES_CONFIG@@*/

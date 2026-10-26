@@ -112,6 +112,14 @@ the student fixes it themselves. See `README.md` for the full picture and
   `whyDue()`, `summary()`. Keeps a practice id or "custom" / "path" and a hash, never problem text or work; the
   later-day check is always "not yet". Thresholds: the `clicked` section. UMD (`window.StepCheckClicked`), plain
   ES5. Tested by `test/clicked.js`.
+- `src/tree.js`, `src/tree-config.js` – the skill tree (T1), the page's second tab ("Practice" / "Skill tree"):
+  `layout(skills)` (plain data: the foundations a band of roots at the bottom, one branch per unit, every skill at
+  least a row above the skills it needs, every line going up), `move(L, id, key)` (arrow keys, Home, End) and
+  `draw(L, doc, opts)` (the only DOM code: SVG lines under one button per skill). No progress yet, no storage, clock or
+  network. `src/tree-config.js` is the one config file for the tree (sizes, branch order; T2 adds the done rule). UMD
+  (`window.StepCheckTree`, `window.StepCheckTreeConfig`), plain ES5. `src/app.js`'s skill-tree section shows the tab
+  (switching only hides and shows, so work is never lost), the details panel and the English-only map review switch.
+  Tested by `test/tree.js` and `test/e2e.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -123,7 +131,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template. Update the review when the dashboard collects or shows anything new.
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
-  click-record code inline, and each skill's prerequisites as `window.StepCheckSkillPrereqs`), `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
+  click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
+  whole skill map as `window.StepCheckSkillMap`), `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`). `dist/` is committed; rebuild
   before committing.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
@@ -144,6 +153,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/fading.js`, `test/clicked.js` – the practice path (1200 generated problems, worked lines, Finish lines,
   leaks across a visit, scripted and random students, config overrides) and the click record (scope, help kinds,
   the why question, config, a privacy fuzz). Both in `npm test`.
+- `test/tree.js` – the skill tree in Node (in `npm test`): every skill once, every line once and going up, no boxes
+  touching, each inside its branch, keyboard reach from every skill, `draw()` with a stand-in DOM, branch names in
+  both languages, ES5.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -152,7 +164,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   twice, Spanish, phone width and rotation, dark and forced colors, five-field class bodies only) and "Like terms
   practice" (V4: the path by keyboard only, Watch, Finish's "Done for you", On your own with the hint waiting and
   no card or explore button, the why question, "Open the frame", Spanish, phone, dark, forced colors, the teacher
-  rows, nothing stored or sent, five-field "custom" class bodies and nothing for Watch).
+  rows, nothing stored or sent, five-field "custom" class bodies and nothing for Watch) and the skill tree tab (T1:
+  every skill and line once, keyboard, work kept across tabs, no page scroll sideways at 320 to 1280 px, Spanish,
+  dark, forced colors, `dist/standalone.html`).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
@@ -180,8 +194,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
-- `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js` and `src/clicked.js` stay
-  plain ES5 (`var`, `function`).
+- `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js` and
+  `src/tree*.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

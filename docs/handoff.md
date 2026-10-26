@@ -1,6 +1,6 @@
 # Algebra Step Checker: project handoff
 
-Status as of October 24, 2026.
+Status as of October 26, 2026.
 
 ## What the project is
 
@@ -50,6 +50,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 | V4 | "Like terms practice": the help fades (Watch, Finish, On your own), the "did it click" record, "Open the frame" (engine unchanged, 0.11.0) | #21 |
 | V5 | Like-terms pilot: 10 problems with likely mistakes mapped to pictures, "Subtract A from B" (engine 0.12.0) | #22 |
 | Tabs | The topic tabs wrap onto more lines, so every tab ("Like terms practice" too) shows on a narrow screen | #23 |
+| 10 | Skills for problems a student types, from the problem's shape (teacher view and click record; engine unchanged) | #25 |
 | Setup | The coach server reads the Anthropic API key from a `.env` file (never printed or set globally); `scripts/headless.sh`; worked examples and photo reading default to Claude Sonnet 5.5, which costs less (`COACH_MODEL_DEFAULT` still overrides) | #24 |
 
 **Step 8 in detail:**
@@ -211,11 +212,35 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
 - **The visual-models track (V1–V5) is complete.** Open items from it: the owner's review of the pilot sheet; explore and practice-tab support for a number times parentheses (−2(x − 4)); "the difference of A and B" wording; the later-day check (needs the privacy decision on remembering students).
 - **Reference:** the owner's prototype `docs/prototypes/like-terms-lab.html` is still not in the repo, so V2 was built from the approved plan alone. If it is added, the differences can be listed then.
 - Steps 10–13 below were paused behind this track and can resume.
-- **Step 10: Skills for typed problems** (PR open on branch `step-10-typed-skills`; engine unchanged, 0.12.0).
+- **Step 10: Skills for typed problems** (merged as PR #25 on October 26, 2026; engine unchanged, 0.12.0).
   - **What it does, in plain words:** when a student types their own problem, the teacher view now shows which skills it practices, worked out from the problem's shape ("Skills (from the problem's shape)"). If the shape is one it doesn't know (like x³ = 8), it says "Skills: not sure for this problem". The "did it click" record uses these skills for typed problems too.
   - **Choices (approved):** a quadratic that factors over the integers lists factoring first, and the quadratic formula second when the x² number isn't 1; one that doesn't factor lists the formula only; "by completing the square" always means completing the square. So quad-12 (tagged as the formula) gets factoring first and the formula second.
   - **New sentences:** none for students. Two teacher-view labels, English only like the rest of the teacher view.
   - **Tests now:** new `test/typed-skills.js` 735 checks (all 56 practice problems with text, 62 hand cases, Spanish wording, `check()` unchanged); 444 browser checks (442 before).
+
+## In progress: the skill tree (new track, October 26, 2026)
+
+A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next to the step checker ("Practice"). It's for students who have failed Algebra 1 many times, mostly in one-on-one sessions with the owner as tutor, on phones and laptops. Theme: building a rocket. Six steps, one PR each:
+
+| Step | What | Status |
+| --- | --- | --- |
+| T1 | The tab bar and the tree view: all 141 skills drawn from `data/skills.json`, no progress yet | PR open (branch `step-t1-skill-tree`) |
+| T2 | Progress for one visit: node states, hard locks, the done rule, "working on it", tutor unlock and tutor view; practice results update the tree | next |
+| T3 | Diagnostic (about 10 minutes) that walks down the prerequisites | |
+| T4 | Save code (format proposed to the owner first), privacy docs | |
+| T5 | Game layer: XP, abilities, boss problems, daily quest, streaks with freeze days, path to passing, rocket theme (may be two PRs) | |
+| T6 | Spanish for every word in the tab, including skill names, nicknames and descriptions (starter issue #12) | |
+
+**Working rule for this track (owner, October 26, 2026):** don't stop for plan OKs; use the recommended defaults and list every choice in the PR. Finish each step fully, then open its PR; the owner merges.
+
+- **T1: the tab and the tree view** (PR open).
+  - **What it does, in plain words:** a "Practice" / "Skill tree" tab bar under the title. The tree tab draws every skill as a box, with a line from each skill to each skill it needs first. The grade 6–8 foundations are a band of roots at the bottom; each Regents unit is a branch (a column) above it, with a friendly name. The tree is drawn at full size (4080 × 2100 px) and scrolls inside its own box, starting at the roots. Tapping a skill shows what it needs first and what it opens up, with buttons to go to each. A "map review for teachers" switch adds each skill's id, practice-problem count, standards, checker support, common mistakes and review notes (English only). Switching tabs never loses work. Nothing is stored.
+  - **Choices made (owner to review):** branch names "Ground work (grades 6–8)", "Numbers and roots", "Expressions and polynomials", "Equations and inequalities", "Systems", "Functions", "Lines and graphs", "Growth and decay", "Patterns and sequences", "Quadratics", "Data and statistics"; all 141 skills shown (the owner's brief said 140); the two enrichment skills are dashed "Bonus" boxes; at most 2 boxes side by side in a branch row; lines between branches are dashed and fainter; the arrow keys move to the nearest box that way (the tree is one Tab stop); skill names and descriptions stay English until T6, with a note in Spanish saying so; nicknames wait for T5.
+  - **Layout and sizes:** `src/tree-config.js` (the one config file for the tree; T2 adds the done rule there).
+  - **New sentences:** 29 strings in English and Spanish (`view-`, `tree-`, `branch-`), listed in the T1 PR. Skill names and descriptions stay English until T6.
+  - **Tests now:** new `test/tree.js` 3,200 checks; 482 browser checks (444 before); 656 Spanish strings (627 before).
+- **Found while planning T2:** only 40 of the 141 skills have a practice problem as their main skill, and almost none of the 21 foundations do. With strict hard locks, 136 skills could never open. T2 needs a way around it, such as "coming soon" nodes that don't block, the diagnostic and the tutor marking foundations done, or practice problems for the foundations (starter issue #13).
+- **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
@@ -223,7 +248,7 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
   - Rounded answers are marked wrong. This needs the owner's decision on how close counts as correct (for example, "to the nearest hundredth").
   - Smaller gaps found during 9a and 9b are listed under #11 in `docs/starter-issues.md`.
 - **#8 Mastery estimates by skill, with the AI tutor.** A per-visit, in-page estimate (nothing stored), shown in the teacher view and used to suggest the next problem. The owner deferred the AI tutor to later.
-- **#9 Skills for problems a student types.** Done in Step 10 (PR open).
+- **#9 Skills for problems a student types.** Done in Step 10 (PR #25).
 - **#10 Real-work test set by skill.** Agreement numbers broken down per skill.
 - **#12 Spanish skill descriptions** before any page shows skill descriptions to students.
 - **#13 Practice problems for the 52 partial skills.**
@@ -235,4 +260,4 @@ The owner's students fail Algebra 1 repeatedly and don't understand like terms, 
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-9b are merged. The visual-models track (V1-V5, see "In progress") is under way: The visual-models track (V1-V5) is merged and complete. [Say which V step is merged, and paste the teacher's feedback here, if any.] Propose the next step (the owner's review of `docs/like-terms-pilot.md`, republishing the live app, or steps 10-13): what it covers, and any decision you need from me. Wait for my OK before building. Then work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10 and the visual-models track (V1-V5) are merged. The skill-tree track (T1-T6, see "In progress: the skill tree") is under way. [Say which T step is merged.] Build the next T step with the recommended defaults without stopping for my OK, and list every choice in the PR for my review (the T2 blocking question, T4's save-code format and T5's Regents weights included; weights must come from a named source, never a guess). Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.

@@ -18,6 +18,10 @@ let html = src('shell.html');
 const skills = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skills.json'), 'utf8'));
 const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify(Object.fromEntries(skills.map((s) => [s.id, s.name])), null, 0) +
   '; root.StepCheckSkillPrereqs = ' + JSON.stringify(Object.fromEntries(skills.filter((s) => (s.prerequisites || []).length).map((s) => [s.id, s.prerequisites])), null, 0) +
+  // The skill tree (T1) draws every skill with the fields its boxes and details panel show
+  '; root.StepCheckSkillMap = ' + JSON.stringify(skills.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards,
+    studentDescription: s.studentDescription, prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport,
+    reviewNotes: s.reviewNotes || '' })), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {
@@ -29,11 +33,12 @@ function fill(template, parts) {
 }
 // The student page: the engine, problems, words and skill names, then the pictures (V2 explore mode, "Explore with
 // pictures": src/pictures-config.js, src/pictures.js, src/explore.js and src/pictures.css), the "Like terms practice"
-// path and the "did it click" record (V4: src/fading.js, src/clicked.js), then the page logic.
+// path and the "did it click" record (V4: src/fading.js, src/clicked.js), the skill tree (T1: src/tree-config.js,
+// src/tree.js, and the whole skill map as window.StepCheckSkillMap), then the page logic.
 html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@ENGINE@@*/': src('engine.js'),
   '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
   '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@EXPLORE@@*/': src('explore.js'),
-  '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@APP@@*/': src('app.js') });
+  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@TREE@@*/': src('tree.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
