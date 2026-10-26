@@ -461,11 +461,49 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-review dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .9rem; margin: 0; font-size: .88rem; }
 .tree-review dt { font-weight: 700; color: var(--ink-2); }
 .tree-review dd { margin: 0; overflow-wrap: anywhere; }
+/* progress on the tree (T2): every state has an icon and words; the look only adds to them */
+.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.tree-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.tree-node--open { border-color: var(--pen); border-width: 2px; }
+.tree-node--open .tree-node__status { color: var(--pen); }
+.tree-node--working { border-color: var(--pen); border-width: 2px; background: var(--mark-soft); }
+.tree-node--done { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); }
+.tree-node--done .tree-node__status { color: var(--ok); }
+.tree-node--refresh { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
+.tree-node--refresh .tree-node__status { color: var(--ink); }
+@keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
+.tree-node--locked { background: var(--desk); box-shadow: none; }
+.tree-node--locked .tree-node__name { color: var(--ink-2); font-weight: 500; }
+.tree-node--soon { background: var(--desk); border-style: dotted; box-shadow: none; }
+.tree-node--soon .tree-node__name { color: var(--ink-2); font-weight: 500; }
+.tree-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .88rem; color: var(--ink-2); }
+.tree-legend__item { display: inline-flex; align-items: center; gap: .35rem; }
+.tree-legend__item .tree-icon { width: 16px; height: 16px; }
+.tree-legend__item--open .tree-icon, .tree-legend__item--working .tree-icon { color: var(--pen); }
+.tree-legend__item--done .tree-icon, .tree-legend__item--refresh .tree-icon { color: var(--ok); }
+.tree-status { border-left: 4px solid var(--rule); padding: .2rem 0 .2rem .8rem; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+.tree-status--open, .tree-status--working { border-left-color: var(--pen); }
+.tree-status--done, .tree-status--refresh { border-left-color: var(--ok); }
+.tree-status ul { width: 100%; max-width: 30rem; }
+.tree-practice { margin-top: .2rem; }
+.tree-go__st { color: var(--ink-2); font-size: .85em; }
+.tree-tutor-summary { border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
+.tree-tutor-summary h3 { font-size: 1rem; }
+.tree-tutor-summary h4 { font-size: .88rem; margin: .3rem 0 0; color: var(--ink-2); }
+.tree-tutor-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.tree-tutor-box button { margin-top: .5rem; }
+.tree-note { display: flex; gap: .6rem; align-items: flex-start; border: 1px solid var(--rule); border-radius: 12px; padding: .7rem .9rem; background: var(--ok-soft); margin-top: .6rem; }
+.tree-note__icon { color: var(--ok); font-size: .9rem; line-height: 1.6; }
+.tree-note p { margin: 0 0 .2rem; }
+.tree-note__go { margin-top: .3rem; padding-inline: 0; }
+@media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
   .tree-link { stroke: CanvasText; }
   .tree-branch-bg, .tree-band-bg { fill: Canvas; }
+  .tree-node--open, .tree-node--working, .tree-node--done, .tree-node--refresh { border-color: CanvasText; }
+  .tree-node--refresh { outline: 3px dashed Highlight; outline-offset: 3px; }
 }
 
 @media (max-width: 30rem) {
@@ -4821,7 +4859,23 @@ html { scrollbar-gutter: stable; }
     'tree-scroll': 'Scroll inside the tree to see all of it. Use the arrow keys to move from skill to skill.',
     'tree-names': '',
     'tree-aria': 'Skills, from the starting skills at the bottom to the hardest at the top',
-    'tree-node-aria': '{name}. {branch}.', 'tree-node-aria-bonus': '{name}. {branch}, bonus skill.',
+    'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, bonus skill, {status}.',
+    // progress on the tree (T2)
+    'tree-legend': 'What the marks mean',
+    'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
+    'tree-st-refresh': 'Ready for a refresh', 'tree-st-soon': 'Coming soon',
+    'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
+    'tree-note-done': 'This skill stays done.', 'tree-note-refresh': 'Solve one problem with no hints to keep it fresh.',
+    'tree-note-locked': 'It opens when these skills are done:',
+    'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
+    'tree-unlocked-note': 'Your tutor opened this skill for today.',
+    'tree-progress': 'Solved with no hints: {n} of {need} problems.',
+    'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
+    'tree-practice': 'Practice this skill',
+    'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
+    'tree-fb-done': 'Skill tree: {skill} is done!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
+    'tree-type-like': 'To practice {skill}, type a new problem like this one:',
+    'explain-done': 'Done explaining', 'explain-saved': 'Thanks! You can read it with your tutor.',
     'tree-bonus': 'Bonus', 'tree-bonus-note': 'A bonus skill. It goes past the Algebra 1 Regents.',
     'tree-pick': 'Pick a skill to see what it needs first and what it opens up.',
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
@@ -5185,7 +5239,22 @@ html { scrollbar-gutter: stable; }
     'tree-scroll': 'Desplázate dentro del árbol para verlo todo. Usa las flechas para ir de una habilidad a otra.',
     'tree-names': 'Por ahora, los nombres de las habilidades están en inglés.',
     'tree-aria': 'Habilidades, desde las de inicio abajo hasta las más difíciles arriba',
-    'tree-node-aria': '{name}. {branch}.', 'tree-node-aria-bonus': '{name}. {branch}, habilidad extra.',
+    'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, habilidad extra, {status}.',
+    'tree-legend': 'Qué significan las marcas',
+    'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
+    'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
+    'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
+    'tree-note-done': 'Esta habilidad queda hecha.', 'tree-note-refresh': 'Resuelve un problema sin pistas para mantenerla fresca.',
+    'tree-note-locked': 'Se abre cuando termines estas habilidades:',
+    'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
+    'tree-unlocked-note': 'Tu tutor abrió esta habilidad por hoy.',
+    'tree-progress': 'Resueltos sin pistas: {n} de {need} problemas.',
+    'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
+    'tree-practice': 'Practicar esta habilidad',
+    'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
+    'tree-fb-done': 'Árbol de habilidades: ¡{skill} está hecha!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
+    'tree-type-like': 'Para practicar {skill}, escribe un problema nuevo como este:',
+    'explain-done': 'Ya lo expliqué', 'explain-saved': '¡Gracias! Puedes leerlo con tu tutor.',
     'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del examen Regents de Álgebra 1.',
     'tree-pick': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',

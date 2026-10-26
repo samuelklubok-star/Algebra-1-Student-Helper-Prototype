@@ -7,7 +7,7 @@
  *  - move(L, id, key): the skill an arrow key (or Home / End) moves to from id, or null.
  *  - draw(L, doc, opts): the only DOM code. One positioned <div> with an <svg> of the lines under one <button> per
  *    skill (createElementNS + textContent, never innerHTML). The page adds the words and the details panel.
- * No progress yet (T2), no storage, clock or network. Sizes and branch order: src/tree-config.js.
+ * The page passes each box's progress state (T2, src/progress.js) to draw(); no storage, clock or network here. Sizes and branch order: src/tree-config.js.
  * UMD (Node require / window.StepCheckTree). Plain ES5.
  */
 (function (root, factory) {
@@ -18,6 +18,25 @@
 
   var BONUS = /\s*\[enrichment\]\s*$/;
   var SVG_NS = 'http://www.w3.org/2000/svg', HTML_NS = 'http://www.w3.org/1999/xhtml';
+  // A small drawn icon for each state (T2), next to its words: the state never shows by color alone
+  var ICONS = {
+    locked: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',
+    open: 'M12 4a8 8 0 1 0 .01 0z',
+    working: 'M4 20l4-1 10-10-3-3L5 16zM13 8l3 3',
+    done: 'M4 12.5l5 5L20 6.5',
+    refresh: 'M19 12a7 7 0 1 1-2-4.9M19 4v4h-4',
+    soon: 'M5 12h.01M12 12h.01M19 12h.01'
+  };
+  function icon(doc, status) {
+    var svg = doc.createElementNS(SVG_NS, 'svg'), path = doc.createElementNS(SVG_NS, 'path');
+    svg.setAttribute('class', 'tree-icon tree-icon--' + status);
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    path.setAttribute('d', ICONS[status] || ICONS.open);
+    svg.appendChild(path);
+    return svg;
+  }
 
   function isObj(x) { return x && typeof x === 'object' && !(x instanceof Array); }
   function merge(base, over) {
@@ -184,7 +203,7 @@
   }
 
   // opts: { label(node) -> the button's accessible name, branchName(unit) -> words, bonusText, meta(node) -> optional
-  // second line (the map review), selected: id }
+  // second line (the map review, the tutor view), status(node) -> { status, text } (T2: an icon and words), selected: id }
   function draw(L, doc, opts) {
     opts = opts || {};
     function el(ns, tag, attrs, text) {
@@ -213,10 +232,18 @@
     if (opts.groupLabel) group.setAttribute('aria-label', opts.groupLabel);
     var first = opts.selected && L.byId[opts.selected] ? opts.selected : L.nodes[0].id;
     L.nodes.forEach(function (n) {
-      var b = el(HTML_NS, 'button', { type: 'button', class: 'tree-node' + (n.root ? ' tree-node--root' : '') + (n.bonus ? ' tree-node--bonus' : ''),
+      var st = opts.status ? opts.status(n) : null;
+      var b = el(HTML_NS, 'button', { type: 'button', class: 'tree-node' + (n.root ? ' tree-node--root' : '') + (n.bonus ? ' tree-node--bonus' : '') + (st ? ' tree-node--' + st.status : ''),
         'data-id': n.id, tabindex: n.id === first ? '0' : '-1', style: 'left:' + px(n.x) + ';top:' + px(n.y) + ';width:' + px(n.w) + ';height:' + px(n.h) });
       b.setAttribute('aria-label', opts.label ? opts.label(n) : n.name);
+      if (st) b.setAttribute('data-status', st.status);
       b.appendChild(el(HTML_NS, 'span', { class: 'tree-node__name' }, n.name));
+      if (st) {
+        var line = el(HTML_NS, 'span', { class: 'tree-node__status' });
+        line.appendChild(icon(doc, st.status));
+        line.appendChild(doc.createTextNode(st.text));
+        b.appendChild(line);
+      }
       if (n.bonus) {
         var badge = el(HTML_NS, 'span', { class: 'tree-node__badge' });
         badge.appendChild(el(HTML_NS, 'span', { 'aria-hidden': 'true' }, '★ '));
@@ -231,5 +258,5 @@
     return canvas;
   }
 
-  return { layout: layout, move: move, draw: draw, plainName: plainName, isBonus: isBonus, config: CONFIG };
+  return { layout: layout, move: move, draw: draw, icon: icon, plainName: plainName, isBonus: isBonus, config: CONFIG };
 }));

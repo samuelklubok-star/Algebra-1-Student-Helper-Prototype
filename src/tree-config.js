@@ -1,7 +1,8 @@
 /*
  * Algebra Step Checker: the one config file for the skill tree (src/tree.js, the "Skill tree" tab).
- * T1 holds the layout: sizes in px and the order of the branches. Later steps add their rules here too (the done
- * rule in T2), not in the drawing code. layout(skills, { config }) takes overrides that merge into this file.
+ * T1: the layout (sizes in px, the order of the branches). T2: the progress rules (the done rule, what counts as help,
+ * which skills can be finished now, "working on it", the refresh glow). Later steps add theirs here too, not in the
+ * code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
  * UMD like src/engine.js: Node require / window.StepCheckTreeConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -13,7 +14,7 @@
   return {
     layout: {
       nodeW: 176,          // a skill's box; its name wraps onto at most 3 lines (the full name is in its label)
-      nodeH: 76,
+      nodeH: 92,           // room for the name and a status line
       gapX: 16,            // between two boxes side by side in one branch
       gapY: 44,            // between rows, room for the lines
       slots: 2,            // most boxes side by side in one branch row; more push the skill a row up
@@ -26,6 +27,33 @@
     // under all of them. A unit missing here goes on the right.
     roots: 'foundations',
     branches: ['number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential',
-      'sequences', 'quadratics', 'statistics']
+      'sequences', 'quadratics', 'statistics'],
+
+    // Progress for one visit (T2, src/progress.js). Change a rule here after testing, never in the code.
+    progress: {
+      // The done rule: `problems` different problems that use the skill, each solved with no help, plus one step
+      // explained in the student's own words. A done skill never goes back.
+      done: {
+        problems: 3,
+        // what counts as help: the hints and the example (hint-3), a picture card and its flip, the explore panel,
+        // a line the pictures wrote, sample work, a worked (Watch) or half-done (Finish) problem. A line the checker
+        // flagged that the student fixed alone is not help.
+        help: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+        // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
+        autoHelpCounts: false,
+        // a solved problem counts for every skill it lists ('all'), or only its main skill ('main')
+        credit: 'all',
+        // the explanation: one step explained after a problem of the skill was solved, at least minWords words
+        explanation: { need: true, minWords: 3 }
+      },
+      // A skill can be finished now when it has `problems` built-in practice problems, or `withTyped` of them and
+      // typed problems reach it (StepCheckData.typedSkillIds). Any other skill is "coming soon": it never blocks the
+      // skills after it (they need only what is under it), until practice for it exists.
+      canFinish: { problems: 3, withTyped: 1 },
+      // "Working on it": a skill not done yet with a flagged check or some help this visit
+      working: { flagged: 1, help: 1 },
+      // A done skill glows "ready for a refresh" this many days after it was done or last solved with no help
+      refresh: { days: 14 }
+    }
   };
 }));
