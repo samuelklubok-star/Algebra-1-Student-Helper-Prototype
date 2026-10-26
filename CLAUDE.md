@@ -120,6 +120,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`window.StepCheckTree`, `window.StepCheckTreeConfig`), plain ES5. `src/app.js`'s skill-tree section shows the tab
   (switching only hides and shows, so work is never lost), the details panel and the English-only map review switch.
   Tested by `test/tree.js` and `test/e2e.js`.
+- `src/progress.js` – progress on the skill tree for one visit (T2): `catalog()` (which skills can be finished now;
+  the rest are "coming soon" and never block), a pure `step(cat, state, ev)` (solved, flagged, help, explained, the
+  tutor's unlock and relock, mark-done), `status()` (locked, open, working on it, done, ready for a refresh, coming
+  soon), `view()` and `tutor()`. Keeps ids, problem keys (a practice id or a hash), counts and dates, never problem text,
+  work or explanations; memory only. Its rules (the done rule, what counts as help, the refresh glow) are the
+  `progress` section of `src/tree-config.js`. UMD (`window.StepCheckProgress`), plain ES5. `src/app.js` feeds it from
+  the Practice tab (`noteHelp`, `progressCheck`, the explanation; the sample the page opens with is not help) and opens
+  a skill's problems from the tree ("Practice this skill"; none left: "Your own" with an example). The tutor view
+  (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -156,6 +165,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/tree.js` – the skill tree in Node (in `npm test`): every skill once, every line once and going up, no boxes
   touching, each inside its branch, keyboard reach from every skill, `draw()` with a stand-in DOM, branch names in
   both languages, ES5.
+- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (39 can be finished now,
+  102 coming soon, 4 open at the start), the done rule and its config, locks, the tutor's unlock, working on it, the
+  refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -194,8 +206,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
-- `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js` and
-  `src/tree*.js` stay plain ES5 (`var`, `function`).
+- `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
+  `src/tree*.js` and `src/progress.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

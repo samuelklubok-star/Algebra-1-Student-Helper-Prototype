@@ -460,11 +460,49 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-review dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .9rem; margin: 0; font-size: .88rem; }
 .tree-review dt { font-weight: 700; color: var(--ink-2); }
 .tree-review dd { margin: 0; overflow-wrap: anywhere; }
+/* progress on the tree (T2): every state has an icon and words; the look only adds to them */
+.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.tree-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.tree-node--open { border-color: var(--pen); border-width: 2px; }
+.tree-node--open .tree-node__status { color: var(--pen); }
+.tree-node--working { border-color: var(--pen); border-width: 2px; background: var(--mark-soft); }
+.tree-node--done { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); }
+.tree-node--done .tree-node__status { color: var(--ok); }
+.tree-node--refresh { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
+.tree-node--refresh .tree-node__status { color: var(--ink); }
+@keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
+.tree-node--locked { background: var(--desk); box-shadow: none; }
+.tree-node--locked .tree-node__name { color: var(--ink-2); font-weight: 500; }
+.tree-node--soon { background: var(--desk); border-style: dotted; box-shadow: none; }
+.tree-node--soon .tree-node__name { color: var(--ink-2); font-weight: 500; }
+.tree-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .88rem; color: var(--ink-2); }
+.tree-legend__item { display: inline-flex; align-items: center; gap: .35rem; }
+.tree-legend__item .tree-icon { width: 16px; height: 16px; }
+.tree-legend__item--open .tree-icon, .tree-legend__item--working .tree-icon { color: var(--pen); }
+.tree-legend__item--done .tree-icon, .tree-legend__item--refresh .tree-icon { color: var(--ok); }
+.tree-status { border-left: 4px solid var(--rule); padding: .2rem 0 .2rem .8rem; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+.tree-status--open, .tree-status--working { border-left-color: var(--pen); }
+.tree-status--done, .tree-status--refresh { border-left-color: var(--ok); }
+.tree-status ul { width: 100%; max-width: 30rem; }
+.tree-practice { margin-top: .2rem; }
+.tree-go__st { color: var(--ink-2); font-size: .85em; }
+.tree-tutor-summary { border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
+.tree-tutor-summary h3 { font-size: 1rem; }
+.tree-tutor-summary h4 { font-size: .88rem; margin: .3rem 0 0; color: var(--ink-2); }
+.tree-tutor-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.tree-tutor-box button { margin-top: .5rem; }
+.tree-note { display: flex; gap: .6rem; align-items: flex-start; border: 1px solid var(--rule); border-radius: 12px; padding: .7rem .9rem; background: var(--ok-soft); margin-top: .6rem; }
+.tree-note__icon { color: var(--ok); font-size: .9rem; line-height: 1.6; }
+.tree-note p { margin: 0 0 .2rem; }
+.tree-note__go { margin-top: .3rem; padding-inline: 0; }
+@media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
   .tree-link { stroke: CanvasText; }
   .tree-branch-bg, .tree-band-bg { fill: Canvas; }
+  .tree-node--open, .tree-node--working, .tree-node--done, .tree-node--refresh { border-color: CanvasText; }
+  .tree-node--refresh { outline: 3px dashed Highlight; outline-offset: 3px; }
 }
 
 @media (max-width: 30rem) {
@@ -702,8 +740,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       <p class="tree-intro" data-i18n="tree-intro">Each box is one skill. A line joins a skill to a skill it needs first, below it.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Scroll inside the tree to see all of it. Use the arrow keys to move from skill to skill.</p>
       <p class="tree-names" data-i18n="tree-names"></p>
+      <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
+      <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <div class="tree-scroll" id="tree-scroll"></div>
       <div class="tree-details" id="tree-details"></div>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span>Tutor view: gaps, the help each skill needed, and unlocking a skill for this session (English only)</span></label>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span>Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
     </section>
   </div>
@@ -5498,6 +5539,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return ['sys-elimination'];
   }
 
+  // Every skill id skillsFor can give (test/typed-skills.js checks the list both ways). The skill tree (T2) uses it:
+  // a skill typed problems reach can be finished with fewer built-in problems.
+  var typedSkillIds = ['lin-special-cases', 'found-one-step-equation', 'lin-fractions-decimals', 'lin-distribute', 'lin-vars-both-sides',
+    'lin-combine-first', 'lin-two-step', 'lin-ineq-compound', 'lin-ineq-flip', 'lin-ineq-two-step', 'expr-add-sub-poly',
+    'expr-binomial-product', 'expr-poly-product', 'expr-square-binomial', 'expr-power-monomial', 'expr-divide-monomials',
+    'expr-mult-monomials', 'expr-mono-times-poly', 'found-distribute-negative', 'found-distribute', 'expr-poly-standard-form',
+    'found-combine-like-terms', 'expr-factor-structure', 'expr-factor-completely', 'expr-factor-gcf', 'expr-factor-dos',
+    'expr-factor-trinomial', 'quad-factor-a-not-1', 'quad-complete-square', 'quad-zero-product', 'quad-sqrt-binomial',
+    'quad-sqrt-solve', 'quad-factor-rearrange', 'quad-factor-gcf', 'quad-factor-solve', 'quad-formula-rational',
+    'quad-formula-irrational', 'exp-solve-table-graph', 'sys-number-of-solutions', 'sys-substitution', 'sys-elimination'];
+
   function skillsFor(text, S, opts) {
     var P, out;
     try { P = S.analyzeProblem(text || ''); } catch (e) { return []; }
@@ -5522,7 +5574,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return kept;
   }
 
-  return { topics: topics, problems: problems, mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake, skillsFor: skillsFor };
+  return { topics: topics, problems: problems, mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds };
 }));
 
 </script>
@@ -5582,7 +5634,23 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'tree-scroll': 'Scroll inside the tree to see all of it. Use the arrow keys to move from skill to skill.',
     'tree-names': '',
     'tree-aria': 'Skills, from the starting skills at the bottom to the hardest at the top',
-    'tree-node-aria': '{name}. {branch}.', 'tree-node-aria-bonus': '{name}. {branch}, bonus skill.',
+    'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, bonus skill, {status}.',
+    // progress on the tree (T2)
+    'tree-legend': 'What the marks mean',
+    'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
+    'tree-st-refresh': 'Ready for a refresh', 'tree-st-soon': 'Coming soon',
+    'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
+    'tree-note-done': 'This skill stays done.', 'tree-note-refresh': 'Solve one problem with no hints to keep it fresh.',
+    'tree-note-locked': 'It opens when these skills are done:',
+    'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
+    'tree-unlocked-note': 'Your tutor opened this skill for today.',
+    'tree-progress': 'Solved with no hints: {n} of {need} problems.',
+    'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
+    'tree-practice': 'Practice this skill',
+    'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
+    'tree-fb-done': 'Skill tree: {skill} is done!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
+    'tree-type-like': 'To practice {skill}, type a new problem like this one:',
+    'explain-done': 'Done explaining', 'explain-saved': 'Thanks! You can read it with your tutor.',
     'tree-bonus': 'Bonus', 'tree-bonus-note': 'A bonus skill. It goes past the Algebra 1 Regents.',
     'tree-pick': 'Pick a skill to see what it needs first and what it opens up.',
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
@@ -5946,7 +6014,22 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'tree-scroll': 'Desplázate dentro del árbol para verlo todo. Usa las flechas para ir de una habilidad a otra.',
     'tree-names': 'Por ahora, los nombres de las habilidades están en inglés.',
     'tree-aria': 'Habilidades, desde las de inicio abajo hasta las más difíciles arriba',
-    'tree-node-aria': '{name}. {branch}.', 'tree-node-aria-bonus': '{name}. {branch}, habilidad extra.',
+    'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, habilidad extra, {status}.',
+    'tree-legend': 'Qué significan las marcas',
+    'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
+    'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
+    'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
+    'tree-note-done': 'Esta habilidad queda hecha.', 'tree-note-refresh': 'Resuelve un problema sin pistas para mantenerla fresca.',
+    'tree-note-locked': 'Se abre cuando termines estas habilidades:',
+    'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
+    'tree-unlocked-note': 'Tu tutor abrió esta habilidad por hoy.',
+    'tree-progress': 'Resueltos sin pistas: {n} de {need} problemas.',
+    'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
+    'tree-practice': 'Practicar esta habilidad',
+    'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
+    'tree-fb-done': 'Árbol de habilidades: ¡{skill} está hecha!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
+    'tree-type-like': 'Para practicar {skill}, escribe un problema nuevo como este:',
+    'explain-done': 'Ya lo expliqué', 'explain-saved': '¡Gracias! Puedes leerlo con tu tutor.',
     'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del examen Regents de Álgebra 1.',
     'tree-pick': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',
@@ -6363,8 +6446,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 <script>
 /*
  * Algebra Step Checker: the one config file for the skill tree (src/tree.js, the "Skill tree" tab).
- * T1 holds the layout: sizes in px and the order of the branches. Later steps add their rules here too (the done
- * rule in T2), not in the drawing code. layout(skills, { config }) takes overrides that merge into this file.
+ * T1: the layout (sizes in px, the order of the branches). T2: the progress rules (the done rule, what counts as help,
+ * which skills can be finished now, "working on it", the refresh glow). Later steps add theirs here too, not in the
+ * code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
  * UMD like src/engine.js: Node require / window.StepCheckTreeConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -6376,7 +6460,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   return {
     layout: {
       nodeW: 176,          // a skill's box; its name wraps onto at most 3 lines (the full name is in its label)
-      nodeH: 76,
+      nodeH: 92,           // room for the name and a status line
       gapX: 16,            // between two boxes side by side in one branch
       gapY: 44,            // between rows, room for the lines
       slots: 2,            // most boxes side by side in one branch row; more push the skill a row up
@@ -6389,7 +6473,34 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // under all of them. A unit missing here goes on the right.
     roots: 'foundations',
     branches: ['number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential',
-      'sequences', 'quadratics', 'statistics']
+      'sequences', 'quadratics', 'statistics'],
+
+    // Progress for one visit (T2, src/progress.js). Change a rule here after testing, never in the code.
+    progress: {
+      // The done rule: `problems` different problems that use the skill, each solved with no help, plus one step
+      // explained in the student's own words. A done skill never goes back.
+      done: {
+        problems: 3,
+        // what counts as help: the hints and the example (hint-3), a picture card and its flip, the explore panel,
+        // a line the pictures wrote, sample work, a worked (Watch) or half-done (Finish) problem. A line the checker
+        // flagged that the student fixed alone is not help.
+        help: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+        // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
+        autoHelpCounts: false,
+        // a solved problem counts for every skill it lists ('all'), or only its main skill ('main')
+        credit: 'all',
+        // the explanation: one step explained after a problem of the skill was solved, at least minWords words
+        explanation: { need: true, minWords: 3 }
+      },
+      // A skill can be finished now when it has `problems` built-in practice problems, or `withTyped` of them and
+      // typed problems reach it (StepCheckData.typedSkillIds). Any other skill is "coming soon": it never blocks the
+      // skills after it (they need only what is under it), until practice for it exists.
+      canFinish: { problems: 3, withTyped: 1 },
+      // "Working on it": a skill not done yet with a flagged check or some help this visit
+      working: { flagged: 1, help: 1 },
+      // A done skill glows "ready for a refresh" this many days after it was done or last solved with no help
+      refresh: { days: 14 }
+    }
   };
 }));
 
@@ -6404,7 +6515,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  *  - move(L, id, key): the skill an arrow key (or Home / End) moves to from id, or null.
  *  - draw(L, doc, opts): the only DOM code. One positioned <div> with an <svg> of the lines under one <button> per
  *    skill (createElementNS + textContent, never innerHTML). The page adds the words and the details panel.
- * No progress yet (T2), no storage, clock or network. Sizes and branch order: src/tree-config.js.
+ * The page passes each box's progress state (T2, src/progress.js) to draw(); no storage, clock or network here. Sizes and branch order: src/tree-config.js.
  * UMD (Node require / window.StepCheckTree). Plain ES5.
  */
 (function (root, factory) {
@@ -6415,6 +6526,25 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
   var BONUS = /\s*\[enrichment\]\s*$/;
   var SVG_NS = 'http://www.w3.org/2000/svg', HTML_NS = 'http://www.w3.org/1999/xhtml';
+  // A small drawn icon for each state (T2), next to its words: the state never shows by color alone
+  var ICONS = {
+    locked: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',
+    open: 'M12 4a8 8 0 1 0 .01 0z',
+    working: 'M4 20l4-1 10-10-3-3L5 16zM13 8l3 3',
+    done: 'M4 12.5l5 5L20 6.5',
+    refresh: 'M19 12a7 7 0 1 1-2-4.9M19 4v4h-4',
+    soon: 'M5 12h.01M12 12h.01M19 12h.01'
+  };
+  function icon(doc, status) {
+    var svg = doc.createElementNS(SVG_NS, 'svg'), path = doc.createElementNS(SVG_NS, 'path');
+    svg.setAttribute('class', 'tree-icon tree-icon--' + status);
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    path.setAttribute('d', ICONS[status] || ICONS.open);
+    svg.appendChild(path);
+    return svg;
+  }
 
   function isObj(x) { return x && typeof x === 'object' && !(x instanceof Array); }
   function merge(base, over) {
@@ -6581,7 +6711,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
 
   // opts: { label(node) -> the button's accessible name, branchName(unit) -> words, bonusText, meta(node) -> optional
-  // second line (the map review), selected: id }
+  // second line (the map review, the tutor view), status(node) -> { status, text } (T2: an icon and words), selected: id }
   function draw(L, doc, opts) {
     opts = opts || {};
     function el(ns, tag, attrs, text) {
@@ -6610,10 +6740,18 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (opts.groupLabel) group.setAttribute('aria-label', opts.groupLabel);
     var first = opts.selected && L.byId[opts.selected] ? opts.selected : L.nodes[0].id;
     L.nodes.forEach(function (n) {
-      var b = el(HTML_NS, 'button', { type: 'button', class: 'tree-node' + (n.root ? ' tree-node--root' : '') + (n.bonus ? ' tree-node--bonus' : ''),
+      var st = opts.status ? opts.status(n) : null;
+      var b = el(HTML_NS, 'button', { type: 'button', class: 'tree-node' + (n.root ? ' tree-node--root' : '') + (n.bonus ? ' tree-node--bonus' : '') + (st ? ' tree-node--' + st.status : ''),
         'data-id': n.id, tabindex: n.id === first ? '0' : '-1', style: 'left:' + px(n.x) + ';top:' + px(n.y) + ';width:' + px(n.w) + ';height:' + px(n.h) });
       b.setAttribute('aria-label', opts.label ? opts.label(n) : n.name);
+      if (st) b.setAttribute('data-status', st.status);
       b.appendChild(el(HTML_NS, 'span', { class: 'tree-node__name' }, n.name));
+      if (st) {
+        var line = el(HTML_NS, 'span', { class: 'tree-node__status' });
+        line.appendChild(icon(doc, st.status));
+        line.appendChild(doc.createTextNode(st.text));
+        b.appendChild(line);
+      }
       if (n.bonus) {
         var badge = el(HTML_NS, 'span', { class: 'tree-node__badge' });
         badge.appendChild(el(HTML_NS, 'span', { 'aria-hidden': 'true' }, '★ '));
@@ -6628,7 +6766,189 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return canvas;
   }
 
-  return { layout: layout, move: move, draw: draw, plainName: plainName, isBonus: isBonus, config: CONFIG };
+  return { layout: layout, move: move, draw: draw, icon: icon, plainName: plainName, isBonus: isBonus, config: CONFIG };
+}));
+
+</script>
+<script>
+/*
+ * Algebra Step Checker: progress on the skill tree for one visit (T2).
+ *  - catalog(skills, problems, typedIds, opts): what the rules need from the map, once: each skill's prerequisites,
+ *    its built-in practice problems (main skill first) and whether it can be finished now. A skill that can't is
+ *    "coming soon" and never blocks the skills after it: they need only what is under it.
+ *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
+ *      { type: 'solved', key, skills, help: [{ kind, asked }], today }   a problem finished (every line checks out)
+ *      { type: 'flagged', key, skills }                                  a check flagged a line
+ *      { type: 'help', key, skills, kind, asked }                        some help came up
+ *      { type: 'explained', skills, words, today }                       a step explained in the student's own words
+ *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
+ *      { type: 'mark-done', id, source, today }                          later steps: the diagnostic, a save code
+ *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
+ *    which may meet it already). A done skill never goes back.
+ *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
+ *  - view(cat, state, id, today): the status plus what the page shows (problems solved with no help, the need, the
+ *    explanation, the skills still to do under a locked one, the help used).
+ *  - tutor(cat, state, today): gaps (skills not done where help was needed or lines were flagged) and unlocks.
+ * Keeps skill ids, problem keys (a practice id or a hash of a typed problem), counts and dates only: never problem
+ * text, work or explanations. No DOM, storage, clock or network: the page passes today's date ('2026-10-26').
+ * The rules: the `progress` section of src/tree-config.js. UMD (window.StepCheckProgress). Plain ES5.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'));
+  else root.StepCheckProgress = factory(root.StepCheckTreeConfig);
+}(typeof self !== 'undefined' ? self : this, function (CONFIG) {
+  'use strict';
+
+  function isObj(x) { return x && typeof x === 'object' && !(x instanceof Array); }
+  function merge(base, over) {
+    var out = {}, k;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+    for (k in over || {}) {
+      if (Object.prototype.hasOwnProperty.call(over, k)) out[k] = isObj(base[k]) && isObj(over[k]) ? merge(base[k], over[k]) : over[k];
+    }
+    return out;
+  }
+  function rules(opts) { return merge(CONFIG.progress, (opts && opts.config) || {}); }
+  function has(list, x) { return list.indexOf(x) >= 0; }
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  function days(from, to) {
+    var a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(from || ''), b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(to || '');
+    if (!a || !b) return 0;
+    return Math.round((Date.UTC(+b[1], b[2] - 1, +b[3]) - Date.UTC(+a[1], a[2] - 1, +a[3])) / 86400000);
+  }
+
+  function catalog(skills, problems, typedIds, opts) {
+    var R = rules(opts), cat = { ids: [], byId: {} }, i;
+    for (i = 0; i < skills.length; i++) {
+      cat.ids.push(skills[i].id);
+      cat.byId[skills[i].id] = { id: skills[i].id, prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [] };
+    }
+    for (i = 0; i < (problems || []).length; i++) {
+      var p = problems[i], sk = p.skills || [];
+      for (var j = 0; j < sk.length; j++) if (cat.byId[sk[j]]) cat.byId[sk[j]][j ? 'also' : 'main'].push(p.id);
+    }
+    for (i = 0; i < cat.ids.length; i++) {
+      var c = cat.byId[cat.ids[i]], n = c.main.length + c.also.length;
+      c.problems = c.main.concat(c.also);
+      c.typed = has(typedIds || [], c.id);
+      c.canFinish = n >= R.canFinish.problems || (c.typed && n >= R.canFinish.withTyped);
+    }
+    return cat;
+  }
+
+  function init() { return { skills: {} }; }
+  function rec(state, id) {
+    return state.skills[id] || (state.skills[id] = { clean: [], helped: [], flagged: 0, help: {}, explained: false, done: false, doneOn: null, freshOn: null, source: null, unlocked: false });
+  }
+
+  // A prerequisite is met when it is done, or when it is coming soon and everything under it is met.
+  function met(cat, state, id, memo) {
+    var r = state.skills[id], c = cat.byId[id];
+    if (r && r.done) return true;
+    if (!c || c.canFinish) return false;
+    memo = memo || {};
+    if (Object.prototype.hasOwnProperty.call(memo, id)) return memo[id];
+    memo[id] = false;   // the map has no loops (scripts/check-skills.js); this only stops one from running forever
+    var ok = true;
+    for (var i = 0; i < c.prerequisites.length && ok; i++) ok = met(cat, state, c.prerequisites[i], memo);
+    return (memo[id] = ok);
+  }
+  function missing(cat, state, id) {
+    var c = cat.byId[id], out = [];
+    if (!c) return out;
+    for (var i = 0; i < c.prerequisites.length; i++) if (!met(cat, state, c.prerequisites[i])) out.push(c.prerequisites[i]);
+    return out;
+  }
+  function isOpen(cat, state, id) {
+    var r = state.skills[id];
+    return !!(r && r.unlocked) || missing(cat, state, id).length === 0;
+  }
+  function meetsRule(R, r) {
+    return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained);
+  }
+  function countsAsHelp(R, h) {
+    return has(R.done.help, h.kind) && (h.asked || R.done.autoHelpCounts);
+  }
+  function credited(R, cat, skills) {
+    var list = (skills || []).filter(function (id) { return !!cat.byId[id]; });
+    return R.done.credit === 'main' ? list.slice(0, 1) : list;
+  }
+  function settle(R, cat, state, today) {
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (var i = 0; i < cat.ids.length; i++) {
+        var id = cat.ids[i], r = state.skills[id];
+        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, r) || !isOpen(cat, state, id)) continue;
+        r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
+        changed = true;
+      }
+    }
+  }
+
+  function step(cat, state, ev, opts) {
+    var R = rules(opts), next = copy(state || init()), i;
+    if (!ev || !ev.type) return next;
+    var ids = credited(R, cat, ev.skills);
+    if (ev.type === 'solved') {
+      var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
+      for (i = 0; i < ids.length; i++) {
+        var r = rec(next, ids[i]), key = String(ev.key || '');
+        if (!key) continue;
+        if (helped) { if (!has(r.helped, key)) r.helped.push(key); }
+        else if (!has(r.clean, key)) r.clean.push(key);
+        if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
+      }
+    } else if (ev.type === 'flagged') {
+      for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
+    } else if (ev.type === 'help') {
+      if (countsAsHelp(R, ev)) for (i = 0; i < ids.length; i++) { var hr = rec(next, ids[i]); hr.help[ev.kind] = (hr.help[ev.kind] || 0) + 1; }
+    } else if (ev.type === 'explained') {
+      var words = typeof ev.words === 'number' ? ev.words : 0;
+      if (words >= R.done.explanation.minWords) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
+    } else if (ev.type === 'unlock' && cat.byId[ev.id]) {
+      rec(next, ev.id).unlocked = true;
+    } else if (ev.type === 'relock' && next.skills[ev.id]) {
+      next.skills[ev.id].unlocked = false;
+    } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
+      var m = rec(next, ev.id);
+      if (!m.done) { m.done = true; m.doneOn = ev.today || null; m.freshOn = ev.today || null; m.source = ev.source || 'tutor'; }
+    }
+    settle(R, cat, next, ev.today);
+    return next;
+  }
+
+  function helpCount(r) { var n = 0; for (var k in r.help) if (Object.prototype.hasOwnProperty.call(r.help, k)) n += r.help[k]; return n; }
+  function status(cat, state, id, today, opts) {
+    var R = rules(opts), r = state.skills[id], c = cat.byId[id];
+    if (!c) return null;
+    if (r && r.done) return today && r.freshOn && days(r.freshOn, today) >= R.refresh.days ? 'refresh' : 'done';
+    if (!c.canFinish) return 'soon';
+    if (!isOpen(cat, state, id)) return 'locked';
+    if (r && (r.flagged >= R.working.flagged || helpCount(r) + r.helped.length >= R.working.help)) return 'working';
+    return 'open';
+  }
+  function view(cat, state, id, today, opts) {
+    var R = rules(opts), r = state.skills[id] || rec(init(), id), c = cat.byId[id];
+    if (!c) return null;
+    return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: R.done.problems, explained: r.explained,
+      needExplanation: !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, source: r.source, doneOn: r.doneOn,
+      helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish };
+  }
+  function tutor(cat, state, today, opts) {
+    var gaps = [], unlocked = [], done = [];
+    for (var i = 0; i < cat.ids.length; i++) {
+      var id = cat.ids[i], r = state.skills[id];
+      if (!r) continue;
+      if (r.unlocked) unlocked.push(id);
+      if (r.done) done.push(id);
+      else if (r.flagged || r.helped.length || helpCount(r)) gaps.push({ id: id, flagged: r.flagged, helped: r.helped.length, clean: r.clean.length, help: copy(r.help), status: status(cat, state, id, today, opts) });
+    }
+    gaps.sort(function (a, b) { return (b.helped + b.flagged + helpCount(b)) - (a.helped + a.flagged + helpCount(a)); });
+    return { gaps: gaps, unlocked: unlocked, done: done };
+  }
+
+  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, config: CONFIG.progress };
 }));
 
 </script>
@@ -10900,7 +11220,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     state.attempt = {
       key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' ? 'custom' : state.problemId,
-      counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0
+      counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
+      help: [], progressed: false
     };
     if (state.topic === 'path') state.pathAttempt = state.attempt;
     ckStart();
@@ -11023,6 +11344,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     problemId: 'lin-1',
     custom: '',
     customError: '',
+    customLike: null,      // "Practice this skill" with no built-in problem left: a problem of the same shape to type (T2)
+    treeNote: null,        // under "You solved it": the skill tree's line (T2)
     lines: [''],
     result: null,
     stale: false,
@@ -11105,7 +11428,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         h('div', { class: 'custom-row' }, input,
           h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { useCustom(input.value); } }, t('custom-use'))),
         state.customError ? h('p', { class: 'field-error', role: 'alert', text: state.customError }) :
-          h('p', { class: 'field-note', text: t('custom-note') })));
+          h('p', { class: 'field-note', text: t('custom-note') }),
+        state.customLike ? h('p', { class: 'field-note tree-like', id: 'tree-like' }, t('tree-type-like', { skill: state.customLike.skill }) + ' ', mathNodes(state.customLike.example)) : null));
       return;
     }
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
@@ -11134,11 +11458,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path';
   }
 
-  function resetWork(lines, sample) {
+  // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
+  function resetWork(lines, sample, opened) {
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
-    if (sample) ckHelp('sample');
+    if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
     state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null; state.ckWhy = null;
@@ -11149,6 +11474,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function selectTopic(id) {
     if (state.topic === id) return;
     state.topic = id;
+    state.customLike = null;
     if (id === 'path') { pathEnter(); return; }
     if (id !== 'custom') {
       var first = D.problems.filter(function (p) { return p.topic === id; })[0];
@@ -11166,7 +11492,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   function useCustom(text) {
     var P = S.analyzeProblem(text);
     if (!P.ok) { state.customError = engineText(P); renderTopicBody(); return; }
-    state.custom = text.trim(); state.customError = '';
+    state.custom = text.trim(); state.customError = ''; state.customLike = null;
     resetWork(['']);
     renderAll();
     focusLine(0);
@@ -11390,6 +11716,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // it isn't one of the student's checks.
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
+    if (!opts.auto && r.ok) progressCheck(r, opts);
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
       if (!opts.auto && !opts.byModel) pmCountCheck(key);
@@ -11631,7 +11958,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
-      ckHelp('hint-' + level);
+      noteHelp('hint-' + level, !!(opts && opts.asked));
       // the highest hint the student asked for (not hint 1 opening by itself on a check): the practice path's moves
       if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
       // the AI coach's example is a worked problem too: the practice path never asks for it, or its answer, later
@@ -11763,8 +12090,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (AI.usable()) {
       btnRow.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', disabled: E.busy || null, onclick: submitExplain }, E.busy ? t('explain-busy') : t('explain-check')));
     }
+    else if (progReady()) {
+      // no AI coach to read it: the student says they're done, and their tutor can read it with them
+      btnRow.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'explain-done', onclick: function () {
+        if (!E.text.trim()) { E.error = t('explain-empty'); renderFeedback(); return; }
+        progressExplained(E.text); E.saved = true; E.error = ''; renderFeedback();
+      } }, t('explain-done')));
+    }
     btnRow.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', onclick: nextProblem }, t('next-problem')));
     box.appendChild(btnRow);
+    if (E.saved && !E.error) box.appendChild(h('p', { class: 'field-note', role: 'status', text: t('explain-saved') }));
     if (E.error) box.appendChild(h('p', { class: 'field-note', text: E.error }));
     if (E.feedback) {
       box.appendChild(h('div', { class: 'explain-fb', 'data-verdict': E.feedback.verdict },
@@ -11782,6 +12117,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var step = okSteps(r).filter(function (s) { return s.index === E.stepIndex; })[0];
     if (!step) return;
     if (!E.text.trim()) { E.error = t('explain-empty'); renderFeedback(); return; }
+    progressExplained(E.text);   // the skill tree counts the explanation itself; the AI's verdict is only feedback
     E.busy = true; E.error = ''; renderFeedback();
     var prompt = [
       'A high school student just finished an Algebra 1 problem correctly and explained one step in their own words.',
@@ -11868,6 +12204,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
+        treeNoteBox(body);
         pmConfirm(body);
         // the why question after a problem done on one's own (V4), then the "own words" box. The picture helper has
         // its own why question, "own words" box and "Try another problem" at its end: one of each on the page
@@ -11995,7 +12332,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     try { card = E.forMistake(r, { count: pmRecords(key).length }); } catch (e) { card = null; }
     if (!card) return;
     H.picture = card; H.demo = false;
-    ckHelp('card');
+    noteHelp('card', false);   // opens by itself on a check
     H.record = { key: key, problem: state.topic === 'custom' || state.topic === 'path' ? state.topic : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
       caption: card.caption.key, canDemo: !!card.demo, demo: false, hintAfter: false, checks: 0, fixed: false, open: true };
     state.session.pictures.push(H.record);
@@ -12039,7 +12376,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!H || !H.picture || !H.picture.demo) return;
     H.demo = !H.demo;
     if (H.demo && H.record) H.record.demo = true;
-    if (H.demo) ckHelp('card-demo');
+    if (H.demo) noteHelp('card-demo', true);
     var old = document.querySelector('#feedback-body .coach > figure.pm:not(.pm--fixed)');
     if (!old) { renderFeedback(); return; }
     var active = document.activeElement, fk = active && old.contains(active) ? active.getAttribute('data-fk') : null;
@@ -12455,7 +12792,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     Object.keys(state.unclear).forEach(function (k) { if (Number(k) >= idx) delete state.unclear[k]; });
     state.fromModel[idx] = true;
     delete state.prefilled[idx];
-    ckHelp('pictures-wrote');
+    noteHelp('pictures-wrote', true);
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     renderSheet();
     runCheck({ byModel: true });
@@ -13133,7 +13470,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // what the explore panel did (its records): it opened, the why question, a quick check
   function ckFromExplore(ev) {
     if (!ev) return;
-    if (ev.kind === 'open') ckHelp('explore');
+    if (ev.kind === 'open') noteHelp('explore', true);
     else if (ev.kind === 'why') ckSend({ type: 'why', source: 'explore', right: !!ev.right, tries: ev.tries });
     else if (ev.kind === 'prereq') ckSend({ type: 'prereq', item: ev.item, skill: ev.skill, label: ev.label, right: !!ev.right, source: 'explore' });
   }
@@ -13255,16 +13592,21 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     pill.textContent = AI.usable() ? t('pill-on') : t('pill-off');
   }
 
-  // ---------------------------------------------------------------- Practice / Skill tree tabs, the skill tree (T1)
+  // ---------------------------------------------------------------- Practice / Skill tree tabs, the skill tree (T1, T2)
   // Two tabs over the page: "Practice" (everything above) and "Skill tree". Switching only hides one and shows the
   // other, so the work in progress stays as it was. The tree is drawn by StepCheckTree (src/tree.js) from the whole
-  // skill map (window.StepCheckSkillMap, from data/skills.json); no progress yet (T2). Nothing is stored: the map
-  // review switch is for this visit only.
-  var TR = window.StepCheckTree, MAP = window.StepCheckSkillMap;
-  var tree = { view: 'practice', layout: null, selected: null, review: false, drawn: false };
+  // skill map (window.StepCheckSkillMap, from data/skills.json). Progress for this visit (T2) is StepCheckProgress
+  // (src/progress.js, rules in src/tree-config.js): practice results update it (progressCheck, noteHelp, the
+  // explanation), and "Practice this skill" opens a problem of the skill on the Practice tab. Nothing is stored: the
+  // record, the map review and the tutor view are for this visit only.
+  var TR = window.StepCheckTree, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
+  var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null };
   function treeReady() { return !!(TR && MAP && MAP.length); }
+  function progReady() { return !!(treeReady() && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
   function treeNode(id) { return $('tree-scroll').querySelector('.tree-node[data-id="' + id + '"]'); }
+  function skillName(id) { var n = tree.layout && tree.layout.byId[id]; return n ? n.name : TR && MAP ? TR.plainName(MAP.filter(function (x) { return x.id === id; })[0] || { name: id }) : id; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function skillProblems() {
     if (tree.problems) return tree.problems;
     var by = {};
@@ -13273,6 +13615,114 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     });
     return (tree.problems = by);
   }
+
+  // ---- progress (T2)
+  function progInit() {
+    if (!treeReady() || !PG) return;
+    tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || []);
+    tree.prog = PG.init();
+  }
+  function progSend(ev) {
+    if (!progReady()) return [];
+    var before = {}, after = [];
+    tree.cat.ids.forEach(function (id) { before[id] = PG.status(tree.cat, tree.prog, id, today()); });
+    ev.today = ev.today || today();
+    tree.prog = PG.step(tree.cat, tree.prog, ev);
+    tree.cat.ids.forEach(function (id) {
+      var now = PG.status(tree.cat, tree.prog, id, today());
+      if (now !== before[id]) after.push({ id: id, was: before[id], now: now });
+    });
+    if (tree.view === 'tree') renderTree();
+    return after;
+  }
+  // the skills of the problem being worked on: a practice problem's tags, a typed problem's shape, a path level's
+  function attemptSkills() {
+    if (state.topic === 'path') return state.pathSet ? state.pathSet.skills || [] : [];
+    if (state.topic === 'custom') return typedSkills();
+    var p = practice(state.problemId);
+    return p && p.skills ? p.skills.slice() : [];
+  }
+  // a problem's key in the record: its practice id, or a short hash of a typed or made problem (never its text)
+  function progressKey() {
+    if (state.topic !== 'custom' && state.topic !== 'path') return state.problemId;
+    var text = S.normalize(problemText()), hsh = 5381;
+    for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
+    return (state.topic === 'path' ? 'path:' : 'typed:') + (hsh >>> 0).toString(36);
+  }
+  // Some help came up on this problem: the "did it click" record hears it, and so does the tree (asked: the student
+  // pressed for it; a hint 1 or picture card that opened by itself on a check is not asked)
+  function noteHelp(kind, asked) {
+    ckHelp(kind);
+    var A = state.attempt;
+    if (A && A.key === problemKey()) A.help.push({ kind: kind, asked: !!asked });
+    progSend({ type: 'help', key: progressKey(), skills: attemptSkills(), kind: kind, asked: !!asked });
+  }
+  // A check of the sheet: a flagged line marks "working on it"; a finished problem counts once, with its help
+  function progressCheck(r, opts) {
+    var A = state.attempt, skills = attemptSkills();
+    if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
+    if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
+    if (r.state !== 'complete' || A.progressed) return;
+    A.progressed = true;
+    var help = A.help.slice();
+    if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
+    if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
+    var changes = progSend({ type: 'solved', key: progressKey(), skills: skills, help: help });
+    var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
+    state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
+      opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }) };
+  }
+  function progressExplained(text) {
+    var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
+    if (!skills.length) return;
+    var changes = progSend({ type: 'explained', skills: skills, words: words });
+    if (state.treeNote && state.treeNote.key === problemKey()) {
+      state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
+      changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
+    }
+  }
+  // Under "You solved it": where the main skill stands on the tree
+  function treeNoteBox(body) {
+    var N = state.treeNote;
+    if (!progReady() || !N || N.key !== problemKey()) return;
+    var lines = [], v = N.view;
+    N.done.forEach(function (id) { lines.push(t('tree-fb-done', { skill: skillName(id) })); });
+    if (!v || v.status === 'soon') { /* nothing to count yet */ }
+    else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
+      lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) +
+        (v.clean >= v.need && v.needExplanation && !v.explained ? ' ' + t('tree-fb-explain') : ''));
+    }
+    N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
+    if (!lines.length) return;
+    var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true', text: '▲' }));
+    var col = h('div');
+    lines.forEach(function (l) { col.appendChild(h('p', { text: l })); });
+    col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { showView('tree', true); selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
+    box.appendChild(col);
+    body.appendChild(box);
+  }
+  // "Practice this skill": the next built-in problem of the skill not yet solved with no help (main skill first);
+  // when there's none left, the "Your own" tab with an example to copy the shape of
+  function practiceSkill(id) {
+    var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
+    var next = v.problems.filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid); })[0];
+    showView('practice');
+    if (next) {
+      selectTopic(practice(next).topic);
+      selectProblem(next);
+      $('pick-title').scrollIntoView({ block: 'start' });
+      return;
+    }
+    var ex = practice(v.problems[0]);
+    selectTopic('custom');
+    state.custom = ''; state.customError = '';
+    state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
+    renderTopicBody();
+    $('pick-title').scrollIntoView({ block: 'start' });
+    if ($('custom-problem')) $('custom-problem').focus();
+  }
+
+  // ---- the tabs
   function showView(name, focusTab) {
     if (!treeReady()) name = 'practice';
     // a hidden box forgets how far it was scrolled: keep it for the way back
@@ -13290,6 +13740,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
   function initViews() {
     if (!treeReady()) { $('view-tabs').hidden = true; return; }
+    progInit();
     ['practice', 'tree'].forEach(function (v) { $('view-tab-' + v).addEventListener('click', function () { showView(v); }); });
     $('view-tabs').addEventListener('keydown', function (e) {
       var next = { ArrowLeft: 'practice', ArrowRight: 'tree', Home: 'practice', End: 'tree' }[e.key];
@@ -13298,6 +13749,23 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       showView(next, true);
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
+    $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
+  }
+
+  // ---- drawing
+  var ST_ICON = { locked: 'tree-st-locked', open: 'tree-st-open', working: 'tree-st-working', done: 'tree-st-done', refresh: 'tree-st-refresh', soon: 'tree-st-soon' };
+  function nodeStatus(id) { return progReady() ? PG.status(tree.cat, tree.prog, id, today()) : null; }
+  function tutorMeta(id) {
+    var r = tree.prog.skills[id];
+    if (!r) return null;
+    var help = 0;
+    Object.keys(r.help).forEach(function (k) { help += r.help[k]; });
+    var bits = [];
+    if (r.clean.length) bits.push(r.clean.length + ' clean');
+    if (r.helped.length || help) bits.push((r.helped.length || help) + ' with help');
+    if (r.flagged) bits.push(r.flagged + ' flagged');
+    if (r.unlocked) bits.push('unlocked');
+    return bits.length ? bits.join(' · ') : null;
   }
   function renderTree() {
     if (!treeReady()) return;
@@ -13309,14 +13777,20 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var byProblem = skillProblems();
     clear(box);
     var canvas = TR.draw(L, document, {
-      label: function (n) { return t(n.bonus ? 'tree-node-aria-bonus' : 'tree-node-aria', { name: n.name, branch: branchName(n.unit) }); },
+      label: function (n) {
+        var st = nodeStatus(n.id), words = st ? t(ST_ICON[st]) : '';
+        return t(n.bonus ? 'tree-node-aria-bonus' : 'tree-node-aria', { name: n.name, branch: branchName(n.unit), status: words });
+      },
+      status: progReady() ? function (n) { var st = nodeStatus(n.id); return { status: st, text: t(ST_ICON[st]) }; } : null,
       branchName: branchName, bonusText: t('tree-bonus'), groupLabel: t('tree-aria'), selected: focusId || tree.selected,
-      meta: tree.review ? function (n) {
-        var p = byProblem[n.id], count = p ? p.main.length + p.also.length : 0;
-        return n.id + ' · ' + count + (count === 1 ? ' problem' : ' problems');
+      meta: tree.review || tree.tutor ? function (n) {
+        var bits = [];
+        if (tree.review) { var p = byProblem[n.id], count = p ? p.main.length + p.also.length : 0; bits.push(n.id + ' · ' + count + (count === 1 ? ' problem' : ' problems')); }
+        if (tree.tutor && progReady()) { var m = tutorMeta(n.id); if (m) bits.push(m); }
+        return bits.join(' · ') || null;
       } : null
     });
-    canvas.classList.toggle('is-review', tree.review);
+    canvas.classList.toggle('is-review', tree.review || tree.tutor);
     box.appendChild(canvas);
     var group = canvas.querySelector('.tree-nodes');
     group.addEventListener('click', function (e) {
@@ -13334,12 +13808,24 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     tree.drawn = true;
     markSelected();
     if (first) {
-      // open at the roots: the bottom of the tree, the first starting skill in view
+      // open at the roots: the bottom of the tree, the first skill to practice (or the first starting skill) in view
+      var start = progReady() ? L.nodes.filter(function (n) { var st = nodeStatus(n.id); return st === 'open' || st === 'working' || st === 'refresh'; })[0] : null;
       box.scrollTop = box.scrollHeight;
-      box.scrollLeft = Math.max(0, L.nodes[0].x - 24);
+      box.scrollLeft = Math.max(0, (start || L.nodes[0]).x - 24);
+      if (start) { box.scrollTop = Math.max(0, start.y + start.h - box.clientHeight + 24); }
     } else if (keep) { box.scrollLeft = keep.x; box.scrollTop = keep.y; }
     if (focusId && treeNode(focusId)) treeNode(focusId).focus({ preventScroll: true });
     renderTreeDetails();
+    renderTreeTutor();
+    renderTreeLegend();
+  }
+  function renderTreeLegend() {
+    var el = clear($('tree-legend'));
+    el.hidden = !progReady();
+    if (el.hidden) return;
+    ['open', 'working', 'done', 'refresh', 'locked', 'soon'].forEach(function (st) {
+      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, TR.icon(document, st), h('span', { text: t(ST_ICON[st]) })));
+    });
   }
   // Roving focus: the focused box is the tree's one Tab stop
   function focusSkill(id) {
@@ -13361,8 +13847,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       picked.tabIndex = 0;
     }
     if (focus) {
-      var b = treeNode(id);
-      if (b) b.scrollIntoView({ block: 'center', inline: 'center' });
+      if (picked) picked.scrollIntoView({ block: 'center', inline: 'center' });
       focusSkill(id);
     }
   }
@@ -13379,27 +13864,46 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     });
     n.prerequisites.concat(n.needs).forEach(function (other) { var o = treeNode(other); if (o) o.classList.add('is-related'); });
   }
+  function goList(ids, en) {
+    var L = tree.layout, ul = h('ul');
+    ids.forEach(function (id) {
+      var o = L.byId[id], st = nodeStatus(id);
+      ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: o.name }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
+        onclick: function () { selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', Object.assign({ text: o.name }, en)),
+        st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
+    });
+    return ul;
+  }
   function renderTreeDetails() {
     var el = clear($('tree-details')), L = tree.layout, n = tree.selected && L && L.byId[tree.selected];
     if (!n) { el.appendChild(h('p', { class: 'tree-details__pick', text: t('tree-pick') })); return; }
     var sk = MAP.filter(function (x) { return x.id === n.id; })[0], en = lang !== 'en' ? { lang: 'en' } : {};
+    var v = progReady() ? PG.view(tree.cat, tree.prog, n.id, today()) : null;
     el.appendChild(h('h3', Object.assign({ text: n.name }, en)));
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
+    if (v) {
+      // where the skill stands, in words as well as the box's look
+      var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
+        h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }), t('tree-note-' + v.status)));
+      if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t('tree-unlocked-note') }));
+      if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
+        stBox.appendChild(h('p', { text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need }) }));
+        if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
+      }
+      if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing, en));
+      if (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked') {
+        stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
+      }
+      el.appendChild(stBox);
+    }
     if (sk.studentDescription) el.appendChild(h('p', Object.assign({ text: sk.studentDescription }, en)));
-    var list = function (title, ids, none) {
-      var ul = h('ul');
-      ids.forEach(function (id) {
-        var o = L.byId[id];
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: o.name }),
-          onclick: function () { selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', Object.assign({ text: o.name }, en)))));
-      });
-      return h('div', null, h('h4', { text: title }), ids.length ? ul : h('p', { text: none }));
-    };
+    var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids, en) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
+    if (tree.tutor && v) el.appendChild(tutorDetails(n, v));
     if (!tree.review) return;
     // The map review (English only, like the teacher view): what a teacher checks in docs/skill-map-review.md
     var p = skillProblems()[n.id] || { main: [], also: [] }, dl = h('dl');
-    var row = function (k, v) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: v })); };
+    var row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
     row('Skill id', n.id);
     row('Standards', (sk.standards || []).join(', ') || 'none listed');
     row('Checker', sk.engineSupport);
@@ -13407,6 +13911,48 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     row('Common mistakes', (sk.commonMistakes || []).map(function (m) { return D.mistakeById(m).label; }).join('; ') || 'none listed');
     if (sk.reviewNotes) row('Review notes', sk.reviewNotes);
     el.appendChild(h('div', { class: 'tree-review', lang: 'en' }, h('h4', { text: 'Map review' }), dl));
+  }
+  // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
+  // tutor's unlock for this visit
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
+    'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem' };
+  function tutorDetails(n, v) {
+    var dl = h('dl'), row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
+    var help = Object.keys(v.help).map(function (k) { return (HELP_NAMES[k] || k) + ' × ' + v.help[k]; });
+    row('Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet') : ''));
+    row('Solved with help', String(v.helped));
+    row('Help used', help.length ? help.join(', ') : 'none');
+    row('Lines flagged', String(v.flagged));
+    if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
+    if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
+    var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Tutor view' }), dl);
+    if (v.status === 'locked' || v.unlocked && v.status !== 'done' && v.status !== 'refresh') {
+      box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-unlock', onclick: function () {
+        progSend({ type: v.unlocked ? 'relock' : 'unlock', id: n.id });
+        renderTree();
+        if ($('tree-unlock')) $('tree-unlock').focus();
+      } }, v.unlocked ? 'Lock it again' : 'Unlock this skill for this session'));
+    }
+    return box;
+  }
+  // The tutor view's summary over the tree: the gaps this visit and the skills unlocked
+  function renderTreeTutor() {
+    var el = clear($('tree-tutor-summary'));
+    el.hidden = !(tree.tutor && progReady());
+    if (el.hidden) return;
+    var T2 = PG.tutor(tree.cat, tree.prog, today());
+    el.appendChild(h('h3', { text: 'Tutor view: this visit' }));
+    var item = function (g) {
+      var help = 0;
+      Object.keys(g.help).forEach(function (k) { help += g.help[k]; });
+      return h('li', null, h('button', { type: 'button', class: 'tree-go', onclick: function () { selectSkill(g.id, true); } }, skillName(g.id) +
+        ' — ' + [g.clean + ' clean', (g.helped || help) + ' with help', g.flagged + ' flagged'].join(', ')));
+    };
+    el.appendChild(h('h4', { text: 'Gaps (help needed or lines flagged, not done yet)' }));
+    el.appendChild(T2.gaps.length ? h('ul', null, T2.gaps.map(item)) : h('p', { text: 'None yet this visit.' }));
+    el.appendChild(h('h4', { text: 'Done this visit' }));
+    el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillName).join('; ') : 'None yet.' }));
+    if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillName).join('; ') })); }
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -13478,7 +14024,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
     // Open in a working state: the first problem with sample work, already checked.
     var first = practice('lin-1');
-    resetWork(first.sample, true);
+    resetWork(first.sample, true, true);
     renderAll();
     runCheck({ auto: true });
 

@@ -717,6 +717,17 @@
     return ['sys-elimination'];
   }
 
+  // Every skill id skillsFor can give (test/typed-skills.js checks the list both ways). The skill tree (T2) uses it:
+  // a skill typed problems reach can be finished with fewer built-in problems.
+  var typedSkillIds = ['lin-special-cases', 'found-one-step-equation', 'lin-fractions-decimals', 'lin-distribute', 'lin-vars-both-sides',
+    'lin-combine-first', 'lin-two-step', 'lin-ineq-compound', 'lin-ineq-flip', 'lin-ineq-two-step', 'expr-add-sub-poly',
+    'expr-binomial-product', 'expr-poly-product', 'expr-square-binomial', 'expr-power-monomial', 'expr-divide-monomials',
+    'expr-mult-monomials', 'expr-mono-times-poly', 'found-distribute-negative', 'found-distribute', 'expr-poly-standard-form',
+    'found-combine-like-terms', 'expr-factor-structure', 'expr-factor-completely', 'expr-factor-gcf', 'expr-factor-dos',
+    'expr-factor-trinomial', 'quad-factor-a-not-1', 'quad-complete-square', 'quad-zero-product', 'quad-sqrt-binomial',
+    'quad-sqrt-solve', 'quad-factor-rearrange', 'quad-factor-gcf', 'quad-factor-solve', 'quad-formula-rational',
+    'quad-formula-irrational', 'exp-solve-table-graph', 'sys-number-of-solutions', 'sys-substitution', 'sys-elimination'];
+
   function skillsFor(text, S, opts) {
     var P, out;
     try { P = S.analyzeProblem(text || ''); } catch (e) { return []; }
@@ -741,5 +752,5 @@
     return kept;
   }
 
-  return { topics: topics, problems: problems, mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake, skillsFor: skillsFor };
+  return { topics: topics, problems: problems, mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds };
 }));

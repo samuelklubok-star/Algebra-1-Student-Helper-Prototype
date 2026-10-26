@@ -133,6 +133,15 @@ all.forEach((text) => {
   });
 });
 
+// ------------------------------------------------------------------ 3b. typedSkillIds lists exactly what skillsFor can give
+const given = new Set(all.flatMap((text) => run(text)));
+ok(D.typedSkillIds.every((id) => ids.has(id)) && new Set(D.typedSkillIds).size === D.typedSkillIds.length, 'typedSkillIds: real ids, no repeats');
+ok([...given].every((id) => D.typedSkillIds.includes(id)), `typedSkillIds lists every skill skillsFor gave (${[...given].filter((id) => !D.typedSkillIds.includes(id))})`);
+ok(D.typedSkillIds.every((id) => given.has(id)), `every id in typedSkillIds comes from at least one test problem (${D.typedSkillIds.filter((id) => !given.has(id))})`);
+const quoted = (() => { const src = require('fs').readFileSync(require.resolve('../src/problems.js'), 'utf8'); const a = src.indexOf('function node0'), b = src.indexOf('var typedSkillIds');
+  return new Set((src.slice(a, b).match(/'([a-z]+-[a-z0-9-]+)'/g) || []).map((x) => x.slice(1, -1)).filter((x) => ids.has(x))); })();
+ok([...quoted].every((id) => D.typedSkillIds.includes(id)), `typedSkillIds lists every skill id written in the matcher (${[...quoted].filter((id) => !D.typedSkillIds.includes(id))})`);
+
 // ------------------------------------------------------------------ 4. Spanish wording
 function spanish(text) {
   const sub = /^Subtract (.+) from (.+)$/.exec(text);

@@ -224,22 +224,28 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 
 | Step | What | Status |
 | --- | --- | --- |
-| T1 | The tab bar and the tree view: all 141 skills drawn from `data/skills.json`, no progress yet | PR open (branch `step-t1-skill-tree`) |
-| T2 | Progress for one visit: node states, hard locks, the done rule, "working on it", tutor unlock and tutor view; practice results update the tree | next |
-| T3 | Diagnostic (about 10 minutes) that walks down the prerequisites | |
+| T1 | The tab bar and the tree view: all 141 skills drawn from `data/skills.json`, no progress yet | merged (PR #26) |
+| T2 | Progress for one visit: node states, hard locks, the done rule, "working on it", tutor unlock and tutor view; practice results update the tree | PR open (branch `step-t2-progress`) |
+| T3 | Diagnostic (about 10 minutes) that walks down the prerequisites | next |
 | T4 | Save code (format proposed to the owner first), privacy docs | |
 | T5 | Game layer: XP, abilities, boss problems, daily quest, streaks with freeze days, path to passing, rocket theme (may be two PRs) | |
 | T6 | Spanish for every word in the tab, including skill names, nicknames and descriptions (starter issue #12) | |
 
 **Working rule for this track (owner, October 26, 2026):** don't stop for plan OKs; use the recommended defaults and list every choice in the PR. Finish each step fully, then open its PR; the owner merges.
 
-- **T1: the tab and the tree view** (PR open).
+- **T1: the tab and the tree view** (merged as PR #26 on October 26, 2026).
   - **What it does, in plain words:** a "Practice" / "Skill tree" tab bar under the title. The tree tab draws every skill as a box, with a line from each skill to each skill it needs first. The grade 6–8 foundations are a band of roots at the bottom; each Regents unit is a branch (a column) above it, with a friendly name. The tree is drawn at full size (4080 × 2100 px) and scrolls inside its own box, starting at the roots. Tapping a skill shows what it needs first and what it opens up, with buttons to go to each. A "map review for teachers" switch adds each skill's id, practice-problem count, standards, checker support, common mistakes and review notes (English only). Switching tabs never loses work. Nothing is stored.
   - **Choices made (owner to review):** branch names "Ground work (grades 6–8)", "Numbers and roots", "Expressions and polynomials", "Equations and inequalities", "Systems", "Functions", "Lines and graphs", "Growth and decay", "Patterns and sequences", "Quadratics", "Data and statistics"; all 141 skills shown (the owner's brief said 140); the two enrichment skills are dashed "Bonus" boxes; at most 2 boxes side by side in a branch row; lines between branches are dashed and fainter; the arrow keys move to the nearest box that way (the tree is one Tab stop); skill names and descriptions stay English until T6, with a note in Spanish saying so; nicknames wait for T5.
   - **Layout and sizes:** `src/tree-config.js` (the one config file for the tree; T2 adds the done rule there).
   - **New sentences:** 29 strings in English and Spanish (`view-`, `tree-`, `branch-`), listed in the T1 PR. Skill names and descriptions stay English until T6.
   - **Tests now:** new `test/tree.js` 3,200 checks; 482 browser checks (444 before); 656 Spanish strings (627 before).
-- **Found while planning T2:** only 40 of the 141 skills have a practice problem as their main skill, and almost none of the 21 foundations do. With strict hard locks, 136 skills could never open. T2 needs a way around it, such as "coming soon" nodes that don't block, the diagnostic and the tutor marking foundations done, or practice problems for the foundations (starter issue #13).
+- **Found while planning T2:** only 40 of the 141 skills have a practice problem as their main skill, and almost none of the 21 foundations do. With strict hard locks, 136 skills could never open.
+- **T2: progress for one visit** (PR open).
+  - **What it does, in plain words:** each box shows its state with an icon and words (Open, Working on it, Done, Ready for a refresh, Locked, Coming soon), with a legend. A skill opens when the skills it needs are done. It is done after 3 different problems solved with no hints plus one step explained in the student's own words, and never goes back. Tapping an open skill shows its progress and "Practice this skill", which opens its next problem on the Practice tab (none left: the "Your own" tab with a problem of the same shape to copy). Work on the Practice tab updates the tree, with a line under "You solved it" and "See it on the tree". A "Tutor view" switch (English only) lists the gaps this visit and the help each skill needed, and can unlock any locked skill for the session. Progress lasts for the visit only (the save code is T4).
+  - **The blocking answer:** a skill can be finished now when it has 3 built-in problems, or 1 and typed problems reach it. That's 39 skills. The other 102 are "Coming soon": they never block, so the skills above them need only what is under them. At the start 4 skills are open (combine like terms, distribute, one-step equations, multiply monomials), 35 are locked. A scripted student can finish all 39.
+  - **Choices made (owner to review):** help = a hint asked for, the example, a picture card's flip, the explore panel, lines the pictures wrote, sample work, a worked or half-done path problem; a hint 1 or picture card that opens by itself when a line is flagged is not help (config `autoHelpCounts`), and a flagged line fixed alone is "fixing your own mistake", allowed; the sample the page opens with is not help; a problem counts for every skill it lists; the explanation counts when the student writes at least 3 words and presses "Check my reason" (AI coach on; its verdict is feedback only) or "Done explaining" (no AI coach; the tutor reads it); the refresh glow after 14 days (can't happen within one visit until T4 saves dates); tapping a skill shows its details with "Practice this skill" first instead of jumping straight to Practice, so a tap while scrolling a phone doesn't pull the student away; the tutor view is English only, like the teacher view; mastery estimates (#8) aren't built, so only the done rule is.
+  - **Rules:** the `progress` section of `src/tree-config.js`.
+- **Next, T3 (diagnostic):** about 10 minutes inside the tree tab, marking skills done (`mark-done` is ready in `src/progress.js`).
 - **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
 ## Planned next work (from `docs/starter-issues.md`)

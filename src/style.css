@@ -450,11 +450,49 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-review dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .9rem; margin: 0; font-size: .88rem; }
 .tree-review dt { font-weight: 700; color: var(--ink-2); }
 .tree-review dd { margin: 0; overflow-wrap: anywhere; }
+/* progress on the tree (T2): every state has an icon and words; the look only adds to them */
+.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.tree-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.tree-node--open { border-color: var(--pen); border-width: 2px; }
+.tree-node--open .tree-node__status { color: var(--pen); }
+.tree-node--working { border-color: var(--pen); border-width: 2px; background: var(--mark-soft); }
+.tree-node--done { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); }
+.tree-node--done .tree-node__status { color: var(--ok); }
+.tree-node--refresh { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
+.tree-node--refresh .tree-node__status { color: var(--ink); }
+@keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
+.tree-node--locked { background: var(--desk); box-shadow: none; }
+.tree-node--locked .tree-node__name { color: var(--ink-2); font-weight: 500; }
+.tree-node--soon { background: var(--desk); border-style: dotted; box-shadow: none; }
+.tree-node--soon .tree-node__name { color: var(--ink-2); font-weight: 500; }
+.tree-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .88rem; color: var(--ink-2); }
+.tree-legend__item { display: inline-flex; align-items: center; gap: .35rem; }
+.tree-legend__item .tree-icon { width: 16px; height: 16px; }
+.tree-legend__item--open .tree-icon, .tree-legend__item--working .tree-icon { color: var(--pen); }
+.tree-legend__item--done .tree-icon, .tree-legend__item--refresh .tree-icon { color: var(--ok); }
+.tree-status { border-left: 4px solid var(--rule); padding: .2rem 0 .2rem .8rem; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+.tree-status--open, .tree-status--working { border-left-color: var(--pen); }
+.tree-status--done, .tree-status--refresh { border-left-color: var(--ok); }
+.tree-status ul { width: 100%; max-width: 30rem; }
+.tree-practice { margin-top: .2rem; }
+.tree-go__st { color: var(--ink-2); font-size: .85em; }
+.tree-tutor-summary { border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
+.tree-tutor-summary h3 { font-size: 1rem; }
+.tree-tutor-summary h4 { font-size: .88rem; margin: .3rem 0 0; color: var(--ink-2); }
+.tree-tutor-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.tree-tutor-box button { margin-top: .5rem; }
+.tree-note { display: flex; gap: .6rem; align-items: flex-start; border: 1px solid var(--rule); border-radius: 12px; padding: .7rem .9rem; background: var(--ok-soft); margin-top: .6rem; }
+.tree-note__icon { color: var(--ok); font-size: .9rem; line-height: 1.6; }
+.tree-note p { margin: 0 0 .2rem; }
+.tree-note__go { margin-top: .3rem; padding-inline: 0; }
+@media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
   .tree-link { stroke: CanvasText; }
   .tree-branch-bg, .tree-band-bg { fill: Canvas; }
+  .tree-node--open, .tree-node--working, .tree-node--done, .tree-node--refresh { border-color: CanvasText; }
+  .tree-node--refresh { outline: 3px dashed Highlight; outline-offset: 3px; }
 }
 
 @media (max-width: 30rem) {
