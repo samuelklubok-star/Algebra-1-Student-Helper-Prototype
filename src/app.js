@@ -3041,7 +3041,7 @@
     var stats = h('ul', { class: 'hud-stats' },
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t('hud-freezes')));
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var bar = h('div', { class: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
       h('div', { class: 'hud-ready__bar', role: 'progressbar', 'aria-valuenow': String(ready), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('hud-ready-aria') },
