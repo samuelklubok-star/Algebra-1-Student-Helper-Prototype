@@ -49,7 +49,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`window.StepCheckData`). The V5 like-terms pilot (expr-16 to expr-25) adds `pilot` (its number) and `likely`
   (likely mistakes: lines, the mistake id, the V3 picture `kind/model` or null); `test/pilot.js` checks every one and
   `scripts/pilot-review.js` writes `docs/like-terms-pilot.md` from them (run it after editing them: `npm test` fails
-  while it is out of date). The pilot problems the path can work are the `fading` levels' `anchors`.
+  while it is out of date). The pilot problems the path can work are the `fading` levels' `anchors`. `skillsFor(text, S, {prereqs})` (Step 10) gives a typed
+  problem's skill ids from its shape (`[]` when not sure) for the teacher view and the click record; `check()` never
+  uses it. Tested by `test/typed-skills.js`.
 - `src/strings.js` – every student-facing word in English and Spanish, plus Spanish
   engine messages, mistake hints and word-problem stories. UMD (`window.StepCheckStrings`).
   The language comes from `?lang=` or the browser and is not stored. The AI coach

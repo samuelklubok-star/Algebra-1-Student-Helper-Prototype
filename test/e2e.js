@@ -5,6 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const SKILL_NAME = Object.fromEntries(require('../data/skills.json').map((s) => [s.id, s.name]));
 // Use the Playwright that matches the preinstalled Chromium; fall back to a local install elsewhere.
 let chromium;
 try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catch (e) { ({ chromium } = require('playwright')); }
@@ -574,6 +575,17 @@ let browser;
     const tv = await text(page, '#teacher');
     ok('teacher view: answer and tags shown', tv.includes('≥') && tv.includes('inequality-flip'), tv.slice(0, 300));
     ok('teacher view: the problem\'s skills from the skill map', tv.includes('Skills') && tv.includes('Solve a linear inequality that requires reversing the sign'), tv.slice(0, 400));
+    await page.uncheck('#teacher-toggle');
+    // a typed problem: skills from its shape (Step 10), or "not sure"
+    await customProblem(page, 'Solve 2(x − 1) = 4x + 6');
+    await page.check('#teacher-toggle');
+    const tvTyped = await text(page, '#teacher');
+    ok('teacher view: a typed problem\'s skills from its shape', tvTyped.includes("Skills (from the problem's shape)") && tvTyped.includes(SKILL_NAME['lin-distribute']) && tvTyped.includes(SKILL_NAME['lin-vars-both-sides']), tvTyped.slice(0, 400));
+    await page.uncheck('#teacher-toggle');
+    await customProblem(page, 'Solve x³ = 8');
+    await page.check('#teacher-toggle');
+    const tvUnsure = await text(page, '#teacher');
+    ok('teacher view: "not sure" for a shape it doesn\'t know', tvUnsure.includes('Skills') && tvUnsure.includes('not sure for this problem') && !tvUnsure.includes("problem's shape"), tvUnsure.slice(0, 400));
     await page.uncheck('#teacher-toggle');
     // systems of two equations
     await page.click('#tab-system');

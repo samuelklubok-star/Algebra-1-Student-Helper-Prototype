@@ -1,0 +1,165 @@
+/*
+ * Checks StepCheckData.skillsFor (src/problems.js, Step 10): the skills a typed problem gets from its shape.
+ * Usage: node test/typed-skills.js
+ *
+ *  - every built-in practice problem that has text, typed in, gets back one of its tagged skills, and its main skill
+ *    unless it is listed in SAME_SHAPE below with the reason;
+ *  - hand cases for each topic, including the ones it is not sure about ([]);
+ *  - every id is in data/skills.json, at most 4, no repeats, none under an earlier one;
+ *  - Spanish wording gives the same skills;
+ *  - skillsFor only reads the problem: check() gives the same result before and after it runs.
+ */
+'use strict';
+const S = require('../src/engine.js');
+const D = require('../src/problems.js');
+const skills = require('../data/skills.json');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
+const ids = new Set(skills.map((s) => s.id));
+const prereqs = Object.fromEntries(skills.filter((s) => (s.prerequisites || []).length).map((s) => [s.id, s.prerequisites]));
+const opts = { prereqs };
+const run = (text) => D.skillsFor(text, S, opts);
+function under(id, seen) {
+  seen = seen || new Set();
+  (prereqs[id] || []).forEach((p) => { if (!seen.has(p)) { seen.add(p); under(p, seen); } });
+  return seen;
+}
+
+// ------------------------------------------------------------------ 1. the practice problems, typed in
+// Same shape, different main skill: quad-4 (2x² + 5x − 3 = 0) and quad-12 (2x² − 3x − 5 = 0) both factor over the
+// integers with a not 1. The shape can't tell which method the problem means, so it lists factoring first (the
+// Regents' usual first try when it factors) and the formula second; quad-12 practices the formula, its second skill.
+const SAME_SHAPE = { 'quad-12': ['quad-factor-a-not-1', 'quad-formula-rational'] };
+const typed = D.problems.filter((p) => p.text);
+ok(typed.length === 56, `56 practice problems with text (${typed.length})`);
+typed.forEach((p) => {
+  const got = run(p.text);
+  ok(got.some((id) => p.skills.includes(id)), `${p.id} "${p.text}": got [${got}], tagged [${p.skills}]`);
+  if (SAME_SHAPE[p.id]) ok(got.join() === SAME_SHAPE[p.id].join(), `${p.id}: listed same-shape skills [${got}]`);
+  else ok(got[0] === p.skills[0], `${p.id} "${p.text}": main skill ${got[0]}, tagged ${p.skills[0]}`);
+});
+
+// ------------------------------------------------------------------ 2. hand cases
+const HAND = [
+  // equations
+  ['Solve 3x = 12', ['found-one-step-equation']],
+  ['Solve x + 5 = 9', ['found-one-step-equation']],
+  ['Solve 12 = x − 4', ['found-one-step-equation']],
+  ['Solve 7x − 4 = 24', ['lin-two-step']],
+  ['Solve 7 − x = 2', ['lin-two-step']],
+  ['Solve 2x + 3x − 1 = 9', ['lin-combine-first']],
+  ['Solve 6x + 1 = 2x + 13', ['lin-vars-both-sides']],
+  ['Solve 2(x − 1) = 4x + 6', ['lin-distribute', 'lin-vars-both-sides']],
+  ['Solve 0.2x + 1.4 = 3', ['lin-fractions-decimals']],
+  ['Solve x/4 + 3 = 5', ['lin-fractions-decimals']],
+  ['Solve 3x + 5 = 3x + 5', ['lin-special-cases']],
+  ['Solve 2x + 3 = 2x + 7', ['lin-special-cases']],
+  // inequalities
+  ['Solve 4x + 1 < 9', ['lin-ineq-two-step']],
+  ['Solve −x ≥ 4', ['lin-ineq-flip']],
+  ['Solve x/2 < 3', ['lin-ineq-two-step', 'lin-fractions-decimals']],
+  ['Solve 2x − 3 ≥ 5 or 2x − 3 ≤ −5', ['lin-ineq-compound']],
+  // simplify
+  ['Simplify 3(x + 2)', ['found-distribute']],
+  ['Simplify −(x − 4)', ['found-distribute-negative']],
+  ['Simplify −4(2x − 1) + x', ['found-distribute-negative', 'found-combine-like-terms']],
+  ['Simplify 2(x + 1) + 3(x − 2)', ['found-distribute', 'found-combine-like-terms']],
+  ['Simplify x(2x + 3)', ['expr-mono-times-poly']],
+  ['Simplify (x − 5)(x + 5)', ['expr-binomial-product']],
+  ['Simplify (2x − 3)²', ['expr-square-binomial']],
+  ['Simplify (2x²)³', ['expr-power-monomial']],
+  ['Simplify 12x⁵ ÷ (4x²)', ['expr-divide-monomials']],
+  ['Simplify 3x² · 2x⁴', ['expr-mult-monomials']],
+  ['Simplify 3x² + 2x − x² + 5', ['expr-poly-standard-form']],
+  ['Simplify 7x + 8 − (4x − 4)', ['found-distribute-negative', 'found-combine-like-terms']],
+  // factor
+  ['Factor 4x² + 8x', ['expr-factor-gcf']],
+  ['Factor 2x² − 8', ['expr-factor-completely']],
+  ['Factor 3x² + 6x − 24', ['expr-factor-completely']],
+  ['Factor x² − 16', ['expr-factor-dos']],
+  ['Factor x² + 7x + 10', ['expr-factor-trinomial']],
+  ['Factor 2x² + 7x + 3', ['quad-factor-a-not-1']],
+  ['Factor x⁴ − 81', ['expr-factor-structure']],
+  // quadratics and exponents
+  ['Solve x² − 5x = 0', ['quad-factor-gcf']],
+  ['Solve x² + 2x = 8', ['quad-factor-rearrange']],
+  ['Solve 4x² = 36', ['quad-sqrt-solve']],
+  ['Solve x² + 6x + 9 = 0', ['quad-factor-solve']],
+  ['Solve 3x² + 2x − 1 = 0', ['quad-factor-a-not-1', 'quad-formula-rational']],
+  ['Solve x² − 2x − 7 = 0', ['quad-formula-irrational']],
+  ['Solve x² + 2x − 8 = 0 by completing the square', ['quad-complete-square']],
+  ['Solve x² − 6x + 1 = 0 by completing the square', ['quad-complete-square']],
+  ['Solve (x − 3)² = 7', ['quad-sqrt-binomial']],
+  ['Solve (2x + 1)(x − 4) = 0', ['quad-zero-product']],
+  ['Solve 3^x = 81', ['exp-solve-table-graph']],
+  // systems
+  ['Solve the system: x = 2y and x + y = 9', ['sys-substitution']],
+  ['Solve the system: 3x − y = 4 and x + y = 8', ['sys-elimination']],
+  ['Solve the system: y = 2x + 1 and y = 2x + 5', ['sys-number-of-solutions']],
+  ['Solve the system: x + y = 5 and 2x + 2y = 10', ['sys-number-of-solutions']],
+  // other letters
+  ['Solve 3n + 2 = 11', ['lin-two-step']],
+  ['Solve −2a + 7 ≤ 15', ['lin-ineq-flip']],
+  ['Solve t² − 9 = 0', ['quad-sqrt-solve']],
+  ['Solve 2p² + 5p − 3 = 0', ['quad-factor-a-not-1', 'quad-formula-rational']],
+  ['Factor n² − n − 12', ['expr-factor-trinomial']],
+  // not sure
+  ['Solve x³ = 8', []],
+  ['Solve 1/x = 2', []],
+  ['Solve the system: y = x² and y = x + 2', []],
+  ['Simplify 5', []],
+  ['Factor 7', []],
+  ['banana', []],
+  ['', []]
+];
+HAND.forEach(([text, want]) => {
+  const got = run(text);
+  ok(got.join() === want.join(), `"${text}": got [${got}], want [${want}]`);
+});
+ok(D.skillsFor(undefined, S).length === 0, 'no text: []');
+ok(D.skillsFor('Solve 2x + 3 = 9', S).join() === 'lin-two-step', 'works without prereqs');
+
+// ------------------------------------------------------------------ 3. ids are real and kept tidy
+const all = typed.map((p) => p.text).concat(HAND.map((c) => c[0]));
+all.forEach((text) => {
+  const got = run(text);
+  ok(got.length <= 4, `"${text}": at most 4 skills`);
+  ok(new Set(got).size === got.length, `"${text}": no repeats`);
+  got.forEach((id, i) => {
+    ok(ids.has(id), `"${text}": ${id} is in data/skills.json`);
+    got.slice(0, i).forEach((first) => ok(!under(first).has(id), `"${text}": ${id} is under ${first}`));
+  });
+});
+
+// ------------------------------------------------------------------ 4. Spanish wording
+function spanish(text) {
+  const sub = /^Subtract (.+) from (.+)$/.exec(text);
+  if (sub) return `Resta ${sub[1]} de ${sub[2]}`;
+  return text
+    .replace(/^Solve the system:/, 'Resuelve el sistema:')
+    .replace(/^Solve /, 'Resuelve ')
+    .replace(/^Simplify /, 'Simplifica ')
+    .replace(/^Factor /, 'Factoriza ')
+    .replace(/^Combine like terms in /, 'Combina los términos semejantes en ')
+    .replace(/ and /, ', ')
+    .replace(/ by completing the square$/, ' completando el cuadrado');
+}
+all.filter(Boolean).forEach((text) => {
+  const es = spanish(text);
+  if (es === text) return;
+  ok(run(es).join() === run(text).join(), `Spanish "${es}": got [${run(es)}], English [${run(text)}]`);
+});
+
+// ------------------------------------------------------------------ 5. check() doesn't change
+typed.forEach((p) => {
+  const work = p.sample;
+  const before = JSON.stringify(S.check(p.text, work));
+  run(p.text);
+  ok(JSON.stringify(S.check(p.text, work)) === before, `${p.id}: check() is the same after skillsFor`);
+});
+
+fails.forEach((f) => console.log('FAIL typed-skills: ' + f));
+console.log(`Typed problem skills: ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+process.exitCode = fails.length ? 1 : 0;

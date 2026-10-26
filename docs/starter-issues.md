@@ -95,6 +95,8 @@ Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue 
 
 ## 9. Skills for problems a student types
 
+**Done in Step 10.** `StepCheckData.skillsFor()` in `src/problems.js`, shown in the teacher view and used by the click record; `test/typed-skills.js`. All 56 non-word practice problems get one of their tagged skills, and all but one get their main skill. The one that doesn't: quad-4 (2x² + 5x − 3 = 0) and quad-12 (2x² − 3x − 5 = 0) have the same shape, a quadratic that factors over the integers with a ≠ 1. The shape maps to factoring first (`quad-factor-a-not-1`, the usual first try when a quadratic factors) and the quadratic formula second (`quad-formula-rational`), so quad-4 gets its main skill and quad-12 gets its main skill as the second one. A problem that says "by completing the square" always maps to completing the square.
+
 **What to build**
 - Map a typed problem to skills from `S.analyzeProblem()` (topic, verb and shape: a linear equation with parentheses → `lin-distribute`, `Factor x² + bx + c` → `expr-factor-trinomial`, and so on), so explanations and estimates have skill ids for typed problems too.
 
