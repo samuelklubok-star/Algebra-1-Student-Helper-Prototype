@@ -497,6 +497,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-note p { margin: 0 0 .2rem; }
 .tree-note__go { margin-top: .3rem; padding-inline: 0; }
 @media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
+.diag { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); }
+.diag h3 { font-size: 1.1rem; }
+.diag h3:focus { outline: none; }
+.diag h3:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.diag button { align-self: flex-start; }
+.diag-count { font-weight: 700; color: var(--ink-2); font-size: .9rem; }
+.diag-problem { font-size: 1.25rem; }
+.diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
+.diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.diag-actions button { min-height: 44px; }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
@@ -4876,6 +4886,26 @@ html { scrollbar-gutter: stable; }
     'tree-fb-done': 'Skill tree: {skill} is done!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
     'tree-type-like': 'To practice {skill}, type a new problem like this one:',
     'explain-done': 'Done explaining', 'explain-saved': 'Thanks! You can read it with your tutor.',
+    // the check-up (T3)
+    'diag-aria': 'Check-up',
+    'diag-title': 'New here? Start with a quick check-up',
+    'diag-text': 'It takes about {minutes} minutes. It finds the skills you already know and marks them done.',
+    'diag-start': 'Start the check-up',
+    'diag-again-title': 'Check-up',
+    'diag-again-text': 'You can take the check-up again. It only adds done skills and never takes any away.',
+    'diag-again': 'Take the check-up again',
+    'diag-q': 'Question {n} of up to {max}',
+    'diag-prompt': 'Work it out on paper. Then type only your final answer.',
+    'diag-answer-aria': 'Your final answer', 'diag-placeholder': 'Like x = 5',
+    'diag-submit': 'Next', 'diag-skip': 'Not sure yet', 'diag-stop': 'Stop for now',
+    'diag-empty': 'Type an answer, or press Not sure yet.',
+    'diag-unreadable': 'I can’t read that yet. Try writing it like x = 5.',
+    'diag-incomplete': 'That looks like a step on the way. Type your final answer.',
+    'diag-done-title': 'Check-up done',
+    'diag-done-some': 'You already know {n} skills. They are marked done on your tree.',
+    'diag-done-none': 'Your tree is ready. Start with an open skill.',
+    'diag-stopped': 'You stopped the check-up. The skills found so far are marked done.',
+    'diag-close': 'See my tree',
     'tree-bonus': 'Bonus', 'tree-bonus-note': 'A bonus skill. It goes past the Algebra 1 Regents.',
     'tree-pick': 'Pick a skill to see what it needs first and what it opens up.',
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
@@ -5255,6 +5285,25 @@ html { scrollbar-gutter: stable; }
     'tree-fb-done': 'Árbol de habilidades: ¡{skill} está hecha!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
     'tree-type-like': 'Para practicar {skill}, escribe un problema nuevo como este:',
     'explain-done': 'Ya lo expliqué', 'explain-saved': '¡Gracias! Puedes leerlo con tu tutor.',
+    'diag-aria': 'Prueba inicial',
+    'diag-title': '¿Eres nuevo? Empieza con una prueba rápida',
+    'diag-text': 'Toma unos {minutes} minutos. Encuentra las habilidades que ya sabes y las marca como hechas.',
+    'diag-start': 'Empezar la prueba',
+    'diag-again-title': 'Prueba inicial',
+    'diag-again-text': 'Puedes hacer la prueba otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
+    'diag-again': 'Hacer la prueba otra vez',
+    'diag-q': 'Pregunta {n} de {max} como máximo',
+    'diag-prompt': 'Resuélvelo en papel. Luego escribe solo tu respuesta final.',
+    'diag-answer-aria': 'Tu respuesta final', 'diag-placeholder': 'Como x = 5',
+    'diag-submit': 'Siguiente', 'diag-skip': 'Todavía no sé', 'diag-stop': 'Parar por ahora',
+    'diag-empty': 'Escribe una respuesta, o pulsa Todavía no sé.',
+    'diag-unreadable': 'Todavía no puedo leer eso. Prueba a escribirlo como x = 5.',
+    'diag-incomplete': 'Parece un paso del camino. Escribe tu respuesta final.',
+    'diag-done-title': 'Prueba terminada',
+    'diag-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas en tu árbol.',
+    'diag-done-none': 'Tu árbol está listo. Empieza con una habilidad abierta.',
+    'diag-stopped': 'Paraste la prueba. Las habilidades encontradas hasta ahora están marcadas como hechas.',
+    'diag-close': 'Ver mi árbol',
     'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del examen Regents de Álgebra 1.',
     'tree-pick': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',

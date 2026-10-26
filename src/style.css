@@ -486,6 +486,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-note p { margin: 0 0 .2rem; }
 .tree-note__go { margin-top: .3rem; padding-inline: 0; }
 @media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
+.diag { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); }
+.diag h3 { font-size: 1.1rem; }
+.diag h3:focus { outline: none; }
+.diag h3:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.diag button { align-self: flex-start; }
+.diag-count { font-weight: 700; color: var(--ink-2); font-size: .9rem; }
+.diag-problem { font-size: 1.25rem; }
+.diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
+.diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.diag-actions button { min-height: 44px; }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }

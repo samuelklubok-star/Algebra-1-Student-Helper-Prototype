@@ -2945,6 +2945,88 @@ let browser;
     }
   }
 
+  // ------------------------------------------------ 4h. The check-up (T3): a short diagnostic in the tree tab
+  {
+    const ENG = require('../src/engine.js');
+    const PDATA = require('../src/problems.js');
+    const finalOf = (pid) => { const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
+    const doneCount = (page) => page.$$eval('.tree-node[data-status="done"]', (bs) => bs.length);
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      const card = await text(page, '#tree-diag');
+      ok('check-up: a new visit offers it, about 10 minutes', card.includes('New here? Start with a quick check-up') && card.includes('about 10 minutes') && !!(await page.$('#diag-start')), card);
+      await page.click('#diag-start');
+      ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
+        document.getElementById('diag-count').textContent === 'Question 1 of up to 15' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
+        document.getElementById('diag-problem').textContent.length > 5));
+      await page.fill('#diag-answer', '%%%');
+      await page.press('#diag-answer', 'Enter');
+      ok('check-up: an answer it can\'t read: a kind note, the same question', (await text(page, '#tree-diag')).includes('I can’t read that yet. Try writing it like x = 5.') &&
+        (await text(page, '#diag-count')) === 'Question 1 of up to 15');
+      // answer everything right, by keyboard, until it ends
+      let n = 0, sawVerdict = false;
+      while (await page.$('#diag-answer') && n < 20) {
+        const pid = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+        await page.fill('#diag-answer', finalOf(pid));
+        await page.press('#diag-answer', 'Enter');
+        const box = await text(page, '#tree-diag');
+        if (/\b(correct|incorrect|wrong|right)\b/i.test(box)) sawVerdict = true;
+        n++;
+      }
+      const done = await text(page, '#tree-diag');
+      ok('check-up: never more than 15 questions, and it never says right or wrong', n <= 15 && !sawVerdict, n + ' ' + done);
+      const marked = await doneCount(page);
+      ok('check-up: at the end it says how many skills are known, and they are done on the tree', done.includes('Check-up done') && /You already know \d+ skills\. They are marked done on your tree\./.test(done) &&
+        marked >= 20 && await page.evaluate(() => document.activeElement.id === 'diag-done'), marked + ' ' + done);
+      await page.click('#view-tab-practice');
+      await page.click('#view-tab-tree');
+      ok('check-up: the tree keeps it across tabs', (await doneCount(page)) === marked);
+      await page.click('#diag-close');
+      ok('check-up: "See my tree" moves focus to a skill to practice, and offers the check-up again', await page.evaluate(() => {
+        const a = document.activeElement; return a.classList.contains('tree-node') && /open|working/.test(a.dataset.status);
+      }) && (await text(page, '#tree-diag')).includes('Take the check-up again'));
+      await page.check('#tree-tutor');
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      ok('tutor view: the check-up\'s answer for a skill', /Check-up(answered: knew it|known from a harder answer)/.test((await text(page, '#tree-details')).replace(/\s+/g, '')) ||
+        /Check-up\s*(answered: knew it|known from a harder answer)/.test(await text(page, '#tree-details')), (await text(page, '#tree-details')).slice(-400));
+      ok('check-up: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
+      ok('check-up: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // "not sure" to everything, then a second check-up stopped early
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      await page.click('#diag-start');
+      let n = 0;
+      while (await page.$('#diag-skip') && n < 20) { await page.click('#diag-skip'); n++; }
+      ok('check-up: "Not sure yet" to every question: nothing marked, a kind ending', (await doneCount(page)) === 0 && (await text(page, '#tree-diag')).includes('Your tree is ready. Start with an open skill.'), String(n));
+      await page.click('#diag-close');
+      await page.click('#diag-start');
+      const pid = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+      await page.fill('#diag-answer', finalOf(pid));
+      await page.click('#diag-next');
+      await page.click('#diag-stop');
+      ok('check-up: "Stop for now" keeps what was found', (await text(page, '#tree-diag')).includes('You stopped the check-up. The skills found so far are marked done.'));
+      ok('check-up ("not sure", stopped): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Spanish, phone width
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('¿Eres nuevo? Empieza con una prueba rápida'));
+      await page.click('#diag-start');
+      const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
+        ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
+        small: Array.from(document.querySelectorAll('#tree-diag button, #diag-answer')).filter((b) => b.getBoundingClientRect().height < 44).length }));
+      ok('check-up, Spanish: the question in Spanish, fits a phone, 44 px controls', es.count === 'Pregunta 1 de 15 como máximo' && es.skip === 'Todavía no sé' && es.ph === 'Como x = 5' && es.w <= 390 && es.small === 0, JSON.stringify(es));
+      ok('check-up, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   // ------------------------------------------------ 5. The hidden dev page for the pictures (dist/pictures-dev.html)
   // Each named test expression is typed into the page's labelled box; what the page draws must match the scenes
   // src/pictures.js gives in Node for the same structure, width and state.

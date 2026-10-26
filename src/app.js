@@ -2677,6 +2677,11 @@
     if (tree.view === 'tree') renderTree();
     return after;
   }
+  // several events with one redraw (the check-up's marks)
+  function progSendMany(evs) {
+    if (!progReady()) return;
+    evs.forEach(function (ev) { ev.today = ev.today || today(); tree.prog = PG.step(tree.cat, tree.prog, ev); });
+  }
   // the skills of the problem being worked on: a practice problem's tags, a typed problem's shape, a path level's
   function attemptSkills() {
     if (state.topic === 'path') return state.pathSet ? state.pathSet.skills || [] : [];
@@ -2762,6 +2767,90 @@
     renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
     if ($('custom-problem')) $('custom-problem').focus();
+  }
+
+  // ---- the check-up (T3): StepCheckDiagnostic (src/diagnostic.js) picks each question; the math engine decides
+  // whether the typed final answer finishes the problem; known skills are marked done (source 'diagnostic'). The
+  // verdict is never shown, so the check-up never says right or wrong; nothing is stored.
+  var DG = window.StepCheckDiagnostic;
+  function diagReady() { return !!(progReady() && DG); }
+  function diagStart() {
+    if (!tree.diagPlan) tree.diagPlan = DG.plan(tree.cat, D.problems);
+    tree.diag = { state: DG.init(), current: null, note: '', typed: '', finished: false, marked: 0 };
+    diagNext();
+  }
+  function diagNext() {
+    var G = tree.diag;
+    G.current = DG.next(tree.diagPlan, G.state);
+    G.note = ''; G.typed = '';
+    if (!G.current) { diagFinish(false); return; }
+    renderDiag(true);
+  }
+  function diagFinish(stopped) {
+    var G = tree.diag, res = DG.result(tree.diagPlan, stopped ? DG.stop(G.state) : G.state);
+    var before = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
+    progSendMany(res.known.map(function (id) { return { type: 'mark-done', id: id, source: 'diagnostic' }; }));
+    var after = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
+    G.finished = true; G.stopped = !!stopped; G.marked = after - before; G.current = null;
+    tree.diagLast = G.state;
+    renderTree();
+    renderDiag(true);
+  }
+  function diagAnswer(skip) {
+    var G = tree.diag, input = $('diag-answer');
+    if (!G || !G.current) return;
+    var p = practice(tree.diagPlan.item[G.current]), text = input ? input.value.trim() : '';
+    var knows = false;
+    if (!skip) {
+      if (!text) { G.note = 'diag-empty'; renderDiag(true); return; }
+      var r = S.check(p.text, [text]);
+      if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
+      if (r.state === 'incomplete' && !G.again) { G.typed = text; G.note = 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      knows = r.state === 'complete';
+    }
+    G.again = false;
+    G.state = DG.answer(tree.diagPlan, G.state, G.current, knows);
+    diagNext();
+  }
+  function renderDiag(focus) {
+    var el = clear($('tree-diag'));
+    el.hidden = !diagReady();
+    if (el.hidden) return;
+    var G = tree.diag, plan = tree.diagPlan || (tree.diagPlan = DG.plan(tree.cat, D.problems));
+    if (!G || (G.finished && G.closed)) {
+      var any = tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; });
+      el.appendChild(h('h3', { text: any ? t('diag-again-title') : t('diag-title') }));
+      el.appendChild(h('p', { text: any ? t('diag-again-text') : t('diag-text', { minutes: Math.round(plan.maxQuestions * plan.secondsEach / 60) }) }));
+      el.appendChild(h('button', { type: 'button', class: any ? 'btn btn--ghost' : 'btn btn--primary', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
+      return;
+    }
+    if (G.finished) {
+      var title = h('h3', { id: 'diag-done', tabindex: '-1', text: t('diag-done-title') });
+      el.appendChild(title);
+      if (G.stopped) el.appendChild(h('p', { text: t('diag-stopped') }));
+      el.appendChild(h('p', { text: G.marked ? t('diag-done-some', { n: G.marked }) : t('diag-done-none') }));
+      el.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-close', onclick: function () {
+        G.closed = true; renderDiag(); var first = $('tree-scroll').querySelector('.tree-node[data-status="open"], .tree-node[data-status="working"]');
+        if (first) focusSkill(first.getAttribute('data-id'));
+      } }, t('diag-close')));
+      if (focus) title.focus();
+      return;
+    }
+    var p = practice(plan.item[G.current]), n = G.state.asked.length + 1;
+    el.appendChild(h('p', { class: 'diag-count', id: 'diag-count', text: t('diag-q', { n: n, max: plan.maxQuestions }) }));
+    el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, problemNodes(p.text)));
+    el.appendChild(h('p', { class: 'field-note', text: t('diag-prompt') }));
+    var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: t('diag-placeholder') });
+    input.value = G.typed || '';
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); diagAnswer(false); } });
+    el.appendChild(input);
+    if (G.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'diag-note', role: 'status', text: t(G.note) }));
+    el.appendChild(h('div', { class: 'diag-actions' },
+      h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-next', onclick: function () { diagAnswer(false); } }, t('diag-submit')),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-skip', onclick: function () { diagAnswer(true); } }, t('diag-skip')),
+      h('button', { type: 'button', class: 'btn btn--quiet', id: 'diag-stop', onclick: function () { diagFinish(true); } }, t('diag-stop'))));
+    if (focus) input.focus();
   }
 
   // ---- the tabs
@@ -2860,6 +2949,7 @@
     renderTreeDetails();
     renderTreeTutor();
     renderTreeLegend();
+    if (!tree.diag || tree.diag.finished) renderDiag();   // a question in progress keeps its input as it is
   }
   function renderTreeLegend() {
     var el = clear($('tree-legend'));
@@ -2966,6 +3056,11 @@
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
     if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
+    var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
+    if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
+      row('Check-up', Object.prototype.hasOwnProperty.call(dl0.knows, n.id) ? (dl0.knows[n.id] ? 'answered: knew it' : 'answered: not yet') :
+        Object.prototype.hasOwnProperty.call(dl0.decided, n.id) ? (dl0.decided[n.id] ? 'known from a harder answer' : 'not yet, from an easier answer') : 'not asked');
+    }
     if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
     var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Tutor view' }), dl);
     if (v.status === 'locked' || v.unlocked && v.status !== 'done' && v.status !== 'refresh') {

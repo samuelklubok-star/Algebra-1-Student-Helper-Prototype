@@ -5,7 +5,7 @@
   "description": "Algebra 1 prototype: a math engine finds the first wrong step in a student's work, and an AI coach asks a guiding question without giving away the answer.",
   "scripts": {
     "build": "node build.js",
-    "test": "node test/run.js && node test/real/selftest.js && node test/real/run.js && node test/skills-selftest.js && node scripts/check-skills.js && node test/strings-selftest.js && node test/pictures.js && node test/explore.js && node test/fading.js && node test/clicked.js && node test/typed-skills.js && node test/tree.js && node test/progress.js && node test/pilot.js && node test/server.js",
+    "test": "node test/run.js && node test/real/selftest.js && node test/real/run.js && node test/skills-selftest.js && node scripts/check-skills.js && node test/strings-selftest.js && node test/pictures.js && node test/explore.js && node test/fading.js && node test/clicked.js && node test/typed-skills.js && node test/tree.js && node test/progress.js && node test/diagnostic.js && node test/pilot.js && node test/server.js",
     "serve": "node server/index.js",
     "test:e2e": "node build.js && node test/e2e.js",
     "check": "npm run build && npm test && node test/e2e.js"

@@ -491,6 +491,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-note p { margin: 0 0 .2rem; }
 .tree-note__go { margin-top: .3rem; padding-inline: 0; }
 @media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
+.diag { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); }
+.diag h3 { font-size: 1.1rem; }
+.diag h3:focus { outline: none; }
+.diag h3:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.diag button { align-self: flex-start; }
+.diag-count { font-weight: 700; color: var(--ink-2); font-size: .9rem; }
+.diag-problem { font-size: 1.25rem; }
+.diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
+.diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.diag-actions button { min-height: 44px; }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
@@ -733,6 +743,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       <p class="tree-intro" data-i18n="tree-intro">Each box is one skill. A line joins a skill to a skill it needs first, below it.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Scroll inside the tree to see all of it. Use the arrow keys to move from skill to skill.</p>
       <p class="tree-names" data-i18n="tree-names"></p>
+      <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
       <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <div class="tree-scroll" id="tree-scroll"></div>
@@ -5644,6 +5655,26 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'tree-fb-done': 'Skill tree: {skill} is done!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
     'tree-type-like': 'To practice {skill}, type a new problem like this one:',
     'explain-done': 'Done explaining', 'explain-saved': 'Thanks! You can read it with your tutor.',
+    // the check-up (T3)
+    'diag-aria': 'Check-up',
+    'diag-title': 'New here? Start with a quick check-up',
+    'diag-text': 'It takes about {minutes} minutes. It finds the skills you already know and marks them done.',
+    'diag-start': 'Start the check-up',
+    'diag-again-title': 'Check-up',
+    'diag-again-text': 'You can take the check-up again. It only adds done skills and never takes any away.',
+    'diag-again': 'Take the check-up again',
+    'diag-q': 'Question {n} of up to {max}',
+    'diag-prompt': 'Work it out on paper. Then type only your final answer.',
+    'diag-answer-aria': 'Your final answer', 'diag-placeholder': 'Like x = 5',
+    'diag-submit': 'Next', 'diag-skip': 'Not sure yet', 'diag-stop': 'Stop for now',
+    'diag-empty': 'Type an answer, or press Not sure yet.',
+    'diag-unreadable': 'I can’t read that yet. Try writing it like x = 5.',
+    'diag-incomplete': 'That looks like a step on the way. Type your final answer.',
+    'diag-done-title': 'Check-up done',
+    'diag-done-some': 'You already know {n} skills. They are marked done on your tree.',
+    'diag-done-none': 'Your tree is ready. Start with an open skill.',
+    'diag-stopped': 'You stopped the check-up. The skills found so far are marked done.',
+    'diag-close': 'See my tree',
     'tree-bonus': 'Bonus', 'tree-bonus-note': 'A bonus skill. It goes past the Algebra 1 Regents.',
     'tree-pick': 'Pick a skill to see what it needs first and what it opens up.',
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
@@ -6023,6 +6054,25 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'tree-fb-done': 'Árbol de habilidades: ¡{skill} está hecha!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
     'tree-type-like': 'Para practicar {skill}, escribe un problema nuevo como este:',
     'explain-done': 'Ya lo expliqué', 'explain-saved': '¡Gracias! Puedes leerlo con tu tutor.',
+    'diag-aria': 'Prueba inicial',
+    'diag-title': '¿Eres nuevo? Empieza con una prueba rápida',
+    'diag-text': 'Toma unos {minutes} minutos. Encuentra las habilidades que ya sabes y las marca como hechas.',
+    'diag-start': 'Empezar la prueba',
+    'diag-again-title': 'Prueba inicial',
+    'diag-again-text': 'Puedes hacer la prueba otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
+    'diag-again': 'Hacer la prueba otra vez',
+    'diag-q': 'Pregunta {n} de {max} como máximo',
+    'diag-prompt': 'Resuélvelo en papel. Luego escribe solo tu respuesta final.',
+    'diag-answer-aria': 'Tu respuesta final', 'diag-placeholder': 'Como x = 5',
+    'diag-submit': 'Siguiente', 'diag-skip': 'Todavía no sé', 'diag-stop': 'Parar por ahora',
+    'diag-empty': 'Escribe una respuesta, o pulsa Todavía no sé.',
+    'diag-unreadable': 'Todavía no puedo leer eso. Prueba a escribirlo como x = 5.',
+    'diag-incomplete': 'Parece un paso del camino. Escribe tu respuesta final.',
+    'diag-done-title': 'Prueba terminada',
+    'diag-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas en tu árbol.',
+    'diag-done-none': 'Tu árbol está listo. Empieza con una habilidad abierta.',
+    'diag-stopped': 'Paraste la prueba. Las habilidades encontradas hasta ahora están marcadas como hechas.',
+    'diag-close': 'Ver mi árbol',
     'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del examen Regents de Álgebra 1.',
     'tree-pick': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',
@@ -6440,8 +6490,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /*
  * Algebra Step Checker: the one config file for the skill tree (src/tree.js, the "Skill tree" tab).
  * T1: the layout (sizes in px, the order of the branches). T2: the progress rules (the done rule, what counts as help,
- * which skills can be finished now, "working on it", the refresh glow). Later steps add theirs here too, not in the
- * code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
+ * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. Later steps add
+ * theirs here too, not in the code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
  * UMD like src/engine.js: Node require / window.StepCheckTreeConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -6493,7 +6543,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       working: { flagged: 1, help: 1 },
       // A done skill glows "ready for a refresh" this many days after it was done or last solved with no help
       refresh: { days: 14 }
-    }
+    },
+
+    // The check-up (T3, src/diagnostic.js): at most maxQuestions questions, about secondsEach seconds each
+    // (15 × 40 s is 10 minutes). Deciding all 37 skills it can ask about takes 18 to 20; with 15, simulated students
+    // get 93% of them decided right, and a skill it doesn't reach just isn't marked done.
+    diagnostic: { maxQuestions: 15, secondsEach: 40 }
   };
 }));
 
@@ -6942,6 +6997,121 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
 
   return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, config: CONFIG.progress };
+}));
+
+</script>
+<script>
+/*
+ * Algebra Step Checker: the check-up (T3), a short diagnostic that walks the prerequisite graph and marks the skills a
+ * student already knows as done. For a new student, and to rebuild a tree when a save code is lost.
+ *  - plan(cat, problems, opts): the skills it can ask about and one question (a practice problem, no word problems)
+ *    for each, plus each skill's skills under it and over it among them. Only skills that can be finished now
+ *    (src/progress.js) are asked about: a coming-soon skill has no question, and never blocks anyway.
+ *  - init() -> an empty record; next(P, state) -> the skill to ask about next, or null when it's over;
+ *    answer(P, state, id, knows) -> the next record (the one given is never changed); result(P, state).
+ * How it stays short: a right answer marks that skill and everything under it as known; "not yet" marks it and
+ * everything over it as not known yet. Each question is the one that splits the undecided skills best (like guessing
+ * a number by halves), so one answer decides many skills: all 37 askable skills take 18 to 20 questions at most. It
+ * stops after `maxQuestions` (src/tree-config.js, diagnostic) or when every askable skill is decided; a skill it
+ * didn't reach is simply not marked done (never marked done by a guess). Whether an answer is right is the math engine's call: the page checks the typed answer
+ * with StepCheck.check and passes knows = true only when the engine says the problem is finished.
+ * Keeps skill ids and true / false only. No DOM, storage, clock or network. UMD (window.StepCheckDiagnostic). Plain ES5.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'));
+  else root.StepCheckDiagnostic = factory(root.StepCheckTreeConfig);
+}(typeof self !== 'undefined' ? self : this, function (CONFIG) {
+  'use strict';
+
+  function isObj(x) { return x && typeof x === 'object' && !(x instanceof Array); }
+  function merge(base, over) {
+    var out = {}, k;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+    for (k in over || {}) {
+      if (Object.prototype.hasOwnProperty.call(over, k)) out[k] = isObj(base[k]) && isObj(over[k]) ? merge(base[k], over[k]) : over[k];
+    }
+    return out;
+  }
+  function has(list, x) { return list.indexOf(x) >= 0; }
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+
+  function plan(cat, problems, opts) {
+    var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), byProblem = {}, i, j;
+    for (i = 0; i < (problems || []).length; i++) byProblem[problems[i].id] = problems[i];
+    var P = { ids: [], item: {}, under: {}, over: {}, all: {}, maxQuestions: R.maxQuestions, secondsEach: R.secondsEach, used: {} };
+    // every skill's skills under it (direct or not), over the whole map: a right answer marks all of them known
+    function down(id, seen) {
+      var c = cat.byId[id];
+      if (!c) return seen;
+      for (var k = 0; k < c.prerequisites.length; k++) if (!seen[c.prerequisites[k]]) { seen[c.prerequisites[k]] = true; down(c.prerequisites[k], seen); }
+      return seen;
+    }
+    for (i = 0; i < cat.ids.length; i++) P.all[cat.ids[i]] = Object.keys(down(cat.ids[i], {}));
+    // a question for each skill that can be finished now: a problem it is the main skill of first, never a word problem,
+    // and never the same problem for two skills (harder skills, with more under them, choose first)
+    var order = cat.ids.filter(function (id) { return cat.byId[id].canFinish; }).sort(function (a, b) { return P.all[b].length - P.all[a].length || (a < b ? -1 : 1); });
+    for (i = 0; i < order.length; i++) {
+      var c = cat.byId[order[i]], pick = null;
+      for (j = 0; j < c.problems.length && !pick; j++) {
+        var p = byProblem[c.problems[j]];
+        if (p && p.text && !p.story && !P.used[p.id]) pick = p.id;
+      }
+      if (!pick) continue;
+      P.used[pick] = order[i];
+      P.item[order[i]] = pick;
+      P.ids.push(order[i]);
+    }
+    for (i = 0; i < P.ids.length; i++) {
+      P.under[P.ids[i]] = P.all[P.ids[i]].filter(function (x) { return !!P.item[x]; });
+      P.over[P.ids[i]] = [];
+    }
+    for (i = 0; i < P.ids.length; i++) for (j = 0; j < P.under[P.ids[i]].length; j++) P.over[P.under[P.ids[i]][j]].push(P.ids[i]);
+    return P;
+  }
+
+  function init() { return { asked: [], knows: {}, decided: {}, stopped: false }; }
+  function undecided(P, state, list) { return list.filter(function (x) { return !Object.prototype.hasOwnProperty.call(state.decided, x); }); }
+  function next(P, state) {
+    if (state.stopped || state.asked.length >= P.maxQuestions) return null;
+    var best = null, score = -1;
+    for (var i = 0; i < P.ids.length; i++) {
+      var id = P.ids[i];
+      if (Object.prototype.hasOwnProperty.call(state.decided, id)) continue;
+      // the question that splits what's undecided best: either answer decides about as many skills (a right answer
+      // decides the ones under it, "not yet" the ones over it); ties: the most decided either way, then map order
+      var u = undecided(P, state, P.under[id]).length, o = undecided(P, state, P.over[id]).length;
+      var s = Math.min(u + 1, o + 1) * 1000 + u + o;
+      if (s > score) { score = s; best = id; }
+    }
+    return best;
+  }
+  function answer(P, state, id, knows) {
+    var nx = copy(state || init()), i;
+    if (!P.item[id] || Object.prototype.hasOwnProperty.call(nx.decided, id)) return nx;
+    nx.asked.push(id);
+    nx.knows[id] = !!knows;
+    nx.decided[id] = !!knows;
+    var spread = knows ? P.under[id] : P.over[id];
+    for (i = 0; i < spread.length; i++) if (!Object.prototype.hasOwnProperty.call(nx.decided, spread[i])) nx.decided[spread[i]] = !!knows;
+    return nx;
+  }
+  function stop(state) { var nx = copy(state || init()); nx.stopped = true; return nx; }
+  // What to mark done: every skill answered or decided as known, with everything under it on the whole map (coming-soon
+  // skills too: a student who can do the skill over them knows them), and what is still to learn
+  function result(P, state) {
+    var known = {}, notYet = [], i;
+    for (var id in state.decided) {
+      if (!Object.prototype.hasOwnProperty.call(state.decided, id)) continue;
+      if (state.decided[id]) {
+        known[id] = true;
+        for (i = 0; i < P.all[id].length; i++) known[P.all[id][i]] = true;
+      } else notYet.push(id);
+    }
+    return { known: Object.keys(known).sort(), notYet: notYet.sort(), asked: state.asked.slice(), undecided: undecided(P, state, P.ids),
+      over: next(P, state) === null };
+  }
+
+  return { plan: plan, init: init, next: next, answer: answer, stop: stop, result: result, config: CONFIG.diagnostic };
 }));
 
 </script>
@@ -13628,6 +13798,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (tree.view === 'tree') renderTree();
     return after;
   }
+  // several events with one redraw (the check-up's marks)
+  function progSendMany(evs) {
+    if (!progReady()) return;
+    evs.forEach(function (ev) { ev.today = ev.today || today(); tree.prog = PG.step(tree.cat, tree.prog, ev); });
+  }
   // the skills of the problem being worked on: a practice problem's tags, a typed problem's shape, a path level's
   function attemptSkills() {
     if (state.topic === 'path') return state.pathSet ? state.pathSet.skills || [] : [];
@@ -13713,6 +13888,90 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
     if ($('custom-problem')) $('custom-problem').focus();
+  }
+
+  // ---- the check-up (T3): StepCheckDiagnostic (src/diagnostic.js) picks each question; the math engine decides
+  // whether the typed final answer finishes the problem; known skills are marked done (source 'diagnostic'). The
+  // verdict is never shown, so the check-up never says right or wrong; nothing is stored.
+  var DG = window.StepCheckDiagnostic;
+  function diagReady() { return !!(progReady() && DG); }
+  function diagStart() {
+    if (!tree.diagPlan) tree.diagPlan = DG.plan(tree.cat, D.problems);
+    tree.diag = { state: DG.init(), current: null, note: '', typed: '', finished: false, marked: 0 };
+    diagNext();
+  }
+  function diagNext() {
+    var G = tree.diag;
+    G.current = DG.next(tree.diagPlan, G.state);
+    G.note = ''; G.typed = '';
+    if (!G.current) { diagFinish(false); return; }
+    renderDiag(true);
+  }
+  function diagFinish(stopped) {
+    var G = tree.diag, res = DG.result(tree.diagPlan, stopped ? DG.stop(G.state) : G.state);
+    var before = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
+    progSendMany(res.known.map(function (id) { return { type: 'mark-done', id: id, source: 'diagnostic' }; }));
+    var after = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
+    G.finished = true; G.stopped = !!stopped; G.marked = after - before; G.current = null;
+    tree.diagLast = G.state;
+    renderTree();
+    renderDiag(true);
+  }
+  function diagAnswer(skip) {
+    var G = tree.diag, input = $('diag-answer');
+    if (!G || !G.current) return;
+    var p = practice(tree.diagPlan.item[G.current]), text = input ? input.value.trim() : '';
+    var knows = false;
+    if (!skip) {
+      if (!text) { G.note = 'diag-empty'; renderDiag(true); return; }
+      var r = S.check(p.text, [text]);
+      if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
+      if (r.state === 'incomplete' && !G.again) { G.typed = text; G.note = 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      knows = r.state === 'complete';
+    }
+    G.again = false;
+    G.state = DG.answer(tree.diagPlan, G.state, G.current, knows);
+    diagNext();
+  }
+  function renderDiag(focus) {
+    var el = clear($('tree-diag'));
+    el.hidden = !diagReady();
+    if (el.hidden) return;
+    var G = tree.diag, plan = tree.diagPlan || (tree.diagPlan = DG.plan(tree.cat, D.problems));
+    if (!G || (G.finished && G.closed)) {
+      var any = tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; });
+      el.appendChild(h('h3', { text: any ? t('diag-again-title') : t('diag-title') }));
+      el.appendChild(h('p', { text: any ? t('diag-again-text') : t('diag-text', { minutes: Math.round(plan.maxQuestions * plan.secondsEach / 60) }) }));
+      el.appendChild(h('button', { type: 'button', class: any ? 'btn btn--ghost' : 'btn btn--primary', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
+      return;
+    }
+    if (G.finished) {
+      var title = h('h3', { id: 'diag-done', tabindex: '-1', text: t('diag-done-title') });
+      el.appendChild(title);
+      if (G.stopped) el.appendChild(h('p', { text: t('diag-stopped') }));
+      el.appendChild(h('p', { text: G.marked ? t('diag-done-some', { n: G.marked }) : t('diag-done-none') }));
+      el.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-close', onclick: function () {
+        G.closed = true; renderDiag(); var first = $('tree-scroll').querySelector('.tree-node[data-status="open"], .tree-node[data-status="working"]');
+        if (first) focusSkill(first.getAttribute('data-id'));
+      } }, t('diag-close')));
+      if (focus) title.focus();
+      return;
+    }
+    var p = practice(plan.item[G.current]), n = G.state.asked.length + 1;
+    el.appendChild(h('p', { class: 'diag-count', id: 'diag-count', text: t('diag-q', { n: n, max: plan.maxQuestions }) }));
+    el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, problemNodes(p.text)));
+    el.appendChild(h('p', { class: 'field-note', text: t('diag-prompt') }));
+    var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: t('diag-placeholder') });
+    input.value = G.typed || '';
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); diagAnswer(false); } });
+    el.appendChild(input);
+    if (G.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'diag-note', role: 'status', text: t(G.note) }));
+    el.appendChild(h('div', { class: 'diag-actions' },
+      h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-next', onclick: function () { diagAnswer(false); } }, t('diag-submit')),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-skip', onclick: function () { diagAnswer(true); } }, t('diag-skip')),
+      h('button', { type: 'button', class: 'btn btn--quiet', id: 'diag-stop', onclick: function () { diagFinish(true); } }, t('diag-stop'))));
+    if (focus) input.focus();
   }
 
   // ---- the tabs
@@ -13811,6 +14070,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     renderTreeDetails();
     renderTreeTutor();
     renderTreeLegend();
+    if (!tree.diag || tree.diag.finished) renderDiag();   // a question in progress keeps its input as it is
   }
   function renderTreeLegend() {
     var el = clear($('tree-legend'));
@@ -13917,6 +14177,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
     if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
+    var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
+    if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
+      row('Check-up', Object.prototype.hasOwnProperty.call(dl0.knows, n.id) ? (dl0.knows[n.id] ? 'answered: knew it' : 'answered: not yet') :
+        Object.prototype.hasOwnProperty.call(dl0.decided, n.id) ? (dl0.decided[n.id] ? 'known from a harder answer' : 'not yet, from an easier answer') : 'not asked');
+    }
     if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
     var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Tutor view' }), dl);
     if (v.status === 'locked' || v.unlocked && v.status !== 'done' && v.status !== 'refresh') {

@@ -1,8 +1,8 @@
 /*
  * Algebra Step Checker: the one config file for the skill tree (src/tree.js, the "Skill tree" tab).
  * T1: the layout (sizes in px, the order of the branches). T2: the progress rules (the done rule, what counts as help,
- * which skills can be finished now, "working on it", the refresh glow). Later steps add theirs here too, not in the
- * code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
+ * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. Later steps add
+ * theirs here too, not in the code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
  * UMD like src/engine.js: Node require / window.StepCheckTreeConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -54,6 +54,11 @@
       working: { flagged: 1, help: 1 },
       // A done skill glows "ready for a refresh" this many days after it was done or last solved with no help
       refresh: { days: 14 }
-    }
+    },
+
+    // The check-up (T3, src/diagnostic.js): at most maxQuestions questions, about secondsEach seconds each
+    // (15 × 40 s is 10 minutes). Deciding all 37 skills it can ask about takes 18 to 20; with 15, simulated students
+    // get 93% of them decided right, and a skill it doesn't reach just isn't marked done.
+    diagnostic: { maxQuestions: 15, secondsEach: 40 }
   };
 }));

@@ -129,6 +129,13 @@ the student fixes it themselves. See `README.md` for the full picture and
   the Practice tab (`noteHelp`, `progressCheck`, the explanation; the sample the page opens with is not help) and opens
   a skill's problems from the tree ("Practice this skill"; none left: "Your own" with an example). The tutor view
   (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
+- `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
+  can be finished now: 37), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
+  everything under it known; "not yet": it and everything over it not yet), `result()`. At most 15 questions, about 10
+  minutes (the `diagnostic` section of `src/tree-config.js`); a skill it doesn't reach is never marked done. The page
+  checks the typed final answer with `StepCheck.check` (finished = knows), never shows a verdict, and marks the known
+  skills done with source 'diagnostic'. Ids and true / false only; memory only. UMD (`window.StepCheckDiagnostic`),
+  plain ES5. Tested by `test/diagnostic.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -168,6 +175,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (39 can be finished now,
   102 coming soon, 4 open at the start), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5.
+- `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
+  engine, 600 simulated students (no false credit; all decided in at most 20 questions; 93% right with the cap of 15).
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -207,7 +216,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js` and `src/progress.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js` and `src/diagnostic.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
