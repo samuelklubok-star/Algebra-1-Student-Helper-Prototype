@@ -2617,6 +2617,160 @@
     pill.textContent = AI.usable() ? t('pill-on') : t('pill-off');
   }
 
+  // ---------------------------------------------------------------- Practice / Skill tree tabs, the skill tree (T1)
+  // Two tabs over the page: "Practice" (everything above) and "Skill tree". Switching only hides one and shows the
+  // other, so the work in progress stays as it was. The tree is drawn by StepCheckTree (src/tree.js) from the whole
+  // skill map (window.StepCheckSkillMap, from data/skills.json); no progress yet (T2). Nothing is stored: the map
+  // review switch is for this visit only.
+  var TR = window.StepCheckTree, MAP = window.StepCheckSkillMap;
+  var tree = { view: 'practice', layout: null, selected: null, review: false, drawn: false };
+  function treeReady() { return !!(TR && MAP && MAP.length); }
+  function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
+  function treeNode(id) { return $('tree-scroll').querySelector('.tree-node[data-id="' + id + '"]'); }
+  function skillProblems() {
+    if (tree.problems) return tree.problems;
+    var by = {};
+    D.problems.forEach(function (p) {
+      (p.skills || []).forEach(function (id, i) { (by[id] = by[id] || { main: [], also: [] })[i ? 'also' : 'main'].push(p.id); });
+    });
+    return (tree.problems = by);
+  }
+  function showView(name, focusTab) {
+    if (!treeReady()) name = 'practice';
+    // a hidden box forgets how far it was scrolled: keep it for the way back
+    if (tree.view === 'tree' && tree.drawn) tree.scroll = { x: $('tree-scroll').scrollLeft, y: $('tree-scroll').scrollTop };
+    tree.view = name;
+    ['practice', 'tree'].forEach(function (v) {
+      var tab = $('view-tab-' + v), on = v === name;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+      $('view-' + v).hidden = !on;
+    });
+    document.querySelector('.page').classList.toggle('is-wide', name === 'tree');
+    if (focusTab) $('view-tab-' + name).focus();
+    if (name === 'tree') renderTree();
+  }
+  function initViews() {
+    if (!treeReady()) { $('view-tabs').hidden = true; return; }
+    ['practice', 'tree'].forEach(function (v) { $('view-tab-' + v).addEventListener('click', function () { showView(v); }); });
+    $('view-tabs').addEventListener('keydown', function (e) {
+      var next = { ArrowLeft: 'practice', ArrowRight: 'tree', Home: 'practice', End: 'tree' }[e.key];
+      if (!next) return;
+      e.preventDefault();
+      showView(next, true);
+    });
+    $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
+  }
+  function renderTree() {
+    if (!treeReady()) return;
+    if (!tree.layout) tree.layout = TR.layout(MAP);
+    if (tree.view !== 'tree') return;   // drawn again when the tab opens
+    var L = tree.layout, box = $('tree-scroll'), first = !tree.drawn;
+    var keep = box.scrollLeft || box.scrollTop ? { x: box.scrollLeft, y: box.scrollTop } : tree.scroll;
+    var active = document.activeElement, focusId = active && active.classList && active.classList.contains('tree-node') ? active.getAttribute('data-id') : null;
+    var byProblem = skillProblems();
+    clear(box);
+    var canvas = TR.draw(L, document, {
+      label: function (n) { return t(n.bonus ? 'tree-node-aria-bonus' : 'tree-node-aria', { name: n.name, branch: branchName(n.unit) }); },
+      branchName: branchName, bonusText: t('tree-bonus'), groupLabel: t('tree-aria'), selected: focusId || tree.selected,
+      meta: tree.review ? function (n) {
+        var p = byProblem[n.id], count = p ? p.main.length + p.also.length : 0;
+        return n.id + ' · ' + count + (count === 1 ? ' problem' : ' problems');
+      } : null
+    });
+    canvas.classList.toggle('is-review', tree.review);
+    box.appendChild(canvas);
+    var group = canvas.querySelector('.tree-nodes');
+    group.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.tree-node');
+      if (b) selectSkill(b.getAttribute('data-id'));
+    });
+    group.addEventListener('keydown', function (e) {
+      var b = e.target.closest && e.target.closest('.tree-node');
+      if (!b) return;
+      var to = TR.move(L, b.getAttribute('data-id'), e.key);
+      if (!to) return;
+      e.preventDefault();
+      focusSkill(to);
+    });
+    tree.drawn = true;
+    markSelected();
+    if (first) {
+      // open at the roots: the bottom of the tree, the first starting skill in view
+      box.scrollTop = box.scrollHeight;
+      box.scrollLeft = Math.max(0, L.nodes[0].x - 24);
+    } else if (keep) { box.scrollLeft = keep.x; box.scrollTop = keep.y; }
+    if (focusId && treeNode(focusId)) treeNode(focusId).focus({ preventScroll: true });
+    renderTreeDetails();
+  }
+  // Roving focus: the focused box is the tree's one Tab stop
+  function focusSkill(id) {
+    var b = treeNode(id);
+    if (!b) return;
+    Array.prototype.forEach.call($('tree-scroll').querySelectorAll('.tree-node[tabindex="0"]'), function (x) { x.tabIndex = -1; });
+    b.tabIndex = 0;
+    b.focus({ preventScroll: true });
+    b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function selectSkill(id, focus) {
+    tree.selected = id;
+    markSelected();
+    renderTreeDetails();
+    var picked = treeNode(id);
+    if (picked && !focus) {
+      // a box picked by tap or click becomes the Tab stop too
+      Array.prototype.forEach.call($('tree-scroll').querySelectorAll('.tree-node[tabindex="0"]'), function (x) { x.tabIndex = -1; });
+      picked.tabIndex = 0;
+    }
+    if (focus) {
+      var b = treeNode(id);
+      if (b) b.scrollIntoView({ block: 'center', inline: 'center' });
+      focusSkill(id);
+    }
+  }
+  // The picked box and the lines to and from it stand out (a thicker line and border, not color alone)
+  function markSelected() {
+    var box = $('tree-scroll'), id = tree.selected, n = id && tree.layout && tree.layout.byId[id];
+    Array.prototype.forEach.call(box.querySelectorAll('.is-related, [aria-current]'), function (x) { x.classList.remove('is-related'); x.removeAttribute('aria-current'); });
+    if (!n) return;
+    var b = treeNode(id);
+    if (b) b.setAttribute('aria-current', 'true');
+    Array.prototype.forEach.call(box.querySelectorAll('.tree-link[data-from="' + id + '"], .tree-link[data-to="' + id + '"]'), function (p) {
+      p.classList.add('is-related');
+      p.parentNode.appendChild(p);   // drawn last, on top of the other lines
+    });
+    n.prerequisites.concat(n.needs).forEach(function (other) { var o = treeNode(other); if (o) o.classList.add('is-related'); });
+  }
+  function renderTreeDetails() {
+    var el = clear($('tree-details')), L = tree.layout, n = tree.selected && L && L.byId[tree.selected];
+    if (!n) { el.appendChild(h('p', { class: 'tree-details__pick', text: t('tree-pick') })); return; }
+    var sk = MAP.filter(function (x) { return x.id === n.id; })[0], en = lang !== 'en' ? { lang: 'en' } : {};
+    el.appendChild(h('h3', Object.assign({ text: n.name }, en)));
+    el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
+    if (sk.studentDescription) el.appendChild(h('p', Object.assign({ text: sk.studentDescription }, en)));
+    var list = function (title, ids, none) {
+      var ul = h('ul');
+      ids.forEach(function (id) {
+        var o = L.byId[id];
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: o.name }),
+          onclick: function () { selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', Object.assign({ text: o.name }, en)))));
+      });
+      return h('div', null, h('h4', { text: title }), ids.length ? ul : h('p', { text: none }));
+    };
+    el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
+    if (!tree.review) return;
+    // The map review (English only, like the teacher view): what a teacher checks in docs/skill-map-review.md
+    var p = skillProblems()[n.id] || { main: [], also: [] }, dl = h('dl');
+    var row = function (k, v) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: v })); };
+    row('Skill id', n.id);
+    row('Standards', (sk.standards || []).join(', ') || 'none listed');
+    row('Checker', sk.engineSupport);
+    row('Practice problems', p.main.length || p.also.length ? (p.main.length ? 'main skill of ' + p.main.join(', ') : 'main skill of none') + (p.also.length ? '; also in ' + p.also.join(', ') : '') : 'none yet');
+    row('Common mistakes', (sk.commonMistakes || []).map(function (m) { return D.mistakeById(m).label; }).join('; ') || 'none listed');
+    if (sk.reviewNotes) row('Review notes', sk.reviewNotes);
+    el.appendChild(h('div', { class: 'tree-review', lang: 'en' }, h('h4', { text: 'Map review' }), dl));
+  }
+
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
   function applyStaticText() {
     document.documentElement.lang = lang;
@@ -2636,6 +2790,7 @@
       state.hint.items = state.hint.items.map(function (it) { return it.source === 'built-in' ? builtInHint(it.level) : it; });
     }
     renderAll();
+    renderTree();
   }
 
   function renderAll(focusIndex) {
@@ -2671,6 +2826,7 @@
     $('btn-undo').addEventListener('click', undoPhoto);
     $('class-toggle').addEventListener('click', openClassForm);
     initExplore();
+    initViews();
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);

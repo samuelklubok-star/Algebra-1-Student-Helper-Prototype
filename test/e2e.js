@@ -2632,6 +2632,170 @@ let browser;
     await ES.ctx.close();
   }
 
+  // ------------------------------------------------ 4f. The skill tree tab (T1): every skill, every line, keyboard, work kept
+  {
+    const MAPJ = require('../data/skills.json');
+    const LINKS = MAPJ.reduce((n, s) => n + (s.prerequisites || []).length, 0);
+    const treeFacts = () => {
+      const nodes = Array.from(document.querySelectorAll('#tree-scroll .tree-node'));
+      const ids = nodes.map((b) => b.dataset.id);
+      const links = Array.from(document.querySelectorAll('#tree-scroll .tree-link')).map((p) => p.dataset.from + '>' + p.dataset.to);
+      const box = document.getElementById('tree-scroll');
+      return { ids, links, unique: new Set(ids).size, labels: nodes.filter((b) => (b.getAttribute('aria-label') || '').trim().length > 3).length,
+        stops: nodes.filter((b) => b.tabIndex === 0).length, pageW: document.documentElement.scrollWidth, winW: window.innerWidth,
+        boxScrollsX: box.scrollWidth > box.clientWidth + 10, boxScrollsY: box.scrollHeight > box.clientHeight + 10,
+        boxRight: box.getBoundingClientRect().right };
+    };
+    const wantLinks = MAPJ.flatMap((s) => (s.prerequisites || []).map((p) => p + '>' + s.id)).sort().join();
+    // the tabs, every skill once, every line, labels, by keyboard, work kept across tabs (the Artifact file)
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      ok('skill tree: the tab bar has "Practice" and "Skill tree" with Practice open', await page.evaluate(() => {
+        const tabs = Array.from(document.querySelectorAll('#view-tabs [role="tab"]'));
+        return tabs.map((x) => x.textContent.trim()).join('|').includes('Practice') && tabs[1].textContent.includes('Skill tree') &&
+          tabs[0].getAttribute('aria-selected') === 'true' && !document.getElementById('view-practice').hidden && document.getElementById('view-tree').hidden &&
+          document.getElementById('view-tree').getAttribute('aria-labelledby') === 'view-tab-tree' && document.querySelectorAll('#tree-scroll .tree-node').length === 0;
+      }));
+      // work in progress: type a line, check it, open a hint
+      await page.click('#btn-clear');
+      await page.fill('#line-0', '2x + 6 = 14');
+      await page.click('#btn-add');
+      await page.fill('#line-1', 'x = 5');
+      await page.click('#btn-check');
+      const before = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body') };
+      // to the tree by keyboard: focus Practice, ArrowRight
+      await page.focus('#view-tab-practice');
+      await page.keyboard.press('ArrowRight');
+      ok('skill tree: ArrowRight on the tab bar opens the tree tab and moves focus to it', await page.evaluate(() =>
+        document.activeElement.id === 'view-tab-tree' && document.getElementById('view-tab-tree').getAttribute('aria-selected') === 'true' &&
+        document.getElementById('view-practice').hidden && !document.getElementById('view-tree').hidden));
+      const f = await page.evaluate(treeFacts);
+      ok('skill tree: every skill appears exactly once (' + MAPJ.length + ')', f.ids.length === MAPJ.length && f.unique === MAPJ.length && MAPJ.every((s) => f.ids.includes(s.id)), f.ids.length + ' / ' + f.unique);
+      ok('skill tree: every prerequisite link is drawn, once, from the skill needed to the skill that needs it (' + LINKS + ')', f.links.length === LINKS && f.links.slice().sort().join() === wantLinks, f.links.length);
+      ok('skill tree: every skill has a label, and the tree is one Tab stop', f.labels === MAPJ.length && f.stops === 1, JSON.stringify([f.labels, f.stops]));
+      ok('skill tree: no page scroll sideways at 1280 px; the tree scrolls inside its own box', f.pageW <= f.winW && f.boxScrollsX && f.boxScrollsY, JSON.stringify(f));
+      ok('skill tree: the two bonus skills are marked "Bonus" in words', await page.$$eval('.tree-node--bonus', (bs) => bs.length === 2 && bs.every((b) => b.textContent.includes('Bonus') && /bonus skill/.test(b.getAttribute('aria-label')))));
+      ok('skill tree: branch names on the tree', await page.evaluate(() => {
+        const names = Array.from(document.querySelectorAll('.tree-branch-name')).map((x) => x.textContent);
+        return names.length === 11 && names.includes('Ground work (grades 6–8)') && names.includes('Quadratics') && names.includes('Lines and graphs');
+      }));
+      // keyboard in the tree
+      await page.focus('#tree-scroll .tree-node[tabindex="0"]');
+      const start = await page.evaluate(() => document.activeElement.dataset.id);
+      await page.keyboard.press('ArrowUp');
+      const up = await page.evaluate(() => document.activeElement.dataset.id);
+      await page.keyboard.press('ArrowRight');
+      const right = await page.evaluate(() => document.activeElement.dataset.id);
+      ok('skill tree: arrow keys move focus from skill to skill, and the focused one is the Tab stop', start && up && right && start !== up && up !== right &&
+        await page.evaluate((id) => document.querySelector('.tree-node[data-id="' + id + '"]').tabIndex === 0 && document.querySelectorAll('.tree-node[tabindex="0"]').length === 1, right), [start, up, right].join(' > '));
+      await page.keyboard.press('End');
+      await page.keyboard.press('Home');
+      ok('skill tree: Home goes back to the first skill', await page.evaluate((id) => document.activeElement.dataset.id === id, start));
+      // pick a skill by keyboard: details, then "go to" one it needs
+      await page.focus('.tree-node[data-id="lin-distribute"]');
+      await page.keyboard.press('Enter');
+      const det = await text(page, '#tree-details');
+      ok('skill tree: Enter shows the skill\'s details: name, branch, description, what it needs first and opens up', det.includes(SKILL_NAME['lin-distribute']) && det.includes('Equations and inequalities') &&
+        det.includes('Needs first') && det.includes(SKILL_NAME['lin-combine-first']) && det.includes('Opens up') && det.includes(SKILL_NAME['lin-special-cases']), det.slice(0, 300));
+      ok('skill tree: the picked skill and its lines stand out (aria-current and thicker lines)', await page.evaluate(() =>
+        document.querySelector('.tree-node[data-id="lin-distribute"]').getAttribute('aria-current') === 'true' &&
+        document.querySelectorAll('.tree-link.is-related').length === document.querySelectorAll('.tree-link[data-from="lin-distribute"], .tree-link[data-to="lin-distribute"]').length));
+      await page.click('#tree-details .tree-go >> nth=0');
+      ok('skill tree: "go to" moves focus to that skill in the tree and shows it', await page.evaluate((id) => document.activeElement.dataset.id === id &&
+        document.querySelector('#tree-details h3').textContent.length > 0, (MAPJ.find((s) => s.id === 'lin-distribute').prerequisites || [])[0]));
+      ok('skill tree: no map review words until the teacher switch is on', !(await text(page, '#tree-details')).includes('Skill id'));
+      await page.check('#tree-review');
+      const rev = await page.evaluate(() => ({ meta: document.querySelectorAll('.tree-node__meta').length, det: document.getElementById('tree-details').textContent }));
+      ok('skill tree: the map review shows each skill\'s id and problem count, and the details\' standards, checker, problems and mistakes', rev.meta === 141 &&
+        ['Skill id', 'Standards', 'Checker', 'Practice problems', 'Common mistakes'].every((w) => rev.det.includes(w)), JSON.stringify(rev).slice(0, 300));
+      // back to Practice: the work is as it was
+      await page.click('#view-tab-practice');
+      const after = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body') };
+      ok('skill tree: switching tabs keeps the work in progress (lines and feedback)', JSON.stringify(after) === JSON.stringify(before) && before.lines.join('|') === '2x + 6 = 14|x = 5', JSON.stringify([before, after]).slice(0, 300));
+      await page.click('#view-tab-tree');
+      ok('skill tree: back on the tree, the picked skill is still picked', await page.evaluate(() => !!document.querySelector('.tree-node[aria-current="true"]')));
+      const scrolled = await page.evaluate(() => { const b = document.getElementById('tree-scroll'); b.scrollLeft = 900; b.scrollTop = 400; return [b.scrollLeft, b.scrollTop]; });
+      await page.click('#view-tab-practice');
+      await page.click('#lang-toggle');
+      await page.click('#lang-toggle');
+      await page.click('#view-tab-tree');
+      ok('skill tree: the tree stays scrolled where it was across tab and language switches', await page.evaluate((w) => {
+        const b = document.getElementById('tree-scroll'); return b.scrollLeft === w[0] && b.scrollTop === w[1];
+      }, scrolled), JSON.stringify(scrolled));
+      ok('skill tree: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
+      ok('skill tree: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // phone width: no page scroll sideways, the tree scrolls inside, tap targets
+    for (const vw of [320, 390]) {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width: vw, height: 800 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      const f = await page.evaluate(treeFacts);
+      ok('skill tree at ' + vw + ' px: no page scroll sideways; the tree scrolls inside its box, which fits the screen', f.pageW <= vw && f.boxScrollsX && f.boxScrollsY && f.boxRight <= vw, JSON.stringify(f).slice(0, 300));
+      ok('skill tree at ' + vw + ' px: it opens at the roots, the starting skills in view', await page.evaluate(() => {
+        const box = document.getElementById('tree-scroll'), r = box.getBoundingClientRect();
+        return box.scrollTop + box.clientHeight >= box.scrollHeight - 2 &&
+          Array.from(document.querySelectorAll('.tree-node--root')).some((b) => { const q = b.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right + 40 && q.top >= r.top && q.bottom <= r.bottom; });
+      }));
+      ok('skill tree at ' + vw + ' px: tab buttons and skill boxes are at least 44 px tall', await page.evaluate(() =>
+        Array.from(document.querySelectorAll('.view-tab, .tree-node')).every((b) => b.getBoundingClientRect().height >= 44)));
+      ok('skill tree at ' + vw + ' px: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Spanish
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+      await page.click('#view-tab-tree');
+      const es = await page.evaluate(() => ({ tab: document.getElementById('view-tab-tree').textContent, title: document.getElementById('tree-title').textContent,
+        names: Array.from(document.querySelectorAll('.tree-branch-name')).map((x) => x.textContent), note: document.querySelector('.tree-names').textContent,
+        label: document.querySelector('.tree-node').getAttribute('aria-label'), bonus: document.querySelector('.tree-node--bonus').textContent }));
+      ok('skill tree, Spanish: tab, title, branch names, the note that skill names are in English for now, and "Extra"', es.tab.includes('Árbol de habilidades') && es.title === 'Tu árbol de habilidades' &&
+        es.names.includes('Bases (grados 6–8)') && es.names.includes('Cuadráticas') && es.note.includes('inglés') && es.bonus.includes('Extra') && /Bases \(grados 6–8\)/.test(es.label), JSON.stringify(es).slice(0, 300));
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      ok('skill tree, Spanish: details in Spanish around the English skill name, which is marked lang="en"', await page.evaluate(() => {
+        const d = document.getElementById('tree-details');
+        return d.textContent.includes('Necesita antes') && d.textContent.includes('Abre') && d.querySelector('h3').getAttribute('lang') === 'en';
+      }));
+      await page.click('#lang-toggle');
+      ok('skill tree: switching language redraws the tree in English with the same skill picked', await page.evaluate(() =>
+        document.getElementById('view-tab-tree').textContent.includes('Skill tree') && Array.from(document.querySelectorAll('.tree-branch-name')).some((x) => x.textContent === 'Quadratics') &&
+        document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'lin-distribute'));
+      ok('skill tree, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // dark and forced colors: the boxes' words readable, the picked box marked
+    for (const mode of ['dark', 'forced']) {
+      const { page, ctx, errors } = await newPage(browser, mode === 'dark' ? { dark: true } : { forced: true });
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      const c = await page.evaluate(() => {
+        const b = document.querySelector('.tree-node[data-id="lin-distribute"]'), cs = getComputedStyle(b), n = getComputedStyle(b.querySelector('.tree-node__name'));
+        const name = getComputedStyle(document.querySelector('.tree-branch-name')), box = getComputedStyle(document.getElementById('tree-scroll'));
+        return { text: n.color, bg: cs.backgroundColor, border: cs.borderTopColor, other: getComputedStyle(document.querySelector('.tree-node:not([aria-current])')).borderTopColor, branch: name.color, boxBg: box.backgroundColor };
+      });
+      ok('skill tree, ' + mode + ': skill names readable (contrast ≥ 4.5), branch names readable, the picked box\'s border differs from the others', contrast(c.text, c.bg) >= 4.5 && contrast(c.branch, c.boxBg) >= 4.5 && c.border !== c.other, JSON.stringify(c));
+      ok('skill tree, ' + mode + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // the same tab in dist/standalone.html
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.route('https://standalone.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'dist', 'standalone.html'), 'utf8') }));
+      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+      await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await page.goto('https://standalone.test/', { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('#row-0');
+      await page.click('#view-tab-tree');
+      const f = await page.evaluate(treeFacts);
+      ok('skill tree in dist/standalone.html: the same tab, every skill and every line', f.unique === MAPJ.length && f.links.length === LINKS && f.pageW <= f.winW, JSON.stringify([f.unique, f.links.length]));
+      ok('skill tree in dist/standalone.html: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   // ------------------------------------------------ 5. The hidden dev page for the pictures (dist/pictures-dev.html)
   // Each named test expression is typed into the page's labelled box; what the page draws must match the scenes
   // src/pictures.js gives in Node for the same structure, width and state.

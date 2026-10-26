@@ -415,6 +415,58 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .path-watch { border-left-color: Highlight; }
 }
 
+/* ---------------------------------------------------------------- Practice / Skill tree tabs (T1) */
+.page.is-wide { max-width: 90rem; }
+.views { display: flex; gap: .4rem; border-bottom: 1px solid var(--rule); }
+.view-tab { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: 12px 12px 0 0; padding: .6rem 1.1rem; margin-bottom: -1px; font-weight: 700; font-size: 1rem; color: var(--ink-2); cursor: pointer; min-height: 44px; }
+.view-tab[aria-selected="true"] { background: var(--sheet); border-color: var(--rule); color: var(--ink); box-shadow: inset 0 3px 0 var(--pen); }
+.view-tab:hover:not([aria-selected="true"]) { color: var(--ink); }
+.view-tab__icon { font-size: .9em; color: var(--pen); }
+.view { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+
+/* the skill tree: a scroll box at full size, lines under one button per skill */
+.tree-intro, .tree-scroll-note, .tree-names { color: var(--ink-2); max-width: 44rem; }
+.tree-names:empty { display: none; }
+.tree-scroll { position: relative; overflow: auto; max-height: min(72vh, 46rem); min-height: 16rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--desk); overscroll-behavior: contain; }
+.tree-canvas { position: relative; }
+.tree-links { position: absolute; inset: 0; display: block; }
+.tree-branch-bg { fill: var(--sheet); opacity: .55; }
+.tree-branch-bg--alt { opacity: .9; }
+.tree-band-bg { fill: var(--grid); opacity: .7; }
+.tree-link { fill: none; stroke: var(--ink-3); stroke-width: 1.5; opacity: .75; }
+.tree-link--cross { stroke-dasharray: 5 5; opacity: .3; }
+.tree-link.is-related { stroke: var(--pen); stroke-width: 3; opacity: 1; stroke-dasharray: none; }
+.tree-branch-name { position: absolute; font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--ink); text-align: center; line-height: 1.2; }
+.tree-branch-name--roots { color: var(--ink-2); }
+.tree-node { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: .15rem; padding: .45rem .6rem; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); text-align: left; font-size: .8rem; line-height: 1.25; cursor: pointer; box-shadow: var(--shadow); }
+.tree-node:hover { border-color: var(--ink-3); }
+.tree-node--root { background: var(--sheet); border-style: solid; }
+.tree-node--bonus { border-style: dashed; }
+.tree-node.is-related { border-color: var(--pen); }
+.tree-node[aria-current="true"] { border-color: var(--pen); box-shadow: 0 0 0 3px var(--pen-soft), var(--shadow); }
+.tree-node__name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
+.is-review .tree-node__name { -webkit-line-clamp: 2; }
+.tree-node__badge { font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.tree-node__meta { font-size: .68rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree-details { border: 1px solid var(--rule); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
+.tree-details h3 { font-size: 1.1rem; }
+.tree-details__branch { color: var(--ink-2); font-size: .92rem; }
+.tree-details__lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem 1.25rem; }
+.tree-details h4 { font-size: .9rem; margin: 0 0 .3rem; color: var(--ink-2); }
+.tree-details ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.tree-go { border: 1px solid var(--rule); background: transparent; border-radius: 8px; padding: .35rem .6rem; text-align: left; cursor: pointer; font-size: .9rem; min-height: 36px; width: 100%; }
+.tree-go:hover { border-color: var(--ink-3); }
+.tree-go__arrow { color: var(--pen); }
+.tree-review dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .9rem; margin: 0; font-size: .88rem; }
+.tree-review dt { font-weight: 700; color: var(--ink-2); }
+.tree-review dd { margin: 0; overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
+  .tree-link.is-related { stroke: Highlight; }
+  .tree-link { stroke: CanvasText; }
+  .tree-branch-bg, .tree-band-bg { fill: Canvas; }
+}
+
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
   .panel { padding: 1rem; }
