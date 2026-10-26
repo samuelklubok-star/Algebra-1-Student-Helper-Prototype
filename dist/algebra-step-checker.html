@@ -501,6 +501,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .diag-actions button { min-height: 44px; }
+.save { border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.save h3 { font-size: 1.05rem; }
+.save-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.save-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: .06em; background: var(--desk); border: 1px dashed var(--ink-3); border-radius: 8px; padding: .4rem .7rem; overflow-wrap: anywhere; max-width: 100%; }
+.save-load { display: flex; flex-direction: column; gap: .3rem; }
+.save-load label { font-weight: 700; font-size: .92rem; }
+.save-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; background: var(--sheet); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1rem; text-transform: uppercase; min-height: 44px; }
+.save button { min-height: 44px; }
+.save-note--bad { color: var(--warn); font-weight: 700; }
+.save-note:focus { outline: none; }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
@@ -744,6 +754,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       <p class="tree-scroll-note" data-i18n="tree-scroll">Scroll inside the tree to see all of it. Use the arrow keys to move from skill to skill.</p>
       <p class="tree-names" data-i18n="tree-names"></p>
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
+      <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
       <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <div class="tree-scroll" id="tree-scroll"></div>
@@ -5675,6 +5686,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'diag-done-none': 'Your tree is ready. Start with an open skill.',
     'diag-stopped': 'You stopped the check-up. The skills found so far are marked done.',
     'diag-close': 'See my tree',
+    // the save code (T4)
+    'save-title': 'Your save code',
+    'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
+    'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
+    'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
+    'save-load-label': 'Have a save code? Type it here.', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
+    'save-empty': 'Type your save code first.',
+    'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
+    'save-newer': 'This code is from a newer version of the app. Ask your tutor.',
+    'save-loaded': 'Welcome back! Your tree is loaded with {n} done skills.',
     'tree-bonus': 'Bonus', 'tree-bonus-note': 'A bonus skill. It goes past the Algebra 1 Regents.',
     'tree-pick': 'Pick a skill to see what it needs first and what it opens up.',
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
@@ -6073,6 +6094,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'diag-done-none': 'Tu árbol está listo. Empieza con una habilidad abierta.',
     'diag-stopped': 'Paraste la prueba. Las habilidades encontradas hasta ahora están marcadas como hechas.',
     'diag-close': 'Ver mi árbol',
+    'save-title': 'Tu código para guardar',
+    'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
+    'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
+    'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
+    'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
+    'save-empty': 'Primero escribe tu código.',
+    'save-typo': 'Ese código no coincide. Revisa cada letra y número, y prueba otra vez.',
+    'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu tutor.',
+    'save-loaded': '¡Bienvenido de nuevo! Tu árbol está cargado con {n} habilidades hechas.',
     'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del examen Regents de Álgebra 1.',
     'tree-pick': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',
@@ -6830,7 +6860,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  *      { type: 'help', key, skills, kind, asked }                        some help came up
  *      { type: 'explained', skills, words, today }                       a step explained in the student's own words
  *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
- *      { type: 'mark-done', id, source, today }                          later steps: the diagnostic, a save code
+ *      { type: 'mark-done', id, source, today }                          the check-up (T3)
+ *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
  *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
@@ -6958,6 +6989,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       rec(next, ev.id).unlocked = true;
     } else if (ev.type === 'relock' && next.skills[ev.id]) {
       next.skills[ev.id].unlocked = false;
+    } else if (ev.type === 'restore' && cat.byId[ev.id]) {
+      // from a save code (T4): done, with the dates it carries; a skill already done keeps the fresher date
+      var rr = rec(next, ev.id);
+      if (!rr.done) { rr.done = true; rr.doneOn = ev.doneOn || ev.today || null; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code'; }
+      else if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);
       if (!m.done) { m.done = true; m.doneOn = ev.today || null; m.freshOn = ev.today || null; m.source = ev.source || 'tutor'; }
@@ -6996,7 +7032,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return { gaps: gaps, unlocked: unlocked, done: done };
   }
 
-  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, config: CONFIG.progress };
+  // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.
+  function snapshot(cat, state) {
+    var done = [], fresh = {};
+    for (var i = 0; i < cat.ids.length; i++) {
+      var r = state.skills[cat.ids[i]];
+      if (r && r.done) { done.push(cat.ids[i]); if (r.freshOn) fresh[cat.ids[i]] = r.freshOn; }
+    }
+    return { done: done, fresh: fresh };
+  }
+
+  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, snapshot: snapshot, config: CONFIG.progress };
 }));
 
 </script>
@@ -7112,6 +7158,207 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
 
   return { plan: plan, init: init, next: next, answer: answer, stop: stop, result: result, config: CONFIG.diagnostic };
+}));
+
+</script>
+<script>
+/*
+ * Algebra Step Checker: the save code (T4). A short code the student keeps, so progress on the skill tree survives
+ * between visits with nothing stored anywhere: not on a server, not in the browser.
+ *  - encode(snapshot) -> 'K7M2-QX4P-...'   decode(code) -> { ok, snapshot } or { ok: false, reason }
+ *  - snapshot: { day: 'YYYY-MM-DD' (the day it was made), done: [skill ids], fresh: { id: 'YYYY-MM-DD' },
+ *    xp, streak, freezes, abilities: [ability ids] }. Nothing else fits in it: no name, no work, no answers.
+ * The format (version 1), as bits, then Crockford base32 (0-9 and A-Z without I, L, O, U; any case; O reads as 0,
+ * I and L as 1; dashes and spaces are skipped) in groups of 4, with 2 check characters at the end:
+ *    6  format version (1)                      12  the day it was made (days since 2026-01-01)
+ *   20  XP                                       10  streak days            3  freeze days left
+ *   16  abilities (one bit each, in ABILITIES order)
+ *    then which skills are done, in V1 order: a flag, then either one bit per skill or, when shorter, runs (the
+ *    first bit, then each run's length in Elias gamma)
+ *    then, for the done skills in the same order, how fresh each one is: 0 = this week, 1 = last week, 2 = two weeks
+ *    ago or more (the refresh glow); a flag, then 2 bits each or, when shorter, runs (2 bits and a length each).
+ * Lengths: a new student's code is 19 characters, a typical one after the check-up about 40, the longest 70.
+ * The 2 check characters are a weighted sum of the others mod 1021, so any one mistyped character and any two
+ * swapped neighbours are caught. A new skill map gets a new version with its own skill list: old codes keep working
+ * (skills that are gone are dropped; new skills start not done).
+ * UMD (window.StepCheckSaveCode). Plain ES5. No DOM, storage, clock or network.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckSaveCode = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  var EPOCH = Date.UTC(2026, 0, 1);
+  // Version 1's skill order: data/skills.json as of T4. Never change this list; a new map adds version 2.
+  var V1 = [
+    'found-integer-add-sub', 'found-integer-mult-div', 'found-plot-points', 'found-inequality-graph', 'found-gcf',
+    'found-fraction-add-sub', 'found-fraction-mult-div', 'found-powers', 'found-perfect-square-roots',
+    'found-classify-rational', 'found-order-of-operations', 'found-evaluate-expression', 'found-write-expression',
+    'found-term-meaning', 'found-combine-like-terms', 'found-distribute', 'found-distribute-negative',
+    'found-one-step-equation', 'found-unit-rate', 'found-percent-of', 'found-percent-change', 'num-unit-conversion',
+    'num-accuracy', 'num-simplify-sqrt', 'num-add-sub-radicals', 'num-mult-div-radicals', 'num-rationalize',
+    'num-classify-sum-product', 'expr-poly-standard-form', 'expr-interpret-context', 'expr-add-sub-poly',
+    'expr-mult-monomials', 'expr-power-monomial', 'expr-divide-monomials', 'expr-mono-times-poly',
+    'expr-binomial-product', 'expr-square-binomial', 'expr-poly-product', 'expr-factor-gcf', 'expr-factor-trinomial',
+    'expr-factor-dos', 'expr-factor-completely', 'expr-factor-structure', 'expr-exp-rewrite', 'lin-two-step',
+    'lin-combine-first', 'lin-distribute', 'lin-vars-both-sides', 'lin-fractions-decimals', 'lin-special-cases',
+    'lin-justify-steps', 'lin-create-equation', 'lin-ineq-two-step', 'lin-ineq-flip', 'lin-ineq-create',
+    'lin-interpret-solution', 'lin-formula-rearrange', 'lin-literal-coef', 'lin-ineq-compound', 'sys-graph-solve',
+    'sys-substitution', 'sys-elimination', 'sys-number-of-solutions', 'sys-create', 'sys-create-ineq',
+    'sys-ineq-graph', 'sys-ineq-system-graph', 'sys-intersect-solve', 'sys-linquad-solve', 'func-is-function',
+    'func-evaluate', 'func-interpret-notation', 'func-domain-range', 'func-domain-context', 'func-intercepts-sign',
+    'func-increase-decrease', 'func-graph-story', 'func-avg-rate', 'func-compare', 'func-graph-abs-sqrt',
+    'func-piecewise', 'func-piecewise-graph', 'func-transform-vertical', 'func-transform-horizontal',
+    'func-transform-stretch', 'linf-slope-graph', 'linf-slope-points', 'linf-graph-slope-intercept',
+    'linf-horizontal-vertical', 'linf-point-on-line', 'linf-graph-intercepts', 'linf-write-equation',
+    'linf-interpret', 'linf-model', 'exp-linear-or-exp-table', 'exp-linear-or-exp-context', 'exp-interpret-params',
+    'exp-evaluate', 'exp-write-context', 'exp-graph', 'exp-write-points', 'exp-solve-table-graph',
+    'exp-compare-growth', 'seq-identify-type', 'seq-arith-term', 'seq-arith-write', 'seq-arith-find-n',
+    'seq-geom-term', 'seq-geom-write', 'quad-zero-product', 'quad-factor-solve', 'quad-factor-rearrange',
+    'quad-factor-gcf', 'quad-factor-a-not-1', 'quad-zeros-factors', 'quad-sqrt-solve', 'quad-sqrt-binomial',
+    'quad-complete-square', 'quad-formula-rational', 'quad-formula-irrational', 'quad-discriminant',
+    'quad-axis-vertex', 'quad-vertex-form-read', 'quad-vertex-form-convert', 'quad-graph-features',
+    'quad-interpret-context', 'quad-create-equation', 'stat-dot-plot-histogram', 'stat-mean-median',
+    'stat-five-number-iqr', 'stat-box-plot', 'stat-std-dev', 'stat-shape-center', 'stat-compare-distributions',
+    'stat-two-way-table', 'stat-conditional-association', 'stat-scatter-association', 'stat-regression-line',
+    'stat-interpret-slope-intercept', 'stat-correlation-r', 'stat-correlation-causation'
+  ];
+  var LISTS = { 1: V1 };
+  // The abilities (T5) in bit order: add new ones at the end only.
+  var ABILITIES = ['zero-pairs', 'check-number', 'flip-group', 'balance', 'factor-finder', 'graph-glasses', 'pattern-spotter', 'data-lens'];
+  var VERSION = 1;
+
+  function dayNum(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    return m ? Math.round((Date.UTC(+m[1], m[2] - 1, +m[3]) - EPOCH) / 86400000) : 0;
+  }
+  function dayStr(n) {
+    var d = new Date(EPOCH + n * 86400000);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function clamp(n, max) { n = Math.floor(+n || 0); return n < 0 ? 0 : n > max ? max : n; }
+
+  // ---- bits
+  function Writer() { this.bits = []; }
+  Writer.prototype.put = function (value, n) { for (var i = n - 1; i >= 0; i--) this.bits.push((value >> i) & 1); };
+  Writer.prototype.gamma = function (v) {   // v >= 1
+    var n = 0, x = v;
+    while (x > 1) { x >>= 1; n++; }
+    this.put(0, n); this.put(v, n + 1);
+  };
+  function Reader(bits) { this.bits = bits; this.i = 0; }
+  Reader.prototype.get = function (n) {
+    var v = 0;
+    for (var k = 0; k < n; k++) { if (this.i >= this.bits.length) throw new Error('short'); v = v * 2 + this.bits[this.i++]; }
+    return v;
+  };
+  Reader.prototype.gamma = function () {
+    var n = 0;
+    while (this.get(1) === 0) { n++; if (n > 30) throw new Error('bad'); }
+    return n ? (1 << n) + this.get(n) : 1;
+  };
+  function runs(values) {
+    var out = [], i = 0;
+    while (i < values.length) { var j = i; while (j < values.length && values[j] === values[i]) j++; out.push({ v: values[i], n: j - i }); i = j; }
+    return out;
+  }
+
+  function check(vals) {
+    var sum = 0;
+    for (var i = 0; i < vals.length; i++) sum = (sum + (i + 1) * (vals[i] + 1)) % 1021;
+    return [Math.floor(sum / 32), sum % 32];
+  }
+
+  function encode(snap) {
+    var list = LISTS[VERSION], w = new Writer(), today = dayNum(snap.day), i;
+    var done = {}, k;
+    (snap.done || []).forEach(function (id) { done[id] = true; });
+    w.put(VERSION, 6);
+    w.put(clamp(today, 4095), 12);
+    w.put(clamp(snap.xp, 1048575), 20);
+    w.put(clamp(snap.streak, 1023), 10);
+    w.put(clamp(snap.freezes, 7), 3);
+    var mask = 0;
+    (snap.abilities || []).forEach(function (a) { var b = ABILITIES.indexOf(a); if (b >= 0) mask |= 1 << b; });
+    w.put(mask, 16);
+    var bits = list.map(function (id) { return done[id] ? 1 : 0; }), rs = runs(bits), rw = new Writer();
+    rw.put(bits[0], 1);
+    for (k = 0; k < rs.length; k++) rw.gamma(rs[k].n);
+    // the shorter of the two: runs (good when done skills come in blocks) or one bit per skill
+    if (rw.bits.length < list.length) { w.put(1, 1); w.bits = w.bits.concat(rw.bits); }
+    else { w.put(0, 1); w.bits = w.bits.concat(bits); }
+    var fresh = [];
+    for (i = 0; i < list.length; i++) {
+      if (!done[list[i]]) continue;
+      var f = snap.fresh && snap.fresh[list[i]] ? today - dayNum(snap.fresh[list[i]]) : 0;
+      fresh.push(f >= 14 ? 2 : f >= 7 ? 1 : 0);
+    }
+    var fr = runs(fresh), fw = new Writer();
+    for (k = 0; k < fr.length; k++) { fw.put(fr[k].v, 2); fw.gamma(fr[k].n); }
+    if (fw.bits.length < fresh.length * 2) { w.put(1, 1); w.bits = w.bits.concat(fw.bits); }
+    else { w.put(0, 1); for (k = 0; k < fresh.length; k++) w.put(fresh[k], 2); }
+    while (w.bits.length % 5) w.bits.push(0);
+    var vals = [];
+    for (i = 0; i < w.bits.length; i += 5) vals.push(w.bits[i] * 16 + w.bits[i + 1] * 8 + w.bits[i + 2] * 4 + w.bits[i + 3] * 2 + w.bits[i + 4]);
+    vals = vals.concat(check(vals));
+    var s = vals.map(function (v) { return ALPHABET.charAt(v); }).join('');
+    return s.replace(/(.{4})(?=.)/g, '$1-');
+  }
+
+  function clean(code) {
+    return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  }
+  function decode(code) {
+    var s = clean(code), vals = [], i;
+    if (s.length < 10) return { ok: false, reason: s.length ? 'short' : 'empty' };
+    for (i = 0; i < s.length; i++) {
+      var v = ALPHABET.indexOf(s.charAt(i));
+      if (v < 0) return { ok: false, reason: 'letters' };
+      vals.push(v);
+    }
+    var body = vals.slice(0, -2), want = check(body);
+    if (want[0] !== vals[vals.length - 2] || want[1] !== vals[vals.length - 1]) return { ok: false, reason: 'typo' };
+    var bits = [];
+    body.forEach(function (v) { for (var k = 4; k >= 0; k--) bits.push((v >> k) & 1); });
+    try {
+      var r = new Reader(bits), version = r.get(6), list = LISTS[version];
+      if (!list) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      var today = r.get(12), snap = { day: dayStr(today), xp: r.get(20), streak: r.get(10), freezes: r.get(3), abilities: [], done: [], fresh: {}, version: version };
+      var mask = r.get(16);
+      for (i = 0; i < ABILITIES.length; i++) if (mask & (1 << i)) snap.abilities.push(ABILITIES[i]);
+      var asRuns = r.get(1), bit = asRuns ? r.get(1) : 0, got = 0, doneList = [];
+      if (!asRuns) { for (i = 0; i < list.length; i++) if (r.get(1)) doneList.push(list[i]); got = list.length; }
+      while (got < list.length) {
+        var n = r.gamma();
+        if (got + n > list.length) return { ok: false, reason: 'typo' };
+        for (i = 0; i < n; i++) if (bit) doneList.push(list[got + i]);
+        got += n; bit = 1 - bit;
+      }
+      var f = 0, freshRuns = r.get(1);
+      if (!freshRuns) {
+        for (i = 0; i < doneList.length; i++) {
+          var v1 = r.get(2);
+          if (v1 > 2) return { ok: false, reason: 'typo' };
+          snap.fresh[doneList[i]] = dayStr(today - (v1 === 2 ? 14 : v1 === 1 ? 7 : 0));
+        }
+        f = doneList.length;
+      }
+      while (f < doneList.length) {
+        var v2 = r.get(2), m = r.gamma();
+        if (v2 > 2 || f + m > doneList.length) return { ok: false, reason: 'typo' };
+        for (i = 0; i < m; i++) snap.fresh[doneList[f + i]] = dayStr(today - (v2 === 2 ? 14 : v2 === 1 ? 7 : 0));
+        f += m;
+      }
+      snap.done = doneList;
+      return { ok: true, snapshot: snap };
+    } catch (e) {
+      return { ok: false, reason: 'typo' };
+    }
+  }
+
+  return { encode: encode, decode: decode, clean: clean, abilities: ABILITIES.slice(), lists: LISTS, version: VERSION, dayNum: dayNum, dayStr: dayStr };
 }));
 
 </script>
@@ -13763,7 +14010,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // explanation), and "Practice this skill" opens a problem of the skill on the Practice tab. Nothing is stored: the
   // record, the map review and the tutor view are for this visit only.
   var TR = window.StepCheckTree, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
-  var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null };
+  var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null,
+    meta: { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [] } };
   function treeReady() { return !!(TR && MAP && MAP.length); }
   function progReady() { return !!(treeReady() && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
@@ -13974,6 +14222,60 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (focus) input.focus();
   }
 
+  // ---- the save code (T4): StepCheckSaveCode (src/savecode.js) turns the done skills, how fresh each one is, and
+  // the game numbers (tree.meta: XP, streak, freeze days, abilities; T5) into a short code the student keeps. Nothing
+  // is stored: the code is shown, copied if the student asks, and typed back in next time.
+  var SC = window.StepCheckSaveCode;
+  function saveReady() { return !!(progReady() && SC); }
+  function saveCode() {
+    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta;
+    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: m.streak, freezes: m.freezes, abilities: m.abilities });
+  }
+  function loadCode(text) {
+    var res = SC.decode(text);
+    if (!res.ok) { tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : 'save-typo', bad: true }; renderSave(true); return; }
+    var sn = res.snapshot;
+    progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
+    var m = tree.meta;
+    m.xp = Math.max(m.xp, sn.xp);
+    m.freezes = Math.max(m.freezes, sn.freezes);
+    sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
+    if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
+    tree.saveNote = { key: 'save-loaded', n: sn.done.length };
+    tree.saveTyped = '';
+    if (tree.onLoaded) tree.onLoaded(sn);
+    renderTree();
+    renderSave(true);
+  }
+  function renderSave(focusNote) {
+    var el = clear($('tree-save'));
+    el.hidden = !saveReady();
+    if (el.hidden) return;
+    var code = saveCode();
+    el.appendChild(h('h3', { id: 'save-title', text: t('save-title') }));
+    el.appendChild(h('p', { text: t('save-text') }));
+    var row = h('div', { class: 'save-row' },
+      h('code', { class: 'save-code', id: 'save-code', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-copy', onclick: function () {
+        var done = function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); };
+        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+      } }, t('save-copy')));
+    el.appendChild(row);
+    var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+      placeholder: t('save-placeholder') });
+    input.value = tree.saveTyped || '';
+    input.addEventListener('input', function () { tree.saveTyped = input.value; });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadCode(input.value); } });
+    el.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'save-input', text: t('save-load-label') }),
+      h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-load', onclick: function () { loadCode(input.value); } }, t('save-load')))));
+    var N = tree.saveNote;
+    if (N) {
+      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
+      el.appendChild(note);
+      if (focusNote && N.key !== 'save-copied') note.focus();
+    }
+  }
+
   // ---- the tabs
   function showView(name, focusTab) {
     if (!treeReady()) name = 'practice';
@@ -14071,6 +14373,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     renderTreeTutor();
     renderTreeLegend();
     if (!tree.diag || tree.diag.finished) renderDiag();   // a question in progress keeps its input as it is
+    if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
   }
   function renderTreeLegend() {
     var el = clear($('tree-legend'));

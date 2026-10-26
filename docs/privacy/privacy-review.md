@@ -41,7 +41,28 @@ A problem a student typed in themselves is counted as `custom`. Its text is neve
 
 The server refuses any message with a field other than the five allowed ones (`code`, `problem`, `outcome`, `was`, `mistakes`). It also checks every problem id and mistake id against fixed lists. So even a bug in the page can't send student work into the file.
 
-## Who can see it
+## The skill tree's save code (T4)
+
+The skill tree (the "Skill tree" tab) keeps a student's progress only while the page is open. To carry it to the next visit, the page shows a **save code**, like `0H58-04W8-0S00-1D2S-98TN-N4C3-WGF0-4R0R`. The student writes it down or takes a photo, and types it back in next time. **Nothing is stored or sent:** not on a server, not in the browser. The code is only shown on the screen, and copied to the clipboard if the student presses **Copy code**.
+
+**Exactly what the code holds** (version 1, `src/savecode.js`):
+
+| What | Size | Example |
+| --- | --- | --- |
+| The code's format version | 6 bits | 1 |
+| The day the code was made | 12 bits (days since January 1, 2026) | 2026-10-26 |
+| XP | 20 bits | 1,250 |
+| Streak, in days | 10 bits | 6 |
+| Freeze days left | 3 bits | 2 |
+| Abilities earned | 16 bits, one per ability | Zero pairs, Flip the group |
+| Which skills are done | one bit per skill of the skill map (or the same, shorter, as runs) | 24 of 141 |
+| How fresh each done skill is | 2 bits per done skill: this week, last week, or two weeks ago or more (for the "ready for a refresh" glow) | |
+| A check against typos | 2 characters | |
+
+**What it never holds:** no name, no student number, no school or class, no problem text, no work, no answers, no explanations, no hints, no times of day, nothing about the device. The same progress makes the same code for any student, so a code can't identify who it belongs to. Someone who sees a code learns only which skills are done and those numbers.
+
+**If a code is lost,** the check-up rebuilds most of the tree in about 10 minutes.
+
 
 - **The teacher with the private dashboard link.** The key is after the `#` in the link, so browsers don't send it with the page request, and it never shows up in server logs.
 - **The person who runs the server** can open the data file. It holds counts only.

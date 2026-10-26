@@ -3027,6 +3027,63 @@ let browser;
     }
   }
 
+  // ------------------------------------------------ 4i. The save code (T4): save, copy, load in a new visit
+  {
+    const ENG = require('../src/engine.js');
+    const PDATA = require('../src/problems.js');
+    const finalOf = (pid) => { const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
+    const doneIds = (page) => page.$$eval('.tree-node[data-status="done"]', (bs) => bs.map((b) => b.dataset.id).sort().join());
+    let code = '', saved = '';
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' });
+      await page.click('#view-tab-tree');
+      const fresh = await page.$eval('#save-code', (e) => e.textContent);
+      ok('save code: a new visit shows a short code and how to keep it', /^[0-9A-Z]{4}(-[0-9A-Z]{1,4}){3,5}$/.test(fresh) &&
+        (await text(page, '#tree-save')).includes('Write this code down or take a photo of it.'), fresh);
+      await page.click('#diag-start');
+      for (let n = 0; n < 6 && await page.$('#diag-answer'); n++) {
+        const pid = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+        await page.fill('#diag-answer', finalOf(pid));
+        await page.press('#diag-answer', 'Enter');
+      }
+      if (await page.$('#diag-stop')) await page.click('#diag-stop');
+      code = await page.$eval('#save-code', (e) => e.textContent);
+      saved = await doneIds(page);
+      ok('save code: it changes as the tree changes', code !== fresh && saved.length > 0, code);
+      await page.click('#save-copy');
+      ok('save code: "Copy code" copies it and says so', (await page.evaluate(() => navigator.clipboard.readText())) === code && (await text(page, '#save-note')) === 'Copied.');
+      ok('save code: nothing stored in the browser', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+      ok('save code: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      const typo = code.slice(0, 5) + (code[5] === 'A' ? 'B' : 'A') + code.slice(6);
+      await page.fill('#save-input', typo);
+      await page.press('#save-input', 'Enter');
+      ok('save code: a typo is caught, kindly, with focus on the note', (await text(page, '#save-note')).includes('That code doesn’t match. Check each letter and number, then try again.') &&
+        await page.evaluate(() => document.activeElement.id === 'save-note') && (await doneIds(page)) === '');
+      await page.fill('#save-input', code.toLowerCase().replace(/-/g, ' '));
+      await page.click('#save-load');
+      ok('save code: loading it in a new visit brings the tree back (any case, spaces instead of dashes)', (await doneIds(page)) === saved &&
+        /Welcome back! Your tree is loaded with \d+ done skills\./.test(await text(page, '#save-note')), (await text(page, '#save-note')));
+      ok('save code: the loaded tree makes the same code', (await page.$eval('#save-code', (e) => e.textContent)) === code);
+      ok('save code (load): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 700 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      const es = await page.evaluate(() => ({ t: document.getElementById('tree-save').textContent, w: document.documentElement.scrollWidth,
+        small: Array.from(document.querySelectorAll('#tree-save button, #save-input')).filter((b) => b.getBoundingClientRect().height < 44).length }));
+      ok('save code, Spanish at 320 px: the words, no sideways scroll, 44 px controls', es.t.includes('Tu código para guardar') && es.t.includes('Cargar mi árbol') && es.w <= 320 && es.small === 0, JSON.stringify(es).slice(0, 300));
+      ok('save code, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   // ------------------------------------------------ 5. The hidden dev page for the pictures (dist/pictures-dev.html)
   // Each named test expression is typed into the page's labelled box; what the page draws must match the scenes
   // src/pictures.js gives in Node for the same structure, width and state.

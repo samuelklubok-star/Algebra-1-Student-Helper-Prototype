@@ -506,6 +506,16 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .diag-actions button { min-height: 44px; }
+.save { border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.save h3 { font-size: 1.05rem; }
+.save-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.save-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: .06em; background: var(--desk); border: 1px dashed var(--ink-3); border-radius: 8px; padding: .4rem .7rem; overflow-wrap: anywhere; max-width: 100%; }
+.save-load { display: flex; flex-direction: column; gap: .3rem; }
+.save-load label { font-weight: 700; font-size: .92rem; }
+.save-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; background: var(--sheet); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1rem; text-transform: uppercase; min-height: 44px; }
+.save button { min-height: 44px; }
+.save-note--bad { color: var(--warn); font-weight: 700; }
+.save-note:focus { outline: none; }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }

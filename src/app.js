@@ -2642,7 +2642,8 @@
   // explanation), and "Practice this skill" opens a problem of the skill on the Practice tab. Nothing is stored: the
   // record, the map review and the tutor view are for this visit only.
   var TR = window.StepCheckTree, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
-  var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null };
+  var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null,
+    meta: { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [] } };
   function treeReady() { return !!(TR && MAP && MAP.length); }
   function progReady() { return !!(treeReady() && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
@@ -2853,6 +2854,60 @@
     if (focus) input.focus();
   }
 
+  // ---- the save code (T4): StepCheckSaveCode (src/savecode.js) turns the done skills, how fresh each one is, and
+  // the game numbers (tree.meta: XP, streak, freeze days, abilities; T5) into a short code the student keeps. Nothing
+  // is stored: the code is shown, copied if the student asks, and typed back in next time.
+  var SC = window.StepCheckSaveCode;
+  function saveReady() { return !!(progReady() && SC); }
+  function saveCode() {
+    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta;
+    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: m.streak, freezes: m.freezes, abilities: m.abilities });
+  }
+  function loadCode(text) {
+    var res = SC.decode(text);
+    if (!res.ok) { tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : 'save-typo', bad: true }; renderSave(true); return; }
+    var sn = res.snapshot;
+    progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
+    var m = tree.meta;
+    m.xp = Math.max(m.xp, sn.xp);
+    m.freezes = Math.max(m.freezes, sn.freezes);
+    sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
+    if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
+    tree.saveNote = { key: 'save-loaded', n: sn.done.length };
+    tree.saveTyped = '';
+    if (tree.onLoaded) tree.onLoaded(sn);
+    renderTree();
+    renderSave(true);
+  }
+  function renderSave(focusNote) {
+    var el = clear($('tree-save'));
+    el.hidden = !saveReady();
+    if (el.hidden) return;
+    var code = saveCode();
+    el.appendChild(h('h3', { id: 'save-title', text: t('save-title') }));
+    el.appendChild(h('p', { text: t('save-text') }));
+    var row = h('div', { class: 'save-row' },
+      h('code', { class: 'save-code', id: 'save-code', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-copy', onclick: function () {
+        var done = function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); };
+        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+      } }, t('save-copy')));
+    el.appendChild(row);
+    var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+      placeholder: t('save-placeholder') });
+    input.value = tree.saveTyped || '';
+    input.addEventListener('input', function () { tree.saveTyped = input.value; });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadCode(input.value); } });
+    el.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'save-input', text: t('save-load-label') }),
+      h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-load', onclick: function () { loadCode(input.value); } }, t('save-load')))));
+    var N = tree.saveNote;
+    if (N) {
+      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
+      el.appendChild(note);
+      if (focusNote && N.key !== 'save-copied') note.focus();
+    }
+  }
+
   // ---- the tabs
   function showView(name, focusTab) {
     if (!treeReady()) name = 'practice';
@@ -2950,6 +3005,7 @@
     renderTreeTutor();
     renderTreeLegend();
     if (!tree.diag || tree.diag.finished) renderDiag();   // a question in progress keeps its input as it is
+    if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
   }
   function renderTreeLegend() {
     var el = clear($('tree-legend'));

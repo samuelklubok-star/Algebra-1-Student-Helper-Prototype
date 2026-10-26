@@ -227,8 +227,8 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 | T1 | The tab bar and the tree view: all 141 skills drawn from `data/skills.json`, no progress yet | merged (PR #26) |
 | T2 | Progress for one visit: node states, hard locks, the done rule, "working on it", tutor unlock and tutor view; practice results update the tree | merged (PR #27) |
 | T3 | Diagnostic (about 10 minutes) that walks down the prerequisites | PR open (branch `step-t3-diagnostic`) |
-| T4 | Save code (format proposed to the owner first), privacy docs | next |
-| T5 | Game layer: XP, abilities, boss problems, daily quest, streaks with freeze days, path to passing, rocket theme (may be two PRs) | |
+| T4 | Save code (format proposed to the owner first), privacy docs | PR open (branch `step-t4-save-code`, built on T3) |
+| T5 | Game layer (next): XP, abilities, boss problems, daily quest, streaks with freeze days, path to passing, rocket theme (may be two PRs) | |
 | T6 | Spanish for every word in the tab, including skill names, nicknames and descriptions (starter issue #12) | |
 
 **Working rule for this track (owner, October 26, 2026):** don't stop for plan OKs; use the recommended defaults and list every choice in the PR. Finish each step fully, then open its PR; the owner merges.
@@ -249,7 +249,8 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
   - **What it does, in plain words:** a "New here? Start with a quick check-up" card at the top of the Skill tree tab. About 10 minutes, at most 15 questions. Each question is a practice problem: the student works it on paper and types only the final answer; the math engine checks it, and the page never shows right or wrong. A right answer marks that skill and everything under it known; "Not sure yet" or another answer rules out the skills over it. At the end the known skills are marked done on the tree (the tutor view shows each skill's check-up answer). It can be taken again; it only adds done skills.
   - **How it stays short:** it only asks about the 37 skills that can be finished now and have a non-word problem (coming-soon skills never block, and are marked done when a skill over them is known). Each question is the one that splits the undecided skills best, like guessing a number by halves. With no cap all 37 are decided in at most 20 questions; with the cap of 15, simulated students get 93% decided right, and a skill it doesn't reach is simply not marked done, never a false "done".
   - **Choices made (owner to review):** 15 questions × 40 seconds (config `diagnostic`); final answers only (systems as "x = 2, y = 5"); an answer that's a step on the way gets one "type your final answer" note; no verdict shown; known skills marked done skip the 3-problem rule (that's the point of the check-up); coming-soon skills under a known skill are marked done too.
-- **Next, T4 (save code):** propose the format in the PR (what it holds, length, versions, checksum) and update `docs/privacy/`.
+- **T4: the save code** (PR open). A short code shown in the tree tab ("Write this code down or take a photo of it"), with "Copy code" and "Have a save code? Type it here". It holds the format version, the day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each one is by week; nothing else (`docs/privacy/privacy-review.md`). Crockford base32 in groups of 4 with 2 check characters: every single typo and swap is caught. 19 characters for a new student, about 40 after a check-up, at most 72. Version 1's skill list is frozen; a new map adds version 2. Loading merges (never removes). The format was built as proposed in the PR; the owner can change it in review.
+- **Owner, October 26:** presenting at 3:45 pm; T4–T6 are built back to back, each on top of the one before.
 - **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
 ## Planned next work (from `docs/starter-issues.md`)
