@@ -258,7 +258,7 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 - **Next for the track:** practice problems for the 102 coming-soon skills (starter issue #13) turn them into skills students can finish, and give the 5 branches without one a mission; a working "Check with a number" tool on the Practice tab.
 - **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
-## Small steps (October 27, 2026), part 1 (done; part 2 waits for the tryout)
+## Small steps (October 27, 2026), part 1 (done, merged as PR #33) and part 2 (in progress)
 
 The owner's brief: going from one step to the next must be simple enough that a student never needs another app to do
 it for them. Everything works with built-in help only (the engine plus pre-built content); the AI coach stays optional.
@@ -514,6 +514,114 @@ the merged V1–V5 code.
   The duplicate remote branch `feature-small-steps-part-1` (the same first commits) can be deleted on GitHub; the
   session could not delete it.
 
+## Small steps, part 2 (October 27, 2026; branch `claude/affectionate-meitner-e7dqo9`, restarted from `main` after PR #33)
+
+The owner merged part 1 with no feedback yet ("continue on to the next part"), so part 2 starts straight on the brief's
+list: section 5 content for every other unit, section 6 (the unlock check), section 7 (the rocket), Spanish for every
+new word, and `content/REPORT.md`. One commit per feature or content batch.
+
+- **Section 5, content for the other nine units (done, commits 1–2):**
+  - **What the engine can and cannot read decided the shape.** `data/skill-engine-notes.json` was read for every skill.
+    The expressions and quadratics units read as they are (polynomials, factoring, every quadratic method; 29 skills).
+    Where the engine reads only the arithmetic of a skill (a slope, an average rate, a mean, a term of a sequence, an
+    intercept, a percent rate, a relative frequency, a prediction from a regression line), the problem is a story with
+    a hidden numeric target: the story asks the question and names the arithmetic in words, the student writes that
+    arithmetic as the first line (it must equal the target, so a wrong choice is a setup slip), and every line after it
+    is checked. Documented as rule 9 of `docs/content-prompts.md`. Graphs, classifications, interpretations in words,
+    two-letter equations and data lists cannot be read at all: those 44 skills (plus part 1's 5) are dropped and listed
+    with the engine extension that would unblock each (13 proposed extensions now, in `docs/content-report.md`).
+  - **Templates:** `scripts/content-templates-part2.js` (number, expressions), `-part2-quad.js` (quadratics),
+    `-part2-rest.js` (systems, exponential, sequences, linear functions, functions, statistics): 61 skills, about 6
+    templates each (3 plain, 3 stories, or 6 stories for story-only skills), merged into `scripts/content-templates.js`
+    at its end. Every template guards the numbers for which its planted slip would give the right line anyway.
+  - **The generator** (`scripts/content-gen.js`) now runs every unit (part 1's units first and in their old order, so
+    their 279 problems are byte-identical to PR #33's), drops a candidate whose engine-named mistake the skill does not
+    list (the bank rule `test/run.js` checks; "other" never counts), gives a system item both values as its answer, and
+    writes three new outputs: `data/examples-pool.json` (three generated worked examples per skill `data/examples.json`
+    does not cover: the line and the move from the template, the why from the move's one-line description in
+    `data/moves.json`, verified by `StepCheck.verifyExample` in English and Spanish; `src/examples.js` merges it after
+    the hand-written file, the page gets it as `window.StepCheckExamplesPool`), `content/REPORT.md` (kept / dropped /
+    regenerated counts per skill, the unverifiable skills, the mistake ids used, the coverage table, a random sample of
+    24 problems, every hint text and every generated example text) and the per-unit `docs/content-report.md`.
+  - **Numbers:** 828 pool problems (370 stories), 736 check-up items, 183 generated examples; 92 of 141 skills complete
+    (9 problems, 3 per level, 3 stories, 8 items, 3 examples, a visual mapping, hints, warm-ups and moves). A new topic
+    "Exponentials" / "Exponenciales" holds the exponential problems; "Numbers" the radicals and conversions.
+  - **Map changes:** 28 mistake ids added to skills' `commonMistakes` (mostly `word-setup` for the numeric-target
+    stories; `distribute-partial`, `neg-b-dropped`, `zero-product`, `move-term-sign` where the engine names them); six
+    not-yet skills whose arithmetic the engine checks are now `partial` with a review note (`seq-identify-type`,
+    `linf-horizontal-vertical`, `linf-point-on-line`, `stat-two-way-table`, `stat-conditional-association`,
+    `stat-regression-line`). Monomial exponents stay at 6 or under (the engine and the pictures stop at degree 6).
+  - **Missions:** a second Regents-style mission for the expressions, systems, exponential and quadratics branches
+    (`game.bosses` in `src/tree-config.js`).
+  - **Tests:** `test/content.js` and `test/examples.js` cover every unit and both example files; `test/typed-skills.js`
+    accepts a foundations shape for a part-2 skill practiced through one; `test/wording.js` adds the moves' names and
+    one-line whys; `test/unlock.js` is new (below).
+
+- **Section 6, the unlock check for a locked skill (done, commit 3):** `src/unlock.js` (UMD, ES5, pure data) plans
+  "Unlock with a quick check" on any locked skill: the chain is the target then its prerequisites that are not done
+  (nearest first, through coming-soon skills), with questions from the check-up item pool (the keys asked are kept in
+  memory so a retake gets new ones; practice problems and then the used items are the fallbacks). The order: the target
+  first, the target again after a right answer (`targetQuestions`), a step down to the nearest prerequisite not asked
+  after a miss, then the rest; between `minQuestions` and `maxQuestions` questions. The pass mark (the `unlock` section
+  of `src/tree-config.js`: 4 to 6 questions, 2 on the target, at most 1 miss): every target question right and at most
+  one miss. A pass sends `unlock-check` to `src/progress.js` (the skill is open for the visit with its own note, "You
+  opened this skill with a quick check today.") and `mark-done` (source `unlock-check`) for the prerequisites answered
+  right; otherwise the gap is the first prerequisite missed (or the nearest one when only the target was missed), named
+  kindly, with a "Practice {gap}" button and "Try the check again". Typed answers only, every one checked by the
+  engine (finished = right); "Stop for now" never passes. The page: the panel sits under the locked skill's needs in the
+  tree details (`#tree-unlock-check`, the check-up's styles), the tutor view shows an "Unlock check" row (passed / not
+  yet, questions, misses, gap). Memory only. Tests: `test/unlock.js` (88 locked skills planned, the order, pass, fail,
+  stop, retakes, config, 400 simulated students: no one who misses the target passes, every failed check names a gap;
+  ES5) and browser section 4p (pass by keyboard, fail with the gap and practice there, retake with new questions, stop,
+  Spanish on a phone, nothing stored).
+
+- **Section 7, the rocket (done, commit 4):** the rocket over the tree grows with everything the student does.
+  `src/game.js` `rocket(meta, doneCount, launches, streak)` gives its state as plain data from the `game.rocket` section
+  of `src/tree-config.js`: a part for every skill done (12 in order: pad, engine, lower body, fins, middle body, window,
+  upper body, nose cone, the two boosters, antenna, flag; after that every done skill adds a star), a small upgrade
+  every 2 problems solved (paint stripe, fuel gauge, a ring around the window, solar panels, landing lights, painted
+  fins, a hatch, a name plate; any problem, with or without help), one trail flame per 2 streak days (4 at most), a
+  decoration per daily quest finished (6), and a stop on the journey map per launch (pad, orbit, the Moon, Mars, the
+  asteroid belt, Jupiter, Saturn). There is always a visible next upgrade: `next` (the nearest small one among
+  problems, quest and streak; ties rotate with the problems solved so it does not always say the same thing),
+  `nextPart` (one more skill, or a star) and `nextTrip`; the page shows two lines under the picture (`#hud-rocket-next`,
+  `#hud-rocket-part`). Drawn as SVG by `rocketSvg` and `rocketMap` in `src/app.js` (grown-up look: flat shapes, the
+  page's own colors, forced-colors rules, `role="img"` with the words as its label, text glyphs for the decorations), no
+  motion under reduced motion (the one-off lift on a launch, `.rocket--launch`, is switched off). The page counts
+  `tree.meta.solved` on every solved problem and `tree.meta.quests` on each quest done; `src/savecode.js` carries both as
+  a short tail after the fresh section (a flag and two Elias-gamma counts, capped at 4,095 and 1,023; a code from before
+  part 2 reads them as 0), and `docs/privacy/privacy-review.md` lists them (counts only). Tests: `test/game.js` (parts,
+  upgrades, trail, decorations, stops, every kind of small next upgrade over 2,000 states, config), `test/savecode.js`
+  (the counts round-trip, caps, older codes, lengths: a new student 20 characters, after a check-up 40, at most 73),
+  browser 4j (the picture and map words, the next lines, one problem solved, every part built from a save code and the
+  star, a launch moving the map to orbit, Spanish on a phone, reduced motion).
+
+- **Fixes the new content forced, all in this part (so the next person knows why they are there):**
+  - `src/steps.js`: a story from the start is "write the equation" even when its hidden target is a system (the test's
+    rule; part 2 has system stories); the numeric plan works out an exponent still in parentheses first (`5(2)^(6 − 1)`),
+    skips a group that is just a number (`(2)`), and names "multiply" for a number next to a number in parentheses
+    (`5(32)`), so sequence and growth formulas get a next move at every step.
+  - `data/skill-visuals.json`: nine skills the engine reads only as arithmetic (`func-avg-rate`, `linf-slope-points`,
+    `linf-horizontal-vertical`, `linf-write-equation`, `exp-interpret-params`, `quad-discriminant`, `quad-axis-vertex`,
+    `stat-mean-median`, `stat-regression-line`) are reason entries now (the picture that would fit is named, with the
+    engine extension that would bring it back); 92 skills mapped, 49 with a reason.
+  - The check-up over the bigger map: 79 askable skills in 29 separate tops, so 17 questions decide about 85% of them on
+    average (90% before part 2); a skill left undecided is never marked done. `test/diagnostic.js` says so (80% and 60%
+    floors); raising `diagnostic.maxQuestions` is the knob if the owner wants more coverage per check-up.
+  - The generator: a part-2 candidate is dropped when any fixed "What's next?" word for it (the level sentences, the
+    menu's move names and whys, the template example) would read as a leak to `StepCheck.leakCheck` (a small whole-number
+    answer meets "like 3x and 2x" or "line 1"); a part-2 candidate with a warm-up's text is drawn again; a generated
+    example must fit every hand-written problem of its skill. Part 1's units skip these rules so their pool stays
+    byte-identical to PR #33's (checked by hand against `main` after every regeneration).
+  - Templates guard the numbers for which a picture label, the "look here" mark or the problem's own line would spell the
+    answer (an Evaluate whose value is its input, a term equal to a label, a sequence formula whose target was the
+    simplified formula itself: the target is the unsimplified one now).
+  - The engine names a Factor problem's polynomial as its answer text when the only factor to take out is a common one
+    (`16x + 12`): listed as proposed extension 14 in `docs/content-report.md`; `test/visuals.js` does not count the
+    problem as written as a leak. Practice buttons carry `data-id` (for the tests).
+  - Test counts moved with the map: 92 skills can be finished now and 49 are coming soon (56 / 85 before), 88 locked at
+    the start, 79 check-up skills, 13 story-only skills the check-up asks from the item pool.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
@@ -523,7 +631,7 @@ the merged V1–V5 code.
 - **#9 Skills for problems a student types.** Done in Step 10 (PR #25).
 - **#10 Real-work test set by skill.** Agreement numbers broken down per skill.
 - **#12 Spanish skill descriptions:** done in T6 (`data/skills-es.json`).
-- **#13 Practice problems for the 52 partial skills.**
+- **#13 Practice problems for the 52 partial skills:** done for every skill the engine can read (part 2, section 5); the 49 it cannot are listed with the engine extension each needs in `docs/content-report.md`.
 
 **Also waiting:**
 - The teacher's feedback on the app.

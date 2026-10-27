@@ -3775,7 +3775,7 @@ let browser;
       const rkOf = () => page.evaluate(() => ({ svg: (document.querySelector('#tree-hud .rocket') || {}).getAttribute ? document.querySelector('#tree-hud .rocket').getAttribute('aria-label') : null,
         map: (document.querySelector('#tree-hud .rocket-map') || {}).getAttribute ? document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') : null,
         next: (document.getElementById('hud-rocket-next') || {}).textContent, part: (document.getElementById('hud-rocket-part') || {}).textContent,
-        parts: document.querySelectorAll('#tree-hud .rocket .rocket__part').length, ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length }));
+        parts: document.querySelectorAll('#tree-hud .rocket .rocket__part.is-built').length, ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length }));
       const rk0 = await rkOf();
       ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations.' &&
         rk0.map === 'Journey map: at the launch pad, stop 1 of 7.' && /^Next( upgrade)?: /.test(rk0.next) && rk0.part === 'Next part: finish one more skill for the launch pad.' && rk0.parts === 0 && rk0.ups === 0, JSON.stringify(rk0));
@@ -3809,7 +3809,8 @@ let browser;
         await page.$$eval('.tool.is-earned', (x) => x.map((e) => e.dataset.ability).join()) !== '' && (await page.$eval('.tool[data-ability="factor-finder"]', (e) => e.classList.contains('is-earned'))) &&
         !/Regents ready: 0%/.test(await text(page, '#tree-hud')) && !/Rocket: 0 of 12/.test(await text(page, '#tree-hud')), await text(page, '#tree-hud'));
       const rk2 = await rkOf();
-      ok('rocket: with the expressions branch done, every part is built and the next part is a star on the map', rk2.svg.startsWith('Your rocket: 12 of 12 parts built') && rk2.parts === 12 && rk2.part === 'Next part: finish one more skill for a star on the map.', JSON.stringify(rk2));
+      // (with a body built and no launch yet, the second line points at the first trip instead of the next part)
+      ok('rocket: with the expressions branch done, every part is built and the first trip is the next thing to see', rk2.svg.startsWith('Your rocket: 12 of 12 parts built') && rk2.parts === 12 && rk2.part === 'Next trip: solve a mission with no help to reach orbit.', JSON.stringify(rk2));
       await page.click('.mission--ready[data-branch="expressions"] .mission__go');
       ok('game: "Try the launch" opens the boss problem on Practice', (await page.$eval('#custom-problem', (e) => e.value)) === 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)');
       await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² + 5x − 2');
@@ -3821,7 +3822,7 @@ let browser;
       await page.click('#view-tab-tree');
       ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 6') && await page.$('.rocket__flame') !== null);
       const rk3 = await rkOf();
-      ok('rocket: a launch moves the journey map one stop on, to orbit', rk3.map === 'Journey map: at orbit, stop 2 of 7.' && (await text(page, '#hud-rocket')).includes('now at orbit'), JSON.stringify(rk3));
+      ok('rocket: a launch moves the journey map one stop on, to orbit, and the next part (a star) is back in view', rk3.map === 'Journey map: at orbit, stop 2 of 7.' && (await text(page, '#hud-rocket')).includes('now at orbit') && rk3.part === 'Next part: finish one more skill for a star on the map.', JSON.stringify(rk3));
       afterLaunch = await page.$eval('#save-code', (e) => e.textContent);
       ok('game: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('game: no page errors', errors.length === 0, errors.join(' | '));

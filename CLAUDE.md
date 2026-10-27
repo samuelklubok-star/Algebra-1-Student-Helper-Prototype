@@ -136,8 +136,17 @@ the student fixes it themselves. See `README.md` for the full picture and
   checks the typed final answer with `StepCheck.check` (finished = knows), never shows a verdict, and marks the known
   skills done with source 'diagnostic'. Ids and true / false only; memory only. UMD (`window.StepCheckDiagnostic`),
   plain ES5. Tested by `test/diagnostic.js`.
+- `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
+  problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
+  asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
+  is right and at most `maxMisses` are missed; else `gap`, the prerequisite to practice; `covered`, the prerequisites
+  answered right). The numbers are the `unlock` section of `src/tree-config.js`. The page (`renderUnlockCheck` in
+  `src/app.js`) checks each typed answer with `StepCheck.check`, sends `unlock-check` and `mark-done` to `src/progress.js`
+  on a pass, and keeps the record in memory only. UMD (`window.StepCheckUnlock`), plain ES5. Tested by `test/unlock.js`
+  and `test/e2e.js` (4p).
 - `src/savecode.js` – the save code (T4): `encode(snapshot)` / `decode(code)`. The code holds the format version, the
-  day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each is (by week), in
+  day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each is (by week), and (part 2,
+  section 7) two counts, problems solved and quests finished, for the rocket (an older code reads them as 0), in
   Crockford base32 groups of 4 with 2 check characters (any one typo or swap is caught). Version 1's skill list is
   frozen: a new skill map adds version 2. Nothing is stored: the code is shown, copied on request and typed back in
   (`docs/privacy/privacy-review.md` lists exactly what it holds). `src/progress.js` gives `snapshot()` and takes
@@ -146,8 +155,13 @@ the student fixes it themselves. See `README.md` for the full picture and
   of the NYSED range in the `game.regents` section of `src/tree-config.js`, split over its Algebra I skills), `path()`
   (next on the path), `xp()`, `dayDone()` / `streakNow()` (streaks with freeze days), `abilitiesFor()`, `rocketParts()`,
   `bosses()` (one original boss problem per branch; solved with no help = a launch) and `quest()`. The page keeps
-  `tree.meta` (XP, streak, freeze days, abilities and launches), which the save code carries. Every number is in the
-  `game` section of `src/tree-config.js`. UMD (`window.StepCheckGame`), plain ES5. Tested by `test/game.js`.
+  `tree.meta` (XP, streak, freeze days, abilities, launches, and from part 2 the counts of problems solved and quests
+  finished), which the save code carries. `rocket(meta, doneCount, launches, streak)` (part 2, section 7) gives the
+  rocket's state as plain data: a part per skill done (12, then stars), a small upgrade every few problems solved, a
+  trail flame per streak days, a decoration per quest, the stop on the journey per launch, and what is next (the nearest
+  small upgrade, the next part, the next trip); the page draws it as SVG (`rocketSvg`, `rocketMap` in `src/app.js`,
+  `role="img"` with the words as its label, no motion under reduced motion). Every number and every list of ids is the
+  `game.rocket` section of `src/tree-config.js`. UMD (`window.StepCheckGame`), plain ES5. Tested by `test/game.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -254,13 +268,18 @@ the student fixes it themselves. See `README.md` for the full picture and
   note. Examples with letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
   numbers instead and never shown for a problem the engine reads. `dropped` lists the skills with no verifiable example.
   UMD (`window.StepCheckExamples`), plain ES5. Tested by `test/examples.js` and `test/e2e.js` (4n).
-- `scripts/content-gen.js`, `scripts/content-templates.js` – the content pipeline (small steps, part 1, section 5; the rules
-  are `docs/content-prompts.md`): templates per skill and level for the foundations and linear-equations units, a
-  seeded generator that verifies every candidate with the engine (the solution finishes step by step, the sample is
-  flagged exactly at its planted line, the text is new) and writes `data/problems-pool.json` (practice problems,
-  `pool: true`, each with `mistake`, `plant` and `named`), `data/diagnostic-items.json` (check-up items, at least 8 per
-  skill) and `docs/content-report.md` (per skill: counts, naming rate, where step checking works, what was dropped and
-  why, proposed engine extensions). `src/problems.js` appends the pool after the hand-written bank (`D.base`, `D.pool`;
+- `scripts/content-gen.js`, `scripts/content-templates.js`, `scripts/content-templates-part2*.js` – the content pipeline
+  (small steps, section 5; the rules are `docs/content-prompts.md`): templates per skill and level for every unit (part 1:
+  foundations and linear equations; part 2: the rest, where a skill the engine reads only as arithmetic is a story with a
+  hidden numeric target), a seeded generator that verifies every candidate with the engine (the solution finishes step
+  by step, the sample is flagged exactly at its planted line, the text is new) and writes `data/problems-pool.json`
+  (practice problems, `pool: true`, each with `mistake`, `plant` and `named`), `data/diagnostic-items.json` (check-up
+  items, at least 8 per skill), `data/examples-pool.json` (three generated worked examples per skill `data/examples.json`
+  does not cover, merged by `src/examples.js`; the page gets it as `window.StepCheckExamplesPool`),
+  `docs/content-report.md` (per skill: counts, naming rate, where step checking works, what was dropped and why, 13
+  proposed engine extensions) and `content/REPORT.md` (part 2: kept / dropped / regenerated counts, the unverifiable
+  skills, the coverage table, a random sample, every hint and example text). Part 1's units are drawn first so their
+  problems never change. `src/problems.js` appends the pool after the hand-written bank (`D.base`, `D.pool`;
   the page gets it as `window.StepCheckProblemPool`); the topic lists keep it behind "More practice". The check-up
   plans from the items (`plan(cat, problems, { items, used })`; the page keeps the used keys in memory so a retake gets
   new questions); `game.bosses` holds two missions for the foundations and linear-equations branches. Run
