@@ -4,7 +4,7 @@ const D = require('../src/problems.js');
 
 const skill = (id, unit, prerequisites) => ({
   id, name: 'A skill', unit, order: 1, standards: ['AI-A.REI.3'], codeCheck: false, studentDescription: 'Short and kind.',
-  prerequisites: prerequisites || [], commonMistakes: ['arithmetic'], proposedMistakes: [], engineSupport: 'checkable', reviewNotes: ''
+  prerequisites: prerequisites || [], commonMistakes: ['arithmetic'], proposedMistakes: [], engineSupport: 'checkable', reviewNotes: '', moves: ['simplify-number']
 });
 const without = (field) => { const s = skill('lin-a', 'linear-equations'); delete s[field]; return s; };
 
@@ -15,6 +15,8 @@ const cases = [
   { note: 'a skill that needs itself', skills: [skill('lin-a', 'linear-equations', ['lin-a'])], expect: 'itself' },
   { note: 'a three-skill cycle', skills: [skill('lin-a', 'linear-equations', ['lin-b']), skill('lin-b', 'linear-equations', ['lin-c']), skill('lin-c', 'linear-equations', ['lin-a'])], expect: 'cycle' },
   { note: 'a mistake id not in the catalog', skills: [Object.assign(skill('lin-a', 'linear-equations'), { commonMistakes: ['nope'] })], expect: 'not in src/problems.js' },
+  { note: 'a move id not in data/moves.json', skills: [Object.assign(skill('lin-a', 'linear-equations'), { moves: ['teleport'] })], expect: 'not in data/moves.json' },
+  { note: 'no moves at all', skills: [Object.assign(skill('lin-a', 'linear-equations'), { moves: [] })], expect: 'wrong type or value' },
   { note: 'a missing field', skills: [without('engineSupport')], expect: 'missing required field "engineSupport"' },
   { note: 'a missing reviewNotes field', skills: [without('reviewNotes')], expect: 'missing required field "reviewNotes"' },
   { note: 'an unknown engineSupport value', skills: [Object.assign(skill('lin-a', 'linear-equations'), { engineSupport: 'maybe' })], expect: 'wrong type' },
@@ -64,9 +66,11 @@ for (const c of problemCases) {
   if (ok) pass++;
   else console.log('FAIL problem tags checker:', c.note, '->', JSON.stringify(errs));
 }
-// catalog coverage: a map that lists no mistakes leaves every catalog mistake uncovered
+// catalog coverage: a map that lists no mistakes leaves every catalog mistake uncovered, and every mistake's home
+// skill is missing from it (two messages per mistake, apart from "other")
 const coverage = checkCatalogCoverage([Object.assign(skill('lin-a', 'linear-equations'), { commonMistakes: [] })]);
-if (coverage.length === D.mistakes.length - 1 && coverage.every((e) => e.includes('is not in any skill'))) pass++;
+const uncovered = coverage.filter((e) => e.includes('is not in any skill')), noHome = coverage.filter((e) => e.includes("home skill") && e.includes("doesn't exist"));
+if (uncovered.length === D.mistakes.length - 1 && noHome.length === D.mistakes.length - 1 && coverage.length === uncovered.length + noHome.length) pass++;
 else console.log('FAIL catalog coverage ->', JSON.stringify(coverage.slice(0, 3)));
 const total = cases.length + problemCases.length + 1;
 console.log(`Skill map checker: ${pass}/${total}`);

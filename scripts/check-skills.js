@@ -41,8 +41,11 @@ const FIELDS = {
   commonMistakes: isStrList,
   proposedMistakes: (v) => Array.isArray(v) && v.every((m) => m && isStr(m.id) && m.id !== '' && isStr(m.label) && m.label !== ''),
   engineSupport: (v) => SUPPORT.includes(v),
-  reviewNotes: isStr
+  reviewNotes: isStr,
+  moves: (v) => isStrList(v) && v.length >= 1
 };
+// The moves (data/moves.json, small steps part 1): every skill lists at least one, and every id exists.
+const MOVE_IDS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'moves.json'), 'utf8')).map((m) => m.id));
 
 function check(skills) {
   const errors = [];
@@ -65,6 +68,7 @@ function check(skills) {
     (Array.isArray(s.commonMistakes) ? s.commonMistakes : []).forEach((m) => {
       if (!catalog.has(m)) errors.push(`${where}: commonMistakes id "${m}" is not in src/problems.js`);
     });
+    (isStrList(s.moves) ? s.moves : []).forEach((m) => { if (!MOVE_IDS.has(m)) errors.push(`${where}: move "${m}" is not in data/moves.json`); });
     ['prerequisites', 'commonMistakes', 'standards'].forEach((f) => {
       if (isStrList(s[f]) && new Set(s[f]).size !== s[f].length) errors.push(`${where}: "${f}" lists the same id twice`);
     });
@@ -132,10 +136,19 @@ function ancestors(byId, id, seen) {
   return seen;
 }
 
-// Every catalog mistake except the "other" fallback belongs to at least one skill.
+// Every catalog mistake except the "other" fallback belongs to at least one skill, and names exactly one home skill
+// (its `skill`: the one to mark "working on it" and to warm up on) that lists it.
 function checkCatalogCoverage(skills) {
   const listed = new Set(skills.flatMap((s) => (s && isStrList(s.commonMistakes) ? s.commonMistakes : [])));
-  return D.mistakes.filter((m) => m.id !== 'other' && !listed.has(m.id)).map((m) => `catalog mistake "${m.id}" is not in any skill's commonMistakes`);
+  const byId = new Map(skills.filter((s) => s && isStr(s.id)).map((s) => [s.id, s]));
+  const errors = D.mistakes.filter((m) => m.id !== 'other' && !listed.has(m.id)).map((m) => `catalog mistake "${m.id}" is not in any skill's commonMistakes`);
+  D.mistakes.filter((m) => m.id !== 'other').forEach((m) => {
+    if (!isStr(m.skill)) errors.push(`catalog mistake "${m.id}" has no home skill`);
+    else if (!byId.has(m.skill)) errors.push(`catalog mistake "${m.id}": home skill "${m.skill}" doesn't exist`);
+    else if (!byId.get(m.skill).commonMistakes.includes(m.id)) errors.push(`catalog mistake "${m.id}": its home skill "${m.skill}" doesn't list it in commonMistakes`);
+  });
+  if (D.mistakes.some((m) => m.id === 'other' && m.skill)) errors.push('catalog mistake "other" must not have a home skill');
+  return errors;
 }
 
 // Practice problems carry skills: [main skill, then the other skills the correct solution uses], 1 to 4 ids.

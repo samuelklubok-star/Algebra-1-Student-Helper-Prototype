@@ -1019,115 +1019,132 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // Common Algebra 1 mistakes. {n} = the wrong line, {p} = the line before it.
   // question = hint 1 (a guiding question), nudge = hint 2 (points at the spot).
   var mistakes = [
-    { id: 'distribute-partial', label: 'Distributed to only part of the parentheses',
+    { id: 'distribute-partial', label: 'Distributed to only part of the parentheses', skill: 'found-distribute',
       question: 'When a number multiplies a group in parentheses, which terms inside the group does it multiply?',
       nudge: 'Look at {n}. Check that the number outside the parentheses multiplied every term inside, not only the first one.' },
-    { id: 'distribute-negative', label: 'Sign error with a negative and parentheses',
+    { id: 'distribute-negative', label: 'Sign error with a negative and parentheses', skill: 'found-distribute-negative',
       question: 'When you multiply a group by a negative number, or subtract a whole group, what happens to the sign of each term inside?',
       nudge: 'In {n}, check the sign of every term that came out of the parentheses. A negative times a negative is positive.' },
-    { id: 'move-term-sign', label: 'Moved a term to the other side without changing its sign',
+    { id: 'move-term-sign', label: 'Moved a term to the other side without changing its sign', skill: 'found-one-step-equation',
       question: 'Moving a term to the other side really means adding or subtracting it on both sides. What does that do to its sign?',
       nudge: 'In {n}, find the term that changed sides. Write out what you added or subtracted on both sides.' },
-    { id: 'divide-one-term', label: 'Divided only some of the terms',
+    { id: 'divide-one-term', label: 'Divided only some of the terms', skill: 'lin-two-step',
       question: 'When you divide one side by a number, does every term on that side get divided?',
       nudge: 'In {n}, check each term on both sides. Was every one divided by the same number?' },
-    { id: 'inverse-operation', label: 'Used the wrong opposite operation',
+    { id: 'inverse-operation', label: 'Used the wrong opposite operation', skill: 'found-one-step-equation',
       question: 'What operation connects the number to x, and which operation undoes it?',
       nudge: 'In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?' },
-    { id: 'sign-slip', label: 'Lost or changed a negative sign',
+    { id: 'sign-slip', label: 'Lost or changed a negative sign', skill: 'found-integer-add-sub',
       question: 'Which signs changed between {p} and {n}? Was each change allowed?',
       nudge: 'Compare the signs in {n} with {p}, one term at a time.' },
-    { id: 'arithmetic', label: 'Arithmetic slip',
+    { id: 'arithmetic', label: 'Arithmetic slip', skill: 'found-integer-add-sub',
       question: 'Check the arithmetic in {n}. What do you get if you work that part out again slowly?',
       nudge: 'Redo the calculation in {n} on the side of your paper, one operation at a time.' },
-    { id: 'combine-unlike', label: 'Combined unlike terms',
+    { id: 'combine-unlike', label: 'Combined unlike terms', skill: 'found-combine-like-terms',
       question: 'Are the terms you combined in {n} the same kind? Which terms are like terms?',
       nudge: 'In {n}, only terms with the same variable part (like 3x and 2x) can be combined.' },
-    { id: 'inequality-flip', label: 'Didn’t flip the inequality after multiplying or dividing by a negative',
+    { id: 'inequality-flip', label: 'Didn’t flip the inequality after multiplying or dividing by a negative', skill: 'lin-ineq-flip',
       question: 'What happens to the inequality symbol when you multiply or divide both sides by a negative number?',
       nudge: 'Pick a number that makes {p} true. Does it make {n} true too? Then look at the symbol.' },
-    { id: 'inequality-endpoint', label: 'Changed whether the boundary is included (< vs ≤)',
+    { id: 'inequality-endpoint', label: 'Changed whether the boundary is included (< vs ≤)', skill: 'found-inequality-graph',
       question: 'Is the boundary number itself a solution? Which symbol shows that?',
       nudge: 'Compare the inequality symbols in {p} and {n}. Did any step change whether the boundary is included?' },
-    { id: 'square-binomial', label: 'Squared a sum term by term',
+    { id: 'square-binomial', label: 'Squared a sum term by term', skill: 'expr-square-binomial',
       question: 'What does (a + b)² mean if you write it as a multiplication?',
       nudge: 'In {n}, write the square as two copies of the group multiplied together, then multiply every term by every term.' },
-    { id: 'factoring', label: 'Factors don’t multiply back to the original',
+    { id: 'factoring', label: 'Factors don’t multiply back to the original', skill: 'expr-factor-trinomial',
       question: 'If you multiply your factors back together, do you get the expression from {p}?',
       nudge: 'Check {n} by multiplying the factors out. Look closely at the middle term and its sign.' },
-    { id: 'called-prime', label: 'Said it can’t be factored when it can',
+    { id: 'called-prime', label: 'Said it can’t be factored when it can', skill: 'expr-factor-trinomial',
       question: 'Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?',
       nudge: 'In {n}, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know.' },
-    { id: 'zero-product', label: 'Solved the factors with the wrong sign',
+    { id: 'zero-product', label: 'Solved the factors with the wrong sign', skill: 'quad-zero-product',
       question: 'If (x − a) = 0, what value of x makes that factor equal zero?',
       nudge: 'In {n}, set each factor equal to 0 and solve each small equation separately.' },
-    { id: 'lost-solution', label: 'Lost a solution',
+    { id: 'lost-solution', label: 'Lost a solution', skill: 'quad-sqrt-solve',
       question: 'Could another value of x also work? What happens when you divide by something that contains x, or take a square root?',
       nudge: 'Check {n}: a square root has a positive and a negative answer, and dividing by x can throw away x = 0.' },
-    { id: 'extra-solution', label: 'Added a value that doesn’t work',
+    { id: 'extra-solution', label: 'Added a value that doesn’t work', skill: 'lin-special-cases',
       question: 'Does every value you found make the original problem true?',
       nudge: 'Plug each value from {n} into the original problem and see which ones work.' },
-    { id: 'exponent-rules', label: 'Exponent rule error',
+    { id: 'exponent-rules', label: 'Exponent rule error', skill: 'expr-mult-monomials',
       question: 'If you write out every x, like x · x · x, how many x’s do you end up with?',
       nudge: 'In {n}, write out the x’s. When you multiply, count them all; when you divide, cross out the ones that cancel.' },
-    { id: 'like-terms-exponent', label: 'Changed the exponent when adding like terms',
+    { id: 'like-terms-exponent', label: 'Changed the exponent when adding like terms', skill: 'found-term-meaning',
       question: '{n} has a higher power than {p}. When you add x and x, do you get x times x, or two copies of x?',
       nudge: 'In {n}, count the x tiles instead. Adding like terms changes the number in front, not the power.' },
     // V5: "Subtract A from B" written as A − B (the engine's tag subtract-order)
-    { id: 'setup-reversed-order', label: 'Wrote a subtraction in reverse order',
+    { id: 'setup-reversed-order', label: 'Wrote a subtraction in reverse order', skill: 'found-write-expression',
       question: 'When you subtract A from B, which one do you start with? Check the order in {n}.',
       nudge: '“Subtract A from B” means B − A. In {n}, put the expression that comes after “from” first.' },
-    { id: 'fraction-clearing', label: 'Didn’t multiply every term when clearing a fraction',
+    { id: 'fraction-clearing', label: 'Didn’t multiply every term when clearing a fraction', skill: 'lin-fractions-decimals',
       question: 'When you multiply both sides to clear a fraction, does every term get multiplied?',
       nudge: 'In {n}, check that each term on both sides was multiplied by the same number.' },
-    { id: 'changed-symbol', label: 'Changed the symbol between lines',
+    { id: 'changed-symbol', label: 'Changed the symbol between lines', skill: 'lin-ineq-two-step',
       question: 'Which symbol (=, <, ≤, >, ≥) should carry through every line?',
       nudge: 'Compare the symbol in {n} with the one in {p}.' },
-    { id: 'changed-type', label: 'Turned an expression into an equation',
+    { id: 'changed-type', label: 'Turned an expression into an equation', skill: 'found-combine-like-terms',
       question: 'Simplifying keeps the expression’s value the same. Should this line have an equals sign with something new on the other side?',
       nudge: 'In {n}, write only the simplified expression, or chain equal expressions together.' },
-    { id: 'substituted-same-equation', label: 'Put the expression back into the equation it came from',
+    { id: 'substituted-same-equation', label: 'Put the expression back into the equation it came from', skill: 'sys-substitution',
       question: 'Which equation did your expression come from? What happens if you put it into the other equation instead?',
       nudge: '{n} is true, but it can’t help you find a value. Put the expression into the other equation.' },
-    { id: 'elimination-alignment', label: 'Added or subtracted equations without lining up like terms',
+    { id: 'elimination-alignment', label: 'Added or subtracted equations without lining up like terms', skill: 'sys-elimination',
       question: 'When you add two equations, which terms can be combined with each other?',
       nudge: 'In {n}, line up x with x, y with y, and numbers with numbers before you add or subtract.' },
-    { id: 'special-case-mixup', label: 'Mixed up “no solution” and “infinitely many solutions”',
+    { id: 'special-case-mixup', label: 'Mixed up “no solution” and “infinitely many solutions”', skill: 'lin-special-cases',
       question: 'When the letters drop out, is the statement that is left true or false? What does that tell you?',
       nudge: 'Look at the line where the letters dropped out. A false statement like 4 = 8 means no solution; a true one like 4 = 4 means infinitely many.' },
-    { id: 'forgot-plus-minus', label: 'Forgot the ± when taking a square root',
+    { id: 'forgot-plus-minus', label: 'Forgot the ± when taking a square root', skill: 'quad-sqrt-solve',
       question: 'Which two numbers squared give the number on the other side?',
       nudge: 'In {n}, a square root step gives two answers, one with + and one with −. Write ± so you keep both.' },
-    { id: 'negative-square', label: 'Squared a negative without parentheses (−3² instead of (−3)²)',
+    { id: 'negative-square', label: 'Squared a negative without parentheses (−3² instead of (−3)²)', skill: 'found-powers',
       question: 'Is b² the same as −b² when b is negative? What is (−3)² compared with −3²?',
       nudge: 'In {n}, b² is always positive or zero. Put the number for b in parentheses before you square it.' },
-    { id: 'discriminant-sign', label: 'Sign slip in b² − 4ac',
+    { id: 'discriminant-sign', label: 'Sign slip in b² − 4ac', skill: 'quad-formula-rational',
       question: 'What are a, b, and c here, signs included? What is −4 times a times c?',
       nudge: 'In {n}, work out b² − 4ac slowly. Watch the sign of 4ac when a or c is negative.' },
-    { id: 'neg-b-dropped', label: 'Used b instead of −b in the quadratic formula',
+    { id: 'neg-b-dropped', label: 'Used b instead of −b in the quadratic formula', skill: 'quad-formula-rational',
       question: 'The formula starts with −b. If b is a number, what is the opposite of that number?',
       nudge: 'In {n}, check the first number on top. It should be the opposite of b.' },
-    { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square',
+    { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square', skill: 'quad-complete-square',
       question: 'You added a number to make a perfect square. Did you add it to both sides?',
       nudge: 'In {n}, whatever you add to one side, add to the other side too.' },
-    { id: 'word-setup', label: 'Equation doesn’t match the story',
+    { id: 'word-setup', label: 'Equation doesn’t match the story', skill: 'lin-create-equation',
       question: 'What is the starting amount, and what changes each time?',
       nudge: 'Is the change added or multiplied? Check that {n} uses each number from the story in the right place.' },
-    { id: 'rate-start-swap', label: 'Mixed up the starting amount and the amount that changes',
+    { id: 'rate-start-swap', label: 'Mixed up the starting amount and the amount that changes', skill: 'lin-create-equation',
       question: 'What is the starting amount? What changes each time?',
       nudge: 'In {n}, the starting amount appears once. The amount that changes each time goes with the letter.' },
-    { id: 'add-vs-multiply', label: 'Added the change when it should be multiplied, or the reverse',
+    { id: 'add-vs-multiply', label: 'Added the change when it should be multiplied, or the reverse', skill: 'exp-linear-or-exp-table',
       question: 'Is the change added or multiplied each time?',
       nudge: 'In {n}, the same amount each time means add. Doubling or a percent each time means multiply.' },
-    { id: 'setup-wrong-operation', label: 'Used the wrong operation for the words',
+    { id: 'setup-wrong-operation', label: 'Used the wrong operation for the words', skill: 'lin-create-equation',
       question: 'Does the story make the amount go up or go down?',
       nudge: 'In {n}, check the sign in front of the amount that changes each time.' },
-    { id: 'growth-factor-rate', label: 'Used the percent rate instead of the growth factor',
+    { id: 'growth-factor-rate', label: 'Used the percent rate instead of the growth factor', skill: 'found-percent-change',
       question: 'If something grows by 10% each time, what do you multiply by?',
       nudge: 'In {n}, growing by a rate r means multiplying by 1 + r. Shrinking by r means multiplying by 1 − r.' },
-    { id: 'inequality-words', label: 'Mixed up “at least” and “at most”',
+    { id: 'inequality-words', label: 'Mixed up “at least” and “at most”', skill: 'lin-ineq-create',
       question: 'Does “at least” mean the amount can be more, less, or the same?',
       nudge: 'In {n}, “at least” means ≥ and “at most” means ≤. Check the symbol.' },
+    // small steps, part 1: the starter list's gaps (a change to one side only, the order of operations, the letter
+    // dropped) and two fraction slips the number-only problems can now name
+    { id: 'one-side-only', label: 'Changed one side only', skill: 'found-one-step-equation',
+      question: 'You changed one side between {p} and {n}. Did the other side get the same change?',
+      nudge: 'In {n}, whatever you add, subtract, multiply or divide on one side, do on the other side too.' },
+    { id: 'order-of-operations', label: 'Order of operations slip', skill: 'found-order-of-operations',
+      question: 'Which operation comes first in {p}? Think powers, then multiplying and dividing, then adding and subtracting.',
+      nudge: 'In {n}, work the multiplying or dividing before the adding or subtracting, and powers before both.' },
+    { id: 'dropped-variable', label: 'Dropped the letter', skill: 'found-combine-like-terms',
+      question: 'The terms in {p} have a letter with them. Where did the letter go in {n}?',
+      nudge: 'In {n}, putting letter terms together keeps the letter: 5x − 3x is 2x, not 2.' },
+    { id: 'add-across-fractions', label: 'Added the tops and the bottoms', skill: 'found-fraction-add-sub',
+      question: 'Can you add two fractions when their bottoms are different? What has to match first?',
+      nudge: 'In {n}, give both fractions the same bottom first. Then add only the tops.' },
+    { id: 'fraction-divide-flip', label: 'Divided fractions without flipping the second one', skill: 'found-fraction-mult-div',
+      question: 'Dividing by a fraction is the same as multiplying by what?',
+      nudge: 'In {n}, flip the second fraction upside down, then multiply.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -1176,7 +1193,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'add-vs-multiply': 'add-vs-multiply',
     'setup-wrong-operation': 'setup-wrong-operation',
     'growth-factor-rate': 'growth-factor-rate',
-    'inequality-words': 'inequality-words'
+    'inequality-words': 'inequality-words',
+    'one-side-only': 'one-side-only',
+    'order-of-operations': 'order-of-operations',
+    'dropped-variable': 'dropped-variable',
+    'added-across': 'add-across-fractions',
+    'no-reciprocal': 'fraction-divide-flip'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -1193,6 +1215,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     var line = result.lines[result.firstWrong];
     var tags = (line.diag && line.diag.tags) || [];
     var P = result.problem;
+    // a false number line that came from dropping the letter (5x − 3x + 1 = 7 written as 3 = 7) names that slip
+    if (tags.indexOf('dropped-variable') >= 0) return 'dropped-variable';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';
@@ -1202,8 +1226,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
     if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
+    // a number-only problem (2 + 3 · 4, −7 + 3): a line with no named slip is a slip in the arithmetic
+    if (P.numeric) return 'arithmetic';
     return 'other';
   }
+
+  // The one skill a mistake type belongs to (its home: the skill to mark "working on it" and to warm up on). Every
+  // catalog entry has one; scripts/check-skills.js checks the skill exists and lists the mistake.
+  function skillOfMistake(id) { var m = mistakeById(id); return m && m.skill ? m.skill : null; }
 
   // ---- Skills for a typed problem (Step 10) ----
   // skillsFor(text, StepCheck, opts) reads the problem's shape and gives skill ids from data/skills.json, main skill
@@ -1313,7 +1343,32 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return out;
   }
 
+  // A number-only problem (small steps, part 1): the skill is the arithmetic it asks for
+  function numericSkills(P) {
+    var n = P.normalized || '', ev = P.evaluate;
+    if (ev) return ['found-evaluate-expression'];
+    // the operations between numbers (a minus that starts a number isn't one)
+    var ops = [], m, re = /[+*\/^-]/g;
+    while ((m = re.exec(n))) { var before = n.slice(0, m.index).replace(/\s+$/, ''); if (before && !/[(+*\/^-]$/.test(before)) ops.push(m[0]); }
+    if (!ops.length && !/sqrt/.test(n)) return [];   // one number: nothing to do
+    var kinds = {};
+    ops.forEach(function (o) { kinds[o] = true; });
+    var count = Object.keys(kinds).length;
+    // a fraction: a division that doesn't come out whole, or a decimal point
+    var frac = /\d\.\d/.test(n), dm, dre = /(\d+)\s*\/\s*(\d+)/g;
+    while ((dm = dre.exec(n))) if (Number(dm[1]) % Number(dm[2]) !== 0) frac = true;
+    if (/sqrt/.test(n)) return ['found-perfect-square-roots'];
+    if (kinds['^'] && ops.length === 1) return ['found-powers'];
+    if (frac) return [(kinds['*'] || (kinds['/'] && ops.length > 1)) && !kinds['+'] && !kinds['-'] ? 'found-fraction-mult-div' : 'found-fraction-add-sub'];
+    // parentheses that hold a group (not just a signed number or a fraction) mean the order of operations
+    var grouped = /\(/.test(n.replace(/\(\s*-?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\s*\)/g, '0'));
+    if (count >= 2 || grouped || kinds['^']) return ['found-order-of-operations'];
+    if (kinds['*'] || kinds['/']) return ['found-integer-mult-div'];
+    return ['found-integer-add-sub'];
+  }
+
   function simplifySkills(P) {
+    if (P.numeric) return numericSkills(P);
     if (P.subtractFrom) return ['expr-add-sub-poly'];
     var n = node0(P.expr.node);
     var degree = (P.poly || []).length - 1;
@@ -1409,7 +1464,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'found-combine-like-terms', 'expr-factor-structure', 'expr-factor-completely', 'expr-factor-gcf', 'expr-factor-dos',
     'expr-factor-trinomial', 'quad-factor-a-not-1', 'quad-complete-square', 'quad-zero-product', 'quad-sqrt-binomial',
     'quad-sqrt-solve', 'quad-factor-rearrange', 'quad-factor-gcf', 'quad-factor-solve', 'quad-formula-rational',
-    'quad-formula-irrational', 'exp-solve-table-graph', 'sys-number-of-solutions', 'sys-substitution', 'sys-elimination'];
+    'quad-formula-irrational', 'exp-solve-table-graph', 'sys-number-of-solutions', 'sys-substitution', 'sys-elimination',
+    'found-evaluate-expression', 'found-perfect-square-roots', 'found-powers', 'found-fraction-mult-div', 'found-fraction-add-sub',
+    'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub'];
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -1435,7 +1492,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     return kept;
   }
 
-  return { topics: topics, problems: problems, mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds };
+  return { topics: topics, problems: problems, mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake,
+    skillOfMistake: skillOfMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds };
 }));
 
 </script>

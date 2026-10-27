@@ -1,14 +1,14 @@
 # Math checker test report
 
-Engine version 0.12.0, run 2026-10-27.
+Engine version 0.13.0, run 2026-10-27.
 
 ```
-Step cases: 489
-  First wrong step found in the right place: 489/489 (100%)
-  Finished / unfinished state correct: 489/489 (100%)
-  Mistake type detected (where specified): 181/181 (100%)
-  Cases fully passing: 489/489 (100%)
-Answer-leak guard: 112/112; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 524
+  First wrong step found in the right place: 524/524 (100%)
+  Finished / unfinished state correct: 524/524 (100%)
+  Mistake type detected (where specified): 202/202 (100%)
+  Cases fully passing: 524/524 (100%)
+Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 64/64 problems valid; samples with a detected mistake type: 63/64; planted mistake listed by its skills: 64/64
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
@@ -38,7 +38,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L14 | linear | dropped the negative on -x | line 2 | line 2 (wrong) | dropped-negative, sign | pass |
 | L15 | linear | typed with unicode minus and times signs | none | none (complete) |  | pass |
 | L16 | linear | side calculation and a check line | none | none (complete) |  | pass |
-| L17 | linear | false side calculation | line 2 | line 2 (wrong) |  | pass |
+| L17 | linear | false side calculation | line 2 | line 2 (wrong) | one-side-only | pass |
 | L18 | linear | correct but unfinished | none | none (incomplete) |  | pass |
 | L19 | linear | number not simplified | none | none (incomplete) |  | pass |
 | L20 | linear | answer only, correct | none | none (complete) |  | pass |
@@ -112,8 +112,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L88 | linear | special answers mixed up: "infinitely many solutions" for 4(x + 3) − x = 3x + 3 (no distribute-partial) | line 1 | line 1 (wrong) | special-mixup | pass |
 | L89 | linear | special answers mixed up: "all real numbers" for (x² − 4)/(x − 2) = x + 3 (x = 2 makes the bottom 0) | line 3 | line 3 (wrong) | special-mixup | pass |
 | L90 | linear | guard: "no solution" for x/x = 1 is not a mix-up (the answer is every number except 0) | line 2 | line 2 (wrong) |  | pass |
-| L91 | linear | guard: x = 0 as the only line for an identity keeps its old tags (no special-mixup) | line 1 | line 1 (wrong) | move-term-sign, extra-solution | pass |
-| L92 | linear | guard: "no solution" for an equation with one solution is not a mix-up | line 2 | line 2 (wrong) |  | pass |
+| L91 | linear | guard: x = 0 as the only line for an identity keeps its old tags (no special-mixup) | line 1 | line 1 (wrong) | move-term-sign, one-side-only, extra-solution | pass |
+| L92 | linear | guard: "no solution" for an equation with one solution is not a mix-up | line 2 | line 2 (wrong) | one-side-only | pass |
 | I01 | inequality | basic | none | none (complete) |  | pass |
 | I02 | inequality | changed > to >= | line 2 | line 2 (wrong) | endpoint | pass |
 | I03 | inequality | divided by a negative and flipped | none | none (complete) |  | pass |
@@ -170,7 +170,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q13 | quadratic | ± with a fraction is finished (x = ±3/2) | none | none (complete) |  | pass |
 | Q14 | quadratic | ± with an unreduced fraction keeps going (x = ±6/4) | none | none (incomplete) |  | pass |
 | Q15 | quadratic | "no real roots" is read as no solution | none | none (complete) |  | pass |
-| Q16 | quadratic | "no real roots" when there are two roots is still wrong | line 1 | line 1 (wrong) | move-term-sign | pass |
+| Q16 | quadratic | "no real roots" when there are two roots is still wrong | line 1 | line 1 (wrong) | move-term-sign, one-side-only | pass |
 | Q17 | quadratic | no real solution: false arithmetic on the side (9 - 40 = 31) is not a finished answer | line 1 | line 1 (wrong) |  | pass |
 | Q18 | quadratic | no real solution: a false number line after x^2 = -4 | line 2 | line 2 (wrong) |  | pass |
 | Q19 | quadratic | no real solution: true discriminant work on the side, then the answer | none | none (complete) |  | pass |
@@ -186,7 +186,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | Q29 | quadratic | x^2 = −9: ±√(−9) became ±3 (dropped the negative): sign slip | line 2 | line 2 (wrong) | dropped-negative, extra-solution | pass |
 | Q30 | quadratic | guard: abs(x) = −2 is not a quadratic, so x = sqrt(−2) does not get the square-root question | none | none (incomplete) |  | pass |
 | Q31 | quadratic | guard: x⁴ + 4 = 0 is not a quadratic, so x² = sqrt(−4) does not get the square-root question | none | none (incomplete) |  | pass |
-| Q32 | quadratic | guard: "no solution" for x² − 9 = 0 keeps move-term-sign (the x terms do not cancel, so no special-mixup) | line 1 | line 1 (wrong) | move-term-sign | pass |
+| Q32 | quadratic | guard: "no solution" for x² − 9 = 0 keeps move-term-sign (the x terms do not cancel, so no special-mixup) | line 1 | line 1 (wrong) | move-term-sign, one-side-only | pass |
 | P01 | parsing | "Solve for x:" prefix | none | none (complete) |  | pass |
 | P02 | parsing | "Simplify:" prefix | none | none (complete) |  | pass |
 | P03 | parsing | "for x" at the end | none | none (complete) |  | pass |
@@ -205,7 +205,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | S07 | system | answer written as an ordered pair | none | none (complete) |  | pass |
 | S08 | system | both values on one line | none | none (complete) |  | pass |
 | S09 | system | found x but not y yet | none | none (incomplete) |  | pass |
-| S10 | system | slip finding y at the end | line 5 | line 5 (wrong) |  | pass |
+| S10 | system | slip finding y at the end | line 5 | line 5 (wrong) | one-side-only | pass |
 | S11 | system | moved a number without changing its sign after substituting | line 5 | line 5 (wrong) | move-term-sign | pass |
 | S12 | system | no solution: letters drop out, false statement | none | none (complete) |  | pass |
 | S13 | system | no-solution system called infinitely many | line 3 | line 3 (wrong) | special-mixup | pass |
@@ -389,7 +389,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | E76 | expression | number merged into x: the facts name the two kinds by their written ids | line 2 | line 2 (wrong) | combined-unlike | pass |
 | E77 | expression | x² + x as x³: every kind merged into one new power | line 1 | line 1 (wrong) | combined-unlike, degree-changed | pass |
 | E78 | expression | guard: an arithmetic slip on the coefficient gets no like-terms clue and no picture fact | line 1 | line 1 (wrong) |  | pass |
-| E79 | expression | guard: 2x + 3x as 5 is not a like-terms clue (no picture fact) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| E79 | expression | guard: 2x + 3x as 5 is not a like-terms clue (no picture fact) | line 1 | line 1 (wrong) | dropped-variable, degree-changed, exponent | pass |
 | E80 | expression | guard: a merged line whose total does not match stays unnamed | line 1 | line 1 (wrong) |  | pass |
 | E81 | expression | guard: two kinds slipped in different ways (sizes added and a flipped total): no clue | line 1 | line 1 (wrong) |  | pass |
 | E82 | expression | guard: a slip inside a subtracted group is the distributing story, not a combining one | line 1 | line 1 (wrong) | distribute-negative, sign | pass |
@@ -468,7 +468,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L128 | linear | no solution: 0x = −5 after 2x + 6 = 2x + 5 changes the gap | line 2 | line 2 (wrong) |  | pass |
 | L129 | linear | identity: 0x = 0, then "all real numbers" | none | none (complete) |  | pass |
 | L130 | linear | no solution: stopping at 0x = −1 is keep going | none | none (incomplete) |  | pass |
-| L131 | linear | no solution: 0x = 5 (the 6 dropped) changes the gap | line 2 | line 2 (wrong) |  | pass |
+| L131 | linear | no solution: 0x = 5 (the 6 dropped) changes the gap | line 2 | line 2 (wrong) | one-side-only | pass |
 | L132 | linear | guard: 10x and 2.0x are numbers times x, not hex | none | none (complete) |  | pass |
 | L133 | linear | guard: 0.5x and x = 0 read as before | none | none (complete) |  | pass |
 | L134 | linear | equations stay as before V3: a dropped minus in an equation keeps its old name (move-term-sign), no minus-dropped tag and no group fact | line 1 | line 1 (wrong) | move-term-sign | pass |
@@ -511,6 +511,41 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | X32 | spanish | "Combine los términos semejantes de" (the formal "combine") | none | none (complete) |  | pass |
 | X33 | spanish | lower case, "terminos" without the accent, then "en la expresión" | none | none (complete) |  | pass |
 | X34 | spanish | "Reduce" with a sign slip on the x terms | line 1 | line 1 (wrong) | combine-sign, sign | pass |
+| N01 | numeric | order of operations, finished | none | none (complete) |  | pass |
+| N02 | numeric | added before multiplying (left to right) | line 1 | line 1 (wrong) | order-of-operations | pass |
+| N03 | numeric | subtracted before multiplying | line 1 | line 1 (wrong) | order-of-operations | pass |
+| N04 | numeric | multiplied before the power (2 × 3² as 6²) | line 1 | line 1 (wrong) | order-of-operations | pass |
+| N05 | numeric | the problem restated is a correct, unfinished line | none | none (incomplete) |  | pass |
+| N06 | numeric | integers: −7 + 3 | none | none (complete) |  | pass |
+| N07 | numeric | integers: sizes added with the first sign (−10) | line 1 | line 1 (wrong) | combine-added, sign | pass |
+| N08 | numeric | integers: a minus before a negative dropped (5 − (−2) as 3) | line 1 | line 1 (wrong) | sign | pass |
+| N09 | numeric | integers: a plain slip in the arithmetic gets the arithmetic hint, not "other" | line 1 | line 1 (wrong) |  | pass |
+| N10 | numeric | fractions: a common bottom, then the sum | none | none (complete) |  | pass |
+| N11 | numeric | fractions: tops added and bottoms added | line 1 | line 1 (wrong) | added-across | pass |
+| N12 | numeric | fractions: an unreduced answer is unfinished | none | none (incomplete) |  | pass |
+| N13 | numeric | fractions: divided without the flip | line 1 | line 1 (wrong) | no-reciprocal | pass |
+| N14 | numeric | fractions: divided with the flip | none | none (complete) |  | pass |
+| N15 | numeric | powers: (−3)² is 9 | none | none (complete) |  | pass |
+| N16 | numeric | powers: (−3)² worked as −3² | line 1 | line 1 (wrong) | negative-square, sign | pass |
+| N17 | numeric | powers: −3² worked as (−3)² | line 1 | line 1 (wrong) | order-of-operations, negative-square, sign | pass |
+| N18 | numeric | square root of a perfect square | none | none (complete) |  | pass |
+| N19 | numeric | evaluate: the letter replaced, then worked out | none | none (complete) |  | pass |
+| N20 | numeric | evaluate: a negative value, with the square | none | none (complete) |  | pass |
+| N21 | numeric | evaluate: (−3)² taken as −9 | line 2 | line 2 (wrong) | sign, negative-square | pass |
+| N22 | numeric | evaluate in Spanish | none | none (complete) |  | pass |
+| N23 | numeric | evaluate: the answer alone | none | none (complete) |  | pass |
+| N24 | numeric | a number-only line with a letter in it is a wrong line (the letter was given) | line 1 | line 1 (wrong) | degree-changed | pass |
+| N26 | numeric | dropped the letter: 5x − 3x as 2 | line 1 | line 1 (wrong) | dropped-variable, degree-changed, exponent | pass |
+| N27 | numeric | dropped the letter with a number term left | line 1 | line 1 (wrong) | dropped-variable, combined-unlike, degree-changed | pass |
+| N28 | numeric | dropped the letter in an equation: a false number line names the slip, not an arithmetic one | line 1 | line 1 (wrong) | dropped-variable | pass |
+| N29 | numeric | dropped the letter: 4x + 2x = 18 as 6 = 18 | line 1 | line 1 (wrong) | dropped-variable | pass |
+| N30 | numeric | combining like terms correctly keeps the letter (no slip) | none | none (complete) |  | pass |
+| N31 | numeric | took 6 off one side only | line 1 | line 1 (wrong) | one-side-only | pass |
+| N32 | numeric | divided one side only | line 1 | line 1 (wrong) | one-side-only, forgot-coefficient | pass |
+| N33 | numeric | divided the whole left side only | line 1 | line 1 (wrong) | one-side-only | pass |
+| N34 | numeric | took −7 off one side only | line 1 | line 1 (wrong) | one-side-only | pass |
+| N35 | numeric | moved a term and changed its sign: still move-term-sign, not one-side-only | line 2 | line 2 (wrong) | move-term-sign | pass |
+| N36 | numeric | the wrong opposite operation is still inverse-operation | line 1 | line 1 (wrong) | inverse-operation | pass |
 
 ## Answer-leak guard
 
@@ -522,6 +557,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G04 | Look at line 1. Did the 2 multiply both the x and the 3? | no | no | pass |
 | G05 | You should end with x ≥ −4. | yes | yes | pass |
 | G06 | When you divide both sides by a negative number, what happens to the inequality sign? | no | no | pass |
+| G06a | The answer is 14. | yes | yes | pass |
+| G06b | Multiply 3 by 4 first, then add the 2. | no | no | pass |
+| G06c | Start at −7 and move 3 to the right. You land on −4. | yes | yes | pass |
+| G06d | Put 4 in place of x, then multiply before you add. | no | no | pass |
 | G07 | The solutions are x = -5 and x = 2. | yes | yes | pass |
 | G08 | Multiply (x - 5)(x + 2) back out. Do you get the middle term +3x? | no | no | pass |
 | G09 | It should be 5x − 12. | yes | yes | pass |

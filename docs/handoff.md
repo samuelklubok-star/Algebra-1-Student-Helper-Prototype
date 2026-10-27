@@ -258,6 +258,44 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 - **Next for the track:** practice problems for the 102 coming-soon skills (starter issue #13) turn them into skills students can finish, and give the 5 branches without one a mission; a working "Check with a number" tool on the Practice tab.
 - **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
+## In progress: small steps (October 27, 2026), part 1
+
+The owner's brief: going from one step to the next must be simple enough that a student never needs another app to do
+it for them. Everything works with built-in help only (the engine plus pre-built content); the AI coach stays optional.
+Part 1 (one branch, `feature-small-steps-part-1`, one commit per feature, then one PR): the shared definitions, section 1
+(mistakes: show where, then what, then practice), section 2 (small steps), section 3 (visual hints), section 4 (worked
+examples), section 5 content for the foundations and linear-equations units only, then `docs/tryout-guide.md`. Part 2
+waits for the owner's feedback from a tryout with students.
+
+**Not in the repo:** the brief named `docs/content-prompts.md` and `docs/prototypes/like-terms-lab.html` as inputs.
+Neither exists, so the content pipeline is written fresh as `docs/content-prompts.md` in section 5 and the pictures follow
+the merged V1–V5 code.
+
+- **Definitions (done, commit 1):**
+  - **Moves:** `data/moves.json`, 30 moves (id, English and Spanish name, one-line description), on the page as
+    `window.StepCheckMoves`. Every skill in `data/skills.json` lists its moves (`moves`); the table is
+    `scripts/skill-moves.js` (run it to rewrite the JSON), and `scripts/check-skills.js` checks every id.
+  - **Mistake catalog:** five new ids in `src/problems.js` with English and Spanish hints: `one-side-only` (a change made
+    to one side only), `order-of-operations`, `dropped-variable` (5x − 3x as 2), `add-across-fractions`,
+    `fraction-divide-flip`. The starter list's other items map to existing ids: distributing to one term
+    `distribute-partial`, a minus applied to part of a group `distribute-negative`, combining unlike terms
+    `combine-unlike`, x + x = x² `like-terms-exponent`, a signed-number sign slip `sign-slip`, dividing one term
+    `divide-one-term`, forgetting to flip `inequality-flip`.
+  - **One home skill per mistake:** every catalog entry (except "other") has `skill`, the skill to mark "working on it"
+    and to warm up on; `StepCheckData.skillOfMistake(id)`. `scripts/check-skills.js` checks the skill exists and lists
+    the mistake.
+  - **Engine 0.13.0:** number-only problems are read ("Simplify 2 + 3 · 4", "−7 + 3", "1/2 + 1/3", "(−3)²", "√49";
+    `P.numeric`), and so is "Evaluate 3x + 2 for x = 4" (also when / if / para / cuando / si; the letter is replaced
+    first, `P.evaluate`). Their lines are checked like any expression's and must end in one simple number
+    (`fin-number`). New detectors: `one-side-only`, `order-of-operations` (the line equals the value worked strictly
+    left to right), `dropped-variable`, a sign flipped in a number-only sum (`sign`), (−3)² against −3²
+    (`negative-square`), `added-across`, `no-reciprocal`. The leak guard blocks a number-only answer the problem
+    doesn't write. `check()` gives the same result as 0.12.0 on every old case and practice problem.
+  - **Typed problems:** `skillsFor` maps number-only problems to the foundations skills (integers, fractions, powers,
+    roots, the order of operations, evaluating), so the tree counts them.
+  - **Tests:** 524 step cases (489 before; 36 new `N` cases), 116 leak cases (112 before), 817 typed-skill checks (735
+    before), 31 skill-checker checks (29 before); browser checks unchanged at 560.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

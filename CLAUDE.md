@@ -210,8 +210,12 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `data/skills-es.json` – every skill's name and student description in Spanish (T6), shown in the skill tree tab
   when the page is in Spanish (`window.StepCheckSkillMapEs`, from `build.js`); `test/strings-selftest.js` checks every
   skill is there, the math matches the English, and no banned words. The tutor view and map review stay English.
+- `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
+  (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
+  and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every
+  mistake in the catalog names one home skill (`skill`), checked by `scripts/check-skills.js`.
 - `data/skills.json` – skill map (141 skills, NY standards, prerequisites, common
-  mistakes, how well the engine checks each one). Every practice problem in
+  mistakes, moves, how well the engine checks each one). Every practice problem in
   `src/problems.js` is tagged with its skill ids, and the teacher view shows them.
   Explanations and mastery estimates must carry skill ids when they are built (not
   yet). `data/skill-engine-notes.json` holds what the engine does with each skill.

@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.12.0';
+  var VERSION = '0.13.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -1222,6 +1222,7 @@
     'err-syntax': 'Check for a missing number, sign, or parenthesis.',
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
     'fin-simplify': 'Every step is correct so far. Can you simplify more? Look for parentheses to multiply out or like terms to combine.',
+    'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
@@ -1245,11 +1246,18 @@
   // English verbs, plus the Spanish ones a student may type (Resuelve, Simplifica, Factoriza, ...).
   // "Combina / Combinar / Reduce / Reducir (los) términos semejantes (en|de)" is Spanish for "Combine like terms":
   // read as simplify.
-  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir)(?![a-záéíóúñ])/i;
+  // "Evaluate 3x + 2 for x = 4" / "Evalúa ... para x = 4" (small steps, part 1): a number-only problem after the letter
+  // is replaced. "Work out" and "Calcula" read as evaluate too.
+  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|evaluate|work out|find the value of|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir|eval[uú]a|evaluar|calcula|calcular|halla el valor de)(?![a-záéíóúñ])/i;
   var SPANISH_VERBS = { resuelve: 'solve', resolver: 'solve', simplifica: 'simplify', simplificar: 'simplify', factoriza: 'factor', factorizar: 'factor',
     desarrolla: 'expand', desarrollar: 'expand', multiplica: 'multiply', multiplicar: 'multiply',
-    combina: 'simplify', combinar: 'simplify', reduce: 'simplify', reducir: 'simplify' };
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+    combina: 'simplify', combinar: 'simplify', reduce: 'simplify', reducir: 'simplify',
+    'evalúa': 'evaluate', evalua: 'evaluate', evaluar: 'evaluate', calcula: 'evaluate', calcular: 'evaluate', 'halla el valor de': 'evaluate',
+    'work out': 'evaluate', 'find the value of': 'evaluate' };
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|evaluate|work out|find the value of|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir|eval[uú]a|evaluar|calcula|calcular|halla el valor de)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+
+  // the tail of an Evaluate problem: "for x = 4", "when x = -2", "if a = 1/2", "para x = 4", "cuando x = −2", "si x = 3"
+  var EVAL_TAIL = /\s*,?\s*(for|when|if|at|where|with|para|cuando|si|con|donde)\s+([a-z])\s*=\s*([^=<>]+?)\s*\.?\s*$/i;
 
   // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
   var METHOD_TAIL = /\s*,?\s*(?:(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando)\s*\.?\s*$/i;
@@ -1285,6 +1293,23 @@
     if (verb && SPANISH_VERBS[verb]) verb = SPANISH_VERBS[verb];
     if (verb && verb.indexOf('factor') === 0) verb = 'factor';
     var body = sub ? sub.body : text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
+    // "3x + 2 for x = 4" (also when, if, at, para, cuando, si): the letter is replaced by the number before anything
+    // else, so the problem is a number-only one and every line is a step of working it out
+    var evaluate = null, em = body.match(EVAL_TAIL);
+    if (em && verb !== 'solve') {
+      var ev = parseExpr(normalize(em[3]));
+      var eb = parseExpr(normalize(body.slice(0, em.index)));
+      if (!ev.error && !ev.vars.length && !eb.error && eb.vars.length === 1 && eb.vars[0] === em[2].toLowerCase()) {
+        var val = evalAt(ev, 0), vname = em[2].toLowerCase();
+        if (isFinite(val)) {
+          var valNode = math.parse('(' + ev.text + ')');
+          var subst = eb.node.transform(function (n) { return n.isSymbolNode && n.name === vname ? valNode : n; });
+          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim() };
+          body = subst.toString();
+          verb = 'evaluate';
+        }
+      }
+    }
     var L = parseLine(body);
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
@@ -1294,10 +1319,15 @@
     }
     if (L.special) return withMsg({ ok: false, error: 'syntax' }, 'problem-special');
     if (L.kind === 'statement' && !L.special && L.parts.length >= 2 && L.vars.length === 2 && (verb === null || verb === 'solve')) return analyzeSystem(text0, body, L);
-    if (L.vars.length === 0) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
+    // A number-only expression ("Simplify 2 + 3 · 4", "-7 + 3", "1/2 + 1/3", "(−3)²", "√49", or an Evaluate problem
+    // after the letter is replaced) is a Simplify problem whose answer is one number: P.numeric. Its lines are
+    // checked exactly like any other expression's (the same value, then one simple number to finish).
+    var numeric = L.vars.length === 0 && L.kind === 'expr' && verb !== 'solve' && verb !== 'factor';
+    if (L.vars.length === 0 && !numeric) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
     if (L.vars.length > 1) return withMsg({ ok: false, error: 'many-variables' }, 'problem-many-variables');
-    var v = L.vars[0];
+    var v = numeric ? (evaluate ? evaluate.variable : 'x') : L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
+    if (numeric) { P.numeric = true; if (evaluate) P.evaluate = evaluate; }
     if (L.kind === 'expr') {
       if (verb === 'solve') return withMsg({ ok: false, error: 'solve-expr' }, 'problem-solve-expr');
       P.kind = 'expr';
@@ -2851,6 +2881,25 @@
         out.push({ rule: 'fraction-clearing', text: parts[0].join(' ') + ' ' + op + ' ' + parts[1].join(' ') });
       }
     });
+    // a change made to one side only (small steps, part 1): a term taken off one side (2x + 6 = 14 as 2x = 14),
+    // or one side divided by the number in front of x (3x = 12 as x = 12, 2x + 6 = 14 as x + 3 = 14). Added first,
+    // so the slips below, when one of them also fits, come first in the tags.
+    for (var s0 = 0; s0 < 2; s0++) {
+      var me0 = sides[s0], os0 = '(' + sides[1 - s0].toString() + ')', terms0 = signedTerms(me0), i0;
+      if (terms0.length >= 2) {
+        for (i0 = 0; i0 < terms0.length; i0++) {
+          out.push({ rule: 'one-side-only', text: buildSides(s0, terms0.filter(function (_, k) { return k !== i0; }).map(termStr).join(' '), os0, op) });
+        }
+      }
+      var tex0 = parseExpr(strip(me0).toString());
+      if (!tex0.error && tex0.vars.length === 1) {
+        var pc0 = exprPoly(tex0);
+        if (pc0 && pc0.length === 2 && !near(Math.abs(pc0[1]), 1) && !near(pc0[1], 0)) {
+          var k0 = '(' + fmtNum(pc0[1]) + ')';
+          out.push({ rule: 'one-side-only', text: buildSides(s0, '(' + strip(me0).toString() + ')/' + k0, os0, op) });
+        }
+      }
+    }
     for (var s = 0; s < 2; s++) {
       var me = sides[s], os = '(' + sides[1 - s].toString() + ')';
       var terms = signedTerms(me);
@@ -3018,6 +3067,108 @@
     return d;
   }
 
+  // ------------------------------------------------- number-only lines (small steps, part 1)
+  // The value of a number-only expression worked strictly left to right, ignoring the order of operations
+  // (2 + 3 * 4 as 20, 2 * 3^2 as 36); parentheses are still worked first. null when the text isn't plain numbers
+  // and + − * / ^ (a letter, a square root, a decimal point inside a fraction bar...).
+  function ltrValue(text) {
+    var s = String(text || '').replace(/\s+/g, ''), i = 0;
+    function num() {
+      var m = /^-?\d+(?:\.\d+)?/.exec(s.slice(i));
+      if (m) { i += m[0].length; return Number(m[0]); }
+      if (s.charAt(i) === '(') { i++; var val = seq(); if (s.charAt(i) !== ')') throw new Error('paren'); i++; return val; }
+      if (s.charAt(i) === '-' && s.charAt(i + 1) === '(') { i++; return -num(); }
+      throw new Error('token');
+    }
+    function seq() {
+      var acc = num();
+      while (i < s.length && s.charAt(i) !== ')') {
+        var op = s.charAt(i++), b = num();
+        if (op === '+') acc += b; else if (op === '-') acc -= b; else if (op === '*') acc *= b;
+        else if (op === '/') acc /= b; else if (op === '^') acc = Math.pow(acc, b); else throw new Error('op');
+      }
+      return acc;
+    }
+    try { var r = seq(); return i === s.length && isFinite(r) ? r : null; } catch (e) { return null; }
+  }
+  // The value of a number-only sum with the sign of exactly one of its terms changed (−7 + 3 as −10, or as 10,
+  // or 7 + 3 as 4): the list of those values.
+  function signFlipValues(node) {
+    var terms = signedTerms(node), out = [];
+    if (terms.length < 2) return out;
+    var vals = terms.map(function (t) { return constValue(t.node); });
+    if (vals.some(function (x) { return x == null; })) return out;
+    var total = 0;
+    terms.forEach(function (t, k) { total += t.sign * vals[k]; });
+    terms.forEach(function (t, k) { out.push(total - 2 * t.sign * vals[k]); });
+    return out;
+  }
+  // (−3)² worked as −3², or −3² as (−3)²: the value with the parentheses the other way, or null.
+  function negSquareValue(node, ex) {
+    var hit = null;
+    try {
+      node.traverse(function (n) {
+        if (hit !== null || !n.isOperatorNode || n.fn !== 'pow') return;
+        var base = n.args[0], e = intOf(n.args[1]);
+        if (e == null || e % 2 !== 0) return;
+        if (base.isParenthesisNode && strip(base).isOperatorNode && strip(base).fn === 'unaryMinus') hit = { n: n, swap: new math.OperatorNode('-', 'unaryMinus', [new math.OperatorNode('^', 'pow', [strip(base).args[0], n.args[1]])]) };
+      });
+      if (hit === null) {
+        node.traverse(function (n) {
+          if (hit !== null || !n.isOperatorNode || n.fn !== 'unaryMinus') return;
+          var inner = strip(n.args[0]);
+          if (inner.isOperatorNode && inner.fn === 'pow' && inner.args[0].isConstantNode && intOf(inner.args[1]) != null && intOf(inner.args[1]) % 2 === 0) {
+            hit = { n: n, swap: new math.OperatorNode('^', 'pow', [new math.ParenthesisNode(new math.OperatorNode('-', 'unaryMinus', [inner.args[0]])), inner.args[1]]) };
+          }
+        });
+      }
+      if (hit === null) return null;
+      var alt = node.transform(function (n) { return n === hit.n ? hit.swap : n; });
+      var ex2 = parseExpr(alt.toString());
+      return ex2.error ? null : evalAt(ex2, 0);
+    } catch (e) { return null; }
+  }
+  // 1/2 + 1/3 worked as 2/5 (tops added and bottoms added), and 3/4 ÷ 2/5 worked as 3/4 × 2/5 (no flip): the
+  // tags those slips get, from the number-only line before and the value of the student's line.
+  function fractionSlipTags(node, value) {
+    var out = [], n = strip(node);
+    var frac = function (m) { m = strip(m); if (m.isOperatorNode && m.fn === 'divide') { var a = constValue(m.args[0]), b = constValue(m.args[1]); return a == null || b == null || !b ? null : { a: a, b: b }; } return null; };
+    if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && n.args.length === 2) {
+      var f1 = frac(n.args[0]), f2 = frac(n.args[1]);
+      if (f1 && f2 && f1.b !== f2.b && f1.b + f2.b !== 0 && near(value, (n.fn === 'add' ? f1.a + f2.a : f1.a - f2.a) / (f1.b + f2.b), 1e-9)) out.push('added-across');
+    }
+    if (n.isOperatorNode && n.fn === 'divide' && n.args.length === 2) {
+      var g1 = frac(n.args[0]), g2 = frac(n.args[1]);
+      if (g1 && g2 && near(value, (g1.a * g2.a) / (g1.b * g2.b), 1e-9) && !near(value, (g1.a * g2.b) / (g1.b * g2.a), 1e-9)) out.push('no-reciprocal');
+    }
+    return out;
+  }
+  // The slips a number-only line can show, from the line before it (pe, with no letter) and the student's line (W).
+  function numericTags(pe, W) {
+    var out = [], want = evalAt(pe, 0), got = evalAt(W, 0);
+    if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
+    var ltr = ltrValue(pe.normalized || pe.text);
+    if (ltr !== null && !near(ltr, want, 1e-9) && near(ltr, got, 1e-9)) out.push('order-of-operations');
+    if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
+    var ns = negSquareValue(pe.node, pe);
+    if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
+    return out.concat(fractionSlipTags(pe.node, got));
+  }
+  // 5x − 3x written as 2, or 5x − 3x + 4 as 2 + 4: the letter dropped. pc and wc are the polynomials of the line
+  // before and the student's line: true when every coefficient of a power of x that went missing was added into
+  // the number term and nothing else changed.
+  function droppedVariable(pc, wc) {
+    if (!pc || !wc || wc.length >= pc.length) return false;
+    var moved = 0, any = false;
+    for (var k = 1; k < pc.length; k++) {
+      var a = pc[k] || 0, b = wc[k] || 0;
+      if (near(a, b, 1e-9)) continue;
+      if (!near(b, 0, 1e-9) || near(a, 0, 1e-9)) return false;
+      moved += a; any = true;
+    }
+    return any && near((wc[0] || 0), (pc[0] || 0) + moved, 1e-9);
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -3026,6 +3177,12 @@
       var pc = exprPoly(pe), wc = exprPoly(W);
       if (pc) facts.previousSimplified = polyToString(pc, v);
       if (wc) facts.lineSimplified = polyToString(wc, v);
+      // a number-only step (P.numeric, or a line after the letter dropped out): the order of operations, a sign,
+      // (−3)² against −3², fractions added across or divided without the flip
+      if (!pe.vars.length && !W.vars.length) {
+        try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+      }
+      if (droppedVariable(pc, wc)) tags.push('dropped-variable');
       if (pc && wc) {
         var n = Math.max(pc.length, wc.length), diffs = [], allFlip = true;
         for (var k = 0; k < n; k++) {
@@ -3058,6 +3215,18 @@
     if (W && W.kind === 'statement') {
       var pEq = isEquationOnly(P.stmt), wEq = isEquationOnly(W);
       if (pEq !== wEq && !W.special && W.vars.length && !onlyNeq(W)) tags.push('changed-symbol');   // x ≠ 2 isn't an inequality slip
+      // the letter dropped on one side (5x − 3x = 2 written as 2 = 2), the other side as it was
+      try {
+        if (prev && prev.kind === 'statement' && !prev.special && !W.special && prev.parts.length === 1 && W.parts.length === 1 &&
+            prev.parts[0].sides.length === 2 && W.parts[0].sides.length === 2) {
+          var ps = prev.parts[0].sides.map(exprPoly), ws = W.parts[0].sides.map(exprPoly), same = function (a, b) {
+            if (!a || !b) return false;
+            for (var q = 0; q < Math.max(a.length, b.length); q++) if (!near(a[q] || 0, b[q] || 0, 1e-9)) return false;
+            return true;
+          };
+          if ((droppedVariable(ps[0], ws[0]) && same(ps[1], ws[1])) || (droppedVariable(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('dropped-variable');
+        }
+      } catch (ed) { /* best effort */ }
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {
         var R = ref.points, S = wset.points;
         var has = function (arr, x) { return arr.some(function (y) { return near(x, y, 1e-7); }); };
@@ -3256,6 +3425,8 @@
         return isFactored(last.node) ? { done: true } :
           withMsg({ done: false }, 'fin-factor');
       }
+      // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
+      if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
       return isSimplified(last.node, v) ? { done: true } :
         withMsg({ done: false }, 'fin-simplify');
     }
@@ -3919,6 +4090,16 @@
     }
     // A prime Factor problem's answer leaks as words ("it's prime", "can't be factored"), not as a formula.
     if (P.prime) { var pw = primeLeak(t); if (pw) return { form: pw }; }
+    // A number-only problem's answer is one number: it leaks when the hint writes that number and the problem
+    // doesn't (the numbers written in the problem may be talked about freely).
+    if (P.numeric && P.poly) {
+      var ans = P.poly[0] || 0, written = (P.normalized.match(/\d+(?:\.\d+)?(?:\/\d+)?/g) || []);
+      var ansForms = numberForms(ans).filter(function (f) { return written.indexOf(f) < 0; });
+      for (var na = 0; na < ansForms.length; na++) {
+        var nre = new RegExp('(?:^|[^0-9./a-z])' + escRe(ansForms[na]) + '(?![0-9]|[./][0-9])');
+        if (nre.test(t)) return { value: ans, form: ansForms[na] };
+      }
+    }
     var compact = t.replace(/\s+/g, '');
     var fs = expressionAnswerForms(P);
     for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };

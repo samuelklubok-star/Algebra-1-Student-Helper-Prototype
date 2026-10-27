@@ -21,9 +21,12 @@ const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify
   // The skill tree (T1) draws every skill with the fields its boxes and details panel show
   '; root.StepCheckSkillMap = ' + JSON.stringify(skills.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards,
     studentDescription: s.studentDescription, prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport,
-    reviewNotes: s.reviewNotes || '' })), null, 0) +
+    reviewNotes: s.reviewNotes || '', moves: s.moves || [] })), null, 0) +
   // the skill names and student descriptions in Spanish (T6), from data/skills-es.json
   '; root.StepCheckSkillMapEs = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skills-es.json'), 'utf8')), null, 0) +
+  // the moves (small steps, part 1): one name for each kind of change from one line to the next, from data/moves.json;
+  // each skill's moves are in the skill map above (`moves`)
+  '; root.StepCheckMoves = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'moves.json'), 'utf8')), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {
