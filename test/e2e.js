@@ -122,14 +122,14 @@ async function marks(page, n) {
 const isOkMark = (m) => m.status === 'ok' && m.icon === ICON_CHECK && m.sr === 'Correct step' && m.note === '';
 // since small steps section 1 a flagged line is only marked: the look icon, "look again", and the screen-reader words name the line (and the part)
 const isWrongMark = (m) => m.status === 'wrong' && m.icon === ICON_LOOK && /^Take another look at line \d+(, at .+)?\.$/.test(m.sr) && m.note === 'look again';
-// Section 1 of small steps: the first check only marks the line and says nothing; a try (an edit, then Check) on the same
-// line that doesn't work names the slip and opens the coach box (the picture card, the hint ladder); a second try that
-// doesn't work opens the warm-up. These helpers walk that flow.
+// Section 1 of small steps: the first check marks the line, names the slip and opens the coach box (the picture card, the
+// hint ladder waiting behind "I'd like a hint"); the third try (an edit, then Check) on the same line that doesn't work
+// opens the warm-up. (tries.name in src/steps-config.js: 1 now, 2 in part 1.) These helpers walk that flow.
 async function flaggedIndex(page) { return page.evaluate(() => { const r = document.querySelector('.row.is-wrong'); return r ? Number(r.id.slice(4)) : -1; }); }
-// a try that leaves the flagged line as it is (the same text, edited): after the first check it names the slip
+// a try that leaves the flagged line as it is (the same text, edited): one more try on the same spot
 async function tryAgain(page) { const i = await flaggedIndex(page); if (i < 0) return; const v = await page.inputValue('#line-' + i); await page.fill('#line-' + i, v.trimEnd() + ' '); await page.click('#btn-check'); }
-// the student asks for a hint on a line that is only marked: the coach box opens with hint 1
-async function askHint(page) { await page.click('[data-fk="look-hint"]'); await page.waitForSelector('text=Hint 1'); }
+// the student asks for a hint: "I'd like a hint" in the coach box (pm-hint; look-hint when the line is only marked)
+async function askHint(page) { await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('text=Hint 1'); }
 // through the warm-up without answering: skip each question, then back to the problem
 async function warmThrough(page) { for (let i = 0; i < 3; i++) { await page.click('[data-fk="warm-skip"]'); await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]'); } }
 
@@ -379,12 +379,12 @@ let browser;
     ok('no-AI: later lines not checked', await page.$eval('#row-2', (el) => el.classList.contains('is-unchecked')));
     let fb = await text(page, '#feedback-body');
     const m0 = (await marks(page, 1))[0];
-    ok('no-AI: the first check only marks the line: "look again", the part under a wavy line (the 3), the words for a screen reader, no verdict and no hint',
-      isWrongMark(m0) && m0.sr === 'Take another look at line 1, at 3.' && !fb.includes('needs another look') && !fb.includes('Hint 1') && fb.includes('Change the line, then check again.') &&
+    ok('no-AI: the first check marks the line ("look again", the part under a wavy line (the 3), the words for a screen reader) and names the kind of slip right away; hint 1 waits behind the button',
+      isWrongMark(m0) && m0.sr === 'Take another look at line 1, at 3.' && !fb.includes('needs another look') && !fb.includes('Hint 1') && fb.includes('This looks like a slip with the distributive property.') && fb.includes('I’d like a hint') &&
       (await page.$eval('#row-0 .look-mark', (e) => e.textContent)) === '3' && (await page.$eval('#row-0 .look-line', (e) => e.textContent)) === '2x + 3 = 14', fb + ' ' + JSON.stringify(m0));
     await askHint(page);
     fb = await text(page, '#feedback-body');
-    ok('no-AI: "I’d like a hint" brings the verdict that names line 1', fb.includes('Line 1 needs another look'), fb);
+    ok('no-AI: "I’d like a hint" keeps the verdict that names line 1 and its slip', fb.includes('Take another look at line 1') && fb.includes('This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.'), fb);
     ok('no-AI: built-in distribution question', fb.includes('which terms inside the group does it multiply'), fb);
     ok('no-AI: photo box hidden', await page.$eval('#photo', (el) => el.hidden));
     ok('no-AI: no class controls without the class server', await page.$eval('#class-toggle', (el) => el.hidden) &&
@@ -636,7 +636,7 @@ let browser;
     await page.click('#btn-check');
     await askHint(page);
     const qfFb = await text(page, '#feedback-body');
-    ok('no-AI: quadratic formula −b² question', qfFb.includes('Line 1 needs another look') && qfFb.includes('b²'), qfFb.slice(0, 300));
+    ok('no-AI: quadratic formula −b² question', qfFb.includes('Take another look at line 1') && qfFb.includes('squaring a negative number') && qfFb.includes('b²'), qfFb.slice(0, 300));
     await page.check('#teacher-toggle');
     const qtv = await text(page, '#teacher');
     ok('teacher view: exact irrational answer', qtv.includes('√(29)') && qtv.includes('negative-square'), qtv.slice(0, 300));
@@ -674,7 +674,7 @@ let browser;
     ok('AI: pill on', (await text(page, '#ai-pill')).includes('on'));
     ok('AI: photo box visible', !(await page.$eval('#photo', (el) => el.hidden)));
     await page.click('#btn-check');
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('.thinking');
     ok('AI: thinking indicator shown', true);
     await page.waitForSelector('text=From the AI coach');
@@ -725,7 +725,7 @@ let browser;
     await page.click('#btn-sample');
     await page.evaluate(() => { window.__failNext = true; });
     await page.click('#btn-check');
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Built-in hint');
     ok('AI: rate limit falls back to a built-in hint', (await text(page, '#feedback-body')).includes('Wait a minute'));
     ok('AI: no page errors', errors.length === 0, errors.join(' | '));
@@ -741,10 +741,10 @@ let browser;
     ok('es: tabs, buttons and pill in Spanish', (await text(page, '#tab-linear')) === 'Ecuaciones' && (await text(page, '#btn-check')) === 'Revisar mi trabajo' && (await text(page, '#ai-pill')).includes('Tutor de IA'));
     ok('es: switch button offers English', (await text(page, '#lang-toggle')) === 'English');
     ok('es: the look-again mark in Spanish', (await page.$eval('#row-0 .row-note', (e) => e.textContent)) === 'mira otra vez' && (await page.$eval('#mark-0 .sr-only', (e) => e.textContent)) === 'Vuelve a mirar la línea 1, en 3.');
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Pista 1');
     let fb = await text(page, '#feedback-body');
-    ok('es: verdict in Spanish', fb.includes('La línea 1 necesita otra mirada'), fb.slice(0, 200));
+    ok('es: verdict in Spanish, the slip named, "del problema"', fb.includes('Vuelve a mirar la línea 1') && fb.includes('Parece un desliz con la propiedad distributiva. La línea 1 no sale del problema.'), fb.slice(0, 200));
     ok('es: built-in hint in Spanish', fb.includes('qué términos del grupo multiplica'), fb.slice(0, 300));
     await page.click('text=Todavía no lo entiendo');
     await page.waitForSelector('text=Pista 2');
@@ -776,7 +776,7 @@ let browser;
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = 2');
     await page.click('#btn-check');
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Pista 1');
     const exEs = await text(page, '#feedback-body');
     ok('es: an excluded value in the answer is explained in Spanish', exEs.includes('La línea 2 incluye un número que no funciona en el problema original'), exEs.slice(0, 200));
@@ -819,7 +819,7 @@ let browser;
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     ok('es: ?lang=es opens in Spanish', (await text(page, '#ai-pill')) === 'Tutor de IA: activo');
     await page.click('#btn-check');
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Del tutor de IA');
     const calls = await page.evaluate(() => window.__calls);
     const hint = calls.filter((c) => c.kind === 'hint1').pop();
@@ -852,7 +852,7 @@ let browser;
     ok('server: pill says the AI coach is on', (await text(page, '#ai-pill')).includes('AI coach: on'), await text(page, '#ai-pill'));
     ok('server: photo box shown (server reads images)', !(await page.$eval('#photo', (el) => el.hidden)));
     await page.click('#btn-check');
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=From the AI coach');
     const fb = await text(page, '#feedback-body');
     ok('server: AI hint shown through /api/coach', fb.includes('which terms inside the parentheses does the 2 multiply'), fb.slice(0, 300));
@@ -1052,7 +1052,7 @@ let browser;
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     await page.screenshot({ path: path.join(SHOTS, 'phone-light-top.png') });
     await page.click('#btn-check');
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=From the AI coach');
     await page.screenshot({ path: path.join(SHOTS, 'phone-light-full.png'), fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -1063,7 +1063,7 @@ let browser;
     const { page, ctx } = await newPage(browser, { mock: true, viewport: { width: 390, height: 844 }, scale: 2, dark: true });
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     await page.click('#btn-check');
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=From the AI coach');
     await page.screenshot({ path: path.join(SHOTS, 'phone-dark-full.png'), fullPage: true });
     await ctx.close();
@@ -1480,7 +1480,7 @@ let browser;
     await page.click('#btn-check');
     let v = await exView(page);
     ok('review: Check with the panel open and a line to look at: the feedback box speaks (its hint too), and the panel says to fix line 2 first',
-      v.feedbackLive === 'polite' && (await text(page, '#feedback-body')).includes('Change the line, then check again.') && v.prompt === 'Fix line 2 first. Then we can keep going with the pictures.', JSON.stringify(v));
+      v.feedbackLive === 'polite' && /This looks like a slip with|Line 2 doesn’t follow from line 1/.test(await text(page, '#feedback-body')) && v.prompt === 'Fix line 2 first. Then we can keep going with the pictures.', JSON.stringify(v) + ' ' + (await text(page, '#feedback-body')).slice(0, 200));
     await page.fill('#line-1', '2x + 5 + 2');
     await page.click('#btn-check');
     v = await exView(page);
@@ -1865,7 +1865,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
-    ok('pm: no picture on the opening sample (an equation), and nothing said at the first check', (await pmv(page)).card === null && (await text(page, '#feedback-body')).includes('Change the line, then check again.'));
+    ok('pm: no picture on the opening sample (an equation); the kind of slip is named at the first check', (await pmv(page)).card === null && (await text(page, '#feedback-body')).includes('This looks like a slip with the distributive property.'));
     // expr-13: a number merged into the x terms (9x) gets the term groups, before any hint
     await sampleCheck(page, '3x + 5 − x + 2');
     let v = await pmv(page);
@@ -2424,7 +2424,7 @@ let browser;
     v = await pathv(page);
     ok('path: a slip On your own gets no picture card and no hint yet: only the mark and "I’d like a hint"', !v.card && !v.fb.includes('Hint 1') && v.fb.includes('I’d like a hint'), JSON.stringify(v));
     await page.screenshot({ path: path.join(SHOTS, 'path-own-slip.png'), fullPage: true });
-    await page.focus('[data-fk="look-hint"]');
+    await page.focus('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.keyboard.press('Enter');
     await page.waitForSelector('[data-fk="hint-1"]');
     ok('path: "I’d like a hint" by keyboard brings hint 1, and focus lands on it', await page.evaluate(() => document.activeElement.getAttribute('data-fk')) === 'hint-1');
@@ -2463,7 +2463,7 @@ let browser;
     v = await pathv(page);
     ok('fixes: fixed alone, with no hint asked for: up to On your own', v.msg === 'You finished it. Next, try one on your own.', v.msg);
     await pathSolve(page, 1);
-    await page.click('[data-fk="look-hint"]');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('[data-fk="hint-1"]');
     const fy = await pathLines(page);
     await page.fill('#line-1', fy[1]);
@@ -2719,9 +2719,9 @@ let browser;
     await page.fill('#line-2', '2x = 10');
     await checkKey();
     let v = await look();
-    ok('s1: the first check marks line 1 with the 3 under a wavy line, "look again" and the screen-reader words, and says nothing else: no verdict, no slip named, no hint',
+    ok('s1: the first check marks line 1 with the 3 under a wavy line, "look again" and the screen-reader words, names the kind of slip right away with the engine\'s reason, and keeps hint 1 behind "I\'d like a hint"',
       v.flagged === 'row-0' && v.mark === '3' && v.wavy === 'wavy' && v.note === 'look again' && v.sr === 'Take another look at line 1, at 3.' &&
-      !/needs another look|slip|Hint 1|wrong|incorrect/i.test(v.fb) && v.fb.includes('Change the line, then check again.'), JSON.stringify(v));
+      v.fb.includes('Take another look at line 1') && v.fb.includes('This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.') && v.fb.includes('I’d like a hint') && !/needs another look|Hint 1|wrong|incorrect/i.test(v.fb), JSON.stringify(v));
     ok('s1: line 3 (2x = 10) doesn’t follow from line 2 and is marked too, at the 10; line 2 follows from the slip and is not a new slip', v.after.join() === 'row-2:10:Line 3 doesn’t follow from the line before it. Take another look.', JSON.stringify(v.after));
     await page.locator('#work').screenshot({ path: path.join(SHOTS, 's1-look-mark.png') });
     // the first try that doesn't work: the slip is named, the coach box opens with "I'd like a hint"
@@ -2961,7 +2961,7 @@ let browser;
     await page.fill('#line-0', '2x + 3 = 14');
     await page.click('#btn-check');
     let v = await vz();
-    ok('s3: the first check only marks the line: no picture yet', !v.fig && v.text.includes('Change the line, then check again.'), v.text.slice(0, 120));
+    ok('s3: the first check names the slip and brings its picture right away', v.fig && v.pic === 'area' && v.text.includes('This looks like a slip with the distributive property.'), v.text.slice(0, 120));
     await tryAgain(page);
     v = await vz();
     ok('s3: the named slip (distributive property) gets the area model of the problem: the figure, "The problem as a picture.", an SVG with role img and its words, the caption',
@@ -3568,7 +3568,7 @@ let browser;
       const shownT = (await text(page, '#problem-line')).trim();
       const q1 = PDATA.problems.find((q) => (q.skills || [])[0] === 'found-one-step-equation' && ((q.story && shownT.includes(q.story)) || (q.text && shownT.includes(q.text.replace(/^\S+\s*/, '')))));
       await typeLines(page, q1.sample);
-      await page.click('[data-fk="look-hint"]');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
       await page.waitForSelector('#feedback-body .coach');
       await page.click('[data-fk="still-stuck"]');
       await page.waitForSelector('[data-fk="hint-2"]');
@@ -4137,8 +4137,9 @@ let browser;
     // The student page carries the pictures and the explore flow (V2), and draws nothing until the student asks
     {
       const { page, ctx, errors } = await newPage(browser, {});
-      ok('student page: the pictures code is on the page (one file plus math.js), and no picture is drawn until "Explore with pictures" is pressed', await page.evaluate(() =>
-        document.querySelectorAll('svg.pic, .pic, g.tile, [data-slot], #pd-out').length === 0 && typeof window.StepCheckPictures === 'object' && typeof window.StepCheckExplore === 'object' &&
+      // (the named slip's own picture may show in the coach box right away; the explore pictures wait for the button)
+      ok('student page: the pictures code is on the page (one file plus math.js), and no explore picture is drawn until "Explore with pictures" is pressed', await page.evaluate(() =>
+        document.querySelectorAll('g.tile, [data-slot], #pd-out, .explore-frame').length === 0 && typeof window.StepCheckPictures === 'object' && typeof window.StepCheckExplore === 'object' &&
         typeof window.StepCheckPicturesConfig === 'object' && typeof window.StepCheck.terms === 'function' && document.getElementById('explore').hidden &&
         Array.from(document.scripts).filter((s) => s.src).map((s) => s.src).join() === 'https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js'));
       ok('student page: no page errors next to the dev page checks', errors.length === 0, errors.join(' | '));

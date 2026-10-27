@@ -596,6 +596,15 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
   browser 4j (the picture and map words, the next lines, one problem solved, every part built from a save code and the
   star, a launch moving the map to orbit, Spanish on a phone, reduced motion).
 
+- **The kind of slip is named right away (October 27, 2026, owner's request after the part 2 PR went up):**
+  `tries.name` in `src/steps-config.js` went from 2 to 1. The first Check (the opening sample's own check too) marks the
+  line and says "Take another look at line 1" with "This looks like a slip with {kind}." followed by the engine's reason
+  sentence ("Line 1 doesn't follow from the problem."); a slip the engine can't name gets the reason and "Fix that line"
+  alone. The coach box opens at once with the picture card (or the section 3 picture) and hint 1 waits behind "I'd like
+  a hint", as before. The warm-up still opens at the third try. Two small page fixes came with it: a check of the same
+  line with only spacing changed is not a new slip (no new card, no "next check" counted), and the Spanish reason
+  reads "del problema". The part 1 notes below this section describe the old two-step behavior; the config comment
+  says which number gives which. Every browser check that encoded "the first check says nothing" was rewritten.
 - **Fixes the new content forced, all in this part (so the next person knows why they are there):**
   - `src/steps.js`: a story from the start is "write the equation" even when its hidden target is a system (the test's
     rule; part 2 has system stories); the numeric plan works out an exponent still in parentheses first (`5(2)^(6 − 1)`),

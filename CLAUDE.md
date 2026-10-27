@@ -232,8 +232,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   the normalized line, `StepCheck.normalizeMap(raw)` maps it back to the typed characters, and `StepCheck.follows(a, b)`
   says whether a later line keeps the line before it (so a line that continues a slip correctly is not a new slip).
   `src/app.js` marks the line (`lookLine`: a wavy underline under the part, the "look again" marker, screen-reader
-  words) and counts tries (`state.look`): the first check only marks; the second try that doesn't work names the slip
-  (`look-named`, the `mt-` phrases) and opens the coach box with the picture card and the hint ladder; the third opens
+  words) and counts tries (`state.look`): at `tries.name` tries (`src/steps-config.js`; 1 since October 27, 2026, so
+  right away, the opening sample included) the slip is named (`look-named`, the `mt-` phrases) with the engine's reason
+  sentence, and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
+  at 2 the first check only marks; at `tries.warm` (3) a try that doesn't work opens
   the warm-up (`state.warm`: three questions on that mistake type from `data/warmups.json`, easier to harder, none seen
   this visit, the engine checks each answer, then back to the student's work). A mistake's home skill gets a `stumble`
   (`src/progress.js`: "working on it", or "ready for a refresh" when done). The tutor view logs type, skill, tries and

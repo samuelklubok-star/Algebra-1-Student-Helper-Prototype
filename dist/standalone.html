@@ -9064,9 +9064,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   'use strict';
 
   return {
-    // Section 1: a try is an edit followed by a Check. The first check only marks the line; at `name` tries the slip
-    // is named (the coach box opens); at `warm` tries the warm-up opens, once per flagged spot.
-    tries: { name: 2, warm: 3 },
+    // Section 1: a try is an edit followed by a Check. At `name` tries the slip is named and the coach box opens (the
+    // owner asked for the kind of slip to be clear right away, so 1: the first check marks the line and names it; 2 was
+    // the part-1 design, where the first check only marked the line); at `warm` tries the warm-up opens, once per spot.
+    tries: { name: 1, warm: 3 },
     // the warm-up: this many questions, easier to harder, none seen already this visit
     warm: { questions: 3 },
     // Section 2, "What's next?": each press gives one more level of help (1 highlight the part, 2 pick the move from a
@@ -14247,7 +14248,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   var Fd = window.StepCheckFading, CK = window.StepCheckClicked;
   // small steps, part 1: "What's next?" (src/steps.js) and the numbers for the tries, the warm-up, the idle offer and
   // the phone keyboard (src/steps-config.js)
-  var NX = window.StepCheckSteps, NXC = window.StepCheckStepsConfig || { tries: { name: 2, warm: 3 }, warm: { questions: 3 }, next: { levels: 4, menuSize: 4, idleSeconds: 45 }, keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] } };
+  var NX = window.StepCheckSteps, NXC = window.StepCheckStepsConfig || { tries: { name: 1, warm: 3 }, warm: { questions: 3 }, next: { levels: 4, menuSize: 4, idleSeconds: 45 }, keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] } };
 
   // ---------------------------------------------------------------- language
   // English or Spanish. Chosen from ?lang=es, else the browser's language; the switch button changes it
@@ -15080,7 +15081,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!opts.auto && r.ok) progressCheck(r, opts);
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
-      if (!opts.auto && !opts.byModel) pmCountCheck(key);
+      if (!opts.auto && !opts.byModel) pmCountCheck(key, r);
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
@@ -15094,10 +15095,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         var mid = D.pickMistake(r);
         var line = r.lines[r.firstWrong];
         lookCheck(r, key, mid, opts);
-        var named = state.look && state.look.tries >= NXC.tries.name;
-        var same = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && state.hint.raw === line.raw;
-        // the coach box (the named slip, its picture card and the hint ladder) opens on the second try that didn't
-        // work (section 1c), or when the student asks for a hint (lookAskHint); the first check only marks the line
+        var named = lookNamed(state.look);
+        // the same line as the coach box is about (spacing aside: a space added and a check again is not a new slip)
+        var same = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && sameRaw(state.hint.raw, line.raw);
+        // the coach box (the named slip, its picture card and the hint ladder) opens at tries.name tries (section 1c; 1
+        // since the owner asked for the kind of slip to be clear right away), or when the student asks for a hint
+        // (lookAskHint); with tries.name above 1 the first check only marks the line
         if (named) {
           if (!same) {
             if (state.hint && state.hint.ctl) state.hint.ctl.abort();
@@ -15133,8 +15136,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
   // ---------------------------------------------------------------- show where, then what, then practice (section 1)
   // A check that flagged a line: where it went wrong (StepCheck.locate), the later lines that don't follow the one
-  // before them (StepCheck.follows), and the tries on this spot. A try is an edit followed by a check. The first check
-  // only marks the line (1a); the second try that doesn't work names the slip (1c); the third opens the warm-up (1d).
+  // before them (StepCheck.follows), and the tries on this spot. A try is an edit followed by a check. The mark (1a)
+  // comes with every check; at tries.name tries the slip is named (1c; 1 now, so right away); at tries.warm the warm-up
+  // opens (1d).
   // The skill tree hears a stumble on the mistake's home skill (1e), and the tutor view keeps a log (memory only).
   function lookCheck(r, key, mid, opts) {
     var k = r.firstWrong, line = r.lines[k], prevRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null;
@@ -15832,23 +15836,32 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     coachTail(coach, H);
     return true;
   }
-  // the verdict of the first wrong line: after the second try that didn't work it names the slip (section 1c); before
-  // that (the student asked for a hint on a line that is only marked) it says what it said before section 1
-  function wrongVerdict(r) {
-    var k = r.firstWrong, line = r.lines[k], L = state.look;
-    if (L && L.key === problemKey() && L.lineIndex === k && L.tries >= NXC.tries.name) {
-      // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
-      var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
-      return verdict('wrong', t('look-t', { n: k + 1 }), t('look-named', { what: t('mt-' + mid) }));
-    }
-    var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
-    var why = line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
+  // is the slip named (section 1c)? at tries.name tries; with tries.name at 1, right away, the opening sample's own check
+  // included (an automatic check counts no try)
+  function lookNamed(L) { return !!L && (L.tries >= NXC.tries.name || NXC.tries.name <= 1); }
+  function sameRaw(a, b) { return String(a || '').replace(/\s+/g, '') === String(b || '').replace(/\s+/g, ''); }
+  // the engine's reason for the first wrong line, as one sentence
+  function whyText(r, k) {
+    var line = r.lines[k];
+    return (line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
       line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
       line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
       // the line follows from the one before, but it keeps a number that makes a denominator 0
       line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
-        t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) });
+        t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) })).replace(/\bde el\b/g, 'del');   // Spanish: "de el problema" reads "del problema"
+  }
+  // the verdict of the first wrong line: at tries.name tries (1: right away) it names the kind of slip and gives the
+  // engine's reason (section 1c); with a slip the engine can't name, the reason and "fix that line" alone; before
+  // tries.name (the student asked for a hint on a line that is only marked) it says what it said before section 1
+  function wrongVerdict(r) {
+    var k = r.firstWrong, line = r.lines[k], L = state.look, why = whyText(r, k);
+    if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
+      // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
+      var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'));
+    }
+    var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
     return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'));
   }
 
@@ -16182,7 +16195,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // the card's record is closed: the hint it belonged to is over (a new line flagged, the work reset, the line fixed)
   function pmClose() { var H = state.hint; if (H && H.record) H.record.open = false; }
   // one of the student's own checks after a card: "fixed on the next check" counts these
-  function pmCountCheck(key) { state.session.pictures.forEach(function (x) { if (x.open && x.key === key) x.checks++; }); }
+  // a check after a card counts toward "fixed on the next check", unless the flagged line is as it was (spacing aside)
+  function pmCountCheck(key, r) {
+    var H = state.hint, unchanged = H && H.record && r && r.ok && r.firstWrong === H.lineIndex && sameRaw(H.raw, r.lines[r.firstWrong].raw);
+    state.session.pictures.forEach(function (x) { if (x.open && x.key === key && !(unchanged && x === H.record)) x.checks++; });
+  }
   // the line at index idx still has the line before that the card was drawn from
   function pmSameBefore(r, idx, card) {
     var line = r.lines[idx], prev = line && typeof line.prevIndex === 'number' ? line.prevIndex : -1;
