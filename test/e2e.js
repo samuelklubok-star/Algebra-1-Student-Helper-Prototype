@@ -3385,7 +3385,10 @@ let browser;
         return !document.getElementById('view-tree').hidden && b.dataset.status === 'done' && b.textContent.includes('Done') && document.activeElement === b &&
           document.getElementById('tree-details').textContent.includes('This skill stays done.');
       }));
-      ok('tree progress: finishing a skill opens the skills that needed only it', (await statusOf(page, 'expr-poly-standard-form')).startsWith('open|'), await statusOf(page, 'expr-poly-standard-form'));
+      // (with the pool, "standard form" also waits on the integer skills, so it stays locked; the done skill leaves its needs)
+      await page.click('.tree-node[data-id="expr-poly-standard-form"]');
+      const needsNow = await text(page, '#tree-details');
+      ok('tree progress: finishing a skill takes it off the needs of the skills over it', !needsNow.includes(NAME('found-combine-like-terms')) && (needsNow.includes('It opens when these skills are done:') || (await statusOf(page, 'expr-poly-standard-form')).startsWith('open|')), needsNow.slice(0, 200));
       // working on it: a flagged line (the tutor opens "Distribute a positive number" first: with the pool it waits on skills under it)
       await page.click('#view-tab-tree');
       await page.check('#tree-tutor');
@@ -3414,13 +3417,19 @@ let browser;
       ok('tutor view: "Lock it again" undoes it', (await statusOf(page, 'lin-distribute')).startsWith('locked|'));
       await page.uncheck('#tree-tutor');
       ok('tutor view: off, no tutor words on the tree', !(await page.$('.tree-node__meta')) && await page.$eval('#tree-tutor-summary', (e) => e.hidden));
-      // no built-in problem left: the "Your own" tab with one of the same shape
-      await practiceFromTree(page, 'found-distribute');
+      // no built-in problem left: the "Your own" tab with one of the same shape ("Multiply monomials" has one problem,
+      // expr-8, and waits on the powers skill: the tutor opens it first)
+      await page.click('#view-tab-tree');
+      await page.check('#tree-tutor');
+      await page.click('.tree-node[data-id="expr-mult-monomials"]');
+      await page.click('#tree-unlock');
+      await page.uncheck('#tree-tutor');
+      await practiceFromTree(page, 'expr-mult-monomials');
       await page.click('#btn-clear');
-      await typeLines(page, sol('expr-1'));
-      await practiceFromTree(page, 'found-distribute');
+      await typeLines(page, sol('expr-8'));
+      await practiceFromTree(page, 'expr-mult-monomials');
       const own = await page.evaluate(() => ({ tab: document.getElementById('tab-custom').getAttribute('aria-selected'), note: (document.getElementById('tree-like') || {}).textContent || '', focus: document.activeElement.id }));
-      ok('tree progress: with no built-in problem left, "Your own" with a problem to copy the shape of', own.tab === 'true' && own.note.includes('To practice ' + NAME('found-distribute') + ', type a new problem like this one:') && own.focus === 'custom-problem', JSON.stringify(own));
+      ok('tree progress: with no built-in problem left, "Your own" with a problem to copy the shape of', own.tab === 'true' && own.note.includes('To practice ' + NAME('expr-mult-monomials') + ', type a new problem like this one:') && own.focus === 'custom-problem', JSON.stringify(own));
       await page.fill('#custom-problem', 'Simplify 4(x + 5) + x');
       await page.click('#topic-body .custom-row button');
       await typeLines(page, ['4x + 20 + x', '5x + 20']);
