@@ -1,0 +1,77 @@
+/*
+ * The wording test (small steps, part 1): every student-facing string, in English and Spanish, is short and kind.
+ * Usage: node test/wording.js
+ *
+ *  - at most two sentences (the page's lead paragraph and the help panel's longer notes are listed below with the reason);
+ *  - never "wrong", "incorrect" or "failed" (nor the Spanish equivalents);
+ *  - a line is named by its number ("line 2", "line {n}"), never as "that line" or "the previous line";
+ * over: every key in src/strings.js (both languages), the mistake catalog's hints (English in src/problems.js, Spanish in
+ * src/strings.js), the word-problem stories of the bank and the generated pool, the worked examples' whys and stories,
+ * the warm-up questions, and the English engine messages. Keys that belong to the teacher or tutor view (English only)
+ * are not student-facing and are skipped by prefix.
+ */
+'use strict';
+const T = require('../src/strings.js');
+const D = require('../src/problems.js');
+const S = require('../src/engine.js');
+const EX = require('../data/examples.json');
+const WU = require('../data/warmups.json');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
+// sentence pieces: text between . ! ? followed by a space or the end ("$8 each week.” Then" counts the quote as an end)
+const sentences = (s) => String(s).replace(/[”"]/g, '').split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length;
+const BANNED = /\b(wrong|incorrect|failed|incorrecto|incorrecta|mal hecho|fallaste|fallido)\b/i;
+// "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
+// line needs its number
+// (a string that already names a line by its number, {n} or {p}, may say "the line before it")
+const VAGUE_LINE = /\b(the previous|the earlier|the later|the last|the above|a previous|an earlier) (line|step)\b(?! \{)/i;
+const VAGUE_LINE_ES = /\b(la anterior|la última|la línea anterior)\b/i;
+const NAMED = /\{[npL]\}|\bline \d|\blínea \d/;
+// explore mode's "Now type the last line yourself." speaks of the line the student is about to write: it has no number yet
+const VAGUE_OK = { 'lab-type-last': 'the line to write next has no number yet' };
+// teacher / tutor view keys (English only, not for students) and keys that are not sentences
+const SKIP = /^(teacher-|tutor-|tree-tutor|class-|server-|aria-|lang-|key-|skills-|map-)/;
+// longer by design: the page's lead paragraph and the help panel's explanation of the AI coach
+const LONGER = { lede: 'the page lead, three short sentences about what the checker does', 'how-2b': 'the help panel\'s note on the AI coach, three sentences' };
+
+let strings = 0;
+// a story is a problem statement: the setting, the letter and the question, at most three short sentences plus the
+// question (docs/content-prompts.md); a hint is at most two
+function check(where, text, lang) {
+  if (typeof text !== 'string' || !text.trim()) return;
+  strings++;
+  const n = sentences(text), limit = LONGER[where.replace(/^(en|es):/, '')] ? 3 : /^(story|example .* story|warm-up .* story)/.test(where) ? 4 : 2;
+  ok(n <= limit, `${where}: ${n} sentences (at most ${limit}): "${text}"`);
+  ok(!BANNED.test(text), `${where}: a banned word: "${text}"`);
+  ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
+}
+['en', 'es'].forEach((lang) => {
+  Object.keys(T[lang]).forEach((k) => {
+    if (SKIP.test(k)) return;
+    const v = T[lang][k];
+    if (typeof v === 'string') check(lang + ':' + k, v, lang);
+  });
+});
+D.mistakes.forEach((m) => {
+  // the label is the teacher view's and the AI prompt's name for the type; students see the mt- phrases instead
+  ['question', 'nudge', 'example'].forEach((f) => check('mistake ' + m.id + ' ' + f, m[f], 'en'));
+  const es = T.es.mistakes[m.id] || [];
+  es.forEach((v, i) => { if (i > 0) check('mistake ' + m.id + ' es ' + i, v, 'es'); });
+});
+D.problems.filter((p) => p.story).forEach((p) => {
+  check('story ' + p.id, p.story, 'en');
+  const es = T.es.problems[p.id] ? T.es.problems[p.id][1] : p.storyEs;
+  check('story ' + p.id + ' es', es, 'es');
+});
+Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => {
+  if (ex.story) { check('example ' + id + ' ' + i + ' story', ex.story, 'en'); check('example ' + id + ' ' + i + ' story es', ex.storyEs, 'es'); }
+  ex.steps.forEach((st, j) => { check('example ' + id + ' ' + i + ' why ' + j, st.why, 'en'); check('example ' + id + ' ' + i + ' why es ' + j, st.whyEs, 'es'); });
+}));
+Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).forEach((mid) => WU[mid].forEach((it, i) => { check('warm-up ' + mid + ' ' + i, it.text, 'en'); if (it.story) check('warm-up ' + mid + ' ' + i + ' story', it.story, 'en'); }));
+Object.keys(S.messages).forEach((k) => { check('engine ' + k, S.messages[k], 'en'); check('engine es ' + k, T.es.engine[k], 'es'); });
+
+fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
+console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+process.exitCode = fails.length ? 1 : 0;

@@ -204,6 +204,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   rows, nothing stored or sent, five-field "custom" class bodies and nothing for Watch) and the skill tree tab (T1:
   every skill and line once, keyboard, work kept across tabs, no page scroll sideways at 320 to 1280 px, Spanish,
   dark, forced colors, `dist/standalone.html`).
+- `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
+  engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
+  "failed", a line pointed at is named by its number. In `npm test`.
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
@@ -251,6 +254,18 @@ the student fixes it themselves. See `README.md` for the full picture and
   note. Examples with letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
   numbers instead and never shown for a problem the engine reads. `dropped` lists the skills with no verifiable example.
   UMD (`window.StepCheckExamples`), plain ES5. Tested by `test/examples.js` and `test/e2e.js` (4n).
+- `scripts/content-gen.js`, `scripts/content-templates.js` – the content pipeline (small steps, part 1, section 5; the rules
+  are `docs/content-prompts.md`): templates per skill and level for the foundations and linear-equations units, a
+  seeded generator that verifies every candidate with the engine (the solution finishes step by step, the sample is
+  flagged exactly at its planted line, the text is new) and writes `data/problems-pool.json` (practice problems,
+  `pool: true`, each with `mistake`, `plant` and `named`), `data/diagnostic-items.json` (check-up items, at least 8 per
+  skill) and `docs/content-report.md` (per skill: counts, naming rate, where step checking works, what was dropped and
+  why, proposed engine extensions). `src/problems.js` appends the pool after the hand-written bank (`D.base`, `D.pool`;
+  the page gets it as `window.StepCheckProblemPool`); the topic lists keep it behind "More practice". The check-up
+  plans from the items (`plan(cat, problems, { items, used })`; the page keeps the used keys in memory so a retake gets
+  new questions); `game.bosses` holds two missions for the foundations and linear-equations branches. Run
+  `node scripts/content-gen.js` after editing a template: `npm test` (`test/content.js`) fails while the committed
+  files differ from what it writes. Never edit the pool by hand.
 - `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
   (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
   and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every

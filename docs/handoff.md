@@ -258,11 +258,11 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 - **Next for the track:** practice problems for the 102 coming-soon skills (starter issue #13) turn them into skills students can finish, and give the 5 branches without one a mission; a working "Check with a number" tool on the Practice tab.
 - **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
-## In progress: small steps (October 27, 2026), part 1
+## Small steps (October 27, 2026), part 1 (done; part 2 waits for the tryout)
 
 The owner's brief: going from one step to the next must be simple enough that a student never needs another app to do
 it for them. Everything works with built-in help only (the engine plus pre-built content); the AI coach stays optional.
-Part 1 (one branch, `feature-small-steps-part-1`, one commit per feature, then one PR): the shared definitions, section 1
+Part 1 (one branch, `claude/affectionate-meitner-e7dqo9`, one commit per feature, then one PR): the shared definitions, section 1
 (mistakes: show where, then what, then practice), section 2 (small steps), section 3 (visual hints), section 4 (worked
 examples), section 5 content for the foundations and linear-equations units only, then `docs/tryout-guide.md`. Part 2
 waits for the owner's feedback from a tryout with students.
@@ -459,6 +459,60 @@ the merged V1–V5 code.
     math checker", and the 99 examples' whys (`data/examples.json`).
   - **Tests:** new `test/examples.js` (2,001 checks); browser section 4n (keyboard at 400 px, the levels, Close, the
     ladder's example, the template fallback, a word problem, the tutor log, Spanish).
+
+- **Section 5, content for the foundations and linear-equations units (done, commit 5):**
+  - **The pipeline** is `docs/content-prompts.md` (the brief named it; it didn't exist). `scripts/content-templates.js`
+    holds a few shapes per level for every skill of the two units (stories included, with their Spanish);
+    `scripts/content-gen.js` draws from them with one seed, verifies every candidate with the engine and writes
+    `data/problems-pool.json`, `data/diagnostic-items.json` and `docs/content-report.md`. A candidate is kept only when
+    the engine finishes its solution one move per line and flags its sample exactly at the planted line; the text must
+    be new across the bank, the pool, the worked examples and the items. `test/content.js` reruns the generator and
+    fails if the committed files differ.
+  - **What the 36 skills got:** 31 skills have 9 generated practice problems each (3 easy, 3 typical, 3 harder; 3 stories
+    each, 9 for the three story skills), 279 problems in all (111 stories), plus 8 check-up items each (248). With the
+    hand-written bank, every one of them has at least 9. All 31 have their 3 worked examples, a visual mapping or a
+    reason, hints and at least 3 warm-ups for each of their mistake types, and their moves (`test/content.js` checks
+    every item of the list per skill). Five skills got nothing and are listed in the report with the reason and the
+    engine extension that would unblock them: plotting points, classifying rational numbers, writing an expression
+    from words, rearranging formulas, letter coefficients (the engine reads one letter and no words).
+  - **Boss problems:** the foundations branch now has two original Regents-style missions and linear equations a
+    second one; the page offers the second after a try that wasn't a launch (`tree.bossTries`, memory only). The save
+    code gained the `launch-foundations` bit at the end of its list (version 1 still reads every old code).
+  - **On the page:** the topic lists show the hand-written problems and a "More practice (n)" button (by keyboard,
+    `aria-expanded`) that opens the generated ones; a new "Numbers" topic holds the number-only pool; a pool problem
+    opened from the skill tree shows in its list. The check-up plans each run from the item pool and skips the items
+    asked earlier this visit, so a retake gets new questions (a story item shows its story); its cap rose from 15 to 17
+    questions at about 35 s each (about 10 minutes) because 52 skills can now be asked about (37 before). The skill
+    tree: 56 skills can be finished now (39 before), 85 coming soon; the game path lists the open foundations first
+    even though they carry no Regents weight.
+  - **Where step checking works:** the report's table says, per skill, whether the engine checks every step
+    (checkable), checks every line but judges the finished form loosely (partial: number-only and fraction problems),
+    or checks the lines while the skill itself lives in the hints (justify each step, interpret the solution). It also
+    gives the rate at which the engine names the planted mistake type (100% for most equation skills; 11–44% for
+    compound inequalities, special cases, combining first, fractions, order of operations and percent change, where
+    the hint stays general). Seven engine extensions are proposed, biggest gaps first.
+  - **Choices made (owner to review):** stories are at most three short sentences plus the question; the generated
+    problems stay behind "More practice" so the curated lists keep their size; every planted mistake is one the skill
+    (or a skill it lists, `also`) names in its common mistakes; the typed-problem reader may see a pool problem as its
+    shape's skill (a "justify each step" problem reads as a two-step equation), which `test/typed-skills.js` allows
+    for the pool.
+  - **New sentences (English and Spanish):** "More practice ({n})", "Fewer problems", "Read the story, then type the
+    final answer.", the "Numbers" topic, and the stories of the pool (111, each with its Spanish, in
+    `data/problems-pool.json`).
+  - **Tests:** new `test/content.js` (3,766 checks); `test/progress.js`, `test/diagnostic.js`, `test/game.js`,
+    `test/typed-skills.js`, `test/clicked.js`, `test/steps.js`, `test/visuals.js` and `test/examples.js` updated for
+    the bigger bank (343 problems); browser section 4o.
+
+- **The wording test and the tryout guide (done, commit 6):** `test/wording.js` (in `npm test`) reads every
+  student-facing string in both languages (828 keys of `src/strings.js` less the teacher-view ones, the mistake hints,
+  the stories of the bank and the pool, the worked examples' whys and stories, the warm-up questions, the engine
+  messages: 2,650 strings) and checks at most two sentences (a story: the setting, the letter and the question; the
+  page lead and the help panel's AI note are listed as longer), never "wrong", "incorrect" or "failed", and that a line
+  pointed at is named by its number. It found and fixed a "wrong" in the page lead and five strings of three sentences.
+  `docs/tryout-guide.md` gives five problems for the first tryout, what each tests and what to watch for.
+- **Not done / for the owner:** the live Artifact still runs version 5; say when the new build should go up.
+  The duplicate remote branch `feature-small-steps-part-1` (the same first commits) can be deleted on GitHub; the
+  session could not delete it.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
