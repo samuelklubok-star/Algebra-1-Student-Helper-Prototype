@@ -3459,12 +3459,11 @@ let browser;
       await page.click('#tree-unlock');
       await page.uncheck('#tree-tutor');
       await practiceFromTree(page, 'found-one-step-equation');
-      // whichever problem the skill opens first (the easy pool one): its planted slip, marked on the first check,
-      // named on the second (section 1), then the hint ladder, then the fix
+      // whichever problem the skill opens first (the easy pool story): its planted slip, marked on the first check
+      // (section 1) with "I'd like a hint" waiting, then the hint ladder, then the fix
       const shownT = (await text(page, '#problem-line')).trim();
       const q1 = PDATA.problems.find((q) => (q.skills || [])[0] === 'found-one-step-equation' && ((q.story && shownT.includes(q.story)) || (q.text && shownT.includes(q.text.replace(/^\S+\s*/, '')))));
       await typeLines(page, q1.sample);
-      await tryAgain(page);
       await page.click('[data-fk="look-hint"]');
       await page.waitForSelector('#feedback-body .coach');
       await page.click('[data-fk="still-stuck"]');
