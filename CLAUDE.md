@@ -241,6 +241,16 @@ the student fixes it themselves. See `README.md` for the full picture and
   "What's next?" level 3 (`nextPicture`) and in the named-slip coach box when no V3 card fits (`vzAttach`, drawn from the
   line before the flagged line). UMD (`window.StepCheckVisuals`), plain ES5. Tested by `test/visuals.js` (each renderer
   with a negative, a coefficient of 1 and x², the bank through the picture leak tests in both languages, the map).
+- `src/examples.js`, `data/examples.json` – worked examples (small steps, part 1, section 4): three per skill (easy,
+  typical, harder) for the foundations and linear-equations units, every step a line with its move and a short why in
+  English and Spanish, a story for the word ones; `pick(skills, P, opts)` gives the examples that fit a student's problem
+  (the engine finishes every step with `StepCheck.verifyExample`, never the student's problem or one of its practice set,
+  every word through the leak guard). The page's "See an example" button (`examplePress`, always next to Check) shows the
+  typical one first with "Show an easier one" / "Show a harder one"; the hint ladder's built-in level 3 shows the same
+  kind of example; a skill with none falls back to the template example of the next move (`src/steps.js`), then a kind
+  note. Examples with letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
+  numbers instead and never shown for a problem the engine reads. `dropped` lists the skills with no verifiable example.
+  UMD (`window.StepCheckExamples`), plain ES5. Tested by `test/examples.js` and `test/e2e.js` (4n).
 - `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
   (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
   and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every
@@ -270,7 +280,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js` and `src/visuals.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js` and `src/examples.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

@@ -19,6 +19,8 @@
   var P = window.StepCheckPictures, E = window.StepCheckExplore, PC = window.StepCheckPicturesConfig;
   // small steps, part 1, section 3: the visual hints (src/visuals.js) and the skill → visual map (data/skill-visuals.json)
   var V = window.StepCheckVisuals, VMAP = (window.StepCheckSkillVisuals && window.StepCheckSkillVisuals.skills) || {};
+  // section 4: the worked examples ("See an example", data/examples.json through src/examples.js)
+  var EXM = window.StepCheckExamples;
   // the "Like terms practice" path and the "did it click" record (V4); without them there is no practice tab
   var Fd = window.StepCheckFading, CK = window.StepCheckClicked;
   // small steps, part 1: "What's next?" (src/steps.js) and the numbers for the tries, the warm-up, the idle offer and
@@ -523,7 +525,7 @@
     state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
-    state.next = null; state.copied = {};
+    state.next = null; state.copied = {}; state.example = null;
     nextIdleArm();
     exploreClose(true);
   }
@@ -1111,6 +1113,128 @@
     if (!drawn) { box.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') })); return; }
     box.appendChild(h('div', { class: 'next-pic' }, drawn));
   }
+  // ---------------------------------------------------------------- "See an example" (section 4)
+  // A worked example of the problem's skill (its practice problem's first skill, a typed problem's skills, or the
+  // named slip's home skill), never the student's own problem or one from its practice set, every step with its move
+  // and a short why, the skill's picture where one draws. Three levels (easy, typical, harder); "typical" first. When
+  // no skill example fits, the template example of the next move (src/steps.js); when none, a kind note.
+  function exampleSkills() {
+    var out = [], seen = {};
+    function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
+    if (state.look && state.look.key === problemKey()) add(state.look.skill);
+    attemptSkills().forEach(add);
+    if (state.result && state.result.ok && state.result.firstWrong >= 0) add(D.skillOfMistake(D.pickMistake(state.result)));
+    return out;
+  }
+  function exampleExclude(skill) {
+    var mine = problemText(), list = [mine];
+    D.problems.forEach(function (p) { if ((p.skills || []).indexOf(skill) >= 0 || (p.skills || []).some(function (id) { return attemptSkills().indexOf(id) >= 0; })) list.push(p.target || p.text); });
+    return list;
+  }
+  function exampleFor(skills, level) {
+    if (!EXM) return null;
+    var P = state.result && state.result.ok ? state.result.problem : S.analyzeProblem(problemText());
+    if (!P || !P.ok) return null;
+    for (var i = 0; i < skills.length; i++) {
+      var pk = EXM.pick([skills[i]], P, { exclude: exampleExclude(skills[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
+      if (pk) return pk;
+    }
+    return null;
+  }
+  function exampleLog(skill) { var log = tree.exampleLog || (tree.exampleLog = {}); log[skill] = (log[skill] || 0) + 1; }
+  function examplePress() {
+    var text = problemText();
+    if (!text) return;
+    nextIdleArm();
+    var key = problemKey(), X = state.example;
+    if (X && X.key === key) { renderFeedback(); pmLand('[data-fk="exm-top"]'); return; }
+    var pk = exampleFor(exampleSkills()), tpl = null;
+    if (!pk && NX) {
+      // the template example of the next move (section 2's level 4), with other numbers
+      try {
+        var r = S.check(text, linesToCheck(), checkOpts());
+        if (r.ok && r.state !== 'complete') {
+          var fromRaw = r.lastOkIndex >= 0 ? r.lines[r.lastOkIndex].raw : null, pl = NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
+          if (pl.ok) tpl = NX.example(pl, r.problem, 'exm:' + (state.session.checks || 0) + '|' + text, { leak: leakOpts() });
+        }
+      } catch (e) { tpl = null; }
+    }
+    state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, template: tpl };
+    if (pk) exampleLog(pk.skill);
+    noteHelp('example', true);
+    renderFeedback();
+    pmLand('[data-fk="exm-top"]');
+  }
+  function exampleClose() { if (state.example) { state.example = null; renderFeedback(); focusEl($('btn-example')); } }
+  function exampleStep(delta) {
+    var X = state.example;
+    if (!X || !X.items.length) return;
+    var at = X.at + delta;
+    if (at < 0 || at >= X.items.length) return;
+    X.at = at;
+    renderFeedback();
+    pmLand('[data-fk="exm-top"]');
+  }
+  function focusEl(el) { if (el && typeof el.focus === 'function') el.focus(); }
+  // the card: the story, the problem, each step as the line with its move and its why; both the hand-written examples
+  // (steps as { line, move, why }) and the template ones (steps as lines, one move and one why for the whole example)
+  function exampleCard(ex, opts) {
+    opts = opts || {};
+    var card = h('div', { class: 'example exm-card' });
+    var story = ex.story && typeof ex.story === 'object' ? t(ex.story.key, ex.story.params) : (lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
+    if (story) card.appendChild(h('p', { class: 'story' }, h('span', { class: 'ex-tag', text: t('exm-story-tag') }), ' ' + story));
+    card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.esProblem(ex.problem) : ex.problem)));
+    if (opts.skill && V && VMAP[opts.skill] && !opts.noPicture) {
+      try {
+        var models = VMAP[opts.skill].visuals || [], Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, svg = null;
+        var Pr = state.result && state.result.ok ? state.result.problem : null;
+        // the skill's first picture that draws the example's problem: a section-3 visual, or a V1 picture (tiles, term
+        // groups, number line) through StepCheck.terms; both through the leak guard against the student's problem
+        for (var mi = 0; mi < models.length && !svg; mi++) {
+          if (V.models.indexOf(models[mi]) >= 0) {
+            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width });
+            if (sc.ok && vzSafe(sc, Pr)) svg = V.draw(sc, document, t);
+          } else if (P && typeof P[models[mi]] === 'function') {
+            var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: PC && PC.width }) : null;
+            if (sc1 && sc1.ok && (!Pr || !S.leakCheck(say(sc1.text), Pr))) svg = P.draw(sc1, document, say);
+          }
+        }
+        if (svg) card.appendChild(h('div', { class: 'next-pic' }, svg));
+      } catch (e) { /* no picture */ }
+    }
+    var ol = h('ol', { class: 'exm-steps' });
+    (ex.steps || []).forEach(function (st, i) {
+      var li = h('li', null);
+      if (typeof st === 'string') { li.appendChild(mathNodes(st)); ol.appendChild(li); return; }
+      li.appendChild(h('div', { class: 'exm-line' }, mathNodes(st.line)));
+      li.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(st.move)));
+      li.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(lang === 'es' && st.whyEs ? st.whyEs : st.why, true)));
+      ol.appendChild(li);
+    });
+    card.appendChild(ol);
+    if (ex.point) card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
+    if (ex.move && !ex.steps.some(function (st) { return st && st.move; })) card.insertBefore(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(ex.move)), card.firstChild);
+    return card;
+  }
+  function renderExamplePanel(body) {
+    var X = state.example;
+    if (!X || X.key !== problemKey() || state.stale) return;
+    var old = body.querySelector('.exm');
+    if (old) old.remove();
+    var box = h('section', { class: 'next exm', 'aria-label': t('exm-title') });
+    box.appendChild(h('div', { class: 'next-level', 'data-fk': 'exm-top', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('exm-title') }), h('p', { class: 'hint-text', text: X.items.length || X.template ? t('exm-intro') : t('exm-none') })));
+    var ex = X.items.length ? X.items[X.at] : X.template;
+    if (ex) {
+      if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
+      box.appendChild(exampleCard(ex, { skill: X.skill }));
+    }
+    var actions = h('div', { class: 'coach-actions' });
+    if (X.items.length && X.at > 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'exm-easier', onclick: function () { exampleStep(-1); } }, t('exm-easier')));
+    if (X.items.length && X.at < X.items.length - 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'exm-harder', onclick: function () { exampleStep(1); } }, t('exm-harder')));
+    actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'exm-close', onclick: exampleClose }, t('nx-close')));
+    box.appendChild(actions);
+    body.appendChild(box);
+  }
   function renderNextPanel(body) {
     var N = state.next;
     if (!N || N.key !== problemKey() || state.stale) return;
@@ -1198,6 +1322,13 @@
         };
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
+    }
+    // a worked example of the slip's home skill (section 4), when one fits this problem; else the words as before
+    var pk = exampleFor([state.look && state.look.skill, D.skillOfMistake(m.id)].filter(function (x) { return x; }).concat(attemptSkills()));
+    if (pk) {
+      var ex3 = pk.items[pk.at];
+      exampleLog(pk.skill);
+      return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: ex3.problem, steps: EXM.lines(ex3), rich: ex3, skill: pk.skill } };
     }
     return {
       level: 3, kind: 'example', source: 'built-in',
@@ -1396,6 +1527,12 @@
   function hintNode(item) {
     var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : t('hint-3');
     var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
+    if (item.kind === 'example' && item.example && item.example.rich) {
+      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
+      node.appendChild(exampleCard(item.example.rich, { skill: item.example.skill }));
+      node.appendChild(h('span', { class: 'hint-src', text: t('exm-src') }));
+      return node;
+    }
     if (item.kind === 'example' && item.example) {
       var ol = h('ol');
       item.example.steps.forEach(function (s) { ol.appendChild(h('li', null, mathNodes(s))); });
@@ -1569,6 +1706,7 @@
     var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
     renderNextPanel(body);
+    renderExamplePanel(body);
     if (fk && !body.contains(document.activeElement)) {
       var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
@@ -3795,6 +3933,9 @@
     el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
     if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
     renderTutorMistakes(el);
+    var xl = tree.exampleLog || {}, xs = Object.keys(xl).sort(function (a, b) { return xl[b] - xl[a]; });
+    el.appendChild(h('h4', { text: 'Worked examples this visit, by skill' }));
+    el.appendChild(h('p', { text: xs.length ? xs.map(function (id) { return skillName(id) + ' (' + xl[id] + ')'; }).join(', ') : 'None yet this visit.' }));
     var log = tree.nextLog || {}, moves = Object.keys(log).sort(function (a, b) { return log[b] - log[a]; });
     el.appendChild(h('h4', { text: '“What’s next?” this visit, by move' }));
     el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === m; }).map(function (x) { return x.name; })[0] + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
@@ -3842,6 +3983,7 @@
     });
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
+    $('btn-example').addEventListener('click', examplePress);
     $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);

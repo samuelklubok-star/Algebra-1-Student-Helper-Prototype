@@ -426,6 +426,40 @@ the merged V1–V5 code.
     6,360 words through the leak guard in both languages; the map); browser checks for the coach-box picture and
     level 3 (see the PR).
 
+- **Section 4, worked examples (done, commit 4):**
+  - **"See an example"** sits next to Check and "What's next?" and is always there. It opens a worked example of the
+    problem's skill (a practice problem's first skill, a typed problem's skills from its shape, or the named slip's home
+    skill) with other numbers: the story (for a word example), the problem, and every step as its line, its move
+    (from `data/moves.json`) and a one-line why; the skill's picture (section 3, or the tiles, term groups and number
+    line) when one draws; the typical example first, "Show an easier one" and "Show a harder one" by keyboard; Close
+    puts focus back on the button. The hint ladder's built-in "Show me a similar example" (level 3) now shows the same
+    kind of example instead of "look in your notes".
+  - **Never the student's problem:** an example is skipped when it is the student's own problem or one from its
+    practice set (same skills), when the engine can't finish its steps against the student's problem
+    (`StepCheck.verifyExample`, which also refuses the same answer), or when any of its words trips the leak guard in
+    either language. When no hand-written example fits, the template example of the next move (section 2's level 4)
+    shows; when none, "No example for this one yet. A hint can still help."
+  - **Content:** `data/examples.json`, 99 examples for 33 of the 36 skills of the foundations and linear-equations units
+    (3 each: easy, typical, harder; 18 with a story in both languages). 93 are finished step by step by the engine; the 6
+    with letters the engine can't read (rearranging formulas, letter coefficients) are checked in `test/examples.js` by
+    substituting random numbers into every line and the original equation, and are never shown for a problem the
+    engine reads. Three skills have no verifiable example and are listed in the file's `dropped` field with the
+    reason: plotting a point, classifying rational numbers, and writing an expression from words (no step the engine
+    can check).
+  - **The tutor view** lists the worked examples seen this visit, by skill (memory only).
+  - **Choices made (owner to review):** the typical example comes first; a "no solution" / "all real numbers" problem
+    gets the template example instead (every special-case example would share its answer); the Spanish problem text
+    is the English with the verb translated (Solve → Resuelve, Simplify → Simplifica, Evaluate → Evalúa, "for x =" →
+    "para x ="); the example's picture is drawn from the example's problem and goes through the leak guard against the
+    student's problem.
+  - **New sentences (English and Spanish):** "See an example" / "Ver un ejemplo", "A worked example of this kind of
+    problem, with other numbers. Never your own problem.", "A worked example", "Here is a problem like yours, worked
+    out one move at a time.", "An easier one", "A typical one", "A harder one", "Show an easier one", "Show a harder
+    one", "No example for this one yet. A hint can still help.", "Story", "Worked example, checked step by step by the
+    math checker", and the 99 examples' whys (`data/examples.json`).
+  - **Tests:** new `test/examples.js` (2,001 checks); browser section 4n (keyboard at 400 px, the levels, Close, the
+    ladder's example, the template fallback, a word problem, the tutor log, Spanish).
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

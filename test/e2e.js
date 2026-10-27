@@ -396,7 +396,7 @@ let browser;
     ok('no-AI: nudge shown', (await text(page, '#feedback-body')).includes('number outside the parentheses multiplied every term'));
     await page.click('text=Show me a similar example');
     await page.waitForSelector('text=Hint 3');
-    ok('no-AI: example fallback shown', (await text(page, '#feedback-body')).includes('ask your teacher'));
+    ok('no-AI: a built-in worked example of the slip\'s skill (section 4) with its moves and whys', /Here’s a similar problem, worked correctly:/.test(await text(page, '#feedback-body')) && /Move /.test(await text(page, '#feedback-body')) && /Why /.test(await text(page, '#feedback-body')), (await text(page, '#feedback-body')).slice(0, 300));
     // fix the work
     await page.fill('#line-0', '2x + 6 = 14');
     ok('no-AI: editing marks results stale', (await text(page, '#feedback-body')).includes('You changed your work'));
@@ -1947,13 +1947,13 @@ let browser;
       v.card.caption === 'The minus on the frame takes away every tile inside it. Which tiles did line 1 take away?' && v.card.buttons.join() === 'Show me the flip|off' && v.actions.join() === 'I’d like a hint', JSON.stringify(v));
     ok('pm: before the flip nothing in the box, its labels or its hidden words reads the opened group, the corrected line or the answer', pmLeaks(v, FORBID).length === 0, pmLeaks(v, FORBID).join(' | '));
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-light.png') });
-    // keyboard: Check → "What's next?" → the flip → "I'd like a hint"
-    await page.focus('#btn-next');
+    // keyboard: Check → "What's next?" → "See an example" → the flip → "I'd like a hint"
+    await page.focus('#btn-example');
     await page.keyboard.press('Tab');
     const f1 = (await pmv(page)).focus;
     await page.keyboard.press('Tab');
     const f2 = (await pmv(page)).focus;
-    ok('pm: Tab goes from "What’s next?" (after Check) to the flip button, then to "I’d like a hint"', f1 === 'pm-demo' && f2 === 'pm-hint', f1 + ' → ' + f2);
+    ok('pm: Tab goes from "See an example" (after Check and "What’s next?") to the flip button, then to "I’d like a hint"', f1 === 'pm-demo' && f2 === 'pm-hint', f1 + ' → ' + f2);
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter');
     v = await pmv(page);
@@ -2266,7 +2266,7 @@ let browser;
     });
     ok('pm, forced colors: the frame in focus and the outlined tiles take the system highlight; the flip button while the demo shows does too (and says so in words)',
       fc.active && fc.frame === fc.sys.hi && fc.tile === fc.sys.hi && fc.btnBg === fc.sys.hi && fc.btnText === fc.sys.hiText && fc.on === true && fc.text === 'Show my group again', JSON.stringify(fc));
-    await page.focus('#btn-next');
+    await page.focus('#btn-example');
     await page.keyboard.press('Tab');
     const ring = await page.evaluate(() => {
       const d = document.createElement('div');
@@ -3003,6 +3003,83 @@ let browser;
     await ES.ctx.close();
   }
 
+  // ------------------------------------------------ 4n. Small steps, section 4: "See an example" (worked examples)
+  // Always there next to Check: a worked example of the problem's skill with other numbers, every step with its move and
+  // why, the skill's picture, easier and harder ones by keyboard, never the student's problem; the hint ladder's
+  // "Show me a similar example" gives the same kind of example; a skill with no examples gets the template one;
+  // Spanish; the tutor log; nothing stored.
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 400, height: 800 } });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const xv = () => page.evaluate(() => {
+      const x = document.querySelector('#feedback-body .exm');
+      return x ? { text: x.textContent, level: x.querySelector('.exm-level') ? x.querySelector('.exm-level').textContent : null, problem: x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null,
+        steps: Array.from(x.querySelectorAll('.exm-steps > li')).map((li) => (li.querySelector('.exm-line') || li).textContent.trim()), moves: Array.from(x.querySelectorAll('.ex-move')).map((e) => e.textContent), whys: Array.from(x.querySelectorAll('.ex-why')).map((e) => e.textContent),
+        pic: x.querySelectorAll('svg').length, picLabel: x.querySelector('svg') ? x.querySelector('svg').getAttribute('aria-label') : null, btns: Array.from(x.querySelectorAll('button')).map((b) => b.textContent),
+        focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null, scrollW: document.documentElement.scrollWidth } : null;
+    });
+    await customProblem(page, 'Solve 2x + 3 = 11');
+    ok('s4: the button is next to Check, with its words for a screen reader', (await page.$eval('#btn-example', (b) => b.textContent + '|' + b.getAttribute('aria-label'))) === 'See an example|A worked example of this kind of problem, with other numbers. Never your own problem.');
+    await page.focus('#btn-example');
+    await page.keyboard.press('Enter');
+    let v = await xv();
+    ok('s4: Enter opens a typical worked example of the two-step skill (not the student\'s problem), each step with its line, move and why, the balance picture, focus on the panel, "Show a harder one" and Close',
+      v && v.level === 'A typical one' && v.problem === 'Solve 5x − 7 = 18' && v.steps.join('|') === '5x = 25|x = 5' && v.moves.join('|') === 'Move Undo adding or subtracting (on both sides)|Move Undo multiplying or dividing (on both sides)' &&
+      v.whys.join('|') === 'Why 7 was taken away, so add 7 to both sides.|Why Divide both sides by 5.' && v.pic === 1 && v.picLabel === 'A balance scale. On the left pan: 5x, −7. On the right pan: 18. The pans are level.' &&
+      v.btns.join('|') === 'Show a harder one|Close' && v.focus === 'exm-top' && v.scrollW <= 400, JSON.stringify(v));
+    ok('s4: nothing in the example is the student\'s problem or its answer', !/2x \+ 3 = 11|x = 4\b|2x = 8/.test(v.text), v.text);
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's4-example-phone.png') });
+    await page.focus('[data-fk="exm-harder"]');
+    await page.keyboard.press('Enter');
+    v = await xv();
+    ok('s4: "Show a harder one" by keyboard: the harder example, now "Show an easier one", focus back on the panel', v.level === 'A harder one' && v.problem === 'Solve 9 − 4x = 21' && v.btns.join('|') === 'Show an easier one|Close' && v.focus === 'exm-top', JSON.stringify({ level: v.level, problem: v.problem, btns: v.btns, focus: v.focus }));
+    ok('s4: the easy example (the student\'s own problem) is never offered: the harder one has no "harder" and the typical one no "easier"', !v.btns.includes('Show a harder one'));
+    await page.focus('[data-fk="exm-close"]');
+    await page.keyboard.press('Enter');
+    ok('s4: Close removes the panel and puts focus back on the button', (await xv()) === null && (await page.evaluate(() => document.activeElement.id)) === 'btn-example');
+    // the hint ladder's example is the same kind of worked example (built-in, no AI)
+    await page.fill('#line-0', '2x = 14');
+    await page.click('#btn-check');
+    await tryAgain(page);
+    await page.click('[data-fk="pm-hint"]');
+    await page.waitForSelector('text=Hint 1');
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('text=Hint 2');
+    await page.click('[data-fk="show-example"]');
+    await page.waitForSelector('text=Hint 3');
+    const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, moves: e.querySelectorAll('.ex-move').length, src: e.querySelector('.hint-src').textContent }));
+    ok('s4: the ladder\'s "Show me a similar example" is a worked example of the slip\'s skill with its moves and whys, marked as checked step by step', /Here’s a similar problem, worked correctly:/.test(h3.text) && h3.moves >= 1 && /Move /.test(h3.text) && /Why /.test(h3.text) && h3.src === 'Worked example, checked step by step by the math checker' && !/2x \+ 3 = 11|x = 4\b/.test(h3.text), JSON.stringify(h3));
+    // a skill with no hand-written examples: the template example of the next move
+    await customProblem(page, 'Solve x² − 5x + 6 = 0');
+    await page.click('#btn-example');
+    v = await xv();
+    ok('s4: a quadratic (no examples yet): the template example of the next move (factor) with other numbers, no level buttons', v && v.level === null && /Move Factor/.test(v.text) && /Factor x² \+ \d+x \+ \d+/.test(v.text) && !/x² − 5x \+ 6/.test(v.text) && v.btns.join() === 'Close', JSON.stringify({ text: v && v.text.slice(0, 160), btns: v && v.btns }));
+    // a word problem: its example is a story example, the equation never the student's
+    await page.click('#tab-word');
+    await page.click('.problem-btn >> nth=0');
+    await page.click('#btn-example');
+    v = await xv();
+    ok('s4: a word problem gets a story example (Story tag) or the note that none fits, and no page errors', v && (/Story /.test(v.text) || /No example for this one yet/.test(v.text)) && errors.length === 0, (v && v.text.slice(0, 200)) + ' ' + errors.join(' | '));
+    // the tutor log
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const tut = await text(page, '#tree-tutor-summary');
+    ok('s4: the tutor view lists the worked examples seen this visit, by skill', /Worked examples this visit, by skill/.test(tut) && /Solve a two-step linear equation \(\d\)/.test(tut), tut.slice(tut.indexOf('Worked examples'), tut.indexOf('Worked examples') + 200));
+    await page.uncheck('#tree-tutor');
+    ok('s4: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    await ctx.close();
+    // Spanish
+    const ES = await newPage(browser, { query: '?lang=es' });
+    await ES.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await ES.page.click('#tab-custom');
+    await ES.page.fill('#custom-problem', 'Resuelve 2x + 3 = 11');
+    await ES.page.click('#topic-body .custom-row button');
+    await ES.page.click('#btn-example');
+    const es = await ES.page.evaluate(() => { const x = document.querySelector('#feedback-body .exm'); return { btn: document.getElementById('btn-example').textContent, text: x ? x.textContent : null, problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null }; });
+    ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /Una balanza\./.test(await ES.page.$eval('#feedback-body .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
+    ok('s4, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
+    await ES.ctx.close();
+  }
   // ------------------------------------------------ 4f. The skill tree tab (T1): every skill, every line, keyboard, work kept
   {
     const MAPJ = require('../data/skills.json');

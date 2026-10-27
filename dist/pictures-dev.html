@@ -205,6 +205,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .next-note { font-weight: 700; }
 .next-pic { overflow-x: auto; }
 .next-done { font-size: 1.08rem; }
+/* "See an example" (section 4): the panel reuses .next; each step is its line, then its move and why */
+.exm-steps { display: flex; flex-direction: column; gap: .6rem; padding-left: 1.4rem; }
+.exm-steps li { line-height: 1.5; }
+.exm-line { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.exm-level { margin: 0; }
 .ex-move, .ex-why { color: var(--ink-2); }
 .next-offer { font-size: .95rem; color: var(--ink-2); background: var(--pen-soft); border-radius: 8px; padding: .45rem .7rem; }
 .row.is-copy .line-input { color: var(--ink-3); }
@@ -6086,6 +6091,19 @@ html { scrollbar-gutter: stable; }
     'nx-move-tag': 'Move',
     'nx-why-tag': 'Why',
     'nx-step': 'Step {k}',
+    // section 4: worked examples ("See an example")
+    'exm-btn': 'See an example',
+    'exm-aria': 'A worked example of this kind of problem, with other numbers. Never your own problem.',
+    'exm-title': 'A worked example',
+    'exm-intro': 'Here is a problem like yours, worked out one move at a time.',
+    'exm-level-easy': 'An easier one',
+    'exm-level-typical': 'A typical one',
+    'exm-level-harder': 'A harder one',
+    'exm-easier': 'Show an easier one',
+    'exm-harder': 'Show a harder one',
+    'exm-none': 'No example for this one yet. A hint can still help.',
+    'exm-story-tag': 'Story',
+    'exm-src': 'Worked example, checked step by step by the math checker',
     'copy-badge': 'Copied from the line above. Change the part you’re working on.',
     'keys-more': 'More keys',
     'keys-fewer': 'Fewer keys',
@@ -6718,6 +6736,19 @@ html { scrollbar-gutter: stable; }
     'nx-move-tag': 'Movimiento',
     'nx-why-tag': 'Por qué',
     'nx-step': 'Paso {k}',
+    // sección 4: ejemplos resueltos
+    'exm-btn': 'Ver un ejemplo',
+    'exm-aria': 'Un ejemplo resuelto de este tipo de problema, con otros números. Nunca tu propio problema.',
+    'exm-title': 'Un ejemplo resuelto',
+    'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto un movimiento a la vez.',
+    'exm-level-easy': 'Uno más fácil',
+    'exm-level-typical': 'Uno típico',
+    'exm-level-harder': 'Uno más difícil',
+    'exm-easier': 'Ver uno más fácil',
+    'exm-harder': 'Ver uno más difícil',
+    'exm-none': 'Todavía no hay ejemplo para este. Una pista igual puede ayudar.',
+    'exm-story-tag': 'Historia',
+    'exm-src': 'Ejemplo resuelto, comprobado paso a paso por el verificador',
     'copy-badge': 'Copiada de la línea de arriba. Cambia la parte en la que estás trabajando.',
     'keys-more': 'Más teclas',
     'keys-fewer': 'Menos teclas',

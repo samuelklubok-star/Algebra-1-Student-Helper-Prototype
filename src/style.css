@@ -194,6 +194,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .next-note { font-weight: 700; }
 .next-pic { overflow-x: auto; }
 .next-done { font-size: 1.08rem; }
+/* "See an example" (section 4): the panel reuses .next; each step is its line, then its move and why */
+.exm-steps { display: flex; flex-direction: column; gap: .6rem; padding-left: 1.4rem; }
+.exm-steps li { line-height: 1.5; }
+.exm-line { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.exm-level { margin: 0; }
 .ex-move, .ex-why { color: var(--ink-2); }
 .next-offer { font-size: .95rem; color: var(--ink-2); background: var(--pen-soft); border-radius: 8px; padding: .45rem .7rem; }
 .row.is-copy .line-input { color: var(--ink-3); }

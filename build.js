@@ -31,6 +31,8 @@ const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify
   '; root.StepCheckWarmups = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'warmups.json'), 'utf8')), null, 0) +
   // the skill → visual map (section 3), from data/skill-visuals.json
   '; root.StepCheckSkillVisuals = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skill-visuals.json'), 'utf8')), null, 0) +
+  // the worked examples (section 4), from data/examples.json
+  '; root.StepCheckExamplesData = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'examples.json'), 'utf8')), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {
@@ -48,7 +50,7 @@ function fill(template, parts) {
 // (T5: src/game.js), then the page logic.
 html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@ENGINE@@*/': src('engine.js'),
   '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
-  '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@VISUALS@@*/': src('visuals.js'), '/*@@EXPLORE@@*/': src('explore.js'),
+  '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@VISUALS@@*/': src('visuals.js'), '/*@@EXAMPLES@@*/': src('examples.js'), '/*@@EXPLORE@@*/': src('explore.js'),
   '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@TREE@@*/': src('tree.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
