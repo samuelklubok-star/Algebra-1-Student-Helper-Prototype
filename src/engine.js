@@ -4212,9 +4212,318 @@
     return { ok: true, result: r };
   }
 
+  // ------------------------------------------------- where a line went wrong (small steps, part 1)
+  // normalizeMap(raw): the same text normalize(raw) gives, with, for each character of it, where it came from in
+  // the raw text: { text, from: [start index in raw], to: [end index in raw, exclusive] }. The page uses it to mark
+  // a span of the normalized line (locate()) in the line as the student typed it. ok is false when the two texts
+  // disagree (then the page marks the normalized copy instead); test/run.js checks they agree on every test line.
+  function mapReplace(st, re, rep) {
+    var t = st.t, from = st.from, to = st.to, out = '', nf = [], nt = [], last = 0, m, g = !!re.global;
+    re.lastIndex = 0;
+    while ((m = re.exec(t))) {
+      var idx = m.index, len = m[0].length, k;
+      out += t.slice(last, idx);
+      for (k = last; k < idx; k++) { nf.push(from[k]); nt.push(to[k]); }
+      var r = typeof rep === 'function' ? rep.apply(null, m.concat([idx, t])) : rep.replace(/\$(\d)/g, function (_, d) { return m[Number(d)] || ''; });
+      var f0 = len ? from[idx] : (idx < t.length ? from[idx] : (nf.length ? nt[nf.length - 1] : 0));
+      var t0 = len ? to[idx + len - 1] : f0;
+      for (k = 0; k < r.length; k++) {
+        // one new character for one old one keeps its own place; anything else covers the whole match
+        if (r.length === len) { nf.push(from[idx + k]); nt.push(to[idx + k]); } else { nf.push(f0); nt.push(t0); }
+      }
+      out += r; last = idx + len;
+      if (!g) break;
+      if (!len) { if (idx < t.length) { out += t.charAt(idx); nf.push(from[idx]); nt.push(to[idx]); } last = idx + 1; re.lastIndex = idx + 1; }
+    }
+    out += t.slice(last);
+    for (var j = last; j < t.length; j++) { nf.push(from[j]); nt.push(to[j]); }
+    return { t: out, from: nf, to: nt };
+  }
+  function mapTrim(st) {
+    var a = 0, b = st.t.length;
+    while (a < b && /\s/.test(st.t.charAt(a))) a++;
+    while (b > a && /\s/.test(st.t.charAt(b - 1))) b--;
+    return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) };
+  }
+  function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
+  function normalizeMap(raw) {
+    var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
+    for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
+    var R = function (re, rep) { st = mapReplace(st, re, rep); };
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    R(SUP_RUN, superscriptRun);
+    R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
+    R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(/∓/g, '±');
+    // lower case, one character at a time (a character that grows when lowered keeps its place)
+    var low = '', lf = [], lt = [];
+    for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
+    st = { t: low, from: lf, to: lt };
+    R(/\s+/g, ' '); st = mapTrim(st);
+    R(/(\d),(\d{3})(?!\d)/g, '$1$2');
+    R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
+    R(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
+    R(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    if (/^\(.*\)$/.test(st.t) && /[=<>]/.test(st.t)) {
+      var inner = st.t.slice(1, -1), depth = 0, balanced = true;
+      for (var ci = 0; ci < inner.length; ci++) {
+        if (inner[ci] === '(') depth++;
+        else if (inner[ci] === ')') { depth--; if (depth < 0) { balanced = false; break; } }
+      }
+      if (balanced && depth === 0) st = mapTrim(mapSlice(st, 1, st.t.length - 1));
+    }
+    R(/==/g, '='); R(/=>/g, '>='); R(/=</g, '<=');
+    R(/^=(?![=<>])\s*/, '');
+    R(/[.,;:\s]+$/, '');
+    R(/(^|[^0-9.a-z])0(?=[box])/g, '$10*');
+    R(/√\s*\(/g, 'sqrt(');
+    R(/√\s*(-\s*)?([0-9.]+|[a-z])/g, function (m, neg, x) { return 'sqrt(' + (neg ? '-' : '') + x + ')'; });
+    R(/(^|[^a-z])([a-z])\s*\(/g, '$1$2*(');
+    var want = normalize(raw);
+    return { ok: st.t === want, text: st.t, from: st.from, to: st.to };
+  }
+
+  // follows(prevText, lineText): does a line keep the same solutions (statements) or the same value (expressions) as
+  // the line before it? true / false, or null when the two can't be compared (one can't be read, or they are
+  // different kinds). The page uses it for the lines after the first flagged one: a line that continues an earlier
+  // slip correctly isn't a new slip. Special lines ("no solution") compare against the line's own solutions.
+  function follows(prevText, lineText) {
+    var A = parseLine(prevText), B = parseLine(lineText);
+    if (A.error || B.error || A.kind === 'empty' || B.kind === 'empty' || A.kind === 'prime' || B.kind === 'prime') return null;
+    try {
+      if (A.kind === 'expr' && B.kind === 'expr') return sameExpr(A, B);
+      if (A.kind === 'expr' && B.kind === 'statement' && !B.special && B.parts.length === 1 && isEquationOnly(B)) {
+        return B.parts[0].sides.every(function (sd) { return sameExpr(A, sd); });
+      }
+      if (A.kind === 'statement' && B.kind === 'statement') {
+        if (A.special || B.special || A.vars.length > 1 || B.vars.length > 1) return null;
+        return sameSet(A, B);
+      }
+    } catch (e) { return null; }
+    return null;
+  }
+
+  // locate(P, prevText, lineText): the smallest part of a wrong line that went wrong, as a span of the normalized
+  // line, for the "look again" mark. Tried from small to large, the first that fits wins:
+  //   symbol  the relation sign (<, ≤, =, ...): with another sign the line would follow
+  //   sign    the sign of one term: flipped, the line would follow
+  //   number  the number in one term (its coefficient, or a plain number): with another number there, it would follow
+  //   term    one whole term: another term of any kind in its place would make it follow, or the term is extra
+  //   terms   two to four neighbouring terms whose signs all flipped (a minus that should have reached them all)
+  //   side    one side of an equation or inequality changed and the other is as it was
+  //   line    anything else (two terms slipped at once, a term missing, a different shape)
+  // Returns { level, start, end, text (the normalized line) }. P is the problem (analyzeProblem); prevText is the
+  // line before (or the problem's body when it is the first line). The corrected line is never returned.
+  var LOCATE_LEVELS = ['symbol', 'sign', 'number', 'term', 'terms', 'side', 'line'];
+  function locate(P, prevText, lineText, opts) {
+    var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
+    if (!P || !P.ok || P.kind === 'system') return whole;
+    // what the line must agree with: the problem, or (opts.fromPrev: a line after the first flagged one) the line
+    // before it, so a line that continues an earlier slip is judged against that slip, not the problem
+    var ref = { kind: P.kind, expr: P.expr, stmt: P.stmt, set: P.set, holes: P.holes };
+    if (opts && opts.fromPrev && prevText != null) {
+      var A0 = parseLine(prevText);
+      if (A0.error || A0.kind === 'empty' || A0.kind === 'prime' || A0.special) return whole;
+      if (A0.kind === 'expr') ref = { kind: 'expr', expr: A0 };
+      else { try { ref = { kind: 'statement', stmt: A0, set: describeSet(A0, P.variable), holes: P.holes }; } catch (e8) { return whole; } }
+    }
+    // when every number or no number solves the reference (2x + 6 = 2x + 5), any line like it would match by set
+    // alone, so the gap between the two sides must stay too (the engine's rule for lines after the x terms cancel)
+    var degenerate = ref.kind === 'statement' && ref.set && (ref.set.all || ref.set.none);
+    var gapOf = function (L) {
+      if (L.parts.length !== 1 || L.parts[0].sides.length !== 2) return null;
+      var a = evalAt(L.parts[0].sides[0], 0.37) - evalAt(L.parts[0].sides[1], 0.37), b = evalAt(L.parts[0].sides[0], 1.73) - evalAt(L.parts[0].sides[1], 1.73);
+      return isFinite(a) && near(a, b, 1e-9) ? a : null;
+    };
+    var refGap = degenerate ? gapOf(ref.stmt) : null;
+    var fits = ref.kind === 'expr' ?
+      function (text) { var L = parseLine(text); if (L.error || L.kind !== 'expr') return false; try { return sameExpr(ref.expr, L); } catch (e) { return false; } } :
+      function (text) {
+        var L = parseLine(text);
+        if (L.error || L.kind !== 'statement' || L.special) return false;
+        try {
+          if (!sameSet(ref.stmt, L, ref.holes)) return false;
+          if (degenerate) { var g = gapOf(L); return refGap !== null && g !== null && (near(g, refGap, 1e-9) || near(g, -refGap, 1e-9)); }
+          return true;
+        } catch (e) { return false; }
+      };
+    var T;
+    try { T = writtenTerms(norm); } catch (e0) { T = null; }
+    if (!T || !T.ok || T.normalized !== norm) return sideLevel(P, prevText, norm, null) || whole;
+    var splice = function (a, b, rep) { return norm.slice(0, a) + rep + norm.slice(b); };
+    var sides = T.sides, s, i, t;
+    // symbol: another relation sign
+    if (T.kind !== 'expr' && sides.length === 2 && T.ops.length === 1) {
+      var gapStart = sides[0].end, gapEnd = sides[1].start, gap = norm.slice(gapStart, gapEnd), at = gap.indexOf(T.ops[0]);
+      if (at >= 0) {
+        var opStart = gapStart + at, opEnd = opStart + T.ops[0].length, others = ['<', '<=', '>', '>=', '='].filter(function (o) { return o !== T.ops[0]; });
+        var hits = others.filter(function (o) { return fits(splice(opStart, opEnd, o)); });
+        if (hits.length) return { level: 'symbol', start: opStart, end: opEnd, text: norm };
+      }
+    }
+    // the terms, outside parentheses (a term inside a group is left to the side or line level)
+    var loose = [];
+    for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) { t = sides[s].terms[i]; if (!t.group) loose.push({ t: t, s: s }); }
+    var signOf = function (t) { var c = norm.charAt(t.start); return c === '+' || c === '-' ? c : null; };
+    var bodyStart = function (t) { var k = t.start; if (signOf(t)) { k++; while (k < t.end && norm.charAt(k) === ' ') k++; } return k; };
+    // the sizes a term of this line may have taken from the line before: its terms, a number times each term of a
+    // group, two like terms put together. A sign flip that fits is a sign slip only when the size is one of these
+    // (x − 8 = 3 from 4x − 8 = 12: flipping the 3 fits by chance, but 3 comes from nowhere; the 8 is the slip).
+    var known = null;
+    try {
+      var PT = writtenTerms(prevText == null ? P.body : prevText);
+      if (PT && PT.ok) {
+        known = {};
+        var addq = function (q) { if (q && q.d) known[fmtNum(Math.abs(q.n / q.d))] = true; };
+        PT.sides.forEach(function (sd) {
+          sd.terms.forEach(function (u) { addq(u.coef); });
+          sd.groups.forEach(function (g) {
+            sd.terms.forEach(function (u) { if (u.group === g.id) addq({ n: u.coef.n * g.factor.n, d: u.coef.d * g.factor.d }); });
+          });
+          for (var a1 = 0; a1 < sd.terms.length; a1++) for (var b1 = a1 + 1; b1 < sd.terms.length; b1++) {
+            var ua = sd.terms[a1], ub = sd.terms[b1];
+            if (ua.like !== ub.like) continue;
+            addq({ n: ua.coef.n * ub.coef.d + ub.coef.n * ua.coef.d, d: ua.coef.d * ub.coef.d });
+            addq({ n: ua.coef.n * ub.coef.d - ub.coef.n * ua.coef.d, d: ua.coef.d * ub.coef.d });
+          }
+        });
+      }
+    } catch (e9) { known = null; }
+    var carried = function (t) { return !known || !!known[fmtNum(Math.abs(t.coef.n / t.coef.d))]; };
+    // sign: one term's sign flipped
+    for (i = 0; i < loose.length; i++) {
+      t = loose[i].t;
+      if (!carried(t)) continue;
+      var sg = signOf(t), body = norm.slice(bodyStart(t), t.end), flipped;
+      if (sg) flipped = splice(t.start, t.end, (sg === '+' ? '-' : '+') + ' ' + body);
+      else flipped = splice(t.start, t.end, '-' + body);
+      if (fits(flipped)) return sg ? { level: 'sign', start: t.start, end: t.start + 1, text: norm } : { level: 'sign', start: t.start, end: t.end, text: norm };
+    }
+    // number / term: another number in the term, or another term in its place (found by what the line is missing)
+    var x0 = null;
+    if (ref.kind === 'statement') {
+      var set = ref.set || {};
+      if (set.points && set.points.length) x0 = set.points[0];
+      else if (set.intervals && set.intervals.length) { var iv = set.intervals[0]; x0 = isFinite(iv.lo) ? iv.lo : (isFinite(iv.hi) ? iv.hi : null); }
+    }
+    var letter = (T.variables && T.variables[0]) || P.variable || 'x';
+    var kindText = function (q) { return q === 0 ? '' : q === 1 ? '*' + letter : '*' + letter + '^' + q; };
+    var withTerm = function (t, k, q) { return splice(t.start, t.end, (signOf(t) ? '+ ' : '') + '(' + fmtNum(k) + ')' + kindText(q)); };
+    var numberSpan = function (t) {
+      var b = bodyStart(t), m = /^\(?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\)?/.exec(norm.slice(b, t.end));
+      if (!m || !/^\s*(?:\*?\s*[a-z](?:\^\d+)?)?$/.test(norm.slice(b + m[0].length, t.end))) return null;   // 5 * 4, x·3: the whole term
+      return { start: b, end: b + m[0].length };
+    };
+    // every term that could be fixed on its own, then the one whose fix is the plainest number (a whole number
+    // before a fraction, a small bottom before a big one), the leftmost when they tie
+    var found = [];
+    var plainness = function (k) { var f = fmtNum(k), q = f.indexOf('/'); return q < 0 ? 0 : (Number(f.slice(q + 1)) <= 4 ? 1 : 2); };
+    // when two fixes are as plain, the one on the side the student worked on (2x + 3 = 14 from 2(x + 3) = 14: the 3)
+    var kept = [false, false];
+    try {
+      var Ap = parseLine(prevText == null ? P.body : prevText), Wp = parseLine(norm);
+      if (ref.kind === 'statement' && !Ap.error && Ap.kind === 'statement' && !Ap.special && Ap.parts.length === 1 && Ap.parts[0].sides.length === 2 &&
+          !Wp.error && Wp.kind === 'statement' && !Wp.special && Wp.parts.length === 1 && Wp.parts[0].sides.length === 2) {
+        var pz = Ap.parts[0].sides, wz = Wp.parts[0].sides;
+        kept = [sameExpr(wz[0], pz[0]) || sameExpr(wz[0], pz[1]), sameExpr(wz[1], pz[1]) || sameExpr(wz[1], pz[0])];
+      }
+    } catch (e7) { kept = [false, false]; }
+    var numberSpan = function (t) {
+      var b = bodyStart(t), m = /^\(?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\)?/.exec(norm.slice(b, t.end));
+      if (!m || !/^\s*(?:\*?\s*[a-z](?:\^\d+)?)?$/.test(norm.slice(b + m[0].length, t.end))) return null;   // 5 * 4, x·3: the whole term
+      return { start: b, end: b + m[0].length };
+    };
+    var spanFor = function (t, level) {
+      if (level === 'number') { var ns = numberSpan(t); return ns ? { level: 'number', start: ns.start, end: ns.end, text: norm } : { level: 'term', start: t.start, end: t.end, text: norm }; }
+      return { level: level, start: t.start, end: t.end, text: norm };
+    };
+    for (i = 0; i < loose.length; i++) {
+      t = loose[i].t; s = loose[i].s;
+      var zeroed = splice(t.start, t.end, signOf(t) ? '+ 0' : '0');
+      if (fits(zeroed)) { found.push({ span: spanFor(t, 'term'), score: kept[s] ? 0.5 : 0, at: t.start }); continue; }   // an extra term
+      var need = null;   // what the term should be: k·x^q
+      try {
+        if (ref.kind === 'expr') {
+          var rest = parseExpr(zeroed), diff = rest.error ? null : exprPoly(parseExpr('(' + ref.expr.text + ') - (' + rest.text + ')'));
+          if (diff) {
+            var nz = [];
+            for (var d = 0; d < diff.length; d++) if (!near(diff[d], 0, 1e-9)) nz.push(d);
+            if (nz.length === 1 && fits(withTerm(t, diff[nz[0]], nz[0]))) need = { k: diff[nz[0]], q: nz[0] };
+          }
+        } else if (x0 === null && degenerate && refGap !== null) {
+          // no number solves the reference (or every number does): the term must bring the gap between the sides
+          // back to the reference's gap, which only a plain number can do once the x terms cancel
+          var Zg = parseLine(zeroed), g0 = Zg.error || Zg.kind !== 'statement' || Zg.special ? null : gapOf(Zg);
+          if (g0 !== null) {
+            var targets = [refGap, -refGap];
+            for (var gi = 0; gi < targets.length && !need; gi++) {
+              var kg = (targets[gi] - g0) * (s === 0 ? 1 : -1);
+              if (isFinite(kg) && fits(withTerm(t, kg, 0))) need = { k: kg, q: 0 };
+            }
+          }
+        } else if (x0 !== null) {
+          var Z = parseLine(zeroed);
+          if (!Z.error && Z.kind === 'statement' && !Z.special && Z.parts.length === 1 && Z.parts[0].sides.length === 2) {
+            var r0 = evalAt(Z.parts[0].sides[0], x0) - evalAt(Z.parts[0].sides[1], x0), sgn = s === 0 ? 1 : -1;
+            var tried = [t.power].concat([0, 1, 2].filter(function (q) { return q !== t.power; }));
+            for (var qi = 0; qi < tried.length && !need; qi++) {
+              var q = tried[qi], base = Math.pow(x0, q);
+              if (!isFinite(r0) || near(base, 0, 1e-12)) continue;
+              var k = -r0 / (sgn * base);
+              if (isFinite(k) && fits(withTerm(t, k, q))) need = { k: k, q: q };
+            }
+          }
+        }
+      } catch (e1) { need = null; }
+      if (need) {
+        var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips, at: t.start });
+      }
+    }
+    if (found.length) {
+      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
+      return found[0].span;
+    }
+    // terms: a run of 2 to 4 neighbouring terms with every sign flipped (a minus that should have reached them all)
+    for (s = 0; s < sides.length; s++) {
+      var list = sides[s].terms.filter(function (u) { return !u.group; });
+      for (var len = 2; len <= 4; len++) {
+        for (i = 0; i + len <= list.length; i++) {
+          var run = list.slice(i, i + len), text = norm, j;
+          for (j = run.length - 1; j >= 0; j--) {
+            var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
+            text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+          }
+          if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
+        }
+      }
+    }
+    return sideLevel(P, prevText, norm, T) || whole;
+  }
+  // side: in an equation or inequality, the side that changed when the other one is as it was in the line before
+  function sideLevel(P, prevText, norm, T) {
+    if (!P || P.kind !== 'statement') return null;
+    try {
+      if (!T) { T = writtenTerms(norm); if (!T || !T.ok || T.normalized !== norm) return null; }
+      if (T.kind === 'expr' || T.sides.length !== 2) return null;
+      var A = parseLine(prevText == null ? P.body : prevText);
+      if (A.error || A.kind !== 'statement' || A.special || A.parts.length !== 1 || A.parts[0].sides.length !== 2) return null;
+      var W = parseLine(norm);
+      if (W.error || W.kind !== 'statement' || W.special || W.parts.length !== 1) return null;
+      var ps = A.parts[0].sides, ws = W.parts[0].sides, same = function (a, b) { try { return sameExpr(a, b); } catch (e) { return false; } };
+      var keep = [same(ws[0], ps[0]) || same(ws[0], ps[1]), same(ws[1], ps[1]) || same(ws[1], ps[0])];
+      if (keep[0] && !keep[1]) return { level: 'side', start: T.sides[1].start, end: T.sides[1].end, text: norm };
+      if (keep[1] && !keep[0]) return { level: 'side', start: T.sides[0].start, end: T.sides[0].end, text: norm };
+    } catch (e) { return null; }
+    return null;
+  }
+
   return {
     version: VERSION,
     normalize: normalize,
+    normalizeMap: normalizeMap,
+    locate: locate,
+    locateLevels: LOCATE_LEVELS.slice(),
+    follows: follows,
     parseLine: parseLine,
     terms: writtenTerms,
     rewrite: rewrite,

@@ -189,7 +189,25 @@ const dump = JSON.stringify(sx);
 ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the record holds no problem text or work');
 const recKeys = new Set();
 Object.values(sx.skills).forEach((r) => Object.keys(r).forEach((k) => recKeys.add(k)));
-ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,done'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
+ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,done,stale'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
+
+// ------------------------------------------------------------------ 4b. a stumble (small steps, section 1e)
+{
+  let s = P.init();
+  s = send(s, { type: 'stumble', id: 'found-distribute' });
+  ok(st(s, 'found-distribute') === 'working', 'a stumble on an open skill marks it "working on it"');
+  s = send(s, { type: 'stumble', id: 'found-distribute', flagged: true });
+  ok(s.skills['found-distribute'].flagged === 1, 'a stumble already counted as a flagged line adds nothing');
+  let d = finish(P.init(), 'found-distribute');
+  ok(st(d, 'found-distribute') === 'done', 'a done skill');
+  d = send(d, { type: 'stumble', id: 'found-distribute' });
+  ok(st(d, 'found-distribute') === 'refresh' && d.skills['found-distribute'].done, 'a stumble on a done skill: it stays done and shows "ready for a refresh"');
+  d = solve(d, ['found-distribute'], 'again', [{ kind: 'hint-1', asked: true }]);
+  ok(st(d, 'found-distribute') === 'refresh', 'solving it with help doesn’t clear the glow');
+  d = solve(d, ['found-distribute'], 'again-2');
+  ok(st(d, 'found-distribute') === 'done', 'solving it with no help clears the glow');
+  ok(st(send(P.init(), { type: 'stumble', id: 'no-such-skill' }), 'found-distribute') === 'open', 'a stumble on an unknown id changes nothing');
+}
 
 // ------------------------------------------------------------------ 5. code
 ['progress.js'].forEach((f) => {

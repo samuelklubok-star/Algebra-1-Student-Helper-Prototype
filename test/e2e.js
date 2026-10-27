@@ -120,7 +120,18 @@ async function marks(page, n) {
   }), n);
 }
 const isOkMark = (m) => m.status === 'ok' && m.icon === ICON_CHECK && m.sr === 'Correct step' && m.note === '';
-const isWrongMark = (m) => m.status === 'wrong' && m.icon === ICON_LOOK && m.sr === 'This step needs another look' && m.note === 'check this step';
+// since small steps section 1 a flagged line is only marked: the look icon, "look again", and the screen-reader words name the line (and the part)
+const isWrongMark = (m) => m.status === 'wrong' && m.icon === ICON_LOOK && /^Take another look at line \d+(, at .+)?\.$/.test(m.sr) && m.note === 'look again';
+// Section 1 of small steps: the first check only marks the line and says nothing; a try (an edit, then Check) on the same
+// line that doesn't work names the slip and opens the coach box (the picture card, the hint ladder); a second try that
+// doesn't work opens the warm-up. These helpers walk that flow.
+async function flaggedIndex(page) { return page.evaluate(() => { const r = document.querySelector('.row.is-wrong'); return r ? Number(r.id.slice(4)) : -1; }); }
+// a try that leaves the flagged line as it is (the same text, edited): after the first check it names the slip
+async function tryAgain(page) { const i = await flaggedIndex(page); if (i < 0) return; const v = await page.inputValue('#line-' + i); await page.fill('#line-' + i, v.trimEnd() + ' '); await page.click('#btn-check'); }
+// the student asks for a hint on a line that is only marked: the coach box opens with hint 1
+async function askHint(page) { await page.click('[data-fk="look-hint"]'); await page.waitForSelector('text=Hint 1'); }
+// through the warm-up without answering: skip each question, then back to the problem
+async function warmThrough(page) { for (let i = 0; i < 3; i++) { await page.click('[data-fk="warm-skip"]'); await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]'); } }
 
 // A page from a running server/index.js (math.js and fonts served locally, as in newPage).
 async function serverPage(browser, url, opts) {
@@ -366,8 +377,14 @@ let browser;
     ok('no-AI: pill says built-in hints', (await text(page, '#ai-pill')).includes('off'));
     ok('no-AI: sample loaded and line 1 flagged', await page.$eval('#row-0', (el) => el.classList.contains('is-wrong')));
     ok('no-AI: later lines not checked', await page.$eval('#row-2', (el) => el.classList.contains('is-unchecked')));
-    const fb = await text(page, '#feedback-body');
-    ok('no-AI: verdict names line 1', fb.includes('Line 1 needs another look'), fb);
+    let fb = await text(page, '#feedback-body');
+    const m0 = (await marks(page, 1))[0];
+    ok('no-AI: the first check only marks the line: "look again", the part under a wavy line (the 3), the words for a screen reader, no verdict and no hint',
+      isWrongMark(m0) && m0.sr === 'Take another look at line 1, at 3.' && !fb.includes('needs another look') && !fb.includes('Hint 1') && fb.includes('Change the line, then check again.') &&
+      (await page.$eval('#row-0 .look-mark', (e) => e.textContent)) === '3' && (await page.$eval('#row-0 .look-line', (e) => e.textContent)) === '2x + 3 = 14', fb + ' ' + JSON.stringify(m0));
+    await askHint(page);
+    fb = await text(page, '#feedback-body');
+    ok('no-AI: "I’d like a hint" brings the verdict that names line 1', fb.includes('Line 1 needs another look'), fb);
     ok('no-AI: built-in distribution question', fb.includes('which terms inside the group does it multiply'), fb);
     ok('no-AI: photo box hidden', await page.$eval('#photo', (el) => el.hidden));
     ok('no-AI: no class controls without the class server', await page.$eval('#class-toggle', (el) => el.hidden) &&
@@ -436,6 +453,7 @@ let browser;
     // the x terms cancel: a number line that changes the gap between the sides doesn't follow (8 = 4, not 8 = 5)
     await page.fill('#line-1', '8 = 4');
     await page.click('#btn-check');
+    await askHint(page);
     const gapFb = await text(page, '#feedback-body');
     ok('no-AI: a number line that changes the gap doesn’t follow', gapFb.includes('Line 2 doesn’t follow from line 1') && !gapFb.includes('isn’t a true statement'), gapFb.slice(0, 200));
     // the owner's example: after 2x + 6 = 2x + 5, "6 = 4" changes the gap between the sides (6 = 5 keeps it)
@@ -445,6 +463,7 @@ let browser;
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', '6 = 4');
     await page.click('#btn-check');
+    await askHint(page);
     const gap2Fb = await text(page, '#feedback-body');
     ok('no-AI: "6 = 4" after 2x + 6 = 2x + 5 doesn’t follow', gap2Fb.includes('Line 2 doesn’t follow from line 1.') && !gap2Fb.includes('You solved it'), gap2Fb.slice(0, 200));
     const gapMarks = await marks(page, 2);
@@ -456,6 +475,7 @@ let browser;
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = 2');
     await page.click('#btn-check');
+    await askHint(page);
     const exFb = await text(page, '#feedback-body');
     ok('no-AI: an answer with an excluded value says the number doesn’t work', exFb.includes('Line 2 includes a number that doesn’t work in the original problem') && !exFb.includes('doesn’t follow'), exFb.slice(0, 200));
     const exMarks = await marks(page, 2);
@@ -486,6 +506,7 @@ let browser;
     await page.click('text=Use this problem');
     await page.fill('#line-0', 'no solution');
     await page.click('#btn-check');
+    await askHint(page);
     const mixFb = await text(page, '#feedback-body');
     ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is the statement that is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
     // a Factor problem that can't be factored is finished with "prime"; "prime" for one that factors gets its own hint
@@ -500,6 +521,7 @@ let browser;
     await page.click('text=Use this problem');
     await page.fill('#line-0', 'prime');
     await page.click('#btn-check');
+    await askHint(page);
     const calledFb = await text(page, '#feedback-body');
     ok('no-AI: "prime" for x² − 49 gets the called-prime hint', calledFb.includes('Do all the terms share a common factor?') && !calledFb.includes('multiply your factors back'), calledFb.slice(0, 200));
     ok('no-AI: the called-prime question is shown word for word', calledFb.includes('Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?') && !calledFb.includes('You solved it'), calledFb.slice(0, 300));
@@ -529,6 +551,7 @@ let browser;
     // a sign slip on one value: the usual "needs another look" mark, "doesn't follow" and the existing sign-slip question
     await page.fill('#line-0', 'a = 2, b = −5, c = −3');
     await page.click('#btn-check');
+    await askHint(page);
     const abcWrongFb = await text(page, '#feedback-body');
     ok('no-AI: a sign slip in an a, b, c line gets the usual mark and the sign-slip question', isWrongMark((await marks(page, 1))[0]) && abcWrongFb.includes('Line 1 doesn’t follow from the problem.') && abcWrongFb.includes('Which signs changed between the problem and line 1?'), abcWrongFb.slice(0, 300));
     // "0x = −1" is read as 0·x = −1 where the x terms cancel
@@ -547,6 +570,7 @@ let browser;
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', '0x = −5');
     await page.click('#btn-check');
+    await askHint(page);
     const zeroGapFb = await text(page, '#feedback-body');
     const zeroGapMarks = await marks(page, 2);
     ok('no-AI: "0x = −5" after 2x + 6 = 2x + 5 doesn’t follow, with the usual marks', zeroGapFb.includes('Line 2 doesn’t follow from line 1.') && isOkMark(zeroGapMarks[0]) && isWrongMark(zeroGapMarks[1]), zeroGapFb.slice(0, 200) + JSON.stringify(zeroGapMarks));
@@ -571,6 +595,7 @@ let browser;
     await page.click('text=Solve −2x + 7');
     await page.click('#btn-sample');
     await page.click('#btn-check');
+    await askHint(page);
     ok('no-AI: inequality flip question', (await text(page, '#feedback-body')).includes('inequality symbol'));
     await page.check('#teacher-toggle');
     const tv = await text(page, '#teacher');
@@ -593,6 +618,7 @@ let browser;
     await page.click('text=Solve the system: y = 2x + 1');
     await page.click('#btn-sample');
     await page.click('#btn-check');
+    await askHint(page);
     const sysFb = await text(page, '#feedback-body');
     ok('no-AI: system dead end explained', sysFb.includes('can’t help you find a value') && sysFb.includes('other equation'), sysFb.slice(0, 300));
     await page.click('#btn-clear');
@@ -608,6 +634,7 @@ let browser;
     await page.click('text=Solve x² + 3x − 5 = 0');
     await page.click('#btn-sample');
     await page.click('#btn-check');
+    await askHint(page);
     const qfFb = await text(page, '#feedback-body');
     ok('no-AI: quadratic formula −b² question', qfFb.includes('Line 1 needs another look') && qfFb.includes('b²'), qfFb.slice(0, 300));
     await page.check('#teacher-toggle');
@@ -621,6 +648,7 @@ let browser;
     ok('word problem: story shown, equation hidden', story.includes('Maya has $25') && !story.includes('89 ='), story);
     await page.click('#btn-sample');
     await page.click('#btn-check');
+    await askHint(page);
     const wFb = await text(page, '#feedback-body');
     ok('no-AI: word problem setup question', wFb.includes('doesn’t match the story') && wFb.includes('starting amount'), wFb.slice(0, 300));
     await page.click('#btn-clear');
@@ -646,6 +674,7 @@ let browser;
     ok('AI: pill on', (await text(page, '#ai-pill')).includes('on'));
     ok('AI: photo box visible', !(await page.$eval('#photo', (el) => el.hidden)));
     await page.click('#btn-check');
+    await page.click('[data-fk="look-hint"]');
     await page.waitForSelector('.thinking');
     ok('AI: thinking indicator shown', true);
     await page.waitForSelector('text=From the AI coach');
@@ -696,6 +725,7 @@ let browser;
     await page.click('#btn-sample');
     await page.evaluate(() => { window.__failNext = true; });
     await page.click('#btn-check');
+    await page.click('[data-fk="look-hint"]');
     await page.waitForSelector('text=Built-in hint');
     ok('AI: rate limit falls back to a built-in hint', (await text(page, '#feedback-body')).includes('Wait a minute'));
     ok('AI: no page errors', errors.length === 0, errors.join(' | '));
@@ -710,6 +740,9 @@ let browser;
     ok('es: page switches to Spanish', (await text(page, 'h1')).includes('Revisor de pasos') && (await page.evaluate(() => document.documentElement.lang)) === 'es');
     ok('es: tabs, buttons and pill in Spanish', (await text(page, '#tab-linear')) === 'Ecuaciones' && (await text(page, '#btn-check')) === 'Revisar mi trabajo' && (await text(page, '#ai-pill')).includes('Tutor de IA'));
     ok('es: switch button offers English', (await text(page, '#lang-toggle')) === 'English');
+    ok('es: the look-again mark in Spanish', (await page.$eval('#row-0 .row-note', (e) => e.textContent)) === 'mira otra vez' && (await page.$eval('#mark-0 .sr-only', (e) => e.textContent)) === 'Vuelve a mirar la línea 1, en 3.');
+    await page.click('[data-fk="look-hint"]');
+    await page.waitForSelector('text=Pista 1');
     let fb = await text(page, '#feedback-body');
     ok('es: verdict in Spanish', fb.includes('La línea 1 necesita otra mirada'), fb.slice(0, 200));
     ok('es: built-in hint in Spanish', fb.includes('qué términos del grupo multiplica'), fb.slice(0, 300));
@@ -743,6 +776,8 @@ let browser;
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = 2');
     await page.click('#btn-check');
+    await page.click('[data-fk="look-hint"]');
+    await page.waitForSelector('text=Pista 1');
     const exEs = await text(page, '#feedback-body');
     ok('es: an excluded value in the answer is explained in Spanish', exEs.includes('La línea 2 incluye un número que no funciona en el problema original'), exEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve (x^2 - 4)/(x - 2) = x + 2');
@@ -784,6 +819,7 @@ let browser;
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     ok('es: ?lang=es opens in Spanish', (await text(page, '#ai-pill')) === 'Tutor de IA: activo');
     await page.click('#btn-check');
+    await page.click('[data-fk="look-hint"]');
     await page.waitForSelector('text=Del tutor de IA');
     const calls = await page.evaluate(() => window.__calls);
     const hint = calls.filter((c) => c.kind === 'hint1').pop();
@@ -816,6 +852,7 @@ let browser;
     ok('server: pill says the AI coach is on', (await text(page, '#ai-pill')).includes('AI coach: on'), await text(page, '#ai-pill'));
     ok('server: photo box shown (server reads images)', !(await page.$eval('#photo', (el) => el.hidden)));
     await page.click('#btn-check');
+    await page.click('[data-fk="look-hint"]');
     await page.waitForSelector('text=From the AI coach');
     const fb = await text(page, '#feedback-body');
     ok('server: AI hint shown through /api/coach', fb.includes('which terms inside the parentheses does the 2 multiply'), fb.slice(0, 300));
@@ -889,14 +926,14 @@ let browser;
     await sp.press('#line-0', 'Enter');
     await sp.fill('#line-1', '2x = 2');
     await sp.click('#btn-check');
-    await sp.waitForSelector('text=Line 2 needs another look');
+    await sp.waitForSelector('#row-1.is-wrong');
     await sp.click('text=Solve −3(x − 4) + 2x = 10');               // moving on: lin-2 counts as not finished, with its mistake
     tot = await waitTotals((w) => w.unfinished['lin-2'] === 1);
     ok('class: a problem left after a check counts as not finished, with its mistake type', tot.unfinished['lin-2'] === 1 && tot.mistakes['move-term-sign'] === 1, tot);
 
     await sp.fill('#line-0', '−3x − 12 + 2x = 10');
     await sp.click('#btn-check');
-    await sp.waitForSelector('text=Line 1 needs another look');
+    await sp.waitForSelector('#row-0.is-wrong');
     // The student switches away from the page: counted as not finished at once (sendBeacon) ...
     await sp.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     tot = await waitTotals((w) => w.unfinished['lin-3'] === 1);
@@ -1015,6 +1052,7 @@ let browser;
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     await page.screenshot({ path: path.join(SHOTS, 'phone-light-top.png') });
     await page.click('#btn-check');
+    await page.click('[data-fk="look-hint"]');
     await page.waitForSelector('text=From the AI coach');
     await page.screenshot({ path: path.join(SHOTS, 'phone-light-full.png'), fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -1025,6 +1063,7 @@ let browser;
     const { page, ctx } = await newPage(browser, { mock: true, viewport: { width: 390, height: 844 }, scale: 2, dark: true });
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     await page.click('#btn-check');
+    await page.click('[data-fk="look-hint"]');
     await page.waitForSelector('text=From the AI coach');
     await page.screenshot({ path: path.join(SHOTS, 'phone-dark-full.png'), fullPage: true });
     await ctx.close();
@@ -1441,7 +1480,7 @@ let browser;
     await page.click('#btn-check');
     let v = await exView(page);
     ok('review: Check with the panel open and a line to look at: the feedback box speaks (its hint too), and the panel says to fix line 2 first',
-      v.feedbackLive === 'polite' && (await text(page, '#feedback-body')).includes('Line 2 needs another look') && v.prompt === 'Fix line 2 first. Then we can keep going with the pictures.', JSON.stringify(v));
+      v.feedbackLive === 'polite' && (await text(page, '#feedback-body')).includes('Change the line, then check again.') && v.prompt === 'Fix line 2 first. Then we can keep going with the pictures.', JSON.stringify(v));
     await page.fill('#line-1', '2x + 5 + 2');
     await page.click('#btn-check');
     v = await exView(page);
@@ -1807,8 +1846,9 @@ let browser;
   const pmv = (page) => page.evaluate(pmView);
   // the strings a card must never put in front of the student, anywhere: the box text, every aria-label, the hidden words
   const pmLeaks = (v, forms) => forms.filter((f) => v.text.includes(f) || v.aria.some((l) => l.includes(f)) || ((v.card && v.card.words) || []).some((w) => w.includes(f)));
-  async function sampleCheck(page, text) { await pickProblem(page, text); await page.click('#btn-sample'); await page.click('#btn-check'); }
-  async function groupCheck(page) { await customProblem(page, 'Simplify (7x + 6) − (x + 2)'); await page.fill('#line-0', '6x + 8'); await page.click('#btn-check'); }
+  // the sample (or the typed slip) checked, then one try that leaves it as it is: the slip is named and the card opens (section 1c)
+  async function sampleCheck(page, text) { await pickProblem(page, text); await page.click('#btn-sample'); await page.click('#btn-check'); await tryAgain(page); }
+  async function groupCheck(page) { await customProblem(page, 'Simplify (7x + 6) − (x + 2)'); await page.fill('#line-0', '6x + 8'); await page.click('#btn-check'); await tryAgain(page); }
   // the four picture kinds, each checked and the feedback box photographed as pm-<kind>-<suffix>.png
   const PM_CASES = [['groups', (p) => sampleCheck(p, '3x + 5 − x + 2'), 'termGroups'], ['tiles', groupCheck, 'tiles'], ['shapes', (p) => sampleCheck(p, '4x − 2 + x² − x + 3x²'), 'shapes'], ['line', (p) => sampleCheck(p, '2x − 5x + 4 − 6'), 'numberLine']];
   async function pmShots(page, suffix) {
@@ -1825,7 +1865,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
-    ok('pm: no picture on the opening sample (an equation): the text hint as before', (await pmv(page)).card === null && (await text(page, '#feedback-body')).includes('Hint 1'));
+    ok('pm: no picture on the opening sample (an equation), and nothing said at the first check', (await pmv(page)).card === null && (await text(page, '#feedback-body')).includes('Change the line, then check again.'));
     // expr-13: a number merged into the x terms (9x) gets the term groups, before any hint
     await sampleCheck(page, '3x + 5 − x + 2');
     let v = await pmv(page);
@@ -1855,7 +1895,10 @@ let browser;
     await page.fill('#line-1', '10x');
     await page.click('#btn-check');
     v = await pmv(page);
-    ok('pm: another slip on the same line gets a new card and no hint yet', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
+    ok('pm: a second try that doesn’t work opens the warm-up (section 1d): three questions, then back', v.text.includes('Let’s warm up on this move.') && v.text.includes('Question 1 of 3'), v.text.slice(0, 200));
+    await warmThrough(page);
+    v = await pmv(page);
+    ok('pm: back from the warm-up, the slip on the same line has its new card and no hint yet', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     await page.fill('#line-1', '8x');
@@ -1871,6 +1914,8 @@ let browser;
     await page.click('#btn-add');
     await page.fill('#line-2', '11x');
     await page.click('#btn-check');
+    await tryAgain(page);
+    await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     v = await pmv(page);
     ok('pm: after three cards on one problem the fourth slip gets hint 1 directly (maxPerProblem)', !v.card && v.hints.join() === 'Hint 1' && v.ladder === 'Hint 1 of 3' && v.actions.join() === 'I’m still stuck', JSON.stringify(v));
@@ -1902,13 +1947,13 @@ let browser;
       v.card.caption === 'The minus on the frame takes away every tile inside it. Which tiles did line 1 take away?' && v.card.buttons.join() === 'Show me the flip|off' && v.actions.join() === 'I’d like a hint', JSON.stringify(v));
     ok('pm: before the flip nothing in the box, its labels or its hidden words reads the opened group, the corrected line or the answer', pmLeaks(v, FORBID).length === 0, pmLeaks(v, FORBID).join(' | '));
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-light.png') });
-    // keyboard: Check → the flip → "I'd like a hint"
-    await page.focus('#btn-check');
+    // keyboard: Check → "What's next?" → the flip → "I'd like a hint"
+    await page.focus('#btn-next');
     await page.keyboard.press('Tab');
     const f1 = (await pmv(page)).focus;
     await page.keyboard.press('Tab');
     const f2 = (await pmv(page)).focus;
-    ok('pm: Tab goes from Check to the flip button, then to "I’d like a hint"', f1 === 'pm-demo' && f2 === 'pm-hint', f1 + ' → ' + f2);
+    ok('pm: Tab goes from "What’s next?" (after Check) to the flip button, then to "I’d like a hint"', f1 === 'pm-demo' && f2 === 'pm-hint', f1 + ' → ' + f2);
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter');
     v = await pmv(page);
@@ -1981,14 +2026,16 @@ let browser;
     await page.click('#btn-add');
     await page.fill('#line-1', '6x + 8');
     await page.click('#btn-check');
+    await tryAgain(page);
     v = await pmv(page);
-    ok('pm, fix: the same slip on line 2 under the restated problem gets its card (line 1 as a picture) and nothing above it shows the opened group', v.card && v.card.pic === 'tiles' && v.card.of === 'Line 1 as a picture.' && v.card.svgs.join() === 'true|null|written' && !v.fixed && pmLeaks(v, OPENED).length === 0 && v.text.includes('Line 2 needs another look'), JSON.stringify(v));
+    ok('pm, fix: the same slip on line 2 under the restated problem gets its card (line 1 as a picture) and nothing above it shows the opened group', v.card && v.card.pic === 'tiles' && v.card.of === 'Line 1 as a picture.' && v.card.svgs.join() === 'true|null|written' && !v.fixed && pmLeaks(v, OPENED).length === 0 && v.text.includes('Take another look at line 2'), JSON.stringify(v));
     await page.fill('#line-1', '7x + 6 − 1(x + 2)');
     await page.click('#btn-check');
     v = await pmv(page);
     ok('pm, fix: "7x + 6 − 1(x + 2)" keeps the group closed: ok to the engine, and still no "Yes" picture', !v.fixed && !v.card && v.text.includes('So far, so good') && pmLeaks(v, OPENED).length === 0, JSON.stringify(v));
     await page.fill('#line-1', '6x + 8');
     await page.click('#btn-check');
+    await tryAgain(page);
     await page.fill('#line-1', '7x + 6 − x − 2');
     await page.click('#btn-check');
     v = await pmv(page);
@@ -2040,18 +2087,21 @@ let browser;
     await customProblem(page, 'Simplify x + x');
     await page.fill('#line-0', '2x²');
     await page.click('#btn-check');
+    await tryAgain(page);
     v = await pmv(page);
     ok('pm, one shape: "x + x" as 2x² gets two x bars, both outlined, with the caption about the outlined bars', v.card && v.card.pic === 'shapes' && v.card.labels.join() === 'x,x' && v.card.outlined.slice().sort().join() === 't0.0,t0.1' &&
       v.card.caption === 'The outlined terms are all x bars, the same shape. Does adding bars of the same shape make a new shape?' && !v.text.includes('square'), JSON.stringify(v.card));
     await customProblem(page, 'Simplify x² + x²');
     await page.fill('#line-0', 'x⁴');
     await page.click('#btn-check');
+    await tryAgain(page);
     v = await pmv(page);
     ok('pm, one shape: "x² + x²" as x⁴ gets two x² squares with the caption about the outlined squares', v.card && v.card.pic === 'shapes' && v.card.labels.join() === 'x²,x²' && v.card.caption === 'The outlined terms are all x² squares, the same shape. Does adding squares of the same shape make a new shape?', JSON.stringify(v.card));
     // the copies: the copies picture, nothing to press, and no "Yes" after the fix
     await customProblem(page, 'Simplify 5x − 3(x − 2)');
     await page.fill('#line-0', '5x − 3x − 2');
     await page.click('#btn-check');
+    await tryAgain(page);
     v = await pmv(page);
     ok('pm, copies: a number outside that reached one term gets the copies picture with nothing to press (no flip demo)', v.card && v.card.pic === 'tiles' && v.card.kind === 'group-copies' && v.card.caption === 'Every copy has the same tiles. Count the tiles in all the copies.' && v.card.buttons.length === 0 && v.actions.join() === 'I’d like a hint', JSON.stringify(v.card));
     await page.fill('#line-0', '5x − 3x + 6');
@@ -2062,6 +2112,8 @@ let browser;
     await customProblem(page, 'Simplify x·x + x');
     await page.fill('#line-0', '3x');
     await page.click('#btn-check');
+    await tryAgain(page);
+    await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     v = await pmv(page);
     ok('pm, x·x: a term written as a product gets no card, hint 1 comes as before', !v.card && v.hints.join() === 'Hint 1' && !v.text.includes('x²'), JSON.stringify(v));
@@ -2075,6 +2127,9 @@ let browser;
     await customProblem(page, 'Solve 8 − (2x + 3) = 1');
     await page.fill('#line-0', '8 + 2x + 3 = 1');
     await page.click('#btn-check');
+    await tryAgain(page);
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('text=Hint 1');
     const v = await pmv(page);
     ok('pm, equation: no picture, and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term to the other side really means adding or subtracting it on both sides.') && v.ladder === 'Hint 1 of 3', v.text);
     ok('pm, equation: no page errors', errors.length === 0, errors.join(' | '));
@@ -2211,7 +2266,7 @@ let browser;
     });
     ok('pm, forced colors: the frame in focus and the outlined tiles take the system highlight; the flip button while the demo shows does too (and says so in words)',
       fc.active && fc.frame === fc.sys.hi && fc.tile === fc.sys.hi && fc.btnBg === fc.sys.hi && fc.btnText === fc.sys.hiText && fc.on === true && fc.text === 'Show my group again', JSON.stringify(fc));
-    await page.focus('#btn-check');
+    await page.focus('#btn-next');
     await page.keyboard.press('Tab');
     const ring = await page.evaluate(() => {
       const d = document.createElement('div');
@@ -2257,6 +2312,7 @@ let browser;
     await sp.press('#line-0', 'Enter');
     await sp.fill('#line-1', '9x');
     await sp.click('#btn-check');
+    await tryAgain(sp);
     const v = await pmv(sp);
     ok('class + pm: the card shows on the served page too', v.card && v.card.pic === 'termGroups', JSON.stringify(v.card && v.card.pic));
     await sp.click('#btn-pm-hint');
@@ -2366,9 +2422,9 @@ let browser;
     // a slip On your own: no card, the hint waits
     await pathSolve(page, 1);
     v = await pathv(page);
-    ok('path: a slip On your own gets no picture card and no hint yet: "I’d like a hint", the ladder says "No hint yet"', !v.card && !v.fb.includes('Hint 1') && v.fb.includes('I’d like a hint') && v.ladder === 'No hint yet', JSON.stringify(v));
+    ok('path: a slip On your own gets no picture card and no hint yet: only the mark and "I’d like a hint"', !v.card && !v.fb.includes('Hint 1') && v.fb.includes('I’d like a hint'), JSON.stringify(v));
     await page.screenshot({ path: path.join(SHOTS, 'path-own-slip.png'), fullPage: true });
-    await page.focus('#btn-pm-hint');
+    await page.focus('[data-fk="look-hint"]');
     await page.keyboard.press('Enter');
     await page.waitForSelector('[data-fk="hint-1"]');
     ok('path: "I’d like a hint" by keyboard brings hint 1, and focus lands on it', await page.evaluate(() => document.activeElement.getAttribute('data-fk')) === 'hint-1');
@@ -2399,7 +2455,7 @@ let browser;
     await pathMyTurn(page);
     await pathSolve(page, 1);
     let v = await pathv(page);
-    ok('fixes: a slip in Finish opens hint 1 by itself (no card for this slip)', v.fb.includes('Hint 1') || v.card, v.fb.slice(0, 200));
+    ok('fixes: a slip in Finish is only marked at the first check (no card, no hint yet)', !v.card && !v.fb.includes('Hint 1') && v.fb.includes('I’d like a hint'), v.fb.slice(0, 200));
     const fx = await pathLines(page);
     await page.fill('#line-1', fx[1]);
     await page.click('#btn-check');
@@ -2407,7 +2463,7 @@ let browser;
     v = await pathv(page);
     ok('fixes: fixed alone, with no hint asked for: up to On your own', v.msg === 'You finished it. Next, try one on your own.', v.msg);
     await pathSolve(page, 1);
-    await page.click('#btn-pm-hint');
+    await page.click('[data-fk="look-hint"]');
     await page.waitForSelector('[data-fk="hint-1"]');
     const fy = await pathLines(page);
     await page.fill('#line-1', fy[1]);
@@ -2601,6 +2657,9 @@ let browser;
     ok('pilot: "Subtract A from B" shows with its verb and "from"', /^Subtract\s*\(x² − 3x \+ 4\)\s*from\s*\(5x² \+ x − 2\)/.test(pl.trim()), pl);
     await page.click('#btn-sample');
     await page.click('#btn-check');
+    await tryAgain(page);
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('text=Hint 1');
     let fb = await text(page, '#feedback-body');
     ok('pilot: the reversed subtraction gets no picture, and its own first hint', !(await page.$('#feedback-body figure.pm')) && fb.includes('When you subtract A from B, which one do you start with? Check the order in line 1.'), fb.slice(0, 400));
     await page.check('#teacher-toggle');
@@ -2611,6 +2670,7 @@ let browser;
     ok('pilot: −2(x − 4) + 3x has no explore button', await page.evaluate(() => document.getElementById('btn-explore').hidden));
     await page.click('#btn-sample');
     await page.click('#btn-check');
+    await tryAgain(page);
     const card = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.pm'); return f ? f.dataset.pic + '/' + f.dataset.kind : null; });
     ok('pilot: its planted sign slip gets the tiles with the frame', card === 'tiles/group-sign', String(card));
     // the solution of a pilot problem checks complete on the page
@@ -2628,9 +2688,251 @@ let browser;
     ok('pilot, Spanish: "Resta A de B"', /^Resta\s*\(x² − 3x \+ 4\)\s*de\s*\(5x² \+ x − 2\)/.test(pl.trim()), pl);
     await ES.page.click('#btn-sample');
     await ES.page.click('#btn-check');
+    await tryAgain(ES.page);
+    await ES.page.click('#btn-pm-hint');
+    await ES.page.waitForSelector('text=Pista 1');
     ok('pilot, Spanish: the first hint in Spanish', (await text(ES.page, '#feedback-body')).includes('Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en la línea 1.'));
     ok('pilot, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
     await ES.ctx.close();
+  }
+
+  // ------------------------------------------------ 4k. Small steps, section 1: show where, then what, then practice (by keyboard)
+  // The first check only marks the line (the part under a wavy line, "look again", the screen-reader words); a later line
+  // that doesn't follow the one before it is marked too; the first try that doesn't work names the slip; the second opens
+  // the warm-up (three questions, then back with the work untouched); the mistake's home skill on the tree; the tutor log.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const look = () => page.evaluate(() => {
+      const row = document.querySelector('.row.is-wrong'), fb = document.getElementById('feedback-body'), mk = row && row.querySelector('.look-mark');
+      return { flagged: row ? row.id : null, mark: mk ? mk.textContent : null, note: row && row.querySelector('.row-note') ? row.querySelector('.row-note').textContent : null,
+        sr: row ? row.querySelector('.mark .sr-only').textContent : null, after: Array.from(document.querySelectorAll('.row.is-after')).map((r) => r.id + ':' + (r.querySelector('.look-mark') || {}).textContent + ':' + r.querySelector('.mark .sr-only').textContent),
+        fb: fb.textContent, focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null,
+        wavy: mk ? getComputedStyle(mk).textDecorationStyle : null, lines: Array.from(document.querySelectorAll('.line-input')).map((i) => i.value) };
+    });
+    const checkKey = async () => { await page.focus('#btn-check'); await page.keyboard.press('Enter'); };
+    await customProblem(page, 'Solve 2(x + 3) = 14');
+    await page.fill('#line-0', '2x + 3 = 14');
+    await page.click('#btn-add');
+    await page.fill('#line-1', '2x = 11');
+    await page.click('#btn-add');
+    await page.fill('#line-2', '2x = 10');
+    await checkKey();
+    let v = await look();
+    ok('s1: the first check marks line 1 with the 3 under a wavy line, "look again" and the screen-reader words, and says nothing else: no verdict, no slip named, no hint',
+      v.flagged === 'row-0' && v.mark === '3' && v.wavy === 'wavy' && v.note === 'look again' && v.sr === 'Take another look at line 1, at 3.' &&
+      !/needs another look|slip|Hint 1|wrong|incorrect/i.test(v.fb) && v.fb.includes('Change the line, then check again.'), JSON.stringify(v));
+    ok('s1: line 3 (2x = 10) doesn’t follow from line 2 and is marked too, at the 10; line 2 follows from the slip and is not a new slip', v.after.join() === 'row-2:10:Line 3 doesn’t follow from the line before it. Take another look.', JSON.stringify(v.after));
+    await page.locator('#work').screenshot({ path: path.join(SHOTS, 's1-look-mark.png') });
+    // the first try that doesn't work: the slip is named, the coach box opens with "I'd like a hint"
+    await page.fill('#line-0', '2x + 5 = 14');
+    await checkKey();
+    v = await look();
+    ok('s1: the first try that doesn’t work names the slip in kind words, with the mark moved to the 5', v.mark === '5' && v.fb.includes('Take another look at line 1') &&
+      v.fb.includes('This looks like a slip with the distributive property.') && v.fb.includes('I’d like a hint') && !/wrong|incorrect/i.test(v.fb), JSON.stringify(v));
+    // the second try that doesn't work: the warm-up, by keyboard
+    await page.fill('#line-0', '2x + 4 = 14');
+    await checkKey();
+    v = await look();
+    ok('s1: the second try that doesn’t work opens the warm-up, worded as a warm-up, with question 1 of 3 (the easiest)', v.fb.includes('Let’s warm up on this move.') && v.fb.includes('Question 1 of 3') && v.fb.includes('3(x + 2)') && !/punish|wrong/i.test(v.fb), v.fb.slice(0, 300));
+    ok('s1: Tab from Check reaches the warm-up answer box', await tabUntil(page, () => document.activeElement.id === 'warm-input'));
+    await page.keyboard.type('3x + 6');
+    await page.keyboard.press('Enter');
+    v = await look();
+    ok('s1: a right answer: "Nice.", focus on the message, then "On to the next one."', v.fb.includes('Nice.') && v.focus === 'warm-msg' && v.fb.includes('On to the next one.'), JSON.stringify(v));
+    ok('s1: Tab reaches the next button', await tabUntil(page, () => document.activeElement.getAttribute('data-fk') === 'warm-next'));
+    await page.keyboard.press('Enter');
+    v = await look();
+    ok('s1: question 2 of 3, focus in its answer box', v.fb.includes('Question 2 of 3') && v.fb.includes('4(2x − 5)') && v.focus === 'warm-input', JSON.stringify(v));
+    await page.keyboard.type('8x − 5');
+    await page.keyboard.press('Enter');
+    v = await look();
+    ok('s1: the same slip in the warm-up: the step-c help once more (the question for the slip), then on', v.fb.includes('That’s the same slip. Here is the help once more.') && v.fb.includes('which terms inside the group does it multiply'), v.fb.slice(0, 400));
+    await page.focus('[data-fk="warm-next"]');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('6x − 3');
+    await page.keyboard.press('Enter');
+    v = await look();
+    ok('s1: the last question answered: "Back to your problem"', v.fb.includes('Question 3 of 3') && v.fb.includes('Nice.') && v.fb.includes('Back to your problem'), v.fb.slice(0, 300));
+    await page.focus('[data-fk="warm-back"]');
+    await page.keyboard.press('Enter');
+    v = await look();
+    ok('s1: back from the warm-up: the work is just as the student left it, the slip still named, focus on the marked line',
+      v.lines.join('|') === '2x + 4 = 14|2x = 11|2x = 10' && v.fb.includes('This looks like a slip with the distributive property.') && v.focus === 'line-0', JSON.stringify(v));
+    // another slip on the same line: no second warm-up (never a loop)
+    await page.fill('#line-0', '2x + 7 = 14');
+    await checkKey();
+    v = await look();
+    ok('s1: a third try that doesn’t work stays with the named slip and the coach box: the warm-up never loops', !v.fb.includes('warm up') && v.fb.includes('This looks like a slip'), v.fb.slice(0, 200));
+    // the fix
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await checkKey();
+    v = await look();
+    ok('s1: the fix: every step checks out, no marks left', v.flagged === null && v.after.length === 0 && v.fb.includes('Every step checks out'), JSON.stringify(v));
+    // the tree: the mistake's home skill (found-distribute) is "working on it"; the tutor log
+    await page.click('#view-tab-tree');
+    const st = await page.$eval('.tree-node[data-id="found-distribute"]', (b) => b.dataset.status + '|' + b.textContent);
+    ok('s1: the slip’s home skill is "Working on it" on the tree', st.startsWith('working|') && st.includes('Working on it'), st);
+    await page.check('#tree-tutor');
+    const tut = await text(page, '#tree-tutor-summary');
+    ok('s1: the tutor view logs the mistake: its type, its skill, 4 tries (three before the warm-up and one after), the warm-up', tut.includes('Mistakes this visit') && tut.includes('Distributed to only part of the parentheses') && tut.includes(SKILL_NAME['found-distribute']) &&
+      /Distributed to only part of the parentheses[^\n]*Distribute a positive number[^\n]*4[^\n]*yes/.test(tut.replace(/\s+/g, ' ')), tut.slice(tut.indexOf('Mistakes this visit'), tut.indexOf('Mistakes this visit') + 300));
+    await page.uncheck('#tree-tutor');
+    ok('s1: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('s1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a done skill stays done and glows "ready for a refresh" after a slip of its kind; the Spanish words; the photo lines
+  {
+    const SCODE = require('../src/savecode.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    const d = new Date(), dayStr = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    await page.fill('#save-input', SCODE.encode({ day: dayStr, done: ['found-distribute'] }));
+    await page.click('#save-load');
+    ok('s1 refresh: found-distribute loaded as done', (await page.$eval('.tree-node[data-id="found-distribute"]', (b) => b.dataset.status)) === 'done');
+    await page.click('#view-tab-practice');
+    await customProblem(page, 'Simplify 4(x + 5)');
+    await page.fill('#line-0', '4x + 5');
+    await page.click('#btn-check');
+    await page.click('#view-tab-tree');
+    const st = await page.$eval('.tree-node[data-id="found-distribute"]', (b) => b.dataset.status + '|' + b.textContent);
+    ok('s1 refresh: after a distributing slip the done skill stays done and shows "Ready for a refresh"', st.startsWith('refresh|') && st.includes('Ready for a refresh'), st);
+    await page.click('#view-tab-practice');
+    await page.fill('#line-0', '4x + 20');
+    await page.click('#btn-check');
+    await page.click('#view-tab-tree');
+    ok('s1 refresh: solved with no help again, the glow goes', (await page.$eval('.tree-node[data-id="found-distribute"]', (b) => b.dataset.status)) === 'done');
+    ok('s1 refresh: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ------------------------------------------------ 4l. Small steps, section 2: "What's next?", copy-down lines, the gentle offer, the phone keyboard
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 400, height: 800 }, scale: 2, clock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const nx = () => page.evaluate(() => {
+      const n = document.querySelector('#feedback-body .next');
+      return { text: n ? n.textContent : null, levels: n ? n.querySelectorAll('.next-level').length : 0, mark: n && n.querySelector('.next-mark') ? n.querySelector('.next-mark').textContent : null,
+        menu: n ? Array.from(n.querySelectorAll('.next-move')).map((b) => b.textContent + '|' + b.getAttribute('aria-pressed') + (b.disabled ? '|off' : '')) : [],
+        note: n && n.querySelector('.next-note') ? n.querySelector('.next-note').textContent : null, pic: n ? n.querySelectorAll('.next-pic svg').length : 0,
+        example: n && n.querySelector('.example') ? n.querySelector('.example').textContent : null,
+        focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null,
+        offer: document.getElementById('next-offer').hidden ? null : document.getElementById('next-offer').textContent,
+        lines: Array.from(document.querySelectorAll('.line-input')).map((i) => i.value + (i.closest('.row').classList.contains('is-copy') ? '*' : '')),
+        keys: Array.from(document.querySelectorAll('#keys .key')).filter((k) => k.offsetParent !== null).map((k) => k.textContent), scrollW: document.documentElement.scrollWidth };
+    });
+    await customProblem(page, 'Solve 2(x + 3) = 14');
+    // the phone keyboard: the first keys, "More keys", insertion by keyboard, no sideways scrolling at 400 px
+    let v = await nx();
+    ok('s2, keys: at 400 px the keyboard shows x, x², the signs, parentheses, the fraction bar, ≤ and ≥, and "More keys"; the page fits', v.keys.join(' ') === 'x x² ( ) − / ≤ ≥ More keys' && v.scrollW <= 400, JSON.stringify(v.keys) + ' ' + v.scrollW);
+    await page.focus('#line-0');
+    await page.keyboard.type('2');
+    await page.focus('button[aria-label="Insert x²"]');
+    await page.keyboard.press('Enter');
+    ok('s2, keys: a key pressed by keyboard inserts at the caret', (await page.inputValue('#line-0')) === '2^2');
+    await page.focus('#keys-more');
+    await page.keyboard.press('Enter');
+    v = await nx();
+    ok('s2, keys: "More keys" opens the rest and says so (aria-expanded), focus stays on it', v.keys.length > 12 && v.keys[v.keys.length - 1] === 'Fewer keys' && v.focus === 'keys-more' && await page.$eval('#keys-more', (b) => b.getAttribute('aria-expanded') === 'true'), JSON.stringify(v.keys));
+    await page.keyboard.press('Enter');
+    ok('s2, keys: "Fewer keys" closes them again', (await nx()).keys.length === 9);
+    await page.fill('#line-0', '');
+    // "What's next?" from the problem: four levels by keyboard, nothing shows the next line
+    await page.focus('#btn-next');
+    await page.keyboard.press('Enter');
+    v = await nx();
+    ok('s2, next 1: the part to look at (the group 2(x + 3)) marked in the problem, focus on the help, no line written for the student', v.levels === 1 && v.mark === '2(x + 3)' && v.text.includes('Look at this part of the problem.') && v.focus === 'nx-level-1' && !v.text.includes('2x + 6'), JSON.stringify(v));
+    await page.focus('[data-fk="nx-more"]');
+    await page.keyboard.press('Enter');
+    v = await nx();
+    ok('s2, next 2: a menu of 4 moves holding "Distribute", focus on level 2', v.levels === 2 && v.menu.length === 4 && v.menu.some((m) => m.startsWith('Distribute|')) && v.focus === 'nx-level-2', JSON.stringify(v.menu));
+    await page.focus('[data-fk="nx-move-combine-like-terms"]');
+    await page.keyboard.press('Enter');
+    v = await nx();
+    ok('s2, next 2: a move that isn’t next: "Not that one. Try another.", the button marked tried, focus on the note', v.note === 'Not that one. Try another.' && v.menu.some((m) => m.startsWith('Combine like terms|true')) && v.focus === 'nx-pick-note', JSON.stringify(v));
+    await page.focus('[data-fk="nx-move-distribute"]');
+    await page.keyboard.press('Enter');
+    v = await nx();
+    ok('s2, next 2: the right move: "Yes, that’s the move.", the menu closes', v.note === 'Yes, that’s the move. Try it on your next line.' && v.menu.every((m) => m.endsWith('|off')), JSON.stringify(v));
+    await page.focus('[data-fk="nx-more"]');
+    await page.keyboard.press('Enter');
+    v = await nx();
+    ok('s2, next 3: the picture level (a picture, or the note that none fits yet), focus on level 3', v.levels === 3 && v.focus === 'nx-level-3' && (v.pic === 1 || v.text.includes('No picture for this move yet')), JSON.stringify({ pic: v.pic, levels: v.levels }));
+    await page.focus('[data-fk="nx-more"]');
+    await page.keyboard.press('Enter');
+    v = await nx();
+    ok('s2, next 4: a worked example of the move with other numbers, its steps, the move and the why; never the student’s line or answer', v.levels === 4 && v.example && v.example.includes('Move') && v.example.includes('Why') &&
+      /Solve \d\(x \+ \d\) = \d+/.test(v.example) && !v.example.includes('2(x + 3)') && !/x = 4\b/.test(v.example) && !(await page.$('[data-fk="nx-more"]')), v.example);
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's2-next-levels.png') });
+    // copy-down: Enter makes the next line a copy of the line above, marked until changed; an unchanged copy isn't checked
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.press('#line-0', 'Enter');
+    v = await nx();
+    ok('s2, copy: Enter starts the new line as a copy of the line above, marked as a copy, with its words for a screen reader', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
+      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby')).textContent)) === 'Copied from the line above. Change the part you’re working on.', JSON.stringify(v.lines));
+    ok('s2, copy: focus is at the end of the copied line', await page.evaluate(() => document.activeElement.id === 'line-1' && document.activeElement.selectionStart === document.activeElement.value.length));
+    await page.click('#btn-check');
+    v = await nx();
+    ok('s2, copy: an unchanged copy isn’t a step: the check sees one line, unfinished, and no mark on the copy', !(await page.$('#row-1.is-wrong')) && !(await page.$('#row-1.is-ok')) && (await text(page, '#feedback-body')).includes('Every step is correct so far'), (await text(page, '#feedback-body')).slice(0, 200));
+    await page.fill('#line-1', '2x = 8');
+    v = await nx();
+    ok('s2, copy: once changed, the copy mark goes', v.lines.join('|') === '2x + 6 = 14|2x = 8', JSON.stringify(v.lines));
+    await page.click('#btn-add');
+    v = await nx();
+    ok('s2, copy: "+ Add a line" copies the last line too', v.lines.join('|') === '2x + 6 = 14|2x = 8|2x = 8*', JSON.stringify(v.lines));
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    ok('s2, copy: finished', (await text(page, '#feedback-body')).includes('Every step checks out'));
+    await page.click('#btn-next');
+    v = await nx();
+    ok('s2, next: on a finished problem it says so kindly', v.text.includes('You finished this one. Nice work.'), v.text);
+    // the gentle offer after 45 seconds with no change, not while finished; it goes when the student types
+    await customProblem(page, 'Solve 5x + 8 = 43');
+    await page.fill('#line-0', '5x = 35');
+    await page.click('#btn-check');
+    await page.clock.runFor(44000);
+    ok('s2, offer: nothing before 45 seconds', (await nx()).offer === null);
+    await page.clock.runFor(2000);
+    v = await nx();
+    ok('s2, offer: after 45 seconds with no change, one quiet line offers "What’s next?"', v.offer === 'If you’re stuck, press “What’s next?” for one small step.', JSON.stringify(v.offer));
+    await page.type('#line-0', ' ');
+    ok('s2, offer: typing takes the offer away', (await nx()).offer === null);
+    await page.fill('#line-0', '5x = 35');
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'x = 7');
+    await page.click('#btn-check');
+    await page.clock.runFor(50000);
+    ok('s2, offer: no offer on a finished problem', (await nx()).offer === null);
+    // graded practice sets: "Practice this skill" opens the easiest problem first
+    await page.click('#view-tab-tree');
+    await page.evaluate(() => document.querySelector('.tree-node[data-id="found-one-step-equation"]').scrollIntoView({ block: 'center', inline: 'center' }));
+    await page.click('.tree-node[data-id="found-one-step-equation"]');
+    await page.click('#tree-details .tree-practice');
+    ok('s2, sets: "Practice this skill" starts with a one-move problem', (await text(page, '#problem-line')).includes('x/6 = −2'), await text(page, '#problem-line'));
+    // the tutor view logs the moves "What's next?" was pressed for
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const tut = await text(page, '#tree-tutor-summary');
+    ok('s2, tutor view: the moves "What’s next?" was used for', tut.includes('“What’s next?” this visit, by move') && tut.includes('Distribute × 1'), tut.slice(tut.indexOf('What’s next'), tut.indexOf('What’s next') + 200));
+    await page.uncheck('#tree-tutor');
+    ok('s2: no sideways scrolling at 400 px', (await nx()).scrollW <= 400);
+    ok('s2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // Spanish: the button, the levels and the move names in Spanish
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await page.click('#btn-next');
+    const es = await text(page, '#feedback-body .next');
+    ok('s2, es: "¿Qué sigue?" in Spanish, level 1 in Spanish', (await text(page, '#btn-next')) === '¿Qué sigue?' && es.includes('Ayuda 1 de 4') && es.includes('Mira esta parte'), es.slice(0, 200));
+    await page.click('[data-fk="nx-more"]');
+    const es2 = await page.$$eval('.next-move', (bs) => bs.map((b) => b.textContent));
+    ok('s2, es: the moves in Spanish', es2.includes('Distribuir') && es2.length === 4, JSON.stringify(es2));
+    ok('s2, es: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 
   // ------------------------------------------------ 4f. The skill tree tab (T1): every skill, every line, keyboard, work kept
@@ -2913,6 +3215,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { mock: true });
       await practiceFromTree(page, 'found-one-step-equation');
       await typeLines(page, ['x = −2 + 6']);
+      await page.click('[data-fk="look-hint"]');
       await page.waitForSelector('#feedback-body .coach');
       await page.click('[data-fk="still-stuck"]');
       await page.waitForSelector('[data-fk="hint-2"]');

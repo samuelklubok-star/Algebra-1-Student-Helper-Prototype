@@ -27,6 +27,8 @@ const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify
   // the moves (small steps, part 1): one name for each kind of change from one line to the next, from data/moves.json;
   // each skill's moves are in the skill map above (`moves`)
   '; root.StepCheckMoves = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'moves.json'), 'utf8')), null, 0) +
+  // the warm-up questions for each mistake type (section 1d), from data/warmups.json
+  '; root.StepCheckWarmups = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'warmups.json'), 'utf8')), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {
@@ -45,7 +47,7 @@ function fill(template, parts) {
 html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@ENGINE@@*/': src('engine.js'),
   '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
   '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@EXPLORE@@*/': src('explore.js'),
-  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@TREE@@*/': src('tree.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@APP@@*/': src('app.js') });
+  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@TREE@@*/': src('tree.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.

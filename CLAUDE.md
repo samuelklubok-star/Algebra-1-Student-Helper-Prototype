@@ -210,6 +210,26 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `data/skills-es.json` – every skill's name and student description in Spanish (T6), shown in the skill tree tab
   when the page is in Spanish (`window.StepCheckSkillMapEs`, from `build.js`); `test/strings-selftest.js` checks every
   skill is there, the math matches the English, and no banned words. The tutor view and map review stay English.
+- Small steps, part 1, section 1 (show where, then what, then practice): `StepCheck.locate(P, prevText, lineText, {fromPrev})`
+  gives the smallest part of a wrong line that went wrong (symbol, sign, number, term, terms, side, line) as a span of
+  the normalized line, `StepCheck.normalizeMap(raw)` maps it back to the typed characters, and `StepCheck.follows(a, b)`
+  says whether a later line keeps the line before it (so a line that continues a slip correctly is not a new slip).
+  `src/app.js` marks the line (`lookLine`: a wavy underline under the part, the "look again" marker, screen-reader
+  words) and counts tries (`state.look`): the first check only marks; the second try that doesn't work names the slip
+  (`look-named`, the `mt-` phrases) and opens the coach box with the picture card and the hint ladder; the third opens
+  the warm-up (`state.warm`: three questions on that mistake type from `data/warmups.json`, easier to harder, none seen
+  this visit, the engine checks each answer, then back to the student's work). A mistake's home skill gets a `stumble`
+  (`src/progress.js`: "working on it", or "ready for a refresh" when done). The tutor view logs type, skill, tries and
+  the warm-up (memory only). Tested by `test/locate.js`, `test/warmups.js` and `test/e2e.js`.
+- `src/steps.js`, `src/steps-config.js` – "What's next?" (small steps, part 1, section 2): `plan(P, fromText, {word, lines})`
+  names the next move from the last correct line by its shape (never the next line), `menu()` the 3–4 moves to pick
+  from, `visual()` the picture kind for the move, `example()` a worked example of the move with other numbers (built
+  from templates, checked by `StepCheck.verifyExample` and the leak guard). `src/steps-config.js` holds every number of
+  sections 1 and 2 (the tries, the warm-up length, the levels, the menu size, the 45 s idle offer, the phone keys).
+  `src/app.js`'s "What's next?" section shows the four levels (`state.next`, `renderNextPanel`), the gentle offer
+  (`nextIdleArm`), copy-down lines (`addCopiedLine`; an unchanged copy isn't checked), the phone keyboard ("More keys")
+  and graded practice sets (`gradedProblems`). UMD (`window.StepCheckSteps`, `window.StepCheckStepsConfig`), plain ES5.
+  Tested by `test/steps.js` (every bank problem, every level, leak tests in both languages) and `test/e2e.js` (4l).
 - `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
   (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
   and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every
@@ -239,7 +259,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js` and `src/game.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js` and `src/visuals.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

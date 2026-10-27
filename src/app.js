@@ -19,6 +19,9 @@
   var P = window.StepCheckPictures, E = window.StepCheckExplore, PC = window.StepCheckPicturesConfig;
   // the "Like terms practice" path and the "did it click" record (V4); without them there is no practice tab
   var Fd = window.StepCheckFading, CK = window.StepCheckClicked;
+  // small steps, part 1: "What's next?" (src/steps.js) and the numbers for the tries, the warm-up, the idle offer and
+  // the phone keyboard (src/steps-config.js)
+  var NX = window.StepCheckSteps, NXC = window.StepCheckStepsConfig || { tries: { name: 2, warm: 3 }, warm: { questions: 3 }, next: { levels: 4, menuSize: 4, idleSeconds: 45 }, keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] } };
 
   // ---------------------------------------------------------------- language
   // English or Spanish. Chosen from ?lang=es, else the browser's language; the switch button changes it
@@ -398,6 +401,13 @@
     prefilled: {},      // lines the practice path filled in for a Finish problem ({ index: true }): the "Done for you" badge
     undoLines: null,
     hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
+    // small steps, part 1, section 1: the flagged spot and its tries (look), where each marked line went wrong
+    // (lookSpan for the first flagged line, after[i] for a later line that doesn't follow the one before it), an
+    // edit since the last check (edited), and the warm-up panel after a second try that didn't work (warm)
+    look: null, lookSpan: null, after: {}, edited: false, warm: null,
+    // section 2: the "What's next?" help (next), lines that started as a copy of the line above (copied: index -> the
+    // text copied; a copy left as it is isn't checked), and the phone keyboard's "More keys"
+    next: null, copied: {}, keysOpen: false,
     pending: null,
     confirm: null,      // after a fix: the student's own group opened as a "Yes" (V3), for this one check
     explain: null,
@@ -510,6 +520,9 @@
     pmClose();
     state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
+    state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
+    state.next = null; state.copied = {};
+    nextIdleArm();
     exploreClose(true);
   }
 
@@ -589,19 +602,41 @@
       if (input) input.removeAttribute('aria-describedby');
       clear(mark);
       var line = r && r.ok ? r.lines[i] : null;
-      if (line && STATUS[line.status]) {
+      row.classList.remove('is-after');
+      var oldLook = row.querySelector('.look-line');
+      if (oldLook) oldLook.remove();
+      if (line && line.status === 'unchecked' && state.after[i] && !state.stale) {
+        // a later line that doesn't follow from the line before it (section 1a): marked too, without a verdict
+        row.classList.add('is-after');
+        mark.appendChild(icon('look'));
+        mark.appendChild(h('span', { class: 'sr-only', text: t('sr-look-after', { n: i + 1 }) }));
+        row.appendChild(lookLine(line.raw, state.after[i]));
+        row.appendChild(h('span', { class: 'row-note', text: t('note-look') }));
+      } else if (line && STATUS[line.status]) {
         var st = STATUS[line.status];
         row.classList.add(st.cls);
         if (st.icon) mark.appendChild(icon(st.icon));
-        mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
         var note = null;
-        if (line.status === 'wrong') note = t('note-wrong');
-        else if (line.status === 'unreadable') note = engineText(line) || t('note-unreadable');
-        else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : t('note-side');
+        if (line.status === 'wrong') {
+          // show where, without saying anything (section 1a): the look-again marker, the part marked under the line,
+          // and the words for a screen reader
+          var span = state.lookSpan, part = span && span.level !== 'line' ? lookPartText(line.raw, span) : null;
+          mark.appendChild(h('span', { class: 'sr-only', text: part ? t('sr-look-part', { n: i + 1, part: part }) : t('sr-look', { n: i + 1 }) }));
+          note = t('note-look');
+          if (!state.stale && span) row.appendChild(lookLine(line.raw, span));
+        } else {
+          mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
+          if (line.status === 'unreadable') note = engineText(line) || t('note-unreadable');
+          else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : t('note-side');
+        }
         if (note && !state.stale) row.appendChild(h('span', { class: 'row-note', text: note }));
       } else if (state.unclear[i]) {
         row.appendChild(h('span', { class: 'row-note', text: t('note-unclear') }));
       }
+      row.classList.toggle('is-copy', isCopy(i));
+      var oldCopy = row.querySelector('.copy-note');
+      if (oldCopy) oldCopy.remove();
+      if (isCopy(i) && input) { row.appendChild(h('span', { class: 'sr-only copy-note', id: 'copy-' + i, text: t('copy-badge') })); input.setAttribute('aria-describedby', 'copy-' + i); }
       // a line the pictures wrote (checked like any typed line), or one the practice path filled in for a Finish
       // problem: a badge, also read with the line
       if (state.fromModel[i] || state.prefilled[i]) {
@@ -610,6 +645,25 @@
         if (input) input.setAttribute('aria-describedby', 'badge-' + i);
       }
     });
+  }
+
+  // The marked copy of a line under its input (section 1a): the line as the student typed it, with the part that went
+  // wrong under a wavy line (StepCheck.locate gives the span in the normalized line; StepCheck.normalizeMap maps it
+  // back to the typed characters; when the two disagree the normalized copy is shown instead). aria-hidden: the
+  // gutter's screen-reader text names the line and the part.
+  function lookRange(raw, span) {
+    var M = S.normalizeMap(raw);
+    if (M.ok && span.end > span.start && span.end <= M.text.length) return { text: raw, start: M.from[span.start], end: M.to[span.end - 1] };
+    return { text: span.text, start: span.start, end: span.end };
+  }
+  function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
+  function lookLine(raw, span) {
+    var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true' });
+    if (span.level === 'line') { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
+    el.appendChild(document.createTextNode(R.text.slice(0, R.start)));
+    el.appendChild(h('mark', { class: 'look-mark', text: R.text.slice(R.start, R.end) }));
+    el.appendChild(document.createTextNode(R.text.slice(R.end)));
+    return el;
   }
 
   function focusLine(i) {
@@ -635,6 +689,9 @@
       try { input.setSelectionRange(before.length, before.length); } catch (e) { /* ignore */ }
     }
     state.lines[i] = input.value;
+    state.edited = true;
+    nextIdleArm();
+    if (state.copied[i] && input.value !== state.copied[i]) { delete state.copied[i]; applyStatuses(); }
     if (state.unclear[i]) { delete state.unclear[i]; applyStatuses(); }
     if (state.fromModel[i]) { delete state.fromModel[i]; applyStatuses(); }   // the student's own line now
     if (state.prefilled[i]) { delete state.prefilled[i]; applyStatuses(); }
@@ -646,7 +703,7 @@
   function onLineKey(i, input, e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      insertLines(i + 1, ['']);
+      addCopiedLine(i);
     } else if (e.key === 'Backspace' && input.value === '' && state.lines.length > 1) {
       e.preventDefault();
       removeLine(i, false);
@@ -670,6 +727,7 @@
   function insertLines(at, items, keepFocusAtEnd) {
     state.lines.splice.apply(state.lines, [at, 0].concat(items));
     remapUnclear(at, items.length);
+    state.edited = true;
     markStale();
     if (state.result) state.stale = true;
     renderSheet(keepFocusAtEnd ? at + items.length - 1 : at);
@@ -679,6 +737,7 @@
     if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
     remapRemoved(i);
+    state.edited = true;
     markStale();
     renderSheet(fromButton ? Math.min(i, state.lines.length - 1) : Math.max(0, i - 1));
     renderFeedback();
@@ -690,13 +749,14 @@
       var next = {};
       Object.keys(map).forEach(function (k) {
         var n = Number(k);
-        if (n >= from) { if (n + delta >= from) next[n + delta] = true; } else next[n] = true;
+        if (n >= from) { if (n + delta >= from) next[n + delta] = map[k]; } else next[n] = map[k];
       });
       return next;
     };
     state.unclear = move(state.unclear);
     state.fromModel = move(state.fromModel);
     state.prefilled = move(state.prefilled);
+    state.copied = move(state.copied);
   }
   // Line i was taken away: its marks go with it, and the marks of the lines below move up one.
   function remapRemoved(i) {
@@ -704,29 +764,47 @@
       var next = {};
       Object.keys(map).forEach(function (k) {
         var n = Number(k);
-        if (n < i) next[n] = true; else if (n > i) next[n - 1] = true;
+        if (n < i) next[n] = map[k]; else if (n > i) next[n - 1] = map[k];
       });
       return next;
     };
     state.unclear = move(state.unclear);
     state.fromModel = move(state.fromModel);
     state.prefilled = move(state.prefilled);
+    state.copied = move(state.copied);
   }
+  // Section 2: a new line starts as a copy of the line above it (one change per line). The copy is marked until the
+  // student changes it, and a copy left as it is isn't checked (it isn't a step).
+  function addCopiedLine(after) {
+    var src = after >= 0 && after < state.lines.length ? String(state.lines[after] || '').trim() : '';
+    if (!src || (state.copied[after] && state.lines[after] === state.copied[after])) { insertLines(after + 1, ['']); return; }
+    insertLines(after + 1, [src]);
+    state.copied[after + 1] = src;
+    applyStatuses();
+  }
+  function isCopy(i) { return !!state.copied[i] && state.lines[i] === state.copied[i]; }
+  function linesToCheck() { return state.lines.map(function (l, i) { return isCopy(i) ? '' : l; }); }
 
   var KEYS = [
     ['x', 'x'], ['y', 'y'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['×', '×'],
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['key-or', ' or ']
   ];
+  // the math keyboard: on a phone the first keys (steps-config keyboard.first) show, the rest behind "More keys"
   function renderKeys() {
-    var box = clear($('keys'));
+    var box = clear($('keys')), first = NXC.keyboard.first || [];
+    box.classList.toggle('is-open', !!state.keysOpen);
     KEYS.forEach(function (k) {
       var label = k[0] === 'key-or' ? t('key-or') : k[0];
-      var b = h('button', { type: 'button', class: 'key', 'aria-label': t('key-insert', { k: label }) }, label);
+      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', function () { insertAtCaret(k[1]); });
       box.appendChild(b);
     });
+    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'keys-more', 'aria-expanded': state.keysOpen ? 'true' : 'false', 'aria-controls': 'keys' }, t(state.keysOpen ? 'keys-fewer' : 'keys-more'));
+    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    more.addEventListener('click', function () { state.keysOpen = !state.keysOpen; renderKeys(); $('keys-more').focus(); });
+    box.appendChild(more);
   }
   function insertAtCaret(text) {
     var i = Math.min(state.focusIndex, state.lines.length - 1);
@@ -750,8 +828,9 @@
       renderFeedback();
       return;
     }
-    var r = S.check(text, state.lines, checkOpts());
+    var r = S.check(text, linesToCheck(), checkOpts());
     var key = problemKey();
+    if (!opts.auto && !opts.byModel) { nextIdleArm(); nextClose(); }
     state.result = r; state.stale = false;
     // the student pressed Check and a line needs another look: the feedback box speaks even with the panel open
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
@@ -775,39 +854,319 @@
       if (r.firstWrong >= 0) {
         var mid = D.pickMistake(r);
         var line = r.lines[r.firstWrong];
+        lookCheck(r, key, mid, opts);
+        var named = state.look && state.look.tries >= NXC.tries.name;
         var same = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && state.hint.raw === line.raw;
-        if (!same) {
+        // the coach box (the named slip, its picture card and the hint ladder) opens on the second try that didn't
+        // work (section 1c), or when the student asks for a hint (lookAskHint); the first check only marks the line
+        if (named) {
+          if (!same) {
+            if (state.hint && state.hint.ctl) state.hint.ctl.abort();
+            pmClose();
+            state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: state.look.mistake || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
+            pmAttach(r, key);
+          } else if (state.hint.picture && !pmSameBefore(r, r.firstWrong, state.hint.picture)) {
+            // the same flagged line, but the line before it changed: the card is drawn from the line before, so a new one
+            pmClose();
+            state.hint.picture = null; state.hint.demo = false; state.hint.record = null;
+            pmAttach(r, key);
+          }
+        } else if (!same) {
           if (state.hint && state.hint.ctl) state.hint.ctl.abort();
           pmClose();
-          state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
-          pmAttach(r, key);
-        } else if (state.hint.picture && !pmSameBefore(r, r.firstWrong, state.hint.picture)) {
-          // the same flagged line, but the line before it changed: the card is drawn from the line before, so a new one
-          pmClose();
-          state.hint.picture = null; state.hint.demo = false; state.hint.record = null;
-          pmAttach(r, key);
+          state.hint = null;
         }
         state.pending = { key: key, line: r.firstWrong, mistake: mid };
-        // a picture card opens by itself and hint 1 waits behind "I'd like a hint" (mistakes.offer 'first'); with
-        // 'with-hint' the two come together; without a card the text ladder starts as before. On your own in the
-        // practice path (V4, fading.fresh.hintWaits), hint 1 waits behind "I'd like a hint" too, with no card.
-        if (!same) { if ((!state.hint.picture || pmConfig().offer !== 'first') && !pathHintWaits()) requestHint(1, { noAI: !!opts.auto }); }
-        else if (!opts.auto && AI.usable() && !state.hint.loading && state.hint.items.length === 1 && state.hint.items[0].source === 'built-in') {
-          // the sample opened with a built-in hint; now that the student asked, let the AI coach write one
-          state.hint.items = []; state.hint.level = 0;
-          requestHint(1);
-        }
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
         pmClose();
         state.hint = null;
+        state.look = null; state.lookSpan = null; state.after = {}; state.warm = null;
       }
+      if (!opts.auto && !opts.byModel) state.edited = false;
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
+  }
+
+  // ---------------------------------------------------------------- show where, then what, then practice (section 1)
+  // A check that flagged a line: where it went wrong (StepCheck.locate), the later lines that don't follow the one
+  // before them (StepCheck.follows), and the tries on this spot. A try is an edit followed by a check. The first check
+  // only marks the line (1a); the second try that doesn't work names the slip (1c); the third opens the warm-up (1d).
+  // The skill tree hears a stumble on the mistake's home skill (1e), and the tutor view keeps a log (memory only).
+  function lookCheck(r, key, mid, opts) {
+    var k = r.firstWrong, line = r.lines[k], prevRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null;
+    try { state.lookSpan = S.locate(r.problem, prevRaw, line.raw); } catch (e) { state.lookSpan = null; }
+    state.after = {};
+    var prev = line.raw;
+    for (var j = k + 1; j < r.lines.length; j++) {
+      var raw = r.lines[j].raw;
+      if (!S.normalize(raw)) continue;
+      var f = null;
+      try { f = S.follows(prev, raw); } catch (e2) { f = null; }
+      if (f === false) { try { state.after[j] = S.locate(r.problem, prev, raw, { fromPrev: true }); } catch (e3) { /* no mark */ } }
+      prev = raw;
+    }
+    var student = !opts.auto && !opts.byModel;
+    var sameSpot = state.look && state.look.key === key && state.look.lineIndex === k;
+    if (!sameSpot) state.look = { key: key, lineIndex: k, raw: line.raw, tries: 0, mistake: mid, warmed: false, skill: D.skillOfMistake(mid) };
+    else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = D.skillOfMistake(mid); }   // a slip the engine can't name keeps the earlier name
+    if (student && (state.edited || !sameSpot)) state.look.tries++;
+    var L = state.look;
+    if (student) {
+      if (L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
+      tutorLogMistake(L);
+      if (L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
+    }
+  }
+  // the student asks for a hint on a line that is only marked so far: the coach box opens with the hint ladder
+  function lookAskHint() {
+    var r = state.result;
+    if (!r || !r.ok || r.firstWrong < 0 || state.stale) return;
+    var key = problemKey(), line = r.lines[r.firstWrong], mid = D.pickMistake(r);
+    if (!state.hint) {
+      state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
+      pmAttach(r, key);
+    }
+    requestHint(1, { asked: true });
+  }
+  // the tutor view's log of mistakes this visit (type, home skill, tries, whether the warm-up ran): memory only
+  function tutorLogMistake(L) {
+    var log = tree.mistakes || (tree.mistakes = []), last = log[log.length - 1];
+    if (last && last.key === L.key && last.line === L.lineIndex) { last.type = L.mistake; last.skill = L.skill; last.tries = L.tries; last.practiced = L.warmed; return; }
+    log.push({ key: L.key, line: L.lineIndex, type: L.mistake, skill: L.skill, tries: L.tries, practiced: L.warmed });
+  }
+  // ---- the warm-up (1d): three questions on the mistake type, easier to harder, none seen this visit, then back
+  var WU = window.StepCheckWarmups || {};
+  function warmItems(mid) {
+    var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; });
+    var fresh = all.filter(function (x) { return !seen[x.id]; });
+    var want = NXC.warm.questions, pick = (fresh.length >= want ? fresh : fresh.concat(all.filter(function (x) { return seen[x.id]; }))).slice(0, want);
+    pick.sort(function (a, b) { return (a.item.level || 0) - (b.item.level || 0); });
+    pick.forEach(function (x) { seen[x.id] = true; });
+    return pick;
+  }
+  function warmStart(L) {
+    L.warmed = true;
+    tutorLogMistake(L);
+    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, helped: false, help: null, done: false, results: [] };
+  }
+  function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
+  function warmCheck(skip) {
+    var Wm = state.warm, item = warmItem();
+    if (!Wm || !item || Wm.msg) return;
+    var text = item.check || item.text, answer = skip ? '' : Wm.answer.trim(), pass = false, mid = null;
+    if (answer) {
+      var r = S.check(text, [answer], item.story ? { word: true } : undefined);
+      if (r.ok) {
+        pass = item.story ? (r.firstWrong < 0 && r.firstUnreadable < 0 && r.modelIndex === 0) : r.state === 'complete';
+        if (!pass && r.firstWrong >= 0) mid = D.pickMistake(r);
+      }
+    }
+    Wm.results.push(pass);
+    if (pass) Wm.msg = { key: 'warm-good' };
+    else if (mid === Wm.mistake && !Wm.helped) {
+      // the same slip during the warm-up: the step-c help once more, then on (never a loop)
+      Wm.helped = true;
+      Wm.msg = { key: 'warm-same' };
+      Wm.help = cap(mistakeText(Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
+    } else Wm.msg = { key: 'warm-not-yet' };
+    renderFeedback();
+    pmLand('[data-fk="warm-msg"]');
+  }
+  function warmNext() {
+    var Wm = state.warm;
+    if (!Wm) return;
+    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null;
+    if (Wm.at >= Wm.items.length) { Wm.done = true; }
+    renderFeedback();
+    pmLand(Wm.done ? '[data-fk="warm-back"]' : '#warm-input');
+  }
+  function warmBack() {
+    state.warm = null;
+    renderFeedback();
+    focusLine(state.result && state.result.firstWrong >= 0 ? state.result.firstWrong : 0);
+  }
+  function renderWarm(body) {
+    var Wm = state.warm, n = Wm.items.length, item = warmItem();
+    var box = h('section', { class: 'warm', 'aria-label': t('warm-aria') });
+    box.appendChild(verdict('info', t('warm-t'), t('warm-intro')));
+    if (Wm.done || !item) {
+      box.appendChild(h('p', { class: 'warm-done', role: 'status', text: t('warm-done') }));
+      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-back', onclick: warmBack }, t('warm-back'))));
+      body.appendChild(box);
+      return;
+    }
+    var q = h('div', { class: 'warm-q' }, h('span', { class: 'hint-tag', text: t('warm-q', { i: Wm.at + 1, n: n }) }));
+    q.appendChild(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: item.story }) : problemNodes(item.text)));
+    var input = h('input', { type: 'text', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('warm-input-aria', { i: Wm.at + 1 }), placeholder: t('warm-placeholder') });
+    input.value = Wm.answer;
+    input.addEventListener('input', function () { Wm.answer = input.value; });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); warmCheck(false); } });
+    q.appendChild(input);
+    var row = h('div', { class: 'coach-actions' });
+    if (!Wm.msg) {
+      row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-check', onclick: function () { warmCheck(false); } }, t('warm-check')));
+      row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'warm-skip', onclick: function () { warmCheck(true); } }, t('warm-skip')));
+    } else {
+      input.disabled = true;
+      q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
+      if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), h('p', { class: 'hint-text' }, mathNodes(Wm.help, true))));
+      if (Wm.at + 1 < n) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-next', onclick: warmNext }, t('warm-on')));
+      else row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-back', onclick: warmBack }, t('warm-back')));
+    }
+    q.appendChild(row);
+    box.appendChild(q);
+    body.appendChild(box);
+  }
+
+  // ---------------------------------------------------------------- "What's next?" (section 2)
+  // One small step of help from the last correct line, a level more at each press (StepCheckSteps plans the move and
+  // never shows the next line): 1 the part to look at, 2 pick the move from a menu, 3 the picture for the move, 4 a
+  // worked example of the move with other numbers. After a while with no change, one quiet line offers it.
+  var nextIdleTimer = null;
+  function nextIdleArm() {
+    if (nextIdleTimer) { clearTimeout(nextIdleTimer); nextIdleTimer = null; }
+    var offer = $('next-offer');
+    if (offer) { offer.hidden = true; offer.textContent = ''; }
+    var secs = NXC.next && NXC.next.idleSeconds;
+    if (!secs || !NX || !problemText() || pathWatching()) return;
+    nextIdleTimer = setTimeout(function () {
+      nextIdleTimer = null;
+      var r = state.result;
+      if (state.next || (r && r.ok && r.state === 'complete') || !problemText() || tree.view !== 'practice') return;
+      var o = $('next-offer');
+      if (o) { o.textContent = t('nx-offer'); o.hidden = false; }
+    }, secs * 1000);
+  }
+  function nextClose() { if (state.next) { state.next = null; renderFeedback(); } }
+  function nextLogMove(move) { var log = tree.nextLog || (tree.nextLog = {}); log[move] = (log[move] || 0) + 1; }
+  function nextPress() {
+    if (!NX) return;
+    var text = problemText();
+    if (!text) return;
+    nextIdleArm();
+    var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
+    if (!r.ok) { state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; renderFeedback(); pmLand('.next'); return; }
+    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null;
+    var N = state.next;
+    if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok) {
+      if (N.level < NXC.next.levels) N.level++;
+    } else {
+      var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
+      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, seed: (state.session.checks || 0) + ':' + fromIndex };
+      if (pl.ok) {
+        N.menu = NX.menu(pl, N.seed + '|' + text, NXC.next.menuSize);
+        nextLogMove(pl.move);
+        noteHelp('next-' + 1, true);
+      }
+    }
+    if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
+    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
+    renderFeedback();
+    pmLand('.next [data-fk="nx-level-' + N.level + '"]') ;
+  }
+  function nextPick(move) {
+    var N = state.next;
+    if (!N || !N.plan.ok || N.right) return;
+    N.picked.push(move);
+    if (move === N.plan.move) N.right = true;
+    renderFeedback();
+    pmLand('.next [data-fk="nx-pick-note"]');
+  }
+  // the part to look at, marked in the line it comes from (the same mark as the look-again one, in the pen color)
+  function nextFocusLine(N) {
+    var pl = N.plan, raw = N.fromRaw == null ? (wordProblem() ? null : problemText().replace(/^\s*\S+\s*/, '')) : N.fromRaw;
+    var span = { level: 'part', start: pl.focus.start, end: pl.focus.end, text: pl.text };
+    if (raw == null || S.normalize(raw) !== pl.text) return h('p', { class: 'next-line' }, h('mark', { class: 'look-mark next-mark', text: pl.text.slice(pl.focus.start, pl.focus.end) }));
+    var el = lookLine(raw, span);
+    el.classList.add('next-line'); el.removeAttribute('aria-hidden');
+    var mk = el.querySelector('.look-mark'); if (mk) mk.classList.add('next-mark');
+    return el;
+  }
+  function moveName(id) { var m = (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0]; return m ? (lang === 'es' ? m.es : m.name) : id; }
+  function nextPicture(box, vis) {
+    var drawn = null;
+    try {
+      var V = window.StepCheckVisuals;
+      if (V && typeof V.draw === 'function' && V.models && V.models.indexOf(vis.model) >= 0) drawn = V.draw(vis, document, function (text) { return P.words(text, t); }, { width: pmWidth(box) });
+      else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
+        var T2 = S.terms(vis.line), scene = T2 && T2.ok ? P[vis.model](T2, { width: pmWidth(box) }) : null;
+        if (scene && scene.ok) {
+          drawn = P.draw(scene, document, function (text) { return P.words(text, t); });
+          var ids = T2.sides[0].terms.filter(function (u) { return u.start >= vis.focus.start && u.end <= vis.focus.end; }).map(function (u) { return u.id; });
+          if (ids.length) P.mark(drawn, ids, 'is-outlined');
+        }
+      }
+    } catch (e) { drawn = null; }
+    if (!drawn) { box.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') })); return; }
+    box.appendChild(h('div', { class: 'next-pic' }, drawn));
+  }
+  function renderNextPanel(body) {
+    var N = state.next;
+    if (!N || N.key !== problemKey() || state.stale) return;
+    var old = body.querySelector('.next');
+    if (old) old.remove();
+    var box = h('section', { class: 'next', 'aria-label': t('nx-btn') }), pl = N.plan;
+    if (!pl.ok) {
+      box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
+      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextClose }, t('nx-close'))));
+      body.appendChild(box);
+      return;
+    }
+    var n = NXC.next.levels;
+    // level 1: the part to look at
+    var l1 = h('div', { class: 'next-level', 'data-fk': 'nx-level-1', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 1, n: n }) }),
+      h('p', { class: 'hint-text', text: N.fromIndex >= 0 ? t('nx-l1', { n: N.fromIndex + 1 }) : t('nx-l1-problem') }));
+    l1.appendChild(nextFocusLine(N));
+    box.appendChild(l1);
+    // level 2: pick the move
+    if (N.level >= 2) {
+      var l2 = h('div', { class: 'next-level', 'data-fk': 'nx-level-2', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 2, n: n }) }), h('p', { class: 'hint-text', id: 'nx-menu-label', text: t('nx-l2') }));
+      var menu = h('div', { class: 'next-menu', role: 'group', 'aria-labelledby': 'nx-menu-label' });
+      N.menu.forEach(function (id) {
+        var picked = N.picked.indexOf(id) >= 0, right = picked && id === pl.move;
+        var b = h('button', { type: 'button', class: 'btn btn--ghost next-move' + (right ? ' is-right' : picked ? ' is-tried' : ''), 'data-fk': 'nx-move-' + id, 'aria-pressed': picked ? 'true' : 'false', disabled: N.right || null, onclick: function () { nextPick(id); } }, moveName(id));
+        menu.appendChild(b);
+      });
+      l2.appendChild(menu);
+      if (N.picked.length) l2.appendChild(h('p', { class: 'next-note', role: 'status', 'data-fk': 'nx-pick-note', tabindex: '-1', text: N.right ? t('nx-right') : t('nx-wrong') }));
+      box.appendChild(l2);
+    }
+    // level 3: the picture
+    if (N.level >= 3) {
+      var l3 = h('div', { class: 'next-level', 'data-fk': 'nx-level-3', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 3, n: n }) }), h('p', { class: 'hint-text', text: t('nx-l3') }));
+      box.appendChild(l3);
+      body.appendChild(box);   // in the page first, so the picture is laid out for the width it gets
+      var vis = NX.visual(pl);
+      if (vis) nextPicture(l3, vis); else l3.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
+    }
+    // level 4: the example
+    if (N.level >= 4) {
+      var l4 = h('div', { class: 'next-level', 'data-fk': 'nx-level-4', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 4, n: n }) }), h('p', { class: 'hint-text', text: t('nx-l4') }));
+      var ex = N.example;
+      if (ex) {
+        var card = h('div', { class: 'example' });
+        card.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'hint-tag', text: t('nx-move-tag') }), ' ' + moveName(ex.move)));
+        if (ex.story) card.appendChild(h('p', { class: 'story', text: t(ex.story.key, ex.story.params) }));
+        card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(ex.problem)));
+        var ol = h('ol');
+        ex.steps.forEach(function (st) { ol.appendChild(h('li', null, mathNodes(st))); });
+        card.appendChild(ol);
+        card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'hint-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
+        l4.appendChild(card);
+      } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
+      box.appendChild(l4);
+    }
+    var actions = h('div', { class: 'coach-actions' });
+    if (N.level < n) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'nx-more', onclick: nextPress }, t('nx-more')));
+    actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextClose }, t('nx-close')));
+    box.appendChild(actions);
+    if (!box.parentNode) body.appendChild(box);
   }
 
   // ---------------------------------------------------------------- hints
@@ -1066,13 +1425,13 @@
     }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     var actions = h('div', { class: 'coach-actions' });
-    // with a picture card and no hint yet, hint 1 waits behind this button (V3)
-    if (!H.loading && H.level === 0 && (H.picture || pathHintWaits())) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
+    // no hint yet: hint 1 waits behind this button (V3 with a picture card; since section 1, always)
+    if (!H.loading && H.level === 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
     var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
-      H.level === 0 && pathHintWaits() ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
+      H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
     for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
@@ -1093,9 +1452,15 @@
     coachTail(coach, H);
     return true;
   }
-  // the verdict of the first wrong line
+  // the verdict of the first wrong line: after the second try that didn't work it names the slip (section 1c); before
+  // that (the student asked for a hint on a line that is only marked) it says what it said before section 1
   function wrongVerdict(r) {
-    var k = r.firstWrong, line = r.lines[k];
+    var k = r.firstWrong, line = r.lines[k], L = state.look;
+    if (L && L.key === problemKey() && L.lineIndex === k && L.tries >= NXC.tries.name) {
+      // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
+      var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
+      return verdict('wrong', t('look-t', { n: k + 1 }), t('look-named', { what: t('mt-' + mid) }));
+    }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
     var why = line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
@@ -1195,6 +1560,7 @@
   function renderFeedback() {
     var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
+    renderNextPanel(body);
     if (fk && !body.contains(document.activeElement)) {
       var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
@@ -1223,6 +1589,16 @@
     var v = r.problem.variable;
     switch (r.state) {
       case 'wrong': {
+        // the warm-up (1d) takes the box over until the student goes back to their problem
+        if (state.warm && state.warm.key === problemKey()) { renderWarm(body); break; }
+        if (!state.hint) {
+          // the first check (1a): the line is marked on the sheet and nothing is said; a hint waits behind a button
+          var Lk = state.look, kk = r.firstWrong;
+          body.appendChild(h('p', { class: 'sr-only', role: 'status', text: Lk && Lk.tries >= 1 ? t('sr-look', { n: kk + 1 }) : '' }));
+          body.appendChild(h('div', { class: 'look-box' }, h('p', { class: 'look-box__note', text: t('look-tries') }),
+            h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'look-hint', onclick: lookAskHint }, t('pm-hint')))));
+          break;
+        }
         body.appendChild(wrongVerdict(r));
         pmConfirm(body);
         renderCoach(body, r);
@@ -1868,7 +2244,9 @@
       if (batch && batch.focus === 'entry') exploreFocus('entry');
       return;
     }
-    $('feedback-body').setAttribute('aria-live', 'off');
+    // the box goes quiet while the panel is open, unless the student's own Check found a line to look at (section 1a
+    // only marks the line, so nothing later makes the box speak)
+    $('feedback-body').setAttribute('aria-live', state.feedbackLive ? 'polite' : 'off');
     var v = E.view(st), p = st.p, c = v.controls, changed = exploreChangedLine();
     if (X.markedFor !== p.text) X.marked = [];
     var active = document.activeElement, fk = active && box.contains(active) ? active.getAttribute('data-fk') : null;
@@ -2773,9 +3151,16 @@
   }
   // "Practice this skill": the next built-in problem of the skill not yet solved with no help (main skill first);
   // when there's none left, the "Your own" tab with an example to copy the shape of
+  // a problem's level (section 2: practice sets build up): its own `level`, else from its solution's length (one move,
+  // two moves, a full problem)
+  function problemLevel(p) { if (!p) return 3; if (p.level) return p.level; var n = (p.solution || []).length; return n <= 1 ? 1 : n === 2 ? 2 : 3; }
+  function gradedProblems(ids) {
+    return ids.map(function (pid, i) { return { pid: pid, i: i, level: problemLevel(practice(pid)) }; })
+      .sort(function (a, b) { return a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
+  }
   function practiceSkill(id) {
     var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
-    var next = v.problems.filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid); })[0];
+    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid); })[0];
     showView('practice');
     if (next) {
       selectTopic(practice(next).topic);
@@ -3305,7 +3690,20 @@
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit
   var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
-    'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem' };
+    'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
+  // the tutor view's log of the mistakes this visit (section 1e): type, home skill, tries, whether the warm-up ran
+  function renderTutorMistakes(el) {
+    var log = tree.mistakes || [];
+    el.appendChild(h('h4', { text: 'Mistakes this visit' }));
+    if (!log.length) { el.appendChild(h('p', { text: 'None yet this visit.' })); return; }
+    var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: 'Mistake' }), h('th', { text: 'Skill' }), h('th', { text: 'Tries' }), h('th', { text: 'Warm-up' }))));
+    var tb = h('tbody');
+    log.forEach(function (m) {
+      tb.appendChild(h('tr', null, h('td', { text: D.mistakeById(m.type).label }), h('td', { text: m.skill ? skillNameEn(m.skill) : '—' }), h('td', { text: String(m.tries) }), h('td', { text: m.practiced ? 'yes' : 'no' })));
+    });
+    table.appendChild(tb);
+    el.appendChild(h('div', { class: 'table-wrap' }, table));
+  }
   function tutorDetails(n, v) {
     var dl = h('dl'), row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
     var help = Object.keys(v.help).map(function (k) { return (HELP_NAMES[k] || k) + ' × ' + v.help[k]; });
@@ -3348,6 +3746,10 @@
     el.appendChild(h('h4', { text: 'Done this visit' }));
     el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
     if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
+    renderTutorMistakes(el);
+    var log = tree.nextLog || {}, moves = Object.keys(log).sort(function (a, b) { return log[b] - log[a]; });
+    el.appendChild(h('h4', { text: '“What’s next?” this visit, by move' }));
+    el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === m; }).map(function (x) { return x.name; })[0] + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -3391,7 +3793,8 @@
       renderTeacher();
     });
     $('btn-check').addEventListener('click', function () { runCheck(); });
-    $('btn-add').addEventListener('click', function () { insertLines(state.lines.length, ['']); });
+    $('btn-next').addEventListener('click', nextPress);
+    $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
       if (!p || state.topic === 'custom' || state.topic === 'path') return;

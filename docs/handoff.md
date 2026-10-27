@@ -295,6 +295,89 @@ the merged V1–V5 code.
     roots, the order of operations, evaluating), so the tree counts them.
   - **Tests:** 524 step cases (489 before; 36 new `N` cases), 116 leak cases (112 before), 817 typed-skill checks (735
     before), 31 skill-checker checks (29 before); browser checks unchanged at 560.
+- **Section 1, mistakes: show where, then what, then practice (done, commit 2 with section 2: the page code of the two
+  sections shares the same functions, so one commit carries both):**
+  - **Show where (1a):** on Check, the first flagged line is only marked: the look-again icon in the gutter, the word
+    "look again", and under the input a copy of the line as typed with the part that went wrong under a wavy line
+    (`StepCheck.locate`: the relation sign, a sign, a number, a term, a run of terms with their signs flipped, a side,
+    or the whole line, tried from small to large; `StepCheck.normalizeMap` maps the span back to the typed
+    characters). Screen readers hear "Take another look at line 3, at 5." No verdict, no hint, no "wrong". Every later
+    line that doesn't follow from the line before it is marked too (`StepCheck.follows`), and a line that continues an
+    earlier slip correctly is not. Photo lines are the same inputs, so they are marked the same way.
+  - **Tries (1b–1d):** a try is an edit and a Check. The first try that doesn't work names the slip ("This looks like a
+    slip with the distributive property."; one phrase per mistake type, `mt-` strings) and opens the coach box with the
+    picture card where one fits (V3) and "I'd like a hint" (the ladder as before). The second try that doesn't work
+    opens the warm-up: "Let's warm up on this move.", three questions on that mistake type from `data/warmups.json`
+    (168 original questions over the 42 types, easier to harder, none seen already this visit), one typed answer each,
+    checked by the engine with no verdict words; the same slip during the warm-up gets the step-c question once more
+    and the warm-up moves on (never a loop); then "Back to your problem" with the work exactly as it was. A hint is
+    still one button away at any stage.
+  - **The tree (1e):** the mistake's home skill gets a `stumble`: "working on it" when open, and when done it stays done
+    and glows "ready for a refresh" until it is solved again with no help (`src/progress.js`). The tutor view's summary
+    lists "Mistakes this visit": type, skill, tries, whether the warm-up ran (memory only).
+  - **How often the mark is one term or smaller:** over the 268 planted and test slips, 46% mark a sign, a number, a
+    term or the relation sign; 9 mark a run of terms; the rest (quadratics in factored or formula form, special answers
+    like "no solution", the first equation of a story) mark the side or the whole line (`test/locate.js` prints the
+    breakdown).
+  - **Choices made (owner to review):** the first check says nothing at all (only the mark and "Change the line, then
+    check again." in the feedback box); a try is counted only when the sheet changed; retyping the same line counts as
+    a try; the named slip uses the first try's type when the engine can't name the new line; the warm-up runs once per
+    flagged spot; a hint asked for on a marked line opens the coach box as before section 1 (that counts as help).
+  - **New sentences (English and Spanish):** "look again" / "mira otra vez"; "Take another look at line {n}." and
+    "Take another look at line {n}, at {part}."; "Line {n} doesn't follow from the line before it. Take another look.";
+    "Take another look at line {n}" (the box title); "This looks like a slip with {what}."; "Change the line, then
+    check again."; the 42 `mt-` phrases; the warm-up: "Let's warm up on this move.", "Three quick questions, then back
+    to your problem. Your work stays as it is.", "Question {i} of {n}", "Your answer to question {i}", "Type your
+    answer", "Check", "Skip this one", "Nice.", "Not yet. Let's try the next one.", "That's the same slip. Here is the
+    help once more.", "On to the next one.", "Back to your problem", "Warm-up done. Your work is just as you left it.",
+    "Warm-up".
+  - **Tests:** new `test/locate.js` (33 starter cases over the 10 types, 268 slips marked, 1,949 lines through
+    `normalizeMap`) and `test/warmups.js` (902 checks); `test/progress.js` 3,563 checks (3,546 before); browser checks
+    612 with section 2 (560 before), including the full flow by keyboard (4k).
+- **Section 2, small steps (done, commit 2):**
+  - **One change per line:** Enter (and "+ Add a line") starts the new line as a copy of the line above, marked as a
+    copy (lighter text, "Copied from the line above. Change the part you're working on." for screen readers) until
+    the student changes it. A copy left as it is isn't checked (it isn't a step).
+  - **"What's next?"** (`src/steps.js`, `StepCheckSteps`): a button next to Check, always there. From the last correct
+    line (or the problem) it plans the next move by shape (distribute, clear the fractions, combine like terms, undo
+    adding or subtracting, undo multiplying or dividing, flip the inequality sign, take a square root, set each factor
+    to 0, factor, the quadratic formula, complete the square, the order of operations, substitute, write the equation,
+    add the equations...) and each press gives one more level: 1 the part to look at, marked in that line; 2 pick the
+    move from a menu of 4 ("Yes, that's the move." / "Not that one. Try another."); 3 the picture for the move
+    (`StepCheckSteps.visual` names the kind; the term groups, tiles and number line draw now, the balance, area, tape,
+    machine and parabola kinds come with section 3); 4 a worked example of the same move with other numbers, built
+    from templates, checked step by step by the engine, never sharing a number written in the student's problem and
+    never passing a number the leak guard would flag, with the move's name and a one-line "why". None of it shows the
+    next line. On a finished problem it says "You finished this one. Nice work."
+  - **The gentle offer:** after 45 seconds with no change to the sheet (`next.idleSeconds` in `src/steps-config.js`), one
+    quiet line under Check: "If you're stuck, press “What's next?” for one small step." Typing, checking or pressing
+    the button takes it away; nothing is forced.
+  - **The math keyboard on phones:** up to 640 px wide, the keys x, x², −, ( ), /, ≤ and ≥ show first and "More keys"
+    opens the rest (`keyboard` in `src/steps-config.js`).
+  - **Practice sets build up:** "Practice this skill" (and the warm-up) order problems by level: one move, two moves,
+    full problems (`level` on a problem, or its solution's length).
+  - **The tutor view** lists the moves "What's next?" was pressed for this visit.
+  - **The config file** `src/steps-config.js` holds every number of sections 1 and 2 (the tries, the warm-up length,
+    the levels, the menu size, the idle seconds, the phone keys).
+  - **Choices made (owner to review):** the levels never reset while the last correct line stays the same (a new
+    line, or a check that changes the last correct line, starts again at level 1); level 2's wrong picks are kept
+    visible (struck through) so the student sees what they tried; the example's numbers avoid every number written in
+    the student's problem (except 0, 1 and 2); the offer waits 45 s and shows once per quiet spell.
+  - **New sentences (English and Spanish):** "What's next?", "What's next? One small step of help, never the next
+    line.", "Look at this part of line {n}.", "Look at this part of the problem.", "Which move comes next?", "Yes,
+    that's the move. Try it on your next line.", "Not that one. Try another.", "Here is a picture for that move.", "No
+    picture for this move yet. The next press shows an example.", "Here is the same move with other numbers.", "You
+    finished this one. Nice work.", "I can't plan the next move for this line yet. A hint can still help.", "If you're
+    stuck, press “What's next?” for one small step.", "Help {k} of {n}", "More help", "Close", "Move", "Why", "Step
+    {k}", "Copied from the line above. Change the part you're working on.", "More keys", "Fewer keys", the example
+    story "Ana has ${a}. She saves ${b} every week, for w weeks, until she has ${c}." and the 20 "why" sentences
+    (`why-` keys, one per move with an example).
+  - **Tests:** new `test/steps.js` (242 plans over the 64 bank problems, 177 examples finished by the engine, 6,496
+    words through the leak guard in both languages); browser section 4l (levels by keyboard at 400 px, copy-down, the
+    offer with a fake clock, the phone keyboard, graded sets, the tutor log, Spanish); 612 browser checks in all.
+  - **Found while testing:** with the explore panel open, the feedback box now speaks after a Check that marked a line
+    (before, the hint request did that); the named slip's title keeps the engine's name through the hint ladder, so the
+    verdict is never read twice.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
