@@ -315,10 +315,10 @@ the merged V1–V5 code.
   - **The tree (1e):** the mistake's home skill gets a `stumble`: "working on it" when open, and when done it stays done
     and glows "ready for a refresh" until it is solved again with no help (`src/progress.js`). The tutor view's summary
     lists "Mistakes this visit": type, skill, tries, whether the warm-up ran (memory only).
-  - **How often the mark is one term or smaller:** over the 268 planted and test slips, 46% mark a sign, a number, a
-    term or the relation sign; 9 mark a run of terms; the rest (quadratics in factored or formula form, special answers
-    like "no solution", the first equation of a story) mark the side or the whole line (`test/locate.js` prints the
-    breakdown).
+  - **How often the mark is one term or smaller:** over the 547 planted and test slips (the bank, the generated pool and
+    the test slips), 69% mark a symbol, a sign, a number or a term; 9 mark a run of terms; the rest (quadratics in
+    factored or formula form, special answers like "no solution", the first equation of a story) mark the side or the
+    whole line (`test/locate.js` prints the breakdown).
   - **Choices made (owner to review):** the first check says nothing at all (only the mark and "Change the line, then
     check again." in the feedback box); a try is counted only when the sheet changed; retyping the same line counts as
     a try; the named slip uses the first try's type when the engine can't name the new line; the warm-up runs once per
@@ -331,8 +331,8 @@ the merged V1–V5 code.
     answer", "Check", "Skip this one", "Nice.", "Not yet. Let's try the next one.", "That's the same slip. Here is the
     help once more.", "On to the next one.", "Back to your problem", "Warm-up done. Your work is just as you left it.",
     "Warm-up".
-  - **Tests:** new `test/locate.js` (33 starter cases over the 10 types, 268 slips marked, 1,949 lines through
-    `normalizeMap`) and `test/warmups.js` (902 checks); `test/progress.js` 3,563 checks (3,546 before); browser checks
+  - **Tests:** new `test/locate.js` (33 starter cases over the 10 types, 547 slips marked with the pool, 3,133 lines
+    through `normalizeMap`) and `test/warmups.js` (902 checks); `test/progress.js` 3,563 checks (3,546 before); browser checks
     612 with section 2 (560 before), including the full flow by keyboard (4k).
 - **Section 2, small steps (done, commit 2):**
   - **One change per line:** Enter (and "+ Add a line") starts the new line as a copy of the line above, marked as a
