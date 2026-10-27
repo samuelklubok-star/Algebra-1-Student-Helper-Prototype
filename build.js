@@ -56,7 +56,7 @@ const poolScript = '(function (root) { root.StepCheckProblemPool = ' + JSON.stri
 html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@ENGINE@@*/': src('engine.js'),
   '/*@@PROBLEMS@@*/': poolScript + src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
   '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@VISUALS@@*/': src('visuals.js'), '/*@@EXAMPLES@@*/': src('examples.js'), '/*@@EXPLORE@@*/': src('explore.js'),
-  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@TREE@@*/': src('tree.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@APP@@*/': src('app.js') });
+  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@TREE@@*/': src('tree.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@UNLOCK@@*/': src('unlock.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.

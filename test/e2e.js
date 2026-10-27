@@ -3146,6 +3146,98 @@ let browser;
     ok('s5, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
     await ES.ctx.close();
   }
+  // ------------------------------------------------ 4p. Part 2, section 6: "Unlock with a quick check" on a locked skill
+  {
+    const ENG = require('../src/engine.js');
+    const PDATA = require('../src/problems.js');
+    const DITEMS = require('../data/diagnostic-items.json').items;
+    const statusOf = (page, id) => page.$eval('.tree-node[data-id="' + id + '"]', (b) => b.dataset.status);
+    const NAME_EN = {};
+    Object.keys(SKILL_NAME).forEach((id) => { NAME_EN[id] = SKILL_NAME[id].replace(/\s*\[enrichment\]$/, ''); });
+    // the right answer for the question shown (an item of the pool or a practice problem; a system needs both values)
+    const answerFor = (key) => {
+      const m = /^item:.*:(\d+)$/.exec(key);
+      if (m) return DITEMS[Number(m[1])].answer;
+      const p = PDATA.problems.find((x) => 'problem:' + x.id === key), A = ENG.analyzeProblem(p.text);
+      return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1];
+    };
+    const runCheck = async (page, right) => {
+      const keys = [], on = [];
+      let n = 0;
+      while (await page.$('#unl-answer') && n < 8) {
+        const key = await page.$eval('#unl-problem', (e) => e.dataset.key);
+        keys.push(key); on.push(await text(page, '#unl-on'));
+        await page.fill('#unl-answer', right ? answerFor(key) : 'x = 999');
+        await page.press('#unl-answer', 'Enter');
+        n++;
+      }
+      return { keys, on, n };
+    };
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      ok('unlock check: a locked skill offers "Unlock with a quick check" under what it needs', (await statusOf(page, 'lin-distribute')) === 'locked' && !!(await page.$('#unl-offer')) &&
+        (await text(page, '#tree-unlock-check')).includes('A few typed questions on this skill and the ones under it.'));
+      await page.click('#unl-offer');
+      ok('unlock check: question 1 of up to 6, on the target skill, focus on the answer box', await page.evaluate((nm) => document.activeElement.id === 'unl-answer' &&
+        document.getElementById('unl-count').textContent === 'Question 1 of up to 6' && document.getElementById('unl-on').textContent.includes(nm), NAME_EN['lin-distribute']));
+      await page.fill('#unl-answer', '%%%');
+      await page.press('#unl-answer', 'Enter');
+      ok('unlock check: an answer it can\'t read: a kind note, the same question', (await text(page, '#unl-note')).includes('I can’t read that yet.') && (await text(page, '#unl-count')) === 'Question 1 of up to 6');
+      const run1 = await runCheck(page, true);
+      const done = await text(page, '#tree-unlock-check');
+      ok('unlock check (all right): between 4 and 6 questions, the target twice first, then the skills under it', run1.n >= 4 && run1.n <= 6 && run1.on[0].includes(NAME_EN['lin-distribute']) && run1.on[1].includes(NAME_EN['lin-distribute']) &&
+        run1.on.slice(2).every((x) => !x.includes(NAME_EN['lin-distribute'])), JSON.stringify(run1.on));
+      ok('unlock check (all right): "You opened it!", focus on the title, the skill open for today, the prerequisites covered marked done', done.includes('You opened it!') && done.includes(NAME_EN['lin-distribute'] + ' is open for today.') &&
+        done.includes('Also marked done:') && await page.evaluate(() => document.activeElement.id === 'unl-done') && ['open', 'working'].includes(await statusOf(page, 'lin-distribute')), done.slice(0, 300));
+      ok('unlock check (all right): the details say the check opened it, and "Practice this skill" is there', (await text(page, '#tree-details')).includes('You opened this skill with a quick check today.') && !!(await page.$('#unl-practice')));
+      await page.check('#tree-tutor');
+      ok('tutor view: the unlock check row', /Unlock check\s*passed \(\d questions, \d missed\)/.test(await text(page, '#tree-details')));
+      await page.uncheck('#tree-tutor');
+      ok('unlock check: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
+      ok('unlock check (pass): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="quad-factor-solve"]');
+      await page.click('#unl-offer');
+      const run1 = await runCheck(page, false);
+      const done = await text(page, '#tree-unlock-check');
+      const gapName = (done.match(/Let’s build up (.+?) first\./) || [])[1];
+      ok('unlock check (all missed): "Not yet, and that is fine", the gap named kindly, the skill still locked', done.includes('Not yet, and that is fine') && !!gapName && (await statusOf(page, 'quad-factor-solve')) === 'locked' &&
+        run1.n >= 4 && run1.on[1] && !run1.on[1].includes(NAME_EN['quad-factor-solve']), done.slice(0, 300) + ' | ' + JSON.stringify(run1.on));
+      ok('unlock check (all missed): the gap is a skill under the target', !!gapName && Object.values(NAME_EN).includes(gapName), gapName);
+      await page.click('#unl-again');
+      const run2 = await runCheck(page, false);
+      ok('unlock check: a retake asks new questions', run2.keys[0] !== run1.keys[0] && run2.keys.every((k) => !run1.keys.includes(k)), JSON.stringify([run1.keys, run2.keys]));
+      await page.click('#unl-practice');
+      ok('unlock check (not passed): "Practice {gap}" opens practice on the gap skill', await page.evaluate(() => !document.getElementById('view-practice').hidden && document.getElementById('problem-line').textContent.trim().length > 3));
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="quad-factor-solve"]');
+      await page.click('#unl-offer');
+      await page.click('#unl-stop');
+      ok('unlock check: "Stop for now" never opens the skill', (await text(page, '#tree-unlock-check')).includes('You stopped the check.') && (await statusOf(page, 'quad-factor-solve')) === 'locked' && !!(await page.$('#unl-again')));
+      await page.click('#unl-close');
+      ok('unlock check: "Back to the skill" puts the offer back with focus', await page.evaluate(() => document.activeElement.id === 'unl-offer'));
+      ok('unlock check (fail): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      ok('unlock check, Spanish: the offer', (await text(page, '#unl-offer')) === 'Desbloquear con una prueba rápida');
+      await page.click('#unl-offer');
+      const es = await page.evaluate(() => ({ count: document.getElementById('unl-count').textContent, w: document.documentElement.scrollWidth, small: Array.from(document.querySelectorAll('#tree-unlock-check button, #unl-answer')).filter((b) => b.getBoundingClientRect().height < 44).length }));
+      ok('unlock check, Spanish on a phone: the question in Spanish, fits, 44 px controls', es.count === 'Pregunta 1 de 6 como máximo' && es.w <= 390 && es.small === 0, JSON.stringify(es));
+      ok('unlock check, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   // ------------------------------------------------ 4f. The skill tree tab (T1): every skill, every line, keyboard, work kept
   {
     const MAPJ = require('../data/skills.json');

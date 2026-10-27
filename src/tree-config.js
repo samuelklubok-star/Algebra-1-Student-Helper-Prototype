@@ -1,7 +1,7 @@
 /*
  * Algebra Step Checker: the one config file for the skill tree (src/tree.js, the "Skill tree" tab).
  * T1: the layout (sizes in px, the order of the branches). T2: the progress rules (the done rule, what counts as help,
- * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. T5: the game layer
+ * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. Part 2: the unlock check. T5: the game layer
  * (XP, streaks, the quest, Regents weights, abilities, the rocket, bosses). Change them here, not in the code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
  * UMD like src/engine.js: Node require / window.StepCheckTreeConfig. Plain ES5.
  */
@@ -62,6 +62,13 @@
     // section 5: with the generated pool 52 skills can be asked about, so the cap rose from 15 to 17 (about 10 minutes at
     // 35 s each; the item pool keeps questions short)
     diagnostic: { maxQuestions: 17, secondsEach: 35 },
+
+    // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
+    // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions
+    // times while it is answered right), a step down to a prerequisite after a miss. Pass mark: every question on the
+    // target right and at most maxMisses misses in all. A pass opens the skill for the visit and marks the
+    // prerequisites answered right as done; otherwise the first prerequisite missed is the gap to practice.
+    unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1 },
 
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {

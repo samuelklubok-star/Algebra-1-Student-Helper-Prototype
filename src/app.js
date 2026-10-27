@@ -3222,8 +3222,8 @@
   // explanation), and "Practice this skill" opens a problem of the skill on the Practice tab. Nothing is stored: the
   // record, the map review and the tutor view are for this visit only.
   var TR = window.StepCheckTree, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
-  var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null,
-    meta: { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [] } };
+  var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null, unlock: null, unlockUsed: {}, unlockLog: [],
+    meta: { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [], solved: 0, quests: 0 } };
   function treeReady() { return !!(TR && MAP && MAP.length); }
   function progReady() { return !!(treeReady() && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
@@ -3472,6 +3472,101 @@
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-skip', onclick: function () { diagAnswer(true); } }, t('diag-skip')),
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'diag-stop', onclick: function () { diagFinish(true); } }, t('diag-stop'))));
     if (focus) input.focus();
+  }
+
+  // ---- the unlock check for a locked skill (part 2, section 6): StepCheckUnlock (src/unlock.js) plans a few typed
+  // questions over the skill and the skills under it, the target first and a step down after a miss; the math engine
+  // decides each answer (finished = right); a pass opens the skill for the visit and marks the prerequisites answered
+  // right as done; otherwise the gap is named and practice opens there. Items come from the same pool as the check-up
+  // and the keys asked are kept in memory so a retake gets new ones. Nothing is stored.
+  var UNL = window.StepCheckUnlock;
+  function unlockReady() { return !!(progReady() && UNL); }
+  function unlockStart(id) {
+    tree.unlockUsed = tree.unlockUsed || {};
+    var plan = UNL.plan(tree.cat, tree.prog, id, { items: diagItems(), used: tree.unlockUsed, problems: D.problems });
+    tree.unlock = { id: id, plan: plan, state: UNL.init(), current: null, note: '', typed: '', finished: false, result: null, again: false };
+    unlockNext();
+  }
+  function unlockQuestion() {
+    var U = tree.unlock, q = U && U.current ? UNL.question(U.plan, U.state, U.current) : null;
+    if (!q) return null;
+    return { key: q.key, text: q.text, story: lang === 'es' && q.storyEs ? q.storyEs : q.story || null };
+  }
+  function unlockNext() {
+    var U = tree.unlock;
+    U.current = UNL.next(U.plan, U.state);
+    U.note = ''; U.typed = ''; U.again = false;
+    if (!U.current) { unlockFinish(false); return; }
+    renderTreeDetails();
+    if ($('unl-answer')) $('unl-answer').focus();
+  }
+  function unlockFinish(stopped) {
+    var U = tree.unlock;
+    if (stopped) U.state = UNL.stop(U.state);
+    var res = UNL.result(U.plan, U.state);
+    Object.keys(U.state.keys).forEach(function (k) { tree.unlockUsed[k] = true; });
+    U.finished = true; U.stopped = !!stopped; U.result = res; U.current = null;
+    if (res.passed) progSendMany(res.covered.map(function (id) { return { type: 'mark-done', id: id, source: 'unlock-check' }; }).concat([{ type: 'unlock-check', id: U.id }]));
+    tree.unlockLog.push({ id: U.id, passed: res.passed, gap: res.gap, asked: res.asked.length, misses: res.misses, stopped: !!stopped });
+    renderTree();
+    renderTreeDetails();
+    if ($('unl-done')) $('unl-done').focus();
+  }
+  function unlockAnswer() {
+    var U = tree.unlock, input = $('unl-answer');
+    if (!U || !U.current) return;
+    var q = unlockQuestion(), text = input ? input.value.trim() : '';
+    if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    var r = S.check(q.text, [text]);
+    if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if (r.state === 'incomplete' && !U.again) { U.typed = text; U.note = 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
+    unlockNext();
+  }
+  function unlockClose() { tree.unlock = null; renderTreeDetails(); var b = $('unl-offer'); if (b) b.focus(); }
+  // the panel inside the skill's details: the offer, a question, or the result
+  function renderUnlockCheck(n, v) {
+    var U = tree.unlock && tree.unlock.id === n.id ? tree.unlock : null;
+    var box = h('section', { class: 'diag unl', id: 'tree-unlock-check', 'aria-label': t('unl-aria') });
+    if (!U) {
+      box.appendChild(h('h4', { text: t('unl-offer') }));
+      box.appendChild(h('p', { text: t('unl-text') }));
+      box.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-offer', onclick: function () { unlockStart(n.id); } }, t('unl-offer')));
+      return box;
+    }
+    if (U.finished) {
+      var res = U.result, title = h('h4', { id: 'unl-done', tabindex: '-1', text: res.passed ? t('unl-passed-title') : t('unl-failed-title') });
+      box.appendChild(title);
+      if (U.stopped) box.appendChild(h('p', { text: t('unl-stopped') }));
+      else if (res.passed) {
+        box.appendChild(h('p', { text: t('unl-passed', { skill: skillName(n.id) }) }));
+        if (res.covered.length) box.appendChild(h('p', { text: t('unl-covered', { skills: res.covered.map(skillName).join(', ') }) }));
+      } else if (res.gap) box.appendChild(h('p', { text: t('unl-failed', { skill: skillName(res.gap) }) }));
+      var acts = h('div', { class: 'diag-actions' });
+      if (res.passed) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-practice', onclick: function () { tree.unlock = null; practiceSkill(n.id); } }, t('tree-practice')));
+      else if (res.gap && !U.stopped) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-practice', onclick: function () { tree.unlock = null; practiceSkill(res.gap); } }, t('unl-practice', { skill: skillName(res.gap) })));
+      if (!res.passed) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'unl-again', onclick: function () { unlockStart(n.id); } }, t('unl-again')));
+      acts.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'unl-close', onclick: unlockClose }, t('unl-close')));
+      box.appendChild(acts);
+      return box;
+    }
+    var q = unlockQuestion(), k = U.state.asked.length + 1;
+    box.appendChild(h('h4', { text: t('unl-title', { skill: skillName(n.id) }) }));
+    box.appendChild(h('p', { class: 'diag-count', id: 'unl-count', text: t('unl-q', { n: k, max: U.plan.maxQuestions }) }));
+    box.appendChild(h('p', { class: 'field-note', id: 'unl-on', text: t('unl-on', { skill: skillName(U.current) }) }));
+    if (q.story) box.appendChild(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }));
+    box.appendChild(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text)));
+    box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
+    var input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: t('diag-placeholder') });
+    input.value = U.typed || '';
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlockAnswer(); } });
+    box.appendChild(input);
+    if (U.note) box.appendChild(h('p', { class: 'field-note diag-note', id: 'unl-note', role: 'status', text: t(U.note) }));
+    box.appendChild(h('div', { class: 'diag-actions' },
+      h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-next', onclick: unlockAnswer }, t('unl-submit')),
+      h('button', { type: 'button', class: 'btn btn--quiet', id: 'unl-stop', onclick: function () { unlockFinish(true); } }, t('unl-stop'))));
+    return box;
   }
 
   // ---- the save code (T4): StepCheckSaveCode (src/savecode.js) turns the done skills, how fresh each one is, and
@@ -3875,7 +3970,7 @@
       // where the skill stands, in words as well as the box's look
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
         h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }), t('tree-note-' + v.status)));
-      if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t('tree-unlocked-note') }));
+      if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
         stBox.appendChild(h('p', { text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need }) }));
         if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
@@ -3941,6 +4036,8 @@
         if ($('tree-unlock')) $('tree-unlock').focus();
       } }, v.unlocked ? 'Lock it again' : 'Unlock this skill for this session'));
     }
+      // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
+      if (unlockReady() && ((v.status === 'locked' && !v.unlocked) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
     return box;
   }
   // The tutor view's summary over the tree: the gaps this visit and the skills unlocked
@@ -3993,6 +4090,8 @@
   }
 
   function renderAll(focusIndex) {
+    var ulog = (tree.unlockLog || []).filter(function (x) { return x.id === n.id; });
+    if (ulog.length) row('Unlock check', ulog.map(function (x) { return (x.stopped ? 'stopped' : x.passed ? 'passed' : 'not yet') + ' (' + x.asked + ' questions, ' + x.misses + ' missed' + (x.gap && !x.passed ? ', gap: ' + skillNameEn(x.gap) : '') + ')'; }).join('; '));
     renderTabs(); renderTopicBody(); renderProblemLine();
     renderSheet(focusIndex); renderFeedback(); renderSession(); renderTeacher();
     renderExplore(null);

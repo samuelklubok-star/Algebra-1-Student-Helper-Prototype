@@ -9,6 +9,7 @@
  *      { type: 'help', key, skills, kind, asked }                        some help came up
  *      { type: 'explained', skills, words, today }                       a step explained in the student's own words
  *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
+ *      { type: 'unlock-check', id }                                       the unlock check passed (part 2, section 6)
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
  *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
@@ -137,9 +138,11 @@
       var words = typeof ev.words === 'number' ? ev.words : 0;
       if (words >= R.done.explanation.minWords) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
     } else if (ev.type === 'unlock' && cat.byId[ev.id]) {
-      rec(next, ev.id).unlocked = true;
+      var u = rec(next, ev.id); u.unlocked = true; u.unlockedBy = 'tutor';
+    } else if (ev.type === 'unlock-check' && cat.byId[ev.id]) {
+      var uc = rec(next, ev.id); uc.unlocked = true; uc.unlockedBy = 'check';
     } else if (ev.type === 'relock' && next.skills[ev.id]) {
-      next.skills[ev.id].unlocked = false;
+      next.skills[ev.id].unlocked = false; next.skills[ev.id].unlockedBy = null;
     } else if (ev.type === 'restore' && cat.byId[ev.id]) {
       // from a save code (T4): done, with the dates it carries; a skill already done keeps the fresher date
       var rr = rec(next, ev.id);
@@ -172,7 +175,7 @@
     var R = rules(opts), r = state.skills[id] || rec(init(), id), c = cat.byId[id];
     if (!c) return null;
     return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: R.done.problems, explained: r.explained,
-      needExplanation: !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, source: r.source, doneOn: r.doneOn,
+      needExplanation: !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
       helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish };
   }
   function tutor(cat, state, today, opts) {
