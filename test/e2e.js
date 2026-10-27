@@ -2917,7 +2917,9 @@ let browser;
     await page.evaluate(() => document.querySelector('.tree-node[data-id="found-integer-add-sub"]').scrollIntoView({ block: 'center', inline: 'center' }));
     await page.click('.tree-node[data-id="found-integer-add-sub"]');
     await page.click('#tree-details .tree-practice');
-    ok('s2, sets: "Practice this skill" starts with a one-move problem (an easy integer sum from the pool)', /^Simplify −?\d+ [+−] \d+$/.test((await text(page, '#problem-line')).trim()), await text(page, '#problem-line'));
+    const shown = (await text(page, '#problem-line')).trim(), poolD = require('../data/problems-pool.json').problems;
+    const openedP = poolD.find((p) => (p.story && shown.includes(p.story)) || (p.text && shown.includes(p.text.replace(/^Simplify /, ''))));
+    ok('s2, sets: "Practice this skill" starts with a one-move problem (an easy one from the pool)', !!openedP && openedP.level === 1 && openedP.skills[0] === 'found-integer-add-sub', shown + ' → ' + (openedP && openedP.id));
     // the tutor view logs the moves "What's next?" was pressed for
     await page.click('#view-tab-tree');
     await page.check('#tree-tutor');
@@ -3107,10 +3109,10 @@ let browser;
     ok('s5: a pool problem is checked by the engine (a line that doesn’t follow is marked)', !!(await page.$('.row.is-wrong')));
     await page.keyboard.press('Tab');
     await page.click('#more-practice');
-    ok('s5: "Fewer problems" hides the pool again but keeps the problem being worked on in the list', (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 || (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
-    // the Numbers topic is new and all pool
+    ok('s5: "Fewer problems" hides the pool again but keeps the problem being worked on in the list', (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 && (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
+    // the Numbers topic is new and all pool: its first problem opens, so its list shows
     await page.click('#tab-number');
-    ok('s5: the new Numbers topic holds number-only problems behind "More practice"', (await page.$$eval('.problem-btn', (b) => b.length)) === 0 && /^More practice \(\d+\)$/.test(await page.$eval('#more-practice', (b) => b.textContent)));
+    ok('s5: the new Numbers topic holds number-only problems, all from the pool', (await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$$eval('.problem-btn--pool', (b) => b.length)) > 20 && /^Simplify /.test(await page.$eval('.problem-btn--pool', (b) => b.textContent)));
     // the check-up asks from the item pool; a retake gets new questions
     await page.click('#view-tab-tree');
     await page.click('#diag-start');
@@ -3120,8 +3122,9 @@ let browser;
     ok('s5: the check-up asks up to 17 questions and at least one comes from the item pool', first.length >= 5 && first.some((id) => /^item:/.test(id)), JSON.stringify(first));
     await page.click('#diag-close');
     await page.click('#diag-start');
-    const second = await q();
-    ok('s5: a retake starts with a different question than the first check-up did', second.id !== first[0], second.id + ' vs ' + first[0]);
+    const second = [];
+    for (let i = 0; i < 8; i++) { const qi = await q().catch(() => null); if (!qi) break; second.push(qi.id); await page.click('#diag-skip'); }
+    ok('s5: a retake asks new item-pool questions (none of the first run\'s items again)', second.some((id) => /^item:/.test(id)) && second.filter((id) => /^item:/.test(id)).every((id) => !first.includes(id)), JSON.stringify({ first, second }));
     await page.click('#diag-stop');
     ok('s5: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
     ok('s5: no page errors', errors.length === 0, errors.join(' | '));
@@ -3277,7 +3280,7 @@ let browser;
       const c = await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="lin-distribute"]'), cs = getComputedStyle(b), n = getComputedStyle(b.querySelector('.tree-node__name'));
         const name = getComputedStyle(document.querySelector('.tree-branch-name')), box = getComputedStyle(document.getElementById('tree-scroll'));
-        return { text: n.color, bg: cs.backgroundColor, border: cs.borderTopColor, other: getComputedStyle(document.querySelector('.tree-node:not([aria-current])')).borderTopColor, branch: name.color, boxBg: box.backgroundColor };
+        return { text: n.color, bg: cs.backgroundColor, border: cs.borderTopColor, other: getComputedStyle(document.querySelector('.tree-node:not([aria-current])[data-status="locked"]')).borderTopColor, branch: name.color, boxBg: box.backgroundColor };
       });
       ok('skill tree, ' + mode + ': skill names readable (contrast ≥ 4.5), branch names readable, the picked box\'s border differs from the others', contrast(c.text, c.bg) >= 4.5 && contrast(c.branch, c.boxBg) >= 4.5 && c.border !== c.other, JSON.stringify(c));
       ok('skill tree, ' + mode + ': no page errors', errors.length === 0, errors.join(' | '));
@@ -3331,7 +3334,7 @@ let browser;
           words: nodes.every((b) => b.querySelector('.tree-node__status svg') && b.querySelector('.tree-node__status').textContent.trim().length > 2 && b.getAttribute('aria-label').includes(b.querySelector('.tree-node__status').textContent.trim())) };
       });
       ok('tree progress: the sample the page opens with is not help: no skill is "working on it" at the start', await page.evaluate(() => !document.querySelector('.tree-node[data-status="working"]')));
-      ok('tree progress: a new visit starts with 4 skills open, 35 locked and 102 coming soon', start.open.join() === 'expr-mult-monomials,found-combine-like-terms,found-distribute,found-one-step-equation' && start.locked === 35 && start.soon === 102, JSON.stringify(start));
+      ok('tree progress: a new visit starts with 4 skills open, 52 locked and 85 coming soon (section 5\'s pool: 35 locked and 102 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning' && start.locked === 52 && start.soon === 85, JSON.stringify(start));
       ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
         start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
       await page.click('.tree-node[data-id="lin-distribute"]');
@@ -3340,6 +3343,12 @@ let browser;
         lockedDet.includes(NAME('lin-combine-first')) && !(await page.$('#tree-details .tree-practice')), lockedDet.slice(0, 300));
       await page.click('.tree-node[data-id="num-classify"]').catch(() => {});
       // tree to practice: the skill's first problem, by keyboard
+      // with section 5's pool, "Combine like terms" waits on "Read a term"; the tutor opens it for the visit so the
+      // practice-to-tree flow below runs on the same skill as before
+      await page.check('#tree-tutor');
+      await page.click('.tree-node[data-id="found-combine-like-terms"]');
+      await page.click('#tree-unlock');
+      await page.uncheck('#tree-tutor');
       await page.focus('.tree-node[data-id="found-combine-like-terms"]');
       await page.keyboard.press('Enter');
       ok('tree progress: an open skill shows its progress and "Practice this skill"', (await text(page, '#tree-details')).includes('Solved with no hints: 0 of 3 problems.') &&
