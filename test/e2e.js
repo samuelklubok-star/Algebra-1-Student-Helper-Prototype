@@ -3672,7 +3672,9 @@ let browser;
       // next on the path: practice, solve it with no hints
       await page.click('#hud-practice');
       const pid = await page.evaluate(() => document.getElementById('problem-line').textContent);
-      const prob = PDATA.problems.find((p) => p.text && pid.replace(/\s+/g, ' ').includes(p.text.replace(/^(Solve|Simplify|Factor)\s+/, '').trim()));
+      // the path's first skill opens a story from the pool now (section 5), so match by the story too
+      const prob = PDATA.problems.find((p) => p.story && pid.includes(p.story)) ||
+        PDATA.problems.find((p) => p.text && pid.replace(/\s+/g, ' ').includes(p.text.replace(/^(Solve|Simplify|Factor)\s+/, '').trim()));
       if (prob) {
         for (let i = 0; i < prob.solution.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
         await page.click('#btn-check');
