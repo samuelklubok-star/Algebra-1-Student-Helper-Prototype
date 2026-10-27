@@ -1836,7 +1836,7 @@ let browser;
       ticks: Array.from(f.querySelectorAll('.pic-nl__tick-label')).map((e) => e.textContent), chips: Array.from(f.querySelectorAll('.pic-chip')).map((c) => c.textContent),
       labels: Array.from(f.querySelectorAll('.pic-shape__label')).map((c) => c.textContent) } : null;
     return { text: b.textContent, card: card(b.querySelector('figure.pm:not(.pm--fixed)')), fixed: card(b.querySelector('figure.pm--fixed')),
-      hints: Array.from(b.querySelectorAll('.hint:not(.pm) .hint-tag')).map((e) => e.textContent), cardFirst: !!b.querySelector('.coach > figure.pm + .hint, .coach > figure.pm + .coach-actions'),
+      hints: Array.from(b.querySelectorAll('.hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent), cardFirst: !!b.querySelector('.coach > figure.pm + .hint, .coach > figure.pm + .coach-actions'),
       actions: Array.from(b.querySelectorAll('.coach-actions button')).map((x) => x.textContent), ladder: (b.querySelector('.ladder') || { getAttribute: () => null }).getAttribute('aria-label'),
       ladderRole: (b.querySelector('.ladder') || { getAttribute: () => null }).getAttribute('role'),
       lives: Array.from(b.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((e) => e.id || e.className), bodyLive: b.getAttribute('aria-live'),
@@ -2131,7 +2131,7 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     const v = await pmv(page);
-    ok('pm, equation: no picture, and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term to the other side really means adding or subtracting it on both sides.') && v.ladder === 'Hint 1 of 3', v.text);
+    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term to the other side really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 3', v.text + ' | ' + v.ladder);
     ok('pm, equation: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -2661,7 +2661,7 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     let fb = await text(page, '#feedback-body');
-    ok('pilot: the reversed subtraction gets no picture, and its own first hint', !(await page.$('#feedback-body figure.pm')) && fb.includes('When you subtract A from B, which one do you start with? Check the order in line 1.'), fb.slice(0, 400));
+    ok('pilot: the reversed subtraction gets no picture (no card, and no section-3 picture: the reading of "Subtract A from B" stays hidden), and its own first hint', !(await page.$('#feedback-body figure.pm')) && !(await page.$('#feedback-body figure.vz')) && fb.includes('When you subtract A from B, which one do you start with? Check the order in line 1.'), fb.slice(0, 400));
     await page.check('#teacher-toggle');
     ok('pilot: the teacher view names it', (await text(page, '#teacher')).includes('Wrote a subtraction in reverse order'));
     await page.uncheck('#teacher-toggle');
@@ -2860,7 +2860,10 @@ let browser;
     await page.focus('[data-fk="nx-more"]');
     await page.keyboard.press('Enter');
     v = await nx();
-    ok('s2, next 3: the picture level (a picture, or the note that none fits yet), focus on level 3', v.levels === 3 && v.focus === 'nx-level-3' && (v.pic === 1 || v.text.includes('No picture for this move yet')), JSON.stringify({ pic: v.pic, levels: v.levels }));
+    const pic3 = await page.evaluate(() => { const s = document.querySelector('#feedback-body .next .next-pic svg'); return s ? { model: s.getAttribute('data-model'), role: s.getAttribute('role'), label: s.getAttribute('aria-label'), texts: Array.from(s.querySelectorAll('text')).map((t) => t.textContent) } : null; });
+    ok('s2, next 3: the picture level: the area model of 2(x + 3) (section 3), an SVG with role img and its words, focus on level 3; the product and the answer appear nowhere',
+      v.levels === 3 && v.focus === 'nx-level-3' && v.pic === 1 && pic3 && pic3.model === 'area' && pic3.role === 'img' && pic3.label === 'An area model. It shows 2(x + 3). Down the side: 2. Across the top: x, 3. Each box inside is blank. What goes in each one?' &&
+      pic3.texts.join() === 'x,3,2,?,?' && !v.text.includes('2x + 6') && !/x = 4\b/.test(v.text), JSON.stringify({ pic: v.pic, levels: v.levels, pic3 }));
     await page.focus('[data-fk="nx-more"]');
     await page.keyboard.press('Enter');
     v = await nx();
@@ -2933,6 +2936,71 @@ let browser;
     ok('s2, es: the moves in Spanish', es2.includes('Distribuir') && es2.length === 4, JSON.stringify(es2));
     ok('s2, es: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+  }
+
+
+  // ------------------------------------------------ 4m. Small steps, section 3: the visual hint in the coach box (and at level 3, above)
+  // A slip with no like-terms card (the distributive property) gets the picture mapped to its home skill, drawn from
+  // the line before (here the problem): an SVG with role img and its words, kept through the hint ladder, nothing
+  // worked out in it; the Spanish words; dark and forced colors draw without errors; nothing stored.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const vz = () => page.evaluate(() => {
+      const f = document.querySelector('#feedback-body figure.vz'), s = f && f.querySelector('svg'), fb = document.getElementById('feedback-body');
+      return { fig: !!f, pic: f ? f.dataset.pic : null, of: f && f.querySelector('.pm-of') ? f.querySelector('.pm-of').textContent : null, caption: f && f.querySelector('figcaption') ? f.querySelector('figcaption').textContent : null,
+        role: s ? s.getAttribute('role') : null, label: s ? s.getAttribute('aria-label') : null, texts: s ? Array.from(s.querySelectorAll('text')).map((t) => t.textContent) : [], kept: !!(f && f.__kept),
+        text: fb.textContent, labels: Array.from(fb.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label')).join(' | '), figures: fb.querySelectorAll('figure').length };
+    });
+    await customProblem(page, 'Solve 2(x + 3) = 14');
+    await page.fill('#line-0', '2x + 3 = 14');
+    await page.click('#btn-check');
+    let v = await vz();
+    ok('s3: the first check only marks the line: no picture yet', !v.fig && v.text.includes('Change the line, then check again.'), v.text.slice(0, 120));
+    await tryAgain(page);
+    v = await vz();
+    ok('s3: the named slip (distributive property) gets the area model of the problem: the figure, "The problem as a picture.", an SVG with role img and its words, the caption',
+      v.fig && v.pic === 'area' && v.of === 'The problem as a picture.' && v.role === 'img' && v.label === 'An area model. It shows 2(x + 3). Down the side: 2. Across the top: x, 3. Each box inside is blank. What goes in each one?' &&
+      v.caption === 'Each box inside gets the product of its row and its column.' && v.texts.join() === 'x,3,2,?,?' && v.figures === 1, JSON.stringify(v));
+    ok('s3: nothing in the box, its labels or the picture reads the product, the next line or the answer', !/2x \+ 6|2x\+6|x = 4\b|2x = 8/.test(v.text + ' ' + v.labels + ' ' + v.texts.join(' ')), v.text + ' | ' + v.labels);
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's3-area-light.png') });
+    await page.evaluate(() => { document.querySelector('#feedback-body figure.vz').__kept = true; });
+    await page.click('[data-fk="pm-hint"]');
+    await page.waitForSelector('text=Hint 1');
+    v = await vz();
+    ok('s3: through "I’d like a hint" the figure is the same node (not read again) and hint 1 comes under it', v.kept && v.fig && v.text.includes('Hint 1') && v.figures === 1, JSON.stringify({ kept: v.kept, figures: v.figures }));
+    // a fix: the picture goes with the verdict
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.click('#btn-check');
+    v = await vz();
+    ok('s3: once the line is fixed, no figure is left', !v.fig && v.text.includes('So far, so good'), v.text.slice(0, 100));
+    // the balance for an equation slip (undo adding): the line before as a picture
+    await customProblem(page, 'Solve 3x + 5 = 20');
+    await page.fill('#line-0', '3x = 25');
+    await page.click('#btn-check');
+    await tryAgain(page);
+    v = await vz();
+    ok('s3: an undo-adding slip gets the balance of the problem (its home skill’s first picture): both pans as written, level', v.fig && v.pic === 'balance' && v.label === 'A balance scale. On the left pan: 3x, 5. On the right pan: 20. The pans are level.' && !/3x = 15|x = 5\b/.test(v.text + v.labels), JSON.stringify(v));
+    ok('s3: no page errors', errors.length === 0, errors.join(' | '));
+    ok('s3: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    await ctx.close();
+    // Spanish, dark, forced colors
+    const ES = await newPage(browser, { query: '?lang=es', dark: true, forced: true });
+    await ES.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await ES.page.click('#tab-custom');
+    await ES.page.fill('#custom-problem', 'Resuelve 2(x + 3) = 14');
+    await ES.page.click('#topic-body .custom-row button');
+    await ES.page.fill('#line-0', '2x + 3 = 14');
+    await ES.page.click('#btn-check');
+    await tryAgain(ES.page);
+    const es = await ES.page.evaluate(() => {
+      const f = document.querySelector('#feedback-body figure.vz'), s = f && f.querySelector('svg'), cell = s && s.querySelector('.vz-cell');
+      return { label: s ? s.getAttribute('aria-label') : null, of: f && f.querySelector('.pm-of') ? f.querySelector('.pm-of').textContent : null, stroke: cell ? getComputedStyle(cell).stroke : null, forced: matchMedia('(forced-colors: active)').matches };
+    });
+    ok('s3, Spanish + forced colors: the words in Spanish, the picture drawn in the system colors', es.label === 'Un modelo de área. Muestra 2(x + 3). Por el lado: 2. Por arriba: x, 3. Cada casilla de adentro está vacía. ¿Qué va en cada una?' && es.of === 'El problema como dibujo.' && es.forced && es.stroke && es.stroke !== 'none', JSON.stringify(es));
+    await ES.page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's3-area-es-forced.png') });
+    ok('s3, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
+    await ES.ctx.close();
   }
 
   // ------------------------------------------------ 4f. The skill tree tab (T1): every skill, every line, keyboard, work kept

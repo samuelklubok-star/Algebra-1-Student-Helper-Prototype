@@ -151,7 +151,8 @@
       var one = /^[a-z]\s*=\s*-?[\d.\/]+$/.test(norm) || /^-?[\d.\/]+\s*=\s*[a-z]$/.test(norm);
       return { ok: true, move: one ? 'substitute' : 'undo-add-sub', focus: whole(norm), text: norm, kind: 'system' };
     }
-    if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: whole(norm), text: norm, kind: 'word' };
+    // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
+    if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
     var L = S.parseLine(norm);
     if (L.error || L.kind === 'empty') return { ok: false, reason: 'unknown' };
     if (L.special || L.kind === 'prime') return { ok: false, reason: 'finished' };

@@ -254,7 +254,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .coach { border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1rem .9rem; display: flex; flex-direction: column; gap: .85rem; background: var(--sheet); position: relative; }
 .coach-label { font-family: var(--font-hand); font-size: 1.55rem; color: var(--pen); line-height: 1; }
 .hint { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; align-items: start; }
-.hint-tag { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: .3rem; white-space: nowrap; }
+.hint-tag, .ex-tag { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: .3rem; white-space: nowrap; }
 .hint-text { font-size: 1.08rem; line-height: 1.5; overflow-wrap: anywhere; }
 .hint-src { grid-column: 2; font-size: .8rem; color: var(--ink-3); }
 .hint + .hint { border-top: 1px dashed var(--rule); padding-top: .85rem; }
@@ -270,7 +270,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 @media (prefers-reduced-motion: reduce) { .dots span { animation: none; opacity: .7; } }
 /* the picture card for a like-terms slip (V3): a figure in the coach box, laid out like a hint (the tag, then the body:
    a short lead, the picture(s), the caption, the flip button, the source line) */
-.pm { margin: 0; }
+.pm, .vz { margin: 0; }
 .pm-body { grid-column: 2; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
 .pm-of { font-size: .95rem; color: var(--ink-2); }
 .pm-pics { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-start; min-width: 0; }
@@ -619,7 +619,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
   /* the picture card: the tag above the body, so the picture gets the whole width */
-  .pm { grid-template-columns: minmax(0, 1fr); }
+  .pm, .vz { grid-template-columns: minmax(0, 1fr); }
   .pm-body { grid-column: 1; }
 }
 
@@ -763,6 +763,55 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .pic .is-outlined .pic-shape__slot, .pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke: Highlight; }
   .pic .pic-bracket--focus .pic-bracket__frame, .pic .pic-bracket--focus .pic-bracket__tab, .pic .pic-bracket--focus .pic-bracket__badge,
   .pic .pic-chip--focus .pic-chip__box { stroke: Highlight; }
+}
+
+/* Visual hints (src/visuals.js, small steps part 1, section 3): the balance, area model, tape diagram, function
+   machine, table + graph, parabola sketch and dot plot. Chips take their kind color like tiles; a negative chip has
+   a second inner edge and its minus sign, never a different color and never dashes (dashes stay the number line's
+   jump to the left). A blank box or an unknown output has the lighter edge (--ink-3). Outlines (is-outlined) are the
+   ink, 3 px. */
+.vz { font-family: var(--font-body); }
+.vz-chip__box, .vz-head__box { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.vz-chip__hatch { fill: none; stroke: var(--k-edge); stroke-width: 1; }   /* a second, inner edge: a negative chip is double-edged and shows its minus sign */
+.vz-chip__label, .vz-head__label, .vz-tape__label, .vz-io__label, .vz-table__cell, .vz-cell__label { fill: var(--ink); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-cell__q, .vz-io__q, .vz-side-q { fill: var(--ink-2); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz .is-outlined .vz-chip__box, .vz .is-outlined .vz-tape__cell { stroke: var(--ink); stroke-width: 3; }
+.vz-beam, .vz-stand, .vz-pan { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+.vz-string { stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-pivot { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.vz-cell { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-cell--blank { fill: none; stroke: var(--ink-3); }
+.vz-tape__cell { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.vz-tape__cell--take { fill: var(--sheet); }
+.vz-tape__same { stroke: var(--ink-3); stroke-width: 1.5; }
+.vz-io { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-io--out { stroke: var(--ink-3); }
+.vz-machine { fill: var(--tile-other); stroke: var(--tile-other-edge); stroke-width: 2; }
+.vz-machine__foot { fill: var(--tile-other-edge); }
+.vz-machine__rule { fill: var(--ink); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-arrow, .vz-step { stroke: var(--ink); stroke-width: 2; fill: none; }
+.vz-arrow-head, .vz-step-head { fill: var(--ink); stroke: none; }
+.vz-step, .vz-step-head { stroke: var(--pen); fill: none; } .vz-step-head { fill: var(--pen); }
+.vz-step__label, .vz-point__label, .vz-tick__label, .vz-axis__name { fill: var(--ink); font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-table { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-table__head { fill: var(--tile-1); stroke: none; }
+.vz-table__h { fill: var(--ink); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-table__rule { stroke: var(--ink-3); stroke-width: 1; }
+.vz-grid { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
+.vz-gridline { stroke: var(--ink-3); stroke-width: 0.6; opacity: 0.6; }
+.vz-axis { stroke: var(--ink); stroke-width: 1.5; }
+.vz-tick { stroke: var(--ink); stroke-width: 1.5; }
+.vz-line { stroke: var(--tile-x-edge); stroke-width: 2; }
+.vz-curve { fill: none; stroke: var(--tile-x2-edge); stroke-width: 2.5; stroke-linejoin: round; }
+.vz-point { fill: var(--pen); stroke: var(--sheet); stroke-width: 1.5; }
+.vz-point--intercept { fill: var(--tile-x2-edge); }
+.vz-dot { fill: var(--tile-x-edge); stroke: var(--sheet); stroke-width: 1; }
+@media (forced-colors: active) {
+  .vz-chip__box, .vz-head__box, .vz-cell, .vz-tape__cell, .vz-io, .vz-machine, .vz-table, .vz-grid { fill: Canvas; stroke: CanvasText; }
+  .vz-beam, .vz-stand, .vz-pan, .vz-string, .vz-axis, .vz-tick, .vz-line, .vz-curve, .vz-arrow, .vz-step, .vz-gridline, .vz-table__rule, .vz-tape__same, .vz-chip__hatch { stroke: CanvasText; }
+  .vz-arrow-head, .vz-step-head, .vz-point, .vz-dot, .vz-machine__foot, .vz-pivot { fill: CanvasText; }
+  .vz text { fill: CanvasText; }
+  .vz .is-outlined .vz-chip__box, .vz .is-outlined .vz-tape__cell { stroke: Highlight; stroke-width: 3; }
 }
 
 /* Dev page only (dist/pictures-dev.html). Builds on the tokens in style.css. */
@@ -5696,6 +5745,69 @@ html { scrollbar-gutter: stable; }
     'pic-shapes': 'Shapes with labels.', 'pic-shape-x': '{term} is a long {letter} bar.', 'pic-shape-x2': '{term} is a big {letter}² square.',
     'pic-shape-1': '{term} is a small number square.',
     'pic-term-x-1': '{letter}', 'pic-term-x-neg-1': 'negative {letter}', 'pic-term-x2-1': '{letter} squared', 'pic-term-x2-neg-1': 'negative {letter} squared',
+    // small steps, part 1, section 3: the visual hints (src/visuals.js). Each picture's words for a screen reader, its
+    // caption, and why one wasn't drawn. A picture never says a total, a product, a root or the next line.
+    'vz-balance': 'A balance scale.',
+    'vz-pan-left': 'On the left pan: {items}.',
+    'vz-pan-right': 'On the right pan: {items}.',
+    'vz-pan-empty': 'The {side} pan is empty.',
+    'vz-level': 'The pans are level.',
+    'vz-heavier-left': 'The left pan hangs lower: it holds more.',
+    'vz-heavier-right': 'The right pan hangs lower: it holds more.',
+    'vz-outlined': 'Outlined: {items}.',
+    'vz-area': 'An area model.',
+    'vz-area-of': 'It shows {part}.',
+    'vz-area-rows': 'Down the side: {items}.',
+    'vz-area-cols': 'Across the top: {items}.',
+    'vz-area-blank': 'Each box inside is blank. What goes in each one?',
+    'vz-area-factor': 'A frame for {part}, two boxes by two.',
+    'vz-area-corners': 'One corner holds {a}, the opposite corner holds {c}.',
+    'vz-area-middle': 'The two other boxes are blank. Together they make {b}.',
+    'vz-tape': 'A tape diagram.',
+    'vz-tape-top': 'The top bar: {a} boxes of x, then a box of {b}.',
+    'vz-tape-top-x': 'The top bar: {a} boxes of x.',
+    'vz-tape-bottom': 'The bottom bar: {c}.',
+    'vz-tape-bottom-take': 'The bottom bar: {c}, with the {b} that was taken away beside it.',
+    'vz-tape-same': 'The two bars are the same length.',
+    'vz-machine': 'A function machine.',
+    'vz-machine-in': 'In: {v}.',
+    'vz-machine-rule': 'The rule: {rule}.',
+    'vz-machine-out': 'Out: {out}.',
+    'vz-table': 'A table with columns {x} and {y}, next to a grid.',
+    'vz-table-row': 'A row: {x}, {y}.',
+    'vz-table-blank': 'The {x} column holds {xs}. The other column is blank.',
+    'vz-graph-points': 'The same {n} points are marked on the grid.',
+    'vz-graph-two': 'The two points are marked on the grid, with the line through them.',
+    'vz-graph-start': 'On the grid, a dot where x is 0 and the height is {b}.',
+    'vz-graph-step-up': 'From the dot, one step: up {m}, then 1 to the right.',
+    'vz-graph-step-down': 'From the dot, one step: down {m}, then 1 to the right.',
+    'vz-graph-step-flat': 'From the dot, one step: 1 to the right, no change in height.',
+    'vz-parabola': 'A sketch of {expr}.',
+    'vz-opens-up': 'The curve opens up, like a cup.',
+    'vz-opens-down': 'The curve opens down, like a hill.',
+    'vz-y-intercept': 'It crosses the y axis at {c}. The x axis has tick marks with no numbers.',
+    'vz-dots': 'A dot plot of {n} values.',
+    'vz-dots-values': 'The values: {items}.',
+    'vz-dot-each': 'Each dot is one value, stacked over its number.',
+    'vz-why-none': 'No picture for this line yet.',
+    'vz-why-too-many': 'Too much to draw here.',
+    'vz-why-shape': 'No picture fits this line yet.',
+    'vz-why-narrow': 'Not enough room to draw here.',
+    'vz-why-not-linear': 'This picture is for a line without a square.',
+    'vz-why-negative-copies': 'This picture needs a plus number of x’s.',
+    'vz-why-fraction': 'This picture is for whole numbers.',
+    'vz-cap-balance': 'Both pans must stay level. Whatever you do to one pan, do to the other.',
+    'vz-cap-area': 'Each box inside gets the product of its row and its column.',
+    'vz-cap-area-factor': 'Which two numbers multiply to the corner number and add to the middle term?',
+    'vz-cap-tape': 'The two bars are the same length. What is left for the x boxes?',
+    'vz-cap-machine': 'The number goes in, the rule works on it, and a number comes out.',
+    'vz-cap-tableGraph': 'Each row of the table is one point on the grid.',
+    'vz-cap-parabola': 'The sketch shows the shape. The numbers come from the algebra.',
+    'vz-cap-dataPlot': 'Each dot is one value. Look at where the dots pile up.',
+    'vz-of-line': 'Line {n} as a picture.',
+    'vz-of-problem': 'The problem as a picture.',
+    'vz-x-axis': 'x axis',
+    'vz-y-axis': 'y axis',
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explore with pictures',
@@ -6273,6 +6385,68 @@ html { scrollbar-gutter: stable; }
     'pic-shapes': 'Formas con nombre.', 'pic-shape-x': '{term} es una barra larga de {letter}.', 'pic-shape-x2': '{term} es un cuadrado grande de {letter}².',
     'pic-shape-1': '{term} es un cuadrito de número.',
     'pic-term-x-1': '{letter}', 'pic-term-x-neg-1': 'menos {letter}', 'pic-term-x2-1': '{letter} al cuadrado', 'pic-term-x2-neg-1': 'menos {letter} al cuadrado',
+    // sección 3: las pistas visuales (src/visuals.js)
+    'vz-balance': 'Una balanza.',
+    'vz-pan-left': 'En el platillo izquierdo: {items}.',
+    'vz-pan-right': 'En el platillo derecho: {items}.',
+    'vz-pan-empty': 'El platillo {side} está vacío.',
+    'vz-level': 'Los platillos están nivelados.',
+    'vz-heavier-left': 'El platillo izquierdo baja: tiene más.',
+    'vz-heavier-right': 'El platillo derecho baja: tiene más.',
+    'vz-outlined': 'Marcados: {items}.',
+    'vz-area': 'Un modelo de área.',
+    'vz-area-of': 'Muestra {part}.',
+    'vz-area-rows': 'Por el lado: {items}.',
+    'vz-area-cols': 'Por arriba: {items}.',
+    'vz-area-blank': 'Cada casilla de adentro está vacía. ¿Qué va en cada una?',
+    'vz-area-factor': 'Un marco para {part}, de dos casillas por dos.',
+    'vz-area-corners': 'Una esquina tiene {a} y la esquina opuesta tiene {c}.',
+    'vz-area-middle': 'Las otras dos casillas están vacías. Juntas forman {b}.',
+    'vz-tape': 'Un diagrama de cinta.',
+    'vz-tape-top': 'La barra de arriba: {a} cajas de x y luego una caja de {b}.',
+    'vz-tape-top-x': 'La barra de arriba: {a} cajas de x.',
+    'vz-tape-bottom': 'La barra de abajo: {c}.',
+    'vz-tape-bottom-take': 'La barra de abajo: {c}, con el {b} que se quitó al lado.',
+    'vz-tape-same': 'Las dos barras miden lo mismo.',
+    'vz-machine': 'Una máquina de funciones.',
+    'vz-machine-in': 'Entra: {v}.',
+    'vz-machine-rule': 'La regla: {rule}.',
+    'vz-machine-out': 'Sale: {out}.',
+    'vz-table': 'Una tabla con columnas {x} y {y}, junto a una cuadrícula.',
+    'vz-table-row': 'Una fila: {x}, {y}.',
+    'vz-table-blank': 'La columna {x} tiene {xs}. La otra columna está vacía.',
+    'vz-graph-points': 'Los mismos {n} puntos están marcados en la cuadrícula.',
+    'vz-graph-two': 'Los dos puntos están marcados en la cuadrícula, con la recta que pasa por ellos.',
+    'vz-graph-start': 'En la cuadrícula, un punto donde x es 0 y la altura es {b}.',
+    'vz-graph-step-up': 'Desde el punto, un paso: {m} hacia arriba y 1 a la derecha.',
+    'vz-graph-step-down': 'Desde el punto, un paso: {m} hacia abajo y 1 a la derecha.',
+    'vz-graph-step-flat': 'Desde el punto, un paso: 1 a la derecha, sin cambiar de altura.',
+    'vz-parabola': 'Un bosquejo de {expr}.',
+    'vz-opens-up': 'La curva abre hacia arriba, como una taza.',
+    'vz-opens-down': 'La curva abre hacia abajo, como una loma.',
+    'vz-y-intercept': 'Cruza el eje y en {c}. El eje x tiene marcas sin números.',
+    'vz-dots': 'Un diagrama de puntos de {n} valores.',
+    'vz-dots-values': 'Los valores: {items}.',
+    'vz-dot-each': 'Cada punto es un valor, apilado sobre su número.',
+    'vz-why-none': 'Todavía no hay dibujo para esta línea.',
+    'vz-why-too-many': 'Es demasiado para dibujar aquí.',
+    'vz-why-shape': 'Ningún dibujo encaja con esta línea todavía.',
+    'vz-why-narrow': 'No hay espacio para dibujar aquí.',
+    'vz-why-not-linear': 'Este dibujo es para una línea sin cuadrado.',
+    'vz-why-negative-copies': 'Este dibujo necesita una cantidad positiva de x.',
+    'vz-why-fraction': 'Este dibujo es para números enteros.',
+    'vz-cap-balance': 'Los platillos deben quedar nivelados. Lo que hagas en uno, hazlo en el otro.',
+    'vz-cap-area': 'Cada casilla de adentro recibe el producto de su fila y su columna.',
+    'vz-cap-area-factor': '¿Qué dos números se multiplican para dar la esquina y se suman para dar el término del medio?',
+    'vz-cap-tape': 'Las dos barras miden lo mismo. ¿Cuánto queda para las cajas de x?',
+    'vz-cap-machine': 'El número entra, la regla lo trabaja y sale un número.',
+    'vz-cap-tableGraph': 'Cada fila de la tabla es un punto en la cuadrícula.',
+    'vz-cap-parabola': 'El bosquejo muestra la forma. Los números salen del álgebra.',
+    'vz-cap-dataPlot': 'Cada punto es un valor. Mira dónde se amontonan.',
+    'vz-of-line': 'La línea {n} como dibujo.',
+    'vz-of-problem': 'El problema como dibujo.',
+    'vz-x-axis': 'eje x',
+    'vz-y-axis': 'eje y',
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explorar con dibujos',
@@ -6921,6 +7095,18 @@ html { scrollbar-gutter: stable; }
     // help, of at least varied.distinctShapes kinds (and every kind in mustInclude); the why question right on the
     // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which is always "not
     // yet": it needs the app to remember students between visits, a privacy decision the owner hasn't made.
+    // Small steps, part 1, section 3: the visual hints (src/visuals.js). Each picture's limits; over a limit the picture
+    // is refused with a reason (and "What's next?" says so, or the coach box shows no picture).
+    visuals: {
+      maxWidth: 520,                                   // widest a visual is laid out for (a wide panel gets margins)
+      balance: { maxChips: 8 },                        // most chips on one pan (one per term as written)
+      area: { maxCells: 16 },                          // most boxes in an area model (rows × columns)
+      tape: { maxCopies: 6 },                          // most boxes of x on the top bar (the coefficient)
+      tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
+      parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
+      dataPlot: { maxValues: 40, maxTicks: 25 }        // most values and most tick marks on the dot plot
+    },
+
     clicked: {
       // which problems count: Simplify with one letter, whole numbers and powers up to maxPower
       scope: { maxPower: 2 },

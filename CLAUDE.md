@@ -230,6 +230,17 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`nextIdleArm`), copy-down lines (`addCopiedLine`; an unchanged copy isn't checked), the phone keyboard ("More keys")
   and graded practice sets (`gradedProblems`). UMD (`window.StepCheckSteps`, `window.StepCheckStepsConfig`), plain ES5.
   Tested by `test/steps.js` (every bank problem, every level, leak tests in both languages) and `test/e2e.js` (4l).
+- `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
+  (balance scale, area model, tape diagram, function machine, table + graph, parabola sketch, dot plot), each a plain-data
+  `scene(vis, opts)` or a refusal with a reason; only `draw()` touches the DOM (SVG, `role="img"`, the words as its label).
+  A picture shows the student's line as written and "?" where a value would be worked out, never a total, a product, a
+  root, a vertex, a mean or the next line; `leakTexts()` gives the words with the student's own pieces stripped for the
+  leak guard (`vzSafe` in `src/app.js` runs it before any picture shows). `data/skill-visuals.json` maps every skill to
+  one or two models (or a stated reason and "color-coding plus a worked example"). The limits are the `visuals` section
+  of `src/pictures-config.js`, the words `vz-` keys in `src/strings.js`, the styles in `src/pictures.css`. Shown at
+  "What's next?" level 3 (`nextPicture`) and in the named-slip coach box when no V3 card fits (`vzAttach`, drawn from the
+  line before the flagged line). UMD (`window.StepCheckVisuals`), plain ES5. Tested by `test/visuals.js` (each renderer
+  with a negative, a coefficient of 1 and x², the bank through the picture leak tests in both languages, the map).
 - `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
   (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
   and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every

@@ -243,6 +243,18 @@
     // help, of at least varied.distinctShapes kinds (and every kind in mustInclude); the why question right on the
     // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which is always "not
     // yet": it needs the app to remember students between visits, a privacy decision the owner hasn't made.
+    // Small steps, part 1, section 3: the visual hints (src/visuals.js). Each picture's limits; over a limit the picture
+    // is refused with a reason (and "What's next?" says so, or the coach box shows no picture).
+    visuals: {
+      maxWidth: 520,                                   // widest a visual is laid out for (a wide panel gets margins)
+      balance: { maxChips: 8 },                        // most chips on one pan (one per term as written)
+      area: { maxCells: 16 },                          // most boxes in an area model (rows × columns)
+      tape: { maxCopies: 6 },                          // most boxes of x on the top bar (the coefficient)
+      tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
+      parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
+      dataPlot: { maxValues: 40, maxTicks: 25 }        // most values and most tick marks on the dot plot
+    },
+
     clicked: {
       // which problems count: Simplify with one letter, whole numbers and powers up to maxPower
       scope: { maxPower: 2 },

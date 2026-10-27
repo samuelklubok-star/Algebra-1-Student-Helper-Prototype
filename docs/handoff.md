@@ -379,6 +379,53 @@ the merged V1–V5 code.
     (before, the hint request did that); the named slip's title keeps the engine's name through the hint ladder, so the
     verdict is never read twice.
 
+- **Section 3, visual hints (done, commit 3):**
+  - **Seven more pictures** in `src/visuals.js` (`StepCheckVisuals`), all drawn by code from one line so they agree with
+    the symbols: the **balance scale** (one chip per term as written on each pan, a group in parentheses as one chip,
+    the beam level for "=" and tipped toward the heavier side for an inequality); the **area model** (k(a + b), a
+    product of two groups, a square, or a trinomial to factor: the factors along the edges and a blank "?" box for
+    every product); the **tape diagram** (ax + b = c: a boxes of x and the number over a bar of c, or the number
+    taken away beside c); the **function machine** (in, the rule as written, out "?"; an Evaluate problem puts its
+    number in); the **table + graph** (the points a line names in a table and on the grid, with the line through two
+    of them; or a rule y = mx + b as a table of x with every y blank and, on the grid, the start (0, b) and one step
+    of the slope as written); the **parabola sketch** (opens up or down, the y-intercept as written, unlabelled x
+    ticks); the **dot plot** (the values as stacked dots). The algebra tiles, term groups and number line of V1–V5
+    stay in `src/pictures.js`.
+  - **No answers in pictures:** a picture repeats what the student wrote and puts "?" where a value would be worked
+    out: no total, product, root, vertex, mean or next line. `test/visuals.js` runs every solution line of the bank
+    and every "What's next?" level-3 pick through every renderer, in English and Spanish: no label is the answer or
+    the next line, and every word with the student's own pieces stripped passes `StepCheck.leakCheck`. The page runs
+    the same guard before any picture shows (`vzSafe`).
+  - **Accessible:** every picture is an SVG with `role="img"` and its words as the label ("A balance scale. On the
+    left pan: 2x, 3. On the right pan: 11. The pans are level."); a negative chip has stripes and its minus sign, never
+    a color alone; forced-colors rules in `src/pictures.css`.
+  - **Where they show:** "What's next?" level 3 (`nextPicture`) and the named-slip coach box when no like-terms card
+    fits (`vzAttach`: the first picture mapped to the slip's home skill that draws the line before the flagged line,
+    or the problem). The figure stays the same node through the hint ladder.
+  - **The map:** `data/skill-visuals.json`, every one of the 141 skills: 101 mapped to one or two models (with why),
+    40 with a stated reason for none and "color-coding plus a worked example" instead (fraction strips, percent bars,
+    roots, exponent rules, two-way tables, story-reading skills, and skills whose picture would be the answer).
+  - **Choices made (owner to review):** the parabola sketch does cross the x axis where the roots are (a sketch
+    can't avoid that) but names nothing; the tape diagram draws up to 6 copies of x and whole numbers only; the table
+    for a rule leaves every y blank; a picture that would repeat an answer line is still allowed when the student
+    wrote that line.
+  - **New sentences (English and Spanish):** the `vz-` keys: the words of each picture ("A balance scale.", "On the
+    left pan: {items}.", "The pans are level.", "The right pan hangs lower: it holds more.", "An area model.", "It
+    shows {part}.", "Each box inside is blank. What goes in each one?", "A tape diagram.", "The top bar: {a} boxes of
+    x, then a box of {b}.", "The two bars are the same length.", "A function machine.", "In: {v}.", "The rule:
+    {rule}.", "Out: {out}.", "A table with columns {x} and {y}, next to a grid.", "From the dot, one step: up {m},
+    then 1 to the right.", "A sketch of {expr}.", "The curve opens up, like a cup.", "It crosses the y axis at {c}.
+    The x axis has tick marks with no numbers.", "A dot plot of {n} values.", ...), the captions ("Both pans must stay
+    level. Whatever you do to one pan, do to the other.", "Each box inside gets the product of its row and its
+    column.", "Which two numbers multiply to the corner number and add to the middle term?", "The two bars are the
+    same length. What is left for the x boxes?", "The number goes in, the rule works on it, and a number comes out.",
+    "Each row of the table is one point on the grid.", "The sketch shows the shape. The numbers come from the
+    algebra.", "Each dot is one value. Look at where the dots pile up."), the refusals ("No picture fits this line
+    yet.", "Too much to draw here.", ...) and "Line {n} as a picture." / "The problem as a picture.".
+  - **Tests:** new `test/visuals.js` (15,584 checks: 7 renderers × negatives, coefficient 1, x²; 306 bank lines drawn;
+    6,360 words through the leak guard in both languages; the map); browser checks for the coach-box picture and
+    level 3 (see the PR).
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

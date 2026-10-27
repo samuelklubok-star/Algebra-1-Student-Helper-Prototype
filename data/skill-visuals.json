@@ -1,0 +1,855 @@
+{
+ "_about": "Small steps, part 1, section 3: the one or two visual models that fit each skill (src/visuals.js and src/pictures.js), or the reason none does and what is used instead. Teacher-facing, English only. Checked by test/visuals.js.",
+ "models": [
+  "balance",
+  "area",
+  "tape",
+  "machine",
+  "tableGraph",
+  "parabola",
+  "dataPlot",
+  "tiles",
+  "termGroups",
+  "numberLine"
+ ],
+ "skills": {
+  "found-integer-add-sub": {
+   "visuals": [
+    "numberLine"
+   ],
+   "why": "Each term as a signed jump on a number line, one line per kind of term."
+  },
+  "found-integer-mult-div": {
+   "visuals": [
+    "numberLine"
+   ],
+   "why": "Each term as a signed jump on a number line, one line per kind of term."
+  },
+  "found-plot-points": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "found-inequality-graph": {
+   "visuals": [
+    "numberLine",
+    "balance"
+   ],
+   "why": "Each term as a signed jump on a number line, one line per kind of term. Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "found-gcf": {
+   "visuals": [],
+   "reason": "Factor lists are symbols: a picture of 12 and 18 as rows would be bigger than the math.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-fraction-add-sub": {
+   "visuals": [],
+   "reason": "Fraction strips need a renderer of their own (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-fraction-mult-div": {
+   "visuals": [],
+   "reason": "Fraction strips need a renderer of their own (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-powers": {
+   "visuals": [],
+   "reason": "A power is repeated multiplication; the copies are clearer written out than drawn.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-perfect-square-roots": {
+   "visuals": [],
+   "reason": "A square of known area would show its side, the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-classify-rational": {
+   "visuals": [],
+   "reason": "A sorting task: the groups are the picture.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-order-of-operations": {
+   "visuals": [],
+   "reason": "The order is about symbols; the step done first is colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-evaluate-expression": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "found-write-expression": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "found-term-meaning": {
+   "visuals": [
+    "tiles",
+    "termGroups"
+   ],
+   "why": "Algebra tiles: one tile per unit, x or x², with stripes and a minus sign for a negative. The terms sorted into bins by kind, each as written."
+  },
+  "found-combine-like-terms": {
+   "visuals": [
+    "termGroups",
+    "tiles"
+   ],
+   "why": "The terms sorted into bins by kind, each as written. Algebra tiles: one tile per unit, x or x², with stripes and a minus sign for a negative."
+  },
+  "found-distribute": {
+   "visuals": [
+    "area",
+    "tiles"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. Algebra tiles: one tile per unit, x or x², with stripes and a minus sign for a negative."
+  },
+  "found-distribute-negative": {
+   "visuals": [
+    "area",
+    "tiles"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. Algebra tiles: one tile per unit, x or x², with stripes and a minus sign for a negative."
+  },
+  "found-one-step-equation": {
+   "visuals": [
+    "balance",
+    "tape"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. ax + b = c as two bars of the same length: a boxes of x and the number over the total."
+  },
+  "found-unit-rate": {
+   "visuals": [],
+   "reason": "A rate table needs the renderer to read rate words (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-percent-of": {
+   "visuals": [],
+   "reason": "A percent bar needs a renderer of its own (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "found-percent-change": {
+   "visuals": [],
+   "reason": "A percent bar needs a renderer of its own (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "num-unit-conversion": {
+   "visuals": [],
+   "reason": "Conversion factors are symbols; the units are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "num-accuracy": {
+   "visuals": [],
+   "reason": "Rounding has no shape to draw.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "num-simplify-sqrt": {
+   "visuals": [],
+   "reason": "A root as a square would show its side, the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "num-add-sub-radicals": {
+   "visuals": [],
+   "reason": "The term groups don’t read roots yet (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "num-mult-div-radicals": {
+   "visuals": [],
+   "reason": "Roots have no renderer yet (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "num-rationalize": {
+   "visuals": [],
+   "reason": "Roots have no renderer yet (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "num-classify-sum-product": {
+   "visuals": [],
+   "reason": "A sorting task: the groups are the picture.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "expr-poly-standard-form": {
+   "visuals": [
+    "termGroups",
+    "tiles"
+   ],
+   "why": "The terms sorted into bins by kind, each as written. Algebra tiles: one tile per unit, x or x², with stripes and a minus sign for a negative."
+  },
+  "expr-interpret-context": {
+   "visuals": [],
+   "reason": "Reading a story: the words are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "expr-add-sub-poly": {
+   "visuals": [
+    "termGroups",
+    "tiles"
+   ],
+   "why": "The terms sorted into bins by kind, each as written. Algebra tiles: one tile per unit, x or x², with stripes and a minus sign for a negative."
+  },
+  "expr-mult-monomials": {
+   "visuals": [],
+   "reason": "Exponent rules are about counting letters; the letters are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "expr-power-monomial": {
+   "visuals": [],
+   "reason": "Exponent rules are about counting letters; the letters are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "expr-divide-monomials": {
+   "visuals": [],
+   "reason": "Exponent rules are about counting letters; the letters are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "expr-mono-times-poly": {
+   "visuals": [
+    "area",
+    "tiles"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. Algebra tiles: one tile per unit, x or x², with stripes and a minus sign for a negative."
+  },
+  "expr-binomial-product": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "expr-square-binomial": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "expr-poly-product": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "expr-factor-gcf": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "expr-factor-trinomial": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "expr-factor-dos": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "expr-factor-completely": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "expr-factor-structure": {
+   "visuals": [],
+   "reason": "Treating x² as one thing is a renaming; the repeated part is colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "expr-exp-rewrite": {
+   "visuals": [],
+   "reason": "Exponent rules are about counting letters; the letters are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "lin-two-step": {
+   "visuals": [
+    "balance",
+    "tape"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. ax + b = c as two bars of the same length: a boxes of x and the number over the total."
+  },
+  "lin-combine-first": {
+   "visuals": [
+    "balance",
+    "termGroups"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. The terms sorted into bins by kind, each as written."
+  },
+  "lin-distribute": {
+   "visuals": [
+    "balance",
+    "area"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "lin-vars-both-sides": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "lin-fractions-decimals": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "lin-special-cases": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "lin-justify-steps": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "lin-create-equation": {
+   "visuals": [
+    "tape",
+    "balance"
+   ],
+   "why": "ax + b = c as two bars of the same length: a boxes of x and the number over the total. Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "lin-ineq-two-step": {
+   "visuals": [
+    "balance",
+    "numberLine"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. Each term as a signed jump on a number line, one line per kind of term."
+  },
+  "lin-ineq-flip": {
+   "visuals": [
+    "balance",
+    "numberLine"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. Each term as a signed jump on a number line, one line per kind of term."
+  },
+  "lin-ineq-create": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "lin-interpret-solution": {
+   "visuals": [],
+   "reason": "Reading an answer in context: words, not shapes.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "lin-formula-rearrange": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "lin-literal-coef": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "lin-ineq-compound": {
+   "visuals": [],
+   "reason": "A number line of the solution set would show the answer; the two parts are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "sys-graph-solve": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "sys-substitution": {
+   "visuals": [
+    "machine",
+    "balance"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture. Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "sys-elimination": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "sys-number-of-solutions": {
+   "visuals": [
+    "balance",
+    "tableGraph"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "sys-create": {
+   "visuals": [],
+   "reason": "Writing equations from a story: the quantities are colored in the words instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "sys-create-ineq": {
+   "visuals": [],
+   "reason": "Writing inequalities from a story: the quantities are colored in the words instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "sys-ineq-graph": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "sys-ineq-system-graph": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "sys-intersect-solve": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "sys-linquad-solve": {
+   "visuals": [
+    "parabola",
+    "balance"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named. Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "func-is-function": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "func-evaluate": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "func-interpret-notation": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "func-domain-range": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "func-domain-context": {
+   "visuals": [],
+   "reason": "Choosing a sensible domain is reasoning about the story.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "func-intercepts-sign": {
+   "visuals": [
+    "tableGraph",
+    "parabola"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "func-increase-decrease": {
+   "visuals": [
+    "parabola",
+    "tableGraph"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named. A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "func-graph-story": {
+   "visuals": [],
+   "reason": "Matching a graph to a story would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "func-avg-rate": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "func-compare": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "func-graph-abs-sqrt": {
+   "visuals": [],
+   "reason": "Absolute value and square root curves need a renderer of their own (part 2).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "func-piecewise": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "func-piecewise-graph": {
+   "visuals": [],
+   "reason": "A piecewise graph would be the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "func-transform-vertical": {
+   "visuals": [
+    "parabola",
+    "tableGraph"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named. A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "func-transform-horizontal": {
+   "visuals": [
+    "parabola"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "func-transform-stretch": {
+   "visuals": [
+    "parabola"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "linf-slope-graph": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "linf-slope-points": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "linf-graph-slope-intercept": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "linf-horizontal-vertical": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "linf-point-on-line": {
+   "visuals": [
+    "machine",
+    "tableGraph"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture. A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "linf-graph-intercepts": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "linf-write-equation": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "linf-interpret": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "linf-model": {
+   "visuals": [
+    "machine",
+    "tableGraph"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture. A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "exp-linear-or-exp-table": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "exp-linear-or-exp-context": {
+   "visuals": [],
+   "reason": "Deciding from a description: the clue words are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "exp-interpret-params": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "exp-evaluate": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "exp-write-context": {
+   "visuals": [],
+   "reason": "Writing a rule from a story: the starting amount and factor are colored in the words instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "exp-graph": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "exp-write-points": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "exp-solve-table-graph": {
+   "visuals": [],
+   "reason": "The lines are powers of a letter (2^h), which no renderer reads yet (part 2); a table would hold the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "exp-compare-growth": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "seq-identify-type": {
+   "visuals": [],
+   "reason": "The list itself is the picture; the common difference or ratio is colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "seq-arith-term": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "seq-arith-write": {
+   "visuals": [],
+   "reason": "Writing a formula is a renaming; the pattern is colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "seq-arith-find-n": {
+   "visuals": [
+    "balance"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "seq-geom-term": {
+   "visuals": [
+    "machine"
+   ],
+   "why": "In, the rule as written, out: the value is never worked out in the picture."
+  },
+  "seq-geom-write": {
+   "visuals": [],
+   "reason": "Writing a formula is a renaming; the pattern is colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "quad-zero-product": {
+   "visuals": [
+    "area",
+    "balance"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+  },
+  "quad-factor-solve": {
+   "visuals": [
+    "area",
+    "parabola"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-factor-rearrange": {
+   "visuals": [
+    "balance",
+    "area"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "quad-factor-gcf": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "quad-factor-a-not-1": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "quad-zeros-factors": {
+   "visuals": [
+    "parabola",
+    "area"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named. A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "quad-sqrt-solve": {
+   "visuals": [
+    "balance",
+    "parabola"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-sqrt-binomial": {
+   "visuals": [
+    "balance",
+    "area"
+   ],
+   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "quad-complete-square": {
+   "visuals": [
+    "area",
+    "parabola"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-formula-rational": {
+   "visuals": [
+    "parabola"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-formula-irrational": {
+   "visuals": [
+    "parabola"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-discriminant": {
+   "visuals": [
+    "parabola"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-axis-vertex": {
+   "visuals": [
+    "parabola"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-vertex-form-read": {
+   "visuals": [
+    "parabola"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-vertex-form-convert": {
+   "visuals": [
+    "area",
+    "parabola"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-graph-features": {
+   "visuals": [
+    "parabola",
+    "tableGraph"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named. A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "quad-interpret-context": {
+   "visuals": [
+    "parabola"
+   ],
+   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+  },
+  "quad-create-equation": {
+   "visuals": [
+    "area"
+   ],
+   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product."
+  },
+  "stat-dot-plot-histogram": {
+   "visuals": [
+    "dataPlot"
+   ],
+   "why": "The values as stacked dots over a number line; no mean or median is marked."
+  },
+  "stat-mean-median": {
+   "visuals": [
+    "dataPlot"
+   ],
+   "why": "The values as stacked dots over a number line; no mean or median is marked."
+  },
+  "stat-five-number-iqr": {
+   "visuals": [
+    "dataPlot"
+   ],
+   "why": "The values as stacked dots over a number line; no mean or median is marked."
+  },
+  "stat-box-plot": {
+   "visuals": [
+    "dataPlot"
+   ],
+   "why": "The values as stacked dots over a number line; no mean or median is marked."
+  },
+  "stat-std-dev": {
+   "visuals": [
+    "dataPlot"
+   ],
+   "why": "The values as stacked dots over a number line; no mean or median is marked."
+  },
+  "stat-shape-center": {
+   "visuals": [
+    "dataPlot"
+   ],
+   "why": "The values as stacked dots over a number line; no mean or median is marked."
+  },
+  "stat-compare-distributions": {
+   "visuals": [
+    "dataPlot"
+   ],
+   "why": "The values as stacked dots over a number line; no mean or median is marked."
+  },
+  "stat-two-way-table": {
+   "visuals": [],
+   "reason": "The two-way table is already the picture; its cells are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "stat-conditional-association": {
+   "visuals": [],
+   "reason": "The two-way table is already the picture; its cells are colored instead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  },
+  "stat-scatter-association": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "stat-regression-line": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "stat-interpret-slope-intercept": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "stat-correlation-r": {
+   "visuals": [
+    "tableGraph"
+   ],
+   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+  },
+  "stat-correlation-causation": {
+   "visuals": [],
+   "reason": "A reasoning task about a claim: words, not shapes.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+  }
+ }
+}

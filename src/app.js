@@ -17,6 +17,8 @@
   var S = window.StepCheck, D = window.StepCheckData, T = window.StepCheckStrings;
   // the pictures and the explore flow (V2); the page still works without them (no "Explore with pictures" button)
   var P = window.StepCheckPictures, E = window.StepCheckExplore, PC = window.StepCheckPicturesConfig;
+  // small steps, part 1, section 3: the visual hints (src/visuals.js) and the skill → visual map (data/skill-visuals.json)
+  var V = window.StepCheckVisuals, VMAP = (window.StepCheckSkillVisuals && window.StepCheckSkillVisuals.skills) || {};
   // the "Like terms practice" path and the "did it click" record (V4); without them there is no practice tab
   var Fd = window.StepCheckFading, CK = window.StepCheckClicked;
   // small steps, part 1: "What's next?" (src/steps.js) and the numbers for the tries, the warm-up, the idle offer and
@@ -1081,6 +1083,7 @@
   // the part to look at, marked in the line it comes from (the same mark as the look-again one, in the pen color)
   function nextFocusLine(N) {
     var pl = N.plan, raw = N.fromRaw == null ? (wordProblem() ? null : problemText().replace(/^\s*\S+\s*/, '')) : N.fromRaw;
+    if (!pl.text) return null;   // a story from the start: nothing to mark (its equation stays hidden)
     var span = { level: 'part', start: pl.focus.start, end: pl.focus.end, text: pl.text };
     if (raw == null || S.normalize(raw) !== pl.text) return h('p', { class: 'next-line' }, h('mark', { class: 'look-mark next-mark', text: pl.text.slice(pl.focus.start, pl.focus.end) }));
     var el = lookLine(raw, span);
@@ -1092,8 +1095,10 @@
   function nextPicture(box, vis) {
     var drawn = null;
     try {
-      var V = window.StepCheckVisuals;
-      if (V && typeof V.draw === 'function' && V.models && V.models.indexOf(vis.model) >= 0) drawn = V.draw(vis, document, function (text) { return P.words(text, t); }, { width: pmWidth(box) });
+      if (V && typeof V.draw === 'function' && V.models && V.models.indexOf(vis.model) >= 0) {
+        var sc3 = V.scene({ model: vis.model, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, { width: pmWidth(box) });
+        drawn = sc3.ok && vzSafe(sc3, state.result && state.result.ok ? state.result.problem : null) ? V.draw(sc3, document, t) : null;
+      }
       else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
         var T2 = S.terms(vis.line), scene = T2 && T2.ok ? P[vis.model](T2, { width: pmWidth(box) }) : null;
         if (scene && scene.ok) {
@@ -1122,7 +1127,8 @@
     // level 1: the part to look at
     var l1 = h('div', { class: 'next-level', 'data-fk': 'nx-level-1', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 1, n: n }) }),
       h('p', { class: 'hint-text', text: N.fromIndex >= 0 ? t('nx-l1', { n: N.fromIndex + 1 }) : t('nx-l1-problem') }));
-    l1.appendChild(nextFocusLine(N));
+    var fl1 = nextFocusLine(N);
+    if (fl1) l1.appendChild(fl1);
     box.appendChild(l1);
     // level 2: pick the move
     if (N.level >= 2) {
@@ -1151,13 +1157,13 @@
       var ex = N.example;
       if (ex) {
         var card = h('div', { class: 'example' });
-        card.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'hint-tag', text: t('nx-move-tag') }), ' ' + moveName(ex.move)));
+        card.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(ex.move)));
         if (ex.story) card.appendChild(h('p', { class: 'story', text: t(ex.story.key, ex.story.params) }));
         card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(ex.problem)));
         var ol = h('ol');
         ex.steps.forEach(function (st) { ol.appendChild(h('li', null, mathNodes(st))); });
         card.appendChild(ol);
-        card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'hint-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
+        card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
         l4.appendChild(card);
       } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
       box.appendChild(l4);
@@ -1413,6 +1419,7 @@
     var coach = h('div', { class: 'coach', 'data-hint': coachKey(H), 'data-lang': lang }, h('span', { class: 'coach-label', text: t('coach') }));
     body.appendChild(coach);   // in the page first, so the picture card is laid out for the width it gets
     if (H.picture) pmFigure(coach, H, false, null);   // the picture card (V3), before any text hint
+    else if (H.visual) vzFigure(coach, H);            // the visual hint for the slip's skill (section 3)
     coachTail(coach, H);
   }
   function coachTail(coach, H) {
@@ -1430,7 +1437,7 @@
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
-    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': H.picture ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
+    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
       H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
     for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
@@ -1444,11 +1451,12 @@
     var H = state.hint, coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict');
     if (!H || !coach || !old || state.stale || state.confirm) return false;
     if (coach.getAttribute('data-hint') !== coachKey(H) || coach.getAttribute('data-lang') !== lang || old.textContent !== vnode.textContent) return false;
-    var fig = coach.querySelector('figure.pm');
+    var fig = coach.querySelector('figure.pm'), vfig = coach.querySelector('figure.vz');
     if (H.picture ? !(fig && fig.getAttribute('data-src') === pmSrc(H.picture) && fig.getAttribute('data-demo') === (H.demo ? 'true' : 'false') &&
       fig.getAttribute('data-readonly') === 'false' && fig.getAttribute('data-lang') === lang) : !!fig) return false;
+    if (!H.picture && H.visual ? !(vfig && vfig.getAttribute('data-lang') === lang) : !!vfig) return false;
     Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== old && c !== coach) body.removeChild(c); });
-    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && !c.classList.contains('coach-label')) coach.removeChild(c); });
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label')) coach.removeChild(c); });
     coachTail(coach, H);
     return true;
   }
@@ -1751,12 +1759,52 @@
     var H = state.hint, card = null;
     if (!H || !pmReady() || pathNoCards()) return;   // no cards On your own in the practice path (V4)
     try { card = E.forMistake(r, { count: pmRecords(key).length }); } catch (e) { card = null; }
-    if (!card) return;
+    if (!card) { vzAttach(r, H); return; }
     H.picture = card; H.demo = false;
     noteHelp('card', false);   // opens by itself on a check
     H.record = { key: key, problem: state.topic === 'custom' || state.topic === 'path' ? state.topic : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
       caption: card.caption.key, canDemo: !!card.demo, demo: false, hintAfter: false, checks: 0, fixed: false, open: true };
     state.session.pictures.push(H.record);
+  }
+  // ---- the visual hint for a named slip (section 3): the first picture mapped to the slip's home skill that draws the
+  // line before the flagged line (or the problem), with every word and label through the leak guard first
+  function vzSafe(sc, Pr) {
+    if (!sc || !sc.ok) return false;
+    if (!Pr) return true;
+    // the words with the student's own pieces taken out (a picture repeats the line it is drawn from), then the guard
+    var list = V.leakTexts(sc, t), i;
+    for (i = 0; i < list.length; i++) { if (S.leakCheck(String(list[i]), Pr)) return false; }
+    return true;
+  }
+  function vzAttach(r, H) {
+    if (!V || pathNoCards()) return;
+    var k = r.firstWrong, line = r.lines[k], mid = (state.look && state.look.mistake) || H.builtInMistake, skill = D.skillOfMistake(mid);
+    var map = skill && VMAP[skill], models = map && map.visuals ? map.visuals.filter(function (m) { return V.models.indexOf(m) >= 0; }) : [];
+    if (!models.length) return;
+    // the line before the flagged line; the problem itself only when it is shown as written (a story's equation and the
+    // reading of "Subtract A from B" are hidden by design: drawing them would hand over the setup)
+    if (line.prevIndex < 0 && (r.problem.subtractFrom || wordProblem())) return;
+    var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, sc = null;
+    try { sc = V.first(models, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; }
+    if (!sc || !vzSafe(sc, r.problem)) return;
+    H.visual = { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill };
+    noteHelp('card', false);
+  }
+  function vzFigure(parent, H) {
+    var vz = H.visual, sc = vz.scene, svg = null;
+    try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
+    if (!svg) return null;
+    var fig = h('figure', { class: 'hint vz', 'data-pic': vz.model, 'data-kind': vz.kind || '', 'data-lang': lang, 'data-skill': vz.skill || '' });
+    var body = h('div', { class: 'pm-body' }), pics = h('div', { class: 'pm-pics' });
+    fig.appendChild(h('span', { class: 'hint-tag', text: t('pm-tag') }));
+    fig.appendChild(body);
+    body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
+    pics.appendChild(svg);
+    body.appendChild(pics);
+    body.appendChild(h('figcaption', { class: 'pm-caption', text: t(vz.kind === 'factor' ? 'vz-cap-area-factor' : V.captionKey(vz.model)) }));
+    body.appendChild(h('span', { class: 'hint-src', text: t('pm-src') }));
+    parent.appendChild(fig);
+    return fig;
   }
   // the card's record is closed: the hint it belonged to is over (a new line flagged, the work reset, the line fixed)
   function pmClose() { var H = state.hint; if (H && H.record) H.record.open = false; }

@@ -136,3 +136,52 @@
   .pic .pic-bracket--focus .pic-bracket__frame, .pic .pic-bracket--focus .pic-bracket__tab, .pic .pic-bracket--focus .pic-bracket__badge,
   .pic .pic-chip--focus .pic-chip__box { stroke: Highlight; }
 }
+
+/* Visual hints (src/visuals.js, small steps part 1, section 3): the balance, area model, tape diagram, function
+   machine, table + graph, parabola sketch and dot plot. Chips take their kind color like tiles; a negative chip has
+   a second inner edge and its minus sign, never a different color and never dashes (dashes stay the number line's
+   jump to the left). A blank box or an unknown output has the lighter edge (--ink-3). Outlines (is-outlined) are the
+   ink, 3 px. */
+.vz { font-family: var(--font-body); }
+.vz-chip__box, .vz-head__box { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.vz-chip__hatch { fill: none; stroke: var(--k-edge); stroke-width: 1; }   /* a second, inner edge: a negative chip is double-edged and shows its minus sign */
+.vz-chip__label, .vz-head__label, .vz-tape__label, .vz-io__label, .vz-table__cell, .vz-cell__label { fill: var(--ink); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-cell__q, .vz-io__q, .vz-side-q { fill: var(--ink-2); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz .is-outlined .vz-chip__box, .vz .is-outlined .vz-tape__cell { stroke: var(--ink); stroke-width: 3; }
+.vz-beam, .vz-stand, .vz-pan { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+.vz-string { stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-pivot { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.vz-cell { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-cell--blank { fill: none; stroke: var(--ink-3); }
+.vz-tape__cell { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.vz-tape__cell--take { fill: var(--sheet); }
+.vz-tape__same { stroke: var(--ink-3); stroke-width: 1.5; }
+.vz-io { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-io--out { stroke: var(--ink-3); }
+.vz-machine { fill: var(--tile-other); stroke: var(--tile-other-edge); stroke-width: 2; }
+.vz-machine__foot { fill: var(--tile-other-edge); }
+.vz-machine__rule { fill: var(--ink); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-arrow, .vz-step { stroke: var(--ink); stroke-width: 2; fill: none; }
+.vz-arrow-head, .vz-step-head { fill: var(--ink); stroke: none; }
+.vz-step, .vz-step-head { stroke: var(--pen); fill: none; } .vz-step-head { fill: var(--pen); }
+.vz-step__label, .vz-point__label, .vz-tick__label, .vz-axis__name { fill: var(--ink); font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-table { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-table__head { fill: var(--tile-1); stroke: none; }
+.vz-table__h { fill: var(--ink); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-table__rule { stroke: var(--ink-3); stroke-width: 1; }
+.vz-grid { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
+.vz-gridline { stroke: var(--ink-3); stroke-width: 0.6; opacity: 0.6; }
+.vz-axis { stroke: var(--ink); stroke-width: 1.5; }
+.vz-tick { stroke: var(--ink); stroke-width: 1.5; }
+.vz-line { stroke: var(--tile-x-edge); stroke-width: 2; }
+.vz-curve { fill: none; stroke: var(--tile-x2-edge); stroke-width: 2.5; stroke-linejoin: round; }
+.vz-point { fill: var(--pen); stroke: var(--sheet); stroke-width: 1.5; }
+.vz-point--intercept { fill: var(--tile-x2-edge); }
+.vz-dot { fill: var(--tile-x-edge); stroke: var(--sheet); stroke-width: 1; }
+@media (forced-colors: active) {
+  .vz-chip__box, .vz-head__box, .vz-cell, .vz-tape__cell, .vz-io, .vz-machine, .vz-table, .vz-grid { fill: Canvas; stroke: CanvasText; }
+  .vz-beam, .vz-stand, .vz-pan, .vz-string, .vz-axis, .vz-tick, .vz-line, .vz-curve, .vz-arrow, .vz-step, .vz-gridline, .vz-table__rule, .vz-tape__same, .vz-chip__hatch { stroke: CanvasText; }
+  .vz-arrow-head, .vz-step-head, .vz-point, .vz-dot, .vz-machine__foot, .vz-pivot { fill: CanvasText; }
+  .vz text { fill: CanvasText; }
+  .vz .is-outlined .vz-chip__box, .vz .is-outlined .vz-tape__cell { stroke: Highlight; stroke-width: 3; }
+}
