@@ -3356,7 +3356,8 @@ let browser;
       await page.focus('#tree-details .tree-practice');
       await page.keyboard.press('Enter');
       // the problem that opens: the skill's easiest (with section 5's pool, a generated one comes before expr-13)
-      const shownProblem = async () => { const t = (await text(page, '#problem-line')).trim(); return PDATA.problems.find((q) => (q.skills || [])[0] === 'found-combine-like-terms' && ((q.story && t.includes(q.story)) || (q.text && t.includes(q.text.replace(/^\S+\s*/, ''))))); };
+      const shownOf = async (skill) => { const t = (await text(page, '#problem-line')).trim(); return PDATA.problems.find((q) => (q.skills || [])[0] === skill && ((q.story && t.includes(q.story)) || (q.text && t.includes(q.text.replace(/^\S+\s*/, ''))))); };
+      const shownProblem = () => shownOf('found-combine-like-terms');
       const p1 = await shownProblem();
       ok('tree progress: "Practice this skill" opens the Practice tab with one of the skill\'s problems, focus on line 1', !!p1 && await page.evaluate(() =>
         !document.getElementById('view-practice').hidden && document.getElementById('view-tab-practice').getAttribute('aria-selected') === 'true' && document.activeElement.id === 'line-0'), p1 && p1.id);
@@ -3388,7 +3389,8 @@ let browser;
       // (with the pool, "standard form" also waits on the integer skills, so it stays locked; the done skill leaves its needs)
       await page.click('.tree-node[data-id="expr-poly-standard-form"]');
       const needsNow = await text(page, '#tree-details');
-      ok('tree progress: finishing a skill takes it off the needs of the skills over it', !needsNow.includes(NAME('found-combine-like-terms')) && (needsNow.includes('It opens when these skills are done:') || (await statusOf(page, 'expr-poly-standard-form')).startsWith('open|')), needsNow.slice(0, 200));
+      const missingBlock = (needsNow.match(/It opens when these skills are done:((?:→ [^→]*)+)/) || [])[1] || '';
+      ok('tree progress: finishing a skill takes it off the missing list of the skills over it', (missingBlock && !missingBlock.includes(NAME('found-combine-like-terms'))) || (await statusOf(page, 'expr-poly-standard-form')).startsWith('open|'), missingBlock.slice(0, 200));
       // working on it: a flagged line (the tutor opens "Distribute a positive number" first: with the pool it waits on skills under it)
       await page.click('#view-tab-tree');
       await page.check('#tree-tutor');
@@ -3430,6 +3432,12 @@ let browser;
       await practiceFromTree(page, 'expr-mult-monomials');
       const own = await page.evaluate(() => ({ tab: document.getElementById('tab-custom').getAttribute('aria-selected'), note: (document.getElementById('tree-like') || {}).textContent || '', focus: document.activeElement.id }));
       ok('tree progress: with no built-in problem left, "Your own" with a problem to copy the shape of', own.tab === 'true' && own.note.includes('To practice ' + NAME('expr-mult-monomials') + ', type a new problem like this one:') && own.focus === 'custom-problem', JSON.stringify(own));
+      // one distribute problem solved alone first (whichever the skill opens), then the typed one: 2 of 3
+      await practiceFromTree(page, 'found-distribute');
+      await page.click('#btn-clear');
+      const pd = await shownOf('found-distribute');
+      await typeLines(page, pd.solution);
+      await page.click('#tab-custom');
       await page.fill('#custom-problem', 'Simplify 4(x + 5) + x');
       await page.click('#topic-body .custom-row button');
       await typeLines(page, ['4x + 20 + x', '5x + 20']);
