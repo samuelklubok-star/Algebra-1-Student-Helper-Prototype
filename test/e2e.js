@@ -3452,6 +3452,12 @@ let browser;
     // help asked for: the problem doesn't count, and with the AI coach on "Check my reason" counts as the explanation
     {
       const { page, ctx, errors } = await newPage(browser, { mock: true });
+      // the one-step skill waits on the integer skills now: the tutor opens it first
+      await page.click('#view-tab-tree');
+      await page.check('#tree-tutor');
+      await page.click('.tree-node[data-id="found-one-step-equation"]');
+      await page.click('#tree-unlock');
+      await page.uncheck('#tree-tutor');
       await practiceFromTree(page, 'found-one-step-equation');
       await typeLines(page, ['x = −2 + 6']);
       await page.click('[data-fk="look-hint"]');
@@ -3478,9 +3484,9 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
       const es = await page.evaluate(() => ({ legend: Array.from(document.querySelectorAll('#tree-legend li')).map((li) => li.textContent).join('|'),
-        open: document.querySelector('.tree-node[data-id="found-distribute"]').textContent, pageW: document.documentElement.scrollWidth }));
+        open: document.querySelector('.tree-node[data-id="found-integer-add-sub"]').textContent, pageW: document.documentElement.scrollWidth }));
       ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecha|Lista para repasar|Cerrada|Muy pronto' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));
-      await page.click('.tree-node[data-id="found-distribute"]');
+      await page.click('.tree-node[data-id="found-integer-add-sub"]');
       ok('tree progress, Spanish: "Practicar esta habilidad"', (await text(page, '#tree-details .tree-practice')) === 'Practicar esta habilidad');
       ok('tree progress, Spanish: it opens with an open skill in view', await page.evaluate(() => {
         const box = document.getElementById('tree-scroll').getBoundingClientRect();
@@ -3504,12 +3510,12 @@ let browser;
       ok('check-up: a new visit offers it, about 10 minutes', card.includes('New here? Start with a quick check-up') && card.includes('about 10 minutes') && !!(await page.$('#diag-start')), card);
       await page.click('#diag-start');
       ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
-        document.getElementById('diag-count').textContent === 'Question 1 of up to 15' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
+        document.getElementById('diag-count').textContent === 'Question 1 of up to 17' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
         document.getElementById('diag-problem').textContent.length > 5));
       await page.fill('#diag-answer', '%%%');
       await page.press('#diag-answer', 'Enter');
       ok('check-up: an answer it can\'t read: a kind note, the same question', (await text(page, '#tree-diag')).includes('I can’t read that yet. Try writing it like x = 5.') &&
-        (await text(page, '#diag-count')) === 'Question 1 of up to 15');
+        (await text(page, '#diag-count')) === 'Question 1 of up to 17');
       // answer everything right, by keyboard, until it ends
       let n = 0, sawVerdict = false;
       while (await page.$('#diag-answer') && n < 20) {
@@ -3521,7 +3527,7 @@ let browser;
         n++;
       }
       const done = await text(page, '#tree-diag');
-      ok('check-up: never more than 15 questions, and it never says right or wrong', n <= 15 && !sawVerdict, n + ' ' + done);
+      ok('check-up: never more than 17 questions (15 before section 5\'s items), and it never says right or wrong', n <= 17 && !sawVerdict, n + ' ' + done);
       const marked = await doneCount(page);
       ok('check-up: at the end it says how many skills are known, and they are done on the tree', done.includes('Check-up done') && /You already know \d+ skills\. They are marked done on your tree\./.test(done) &&
         marked >= 20 && await page.evaluate(() => document.activeElement.id === 'diag-done'), marked + ' ' + done);
@@ -3567,7 +3573,7 @@ let browser;
       const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
         ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
         small: Array.from(document.querySelectorAll('#tree-diag button, #diag-answer')).filter((b) => b.getBoundingClientRect().height < 44).length }));
-      ok('check-up, Spanish: the question in Spanish, fits a phone, 44 px controls', es.count === 'Pregunta 1 de 15 como máximo' && es.skip === 'Todavía no sé' && es.ph === 'Como x = 5' && es.w <= 390 && es.small === 0, JSON.stringify(es));
+      ok('check-up, Spanish: the question in Spanish, fits a phone, 44 px controls', es.count === 'Pregunta 1 de 17 como máximo' && es.skip === 'Todavía no sé' && es.ph === 'Como x = 5' && es.w <= 390 && es.small === 0, JSON.stringify(es));
       ok('check-up, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -3650,10 +3656,10 @@ let browser;
       await page.click('#view-tab-tree');
       const hud = await text(page, '#tree-hud');
       ok('game: the bar over the tree: XP, streak, freeze days, Regents ready 0%, the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
-        hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 8 parts built. Launches: 0 of 5.') && hud.includes('Next on your path:'), hud);
+        hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 8 parts built. Launches: 0 of 6.') && hud.includes('Next on your path:'), hud);
       ok('game: the progress bar is labelled with its value', await page.$eval('#tree-hud [role="progressbar"]', (b) => b.getAttribute('aria-valuenow') === '0' && b.getAttribute('aria-label') === 'Regents ready'));
-      ok('game: the quest, 5 missions locked, 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest (about 10 minutes)') &&
-        await page.$$eval('.mission--locked', (x) => x.length) === 5 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
+      ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest (about 10 minutes)') &&
+        await page.$$eval('.mission--locked', (x) => x.length) === 6 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
       // next on the path: practice, solve it with no hints
       await page.click('#hud-practice');
       const pid = await page.evaluate(() => document.getElementById('problem-line').textContent);
@@ -3686,7 +3692,7 @@ let browser;
       const launch = await text(page, '#feedback-body');
       ok('game: the boss solved with no hints is a launch, with its XP', launch.includes('Launch! You finished the Expressions and polynomials mission.') && launch.includes('XP'), launch.slice(0, 400));
       await page.click('#view-tab-tree');
-      ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 5') && await page.$('.rocket__flame') !== null);
+      ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 6') && await page.$('.rocket__flame') !== null);
       afterLaunch = await page.$eval('#save-code', (e) => e.textContent);
       ok('game: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('game: no page errors', errors.length === 0, errors.join(' | '));
