@@ -3459,14 +3459,20 @@ let browser;
       await page.click('#tree-unlock');
       await page.uncheck('#tree-tutor');
       await practiceFromTree(page, 'found-one-step-equation');
-      await typeLines(page, ['x = −2 + 6']);
+      // whichever problem the skill opens first (the easy pool one): its planted slip, marked on the first check,
+      // named on the second (section 1), then the hint ladder, then the fix
+      const shownT = (await text(page, '#problem-line')).trim();
+      const q1 = PDATA.problems.find((q) => (q.skills || [])[0] === 'found-one-step-equation' && q.text && shownT.includes(q.text.replace(/^\S+\s*/, '')));
+      await typeLines(page, q1.sample);
+      await tryAgain(page);
       await page.click('[data-fk="look-hint"]');
       await page.waitForSelector('#feedback-body .coach');
       await page.click('[data-fk="still-stuck"]');
       await page.waitForSelector('[data-fk="hint-2"]');
-      await page.fill('#line-0', 'x = −2 × 6');
-      await page.click('#btn-add');
-      await page.fill('#line-1', 'x = −12');
+      for (let i = 0; i < Math.max(q1.sample.length, q1.solution.length); i++) {
+        if (i >= q1.sample.length) await page.click('#btn-add');
+        await page.fill('#line-' + i, q1.solution[i] || '');
+      }
       await page.click('#btn-check');
       const fb = await text(page, '#feedback-body');
       ok('tree progress: a problem finished after asking for a hint does not count (0 of 3)', fb.includes('0 of 3 problems with no hints.'), fb.slice(0, 400));
