@@ -1,0 +1,4172 @@
+{
+ "_about": "Generated worked examples (small steps, part 2, section 5) for the skills data/examples.json does not cover: three per skill (easy, typical, harder) from the content templates, every step a line the engine finishes (StepCheck.verifyExample, in English and Spanish) with its move and the move's one-line why from data/moves.json. Merged after the hand-written examples by src/examples.js (window.StepCheckExamplesPool on the page). Checked by test/examples.js. Do not edit by hand: change a template and rerun scripts/content-gen.js.",
+ "skills": {
+  "num-unit-conversion": [
+   {
+    "level": "easy",
+    "problem": "Simplify 2 · 12",
+    "steps": [
+     {
+      "line": "24",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 300/60",
+    "steps": [
+     {
+      "line": "5",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 2 · 40 · 5280",
+    "steps": [
+     {
+      "line": "80 · 5280",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "422400",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "num-simplify-sqrt": [
+   {
+    "level": "easy",
+    "problem": "Simplify √20",
+    "steps": [
+     {
+      "line": "√(4 · 5)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "2√5",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify √40",
+    "steps": [
+     {
+      "line": "2√10",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 4√112",
+    "steps": [
+     {
+      "line": "4 · 4√7",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "16√7",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "num-add-sub-radicals": [
+   {
+    "level": "easy",
+    "problem": "Simplify 5√5 + 3√5",
+    "steps": [
+     {
+      "line": "8√5",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify √45 + 4√5",
+    "steps": [
+     {
+      "line": "3√5 + 4√5",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "7√5",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify √45 + √80",
+    "steps": [
+     {
+      "line": "3√5 + 4√5",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "7√5",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "num-mult-div-radicals": [
+   {
+    "level": "easy",
+    "problem": "Simplify √5 · √6",
+    "steps": [
+     {
+      "line": "√30",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 4√3 · 4√6",
+    "steps": [
+     {
+      "line": "16√18",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     },
+     {
+      "line": "48√2",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify √3(√27 + 1)",
+    "steps": [
+     {
+      "line": "√81 + 1√3",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "9 + 1√3",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "num-rationalize": [
+   {
+    "level": "easy",
+    "problem": "Simplify 10/√5",
+    "steps": [
+     {
+      "line": "10√5/5",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     },
+     {
+      "line": "2√5",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 7/√2",
+    "steps": [
+     {
+      "line": "7√2/2",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify √2/√7",
+    "steps": [
+     {
+      "line": "√14/7",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-poly-standard-form": [
+   {
+    "level": "easy",
+    "problem": "Simplify 5x + 8 + 5x² + 3x",
+    "steps": [
+     {
+      "line": "5x² + 8x + 8",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 5x − 4 + 3x² − 2x + x²",
+    "steps": [
+     {
+      "line": "4x² + 3x − 4",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 9 + 3x − x² + 2x² − 6",
+    "steps": [
+     {
+      "line": "x² + 3x + 3",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-add-sub-poly": [
+   {
+    "level": "easy",
+    "problem": "Simplify (2x² − 4x + 2) + (x² − 3x − 5)",
+    "steps": [
+     {
+      "line": "3x² − 7x − 3",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (3x² − 4x + 1) − (x² + 5x + 2)",
+    "steps": [
+     {
+      "line": "3x² − 4x + 1 − x² − 5x − 2",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "2x² − 9x − 1",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (3x² − 5x + 8) + (2x² + 2x + 4)",
+    "steps": [
+     {
+      "line": "5x² − 3x + 12",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-mult-monomials": [
+   {
+    "level": "easy",
+    "problem": "Simplify (5x³)(3x²)",
+    "steps": [
+     {
+      "line": "15x^5",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 3x² · −5x",
+    "steps": [
+     {
+      "line": "−15x³",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (2x)(2x³)(−2x)",
+    "steps": [
+     {
+      "line": "(4x⁴)(−2x)",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     },
+     {
+      "line": "−8x^5",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-power-monomial": [
+   {
+    "level": "easy",
+    "problem": "Simplify (5x²)²",
+    "steps": [
+     {
+      "line": "25x⁴",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (−4x²)³",
+    "steps": [
+     {
+      "line": "−64x^6",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (3x³)²",
+    "steps": [
+     {
+      "line": "9x^6",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-divide-monomials": [
+   {
+    "level": "easy",
+    "problem": "Simplify 4x^5 ÷ 2x³",
+    "steps": [
+     {
+      "line": "2x²",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 4x^6/(2x⁴)",
+    "steps": [
+     {
+      "line": "2x²",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 4x² ÷ 2x²",
+    "steps": [
+     {
+      "line": "2",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-mono-times-poly": [
+   {
+    "level": "easy",
+    "problem": "Simplify x(4x − 5)",
+    "steps": [
+     {
+      "line": "4x² − 5x",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 5x(4x − 3)",
+    "steps": [
+     {
+      "line": "20x² − 15x",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 2x(3x² − 2x − 1)",
+    "steps": [
+     {
+      "line": "6x³ − 4x² − 2x",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-binomial-product": [
+   {
+    "level": "easy",
+    "problem": "Simplify (x + 5)(x + 2)",
+    "steps": [
+     {
+      "line": "x² + 2x + 5x + 10",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x² + 7x + 10",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (x + 4)(x − 6)",
+    "steps": [
+     {
+      "line": "x² − 6x + 4x − 24",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x² − 2x − 24",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (3x + 4)(x + 5)",
+    "steps": [
+     {
+      "line": "3x² + 15x + 4x + 20",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "3x² + 19x + 20",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-square-binomial": [
+   {
+    "level": "easy",
+    "problem": "Simplify (x + 7)²",
+    "steps": [
+     {
+      "line": "(x + 7)(x + 7)",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x² + 14x + 49",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (x − 2)²",
+    "steps": [
+     {
+      "line": "(x − 2)(x − 2)",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x² − 4x + 4",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (2x − 5)²",
+    "steps": [
+     {
+      "line": "(2x − 5)(2x − 5)",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "4x² − 20x + 25",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-poly-product": [
+   {
+    "level": "easy",
+    "problem": "Simplify (x + 1)(x² + 4x + 4)",
+    "steps": [
+     {
+      "line": "x³ + 4x² + 4x + x² + 4x + 4",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x³ + 5x² + 8x + 4",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (x + 4)(x² − 3x + 6)",
+    "steps": [
+     {
+      "line": "x³ − 3x² + 6x + 4x² − 12x + 24",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x³ + x² − 6x + 24",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (x − 3)(x² + x − 2)",
+    "steps": [
+     {
+      "line": "x³ + x² − 2x − 3x² − 3x + 6",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x³ − 2x² − 5x + 6",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-factor-gcf": [
+   {
+    "level": "easy",
+    "problem": "Factor 2x + 8",
+    "steps": [
+     {
+      "line": "2(x + 4)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Factor 15x² + 10x",
+    "steps": [
+     {
+      "line": "5x(3x + 2)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Factor −6x − 4",
+    "steps": [
+     {
+      "line": "−2(3x + 2)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-factor-trinomial": [
+   {
+    "level": "easy",
+    "problem": "Factor x² + 14x + 48",
+    "steps": [
+     {
+      "line": "(x + 6)(x + 8)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Factor x² − 12x + 32",
+    "steps": [
+     {
+      "line": "(x − 4)(x − 8)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Factor x² + 3x + 7",
+    "steps": [
+     {
+      "line": "prime",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-factor-dos": [
+   {
+    "level": "easy",
+    "problem": "Factor x² − 64",
+    "steps": [
+     {
+      "line": "(x + 8)(x − 8)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Factor 25x² − 4",
+    "steps": [
+     {
+      "line": "(5x + 2)(5x − 2)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Factor x² + 64",
+    "steps": [
+     {
+      "line": "prime",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-factor-completely": [
+   {
+    "level": "easy",
+    "problem": "Factor 3x² − 48",
+    "steps": [
+     {
+      "line": "3(x² − 16)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "3(x + 4)(x − 4)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Factor 3x² + 6x − 24",
+    "steps": [
+     {
+      "line": "3(x² + 2x − 8)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "3(x + 4)(x − 2)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Factor −3x² − 15x − 12",
+    "steps": [
+     {
+      "line": "−3(x² + 5x + 4)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "−3(x + 4)(x + 1)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-factor-structure": [
+   {
+    "level": "easy",
+    "problem": "Factor x⁴ + 4x² + 3",
+    "steps": [
+     {
+      "line": "(x² + 1)(x² + 3)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Factor x⁴ − 3x² + 2",
+    "steps": [
+     {
+      "line": "(x² − 1)(x² − 2)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "(x + 1)(x − 1)(x² − 2)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Factor (x + 2)² + 9(x + 2) + 20",
+    "steps": [
+     {
+      "line": "(x + 2 + 4)(x + 2 + 5)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "(x + 6)(x + 7)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-exp-rewrite": [
+   {
+    "level": "easy",
+    "problem": "Simplify 2^1 · 2³",
+    "steps": [
+     {
+      "line": "2⁴",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     },
+     {
+      "line": "16",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (3³)²",
+    "steps": [
+     {
+      "line": "3^6",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     },
+     {
+      "line": "729",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 3²/3^1",
+    "steps": [
+     {
+      "line": "3^1",
+      "move": "exponent-rule",
+      "why": "Add, subtract or multiply the exponents, the way the rule says.",
+      "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
+     },
+     {
+      "line": "3",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-substitution": [
+   {
+    "level": "easy",
+    "problem": "Solve the system: y = x + 3 and x + 2y = 21",
+    "steps": [
+     {
+      "line": "1x + 2(x + 3) = 21",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "3x + 6 = 21",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "3x = 15",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "x = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "y = 1(5) + 3",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "y = 8",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve the system: y = 3x − 3 and 4x − y = 8",
+    "steps": [
+     {
+      "line": "4x − 1(3x − 3) = 8",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "4x − 3x + 3 = 8",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x + 3 = 8",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "x = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "x = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "y = 3(5) − 3",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "y = 12",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve the system: x + y = 6 and 3x + 2y = 15",
+    "steps": [
+     {
+      "line": "x = 6 − y",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "3(6 − y) + 2y = 15",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "18 − 3y + 2y = 15",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "18 − y = 15",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "−y = −3",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "y = 3",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "x = 3",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-elimination": [
+   {
+    "level": "easy",
+    "problem": "Solve the system: x + y = 4 and 2x − y = 14",
+    "steps": [
+     {
+      "line": "3x = 18",
+      "move": "add-equations",
+      "why": "Line up the terms and add or subtract so one letter cancels.",
+      "whyEs": "Alinea los términos y suma o resta para que una letra se cancele."
+     },
+     {
+      "line": "x = 6",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "1(6) + 1y = 4",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "1y = −2",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "y = −2",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve the system: 2x + 2y = 16 and 2x + 4y = 24",
+    "steps": [
+     {
+      "line": "2y = 8",
+      "move": "add-equations",
+      "why": "Line up the terms and add or subtract so one letter cancels.",
+      "whyEs": "Alinea los términos y suma o resta para que una letra se cancele."
+     },
+     {
+      "line": "y = 4",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "2x + 2(4) = 16",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "2x = 8",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "x = 4",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve the system: 2x + 3y = 20 and 3x − 2y = 4",
+    "steps": [
+     {
+      "line": "4x + 6y = 40",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "9x − 6y = 12",
+      "move": "add-equations",
+      "why": "Line up the terms and add or subtract so one letter cancels.",
+      "whyEs": "Alinea los términos y suma o resta para que una letra se cancele."
+     },
+     {
+      "line": "13x = 52",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "x = 4",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "2(4) + 3y = 20",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "3y = 12",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "y = 4",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-number-of-solutions": [
+   {
+    "level": "easy",
+    "problem": "Solve the system: y = 4x + 5 and y = x + 8",
+    "steps": [
+     {
+      "line": "4x + 5 = x + 8",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "5 = −3x + 8",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "-3 = −3x",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "x = 1",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "y = 9",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve the system: y = 2x + 3 and y = 4x + 1",
+    "steps": [
+     {
+      "line": "2x + 3 = 4x + 1",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "3 = 2x + 1",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "2 = 2x",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "x = 1",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "y = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve the system: y = x + 12 and y = 3x + 6",
+    "steps": [
+     {
+      "line": "x + 12 = 3x + 6",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "12 = 2x + 6",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "6 = 2x",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "x = 3",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "y = 15",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-create": [
+   {
+    "level": "easy",
+    "problem": "Solve the system: a + c = 11 and 8a + 6c = 84",
+    "steps": [
+     {
+      "line": "a + c = 11",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "8a + 6c = 84",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "a = 11 − c",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "8(11 − c) + 6c = 84",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "88 − 2c = 84",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "c = 2",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "a = 9",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve the system: l = w + 1 and 2l + 2w = 14",
+    "steps": [
+     {
+      "line": "l = w + 1",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "2l + 2w = 14",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "2(w + 1) + 2w = 14",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "4w + 2 = 14",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "4w = 12",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "w = 3",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "l = 4",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve the system: a + b = 10 and 14a + 10b = 108",
+    "steps": [
+     {
+      "line": "a + b = 10",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "14a + 10b = 108",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "a = 10 − b",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "14(10 − b) + 10b = 108",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "140 + -4b = 108",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "b = 8",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "a = 2",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-linquad-solve": [
+   {
+    "level": "easy",
+    "problem": "Solve x² = 2x + 3",
+    "steps": [
+     {
+      "line": "x² − 2x − 3 = 0",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "(x − 3)(x + 1) = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x = 3 or x = −1",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve x² = 6x − 5",
+    "steps": [
+     {
+      "line": "x² − 6x + 5 = 0",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "(x − 1)(x − 5) = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x = 1 or x = 5",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve x² + 1 = x + 3",
+    "steps": [
+     {
+      "line": "x² − x − 2 = 0",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "(x + 1)(x − 2) = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x = −1 or x = 2",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-evaluate": [
+   {
+    "level": "easy",
+    "problem": "Evaluate 5x + 8 for x = 3",
+    "steps": [
+     {
+      "line": "5(3) + 8",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "23",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Evaluate 2x + 6 for x = 2",
+    "steps": [
+     {
+      "line": "2(2) + 6",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "10",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Evaluate 3x² + 5x for x = −4",
+    "steps": [
+     {
+      "line": "3(−4)² + 5(−4)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "48 − 20",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "28",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-avg-rate": [
+   {
+    "level": "easy",
+    "problem": "Simplify (32 − 2)/(6 − 1)",
+    "steps": [
+     {
+      "line": "30/5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "6",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (7 − 22)/(5 − 2)",
+    "steps": [
+     {
+      "line": "−15/3",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "−5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (8 − 5)/(6 − 0)",
+    "steps": [
+     {
+      "line": "3/6",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "1/2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-piecewise": [
+   {
+    "level": "easy",
+    "problem": "Evaluate 4x − 4 for x = 8",
+    "steps": [
+     {
+      "line": "4(8) − 4",
+      "move": "compare",
+      "why": "Look at two values or features and say how they differ.",
+      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+     },
+     {
+      "line": "28",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Evaluate 5x − 4 for x = 6",
+    "steps": [
+     {
+      "line": "5(6) − 4",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "26",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 5 + 1(5 − 1)",
+    "steps": [
+     {
+      "line": "5 + 1(4)",
+      "move": "compare",
+      "why": "Look at two values or features and say how they differ.",
+      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+     },
+     {
+      "line": "9",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-slope-points": [
+   {
+    "level": "easy",
+    "problem": "Simplify (21 − 1)/(5 − 1)",
+    "steps": [
+     {
+      "line": "20/4",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (1 − 7)/(4 − 2)",
+    "steps": [
+     {
+      "line": "−6/2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "−3",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (2 − (−3))/(−2 − (−4))",
+    "steps": [
+     {
+      "line": "5/2",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-horizontal-vertical": [
+   {
+    "level": "easy",
+    "problem": "Simplify (6 − 6)/(6 − 2)",
+    "steps": [
+     {
+      "line": "0/4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "0",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (−8 − (−8))/(3 − (−2))",
+    "steps": [
+     {
+      "line": "0/5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "0",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (35 − 35)/(7 − 3)",
+    "steps": [
+     {
+      "line": "0/4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "0",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-point-on-line": [
+   {
+    "level": "easy",
+    "problem": "Evaluate 5x + 2 for x = 5",
+    "steps": [
+     {
+      "line": "5(5) + 2",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "27",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Evaluate 5x + 3 for x = −2",
+    "steps": [
+     {
+      "line": "5(−2) + 3",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "−10 + 3",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "−7",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 3(6) + 4(5)",
+    "steps": [
+     {
+      "line": "18 + 20",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "38",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-graph-intercepts": [
+   {
+    "level": "easy",
+    "problem": "Solve 3x + 5(0) = 15",
+    "steps": [
+     {
+      "line": "3x = 15",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "x = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 3x − 4(0) = 15",
+    "steps": [
+     {
+      "line": "3x = 15",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "x = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve 0 = 3x − 15",
+    "steps": [
+     {
+      "line": "15 = 3x",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "x = 5",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-write-equation": [
+   {
+    "level": "easy",
+    "problem": "Solve −6 = 2(1) + b",
+    "steps": [
+     {
+      "line": "−6 = 2 + b",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "b = −8",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve −4 = −2(4) + b",
+    "steps": [
+     {
+      "line": "−4 = −8 + b",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "b = 4",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve the system: 15 = 2m + b and 30 = 5m + b",
+    "steps": [
+     {
+      "line": "15 = 3m",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "m = 5",
+      "move": "add-equations",
+      "why": "Line up the terms and add or subtract so one letter cancels.",
+      "whyEs": "Alinea los términos y suma o resta para que una letra se cancele."
+     },
+     {
+      "line": "15 = 10 + b",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "b = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-model": [
+   {
+    "level": "easy",
+    "problem": "Evaluate 25 + 7g for g = 9",
+    "steps": [
+     {
+      "line": "25 + 7(9)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "25 + 63",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "88",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 50 + 26h = 128",
+    "steps": [
+     {
+      "line": "26h = 78",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "h = 3",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Evaluate 100 − 10t for t = 6",
+    "steps": [
+     {
+      "line": "100 − 10(6)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "100 − 60",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "40",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "exp-interpret-params": [
+   {
+    "level": "easy",
+    "problem": "Simplify (1.18 − 1) · 100",
+    "steps": [
+     {
+      "line": "0.18 · 100",
+      "move": "percent-decimal",
+      "why": "Divide the percent by 100 before you multiply.",
+      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+     },
+     {
+      "line": "18",
+      "move": "percent-decimal",
+      "why": "Divide the percent by 100 before you multiply.",
+      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (1 − 0.88) · 100",
+    "steps": [
+     {
+      "line": "0.12 · 100",
+      "move": "percent-decimal",
+      "why": "Divide the percent by 100 before you multiply.",
+      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+     },
+     {
+      "line": "12",
+      "move": "percent-decimal",
+      "why": "Divide the percent by 100 before you multiply.",
+      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 1 + 3/100",
+    "steps": [
+     {
+      "line": "1 + 0.03",
+      "move": "percent-decimal",
+      "why": "Divide the percent by 100 before you multiply.",
+      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+     },
+     {
+      "line": "1.03",
+      "move": "percent-decimal",
+      "why": "Divide the percent by 100 before you multiply.",
+      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "exp-evaluate": [
+   {
+    "level": "easy",
+    "problem": "Evaluate 1000(0.8)^t for t = 2",
+    "steps": [
+     {
+      "line": "1000(0.8)²",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "1000(0.64)",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "640",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Evaluate 1000(0.8)^x for x = 2",
+    "steps": [
+     {
+      "line": "1000(0.8)²",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "1000(0.64)",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "640",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 40(1.5)²",
+    "steps": [
+     {
+      "line": "40(2.25)",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "90",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "exp-write-context": [
+   {
+    "level": "easy",
+    "problem": "Solve 10(3)^d = 810",
+    "steps": [
+     {
+      "line": "3^d = 81",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "d = 4",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 60(3)^d = 1620",
+    "steps": [
+     {
+      "line": "3^d = 27",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "d = 3",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve 3840(0.5)^t = 480",
+    "steps": [
+     {
+      "line": "0.5^t = 0.125",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "t = 3",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "exp-solve-table-graph": [
+   {
+    "level": "easy",
+    "problem": "Solve 25(3)^d = 2025",
+    "steps": [
+     {
+      "line": "3^d = 81",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "d = 4",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 6(3)^m = 486",
+    "steps": [
+     {
+      "line": "3^m = 81",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "m = 4",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve 1000(0.5)^h = 62.5",
+    "steps": [
+     {
+      "line": "0.5^h = 0.0625",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "h = 4",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "seq-identify-type": [
+   {
+    "level": "easy",
+    "problem": "Simplify 5 − 3",
+    "steps": [
+     {
+      "line": "2",
+      "move": "add-signed",
+      "why": "Add or subtract numbers that may be negative.",
+      "whyEs": "Suma o resta números que pueden ser negativos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 9/3",
+    "steps": [
+     {
+      "line": "3",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 16/64",
+    "steps": [
+     {
+      "line": "1/4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "seq-arith-term": [
+   {
+    "level": "easy",
+    "problem": "Evaluate 2 + (n − 1)(7) for n = 12",
+    "steps": [
+     {
+      "line": "2 + (12 − 1)(7)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "2 + 11(7)",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "2 + 77",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "79",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Evaluate 65 + (n − 1)(−6) for n = 5",
+    "steps": [
+     {
+      "line": "65 + (5 − 1)(−6)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "65 + 4(−6)",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     },
+     {
+      "line": "65 − 24",
+      "move": "add-signed",
+      "why": "Add or subtract numbers that may be negative.",
+      "whyEs": "Suma o resta números que pueden ser negativos."
+     },
+     {
+      "line": "41",
+      "move": "add-signed",
+      "why": "Add or subtract numbers that may be negative.",
+      "whyEs": "Suma o resta números que pueden ser negativos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Evaluate 8n + 9 for n = 15",
+    "steps": [
+     {
+      "line": "8(15) + 9",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "120 + 9",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "129",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "seq-arith-write": [
+   {
+    "level": "easy",
+    "problem": "Simplify 5 + (n − 1)(3)",
+    "steps": [
+     {
+      "line": "5 + 3n − 3",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "3n + 2",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 47 + (n − 1)(−4)",
+    "steps": [
+     {
+      "line": "47 − 4n + 4",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "−4n + 51",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 12 + (n − 1)(3)",
+    "steps": [
+     {
+      "line": "12 + 3n − 3",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "3n + 9",
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "seq-arith-find-n": [
+   {
+    "level": "easy",
+    "problem": "Solve 9 + 6(n − 1) = 87",
+    "steps": [
+     {
+      "line": "6(n − 1) = 78",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "n − 1 = 13",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "n = 14",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 7 + 7(n − 1) = 70",
+    "steps": [
+     {
+      "line": "7 + 7n − 7 = 70",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "7n = 70",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "7n = 70",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "n = 10",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve 51 − 3(n − 1) = 39",
+    "steps": [
+     {
+      "line": "−3(n − 1) = −12",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "n − 1 = 4",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "n = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "seq-geom-term": [
+   {
+    "level": "easy",
+    "problem": "Evaluate 3(2)^(n − 1) for n = 6",
+    "steps": [
+     {
+      "line": "3(2)^(6 − 1)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "3(2)⁵",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "3(32)",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "96",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Evaluate 160(0.5)^(n − 1) for n = 3",
+    "steps": [
+     {
+      "line": "160(0.5)^(3 − 1)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "160(0.5)²",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "160(0.25)",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "40",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Evaluate 2(−2)^(n − 1) for n = 3",
+    "steps": [
+     {
+      "line": "2(−2)^(3 − 1)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "2(−2)²",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "2(4)",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     },
+     {
+      "line": "8",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-zero-product": [
+   {
+    "level": "easy",
+    "problem": "Solve (x − 2)(x + 7) = 0",
+    "steps": [
+     {
+      "line": "x − 2 = 0 or x + 7 = 0",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     },
+     {
+      "line": "x = 2 or x = −7",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve x(x − 7) = 0",
+    "steps": [
+     {
+      "line": "x = 0 or x + -7 = 0",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     },
+     {
+      "line": "x = 0 or x = 7",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve (3x + 5)(4x − 7) = 0",
+    "steps": [
+     {
+      "line": "3x + 5 = 0 or 4x − 7 = 0",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     },
+     {
+      "line": "3x = −5 or 4x = 7",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x = −5/3 or x = 7/4",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-factor-solve": [
+   {
+    "level": "easy",
+    "problem": "Solve x² + 7x + 12 = 0",
+    "steps": [
+     {
+      "line": "(x + 3)(x + 4) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −3 or x = −4",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve x² + x − 12 = 0",
+    "steps": [
+     {
+      "line": "(x + 4)(x − 3) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −4 or x = 3",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve x² + 4x + 4 = 0",
+    "steps": [
+     {
+      "line": "(x + 2)(x + 2) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −2",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-factor-rearrange": [
+   {
+    "level": "easy",
+    "problem": "Solve x² − 2x = 8",
+    "steps": [
+     {
+      "line": "x² − 2x − 8 = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(x + 2)(x − 4) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −2 or x = 4",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve x² + 8x + 4 = 3x",
+    "steps": [
+     {
+      "line": "x² + 5x + 4 = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(x + 1)(x + 4) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −1 or x = −4",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve x(x − 3) = 40",
+    "steps": [
+     {
+      "line": "x² − 3x = 40",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x² − 3x − 40 = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(x + 5)(x − 8) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −5 or x = 8",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-factor-gcf": [
+   {
+    "level": "easy",
+    "problem": "Solve 2x² + 14x = 0",
+    "steps": [
+     {
+      "line": "2x(x + 7) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = 0 or x = −7",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 3x² − 15x + 18 = 0",
+    "steps": [
+     {
+      "line": "x² − 5x + 6 = 0",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "(x − 2)(x − 3) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = 2 or x = 3",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve −3x² + 21x = 0",
+    "steps": [
+     {
+      "line": "−3x(x − 7) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = 0 or x = 7",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-factor-a-not-1": [
+   {
+    "level": "easy",
+    "problem": "Solve 2x² − x − 1 = 0",
+    "steps": [
+     {
+      "line": "(2x + 1)(x − 1) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −1/2 or x = 1",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 3x² − 5x − 2 = 0",
+    "steps": [
+     {
+      "line": "(3x + 1)(x − 2) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "3x = −1 or x = 2",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     },
+     {
+      "line": "x = −1/3 or x = 2",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve 6x² + 11x + 4 = 0",
+    "steps": [
+     {
+      "line": "(2x + 1)(3x + 4) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −1/2 or x = −4/3",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-zeros-factors": [
+   {
+    "level": "easy",
+    "problem": "Solve (x − 4)(x + 2) = 0",
+    "steps": [
+     {
+      "line": "x = 4 or x = −2",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve x² + 2x − 8 = 0",
+    "steps": [
+     {
+      "line": "(x + 4)(x − 2) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −4 or x = 2",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve (5x − 4)(x + 3) = 0",
+    "steps": [
+     {
+      "line": "5x − 4 = 0 or x + 3 = 0",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     },
+     {
+      "line": "x = 4/5 or x = −3",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-sqrt-solve": [
+   {
+    "level": "easy",
+    "problem": "Solve x² = 121",
+    "steps": [
+     {
+      "line": "x = ±11",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 6x² = 24",
+    "steps": [
+     {
+      "line": "x² = 4",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "x = ±2",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve x² = 80",
+    "steps": [
+     {
+      "line": "x = ±√80",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x = ±4√5",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-sqrt-binomial": [
+   {
+    "level": "easy",
+    "problem": "Solve (x − 5)² = 49",
+    "steps": [
+     {
+      "line": "x − 5 = ±7",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x = 12 or x = −2",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve (x − 2)² − 6 = 30",
+    "steps": [
+     {
+      "line": "(x − 2)² = 36",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x − 2 = ±6",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x = 8 or x = −4",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve (x + 6)² = 3",
+    "steps": [
+     {
+      "line": "x + 6 = ±√3",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x = −6 ± √3",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-complete-square": [
+   {
+    "level": "easy",
+    "problem": "Solve x² + 10x = 24",
+    "steps": [
+     {
+      "line": "x² + 10x + 25 = 49",
+      "move": "complete-square",
+      "why": "Add the number that makes a perfect square, on both sides.",
+      "whyEs": "Suma el número que forma un cuadrado perfecto, en los dos lados."
+     },
+     {
+      "line": "(x + 5)² = 49",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x + 5 = ±7",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x = 2 or x = −12",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve x² − 4x = 21",
+    "steps": [
+     {
+      "line": "x² − 4x + 4 = 25",
+      "move": "complete-square",
+      "why": "Add the number that makes a perfect square, on both sides.",
+      "whyEs": "Suma el número que forma un cuadrado perfecto, en los dos lados."
+     },
+     {
+      "line": "(x − 2)² = 25",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x − 2 = ±5",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x = 7 or x = −3",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve x² + 6x = −7",
+    "steps": [
+     {
+      "line": "x² + 6x + 9 = 2",
+      "move": "complete-square",
+      "why": "Add the number that makes a perfect square, on both sides.",
+      "whyEs": "Suma el número que forma un cuadrado perfecto, en los dos lados."
+     },
+     {
+      "line": "(x + 3)² = 2",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x + 3 = ±√2",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x = −3 ± √2",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-formula-rational": [
+   {
+    "level": "easy",
+    "problem": "Solve x² − 4x − 12 = 0",
+    "steps": [
+     {
+      "line": "x = (4 ± √((−4)² − 4(1)(−12)))/(2(1))",
+      "move": "quadratic-formula",
+      "why": "Put a, b and c into the formula, signs included.",
+      "whyEs": "Pon a, b y c en la fórmula, con sus signos."
+     },
+     {
+      "line": "x = (4 ± √64)/2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "x = (4 ± 8)/2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "x = 6 or x = −2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve 3x² − 11x − 4 = 0",
+    "steps": [
+     {
+      "line": "x = (11 ± √((−11)² − 4(3)(−4)))/(2(3))",
+      "move": "quadratic-formula",
+      "why": "Put a, b and c into the formula, signs included.",
+      "whyEs": "Pon a, b y c en la fórmula, con sus signos."
+     },
+     {
+      "line": "x = (11 ± √169)/6",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "x = (11 ± 13)/6",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "x = −1/3 or x = 4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve 2x² + 13x + 15 = 0",
+    "steps": [
+     {
+      "line": "x = (−13 ± √(13² − 4(2)(15)))/(2(2))",
+      "move": "quadratic-formula",
+      "why": "Put a, b and c into the formula, signs included.",
+      "whyEs": "Pon a, b y c en la fórmula, con sus signos."
+     },
+     {
+      "line": "x = (−13 ± √49)/4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "x = (−13 ± 7)/4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "x = −3/2 or x = −5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-formula-irrational": [
+   {
+    "level": "easy",
+    "problem": "Solve x² + x − 1 = 0",
+    "steps": [
+     {
+      "line": "x = (−1 ± √(1² − 4(1)(−1)))/(2(1))",
+      "move": "quadratic-formula",
+      "why": "Put a, b and c into the formula, signs included.",
+      "whyEs": "Pon a, b y c en la fórmula, con sus signos."
+     },
+     {
+      "line": "x = (−1 ± √5)/2",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve x² − 4x − 1 = 0",
+    "steps": [
+     {
+      "line": "x = (4 ± √((−4)² − 4(1)(−1)))/(2(1))",
+      "move": "quadratic-formula",
+      "why": "Put a, b and c into the formula, signs included.",
+      "whyEs": "Pon a, b y c en la fórmula, con sus signos."
+     },
+     {
+      "line": "x = (4 ± √20)/2",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x = (4 ± 2√5)/2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "x = 2 ± √5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve x² + 6x + 6 = 0",
+    "steps": [
+     {
+      "line": "x = (−6 ± √(6² − 4(1)(6)))/(2(1))",
+      "move": "quadratic-formula",
+      "why": "Put a, b and c into the formula, signs included.",
+      "whyEs": "Pon a, b y c en la fórmula, con sus signos."
+     },
+     {
+      "line": "x = (−6 ± √12)/2",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x = (−6 ± 2√3)/2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "x = −3 ± √3",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-discriminant": [
+   {
+    "level": "easy",
+    "problem": "Simplify (−4)² − 4(2)(1)",
+    "steps": [
+     {
+      "line": "16 − 8",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "8",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (7)² − 4(3)(−4)",
+    "steps": [
+     {
+      "line": "49 + 48",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "97",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (1)² − 4(4)(6)",
+    "steps": [
+     {
+      "line": "1 − 96",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "−95",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-axis-vertex": [
+   {
+    "level": "easy",
+    "problem": "Simplify −(−8)/(2 · 1)",
+    "steps": [
+     {
+      "line": "8/2",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify −(−7)/(2 · 3)",
+    "steps": [
+     {
+      "line": "7/6",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "7/6",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Evaluate x² − 6x + 1 for x = 3",
+    "steps": [
+     {
+      "line": "(3)² − 6(3) + 1",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "9 − 18 + 1",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "−8",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-create-equation": [
+   {
+    "level": "easy",
+    "problem": "Solve x(x + 4) = 21",
+    "steps": [
+     {
+      "line": "x² + 4x = 21",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x² + 4x − 21 = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(x + 7)(x − 3) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = 3 or x = −7",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Solve x(x + 1) = 42",
+    "steps": [
+     {
+      "line": "x² + x = 42",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x² + x − 42 = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(x + 7)(x − 6) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = 6 or x = −7",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve x(x + 3) = 54",
+    "steps": [
+     {
+      "line": "x² + 3x = 54",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "x² + 3x − 54 = 0",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(x + 9)(x − 6) = 0",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = 6 or x = −9",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-mean-median": [
+   {
+    "level": "easy",
+    "problem": "Simplify (71 + 78 + 98 + 93)/4",
+    "steps": [
+     {
+      "line": "340/4",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "85",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (4 + 8 + 13 + 19 + 1)/5",
+    "steps": [
+     {
+      "line": "45/5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "9",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify (21 + 26 + 11 + 32 + 14 + 28)/6",
+    "steps": [
+     {
+      "line": "132/6",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "22",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-two-way-table": [
+   {
+    "level": "easy",
+    "problem": "Simplify 5/50",
+    "steps": [
+     {
+      "line": "1/10",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify (13 + 20)/60",
+    "steps": [
+     {
+      "line": "33/60",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "11/20",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 20/50",
+    "steps": [
+     {
+      "line": "0.4",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-conditional-association": [
+   {
+    "level": "easy",
+    "problem": "Simplify 6/20",
+    "steps": [
+     {
+      "line": "3/10",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 6/36",
+    "steps": [
+     {
+      "line": "1/6",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Simplify 4/20",
+    "steps": [
+     {
+      "line": "0.2",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-regression-line": [
+   {
+    "level": "easy",
+    "problem": "Evaluate 3.5x + 4 for x = 6",
+    "steps": [
+     {
+      "line": "3.5(6) + 4",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "21 + 4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "25",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Evaluate 3.25x + 4.1 for x = 12",
+    "steps": [
+     {
+      "line": "3.25(12) + 4.1",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "39 + 4.1",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "43.1",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Evaluate 60 − 0.5x for x = 8",
+    "steps": [
+     {
+      "line": "60 − 0.5(8)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "60 − 4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "56",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ]
+ },
+ "dropped": [
+  {
+   "skill": "num-accuracy",
+   "reason": "Rounding and \"about\" answers are what the skill is, and the engine compares values exactly (proposed extension 8)."
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "reason": "A classification (rational or irrational) has no line the engine can check (proposed extension 7)."
+  },
+  {
+   "skill": "expr-interpret-context",
+   "reason": "The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9)."
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "reason": "Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10)."
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "reason": "The engine marks the vertex form \"keep going\" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10)."
+  },
+  {
+   "skill": "quad-graph-features",
+   "reason": "A graph cannot be entered or checked (proposed extension 6)."
+  },
+  {
+   "skill": "quad-interpret-context",
+   "reason": "The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9)."
+  },
+  {
+   "skill": "sys-graph-solve",
+   "reason": "The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6)."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "reason": "An inequality in two letters is refused (proposed extension 1)."
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "reason": "Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6)."
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "reason": "A system of inequalities and its region cannot be entered (proposed extensions 1 and 6)."
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "reason": "Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6)."
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "reason": "The answer is a classification (proposed extension 7)."
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "reason": "The answer is a classification (proposed extension 7)."
+  },
+  {
+   "skill": "exp-graph",
+   "reason": "A graph cannot be entered (proposed extension 6)."
+  },
+  {
+   "skill": "exp-write-points",
+   "reason": "The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11)."
+  },
+  {
+   "skill": "exp-compare-growth",
+   "reason": "The answer is a comparison in words or a graph (proposed extensions 6 and 9)."
+  },
+  {
+   "skill": "seq-geom-write",
+   "reason": "The written formula a(r)^(n − 1) is never marked finished by the engine (proposed extension 11)."
+  },
+  {
+   "skill": "linf-slope-graph",
+   "reason": "A graph cannot be entered (proposed extension 6)."
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "reason": "A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6)."
+  },
+  {
+   "skill": "linf-interpret",
+   "reason": "The answer is a sentence in context (proposed extension 9)."
+  },
+  {
+   "skill": "func-is-function",
+   "reason": "A relation given as pairs, a table or a graph cannot be entered, and yes / no is not read (proposed extensions 6 and 7)."
+  },
+  {
+   "skill": "func-interpret-notation",
+   "reason": "The answer is a sentence in context (proposed extension 9)."
+  },
+  {
+   "skill": "func-domain-range",
+   "reason": "Graphs, tables and interval notation cannot be entered (proposed extension 6)."
+  },
+  {
+   "skill": "func-domain-context",
+   "reason": "The answer is a set chosen from the story (proposed extension 9)."
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "reason": "Graphs and interval notation cannot be entered (proposed extension 6)."
+  },
+  {
+   "skill": "func-increase-decrease",
+   "reason": "Graphs and interval notation cannot be entered (proposed extension 6)."
+  },
+  {
+   "skill": "func-graph-story",
+   "reason": "A graph cannot be entered (proposed extension 6)."
+  },
+  {
+   "skill": "func-compare",
+   "reason": "Two functions shown in different ways cannot be entered together (proposed extension 6)."
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "reason": "A graph cannot be entered (proposed extension 6)."
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "reason": "A graph cannot be entered (proposed extension 6)."
+  },
+  {
+   "skill": "func-transform-vertical",
+   "reason": "f(x) + k is refused as two letters; the effect on a graph is a sentence (proposed extensions 6 and 12)."
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "reason": "f(x + k) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12)."
+  },
+  {
+   "skill": "func-transform-stretch",
+   "reason": "k·f(x) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12)."
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "reason": "A plot cannot be entered or read (proposed extension 13)."
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "reason": "The engine has no list input, no median and no quartiles (proposed extension 13)."
+  },
+  {
+   "skill": "stat-box-plot",
+   "reason": "A plot cannot be entered or read (proposed extension 13)."
+  },
+  {
+   "skill": "stat-std-dev",
+   "reason": "The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13)."
+  },
+  {
+   "skill": "stat-shape-center",
+   "reason": "The answer is a choice in words (proposed extension 7)."
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "reason": "The answer is a sentence in context (proposed extension 9)."
+  },
+  {
+   "skill": "stat-scatter-association",
+   "reason": "A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13)."
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "reason": "The answer is a sentence in context (proposed extension 9)."
+  },
+  {
+   "skill": "stat-correlation-r",
+   "reason": "The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13)."
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "reason": "The answer is a judgment in words (proposed extension 9)."
+  }
+ ]
+}

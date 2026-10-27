@@ -43,7 +43,7 @@ function finish(state, id, tag) {
 const can = cat.ids.filter((id) => cat.byId[id].canFinish), soon = cat.ids.filter((id) => !cat.byId[id].canFinish);
 ok(can.length + soon.length === skills.length && cat.ids.length === skills.length, 'every skill in the catalog');
 // section 5's generated pool gives every foundations and linear-equations skill the engine can check its problems
-ok(can.length === 56 && soon.length === 85, `56 skills can be finished now, 85 are coming soon (${can.length}, ${soon.length})`);
+ok(can.length === 92 && soon.length === 49, `92 skills can be finished now, 49 are coming soon (${can.length}, ${soon.length}; 56 and 85 before part 2)`);
 can.forEach((id) => {
   const c = cat.byId[id], n = c.problems.length;
   ok(n >= CFG.progress.canFinish.problems || (n >= CFG.progress.canFinish.withTyped && D.typedSkillIds.includes(id)), `${id} can be finished: ${n} problems${c.typed ? ', typed problems reach it' : ''}`);
@@ -56,8 +56,9 @@ soon.forEach((id) => {
 });
 let s0 = P.init();
 const open0 = cat.ids.filter((id) => st(s0, id) === 'open');
-// open at the start: every skill that can be finished and has no prerequisite that can be finished
-const expectOpen = can.filter((id) => cat.byId[id].prerequisites.every((p) => !cat.byId[p].canFinish)).sort();
+// open at the start: every skill that can be finished whose prerequisites can't be finished and have nothing finishable
+// under them (a coming-soon skill never blocks by itself, but a finishable skill under it still does)
+const expectOpen = can.filter((id) => cat.byId[id].prerequisites.every((p) => !cat.byId[p].canFinish && P.view(cat, s0, p, DAY).missing.length === 0)).sort();
 ok(open0.sort().join() === expectOpen.join() && open0.length >= 4 && open0.includes('found-integer-add-sub'), `open at the start: ${open0}`);
 ok(cat.ids.every((id) => ['open', 'locked', 'soon'].includes(st(s0, id))), 'at the start every skill is open, locked or coming soon');
 soon.forEach((id) => ok(st(s0, id) === 'soon', `${id} shows "coming soon"`));
@@ -161,7 +162,7 @@ while (guard++ < 500) {
   all = finish(all, next, 'all-' + next);
   order.push(next);
 }
-ok(order.length === 56 && can.every((id) => st(all, id) === 'done'), `every skill that can be finished gets done, each when it opens (${order.length})`);
+ok(order.length === 92 && can.every((id) => st(all, id) === 'done'), `every skill that can be finished gets done, each when it opens (${order.length}; 56 before part 2)`);
 ok(soon.every((id) => st(all, id) === 'soon'), 'coming-soon skills stay coming soon');
 order.forEach((id, i) => {
   const before = order.slice(0, i);
@@ -196,7 +197,7 @@ const dump = JSON.stringify(sx);
 ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the record holds no problem text or work');
 const recKeys = new Set();
 Object.values(sx.skills).forEach((r) => Object.keys(r).forEach((k) => recKeys.add(k)));
-ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,done,stale'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
+ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,unlockedBy,done,stale'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
 
 // ------------------------------------------------------------------ 4b. a stumble (small steps, section 1e)
 {

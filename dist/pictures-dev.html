@@ -579,6 +579,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--warn); stroke-width: 1.5; }
+.rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
+.rocket__up--porthole-ring { fill: none; }
+.rocket__trail { fill: var(--pen-soft); stroke: var(--pen); stroke-width: 1; }
+.rocket__deco { fill: var(--pen); font-family: var(--font-body); }
+.hud-rocket__next { font-size: .82rem; color: var(--ink); text-align: center; max-width: 12rem; }
+.rocket-map { width: 100%; max-width: 14rem; height: auto; overflow: visible; }
+.rocket-map__line { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+.rocket-map__stop { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.5; }
+.rocket-map__stop.is-passed { fill: var(--pen); stroke: var(--pen); }
+.rocket-map__stop.is-here { fill: var(--mark); stroke: var(--warn); stroke-width: 2; }
+.rocket-map__here { fill: var(--pen); }
+.rocket-map__label { fill: var(--ink-2); font-family: var(--font-body); }
+.rocket-map__label.is-here { fill: var(--ink); font-weight: 700; }
 .rocket--launch { animation: rocket-lift 1.4s ease-out 1; }
 @keyframes rocket-lift { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
 .game-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
@@ -605,7 +618,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
 @media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
-@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
+@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
@@ -5546,6 +5559,26 @@ html { scrollbar-gutter: stable; }
     'diag-done-none': 'Your tree is ready. Start with an open skill.',
     'diag-stopped': 'You stopped the check-up. The skills found so far are marked done.',
     'diag-close': 'See my tree',
+    // the unlock check for a locked skill (part 2, section 6)
+    'unl-offer': 'Unlock with a quick check',
+    'unl-text': 'A few typed questions on this skill and the ones under it. Get them right and the skill opens today.',
+    'unl-aria': 'Unlock check',
+    'unl-title': 'Quick check: {skill}',
+    'unl-q': 'Question {n} of up to {max}',
+    'unl-on': 'This one is about: {skill}.',
+    'unl-prompt': 'Work it out on paper. Then type only your final answer.',
+    'unl-submit': 'Next', 'unl-stop': 'Stop for now',
+    'unl-empty': 'Type an answer to go on.',
+    'unl-passed-title': 'You opened it!',
+    'unl-passed': '{skill} is open for today. Nice work.',
+    'unl-covered': 'Also marked done: {skills}.',
+    'unl-failed-title': 'Not yet, and that is fine',
+    'unl-failed': 'Let’s build up {skill} first. It is the step this skill needs.',
+    'unl-practice': 'Practice {skill}',
+    'unl-again': 'Try the check again',
+    'unl-stopped': 'You stopped the check. You can try it again any time.',
+    'unl-close': 'Back to the skill',
+    'tree-unlocked-check': 'You opened this skill with a quick check today.',
     // the save code (T4)
     'save-title': 'Your save code',
     'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
@@ -5565,7 +5598,23 @@ html { scrollbar-gutter: stable; }
     'hud-ready': 'Regents ready: {n}%',
     'hud-ready-aria': 'Regents ready',
     'hud-ready-note': 'The share of the Algebra 1 Regents your done skills cover, using how much each topic counts on the test.',
-    'hud-rocket': 'Rocket: {parts} of {all} parts built. Launches: {launches} of {missions}.',
+    'hud-rocket': 'Rocket: {parts} of {all} parts, {upgrades} upgrades, {decorations} decorations. Launches: {launches} of {missions}, now at {stop}.',
+    // the rocket (part 2, section 7): parts, upgrades, decorations, stops on the journey, and the next upgrade
+    'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades} upgrades, {trail} flames on the trail, {decorations} decorations.',
+    'rk-map-aria': 'Journey map: at {stop}, stop {n} of {all}.',
+    'rk-next-problem': 'Next upgrade: solve {n} more problem for {what}.', 'rk-next-problems': 'Next upgrade: solve {n} more problems for {what}.',
+    'rk-next-skill': 'Next part: finish one more skill for {what}.',
+    'rk-next-quest': 'Next: finish today’s quest for {what}.',
+    'rk-next-streak': 'Next: {n} more streak day for a longer trail.', 'rk-next-streaks': 'Next: {n} more streak days for a longer trail.',
+    'rk-next-launch': 'Next trip: solve a mission with no help to reach {what}.',
+    'rk-next-none': 'Everything is built. Keep flying.',
+    'rk-part-pad': 'the launch pad', 'rk-part-engine': 'the engine', 'rk-part-lower-body': 'the lower body', 'rk-part-fins': 'the fins', 'rk-part-middle-body': 'the middle body',
+    'rk-part-window': 'the window', 'rk-part-upper-body': 'the upper body', 'rk-part-nose': 'the nose cone', 'rk-part-booster-left': 'the left booster', 'rk-part-booster-right': 'the right booster',
+    'rk-part-antenna': 'the antenna', 'rk-part-flag': 'the flag', 'rk-part-star': 'a star on the map',
+    'rk-up-paint-stripe': 'a paint stripe', 'rk-up-fuel-gauge': 'a fuel gauge', 'rk-up-porthole-ring': 'a ring around the window', 'rk-up-panels': 'solar panels',
+    'rk-up-lights': 'landing lights', 'rk-up-fin-paint': 'painted fins', 'rk-up-hatch': 'a hatch', 'rk-up-name-plate': 'a name plate',
+    'rk-dec-star': 'a gold star', 'rk-dec-moon-sticker': 'a moon sticker', 'rk-dec-ribbon': 'a ribbon', 'rk-dec-medal': 'a medal', 'rk-dec-comet': 'a comet', 'rk-dec-planet-sticker': 'a planet sticker',
+    'rk-stop-pad': 'the launch pad', 'rk-stop-orbit': 'orbit', 'rk-stop-moon': 'the Moon', 'rk-stop-mars': 'Mars', 'rk-stop-asteroids': 'the asteroid belt', 'rk-stop-jupiter': 'Jupiter', 'rk-stop-saturn': 'Saturn',
     'hud-next': 'Next on your path:',
     'hud-see': 'See it on the tree',
     'quest-aria': 'Today’s quest',
@@ -6209,6 +6258,25 @@ html { scrollbar-gutter: stable; }
     'diag-done-none': 'Tu árbol está listo. Empieza con una habilidad abierta.',
     'diag-stopped': 'Paraste la prueba. Las habilidades encontradas hasta ahora están marcadas como hechas.',
     'diag-close': 'Ver mi árbol',
+    'unl-offer': 'Desbloquear con una prueba rápida',
+    'unl-text': 'Unas pocas preguntas escritas sobre esta habilidad y las de abajo. Acierta y la habilidad se abre hoy.',
+    'unl-aria': 'Prueba para desbloquear',
+    'unl-title': 'Prueba rápida: {skill}',
+    'unl-q': 'Pregunta {n} de {max} como máximo',
+    'unl-on': 'Esta es sobre: {skill}.',
+    'unl-prompt': 'Resuélvelo en papel. Luego escribe solo tu respuesta final.',
+    'unl-submit': 'Siguiente', 'unl-stop': 'Parar por ahora',
+    'unl-empty': 'Escribe una respuesta para seguir.',
+    'unl-passed-title': '¡La abriste!',
+    'unl-passed': '{skill} está abierta por hoy. Buen trabajo.',
+    'unl-covered': 'También marcadas como hechas: {skills}.',
+    'unl-failed-title': 'Todavía no, y está bien',
+    'unl-failed': 'Primero vamos a reforzar {skill}. Es el paso que esta habilidad necesita.',
+    'unl-practice': 'Practicar {skill}',
+    'unl-again': 'Intentar la prueba otra vez',
+    'unl-stopped': 'Paraste la prueba. Puedes intentarla otra vez cuando quieras.',
+    'unl-close': 'Volver a la habilidad',
+    'tree-unlocked-check': 'Hoy abriste esta habilidad con una prueba rápida.',
     'save-title': 'Tu código para guardar',
     'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
@@ -6226,7 +6294,22 @@ html { scrollbar-gutter: stable; }
     'hud-ready': 'Listo para el Regents: {n}%',
     'hud-ready-aria': 'Listo para el Regents',
     'hud-ready-note': 'La parte del Regents de Álgebra 1 que cubren tus habilidades hechas, según cuánto cuenta cada tema en el examen.',
-    'hud-rocket': 'Cohete: {parts} de {all} piezas armadas. Lanzamientos: {launches} de {missions}.',
+    'hud-rocket': 'Cohete: {parts} de {all} piezas, {upgrades} mejoras, {decorations} adornos. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
+    'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades} mejoras, {trail} llamas en la estela, {decorations} adornos.',
+    'rk-map-aria': 'Mapa del viaje: en {stop}, parada {n} de {all}.',
+    'rk-next-problem': 'Siguiente mejora: resuelve {n} problema más para {what}.', 'rk-next-problems': 'Siguiente mejora: resuelve {n} problemas más para {what}.',
+    'rk-next-skill': 'Siguiente pieza: termina una habilidad más para {what}.',
+    'rk-next-quest': 'Siguiente: termina la misión de hoy para {what}.',
+    'rk-next-streak': 'Siguiente: {n} día más de racha para una estela más larga.', 'rk-next-streaks': 'Siguiente: {n} días más de racha para una estela más larga.',
+    'rk-next-launch': 'Siguiente viaje: resuelve una misión sin ayuda para llegar a {what}.',
+    'rk-next-none': 'Todo está armado. Sigue volando.',
+    'rk-part-pad': 'la plataforma', 'rk-part-engine': 'el motor', 'rk-part-lower-body': 'el cuerpo inferior', 'rk-part-fins': 'las aletas', 'rk-part-middle-body': 'el cuerpo medio',
+    'rk-part-window': 'la ventana', 'rk-part-upper-body': 'el cuerpo superior', 'rk-part-nose': 'la punta', 'rk-part-booster-left': 'el propulsor izquierdo', 'rk-part-booster-right': 'el propulsor derecho',
+    'rk-part-antenna': 'la antena', 'rk-part-flag': 'la bandera', 'rk-part-star': 'una estrella en el mapa',
+    'rk-up-paint-stripe': 'una franja de pintura', 'rk-up-fuel-gauge': 'un medidor de combustible', 'rk-up-porthole-ring': 'un aro en la ventana', 'rk-up-panels': 'paneles solares',
+    'rk-up-lights': 'luces de aterrizaje', 'rk-up-fin-paint': 'aletas pintadas', 'rk-up-hatch': 'una escotilla', 'rk-up-name-plate': 'una placa con el nombre',
+    'rk-dec-star': 'una estrella dorada', 'rk-dec-moon-sticker': 'una calcomanía de luna', 'rk-dec-ribbon': 'un listón', 'rk-dec-medal': 'una medalla', 'rk-dec-comet': 'un cometa', 'rk-dec-planet-sticker': 'una calcomanía de planeta',
+    'rk-stop-pad': 'la plataforma', 'rk-stop-orbit': 'la órbita', 'rk-stop-moon': 'la Luna', 'rk-stop-mars': 'Marte', 'rk-stop-asteroids': 'el cinturón de asteroides', 'rk-stop-jupiter': 'Júpiter', 'rk-stop-saturn': 'Saturno',
     'hud-next': 'Lo siguiente en tu camino:',
     'hud-see': 'Verla en el árbol',
     'quest-aria': 'Misión de hoy',
@@ -6783,7 +6866,7 @@ html { scrollbar-gutter: stable; }
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
-      quadratic: 'Cuadráticas', system: 'Sistemas', word: 'Problemas verbales'
+      quadratic: 'Cuadráticas', system: 'Sistemas', exponential: 'Exponenciales', word: 'Problemas verbales'
     },
 
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")

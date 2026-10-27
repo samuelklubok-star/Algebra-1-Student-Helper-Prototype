@@ -3,7 +3,8 @@
  * between visits with nothing stored anywhere: not on a server, not in the browser.
  *  - encode(snapshot) -> 'K7M2-QX4P-...'   decode(code) -> { ok, snapshot } or { ok: false, reason }
  *  - snapshot: { day: 'YYYY-MM-DD' (the day it was made), done: [skill ids], fresh: { id: 'YYYY-MM-DD' },
- *    xp, streak, freezes, abilities: [ability ids] }. Nothing else fits in it: no name, no work, no answers.
+ *    xp, streak, freezes, abilities: [ability ids], solved, quests }. Nothing else fits in it: no name, no work, no
+ *    answers. solved and quests (part 2, section 7: the rocket's upgrades and decorations) are counts, not history.
  * The format (version 1), as bits, then Crockford base32 (0-9 and A-Z without I, L, O, U; any case; O reads as 0,
  * I and L as 1; dashes and spaces are skipped) in groups of 4, with 2 check characters at the end:
  *    6  format version (1)                      12  the day it was made (days since 2026-01-01)
@@ -12,7 +13,9 @@
  *    then which skills are done, in V1 order: a flag, then either one bit per skill or, when shorter, runs (the
  *    first bit, then each run's length in Elias gamma)
  *    then, for the done skills in the same order, how fresh each one is: 0 = this week, 1 = last week, 2 = two weeks
- *    ago or more (the refresh glow); a flag, then 2 bits each or, when shorter, runs (2 bits and a length each).
+ *    ago or more (the refresh glow); a flag, then 2 bits each or, when shorter, runs (2 bits and a length each);
+ *    then (part 2) a flag 1 and the rocket's counts, problems solved and quests finished, each in Elias gamma (+1).
+ *    A code from before part 2 has only padding there (a 0 flag or nothing), so it still reads: the counts are 0.
  * Lengths: a new student's code is 19 characters, a typical one after the check-up about 40, the longest 70.
  * The 2 check characters are a weighted sum of the others mod 1021, so any one mistyped character and any two
  * swapped neighbours are caught. A new skill map gets a new version with its own skill list: old codes keep working
@@ -136,6 +139,10 @@
     for (k = 0; k < fr.length; k++) { fw.put(fr[k].v, 2); fw.gamma(fr[k].n); }
     if (fw.bits.length < fresh.length * 2) { w.put(1, 1); w.bits = w.bits.concat(fw.bits); }
     else { w.put(0, 1); for (k = 0; k < fresh.length; k++) w.put(fresh[k], 2); }
+    // the rocket's counts (part 2): a flag, then each count + 1 in gamma
+    w.put(1, 1);
+    w.gamma(clamp(snap.solved, 4095) + 1);
+    w.gamma(clamp(snap.quests, 1023) + 1);
     while (w.bits.length % 5) w.bits.push(0);
     var vals = [];
     for (i = 0; i < w.bits.length; i += 5) vals.push(w.bits[i] * 16 + w.bits[i + 1] * 8 + w.bits[i + 2] * 4 + w.bits[i + 3] * 2 + w.bits[i + 4]);
@@ -189,6 +196,11 @@
         f += m;
       }
       snap.done = doneList;
+      // the rocket's counts (part 2); a code without them (older, or padding only) reads as 0
+      snap.solved = 0; snap.quests = 0;
+      var tail = 0;
+      try { tail = r.get(1); } catch (e0) { tail = 0; }
+      if (tail) { snap.solved = r.gamma() - 1; snap.quests = r.gamma() - 1; }
       return { ok: true, snapshot: snap };
     } catch (e) {
       return { ok: false, reason: 'typo' };

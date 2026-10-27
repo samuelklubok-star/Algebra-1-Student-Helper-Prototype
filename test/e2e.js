@@ -3054,11 +3054,18 @@ let browser;
     await page.waitForSelector('text=Hint 3');
     const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, moves: e.querySelectorAll('.ex-move').length, src: e.querySelector('.hint-src').textContent }));
     ok('s4: the ladder\'s "Show me a similar example" is a worked example of the slip\'s skill with its moves and whys, marked as checked step by step', /Here’s a similar problem, worked correctly:/.test(h3.text) && h3.moves >= 1 && /Move /.test(h3.text) && /Why /.test(h3.text) && h3.src === 'Worked example, checked step by step by the math checker' && !/2x \+ 3 = 11|x = 4\b/.test(h3.text), JSON.stringify(h3));
-    // a skill with no hand-written examples: the template example of the next move
+    // a quadratic: part 2's generated examples (data/examples-pool.json) for its skill, with levels, never the student's numbers
     await customProblem(page, 'Solve x² − 5x + 6 = 0');
     await page.click('#btn-example');
     v = await xv();
-    ok('s4: a quadratic (no examples yet): the template example of the next move (factor) with other numbers, no level buttons', v && v.level === null && /Move Factor/.test(v.text) && /Factor x² \+ \d+x \+ \d+/.test(v.text) && !/x² − 5x \+ 6/.test(v.text) && v.btns.join() === 'Close', JSON.stringify({ text: v && v.text.slice(0, 160), btns: v && v.btns }));
+    ok('s4: a quadratic: a generated worked example of its skill (part 2), with its moves and level buttons, never the student\'s problem', v && /Solve x² \+ \d+x \+ \d+ = 0/.test(v.text) && /Move Factor/.test(v.text) && !/x² − 5x \+ 6/.test(v.text) && v.btns.includes('Close') && v.btns.length >= 2, JSON.stringify({ text: v && v.text.slice(0, 160), btns: v && v.btns }));
+    await page.focus('[data-fk="exm-close"]');
+    await page.keyboard.press('Enter');
+    // a shape with no skill (no real solutions): the template example of the next move with other numbers, no level buttons
+    await customProblem(page, 'Solve 2x² − 5x + 6 = 0');
+    await page.click('#btn-example');
+    v = await xv();
+    ok('s4: a problem with no skill example: the template example of the next move (the quadratic formula) with other numbers, no level buttons', v && v.level === null && /Move Use the quadratic formula/.test(v.text) && /Solve x² [+−] \d*x [+−] \d+ = 0/.test(v.text) && !/2x² − 5x \+ 6/.test(v.text) && v.btns.join() === 'Close', JSON.stringify({ text: v && v.text.slice(0, 160), btns: v && v.btns }));
     // a word problem: its example is a story example, the equation never the student's
     await page.click('#tab-word');
     await page.click('.problem-btn >> nth=0');
@@ -3139,6 +3146,98 @@ let browser;
     ok('s5, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
     await ES.ctx.close();
   }
+  // ------------------------------------------------ 4p. Part 2, section 6: "Unlock with a quick check" on a locked skill
+  {
+    const ENG = require('../src/engine.js');
+    const PDATA = require('../src/problems.js');
+    const DITEMS = require('../data/diagnostic-items.json').items;
+    const statusOf = (page, id) => page.$eval('.tree-node[data-id="' + id + '"]', (b) => b.dataset.status);
+    const NAME_EN = {};
+    Object.keys(SKILL_NAME).forEach((id) => { NAME_EN[id] = SKILL_NAME[id].replace(/\s*\[enrichment\]$/, ''); });
+    // the right answer for the question shown (an item of the pool or a practice problem; a system needs both values)
+    const answerFor = (key) => {
+      const m = /^item:.*:(\d+)$/.exec(key);
+      if (m) return DITEMS[Number(m[1])].answer;
+      const p = PDATA.problems.find((x) => 'problem:' + x.id === key), A = ENG.analyzeProblem(p.text);
+      return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1];
+    };
+    const runCheck = async (page, right) => {
+      const keys = [], on = [];
+      let n = 0;
+      while (await page.$('#unl-answer') && n < 8) {
+        const key = await page.$eval('#unl-problem', (e) => e.dataset.key);
+        keys.push(key); on.push(await text(page, '#unl-on'));
+        await page.fill('#unl-answer', right ? answerFor(key) : 'x = 999');
+        await page.press('#unl-answer', 'Enter');
+        n++;
+      }
+      return { keys, on, n };
+    };
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      ok('unlock check: a locked skill offers "Unlock with a quick check" under what it needs', (await statusOf(page, 'lin-distribute')) === 'locked' && !!(await page.$('#unl-offer')) &&
+        (await text(page, '#tree-unlock-check')).includes('A few typed questions on this skill and the ones under it.'));
+      await page.click('#unl-offer');
+      ok('unlock check: question 1 of up to 6, on the target skill, focus on the answer box', await page.evaluate((nm) => document.activeElement.id === 'unl-answer' &&
+        document.getElementById('unl-count').textContent === 'Question 1 of up to 6' && document.getElementById('unl-on').textContent.includes(nm), NAME_EN['lin-distribute']));
+      await page.fill('#unl-answer', '%%%');
+      await page.press('#unl-answer', 'Enter');
+      ok('unlock check: an answer it can\'t read: a kind note, the same question', (await text(page, '#unl-note')).includes('I can’t read that yet.') && (await text(page, '#unl-count')) === 'Question 1 of up to 6');
+      const run1 = await runCheck(page, true);
+      const done = await text(page, '#tree-unlock-check');
+      ok('unlock check (all right): between 4 and 6 questions, the target twice first, then the skills under it', run1.n >= 4 && run1.n <= 6 && run1.on[0].includes(NAME_EN['lin-distribute']) && run1.on[1].includes(NAME_EN['lin-distribute']) &&
+        run1.on.slice(2).every((x) => !x.includes(NAME_EN['lin-distribute'])), JSON.stringify(run1.on));
+      ok('unlock check (all right): "You opened it!", focus on the title, the skill open for today, the prerequisites covered marked done', done.includes('You opened it!') && done.includes(NAME_EN['lin-distribute'] + ' is open for today.') &&
+        done.includes('Also marked done:') && await page.evaluate(() => document.activeElement.id === 'unl-done') && ['open', 'working'].includes(await statusOf(page, 'lin-distribute')), done.slice(0, 300));
+      ok('unlock check (all right): the details say the check opened it, and "Practice this skill" is there', (await text(page, '#tree-details')).includes('You opened this skill with a quick check today.') && !!(await page.$('#unl-practice')));
+      await page.check('#tree-tutor');
+      ok('tutor view: the unlock check row', /Unlock check\s*passed \(\d questions, \d missed\)/.test(await text(page, '#tree-details')));
+      await page.uncheck('#tree-tutor');
+      ok('unlock check: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
+      ok('unlock check (pass): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="quad-factor-solve"]');
+      await page.click('#unl-offer');
+      const run1 = await runCheck(page, false);
+      const done = await text(page, '#tree-unlock-check');
+      const gapName = (done.match(/Let’s build up (.+?) first\./) || [])[1];
+      ok('unlock check (all missed): "Not yet, and that is fine", the gap named kindly, the skill still locked', done.includes('Not yet, and that is fine') && !!gapName && (await statusOf(page, 'quad-factor-solve')) === 'locked' &&
+        run1.n >= 4 && run1.on[1] && !run1.on[1].includes(NAME_EN['quad-factor-solve']), done.slice(0, 300) + ' | ' + JSON.stringify(run1.on));
+      ok('unlock check (all missed): the gap is a skill under the target', !!gapName && Object.values(NAME_EN).includes(gapName), gapName);
+      await page.click('#unl-again');
+      const run2 = await runCheck(page, false);
+      ok('unlock check: a retake asks new questions', run2.keys[0] !== run1.keys[0] && run2.keys.every((k) => !run1.keys.includes(k)), JSON.stringify([run1.keys, run2.keys]));
+      await page.click('#unl-practice');
+      ok('unlock check (not passed): "Practice {gap}" opens practice on the gap skill', await page.evaluate(() => !document.getElementById('view-practice').hidden && document.getElementById('problem-line').textContent.trim().length > 3));
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="quad-factor-solve"]');
+      await page.click('#unl-offer');
+      await page.click('#unl-stop');
+      ok('unlock check: "Stop for now" never opens the skill', (await text(page, '#tree-unlock-check')).includes('You stopped the check.') && (await statusOf(page, 'quad-factor-solve')) === 'locked' && !!(await page.$('#unl-again')));
+      await page.click('#unl-close');
+      ok('unlock check: "Back to the skill" puts the offer back with focus', await page.evaluate(() => document.activeElement.id === 'unl-offer'));
+      ok('unlock check (fail): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      ok('unlock check, Spanish: the offer', (await text(page, '#unl-offer')) === 'Desbloquear con una prueba rápida');
+      await page.click('#unl-offer');
+      const es = await page.evaluate(() => ({ count: document.getElementById('unl-count').textContent, w: document.documentElement.scrollWidth, small: Array.from(document.querySelectorAll('#tree-unlock-check button, #unl-answer')).filter((b) => b.getBoundingClientRect().height < 44).length }));
+      ok('unlock check, Spanish on a phone: the question in Spanish, fits, 44 px controls', es.count === 'Pregunta 1 de 6 como máximo' && es.w <= 390 && es.small === 0, JSON.stringify(es));
+      ok('unlock check, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   // ------------------------------------------------ 4f. The skill tree tab (T1): every skill, every line, keyboard, work kept
   {
     const MAPJ = require('../data/skills.json');
@@ -3334,7 +3433,7 @@ let browser;
           words: nodes.every((b) => b.querySelector('.tree-node__status svg') && b.querySelector('.tree-node__status').textContent.trim().length > 2 && b.getAttribute('aria-label').includes(b.querySelector('.tree-node__status').textContent.trim())) };
       });
       ok('tree progress: the sample the page opens with is not help: no skill is "working on it" at the start', await page.evaluate(() => !document.querySelector('.tree-node[data-status="working"]')));
-      ok('tree progress: a new visit starts with 4 skills open, 52 locked and 85 coming soon (section 5\'s pool: 35 locked and 102 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning' && start.locked === 52 && start.soon === 85, JSON.stringify(start));
+      ok('tree progress: a new visit starts with 4 skills open, 88 locked and 49 coming soon (part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning' && start.locked === 88 && start.soon === 49, JSON.stringify(start));
       ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
         start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
       await page.click('.tree-node[data-id="lin-distribute"]');
@@ -3428,11 +3527,16 @@ let browser;
       await page.click('.tree-node[data-id="expr-mult-monomials"]');
       await page.click('#tree-unlock');
       await page.uncheck('#tree-tutor');
-      await practiceFromTree(page, 'expr-mult-monomials');
-      await page.click('#btn-clear');
-      await typeLines(page, sol('expr-8'));
-      await practiceFromTree(page, 'expr-mult-monomials');
-      const own = await page.evaluate(() => ({ tab: document.getElementById('tab-custom').getAttribute('aria-selected'), note: (document.getElementById('tree-like') || {}).textContent || '', focus: document.activeElement.id }));
+      // (part 2 gave the skill a pool of problems: every built-in one is solved first, expr-8 and the pool's)
+      let ownRounds = 0, own = null;
+      while (ownRounds++ < 14) {
+        await practiceFromTree(page, 'expr-mult-monomials');
+        own = await page.evaluate(() => ({ tab: document.getElementById('tab-custom').getAttribute('aria-selected'), note: (document.getElementById('tree-like') || {}).textContent || '', focus: document.activeElement.id,
+          pid: (document.querySelector('.problem-btn[aria-pressed="true"]') || {}).dataset ? document.querySelector('.problem-btn[aria-pressed="true"]').dataset.id : null }));
+        if (own.tab === 'true') break;
+        await page.click('#btn-clear');
+        await typeLines(page, sol(own.pid));
+      }
       ok('tree progress: with no built-in problem left, "Your own" with a problem to copy the shape of', own.tab === 'true' && own.note.includes('To practice ' + NAME('expr-mult-monomials') + ', type a new problem like this one:') && own.focus === 'custom-problem', JSON.stringify(own));
       // one distribute problem solved alone first (whichever the skill opens), then the typed one: 2 of 3
       await practiceFromTree(page, 'found-distribute');
@@ -3665,8 +3769,16 @@ let browser;
       await page.click('#view-tab-tree');
       const hud = await text(page, '#tree-hud');
       ok('game: the bar over the tree: XP, streak, freeze days, Regents ready 0%, the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
-        hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 8 parts built. Launches: 0 of 6.') && hud.includes('Next on your path:'), hud);
+        hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 12 parts, 0 upgrades, 0 decorations. Launches: 0 of 6, now at the launch pad.') && hud.includes('Next on your path:'), hud);
       ok('game: the progress bar is labelled with its value', await page.$eval('#tree-hud [role="progressbar"]', (b) => b.getAttribute('aria-valuenow') === '0' && b.getAttribute('aria-label') === 'Regents ready'));
+      // the rocket (part 2, section 7): a picture with words, the journey map, and a next upgrade always in view
+      const rkOf = () => page.evaluate(() => ({ svg: (document.querySelector('#tree-hud .rocket') || {}).getAttribute ? document.querySelector('#tree-hud .rocket').getAttribute('aria-label') : null,
+        map: (document.querySelector('#tree-hud .rocket-map') || {}).getAttribute ? document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') : null,
+        next: (document.getElementById('hud-rocket-next') || {}).textContent, part: (document.getElementById('hud-rocket-part') || {}).textContent,
+        parts: document.querySelectorAll('#tree-hud .rocket .rocket__part.is-built').length, ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length }));
+      const rk0 = await rkOf();
+      ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations.' &&
+        rk0.map === 'Journey map: at the launch pad, stop 1 of 7.' && /^Next( upgrade)?: /.test(rk0.next) && rk0.part === 'Next part: finish one more skill for the launch pad.' && rk0.parts === 0 && rk0.ups === 0, JSON.stringify(rk0));
       ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest (about 10 minutes)') &&
         await page.$$eval('.mission--locked', (x) => x.length) === 6 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
       // next on the path: practice, solve it with no hints
@@ -3684,6 +3796,8 @@ let browser;
       await page.click('#view-tab-tree');
       ok('game: the bar shows the new XP, the streak and the quest count', (await text(page, '#hud-xp')) === '12' && (await text(page, '#hud-streak')) === '1' && (await text(page, '#tree-quest')).includes('(1 of 2)'),
         [await text(page, '#hud-xp'), await text(page, '#hud-streak'), await text(page, '#tree-quest')].join(' | '));
+      const rk1 = await rkOf();
+      ok('rocket: one problem solved counts toward the next upgrade (one more problem, the quest or a streak day is next)', /^Next( upgrade)?: (solve 1 more problem|finish today’s quest|1 more streak day)/.test(rk1.next) && rk1.ups === 0, JSON.stringify(rk1));
       // a save code with the starting skills done: the skills over them open, with a short animation
       await page.fill('#save-input', SCODE.encode({ day: dayStr, done: ['found-one-step-equation', 'found-combine-like-terms', 'found-distribute', 'found-distribute-negative', 'expr-mult-monomials'] }));
       await page.click('#save-load');
@@ -3693,7 +3807,10 @@ let browser;
       await page.click('#save-load');
       ok('game: loading a tree opens the branch\'s mission, earns its tools, raises Regents ready, builds rocket parts', await page.$('.mission--ready[data-branch="expressions"] .mission__go') !== null &&
         await page.$$eval('.tool.is-earned', (x) => x.map((e) => e.dataset.ability).join()) !== '' && (await page.$eval('.tool[data-ability="factor-finder"]', (e) => e.classList.contains('is-earned'))) &&
-        !/Regents ready: 0%/.test(await text(page, '#tree-hud')) && !/Rocket: 0 of 8/.test(await text(page, '#tree-hud')), await text(page, '#tree-hud'));
+        !/Regents ready: 0%/.test(await text(page, '#tree-hud')) && !/Rocket: 0 of 12/.test(await text(page, '#tree-hud')), await text(page, '#tree-hud'));
+      const rk2 = await rkOf();
+      // (with a body built and no launch yet, the second line points at the first trip instead of the next part)
+      ok('rocket: with the expressions branch done, every part is built and the first trip is the next thing to see', rk2.svg.startsWith('Your rocket: 12 of 12 parts built') && rk2.parts === 12 && rk2.part === 'Next trip: solve a mission with no help to reach orbit.', JSON.stringify(rk2));
       await page.click('.mission--ready[data-branch="expressions"] .mission__go');
       ok('game: "Try the launch" opens the boss problem on Practice', (await page.$eval('#custom-problem', (e) => e.value)) === 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)');
       await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² + 5x − 2');
@@ -3704,6 +3821,8 @@ let browser;
       ok('game: the boss solved with no hints is a launch, with its XP', launch.includes('Launch! You finished the Expressions and polynomials mission.') && launch.includes('XP'), launch.slice(0, 400));
       await page.click('#view-tab-tree');
       ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 6') && await page.$('.rocket__flame') !== null);
+      const rk3 = await rkOf();
+      ok('rocket: a launch moves the journey map one stop on, to orbit, and the next part (a star) is back in view', rk3.map === 'Journey map: at orbit, stop 2 of 7.' && (await text(page, '#hud-rocket')).includes('now at orbit') && rk3.part === 'Next part: finish one more skill for a star on the map.', JSON.stringify(rk3));
       afterLaunch = await page.$eval('#save-code', (e) => e.textContent);
       ok('game: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('game: no page errors', errors.length === 0, errors.join(' | '));
@@ -3729,6 +3848,8 @@ let browser;
       }), ES_SKILLS);
       ok('Spanish (T6): every one of the 141 skills shows its Spanish name, also in its label', allEs);
       ok('Spanish (T6): the next skill on the path and the quest name skills in Spanish', Object.values(ES_SKILLS).some((w) => es.hud.includes(w.name)) && Object.values(ES_SKILLS).some((w) => es.q.includes(w.name)));
+      ok('rocket, Spanish on a phone: the picture, the map and the next lines in Spanish', await page.evaluate(() => document.querySelector('#tree-hud .rocket').getAttribute('aria-label').startsWith('Tu cohete: 0 de 12 piezas') &&
+        document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') === 'Mapa del viaje: en la plataforma, parada 1 de 7.' && /^Siguiente/.test(document.getElementById('hud-rocket-next').textContent) && /^Siguiente pieza/.test(document.getElementById('hud-rocket-part').textContent)));
       ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Listo para el Regents: 0%') && es.q.includes('Misión de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
       ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();

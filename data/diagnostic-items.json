@@ -1536,6 +1536,3094 @@
    "text": "Solve 6 < 2x − 2 ≤ 16",
    "answer": "4 < x ≤ 9",
    "level": 2
+  },
+  {
+   "skill": "num-unit-conversion",
+   "text": "Simplify 8 · 12",
+   "answer": "96",
+   "level": 1
+  },
+  {
+   "skill": "num-unit-conversion",
+   "text": "Simplify 480/60",
+   "answer": "8",
+   "level": 2
+  },
+  {
+   "skill": "num-unit-conversion",
+   "text": "Simplify 3 · 50 · 5280",
+   "answer": "792000",
+   "level": 3
+  },
+  {
+   "skill": "num-unit-conversion",
+   "text": "Simplify 6 · 12",
+   "answer": "72",
+   "level": 1
+  },
+  {
+   "skill": "num-unit-conversion",
+   "text": "Simplify 360/60",
+   "answer": "6",
+   "level": 2
+  },
+  {
+   "skill": "num-unit-conversion",
+   "text": "Simplify 5 · 40 · 5280",
+   "answer": "1056000",
+   "level": 3
+  },
+  {
+   "skill": "num-unit-conversion",
+   "text": "Simplify 9 · 12",
+   "answer": "108",
+   "level": 1
+  },
+  {
+   "skill": "num-unit-conversion",
+   "text": "Simplify 4 · 50 · 5280",
+   "answer": "1056000",
+   "level": 3
+  },
+  {
+   "skill": "num-simplify-sqrt",
+   "text": "Simplify √175",
+   "answer": "5√7",
+   "level": 1
+  },
+  {
+   "skill": "num-simplify-sqrt",
+   "text": "Simplify 2√45",
+   "answer": "6√5",
+   "level": 3
+  },
+  {
+   "skill": "num-simplify-sqrt",
+   "text": "Simplify √96",
+   "answer": "4√6",
+   "level": 1
+  },
+  {
+   "skill": "num-simplify-sqrt",
+   "text": "Simplify √50",
+   "answer": "5√2",
+   "level": 2
+  },
+  {
+   "skill": "num-simplify-sqrt",
+   "text": "Simplify 2√32",
+   "answer": "8√2",
+   "level": 3
+  },
+  {
+   "skill": "num-simplify-sqrt",
+   "text": "Simplify √8",
+   "answer": "2√2",
+   "level": 2
+  },
+  {
+   "skill": "num-simplify-sqrt",
+   "text": "Simplify 5√112",
+   "answer": "20√7",
+   "level": 3
+  },
+  {
+   "skill": "num-simplify-sqrt",
+   "text": "Simplify √45",
+   "answer": "3√5",
+   "level": 1
+  },
+  {
+   "skill": "num-add-sub-radicals",
+   "text": "Simplify 4√3 + 2√3",
+   "answer": "6√3",
+   "level": 1
+  },
+  {
+   "skill": "num-add-sub-radicals",
+   "text": "Simplify 4√6 − 2√6",
+   "answer": "2√6",
+   "level": 1
+  },
+  {
+   "skill": "num-add-sub-radicals",
+   "text": "Simplify √12 + 3√3",
+   "answer": "5√3",
+   "level": 2
+  },
+  {
+   "skill": "num-add-sub-radicals",
+   "text": "Simplify √18 + √8",
+   "answer": "5√2",
+   "level": 3
+  },
+  {
+   "skill": "num-add-sub-radicals",
+   "text": "Simplify √18 + 2√5",
+   "answer": "3√2 + 2√5",
+   "level": 3
+  },
+  {
+   "skill": "num-add-sub-radicals",
+   "text": "Simplify 4√3 + 6√3",
+   "answer": "10√3",
+   "level": 1
+  },
+  {
+   "skill": "num-add-sub-radicals",
+   "text": "Simplify 6√2 − 3√2",
+   "answer": "3√2",
+   "level": 1
+  },
+  {
+   "skill": "num-add-sub-radicals",
+   "text": "Simplify √20 + 4√5",
+   "answer": "6√5",
+   "level": 2
+  },
+  {
+   "skill": "num-mult-div-radicals",
+   "text": "Simplify √2 · √3",
+   "answer": "√6",
+   "level": 1
+  },
+  {
+   "skill": "num-mult-div-radicals",
+   "text": "Simplify 3√2 · 4√6",
+   "answer": "24√3",
+   "level": 2
+  },
+  {
+   "skill": "num-mult-div-radicals",
+   "text": "Simplify √20/√5",
+   "answer": "2",
+   "level": 2
+  },
+  {
+   "skill": "num-mult-div-radicals",
+   "text": "Simplify √5(√45 + 3)",
+   "answer": "15 + 3√5",
+   "level": 3
+  },
+  {
+   "skill": "num-mult-div-radicals",
+   "text": "Simplify 12√18/(3√2)",
+   "answer": "12",
+   "level": 3
+  },
+  {
+   "skill": "num-mult-div-radicals",
+   "text": "Simplify 3√3 · 4√6",
+   "answer": "36√2",
+   "level": 2
+  },
+  {
+   "skill": "num-mult-div-radicals",
+   "text": "Simplify √18/√2",
+   "answer": "3",
+   "level": 2
+  },
+  {
+   "skill": "num-mult-div-radicals",
+   "text": "Simplify √3(√12 + 3)",
+   "answer": "6 + 3√3",
+   "level": 3
+  },
+  {
+   "skill": "num-rationalize",
+   "text": "Simplify 4/√5",
+   "answer": "4√5/5",
+   "level": 2
+  },
+  {
+   "skill": "num-rationalize",
+   "text": "Simplify 6/√3",
+   "answer": "2√3",
+   "level": 1
+  },
+  {
+   "skill": "num-rationalize",
+   "text": "Simplify 3/√3",
+   "answer": "√3",
+   "level": 1
+  },
+  {
+   "skill": "num-rationalize",
+   "text": "Simplify √5/√7",
+   "answer": "√35/7",
+   "level": 3
+  },
+  {
+   "skill": "num-rationalize",
+   "text": "Simplify 6/√2",
+   "answer": "3√2",
+   "level": 1
+  },
+  {
+   "skill": "num-rationalize",
+   "text": "Simplify 21/√7",
+   "answer": "3√7",
+   "level": 1
+  },
+  {
+   "skill": "num-rationalize",
+   "text": "Simplify 1/√2",
+   "answer": "1√2/2",
+   "level": 2
+  },
+  {
+   "skill": "num-rationalize",
+   "text": "Simplify 2/√2",
+   "answer": "√2",
+   "level": 1
+  },
+  {
+   "skill": "expr-poly-standard-form",
+   "text": "Simplify 5x − 5 + 3x² + 1x",
+   "answer": "3x² + 6x − 5",
+   "level": 1
+  },
+  {
+   "skill": "expr-poly-standard-form",
+   "text": "Simplify 7x + 3 + 3x² − 2x + x²",
+   "answer": "4x² + 5x + 3",
+   "level": 2
+  },
+  {
+   "skill": "expr-poly-standard-form",
+   "text": "Simplify 4 + x − x² + 2x² − 1",
+   "answer": "x² + x + 3",
+   "level": 3
+  },
+  {
+   "skill": "expr-poly-standard-form",
+   "text": "Simplify 2x + 6 + 3x² + 5x",
+   "answer": "3x² + 7x + 6",
+   "level": 1
+  },
+  {
+   "skill": "expr-poly-standard-form",
+   "text": "Simplify 3x + 3 + 4x² − x + 3x²",
+   "answer": "7x² + 2x + 3",
+   "level": 2
+  },
+  {
+   "skill": "expr-poly-standard-form",
+   "text": "Simplify 1 + −2x − 3x² + 4x² − 4",
+   "answer": "x² − 2x − 3",
+   "level": 3
+  },
+  {
+   "skill": "expr-poly-standard-form",
+   "text": "Simplify 5x + 7 + 3x² + 1x",
+   "answer": "3x² + 6x + 7",
+   "level": 1
+  },
+  {
+   "skill": "expr-poly-standard-form",
+   "text": "Simplify 4x + 2 + x² − 3x + 3x²",
+   "answer": "4x² + x + 2",
+   "level": 2
+  },
+  {
+   "skill": "expr-add-sub-poly",
+   "text": "Simplify (3x² − 5x − 2) + (2x² + 4x − 6)",
+   "answer": "5x² − x − 8",
+   "level": 1
+  },
+  {
+   "skill": "expr-add-sub-poly",
+   "text": "Simplify (6x² − x + 6) − (x² − 4x + 3)",
+   "answer": "5x² + 3x + 3",
+   "level": 2
+  },
+  {
+   "skill": "expr-add-sub-poly",
+   "text": "Subtract x² + 4x + 4 from 2x² − 5x",
+   "answer": "x² − 9x − 4",
+   "level": 3
+  },
+  {
+   "skill": "expr-add-sub-poly",
+   "text": "Simplify (4x² − 3x + 9) + (x² − 2x + 5)",
+   "answer": "5x² − 5x + 14",
+   "level": 1
+  },
+  {
+   "skill": "expr-add-sub-poly",
+   "text": "Simplify (3x² + x − 5) − (x² + 6x + 8)",
+   "answer": "2x² − 5x − 13",
+   "level": 2
+  },
+  {
+   "skill": "expr-add-sub-poly",
+   "text": "Subtract x² + 4x + 3 from 5x² + 2x",
+   "answer": "4x² − 2x − 3",
+   "level": 3
+  },
+  {
+   "skill": "expr-add-sub-poly",
+   "text": "Simplify (x² + 5x − 2) + (2x² − 4x − 2)",
+   "answer": "3x² + x − 4",
+   "level": 1
+  },
+  {
+   "skill": "expr-add-sub-poly",
+   "text": "Simplify (3x² − 3x + 5) − (2x² + x + 1)",
+   "answer": "x² − 4x + 4",
+   "level": 2
+  },
+  {
+   "skill": "expr-mult-monomials",
+   "text": "Simplify (3x)(2x)(−x)",
+   "answer": "−6x³",
+   "level": 3
+  },
+  {
+   "skill": "expr-mult-monomials",
+   "text": "Simplify (2x)(5x³)",
+   "answer": "10x⁴",
+   "level": 1
+  },
+  {
+   "skill": "expr-mult-monomials",
+   "text": "Simplify 5x³ · −5x²",
+   "answer": "−25x^5",
+   "level": 2
+  },
+  {
+   "skill": "expr-mult-monomials",
+   "text": "Simplify (2x)(2x³)(−x)",
+   "answer": "−4x^5",
+   "level": 3
+  },
+  {
+   "skill": "expr-mult-monomials",
+   "text": "Simplify (2x)(4x⁴)",
+   "answer": "8x^5",
+   "level": 1
+  },
+  {
+   "skill": "expr-mult-monomials",
+   "text": "Simplify (3x³)(2x³)",
+   "answer": "6x^6",
+   "level": 1
+  },
+  {
+   "skill": "expr-mult-monomials",
+   "text": "Simplify 3x³ · −4x²",
+   "answer": "−12x^5",
+   "level": 2
+  },
+  {
+   "skill": "expr-mult-monomials",
+   "text": "Simplify (4x²)(3x³)",
+   "answer": "12x^5",
+   "level": 1
+  },
+  {
+   "skill": "expr-power-monomial",
+   "text": "Simplify (2x²)³",
+   "answer": "8x^6",
+   "level": 2
+  },
+  {
+   "skill": "expr-power-monomial",
+   "text": "Simplify (−3x²)³",
+   "answer": "−27x^6",
+   "level": 3
+  },
+  {
+   "skill": "expr-power-monomial",
+   "text": "Simplify (4x³)²",
+   "answer": "16x^6",
+   "level": 1
+  },
+  {
+   "skill": "expr-power-monomial",
+   "text": "Simplify (2x³)²",
+   "answer": "4x^6",
+   "level": 1
+  },
+  {
+   "skill": "expr-power-monomial",
+   "text": "Simplify (3x²)²",
+   "answer": "9x⁴",
+   "level": 1
+  },
+  {
+   "skill": "expr-power-monomial",
+   "text": "Simplify (−2x²)²",
+   "answer": "4x⁴",
+   "level": 3
+  },
+  {
+   "skill": "expr-power-monomial",
+   "text": "Simplify (−2x³)²",
+   "answer": "4x^6",
+   "level": 3
+  },
+  {
+   "skill": "expr-power-monomial",
+   "text": "Simplify (−4x²)²",
+   "answer": "16x⁴",
+   "level": 3
+  },
+  {
+   "skill": "expr-divide-monomials",
+   "text": "Simplify 16x⁴ ÷ 4x²",
+   "answer": "4x²",
+   "level": 1
+  },
+  {
+   "skill": "expr-divide-monomials",
+   "text": "Simplify 8x⁴/(4x²)",
+   "answer": "2x²",
+   "level": 2
+  },
+  {
+   "skill": "expr-divide-monomials",
+   "text": "Simplify 20x^5 ÷ 4x^5",
+   "answer": "5",
+   "level": 3
+  },
+  {
+   "skill": "expr-divide-monomials",
+   "text": "Simplify 20x⁴ ÷ 5x²",
+   "answer": "4x²",
+   "level": 1
+  },
+  {
+   "skill": "expr-divide-monomials",
+   "text": "Simplify 12x⁴/(2x²)",
+   "answer": "6x²",
+   "level": 2
+  },
+  {
+   "skill": "expr-divide-monomials",
+   "text": "Simplify 6x⁴ ÷ 3x⁴",
+   "answer": "2",
+   "level": 3
+  },
+  {
+   "skill": "expr-divide-monomials",
+   "text": "Simplify 8x^6 ÷ 2x³",
+   "answer": "4x³",
+   "level": 1
+  },
+  {
+   "skill": "expr-divide-monomials",
+   "text": "Simplify 6x^6/(3x⁴)",
+   "answer": "2x²",
+   "level": 2
+  },
+  {
+   "skill": "expr-mono-times-poly",
+   "text": "Simplify x(4x + 6)",
+   "answer": "4x² + 6x",
+   "level": 1
+  },
+  {
+   "skill": "expr-mono-times-poly",
+   "text": "Simplify 4x(4x + 6)",
+   "answer": "16x² + 24x",
+   "level": 2
+  },
+  {
+   "skill": "expr-mono-times-poly",
+   "text": "Simplify −2x(x − 2)",
+   "answer": "−2x² + 4x",
+   "level": 2
+  },
+  {
+   "skill": "expr-mono-times-poly",
+   "text": "Simplify 4x(x² − 3x + 4)",
+   "answer": "4x³ − 12x² + 16x",
+   "level": 3
+  },
+  {
+   "skill": "expr-mono-times-poly",
+   "text": "Simplify x(3x − 2)",
+   "answer": "3x² − 2x",
+   "level": 1
+  },
+  {
+   "skill": "expr-mono-times-poly",
+   "text": "Simplify 3x(3x − 1)",
+   "answer": "9x² − 3x",
+   "level": 2
+  },
+  {
+   "skill": "expr-mono-times-poly",
+   "text": "Simplify −3x(4x − 1)",
+   "answer": "−12x² + 3x",
+   "level": 2
+  },
+  {
+   "skill": "expr-mono-times-poly",
+   "text": "Simplify 3x(x² − 5x + 6)",
+   "answer": "3x³ − 15x² + 18x",
+   "level": 3
+  },
+  {
+   "skill": "expr-binomial-product",
+   "text": "Simplify (x + 5)(x + 3)",
+   "answer": "x² + 8x + 15",
+   "level": 1
+  },
+  {
+   "skill": "expr-binomial-product",
+   "text": "Simplify (x + 6)(x − 4)",
+   "answer": "x² + 2x − 24",
+   "level": 2
+  },
+  {
+   "skill": "expr-binomial-product",
+   "text": "Simplify (3x − 3)(x + 5)",
+   "answer": "3x² + 12x − 15",
+   "level": 3
+  },
+  {
+   "skill": "expr-binomial-product",
+   "text": "Simplify (x − 6)(x − 6)",
+   "answer": "x² − 12x + 36",
+   "level": 3
+  },
+  {
+   "skill": "expr-binomial-product",
+   "text": "Simplify (x + 6)(x + 5)",
+   "answer": "x² + 11x + 30",
+   "level": 1
+  },
+  {
+   "skill": "expr-binomial-product",
+   "text": "Simplify (x + 6)(x − 7)",
+   "answer": "x² − x − 42",
+   "level": 2
+  },
+  {
+   "skill": "expr-binomial-product",
+   "text": "Simplify (4x + 1)(x + 4)",
+   "answer": "4x² + 17x + 4",
+   "level": 3
+  },
+  {
+   "skill": "expr-binomial-product",
+   "text": "Simplify (x − 5)(x − 3)",
+   "answer": "x² − 8x + 15",
+   "level": 3
+  },
+  {
+   "skill": "expr-square-binomial",
+   "text": "Simplify (3x + 5)²",
+   "answer": "9x² + 30x + 25",
+   "level": 3
+  },
+  {
+   "skill": "expr-square-binomial",
+   "text": "Simplify (3x − 5)²",
+   "answer": "9x² − 30x + 25",
+   "level": 3
+  },
+  {
+   "skill": "expr-square-binomial",
+   "text": "Simplify (x − 8)²",
+   "answer": "x² − 16x + 64",
+   "level": 2
+  },
+  {
+   "skill": "expr-square-binomial",
+   "text": "Simplify (x − 5)²",
+   "answer": "x² − 10x + 25",
+   "level": 2
+  },
+  {
+   "skill": "expr-square-binomial",
+   "text": "Simplify (3x + 1)²",
+   "answer": "9x² + 6x + 1",
+   "level": 3
+  },
+  {
+   "skill": "expr-square-binomial",
+   "text": "Simplify (x + 4)²",
+   "answer": "x² + 8x + 16",
+   "level": 1
+  },
+  {
+   "skill": "expr-square-binomial",
+   "text": "Simplify (x − 3)²",
+   "answer": "x² − 6x + 9",
+   "level": 2
+  },
+  {
+   "skill": "expr-square-binomial",
+   "text": "Simplify (4x + 1)²",
+   "answer": "16x² + 8x + 1",
+   "level": 3
+  },
+  {
+   "skill": "expr-poly-product",
+   "text": "Simplify (x + 3)(x² + x + 5)",
+   "answer": "x³ + 4x² + 8x + 15",
+   "level": 1
+  },
+  {
+   "skill": "expr-poly-product",
+   "text": "Simplify (x − 4)(x² + 2x − 3)",
+   "answer": "x³ − 2x² − 11x + 12",
+   "level": 3
+  },
+  {
+   "skill": "expr-poly-product",
+   "text": "Simplify (x + 3)(x² + 2x + 3)",
+   "answer": "x³ + 5x² + 9x + 9",
+   "level": 1
+  },
+  {
+   "skill": "expr-poly-product",
+   "text": "Simplify (x + 4)(x² − 4x + 5)",
+   "answer": "x³ − 11x + 20",
+   "level": 2
+  },
+  {
+   "skill": "expr-poly-product",
+   "text": "Simplify (x − 4)(x² + 2x − 6)",
+   "answer": "x³ − 2x² − 14x + 24",
+   "level": 3
+  },
+  {
+   "skill": "expr-poly-product",
+   "text": "Simplify (x + 2)(x² + x + 5)",
+   "answer": "x³ + 3x² + 7x + 10",
+   "level": 1
+  },
+  {
+   "skill": "expr-poly-product",
+   "text": "Simplify (x + 2)(x² − x + 3)",
+   "answer": "x³ + x² + x + 6",
+   "level": 2
+  },
+  {
+   "skill": "expr-poly-product",
+   "text": "Simplify (x − 2)(x² + x − 3)",
+   "answer": "x³ − x² − 5x + 6",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-gcf",
+   "text": "Factor 3x + 12",
+   "answer": "3(x + 4)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-gcf",
+   "text": "Factor 6x³ + 9x² + 15x",
+   "answer": "3x(2x² + 3x + 5)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-gcf",
+   "text": "Factor 12x + 16",
+   "answer": "4(3x + 4)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-gcf",
+   "text": "Factor 6x² + 9x",
+   "answer": "3x(2x + 3)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-gcf",
+   "text": "Factor −8x − 10",
+   "answer": "−2(4x + 5)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-gcf",
+   "text": "Factor 4x³ + 6x² + 2x",
+   "answer": "2x(2x² + 3x + 1)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-gcf",
+   "text": "Factor 3x + 6",
+   "answer": "3(x + 2)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-gcf",
+   "text": "Factor 12x² + 8x",
+   "answer": "4x(3x + 2)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-trinomial",
+   "text": "Factor x² + 9x + 18",
+   "answer": "(x + 3)(x + 6)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-trinomial",
+   "text": "Factor x² − 12x + 35",
+   "answer": "(x − 5)(x − 7)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-trinomial",
+   "text": "Factor x² + 2x − 15",
+   "answer": "(x + 5)(x − 3)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-trinomial",
+   "text": "Factor x² − 8x − 20",
+   "answer": "(x + 2)(x − 10)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-trinomial",
+   "text": "Factor x² + 10x + 24",
+   "answer": "(x + 4)(x + 6)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-trinomial",
+   "text": "Factor x² − 13x + 40",
+   "answer": "(x − 5)(x − 8)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-trinomial",
+   "text": "Factor x² + x − 20",
+   "answer": "(x + 5)(x − 4)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-trinomial",
+   "text": "Factor x² + x + 7",
+   "answer": "prime",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-dos",
+   "text": "Factor x² − 49",
+   "answer": "(x + 7)(x − 7)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-dos",
+   "text": "Factor 25x² − 36",
+   "answer": "(5x + 6)(5x − 6)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-dos",
+   "text": "Factor x² + 25",
+   "answer": "prime",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-dos",
+   "text": "Factor 25 − x²",
+   "answer": "(5 + x)(5 − x)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-dos",
+   "text": "Factor 25x² − 9",
+   "answer": "(5x + 3)(5x − 3)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-dos",
+   "text": "Factor 36 − x²",
+   "answer": "(6 + x)(6 − x)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-dos",
+   "text": "Factor 4x² − 9",
+   "answer": "(2x + 3)(2x − 3)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-dos",
+   "text": "Factor x² + 16",
+   "answer": "prime",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-completely",
+   "text": "Factor 4x² − 8x − 96",
+   "answer": "4(x + 4)(x − 6)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-completely",
+   "text": "Factor x³ + 11x² + 30x",
+   "answer": "x(x + 5)(x + 6)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-completely",
+   "text": "Factor 3x² − 27",
+   "answer": "3(x + 3)(x − 3)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-completely",
+   "text": "Factor 4x² + 4x − 80",
+   "answer": "4(x + 5)(x − 4)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-completely",
+   "text": "Factor x³ + 7x² + 12x",
+   "answer": "x(x + 3)(x + 4)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-completely",
+   "text": "Factor −3x² − 18x − 24",
+   "answer": "−3(x + 2)(x + 4)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-completely",
+   "text": "Factor 2x² − 32",
+   "answer": "2(x + 4)(x − 4)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-completely",
+   "text": "Factor x³ + 7x² + 10x",
+   "answer": "x(x + 5)(x + 2)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-structure",
+   "text": "Factor x⁴ + 9x² + 20",
+   "answer": "(x² + 4)(x² + 5)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-structure",
+   "text": "Factor x⁴ − 11x² + 18",
+   "answer": "(x + 3)(x − 3)(x² − 2)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-structure",
+   "text": "Factor (x + 4)² + 10(x + 4) + 24",
+   "answer": "(x + 8)(x + 10)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-structure",
+   "text": "Factor x⁴ + 8x² + 12",
+   "answer": "(x² + 2)(x² + 6)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-structure",
+   "text": "Factor x⁴ − 4x² + 3",
+   "answer": "(x + 1)(x − 1)(x² − 3)",
+   "level": 2
+  },
+  {
+   "skill": "expr-factor-structure",
+   "text": "Factor (x + 3)² + 10(x + 3) + 24",
+   "answer": "(x + 7)(x + 9)",
+   "level": 3
+  },
+  {
+   "skill": "expr-factor-structure",
+   "text": "Factor x⁴ + 5x² + 4",
+   "answer": "(x² + 1)(x² + 4)",
+   "level": 1
+  },
+  {
+   "skill": "expr-factor-structure",
+   "text": "Factor x⁴ − 13x² + 36",
+   "answer": "(x + 3)(x − 3)(x² − 4)",
+   "level": 2
+  },
+  {
+   "skill": "expr-exp-rewrite",
+   "text": "Simplify 5³ · 5^1",
+   "answer": "625",
+   "level": 1
+  },
+  {
+   "skill": "expr-exp-rewrite",
+   "text": "Simplify 3² · 3^1 · 3²",
+   "answer": "243",
+   "level": 2
+  },
+  {
+   "skill": "expr-exp-rewrite",
+   "text": "Simplify 3^1 · 3³",
+   "answer": "81",
+   "level": 1
+  },
+  {
+   "skill": "expr-exp-rewrite",
+   "text": "Simplify 2^1 · 2^1 · 2^1",
+   "answer": "8",
+   "level": 2
+  },
+  {
+   "skill": "expr-exp-rewrite",
+   "text": "Simplify 3² · 3^1",
+   "answer": "27",
+   "level": 1
+  },
+  {
+   "skill": "expr-exp-rewrite",
+   "text": "Simplify 5^1 · 5^1 · 5^1",
+   "answer": "125",
+   "level": 2
+  },
+  {
+   "skill": "expr-exp-rewrite",
+   "text": "Simplify 3^5/3³",
+   "answer": "9",
+   "level": 3
+  },
+  {
+   "skill": "expr-exp-rewrite",
+   "text": "Simplify 5² · 5^1",
+   "answer": "125",
+   "level": 1
+  },
+  {
+   "skill": "sys-substitution",
+   "text": "Solve the system: y = 4x + 2 and x + 2y = 22",
+   "answer": "x = 2 and y = 10",
+   "level": 1
+  },
+  {
+   "skill": "sys-substitution",
+   "text": "Solve the system: x = 2y − 1 and 3x + 4y = 27",
+   "answer": "x = 5 and y = 3",
+   "level": 2
+  },
+  {
+   "skill": "sys-substitution",
+   "text": "Solve the system: y = 3x + 1 and x + y = 9",
+   "answer": "x = 2 and y = 7",
+   "level": 3
+  },
+  {
+   "skill": "sys-substitution",
+   "text": "Solve the system: y = 4x + 2 and 4x + 2y = 28",
+   "answer": "x = 2 and y = 10",
+   "level": 1
+  },
+  {
+   "skill": "sys-substitution",
+   "text": "Solve the system: x = y + 2 and 3x + 2y = 31",
+   "answer": "x = 7 and y = 5",
+   "level": 2
+  },
+  {
+   "skill": "sys-substitution",
+   "text": "Solve the system: x + y = 4 and 4x + y = 7",
+   "answer": "x = 1 and y = 3",
+   "level": 3
+  },
+  {
+   "skill": "sys-substitution",
+   "text": "Solve the system: y = 4x − 4 and 2x + y = 26",
+   "answer": "x = 5 and y = 16",
+   "level": 3
+  },
+  {
+   "skill": "sys-substitution",
+   "text": "Solve the system: y = 2x − 4 and x + 2y = −3",
+   "answer": "x = 1 and y = -2",
+   "level": 1
+  },
+  {
+   "skill": "sys-elimination",
+   "text": "Solve the system: 3x + 3y = 3 and 3x − 3y = 9",
+   "answer": "x = 2 and y = -1",
+   "level": 1
+  },
+  {
+   "skill": "sys-elimination",
+   "text": "Solve the system: 4x + 4y = 24 and 4x + 7y = 39",
+   "answer": "x = 1 and y = 5",
+   "level": 2
+  },
+  {
+   "skill": "sys-elimination",
+   "text": "Solve the system: 3x + 3y = 27 and x − 9y = −31",
+   "answer": "x = 5 and y = 4",
+   "level": 2
+  },
+  {
+   "skill": "sys-elimination",
+   "text": "Solve the system: 3x + 2y = 16 and 2y − 3x = 4",
+   "answer": "x = 2 and y = 5",
+   "level": 3
+  },
+  {
+   "skill": "sys-elimination",
+   "text": "Solve the system: 2x + 3y = 11 and 3x − 2y = −3",
+   "answer": "x = 1 and y = 3",
+   "level": 3
+  },
+  {
+   "skill": "sys-elimination",
+   "text": "Solve the system: 2x + 3y = 0 and 2x − 3y = 12",
+   "answer": "x = 3 and y = -2",
+   "level": 1
+  },
+  {
+   "skill": "sys-elimination",
+   "text": "Solve the system: 5x + 4y = 45 and 5x + 6y = 55",
+   "answer": "x = 5 and y = 5",
+   "level": 2
+  },
+  {
+   "skill": "sys-elimination",
+   "text": "Solve the system: x + 3y = 14 and x − 9y = −22",
+   "answer": "x = 5 and y = 3",
+   "level": 2
+  },
+  {
+   "skill": "sys-number-of-solutions",
+   "text": "Solve the system: y = 5x + 4 and y = 5x + 5",
+   "answer": "no solution",
+   "level": 1
+  },
+  {
+   "skill": "sys-number-of-solutions",
+   "text": "Solve the system: y = 2x + 2 and 2y − 4x = 4",
+   "answer": "infinitely many solutions",
+   "level": 2
+  },
+  {
+   "skill": "sys-number-of-solutions",
+   "text": "Solve the system: x + y = 6 and 3x + 3y = 20",
+   "answer": "no solution",
+   "level": 3
+  },
+  {
+   "skill": "sys-number-of-solutions",
+   "text": "Solve the system: 2x + 2y = 7 and 6x + 6y = 21",
+   "answer": "infinitely many solutions",
+   "level": 3
+  },
+  {
+   "skill": "sys-number-of-solutions",
+   "text": "Solve the system: y = 4x + 6 and y = 4x + 8",
+   "answer": "no solution",
+   "level": 1
+  },
+  {
+   "skill": "sys-number-of-solutions",
+   "text": "Solve the system: y = 3x + 3 and 2y − 6x = 6",
+   "answer": "infinitely many solutions",
+   "level": 2
+  },
+  {
+   "skill": "sys-number-of-solutions",
+   "text": "Solve the system: 4x + y = 3 and 12x + 3y = 11",
+   "answer": "no solution",
+   "level": 3
+  },
+  {
+   "skill": "sys-number-of-solutions",
+   "text": "Solve the system: 4x + y = 8 and 12x + 3y = 24",
+   "answer": "infinitely many solutions",
+   "level": 3
+  },
+  {
+   "skill": "sys-create",
+   "text": "Solve the system: a + c = 7 and 9a + 5c = 55",
+   "answer": "a = 5 and c = 2",
+   "level": 1,
+   "story": "7 tickets sold for $55. Adults paid $9 each and children $5 each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.",
+   "storyEs": "Se vendieron 7 boletos por $55. Los adultos pagaron $9 cada uno y los niños $5. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas."
+  },
+  {
+   "skill": "sys-create",
+   "text": "Solve the system: x + y = 21 and x − y = 3",
+   "answer": "x = 12 and y = 9",
+   "level": 1,
+   "story": "Two numbers x and y add to 21, and x minus y is 3. Write two equations and find both numbers.",
+   "storyEs": "Dos números x y y suman 21, y x menos y es 3. Escribe dos ecuaciones y halla los dos números."
+  },
+  {
+   "skill": "sys-create",
+   "text": "Solve the system: l = w + 6 and 2l + 2w = 20",
+   "answer": "l = 8 and w = 2",
+   "level": 2,
+   "story": "A rectangle's length l is 6 more than its width w, and its perimeter is 20. Write two equations and find l and w.",
+   "storyEs": "El largo l de un rectángulo es 6 más que su ancho w, y su perímetro es 20. Escribe dos ecuaciones y halla l y w."
+  },
+  {
+   "skill": "sys-create",
+   "text": "Solve the system: n + d = 8 and 5n + 10d = 55",
+   "answer": "d = 3 and n = 5",
+   "level": 2,
+   "story": "8 coins, nickels and dimes, are worth 55 cents. Let n be the nickels and d the dimes. Write two equations and solve them.",
+   "storyEs": "8 monedas, de 5 y de 10 centavos, valen 55 centavos. Sea n las de 5 y d las de 10. Escribe dos ecuaciones y resuélvelas."
+  },
+  {
+   "skill": "sys-create",
+   "text": "Solve the system: a + b = 8 and 12a + 10b = 90",
+   "answer": "a = 5 and b = 3",
+   "level": 3,
+   "story": "Lee worked 8 hours in a week, some at $12 an hour and the rest at $10 an hour, and earned $90. Let a be the hours at $12 and b the hours at $10. Write two equations and solve them.",
+   "storyEs": "Lee trabajó 8 horas en una semana, unas a $12 la hora y el resto a $10 la hora, y ganó $90. Sea a las horas a $12 y b las horas a $10. Escribe dos ecuaciones y resuélvelas."
+  },
+  {
+   "skill": "sys-create",
+   "text": "Solve the system: x + y = 10 and 3x + 9y = 66",
+   "answer": "x = 4 and y = 6",
+   "level": 3,
+   "story": "A 10-pound mix of peanuts at $3 a pound and cashews at $9 a pound costs $66. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.",
+   "storyEs": "Una mezcla de 10 libras de cacahuates a $3 la libra y nueces de la India a $9 la libra cuesta $66. Sea x las libras de cacahuates y y las de nueces de la India. Escribe dos ecuaciones y resuélvelas."
+  },
+  {
+   "skill": "sys-create",
+   "text": "Solve the system: a + c = 8 and 8a + 5c = 55",
+   "answer": "a = 5 and c = 3",
+   "level": 1,
+   "story": "8 tickets sold for $55. Adults paid $8 each and children $5 each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.",
+   "storyEs": "Se vendieron 8 boletos por $55. Los adultos pagaron $8 cada uno y los niños $5. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas."
+  },
+  {
+   "skill": "sys-create",
+   "text": "Solve the system: x + y = 8 and x − y = 2",
+   "answer": "x = 5 and y = 3",
+   "level": 1,
+   "story": "Two numbers x and y add to 8, and x minus y is 2. Write two equations and find both numbers.",
+   "storyEs": "Dos números x y y suman 8, y x menos y es 2. Escribe dos ecuaciones y halla los dos números."
+  },
+  {
+   "skill": "sys-linquad-solve",
+   "text": "Solve x² = 6x − 8",
+   "answer": "x = 4 or x = 2",
+   "level": 2,
+   "story": "Where do y = x² and y = 6x − 8 meet? Set the two expressions for y equal and find every x.",
+   "storyEs": "¿Dónde se cruzan y = x² y y = 6x − 8? Iguala las dos expresiones de y y halla cada x."
+  },
+  {
+   "skill": "sys-linquad-solve",
+   "text": "Solve x² + 6 = x + 8",
+   "answer": "x = −1 or x = 2",
+   "level": 3,
+   "story": "Where do y = x² + 6 and y = x + 8 meet? Set the two expressions for y equal and find every x.",
+   "storyEs": "¿Dónde se cruzan y = x² + 6 y y = x + 8? Iguala las dos expresiones de y y halla cada x."
+  },
+  {
+   "skill": "sys-linquad-solve",
+   "text": "Solve x² = −2",
+   "answer": "no real solution",
+   "level": 3,
+   "story": "Do y = x² and y = −2 meet? Set the two expressions for y equal and find every real x, or say there is none.",
+   "storyEs": "¿Se cruzan y = x² y y = −2? Iguala las dos expresiones de y y halla cada x real, o di que no hay ninguno."
+  },
+  {
+   "skill": "sys-linquad-solve",
+   "text": "Solve x² = x + 6",
+   "answer": "x = 3 or x = −2",
+   "level": 1,
+   "story": "Where do y = x² and y = x + 6 meet? Set the two expressions for y equal and find every x.",
+   "storyEs": "¿Dónde se cruzan y = x² y y = x + 6? Iguala las dos expresiones de y y halla cada x."
+  },
+  {
+   "skill": "sys-linquad-solve",
+   "text": "Solve x² = 9x − 20",
+   "answer": "x = 5 or x = 4",
+   "level": 2,
+   "story": "Where do y = x² and y = 9x − 20 meet? Set the two expressions for y equal and find every x.",
+   "storyEs": "¿Dónde se cruzan y = x² y y = 9x − 20? Iguala las dos expresiones de y y halla cada x."
+  },
+  {
+   "skill": "sys-linquad-solve",
+   "text": "Solve x² = 10x − 25",
+   "answer": "x = 5",
+   "level": 2,
+   "story": "Where do y = x² and y = 10x − 25 meet? Set the two expressions for y equal and find every x.",
+   "storyEs": "¿Dónde se cruzan y = x² y y = 10x − 25? Iguala las dos expresiones de y y halla cada x."
+  },
+  {
+   "skill": "sys-linquad-solve",
+   "text": "Solve x² + 6 = 2x + 14",
+   "answer": "x = −2 or x = 4",
+   "level": 3,
+   "story": "Where do y = x² + 6 and y = 2x + 14 meet? Set the two expressions for y equal and find every x.",
+   "storyEs": "¿Dónde se cruzan y = x² + 6 y y = 2x + 14? Iguala las dos expresiones de y y halla cada x."
+  },
+  {
+   "skill": "sys-linquad-solve",
+   "text": "Solve x² = −6",
+   "answer": "no real solution",
+   "level": 3,
+   "story": "Do y = x² and y = −6 meet? Set the two expressions for y equal and find every real x, or say there is none.",
+   "storyEs": "¿Se cruzan y = x² y y = −6? Iguala las dos expresiones de y y halla cada x real, o di que no hay ninguno."
+  },
+  {
+   "skill": "func-evaluate",
+   "text": "Evaluate 4x + 3 for x = 4",
+   "answer": "19",
+   "level": 2
+  },
+  {
+   "skill": "func-evaluate",
+   "text": "Evaluate 4x − 1 for x = 2",
+   "answer": "7",
+   "level": 2
+  },
+  {
+   "skill": "func-evaluate",
+   "text": "Evaluate 3x² + 1x for x = −2",
+   "answer": "10",
+   "level": 3
+  },
+  {
+   "skill": "func-evaluate",
+   "text": "Evaluate 6x − 6 for x = 7",
+   "answer": "36",
+   "level": 2
+  },
+  {
+   "skill": "func-evaluate",
+   "text": "Evaluate 2x² + 1x for x = −4",
+   "answer": "28",
+   "level": 3
+  },
+  {
+   "skill": "func-evaluate",
+   "text": "Evaluate 3x − 7 for x = 2",
+   "answer": "−1",
+   "level": 2
+  },
+  {
+   "skill": "func-evaluate",
+   "text": "Evaluate 3x² + 4x for x = −3",
+   "answer": "15",
+   "level": 3
+  },
+  {
+   "skill": "func-evaluate",
+   "text": "Evaluate 4x + 9 for x = 7",
+   "answer": "37",
+   "level": 2
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (22 − 2)/(5 − 1)",
+   "answer": "5",
+   "level": 1
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (28 − 40)/(6 − 3)",
+   "answer": "−4",
+   "level": 2
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (14 − 4)/(5 − 3)",
+   "answer": "5",
+   "level": 1
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (8 − 28)/(6 − 2)",
+   "answer": "−5",
+   "level": 2
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (26 − 2)/(6 − 2)",
+   "answer": "6",
+   "level": 1
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (19 − 34)/(5 − 2)",
+   "answer": "−5",
+   "level": 2
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (20 − 2)/(5 − 2)",
+   "answer": "6",
+   "level": 1
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (24 − 39)/(5 − 2)",
+   "answer": "−5",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise",
+   "text": "Evaluate 4x − 6 for x = 7",
+   "answer": "22",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise",
+   "text": "Evaluate 4x − 5 for x = 4",
+   "answer": "11",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise",
+   "text": "Evaluate 5x − 2 for x = 4",
+   "answer": "18",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise",
+   "text": "Evaluate 3x − 2 for x = 8",
+   "answer": "22",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise",
+   "text": "Evaluate 4x − 3 for x = 6",
+   "answer": "21",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise",
+   "text": "Evaluate 2x − 2 for x = 7",
+   "answer": "12",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise",
+   "text": "Evaluate 3x − 2 for x = 3",
+   "answer": "7",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise",
+   "text": "Evaluate 2x − 1 for x = 8",
+   "answer": "15",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (−7 − 5)/(4 − 0)",
+   "answer": "−3",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (20 − 5)/(7 − 4)",
+   "answer": "5",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (−6 − 3)/(4 − 1)",
+   "answer": "−3",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (1 − 2)/(1 − 0)",
+   "answer": "−1",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (−11 − 9)/(7 − 3)",
+   "answer": "−5",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (−7 − 1)/(5 − 1)",
+   "answer": "−2",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (−3 − 2)/(3 − 2)",
+   "answer": "−5",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (21 − 1)/(8 − 4)",
+   "answer": "5",
+   "level": 2
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify (6 − 6)/(6 − 1)",
+   "answer": "0",
+   "level": 1
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify (−4 − (−4))/(5 − (−4))",
+   "answer": "0",
+   "level": 2
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify (50 − 50)/(5 − 2)",
+   "answer": "0",
+   "level": 3
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify (−5 − (−5))/(6 − 3)",
+   "answer": "0",
+   "level": 1
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify (−2 − (−2))/(5 − (−4))",
+   "answer": "0",
+   "level": 2
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify (35 − 35)/(4 − 1)",
+   "answer": "0",
+   "level": 3
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify (−3 − (−3))/(1 − 0)",
+   "answer": "0",
+   "level": 1
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify (−7 − (−7))/(3 − (−5))",
+   "answer": "0",
+   "level": 2
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Evaluate 3x + 1 for x = 6",
+   "answer": "19",
+   "level": 1
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Evaluate 4x + 7 for x = −5",
+   "answer": "−13",
+   "level": 2
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Evaluate x + 5 for x = 1",
+   "answer": "6",
+   "level": 1
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Evaluate 4x − 2 for x = 2",
+   "answer": "6",
+   "level": 1
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Evaluate 2x + 1 for x = −4",
+   "answer": "−7",
+   "level": 2
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Simplify 3(4) + 4(1)",
+   "answer": "16",
+   "level": 3
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Evaluate 2x + 2 for x = 2",
+   "answer": "6",
+   "level": 1
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Simplify 3(2) + 2(3)",
+   "answer": "12",
+   "level": 3
+  },
+  {
+   "skill": "linf-graph-intercepts",
+   "text": "Solve 4x + 3(0) = 8",
+   "answer": "x = 2",
+   "level": 1,
+   "story": "Find the x-intercept of 4x + 3y = 8: put y = 0 and solve for x.",
+   "storyEs": "Halla la intersección con el eje x de 4x + 3y = 8: pon y = 0 y despeja x."
+  },
+  {
+   "skill": "linf-graph-intercepts",
+   "text": "Solve 5(0) + 3y = 12",
+   "answer": "y = 4",
+   "level": 1,
+   "story": "Find the y-intercept of 5x + 3y = 12: put x = 0 and solve for y.",
+   "storyEs": "Halla la intersección con el eje y de 5x + 3y = 12: pon x = 0 y despeja y."
+  },
+  {
+   "skill": "linf-graph-intercepts",
+   "text": "Solve 5x − 6(0) = 5",
+   "answer": "x = 1",
+   "level": 2,
+   "story": "Find the x-intercept of 5x − 6y = 5: put y = 0 and solve for x.",
+   "storyEs": "Halla la intersección con el eje x de 5x − 6y = 5: pon y = 0 y despeja x."
+  },
+  {
+   "skill": "linf-graph-intercepts",
+   "text": "Solve 5(0) + 4y = −20",
+   "answer": "y = −5",
+   "level": 2,
+   "story": "Find the y-intercept of 5x + 4y = −20: put x = 0 and solve for y.",
+   "storyEs": "Halla la intersección con el eje y de 5x + 4y = −20: pon x = 0 y despeja y."
+  },
+  {
+   "skill": "linf-graph-intercepts",
+   "text": "Solve 0 = 3x − 9",
+   "answer": "x = 3",
+   "level": 3,
+   "story": "Find the x-intercept of y = 3x − 9: put y = 0 and solve for x.",
+   "storyEs": "Halla la intersección con el eje x de y = 3x − 9: pon y = 0 y despeja x."
+  },
+  {
+   "skill": "linf-graph-intercepts",
+   "text": "Solve 2x + 3(0) = 8",
+   "answer": "x = 4",
+   "level": 1,
+   "story": "Find the x-intercept of 2x + 3y = 8: put y = 0 and solve for x.",
+   "storyEs": "Halla la intersección con el eje x de 2x + 3y = 8: pon y = 0 y despeja x."
+  },
+  {
+   "skill": "linf-graph-intercepts",
+   "text": "Solve 2(0) + 2y = 8",
+   "answer": "y = 4",
+   "level": 1,
+   "story": "Find the y-intercept of 2x + 2y = 8: put x = 0 and solve for y.",
+   "storyEs": "Halla la intersección con el eje y de 2x + 2y = 8: pon x = 0 y despeja y."
+  },
+  {
+   "skill": "linf-graph-intercepts",
+   "text": "Solve 2x − 3(0) = 12",
+   "answer": "x = 6",
+   "level": 2,
+   "story": "Find the x-intercept of 2x − 3y = 12: put y = 0 and solve for x.",
+   "storyEs": "Halla la intersección con el eje x de 2x − 3y = 12: pon y = 0 y despeja x."
+  },
+  {
+   "skill": "linf-write-equation",
+   "text": "Solve 34 = 5(6) + b",
+   "answer": "b = 4",
+   "level": 1
+  },
+  {
+   "skill": "linf-write-equation",
+   "text": "Solve 13 = 5(1) + b",
+   "answer": "b = 8",
+   "level": 1
+  },
+  {
+   "skill": "linf-write-equation",
+   "text": "Solve 11 = 3(6) + b",
+   "answer": "b = −7",
+   "level": 1
+  },
+  {
+   "skill": "linf-write-equation",
+   "text": "Solve 32 = 4(6) + b",
+   "answer": "b = 8",
+   "level": 1
+  },
+  {
+   "skill": "linf-write-equation",
+   "text": "Solve 14 = 3(3) + b",
+   "answer": "b = 5",
+   "level": 1
+  },
+  {
+   "skill": "linf-write-equation",
+   "text": "Solve 0 = 2(4) + b",
+   "answer": "b = −8",
+   "level": 1
+  },
+  {
+   "skill": "linf-write-equation",
+   "text": "Solve 12 = 2(2) + b",
+   "answer": "b = 8",
+   "level": 1
+  },
+  {
+   "skill": "linf-write-equation",
+   "text": "Solve 23 = 5(5) + b",
+   "answer": "b = −2",
+   "level": 1
+  },
+  {
+   "skill": "linf-model",
+   "text": "Evaluate 30 + 3g for g = 4",
+   "answer": "42",
+   "level": 1,
+   "story": "A plan costs $30 a month plus $3 per gigabyte, so the cost is 30 + 3g dollars for g gigabytes. What does 4 gigabytes cost?",
+   "storyEs": "Un plan cuesta $30 al mes más $3 por gigabyte, así que el costo es 30 + 3g dólares por g gigabytes. ¿Cuánto cuestan 4 gigabytes?"
+  },
+  {
+   "skill": "linf-model",
+   "text": "Solve 80 + 21h = 143",
+   "answer": "h = 3",
+   "level": 2,
+   "story": "A plumber charges $80 plus $21 an hour. Let h be the hours. Write an equation for a bill of $143 and solve it.",
+   "storyEs": "Un plomero cobra $80 más $21 la hora. Sea h las horas. Escribe una ecuación para una factura de $143 y resuélvela."
+  },
+  {
+   "skill": "linf-model",
+   "text": "Evaluate 200 − 8t for t = 8",
+   "answer": "136",
+   "level": 3,
+   "story": "A tank holds 200 liters and drains 8 liters a minute, so it holds 200 − 8t liters after t minutes. How much is left after 8 minutes?",
+   "storyEs": "Un tanque tiene 200 litros y se vacía a 8 litros por minuto, así que tiene 200 − 8t litros después de t minutos. ¿Cuánto queda después de 8 minutos?"
+  },
+  {
+   "skill": "linf-model",
+   "text": "Evaluate 75 + 5w for w = 4",
+   "answer": "95",
+   "level": 1,
+   "story": "Ana starts with $75 and saves $5 a week, so she has 75 + 5w dollars after w weeks. How much does she have after 4 weeks?",
+   "storyEs": "Ana empieza con $75 y ahorra $5 a la semana, así que tiene 75 + 5w dólares después de w semanas. ¿Cuánto tiene después de 4 semanas?"
+  },
+  {
+   "skill": "linf-model",
+   "text": "Solve 3 + 3d = 48",
+   "answer": "d = 15",
+   "level": 2,
+   "story": "A taxi charges $3 plus $3 a mile. Let d be the miles. Write an equation for a fare of $48 and solve it.",
+   "storyEs": "Un taxi cobra $3 más $3 por milla. Sea d las millas. Escribe una ecuación para una tarifa de $48 y resuélvela."
+  },
+  {
+   "skill": "linf-model",
+   "text": "Evaluate 65 − 5h for h = 3",
+   "answer": "50",
+   "level": 3,
+   "story": "At sunset it is 65°F and it cools 5°F an hour, so the temperature is 65 − 5h after h hours. What is it after 3 hours?",
+   "storyEs": "Al atardecer hace 65 °F y se enfría 5 °F por hora, así que la temperatura es 65 − 5h después de h horas. ¿Cuál es después de 3 horas?"
+  },
+  {
+   "skill": "linf-model",
+   "text": "Evaluate 30 + 2g for g = 8",
+   "answer": "46",
+   "level": 1,
+   "story": "A plan costs $30 a month plus $2 per gigabyte, so the cost is 30 + 2g dollars for g gigabytes. What does 8 gigabytes cost?",
+   "storyEs": "Un plan cuesta $30 al mes más $2 por gigabyte, así que el costo es 30 + 2g dólares por g gigabytes. ¿Cuánto cuestan 8 gigabytes?"
+  },
+  {
+   "skill": "linf-model",
+   "text": "Solve 60 + 24h = 180",
+   "answer": "h = 5",
+   "level": 2,
+   "story": "A plumber charges $60 plus $24 an hour. Let h be the hours. Write an equation for a bill of $180 and solve it.",
+   "storyEs": "Un plomero cobra $60 más $24 la hora. Sea h las horas. Escribe una ecuación para una factura de $180 y resuélvela."
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify (1.09 − 1) · 100",
+   "answer": "9",
+   "level": 1
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify (1 − 0.7) · 100",
+   "answer": "30",
+   "level": 2
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify 1 − 22/100",
+   "answer": "0.78",
+   "level": 3
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify (1 − 0.65) · 100",
+   "answer": "35",
+   "level": 2
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify 1 + 14/100",
+   "answer": "1.14",
+   "level": 3
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify 1 − 3/100",
+   "answer": "0.97",
+   "level": 3
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify (1.13 − 1) · 100",
+   "answer": "13",
+   "level": 1
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify 1 − 6/100",
+   "answer": "0.94",
+   "level": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 200(0.75)^t for t = 2",
+   "answer": "112.5",
+   "level": 1
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 900(0.9)^x for x = 2",
+   "answer": "729",
+   "level": 2
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Simplify 20(3)³",
+   "answer": "540",
+   "level": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 250(1.1)^x for x = 2",
+   "answer": "302.5",
+   "level": 2
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Simplify 800(0.9)³",
+   "answer": "583.2",
+   "level": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 300(1.2)^x for x = 3",
+   "answer": "518.4",
+   "level": 2
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Simplify 1000(0.8)²",
+   "answer": "640",
+   "level": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 900(0.9)^t for t = 2",
+   "answer": "729",
+   "level": 1
+  },
+  {
+   "skill": "exp-write-context",
+   "text": "Solve 300(2)^h = 9600",
+   "answer": "h = 5",
+   "level": 1,
+   "story": "A count starts at 300 and doubles every hour. Let h be the number of hours. Write an equation for when the count is 9600, and solve it.",
+   "storyEs": "Una cantidad empieza en 300 y se duplica cada hora. Sea h el número de horas. Escribe una ecuación para cuando la cantidad es 9600, y resuélvela."
+  },
+  {
+   "skill": "exp-write-context",
+   "text": "Solve 5120(0.5)^t = 640",
+   "answer": "t = 3",
+   "level": 3,
+   "story": "An amount starts at 5120 and halves every year. Let t be the number of years. Write an equation for when it is 640, and solve it.",
+   "storyEs": "Una cantidad empieza en 5120 y se reduce a la mitad cada año. Sea t el número de años. Escribe una ecuación para cuando es 640, y resuélvela."
+  },
+  {
+   "skill": "exp-write-context",
+   "text": "Solve 150(2)^w = 2400",
+   "answer": "w = 4",
+   "level": 2,
+   "story": "A number of visitors starts at 150 and doubles every week. Let w be the number of weeks. Write an equation for when there are 2400, and solve it.",
+   "storyEs": "Un número de visitantes empieza en 150 y se duplica cada semana. Sea w el número de semanas. Escribe una ecuación para cuando hay 2400, y resuélvela."
+  },
+  {
+   "skill": "exp-write-context",
+   "text": "Solve 4(3)^d = 324",
+   "answer": "d = 4",
+   "level": 1,
+   "story": "A rumor starts with 4 people and triples every day. Let d be the number of days. Write an equation for when 324 people know, and solve it.",
+   "storyEs": "Un rumor empieza con 4 personas y se triplica cada día. Sea d el número de días. Escribe una ecuación para cuando 324 personas lo saben, y resuélvela."
+  },
+  {
+   "skill": "exp-write-context",
+   "text": "Solve 200(0.5)^h = 25",
+   "answer": "h = 3",
+   "level": 3,
+   "story": "A dose starts at 200 milligrams and halves every hour. Let h be the number of hours. Write an equation for when 25 milligrams are left, and solve it.",
+   "storyEs": "Una dosis empieza en 200 miligramos y se reduce a la mitad cada hora. Sea h el número de horas. Escribe una ecuación para cuando quedan 25 miligramos, y resuélvela."
+  },
+  {
+   "skill": "exp-write-context",
+   "text": "Solve 12(4)^m = 768",
+   "answer": "m = 3",
+   "level": 1,
+   "story": "A count starts at 12 and is multiplied by 4 every month. Let m be the number of months. Write an equation for when the count is 768, and solve it.",
+   "storyEs": "Una cantidad empieza en 12 y se multiplica por 4 cada mes. Sea m el número de mess. Escribe una ecuación para cuando la cantidad es 768, y resuélvela."
+  },
+  {
+   "skill": "exp-write-context",
+   "text": "Solve 8000(1.1)^t = 9680",
+   "answer": "t = 2",
+   "level": 2,
+   "story": "A town starts at 8000 people and grows by 10% every year. Let t be the number of years. Write an equation for when it reaches 9680, and solve it.",
+   "storyEs": "Un pueblo empieza con 8000 personas y crece un 10% cada año. Sea t el número de años. Escribe una ecuación para cuando llega a 9680, y resuélvela."
+  },
+  {
+   "skill": "exp-write-context",
+   "text": "Solve 3200(0.5)^t = 400",
+   "answer": "t = 3",
+   "level": 3,
+   "story": "An amount starts at 3200 and halves every year. Let t be the number of years. Write an equation for when it is 400, and solve it.",
+   "storyEs": "Una cantidad empieza en 3200 y se reduce a la mitad cada año. Sea t el número de años. Escribe una ecuación para cuando es 400, y resuélvela."
+  },
+  {
+   "skill": "exp-solve-table-graph",
+   "text": "Solve 700(2)^h = 22400",
+   "answer": "h = 5",
+   "level": 1,
+   "story": "A count is modeled by y = 700(2)^h, where h is the number of hours. After how many hours is the count 22400? Write the equation and solve it.",
+   "storyEs": "Una cantidad sigue y = 700(2)^h, donde h es el número de horas. ¿Después de cuántos horas la cantidad es 22400? Escribe la ecuación y resuélvela."
+  },
+  {
+   "skill": "exp-solve-table-graph",
+   "text": "Solve 75(2)^w = 2400",
+   "answer": "w = 5",
+   "level": 1,
+   "story": "Followers are modeled by y = 75(2)^w, where w is the number of weeks. After how many weeks are there 2400 followers? Write the equation and solve it.",
+   "storyEs": "Los seguidores siguen y = 75(2)^w, donde w es el número de semanas. ¿Después de cuántas semanas hay 2400 seguidores? Escribe la ecuación y resuélvela."
+  },
+  {
+   "skill": "exp-solve-table-graph",
+   "text": "Solve 20(0.5)^h = 5",
+   "answer": "h = 2",
+   "level": 3,
+   "story": "A sample is modeled by y = 20(0.5)^h, where h is the number of hours. When is 5 grams left? Write the equation and solve it.",
+   "storyEs": "Una muestra sigue y = 20(0.5)^h, donde h es el número de horas. ¿Cuándo quedan 5 gramos? Escribe la ecuación y resuélvela."
+  },
+  {
+   "skill": "exp-solve-table-graph",
+   "text": "Solve 200(2)^h = 6400",
+   "answer": "h = 5",
+   "level": 1,
+   "story": "A count is modeled by y = 200(2)^h, where h is the number of hours. After how many hours is the count 6400? Write the equation and solve it.",
+   "storyEs": "Una cantidad sigue y = 200(2)^h, donde h es el número de horas. ¿Después de cuántos horas la cantidad es 6400? Escribe la ecuación y resuélvela."
+  },
+  {
+   "skill": "exp-solve-table-graph",
+   "text": "Solve 2000(1.5)^t = 4500",
+   "answer": "t = 2",
+   "level": 2,
+   "story": "A population is modeled by y = 2000(1.5)^t, where t is the number of years. When is it 4500? Write the equation and solve it.",
+   "storyEs": "Una población sigue y = 2000(1.5)^t, donde t es el número de años. ¿Cuándo es 4500? Escribe la ecuación y resuélvela."
+  },
+  {
+   "skill": "exp-solve-table-graph",
+   "text": "Solve 640(0.5)^t = 80",
+   "answer": "t = 3",
+   "level": 3,
+   "story": "An amount is modeled by y = 640(0.5)^t, where t is the number of years. When is it 80? Write the equation and solve it.",
+   "storyEs": "Una cantidad sigue y = 640(0.5)^t, donde t es el número de años. ¿Cuándo es 80? Escribe la ecuación y resuélvela."
+  },
+  {
+   "skill": "exp-solve-table-graph",
+   "text": "Solve 50(2)^w = 1600",
+   "answer": "w = 5",
+   "level": 1,
+   "story": "Followers are modeled by y = 50(2)^w, where w is the number of weeks. After how many weeks are there 1600 followers? Write the equation and solve it.",
+   "storyEs": "Los seguidores siguen y = 50(2)^w, donde w es el número de semanas. ¿Después de cuántas semanas hay 1600 seguidores? Escribe la ecuación y resuélvela."
+  },
+  {
+   "skill": "exp-solve-table-graph",
+   "text": "Solve 5(3)^m = 45",
+   "answer": "m = 2",
+   "level": 2,
+   "story": "Plants are modeled by y = 5(3)^m, where m is the number of months. When are there 45 plants? Write the equation and solve it.",
+   "storyEs": "Las plantas siguen y = 5(3)^m, donde m es el número de meses. ¿Cuándo hay 45 plantas? Escribe la ecuación y resuélvela."
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 15 − 7",
+   "answer": "8",
+   "level": 1
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 10/5",
+   "answer": "2",
+   "level": 2
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 10 − 6",
+   "answer": "4",
+   "level": 1
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 6/3",
+   "answer": "2",
+   "level": 2
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 8/16",
+   "answer": "1/2",
+   "level": 3
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 14 − 7",
+   "answer": "7",
+   "level": 1
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 18/6",
+   "answer": "3",
+   "level": 2
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 32/64",
+   "answer": "1/2",
+   "level": 3
+  },
+  {
+   "skill": "seq-arith-term",
+   "text": "Evaluate 9 + (n − 1)(7) for n = 5",
+   "answer": "37",
+   "level": 1
+  },
+  {
+   "skill": "seq-arith-term",
+   "text": "Evaluate 46 + (n − 1)(−6) for n = 6",
+   "answer": "16",
+   "level": 2
+  },
+  {
+   "skill": "seq-arith-term",
+   "text": "Evaluate 2n + 2 for n = 16",
+   "answer": "34",
+   "level": 3
+  },
+  {
+   "skill": "seq-arith-term",
+   "text": "Evaluate 1 + (n − 1)(4) for n = 10",
+   "answer": "37",
+   "level": 1
+  },
+  {
+   "skill": "seq-arith-term",
+   "text": "Evaluate 65 + (n − 1)(−4) for n = 10",
+   "answer": "29",
+   "level": 2
+  },
+  {
+   "skill": "seq-arith-term",
+   "text": "Evaluate 5n + 9 for n = 8",
+   "answer": "49",
+   "level": 3
+  },
+  {
+   "skill": "seq-arith-term",
+   "text": "Evaluate 7 + (n − 1)(2) for n = 13",
+   "answer": "31",
+   "level": 1
+  },
+  {
+   "skill": "seq-arith-term",
+   "text": "Evaluate 61 + (n − 1)(−6) for n = 9",
+   "answer": "13",
+   "level": 2
+  },
+  {
+   "skill": "seq-arith-write",
+   "text": "Simplify 25 + (n − 1)(−2)",
+   "answer": "−2n + 27",
+   "level": 2,
+   "story": "A sequence is 25, 23, 21, 19, … Write a formula for the nth term, starting from 25 + (n − 1)(−2), and simplify it.",
+   "storyEs": "Una sucesión es 25, 23, 21, 19, … Escribe una fórmula para el término n, empezando por 25 + (n − 1)(−2), y simplifícala."
+  },
+  {
+   "skill": "seq-arith-write",
+   "text": "Simplify 13 + (n − 1)(4)",
+   "answer": "4n + 9",
+   "level": 3,
+   "story": "A theater's first row has 13 seats and each row has 4 more than the row before. Write a formula for the seats in row n, starting from 13 + (n − 1)(4), and simplify it.",
+   "storyEs": "La primera fila de un teatro tiene 13 asientos y cada fila tiene 4 más que la fila de delante. Escribe una fórmula para los asientos de la fila n, empezando por 13 + (n − 1)(4), y simplifícala."
+  },
+  {
+   "skill": "seq-arith-write",
+   "text": "Simplify 7 + (n − 1)(5)",
+   "answer": "5n + 2",
+   "level": 2,
+   "story": "In an arithmetic sequence a₁ = 7 and a₂ = 12. Write a formula for the nth term, starting from 7 + (n − 1)(5), and simplify it.",
+   "storyEs": "En una sucesión aritmética a₁ = 7 y a₂ = 12. Escribe una fórmula para el término n, empezando por 7 + (n − 1)(5), y simplifícala."
+  },
+  {
+   "skill": "seq-arith-write",
+   "text": "Simplify 10 + (n − 1)(7)",
+   "answer": "7n + 3",
+   "level": 1,
+   "story": "Jo has $10 after week 1 and adds $7 every week. Write a formula for the amount after week n, starting from 10 + (n − 1)(7), and simplify it.",
+   "storyEs": "Jo tiene $10 después de la semana 1 y agrega $7 cada semana. Escribe una fórmula para la cantidad después de la semana n, empezando por 10 + (n − 1)(7), y simplifícala."
+  },
+  {
+   "skill": "seq-arith-write",
+   "text": "Simplify 5 + (n − 1)(2)",
+   "answer": "2n + 3",
+   "level": 3,
+   "story": "One cup is 5 cm tall, and each cup added to the stack adds 2 cm. Write a formula for the height of n cups, starting from 5 + (n − 1)(2), and simplify it.",
+   "storyEs": "Un vaso mide 5 cm, y cada vaso que se agrega a la pila suma 2 cm. Escribe una fórmula para la altura de n vasos, empezando por 5 + (n − 1)(2), y simplifícala."
+  },
+  {
+   "skill": "seq-arith-write",
+   "text": "Simplify 4 + (n − 1)(8)",
+   "answer": "8n − 4",
+   "level": 1,
+   "story": "A sequence is 4, 12, 20, 28, … Write a formula for the nth term, starting from 4 + (n − 1)(8), and simplify it.",
+   "storyEs": "Una sucesión es 4, 12, 20, 28, … Escribe una fórmula para el término n, empezando por 4 + (n − 1)(8), y simplifícala."
+  },
+  {
+   "skill": "seq-arith-write",
+   "text": "Simplify 40 + (n − 1)(−4)",
+   "answer": "−4n + 44",
+   "level": 2,
+   "story": "A sequence is 40, 36, 32, 28, … Write a formula for the nth term, starting from 40 + (n − 1)(−4), and simplify it.",
+   "storyEs": "Una sucesión es 40, 36, 32, 28, … Escribe una fórmula para el término n, empezando por 40 + (n − 1)(−4), y simplifícala."
+  },
+  {
+   "skill": "seq-arith-write",
+   "text": "Simplify 19 + (n − 1)(3)",
+   "answer": "3n + 16",
+   "level": 3,
+   "story": "A theater's first row has 19 seats and each row has 3 more than the row before. Write a formula for the seats in row n, starting from 19 + (n − 1)(3), and simplify it.",
+   "storyEs": "La primera fila de un teatro tiene 19 asientos y cada fila tiene 3 más que la fila de delante. Escribe una fórmula para los asientos de la fila n, empezando por 19 + (n − 1)(3), y simplifícala."
+  },
+  {
+   "skill": "seq-arith-find-n",
+   "text": "Solve 1 + 3(n − 1) = 28",
+   "answer": "n = 10",
+   "level": 1,
+   "story": "A sequence has a₁ = 1 and common difference 3, so the nth term is 1 + 3(n − 1). Which term equals 28? Write an equation and solve for n.",
+   "storyEs": "Una sucesión tiene a₁ = 1 y diferencia común 3, así que el término n es 1 + 3(n − 1). ¿Qué término es igual a 28? Escribe una ecuación y despeja n."
+  },
+  {
+   "skill": "seq-arith-find-n",
+   "text": "Solve 5 + 4(n − 1) = 33",
+   "answer": "n = 8",
+   "level": 2,
+   "story": "The nth term of a sequence is 5 + 4(n − 1). Which term equals 33? Write an equation and solve for n.",
+   "storyEs": "El término n de una sucesión es 5 + 4(n − 1). ¿Qué término es igual a 33? Escribe una ecuación y despeja n."
+  },
+  {
+   "skill": "seq-arith-find-n",
+   "text": "Solve 53 − 5(n − 1) = 23",
+   "answer": "n = 7",
+   "level": 3,
+   "story": "A sequence has a₁ = 53 and common difference −5, so the nth term is 53 − 5(n − 1). Which term equals 23? Write an equation and solve for n.",
+   "storyEs": "Una sucesión tiene a₁ = 53 y diferencia común −5, así que el término n es 53 − 5(n − 1). ¿Qué término es igual a 23? Escribe una ecuación y despeja n."
+  },
+  {
+   "skill": "seq-arith-find-n",
+   "text": "Solve 14 + 4(n − 1) = 50",
+   "answer": "n = 10",
+   "level": 1,
+   "story": "Row 1 of a theater has 14 seats and each row has 4 more than the one before: row n has 14 + 4(n − 1) seats. Which row has 50 seats? Write an equation and solve for n.",
+   "storyEs": "La fila 1 de un teatro tiene 14 asientos y cada fila tiene 4 más que la fila de delante: la fila n tiene 14 + 4(n − 1) asientos. ¿Qué fila tiene 50 asientos? Escribe una ecuación y despeja n."
+  },
+  {
+   "skill": "seq-arith-find-n",
+   "text": "Solve 20 + 5(n − 1) = 55",
+   "answer": "n = 8",
+   "level": 2,
+   "story": "Jo has $20 after week 1 and adds $5 each week, so after week n Jo has 20 + 5(n − 1) dollars. After which week does Jo have $55? Write an equation and solve for n.",
+   "storyEs": "Jo tiene $20 después de la semana 1 y agrega $5 cada semana, así que después de la semana n tiene 20 + 5(n − 1) dólares. ¿Después de qué semana tiene $55? Escribe una ecuación y despeja n."
+  },
+  {
+   "skill": "seq-arith-find-n",
+   "text": "Solve 11 + 2(n − 1) = 19",
+   "answer": "n = 5",
+   "level": 3,
+   "story": "One cup is 11 cm tall and each added cup adds 2 cm, so n cups are 11 + 2(n − 1) cm tall. How many cups make a stack 19 cm tall? Write an equation and solve for n.",
+   "storyEs": "Un vaso mide 11 cm y cada vaso agregado suma 2 cm, así que n vasos miden 11 + 2(n − 1) cm. ¿Cuántos vasos hacen una pila de 19 cm? Escribe una ecuación y despeja n."
+  },
+  {
+   "skill": "seq-arith-find-n",
+   "text": "Solve 4 + 7(n − 1) = 39",
+   "answer": "n = 6",
+   "level": 1,
+   "story": "A sequence has a₁ = 4 and common difference 7, so the nth term is 4 + 7(n − 1). Which term equals 39? Write an equation and solve for n.",
+   "storyEs": "Una sucesión tiene a₁ = 4 y diferencia común 7, así que el término n es 4 + 7(n − 1). ¿Qué término es igual a 39? Escribe una ecuación y despeja n."
+  },
+  {
+   "skill": "seq-arith-find-n",
+   "text": "Solve 3 + 3(n − 1) = 21",
+   "answer": "n = 7",
+   "level": 2,
+   "story": "The nth term of a sequence is 3 + 3(n − 1). Which term equals 21? Write an equation and solve for n.",
+   "storyEs": "El término n de una sucesión es 3 + 3(n − 1). ¿Qué término es igual a 21? Escribe una ecuación y despeja n."
+  },
+  {
+   "skill": "seq-geom-term",
+   "text": "Evaluate 3(2)^(n − 1) for n = 4",
+   "answer": "24",
+   "level": 1
+  },
+  {
+   "skill": "seq-geom-term",
+   "text": "Evaluate 96(0.5)^(n − 1) for n = 5",
+   "answer": "6",
+   "level": 2
+  },
+  {
+   "skill": "seq-geom-term",
+   "text": "Evaluate 5(−2)^(n − 1) for n = 3",
+   "answer": "20",
+   "level": 3
+  },
+  {
+   "skill": "seq-geom-term",
+   "text": "Evaluate 5(2)^(n − 1) for n = 4",
+   "answer": "40",
+   "level": 1
+  },
+  {
+   "skill": "seq-geom-term",
+   "text": "Evaluate 96(0.5)^(n − 1) for n = 4",
+   "answer": "12",
+   "level": 2
+  },
+  {
+   "skill": "seq-geom-term",
+   "text": "Evaluate 4(−2)^(n − 1) for n = 3",
+   "answer": "16",
+   "level": 3
+  },
+  {
+   "skill": "seq-geom-term",
+   "text": "Evaluate 5(3)^(n − 1) for n = 6",
+   "answer": "1215",
+   "level": 1
+  },
+  {
+   "skill": "seq-geom-term",
+   "text": "Evaluate 96(0.5)^(n − 1) for n = 3",
+   "answer": "24",
+   "level": 2
+  },
+  {
+   "skill": "quad-zero-product",
+   "text": "Solve 0 = (x + 3)(x − 9)",
+   "answer": "x = −3 or x = 9",
+   "level": 1
+  },
+  {
+   "skill": "quad-zero-product",
+   "text": "Solve (4x − 5)(x + 4) = 0",
+   "answer": "x = 5/4 or x = −4",
+   "level": 2
+  },
+  {
+   "skill": "quad-zero-product",
+   "text": "Solve x(x + 3) = 0",
+   "answer": "x = 0 or x = −3",
+   "level": 2
+  },
+  {
+   "skill": "quad-zero-product",
+   "text": "Solve (2x + 1)(2x − 7) = 0",
+   "answer": "x = −1/2 or x = 7/2",
+   "level": 3
+  },
+  {
+   "skill": "quad-zero-product",
+   "text": "Solve (x − 8)(x + 6) = 0",
+   "answer": "x = 8 or x = −6",
+   "level": 1
+  },
+  {
+   "skill": "quad-zero-product",
+   "text": "Solve 0 = (x + 3)(x − 4)",
+   "answer": "x = −3 or x = 4",
+   "level": 1
+  },
+  {
+   "skill": "quad-zero-product",
+   "text": "Solve (4x − 7)(x + 3) = 0",
+   "answer": "x = 7/4 or x = −3",
+   "level": 2
+  },
+  {
+   "skill": "quad-zero-product",
+   "text": "Solve x(x + 6) = 0",
+   "answer": "x = 0 or x = −6",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-solve",
+   "text": "Solve x² − 9x + 14 = 0",
+   "answer": "x = 2 or x = 7",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-solve",
+   "text": "Solve x² − 3x − 40 = 0",
+   "answer": "x = −5 or x = 8",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-solve",
+   "text": "Solve x² + 8x + 16 = 0",
+   "answer": "x = −4",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-solve",
+   "text": "Solve x² − 4x − 45 = 0",
+   "answer": "x = −5 or x = 9",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-solve",
+   "text": "Solve x² + 13x + 42 = 0",
+   "answer": "x = −6 or x = −7",
+   "level": 1
+  },
+  {
+   "skill": "quad-factor-solve",
+   "text": "Solve x² − 12x + 32 = 0",
+   "answer": "x = 4 or x = 8",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-solve",
+   "text": "Solve x² − 3x − 4 = 0",
+   "answer": "x = −1 or x = 4",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-solve",
+   "text": "Solve x² + 12x + 36 = 0",
+   "answer": "x = −6",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-rearrange",
+   "text": "Solve x² = 2x",
+   "answer": "x = 0 or x = 2",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-rearrange",
+   "text": "Solve x² + 10x + 8 = 4x",
+   "answer": "x = −4 or x = −2",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-rearrange",
+   "text": "Solve x(x + 1) = 6",
+   "answer": "x = −3 or x = 2",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-rearrange",
+   "text": "Solve 6 = x² − x",
+   "answer": "x = −2 or x = 3",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-rearrange",
+   "text": "Solve x² + x = 6",
+   "answer": "x = −3 or x = 2",
+   "level": 1
+  },
+  {
+   "skill": "quad-factor-rearrange",
+   "text": "Solve x² + 9x + 12 = 2x",
+   "answer": "x = −4 or x = −3",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-rearrange",
+   "text": "Solve x(x − 3) = 18",
+   "answer": "x = −3 or x = 6",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-rearrange",
+   "text": "Solve 14 = x² − 5x",
+   "answer": "x = −2 or x = 7",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-gcf",
+   "text": "Solve 6x² + 18x = 0",
+   "answer": "x = 0 or x = −3",
+   "level": 1
+  },
+  {
+   "skill": "quad-factor-gcf",
+   "text": "Solve 2x² + 8x − 10 = 0",
+   "answer": "x = −5 or x = 1",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-gcf",
+   "text": "Solve 2x² − 24x + 70 = 0",
+   "answer": "x = 5 or x = 7",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-gcf",
+   "text": "Solve −2x² + 10x = 0",
+   "answer": "x = 0 or x = 5",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-gcf",
+   "text": "Solve 6x² − 15x = 0",
+   "answer": "x = 0 or x = 5/2",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-gcf",
+   "text": "Solve 6x² + 42x = 0",
+   "answer": "x = 0 or x = −7",
+   "level": 1
+  },
+  {
+   "skill": "quad-factor-gcf",
+   "text": "Solve 4x² + 4x − 24 = 0",
+   "answer": "x = −3 or x = 2",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-gcf",
+   "text": "Solve 3x² − 24x + 21 = 0",
+   "answer": "x = 1 or x = 7",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-a-not-1",
+   "text": "Solve 3x² − 10x − 8 = 0",
+   "answer": "x = −2/3 or x = 4",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-a-not-1",
+   "text": "Solve 5x² + 21x − 20 = 0",
+   "answer": "x = 4/5 or x = −5",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-a-not-1",
+   "text": "Solve 6x² + x − 1 = 0",
+   "answer": "x = −1/2 or x = 1/3",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-a-not-1",
+   "text": "Solve 4x² − x − 3 = 0",
+   "answer": "x = −3/4 or x = 1",
+   "level": 3
+  },
+  {
+   "skill": "quad-factor-a-not-1",
+   "text": "Solve 2x² + 11x + 12 = 0",
+   "answer": "x = −3/2 or x = −4",
+   "level": 1
+  },
+  {
+   "skill": "quad-factor-a-not-1",
+   "text": "Solve 3x² − x − 2 = 0",
+   "answer": "x = −2/3 or x = 1",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-a-not-1",
+   "text": "Solve 5x² + 8x − 4 = 0",
+   "answer": "x = 2/5 or x = −2",
+   "level": 2
+  },
+  {
+   "skill": "quad-factor-a-not-1",
+   "text": "Solve 6x² + 17x + 12 = 0",
+   "answer": "x = −3/2 or x = −4/3",
+   "level": 3
+  },
+  {
+   "skill": "quad-zeros-factors",
+   "text": "Solve (x + 6)(x − 4) = 0",
+   "answer": "x = −6 or x = 4",
+   "level": 1,
+   "story": "The graph of y = (x + 6)(x − 4) crosses the x-axis where y = 0. Find both x values.",
+   "storyEs": "La gráfica de y = (x + 6)(x − 4) cruza el eje x donde y = 0. Halla los dos valores de x."
+  },
+  {
+   "skill": "quad-zeros-factors",
+   "text": "Solve x² − x − 12 = 0",
+   "answer": "x = −3 or x = 4",
+   "level": 2,
+   "story": "A function is y = x² − x − 12. Find its zeros, the x values where y is 0.",
+   "storyEs": "Una función es y = x² − x − 12. Halla sus ceros, los valores de x donde y es 0."
+  },
+  {
+   "skill": "quad-zeros-factors",
+   "text": "Solve (2x − 5)(x + 2) = 0",
+   "answer": "x = 5/2 or x = −2",
+   "level": 3,
+   "story": "A function is y = (2x − 5)(x + 2). Find its zeros, the x values where y is 0.",
+   "storyEs": "Una función es y = (2x − 5)(x + 2). Halla sus ceros, los valores de x donde y es 0."
+  },
+  {
+   "skill": "quad-zeros-factors",
+   "text": "Solve x² − 2x − 3 = 0",
+   "answer": "x = −1 or x = 3",
+   "level": 2,
+   "story": "A function is y = x² − 2x − 3. Find its zeros, the x values where y is 0.",
+   "storyEs": "Una función es y = x² − 2x − 3. Halla sus ceros, los valores de x donde y es 0."
+  },
+  {
+   "skill": "quad-zeros-factors",
+   "text": "Solve x² − 4x + 3 = 0",
+   "answer": "x = 1 or x = 3",
+   "level": 2,
+   "story": "The parabola y = x² − 4x + 3 crosses the x-axis where y = 0. Find both x values.",
+   "storyEs": "La parábola y = x² − 4x + 3 cruza el eje x donde y = 0. Halla los dos valores de x."
+  },
+  {
+   "skill": "quad-zeros-factors",
+   "text": "Solve (2x − 1)(x + 5) = 0",
+   "answer": "x = 1/2 or x = −5",
+   "level": 3,
+   "story": "A function is y = (2x − 1)(x + 5). Find its zeros, the x values where y is 0.",
+   "storyEs": "Una función es y = (2x − 1)(x + 5). Halla sus ceros, los valores de x donde y es 0."
+  },
+  {
+   "skill": "quad-zeros-factors",
+   "text": "Solve x² − 4x = 0",
+   "answer": "x = 0 or x = 4",
+   "level": 3,
+   "story": "The graph of y = x² − 4x crosses the x-axis where y = 0. Find both x values.",
+   "storyEs": "La gráfica de y = x² − 4x cruza el eje x donde y = 0. Halla los dos valores de x."
+  },
+  {
+   "skill": "quad-zeros-factors",
+   "text": "Solve (x − 3)(x + 1) = 0",
+   "answer": "x = 3 or x = −1",
+   "level": 1,
+   "story": "A function is y = (x − 3)(x + 1). Its zeros are the x values where y is 0. Find both.",
+   "storyEs": "Una función es y = (x − 3)(x + 1). Sus ceros son los valores de x donde y es 0. Halla los dos."
+  },
+  {
+   "skill": "quad-sqrt-solve",
+   "text": "Solve x² = 9",
+   "answer": "x = ±3",
+   "level": 1
+  },
+  {
+   "skill": "quad-sqrt-solve",
+   "text": "Solve 5x² = 320",
+   "answer": "x = ±8",
+   "level": 2
+  },
+  {
+   "skill": "quad-sqrt-solve",
+   "text": "Solve x² + 6 = 70",
+   "answer": "x = ±8",
+   "level": 2
+  },
+  {
+   "skill": "quad-sqrt-solve",
+   "text": "Solve x² = 24",
+   "answer": "x = ±2√6",
+   "level": 3
+  },
+  {
+   "skill": "quad-sqrt-solve",
+   "text": "Solve x² + 23 = 7",
+   "answer": "no real solution",
+   "level": 3
+  },
+  {
+   "skill": "quad-sqrt-solve",
+   "text": "Solve x² = 81",
+   "answer": "x = ±9",
+   "level": 1
+  },
+  {
+   "skill": "quad-sqrt-solve",
+   "text": "Solve 4x² = 324",
+   "answer": "x = ±9",
+   "level": 2
+  },
+  {
+   "skill": "quad-sqrt-solve",
+   "text": "Solve x² + 13 = 94",
+   "answer": "x = ±9",
+   "level": 2
+  },
+  {
+   "skill": "quad-sqrt-binomial",
+   "text": "Solve (x − 7)² = 49",
+   "answer": "x = 14 or x = 0",
+   "level": 1
+  },
+  {
+   "skill": "quad-sqrt-binomial",
+   "text": "Solve (x + 3)² = 25",
+   "answer": "x = 2 or x = −8",
+   "level": 2
+  },
+  {
+   "skill": "quad-sqrt-binomial",
+   "text": "Solve (x − 2)² − 7 = -3",
+   "answer": "x = 4 or x = 0",
+   "level": 2
+  },
+  {
+   "skill": "quad-sqrt-binomial",
+   "text": "Solve (x + 6)² = 2",
+   "answer": "x = −6 ± √2",
+   "level": 3
+  },
+  {
+   "skill": "quad-sqrt-binomial",
+   "text": "Solve (x − 2)² = 12",
+   "answer": "x = 2 ± 2√3",
+   "level": 3
+  },
+  {
+   "skill": "quad-sqrt-binomial",
+   "text": "Solve (x − 7)² = 16",
+   "answer": "x = 11 or x = 3",
+   "level": 1
+  },
+  {
+   "skill": "quad-sqrt-binomial",
+   "text": "Solve (x + 6)² = 9",
+   "answer": "x = −3 or x = −9",
+   "level": 2
+  },
+  {
+   "skill": "quad-sqrt-binomial",
+   "text": "Solve (x − 5)² − 7 = 9",
+   "answer": "x = 9 or x = 1",
+   "level": 2
+  },
+  {
+   "skill": "quad-complete-square",
+   "text": "Solve x² + 8x = 9",
+   "answer": "x = 1 or x = −9",
+   "level": 1
+  },
+  {
+   "skill": "quad-complete-square",
+   "text": "Solve x² − 4x = 12",
+   "answer": "x = 6 or x = −2",
+   "level": 2
+  },
+  {
+   "skill": "quad-complete-square",
+   "text": "Solve x² + 4x − 45 = 0",
+   "answer": "x = 5 or x = −9",
+   "level": 2
+  },
+  {
+   "skill": "quad-complete-square",
+   "text": "Solve x² + 4x = −2",
+   "answer": "x = −2 ± √2",
+   "level": 3
+  },
+  {
+   "skill": "quad-complete-square",
+   "text": "Solve x² + 5x = −6",
+   "answer": "x = −2 or x = −3",
+   "level": 3
+  },
+  {
+   "skill": "quad-complete-square",
+   "text": "Solve x² − 6x = 7",
+   "answer": "x = 7 or x = −1",
+   "level": 2
+  },
+  {
+   "skill": "quad-complete-square",
+   "text": "Solve x² + 8x − 20 = 0",
+   "answer": "x = 2 or x = −10",
+   "level": 2
+  },
+  {
+   "skill": "quad-complete-square",
+   "text": "Solve x² + 4x = −1",
+   "answer": "x = −2 ± √3",
+   "level": 3
+  },
+  {
+   "skill": "quad-formula-rational",
+   "text": "Solve x² − 3x − 18 = 0",
+   "answer": "x = 6 or x = −3",
+   "level": 1
+  },
+  {
+   "skill": "quad-formula-rational",
+   "text": "Solve 2x² − 3x − 9 = 0",
+   "answer": "x = −3/2 or x = 3",
+   "level": 2
+  },
+  {
+   "skill": "quad-formula-rational",
+   "text": "Solve 3x² + 5x + 2 = 0",
+   "answer": "x = −2/3 or x = −1",
+   "level": 2
+  },
+  {
+   "skill": "quad-formula-rational",
+   "text": "Solve 2x² + 5x + 3 = 0",
+   "answer": "x = −3/2 or x = −1",
+   "level": 3
+  },
+  {
+   "skill": "quad-formula-rational",
+   "text": "Solve x² − 4x = 5",
+   "answer": "x = 5 or x = −1",
+   "level": 3
+  },
+  {
+   "skill": "quad-formula-rational",
+   "text": "Solve x² + x − 30 = 0",
+   "answer": "x = 5 or x = −6",
+   "level": 1
+  },
+  {
+   "skill": "quad-formula-rational",
+   "text": "Solve 3x² − 5x − 12 = 0",
+   "answer": "x = −4/3 or x = 3",
+   "level": 2
+  },
+  {
+   "skill": "quad-formula-rational",
+   "text": "Solve x² − 2x = 3",
+   "answer": "x = 3 or x = −1",
+   "level": 3
+  },
+  {
+   "skill": "quad-formula-irrational",
+   "text": "Solve x² − 8x + 9 = 0",
+   "answer": "x = 4 ± √7",
+   "level": 2
+  },
+  {
+   "skill": "quad-formula-irrational",
+   "text": "Solve x² + 4x − 1 = 0",
+   "answer": "x = −2 ± √5",
+   "level": 3
+  },
+  {
+   "skill": "quad-formula-irrational",
+   "text": "Solve 2x² − 8x + 4 = 0",
+   "answer": "x = 2 ± √2",
+   "level": 3
+  },
+  {
+   "skill": "quad-formula-irrational",
+   "text": "Solve x² − 6x + 6 = 0",
+   "answer": "x = 3 ± √3",
+   "level": 2
+  },
+  {
+   "skill": "quad-formula-irrational",
+   "text": "Solve x² + 4x + 2 = 0",
+   "answer": "x = −2 ± √2",
+   "level": 3
+  },
+  {
+   "skill": "quad-formula-irrational",
+   "text": "Solve 2x² − 8x − 2 = 0",
+   "answer": "x = 2 ± √5",
+   "level": 3
+  },
+  {
+   "skill": "quad-formula-irrational",
+   "text": "Solve x² − 4x + 1 = 0",
+   "answer": "x = 2 ± √3",
+   "level": 2
+  },
+  {
+   "skill": "quad-formula-irrational",
+   "text": "Solve 2x² + 5x − 1 = 0",
+   "answer": "x = (−5 ± √33)/4",
+   "level": 2
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (3)² − 4(2)(5)",
+   "answer": "−31",
+   "level": 1
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (7)² − 4(4)(−5)",
+   "answer": "129",
+   "level": 2
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (2)² − 4(3)(3)",
+   "answer": "−32",
+   "level": 3
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (1)² − 4(2)(−2)",
+   "answer": "17",
+   "level": 1
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (2)² − 4(2)(6)",
+   "answer": "−44",
+   "level": 3
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (1)² − 4(2)(3)",
+   "answer": "−23",
+   "level": 1
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (−8)² − 4(4)(−1)",
+   "answer": "80",
+   "level": 2
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (1)² − 4(2)(4)",
+   "answer": "−31",
+   "level": 3
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify −(8)/(2 · 2)",
+   "answer": "−2",
+   "level": 1
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify −(7)/(2 · 2)",
+   "answer": "−7/4",
+   "level": 2
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify −(−7)/(2 · 2)",
+   "answer": "7/4",
+   "level": 2
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Evaluate x² − 6x + 9 for x = 3",
+   "answer": "0",
+   "level": 3
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify −(6)/(2 · 3)",
+   "answer": "−1",
+   "level": 1
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify −(−3)/(2 · 3)",
+   "answer": "1/2",
+   "level": 2
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Evaluate x² − 2x + 8 for x = 1",
+   "answer": "7",
+   "level": 3
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify −(−18)/(2 · 3)",
+   "answer": "3",
+   "level": 1
+  },
+  {
+   "skill": "quad-create-equation",
+   "text": "Solve x(x + 6) = 16",
+   "answer": "x = 2 or x = −8",
+   "level": 1,
+   "story": "A rectangle is x meters wide and 6 meters longer than it is wide. Its area is 16 square meters. Write an equation and solve it for every x.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 6 metros más de largo que de ancho. Su área es de 16 metros cuadrados. Escribe una ecuación y resuélvela para cada x."
+  },
+  {
+   "skill": "quad-create-equation",
+   "text": "Solve x² + 6x = 40",
+   "answer": "x = 4 or x = −10",
+   "level": 2,
+   "story": "A square x feet on a side and a strip 6 feet by x feet together cover 40 square feet. Write an equation and solve it for every x.",
+   "storyEs": "Un cuadrado de x pies de lado y una franja de 6 pies por x pies cubren juntos 40 pies cuadrados. Escribe una ecuación y resuélvela para cada x."
+  },
+  {
+   "skill": "quad-create-equation",
+   "text": "Solve x(x + 5) = 50",
+   "answer": "x = 5 or x = −10",
+   "level": 3,
+   "story": "A poster is x inches tall and 5 inches wider than it is tall. Its area is 50 square inches. Write an equation and solve it for every x.",
+   "storyEs": "Un cartel mide x pulgadas de alto y 5 pulgadas más de ancho que de alto. Su área es de 50 pulgadas cuadradas. Escribe una ecuación y resuélvela para cada x."
+  },
+  {
+   "skill": "quad-create-equation",
+   "text": "Solve x² + 4x = 12",
+   "answer": "x = 2 or x = −6",
+   "level": 1,
+   "story": "The square of a number x plus 4 times the number is 12. Write an equation and solve it for every x.",
+   "storyEs": "El cuadrado de un número x más 4 veces el número es 12. Escribe una ecuación y resuélvela para cada x."
+  },
+  {
+   "skill": "quad-create-equation",
+   "text": "Solve x(x + 6) = 27",
+   "answer": "x = 3 or x = −9",
+   "level": 1,
+   "story": "A rectangle is x meters wide and 6 meters longer than it is wide. Its area is 27 square meters. Write an equation and solve it for every x.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 6 metros más de largo que de ancho. Su área es de 27 metros cuadrados. Escribe una ecuación y resuélvela para cada x."
+  },
+  {
+   "skill": "quad-create-equation",
+   "text": "Solve x(x + 1) = 30",
+   "answer": "x = 5 or x = −6",
+   "level": 2,
+   "story": "The product of a whole number x and the next whole number is 30. Write an equation and solve it for every x.",
+   "storyEs": "El producto de un número entero x y el siguiente es 30. Escribe una ecuación y resuélvela para cada x."
+  },
+  {
+   "skill": "quad-create-equation",
+   "text": "Solve x² + 3x = 88",
+   "answer": "x = 8 or x = −11",
+   "level": 2,
+   "story": "A square x feet on a side and a strip 3 feet by x feet together cover 88 square feet. Write an equation and solve it for every x.",
+   "storyEs": "Un cuadrado de x pies de lado y una franja de 3 pies por x pies cubren juntos 88 pies cuadrados. Escribe una ecuación y resuélvela para cada x."
+  },
+  {
+   "skill": "quad-create-equation",
+   "text": "Solve 4x − x² = 3",
+   "answer": "x = 1 or x = 3",
+   "level": 3,
+   "story": "A ball's height after x seconds is 4x − x² meters. When is it 3 meters high? Write an equation and solve it for every x.",
+   "storyEs": "La altura de una pelota después de x segundos es 4x − x² metros. ¿Cuándo está a 3 metros de altura? Escribe una ecuación y resuélvela para cada x."
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify (78 + 92 + 80 + 66)/4",
+   "answer": "79",
+   "level": 1
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify (20 + 7 + 12 + 16 + 20)/5",
+   "answer": "15",
+   "level": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify (18 + 36 + 20 + 24 + 24 + 10)/6",
+   "answer": "22",
+   "level": 3
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify (83 + 71 + 94 + 68)/4",
+   "answer": "79",
+   "level": 1
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify (15 + 1 + 10 + 11 + 18)/5",
+   "answer": "11",
+   "level": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify (40 + 12 + 26 + 24 + 17 + 19)/6",
+   "answer": "23",
+   "level": 3
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify (73 + 95 + 64 + 60)/4",
+   "answer": "73",
+   "level": 1
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify (20 + 13 + 10 + 14 + 3)/5",
+   "answer": "12",
+   "level": 2
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 5/80",
+   "answer": "1/16",
+   "level": 1
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify (13 + 15)/80",
+   "answer": "7/20",
+   "level": 2
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 30/200",
+   "answer": "0.15",
+   "level": 3
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify (6 + 19)/80",
+   "answer": "5/16",
+   "level": 2
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 5/40",
+   "answer": "1/8",
+   "level": 1
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify (16 + 13)/50",
+   "answer": "29/50",
+   "level": 2
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 50/80",
+   "answer": "0.625",
+   "level": 3
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 12/100",
+   "answer": "3/25",
+   "level": 1
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 6/30",
+   "answer": "1/5",
+   "level": 1
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 10/36",
+   "answer": "5/18",
+   "level": 2
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 6/40",
+   "answer": "0.15",
+   "level": 3
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 15/20",
+   "answer": "3/4",
+   "level": 1
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 12/24",
+   "answer": "1/2",
+   "level": 2
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 10/50",
+   "answer": "0.2",
+   "level": 3
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 15/25",
+   "answer": "3/5",
+   "level": 1
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 4/40",
+   "answer": "1/10",
+   "level": 2
+  },
+  {
+   "skill": "stat-regression-line",
+   "text": "Evaluate 3.5x + 4 for x = 2",
+   "answer": "11",
+   "level": 1
+  },
+  {
+   "skill": "stat-regression-line",
+   "text": "Evaluate 3.25x + 2.5 for x = 4",
+   "answer": "15.5",
+   "level": 2
+  },
+  {
+   "skill": "stat-regression-line",
+   "text": "Evaluate 60 − 2.5x for x = 4",
+   "answer": "50",
+   "level": 3
+  },
+  {
+   "skill": "stat-regression-line",
+   "text": "Evaluate 0.5x + 6 for x = 8",
+   "answer": "10",
+   "level": 1
+  },
+  {
+   "skill": "stat-regression-line",
+   "text": "Evaluate 3.25x + 4.1 for x = 4",
+   "answer": "17.1",
+   "level": 2
+  },
+  {
+   "skill": "stat-regression-line",
+   "text": "Evaluate 0.5x + 4 for x = 6",
+   "answer": "7",
+   "level": 1
+  },
+  {
+   "skill": "stat-regression-line",
+   "text": "Evaluate 2.25x + 2.5 for x = 8",
+   "answer": "20.5",
+   "level": 2
+  },
+  {
+   "skill": "stat-regression-line",
+   "text": "Evaluate 40 − 1.5x for x = 12",
+   "answer": "22",
+   "level": 3
   }
  ]
 }

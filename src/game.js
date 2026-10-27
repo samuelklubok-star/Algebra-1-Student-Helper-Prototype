@@ -10,7 +10,13 @@
  *  - dayDone(meta, today) -> meta after a day with a problem solved: the streak goes on (a missed day uses a freeze
  *    day, if there is one; otherwise the streak starts again at 1), and a freeze day is earned every `freezeEvery` days.
  *    streakNow(meta, today): the streak as it stands today (0 when it has lapsed with no freeze days to cover it).
- *  - abilitiesFor(isDone) -> the abilities whose skill is done. rocketParts(doneCount) -> 0..8.
+ *  - abilitiesFor(isDone) -> the abilities whose skill is done. rocketParts(doneCount) -> parts built (one per done skill).
+ *  - rocket(meta, doneCount, launches, streak) -> the rocket's state (part 2, section 7): the parts built, the
+ *    upgrades (one every few problems solved: meta.solved), the trail (the streak), the decorations (quests finished:
+ *    meta.quests), the stop on the journey (launches), each as a count and a list of ids, and three things to see next:
+ *    `next`, the nearest small upgrade { kind: 'problem' | 'quest' | 'streak', need, id } (the pick rotates among the
+ *    equally near ones with the problems solved; the next part when every small upgrade is built), `nextPart`
+ *    (the part one more done skill adds, or a star when all are built) and `nextTrip` (the next stop, null at the last).
  *  - bosses(cat, isDone, meta): each branch's boss: 'locked' (skills to finish first), 'ready', or 'launched'.
  *  - quest(today, pathIds, freshest): the day's quest: the next skill on the path, and the least fresh done skill.
  * Every result is new data; nothing given is changed. No DOM, storage, clock or network (the page passes today's
@@ -82,10 +88,36 @@
   function abilitiesFor(isDone) {
     return G.abilities.filter(function (a) { return isDone(a.skill); }).map(function (a) { return a.id; });
   }
-  function rocketParts(doneCount) {
-    var n = 0;
-    for (var i = 0; i < G.rocket.parts.length; i++) if (doneCount >= G.rocket.parts[i]) n++;
-    return n;
+  function rocketParts(doneCount) { return Math.min(Math.max(0, doneCount || 0), G.rocket.parts.length); }
+  function rocket(meta, doneCount, launches, streak) {
+    var R = G.rocket, solved = Math.max(0, (meta && meta.solved) || 0), quests = Math.max(0, (meta && meta.quests) || 0);
+    var parts = rocketParts(doneCount), stars = Math.max(0, (doneCount || 0) - R.parts.length);
+    var upgrades = Math.min(Math.floor(solved / R.upgrades.every), R.upgrades.list.length);
+    var trail = Math.min(Math.floor((streak || 0) / R.trail.perDays), R.trail.max);
+    var decorations = Math.min(quests, R.decorations.list.length);
+    var stop = Math.min(launches || 0, R.stops.length - 1);
+    // the nearest next upgrade: the fewest things to do, measured in problems (a skill is about three problems and an
+    // explanation, a quest two, a streak day one each, a mission four); among the equally near ones the pick rotates
+    // with the problems solved, so the line under the rocket changes as the student plays
+    var options = [];
+    if (upgrades < R.upgrades.list.length) options.push({ kind: 'problem', need: R.upgrades.every - (solved % R.upgrades.every), id: R.upgrades.list[upgrades], cost: R.upgrades.every - (solved % R.upgrades.every) });
+    if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: 3 });
+    else options.push({ kind: 'skill', need: 1, id: 'star', cost: 3 });
+    if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: 2 });
+    if (trail < R.trail.max) { var days = R.trail.perDays - ((streak || 0) % R.trail.perDays); options.push({ kind: 'streak', need: days, id: 'flame', cost: days }); }
+    if (stop < R.stops.length - 1) options.push({ kind: 'launch', need: 1, id: R.stops[stop + 1], cost: 4 });
+    var small = options.filter(function (o) { return o.kind !== 'skill' && o.kind !== 'launch'; }), best = null, i;
+    for (i = 0; i < small.length; i++) if (best === null || small[i].cost < best) best = small[i].cost;
+    var near = small.filter(function (o) { return o.cost === best; });
+    var next = near.length ? near[solved % near.length] : null;
+    if (next) next = { kind: next.kind, need: next.need, id: next.id };
+    // the next part (a skill done) is always in view too, and the next trip until the last stop
+    var nextPart = { kind: 'skill', need: 1, id: parts < R.parts.length ? R.parts[parts] : 'star' };
+    var nextTrip = stop < R.stops.length - 1 ? { kind: 'launch', need: 1, id: R.stops[stop + 1] } : null;
+    return { parts: parts, partsAll: R.parts.length, partIds: R.parts.slice(0, parts), stars: stars,
+      upgrades: upgrades, upgradesAll: R.upgrades.list.length, upgradeIds: R.upgrades.list.slice(0, upgrades), solved: solved, every: R.upgrades.every,
+      trail: trail, trailMax: R.trail.max, decorations: decorations, decorationsAll: R.decorations.list.length, decorationIds: R.decorations.list.slice(0, decorations),
+      stop: stop, stopId: R.stops[stop], stops: R.stops.slice(), next: next || nextPart, nextPart: nextPart, nextTrip: nextTrip };
   }
   function bosses(cat, unitOf, isDone, meta) {
     return G.bosses.map(function (b) {
@@ -100,5 +132,5 @@
   }
 
   return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, dayDone: dayDone, streakNow: streakNow, abilitiesFor: abilitiesFor,
-    rocketParts: rocketParts, bosses: bosses, quest: quest, category: category, days: days, config: G };
+    rocketParts: rocketParts, rocket: rocket, bosses: bosses, quest: quest, category: category, days: days, config: G };
 }));

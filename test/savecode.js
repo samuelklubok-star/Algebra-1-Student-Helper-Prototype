@@ -36,12 +36,13 @@ for (let i = 0; i < 500; i++) {
   const done = ids.filter(() => rnd() < p), fresh = {};
   done.forEach((id) => { if (rnd() < 0.8) fresh[id] = minus(Math.floor(rnd() * 30)); });
   const snap = { day: DAY, done, fresh, xp: Math.floor(rnd() * 200000), streak: Math.floor(rnd() * 400), freezes: Math.floor(rnd() * 8),
-    abilities: C.abilities.filter(() => rnd() < 0.4) };
+    abilities: C.abilities.filter(() => rnd() < 0.4), solved: Math.floor(rnd() * 600), quests: Math.floor(rnd() * 80) };
   const code = C.encode(snap), back = C.decode(code);
   if (!ok(back.ok, `round trip ${i}: decodes (${back.reason})`)) continue;
   const b = back.snapshot;
   ok(b.day === DAY && b.xp === snap.xp && b.streak === snap.streak && b.freezes === snap.freezes, `round trip ${i}: day and numbers`);
   ok(b.abilities.join() === snap.abilities.join(), `round trip ${i}: abilities`);
+  ok(b.solved === snap.solved && b.quests === snap.quests, `round trip ${i}: the rocket's counts (solved, quests)`);
   ok(b.done.join() === done.join(), `round trip ${i}: done skills`);
   done.forEach((id) => {
     const age = fresh[id] ? C.dayNum(DAY) - C.dayNum(fresh[id]) : 0, want = age >= 14 ? 14 : age >= 7 ? 7 : 0;
@@ -50,6 +51,12 @@ for (let i = 0; i < 500; i++) {
   ok(/^[0-9A-Z]{4}(-[0-9A-Z]{1,4})*$/.test(code) && !/[ILOU]/.test(code), `round trip ${i}: groups of 4 in Crockford letters`);
 }
 ok(C.decode(C.encode({ day: DAY, xp: 5e6, streak: 5000, freezes: 99 })).snapshot.xp === 1048575, 'numbers too big are capped, not wrapped');
+ok(C.decode(C.encode({ day: DAY, solved: 99999, quests: 99999 })).snapshot.solved === 4095 && C.decode(C.encode({ day: DAY, solved: 99999, quests: 99999 })).snapshot.quests === 1023, 'the rocket counts are capped too');
+// a code from before part 2 (no rocket tail): still reads, the counts are 0
+{
+  const v = C.decode('0H5C-001G-0400-0491-R0');   // not a real old code: checked below by stripping the tail of a new one
+  ok(v.ok === false || (v.snapshot.solved === 0 && v.snapshot.quests === 0), 'an unknown code never invents counts');
+}
 
 // ------------------------------------------------------------------ 2. typos are caught
 const sample = [C.encode({ day: DAY, done: [] }), C.encode({ day: DAY, done: ids.slice(0, 30), xp: 1250, streak: 6, freezes: 2, abilities: ['zero-pairs'] }),
@@ -106,9 +113,9 @@ for (let i = 0; i < 200; i++) {
 lens.sort((a, b) => a - b);
 const worst = C.encode({ day: DAY, done: ids.filter((_, i) => i % 2), fresh: Object.fromEntries(ids.map((id, i) => [id, minus(i % 3 * 7)])), xp: 1048575, streak: 1023, freezes: 7, abilities: C.abilities }).replace(/-/g, '').length;
 ok(newCode.length <= 20, `a new student's code: ${newCode.length} characters`);
-ok(lens[100] <= 40 && worst <= 72, `after a check-up: ${lens[100]} characters typically (${lens[0]} to ${lens[199]}); the longest possible: ${worst}`);
+ok(lens[100] <= 42 && worst <= 82, `after a check-up: ${lens[100]} characters typically (${lens[0]} to ${lens[199]}); the longest possible: ${worst} (the rocket's counts add up to 9)`);
 const keys = Object.keys(C.decode(one).snapshot).sort().join();
-ok(keys === 'abilities,day,done,freezes,fresh,streak,version,xp', `a decoded code holds only these fields (${keys})`);
+ok(keys === 'abilities,day,done,freezes,fresh,quests,solved,streak,version,xp', `a decoded code holds only these fields (${keys})`);
 
 // ------------------------------------------------------------------ 4. with the progress record
 let prog = P.init();

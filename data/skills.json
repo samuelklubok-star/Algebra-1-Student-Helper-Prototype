@@ -646,7 +646,8 @@
       "found-unit-rate"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "word-setup"
     ],
     "moves": [
       "multiply-signed",
@@ -703,7 +704,8 @@
       "found-perfect-square-roots"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "word-setup"
     ],
     "moves": [
       "square-root",
@@ -739,7 +741,8 @@
     "commonMistakes": [
       "combine-unlike",
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "word-setup"
     ],
     "moves": [
       "combine-like-terms",
@@ -772,7 +775,9 @@
       "num-simplify-sqrt"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "word-setup",
+      "distribute-partial"
     ],
     "moves": [
       "square-root",
@@ -806,7 +811,8 @@
       "found-fraction-mult-div"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "word-setup"
     ],
     "moves": [
       "square-root",
@@ -868,7 +874,8 @@
       "found-powers"
     ],
     "commonMistakes": [
-      "sign-slip"
+      "sign-slip",
+      "word-setup"
     ],
     "moves": [
       "combine-like-terms",
@@ -1366,7 +1373,8 @@
       "expr-power-monomial"
     ],
     "commonMistakes": [
-      "exponent-rules"
+      "exponent-rules",
+      "word-setup"
     ],
     "moves": [
       "exponent-rule",
@@ -2231,7 +2239,8 @@
       "sign-slip",
       "arithmetic",
       "negative-square",
-      "order-of-operations"
+      "order-of-operations",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -2460,7 +2469,8 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -2560,7 +2570,8 @@
     ],
     "commonMistakes": [
       "inequality-endpoint",
-      "arithmetic"
+      "arithmetic",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -2748,7 +2759,8 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -2822,7 +2834,9 @@
       "linf-graph-slope-intercept",
       "func-is-function"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "word-setup"
+    ],
     "moves": [
       "graph",
       "classify"
@@ -2837,8 +2851,8 @@
         "label": "Wrote x = k for a horizontal line or y = k for a vertical line"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "No Algebra I standard names horizontal and vertical lines, so this is tagged to the graphing standards. A vertical line is not a function. AI-F.IF.7a covers only horizontal lines (y = k is a function); vertical lines (x = k) are covered only by AI-A.REI.10."
+    "engineSupport": "partial",
+    "reviewNotes": "No Algebra I standard names horizontal and vertical lines, so this is tagged to the graphing standards. A vertical line is not a function. AI-F.IF.7a covers only horizontal lines (y = k is a function); vertical lines (x = k) are covered only by AI-A.REI.10. Part 2: a zero slope is checked as arithmetic through a story with a numeric target; an undefined slope and the graph cannot be checked."
   },
   {
     "id": "linf-point-on-line",
@@ -2859,7 +2873,8 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -2875,8 +2890,8 @@
         "label": "Checked only one part of the system"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it."
+    "engineSupport": "partial",
+    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it. Part 2: the substitution is checked as arithmetic (Evaluate … for x = …) through a story; the yes / no decision is the student's."
   },
   {
     "id": "linf-graph-intercepts",
@@ -3104,7 +3119,8 @@
     "commonMistakes": [
       "arithmetic",
       "rate-start-swap",
-      "growth-factor-rate"
+      "growth-factor-rate",
+      "word-setup"
     ],
     "moves": [
       "interpret",
@@ -3363,7 +3379,8 @@
     "commonMistakes": [
       "arithmetic",
       "sign-slip",
-      "add-vs-multiply"
+      "add-vs-multiply",
+      "word-setup"
     ],
     "moves": [
       "classify",
@@ -3383,8 +3400,8 @@
         "label": "Started counting terms at 0 instead of 1"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Merges the drafted skill on subscript notation and sequences as functions (AI-F.IF.3), and includes the answer 'neither'. NY note on AI-F.IF.3: arithmetic and geometric sequences are written explicitly and only in subscript notation, with a domain of positive integers. Same idea as exp-linear-or-exp-table (equal differences vs. equal factors), on a list instead of a table; left unlinked so the units can be taught in either order."
+    "engineSupport": "partial",
+    "reviewNotes": "Merges the drafted skill on subscript notation and sequences as functions (AI-F.IF.3), and includes the answer 'neither'. NY note on AI-F.IF.3: arithmetic and geometric sequences are written explicitly and only in subscript notation, with a domain of positive integers. Same idea as exp-linear-or-exp-table (equal differences vs. equal factors), on a list instead of a table; left unlinked so the units can be taught in either order. Part 2: the common difference or ratio is checked as arithmetic through a story with a numeric target; the classification itself (arithmetic or geometric) lives in the story and the hints."
   },
   {
     "id": "seq-arith-term",
@@ -3401,7 +3418,8 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -3506,7 +3524,8 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -3800,7 +3819,8 @@
       "square-binomial",
       "sign-slip",
       "move-term-sign",
-      "forgot-plus-minus"
+      "forgot-plus-minus",
+      "zero-product"
     ],
     "moves": [
       "square-root",
@@ -3837,7 +3857,8 @@
       "square-binomial",
       "move-term-sign",
       "complete-square-unbalanced",
-      "forgot-plus-minus"
+      "forgot-plus-minus",
+      "neg-b-dropped"
     ],
     "moves": [
       "complete-square",
@@ -3947,7 +3968,8 @@
       "sign-slip",
       "arithmetic",
       "discriminant-sign",
-      "negative-square"
+      "negative-square",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -3976,7 +3998,8 @@
       "sign-slip",
       "arithmetic",
       "neg-b-dropped",
-      "negative-square"
+      "negative-square",
+      "word-setup"
     ],
     "moves": [
       "substitute",
@@ -4142,7 +4165,9 @@
     ],
     "commonMistakes": [
       "setup-wrong-operation",
-      "word-setup"
+      "word-setup",
+      "distribute-partial",
+      "move-term-sign"
     ],
     "moves": [
       "write-equation"
@@ -4203,7 +4228,8 @@
       "found-inequality-graph"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "word-setup"
     ],
     "moves": [
       "compute-statistic"
@@ -4400,7 +4426,8 @@
       "found-percent-of"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "word-setup"
     ],
     "moves": [
       "read-table",
@@ -4412,8 +4439,8 @@
         "label": "Divided by the wrong total in a table"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "In NY, two-way tables moved from grade 8 (old 8.SP.4) into Algebra I, so students may not have seen them before. Could split 'complete the table' from 'joint and marginal relative frequencies'."
+    "engineSupport": "partial",
+    "reviewNotes": "In NY, two-way tables moved from grade 8 (old 8.SP.4) into Algebra I, so students may not have seen them before. Could split 'complete the table' from 'joint and marginal relative frequencies'. Part 2: one relative frequency is checked as a fraction or decimal through a story with a numeric target; the table itself cannot be entered."
   },
   {
     "id": "stat-conditional-association",
@@ -4429,7 +4456,8 @@
       "stat-two-way-table"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "word-setup"
     ],
     "moves": [
       "read-table",
@@ -4445,8 +4473,8 @@
         "label": "Judged an association from raw counts instead of percents"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Covers the last sentence of AI-S.ID.5 ('Recognize possible associations and trends in the data'). Could split conditional frequencies from judging an association."
+    "engineSupport": "partial",
+    "reviewNotes": "Covers the last sentence of AI-S.ID.5 ('Recognize possible associations and trends in the data'). Could split conditional frequencies from judging an association. Part 2: one conditional relative frequency is checked as a fraction or decimal through a story; the association judgment is in the story and the hints."
   },
   {
     "id": "stat-scatter-association",
@@ -4497,7 +4525,8 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "rate-start-swap"
+      "rate-start-swap",
+      "word-setup"
     ],
     "moves": [
       "compute-statistic",
@@ -4513,8 +4542,8 @@
         "label": "Rounded too early or to the wrong place"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "'Find the regression line' and 'use it to predict' are merged because Regents items pair them; could split. NY note: the Algebra I emphasis is on linear models with calculator regression. Exponential and quadratic regression (mainly Algebra II) are left out; teacher: decide whether to add an enrichment skill. A drafted stat-residuals skill was removed because NY lists residuals only in the Plus standards ((+)-S.ID.6b), though the outline asked for them and older Common Core Regents exams tested them; teacher: add back as enrichment if wanted. Default: No new skills and no split. This skill covers a linear regression line from a calculator and using it to predict; exponential and quadratic regression and residuals stay out."
+    "engineSupport": "partial",
+    "reviewNotes": "'Find the regression line' and 'use it to predict' are merged because Regents items pair them; could split. NY note: the Algebra I emphasis is on linear models with calculator regression. Exponential and quadratic regression (mainly Algebra II) are left out; teacher: decide whether to add an enrichment skill. A drafted stat-residuals skill was removed because NY lists residuals only in the Plus standards ((+)-S.ID.6b), though the outline asked for them and older Common Core Regents exams tested them; teacher: add back as enrichment if wanted. Default: No new skills and no split. This skill covers a linear regression line from a calculator and using it to predict; exponential and quadratic regression and residuals stay out. Part 2: the prediction arithmetic is checked (Evaluate … for x = …) through a story; the regression itself comes from technology and is not checked."
   },
   {
     "id": "stat-interpret-slope-intercept",

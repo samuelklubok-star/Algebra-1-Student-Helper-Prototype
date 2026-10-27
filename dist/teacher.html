@@ -578,6 +578,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--warn); stroke-width: 1.5; }
+.rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
+.rocket__up--porthole-ring { fill: none; }
+.rocket__trail { fill: var(--pen-soft); stroke: var(--pen); stroke-width: 1; }
+.rocket__deco { fill: var(--pen); font-family: var(--font-body); }
+.hud-rocket__next { font-size: .82rem; color: var(--ink); text-align: center; max-width: 12rem; }
+.rocket-map { width: 100%; max-width: 14rem; height: auto; overflow: visible; }
+.rocket-map__line { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+.rocket-map__stop { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.5; }
+.rocket-map__stop.is-passed { fill: var(--pen); stroke: var(--pen); }
+.rocket-map__stop.is-here { fill: var(--mark); stroke: var(--warn); stroke-width: 2; }
+.rocket-map__here { fill: var(--pen); }
+.rocket-map__label { fill: var(--ink-2); font-family: var(--font-body); }
+.rocket-map__label.is-here { fill: var(--ink); font-weight: 700; }
 .rocket--launch { animation: rocket-lift 1.4s ease-out 1; }
 @keyframes rocket-lift { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
 .game-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
@@ -604,7 +617,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
 @media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
-@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
+@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
@@ -751,6 +764,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     { id: 'expression', label: 'Simplify & factor' },
     { id: 'quadratic', label: 'Quadratics' },
     { id: 'system', label: 'Systems' },
+    { id: 'exponential', label: 'Exponentials' },
     { id: 'word', label: 'Word problems' }
   ];
 

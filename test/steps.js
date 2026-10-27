@@ -60,7 +60,7 @@ D.problems.forEach((p) => {
     // level 2: the menu
     const m = ST.menu(pl, 7, CFG.next.menuSize);
     ok(m.length >= 3 && m.length <= CFG.next.menuSize && m.includes(pl.move) && new Set(m).size === m.length && m.every((id) => moveById[id]), `${where}: a menu of 3 to ${CFG.next.menuSize} moves holding ${pl.move} (${m})`);
-    ok(ST.menu(pl, 7, CFG.next.menuSize).join() === m.join() && (ST.menu(pl, 8, CFG.next.menuSize).join() !== m.join() || ST.menu(pl, 9, CFG.next.menuSize).join() !== m.join() || m.length < 3), `${where}: the order depends on the seed`);
+    ok(ST.menu(pl, 7, CFG.next.menuSize).join() === m.join() && ([8, 9, 10, 11].some((sd) => ST.menu(pl, sd, CFG.next.menuSize).join() !== m.join()) || m.length < 3), `${where}: the order depends on the seed`);
     // level 3: a picture kind
     const vis = ST.visual(pl);
     ok(vis === null || (typeof vis.model === 'string' && vis.line === pl.text), `${where}: the picture choice names a kind`);

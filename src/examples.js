@@ -1,7 +1,8 @@
 /*
  * Algebra Step Checker: worked examples (small steps, part 1, section 4).
  *
- * The examples live in data/examples.json (on the page as window.StepCheckExamplesData): three per skill (easy,
+ * The examples live in data/examples.json (on the page as window.StepCheckExamplesData) and, for the skills it does not
+ * cover, the generated data/examples-pool.json (window.StepCheckExamplesPool, part 2): three per skill (easy,
  * typical, harder), every step a line with its move (data/moves.json) and a short why in English and Spanish, a story
  * for the word ones. This module picks the example to show for a student's problem and skills:
  *   fits(ex, P, opts)   the example checks out for this student: the engine finishes its steps (StepCheck.verifyExample;
@@ -14,9 +15,9 @@
  * UMD like src/engine.js: Node require / window.StepCheckExamples. Plain ES5, no DOM, clock, storage or network.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), function () { return require('../data/examples.json'); });
-  else root.StepCheckExamples = factory(root.StepCheck, function () { return root.StepCheckExamplesData; });
-}(typeof self !== 'undefined' ? self : this, function (S, getData) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), function () { return require('../data/examples.json'); }, function () { try { return require('../data/examples-pool.json'); } catch (e) { return null; } });
+  else root.StepCheckExamples = factory(root.StepCheck, function () { return root.StepCheckExamplesData; }, function () { return root.StepCheckExamplesPool || null; });
+}(typeof self !== 'undefined' ? self : this, function (S, getData, getPool) {
   'use strict';
 
   var VERSION = 1;
@@ -26,7 +27,17 @@
     [/^Expand\b/i, 'Desarrolla'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye']
   ];
 
-  function data() { var d = typeof getData === 'function' ? getData() : null; return d && d.skills ? d : { skills: {}, dropped: [] }; }
+  // the hand-written examples (data/examples.json) first, then the generated pool (data/examples-pool.json, part 2) for
+  // the skills the hand-written file does not cover; a skill in both keeps the hand-written three
+  function data() {
+    var d = typeof getData === 'function' ? getData() : null, p = typeof getPool === 'function' ? getPool() : null, out = { skills: {}, dropped: [] }, k;
+    if (d && d.skills) { for (k in d.skills) if (Object.prototype.hasOwnProperty.call(d.skills, k)) out.skills[k] = d.skills[k]; out.dropped = (d.dropped || []).slice(); }
+    if (p && p.skills) {
+      for (k in p.skills) if (Object.prototype.hasOwnProperty.call(p.skills, k) && !out.skills[k]) out.skills[k] = p.skills[k];
+      (p.dropped || []).forEach(function (x) { if (!out.skills[x.skill] && !out.dropped.some(function (y) { return y.skill === x.skill; })) out.dropped.push(x); });
+    }
+    return out;
+  }
   function forSkill(id) { var list = data().skills[id]; return list ? list.slice() : []; }
   function skillsWithExamples() { return Object.keys(data().skills); }
   function dropped() { return (data().dropped || []).slice(); }

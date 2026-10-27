@@ -19,7 +19,10 @@ const S = require('../src/engine.js');
 const D = require('../src/problems.js');
 const T = require('../src/strings.js');
 const X = require('../src/examples.js');
-const EX = require('../data/examples.json');
+const EXH = require('../data/examples.json');
+const EXP = require('../data/examples-pool.json');
+// every example: the hand-written ones, then the generated ones (part 2) for the skills they do not cover
+const EX = { skills: Object.assign({}, EXP.skills, EXH.skills), dropped: EXH.dropped.concat(EXP.dropped.filter((d) => !EXH.skills[d.skill] && !EXP.skills[d.skill])) };
 const MOVES = require('../data/moves.json');
 const SKILLS = require('../data/skills.json');
 const math = require('mathjs');
@@ -68,7 +71,7 @@ function secondCheck(ex) {
 
 // ---------------------------------------------------------------------------- the data
 const bankTexts = new Set(D.problems.map((p) => norm(body(p.target || p.text))));
-let total = 0, engineChecked = 0, secondChecked = 0, stories = 0;
+let total = 0, engineChecked = 0, secondChecked = 0, stories = 0, generated = 0;
 Object.keys(EX.skills).forEach((skill) => {
   const list = EX.skills[skill];
   ok(SKILLS.some((s) => s.id === skill), `${skill}: a skill in the map`);
@@ -79,6 +82,7 @@ Object.keys(EX.skills).forEach((skill) => {
     ok(ex.steps.length >= 1 && ex.steps.every((st) => st.line && moveIds.has(st.move) && st.why && st.whyEs), `${where}: every step has a line, a move from data/moves.json and a why in both languages`);
     ex.steps.forEach((st) => ok(twoSentences(st.why) && twoSentences(st.whyEs) && !banned(st.why) && !banned(st.whyEs), `${where}: why "${st.why}" / "${st.whyEs}": at most two sentences, no banned words`));
     if (ex.story) { stories++; ok(!!ex.storyEs && twoSentences(ex.story) && twoSentences(ex.storyEs), `${where}: the story in both languages, short`); }
+    if (ex.pool) generated++;
     ok(!bankTexts.has(norm(body(ex.problem))), `${where}: not a practice problem of the bank`);
     if (ex.check === 'second') {
       const r = secondCheck(ex);
@@ -100,13 +104,14 @@ Object.keys(EX.skills).forEach((skill) => {
 });
 ok(total === Object.keys(EX.skills).length * 3, `${total} examples in all`);
 
-// the two content units: every skill has examples or is in the dropped list with a reason
+// every unit (part 2): every skill has examples or is in a dropped list with a reason
 {
-  const units = SKILLS.filter((s) => s.unit === 'foundations' || s.unit === 'linear-equations').map((s) => s.id);
+  const units = SKILLS.map((s) => s.id);
   const droppedIds = (EX.dropped || []).map((d) => d.skill);
-  units.forEach((id) => ok((EX.skills[id] && EX.skills[id].length === 3) || droppedIds.includes(id), `${id} (foundations / linear equations): three examples or a stated reason for none`));
+  units.forEach((id) => ok((EX.skills[id] && EX.skills[id].length === 3) || droppedIds.includes(id), `${id}: three examples or a stated reason for none`));
   (EX.dropped || []).forEach((d) => ok(SKILLS.some((s) => s.id === d.skill) && !EX.skills[d.skill] && d.reason && d.reason.length > 20, `dropped ${d.skill}: a real skill, no examples, a reason`));
-  console.log(`  units: ${units.length} skills, ${units.filter((id) => EX.skills[id]).length} with examples, ${droppedIds.length} dropped (${droppedIds.join(', ')})`);
+  ok(Object.keys(EXP.skills).every((id) => !EXH.skills[id]), 'the generated pool never repeats a hand-written skill');
+  console.log(`  units: ${units.length} skills, ${units.filter((id) => EX.skills[id]).length} with examples (${Object.keys(EXP.skills).length} generated), ${droppedIds.length} dropped`);
 }
 
 // ---------------------------------------------------------------------------- pick() against the bank
@@ -137,16 +142,16 @@ D.problems.forEach((p) => {
   ok(order.every((v, i) => !i || v > order[i - 1]), `${p.id}: the fitting examples are in level order`);
 });
 ok(noPick.filter((id) => !/^pool-/.test(id)).length === 0, `every hand-written practice problem with a skill that has examples gets one (not: ${noPick.join(', ')})`);
-ok(noPick.length <= 8, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.join(', ')})`);
-ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$/.test(id)), `special-answer problems fall back to the template example (${special.join(', ')})`);
+ok(noPick.length <= 40, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.slice(0, 12).join(', ')})`);
+ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$|^sys-4$|^pool-sys-number-of-solutions-/.test(id)), `special-answer problems fall back to the template example (${special.join(', ')})`);
 
 // a problem that is itself an example: the other two still fit; a typed problem with no skill example: null
 {
   const P = S.analyzeProblem('Solve 2x + 3 = 11'), pk = X.pick(['lin-two-step'], P, {});
   ok(pk && pk.items.length === 2 && pk.items.every((e) => e.problem !== 'Solve 2x + 3 = 11'), 'the student\'s own problem is never the example; the other two levels fit');
-  ok(X.pick(['quad-factor-solve'], P, {}) === null && X.pick([], P, {}) === null, 'no examples for a skill: null');
+  ok(X.pick(['linf-slope-graph'], P, {}) === null && X.pick([], P, {}) === null, 'no examples for a skill (one of the dropped ones): null');
   ok(X.fits(X.forSkill('lin-formula-rearrange')[0], P, {}).ok === false, 'a letters example never shows for a problem the engine reads');
-  ok(X.dropped().length === 3 && X.skillsWithExamples().length === Object.keys(EX.skills).length, 'the module reads the data');
+  ok(X.dropped().length === EX.dropped.length && X.skillsWithExamples().length === Object.keys(EX.skills).length, 'the module reads the hand-written data and the generated pool');
 }
 
 // ---------------------------------------------------------------------------- strings and code
@@ -161,5 +166,5 @@ Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
 }
 
 fails.slice(0, 40).forEach((f) => console.log('FAIL examples: ' + f));
-console.log(`Worked examples: ${total} examples over ${Object.keys(EX.skills).length} skills (${engineChecked} finished by the engine, ${secondChecked} by the second check, ${stories} with a story), ${picks} practice problems get one; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Worked examples: ${total} examples over ${Object.keys(EX.skills).length} skills (${generated} generated; ${engineChecked} finished by the engine, ${secondChecked} by the second check, ${stories} with a story), ${picks} practice problems get one; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

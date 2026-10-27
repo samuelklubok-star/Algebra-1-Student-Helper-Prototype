@@ -1,7 +1,7 @@
 /*
  * Algebra Step Checker: the one config file for the skill tree (src/tree.js, the "Skill tree" tab).
  * T1: the layout (sizes in px, the order of the branches). T2: the progress rules (the done rule, what counts as help,
- * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. T5: the game layer
+ * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. Part 2: the unlock check. T5: the game layer
  * (XP, streaks, the quest, Regents weights, abilities, the rocket, bosses). Change them here, not in the code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
  * UMD like src/engine.js: Node require / window.StepCheckTreeConfig. Plain ES5.
  */
@@ -63,6 +63,13 @@
     // 35 s each; the item pool keeps questions short)
     diagnostic: { maxQuestions: 17, secondsEach: 35 },
 
+    // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
+    // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions
+    // times while it is answered right), a step down to a prerequisite after a miss. Pass mark: every question on the
+    // target right and at most maxMisses misses in all. A pass opens the skill for the visit and marks the
+    // prerequisites answered right as done; otherwise the first prerequisite missed is the gap to practice.
+    unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1 },
+
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
       // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
@@ -93,19 +100,30 @@
         { id: 'graph-glasses', skill: 'sys-number-of-solutions' },
         { id: 'formula-key', skill: 'quad-formula-rational' }
       ],
-      // The rocket: a part is added at each of these counts of done skills (8 parts)
-      rocket: { parts: [1, 3, 6, 10, 15, 20, 28, 39] },
+      // The rocket (part 2, section 7, src/game.js rocket()): it grows with everything the student does.
+      rocket: {
+        // a new part for every skill done, in this order; after the last one, every further done skill adds a star
+        parts: ['pad', 'engine', 'lower-body', 'fins', 'middle-body', 'window', 'upper-body', 'nose', 'booster-left', 'booster-right', 'antenna', 'flag'],
+        // a small upgrade every `every` problems solved (any problem, with or without help), in this order
+        upgrades: { every: 2, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
+        // the engine trail: one flame for every `perDays` days of streak, `max` flames at most
+        trail: { perDays: 2, max: 4 },
+        // a decoration for every daily quest finished, in this order
+        decorations: { list: ['star', 'moon-sticker', 'ribbon', 'medal', 'comet', 'planet-sticker'] },
+        // the journey: every launch (a branch's mission solved with no help) takes the rocket one stop further
+        stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn']
+      },
       // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
       // can be finished now is done; solving it with no help is a launch. Branches with no skill to finish yet have none.
-      // two Regents-style missions per branch (section 5 for foundations and linear equations; `problem` is the first,
+      // two Regents-style missions per branch (section 5: part 1 for foundations and linear equations, part 2 for the rest; `problem` is the first,
       // `problems` both: the page offers the second after a try that wasn't a launch); original problems
       bosses: [
         { branch: 'foundations', problem: 'Simplify 4(2x − 3) − 2(x − 5)', problems: ['Simplify 4(2x − 3) − 2(x − 5)', 'Evaluate 3x² − 2(x − 4) for x = −2'] },
-        { branch: 'expressions', problem: 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)' },
+        { branch: 'expressions', problem: 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)', problems: ['Simplify (2x + 3)(x − 4) − (x² − 5x + 2)', 'Factor 3x³ − 12x'] },
         { branch: 'linear-equations', problem: 'Solve 2(3x − 4) − 5 = 4(x + 2) + 1', problems: ['Solve 2(3x − 4) − 5 = 4(x + 2) + 1', 'Solve 5(x − 2) + 3x = 2(4x − 7) + 4'] },
-        { branch: 'systems', problem: 'Solve the system: 3x + 4y = 10 and 5x − 2y = 34' },
-        { branch: 'exponential', problem: 'Solve 3 · 2^x = 96' },
-        { branch: 'quadratics', problem: 'Solve 2x² + 3x − 20 = 0' }
+        { branch: 'systems', problem: 'Solve the system: 3x + 4y = 10 and 5x − 2y = 34', problems: ['Solve the system: 3x + 4y = 10 and 5x − 2y = 34', 'Solve the system: y = 3x − 7 and 2x + 3y = 1'] },
+        { branch: 'exponential', problem: 'Solve 3 · 2^x = 96', problems: ['Solve 3 · 2^x = 96', 'Solve 5(3)^x = 405'] },
+        { branch: 'quadratics', problem: 'Solve 2x² + 3x − 20 = 0', problems: ['Solve 2x² + 3x − 20 = 0', 'Solve x² − 6x + 2 = 0'] }
       ]
     }
   };

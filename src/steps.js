@@ -76,9 +76,15 @@
   function numericPlan(norm, T) {
     var m;
     if ((m = /√\s*\(?[0-9.]+\)?|sqrt\([^()]*\)/.exec(norm))) return { move: 'square-root', focus: span(m.index, m.index + m[0].length) };
+    // an exponent still to work out, (6 − 1) in 5(2)^(6 − 1): simplify it first (part 2: sequence and growth formulas)
+    if ((m = /\^\s*(\([^()]*\))/.exec(norm)) && /[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index + m[0].indexOf('('), m.index + m[0].length) };
     if ((m = /(\(\s*)?-?\d+(?:\.\d+)?(\s*\))?\s*\^\s*\d+/.exec(norm))) return { move: 'power', focus: span(m.index, m.index + m[0].length) };
-    if ((m = /\(([^()]*)\)/.exec(norm)) && /[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index, m.index + m[0].length) };
+    // the first group with something to work out inside it, (4 − 1) in 39 + (4 − 1)(−4) (a group that is one number, (2), is skipped)
+    var g = /\(([^()]*)\)/g;
+    while ((m = g.exec(norm))) if (/[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index, m.index + m[0].length) };
     if ((m = /-?\d+(?:\.\d+)?(?:\/\d+)?\s*[*\/]\s*\(?-?\d+(?:\.\d+)?(?:\/\d+)?\)?/.exec(norm))) return { move: 'multiply-signed', focus: span(m.index, m.index + m[0].length) };
+    // a number next to a number in parentheses, 5(32) or 3(−8): multiply them
+    if ((m = /-?\d+(?:\.\d+)?(?:\/\d+)?\s*\(\s*-?\d+(?:\.\d+)?(?:\/\d+)?\s*\)/.exec(norm))) return { move: 'multiply-signed', focus: span(m.index, m.index + m[0].length) };
     if (T && T.ok && T.sides[0].terms.length >= 2) {
       var ts = T.sides[0].terms;
       if (ts.some(function (u) { return u.coef.d !== 1; })) return { move: 'simplify-number', focus: span(ts[0].start, ts[1].end) };
@@ -143,6 +149,8 @@
     if (opts.lines) {
       try { var rr = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rr.ok && rr.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e9) { /* plan on */ }
     }
+    // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
+    if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
     if (P.kind === 'system') {
       if (fromText == null) {
         var iso = /(^|\band\b)\s*[a-z]\s*=|=\s*[a-z]\s*($|\band\b)/.test(P.normalized || norm);
@@ -152,8 +160,6 @@
       var one = /^[a-z]\s*=\s*-?[\d.\/]+$/.test(norm) || /^-?[\d.\/]+\s*=\s*[a-z]$/.test(norm);
       return { ok: true, move: one ? 'substitute' : 'undo-add-sub', focus: whole(norm), text: norm, kind: 'system' };
     }
-    // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
-    if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
     var L = S.parseLine(norm);
     if (L.error || L.kind === 'empty') return { ok: false, reason: 'unknown' };
     if (L.special || L.kind === 'prime') return { ok: false, reason: 'finished' };
