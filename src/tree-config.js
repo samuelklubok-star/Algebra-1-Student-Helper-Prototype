@@ -100,8 +100,19 @@
         { id: 'graph-glasses', skill: 'sys-number-of-solutions' },
         { id: 'formula-key', skill: 'quad-formula-rational' }
       ],
-      // The rocket: a part is added at each of these counts of done skills (8 parts)
-      rocket: { parts: [1, 3, 6, 10, 15, 20, 28, 39] },
+      // The rocket (part 2, section 7, src/game.js rocket()): it grows with everything the student does.
+      rocket: {
+        // a new part for every skill done, in this order; after the last one, every further done skill adds a star
+        parts: ['pad', 'engine', 'lower-body', 'fins', 'middle-body', 'window', 'upper-body', 'nose', 'booster-left', 'booster-right', 'antenna', 'flag'],
+        // a small upgrade every `every` problems solved (any problem, with or without help), in this order
+        upgrades: { every: 2, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
+        // the engine trail: one flame for every `perDays` days of streak, `max` flames at most
+        trail: { perDays: 2, max: 4 },
+        // a decoration for every daily quest finished, in this order
+        decorations: { list: ['star', 'moon-sticker', 'ribbon', 'medal', 'comet', 'planet-sticker'] },
+        // the journey: every launch (a branch's mission solved with no help) takes the rocket one stop further
+        stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn']
+      },
       // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
       // can be finished now is done; solving it with no help is a launch. Branches with no skill to finish yet have none.
       // two Regents-style missions per branch (section 5: part 1 for foundations and linear equations, part 2 for the rest; `problem` is the first,

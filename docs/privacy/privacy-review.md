@@ -57,7 +57,11 @@ The skill tree (the "Skill tree" tab) keeps a student's progress only while the 
 | Abilities earned | 16 bits, one per ability | Zero pairs, Flip the group |
 | Which skills are done | one bit per skill of the skill map (or the same, shorter, as runs) | 24 of 141 |
 | How fresh each done skill is | 2 bits per done skill: this week, last week, or two weeks ago or more (for the "ready for a refresh" glow) | |
+| Problems solved (a count, for the rocket's upgrades; part 2, section 7) | a few bits (shorter for small counts; at most 4,095) | 14 |
+| Daily quests finished (a count, for the rocket's decorations) | a few bits (at most 1,023) | 2 |
 | A check against typos | 2 characters | |
+
+The two counts (part 2) are totals only: not which problems, not when, not whether help was used. A code from before part 2 still loads; its counts read as 0.
 
 **What it never holds:** no name, no student number, no school or class, no problem text, no work, no answers, no explanations, no hints, no times of day, nothing about the device. The same progress makes the same code for any student, so a code can't identify who it belongs to. Someone who sees a code learns only which skills are done and those numbers.
 

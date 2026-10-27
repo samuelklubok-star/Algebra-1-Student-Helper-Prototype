@@ -83,7 +83,25 @@ CFG.game.abilities.forEach((a) => {
 });
 CFG.game.bosses.forEach((b) => ok(C.abilities.includes('launch-' + b.branch), `launch-${b.branch}: has a bit in the save code`));
 ok(C.abilities.length <= 16, 'the save code has room for every ability and launch');
-ok(GM.rocketParts(0) === 0 && GM.rocketParts(1) === 1 && GM.rocketParts(39) === 8 && GM.rocketParts(100) === 8, 'the rocket: 0 to 8 parts');
+ok(GM.rocketParts(0) === 0 && GM.rocketParts(1) === 1 && GM.rocketParts(5) === 5 && GM.rocketParts(100) === CFG.game.rocket.parts.length, 'the rocket: a part for every skill done, up to the list');
+// the rocket's state (part 2, section 7): it grows with everything, and there is always a next upgrade to see
+{
+  const RK = CFG.game.rocket;
+  const r0 = GM.rocket({}, 0, 0, 0);
+  ok(r0.parts === 0 && r0.upgrades === 0 && r0.trail === 0 && r0.decorations === 0 && r0.stop === 0 && r0.stopId === RK.stops[0] && r0.next && r0.next.need >= 1, 'a new student: nothing built, a next upgrade in view');
+  const r1 = GM.rocket({ solved: 5, quests: 1 }, 3, 1, 5);
+  ok(r1.parts === 3 && r1.partIds.join() === RK.parts.slice(0, 3).join() && r1.upgrades === Math.floor(5 / RK.upgrades.every) && r1.upgradeIds.length === r1.upgrades &&
+    r1.trail === Math.min(Math.floor(5 / RK.trail.perDays), RK.trail.max) && r1.decorations === 1 && r1.decorationIds[0] === RK.decorations.list[0] && r1.stop === 1 && r1.stopId === RK.stops[1], 'parts, upgrades, trail, decorations and the stop follow the counts');
+  ok(['problem', 'streak'].includes(r1.next.kind) && r1.next.need === 1, `the nearest next upgrade: one more problem or streak day (${r1.next.kind})`);
+  ok(r1.nextPart.kind === 'skill' && r1.nextPart.id === RK.parts[3] && r1.nextTrip.kind === 'launch' && r1.nextTrip.id === RK.stops[2], 'the next part and the next trip are always in view');
+  const rMax = GM.rocket({ solved: 9999, quests: 999 }, 200, 99, 999);
+  ok(rMax.parts === RK.parts.length && rMax.stars === 200 - RK.parts.length && rMax.upgrades === RK.upgrades.list.length && rMax.trail === RK.trail.max && rMax.decorations === RK.decorations.list.length && rMax.stop === RK.stops.length - 1, 'every count is capped at its list');
+  ok(rMax.next && rMax.next.kind === 'skill' && rMax.next.id === 'star' && rMax.nextPart.id === 'star' && rMax.nextTrip === null, 'with everything built, the next upgrade is a star for one more skill, and no trip is left');
+  const kinds = new Set();
+  for (let s = 0; s < 40; s++) for (let d = 0; d < 14; d++) { const r = GM.rocket({ solved: s, quests: s % 7 }, d, d % 7, s % 9); if (r.next) kinds.add(r.next.kind); ok(!!r.next, `rocket(${s}, ${d}): a next upgrade`); }
+  ok(['problem', 'quest', 'streak'].every((k) => kinds.has(k)), `every kind of small next upgrade shows up (${[...kinds].join(', ')})`);
+  ok(RK.parts.length === 12 && RK.upgrades.list.length === 8 && RK.decorations.list.length === 6 && RK.stops.length === 7, 'the config lists 12 parts, 8 upgrades, 6 decorations and 7 stops');
+}
 const unitOf = (id) => byId[id].unit;
 let B = GM.bosses(cat, unitOf, () => false, m0);
 ok(B.length === 6 && B.every((b) => b.status === 'locked' && b.left.length > 0), 'every boss locked at the start (six branches with missions)');
@@ -107,7 +125,11 @@ const BOSS_WORK = {
 // the second mission of a branch (section 5): its work, finished by the engine
 const BOSS_WORK_2 = {
   foundations: ['3(−2)² − 2(−2 − 4)', '3 · 4 − 2(−6)', '12 + 12', '24'],
-  'linear-equations': ['5x − 10 + 3x = 8x − 14 + 4', '8x − 10 = 8x − 10', 'all real numbers']
+  'linear-equations': ['5x − 10 + 3x = 8x − 14 + 4', '8x − 10 = 8x − 10', 'all real numbers'],
+  expressions: ['3x(x² − 4)', '3x(x + 2)(x − 2)'],
+  systems: ['2x + 3(3x − 7) = 1', '2x + 9x − 21 = 1', '11x = 22', 'x = 2', 'y = 3(2) − 7', 'y = −1'],
+  exponential: ['3^x = 81', 'x = 4'],
+  quadratics: ['x = (6 ± √(36 − 8))/2', 'x = (6 ± √28)/2', 'x = (6 ± 2√7)/2', 'x = 3 ± √7']
 };
 CFG.game.bosses.forEach((b) => {
   ok(!D.problems.some((p) => p.text && S.normalize(p.text) === S.normalize(b.problem)), `${b.branch}: the boss problem is not a practice problem`);

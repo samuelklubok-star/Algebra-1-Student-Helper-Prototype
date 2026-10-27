@@ -3769,8 +3769,16 @@ let browser;
       await page.click('#view-tab-tree');
       const hud = await text(page, '#tree-hud');
       ok('game: the bar over the tree: XP, streak, freeze days, Regents ready 0%, the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
-        hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 8 parts built. Launches: 0 of 6.') && hud.includes('Next on your path:'), hud);
+        hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 12 parts, 0 upgrades, 0 decorations. Launches: 0 of 6, now at the launch pad.') && hud.includes('Next on your path:'), hud);
       ok('game: the progress bar is labelled with its value', await page.$eval('#tree-hud [role="progressbar"]', (b) => b.getAttribute('aria-valuenow') === '0' && b.getAttribute('aria-label') === 'Regents ready'));
+      // the rocket (part 2, section 7): a picture with words, the journey map, and a next upgrade always in view
+      const rkOf = () => page.evaluate(() => ({ svg: (document.querySelector('#tree-hud .rocket') || {}).getAttribute ? document.querySelector('#tree-hud .rocket').getAttribute('aria-label') : null,
+        map: (document.querySelector('#tree-hud .rocket-map') || {}).getAttribute ? document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') : null,
+        next: (document.getElementById('hud-rocket-next') || {}).textContent, part: (document.getElementById('hud-rocket-part') || {}).textContent,
+        parts: document.querySelectorAll('#tree-hud .rocket .rocket__part').length, ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length }));
+      const rk0 = await rkOf();
+      ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations.' &&
+        rk0.map === 'Journey map: at the launch pad, stop 1 of 7.' && /^Next( upgrade)?: /.test(rk0.next) && rk0.part === 'Next part: finish one more skill for the launch pad.' && rk0.parts === 0 && rk0.ups === 0, JSON.stringify(rk0));
       ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest (about 10 minutes)') &&
         await page.$$eval('.mission--locked', (x) => x.length) === 6 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
       // next on the path: practice, solve it with no hints
@@ -3788,6 +3796,8 @@ let browser;
       await page.click('#view-tab-tree');
       ok('game: the bar shows the new XP, the streak and the quest count', (await text(page, '#hud-xp')) === '12' && (await text(page, '#hud-streak')) === '1' && (await text(page, '#tree-quest')).includes('(1 of 2)'),
         [await text(page, '#hud-xp'), await text(page, '#hud-streak'), await text(page, '#tree-quest')].join(' | '));
+      const rk1 = await rkOf();
+      ok('rocket: one problem solved counts toward the next upgrade (one more problem, the quest or a streak day is next)', /^Next( upgrade)?: (solve 1 more problem|finish today’s quest|1 more streak day)/.test(rk1.next) && rk1.ups === 0, JSON.stringify(rk1));
       // a save code with the starting skills done: the skills over them open, with a short animation
       await page.fill('#save-input', SCODE.encode({ day: dayStr, done: ['found-one-step-equation', 'found-combine-like-terms', 'found-distribute', 'found-distribute-negative', 'expr-mult-monomials'] }));
       await page.click('#save-load');
@@ -3797,7 +3807,9 @@ let browser;
       await page.click('#save-load');
       ok('game: loading a tree opens the branch\'s mission, earns its tools, raises Regents ready, builds rocket parts', await page.$('.mission--ready[data-branch="expressions"] .mission__go') !== null &&
         await page.$$eval('.tool.is-earned', (x) => x.map((e) => e.dataset.ability).join()) !== '' && (await page.$eval('.tool[data-ability="factor-finder"]', (e) => e.classList.contains('is-earned'))) &&
-        !/Regents ready: 0%/.test(await text(page, '#tree-hud')) && !/Rocket: 0 of 8/.test(await text(page, '#tree-hud')), await text(page, '#tree-hud'));
+        !/Regents ready: 0%/.test(await text(page, '#tree-hud')) && !/Rocket: 0 of 12/.test(await text(page, '#tree-hud')), await text(page, '#tree-hud'));
+      const rk2 = await rkOf();
+      ok('rocket: with the expressions branch done, every part is built and the next part is a star on the map', rk2.svg.startsWith('Your rocket: 12 of 12 parts built') && rk2.parts === 12 && rk2.part === 'Next part: finish one more skill for a star on the map.', JSON.stringify(rk2));
       await page.click('.mission--ready[data-branch="expressions"] .mission__go');
       ok('game: "Try the launch" opens the boss problem on Practice', (await page.$eval('#custom-problem', (e) => e.value)) === 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)');
       await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² + 5x − 2');
@@ -3808,6 +3820,8 @@ let browser;
       ok('game: the boss solved with no hints is a launch, with its XP', launch.includes('Launch! You finished the Expressions and polynomials mission.') && launch.includes('XP'), launch.slice(0, 400));
       await page.click('#view-tab-tree');
       ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 6') && await page.$('.rocket__flame') !== null);
+      const rk3 = await rkOf();
+      ok('rocket: a launch moves the journey map one stop on, to orbit', rk3.map === 'Journey map: at orbit, stop 2 of 7.' && (await text(page, '#hud-rocket')).includes('now at orbit'), JSON.stringify(rk3));
       afterLaunch = await page.$eval('#save-code', (e) => e.textContent);
       ok('game: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('game: no page errors', errors.length === 0, errors.join(' | '));
@@ -3833,6 +3847,8 @@ let browser;
       }), ES_SKILLS);
       ok('Spanish (T6): every one of the 141 skills shows its Spanish name, also in its label', allEs);
       ok('Spanish (T6): the next skill on the path and the quest name skills in Spanish', Object.values(ES_SKILLS).some((w) => es.hud.includes(w.name)) && Object.values(ES_SKILLS).some((w) => es.q.includes(w.name)));
+      ok('rocket, Spanish on a phone: the picture, the map and the next lines in Spanish', await page.evaluate(() => document.querySelector('#tree-hud .rocket').getAttribute('aria-label').startsWith('Tu cohete: 0 de 12 piezas') &&
+        document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') === 'Mapa del viaje: en la plataforma, parada 1 de 7.' && /^Siguiente/.test(document.getElementById('hud-rocket-next').textContent) && /^Siguiente pieza/.test(document.getElementById('hud-rocket-part').textContent)));
       ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Listo para el Regents: 0%') && es.q.includes('Misión de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
       ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
