@@ -57,20 +57,47 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `expr-factor-completely` | expressions | 20 | 0 | 2 |
 | `expr-factor-structure` | expressions | 20 | 0 | 2 |
 | `expr-exp-rewrite` | expressions | 20 | 0 | 3 |
-| `quad-zero-product` | quadratics | 20 | 0 | 3 |
+| `sys-substitution` | systems | 20 | 2 | 0 |
+| `sys-elimination` | systems | 20 | 3 | 0 |
+| `sys-number-of-solutions` | systems | 20 | 48 | 1 |
+| `sys-create` | systems | 20 | 0 | 0 |
+| `sys-linquad-solve` | systems | 20 | 0 | 4 |
+| `func-evaluate` | functions | 20 | 0 | 3 |
+| `func-avg-rate` | functions | 20 | 0 | 0 |
+| `func-piecewise` | functions | 20 | 1 | 0 |
+| `linf-slope-points` | linear-functions | 20 | 6 | 0 |
+| `linf-horizontal-vertical` | linear-functions | 20 | 0 | 0 |
+| `linf-point-on-line` | linear-functions | 20 | 3 | 1 |
+| `linf-graph-intercepts` | linear-functions | 20 | 0 | 2 |
+| `linf-write-equation` | linear-functions | 20 | 0 | 2 |
+| `linf-model` | linear-functions | 20 | 0 | 0 |
+| `exp-interpret-params` | exponential | 20 | 1 | 17 |
+| `exp-evaluate` | exponential | 20 | 0 | 6 |
+| `exp-write-context` | exponential | 20 | 5 | 5 |
+| `exp-solve-table-graph` | exponential | 20 | 1 | 6 |
+| `seq-identify-type` | sequences | 20 | 0 | 3 |
+| `seq-arith-term` | sequences | 20 | 0 | 0 |
+| `seq-arith-write` | sequences | 20 | 0 | 1 |
+| `seq-arith-find-n` | sequences | 20 | 1 | 0 |
+| `seq-geom-term` | sequences | 20 | 0 | 1 |
+| `quad-zero-product` | quadratics | 20 | 0 | 2 |
 | `quad-factor-solve` | quadratics | 20 | 1 | 3 |
-| `quad-factor-rearrange` | quadratics | 20 | 3 | 3 |
-| `quad-factor-gcf` | quadratics | 20 | 2 | 2 |
+| `quad-factor-rearrange` | quadratics | 20 | 5 | 2 |
+| `quad-factor-gcf` | quadratics | 20 | 0 | 0 |
 | `quad-factor-a-not-1` | quadratics | 20 | 0 | 1 |
 | `quad-zeros-factors` | quadratics | 20 | 0 | 3 |
-| `quad-sqrt-solve` | quadratics | 20 | 1 | 0 |
-| `quad-sqrt-binomial` | quadratics | 20 | 0 | 1 |
-| `quad-complete-square` | quadratics | 20 | 0 | 4 |
-| `quad-formula-rational` | quadratics | 20 | 0 | 8 |
-| `quad-formula-irrational` | quadratics | 20 | 0 | 1 |
-| `quad-discriminant` | quadratics | 20 | 1 | 0 |
+| `quad-sqrt-solve` | quadratics | 20 | 2 | 10 |
+| `quad-sqrt-binomial` | quadratics | 20 | 0 | 2 |
+| `quad-complete-square` | quadratics | 20 | 0 | 2 |
+| `quad-formula-rational` | quadratics | 20 | 1 | 10 |
+| `quad-formula-irrational` | quadratics | 20 | 0 | 3 |
+| `quad-discriminant` | quadratics | 20 | 0 | 1 |
 | `quad-axis-vertex` | quadratics | 20 | 1 | 1 |
-| `quad-create-equation` | quadratics | 20 | 0 | 3 |
+| `quad-create-equation` | quadratics | 20 | 0 | 5 |
+| `stat-mean-median` | statistics | 20 | 0 | 0 |
+| `stat-two-way-table` | statistics | 20 | 0 | 3 |
+| `stat-conditional-association` | statistics | 20 | 0 | 0 |
+| `stat-regression-line` | statistics | 20 | 0 | 2 |
 
 ## Unverifiable: nothing shipped
 
@@ -83,115 +110,91 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `num-classify-sum-product` (number): A classification (rational or irrational) has no line the engine can check (proposed extension 7).
 - `expr-interpret-context` (expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
 - `sys-graph-solve` (systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
-- `sys-substitution` (systems): no templates
-- `sys-elimination` (systems): no templates
-- `sys-number-of-solutions` (systems): no templates
-- `sys-create` (systems): no templates
 - `sys-create-ineq` (systems): An inequality in two letters is refused (proposed extension 1).
 - `sys-ineq-graph` (systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
 - `sys-ineq-system-graph` (systems): A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - `sys-intersect-solve` (systems): Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
-- `sys-linquad-solve` (systems): no templates
 - `func-is-function` (functions): A relation given as pairs, a table or a graph cannot be entered, and yes / no is not read (proposed extensions 6 and 7).
-- `func-evaluate` (functions): no templates
 - `func-interpret-notation` (functions): The answer is a sentence in context (proposed extension 9).
 - `func-domain-range` (functions): Graphs, tables and interval notation cannot be entered (proposed extension 6).
 - `func-domain-context` (functions): The answer is a set chosen from the story (proposed extension 9).
 - `func-intercepts-sign` (functions): Graphs and interval notation cannot be entered (proposed extension 6).
 - `func-increase-decrease` (functions): Graphs and interval notation cannot be entered (proposed extension 6).
 - `func-graph-story` (functions): A graph cannot be entered (proposed extension 6).
-- `func-avg-rate` (functions): no templates
 - `func-compare` (functions): Two functions shown in different ways cannot be entered together (proposed extension 6).
 - `func-graph-abs-sqrt` (functions): A graph cannot be entered (proposed extension 6).
-- `func-piecewise` (functions): no templates
 - `func-piecewise-graph` (functions): A graph cannot be entered (proposed extension 6).
 - `func-transform-vertical` (functions): f(x) + k is refused as two letters; the effect on a graph is a sentence (proposed extensions 6 and 12).
 - `func-transform-horizontal` (functions): f(x + k) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12).
 - `func-transform-stretch` (functions): k·f(x) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12).
 - `linf-slope-graph` (linear-functions): A graph cannot be entered (proposed extension 6).
-- `linf-slope-points` (linear-functions): no templates
 - `linf-graph-slope-intercept` (linear-functions): A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
-- `linf-horizontal-vertical` (linear-functions): no templates
-- `linf-point-on-line` (linear-functions): no templates
-- `linf-graph-intercepts` (linear-functions): no templates
-- `linf-write-equation` (linear-functions): no templates
 - `linf-interpret` (linear-functions): The answer is a sentence in context (proposed extension 9).
-- `linf-model` (linear-functions): no templates
 - `exp-linear-or-exp-table` (exponential): The answer is a classification (proposed extension 7).
 - `exp-linear-or-exp-context` (exponential): The answer is a classification (proposed extension 7).
-- `exp-interpret-params` (exponential): no templates
-- `exp-evaluate` (exponential): no templates
-- `exp-write-context` (exponential): no templates
 - `exp-graph` (exponential): A graph cannot be entered (proposed extension 6).
 - `exp-write-points` (exponential): The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).
-- `exp-solve-table-graph` (exponential): no templates
 - `exp-compare-growth` (exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
-- `seq-identify-type` (sequences): no templates
-- `seq-arith-term` (sequences): no templates
-- `seq-arith-write` (sequences): no templates
-- `seq-arith-find-n` (sequences): no templates
-- `seq-geom-term` (sequences): no templates
 - `seq-geom-write` (sequences): The written formula a(r)^(n − 1) is never marked finished by the engine (proposed extension 11).
 - `quad-vertex-form-read` (quadratics): Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10).
 - `quad-vertex-form-convert` (quadratics): The engine marks the vertex form "keep going" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10).
 - `quad-graph-features` (quadratics): A graph cannot be entered or checked (proposed extension 6).
 - `quad-interpret-context` (quadratics): The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
 - `stat-dot-plot-histogram` (statistics): A plot cannot be entered or read (proposed extension 13).
-- `stat-mean-median` (statistics): no templates
 - `stat-five-number-iqr` (statistics): The engine has no list input, no median and no quartiles (proposed extension 13).
 - `stat-box-plot` (statistics): A plot cannot be entered or read (proposed extension 13).
 - `stat-std-dev` (statistics): The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).
 - `stat-shape-center` (statistics): The answer is a choice in words (proposed extension 7).
 - `stat-compare-distributions` (statistics): The answer is a sentence in context (proposed extension 9).
-- `stat-two-way-table` (statistics): no templates
-- `stat-conditional-association` (statistics): no templates
 - `stat-scatter-association` (statistics): A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).
-- `stat-regression-line` (statistics): no templates
 - `stat-interpret-slope-intercept` (statistics): The answer is a sentence in context (proposed extension 9).
 - `stat-correlation-r` (statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - `stat-correlation-causation` (statistics): The answer is a judgment in words (proposed extension 9).
 
-76 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
+49 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
 
 ## Mistake ids used
 
 No new mistake id was added in part 2: every planted mistake is a catalog id from part 1 or earlier. Planted, by id:
 
 - `add-across-fractions`: 9
-- `arithmetic`: 82
-- `combine-unlike`: 18
+- `add-vs-multiply`: 16
+- `arithmetic`: 142
+- `combine-unlike`: 19
 - `complete-square-unbalanced`: 4
 - `discriminant-sign`: 4
-- `distribute-negative`: 23
-- `distribute-partial`: 31
+- `distribute-negative`: 25
+- `distribute-partial`: 42
 - `divide-one-term`: 10
 - `dropped-variable`: 3
+- `elimination-alignment`: 1
 - `exponent-rules`: 37
 - `extra-solution`: 2
-- `factoring`: 37
+- `factoring`: 38
 - `forgot-plus-minus`: 12
 - `fraction-clearing`: 1
 - `fraction-divide-flip`: 9
-- `growth-factor-rate`: 6
-- `inequality-endpoint`: 14
+- `growth-factor-rate`: 20
+- `inequality-endpoint`: 21
 - `inequality-flip`: 11
 - `inequality-words`: 5
-- `inverse-operation`: 36
+- `inverse-operation`: 38
 - `like-terms-exponent`: 6
 - `lost-solution`: 13
-- `move-term-sign`: 42
+- `move-term-sign`: 61
 - `neg-b-dropped`: 8
-- `negative-square`: 10
+- `negative-square`: 13
 - `one-side-only`: 8
-- `order-of-operations`: 13
-- `rate-start-swap`: 5
+- `order-of-operations`: 20
+- `rate-start-swap`: 15
 - `setup-reversed-order`: 2
-- `setup-wrong-operation`: 2
-- `sign-slip`: 82
-- `special-case-mixup`: 9
+- `setup-wrong-operation`: 13
+- `sign-slip`: 131
+- `special-case-mixup`: 17
 - `square-binomial`: 6
-- `word-setup`: 10
-- `zero-product`: 15
+- `substituted-same-equation`: 2
+- `word-setup`: 23
+- `zero-product`: 21
 
 ## Step-checking coverage
 
@@ -248,6 +251,29 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `expr-factor-completely` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `expr-factor-structure` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `expr-exp-rewrite` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `sys-substitution` | checkable | every step |
+| `sys-elimination` | checkable | every step |
+| `sys-number-of-solutions` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `sys-create` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `sys-linquad-solve` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `func-evaluate` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `func-avg-rate` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `func-piecewise` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `linf-slope-points` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `linf-horizontal-vertical` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `linf-point-on-line` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `linf-graph-intercepts` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `linf-write-equation` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `linf-model` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `exp-interpret-params` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `exp-evaluate` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `exp-write-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `exp-solve-table-graph` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `seq-identify-type` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `seq-arith-term` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `seq-arith-write` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `seq-arith-find-n` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `seq-geom-term` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `quad-zero-product` | checkable | every step |
 | `quad-factor-solve` | checkable | every step |
 | `quad-factor-rearrange` | checkable | every step |
@@ -262,91 +288,94 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `quad-discriminant` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `quad-axis-vertex` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `quad-create-equation` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `stat-mean-median` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `stat-two-way-table` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `stat-conditional-association` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `stat-regression-line` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 
 ## A random sample of problems
 
-- **pool-found-fraction-add-sub-2** (found-fraction-add-sub, level 1): Simplify 5/10 + 3/10
-  - solution: 8/10 → 4/5
-  - sample with `add-across-fractions` at line 1: 8/20 → 2/5
-- **pool-quad-factor-rearrange-4** (quad-factor-rearrange, level 2): The square of a number x equals 5 times the number, so x² = 5x. Find both values of x. [target: Solve x² = 5x]
-  - solution: x² = 5x → x² − 5x = 0 → x(x − 5) = 0 → x = 0 or x = 5
-  - sample with `lost-solution` at line 2: x² = 5x → x = 5
-  - Spanish: El cuadrado de un número x es igual a 5 veces el número, así que x² = 5x. Halla los dos valores de x.
-- **pool-lin-ineq-flip-4** (lin-ineq-flip, level 2): A $60 gift card buys coffees at $6 each. Let c be the coffees. For how many coffees does more than $36 stay on the card? [target: Solve 60 − 6c > 36]
-  - solution: 60 − 6c > 36 → −6c > −24 → c < 4
-  - sample with `inequality-flip` at line 3: 60 − 6c > 36 → −6c > −24 → c > 4
-  - Spanish: Una tarjeta de regalo de $60 compra cafés a $6 cada uno. Sea c los cafés. ¿Para cuántos cafés quedan más de $36 en la tarjeta?
-- **pool-found-gcf-4** (found-gcf, level 2): A pizza was cut into 12 equal slices and 9 are left. What fraction of the pizza is left, in simplest form? [target: Simplify 9/12]
-  - solution: 9/12 → 3/4
-  - sample with `arithmetic` at line 2: 9/12 → 9/4
-  - Spanish: Una pizza se cortó en 12 rebanadas iguales y quedan 9. ¿Qué fracción de la pizza queda, en su forma más simple?
-- **pool-found-distribute-negative-4** (found-distribute-negative, level 2): A cooler holds 27 drinks. A team takes out a pack of d drinks minus the 2 that were missing from the pack. Write how many drinks are left, in terms of d. [target: Simplify 27 − (d − 2)]
-  - solution: 27 − (d − 2) → 27 − d + 2 → 29 − d
-  - sample with `distribute-negative` at line 2: 27 − (d − 2) → 27 − d − 2 → 25 − d
-  - Spanish: Una hielera tiene 27 bebidas. Un equipo saca un paquete de d bebidas menos las 2 que faltaban en el paquete. Escribe cuántas bebidas quedan, en términos de d.
-- **pool-num-rationalize-4** (num-rationalize, level 2): A formula gives a speed of 1/√3 meters per second. Write it with no root in the denominator. [target: Simplify 1/√3]
-  - solution: 1/√3 → 1√3/3
-  - sample with `arithmetic` at line 2: 1/√3 → 1√3/9
-  - Spanish: Una fórmula da una velocidad de 1/√3 metros por segundo. Escríbela sin raíz en el denominador.
-- **pool-expr-poly-product-9** (expr-poly-product, level 3): Simplify (x − 4)(x² + 2x − 5)
-  - solution: x³ + 2x² − 5x − 4x² − 8x + 20 → x³ − 2x² − 13x + 20
-  - sample with `distribute-negative` at line 1: x³ + 2x² − 5x + 4x² + 8x − 20
-- **pool-lin-combine-first-9** (lin-combine-first, level 3): Solve 2 − 3x + 5 = 5x − 25
-  - solution: 7 − 3x = 5x − 25 → 7 = 8x − 25 → 32 = 8x → x = 4
-  - sample with `move-term-sign` at line 2: 7 − 3x = 5x − 25 → 7 = 2x − 25
-- **pool-expr-factor-structure-3** (expr-factor-structure, level 1): Factor x⁴ + 3x² + 2
-  - solution: (x² + 1)(x² + 2)
-  - sample with `exponent-rules` at line 1: (x + 1)(x + 2)
-- **pool-expr-mult-monomials-5** (expr-mult-monomials, level 2): Simplify 2x³ · −2x³
-  - solution: −4x^6
-  - sample with `sign-slip` at line 1: 4x^6
-- **pool-lin-justify-steps-3** (lin-justify-steps, level 1): Solve x − 9 = 2
-  - solution: x = 11
-  - sample with `move-term-sign` at line 1: x = -7
-- **pool-lin-justify-steps-6** (lin-justify-steps, level 2): Solve 6x + 7 = 43
-  - solution: 6x = 36 → x = 6
-  - sample with `move-term-sign` at line 1: 6x = 50 → x = 25/3
-- **pool-lin-special-cases-1** (lin-special-cases, level 1): Plan A costs $19 plus $7 a month and Plan B costs $21 plus $7 a month. Let m be the months. When do the plans cost the same? [target: Solve 19 + 7m = 21 + 7m]
-  - solution: 19 + 7m = 21 + 7m → 19 = 21 → no solution
-  - sample with `special-case-mixup` at line 3: 19 + 7m = 21 + 7m → 19 = 21 → m = 2
-  - Spanish: El plan A cuesta $19 más $7 al mes y el plan B cuesta $21 más $7 al mes. Sea m los meses. ¿Cuándo cuestan lo mismo los planes?
-- **pool-expr-binomial-product-2** (expr-binomial-product, level 1): Simplify (x + 2)(x + 3)
-  - solution: x² + 3x + 2x + 6 → x² + 5x + 6
-  - sample with `square-binomial` at line 1: x² + 6
-- **pool-found-term-meaning-8** (found-term-meaning, level 3): Simplify 4x + x + x + 8
-  - solution: 6x + 8
-  - sample with `combine-unlike` at line 1: 6x + 8x → 14x
-- **pool-lin-ineq-two-step-3** (lin-ineq-two-step, level 1): Solve 2x + 9 > 23
-  - solution: 2x > 14 → x > 7
-  - sample with `inequality-endpoint` at line 2: 2x > 14 → x ≥ 7
-- **pool-expr-factor-structure-8** (expr-factor-structure, level 3): Factor (x + 2)² + 6(x + 2) + 5
-  - solution: (x + 2 + 1)(x + 2 + 5) → (x + 3)(x + 7)
-  - sample with `factoring` at line 1: (x + 2 + 6)(x + 2 + 1)
-- **pool-lin-vars-both-sides-4** (lin-vars-both-sides, level 2): Tank A has 31 liters and gains 3 liters a minute. Tank B has 19 liters and gains 5 liters a minute. Let t be the minutes. When do they hold the same amount? [target: Solve 31 + 3t = 19 + 5t]
-  - solution: 31 + 3t = 19 + 5t → 31 = 19 + 2t → 12 = 2t → t = 6
-  - sample with `move-term-sign` at line 2: 31 + 3t = 19 + 5t → 31 = 19 + 8t
-  - Spanish: El tanque A tiene 31 litros y gana 3 litros por minuto. El tanque B tiene 19 litros y gana 5 litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?
-- **pool-quad-discriminant-3** (quad-discriminant, level 1): Simplify (−7)² − 4(1)(5)
-  - solution: 49 − 20 → 29
-  - sample with `negative-square` at line 1: −49 − 20 → −69
-- **pool-quad-formula-rational-4** (quad-formula-rational, level 2): A sales model gives 2x² − 5x − 12 = 0, where x is a price in dollars. Solve with the quadratic formula. [target: Solve 2x² − 5x − 12 = 0]
-  - solution: 2x² − 5x − 12 = 0 → x = (5 ± √((−5)² − 4(2)(−12)))/(2(2)) → x = (5 ± √121)/4 → x = (5 ± 11)/4 → x = −3/2 or x = 4
-  - sample with `divide-one-term` at line 4: 2x² − 5x − 12 = 0 → x = (5 ± √((−5)² − 4(2)(−12)))/(2(2)) → x = (5 ± √121)/4 → x = 5 ± 11/4
-  - Spanish: Un modelo de ventas da 2x² − 5x − 12 = 0, donde x es un precio en dólares. Resuelve con la fórmula cuadrática.
-- **pool-quad-create-equation-1** (quad-create-equation, level 1): A rectangle is x meters wide and 6 meters longer than it is wide. Its area is 40 square meters. Write an equation and solve it for every x. [target: Solve x(x + 6) = 40]
-  - solution: x(x + 6) = 40 → x² + 6x = 40 → x² + 6x − 40 = 0 → (x + 10)(x − 4) = 0 → x = 4 or x = −10
-  - sample with `word-setup` at line 1: x + x + 6 = 40
-  - Spanish: Un rectángulo mide x metros de ancho y 6 metros más de largo que de ancho. Su área es de 40 metros cuadrados. Escribe una ecuación y resuélvela para cada x.
-- **pool-lin-special-cases-3** (lin-special-cases, level 1): Solve x + 7 = x + 10
-  - solution: 7 = 10 → no solution
-  - sample with `special-case-mixup` at line 2: 7 = 10 → x = 3
-- **pool-lin-ineq-flip-9** (lin-ineq-flip, level 3): Solve 2x + 2 < 4x − 4
-  - solution: −2x + 2 < −4 → −2x < −6 → x > 3
-  - sample with `inequality-flip` at line 3: −2x + 2 < −4 → −2x < −6 → x < 3
-- **pool-found-inequality-graph-4** (found-inequality-graph, level 2): A bus seats at most 24 people. 5 adults ride with x students. What do we know about x? [target: Solve x + 5 ≤ 24]
-  - solution: x + 5 ≤ 24 → x ≤ 19
-  - sample with `inequality-endpoint` at line 2: x + 5 ≤ 24 → x < 19
-  - Spanish: En un autobús caben como mucho 24 personas. Viajan 5 adultos con x estudiantes. ¿Qué sabemos de x?
+- **pool-found-fraction-mult-div-9** (found-fraction-mult-div, level 3): Simplify (4/3) ÷ 5
+  - solution: (4/3) · (1/5) → 4/15
+  - sample with `fraction-divide-flip` at line 1: 20/3
+- **pool-quad-factor-solve-6** (quad-factor-solve, level 2): Solve x² − 13x + 42 = 0
+  - solution: (x − 6)(x − 7) = 0 → x = 6 or x = 7
+  - sample with `factoring` at line 1: (x + 6)(x + 7) = 0 → x = −6 or x = −7
+- **pool-expr-mult-monomials-7** (expr-mult-monomials, level 3): A prism is 3x by 3x³ by x units. Write its volume as one term. [target: Simplify 3x · 3x³ · x]
+  - solution: 3x · 3x³ · x → 9x⁴ · x → 9x^5
+  - sample with `exponent-rules` at line 3: 3x · 3x³ · x → 9x⁴ · x → 9x⁴
+  - Spanish: Un prisma mide 3x por 3x³ por x unidades. Escribe su volumen como un solo término.
+- **pool-found-fraction-add-sub-7** (found-fraction-add-sub, level 3): Mia has 2/5 yard of ribbon and uses 1/3 yard. How much ribbon is left? [target: Simplify 2/5 − 1/3]
+  - solution: 2/5 − 1/3 → 6/15 − 5/15 → 1/15
+  - sample with `add-across-fractions` at line 2: 2/5 − 1/3 → 1/2
+  - Spanish: Mia tiene 2/5 de yarda de cinta y usa 1/3 de yarda. ¿Cuánta cinta le queda?
+- **pool-lin-two-step-9** (lin-two-step, level 3): Solve 7x + 6 = −36
+  - solution: 7x = −42 → x = −6
+  - sample with `move-term-sign` at line 1: 7x = −30 → x = −30/7
+- **pool-expr-exp-rewrite-1** (expr-exp-rewrite, level 1): A number of cells doubles 3 times, then 1 more times. Write 2³ · 2^1 as one power, then as a number. [target: Simplify 2³ · 2^1]
+  - solution: 2³ · 2^1 → 2⁴ → 16
+  - sample with `exponent-rules` at line 2: 2³ · 2^1 → 2³ → 8
+  - Spanish: Una cantidad de células se duplica 3 veces y luego 1 veces más. Escribe 2³ · 2^1 como una sola potencia y luego como número.
+- **pool-linf-write-equation-6** (linf-write-equation, level 2): A line through (1, 4) with slope 5 is y = 5(x − 1) + 4. Multiply out and simplify to get y = mx + b. [target: Simplify 5(x − 1) + 4]
+  - solution: 5(x − 1) + 4 → 5x − 5 + 4 → 5x − 1
+  - sample with `distribute-partial` at line 2: 5(x − 1) + 4 → 5x − 1 + 4
+  - Spanish: Una recta por (1, 4) con pendiente 5 es y = 5(x − 1) + 4. Desarrolla y simplifica para obtener y = mx + b.
+- **pool-lin-ineq-create-2** (lin-ineq-create, level 1): Tickets cost $9 each. Let t be the number of tickets. Sam can spend at most $36. Write and solve an inequality for t. [target: Solve 9t ≤ 36]
+  - solution: 9t ≤ 36 → t ≤ 4
+  - sample with `inequality-words` at line 1: 9t < 36 → t < 4
+  - Spanish: Las entradas cuestan $9 cada una. Sea t el número de entradas. Sam puede gastar como mucho $36. Escribe y resuelve una desigualdad para t.
+- **pool-seq-identify-type-8** (seq-identify-type, level 3): Simplify 40/80
+  - solution: 1/2
+  - sample with `add-vs-multiply` at line 1: −40
+- **pool-sys-create-5** (sys-create, level 2): A rectangle's length l is 1 more than its width w, and its perimeter is 10. Write two equations and find l and w. [target: Solve the system: l = w + 1 and 2l + 2w = 10]
+  - solution: l = w + 1 → 2l + 2w = 10 → 2(w + 1) + 2w = 10 → 4w + 2 = 10 → 4w = 8 → w = 2 → l = 3
+  - sample with `setup-wrong-operation` at line 2: l = w + 1 → l + w = 10
+  - Spanish: El largo l de un rectángulo es 1 más que su ancho w, y su perímetro es 10. Escribe dos ecuaciones y halla l y w.
+- **pool-num-mult-div-radicals-3** (num-mult-div-radicals, level 1): Simplify √2 · √6
+  - solution: √12 → 2√3
+  - sample with `arithmetic` at line 1: √8
+- **pool-num-mult-div-radicals-7** (num-mult-div-radicals, level 3): A garden has 3 rows, each √3 meters wide and √27 meters long. Write its total area in simplest form. [target: Simplify 3 · √3 · √27]
+  - solution: 3 · √3 · √27 → 3√81 → 27
+  - sample with `arithmetic` at line 2: 3 · √3 · √27 → 3√30
+  - Spanish: Un jardín tiene 3 filas, cada una de √3 metros de ancho y √27 metros de largo. Escribe su área total en su forma más simple.
+- **pool-num-simplify-sqrt-6** (num-simplify-sqrt, level 2): Simplify √125
+  - solution: 5√5
+  - sample with `arithmetic` at line 1: 5√25
+- **pool-linf-slope-points-7** (linf-slope-points, level 3): A line passes through (−3, −5) and (1, 0). Find its slope: the change in y over the change in x. [target: Simplify (0 − (−5))/(1 − (−3))]
+  - solution: (0 − (−5))/(1 − (−3)) → 5/4
+  - sample with `sign-slip` at line 2: (0 − (−5))/(1 − (−3)) → 15/4
+  - Spanish: Una recta pasa por (−3, −5) y (1, 0). Halla su pendiente: el cambio en y entre el cambio en x.
+- **pool-found-unit-rate-3** (found-unit-rate, level 1): Simplify 160/4
+  - solution: 40
+  - sample with `arithmetic` at line 1: 640
+- **pool-expr-add-sub-poly-2** (expr-add-sub-poly, level 1): Simplify (2x² − x − 2) + (4x² − 3x + 5)
+  - solution: 6x² − 4x + 3
+  - sample with `combine-unlike` at line 1: 6x² − x
+- **pool-seq-arith-term-6** (seq-arith-term, level 2): Evaluate 41 + (n − 1)(−4) for n = 7
+  - solution: 41 + (7 − 1)(−4) → 41 + 6(−4) → 41 − 24 → 17
+  - sample with `sign-slip` at line 3: 41 + (7 − 1)(−4) → 41 + 6(−4) → 41 + 24 → 65
+- **pool-lin-ineq-compound-3** (lin-ineq-compound, level 1): Solve 0 < x + 3 < 8
+  - solution: −3 < x < 5
+  - sample with `one-side-only` at line 1: −3 < x < 8
+- **pool-stat-mean-median-2** (stat-mean-median, level 1): Simplify (61 + 85 + 91 + 71)/4
+  - solution: 308/4 → 77
+  - sample with `arithmetic` at line 1: 308/3
+- **pool-quad-discriminant-4** (quad-discriminant, level 2): For x² + 7x − 1 = 0, find the discriminant b² − 4ac. Then say how many real solutions the equation has. [target: Simplify (7)² − 4(1)(−1)]
+  - solution: (7)² − 4(1)(−1) → 49 + 4 → 53
+  - sample with `discriminant-sign` at line 2: (7)² − 4(1)(−1) → 49 − 4 → 45
+  - Spanish: Para x² + 7x − 1 = 0, halla el discriminante b² − 4ac. Luego di cuántas soluciones reales tiene la ecuación.
+- **pool-stat-conditional-association-6** (stat-conditional-association, level 2): Simplify 15/40
+  - solution: 3/8
+  - sample with `arithmetic` at line 1: 3/16
+- **pool-num-simplify-sqrt-9** (num-simplify-sqrt, level 3): Simplify 3√32
+  - solution: 3 · 4√2 → 12√2
+  - sample with `arithmetic` at line 2: 3 · 4√2 → 7√2
+- **pool-expr-power-monomial-5** (expr-power-monomial, level 2): Simplify (3x²)³
+  - solution: 27x^6
+  - sample with `exponent-rules` at line 1: 27x^5
+- **pool-found-gcf-5** (found-gcf, level 2): Simplify 18/24
+  - solution: 6/8 → 3/4
+  - sample with `arithmetic` at line 2: 6/8 → 3/8
 
 ## Every hint text
 
@@ -358,6 +387,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?
   - En {n}, dale a las dos fracciones el mismo número de abajo primero. Luego suma solo los de arriba.
+- `add-vs-multiply` (Added the change when it should be multiplied, or the reverse):
+  - Is the change added or multiplied each time?
+  - In {n}, the same amount each time means add. Doubling or a percent each time means multiply.
+  - undefined
+  - ¿El cambio se suma o se multiplica cada vez?
+  - En {n}, la misma cantidad cada vez significa sumar. Duplicar o un porcentaje cada vez significa multiplicar.
 - `arithmetic` (Arithmetic slip):
   - Check the arithmetic in {n}. What do you get if you work that part out again slowly?
   - Redo the calculation in {n} on the side of your paper, one operation at a time.
@@ -406,6 +441,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?
   - En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.
+- `elimination-alignment` (Added or subtracted equations without lining up like terms):
+  - When you add two equations, which terms can be combined with each other?
+  - In {n}, line up x with x, y with y, and numbers with numbers before you add or subtract.
+  - undefined
+  - Cuando sumas dos ecuaciones, ¿qué términos se pueden combinar entre sí?
+  - En {n}, alinea x con x, y con y, y números con números antes de sumar o restar.
 - `exponent-rules` (Exponent rule error):
   - If you write out every x, like x · x · x, how many x’s do you end up with?
   - In {n}, write out the x’s. When you multiply, count them all; when you divide, cross out the ones that cancel.
@@ -550,6 +591,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Qué significa (a + b)² si lo escribes como una multiplicación?
   - En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.
+- `substituted-same-equation` (Put the expression back into the equation it came from):
+  - Which equation did your expression come from? What happens if you put it into the other equation instead?
+  - {n} is true, but it can’t help you find a value. Put the expression into the other equation.
+  - undefined
+  - ¿De qué ecuación salió tu expresión? ¿Qué pasa si la pones en la otra ecuación?
+  - {n} es verdadera, pero no te ayuda a encontrar un valor. Pon la expresión en la otra ecuación.
 - `word-setup` (Equation doesn’t match the story):
   - What is the starting amount, and what changes each time?
   - Is the change added or multiplied? Check that {n} uses each number from the story in the right place.
@@ -712,159 +759,470 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **expr-exp-rewrite**, harder: Simplify 3²/3^1
   - 3^1 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
   - 3 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **quad-zero-product**, easy: Solve 0 = (x + 1)(x − 3)
-  - x = −1 or x = 3 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-zero-product**, typical: Solve (4x − 9)(x + 7) = 0
-  - 4x − 9 = 0 or x + 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-  - 4x = 9 or x = −7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 9/4 or x = −7 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-- **quad-zero-product**, harder: Solve (4x + 6)(2x − 1) = 0
-  - 4x + 6 = 0 or 2x − 1 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-  - 4x = −6 or 2x = 1 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = −3/2 or x = 1/2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-- **quad-factor-solve**, easy: Solve x² + 12x + 32 = 0
-  - (x + 4)(x + 8) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −4 or x = −8 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-factor-solve**, typical: Solve x² − x − 6 = 0
-  - (x + 2)(x − 3) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −2 or x = 3 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-factor-solve**, harder: Solve x² + 16x + 64 = 0
-  - (x + 8)(x + 8) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −8 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-factor-rearrange**, easy: Solve x² − x = 12
-  - x² − x − 12 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - (x + 3)(x − 4) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −3 or x = 4 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-factor-rearrange**, typical: Solve x² + 9x + 12 = 1x
-  - x² + 8x + 12 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - (x + 2)(x + 6) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −2 or x = −6 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-factor-rearrange**, harder: Solve x(x − 4) = 21
-  - x² − 4x = 21 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - x² − 4x − 21 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - (x + 3)(x − 7) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −3 or x = 7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **sys-substitution**, easy: Solve the system: y = x + 3 and x + 2y = 21
+  - 1x + 2(x + 3) = 21 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 3x + 6 = 21 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - 3x = 15 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 1(5) + 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 8 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-substitution**, typical: Solve the system: y = 3x − 3 and 4x − y = 8
+  - 4x − 1(3x − 3) = 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 4x − 3x + 3 = 8 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x + 3 = 8 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 3(5) − 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 12 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-substitution**, harder: Solve the system: x + y = 6 and 3x + 2y = 15
+  - x = 6 − y (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - 3(6 − y) + 2y = 15 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 18 − 3y + 2y = 15 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 18 − y = 15 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - −y = −3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-elimination**, easy: Solve the system: x + y = 4 and 2x − y = 14
+  - 3x = 18 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
+  - x = 6 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 1(6) + 1y = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 1y = −2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - y = −2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **sys-elimination**, typical: Solve the system: 2x + 2y = 16 and 2x + 4y = 24
+  - 2y = 8 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
+  - y = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 2x + 2(4) = 16 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 2x = 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - x = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **sys-elimination**, harder: Solve the system: 2x + 3y = 20 and 3x − 2y = 4
+  - 4x + 6y = 40 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 9x − 6y = 12 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
+  - 13x = 52 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - x = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 2(4) + 3y = 20 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 3y = 12 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - y = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **sys-number-of-solutions**, easy: Solve the system: y = 4x + 5 and y = x + 8
+  - 4x + 5 = x + 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 5 = −3x + 8 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - -3 = −3x (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 1 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 9 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-number-of-solutions**, typical: Solve the system: y = 2x + 3 and y = 4x + 1
+  - 2x + 3 = 4x + 1 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 3 = 2x + 1 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - 2 = 2x (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 1 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-number-of-solutions**, harder: Solve the system: y = x + 12 and y = 3x + 6
+  - x + 12 = 3x + 6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 12 = 2x + 6 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - 6 = 2x (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 15 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-create**, easy: Solve the system: a + c = 11 and 8a + 6c = 84
+  - a + c = 11 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 8a + 6c = 84 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - a = 11 − c (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 8(11 − c) + 6c = 84 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 88 − 2c = 84 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - c = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - a = 9 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-create**, typical: Solve the system: l = w + 1 and 2l + 2w = 14
+  - l = w + 1 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 2l + 2w = 14 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - 2(w + 1) + 2w = 14 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 4w + 2 = 14 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 4w = 12 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - w = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - l = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-create**, harder: Solve the system: a + b = 10 and 14a + 10b = 108
+  - a + b = 10 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 14a + 10b = 108 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - a = 10 − b (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 14(10 − b) + 10b = 108 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 140 + -4b = 108 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - b = 8 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - a = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **sys-linquad-solve**, easy: Solve x² = 2x + 3
+  - x² − 2x − 3 = 0 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - (x − 3)(x + 1) = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x = 3 or x = −1 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+- **sys-linquad-solve**, typical: Solve x² = 6x − 5
+  - x² − 6x + 5 = 0 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - (x − 1)(x − 5) = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x = 1 or x = 5 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+- **sys-linquad-solve**, harder: Solve x² + 1 = x + 3
+  - x² − x − 2 = 0 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - (x + 1)(x − 2) = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x = −1 or x = 2 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+- **func-evaluate**, easy: Evaluate 5x + 8 for x = 3
+  - 5(3) + 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 23 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **func-evaluate**, typical: Evaluate 2x + 6 for x = 2
+  - 2(2) + 6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 10 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **func-evaluate**, harder: Evaluate 3x² + 5x for x = −4
+  - 3(−4)² + 5(−4) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 48 − 20 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 28 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **func-avg-rate**, easy: Simplify (32 − 2)/(6 − 1)
+  - 30/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **func-avg-rate**, typical: Simplify (7 − 22)/(5 − 2)
+  - −15/3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - −5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **func-avg-rate**, harder: Simplify (8 − 5)/(6 − 0)
+  - 3/6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 1/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **func-piecewise**, easy: Evaluate 4x − 4 for x = 8
+  - 4(8) − 4 (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
+  - 28 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **func-piecewise**, typical: Evaluate 5x − 4 for x = 6
+  - 5(6) − 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 26 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **func-piecewise**, harder: Simplify 5 + 1(5 − 1)
+  - 5 + 1(4) (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
+  - 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **linf-slope-points**, easy: Simplify (21 − 1)/(5 − 1)
+  - 20/4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-slope-points**, typical: Simplify (1 − 7)/(4 − 2)
+  - −6/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - −3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-slope-points**, harder: Simplify (2 − (−3))/(−2 − (−4))
+  - 5/2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **linf-horizontal-vertical**, easy: Simplify (6 − 6)/(6 − 2)
+  - 0/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 0 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-horizontal-vertical**, typical: Simplify (−8 − (−8))/(3 − (−2))
+  - 0/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 0 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-horizontal-vertical**, harder: Simplify (35 − 35)/(7 − 3)
+  - 0/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 0 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-point-on-line**, easy: Evaluate 5x + 2 for x = 5
+  - 5(5) + 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 27 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **linf-point-on-line**, typical: Evaluate 5x + 3 for x = −2
+  - 5(−2) + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - −10 + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - −7 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **linf-point-on-line**, harder: Simplify 3(6) + 4(5)
+  - 18 + 20 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 38 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-graph-intercepts**, easy: Solve 3x + 5(0) = 15
+  - 3x = 15 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **linf-graph-intercepts**, typical: Solve 3x − 4(0) = 15
+  - 3x = 15 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **linf-graph-intercepts**, harder: Solve 0 = 3x − 15
+  - 15 = 3x (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - x = 5 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **linf-write-equation**, easy: Solve −6 = 2(1) + b
+  - −6 = 2 + b (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - b = −8 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **linf-write-equation**, typical: Solve −4 = −2(4) + b
+  - −4 = −8 + b (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - b = 4 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **linf-write-equation**, harder: Solve the system: 15 = 2m + b and 30 = 5m + b
+  - 15 = 3m (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - m = 5 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
+  - 15 = 10 + b (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - b = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **linf-model**, easy: Evaluate 25 + 7g for g = 9
+  - 25 + 7(9) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 25 + 63 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 88 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-model**, typical: Solve 50 + 26h = 128
+  - 26h = 78 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - h = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **linf-model**, harder: Evaluate 100 − 10t for t = 6
+  - 100 − 10(6) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 100 − 60 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 40 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **exp-interpret-params**, easy: Simplify (1.18 − 1) · 100
+  - 0.18 · 100 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
+  - 18 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
+- **exp-interpret-params**, typical: Simplify (1 − 0.88) · 100
+  - 0.12 · 100 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
+  - 12 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
+- **exp-interpret-params**, harder: Simplify 1 + 3/100
+  - 1 + 0.03 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
+  - 1.03 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
+- **exp-evaluate**, easy: Evaluate 1000(0.8)^t for t = 2
+  - 1000(0.8)² (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 1000(0.64) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 640 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-evaluate**, typical: Evaluate 1000(0.8)^x for x = 2
+  - 1000(0.8)² (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 1000(0.64) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 640 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-evaluate**, harder: Simplify 40(1.5)²
+  - 40(2.25) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 90 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+- **exp-write-context**, easy: Solve 10(3)^d = 810
+  - 3^d = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - d = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-write-context**, typical: Solve 60(3)^d = 1620
+  - 3^d = 27 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - d = 3 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-write-context**, harder: Solve 3840(0.5)^t = 480
+  - 0.5^t = 0.125 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - t = 3 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-solve-table-graph**, easy: Solve 25(3)^d = 2025
+  - 3^d = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - d = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-solve-table-graph**, typical: Solve 6(3)^m = 486
+  - 3^m = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - m = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-solve-table-graph**, harder: Solve 1000(0.5)^h = 62.5
+  - 0.5^h = 0.0625 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - h = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **seq-identify-type**, easy: Simplify 5 − 3
+  - 2 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
+- **seq-identify-type**, typical: Simplify 9/3
+  - 3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **seq-identify-type**, harder: Simplify 16/64
+  - 1/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **seq-arith-term**, easy: Evaluate 2 + (n − 1)(7) for n = 12
+  - 2 + (12 − 1)(7) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 2 + 11(7) (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 2 + 77 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 79 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **seq-arith-term**, typical: Evaluate 65 + (n − 1)(−6) for n = 5
+  - 65 + (5 − 1)(−6) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 65 + 4(−6) (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 65 − 24 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
+  - 41 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
+- **seq-arith-term**, harder: Evaluate 8n + 9 for n = 15
+  - 8(15) + 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 120 + 9 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 129 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **seq-arith-write**, easy: Simplify 5 + (n − 1)(3)
+  - 5 + 3n − 3 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 3n + 2 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+- **seq-arith-write**, typical: Simplify 47 + (n − 1)(−4)
+  - 47 − 4n + 4 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - −4n + 51 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+- **seq-arith-write**, harder: Simplify 12 + (n − 1)(3)
+  - 12 + 3n − 3 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 3n + 9 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+- **seq-arith-find-n**, easy: Solve 9 + 6(n − 1) = 87
+  - 6(n − 1) = 78 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - n − 1 = 13 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - n = 14 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **seq-arith-find-n**, typical: Solve 7 + 7(n − 1) = 70
+  - 7 + 7n − 7 = 70 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 7n = 70 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - 7n = 70 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - n = 10 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **seq-arith-find-n**, harder: Solve 51 − 3(n − 1) = 39
+  - −3(n − 1) = −12 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - n − 1 = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - n = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **seq-geom-term**, easy: Evaluate 3(2)^(n − 1) for n = 6
+  - 3(2)^(6 − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 3(2)⁵ (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 3(32) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 96 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **seq-geom-term**, typical: Evaluate 160(0.5)^(n − 1) for n = 3
+  - 160(0.5)^(3 − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 160(0.5)² (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 160(0.25) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 40 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **seq-geom-term**, harder: Evaluate 2(−2)^(n − 1) for n = 3
+  - 2(−2)^(3 − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 2(−2)² (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 2(4) (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 8 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+- **quad-zero-product**, easy: Solve (x − 2)(x + 7) = 0
+  - x − 2 = 0 or x + 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+  - x = 2 or x = −7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **quad-zero-product**, typical: Solve x(x − 7) = 0
+  - x = 0 or x + -7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+  - x = 0 or x = 7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **quad-zero-product**, harder: Solve (3x + 5)(4x − 7) = 0
+  - 3x + 5 = 0 or 4x − 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+  - 3x = −5 or 4x = 7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x = −5/3 or x = 7/4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **quad-factor-solve**, easy: Solve x² + 7x + 12 = 0
+  - (x + 3)(x + 4) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −3 or x = −4 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-factor-solve**, typical: Solve x² + x − 12 = 0
+  - (x + 4)(x − 3) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −4 or x = 3 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-factor-solve**, harder: Solve x² + 4x + 4 = 0
+  - (x + 2)(x + 2) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −2 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-factor-rearrange**, easy: Solve x² − 2x = 8
+  - x² − 2x − 8 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - (x + 2)(x − 4) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −2 or x = 4 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-factor-rearrange**, typical: Solve x² + 8x + 4 = 3x
+  - x² + 5x + 4 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - (x + 1)(x + 4) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −1 or x = −4 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-factor-rearrange**, harder: Solve x(x − 3) = 40
+  - x² − 3x = 40 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² − 3x − 40 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - (x + 5)(x − 8) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −5 or x = 8 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
 - **quad-factor-gcf**, easy: Solve 2x² + 14x = 0
   - 2x(x + 7) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = 0 or x = −7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-factor-gcf**, typical: Solve 4x² − 12x − 72 = 0
-  - 4(x² − 3x − 18) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - 4(x + 3)(x − 6) = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-  - x = −3 or x = 6 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-factor-gcf**, harder: Solve 15x² − 21x = 0
-  - 3x(5x − 7) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = 0 or 5x = 7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-  - x = 0 or x = 7/5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-- **quad-factor-a-not-1**, easy: Solve 2x² + x − 10 = 0
-  - (2x + 5)(x − 2) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −5/2 or x = 2 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-factor-gcf**, typical: Solve 3x² − 15x + 18 = 0
+  - x² − 5x + 6 = 0 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - (x − 2)(x − 3) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = 2 or x = 3 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-factor-gcf**, harder: Solve −3x² + 21x = 0
+  - −3x(x − 7) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = 0 or x = 7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-factor-a-not-1**, easy: Solve 2x² − x − 1 = 0
+  - (2x + 1)(x − 1) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −1/2 or x = 1 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
 - **quad-factor-a-not-1**, typical: Solve 3x² − 5x − 2 = 0
   - (3x + 1)(x − 2) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - 3x = −1 or x = 2 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
   - x = −1/3 or x = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-- **quad-factor-a-not-1**, harder: Solve 6x² + 13x + 6 = 0
-  - (2x + 3)(3x + 2) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −3/2 or x = −2/3 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-zeros-factors**, easy: Solve (x + 3)(x − 7) = 0
-  - x = −3 or x = 7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-zeros-factors**, typical: Solve x² − 2x − 35 = 0
-  - (x + 5)(x − 7) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = −5 or x = 7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-zeros-factors**, harder: Solve (4x − 2)(x + 3) = 0
-  - 4x − 2 = 0 or x + 3 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-  - x = 1/2 or x = −3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-- **quad-sqrt-solve**, easy: Solve x² = 144
-  - x = ±12 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-- **quad-sqrt-solve**, typical: Solve 5x² = 45
-  - x² = 9 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-  - x = ±3 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-- **quad-sqrt-solve**, harder: Solve x² = 12
-  - x = ±√12 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x = ±2√3 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+- **quad-factor-a-not-1**, harder: Solve 6x² + 11x + 4 = 0
+  - (2x + 1)(3x + 4) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −1/2 or x = −4/3 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-zeros-factors**, easy: Solve (x − 4)(x + 2) = 0
+  - x = 4 or x = −2 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-zeros-factors**, typical: Solve x² + 2x − 8 = 0
+  - (x + 4)(x − 2) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = −4 or x = 2 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-zeros-factors**, harder: Solve (5x − 4)(x + 3) = 0
+  - 5x − 4 = 0 or x + 3 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+  - x = 4/5 or x = −3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **quad-sqrt-solve**, easy: Solve x² = 121
+  - x = ±11 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+- **quad-sqrt-solve**, typical: Solve 6x² = 24
+  - x² = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = ±2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+- **quad-sqrt-solve**, harder: Solve x² = 80
+  - x = ±√80 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x = ±4√5 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
 - **quad-sqrt-binomial**, easy: Solve (x − 5)² = 49
   - x − 5 = ±7 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
   - x = 12 or x = −2 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-- **quad-sqrt-binomial**, typical: Solve (x + 2)² = 25
-  - x + 2 = ±5 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x = 3 or x = −7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-- **quad-sqrt-binomial**, harder: Solve (x − 3)² = 20
-  - x − 3 = ±√20 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x − 3 = ±2√5 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 3 ± 2√5 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-- **quad-complete-square**, easy: Solve x² + 2x = 63
-  - x² + 2x + 1 = 64 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
-  - (x + 1)² = 64 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x + 1 = ±8 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 7 or x = −9 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-- **quad-complete-square**, typical: Solve x² − 8x = 33
-  - x² − 8x + 16 = 49 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
-  - (x − 4)² = 49 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x − 4 = ±7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 11 or x = −3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-- **quad-complete-square**, harder: Solve x² + 4x = −1
-  - x² + 4x + 4 = 3 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
-  - (x + 2)² = 3 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x + 2 = ±√3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = −2 ± √3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-- **quad-formula-rational**, easy: Solve x² + 2x − 24 = 0
-  - x = (−2 ± √(2² − 4(1)(−24)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
-  - x = (−2 ± √100)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - x = (−2 ± 10)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - x = 4 or x = −6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-formula-rational**, typical: Solve 2x² − 7x − 4 = 0
-  - x = (7 ± √((−7)² − 4(2)(−4)))/(2(2)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
-  - x = (7 ± √81)/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - x = (7 ± 9)/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - x = −1/2 or x = 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-formula-rational**, harder: Solve x² − 2x = 8
-  - x² − 2x − 8 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = (2 ± √((−2)² − 4(1)(−8)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
-  - x = (2 ± √36)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - x = (2 ± 6)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - x = 4 or x = −2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-formula-irrational**, easy: Solve x² + x − 5 = 0
-  - x = (−1 ± √(1² − 4(1)(−5)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
-  - x = (−1 ± √21)/2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-- **quad-formula-irrational**, typical: Solve x² − 2x − 2 = 0
-  - x = (2 ± √((−2)² − 4(1)(−2)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
-  - x = (2 ± √12)/2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x = (2 ± 2√3)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - x = 1 ± √3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-formula-irrational**, harder: Solve x² + 8x + 14 = 0
-  - x = (−8 ± √(8² − 4(1)(14)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
-  - x = (−8 ± √8)/2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x = (−8 ± 2√2)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - x = −4 ± √2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-discriminant**, easy: Simplify (7)² − 4(2)(−4)
-  - 49 + 32 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 81 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **quad-discriminant**, typical: Simplify (−1)² − 4(4)(−1)
-  - 1 + 16 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 17 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **quad-discriminant**, harder: Simplify (−3)² − 4(4)(3)
-  - 9 − 48 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - −39 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **quad-axis-vertex**, easy: Simplify −(−12)/(2 · 3)
-  - 12/6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-axis-vertex**, typical: Simplify −(−3)/(2 · 3)
-  - 3/6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 1/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-axis-vertex**, harder: Evaluate x² + 4x − 2 for x = −2
-  - (−2)² + 4(−2) − 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 4 − 8 − 2 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - −6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-create-equation**, easy: Solve x(x + 5) = 84
-  - x² + 5x = 84 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - x² + 5x − 84 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - (x + 12)(x − 7) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = 7 or x = −12 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-create-equation**, typical: Solve x(x + 1) = 30
-  - x² + x = 30 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - x² + x − 30 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - (x + 6)(x − 5) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = 5 or x = −6 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **quad-create-equation**, harder: Solve 9x − x² = 20
-  - x² − 9x + 20 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - (x − 4)(x − 5) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - x = 4 or x = 5 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-sqrt-binomial**, typical: Solve (x − 2)² − 6 = 30
+  - (x − 2)² = 36 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x − 2 = ±6 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x = 8 or x = −4 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+- **quad-sqrt-binomial**, harder: Solve (x + 6)² = 3
+  - x + 6 = ±√3 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x = −6 ± √3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **quad-complete-square**, easy: Solve x² + 10x = 24
+  - x² + 10x + 25 = 49 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
+  - (x + 5)² = 49 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x + 5 = ±7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x = 2 or x = −12 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **quad-complete-square**, typical: Solve x² − 4x = 21
+  - x² − 4x + 4 = 25 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
+  - (x − 2)² = 25 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x − 2 = ±5 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x = 7 or x = −3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **quad-complete-square**, harder: Solve x² + 6x = −7
+  - x² + 6x + 9 = 2 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
+  - (x + 3)² = 2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x + 3 = ±√2 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - x = −3 ± √2 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+- **quad-formula-rational**, easy: Solve x² − 4x − 12 = 0
+  - x = (4 ± √((−4)² − 4(1)(−12)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
+  - x = (4 ± √64)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - x = (4 ± 8)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - x = 6 or x = −2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-formula-rational**, typical: Solve 3x² − 11x − 4 = 0
+  - x = (11 ± √((−11)² − 4(3)(−4)))/(2(3)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
+  - x = (11 ± √169)/6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - x = (11 ± 13)/6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - x = −1/3 or x = 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-formula-rational**, harder: Solve 2x² + 13x + 15 = 0
+  - x = (−13 ± √(13² − 4(2)(15)))/(2(2)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
+  - x = (−13 ± √49)/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - x = (−13 ± 7)/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - x = −3/2 or x = −5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-formula-irrational**, easy: Solve x² + x − 1 = 0
+  - x = (−1 ± √(1² − 4(1)(−1)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
+  - x = (−1 ± √5)/2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+- **quad-formula-irrational**, typical: Solve x² − 4x − 1 = 0
+  - x = (4 ± √((−4)² − 4(1)(−1)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
+  - x = (4 ± √20)/2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x = (4 ± 2√5)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - x = 2 ± √5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-formula-irrational**, harder: Solve x² + 6x + 6 = 0
+  - x = (−6 ± √(6² − 4(1)(6)))/(2(1)) (quadratic-formula: Put a, b and c into the formula, signs included. / Pon a, b y c en la fórmula, con sus signos.)
+  - x = (−6 ± √12)/2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x = (−6 ± 2√3)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - x = −3 ± √3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-discriminant**, easy: Simplify (−4)² − 4(2)(1)
+  - 16 − 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 8 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **quad-discriminant**, typical: Simplify (7)² − 4(3)(−4)
+  - 49 + 48 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 97 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **quad-discriminant**, harder: Simplify (1)² − 4(4)(6)
+  - 1 − 96 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - −95 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **quad-axis-vertex**, easy: Simplify −(−8)/(2 · 1)
+  - 8/2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-axis-vertex**, typical: Simplify −(−7)/(2 · 3)
+  - 7/6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 7/6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-axis-vertex**, harder: Evaluate x² − 6x + 1 for x = 3
+  - (3)² − 6(3) + 1 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 9 − 18 + 1 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - −8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-create-equation**, easy: Solve x(x + 4) = 21
+  - x² + 4x = 21 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² + 4x − 21 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - (x + 7)(x − 3) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = 3 or x = −7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-create-equation**, typical: Solve x(x + 1) = 42
+  - x² + x = 42 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² + x − 42 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - (x + 7)(x − 6) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = 6 or x = −7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **quad-create-equation**, harder: Solve x(x + 3) = 54
+  - x² + 3x = 54 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² + 3x − 54 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - (x + 9)(x − 6) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x = 6 or x = −9 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+- **stat-mean-median**, easy: Simplify (71 + 78 + 98 + 93)/4
+  - 340/4 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - 85 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **stat-mean-median**, typical: Simplify (4 + 8 + 13 + 19 + 1)/5
+  - 45/5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - 9 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **stat-mean-median**, harder: Simplify (21 + 26 + 11 + 32 + 14 + 28)/6
+  - 132/6 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - 22 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **stat-two-way-table**, easy: Simplify 5/50
+  - 1/10 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-two-way-table**, typical: Simplify (13 + 20)/60
+  - 33/60 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - 11/20 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-two-way-table**, harder: Simplify 20/50
+  - 0.4 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-conditional-association**, easy: Simplify 6/20
+  - 3/10 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-conditional-association**, typical: Simplify 6/36
+  - 1/6 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-conditional-association**, harder: Simplify 4/20
+  - 0.2 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-regression-line**, easy: Evaluate 3.5x + 4 for x = 6
+  - 3.5(6) + 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 21 + 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 25 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **stat-regression-line**, typical: Evaluate 3.25x + 4.1 for x = 12
+  - 3.25(12) + 4.1 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 39 + 4.1 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 43.1 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **stat-regression-line**, harder: Evaluate 60 − 0.5x for x = 8
+  - 60 − 0.5(8) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 60 − 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 56 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)

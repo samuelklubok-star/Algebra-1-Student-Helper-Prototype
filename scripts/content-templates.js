@@ -1233,7 +1233,7 @@ module.exports = T;
 module.exports.dropped = dropped;
 module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP };
 // part 2 (the other units): scripts/content-templates-part2*.js reuse the helpers above, so they load after the exports
-[require('./content-templates-part2.js'), require('./content-templates-part2-quad.js')].forEach((part) => {
+[require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js')].forEach((part) => {
   Object.keys(part.T || {}).forEach((id) => { T[id] = part.T[id]; });
   Object.keys(part.dropped || {}).forEach((id) => { dropped[id] = part.dropped[id]; });
 });

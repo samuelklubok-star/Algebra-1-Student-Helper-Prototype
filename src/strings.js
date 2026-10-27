@@ -1326,7 +1326,7 @@
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
-      quadratic: 'Cuadráticas', system: 'Sistemas', word: 'Problemas verbales'
+      quadratic: 'Cuadráticas', system: 'Sistemas', exponential: 'Exponenciales', word: 'Problemas verbales'
     },
 
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")

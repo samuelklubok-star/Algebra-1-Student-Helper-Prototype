@@ -10,9 +10,9 @@ Step cases: 524
   Cases fully passing: 524/524 (100%)
 Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
-Problem bank: 343/343 problems valid; samples with a detected mistake type: 321/343; planted mistake listed by its skills: 343/343
+Problem bank: 892/892 problems valid; samples with a detected mistake type: 812/892; planted mistake listed by its skills: 892/892
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 1875/1875 pass (1753 read, 122 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5031/5031 pass (3884 read, 1147 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -1032,10 +1032,559 @@ prime | yes | yes | pass |
 | pool-lin-ineq-compound-7 | A cooling drink (story; equation Solve 36 ≤ 60 − 3m < 51) | lin-ineq-compound | line 3 | other | yes | pass |
 | pool-lin-ineq-compound-8 | Solve −6 ≤ −2x + 4 < 14 | lin-ineq-compound | line 2 | inequality-endpoint | yes | pass |
 | pool-lin-ineq-compound-9 | Solve −10 ≤ −3x + 2 < 8 | lin-ineq-compound | line 2 | other | yes | pass |
+| pool-num-unit-conversion-1 | A field in feet (story; equation Simplify 10 · 3) | num-unit-conversion | line 2 | arithmetic | yes | pass |
+| pool-num-unit-conversion-2 | Simplify 7 · 12 | num-unit-conversion | line 1 | arithmetic | yes | pass |
+| pool-num-unit-conversion-3 | Simplify 5 · 12 | num-unit-conversion | line 1 | arithmetic | yes | pass |
+| pool-num-unit-conversion-4 | A rope in meters (story; equation Simplify 650/100) | num-unit-conversion | line 2 | arithmetic | yes | pass |
+| pool-num-unit-conversion-5 | Simplify 420/60 | num-unit-conversion | line 1 | arithmetic | yes | pass |
+| pool-num-unit-conversion-6 | Simplify 240/60 | num-unit-conversion | line 1 | arithmetic | yes | pass |
+| pool-num-unit-conversion-7 | A movie in seconds (story; equation Simplify 3 · 60 · 60) | num-unit-conversion | line 3 | arithmetic | yes | pass |
+| pool-num-unit-conversion-8 | Simplify 2 · 30 · 5280 | num-unit-conversion | line 2 | arithmetic | yes | pass |
+| pool-num-unit-conversion-9 | Simplify 3 · 60 · 5280 | num-unit-conversion | line 2 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-1 | A square patio (story; equation Simplify √18) | num-simplify-sqrt | line 3 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-2 | Simplify √12 | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-3 | Simplify √32 | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-4 | A diagonal (story; equation Simplify √108) | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-5 | Simplify √180 | num-simplify-sqrt | line 1 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-6 | Simplify √125 | num-simplify-sqrt | line 1 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-7 | Four square tiles (story; equation Simplify 4√18) | num-simplify-sqrt | line 3 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-8 | Simplify 4√12 | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
+| pool-num-simplify-sqrt-9 | Simplify 3√32 | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-1 | Two boards end to end (story; equation Simplify 3√2 + 2√2) | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-2 | Simplify 7√7 + 1√7 | num-add-sub-radicals | line 1 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-3 | Simplify 7√5 − 1√5 | num-add-sub-radicals | line 1 | sign-slip | yes | pass |
+| pool-num-add-sub-radicals-4 | Ribbon cut off (story; equation Simplify 5√3 − 2√3) | num-add-sub-radicals | line 2 | sign-slip | yes | pass |
+| pool-num-add-sub-radicals-5 | Simplify √20 + 2√5 | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-6 | Simplify √45 + 5√5 | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-7 | Two square rugs (story; equation Simplify √20 + √45) | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-8 | Simplify √8 + 3√7 | num-add-sub-radicals | line 1 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-9 | Simplify √27 + √48 | num-add-sub-radicals | line 1 | arithmetic | yes | pass |
+| pool-num-mult-div-radicals-1 | Area of a rectangle (story; equation Simplify √2 · √8) | num-mult-div-radicals | line 2 | arithmetic | yes | pass |
+| pool-num-mult-div-radicals-2 | Simplify √2 · √5 | num-mult-div-radicals | line 1 | arithmetic | yes | pass |
+| pool-num-mult-div-radicals-3 | Simplify √2 · √6 | num-mult-div-radicals | line 1 | arithmetic | yes | pass |
+| pool-num-mult-div-radicals-4 | Tiles across a floor (story; equation Simplify √48/√3) | num-mult-div-radicals | line 3 | arithmetic | yes | pass |
+| pool-num-mult-div-radicals-5 | Simplify 4√3 · 4√15 | num-mult-div-radicals | line 1 | arithmetic | yes | pass |
+| pool-num-mult-div-radicals-6 | Simplify √80/√5 | num-mult-div-radicals | line 2 | arithmetic | yes | pass |
+| pool-num-mult-div-radicals-7 | Rows of a garden (story; equation Simplify 3 · √3 · √27) | num-mult-div-radicals | line 2 | arithmetic | yes | pass |
+| pool-num-mult-div-radicals-8 | Simplify √3(√12 + 4) | num-mult-div-radicals | line 1 | distribute-partial | yes | pass |
+| pool-num-mult-div-radicals-9 | Simplify 15√27/(3√3) | num-mult-div-radicals | line 2 | arithmetic | yes | pass |
+| pool-num-rationalize-1 | A height (story; equation Simplify 9/√3) | num-rationalize | line 2 | arithmetic | yes | pass |
+| pool-num-rationalize-2 | Simplify 4/√2 | num-rationalize | line 1 | arithmetic | yes | pass |
+| pool-num-rationalize-3 | Simplify 15/√5 | num-rationalize | line 1 | arithmetic | yes | pass |
+| pool-num-rationalize-4 | A speed (story; equation Simplify 1/√3) | num-rationalize | line 2 | arithmetic | yes | pass |
+| pool-num-rationalize-5 | Simplify 1/√5 | num-rationalize | line 1 | arithmetic | yes | pass |
+| pool-num-rationalize-6 | Simplify 7/√3 | num-rationalize | line 1 | arithmetic | yes | pass |
+| pool-num-rationalize-7 | A ratio of sides (story; equation Simplify √3/√7) | num-rationalize | line 2 | arithmetic | yes | pass |
+| pool-num-rationalize-8 | Simplify √5/√2 | num-rationalize | line 1 | arithmetic | yes | pass |
+| pool-num-rationalize-9 | Simplify √2/√3 | num-rationalize | line 1 | arithmetic | yes | pass |
+| pool-expr-poly-standard-form-1 | A tossed ball (story; equation Simplify 6 + 40t − 16t²) | expr-poly-standard-form | line 2 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-2 | Simplify 5x − 4 + 2x² + 6x | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-3 | Simplify 2x − 6 + 4x² + 4x | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-4 | Two parts of a cost (story; equation Simplify 8x + 8 + 2x² − 7x) | expr-poly-standard-form | line 2 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-5 | Simplify 3x − 7 + x² − 2x + 4x² | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-6 | Simplify 5x + 6 + x² − 3x + x² | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-7 | Pieces of a floor plan (story; equation Simplify 4x + 7 + 3x² + x² − 7) | expr-poly-standard-form | line 2 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-8 | Simplify 4 + x − 2x² + 5x² − 1 | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-9 | Simplify 9 + −5x − 4x² + 3x² − 9 | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
+| pool-expr-add-sub-poly-1 | Two gardens (story; equation Simplify (3x² + x) + (3x² + 6x + 9)) | expr-add-sub-poly | line 2 | combine-unlike | yes | pass |
+| pool-expr-add-sub-poly-2 | Simplify (2x² − x − 2) + (4x² − 3x + 5) | expr-add-sub-poly | line 1 | combine-unlike | yes | pass |
+| pool-expr-add-sub-poly-3 | Simplify (3x² + 5x − 7) + (2x² + 3x − 1) | expr-add-sub-poly | line 1 | combine-unlike | yes | pass |
+| pool-expr-add-sub-poly-4 | Profit (story; equation Simplify (5x² + 7x + 3) − (6x + 7)) | expr-add-sub-poly | line 2 | distribute-negative | yes | pass |
+| pool-expr-add-sub-poly-5 | Simplify (2x² + 5x − 8) − (x² − 2x − 2) | expr-add-sub-poly | line 1 | distribute-negative | yes | pass |
+| pool-expr-add-sub-poly-6 | Simplify (5x² − 6x − 3) − (x² − 3x − 4) | expr-add-sub-poly | line 1 | distribute-negative | yes | pass |
+| pool-expr-add-sub-poly-7 | Leftover fabric (story; equation Simplify (3x² + 5x) − (2x² + 4x + 7)) | expr-add-sub-poly | line 2 | distribute-negative | yes | pass |
+| pool-expr-add-sub-poly-8 | Subtract 2x² + 5x − 3 from 5x² + 6x | expr-add-sub-poly | line 1 | setup-reversed-order | yes | pass |
+| pool-expr-add-sub-poly-9 | Subtract 2x² − x + 2 from 3x² − 4x | expr-add-sub-poly | line 1 | setup-reversed-order | yes | pass |
+| pool-expr-mult-monomials-1 | Volume of a box (story; equation Simplify 3x² · 2x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
+| pool-expr-mult-monomials-2 | Simplify (3x)(3x³) | expr-mult-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-mult-monomials-3 | Simplify (4x)(4x³) | expr-mult-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-mult-monomials-4 | Rows of pixels (story; equation Simplify 5x³ · x²) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
+| pool-expr-mult-monomials-5 | Simplify 2x³ · −2x³ | expr-mult-monomials | line 1 | sign-slip | yes | pass |
+| pool-expr-mult-monomials-6 | Simplify 4x⁴ · −5x | expr-mult-monomials | line 1 | sign-slip | yes | pass |
+| pool-expr-mult-monomials-7 | A prism (story; equation Simplify 3x · 3x³ · x) | expr-mult-monomials | line 3 | exponent-rules | yes | pass |
+| pool-expr-mult-monomials-8 | Simplify (2x)(4x³)(−2x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
+| pool-expr-mult-monomials-9 | Simplify (2x)(2x²)(−x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
+| pool-expr-power-monomial-1 | A square with a side of a term (story; equation Simplify (2x²)²) | expr-power-monomial | line 2 | other | yes | pass |
+| pool-expr-power-monomial-2 | Simplify (5x³)² | expr-power-monomial | line 1 | other | yes | pass |
+| pool-expr-power-monomial-3 | Simplify (4x²)² | expr-power-monomial | line 1 | other | yes | pass |
+| pool-expr-power-monomial-4 | A cube (story; equation Simplify (3x)³) | expr-power-monomial | line 2 | exponent-rules | yes | pass |
+| pool-expr-power-monomial-5 | Simplify (3x²)³ | expr-power-monomial | line 1 | exponent-rules | yes | pass |
+| pool-expr-power-monomial-6 | Simplify (2x)³ | expr-power-monomial | line 1 | exponent-rules | yes | pass |
+| pool-expr-power-monomial-7 | A squared term (story; equation Simplify (−3x²)²) | expr-power-monomial | line 2 | sign-slip | yes | pass |
+| pool-expr-power-monomial-8 | Simplify (−2x²)³ | expr-power-monomial | line 1 | sign-slip | yes | pass |
+| pool-expr-power-monomial-9 | Simplify (−3x³)² | expr-power-monomial | line 1 | sign-slip | yes | pass |
+| pool-expr-divide-monomials-1 | Seats per row (story; equation Simplify 18x⁴ ÷ 3x²) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-2 | Simplify 4x^5 ÷ 2x² | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-3 | Simplify 15x² ÷ 5x | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-4 | Height of a box (story; equation Simplify 4x³/(2x²)) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-5 | Simplify 9x⁴/(3x³) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-6 | Simplify 18x^5/(3x³) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-7 | Boxes of the same size (story; equation Simplify 9x⁴ ÷ 3x⁴) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-8 | Simplify 8x⁴ ÷ 4x⁴ | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-9 | Simplify 6x² ÷ 3x² | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-mono-times-poly-1 | Area of a long rectangle (story; equation Simplify x(2x + 2)) | expr-mono-times-poly | line 2 | distribute-partial | yes | pass |
+| pool-expr-mono-times-poly-2 | Simplify x(4x + 2) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
+| pool-expr-mono-times-poly-3 | Simplify x(2x + 6) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
+| pool-expr-mono-times-poly-4 | Tiles in rows (story; equation Simplify 3x(3x + 2)) | expr-mono-times-poly | line 2 | other | yes | pass |
+| pool-expr-mono-times-poly-5 | Simplify 5x(3x − 5) | expr-mono-times-poly | line 1 | other | yes | pass |
+| pool-expr-mono-times-poly-6 | Simplify −2x(x − 6) | expr-mono-times-poly | line 1 | sign-slip | yes | pass |
+| pool-expr-mono-times-poly-7 | A loss per box (story; equation Simplify −4x(2x − 4)) | expr-mono-times-poly | line 2 | sign-slip | yes | pass |
+| pool-expr-mono-times-poly-8 | Simplify 2x(x² + 3x − 6) | expr-mono-times-poly | line 1 | other | yes | pass |
+| pool-expr-mono-times-poly-9 | Simplify 3x(x² − 4x + 1) | expr-mono-times-poly | line 1 | other | yes | pass |
+| pool-expr-binomial-product-1 | A garden with a border (story; equation Simplify (x + 4)(x + 5)) | expr-binomial-product | line 2 | square-binomial | yes | pass |
+| pool-expr-binomial-product-2 | Simplify (x + 2)(x + 3) | expr-binomial-product | line 1 | square-binomial | yes | pass |
+| pool-expr-binomial-product-3 | Simplify (x + 2)(x + 6) | expr-binomial-product | line 1 | square-binomial | yes | pass |
+| pool-expr-binomial-product-4 | A photo (story; equation Simplify (x + 7)(x − 4)) | expr-binomial-product | line 3 | sign-slip | yes | pass |
+| pool-expr-binomial-product-5 | Simplify (x + 4)(x − 7) | expr-binomial-product | line 2 | sign-slip | yes | pass |
+| pool-expr-binomial-product-6 | Simplify (x + 6)(x − 3) | expr-binomial-product | line 2 | sign-slip | yes | pass |
+| pool-expr-binomial-product-7 | A room (story; equation Simplify (2x + 1)(x + 5)) | expr-binomial-product | line 2 | other | yes | pass |
+| pool-expr-binomial-product-8 | Simplify (4x + 1)(x + 1) | expr-binomial-product | line 1 | other | yes | pass |
+| pool-expr-binomial-product-9 | Simplify (x − 1)(x − 1) | expr-binomial-product | line 2 | sign-slip | yes | pass |
+| pool-expr-square-binomial-1 | A bigger square (story; equation Simplify (x + 2)²) | expr-square-binomial | line 2 | square-binomial | yes | pass |
+| pool-expr-square-binomial-2 | Simplify (x + 6)² | expr-square-binomial | line 1 | square-binomial | yes | pass |
+| pool-expr-square-binomial-3 | Simplify (x + 5)² | expr-square-binomial | line 1 | square-binomial | yes | pass |
+| pool-expr-square-binomial-4 | A trimmed square (story; equation Simplify (x − 1)²) | expr-square-binomial | line 3 | sign-slip | yes | pass |
+| pool-expr-square-binomial-5 | Simplify (x − 7)² | expr-square-binomial | line 2 | sign-slip | yes | pass |
+| pool-expr-square-binomial-6 | Simplify (x − 6)² | expr-square-binomial | line 2 | sign-slip | yes | pass |
+| pool-expr-square-binomial-7 | A square of a doubled side (story; equation Simplify (2x + 5)²) | expr-square-binomial | line 3 | other | yes | pass |
+| pool-expr-square-binomial-8 | Simplify (4x − 3)² | expr-square-binomial | line 2 | other | yes | pass |
+| pool-expr-square-binomial-9 | Simplify (3x − 4)² | expr-square-binomial | line 2 | other | yes | pass |
+| pool-expr-poly-product-1 | Volume of a box (story; equation Simplify (x + 2)(x² + x + 2)) | expr-poly-product | line 2 | other | yes | pass |
+| pool-expr-poly-product-2 | Simplify (x + 3)(x² + 3x + 6) | expr-poly-product | line 1 | other | yes | pass |
+| pool-expr-poly-product-3 | Simplify (x + 1)(x² + 5x + 4) | expr-poly-product | line 1 | other | yes | pass |
+| pool-expr-poly-product-4 | A tank (story; equation Simplify (x + 1)(x² − 4x + 3)) | expr-poly-product | line 3 | sign-slip | yes | pass |
+| pool-expr-poly-product-5 | Simplify (x + 3)(x² − x + 1) | expr-poly-product | line 2 | sign-slip | yes | pass |
+| pool-expr-poly-product-6 | Simplify (x + 2)(x² − 2x + 3) | expr-poly-product | line 2 | sign-slip | yes | pass |
+| pool-expr-poly-product-7 | A shorter box (story; equation Simplify (x − 1)(x² + 4x − 5)) | expr-poly-product | line 2 | other | yes | pass |
+| pool-expr-poly-product-8 | Simplify (x − 2)(x² + 3x − 6) | expr-poly-product | line 1 | other | yes | pass |
+| pool-expr-poly-product-9 | Simplify (x − 4)(x² + 2x − 5) | expr-poly-product | line 1 | other | yes | pass |
+| pool-expr-factor-gcf-1 | Equal rows (story; equation Factor 6x + 9) | expr-factor-gcf | line 2 | factoring | yes | pass |
+| pool-expr-factor-gcf-2 | Factor 5x + 20 | expr-factor-gcf | line 1 | factoring | yes | pass |
+| pool-expr-factor-gcf-3 | Factor 4x + 2 | expr-factor-gcf | line 1 | factoring | yes | pass |
+| pool-expr-factor-gcf-4 | Sides from an area (story; equation Factor 2x² + 4x) | expr-factor-gcf | line 2 | factoring | yes | pass |
+| pool-expr-factor-gcf-5 | Factor 2x² + 6x | expr-factor-gcf | line 1 | factoring | yes | pass |
+| pool-expr-factor-gcf-6 | Factor 3x² + 3x | expr-factor-gcf | line 1 | factoring | yes | pass |
+| pool-expr-factor-gcf-7 | A volume factored (story; equation Factor 6x³ + 2x² + 2x) | expr-factor-gcf | line 2 | factoring | yes | pass |
+| pool-expr-factor-gcf-8 | Factor −4x − 20 | expr-factor-gcf | line 1 | factoring | yes | pass |
+| pool-expr-factor-gcf-9 | Factor 2x³ + 8x² + 2x | expr-factor-gcf | line 1 | factoring | yes | pass |
+| pool-expr-factor-trinomial-1 | Sides of a rectangle (story; equation Factor x² + 6x + 8) | expr-factor-trinomial | line 2 | factoring | yes | pass |
+| pool-expr-factor-trinomial-2 | Factor x² + 9x + 8 | expr-factor-trinomial | line 1 | factoring | yes | pass |
+| pool-expr-factor-trinomial-3 | Factor x² + 13x + 40 | expr-factor-trinomial | line 1 | factoring | yes | pass |
+| pool-expr-factor-trinomial-4 | A smaller rectangle (story; equation Factor x² − 11x + 28) | expr-factor-trinomial | line 2 | factoring | yes | pass |
+| pool-expr-factor-trinomial-5 | Factor x² − 6x + 8 | expr-factor-trinomial | line 1 | factoring | yes | pass |
+| pool-expr-factor-trinomial-6 | Factor x² + 2x − 8 | expr-factor-trinomial | line 1 | factoring | yes | pass |
+| pool-expr-factor-trinomial-7 | A frame (story; equation Factor x² − 5x − 14) | expr-factor-trinomial | line 2 | factoring | yes | pass |
+| pool-expr-factor-trinomial-8 | Factor x² + x + 3 | expr-factor-trinomial | line 1 | factoring | yes | pass |
+| pool-expr-factor-trinomial-9 | Factor x² − 4x − 60 | expr-factor-trinomial | line 1 | factoring | yes | pass |
+| pool-expr-factor-dos-1 | A square with a square cut out (story; equation Factor x² − 4) | expr-factor-dos | line 2 | factoring | yes | pass |
+| pool-expr-factor-dos-2 | Factor x² − 81 | expr-factor-dos | line 1 | factoring | yes | pass |
+| pool-expr-factor-dos-3 | Factor x² − 16 | expr-factor-dos | line 1 | factoring | yes | pass |
+| pool-expr-factor-dos-4 | Two square fields (story; equation Factor 16x² − 16) | expr-factor-dos | line 2 | factoring | yes | pass |
+| pool-expr-factor-dos-5 | Factor 25x² − 49 | expr-factor-dos | line 1 | factoring | yes | pass |
+| pool-expr-factor-dos-6 | Factor 9x² − 36 | expr-factor-dos | line 1 | factoring | yes | pass |
+| pool-expr-factor-dos-7 | A square plus a square (story; equation Factor x² + 4) | expr-factor-dos | line 2 | factoring | yes | pass |
+| pool-expr-factor-dos-8 | Factor x² + 81 | expr-factor-dos | line 1 | factoring | yes | pass |
+| pool-expr-factor-dos-9 | Factor 49 − x² | expr-factor-dos | line 1 | factoring | yes | pass |
+| pool-expr-factor-completely-1 | Equal plots (story; equation Factor 5x² − 45) | expr-factor-completely | line 3 | factoring | yes | pass |
+| pool-expr-factor-completely-2 | Factor 3x² − 3 | expr-factor-completely | line 2 | factoring | yes | pass |
+| pool-expr-factor-completely-3 | Factor 5x² − 5 | expr-factor-completely | line 2 | factoring | yes | pass |
+| pool-expr-factor-completely-4 | Stacked boxes (story; equation Factor 2x² + 16x + 30) | expr-factor-completely | line 3 | factoring | yes | pass |
+| pool-expr-factor-completely-5 | Factor 4x² − 8x − 12 | expr-factor-completely | line 2 | factoring | yes | pass |
+| pool-expr-factor-completely-6 | Factor 4x² + 8x − 12 | expr-factor-completely | line 2 | factoring | yes | pass |
+| pool-expr-factor-completely-7 | A box from its volume (story; equation Factor x³ + 9x² + 20x) | expr-factor-completely | line 3 | factoring | yes | pass |
+| pool-expr-factor-completely-8 | Factor x³ + 9x² + 18x | expr-factor-completely | line 2 | factoring | yes | pass |
+| pool-expr-factor-completely-9 | Factor −3x² − 24x − 45 | expr-factor-completely | line 1 | factoring | yes | pass |
+| pool-expr-factor-structure-1 | An area in x² (story; equation Factor x⁴ + 6x² + 5) | expr-factor-structure | line 2 | factoring | yes | pass |
+| pool-expr-factor-structure-2 | Factor x⁴ + 9x² + 18 | expr-factor-structure | line 1 | factoring | yes | pass |
+| pool-expr-factor-structure-3 | Factor x⁴ + 3x² + 2 | expr-factor-structure | line 1 | factoring | yes | pass |
+| pool-expr-factor-structure-4 | Factor it all the way (story; equation Factor x⁴ − 9x² + 20) | expr-factor-structure | line 3 | factoring | yes | pass |
+| pool-expr-factor-structure-5 | Factor x⁴ − 6x² + 8 | expr-factor-structure | line 2 | factoring | yes | pass |
+| pool-expr-factor-structure-6 | Factor x⁴ − 15x² + 54 | expr-factor-structure | line 2 | factoring | yes | pass |
+| pool-expr-factor-structure-7 | A repeated group (story; equation Factor (x + 2)² + 9(x + 2) + 18) | expr-factor-structure | line 2 | factoring | yes | pass |
+| pool-expr-factor-structure-8 | Factor (x + 2)² + 6(x + 2) + 5 | expr-factor-structure | line 1 | factoring | yes | pass |
+| pool-expr-factor-structure-9 | Factor (x + 4)² + 5(x + 4) + 6 | expr-factor-structure | line 1 | factoring | yes | pass |
+| pool-expr-exp-rewrite-1 | Doubling (story; equation Simplify 2³ · 2^1) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-2 | Simplify 2² · 2^1 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-3 | Simplify 2³ · 2² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-4 | Rounds of doubling (story; equation Simplify (2⁴)²) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-5 | Simplify 2^1 · 2² · 2^1 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-6 | Simplify (2³)² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-7 | Undoing some doublings (story; equation Simplify 2⁴/2^1) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-8 | Simplify 2³/2² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-9 | Simplify 2^5/2³ | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-sys-substitution-1 | Adult and child tickets (story; equation Solve the system: a = 10 − c and 10a + 3c = 58) | sys-substitution | line 2 | distribute-partial | yes | pass |
+| pool-sys-substitution-2 | Solve the system: y = 4x + 1 and 2x + 2y = 32 | sys-substitution | line 2 | distribute-partial | yes | pass |
+| pool-sys-substitution-3 | Solve the system: y = 4x − 5 and 2x + 2y = 0 | sys-substitution | line 2 | distribute-partial | yes | pass |
+| pool-sys-substitution-4 | Two numbers (story; equation Solve the system: y = x + 3 and x + y = 13) | sys-substitution | line 3 | move-term-sign | yes | pass |
+| pool-sys-substitution-5 | Solve the system: x = y + 4 and 2x + 3y = 28 | sys-substitution | line 3 | move-term-sign | yes | pass |
+| pool-sys-substitution-6 | Solve the system: x = 2y + 4 and x + y = 10 | sys-substitution | line 3 | move-term-sign | yes | pass |
+| pool-sys-substitution-7 | Two phone plans (story; equation Solve the system: c = 30 + 4g and c = 14 + 6g) | sys-substitution | line 1 | substituted-same-equation | yes | pass |
+| pool-sys-substitution-8 | Solve the system: x + y = 5 and 4x + 2y = 12 | sys-substitution | line 5 | move-term-sign | yes | pass |
+| pool-sys-substitution-9 | Solve the system: y = 3x − 4 and 2x + y = 1 | sys-substitution | line 1 | substituted-same-equation | yes | pass |
+| pool-sys-elimination-1 | Pens and pencils (story; equation Solve the system: 4p + 1q = 9 and 4p − 1q = 7) | sys-elimination | line 1 | other | yes | pass |
+| pool-sys-elimination-2 | Solve the system: 4x + 4y = 8 and 2x − 4y = −2 | sys-elimination | line 1 | other | yes | pass |
+| pool-sys-elimination-3 | Solve the system: 4x + 2y = 6 and 3x − 2y = 8 | sys-elimination | line 1 | other | yes | pass |
+| pool-sys-elimination-4 | Apples and bananas (story; equation Solve the system: 2a + 2b = 18 and 2a + 3b = 21) | sys-elimination | line 4 | move-term-sign | yes | pass |
+| pool-sys-elimination-5 | Solve the system: 2x + 4y = 28 and 2x + 6y = 38 | sys-elimination | line 4 | move-term-sign | yes | pass |
+| pool-sys-elimination-6 | Solve the system: 3x + 3y = 6 and 3x − 6y = −3 | sys-elimination | line 1 | other | yes | pass |
+| pool-sys-elimination-7 | Dimes and quarters (story; equation Solve the system: d + q = 10 and 10d + 25q = 130) | sys-elimination | line 1 | other | yes | pass |
+| pool-sys-elimination-8 | Solve the system: 3x + 4y = 16 and 4y − 3x = −8 | sys-elimination | line 1 | elimination-alignment | yes | pass |
+| pool-sys-elimination-9 | Solve the system: 2x + 3y = 16 and 3x − 2y = 11 | sys-elimination | line 3 | other | yes | pass |
+| pool-sys-number-of-solutions-1 | Two runners (story; equation Solve the system: d = 5t + 1 and d = 5t + 7) | sys-number-of-solutions | line 3 | special-case-mixup | yes | pass |
+| pool-sys-number-of-solutions-2 | Solve the system: y = 4x + 1 and y = 4x + 7 | sys-number-of-solutions | line 3 | special-case-mixup | yes | pass |
+| pool-sys-number-of-solutions-3 | Solve the system: y = 4x + 5 and y = 4x + 10 | sys-number-of-solutions | line 3 | special-case-mixup | yes | pass |
+| pool-sys-number-of-solutions-4 | Two plans (story; equation Solve the system: c = 3m + 20 and 3c − 9m = 60) | sys-number-of-solutions | line 4 | special-case-mixup | yes | pass |
+| pool-sys-number-of-solutions-5 | Solve the system: y = 3x + 4 and 2y − 6x = 8 | sys-number-of-solutions | line 4 | special-case-mixup | yes | pass |
+| pool-sys-number-of-solutions-6 | Solve the system: y = 2x + 2 and 3y − 6x = 6 | sys-number-of-solutions | line 4 | special-case-mixup | yes | pass |
+| pool-sys-number-of-solutions-7 | Two savers (story; equation Solve the system: s = 2w + 35 and s = 3w + 30) | sys-number-of-solutions | line 3 | move-term-sign | yes | pass |
+| pool-sys-number-of-solutions-8 | Solve the system: 2x + 2y = 9 and 6x + 6y = 32 | sys-number-of-solutions | line 3 | special-case-mixup | yes | pass |
+| pool-sys-number-of-solutions-9 | Solve the system: 4x + 2y = 5 and 16x + 8y = 20 | sys-number-of-solutions | line 3 | special-case-mixup | yes | pass |
+| pool-sys-create-1 | Sum and difference (story; equation Solve the system: x + y = 19 and x − y = 7) | sys-create | line 2 | other | yes | pass |
+| pool-sys-create-2 | Writing a ticket system (story; equation Solve the system: a + c = 11 and 6a + 3c = 57) | sys-create | line 2 | other | yes | pass |
+| pool-sys-create-3 | Sum and difference (story; equation Solve the system: x + y = 25 and x − y = 9) | sys-create | line 2 | other | yes | pass |
+| pool-sys-create-4 | A rectangle from its perimeter (story; equation Solve the system: l = w + 5 and 2l + 2w = 22) | sys-create | line 2 | other | yes | pass |
+| pool-sys-create-5 | A rectangle from its perimeter (story; equation Solve the system: l = w + 1 and 2l + 2w = 10) | sys-create | line 2 | other | yes | pass |
+| pool-sys-create-6 | Nickels and dimes (story; equation Solve the system: n + d = 10 and 5n + 10d = 70) | sys-create | line 2 | other | yes | pass |
+| pool-sys-create-7 | Two jobs (story; equation Solve the system: a + b = 8 and 12a + 10b = 92) | sys-create | line 2 | other | yes | pass |
+| pool-sys-create-8 | Two jobs (story; equation Solve the system: a + b = 8 and 11a + 13b = 96) | sys-create | line 2 | other | yes | pass |
+| pool-sys-create-9 | Mixing two nut kinds (story; equation Solve the system: x + y = 8 and 5x + 9y = 60) | sys-create | line 2 | other | yes | pass |
+| pool-sys-linquad-solve-1 | A parabola and a line (story; equation Solve x² = x + 20) | sys-linquad-solve | line 2 | move-term-sign | yes | pass |
+| pool-sys-linquad-solve-2 | A parabola and a line (story; equation Solve x² = x + 12) | sys-linquad-solve | line 2 | move-term-sign | yes | pass |
+| pool-sys-linquad-solve-3 | A ball and a ramp (story; equation Solve x² = 2x + 24) | sys-linquad-solve | line 4 | zero-product | yes | pass |
+| pool-sys-linquad-solve-4 | A parabola and a sloped line (story; equation Solve x² = 8x − 15) | sys-linquad-solve | line 4 | zero-product | yes | pass |
+| pool-sys-linquad-solve-5 | A line that touches (story; equation Solve x² = 12x − 36) | sys-linquad-solve | line 2 | move-term-sign | yes | pass |
+| pool-sys-linquad-solve-6 | A parabola and a sloped line (story; equation Solve x² = 5x − 4) | sys-linquad-solve | line 4 | zero-product | yes | pass |
+| pool-sys-linquad-solve-7 | A line below (story; equation Solve x² = −5) | sys-linquad-solve | line 2 | sign-slip | yes | pass |
+| pool-sys-linquad-solve-8 | A shifted parabola (story; equation Solve x² + 2 = 4x + 7) | sys-linquad-solve | line 4 | lost-solution | yes | pass |
+| pool-sys-linquad-solve-9 | A line below (story; equation Solve x² = −3) | sys-linquad-solve | line 2 | sign-slip | yes | pass |
+| pool-func-evaluate-1 | A rule behind a table (story; equation Evaluate 2x + 5 for x = 3) | func-evaluate | line 2 | arithmetic | yes | pass |
+| pool-func-evaluate-2 | Evaluate a function (story; equation Evaluate 4x + 7 for x = 4) | func-evaluate | line 1 | word-setup | yes | pass |
+| pool-func-evaluate-3 | A rule behind a table (story; equation Evaluate 5x + 5 for x = 5) | func-evaluate | line 2 | arithmetic | yes | pass |
+| pool-func-evaluate-4 | A negative input (story; equation Evaluate 3x + 4 for x = −6) | func-evaluate | line 2 | sign-slip | yes | pass |
+| pool-func-evaluate-5 | Evaluate 6x + 7 for x = 2 | func-evaluate | line 2 | sign-slip | yes | pass |
+| pool-func-evaluate-6 | Evaluate 2x − 7 for x = 6 | func-evaluate | line 2 | sign-slip | yes | pass |
+| pool-func-evaluate-7 | A squared input (story; equation Evaluate x² − 3x + 4 for x = −4) | func-evaluate | line 2 | negative-square | yes | pass |
+| pool-func-evaluate-8 | Evaluate 3x² + 5x for x = −3 | func-evaluate | line 2 | negative-square | yes | pass |
+| pool-func-evaluate-9 | Evaluate 2x² + 6x for x = −1 | func-evaluate | line 2 | negative-square | yes | pass |
+| pool-func-avg-rate-1 | Average rate of change (story; equation Simplify (12 − 2)/(5 − 0)) | func-avg-rate | line 2 | sign-slip | yes | pass |
+| pool-func-avg-rate-2 | Simplify (27 − 9)/(5 − 2) | func-avg-rate | line 1 | sign-slip | yes | pass |
+| pool-func-avg-rate-3 | Simplify (11 − 2)/(6 − 3) | func-avg-rate | line 1 | sign-slip | yes | pass |
+| pool-func-avg-rate-4 | A falling average rate (story; equation Simplify (10 − 30)/(5 − 1)) | func-avg-rate | line 2 | sign-slip | yes | pass |
+| pool-func-avg-rate-5 | Simplify (22 − 34)/(4 − 1) | func-avg-rate | line 1 | sign-slip | yes | pass |
+| pool-func-avg-rate-6 | Simplify (14 − 29)/(5 − 2) | func-avg-rate | line 1 | sign-slip | yes | pass |
+| pool-func-avg-rate-7 | A rate that is a fraction (story; equation Simplify (6 − 3)/(6 − 2)) | func-avg-rate | line 2 | arithmetic | yes | pass |
+| pool-func-avg-rate-8 | A rate that is a fraction (story; equation Simplify (10 − 8)/(3 − 0)) | func-avg-rate | line 2 | arithmetic | yes | pass |
+| pool-func-avg-rate-9 | Average speed (story; equation Simplify (59 − 19)/(5 − 1)) | func-avg-rate | line 2 | arithmetic | yes | pass |
+| pool-func-piecewise-1 | A function in two pieces (story; equation Evaluate 5x − 2 for x = 9) | func-piecewise | line 1 | word-setup | yes | pass |
+| pool-func-piecewise-2 | A function in two pieces (story; equation Evaluate 5x − 1 for x = 7) | func-piecewise | line 1 | word-setup | yes | pass |
+| pool-func-piecewise-3 | The lower piece (story; equation Evaluate x + 8 for x = 2) | func-piecewise | line 1 | word-setup | yes | pass |
+| pool-func-piecewise-4 | Right at the boundary (story; equation Evaluate 4x − 6 for x = 6) | func-piecewise | line 1 | word-setup | yes | pass |
+| pool-func-piecewise-5 | Evaluate 5x − 4 for x = 5 | func-piecewise | line 2 | sign-slip | yes | pass |
+| pool-func-piecewise-6 | Evaluate 3x − 2 for x = 2 | func-piecewise | line 2 | sign-slip | yes | pass |
+| pool-func-piecewise-7 | A parking fee (story; equation Simplify 2 + 2(7 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
+| pool-func-piecewise-8 | A parking fee (story; equation Simplify 5 + 2(5 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
+| pool-func-piecewise-9 | Shipping by weight (story; equation Simplify 4 + 3(4 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
+| pool-linf-slope-points-1 | Rate from a table (story; equation Simplify (16 − 4)/(6 − 3)) | linf-slope-points | line 2 | arithmetic | yes | pass |
+| pool-linf-slope-points-2 | Slope from two points (story; equation Simplify (14 − 2)/(5 − 2)) | linf-slope-points | line 2 | sign-slip | yes | pass |
+| pool-linf-slope-points-3 | Rate from a table (story; equation Simplify (27 − 9)/(6 − 3)) | linf-slope-points | line 2 | arithmetic | yes | pass |
+| pool-linf-slope-points-4 | A falling line (story; equation Simplify (13 − 14)/(3 − 2)) | linf-slope-points | line 2 | sign-slip | yes | pass |
+| pool-linf-slope-points-5 | Simplify (18 − 3)/(3 − 0) | linf-slope-points | line 2 | sign-slip | yes | pass |
+| pool-linf-slope-points-6 | Simplify (15 − 0)/(5 − 2) | linf-slope-points | line 2 | sign-slip | yes | pass |
+| pool-linf-slope-points-7 | A slope that is a fraction (story; equation Simplify (0 − (−5))/(1 − (−3))) | linf-slope-points | line 2 | arithmetic | yes | pass |
+| pool-linf-slope-points-8 | A slope that is a fraction (story; equation Simplify (0 − (−3))/(3 − (−1))) | linf-slope-points | line 2 | arithmetic | yes | pass |
+| pool-linf-slope-points-9 | Cost per mile (story; equation Simplify (17 − 11)/(9 − 5)) | linf-slope-points | line 2 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-1 | A flat line (story; equation Simplify (−3 − (−3))/(5 − 0)) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-2 | Simplify (−4 − (−4))/(1 − 0) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-3 | Simplify (−6 − (−6))/(8 − 4) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-4 | A horizontal line (story; equation Simplify (5 − 5)/(4 − (−2))) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-5 | Simplify (−4 − (−4))/(3 − (−5)) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-6 | Simplify (−2 − (−2))/(3 − (−4)) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-7 | A steady reading (story; equation Simplify (35 − 35)/(5 − 2)) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-8 | Simplify (75 − 75)/(8 − 3) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-9 | Simplify (50 − 50)/(8 − 2) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-point-on-line-1 | Is the point on the line (story; equation Evaluate 3x − 1 for x = 1) | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-2 | Evaluate 5x − 5 for x = 1 | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-3 | Evaluate 3x + 6 for x = 6 | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-4 | A point with a negative x (story; equation Evaluate 4x + 2 for x = −2) | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-5 | Evaluate 3x + 1 for x = −2 | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-6 | Evaluate 4x + 9 for x = −5 | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-7 | Checking a point in standard form (story; equation Simplify 4(3) + 2(5)) | linf-point-on-line | line 2 | arithmetic | yes | pass |
+| pool-linf-point-on-line-8 | Simplify 4(3) + 2(1) | linf-point-on-line | line 1 | sign-slip | yes | pass |
+| pool-linf-point-on-line-9 | Simplify 4(2) + 2(1) | linf-point-on-line | line 1 | arithmetic | yes | pass |
+| pool-linf-graph-intercepts-1 | The x-intercept (story; equation Solve 3x + 5(0) = 6) | linf-graph-intercepts | line 3 | inverse-operation | yes | pass |
+| pool-linf-graph-intercepts-2 | The x-intercept (story; equation Solve 5x + 5(0) = 20) | linf-graph-intercepts | line 3 | inverse-operation | yes | pass |
+| pool-linf-graph-intercepts-3 | The y-intercept (story; equation Solve 4(0) + 4y = 4) | linf-graph-intercepts | line 3 | inverse-operation | yes | pass |
+| pool-linf-graph-intercepts-4 | An intercept with a minus (story; equation Solve 3x − 3(0) = 3) | linf-graph-intercepts | line 2 | other | yes | pass |
+| pool-linf-graph-intercepts-5 | An intercept with a minus (story; equation Solve 5x − 4(0) = 20) | linf-graph-intercepts | line 2 | other | yes | pass |
+| pool-linf-graph-intercepts-6 | A negative y-intercept (story; equation Solve 2(0) + 5y = −10) | linf-graph-intercepts | line 3 | sign-slip | yes | pass |
+| pool-linf-graph-intercepts-7 | Where a line crosses the x-axis (story; equation Solve 0 = 5x − 15) | linf-graph-intercepts | line 2 | move-term-sign | yes | pass |
+| pool-linf-graph-intercepts-8 | Where a line crosses the x-axis (story; equation Solve 0 = 5x − 10) | linf-graph-intercepts | line 2 | move-term-sign | yes | pass |
+| pool-linf-graph-intercepts-9 | Where a line crosses the x-axis (story; equation Solve 0 = 4x − 4) | linf-graph-intercepts | line 2 | move-term-sign | yes | pass |
+| pool-linf-write-equation-1 | Find the y-intercept (story; equation Solve 15 = 4(3) + b) | linf-write-equation | line 3 | move-term-sign | yes | pass |
+| pool-linf-write-equation-2 | Solve 11 = 4(3) + b | linf-write-equation | line 2 | move-term-sign | yes | pass |
+| pool-linf-write-equation-3 | Solve −1 = 4(1) + b | linf-write-equation | line 2 | move-term-sign | yes | pass |
+| pool-linf-write-equation-4 | A falling line through a point (story; equation Solve −5 = −4(4) + b) | linf-write-equation | line 2 | move-term-sign | yes | pass |
+| pool-linf-write-equation-5 | A falling line through a point (story; equation Solve 3 = −1(5) + b) | linf-write-equation | line 2 | move-term-sign | yes | pass |
+| pool-linf-write-equation-6 | From point-slope form (story; equation Simplify 5(x − 1) + 4) | linf-write-equation | line 2 | distribute-partial | yes | pass |
+| pool-linf-write-equation-7 | A line through two points (story; equation Solve the system: 3 = m + b and 8 = 2m + b) | linf-write-equation | line 4 | move-term-sign | yes | pass |
+| pool-linf-write-equation-8 | A line through two points (story; equation Solve the system: 7 = 2m + b and 10 = 5m + b) | linf-write-equation | line 4 | move-term-sign | yes | pass |
+| pool-linf-write-equation-9 | A cost line (story; equation Solve 19 = 2(2) + b) | linf-write-equation | line 3 | move-term-sign | yes | pass |
+| pool-linf-model-1 | A phone plan model (story; equation Evaluate 10 + 7g for g = 9) | linf-model | line 1 | word-setup | yes | pass |
+| pool-linf-model-2 | A phone plan model (story; equation Evaluate 30 + 7g for g = 4) | linf-model | line 1 | word-setup | yes | pass |
+| pool-linf-model-3 | Savings model (story; equation Evaluate 75 + 13w for w = 12) | linf-model | line 1 | word-setup | yes | pass |
+| pool-linf-model-4 | Hours from a bill (story; equation Solve 80 + 18h = 188) | linf-model | line 1 | rate-start-swap | yes | pass |
+| pool-linf-model-5 | Hours from a bill (story; equation Solve 80 + 17h = 148) | linf-model | line 1 | rate-start-swap | yes | pass |
+| pool-linf-model-6 | Miles from a fare (story; equation Solve 3 + 4d = 55) | linf-model | line 1 | add-vs-multiply | yes | pass |
+| pool-linf-model-7 | Water draining (story; equation Evaluate 100 − 11t for t = 5) | linf-model | line 1 | word-setup | yes | pass |
+| pool-linf-model-8 | Water draining (story; equation Evaluate 100 − 5t for t = 4) | linf-model | line 1 | word-setup | yes | pass |
+| pool-linf-model-9 | Cooling at night (story; equation Evaluate 59 − 5h for h = 3) | linf-model | line 2 | arithmetic | yes | pass |
+| pool-exp-interpret-params-1 | A growth rate (story; equation Simplify (1.15 − 1) · 100) | exp-interpret-params | line 2 | arithmetic | yes | pass |
+| pool-exp-interpret-params-2 | Simplify (1.11 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-3 | Simplify (1.04 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-4 | A decay rate (story; equation Simplify (1 − 0.96) · 100) | exp-interpret-params | line 2 | arithmetic | yes | pass |
+| pool-exp-interpret-params-5 | Simplify (1 − 0.6) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-6 | Simplify (1 − 0.85) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-7 | The starting amount (story; equation Simplify 600(1.1)^0) | exp-interpret-params | line 2 | arithmetic | yes | pass |
+| pool-exp-interpret-params-8 | Simplify 1 − 35/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-9 | Simplify 1 + 22/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-evaluate-1 | Savings after some years (story; equation Evaluate 60(1.5)^t for t = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-2 | Evaluate 800(0.9)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-3 | Evaluate 120(0.5)^t for t = 2 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 640(0.5)^t for t = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-5 | Evaluate 60(1.5)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-6 | Evaluate 500(1.2)^x for x = 2 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-7 | Cells that multiply (story; equation Evaluate 20(3)^h for h = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-8 | Simplify 500(1.2)² | exp-evaluate | line 1 | arithmetic | yes | pass |
+| pool-exp-evaluate-9 | Simplify 200(0.75)² | exp-evaluate | line 1 | arithmetic | yes | pass |
+| pool-exp-write-context-1 | Write the exponential equation (story; equation Solve 35(3)^d = 2835) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-write-context-2 | Write the exponential equation (story; equation Solve 3(4)^m = 192) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-write-context-3 | Tripling (story; equation Solve 2(3)^d = 54) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-write-context-4 | Percent growth (story; equation Solve 3200(1.5)^t = 7200) | exp-write-context | line 1 | growth-factor-rate | yes | pass |
+| pool-exp-write-context-5 | Percent growth (story; equation Solve 1600(1.5)^t = 3600) | exp-write-context | line 1 | growth-factor-rate | yes | pass |
+| pool-exp-write-context-6 | Start and factor (story; equation Solve 18(4)^m = 1152) | exp-write-context | line 1 | rate-start-swap | yes | pass |
+| pool-exp-write-context-7 | Decay (story; equation Solve 7000(0.5)^h = 437.5) | exp-write-context | line 1 | word-setup | yes | pass |
+| pool-exp-write-context-8 | Decay (story; equation Solve 5000(0.5)^h = 312.5) | exp-write-context | line 1 | word-setup | yes | pass |
+| pool-exp-write-context-9 | Halving (story; equation Solve 80(0.5)^h = 5) | exp-write-context | line 1 | word-setup | yes | pass |
+| pool-exp-solve-table-graph-1 | When does it reach the goal (story; equation Solve 20(3)^d = 1620) | exp-solve-table-graph | line 2 | other | yes | pass |
+| pool-exp-solve-table-graph-2 | When does it reach the goal (story; equation Solve 27(4)^m = 1728) | exp-solve-table-graph | line 2 | other | yes | pass |
+| pool-exp-solve-table-graph-3 | A doubling goal (story; equation Solve 25(2)^w = 400) | exp-solve-table-graph | line 2 | other | yes | pass |
+| pool-exp-solve-table-graph-4 | Reaching a target (story; equation Solve 2800(1.5)^t = 6300) | exp-solve-table-graph | line 1 | growth-factor-rate | yes | pass |
+| pool-exp-solve-table-graph-5 | A tripling goal (story; equation Solve 6(3)^m = 54) | exp-solve-table-graph | line 1 | word-setup | yes | pass |
+| pool-exp-solve-table-graph-6 | A tripling goal (story; equation Solve 8(3)^m = 648) | exp-solve-table-graph | line 1 | word-setup | yes | pass |
+| pool-exp-solve-table-graph-7 | Down to a level (story; equation Solve 7200(0.9)^t = 5832) | exp-solve-table-graph | line 2 | other | yes | pass |
+| pool-exp-solve-table-graph-8 | A half-life (story; equation Solve 40(0.5)^h = 5) | exp-solve-table-graph | line 2 | other | yes | pass |
+| pool-exp-solve-table-graph-9 | Down to a level (story; equation Solve 4000(0.5)^h = 250) | exp-solve-table-graph | line 2 | other | yes | pass |
+| pool-seq-identify-type-1 | An arithmetic sequence (story; equation Simplify 4 − 1) | seq-identify-type | line 2 | sign-slip | yes | pass |
+| pool-seq-identify-type-2 | Simplify 14 − 5 | seq-identify-type | line 1 | sign-slip | yes | pass |
+| pool-seq-identify-type-3 | Simplify 16 − 9 | seq-identify-type | line 1 | sign-slip | yes | pass |
+| pool-seq-identify-type-4 | A geometric sequence (story; equation Simplify 8/2) | seq-identify-type | line 2 | arithmetic | yes | pass |
+| pool-seq-identify-type-5 | Simplify 30/6 | seq-identify-type | line 1 | arithmetic | yes | pass |
+| pool-seq-identify-type-6 | Simplify 15/3 | seq-identify-type | line 1 | arithmetic | yes | pass |
+| pool-seq-identify-type-7 | A sequence going down (story; equation Simplify 21 − 27) | seq-identify-type | line 2 | sign-slip | yes | pass |
+| pool-seq-identify-type-8 | Simplify 40/80 | seq-identify-type | line 1 | arithmetic | yes | pass |
+| pool-seq-identify-type-9 | Simplify 20/80 | seq-identify-type | line 1 | arithmetic | yes | pass |
+| pool-seq-arith-term-1 | A term of a sequence (story; equation Simplify 1 + (12 − 1)(2)) | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-2 | Evaluate 1 + (n − 1)(4) for n = 13 | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-3 | Evaluate 3 + (n − 1)(6) for n = 14 | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-4 | A term going down (story; equation Simplify 54 + (5 − 1)(−3)) | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-5 | Evaluate 34 + (n − 1)(−5) for n = 10 | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-6 | Evaluate 41 + (n − 1)(−4) for n = 7 | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-7 | Far along the list (story; equation Simplify 8 + (20 − 1)(6)) | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-8 | Evaluate 7n − 7 for n = 19 | seq-arith-term | line 2 | sign-slip | yes | pass |
+| pool-seq-arith-term-9 | Evaluate 5n − 4 for n = 18 | seq-arith-term | line 2 | sign-slip | yes | pass |
+| pool-seq-arith-write-1 | A formula for the nth term (story; equation Simplify 9 + (n − 1)(4)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-2 | A formula for the nth term (story; equation Simplify 4 + (n − 1)(7)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-3 | Savings by week (story; equation Simplify 25 + (n − 1)(6)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-4 | A formula going down (story; equation Simplify 57 + (n − 1)(−7)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
+| pool-seq-arith-write-5 | A formula going down (story; equation Simplify 48 + (n − 1)(−8)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
+| pool-seq-arith-write-6 | Two terms given (story; equation Simplify 4 + (n − 1)(9)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-7 | Seats in rows (story; equation Simplify 17 + (n − 1)(3)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-write-8 | Seats in rows (story; equation Simplify 20 + (n − 1)(4)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-write-9 | A stack of cups (story; equation Simplify 8 + (n − 1)(3)) | seq-arith-write | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-1 | Which term is it (story; equation Solve 4 + 3(n − 1) = 43) | seq-arith-find-n | line 1 | word-setup | yes | pass |
+| pool-seq-arith-find-n-2 | Which term is it (story; equation Solve 6 + 5(n − 1) = 56) | seq-arith-find-n | line 1 | word-setup | yes | pass |
+| pool-seq-arith-find-n-3 | Which row (story; equation Solve 19 + 4(n − 1) = 47) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-4 | Term number by distributing (story; equation Solve 8 + 8(n − 1) = 48) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-5 | Term number by distributing (story; equation Solve 6 + 3(n − 1) = 36) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-6 | Term number by distributing (story; equation Solve 5 + 5(n − 1) = 45) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-7 | A countdown (story; equation Solve 56 − 6(n − 1) = 20) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-8 | A countdown (story; equation Solve 61 − 5(n − 1) = 41) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-9 | How many cups (story; equation Solve 12 + 2(n − 1) = 38) | seq-arith-find-n | line 4 | move-term-sign | yes | pass |
+| pool-seq-geom-term-1 | A term of a geometric sequence (story; equation Simplify 4(3)^(4 − 1)) | seq-geom-term | line 2 | arithmetic | yes | pass |
+| pool-seq-geom-term-2 | Evaluate 3(3)^(n − 1) for n = 5 | seq-geom-term | line 2 | arithmetic | yes | pass |
+| pool-seq-geom-term-3 | Evaluate 3(2)^(n − 1) for n = 5 | seq-geom-term | line 2 | arithmetic | yes | pass |
+| pool-seq-geom-term-4 | A sequence that halves (story; equation Simplify 160(0.5)^(4 − 1)) | seq-geom-term | line 3 | arithmetic | yes | pass |
+| pool-seq-geom-term-5 | Evaluate 160(0.5)^(n − 1) for n = 4 | seq-geom-term | line 3 | arithmetic | yes | pass |
+| pool-seq-geom-term-6 | Evaluate 64(0.5)^(n − 1) for n = 4 | seq-geom-term | line 3 | arithmetic | yes | pass |
+| pool-seq-geom-term-7 | A sequence that flips sign (story; equation Simplify 4(−2)^(5 − 1)) | seq-geom-term | line 3 | negative-square | yes | pass |
+| pool-seq-geom-term-8 | Evaluate 5(−2)^(n − 1) for n = 4 | seq-geom-term | line 3 | sign-slip | yes | pass |
+| pool-seq-geom-term-9 | Evaluate 4(−2)^(n − 1) for n = 4 | seq-geom-term | line 3 | sign-slip | yes | pass |
+| pool-quad-zero-product-1 | When the ball lands (story; equation Solve (x − 5)(x + 4) = 0) | quad-zero-product | line 3 | zero-product | yes | pass |
+| pool-quad-zero-product-2 | Solve (x − 2)(x + 8) = 0 | quad-zero-product | line 2 | zero-product | yes | pass |
+| pool-quad-zero-product-3 | Solve 0 = (x + 8)(x − 6) | quad-zero-product | line 1 | zero-product | yes | pass |
+| pool-quad-zero-product-4 | A profit of zero (story; equation Solve (2x − 1)(x + 1) = 0) | quad-zero-product | line 3 | inverse-operation | yes | pass |
+| pool-quad-zero-product-5 | Solve (5x − 4)(x + 1) = 0 | quad-zero-product | line 2 | inverse-operation | yes | pass |
+| pool-quad-zero-product-6 | Solve x(x − 5) = 0 | quad-zero-product | line 1 | lost-solution | yes | pass |
+| pool-quad-zero-product-7 | A model rocket (story; equation Solve x(x − 9) = 0) | quad-zero-product | line 2 | lost-solution | yes | pass |
+| pool-quad-zero-product-8 | Solve (3x + 2)(4x − 7) = 0 | quad-zero-product | line 3 | zero-product | yes | pass |
+| pool-quad-zero-product-9 | Solve (3x + 4)(4x − 3) = 0 | quad-zero-product | line 3 | zero-product | yes | pass |
+| pool-quad-factor-solve-1 | Both times on the ground (story; equation Solve x² − 12x + 35 = 0) | quad-factor-solve | line 3 | zero-product | yes | pass |
+| pool-quad-factor-solve-2 | Solve x² + 13x + 40 = 0 | quad-factor-solve | line 2 | zero-product | yes | pass |
+| pool-quad-factor-solve-3 | Solve x² + 14x + 48 = 0 | quad-factor-solve | line 2 | zero-product | yes | pass |
+| pool-quad-factor-solve-4 | Breaking even (story; equation Solve x² + x − 20 = 0) | quad-factor-solve | line 3 | lost-solution | yes | pass |
+| pool-quad-factor-solve-5 | Solve x² − 8x + 12 = 0 | quad-factor-solve | line 1 | factoring | yes | pass |
+| pool-quad-factor-solve-6 | Solve x² − 13x + 42 = 0 | quad-factor-solve | line 1 | factoring | yes | pass |
+| pool-quad-factor-solve-7 | A garden equation (story; equation Solve x² − 9x − 22 = 0) | quad-factor-solve | line 2 | factoring | yes | pass |
+| pool-quad-factor-solve-8 | Solve x² + 16x + 64 = 0 | quad-factor-solve | line 2 | zero-product | yes | pass |
+| pool-quad-factor-solve-9 | Solve x² − 6x − 27 = 0 | quad-factor-solve | line 1 | factoring | yes | pass |
+| pool-quad-factor-rearrange-1 | A rectangle from its area (story; equation Solve x² − 7x = 60) | quad-factor-rearrange | line 2 | divide-one-term | yes | pass |
+| pool-quad-factor-rearrange-2 | Solve x² − x = 20 | quad-factor-rearrange | line 1 | move-term-sign | yes | pass |
+| pool-quad-factor-rearrange-3 | Solve x² + 4x = 5 | quad-factor-rearrange | line 1 | move-term-sign | yes | pass |
+| pool-quad-factor-rearrange-4 | A number and its square (story; equation Solve x² = 9x) | quad-factor-rearrange | line 2 | lost-solution | yes | pass |
+| pool-quad-factor-rearrange-5 | Solve x² = 5x | quad-factor-rearrange | line 1 | lost-solution | yes | pass |
+| pool-quad-factor-rearrange-6 | Solve x² + 12x + 15 = 4x | quad-factor-rearrange | line 1 | other | yes | pass |
+| pool-quad-factor-rearrange-7 | A photo in a frame (story; equation Solve x(x − 5) = 36) | quad-factor-rearrange | line 2 | other | yes | pass |
+| pool-quad-factor-rearrange-8 | Solve x(x − 6) = 7 | quad-factor-rearrange | line 1 | other | yes | pass |
+| pool-quad-factor-rearrange-9 | Solve x(x − 4) = 21 | quad-factor-rearrange | line 1 | other | yes | pass |
+| pool-quad-factor-gcf-1 | A ball thrown up (story; equation Solve −5x² + 30x = 0) | quad-factor-gcf | line 2 | lost-solution | yes | pass |
+| pool-quad-factor-gcf-2 | Solve 3x² + 6x = 0 | quad-factor-gcf | line 1 | lost-solution | yes | pass |
+| pool-quad-factor-gcf-3 | Solve 5x² + 15x = 0 | quad-factor-gcf | line 1 | lost-solution | yes | pass |
+| pool-quad-factor-gcf-4 | Twice the area (story; equation Solve 2x² − 2x − 24 = 0) | quad-factor-gcf | line 4 | extra-solution | yes | pass |
+| pool-quad-factor-gcf-5 | Solve 4x² − 4x − 8 = 0 | quad-factor-gcf | line 3 | extra-solution | yes | pass |
+| pool-quad-factor-gcf-6 | Solve 5x² − 55x + 150 = 0 | quad-factor-gcf | line 1 | other | yes | pass |
+| pool-quad-factor-gcf-7 | A scaled-up plan (story; equation Solve 4x² − 12x + 8 = 0) | quad-factor-gcf | line 2 | other | yes | pass |
+| pool-quad-factor-gcf-8 | Solve −4x² + 4x = 0 | quad-factor-gcf | line 1 | factoring | yes | pass |
+| pool-quad-factor-gcf-9 | Solve −3x² + 24x = 0 | quad-factor-gcf | line 1 | factoring | yes | pass |
+| pool-quad-factor-a-not-1-1 | A poster (story; equation Solve 2x² − 7x − 4 = 0) | quad-factor-a-not-1 | line 2 | factoring | yes | pass |
+| pool-quad-factor-a-not-1-2 | Solve 2x² + 3x − 5 = 0 | quad-factor-a-not-1 | line 1 | factoring | yes | pass |
+| pool-quad-factor-a-not-1-3 | Solve 2x² + 9x + 9 = 0 | quad-factor-a-not-1 | line 1 | factoring | yes | pass |
+| pool-quad-factor-a-not-1-4 | A ticket price (story; equation Solve 3x² − x − 10 = 0) | quad-factor-a-not-1 | line 3 | other | yes | pass |
+| pool-quad-factor-a-not-1-5 | Solve 3x² − 7x − 20 = 0 | quad-factor-a-not-1 | line 2 | other | yes | pass |
+| pool-quad-factor-a-not-1-6 | Solve 5x² + x − 4 = 0 | quad-factor-a-not-1 | line 2 | zero-product | yes | pass |
+| pool-quad-factor-a-not-1-7 | A launch (story; equation Solve 2x² + 7x − 30 = 0) | quad-factor-a-not-1 | line 3 | zero-product | yes | pass |
+| pool-quad-factor-a-not-1-8 | Solve 6x² + 17x + 5 = 0 | quad-factor-a-not-1 | line 2 | other | yes | pass |
+| pool-quad-factor-a-not-1-9 | Solve 4x² − 15x − 4 = 0 | quad-factor-a-not-1 | line 1 | factoring | yes | pass |
+| pool-quad-zeros-factors-1 | Zeros of a function (story; equation Solve (x − 5)(x + 3) = 0) | quad-zeros-factors | line 2 | zero-product | yes | pass |
+| pool-quad-zeros-factors-2 | Zeros of a function (story; equation Solve (x − 4)(x + 5) = 0) | quad-zeros-factors | line 2 | zero-product | yes | pass |
+| pool-quad-zeros-factors-3 | Where a graph crosses (story; equation Solve (x + 1)(x − 3) = 0) | quad-zeros-factors | line 2 | lost-solution | yes | pass |
+| pool-quad-zeros-factors-4 | Intercepts of a parabola (story; equation Solve x² − 11x + 24 = 0) | quad-zeros-factors | line 2 | factoring | yes | pass |
+| pool-quad-zeros-factors-5 | Zeros from standard form (story; equation Solve x² − 4x − 32 = 0) | quad-zeros-factors | line 3 | zero-product | yes | pass |
+| pool-quad-zeros-factors-6 | Intercepts of a parabola (story; equation Solve x² − 8x + 15 = 0) | quad-zeros-factors | line 2 | factoring | yes | pass |
+| pool-quad-zeros-factors-7 | Zeros with a coefficient (story; equation Solve (5x − 7)(x + 7) = 0) | quad-zeros-factors | line 3 | inverse-operation | yes | pass |
+| pool-quad-zeros-factors-8 | A parabola through the origin (story; equation Solve x² − 2x = 0) | quad-zeros-factors | line 2 | lost-solution | yes | pass |
+| pool-quad-zeros-factors-9 | Zeros with a coefficient (story; equation Solve (2x − 7)(x + 7) = 0) | quad-zeros-factors | line 3 | inverse-operation | yes | pass |
+| pool-quad-sqrt-solve-1 | A square tile (story; equation Solve x² = 100) | quad-sqrt-solve | line 2 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-solve-2 | Solve x² = 49 | quad-sqrt-solve | line 1 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-solve-3 | Solve x² = 25 | quad-sqrt-solve | line 1 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-solve-4 | Time to fall (story; equation Solve 16x² = 64) | quad-sqrt-solve | line 3 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-solve-5 | Solve 4x² = 36 | quad-sqrt-solve | line 2 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-solve-6 | Solve x² + 5 = 30 | quad-sqrt-solve | line 1 | move-term-sign | yes | pass |
+| pool-quad-sqrt-solve-7 | A distance formula (story; equation Solve x² + 4 = 29) | quad-sqrt-solve | line 2 | move-term-sign | yes | pass |
+| pool-quad-sqrt-solve-8 | Solve x² = 48 | quad-sqrt-solve | line 2 | other | yes | pass |
+| pool-quad-sqrt-solve-9 | Solve x² + 15 = 6 | quad-sqrt-solve | line 2 | sign-slip | yes | pass |
+| pool-quad-sqrt-binomial-1 | A square with a border (story; equation Solve (x − 5)² = 16) | quad-sqrt-binomial | line 2 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-binomial-2 | Solve (x − 6)² = 4 | quad-sqrt-binomial | line 1 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-binomial-3 | Solve (x − 3)² = 49 | quad-sqrt-binomial | line 1 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-binomial-4 | A target (story; equation Solve (x − 5)² − 4 = 12) | quad-sqrt-binomial | line 2 | move-term-sign | yes | pass |
+| pool-quad-sqrt-binomial-5 | Solve (x + 2)² = 9 | quad-sqrt-binomial | line 2 | zero-product | yes | pass |
+| pool-quad-sqrt-binomial-6 | Solve (x − 3)² − 2 = 7 | quad-sqrt-binomial | line 1 | move-term-sign | yes | pass |
+| pool-quad-sqrt-binomial-7 | An exact length (story; equation Solve (x + 4)² = 7) | quad-sqrt-binomial | line 2 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-binomial-8 | Solve (x + 1)² = 2 | quad-sqrt-binomial | line 1 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-binomial-9 | Solve (x − 1)² = 8 | quad-sqrt-binomial | line 2 | divide-one-term | yes | pass |
+| pool-quad-complete-square-1 | A square plus a strip (story; equation Solve x² + 8x = 20) | quad-complete-square | line 2 | complete-square-unbalanced | yes | pass |
+| pool-quad-complete-square-2 | Solve x² + 6x = 72 | quad-complete-square | line 1 | complete-square-unbalanced | yes | pass |
+| pool-quad-complete-square-3 | Solve x² + 4x = 77 | quad-complete-square | line 1 | complete-square-unbalanced | yes | pass |
+| pool-quad-complete-square-4 | A thrown stone (story; equation Solve x² − 4x = 32) | quad-complete-square | line 4 | forgot-plus-minus | yes | pass |
+| pool-quad-complete-square-5 | Solve x² − 10x = 24 | quad-complete-square | line 3 | forgot-plus-minus | yes | pass |
+| pool-quad-complete-square-6 | Solve x² + 8x − 48 = 0 | quad-complete-square | line 1 | move-term-sign | yes | pass |
+| pool-quad-complete-square-7 | An exact solution (story; equation Solve x² + 4x = 1) | quad-complete-square | line 5 | neg-b-dropped | yes | pass |
+| pool-quad-complete-square-8 | Solve x² + 2x = 1 | quad-complete-square | line 4 | neg-b-dropped | yes | pass |
+| pool-quad-complete-square-9 | Solve x² + 7x = −10 | quad-complete-square | line 1 | complete-square-unbalanced | yes | pass |
+| pool-quad-formula-rational-1 | A rocket by the formula (story; equation Solve x² − x − 2 = 0) | quad-formula-rational | line 2 | neg-b-dropped | yes | pass |
+| pool-quad-formula-rational-2 | Solve x² − 2x − 24 = 0 | quad-formula-rational | line 1 | neg-b-dropped | yes | pass |
+| pool-quad-formula-rational-3 | Solve x² − 5x − 14 = 0 | quad-formula-rational | line 1 | neg-b-dropped | yes | pass |
+| pool-quad-formula-rational-4 | A price by the formula (story; equation Solve 2x² − 3x − 20 = 0) | quad-formula-rational | line 4 | divide-one-term | yes | pass |
+| pool-quad-formula-rational-5 | Solve 3x² + 8x + 4 = 0 | quad-formula-rational | line 4 | lost-solution | yes | pass |
+| pool-quad-formula-rational-6 | Solve 2x² + 3x + 1 = 0 | quad-formula-rational | line 3 | divide-one-term | yes | pass |
+| pool-quad-formula-rational-7 | A field by the formula (story; equation Solve 3x² − 8x − 16 = 0) | quad-formula-rational | line 5 | lost-solution | yes | pass |
+| pool-quad-formula-rational-8 | Solve 2x² + 11x + 5 = 0 | quad-formula-rational | line 1 | discriminant-sign | yes | pass |
+| pool-quad-formula-rational-9 | Solve x² − 3x = 4 | quad-formula-rational | line 1 | divide-one-term | yes | pass |
+| pool-quad-formula-irrational-1 | An exact time (story; equation Solve x² + 3x − 1 = 0) | quad-formula-irrational | line 2 | neg-b-dropped | yes | pass |
+| pool-quad-formula-irrational-2 | Solve x² + 3x − 3 = 0 | quad-formula-irrational | line 1 | neg-b-dropped | yes | pass |
+| pool-quad-formula-irrational-3 | Solve x² + 5x − 2 = 0 | quad-formula-irrational | line 1 | neg-b-dropped | yes | pass |
+| pool-quad-formula-irrational-4 | An exact length (story; equation Solve x² − 10x + 22 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
+| pool-quad-formula-irrational-5 | Solve x² − 8x + 13 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
+| pool-quad-formula-irrational-6 | Solve 2x² + x − 2 = 0 | quad-formula-irrational | line 2 | other | yes | pass |
+| pool-quad-formula-irrational-7 | A doubled design (story; equation Solve 2x² − 12x + 14 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
+| pool-quad-formula-irrational-8 | Solve x² + 8x + 14 = 0 | quad-formula-irrational | line 4 | neg-b-dropped | yes | pass |
+| pool-quad-formula-irrational-9 | Solve 2x² − 12x + 12 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
+| pool-quad-discriminant-1 | How many real solutions (story; equation Simplify (−1)² − 4(1)(4)) | quad-discriminant | line 2 | negative-square | yes | pass |
+| pool-quad-discriminant-2 | Simplify (−5)² − 4(3)(−1) | quad-discriminant | line 1 | negative-square | yes | pass |
+| pool-quad-discriminant-3 | Simplify (−2)² − 4(3)(−6) | quad-discriminant | line 1 | negative-square | yes | pass |
+| pool-quad-discriminant-4 | A discriminant with a minus (story; equation Simplify (7)² − 4(1)(−1)) | quad-discriminant | line 2 | sign-slip | yes | pass |
+| pool-quad-discriminant-5 | Simplify (−1)² − 4(4)(−1) | quad-discriminant | line 1 | sign-slip | yes | pass |
+| pool-quad-discriminant-6 | Simplify (2)² − 4(3)(−4) | quad-discriminant | line 1 | sign-slip | yes | pass |
+| pool-quad-discriminant-7 | Below zero (story; equation Simplify (−2)² − 4(1)(6)) | quad-discriminant | line 3 | sign-slip | yes | pass |
+| pool-quad-discriminant-8 | Simplify (3)² − 4(3)(5) | quad-discriminant | line 2 | sign-slip | yes | pass |
+| pool-quad-discriminant-9 | Simplify (4)² − 4(3)(4) | quad-discriminant | line 2 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-1 | The axis of symmetry (story; equation Simplify −(−4)/(2 · 1)) | quad-axis-vertex | line 2 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-2 | Simplify −(18)/(2 · 3) | quad-axis-vertex | line 1 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-3 | Simplify −(6)/(2 · 1) | quad-axis-vertex | line 1 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-4 | The axis with a coefficient (story; equation Simplify −(12)/(2 · 3)) | quad-axis-vertex | line 2 | arithmetic | yes | pass |
+| pool-quad-axis-vertex-5 | Simplify −(6)/(2 · 2) | quad-axis-vertex | line 1 | arithmetic | yes | pass |
+| pool-quad-axis-vertex-6 | Simplify −(−4)/(2 · 4) | quad-axis-vertex | line 1 | arithmetic | yes | pass |
+| pool-quad-axis-vertex-7 | The vertex (story; equation Evaluate x² + 8x − 5 for x = −4) | quad-axis-vertex | line 2 | negative-square | yes | pass |
+| pool-quad-axis-vertex-8 | Evaluate x² + 4x − 1 for x = −2 | quad-axis-vertex | line 2 | negative-square | yes | pass |
+| pool-quad-axis-vertex-9 | Evaluate x² + 2x + 5 for x = −1 | quad-axis-vertex | line 2 | negative-square | yes | pass |
+| pool-quad-create-equation-1 | A rectangle (story; equation Solve x(x + 4) = 77) | quad-create-equation | line 1 | word-setup | yes | pass |
+| pool-quad-create-equation-2 | A rectangle (story; equation Solve x(x + 2) = 24) | quad-create-equation | line 1 | word-setup | yes | pass |
+| pool-quad-create-equation-3 | A number and its square (story; equation Solve x² + 3x = 54) | quad-create-equation | line 1 | word-setup | yes | pass |
+| pool-quad-create-equation-4 | Two numbers in a row (story; equation Solve x(x + 1) = 12) | quad-create-equation | line 1 | word-setup | yes | pass |
+| pool-quad-create-equation-5 | Two numbers in a row (story; equation Solve x(x + 1) = 72) | quad-create-equation | line 1 | word-setup | yes | pass |
+| pool-quad-create-equation-6 | A square and a strip (story; equation Solve x² + 5x = 104) | quad-create-equation | line 1 | word-setup | yes | pass |
+| pool-quad-create-equation-7 | A ball at a height (story; equation Solve 10x − x² = 24) | quad-create-equation | line 2 | other | yes | pass |
+| pool-quad-create-equation-8 | A ball at a height (story; equation Solve 6x − x² = 5) | quad-create-equation | line 2 | other | yes | pass |
+| pool-quad-create-equation-9 | A poster (story; equation Solve x(x + 5) = 36) | quad-create-equation | line 2 | distribute-partial | yes | pass |
+| pool-stat-mean-median-1 | A test average (story; equation Simplify (76 + 76 + 82 + 70)/4) | stat-mean-median | line 2 | arithmetic | yes | pass |
+| pool-stat-mean-median-2 | Simplify (61 + 85 + 91 + 71)/4 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-3 | Simplify (67 + 83 + 100 + 62)/4 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-4 | Goals per game (story; equation Simplify (5 + 1 + 13 + 9 + 12)/5) | stat-mean-median | line 2 | arithmetic | yes | pass |
+| pool-stat-mean-median-5 | Simplify (7 + 19 + 15 + 13 + 1)/5 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-6 | Simplify (5 + 20 + 20 + 6 + 14)/5 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-7 | Minutes of reading (story; equation Simplify (16 + 17 + 24 + 9)/4) | stat-mean-median | line 3 | arithmetic | yes | pass |
+| pool-stat-mean-median-8 | Simplify (23 + 40 + 32 + 37 + 13 + 35)/6 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-9 | Simplify (27 + 13 + 12 + 27 + 24 + 23)/6 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-1 | A joint relative frequency (story; equation Simplify 24/40) | stat-two-way-table | line 2 | arithmetic | yes | pass |
+| pool-stat-two-way-table-2 | Simplify 24/80 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-3 | Simplify 15/100 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-4 | A marginal relative frequency (story; equation Simplify (17 + 8)/40) | stat-two-way-table | line 2 | arithmetic | yes | pass |
+| pool-stat-two-way-table-5 | Simplify (7 + 5)/80 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-6 | Simplify (17 + 6)/80 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-7 | A relative frequency as a decimal (story; equation Simplify 10/40) | stat-two-way-table | line 2 | arithmetic | yes | pass |
+| pool-stat-two-way-table-8 | Simplify 16/50 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-9 | Simplify 12/200 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-1 | A conditional relative frequency (story; equation Simplify 20/30) | stat-conditional-association | line 2 | arithmetic | yes | pass |
+| pool-stat-conditional-association-2 | Simplify 8/40 | stat-conditional-association | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-3 | Simplify 6/25 | stat-conditional-association | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-4 | Conditional on a column (story; equation Simplify 18/20) | stat-conditional-association | line 2 | arithmetic | yes | pass |
+| pool-stat-conditional-association-5 | Simplify 10/30 | stat-conditional-association | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-6 | Simplify 15/40 | stat-conditional-association | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-7 | Is there an association (story; equation Simplify 3/32) | stat-conditional-association | line 2 | arithmetic | yes | pass |
+| pool-stat-conditional-association-8 | Simplify 24/25 | stat-conditional-association | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-9 | Simplify 4/32 | stat-conditional-association | line 1 | arithmetic | yes | pass |
+| pool-stat-regression-line-1 | A prediction from a regression line (story; equation Evaluate 2.5x + 10 for x = 2) | stat-regression-line | line 1 | word-setup | yes | pass |
+| pool-stat-regression-line-2 | Evaluate 1.5x + 12 for x = 6 | stat-regression-line | line 1 | arithmetic | yes | pass |
+| pool-stat-regression-line-3 | Evaluate 1.5x + 4 for x = 8 | stat-regression-line | line 1 | arithmetic | yes | pass |
+| pool-stat-regression-line-4 | A prediction with decimals (story; equation Evaluate 2.25x + 6.3 for x = 8) | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-stat-regression-line-5 | Evaluate 1.75x + 4.1 for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-stat-regression-line-6 | Evaluate 1.75x + 2.5 for x = 4 | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-stat-regression-line-7 | A falling regression line (story; equation Evaluate 40 − 1.5x for x = 4) | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-stat-regression-line-8 | Evaluate 50 − 1.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-stat-regression-line-9 | Evaluate 50 − 0.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 1875 lines from the practice problems and the real-work set (1753 read, 122 refused: exponent 8, function 21, letter-in-denominator 1, letter-times-group 4, power-of-group 6, product-of-groups 16, several-parts 50, unreadable:symbol 1, words 15; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5031 lines from the practice problems and the real-work set (3884 read, 1147 refused: exponent 109, function 182, letter-in-denominator 16, letter-times-group 63, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 4, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

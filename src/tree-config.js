@@ -97,15 +97,15 @@
       rocket: { parts: [1, 3, 6, 10, 15, 20, 28, 39] },
       // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
       // can be finished now is done; solving it with no help is a launch. Branches with no skill to finish yet have none.
-      // two Regents-style missions per branch (section 5 for foundations and linear equations; `problem` is the first,
+      // two Regents-style missions per branch (section 5: part 1 for foundations and linear equations, part 2 for the rest; `problem` is the first,
       // `problems` both: the page offers the second after a try that wasn't a launch); original problems
       bosses: [
         { branch: 'foundations', problem: 'Simplify 4(2x − 3) − 2(x − 5)', problems: ['Simplify 4(2x − 3) − 2(x − 5)', 'Evaluate 3x² − 2(x − 4) for x = −2'] },
-        { branch: 'expressions', problem: 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)' },
+        { branch: 'expressions', problem: 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)', problems: ['Simplify (2x + 3)(x − 4) − (x² − 5x + 2)', 'Factor 3x³ − 12x'] },
         { branch: 'linear-equations', problem: 'Solve 2(3x − 4) − 5 = 4(x + 2) + 1', problems: ['Solve 2(3x − 4) − 5 = 4(x + 2) + 1', 'Solve 5(x − 2) + 3x = 2(4x − 7) + 4'] },
-        { branch: 'systems', problem: 'Solve the system: 3x + 4y = 10 and 5x − 2y = 34' },
-        { branch: 'exponential', problem: 'Solve 3 · 2^x = 96' },
-        { branch: 'quadratics', problem: 'Solve 2x² + 3x − 20 = 0' }
+        { branch: 'systems', problem: 'Solve the system: 3x + 4y = 10 and 5x − 2y = 34', problems: ['Solve the system: 3x + 4y = 10 and 5x − 2y = 34', 'Solve the system: y = 3x − 7 and 2x + 3y = 1'] },
+        { branch: 'exponential', problem: 'Solve 3 · 2^x = 96', problems: ['Solve 3 · 2^x = 96', 'Solve 5(3)^x = 405'] },
+        { branch: 'quadratics', problem: 'Solve 2x² + 3x − 20 = 0', problems: ['Solve 2x² + 3x − 20 = 0', 'Solve x² − 6x + 2 = 0'] }
       ]
     }
   };

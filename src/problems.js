@@ -22,6 +22,7 @@
     { id: 'expression', label: 'Simplify & factor' },
     { id: 'quadratic', label: 'Quadratics' },
     { id: 'system', label: 'Systems' },
+    { id: 'exponential', label: 'Exponentials' },
     { id: 'word', label: 'Word problems' }
   ];
 

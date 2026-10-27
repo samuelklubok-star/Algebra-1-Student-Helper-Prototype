@@ -174,7 +174,7 @@ What a skill includes or leaves out, merges and splits, and code choices worth a
 | Quadratics | Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | Use x = −b/(2a) to find the axis of symmetry. Then put that x into the function to get the y-value of the vertex. | Write a polynomial in standard form and name its parts; Evaluate a function at a given input from a rule, table, or graph; Multiply and divide fractions | AI-F.IF.8a | Common: Lost or changed a negative sign; Arithmetic slip; Used b instead of −b in the quadratic formula; Squared a negative without parentheses (−3² instead of (−3)²); Equation doesn’t match the story<br>Checker: partial |  |
 | Quadratics | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> | Plot the vertex, the zeros, and the y-intercept, then draw a smooth U shape through them. Mark the axis of symmetry down the middle. | Find the axis of symmetry and the vertex from standard form; Connect zeros, factors, and x-intercepts of a quadratic function | AI-F.IF.7a | Common: Lost or changed a negative sign; Arithmetic slip<br>Planned: Mixed up whether the parabola opens up or down (minimum vs. maximum); Mixed up the x-intercept and the y-intercept<br>Checker: not-yet |  |
 
-## Practice problems and their skills (649)
+## Practice problems and their skills (892)
 
 Each practice problem is tagged with the skill it exists to practice (main skill), then any other skills its correct solution uses that aren't already prerequisites of the main skill. Check that the main skill is right and nothing important is missing.
 
@@ -703,123 +703,330 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Undoing some doublings (word problem)<br><sub>`pool-expr-exp-rewrite-7`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
 | Simplify 2³/2²<br><sub>`pool-expr-exp-rewrite-8`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
 | Simplify 2^5/2³<br><sub>`pool-expr-exp-rewrite-9`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
+| Adult and child tickets (word problem)<br><sub>`pool-sys-substitution-1`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Solve the system: y = 4x + 1 and 2x + 2y = 32<br><sub>`pool-sys-substitution-2`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Solve the system: y = 4x − 5 and 2x + 2y = 0<br><sub>`pool-sys-substitution-3`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Two numbers (word problem)<br><sub>`pool-sys-substitution-4`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Solve the system: x = y + 4 and 2x + 3y = 28<br><sub>`pool-sys-substitution-5`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Solve the system: x = 2y + 4 and x + y = 10<br><sub>`pool-sys-substitution-6`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Two phone plans (word problem)<br><sub>`pool-sys-substitution-7`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Solve the system: x + y = 5 and 4x + 2y = 12<br><sub>`pool-sys-substitution-8`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Solve the system: y = 3x − 4 and 2x + y = 1<br><sub>`pool-sys-substitution-9`</sub> | Solve a system of linear equations by substitution <sub>`sys-substitution`</sub> | — |  |
+| Pens and pencils (word problem)<br><sub>`pool-sys-elimination-1`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Solve the system: 4x + 4y = 8 and 2x − 4y = −2<br><sub>`pool-sys-elimination-2`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Solve the system: 4x + 2y = 6 and 3x − 2y = 8<br><sub>`pool-sys-elimination-3`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Apples and bananas (word problem)<br><sub>`pool-sys-elimination-4`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Solve the system: 2x + 4y = 28 and 2x + 6y = 38<br><sub>`pool-sys-elimination-5`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Solve the system: 3x + 3y = 6 and 3x − 6y = −3<br><sub>`pool-sys-elimination-6`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Dimes and quarters (word problem)<br><sub>`pool-sys-elimination-7`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Solve the system: 3x + 4y = 16 and 4y − 3x = −8<br><sub>`pool-sys-elimination-8`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Solve the system: 2x + 3y = 16 and 3x − 2y = 11<br><sub>`pool-sys-elimination-9`</sub> | Solve a system of linear equations by elimination <sub>`sys-elimination`</sub> | — |  |
+| Two runners (word problem)<br><sub>`pool-sys-number-of-solutions-1`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Solve the system: y = 4x + 1 and y = 4x + 7<br><sub>`pool-sys-number-of-solutions-2`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Solve the system: y = 4x + 5 and y = 4x + 10<br><sub>`pool-sys-number-of-solutions-3`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Two plans (word problem)<br><sub>`pool-sys-number-of-solutions-4`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Solve the system: y = 3x + 4 and 2y − 6x = 8<br><sub>`pool-sys-number-of-solutions-5`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Solve the system: y = 2x + 2 and 3y − 6x = 6<br><sub>`pool-sys-number-of-solutions-6`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Two savers (word problem)<br><sub>`pool-sys-number-of-solutions-7`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Solve the system: 2x + 2y = 9 and 6x + 6y = 32<br><sub>`pool-sys-number-of-solutions-8`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Solve the system: 4x + 2y = 5 and 16x + 8y = 20<br><sub>`pool-sys-number-of-solutions-9`</sub> | Determine whether a linear system has one, no, or infinitely many solutions <sub>`sys-number-of-solutions`</sub> | — |  |
+| Sum and difference (word problem)<br><sub>`pool-sys-create-1`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| Writing a ticket system (word problem)<br><sub>`pool-sys-create-2`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| Sum and difference (word problem)<br><sub>`pool-sys-create-3`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| A rectangle from its perimeter (word problem)<br><sub>`pool-sys-create-4`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| A rectangle from its perimeter (word problem)<br><sub>`pool-sys-create-5`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| Nickels and dimes (word problem)<br><sub>`pool-sys-create-6`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| Two jobs (word problem)<br><sub>`pool-sys-create-7`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| Two jobs (word problem)<br><sub>`pool-sys-create-8`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| Mixing two nut kinds (word problem)<br><sub>`pool-sys-create-9`</sub> | Write a system of linear equations for a real-world situation <sub>`sys-create`</sub> | — |  |
+| A parabola and a line (word problem)<br><sub>`pool-sys-linquad-solve-1`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A parabola and a line (word problem)<br><sub>`pool-sys-linquad-solve-2`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A ball and a ramp (word problem)<br><sub>`pool-sys-linquad-solve-3`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A parabola and a sloped line (word problem)<br><sub>`pool-sys-linquad-solve-4`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A line that touches (word problem)<br><sub>`pool-sys-linquad-solve-5`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A parabola and a sloped line (word problem)<br><sub>`pool-sys-linquad-solve-6`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A line below (word problem)<br><sub>`pool-sys-linquad-solve-7`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A shifted parabola (word problem)<br><sub>`pool-sys-linquad-solve-8`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A line below (word problem)<br><sub>`pool-sys-linquad-solve-9`</sub> | Solve a linear-quadratic system algebraically <sub>`sys-linquad-solve`</sub> | — |  |
+| A rule behind a table (word problem)<br><sub>`pool-func-evaluate-1`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| Evaluate a function (word problem)<br><sub>`pool-func-evaluate-2`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| A rule behind a table (word problem)<br><sub>`pool-func-evaluate-3`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| A negative input (word problem)<br><sub>`pool-func-evaluate-4`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| Evaluate 6x + 7 for x = 2<br><sub>`pool-func-evaluate-5`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| Evaluate 2x − 7 for x = 6<br><sub>`pool-func-evaluate-6`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| A squared input (word problem)<br><sub>`pool-func-evaluate-7`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| Evaluate 3x² + 5x for x = −3<br><sub>`pool-func-evaluate-8`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| Evaluate 2x² + 6x for x = −1<br><sub>`pool-func-evaluate-9`</sub> | Evaluate a function at a given input from a rule, table, or graph <sub>`func-evaluate`</sub> | — |  |
+| Average rate of change (word problem)<br><sub>`pool-func-avg-rate-1`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| Simplify (27 − 9)/(5 − 2)<br><sub>`pool-func-avg-rate-2`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| Simplify (11 − 2)/(6 − 3)<br><sub>`pool-func-avg-rate-3`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| A falling average rate (word problem)<br><sub>`pool-func-avg-rate-4`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| Simplify (22 − 34)/(4 − 1)<br><sub>`pool-func-avg-rate-5`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| Simplify (14 − 29)/(5 − 2)<br><sub>`pool-func-avg-rate-6`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| A rate that is a fraction (word problem)<br><sub>`pool-func-avg-rate-7`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| A rate that is a fraction (word problem)<br><sub>`pool-func-avg-rate-8`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| Average speed (word problem)<br><sub>`pool-func-avg-rate-9`</sub> | Calculate and interpret average rate of change over an interval <sub>`func-avg-rate`</sub> | — |  |
+| A function in two pieces (word problem)<br><sub>`pool-func-piecewise-1`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| A function in two pieces (word problem)<br><sub>`pool-func-piecewise-2`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| The lower piece (word problem)<br><sub>`pool-func-piecewise-3`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| Right at the boundary (word problem)<br><sub>`pool-func-piecewise-4`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| Evaluate 5x − 4 for x = 5<br><sub>`pool-func-piecewise-5`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| Evaluate 3x − 2 for x = 2<br><sub>`pool-func-piecewise-6`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| A parking fee (word problem)<br><sub>`pool-func-piecewise-7`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| A parking fee (word problem)<br><sub>`pool-func-piecewise-8`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| Shipping by weight (word problem)<br><sub>`pool-func-piecewise-9`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| Rate from a table (word problem)<br><sub>`pool-linf-slope-points-1`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| Slope from two points (word problem)<br><sub>`pool-linf-slope-points-2`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| Rate from a table (word problem)<br><sub>`pool-linf-slope-points-3`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| A falling line (word problem)<br><sub>`pool-linf-slope-points-4`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| Simplify (18 − 3)/(3 − 0)<br><sub>`pool-linf-slope-points-5`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| Simplify (15 − 0)/(5 − 2)<br><sub>`pool-linf-slope-points-6`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| A slope that is a fraction (word problem)<br><sub>`pool-linf-slope-points-7`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| A slope that is a fraction (word problem)<br><sub>`pool-linf-slope-points-8`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| Cost per mile (word problem)<br><sub>`pool-linf-slope-points-9`</sub> | Find the slope (rate of change) from two points or a table <sub>`linf-slope-points`</sub> | — |  |
+| A flat line (word problem)<br><sub>`pool-linf-horizontal-vertical-1`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| Simplify (−4 − (−4))/(1 − 0)<br><sub>`pool-linf-horizontal-vertical-2`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| Simplify (−6 − (−6))/(8 − 4)<br><sub>`pool-linf-horizontal-vertical-3`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| A horizontal line (word problem)<br><sub>`pool-linf-horizontal-vertical-4`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| Simplify (−4 − (−4))/(3 − (−5))<br><sub>`pool-linf-horizontal-vertical-5`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| Simplify (−2 − (−2))/(3 − (−4))<br><sub>`pool-linf-horizontal-vertical-6`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| A steady reading (word problem)<br><sub>`pool-linf-horizontal-vertical-7`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| Simplify (75 − 75)/(8 − 3)<br><sub>`pool-linf-horizontal-vertical-8`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| Simplify (50 − 50)/(8 − 2)<br><sub>`pool-linf-horizontal-vertical-9`</sub> | Recognize zero and undefined slope and graph horizontal and vertical lines <sub>`linf-horizontal-vertical`</sub> | — |  |
+| Is the point on the line (word problem)<br><sub>`pool-linf-point-on-line-1`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| Evaluate 5x − 5 for x = 1<br><sub>`pool-linf-point-on-line-2`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| Evaluate 3x + 6 for x = 6<br><sub>`pool-linf-point-on-line-3`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| A point with a negative x (word problem)<br><sub>`pool-linf-point-on-line-4`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| Evaluate 3x + 1 for x = −2<br><sub>`pool-linf-point-on-line-5`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| Evaluate 4x + 9 for x = −5<br><sub>`pool-linf-point-on-line-6`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| Checking a point in standard form (word problem)<br><sub>`pool-linf-point-on-line-7`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| Simplify 4(3) + 2(1)<br><sub>`pool-linf-point-on-line-8`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| Simplify 4(2) + 2(1)<br><sub>`pool-linf-point-on-line-9`</sub> | Check whether an ordered pair is a solution of an equation, an inequality, or a system <sub>`linf-point-on-line`</sub> | — |  |
+| The x-intercept (word problem)<br><sub>`pool-linf-graph-intercepts-1`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| The x-intercept (word problem)<br><sub>`pool-linf-graph-intercepts-2`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| The y-intercept (word problem)<br><sub>`pool-linf-graph-intercepts-3`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| An intercept with a minus (word problem)<br><sub>`pool-linf-graph-intercepts-4`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| An intercept with a minus (word problem)<br><sub>`pool-linf-graph-intercepts-5`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| A negative y-intercept (word problem)<br><sub>`pool-linf-graph-intercepts-6`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| Where a line crosses the x-axis (word problem)<br><sub>`pool-linf-graph-intercepts-7`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| Where a line crosses the x-axis (word problem)<br><sub>`pool-linf-graph-intercepts-8`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| Where a line crosses the x-axis (word problem)<br><sub>`pool-linf-graph-intercepts-9`</sub> | Find the intercepts of a line and use them to graph it <sub>`linf-graph-intercepts`</sub> | — |  |
+| Find the y-intercept (word problem)<br><sub>`pool-linf-write-equation-1`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| Solve 11 = 4(3) + b<br><sub>`pool-linf-write-equation-2`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| Solve −1 = 4(1) + b<br><sub>`pool-linf-write-equation-3`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| A falling line through a point (word problem)<br><sub>`pool-linf-write-equation-4`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| A falling line through a point (word problem)<br><sub>`pool-linf-write-equation-5`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| From point-slope form (word problem)<br><sub>`pool-linf-write-equation-6`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| A line through two points (word problem)<br><sub>`pool-linf-write-equation-7`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| A line through two points (word problem)<br><sub>`pool-linf-write-equation-8`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| A cost line (word problem)<br><sub>`pool-linf-write-equation-9`</sub> | Write the equation of a line from its slope and a point, or from two points <sub>`linf-write-equation`</sub> | — |  |
+| A phone plan model (word problem)<br><sub>`pool-linf-model-1`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| A phone plan model (word problem)<br><sub>`pool-linf-model-2`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| Savings model (word problem)<br><sub>`pool-linf-model-3`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| Hours from a bill (word problem)<br><sub>`pool-linf-model-4`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| Hours from a bill (word problem)<br><sub>`pool-linf-model-5`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| Miles from a fare (word problem)<br><sub>`pool-linf-model-6`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| Water draining (word problem)<br><sub>`pool-linf-model-7`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| Water draining (word problem)<br><sub>`pool-linf-model-8`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| Cooling at night (word problem)<br><sub>`pool-linf-model-9`</sub> | Write and use a linear function to model a situation <sub>`linf-model`</sub> | — |  |
+| A growth rate (word problem)<br><sub>`pool-exp-interpret-params-1`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| Simplify (1.11 − 1) · 100<br><sub>`pool-exp-interpret-params-2`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| Simplify (1.04 − 1) · 100<br><sub>`pool-exp-interpret-params-3`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| A decay rate (word problem)<br><sub>`pool-exp-interpret-params-4`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| Simplify (1 − 0.6) · 100<br><sub>`pool-exp-interpret-params-5`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| Simplify (1 − 0.85) · 100<br><sub>`pool-exp-interpret-params-6`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| The starting amount (word problem)<br><sub>`pool-exp-interpret-params-7`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| Simplify 1 − 35/100<br><sub>`pool-exp-interpret-params-8`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| Simplify 1 + 22/100<br><sub>`pool-exp-interpret-params-9`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
+| Savings after some years (word problem)<br><sub>`pool-exp-evaluate-1`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Evaluate 800(0.9)^t for t = 3<br><sub>`pool-exp-evaluate-2`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Evaluate 120(0.5)^t for t = 2<br><sub>`pool-exp-evaluate-3`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| A phone loses value (word problem)<br><sub>`pool-exp-evaluate-4`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Evaluate 60(1.5)^x for x = 3<br><sub>`pool-exp-evaluate-5`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Evaluate 500(1.2)^x for x = 2<br><sub>`pool-exp-evaluate-6`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Cells that multiply (word problem)<br><sub>`pool-exp-evaluate-7`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Simplify 500(1.2)²<br><sub>`pool-exp-evaluate-8`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Simplify 200(0.75)²<br><sub>`pool-exp-evaluate-9`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Write the exponential equation (word problem)<br><sub>`pool-exp-write-context-1`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| Write the exponential equation (word problem)<br><sub>`pool-exp-write-context-2`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| Tripling (word problem)<br><sub>`pool-exp-write-context-3`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| Percent growth (word problem)<br><sub>`pool-exp-write-context-4`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| Percent growth (word problem)<br><sub>`pool-exp-write-context-5`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| Start and factor (word problem)<br><sub>`pool-exp-write-context-6`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| Decay (word problem)<br><sub>`pool-exp-write-context-7`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| Decay (word problem)<br><sub>`pool-exp-write-context-8`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| Halving (word problem)<br><sub>`pool-exp-write-context-9`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
+| When does it reach the goal (word problem)<br><sub>`pool-exp-solve-table-graph-1`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| When does it reach the goal (word problem)<br><sub>`pool-exp-solve-table-graph-2`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| A doubling goal (word problem)<br><sub>`pool-exp-solve-table-graph-3`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| Reaching a target (word problem)<br><sub>`pool-exp-solve-table-graph-4`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| A tripling goal (word problem)<br><sub>`pool-exp-solve-table-graph-5`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| A tripling goal (word problem)<br><sub>`pool-exp-solve-table-graph-6`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| Down to a level (word problem)<br><sub>`pool-exp-solve-table-graph-7`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| A half-life (word problem)<br><sub>`pool-exp-solve-table-graph-8`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| Down to a level (word problem)<br><sub>`pool-exp-solve-table-graph-9`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> | — |  |
+| An arithmetic sequence (word problem)<br><sub>`pool-seq-identify-type-1`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| Simplify 14 − 5<br><sub>`pool-seq-identify-type-2`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| Simplify 16 − 9<br><sub>`pool-seq-identify-type-3`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| A geometric sequence (word problem)<br><sub>`pool-seq-identify-type-4`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| Simplify 30/6<br><sub>`pool-seq-identify-type-5`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| Simplify 15/3<br><sub>`pool-seq-identify-type-6`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| A sequence going down (word problem)<br><sub>`pool-seq-identify-type-7`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| Simplify 40/80<br><sub>`pool-seq-identify-type-8`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| Simplify 20/80<br><sub>`pool-seq-identify-type-9`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
+| A term of a sequence (word problem)<br><sub>`pool-seq-arith-term-1`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 1 + (n − 1)(4) for n = 13<br><sub>`pool-seq-arith-term-2`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 3 + (n − 1)(6) for n = 14<br><sub>`pool-seq-arith-term-3`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| A term going down (word problem)<br><sub>`pool-seq-arith-term-4`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 34 + (n − 1)(−5) for n = 10<br><sub>`pool-seq-arith-term-5`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 41 + (n − 1)(−4) for n = 7<br><sub>`pool-seq-arith-term-6`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Far along the list (word problem)<br><sub>`pool-seq-arith-term-7`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 7n − 7 for n = 19<br><sub>`pool-seq-arith-term-8`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 5n − 4 for n = 18<br><sub>`pool-seq-arith-term-9`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| A formula for the nth term (word problem)<br><sub>`pool-seq-arith-write-1`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| A formula for the nth term (word problem)<br><sub>`pool-seq-arith-write-2`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| Savings by week (word problem)<br><sub>`pool-seq-arith-write-3`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| A formula going down (word problem)<br><sub>`pool-seq-arith-write-4`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| A formula going down (word problem)<br><sub>`pool-seq-arith-write-5`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| Two terms given (word problem)<br><sub>`pool-seq-arith-write-6`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| Seats in rows (word problem)<br><sub>`pool-seq-arith-write-7`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| Seats in rows (word problem)<br><sub>`pool-seq-arith-write-8`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| A stack of cups (word problem)<br><sub>`pool-seq-arith-write-9`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
+| Which term is it (word problem)<br><sub>`pool-seq-arith-find-n-1`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| Which term is it (word problem)<br><sub>`pool-seq-arith-find-n-2`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| Which row (word problem)<br><sub>`pool-seq-arith-find-n-3`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| Term number by distributing (word problem)<br><sub>`pool-seq-arith-find-n-4`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| Term number by distributing (word problem)<br><sub>`pool-seq-arith-find-n-5`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| Term number by distributing (word problem)<br><sub>`pool-seq-arith-find-n-6`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| A countdown (word problem)<br><sub>`pool-seq-arith-find-n-7`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| A countdown (word problem)<br><sub>`pool-seq-arith-find-n-8`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| How many cups (word problem)<br><sub>`pool-seq-arith-find-n-9`</sub> | Find the term number of a given value in an arithmetic sequence <sub>`seq-arith-find-n`</sub> | — |  |
+| A term of a geometric sequence (word problem)<br><sub>`pool-seq-geom-term-1`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
+| Evaluate 3(3)^(n − 1) for n = 5<br><sub>`pool-seq-geom-term-2`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
+| Evaluate 3(2)^(n − 1) for n = 5<br><sub>`pool-seq-geom-term-3`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
+| A sequence that halves (word problem)<br><sub>`pool-seq-geom-term-4`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
+| Evaluate 160(0.5)^(n − 1) for n = 4<br><sub>`pool-seq-geom-term-5`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
+| Evaluate 64(0.5)^(n − 1) for n = 4<br><sub>`pool-seq-geom-term-6`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
+| A sequence that flips sign (word problem)<br><sub>`pool-seq-geom-term-7`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
+| Evaluate 5(−2)^(n − 1) for n = 4<br><sub>`pool-seq-geom-term-8`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
+| Evaluate 4(−2)^(n − 1) for n = 4<br><sub>`pool-seq-geom-term-9`</sub> | Find a term of a geometric sequence from its explicit formula <sub>`seq-geom-term`</sub> | — |  |
 | When the ball lands (word problem)<br><sub>`pool-quad-zero-product-1`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
-| Solve 0 = (x + 3)(x − 9)<br><sub>`pool-quad-zero-product-2`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
-| Solve 0 = (x + 1)(x − 9)<br><sub>`pool-quad-zero-product-3`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
+| Solve (x − 2)(x + 8) = 0<br><sub>`pool-quad-zero-product-2`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
+| Solve 0 = (x + 8)(x − 6)<br><sub>`pool-quad-zero-product-3`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
 | A profit of zero (word problem)<br><sub>`pool-quad-zero-product-4`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
-| Solve x(x + 9) = 0<br><sub>`pool-quad-zero-product-5`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
-| Solve (3x − 2)(x + 1) = 0<br><sub>`pool-quad-zero-product-6`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
+| Solve (5x − 4)(x + 1) = 0<br><sub>`pool-quad-zero-product-5`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
+| Solve x(x − 5) = 0<br><sub>`pool-quad-zero-product-6`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
 | A model rocket (word problem)<br><sub>`pool-quad-zero-product-7`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
-| Solve (2x + 1)(3x − 7) = 0<br><sub>`pool-quad-zero-product-8`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
-| Solve (3x + 2)(2x − 1) = 0<br><sub>`pool-quad-zero-product-9`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
+| Solve (3x + 2)(4x − 7) = 0<br><sub>`pool-quad-zero-product-8`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
+| Solve (3x + 4)(4x − 3) = 0<br><sub>`pool-quad-zero-product-9`</sub> | Solve a factored quadratic equation using the zero product property <sub>`quad-zero-product`</sub> | — |  |
 | Both times on the ground (word problem)<br><sub>`pool-quad-factor-solve-1`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
-| Solve x² + 9x + 8 = 0<br><sub>`pool-quad-factor-solve-2`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
-| Solve x² + 10x + 16 = 0<br><sub>`pool-quad-factor-solve-3`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
+| Solve x² + 13x + 40 = 0<br><sub>`pool-quad-factor-solve-2`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
+| Solve x² + 14x + 48 = 0<br><sub>`pool-quad-factor-solve-3`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
 | Breaking even (word problem)<br><sub>`pool-quad-factor-solve-4`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
-| Solve x² − 5x + 6 = 0<br><sub>`pool-quad-factor-solve-5`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
-| Solve x² + x − 20 = 0<br><sub>`pool-quad-factor-solve-6`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
+| Solve x² − 8x + 12 = 0<br><sub>`pool-quad-factor-solve-5`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
+| Solve x² − 13x + 42 = 0<br><sub>`pool-quad-factor-solve-6`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
 | A garden equation (word problem)<br><sub>`pool-quad-factor-solve-7`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
-| Solve x² + 8x + 16 = 0<br><sub>`pool-quad-factor-solve-8`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
-| Solve x² − 7x − 44 = 0<br><sub>`pool-quad-factor-solve-9`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
+| Solve x² + 16x + 64 = 0<br><sub>`pool-quad-factor-solve-8`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
+| Solve x² − 6x − 27 = 0<br><sub>`pool-quad-factor-solve-9`</sub> | Solve x² + bx + c = 0 by factoring <sub>`quad-factor-solve`</sub> | — |  |
 | A rectangle from its area (word problem)<br><sub>`pool-quad-factor-rearrange-1`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
-| Solve x² + 3x = 4<br><sub>`pool-quad-factor-rearrange-2`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
-| Solve x² − 5x = 6<br><sub>`pool-quad-factor-rearrange-3`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
+| Solve x² − x = 20<br><sub>`pool-quad-factor-rearrange-2`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
+| Solve x² + 4x = 5<br><sub>`pool-quad-factor-rearrange-3`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
 | A number and its square (word problem)<br><sub>`pool-quad-factor-rearrange-4`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
-| Solve x² + 15x + 30 = 4x<br><sub>`pool-quad-factor-rearrange-5`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
-| Solve x² = 2x<br><sub>`pool-quad-factor-rearrange-6`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
+| Solve x² = 5x<br><sub>`pool-quad-factor-rearrange-5`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
+| Solve x² + 12x + 15 = 4x<br><sub>`pool-quad-factor-rearrange-6`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
 | A photo in a frame (word problem)<br><sub>`pool-quad-factor-rearrange-7`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
 | Solve x(x − 6) = 7<br><sub>`pool-quad-factor-rearrange-8`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
-| Solve 6 = x² − x<br><sub>`pool-quad-factor-rearrange-9`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
+| Solve x(x − 4) = 21<br><sub>`pool-quad-factor-rearrange-9`</sub> | Solve a quadratic by factoring after moving all terms to one side <sub>`quad-factor-rearrange`</sub> | — |  |
 | A ball thrown up (word problem)<br><sub>`pool-quad-factor-gcf-1`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
-| Solve 5x² + 25x = 0<br><sub>`pool-quad-factor-gcf-2`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
-| Solve 2x² + 12x = 0<br><sub>`pool-quad-factor-gcf-3`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
+| Solve 3x² + 6x = 0<br><sub>`pool-quad-factor-gcf-2`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
+| Solve 5x² + 15x = 0<br><sub>`pool-quad-factor-gcf-3`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
 | Twice the area (word problem)<br><sub>`pool-quad-factor-gcf-4`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
-| Solve 2x² + 2x − 4 = 0<br><sub>`pool-quad-factor-gcf-5`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
-| Solve 5x² − 30x + 40 = 0<br><sub>`pool-quad-factor-gcf-6`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
+| Solve 4x² − 4x − 8 = 0<br><sub>`pool-quad-factor-gcf-5`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
+| Solve 5x² − 55x + 150 = 0<br><sub>`pool-quad-factor-gcf-6`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
 | A scaled-up plan (word problem)<br><sub>`pool-quad-factor-gcf-7`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
-| Solve −5x² + 10x = 0<br><sub>`pool-quad-factor-gcf-8`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
-| Solve 10x² − 4x = 0<br><sub>`pool-quad-factor-gcf-9`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
+| Solve −4x² + 4x = 0<br><sub>`pool-quad-factor-gcf-8`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
+| Solve −3x² + 24x = 0<br><sub>`pool-quad-factor-gcf-9`</sub> | Solve a quadratic by factoring out a common factor first <sub>`quad-factor-gcf`</sub> | — |  |
 | A poster (word problem)<br><sub>`pool-quad-factor-a-not-1-1`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
-| Solve 2x² − 3x − 9 = 0<br><sub>`pool-quad-factor-a-not-1-2`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
-| Solve 2x² + 3x + 1 = 0<br><sub>`pool-quad-factor-a-not-1-3`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
+| Solve 2x² + 3x − 5 = 0<br><sub>`pool-quad-factor-a-not-1-2`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
+| Solve 2x² + 9x + 9 = 0<br><sub>`pool-quad-factor-a-not-1-3`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
 | A ticket price (word problem)<br><sub>`pool-quad-factor-a-not-1-4`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
-| Solve 3x² − 7x − 6 = 0<br><sub>`pool-quad-factor-a-not-1-5`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
-| Solve 3x² − x − 2 = 0<br><sub>`pool-quad-factor-a-not-1-6`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
+| Solve 3x² − 7x − 20 = 0<br><sub>`pool-quad-factor-a-not-1-5`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
+| Solve 5x² + x − 4 = 0<br><sub>`pool-quad-factor-a-not-1-6`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
 | A launch (word problem)<br><sub>`pool-quad-factor-a-not-1-7`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
-| Solve 6x² + 13x − 5 = 0<br><sub>`pool-quad-factor-a-not-1-8`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
-| Solve 4x² − 11x − 3 = 0<br><sub>`pool-quad-factor-a-not-1-9`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
+| Solve 6x² + 17x + 5 = 0<br><sub>`pool-quad-factor-a-not-1-8`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
+| Solve 4x² − 15x − 4 = 0<br><sub>`pool-quad-factor-a-not-1-9`</sub> | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] <sub>`quad-factor-a-not-1`</sub> | — |  |
 | Zeros of a function (word problem)<br><sub>`pool-quad-zeros-factors-1`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
 | Zeros of a function (word problem)<br><sub>`pool-quad-zeros-factors-2`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
 | Where a graph crosses (word problem)<br><sub>`pool-quad-zeros-factors-3`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
 | Intercepts of a parabola (word problem)<br><sub>`pool-quad-zeros-factors-4`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
-| Intercepts of a parabola (word problem)<br><sub>`pool-quad-zeros-factors-5`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
+| Zeros from standard form (word problem)<br><sub>`pool-quad-zeros-factors-5`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
 | Intercepts of a parabola (word problem)<br><sub>`pool-quad-zeros-factors-6`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
 | Zeros with a coefficient (word problem)<br><sub>`pool-quad-zeros-factors-7`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
-| Zeros with a coefficient (word problem)<br><sub>`pool-quad-zeros-factors-8`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
-| A parabola through the origin (word problem)<br><sub>`pool-quad-zeros-factors-9`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
+| A parabola through the origin (word problem)<br><sub>`pool-quad-zeros-factors-8`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
+| Zeros with a coefficient (word problem)<br><sub>`pool-quad-zeros-factors-9`</sub> | Connect zeros, factors, and x-intercepts of a quadratic function <sub>`quad-zeros-factors`</sub> | — |  |
 | A square tile (word problem)<br><sub>`pool-quad-sqrt-solve-1`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
-| Solve x² = 121<br><sub>`pool-quad-sqrt-solve-2`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
-| Solve x² = 100<br><sub>`pool-quad-sqrt-solve-3`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
+| Solve x² = 49<br><sub>`pool-quad-sqrt-solve-2`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
+| Solve x² = 25<br><sub>`pool-quad-sqrt-solve-3`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
 | Time to fall (word problem)<br><sub>`pool-quad-sqrt-solve-4`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
-| Solve 2x² = 98<br><sub>`pool-quad-sqrt-solve-5`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
-| Solve x² + 2 = 51<br><sub>`pool-quad-sqrt-solve-6`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
+| Solve 4x² = 36<br><sub>`pool-quad-sqrt-solve-5`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
+| Solve x² + 5 = 30<br><sub>`pool-quad-sqrt-solve-6`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
 | A distance formula (word problem)<br><sub>`pool-quad-sqrt-solve-7`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
-| Solve x² = 63<br><sub>`pool-quad-sqrt-solve-8`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
-| Solve x² + 32 = 7<br><sub>`pool-quad-sqrt-solve-9`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
+| Solve x² = 48<br><sub>`pool-quad-sqrt-solve-8`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
+| Solve x² + 15 = 6<br><sub>`pool-quad-sqrt-solve-9`</sub> | Solve x² = k by taking square roots (±) <sub>`quad-sqrt-solve`</sub> | — |  |
 | A square with a border (word problem)<br><sub>`pool-quad-sqrt-binomial-1`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
-| Solve (x − 3)² = 49<br><sub>`pool-quad-sqrt-binomial-2`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
-| Solve (x − 3)² = 4<br><sub>`pool-quad-sqrt-binomial-3`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
+| Solve (x − 6)² = 4<br><sub>`pool-quad-sqrt-binomial-2`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
+| Solve (x − 3)² = 49<br><sub>`pool-quad-sqrt-binomial-3`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | A target (word problem)<br><sub>`pool-quad-sqrt-binomial-4`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
-| Solve (x + 6)² = 49<br><sub>`pool-quad-sqrt-binomial-5`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
-| Solve (x − 6)² − 3 = 6<br><sub>`pool-quad-sqrt-binomial-6`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
+| Solve (x + 2)² = 9<br><sub>`pool-quad-sqrt-binomial-5`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
+| Solve (x − 3)² − 2 = 7<br><sub>`pool-quad-sqrt-binomial-6`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | An exact length (word problem)<br><sub>`pool-quad-sqrt-binomial-7`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | Solve (x + 1)² = 2<br><sub>`pool-quad-sqrt-binomial-8`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
-| Solve (x − 5)² = 12<br><sub>`pool-quad-sqrt-binomial-9`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
+| Solve (x − 1)² = 8<br><sub>`pool-quad-sqrt-binomial-9`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | A square plus a strip (word problem)<br><sub>`pool-quad-complete-square-1`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
-| Solve x² + 2x = 15<br><sub>`pool-quad-complete-square-2`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
-| Solve x² + 6x = 27<br><sub>`pool-quad-complete-square-3`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
+| Solve x² + 6x = 72<br><sub>`pool-quad-complete-square-2`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
+| Solve x² + 4x = 77<br><sub>`pool-quad-complete-square-3`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
 | A thrown stone (word problem)<br><sub>`pool-quad-complete-square-4`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
-| Solve x² − 4x = 45<br><sub>`pool-quad-complete-square-5`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
-| Solve x² + 6x − 40 = 0<br><sub>`pool-quad-complete-square-6`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
+| Solve x² − 10x = 24<br><sub>`pool-quad-complete-square-5`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
+| Solve x² + 8x − 48 = 0<br><sub>`pool-quad-complete-square-6`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
 | An exact solution (word problem)<br><sub>`pool-quad-complete-square-7`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
-| Solve x² + 6x = −4<br><sub>`pool-quad-complete-square-8`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
+| Solve x² + 2x = 1<br><sub>`pool-quad-complete-square-8`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
 | Solve x² + 7x = −10<br><sub>`pool-quad-complete-square-9`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |
 | A rocket by the formula (word problem)<br><sub>`pool-quad-formula-rational-1`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
-| Solve x² + 2x − 3 = 0<br><sub>`pool-quad-formula-rational-2`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
-| Solve x² − x − 20 = 0<br><sub>`pool-quad-formula-rational-3`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
+| Solve x² − 2x − 24 = 0<br><sub>`pool-quad-formula-rational-2`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
+| Solve x² − 5x − 14 = 0<br><sub>`pool-quad-formula-rational-3`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
 | A price by the formula (word problem)<br><sub>`pool-quad-formula-rational-4`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
-| Solve 2x² + 13x + 15 = 0<br><sub>`pool-quad-formula-rational-5`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
-| Solve 3x² + 5x + 2 = 0<br><sub>`pool-quad-formula-rational-6`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
+| Solve 3x² + 8x + 4 = 0<br><sub>`pool-quad-formula-rational-5`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
+| Solve 2x² + 3x + 1 = 0<br><sub>`pool-quad-formula-rational-6`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
 | A field by the formula (word problem)<br><sub>`pool-quad-formula-rational-7`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
-| Solve 2x² − 9x − 5 = 0<br><sub>`pool-quad-formula-rational-8`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
-| Solve x² − 2x = 15<br><sub>`pool-quad-formula-rational-9`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
+| Solve 2x² + 11x + 5 = 0<br><sub>`pool-quad-formula-rational-8`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
+| Solve x² − 3x = 4<br><sub>`pool-quad-formula-rational-9`</sub> | Identify a, b, and c and solve with the quadratic formula when the answers are rational <sub>`quad-formula-rational`</sub> | — |  |
 | An exact time (word problem)<br><sub>`pool-quad-formula-irrational-1`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
-| Solve x² + 3x − 1 = 0<br><sub>`pool-quad-formula-irrational-2`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
-| Solve x² + 3x − 3 = 0<br><sub>`pool-quad-formula-irrational-3`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
+| Solve x² + 3x − 3 = 0<br><sub>`pool-quad-formula-irrational-2`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
+| Solve x² + 5x − 2 = 0<br><sub>`pool-quad-formula-irrational-3`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
 | An exact length (word problem)<br><sub>`pool-quad-formula-irrational-4`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
-| Solve x² − 10x + 23 = 0<br><sub>`pool-quad-formula-irrational-5`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
-| Solve 2x² + 3x − 3 = 0<br><sub>`pool-quad-formula-irrational-6`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
+| Solve x² − 8x + 13 = 0<br><sub>`pool-quad-formula-irrational-5`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
+| Solve 2x² + x − 2 = 0<br><sub>`pool-quad-formula-irrational-6`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
 | A doubled design (word problem)<br><sub>`pool-quad-formula-irrational-7`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
-| Solve x² + 2x − 4 = 0<br><sub>`pool-quad-formula-irrational-8`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
-| Solve 2x² − 12x + 14 = 0<br><sub>`pool-quad-formula-irrational-9`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
+| Solve x² + 8x + 14 = 0<br><sub>`pool-quad-formula-irrational-8`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
+| Solve 2x² − 12x + 12 = 0<br><sub>`pool-quad-formula-irrational-9`</sub> | Solve with the quadratic formula when the answers are irrational <sub>`quad-formula-irrational`</sub> | — |  |
 | How many real solutions (word problem)<br><sub>`pool-quad-discriminant-1`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
-| Simplify (4)² − 4(2)(2)<br><sub>`pool-quad-discriminant-2`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
-| Simplify (−7)² − 4(1)(5)<br><sub>`pool-quad-discriminant-3`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
+| Simplify (−5)² − 4(3)(−1)<br><sub>`pool-quad-discriminant-2`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
+| Simplify (−2)² − 4(3)(−6)<br><sub>`pool-quad-discriminant-3`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
 | A discriminant with a minus (word problem)<br><sub>`pool-quad-discriminant-4`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
-| Simplify (7)² − 4(3)(−4)<br><sub>`pool-quad-discriminant-5`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
-| Simplify (−5)² − 4(2)(−3)<br><sub>`pool-quad-discriminant-6`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
+| Simplify (−1)² − 4(4)(−1)<br><sub>`pool-quad-discriminant-5`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
+| Simplify (2)² − 4(3)(−4)<br><sub>`pool-quad-discriminant-6`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
 | Below zero (word problem)<br><sub>`pool-quad-discriminant-7`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
-| Simplify (−2)² − 4(3)(5)<br><sub>`pool-quad-discriminant-8`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
-| Simplify (5)² − 4(4)(7)<br><sub>`pool-quad-discriminant-9`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
+| Simplify (3)² − 4(3)(5)<br><sub>`pool-quad-discriminant-8`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
+| Simplify (4)² − 4(3)(4)<br><sub>`pool-quad-discriminant-9`</sub> | Use the discriminant to find the number of real solutions <sub>`quad-discriminant`</sub> | — |  |
 | The axis of symmetry (word problem)<br><sub>`pool-quad-axis-vertex-1`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
-| Simplify −(4)/(2 · 1)<br><sub>`pool-quad-axis-vertex-2`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
-| Simplify −(−18)/(2 · 3)<br><sub>`pool-quad-axis-vertex-3`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
+| Simplify −(18)/(2 · 3)<br><sub>`pool-quad-axis-vertex-2`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
+| Simplify −(6)/(2 · 1)<br><sub>`pool-quad-axis-vertex-3`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
 | The axis with a coefficient (word problem)<br><sub>`pool-quad-axis-vertex-4`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
-| Simplify −(4)/(2 · 4)<br><sub>`pool-quad-axis-vertex-5`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
-| Simplify −(−7)/(2 · 4)<br><sub>`pool-quad-axis-vertex-6`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
+| Simplify −(6)/(2 · 2)<br><sub>`pool-quad-axis-vertex-5`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
+| Simplify −(−4)/(2 · 4)<br><sub>`pool-quad-axis-vertex-6`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
 | The vertex (word problem)<br><sub>`pool-quad-axis-vertex-7`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
-| Evaluate x² − 4x − 5 for x = 2<br><sub>`pool-quad-axis-vertex-8`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
-| Evaluate x² − 6x − 5 for x = 3<br><sub>`pool-quad-axis-vertex-9`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
+| Evaluate x² + 4x − 1 for x = −2<br><sub>`pool-quad-axis-vertex-8`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
+| Evaluate x² + 2x + 5 for x = −1<br><sub>`pool-quad-axis-vertex-9`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
 | A rectangle (word problem)<br><sub>`pool-quad-create-equation-1`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
 | A rectangle (word problem)<br><sub>`pool-quad-create-equation-2`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
 | A number and its square (word problem)<br><sub>`pool-quad-create-equation-3`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
@@ -829,6 +1036,42 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | A ball at a height (word problem)<br><sub>`pool-quad-create-equation-7`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
 | A ball at a height (word problem)<br><sub>`pool-quad-create-equation-8`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
 | A poster (word problem)<br><sub>`pool-quad-create-equation-9`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
+| A test average (word problem)<br><sub>`pool-stat-mean-median-1`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Simplify (61 + 85 + 91 + 71)/4<br><sub>`pool-stat-mean-median-2`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Simplify (67 + 83 + 100 + 62)/4<br><sub>`pool-stat-mean-median-3`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Goals per game (word problem)<br><sub>`pool-stat-mean-median-4`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Simplify (7 + 19 + 15 + 13 + 1)/5<br><sub>`pool-stat-mean-median-5`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Simplify (5 + 20 + 20 + 6 + 14)/5<br><sub>`pool-stat-mean-median-6`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Minutes of reading (word problem)<br><sub>`pool-stat-mean-median-7`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Simplify (23 + 40 + 32 + 37 + 13 + 35)/6<br><sub>`pool-stat-mean-median-8`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Simplify (27 + 13 + 12 + 27 + 24 + 23)/6<br><sub>`pool-stat-mean-median-9`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| A joint relative frequency (word problem)<br><sub>`pool-stat-two-way-table-1`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| Simplify 24/80<br><sub>`pool-stat-two-way-table-2`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| Simplify 15/100<br><sub>`pool-stat-two-way-table-3`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| A marginal relative frequency (word problem)<br><sub>`pool-stat-two-way-table-4`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| Simplify (7 + 5)/80<br><sub>`pool-stat-two-way-table-5`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| Simplify (17 + 6)/80<br><sub>`pool-stat-two-way-table-6`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| A relative frequency as a decimal (word problem)<br><sub>`pool-stat-two-way-table-7`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| Simplify 16/50<br><sub>`pool-stat-two-way-table-8`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| Simplify 12/200<br><sub>`pool-stat-two-way-table-9`</sub> | Complete a two-way table and find joint and marginal relative frequencies <sub>`stat-two-way-table`</sub> | — |  |
+| A conditional relative frequency (word problem)<br><sub>`pool-stat-conditional-association-1`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| Simplify 8/40<br><sub>`pool-stat-conditional-association-2`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| Simplify 6/25<br><sub>`pool-stat-conditional-association-3`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| Conditional on a column (word problem)<br><sub>`pool-stat-conditional-association-4`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| Simplify 10/30<br><sub>`pool-stat-conditional-association-5`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| Simplify 15/40<br><sub>`pool-stat-conditional-association-6`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| Is there an association (word problem)<br><sub>`pool-stat-conditional-association-7`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| Simplify 24/25<br><sub>`pool-stat-conditional-association-8`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| Simplify 4/32<br><sub>`pool-stat-conditional-association-9`</sub> | Find conditional relative frequencies and identify an association <sub>`stat-conditional-association`</sub> | — |  |
+| A prediction from a regression line (word problem)<br><sub>`pool-stat-regression-line-1`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
+| Evaluate 1.5x + 12 for x = 6<br><sub>`pool-stat-regression-line-2`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
+| Evaluate 1.5x + 4 for x = 8<br><sub>`pool-stat-regression-line-3`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
+| A prediction with decimals (word problem)<br><sub>`pool-stat-regression-line-4`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
+| Evaluate 1.75x + 4.1 for x = 12<br><sub>`pool-stat-regression-line-5`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
+| Evaluate 1.75x + 2.5 for x = 4<br><sub>`pool-stat-regression-line-6`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
+| A falling regression line (word problem)<br><sub>`pool-stat-regression-line-7`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
+| Evaluate 50 − 1.5x for x = 12<br><sub>`pool-stat-regression-line-8`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
+| Evaluate 50 − 0.5x for x = 12<br><sub>`pool-stat-regression-line-9`</sub> | Find a linear regression line with technology and use it to predict <sub>`stat-regression-line`</sub> | — |  |
 
 ### Skills the checker handles that have no practice problem yet (0)
 

@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 585 practice problems (225 stories), 520 check-up items and 195 worked examples (99 hand-written, 102 generated) over 65 skills; the engine named the planted mistake in 451 of 585 samples. 76 skills got nothing (listed below with the reason).
+**In all:** 828 practice problems (370 stories), 736 check-up items and 276 worked examples (99 hand-written, 183 generated) over 92 skills; the engine named the planted mistake in 617 of 828 samples. 49 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -88,32 +88,32 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Solve a system of two linear equations by graphing<br><sub>`sys-graph-solve`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Solve a system of linear equations by substitution<br><sub>`sys-substitution`</sub> | checkable | 0 / 0 / 0 (+1 in the bank) | 0 | 0 | 0 | — | — | — |
-| Solve a system of linear equations by elimination<br><sub>`sys-elimination`</sub> | checkable | 0 / 0 / 0 (+2 in the bank) | 0 | 0 | 0 | — | — | — |
-| Determine whether a linear system has one, no, or infinitely many solutions<br><sub>`sys-number-of-solutions`</sub> | partial | 0 / 0 / 0 (+1 in the bank) | 0 | 0 | 0 | — | — | — |
-| Write a system of linear equations for a real-world situation<br><sub>`sys-create`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Solve a system of linear equations by substitution<br><sub>`sys-substitution`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | distribute-partial (3), move-term-sign (4), substituted-same-equation (2) | every step |
+| Solve a system of linear equations by elimination<br><sub>`sys-elimination`</sub> | checkable | 3 / 3 / 3 (+2 in the bank) | 3 | 8 | 3 | 33% | sign-slip (4), move-term-sign (2), distribute-partial (2), elimination-alignment (1) | every step |
+| Determine whether a linear system has one, no, or infinitely many solutions<br><sub>`sys-number-of-solutions`</sub> | partial | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | special-case-mixup (8), move-term-sign (1) | every line is checked against the line before it; the final form is what the engine can judge |
+| Write a system of linear equations for a real-world situation<br><sub>`sys-create`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 0% | setup-wrong-operation (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write a linear inequality or a system of linear inequalities in two variables for a real-world situation<br><sub>`sys-create-ineq`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Graph a linear inequality in two variables<br><sub>`sys-ineq-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Graph a system of linear inequalities and identify its solution region<br><sub>`sys-ineq-system-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Solve f(x) = g(x) using the intersection of two graphs or a table<br><sub>`sys-intersect-solve`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Solve a linear-quadratic system algebraically<br><sub>`sys-linquad-solve`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Solve a linear-quadratic system algebraically<br><sub>`sys-linquad-solve`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | move-term-sign (3), zero-product (3), sign-slip (2), lost-solution (1) | every line is checked against the line before it; the final form is what the engine can judge |
 
 ## functions (part 2)
 
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Decide whether a relation is a function<br><sub>`func-is-function`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Evaluate a function at a given input from a rule, table, or graph<br><sub>`func-evaluate`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Evaluate a function at a given input from a rule, table, or graph<br><sub>`func-evaluate`</sub> | partial | 3 / 3 / 3 | 5 | 8 | 3 | 67% | order-of-operations (2), arithmetic (1), sign-slip (3), negative-square (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Interpret a function notation statement in context<br><sub>`func-interpret-notation`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | State the domain and range from points, a table, or a graph<br><sub>`func-domain-range`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Choose an appropriate domain for a function in context<br><sub>`func-domain-context`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Identify intercepts and where a function is positive or negative<br><sub>`func-intercepts-sign`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Identify where a function increases or decreases and its maximum or minimum<br><sub>`func-increase-decrease`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Sketch or choose a graph that matches a description of a situation<br><sub>`func-graph-story`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Calculate and interpret average rate of change over an interval<br><sub>`func-avg-rate`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Calculate and interpret average rate of change over an interval<br><sub>`func-avg-rate`</sub> | partial | 3 / 3 / 3 | 5 | 8 | 3 | 100% | sign-slip (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Compare properties of two functions shown in different ways<br><sub>`func-compare`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Graph absolute value and square root functions and show key features<br><sub>`func-graph-abs-sqrt`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Evaluate a piecewise function, including a step function<br><sub>`func-piecewise`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Evaluate a piecewise function, including a step function<br><sub>`func-piecewise`</sub> | partial | 3 / 3 / 3 | 7 | 8 | 3 | 22% | inequality-endpoint (7), sign-slip (2) | every line is checked against the line before it; the final form is what the engine can judge |
 | Graph a piecewise function, including a step function<br><sub>`func-piecewise-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Describe the effect of f(x) + k on a graph and find k<br><sub>`func-transform-vertical`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Describe the effect of f(x + k) on a graph<br><sub>`func-transform-horizontal`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
@@ -124,14 +124,14 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Find the slope of a line from its graph<br><sub>`linf-slope-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find the slope (rate of change) from two points or a table<br><sub>`linf-slope-points`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Find the slope (rate of change) from two points or a table<br><sub>`linf-slope-points`</sub> | partial | 3 / 3 / 3 | 7 | 8 | 3 | 78% | arithmetic (3), sign-slip (6) | every line is checked against the line before it; the final form is what the engine can judge |
 | Graph a line from slope-intercept form<br><sub>`linf-graph-slope-intercept`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Recognize zero and undefined slope and graph horizontal and vertical lines<br><sub>`linf-horizontal-vertical`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Check whether an ordered pair is a solution of an equation, an inequality, or a system<br><sub>`linf-point-on-line`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find the intercepts of a line and use them to graph it<br><sub>`linf-graph-intercepts`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Write the equation of a line from its slope and a point, or from two points<br><sub>`linf-write-equation`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Recognize zero and undefined slope and graph horizontal and vertical lines<br><sub>`linf-horizontal-vertical`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | arithmetic (6), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Check whether an ordered pair is a solution of an equation, an inequality, or a system<br><sub>`linf-point-on-line`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 89% | sign-slip (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find the intercepts of a line and use them to graph it<br><sub>`linf-graph-intercepts`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 78% | inverse-operation (3), arithmetic (2), sign-slip (1), move-term-sign (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Write the equation of a line from its slope and a point, or from two points<br><sub>`linf-write-equation`</sub> | partial | 3 / 3 / 3 | 7 | 8 | 3 | 78% | move-term-sign (6), sign-slip (2), distribute-partial (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Interpret the slope and y-intercept of a linear function in context<br><sub>`linf-interpret`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Write and use a linear function to model a situation<br><sub>`linf-model`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Write and use a linear function to model a situation<br><sub>`linf-model`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 33% | rate-start-swap (5), add-vs-multiply (1), setup-wrong-operation (2), order-of-operations (1) | every line is checked against the line before it; the final form is what the engine can judge |
 
 ## exponential (part 2)
 
@@ -139,23 +139,23 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Decide whether a table shows a linear or an exponential function<br><sub>`exp-linear-or-exp-table`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Decide whether a situation is linear or exponential from its description<br><sub>`exp-linear-or-exp-context`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Identify the starting amount, growth or decay factor, and percent rate in a(b)^x<br><sub>`exp-interpret-params`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Evaluate an exponential function or model for a given input<br><sub>`exp-evaluate`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Write an exponential function from a description<br><sub>`exp-write-context`</sub> | partial | 0 / 0 / 0 (+2 in the bank) | 0 | 0 | 0 | — | — | — |
+| Identify the starting amount, growth or decay factor, and percent rate in a(b)^x<br><sub>`exp-interpret-params`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 11% | growth-factor-rate (8), arithmetic (1) | every line is checked against the line before it; the final form is what the engine can judge |
+| Evaluate an exponential function or model for a given input<br><sub>`exp-evaluate`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 56% | add-vs-multiply (4), arithmetic (5) | every line is checked against the line before it; the final form is what the engine can judge |
+| Write an exponential function from a description<br><sub>`exp-write-context`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 89% | add-vs-multiply (3), growth-factor-rate (3), rate-start-swap (1), word-setup (2) | every line is checked against the line before it; the final form is what the engine can judge |
 | Graph an exponential function and identify its key features<br><sub>`exp-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Write an exponential function from a table, a graph, or two points<br><sub>`exp-write-points`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Solve an exponential equation in context using a table or graph<br><sub>`exp-solve-table-graph`</sub> | partial | 0 / 0 / 0 (+2 in the bank) | 0 | 0 | 0 | — | — | — |
+| Solve an exponential equation in context using a table or graph<br><sub>`exp-solve-table-graph`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 11% | word-setup (6), growth-factor-rate (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Show that exponential growth eventually exceeds linear and quadratic growth<br><sub>`exp-compare-growth`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 
 ## sequences (part 2)
 
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Read subscript notation and identify an arithmetic or geometric sequence<br><sub>`seq-identify-type`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find a term of an arithmetic sequence from its explicit formula<br><sub>`seq-arith-term`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Write an explicit formula for an arithmetic sequence<br><sub>`seq-arith-write`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find the term number of a given value in an arithmetic sequence<br><sub>`seq-arith-find-n`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find a term of a geometric sequence from its explicit formula<br><sub>`seq-geom-term`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Read subscript notation and identify an arithmetic or geometric sequence<br><sub>`seq-identify-type`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 44% | sign-slip (4), add-vs-multiply (5) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find a term of an arithmetic sequence from its explicit formula<br><sub>`seq-arith-term`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 89% | arithmetic (3), sign-slip (5), order-of-operations (1) | every line is checked against the line before it; the final form is what the engine can judge |
+| Write an explicit formula for an arithmetic sequence<br><sub>`seq-arith-write`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 78% | word-setup (3), distribute-negative (2), rate-start-swap (1), distribute-partial (2), combine-unlike (1) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find the term number of a given value in an arithmetic sequence<br><sub>`seq-arith-find-n`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 67% | word-setup (2), inverse-operation (1), distribute-partial (3), sign-slip (2), move-term-sign (1) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find a term of a geometric sequence from its explicit formula<br><sub>`seq-geom-term`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 56% | arithmetic (3), add-vs-multiply (3), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write an explicit formula for a geometric sequence<br><sub>`seq-geom-write`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 
 ## quadratics (part 2)
@@ -163,18 +163,18 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Solve a factored quadratic equation using the zero product property<br><sub>`quad-zero-product`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | zero-product (5), inverse-operation (2), lost-solution (2) | every step |
-| Solve x² + bx + c = 0 by factoring<br><sub>`quad-factor-solve`</sub> | checkable | 3 / 3 / 3 (+2 in the bank) | 3 | 8 | 3 | 100% | zero-product (4), lost-solution (2), factoring (3) | every step |
-| Solve a quadratic by factoring after moving all terms to one side<br><sub>`quad-factor-rearrange`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 44% | move-term-sign (5), lost-solution (2), zero-product (2) | every step |
-| Solve a quadratic by factoring out a common factor first<br><sub>`quad-factor-gcf`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 67% | lost-solution (3), extra-solution (2), divide-one-term (2), factoring (1), inverse-operation (1) | every step |
-| Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]<br><sub>`quad-factor-a-not-1`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 56% | factoring (4), inverse-operation (4), zero-product (1) | every step |
-| Connect zeros, factors, and x-intercepts of a quadratic function<br><sub>`quad-zeros-factors`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | zero-product (2), lost-solution (2), factoring (3), inverse-operation (2) | every line is checked against the line before it; the final form is what the engine can judge |
+| Solve x² + bx + c = 0 by factoring<br><sub>`quad-factor-solve`</sub> | checkable | 3 / 3 / 3 (+2 in the bank) | 3 | 8 | 3 | 100% | zero-product (4), lost-solution (1), factoring (4) | every step |
+| Solve a quadratic by factoring after moving all terms to one side<br><sub>`quad-factor-rearrange`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 44% | move-term-sign (4), lost-solution (2), zero-product (3) | every step |
+| Solve a quadratic by factoring out a common factor first<br><sub>`quad-factor-gcf`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 78% | lost-solution (3), extra-solution (2), divide-one-term (2), factoring (2) | every step |
+| Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]<br><sub>`quad-factor-a-not-1`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 67% | factoring (4), inverse-operation (3), zero-product (2) | every step |
+| Connect zeros, factors, and x-intercepts of a quadratic function<br><sub>`quad-zeros-factors`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | zero-product (3), lost-solution (2), factoring (2), inverse-operation (2) | every line is checked against the line before it; the final form is what the engine can judge |
 | Solve x² = k by taking square roots (±)<br><sub>`quad-sqrt-solve`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 89% | forgot-plus-minus (5), move-term-sign (2), arithmetic (1), sign-slip (1) | every step |
 | Solve (x − p)² = q by taking square roots<br><sub>`quad-sqrt-binomial`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 89% | forgot-plus-minus (5), move-term-sign (2), zero-product (1), arithmetic (1) | every step |
 | Solve a quadratic equation by completing the square<br><sub>`quad-complete-square`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | complete-square-unbalanced (4), forgot-plus-minus (2), move-term-sign (1), neg-b-dropped (2) | every step |
 | Identify a, b, and c and solve with the quadratic formula when the answers are rational<br><sub>`quad-formula-rational`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 89% | neg-b-dropped (3), divide-one-term (2), lost-solution (2), discriminant-sign (1), move-term-sign (1) | every step |
 | Solve with the quadratic formula when the answers are irrational<br><sub>`quad-formula-irrational`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 3 | 8 | 3 | 78% | neg-b-dropped (3), divide-one-term (5), sign-slip (1) | every line is checked against the line before it; the final form is what the engine can judge |
-| Use the discriminant to find the number of real solutions<br><sub>`quad-discriminant`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 56% | negative-square (3), discriminant-sign (3), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
-| Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | sign-slip (3), arithmetic (3), negative-square (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Use the discriminant to find the number of real solutions<br><sub>`quad-discriminant`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | negative-square (3), discriminant-sign (3), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | sign-slip (3), arithmetic (3), negative-square (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Read the vertex and whether it is a maximum or minimum from vertex form<br><sub>`quad-vertex-form-read`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Rewrite a quadratic function in vertex form by completing the square<br><sub>`quad-vertex-form-convert`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
@@ -186,16 +186,16 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Make and read a dot plot or histogram<br><sub>`stat-dot-plot-histogram`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find the mean and median of a data set<br><sub>`stat-mean-median`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Find the mean and median of a data set<br><sub>`stat-mean-median`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find the five-number summary and interquartile range<br><sub>`stat-five-number-iqr`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Make and read a box plot<br><sub>`stat-box-plot`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Find and interpret sample standard deviation with technology<br><sub>`stat-std-dev`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Choose center and spread based on shape and outliers<br><sub>`stat-shape-center`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Compare two data distributions in context<br><sub>`stat-compare-distributions`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Complete a two-way table and find joint and marginal relative frequencies<br><sub>`stat-two-way-table`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find conditional relative frequencies and identify an association<br><sub>`stat-conditional-association`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Complete a two-way table and find joint and marginal relative frequencies<br><sub>`stat-two-way-table`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find conditional relative frequencies and identify an association<br><sub>`stat-conditional-association`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Make a scatter plot and describe the association<br><sub>`stat-scatter-association`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find a linear regression line with technology and use it to predict<br><sub>`stat-regression-line`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Find a linear regression line with technology and use it to predict<br><sub>`stat-regression-line`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 33% | rate-start-swap (3), arithmetic (3), order-of-operations (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Interpret the slope and intercept of a linear model in context<br><sub>`stat-interpret-slope-intercept`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Find and interpret the correlation coefficient<br><sub>`stat-correlation-r`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Distinguish correlation from causation<br><sub>`stat-correlation-causation`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
@@ -213,80 +213,62 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Classify a sum or product of rational and irrational numbers** (`num-classify-sum-product`, number): A classification (rational or irrational) has no line the engine can check (proposed extension 7).
 - **Interpret the parts of an expression in a real-world context** (`expr-interpret-context`, expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
 - **Solve a system of two linear equations by graphing** (`sys-graph-solve`, systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
-- **Solve a system of linear equations by substitution** (`sys-substitution`, systems): no templates
-- **Solve a system of linear equations by elimination** (`sys-elimination`, systems): no templates
-- **Determine whether a linear system has one, no, or infinitely many solutions** (`sys-number-of-solutions`, systems): no templates
-- **Write a system of linear equations for a real-world situation** (`sys-create`, systems): no templates
 - **Write a linear inequality or a system of linear inequalities in two variables for a real-world situation** (`sys-create-ineq`, systems): An inequality in two letters is refused (proposed extension 1).
 - **Graph a linear inequality in two variables** (`sys-ineq-graph`, systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
 - **Graph a system of linear inequalities and identify its solution region** (`sys-ineq-system-graph`, systems): A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - **Solve f(x) = g(x) using the intersection of two graphs or a table** (`sys-intersect-solve`, systems): Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
-- **Solve a linear-quadratic system algebraically** (`sys-linquad-solve`, systems): no templates
 - **Decide whether a relation is a function** (`func-is-function`, functions): A relation given as pairs, a table or a graph cannot be entered, and yes / no is not read (proposed extensions 6 and 7).
-- **Evaluate a function at a given input from a rule, table, or graph** (`func-evaluate`, functions): no templates
 - **Interpret a function notation statement in context** (`func-interpret-notation`, functions): The answer is a sentence in context (proposed extension 9).
 - **State the domain and range from points, a table, or a graph** (`func-domain-range`, functions): Graphs, tables and interval notation cannot be entered (proposed extension 6).
 - **Choose an appropriate domain for a function in context** (`func-domain-context`, functions): The answer is a set chosen from the story (proposed extension 9).
 - **Identify intercepts and where a function is positive or negative** (`func-intercepts-sign`, functions): Graphs and interval notation cannot be entered (proposed extension 6).
 - **Identify where a function increases or decreases and its maximum or minimum** (`func-increase-decrease`, functions): Graphs and interval notation cannot be entered (proposed extension 6).
 - **Sketch or choose a graph that matches a description of a situation** (`func-graph-story`, functions): A graph cannot be entered (proposed extension 6).
-- **Calculate and interpret average rate of change over an interval** (`func-avg-rate`, functions): no templates
 - **Compare properties of two functions shown in different ways** (`func-compare`, functions): Two functions shown in different ways cannot be entered together (proposed extension 6).
 - **Graph absolute value and square root functions and show key features** (`func-graph-abs-sqrt`, functions): A graph cannot be entered (proposed extension 6).
-- **Evaluate a piecewise function, including a step function** (`func-piecewise`, functions): no templates
 - **Graph a piecewise function, including a step function** (`func-piecewise-graph`, functions): A graph cannot be entered (proposed extension 6).
 - **Describe the effect of f(x) + k on a graph and find k** (`func-transform-vertical`, functions): f(x) + k is refused as two letters; the effect on a graph is a sentence (proposed extensions 6 and 12).
 - **Describe the effect of f(x + k) on a graph** (`func-transform-horizontal`, functions): f(x + k) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12).
 - **Describe the effect of k·f(x) on a graph** (`func-transform-stretch`, functions): k·f(x) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12).
 - **Find the slope of a line from its graph** (`linf-slope-graph`, linear-functions): A graph cannot be entered (proposed extension 6).
-- **Find the slope (rate of change) from two points or a table** (`linf-slope-points`, linear-functions): no templates
 - **Graph a line from slope-intercept form** (`linf-graph-slope-intercept`, linear-functions): A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
-- **Recognize zero and undefined slope and graph horizontal and vertical lines** (`linf-horizontal-vertical`, linear-functions): no templates
-- **Check whether an ordered pair is a solution of an equation, an inequality, or a system** (`linf-point-on-line`, linear-functions): no templates
-- **Find the intercepts of a line and use them to graph it** (`linf-graph-intercepts`, linear-functions): no templates
-- **Write the equation of a line from its slope and a point, or from two points** (`linf-write-equation`, linear-functions): no templates
 - **Interpret the slope and y-intercept of a linear function in context** (`linf-interpret`, linear-functions): The answer is a sentence in context (proposed extension 9).
-- **Write and use a linear function to model a situation** (`linf-model`, linear-functions): no templates
 - **Decide whether a table shows a linear or an exponential function** (`exp-linear-or-exp-table`, exponential): The answer is a classification (proposed extension 7).
 - **Decide whether a situation is linear or exponential from its description** (`exp-linear-or-exp-context`, exponential): The answer is a classification (proposed extension 7).
-- **Identify the starting amount, growth or decay factor, and percent rate in a(b)^x** (`exp-interpret-params`, exponential): no templates
-- **Evaluate an exponential function or model for a given input** (`exp-evaluate`, exponential): no templates
-- **Write an exponential function from a description** (`exp-write-context`, exponential): no templates
 - **Graph an exponential function and identify its key features** (`exp-graph`, exponential): A graph cannot be entered (proposed extension 6).
 - **Write an exponential function from a table, a graph, or two points** (`exp-write-points`, exponential): The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).
-- **Solve an exponential equation in context using a table or graph** (`exp-solve-table-graph`, exponential): no templates
 - **Show that exponential growth eventually exceeds linear and quadratic growth** (`exp-compare-growth`, exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
-- **Read subscript notation and identify an arithmetic or geometric sequence** (`seq-identify-type`, sequences): no templates
-- **Find a term of an arithmetic sequence from its explicit formula** (`seq-arith-term`, sequences): no templates
-- **Write an explicit formula for an arithmetic sequence** (`seq-arith-write`, sequences): no templates
-- **Find the term number of a given value in an arithmetic sequence** (`seq-arith-find-n`, sequences): no templates
-- **Find a term of a geometric sequence from its explicit formula** (`seq-geom-term`, sequences): no templates
 - **Write an explicit formula for a geometric sequence** (`seq-geom-write`, sequences): The written formula a(r)^(n − 1) is never marked finished by the engine (proposed extension 11).
 - **Read the vertex and whether it is a maximum or minimum from vertex form** (`quad-vertex-form-read`, quadratics): Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10).
 - **Rewrite a quadratic function in vertex form by completing the square** (`quad-vertex-form-convert`, quadratics): The engine marks the vertex form "keep going" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10).
 - **Graph a quadratic function and label its key features** (`quad-graph-features`, quadratics): A graph cannot be entered or checked (proposed extension 6).
 - **Interpret the vertex, zeros and y-intercept of a quadratic model in context** (`quad-interpret-context`, quadratics): The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
 - **Make and read a dot plot or histogram** (`stat-dot-plot-histogram`, statistics): A plot cannot be entered or read (proposed extension 13).
-- **Find the mean and median of a data set** (`stat-mean-median`, statistics): no templates
 - **Find the five-number summary and interquartile range** (`stat-five-number-iqr`, statistics): The engine has no list input, no median and no quartiles (proposed extension 13).
 - **Make and read a box plot** (`stat-box-plot`, statistics): A plot cannot be entered or read (proposed extension 13).
 - **Find and interpret sample standard deviation with technology** (`stat-std-dev`, statistics): The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).
 - **Choose center and spread based on shape and outliers** (`stat-shape-center`, statistics): The answer is a choice in words (proposed extension 7).
 - **Compare two data distributions in context** (`stat-compare-distributions`, statistics): The answer is a sentence in context (proposed extension 9).
-- **Complete a two-way table and find joint and marginal relative frequencies** (`stat-two-way-table`, statistics): no templates
-- **Find conditional relative frequencies and identify an association** (`stat-conditional-association`, statistics): no templates
 - **Make a scatter plot and describe the association** (`stat-scatter-association`, statistics): A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).
-- **Find a linear regression line with technology and use it to predict** (`stat-regression-line`, statistics): no templates
 - **Interpret the slope and intercept of a linear model in context** (`stat-interpret-slope-intercept`, statistics): The answer is a sentence in context (proposed extension 9).
 - **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
-Candidates the generator made and threw away because a check failed: 4 (the templates then made another), plus 188 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 16 (the templates then made another), plus 257 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
+- exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)
+- func-piecewise (items) | a "…" word would give the answer away ("…" gives away 1) (1)
 - lin-create-equation (items) | the sample is flagged at line 0, not the planted line 4 (1)
-- quad-axis-vertex | a "…" word would give the answer away ("…" gives away 1) (1)
-- quad-discriminant | a "…" word would give the answer away ("…" gives away 1) (1)
+- linf-point-on-line (items) | a "…" word would give the answer away ("…" gives away 2) (1)
+- linf-point-on-line (items) | a "…" word would give the answer away ("…" gives away 3) (1)
+- linf-point-on-line | a "…" word would give the answer away ("…" gives away 1) (1)
+- linf-slope-points (items) | a "…" word would give the answer away ("…" gives away 1) (2)
+- linf-slope-points (items) | a "…" word would give the answer away ("…" gives away 3) (2)
+- linf-slope-points | a "…" word would give the answer away ("…" gives away 1) (2)
+- quad-axis-vertex (items) | a "…" word would give the answer away ("…" gives away 3) (1)
+- seq-arith-find-n | the engine names factoring, which the skill does not list (1)
+- sys-elimination | the sample is flagged at line 0, not the planted line 2 (1)
 
 Skills with no generated worked examples:
 
