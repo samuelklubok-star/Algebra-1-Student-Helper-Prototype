@@ -1,9 +1,12 @@
 # Content pipeline (small steps, part 1, section 5)
 
 How practice content for a skill is written, checked and shipped. The owner's brief named this file as the pipeline to
-use; it did not exist, so this is the first version, written for the foundations and linear-equations units. Everything
-below is run by `node scripts/content-gen.js`, which writes `data/problems-pool.json`, `data/diagnostic-items.json` and
-`docs/content-report.md`; `test/content.js` checks the result on every `npm test`.
+use; it did not exist, so this is the first version, written for the foundations and linear-equations units (part 1)
+and extended to every other unit (part 2). Everything below is run by `node scripts/content-gen.js`, which writes
+`data/problems-pool.json`, `data/diagnostic-items.json`, `data/examples-pool.json`, `docs/content-report.md` and
+`content/REPORT.md`; `test/content.js` and `test/examples.js` check the result on every `npm test`. The templates are
+`scripts/content-templates.js` (part 1) and `scripts/content-templates-part2.js`, `-part2-quad.js` and `-part2-rest.js`
+(part 2: number, expressions, quadratics; systems, exponential, sequences, linear functions, functions, statistics).
 
 ## What every skill gets
 
@@ -11,7 +14,7 @@ below is run by `node scripts/content-gen.js`, which writes `data/problems-pool.
 | --- | --- | --- | --- |
 | Practice problems | at least 9: 3 easy, 3 typical, 3 harder, at least 3 of them short word problems | `data/problems-pool.json` (`pool: true`, loaded by `src/problems.js`) | the engine finishes every solution step; the sample's planted mistake is flagged on its line |
 | Mistake practice | at least 3 questions per mistake type of the skill | `data/warmups.json` | `test/warmups.js` (each finished by the engine) |
-| Worked examples | 3 (easy, typical, harder), every step with its move and why | `data/examples.json` | `test/examples.js` (`StepCheck.verifyExample`, the leak guard, a second check for letters) |
+| Worked examples | 3 (easy, typical, harder), every step with its move and why | `data/examples.json` (hand-written, part 1) or `data/examples-pool.json` (generated from the templates, part 2: the why is the move's one-line description) | `test/examples.js` (`StepCheck.verifyExample` in both languages, the leak guard, a second check for letters) |
 | A visual mapping | one or two pictures, or a stated reason for none | `data/skill-visuals.json` | `test/visuals.js` |
 | Hints | one per mistake type (question, nudge, example) | the mistake catalog in `src/problems.js` | `test/run.js` (the leak guard) |
 | Moves | the moves the skill uses | `moves` in `data/skills.json` | `scripts/check-skills.js` |
@@ -46,6 +49,17 @@ engine (`test/game.js`).
    dropped. The report lists every skill that ends up short and why. For skills the engine can't read at all, nothing is
    shipped: the report proposes the engine extension instead. Nothing is marked verified that the engine (or, for
    letters, the second check in `test/examples.js`) did not actually check.
+9. **Stories with a numeric target (part 2).** For a skill whose reasoning the engine cannot read (a slope, an average
+   rate, a mean, a term of a sequence, an intercept, a percent rate, a relative frequency, a prediction from a line), the
+   problem is a story that asks the question and names the arithmetic in words ("the change in y over the change in
+   x"), and its hidden target is that arithmetic (`Simplify (8 − 2)/(3 − 1)`, `Evaluate 20 + 5g for g = 6`). The
+   student writes the arithmetic as the first line; it must equal the target (a wrong choice is a setup slip there), and
+   every line after it is checked. The content report says which skills work this way: the engine judges the lines, the
+   story and the hints carry the choice. What the engine cannot read at all (a graph, a classification, an
+   interpretation in words, a two-letter equation) is dropped and listed with the extension that would unblock it.
+10. **A sample never coincides with the answer.** A template guards the numbers for which its planted slip would give the
+   right line anyway (2 + 2 = 2 · 2, a swapped pair of equal numbers): the generator drops such a candidate, and the
+   dry run `node scripts/content-gen.js` prints any skill left short.
 
 ## Prompts for a writer (human or model)
 
@@ -66,6 +80,8 @@ practice problem of the skill."
 
 **Worked example.** "Write an {easy | typical | harder} example of {skill} with numbers unlike the practice problems.
 For every step: the line, the move's name from the moves list, and one sentence saying why, in English and Spanish."
+(Part 2's generated examples take the line and the move from the template and the why from the move's description in
+`data/moves.json`; a hand-written example in `data/examples.json` always wins over a generated one for the same skill.)
 
 ## Format
 
@@ -83,10 +99,12 @@ Solve problem). A diagnostic item: `{ "skill", "text", "answer" }`.
 ## Running it
 
 ```bash
-node scripts/content-gen.js          # rewrite the pool, the items and docs/content-report.md
-node test/content.js                 # check them (also in npm test)
+node scripts/content-gen.js          # rewrite the pool, the items, the generated examples, docs/content-report.md and content/REPORT.md
+node test/content.js                 # check them (also in npm test); node test/examples.js checks the examples
 node scripts/skill-map-review.js     # the skill map review lists every problem; rerun after a pool change
 ```
+
+Part 1's units are drawn first and in their old order, so adding a part-2 template never changes a part-1 problem.
 
 The generator is deterministic (one seed), so a rerun changes nothing unless a template or the engine changed. Changing
 a template renumbers nothing: ids are per skill and level.

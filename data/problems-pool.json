@@ -1,5 +1,5 @@
 {
- "_about": "Generated practice problems (small steps, part 1, section 5) for the foundations and linear-equations units: node scripts/content-gen.js writes this file from scripts/content-templates.js and verifies every problem with the engine (the solution finishes step by step; the sample is flagged exactly at its planted line, `plant`, with the mistake `mistake`; `named` is what the engine calls it). Original problems, not copied from any exam or book. Loaded by src/problems.js after the hand-written bank, each marked pool: true; the page keeps them behind \"More practice\". Checked by test/content.js. Do not edit by hand: change a template and rerun.",
+ "_about": "Generated practice problems (small steps, section 5) for every unit: node scripts/content-gen.js writes this file from scripts/content-templates*.js and verifies every problem with the engine (the solution finishes step by step; the sample is flagged exactly at its planted line, `plant`, with the mistake `mistake`; `named` is what the engine calls it). Original problems, not copied from any exam or book. Loaded by src/problems.js after the hand-written bank, each marked pool: true; the page keeps them behind \"More practice\". Checked by test/content.js. Do not edit by hand: change a template and rerun.",
  "seed": 20261027,
  "problems": [
   {
@@ -6375,6 +6375,6954 @@
    "mistake": "inequality-flip",
    "plant": 1,
    "named": "other"
+  },
+  {
+   "id": "pool-num-unit-conversion-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "title": "A field in feet",
+   "titleEs": "Un campo en pies",
+   "story": "A field is 10 yards long. There are 3 feet in a yard. How long is the field in feet?",
+   "storyEs": "Un campo mide 10 yardas de largo. Una yarda tiene 3 pies. ¿Cuánto mide el campo en pies?",
+   "target": "Simplify 10 · 3",
+   "sample": [
+    "10 · 3",
+    "3.333"
+   ],
+   "solution": [
+    "10 · 3",
+    "30"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-unit-conversion-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "text": "Simplify 7 · 12",
+   "sample": [
+    "19"
+   ],
+   "solution": [
+    "84"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-unit-conversion-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "text": "Simplify 5 · 12",
+   "sample": [
+    "17"
+   ],
+   "solution": [
+    "60"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-unit-conversion-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "title": "A rope in meters",
+   "titleEs": "Una cuerda en metros",
+   "story": "A rope is 650 centimeters long. There are 100 centimeters in a meter. How long is the rope in meters?",
+   "storyEs": "Una cuerda mide 650 centímetros. Un metro tiene 100 centímetros. ¿Cuánto mide la cuerda en metros?",
+   "target": "Simplify 650/100",
+   "sample": [
+    "650/100",
+    "65000"
+   ],
+   "solution": [
+    "650/100",
+    "6.5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-unit-conversion-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "text": "Simplify 420/60",
+   "sample": [
+    "25200"
+   ],
+   "solution": [
+    "7"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-unit-conversion-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "text": "Simplify 240/60",
+   "sample": [
+    "14400"
+   ],
+   "solution": [
+    "4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-unit-conversion-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "title": "A movie in seconds",
+   "titleEs": "Una película en segundos",
+   "story": "A movie lasts 3 hours. An hour has 60 minutes and a minute has 60 seconds. How many seconds is that?",
+   "storyEs": "Una película dura 3 horas. Una hora tiene 60 minutos y un minuto tiene 60 segundos. ¿Cuántos segundos son?",
+   "target": "Simplify 3 · 60 · 60",
+   "sample": [
+    "3 · 60 · 60",
+    "180 · 60",
+    "240"
+   ],
+   "solution": [
+    "3 · 60 · 60",
+    "180 · 60",
+    "10800"
+   ],
+   "mistake": "arithmetic",
+   "plant": 2,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-unit-conversion-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "text": "Simplify 2 · 30 · 5280",
+   "sample": [
+    "60 · 5280",
+    "31680"
+   ],
+   "solution": [
+    "60 · 5280",
+    "316800"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-unit-conversion-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-unit-conversion"
+   ],
+   "text": "Simplify 3 · 60 · 5280",
+   "sample": [
+    "180 · 5280",
+    "95040"
+   ],
+   "solution": [
+    "180 · 5280",
+    "950400"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "title": "A square patio",
+   "titleEs": "Un patio cuadrado",
+   "story": "A square patio has an area of 18 square meters. Write the length of one side in simplest radical form.",
+   "storyEs": "Un patio cuadrado tiene un área de 18 metros cuadrados. Escribe la longitud de un lado en su forma radical más simple.",
+   "target": "Simplify √18",
+   "sample": [
+    "√18",
+    "√(9 · 2)",
+    "9√2"
+   ],
+   "solution": [
+    "√18",
+    "√(9 · 2)",
+    "3√2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 2,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "text": "Simplify √12",
+   "sample": [
+    "√(4 · 3)",
+    "4√3"
+   ],
+   "solution": [
+    "√(4 · 3)",
+    "2√3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "text": "Simplify √32",
+   "sample": [
+    "√(16 · 2)",
+    "16√2"
+   ],
+   "solution": [
+    "√(16 · 2)",
+    "4√2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "title": "A diagonal",
+   "titleEs": "Una diagonal",
+   "story": "The diagonal of a screen is √108 inches long. Write that length in simplest radical form.",
+   "storyEs": "La diagonal de una pantalla mide √108 pulgadas. Escribe esa longitud en su forma radical más simple.",
+   "target": "Simplify √108",
+   "sample": [
+    "√108",
+    "6√18"
+   ],
+   "solution": [
+    "√108",
+    "6√3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "text": "Simplify √180",
+   "sample": [
+    "6√30"
+   ],
+   "solution": [
+    "6√5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "text": "Simplify √125",
+   "sample": [
+    "5√25"
+   ],
+   "solution": [
+    "5√5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "title": "Four square tiles",
+   "titleEs": "Cuatro losetas cuadradas",
+   "story": "4 square tiles each have an area of 18 square inches. Write the total length of their sides laid in a row in simplest radical form.",
+   "storyEs": "4 losetas cuadradas tienen cada una un área de 18 pulgadas cuadradas. Escribe la longitud total de sus lados puestos en fila en su forma radical más simple.",
+   "target": "Simplify 4√18",
+   "sample": [
+    "4√18",
+    "4 · 3√2",
+    "7√2"
+   ],
+   "solution": [
+    "4√18",
+    "4 · 3√2",
+    "12√2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 2,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "text": "Simplify 4√12",
+   "sample": [
+    "4 · 2√3",
+    "6√3"
+   ],
+   "solution": [
+    "4 · 2√3",
+    "8√3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-simplify-sqrt-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-simplify-sqrt"
+   ],
+   "text": "Simplify 3√32",
+   "sample": [
+    "3 · 4√2",
+    "7√2"
+   ],
+   "solution": [
+    "3 · 4√2",
+    "12√2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "title": "Two boards end to end",
+   "titleEs": "Dos tablas una tras otra",
+   "story": "One board is 3√2 feet long and another is 2√2 feet long. How long are they end to end, in simplest radical form?",
+   "storyEs": "Una tabla mide 3√2 pies y otra mide 2√2 pies. ¿Cuánto miden una tras otra, en su forma radical más simple?",
+   "target": "Simplify 3√2 + 2√2",
+   "sample": [
+    "3√2 + 2√2",
+    "5√4"
+   ],
+   "solution": [
+    "3√2 + 2√2",
+    "5√2"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "text": "Simplify 7√7 + 1√7",
+   "sample": [
+    "8√14"
+   ],
+   "solution": [
+    "8√7"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "text": "Simplify 7√5 − 1√5",
+   "sample": [
+    "−6√5"
+   ],
+   "solution": [
+    "6√5"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "title": "Ribbon cut off",
+   "titleEs": "Cinta cortada",
+   "story": "A ribbon is 5√3 inches long. Lee cuts off 2√3 inches. How much is left, in simplest radical form?",
+   "storyEs": "Una cinta mide 5√3 pulgadas. Lee corta 2√3 pulgadas. ¿Cuánto queda, en su forma radical más simple?",
+   "target": "Simplify 5√3 − 2√3",
+   "sample": [
+    "5√3 − 2√3",
+    "−3√3"
+   ],
+   "solution": [
+    "5√3 − 2√3",
+    "3√3"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "text": "Simplify √20 + 2√5",
+   "sample": [
+    "2√5 + 2√5",
+    "4√10"
+   ],
+   "solution": [
+    "2√5 + 2√5",
+    "4√5"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "text": "Simplify √45 + 5√5",
+   "sample": [
+    "3√5 + 5√5",
+    "8√10"
+   ],
+   "solution": [
+    "3√5 + 5√5",
+    "8√5"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "title": "Two square rugs",
+   "titleEs": "Dos tapetes cuadrados",
+   "story": "Two square rugs have areas of 20 and 45 square feet. Side by side, how long are they together, in simplest radical form?",
+   "storyEs": "Dos tapetes cuadrados tienen áreas de 20 y 45 pies cuadrados. Uno junto al otro, ¿cuánto miden juntos, en su forma radical más simple?",
+   "target": "Simplify √20 + √45",
+   "sample": [
+    "√20 + √45",
+    "√65"
+   ],
+   "solution": [
+    "√20 + √45",
+    "2√5 + 3√5",
+    "5√5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "text": "Simplify √8 + 3√7",
+   "sample": [
+    "5√14"
+   ],
+   "solution": [
+    "2√2 + 3√7"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-add-sub-radicals-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-add-sub-radicals"
+   ],
+   "text": "Simplify √27 + √48",
+   "sample": [
+    "√75"
+   ],
+   "solution": [
+    "3√3 + 4√3",
+    "7√3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "title": "Area of a rectangle",
+   "titleEs": "Área de un rectángulo",
+   "story": "A rectangle is √2 inches wide and √8 inches long. Write its area in simplest radical form.",
+   "storyEs": "Un rectángulo mide √2 pulgadas de ancho y √8 pulgadas de largo. Escribe su área en su forma radical más simple.",
+   "target": "Simplify √2 · √8",
+   "sample": [
+    "√2 · √8",
+    "√10"
+   ],
+   "solution": [
+    "√2 · √8",
+    "√16",
+    "4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "text": "Simplify √2 · √5",
+   "sample": [
+    "√7"
+   ],
+   "solution": [
+    "√10"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "text": "Simplify √2 · √6",
+   "sample": [
+    "√8"
+   ],
+   "solution": [
+    "√12",
+    "2√3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "title": "Tiles across a floor",
+   "titleEs": "Losetas a lo ancho",
+   "story": "A floor is √48 feet across and each tile is √3 feet wide. How many tiles fit across?",
+   "storyEs": "Un piso mide √48 pies de ancho y cada loseta mide √3 pies. ¿Cuántas losetas caben a lo ancho?",
+   "target": "Simplify √48/√3",
+   "sample": [
+    "√48/√3",
+    "√16",
+    "16"
+   ],
+   "solution": [
+    "√48/√3",
+    "√16",
+    "4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 2,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "text": "Simplify 4√3 · 4√15",
+   "sample": [
+    "8√45",
+    "24√5"
+   ],
+   "solution": [
+    "16√45",
+    "48√5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "text": "Simplify √80/√5",
+   "sample": [
+    "√16",
+    "16"
+   ],
+   "solution": [
+    "√16",
+    "4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "title": "Rows of a garden",
+   "titleEs": "Filas de un jardín",
+   "story": "A garden has 3 rows, each √3 meters wide and √27 meters long. Write its total area in simplest form.",
+   "storyEs": "Un jardín tiene 3 filas, cada una de √3 metros de ancho y √27 metros de largo. Escribe su área total en su forma más simple.",
+   "target": "Simplify 3 · √3 · √27",
+   "sample": [
+    "3 · √3 · √27",
+    "3√30"
+   ],
+   "solution": [
+    "3 · √3 · √27",
+    "3√81",
+    "27"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "text": "Simplify √3(√12 + 4)",
+   "sample": [
+    "√36 + 4"
+   ],
+   "solution": [
+    "√36 + 4√3",
+    "6 + 4√3"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-num-mult-div-radicals-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-mult-div-radicals"
+   ],
+   "text": "Simplify 15√27/(3√3)",
+   "sample": [
+    "5√9",
+    "45"
+   ],
+   "solution": [
+    "5√9",
+    "15"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "title": "A height",
+   "titleEs": "Una altura",
+   "story": "A triangle's height works out to 9/√3 centimeters. Write it with no root in the denominator.",
+   "storyEs": "La altura de un triángulo resulta 9/√3 centímetros. Escríbela sin raíz en el denominador.",
+   "target": "Simplify 9/√3",
+   "sample": [
+    "9/√3",
+    "9√3/9"
+   ],
+   "solution": [
+    "9/√3",
+    "9√3/3",
+    "3√3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "text": "Simplify 4/√2",
+   "sample": [
+    "4√2/4"
+   ],
+   "solution": [
+    "4√2/2",
+    "2√2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "text": "Simplify 15/√5",
+   "sample": [
+    "15√5/25"
+   ],
+   "solution": [
+    "15√5/5",
+    "3√5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "title": "A speed",
+   "titleEs": "Una velocidad",
+   "story": "A formula gives a speed of 1/√3 meters per second. Write it with no root in the denominator.",
+   "storyEs": "Una fórmula da una velocidad de 1/√3 metros por segundo. Escríbela sin raíz en el denominador.",
+   "target": "Simplify 1/√3",
+   "sample": [
+    "1/√3",
+    "1√3/9"
+   ],
+   "solution": [
+    "1/√3",
+    "1√3/3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "text": "Simplify 1/√5",
+   "sample": [
+    "1√5/25"
+   ],
+   "solution": [
+    "1√5/5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "text": "Simplify 7/√3",
+   "sample": [
+    "7√3/9"
+   ],
+   "solution": [
+    "7√3/3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "title": "A ratio of sides",
+   "titleEs": "Una razón de lados",
+   "story": "Two sides of a triangle measure √3 and √7. Write the ratio √3/√7 with no root in the denominator.",
+   "storyEs": "Dos lados de un triángulo miden √3 y √7. Escribe la razón √3/√7 sin raíz en el denominador.",
+   "target": "Simplify √3/√7",
+   "sample": [
+    "√3/√7",
+    "√21/49"
+   ],
+   "solution": [
+    "√3/√7",
+    "√21/7"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "text": "Simplify √5/√2",
+   "sample": [
+    "√10/4"
+   ],
+   "solution": [
+    "√10/2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-rationalize-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-rationalize"
+   ],
+   "text": "Simplify √2/√3",
+   "sample": [
+    "√6/9"
+   ],
+   "solution": [
+    "√6/3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "title": "A tossed ball",
+   "titleEs": "Una pelota lanzada",
+   "story": "A ball's height is 6 + 40t − 16t² feet after t seconds. Write the expression in standard form, highest power first.",
+   "storyEs": "La altura de una pelota es 6 + 40t − 16t² pies después de t segundos. Escribe la expresión en forma estándar, con la potencia más alta primero.",
+   "target": "Simplify 6 + 40t − 16t²",
+   "sample": [
+    "6 + 40t − 16t²",
+    "16t² + 40t + 6"
+   ],
+   "solution": [
+    "6 + 40t − 16t²",
+    "−16t² + 40t + 6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "text": "Simplify 5x − 4 + 2x² + 6x",
+   "sample": [
+    "2x² − 11x − 4"
+   ],
+   "solution": [
+    "2x² + 11x − 4"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "text": "Simplify 2x − 6 + 4x² + 4x",
+   "sample": [
+    "4x² − 6x − 6"
+   ],
+   "solution": [
+    "4x² + 6x − 6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "title": "Two parts of a cost",
+   "titleEs": "Dos partes de un costo",
+   "story": "A cost has two parts: 8x + 8 dollars and 2x² − 7x dollars, where x is a number. Write the total in standard form.",
+   "storyEs": "Un costo tiene dos partes: 8x + 8 dólares y 2x² − 7x dólares, donde x es un número. Escribe el total en forma estándar.",
+   "target": "Simplify 8x + 8 + 2x² − 7x",
+   "sample": [
+    "8x + 8 + 2x² − 7x",
+    "2x² + 15x + 8"
+   ],
+   "solution": [
+    "8x + 8 + 2x² − 7x",
+    "2x² + x + 8"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "text": "Simplify 3x − 7 + x² − 2x + 4x²",
+   "sample": [
+    "5x² + 5x − 7"
+   ],
+   "solution": [
+    "5x² + x − 7"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "text": "Simplify 5x + 6 + x² − 3x + x²",
+   "sample": [
+    "2x² + 8x + 6"
+   ],
+   "solution": [
+    "2x² + 2x + 6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "title": "Pieces of a floor plan",
+   "titleEs": "Piezas de un plano",
+   "story": "A floor plan has areas of 4x + 7, 3x² and x² − 7 square feet. Write the total area in standard form.",
+   "storyEs": "Un plano tiene áreas de 4x + 7, 3x² y x² − 7 pies cuadrados. Escribe el área total en forma estándar.",
+   "target": "Simplify 4x + 7 + 3x² + x² − 7",
+   "sample": [
+    "4x + 7 + 3x² + x² − 7",
+    "4x² + 4x + 14"
+   ],
+   "solution": [
+    "4x + 7 + 3x² + x² − 7",
+    "4x² + 4x"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "text": "Simplify 4 + x − 2x² + 5x² − 1",
+   "sample": [
+    "7x² + x + 3"
+   ],
+   "solution": [
+    "3x² + x + 3"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-standard-form-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-poly-standard-form"
+   ],
+   "text": "Simplify 9 + −5x − 4x² + 3x² − 9",
+   "sample": [
+    "7x² − 5x"
+   ],
+   "solution": [
+    "−x² − 5x"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "title": "Two gardens",
+   "titleEs": "Dos jardines",
+   "story": "One garden has an area of 3x² + x square meters and another 3x² + 6x + 9. Write their total area as one polynomial.",
+   "storyEs": "Un jardín tiene un área de 3x² + x metros cuadrados y otro de 3x² + 6x + 9. Escribe el área total como un solo polinomio.",
+   "target": "Simplify (3x² + x) + (3x² + 6x + 9)",
+   "sample": [
+    "(3x² + x) + (3x² + 6x + 9)",
+    "6x² + 16x"
+   ],
+   "solution": [
+    "(3x² + x) + (3x² + 6x + 9)",
+    "6x² + 7x + 9"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "text": "Simplify (2x² − x − 2) + (4x² − 3x + 5)",
+   "sample": [
+    "6x² − x"
+   ],
+   "solution": [
+    "6x² − 4x + 3"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 0,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "text": "Simplify (3x² + 5x − 7) + (2x² + 3x − 1)",
+   "sample": [
+    "5x²"
+   ],
+   "solution": [
+    "5x² + 8x − 8"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 0,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "title": "Profit",
+   "titleEs": "Ganancia",
+   "story": "A shop's income is 5x² + 7x + 3 dollars and its costs are 6x + 7 dollars, where x is a number. Write the profit, income minus costs, as one polynomial.",
+   "storyEs": "Los ingresos de una tienda son 5x² + 7x + 3 dólares y sus costos son 6x + 7 dólares, donde x es un número. Escribe la ganancia, ingresos menos costos, como un solo polinomio.",
+   "target": "Simplify (5x² + 7x + 3) − (6x + 7)",
+   "sample": [
+    "(5x² + 7x + 3) − (6x + 7)",
+    "5x² + 7x + 3 − 6x + 7",
+    "5x² + x + 10"
+   ],
+   "solution": [
+    "(5x² + 7x + 3) − (6x + 7)",
+    "5x² + 7x + 3 − 6x − 7",
+    "5x² + x − 4"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 1,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "text": "Simplify (2x² + 5x − 8) − (x² − 2x − 2)",
+   "sample": [
+    "2x² + 5x − 8 − x² − 2x − 2",
+    "x² + 3x − 10"
+   ],
+   "solution": [
+    "2x² + 5x − 8 − x² + 2x + 2",
+    "x² + 7x − 6"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "text": "Simplify (5x² − 6x − 3) − (x² − 3x − 4)",
+   "sample": [
+    "5x² − 6x − 3 − x² − 3x − 4",
+    "4x² − 9x − 7"
+   ],
+   "solution": [
+    "5x² − 6x − 3 − x² + 3x + 4",
+    "4x² − 3x + 1"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "title": "Leftover fabric",
+   "titleEs": "Tela sobrante",
+   "story": "A sheet of fabric has an area of 3x² + 5x, where x is a number. A piece of 2x² + 4x + 7 is cut out. Write the area that is left as one polynomial.",
+   "storyEs": "Una pieza de tela tiene un área de 3x² + 5x, donde x es un número. Se corta un trozo de 2x² + 4x + 7. Escribe el área que queda como un solo polinomio.",
+   "target": "Simplify (3x² + 5x) − (2x² + 4x + 7)",
+   "sample": [
+    "(3x² + 5x) − (2x² + 4x + 7)",
+    "3x² + 5x − 2x² + 4x + 7",
+    "x² + 9x + 7"
+   ],
+   "solution": [
+    "(3x² + 5x) − (2x² + 4x + 7)",
+    "3x² + 5x − 2x² − 4x − 7",
+    "x² + x − 7"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 1,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "text": "Subtract 2x² + 5x − 3 from 5x² + 6x",
+   "sample": [
+    "2x² + 5x − 3 − (5x² + 6x)",
+    "−3x² − x − 3"
+   ],
+   "solution": [
+    "5x² + 6x − (2x² + 5x − 3)",
+    "3x² + x + 3"
+   ],
+   "mistake": "setup-reversed-order",
+   "plant": 0,
+   "named": "setup-reversed-order"
+  },
+  {
+   "id": "pool-expr-add-sub-poly-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-add-sub-poly"
+   ],
+   "text": "Subtract 2x² − x + 2 from 3x² − 4x",
+   "sample": [
+    "2x² − x + 2 − (3x² − 4x)",
+    "−x² + 3x + 2"
+   ],
+   "solution": [
+    "3x² − 4x − (2x² − x + 2)",
+    "x² − 3x − 2"
+   ],
+   "mistake": "setup-reversed-order",
+   "plant": 0,
+   "named": "setup-reversed-order"
+  },
+  {
+   "id": "pool-expr-mult-monomials-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "title": "Volume of a box",
+   "titleEs": "Volumen de una caja",
+   "story": "A box has a base area of 3x² square inches and a height of 2x inches, where x is a number. Write its volume as one term.",
+   "storyEs": "Una caja tiene una base de 3x² pulgadas cuadradas y una altura de 2x pulgadas, donde x es un número. Escribe su volumen como un solo término.",
+   "target": "Simplify 3x² · 2x",
+   "sample": [
+    "3x² · 2x",
+    "6x²"
+   ],
+   "solution": [
+    "3x² · 2x",
+    "6x³"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-mult-monomials-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "text": "Simplify (3x)(3x³)",
+   "sample": [
+    "9x³"
+   ],
+   "solution": [
+    "9x⁴"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-mult-monomials-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "text": "Simplify (4x)(4x³)",
+   "sample": [
+    "16x³"
+   ],
+   "solution": [
+    "16x⁴"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-mult-monomials-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "title": "Rows of pixels",
+   "titleEs": "Filas de píxeles",
+   "story": "A screen has 5x³ rows with x² pixels in each row. Write the number of pixels as one term.",
+   "storyEs": "Una pantalla tiene 5x³ filas con x² píxeles en cada fila. Escribe el número de píxeles como un solo término.",
+   "target": "Simplify 5x³ · x²",
+   "sample": [
+    "5x³ · x²",
+    "5x^6"
+   ],
+   "solution": [
+    "5x³ · x²",
+    "5x^5"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-mult-monomials-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "text": "Simplify 2x³ · −2x³",
+   "sample": [
+    "4x^6"
+   ],
+   "solution": [
+    "−4x^6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-mult-monomials-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "text": "Simplify 4x⁴ · −5x",
+   "sample": [
+    "20x^5"
+   ],
+   "solution": [
+    "−20x^5"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-mult-monomials-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "title": "A prism",
+   "titleEs": "Un prisma",
+   "story": "A prism is 3x by 3x³ by x units. Write its volume as one term.",
+   "storyEs": "Un prisma mide 3x por 3x³ por x unidades. Escribe su volumen como un solo término.",
+   "target": "Simplify 3x · 3x³ · x",
+   "sample": [
+    "3x · 3x³ · x",
+    "9x⁴ · x",
+    "9x⁴"
+   ],
+   "solution": [
+    "3x · 3x³ · x",
+    "9x⁴ · x",
+    "9x^5"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 2,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-mult-monomials-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "text": "Simplify (2x)(4x³)(−2x)",
+   "sample": [
+    "(8x⁴)(−2x)",
+    "−16x⁴"
+   ],
+   "solution": [
+    "(8x⁴)(−2x)",
+    "−16x^5"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-mult-monomials-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-mult-monomials"
+   ],
+   "text": "Simplify (2x)(2x²)(−x)",
+   "sample": [
+    "(4x³)(−x)",
+    "−4x³"
+   ],
+   "solution": [
+    "(4x³)(−x)",
+    "−4x⁴"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-power-monomial-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "title": "A square with a side of a term",
+   "titleEs": "Un cuadrado con lado de un término",
+   "story": "A square has sides of 2x² centimeters, where x is a number. Write its area as one term.",
+   "storyEs": "Un cuadrado tiene lados de 2x² centímetros, donde x es un número. Escribe su área como un solo término.",
+   "target": "Simplify (2x²)²",
+   "sample": [
+    "(2x²)²",
+    "2x⁴"
+   ],
+   "solution": [
+    "(2x²)²",
+    "4x⁴"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-power-monomial-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "text": "Simplify (5x³)²",
+   "sample": [
+    "5x^6"
+   ],
+   "solution": [
+    "25x^6"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-power-monomial-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "text": "Simplify (4x²)²",
+   "sample": [
+    "4x⁴"
+   ],
+   "solution": [
+    "16x⁴"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-power-monomial-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "title": "A cube",
+   "titleEs": "Un cubo",
+   "story": "A cube has edges of 3x inches, where x is a number. Write its volume as one term.",
+   "storyEs": "Un cubo tiene aristas de 3x pulgadas, donde x es un número. Escribe su volumen como un solo término.",
+   "target": "Simplify (3x)³",
+   "sample": [
+    "(3x)³",
+    "27x⁴"
+   ],
+   "solution": [
+    "(3x)³",
+    "27x³"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-power-monomial-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "text": "Simplify (3x²)³",
+   "sample": [
+    "27x^5"
+   ],
+   "solution": [
+    "27x^6"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-power-monomial-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "text": "Simplify (2x)³",
+   "sample": [
+    "8x⁴"
+   ],
+   "solution": [
+    "8x³"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-power-monomial-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "title": "A squared term",
+   "titleEs": "Un término al cuadrado",
+   "story": "A formula squares the term −3x², where x is a number. Write (−3x²)² as one term.",
+   "storyEs": "Una fórmula eleva al cuadrado el término −3x², donde x es un número. Escribe (−3x²)² como un solo término.",
+   "target": "Simplify (−3x²)²",
+   "sample": [
+    "(−3x²)²",
+    "−9x⁴"
+   ],
+   "solution": [
+    "(−3x²)²",
+    "9x⁴"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-power-monomial-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "text": "Simplify (−2x²)³",
+   "sample": [
+    "8x^6"
+   ],
+   "solution": [
+    "−8x^6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-power-monomial-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-power-monomial"
+   ],
+   "text": "Simplify (−3x³)²",
+   "sample": [
+    "−9x^6"
+   ],
+   "solution": [
+    "9x^6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-divide-monomials-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "title": "Seats per row",
+   "titleEs": "Asientos por fila",
+   "story": "A hall has 18x⁴ seats in 3x² equal rows, where x is a number. Write the number of seats per row as one term.",
+   "storyEs": "Una sala tiene 18x⁴ asientos en 3x² filas iguales, donde x es un número. Escribe el número de asientos por fila como un solo término.",
+   "target": "Simplify 18x⁴ ÷ 3x²",
+   "sample": [
+    "18x⁴ ÷ 3x²",
+    "6x^6"
+   ],
+   "solution": [
+    "18x⁴ ÷ 3x²",
+    "6x²"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-divide-monomials-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "text": "Simplify 4x^5 ÷ 2x²",
+   "sample": [
+    "2x^5"
+   ],
+   "solution": [
+    "2x³"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-divide-monomials-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "text": "Simplify 15x² ÷ 5x",
+   "sample": [
+    "3x³"
+   ],
+   "solution": [
+    "3x"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-divide-monomials-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "title": "Height of a box",
+   "titleEs": "Altura de una caja",
+   "story": "A box has a volume of 4x³ and a base area of 2x², where x is a number. Write its height as one term.",
+   "storyEs": "Una caja tiene un volumen de 4x³ y una base de 2x², donde x es un número. Escribe su altura como un solo término.",
+   "target": "Simplify 4x³/(2x²)",
+   "sample": [
+    "4x³/(2x²)",
+    "2x²"
+   ],
+   "solution": [
+    "4x³/(2x²)",
+    "2x"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-divide-monomials-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "text": "Simplify 9x⁴/(3x³)",
+   "sample": [
+    "3x⁴"
+   ],
+   "solution": [
+    "3x"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-divide-monomials-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "text": "Simplify 18x^5/(3x³)",
+   "sample": [
+    "6x^5"
+   ],
+   "solution": [
+    "6x²"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-divide-monomials-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "title": "Boxes of the same size",
+   "titleEs": "Cajas del mismo tamaño",
+   "story": "9x⁴ marbles are packed into boxes that hold 3x⁴ each, where x is a number. Write the number of boxes as simply as you can.",
+   "storyEs": "9x⁴ canicas se guardan en cajas de 3x⁴ cada una, donde x es un número. Escribe el número de cajas lo más simple que puedas.",
+   "target": "Simplify 9x⁴ ÷ 3x⁴",
+   "sample": [
+    "9x⁴ ÷ 3x⁴",
+    "3x"
+   ],
+   "solution": [
+    "9x⁴ ÷ 3x⁴",
+    "3"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-divide-monomials-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "text": "Simplify 8x⁴ ÷ 4x⁴",
+   "sample": [
+    "2x"
+   ],
+   "solution": [
+    "2"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-divide-monomials-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-divide-monomials"
+   ],
+   "text": "Simplify 6x² ÷ 3x²",
+   "sample": [
+    "2x"
+   ],
+   "solution": [
+    "2"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "exponent-rules"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "title": "Area of a long rectangle",
+   "titleEs": "Área de un rectángulo largo",
+   "story": "A rectangle is x meters wide and 2x + 2 meters long. Write its area with no parentheses.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 2x + 2 metros de largo. Escribe su área sin paréntesis.",
+   "target": "Simplify x(2x + 2)",
+   "sample": [
+    "x(2x + 2)",
+    "2x² + 2"
+   ],
+   "solution": [
+    "x(2x + 2)",
+    "2x² + 2x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "text": "Simplify x(4x + 2)",
+   "sample": [
+    "4x² + 2"
+   ],
+   "solution": [
+    "4x² + 2x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "text": "Simplify x(2x + 6)",
+   "sample": [
+    "2x² + 6"
+   ],
+   "solution": [
+    "2x² + 6x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "title": "Tiles in rows",
+   "titleEs": "Losetas en filas",
+   "story": "A floor has 3x rows of tiles with 3x + 2 tiles in each row, where x is a number. Write the number of tiles with no parentheses.",
+   "storyEs": "Un piso tiene 3x filas de losetas con 3x + 2 losetas en cada fila, donde x es un número. Escribe el número de losetas sin paréntesis.",
+   "target": "Simplify 3x(3x + 2)",
+   "sample": [
+    "3x(3x + 2)",
+    "9x² + 2x"
+   ],
+   "solution": [
+    "3x(3x + 2)",
+    "9x² + 6x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "text": "Simplify 5x(3x − 5)",
+   "sample": [
+    "15x² − 5x"
+   ],
+   "solution": [
+    "15x² − 25x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "text": "Simplify −2x(x − 6)",
+   "sample": [
+    "−2x² − 12x"
+   ],
+   "solution": [
+    "−2x² + 12x"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "title": "A loss per box",
+   "titleEs": "Una pérdida por caja",
+   "story": "Each of 4x boxes loses 2x − 4 dollars, where x is a number. Write the total change as −4x(2x − 4) with no parentheses.",
+   "storyEs": "Cada una de 4x cajas pierde 2x − 4 dólares, donde x es un número. Escribe el cambio total como −4x(2x − 4) sin paréntesis.",
+   "target": "Simplify −4x(2x − 4)",
+   "sample": [
+    "−4x(2x − 4)",
+    "−8x² − 16x"
+   ],
+   "solution": [
+    "−4x(2x − 4)",
+    "−8x² + 16x"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "text": "Simplify 2x(x² + 3x − 6)",
+   "sample": [
+    "2x³ + 6x² − 6x"
+   ],
+   "solution": [
+    "2x³ + 6x² − 12x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-mono-times-poly-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-mono-times-poly"
+   ],
+   "text": "Simplify 3x(x² − 4x + 1)",
+   "sample": [
+    "3x³ − 12x² + x"
+   ],
+   "solution": [
+    "3x³ − 12x² + 3x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-binomial-product-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "title": "A garden with a border",
+   "titleEs": "Un jardín con borde",
+   "story": "A square garden x meters on a side gets a border, so it is (x + 4) by (x + 5) meters. Write the new area with no parentheses.",
+   "storyEs": "Un jardín cuadrado de x metros de lado recibe un borde, y queda de (x + 4) por (x + 5) metros. Escribe el área nueva sin paréntesis.",
+   "target": "Simplify (x + 4)(x + 5)",
+   "sample": [
+    "(x + 4)(x + 5)",
+    "x² + 20"
+   ],
+   "solution": [
+    "(x + 4)(x + 5)",
+    "x² + 5x + 4x + 20",
+    "x² + 9x + 20"
+   ],
+   "mistake": "square-binomial",
+   "plant": 1,
+   "named": "square-binomial"
+  },
+  {
+   "id": "pool-expr-binomial-product-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "text": "Simplify (x + 2)(x + 3)",
+   "sample": [
+    "x² + 6"
+   ],
+   "solution": [
+    "x² + 3x + 2x + 6",
+    "x² + 5x + 6"
+   ],
+   "mistake": "square-binomial",
+   "plant": 0,
+   "named": "square-binomial"
+  },
+  {
+   "id": "pool-expr-binomial-product-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "text": "Simplify (x + 2)(x + 6)",
+   "sample": [
+    "x² + 12"
+   ],
+   "solution": [
+    "x² + 6x + 2x + 12",
+    "x² + 8x + 12"
+   ],
+   "mistake": "square-binomial",
+   "plant": 0,
+   "named": "square-binomial"
+  },
+  {
+   "id": "pool-expr-binomial-product-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "title": "A photo",
+   "titleEs": "Una foto",
+   "story": "A photo is (x + 7) inches wide and (x − 4) inches tall. Write its area with no parentheses.",
+   "storyEs": "Una foto mide (x + 7) pulgadas de ancho y (x − 4) pulgadas de alto. Escribe su área sin paréntesis.",
+   "target": "Simplify (x + 7)(x − 4)",
+   "sample": [
+    "(x + 7)(x − 4)",
+    "x² − 4x + 7x − 28",
+    "x² − 3x − 28"
+   ],
+   "solution": [
+    "(x + 7)(x − 4)",
+    "x² − 4x + 7x − 28",
+    "x² + 3x − 28"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-binomial-product-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "text": "Simplify (x + 4)(x − 7)",
+   "sample": [
+    "x² − 7x + 4x − 28",
+    "x² + 3x − 28"
+   ],
+   "solution": [
+    "x² − 7x + 4x − 28",
+    "x² − 3x − 28"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-binomial-product-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "text": "Simplify (x + 6)(x − 3)",
+   "sample": [
+    "x² − 3x + 6x − 18",
+    "x² − 3x − 18"
+   ],
+   "solution": [
+    "x² − 3x + 6x − 18",
+    "x² + 3x − 18"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-binomial-product-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "title": "A room",
+   "titleEs": "Una habitación",
+   "story": "A room is (2x + 1) feet long and (x + 5) feet wide. Write its area with no parentheses.",
+   "storyEs": "Una habitación mide (2x + 1) pies de largo y (x + 5) pies de ancho. Escribe su área sin paréntesis.",
+   "target": "Simplify (2x + 1)(x + 5)",
+   "sample": [
+    "(2x + 1)(x + 5)",
+    "2x² + 10x + 5"
+   ],
+   "solution": [
+    "(2x + 1)(x + 5)",
+    "2x² + 10x + x + 5",
+    "2x² + 11x + 5"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-binomial-product-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "text": "Simplify (4x + 1)(x + 1)",
+   "sample": [
+    "4x² + 4x + 1"
+   ],
+   "solution": [
+    "4x² + 4x + x + 1",
+    "4x² + 5x + 1"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-binomial-product-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-binomial-product"
+   ],
+   "text": "Simplify (x − 1)(x − 1)",
+   "sample": [
+    "x² − x − x + 1",
+    "x² − 2x − 1"
+   ],
+   "solution": [
+    "x² − x − x + 1",
+    "x² − 2x + 1"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-square-binomial-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "title": "A bigger square",
+   "titleEs": "Un cuadrado más grande",
+   "story": "A square rug x feet on a side is replaced by one (x + 2) feet on a side. Write the new rug's area with no parentheses.",
+   "storyEs": "Un tapete cuadrado de x pies de lado se cambia por uno de (x + 2) pies de lado. Escribe el área del tapete nuevo sin paréntesis.",
+   "target": "Simplify (x + 2)²",
+   "sample": [
+    "(x + 2)²",
+    "x² + 4"
+   ],
+   "solution": [
+    "(x + 2)²",
+    "(x + 2)(x + 2)",
+    "x² + 4x + 4"
+   ],
+   "mistake": "square-binomial",
+   "plant": 1,
+   "named": "square-binomial"
+  },
+  {
+   "id": "pool-expr-square-binomial-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "text": "Simplify (x + 6)²",
+   "sample": [
+    "x² + 36"
+   ],
+   "solution": [
+    "(x + 6)(x + 6)",
+    "x² + 12x + 36"
+   ],
+   "mistake": "square-binomial",
+   "plant": 0,
+   "named": "square-binomial"
+  },
+  {
+   "id": "pool-expr-square-binomial-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "text": "Simplify (x + 5)²",
+   "sample": [
+    "x² + 25"
+   ],
+   "solution": [
+    "(x + 5)(x + 5)",
+    "x² + 10x + 25"
+   ],
+   "mistake": "square-binomial",
+   "plant": 0,
+   "named": "square-binomial"
+  },
+  {
+   "id": "pool-expr-square-binomial-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "title": "A trimmed square",
+   "titleEs": "Un cuadrado recortado",
+   "story": "A square sheet x inches on a side is trimmed to (x − 1) inches on a side. Write its new area with no parentheses.",
+   "storyEs": "Una hoja cuadrada de x pulgadas de lado se recorta a (x − 1) pulgadas de lado. Escribe su área nueva sin paréntesis.",
+   "target": "Simplify (x − 1)²",
+   "sample": [
+    "(x − 1)²",
+    "(x − 1)(x − 1)",
+    "x² − 2x − 1"
+   ],
+   "solution": [
+    "(x − 1)²",
+    "(x − 1)(x − 1)",
+    "x² − 2x + 1"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-square-binomial-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "text": "Simplify (x − 7)²",
+   "sample": [
+    "(x − 7)(x − 7)",
+    "x² − 14x − 49"
+   ],
+   "solution": [
+    "(x − 7)(x − 7)",
+    "x² − 14x + 49"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-square-binomial-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "text": "Simplify (x − 6)²",
+   "sample": [
+    "(x − 6)(x − 6)",
+    "x² − 12x − 36"
+   ],
+   "solution": [
+    "(x − 6)(x − 6)",
+    "x² − 12x + 36"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-square-binomial-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "title": "A square of a doubled side",
+   "titleEs": "Un cuadrado de lado doble",
+   "story": "A square has sides of (2x + 5) meters, where x is a number. Write its area with no parentheses.",
+   "storyEs": "Un cuadrado tiene lados de (2x + 5) metros, donde x es un número. Escribe su área sin paréntesis.",
+   "target": "Simplify (2x + 5)²",
+   "sample": [
+    "(2x + 5)²",
+    "(2x + 5)(2x + 5)",
+    "2x² + 20x + 25"
+   ],
+   "solution": [
+    "(2x + 5)²",
+    "(2x + 5)(2x + 5)",
+    "4x² + 20x + 25"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 2,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-square-binomial-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "text": "Simplify (4x − 3)²",
+   "sample": [
+    "(4x − 3)(4x − 3)",
+    "4x² − 24x + 9"
+   ],
+   "solution": [
+    "(4x − 3)(4x − 3)",
+    "16x² − 24x + 9"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-square-binomial-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-square-binomial"
+   ],
+   "text": "Simplify (3x − 4)²",
+   "sample": [
+    "(3x − 4)(3x − 4)",
+    "3x² − 24x + 16"
+   ],
+   "solution": [
+    "(3x − 4)(3x − 4)",
+    "9x² − 24x + 16"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-poly-product-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "title": "Volume of a box",
+   "titleEs": "Volumen de una caja",
+   "story": "A box has a height of (x + 2) and a base area of x² + x + 2. Write its volume with no parentheses.",
+   "storyEs": "Una caja tiene una altura de (x + 2) y una base de x² + x + 2. Escribe su volumen sin paréntesis.",
+   "target": "Simplify (x + 2)(x² + x + 2)",
+   "sample": [
+    "(x + 2)(x² + x + 2)",
+    "x³ + x² + 2x + 2"
+   ],
+   "solution": [
+    "(x + 2)(x² + x + 2)",
+    "x³ + x² + 2x + 2x² + 2x + 4",
+    "x³ + 3x² + 4x + 4"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-poly-product-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "text": "Simplify (x + 3)(x² + 3x + 6)",
+   "sample": [
+    "x³ + 3x² + 6x + 3"
+   ],
+   "solution": [
+    "x³ + 3x² + 6x + 3x² + 9x + 18",
+    "x³ + 6x² + 15x + 18"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-poly-product-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "text": "Simplify (x + 1)(x² + 5x + 4)",
+   "sample": [
+    "x³ + 5x² + 4x + 1"
+   ],
+   "solution": [
+    "x³ + 5x² + 4x + x² + 5x + 4",
+    "x³ + 6x² + 9x + 4"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-poly-product-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "title": "A tank",
+   "titleEs": "Un tanque",
+   "story": "A tank is (x + 1) meters tall with a base area of x² − 4x + 3 square meters. Write its volume with no parentheses.",
+   "storyEs": "Un tanque mide (x + 1) metros de alto con una base de x² − 4x + 3 metros cuadrados. Escribe su volumen sin paréntesis.",
+   "target": "Simplify (x + 1)(x² − 4x + 3)",
+   "sample": [
+    "(x + 1)(x² − 4x + 3)",
+    "x³ − 4x² + 3x + x² − 4x + 3",
+    "x³ − 3x² + x + 3"
+   ],
+   "solution": [
+    "(x + 1)(x² − 4x + 3)",
+    "x³ − 4x² + 3x + x² − 4x + 3",
+    "x³ − 3x² − x + 3"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-product-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "text": "Simplify (x + 3)(x² − x + 1)",
+   "sample": [
+    "x³ − x² + x + 3x² − 3x + 3",
+    "x³ + 2x² + 2x + 3"
+   ],
+   "solution": [
+    "x³ − x² + x + 3x² − 3x + 3",
+    "x³ + 2x² − 2x + 3"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-product-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "text": "Simplify (x + 2)(x² − 2x + 3)",
+   "sample": [
+    "x³ − 2x² + 3x + 2x² − 4x + 6",
+    "x³ + 0x² + x + 6"
+   ],
+   "solution": [
+    "x³ − 2x² + 3x + 2x² − 4x + 6",
+    "x³ − x + 6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-expr-poly-product-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "title": "A shorter box",
+   "titleEs": "Una caja más baja",
+   "story": "A box is (x − 1) inches tall with a base area of x² + 4x − 5 square inches. Write its volume with no parentheses.",
+   "storyEs": "Una caja mide (x − 1) pulgadas de alto con una base de x² + 4x − 5 pulgadas cuadradas. Escribe su volumen sin paréntesis.",
+   "target": "Simplify (x − 1)(x² + 4x − 5)",
+   "sample": [
+    "(x − 1)(x² + 4x − 5)",
+    "x³ + 4x² − 5x + x² + 4x − 5"
+   ],
+   "solution": [
+    "(x − 1)(x² + 4x − 5)",
+    "x³ + 4x² − 5x − x² − 4x + 5",
+    "x³ + 3x² − 9x + 5"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-poly-product-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "text": "Simplify (x − 2)(x² + 3x − 6)",
+   "sample": [
+    "x³ + 3x² − 6x + 2x² + 6x − 12"
+   ],
+   "solution": [
+    "x³ + 3x² − 6x − 2x² − 6x + 12",
+    "x³ + x² − 12x + 12"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-poly-product-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-poly-product"
+   ],
+   "text": "Simplify (x − 4)(x² + 2x − 5)",
+   "sample": [
+    "x³ + 2x² − 5x + 4x² + 8x − 20"
+   ],
+   "solution": [
+    "x³ + 2x² − 5x − 4x² − 8x + 20",
+    "x³ − 2x² − 13x + 20"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-expr-factor-gcf-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "title": "Equal rows",
+   "titleEs": "Filas iguales",
+   "story": "A garden with 6x + 9 plants is planted in 3 equal rows, where x is a number. Write 6x + 9 as 3 times the plants in one row.",
+   "storyEs": "Un jardín con 6x + 9 plantas se siembra en 3 filas iguales, donde x es un número. Escribe 6x + 9 como 3 por las plantas de una fila.",
+   "target": "Factor 6x + 9",
+   "sample": [
+    "6x + 9",
+    "3(2x + 9)"
+   ],
+   "solution": [
+    "6x + 9",
+    "3(2x + 3)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-gcf-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "text": "Factor 5x + 20",
+   "sample": [
+    "5(x + 20)"
+   ],
+   "solution": [
+    "5(x + 4)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-gcf-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "text": "Factor 4x + 2",
+   "sample": [
+    "2(2x + 2)"
+   ],
+   "solution": [
+    "2(2x + 1)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-gcf-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "title": "Sides from an area",
+   "titleEs": "Lados a partir del área",
+   "story": "A rectangle has an area of 2x² + 4x, where x is a number. Write the area as its greatest common factor times what is left.",
+   "storyEs": "Un rectángulo tiene un área de 2x² + 4x, donde x es un número. Escribe el área como su máximo factor común por lo que queda.",
+   "target": "Factor 2x² + 4x",
+   "sample": [
+    "2x² + 4x",
+    "2x(x + 4)"
+   ],
+   "solution": [
+    "2x² + 4x",
+    "2x(x + 2)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-gcf-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "text": "Factor 2x² + 6x",
+   "sample": [
+    "2x(x + 6)"
+   ],
+   "solution": [
+    "2x(x + 3)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-gcf-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "text": "Factor 3x² + 3x",
+   "sample": [
+    "3x(x + 3)"
+   ],
+   "solution": [
+    "3x(x + 1)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-gcf-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "title": "A volume factored",
+   "titleEs": "Un volumen factorizado",
+   "story": "A box's volume is 6x³ + 2x² + 2x, where x is a number. Write it as its greatest common factor times what is left.",
+   "storyEs": "El volumen de una caja es 6x³ + 2x² + 2x, donde x es un número. Escríbelo como su máximo factor común por lo que queda.",
+   "target": "Factor 6x³ + 2x² + 2x",
+   "sample": [
+    "6x³ + 2x² + 2x",
+    "2x(3x² + x + 2)"
+   ],
+   "solution": [
+    "6x³ + 2x² + 2x",
+    "2x(3x² + x + 1)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-gcf-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "text": "Factor −4x − 20",
+   "sample": [
+    "−4(x − 5)"
+   ],
+   "solution": [
+    "−4(x + 5)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-gcf-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-gcf"
+   ],
+   "text": "Factor 2x³ + 8x² + 2x",
+   "sample": [
+    "2x(x² + 4x + 2)"
+   ],
+   "solution": [
+    "2x(x² + 4x + 1)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "title": "Sides of a rectangle",
+   "titleEs": "Lados de un rectángulo",
+   "story": "A rectangle has an area of x² + 6x + 8 square feet. Write the area as a product of its two side lengths.",
+   "storyEs": "Un rectángulo tiene un área de x² + 6x + 8 pies cuadrados. Escribe el área como el producto de sus dos lados.",
+   "target": "Factor x² + 6x + 8",
+   "sample": [
+    "x² + 6x + 8",
+    "(x + 6)(x + 1)"
+   ],
+   "solution": [
+    "x² + 6x + 8",
+    "(x + 2)(x + 4)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "text": "Factor x² + 9x + 8",
+   "sample": [
+    "(x + 9)(x + 1)"
+   ],
+   "solution": [
+    "(x + 1)(x + 8)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "text": "Factor x² + 13x + 40",
+   "sample": [
+    "(x + 13)(x + 1)"
+   ],
+   "solution": [
+    "(x + 5)(x + 8)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "title": "A smaller rectangle",
+   "titleEs": "Un rectángulo más pequeño",
+   "story": "A rectangle has an area of x² − 11x + 28 square inches. Write the area as a product of its two side lengths.",
+   "storyEs": "Un rectángulo tiene un área de x² − 11x + 28 pulgadas cuadradas. Escribe el área como el producto de sus dos lados.",
+   "target": "Factor x² − 11x + 28",
+   "sample": [
+    "x² − 11x + 28",
+    "(x + 4)(x + 7)"
+   ],
+   "solution": [
+    "x² − 11x + 28",
+    "(x − 4)(x − 7)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "text": "Factor x² − 6x + 8",
+   "sample": [
+    "(x + 2)(x + 4)"
+   ],
+   "solution": [
+    "(x − 2)(x − 4)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "text": "Factor x² + 2x − 8",
+   "sample": [
+    "(x − 4)(x + 2)"
+   ],
+   "solution": [
+    "(x + 4)(x − 2)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "title": "A frame",
+   "titleEs": "Un marco",
+   "story": "A frame has an area of x² − 5x − 14 square centimeters. Write the area as a product of its two side lengths.",
+   "storyEs": "Un marco tiene un área de x² − 5x − 14 centímetros cuadrados. Escribe el área como el producto de sus dos lados.",
+   "target": "Factor x² − 5x − 14",
+   "sample": [
+    "x² − 5x − 14",
+    "(x − 2)(x + 7)"
+   ],
+   "solution": [
+    "x² − 5x − 14",
+    "(x + 2)(x − 7)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "text": "Factor x² + x + 3",
+   "sample": [
+    "(x + 1)(x + 3)"
+   ],
+   "solution": [
+    "prime"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-trinomial-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-trinomial"
+   ],
+   "text": "Factor x² − 4x − 60",
+   "sample": [
+    "(x − 6)(x − 10)"
+   ],
+   "solution": [
+    "(x + 6)(x − 10)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "title": "A square with a square cut out",
+   "titleEs": "Un cuadrado con un cuadrado recortado",
+   "story": "A square x inches on a side has a 2-inch square cut out, leaving an area of x² − 4. Write that area as a product of two binomials.",
+   "storyEs": "A un cuadrado de x pulgadas de lado se le recorta un cuadrado de 2 pulgadas, y queda un área de x² − 4. Escribe esa área como el producto de dos binomios.",
+   "target": "Factor x² − 4",
+   "sample": [
+    "x² − 4",
+    "(x − 2)(x − 2)"
+   ],
+   "solution": [
+    "x² − 4",
+    "(x + 2)(x − 2)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "text": "Factor x² − 81",
+   "sample": [
+    "(x − 9)(x − 9)"
+   ],
+   "solution": [
+    "(x + 9)(x − 9)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "text": "Factor x² − 16",
+   "sample": [
+    "(x − 4)(x − 4)"
+   ],
+   "solution": [
+    "(x + 4)(x − 4)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "title": "Two square fields",
+   "titleEs": "Dos campos cuadrados",
+   "story": "A field 4x meters on a side loses a square plot 4 meters on a side, leaving 16x² − 16 square meters, where x is a number. Write that area as a product of two binomials.",
+   "storyEs": "Un campo de 4x metros de lado pierde una parcela cuadrada de 4 metros de lado, y quedan 16x² − 16 metros cuadrados, donde x es un número. Escribe esa área como el producto de dos binomios.",
+   "target": "Factor 16x² − 16",
+   "sample": [
+    "16x² − 16",
+    "(16x + 4)(x − 4)"
+   ],
+   "solution": [
+    "16x² − 16",
+    "(4x + 4)(4x − 4)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "text": "Factor 25x² − 49",
+   "sample": [
+    "(25x + 7)(x − 7)"
+   ],
+   "solution": [
+    "(5x + 7)(5x − 7)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "text": "Factor 9x² − 36",
+   "sample": [
+    "(9x + 6)(x − 6)"
+   ],
+   "solution": [
+    "(3x + 6)(3x − 6)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "title": "A square plus a square",
+   "titleEs": "Un cuadrado más un cuadrado",
+   "story": "Two squares, x and 2 on a side, have a total area of x² + 4. Can that be written as a product of two binomials with whole numbers? Write the product or \"prime\".",
+   "storyEs": "Dos cuadrados, de x y 2 de lado, tienen un área total de x² + 4. ¿Se puede escribir como el producto de dos binomios con números enteros? Escribe el producto o \"primo\".",
+   "target": "Factor x² + 4",
+   "sample": [
+    "x² + 4",
+    "(x + 2)(x + 2)"
+   ],
+   "solution": [
+    "x² + 4",
+    "prime"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "text": "Factor x² + 81",
+   "sample": [
+    "(x + 9)(x + 9)"
+   ],
+   "solution": [
+    "prime"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-dos-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-dos"
+   ],
+   "text": "Factor 49 − x²",
+   "sample": [
+    "(x + 7)(x − 7)"
+   ],
+   "solution": [
+    "(7 + x)(7 − x)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "title": "Equal plots",
+   "titleEs": "Parcelas iguales",
+   "story": "5 equal plots have a total area of 5x² − 45 square meters, where x is a number. Factor the total completely.",
+   "storyEs": "5 parcelas iguales tienen un área total de 5x² − 45 metros cuadrados, donde x es un número. Factoriza el total por completo.",
+   "target": "Factor 5x² − 45",
+   "sample": [
+    "5x² − 45",
+    "5(x² − 9)",
+    "5(x − 3)(x − 3)"
+   ],
+   "solution": [
+    "5x² − 45",
+    "5(x² − 9)",
+    "5(x + 3)(x − 3)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "text": "Factor 3x² − 3",
+   "sample": [
+    "3(x² − 1)",
+    "3(x − 1)(x − 1)"
+   ],
+   "solution": [
+    "3(x² − 1)",
+    "3(x + 1)(x − 1)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "text": "Factor 5x² − 5",
+   "sample": [
+    "5(x² − 1)",
+    "5(x − 1)(x − 1)"
+   ],
+   "solution": [
+    "5(x² − 1)",
+    "5(x + 1)(x − 1)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "title": "Stacked boxes",
+   "titleEs": "Cajas apiladas",
+   "story": "2 boxes of the same size have a total base area of 2x² + 16x + 30, where x is a number. Factor the total completely.",
+   "storyEs": "2 cajas del mismo tamaño tienen una base total de 2x² + 16x + 30, donde x es un número. Factoriza el total por completo.",
+   "target": "Factor 2x² + 16x + 30",
+   "sample": [
+    "2x² + 16x + 30",
+    "2(x² + 8x + 15)",
+    "2(x + 8)(x + 1)"
+   ],
+   "solution": [
+    "2x² + 16x + 30",
+    "2(x² + 8x + 15)",
+    "2(x + 3)(x + 5)"
+   ],
+   "mistake": "factoring",
+   "plant": 2,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "text": "Factor 4x² − 8x − 12",
+   "sample": [
+    "4(x² − 2x − 3)",
+    "4(x − 1)(x + 3)"
+   ],
+   "solution": [
+    "4(x² − 2x − 3)",
+    "4(x + 1)(x − 3)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "text": "Factor 4x² + 8x − 12",
+   "sample": [
+    "4(x² + 2x − 3)",
+    "4(x − 3)(x + 1)"
+   ],
+   "solution": [
+    "4(x² + 2x − 3)",
+    "4(x + 3)(x − 1)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "title": "A box from its volume",
+   "titleEs": "Una caja a partir de su volumen",
+   "story": "A box has a volume of x³ + 9x² + 20x. Factor the volume completely to find its three dimensions.",
+   "storyEs": "Una caja tiene un volumen de x³ + 9x² + 20x. Factoriza el volumen por completo para hallar sus tres dimensiones.",
+   "target": "Factor x³ + 9x² + 20x",
+   "sample": [
+    "x³ + 9x² + 20x",
+    "x(x² + 9x + 20)",
+    "x(x + 20)(x + 1)"
+   ],
+   "solution": [
+    "x³ + 9x² + 20x",
+    "x(x² + 9x + 20)",
+    "x(x + 4)(x + 5)"
+   ],
+   "mistake": "factoring",
+   "plant": 2,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "text": "Factor x³ + 9x² + 18x",
+   "sample": [
+    "x(x² + 9x + 18)",
+    "x(x + 18)(x + 1)"
+   ],
+   "solution": [
+    "x(x² + 9x + 18)",
+    "x(x + 3)(x + 6)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-completely-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-completely"
+   ],
+   "text": "Factor −3x² − 24x − 45",
+   "sample": [
+    "−3(x² − 8x − 15)"
+   ],
+   "solution": [
+    "−3(x² + 8x + 15)",
+    "−3(x + 3)(x + 5)"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "title": "An area in x²",
+   "titleEs": "Un área en x²",
+   "story": "An area is x⁴ + 6x² + 5. Treat x² as one quantity and write the area as a product of two factors.",
+   "storyEs": "Un área es x⁴ + 6x² + 5. Trata x² como una sola cantidad y escribe el área como el producto de dos factores.",
+   "target": "Factor x⁴ + 6x² + 5",
+   "sample": [
+    "x⁴ + 6x² + 5",
+    "(x + 1)(x + 5)"
+   ],
+   "solution": [
+    "x⁴ + 6x² + 5",
+    "(x² + 1)(x² + 5)"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "text": "Factor x⁴ + 9x² + 18",
+   "sample": [
+    "(x + 3)(x + 6)"
+   ],
+   "solution": [
+    "(x² + 3)(x² + 6)"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "text": "Factor x⁴ + 3x² + 2",
+   "sample": [
+    "(x + 1)(x + 2)"
+   ],
+   "solution": [
+    "(x² + 1)(x² + 2)"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "title": "Factor it all the way",
+   "titleEs": "Factoriza hasta el final",
+   "story": "A volume is x⁴ − 9x² + 20. Treat x² as one quantity, then factor every piece you can.",
+   "storyEs": "Un volumen es x⁴ − 9x² + 20. Trata x² como una sola cantidad y luego factoriza cada pieza que puedas.",
+   "target": "Factor x⁴ − 9x² + 20",
+   "sample": [
+    "x⁴ − 9x² + 20",
+    "(x² − 4)(x² − 5)",
+    "(x − 2)(x − 2)(x² − 5)"
+   ],
+   "solution": [
+    "x⁴ − 9x² + 20",
+    "(x² − 4)(x² − 5)",
+    "(x + 2)(x − 2)(x² − 5)"
+   ],
+   "mistake": "factoring",
+   "plant": 2,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "text": "Factor x⁴ − 6x² + 8",
+   "sample": [
+    "(x² − 4)(x² − 2)",
+    "(x − 2)(x − 2)(x² − 2)"
+   ],
+   "solution": [
+    "(x² − 4)(x² − 2)",
+    "(x + 2)(x − 2)(x² − 2)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "text": "Factor x⁴ − 15x² + 54",
+   "sample": [
+    "(x² − 9)(x² − 6)",
+    "(x − 3)(x − 3)(x² − 6)"
+   ],
+   "solution": [
+    "(x² − 9)(x² − 6)",
+    "(x + 3)(x − 3)(x² − 6)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "title": "A repeated group",
+   "titleEs": "Un grupo repetido",
+   "story": "An expression is (x + 2)² + 9(x + 2) + 18. Treat x + 2 as one quantity and factor it.",
+   "storyEs": "Una expresión es (x + 2)² + 9(x + 2) + 18. Trata x + 2 como una sola cantidad y factorízala.",
+   "target": "Factor (x + 2)² + 9(x + 2) + 18",
+   "sample": [
+    "(x + 2)² + 9(x + 2) + 18",
+    "(x + 2 + 9)(x + 2 + 1)"
+   ],
+   "solution": [
+    "(x + 2)² + 9(x + 2) + 18",
+    "(x + 2 + 3)(x + 2 + 6)",
+    "(x + 5)(x + 8)"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "text": "Factor (x + 2)² + 6(x + 2) + 5",
+   "sample": [
+    "(x + 2 + 6)(x + 2 + 1)"
+   ],
+   "solution": [
+    "(x + 2 + 1)(x + 2 + 5)",
+    "(x + 3)(x + 7)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-factor-structure-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-factor-structure"
+   ],
+   "text": "Factor (x + 4)² + 5(x + 4) + 6",
+   "sample": [
+    "(x + 4 + 5)(x + 4 + 1)"
+   ],
+   "solution": [
+    "(x + 4 + 2)(x + 4 + 3)",
+    "(x + 6)(x + 7)"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "title": "Doubling",
+   "titleEs": "Duplicar",
+   "story": "A number of cells doubles 3 times, then 1 more times. Write 2³ · 2^1 as one power, then as a number.",
+   "storyEs": "Una cantidad de células se duplica 3 veces y luego 1 veces más. Escribe 2³ · 2^1 como una sola potencia y luego como número.",
+   "target": "Simplify 2³ · 2^1",
+   "sample": [
+    "2³ · 2^1",
+    "2³",
+    "8"
+   ],
+   "solution": [
+    "2³ · 2^1",
+    "2⁴",
+    "16"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "text": "Simplify 2² · 2^1",
+   "sample": [
+    "2²",
+    "4"
+   ],
+   "solution": [
+    "2³",
+    "8"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "text": "Simplify 2³ · 2²",
+   "sample": [
+    "2^6",
+    "64"
+   ],
+   "solution": [
+    "2^5",
+    "32"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "title": "Rounds of doubling",
+   "titleEs": "Rondas de duplicar",
+   "story": "A rumor doubles 4 times each day for 2 days. Write (2⁴)² as one power, then as a number.",
+   "storyEs": "Un rumor se duplica 4 veces cada día durante 2 días. Escribe (2⁴)² como una sola potencia y luego como número.",
+   "target": "Simplify (2⁴)²",
+   "sample": [
+    "(2⁴)²",
+    "2^6",
+    "64"
+   ],
+   "solution": [
+    "(2⁴)²",
+    "2^8",
+    "256"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "text": "Simplify 2^1 · 2² · 2^1",
+   "sample": [
+    "2²",
+    "4"
+   ],
+   "solution": [
+    "2⁴",
+    "16"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "text": "Simplify (2³)²",
+   "sample": [
+    "2^5",
+    "32"
+   ],
+   "solution": [
+    "2^6",
+    "64"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "title": "Undoing some doublings",
+   "titleEs": "Deshacer algunas duplicaciones",
+   "story": "A count reached 2⁴ by doubling, then was halved 1 times. Write 2⁴/2^1 as one power, then as a number.",
+   "storyEs": "Una cantidad llegó a 2⁴ duplicándose y luego se redujo a la mitad 1 veces. Escribe 2⁴/2^1 como una sola potencia y luego como número.",
+   "target": "Simplify 2⁴/2^1",
+   "sample": [
+    "2⁴/2^1",
+    "2^5",
+    "32"
+   ],
+   "solution": [
+    "2⁴/2^1",
+    "2³",
+    "8"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "text": "Simplify 2³/2²",
+   "sample": [
+    "2^5",
+    "32"
+   ],
+   "solution": [
+    "2^1",
+    "2"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-expr-exp-rewrite-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "expr-exp-rewrite"
+   ],
+   "text": "Simplify 2^5/2³",
+   "sample": [
+    "2^8",
+    "256"
+   ],
+   "solution": [
+    "2²",
+    "4"
+   ],
+   "mistake": "exponent-rules",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-quad-zero-product-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "title": "When the ball lands",
+   "titleEs": "Cuándo cae la pelota",
+   "story": "A ball's height is 0 when (x − 8)(x + 3) = 0, where t is replaced by x seconds. Find both values of x.",
+   "storyEs": "La altura de una pelota es 0 cuando (x − 8)(x + 3) = 0, con x en lugar de t segundos. Halla los dos valores de x.",
+   "target": "Solve (x − 8)(x + 3) = 0",
+   "sample": [
+    "(x − 8)(x + 3) = 0",
+    "x − 8 = 0 or x + 3 = 0",
+    "x = −8 or x = 3"
+   ],
+   "solution": [
+    "(x − 8)(x + 3) = 0",
+    "x − 8 = 0 or x + 3 = 0",
+    "x = 8 or x = −3"
+   ],
+   "mistake": "zero-product",
+   "plant": 2,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-zero-product-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "text": "Solve 0 = (x + 3)(x − 9)",
+   "sample": [
+    "x = 3 or x = −9"
+   ],
+   "solution": [
+    "x = −3 or x = 9"
+   ],
+   "mistake": "zero-product",
+   "plant": 0,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-zero-product-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "text": "Solve 0 = (x + 1)(x − 9)",
+   "sample": [
+    "x = 1 or x = −9"
+   ],
+   "solution": [
+    "x = −1 or x = 9"
+   ],
+   "mistake": "zero-product",
+   "plant": 0,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-zero-product-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "title": "A profit of zero",
+   "titleEs": "Una ganancia de cero",
+   "story": "A stand's profit is zero when (3x − 5)(x + 6) = 0, where x is the price in dollars. Find both values of x.",
+   "storyEs": "La ganancia de un puesto es cero cuando (3x − 5)(x + 6) = 0, donde x es el precio en dólares. Halla los dos valores de x.",
+   "target": "Solve (3x − 5)(x + 6) = 0",
+   "sample": [
+    "(3x − 5)(x + 6) = 0",
+    "3x − 5 = 0 or x + 6 = 0",
+    "x = 5 or x = −6"
+   ],
+   "solution": [
+    "(3x − 5)(x + 6) = 0",
+    "3x − 5 = 0 or x + 6 = 0",
+    "3x = 5 or x = −6",
+    "x = 5/3 or x = −6"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-quad-zero-product-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "text": "Solve x(x + 9) = 0",
+   "sample": [
+    "x = −9"
+   ],
+   "solution": [
+    "x = 0 or x + 9 = 0",
+    "x = 0 or x = −9"
+   ],
+   "mistake": "lost-solution",
+   "plant": 0,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-zero-product-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "text": "Solve (3x − 2)(x + 1) = 0",
+   "sample": [
+    "3x − 2 = 0 or x + 1 = 0",
+    "x = 2 or x = −1"
+   ],
+   "solution": [
+    "3x − 2 = 0 or x + 1 = 0",
+    "3x = 2 or x = −1",
+    "x = 2/3 or x = −1"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-quad-zero-product-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "title": "A model rocket",
+   "titleEs": "Un cohete de juguete",
+   "story": "A model rocket is on the ground when x(x − 9) = 0, where x is the time in seconds. Find both values of x.",
+   "storyEs": "Un cohete de juguete está en el suelo cuando x(x − 9) = 0, donde x es el tiempo en segundos. Halla los dos valores de x.",
+   "target": "Solve x(x − 9) = 0",
+   "sample": [
+    "x(x − 9) = 0",
+    "x = 9"
+   ],
+   "solution": [
+    "x(x − 9) = 0",
+    "x = 0 or x − 9 = 0",
+    "x = 0 or x = 9"
+   ],
+   "mistake": "lost-solution",
+   "plant": 1,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-zero-product-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "text": "Solve (2x + 1)(3x − 7) = 0",
+   "sample": [
+    "2x + 1 = 0 or 3x − 7 = 0",
+    "2x = −1 or 3x = 7",
+    "x = 1/2 or x = −7/3"
+   ],
+   "solution": [
+    "2x + 1 = 0 or 3x − 7 = 0",
+    "2x = −1 or 3x = 7",
+    "x = −1/2 or x = 7/3"
+   ],
+   "mistake": "zero-product",
+   "plant": 2,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-zero-product-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-zero-product"
+   ],
+   "text": "Solve (3x + 2)(2x − 1) = 0",
+   "sample": [
+    "3x + 2 = 0 or 2x − 1 = 0",
+    "3x = −2 or 2x = 1",
+    "x = 2/3 or x = −1/2"
+   ],
+   "solution": [
+    "3x + 2 = 0 or 2x − 1 = 0",
+    "3x = −2 or 2x = 1",
+    "x = −2/3 or x = 1/2"
+   ],
+   "mistake": "zero-product",
+   "plant": 2,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-factor-solve-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "title": "Both times on the ground",
+   "titleEs": "Las dos veces en el suelo",
+   "story": "A path crosses the ground where x² − 10x + 24 = 0, with x in meters. Find both values of x.",
+   "storyEs": "Una trayectoria cruza el suelo donde x² − 10x + 24 = 0, con x en metros. Halla los dos valores de x.",
+   "target": "Solve x² − 10x + 24 = 0",
+   "sample": [
+    "x² − 10x + 24 = 0",
+    "(x − 4)(x − 6) = 0",
+    "x = −4 or x = −6"
+   ],
+   "solution": [
+    "x² − 10x + 24 = 0",
+    "(x − 4)(x − 6) = 0",
+    "x = 4 or x = 6"
+   ],
+   "mistake": "zero-product",
+   "plant": 2,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-factor-solve-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "text": "Solve x² + 9x + 8 = 0",
+   "sample": [
+    "(x + 1)(x + 8) = 0",
+    "x = 1 or x = 8"
+   ],
+   "solution": [
+    "(x + 1)(x + 8) = 0",
+    "x = −1 or x = −8"
+   ],
+   "mistake": "zero-product",
+   "plant": 1,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-factor-solve-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "text": "Solve x² + 10x + 16 = 0",
+   "sample": [
+    "(x + 2)(x + 8) = 0",
+    "x = 2 or x = 8"
+   ],
+   "solution": [
+    "(x + 2)(x + 8) = 0",
+    "x = −2 or x = −8"
+   ],
+   "mistake": "zero-product",
+   "plant": 1,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-factor-solve-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "title": "Breaking even",
+   "titleEs": "Sin ganar ni perder",
+   "story": "A club breaks even when x² − 2x − 48 = 0, where x is the number of boxes. Find both values of x.",
+   "storyEs": "Un club no gana ni pierde cuando x² − 2x − 48 = 0, donde x es el número de cajas. Halla los dos valores de x.",
+   "target": "Solve x² − 2x − 48 = 0",
+   "sample": [
+    "x² − 2x − 48 = 0",
+    "(x + 6)(x − 8) = 0",
+    "x = 8"
+   ],
+   "solution": [
+    "x² − 2x − 48 = 0",
+    "(x + 6)(x − 8) = 0",
+    "x = −6 or x = 8"
+   ],
+   "mistake": "lost-solution",
+   "plant": 2,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-factor-solve-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "text": "Solve x² − 5x + 6 = 0",
+   "sample": [
+    "(x + 2)(x + 3) = 0",
+    "x = −2 or x = −3"
+   ],
+   "solution": [
+    "(x − 2)(x − 3) = 0",
+    "x = 2 or x = 3"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-factor-solve-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "text": "Solve x² + x − 20 = 0",
+   "sample": [
+    "(x + 5)(x − 4) = 0",
+    "x = −5"
+   ],
+   "solution": [
+    "(x + 5)(x − 4) = 0",
+    "x = −5 or x = 4"
+   ],
+   "mistake": "lost-solution",
+   "plant": 1,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-factor-solve-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "title": "A garden equation",
+   "titleEs": "La ecuación de un jardín",
+   "story": "A garden's design leads to x² − 4x − 45 = 0, where x is a length in feet. Find both values of x.",
+   "storyEs": "El diseño de un jardín lleva a x² − 4x − 45 = 0, donde x es una longitud en pies. Halla los dos valores de x.",
+   "target": "Solve x² − 4x − 45 = 0",
+   "sample": [
+    "x² − 4x − 45 = 0",
+    "(x − 5)(x + 9) = 0",
+    "x = 5 or x = -9"
+   ],
+   "solution": [
+    "x² − 4x − 45 = 0",
+    "(x + 5)(x − 9) = 0",
+    "x = −5 or x = 9"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-factor-solve-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "text": "Solve x² + 8x + 16 = 0",
+   "sample": [
+    "(x + 4)(x + 4) = 0",
+    "x = 4"
+   ],
+   "solution": [
+    "(x + 4)(x + 4) = 0",
+    "x = −4"
+   ],
+   "mistake": "zero-product",
+   "plant": 1,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-factor-solve-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-solve"
+   ],
+   "text": "Solve x² − 7x − 44 = 0",
+   "sample": [
+    "(x − 4)(x + 11) = 0",
+    "x = 4 or x = -11"
+   ],
+   "solution": [
+    "(x + 4)(x − 11) = 0",
+    "x = −4 or x = 11"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "title": "A rectangle from its area",
+   "titleEs": "Un rectángulo a partir de su área",
+   "story": "A rectangle x feet wide and x − 4 feet long has an area of 32 square feet, so x² − 4x = 32. Find both values of x.",
+   "storyEs": "Un rectángulo de x pies de ancho y x − 4 pies de largo tiene un área de 32 pies cuadrados, así que x² − 4x = 32. Halla los dos valores de x.",
+   "target": "Solve x² − 4x = 32",
+   "sample": [
+    "x² − 4x = 32",
+    "x² − 4x + 32 = 0"
+   ],
+   "solution": [
+    "x² − 4x = 32",
+    "x² − 4x − 32 = 0",
+    "(x + 4)(x − 8) = 0",
+    "x = −4 or x = 8"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "text": "Solve x² + 3x = 4",
+   "sample": [
+    "x² + 3x + 4 = 0"
+   ],
+   "solution": [
+    "x² + 3x − 4 = 0",
+    "(x + 4)(x − 1) = 0",
+    "x = −4 or x = 1"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "text": "Solve x² − 5x = 6",
+   "sample": [
+    "x² − 5x + 6 = 0"
+   ],
+   "solution": [
+    "x² − 5x − 6 = 0",
+    "(x + 1)(x − 6) = 0",
+    "x = −1 or x = 6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "title": "A number and its square",
+   "titleEs": "Un número y su cuadrado",
+   "story": "The square of a number x equals 5 times the number, so x² = 5x. Find both values of x.",
+   "storyEs": "El cuadrado de un número x es igual a 5 veces el número, así que x² = 5x. Halla los dos valores de x.",
+   "target": "Solve x² = 5x",
+   "sample": [
+    "x² = 5x",
+    "x = 5"
+   ],
+   "solution": [
+    "x² = 5x",
+    "x² − 5x = 0",
+    "x(x − 5) = 0",
+    "x = 0 or x = 5"
+   ],
+   "mistake": "lost-solution",
+   "plant": 1,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "text": "Solve x² + 15x + 30 = 4x",
+   "sample": [
+    "x² + 19x + 30 = 0"
+   ],
+   "solution": [
+    "x² + 11x + 30 = 0",
+    "(x + 5)(x + 6) = 0",
+    "x = −5 or x = −6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "text": "Solve x² = 2x",
+   "sample": [
+    "x = 2"
+   ],
+   "solution": [
+    "x² − 2x = 0",
+    "x(x − 2) = 0",
+    "x = 0 or x = 2"
+   ],
+   "mistake": "lost-solution",
+   "plant": 0,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "title": "A photo in a frame",
+   "titleEs": "Una foto en un marco",
+   "story": "A photo x inches wide and x − 2 inches tall covers 24 square inches, so x(x − 2) = 24. Find both values of x.",
+   "storyEs": "Una foto de x pulgadas de ancho y x − 2 pulgadas de alto cubre 24 pulgadas cuadradas, así que x(x − 2) = 24. Halla los dos valores de x.",
+   "target": "Solve x(x − 2) = 24",
+   "sample": [
+    "x(x − 2) = 24",
+    "x = 24 or x − 2 = 24"
+   ],
+   "solution": [
+    "x(x − 2) = 24",
+    "x² − 2x = 24",
+    "x² − 2x − 24 = 0",
+    "(x + 4)(x − 6) = 0",
+    "x = −4 or x = 6"
+   ],
+   "mistake": "zero-product",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "text": "Solve x(x − 6) = 7",
+   "sample": [
+    "x = 7 or x + -6 = 7"
+   ],
+   "solution": [
+    "x² − 6x = 7",
+    "x² − 6x − 7 = 0",
+    "(x + 1)(x − 7) = 0",
+    "x = −1 or x = 7"
+   ],
+   "mistake": "zero-product",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-rearrange-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-rearrange"
+   ],
+   "text": "Solve 6 = x² − x",
+   "sample": [
+    "0 = x² − x + 6"
+   ],
+   "solution": [
+    "0 = x² − x − 6",
+    "0 = (x + 2)(x − 3)",
+    "x = −2 or x = 3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-quad-factor-gcf-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "title": "A ball thrown up",
+   "titleEs": "Una pelota lanzada hacia arriba",
+   "story": "A ball is on the ground when −5x² + 15x = 0, where x is the time in seconds. Find both values of x.",
+   "storyEs": "Una pelota está en el suelo cuando −5x² + 15x = 0, donde x es el tiempo en segundos. Halla los dos valores de x.",
+   "target": "Solve −5x² + 15x = 0",
+   "sample": [
+    "−5x² + 15x = 0",
+    "−5x + 15 = 0",
+    "x = 3"
+   ],
+   "solution": [
+    "−5x² + 15x = 0",
+    "−5x(x − 3) = 0",
+    "x = 0 or x = 3"
+   ],
+   "mistake": "lost-solution",
+   "plant": 1,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-factor-gcf-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "text": "Solve 5x² + 25x = 0",
+   "sample": [
+    "5x + 25 = 0",
+    "x = −5"
+   ],
+   "solution": [
+    "5x(x + 5) = 0",
+    "x = 0 or x = −5"
+   ],
+   "mistake": "lost-solution",
+   "plant": 0,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-factor-gcf-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "text": "Solve 2x² + 12x = 0",
+   "sample": [
+    "2x + 12 = 0",
+    "x = −6"
+   ],
+   "solution": [
+    "2x(x + 6) = 0",
+    "x = 0 or x = −6"
+   ],
+   "mistake": "lost-solution",
+   "plant": 0,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-factor-gcf-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "title": "Twice the area",
+   "titleEs": "El doble del área",
+   "story": "A design doubles every term and gives 2x² − 2x − 12 = 0, where x is a length in meters. Find both values of x.",
+   "storyEs": "Un diseño duplica cada término y da 2x² − 2x − 12 = 0, donde x es una longitud en metros. Halla los dos valores de x.",
+   "target": "Solve 2x² − 2x − 12 = 0",
+   "sample": [
+    "2x² − 2x − 12 = 0",
+    "2(x² − x − 6) = 0",
+    "2(x + 2)(x − 3) = 0",
+    "x = 2 or x = −2 or x = 3"
+   ],
+   "solution": [
+    "2x² − 2x − 12 = 0",
+    "2(x² − x − 6) = 0",
+    "2(x + 2)(x − 3) = 0",
+    "x = −2 or x = 3"
+   ],
+   "mistake": "extra-solution",
+   "plant": 3,
+   "named": "extra-solution"
+  },
+  {
+   "id": "pool-quad-factor-gcf-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "text": "Solve 2x² + 2x − 4 = 0",
+   "sample": [
+    "2(x² + x − 2) = 0",
+    "2(x + 2)(x − 1) = 0",
+    "x = 2 or x = −2 or x = 1"
+   ],
+   "solution": [
+    "2(x² + x − 2) = 0",
+    "2(x + 2)(x − 1) = 0",
+    "x = −2 or x = 1"
+   ],
+   "mistake": "extra-solution",
+   "plant": 2,
+   "named": "extra-solution"
+  },
+  {
+   "id": "pool-quad-factor-gcf-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "text": "Solve 5x² − 30x + 40 = 0",
+   "sample": [
+    "x² − 30x + 40 = 0"
+   ],
+   "solution": [
+    "x² − 6x + 8 = 0",
+    "(x − 2)(x − 4) = 0",
+    "x = 2 or x = 4"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-gcf-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "title": "A scaled-up plan",
+   "titleEs": "Un plano ampliado",
+   "story": "A plan scaled by 3 gives 3x² − 24x + 36 = 0, where x is a length in feet. Find both values of x.",
+   "storyEs": "Un plano ampliado por 3 da 3x² − 24x + 36 = 0, donde x es una longitud en pies. Halla los dos valores de x.",
+   "target": "Solve 3x² − 24x + 36 = 0",
+   "sample": [
+    "3x² − 24x + 36 = 0",
+    "x² − 24x + 36 = 0"
+   ],
+   "solution": [
+    "3x² − 24x + 36 = 0",
+    "x² − 8x + 12 = 0",
+    "(x − 2)(x − 6) = 0",
+    "x = 2 or x = 6"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-gcf-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "text": "Solve −5x² + 10x = 0",
+   "sample": [
+    "−5x(x + 2) = 0",
+    "x = 0 or x = −2"
+   ],
+   "solution": [
+    "−5x(x − 2) = 0",
+    "x = 0 or x = 2"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-factor-gcf-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-gcf"
+   ],
+   "text": "Solve 10x² − 4x = 0",
+   "sample": [
+    "2x(5x − 2) = 0",
+    "x = 0 or x = 2"
+   ],
+   "solution": [
+    "2x(5x − 2) = 0",
+    "x = 0 or 5x = 2",
+    "x = 0 or x = 2/5"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "title": "A poster",
+   "titleEs": "Un cartel",
+   "story": "A poster's size leads to 2x² + x − 3 = 0, where x is a length in inches. Find both values of x.",
+   "storyEs": "El tamaño de un cartel lleva a 2x² + x − 3 = 0, donde x es una longitud en pulgadas. Halla los dos valores de x.",
+   "target": "Solve 2x² + x − 3 = 0",
+   "sample": [
+    "2x² + x − 3 = 0",
+    "(x + 3)(x − 1) = 0",
+    "x = −3 or x = 1"
+   ],
+   "solution": [
+    "2x² + x − 3 = 0",
+    "(2x + 3)(x − 1) = 0",
+    "x = −3/2 or x = 1"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "text": "Solve 2x² − 3x − 9 = 0",
+   "sample": [
+    "(x + 3)(x − 3) = 0",
+    "x = −3 or x = 3"
+   ],
+   "solution": [
+    "(2x + 3)(x − 3) = 0",
+    "x = −3/2 or x = 3"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "text": "Solve 2x² + 3x + 1 = 0",
+   "sample": [
+    "(x + 1)(x + 1) = 0",
+    "x = −1 or x = −1"
+   ],
+   "solution": [
+    "(2x + 1)(x + 1) = 0",
+    "x = −1/2 or x = −1"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "title": "A ticket price",
+   "titleEs": "El precio de un boleto",
+   "story": "A fundraiser's math gives 3x² − 8x − 3 = 0, where x is the price in dollars. Find both values of x.",
+   "storyEs": "Las cuentas de una colecta dan 3x² − 8x − 3 = 0, donde x es el precio en dólares. Halla los dos valores de x.",
+   "target": "Solve 3x² − 8x − 3 = 0",
+   "sample": [
+    "3x² − 8x − 3 = 0",
+    "(3x + 1)(x − 3) = 0",
+    "x = −1 or x = 3"
+   ],
+   "solution": [
+    "3x² − 8x − 3 = 0",
+    "(3x + 1)(x − 3) = 0",
+    "3x = −1 or x = 3",
+    "x = −1/3 or x = 3"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "text": "Solve 3x² − 7x − 6 = 0",
+   "sample": [
+    "(3x + 2)(x − 3) = 0",
+    "x = −2 or x = 3"
+   ],
+   "solution": [
+    "(3x + 2)(x − 3) = 0",
+    "3x = −2 or x = 3",
+    "x = −2/3 or x = 3"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "text": "Solve 3x² − x − 2 = 0",
+   "sample": [
+    "(3x + 2)(x − 1) = 0",
+    "x = −2 or x = 1"
+   ],
+   "solution": [
+    "(3x + 2)(x − 1) = 0",
+    "3x = −2 or x = 1",
+    "x = −2/3 or x = 1"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "title": "A launch",
+   "titleEs": "Un lanzamiento",
+   "story": "A launch model gives 5x² + 3x − 14 = 0, where x is the time in seconds. Find both values of x.",
+   "storyEs": "Un modelo de lanzamiento da 5x² + 3x − 14 = 0, donde x es el tiempo en segundos. Halla los dos valores de x.",
+   "target": "Solve 5x² + 3x − 14 = 0",
+   "sample": [
+    "5x² + 3x − 14 = 0",
+    "(5x − 7)(x + 2) = 0",
+    "x = −7/5 or x = 2"
+   ],
+   "solution": [
+    "5x² + 3x − 14 = 0",
+    "(5x − 7)(x + 2) = 0",
+    "x = 7/5 or x = −2"
+   ],
+   "mistake": "zero-product",
+   "plant": 2,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "text": "Solve 6x² + 13x − 5 = 0",
+   "sample": [
+    "(2x + 5)(3x − 1) = 0",
+    "x = −5/3 or x = 1/2"
+   ],
+   "solution": [
+    "(2x + 5)(3x − 1) = 0",
+    "x = −5/2 or x = 1/3"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-factor-a-not-1-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-factor-a-not-1"
+   ],
+   "text": "Solve 4x² − 11x − 3 = 0",
+   "sample": [
+    "(2x + 1)(2x − 3) = 0"
+   ],
+   "solution": [
+    "(4x + 1)(x − 3) = 0",
+    "x = −1/4 or x = 3"
+   ],
+   "mistake": "factoring",
+   "plant": 0,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-zeros-factors-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "Zeros of a function",
+   "titleEs": "Ceros de una función",
+   "story": "A function is y = (x − 1)(x + 2). Its zeros are the x values where y is 0. Find both.",
+   "storyEs": "Una función es y = (x − 1)(x + 2). Sus ceros son los valores de x donde y es 0. Halla los dos.",
+   "target": "Solve (x − 1)(x + 2) = 0",
+   "sample": [
+    "(x − 1)(x + 2) = 0",
+    "x = −1 or x = 2"
+   ],
+   "solution": [
+    "(x − 1)(x + 2) = 0",
+    "x = 1 or x = −2"
+   ],
+   "mistake": "zero-product",
+   "plant": 1,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-zeros-factors-2",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "Zeros of a function",
+   "titleEs": "Ceros de una función",
+   "story": "A function is y = (x − 1)(x + 6). Its zeros are the x values where y is 0. Find both.",
+   "storyEs": "Una función es y = (x − 1)(x + 6). Sus ceros son los valores de x donde y es 0. Halla los dos.",
+   "target": "Solve (x − 1)(x + 6) = 0",
+   "sample": [
+    "(x − 1)(x + 6) = 0",
+    "x = −1 or x = 6"
+   ],
+   "solution": [
+    "(x − 1)(x + 6) = 0",
+    "x = 1 or x = −6"
+   ],
+   "mistake": "zero-product",
+   "plant": 1,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-zeros-factors-3",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "Where a graph crosses",
+   "titleEs": "Dónde cruza una gráfica",
+   "story": "The graph of y = (x + 1)(x − 3) crosses the x-axis where y = 0. Find both x values.",
+   "storyEs": "La gráfica de y = (x + 1)(x − 3) cruza el eje x donde y = 0. Halla los dos valores de x.",
+   "target": "Solve (x + 1)(x − 3) = 0",
+   "sample": [
+    "(x + 1)(x − 3) = 0",
+    "x = 3"
+   ],
+   "solution": [
+    "(x + 1)(x − 3) = 0",
+    "x = −1 or x = 3"
+   ],
+   "mistake": "lost-solution",
+   "plant": 1,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-zeros-factors-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "Intercepts of a parabola",
+   "titleEs": "Intersecciones de una parábola",
+   "story": "The parabola y = x² − 7x + 10 crosses the x-axis where y = 0. Find both x values.",
+   "storyEs": "La parábola y = x² − 7x + 10 cruza el eje x donde y = 0. Halla los dos valores de x.",
+   "target": "Solve x² − 7x + 10 = 0",
+   "sample": [
+    "x² − 7x + 10 = 0",
+    "(x + 2)(x + 5) = 0",
+    "x = −2 or x = −5"
+   ],
+   "solution": [
+    "x² − 7x + 10 = 0",
+    "(x − 2)(x − 5) = 0",
+    "x = 2 or x = 5"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-zeros-factors-5",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "Intercepts of a parabola",
+   "titleEs": "Intersecciones de una parábola",
+   "story": "The parabola y = x² − 13x + 40 crosses the x-axis where y = 0. Find both x values.",
+   "storyEs": "La parábola y = x² − 13x + 40 cruza el eje x donde y = 0. Halla los dos valores de x.",
+   "target": "Solve x² − 13x + 40 = 0",
+   "sample": [
+    "x² − 13x + 40 = 0",
+    "(x + 5)(x + 8) = 0",
+    "x = −5 or x = −8"
+   ],
+   "solution": [
+    "x² − 13x + 40 = 0",
+    "(x − 5)(x − 8) = 0",
+    "x = 5 or x = 8"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-zeros-factors-6",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "Intercepts of a parabola",
+   "titleEs": "Intersecciones de una parábola",
+   "story": "The parabola y = x² − 4x + 3 crosses the x-axis where y = 0. Find both x values.",
+   "storyEs": "La parábola y = x² − 4x + 3 cruza el eje x donde y = 0. Halla los dos valores de x.",
+   "target": "Solve x² − 4x + 3 = 0",
+   "sample": [
+    "x² − 4x + 3 = 0",
+    "(x + 1)(x + 3) = 0",
+    "x = −1 or x = −3"
+   ],
+   "solution": [
+    "x² − 4x + 3 = 0",
+    "(x − 1)(x − 3) = 0",
+    "x = 1 or x = 3"
+   ],
+   "mistake": "factoring",
+   "plant": 1,
+   "named": "factoring"
+  },
+  {
+   "id": "pool-quad-zeros-factors-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "Zeros with a coefficient",
+   "titleEs": "Ceros con un coeficiente",
+   "story": "A function is y = (3x − 1)(x + 2). Find its zeros, the x values where y is 0.",
+   "storyEs": "Una función es y = (3x − 1)(x + 2). Halla sus ceros, los valores de x donde y es 0.",
+   "target": "Solve (3x − 1)(x + 2) = 0",
+   "sample": [
+    "(3x − 1)(x + 2) = 0",
+    "3x − 1 = 0 or x + 2 = 0",
+    "x = 1 or x = −2"
+   ],
+   "solution": [
+    "(3x − 1)(x + 2) = 0",
+    "3x − 1 = 0 or x + 2 = 0",
+    "x = 1/3 or x = −2"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-quad-zeros-factors-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "Zeros with a coefficient",
+   "titleEs": "Ceros con un coeficiente",
+   "story": "A function is y = (3x − 1)(x + 4). Find its zeros, the x values where y is 0.",
+   "storyEs": "Una función es y = (3x − 1)(x + 4). Halla sus ceros, los valores de x donde y es 0.",
+   "target": "Solve (3x − 1)(x + 4) = 0",
+   "sample": [
+    "(3x − 1)(x + 4) = 0",
+    "3x − 1 = 0 or x + 4 = 0",
+    "x = 1 or x = −4"
+   ],
+   "solution": [
+    "(3x − 1)(x + 4) = 0",
+    "3x − 1 = 0 or x + 4 = 0",
+    "x = 1/3 or x = −4"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-quad-zeros-factors-9",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-zeros-factors"
+   ],
+   "title": "A parabola through the origin",
+   "titleEs": "Una parábola por el origen",
+   "story": "The graph of y = x² − 4x crosses the x-axis where y = 0. Find both x values.",
+   "storyEs": "La gráfica de y = x² − 4x cruza el eje x donde y = 0. Halla los dos valores de x.",
+   "target": "Solve x² − 4x = 0",
+   "sample": [
+    "x² − 4x = 0",
+    "x = 4"
+   ],
+   "solution": [
+    "x² − 4x = 0",
+    "x(x − 4) = 0",
+    "x = 0 or x = 4"
+   ],
+   "mistake": "lost-solution",
+   "plant": 1,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "title": "A square tile",
+   "titleEs": "Una loseta cuadrada",
+   "story": "A square tile has an area of 64 square inches, so x² = 64 for its side x. Find every value of x that solves it.",
+   "storyEs": "Una loseta cuadrada tiene un área de 64 pulgadas cuadradas, así que x² = 64 para su lado x. Halla todos los valores de x que la resuelven.",
+   "target": "Solve x² = 64",
+   "sample": [
+    "x² = 64",
+    "x = 8"
+   ],
+   "solution": [
+    "x² = 64",
+    "x = ±8"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 1,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "text": "Solve x² = 121",
+   "sample": [
+    "x = 11"
+   ],
+   "solution": [
+    "x = ±11"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 0,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "text": "Solve x² = 100",
+   "sample": [
+    "x = 10"
+   ],
+   "solution": [
+    "x = ±10"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 0,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "title": "Time to fall",
+   "titleEs": "Tiempo de caída",
+   "story": "An object falls 256 feet, and 16x² = 256 where x is the time in seconds. Find every value of x that solves it.",
+   "storyEs": "Un objeto cae 256 pies, y 16x² = 256 donde x es el tiempo en segundos. Halla todos los valores de x que la resuelven.",
+   "target": "Solve 16x² = 256",
+   "sample": [
+    "16x² = 256",
+    "x² = 16",
+    "x = 4"
+   ],
+   "solution": [
+    "16x² = 256",
+    "x² = 16",
+    "x = ±4"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 2,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "text": "Solve 2x² = 98",
+   "sample": [
+    "x² = 49",
+    "x = 7"
+   ],
+   "solution": [
+    "x² = 49",
+    "x = ±7"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 1,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "text": "Solve x² + 2 = 51",
+   "sample": [
+    "x² = 53"
+   ],
+   "solution": [
+    "x² = 49",
+    "x = ±7"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "title": "A distance formula",
+   "titleEs": "Una fórmula de distancia",
+   "story": "A distance formula gives x² + 10 = 59. Find every value of x that solves it.",
+   "storyEs": "Una fórmula de distancia da x² + 10 = 59. Halla todos los valores de x que la resuelven.",
+   "target": "Solve x² + 10 = 59",
+   "sample": [
+    "x² + 10 = 59",
+    "x² = 69"
+   ],
+   "solution": [
+    "x² + 10 = 59",
+    "x² = 49",
+    "x = ±7"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "text": "Solve x² = 63",
+   "sample": [
+    "x = ±√63",
+    "x = ±9√7"
+   ],
+   "solution": [
+    "x = ±√63",
+    "x = ±3√7"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-sqrt-solve-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "text": "Solve x² + 32 = 7",
+   "sample": [
+    "x² = −25",
+    "x = ±5"
+   ],
+   "solution": [
+    "x² = −25",
+    "no real solution"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "title": "A square with a border",
+   "titleEs": "Un cuadrado con borde",
+   "story": "A square's side is x − 5 and its area is 25, so (x − 5)² = 25. Find every value of x that solves it.",
+   "storyEs": "El lado de un cuadrado es x − 5 y su área es 25, así que (x − 5)² = 25. Halla todos los valores de x que la resuelven.",
+   "target": "Solve (x − 5)² = 25",
+   "sample": [
+    "(x − 5)² = 25",
+    "x − 5 = 5",
+    "x = 10"
+   ],
+   "solution": [
+    "(x − 5)² = 25",
+    "x − 5 = ±5",
+    "x = 10 or x = 0"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 1,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "text": "Solve (x − 3)² = 49",
+   "sample": [
+    "x − 3 = 7",
+    "x = 10"
+   ],
+   "solution": [
+    "x − 3 = ±7",
+    "x = 10 or x = −4"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 0,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "text": "Solve (x − 3)² = 4",
+   "sample": [
+    "x − 3 = 2",
+    "x = 5"
+   ],
+   "solution": [
+    "x − 3 = ±2",
+    "x = 5 or x = 1"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 0,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "title": "A target",
+   "titleEs": "Un blanco",
+   "story": "A game's rule gives (x − 3)² − 2 = 34, where x is a position in meters. Find every value of x that solves it.",
+   "storyEs": "La regla de un juego da (x − 3)² − 2 = 34, donde x es una posición en metros. Halla todos los valores de x que la resuelven.",
+   "target": "Solve (x − 3)² − 2 = 34",
+   "sample": [
+    "(x − 3)² − 2 = 34",
+    "(x − 3)² = 32"
+   ],
+   "solution": [
+    "(x − 3)² − 2 = 34",
+    "(x − 3)² = 36",
+    "x − 3 = ±6",
+    "x = 9 or x = −3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "text": "Solve (x + 6)² = 49",
+   "sample": [
+    "x + 6 = ±7",
+    "x = 13 or x = −1"
+   ],
+   "solution": [
+    "x + 6 = ±7",
+    "x = 1 or x = −13"
+   ],
+   "mistake": "zero-product",
+   "plant": 1,
+   "named": "zero-product"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "text": "Solve (x − 6)² − 3 = 6",
+   "sample": [
+    "(x − 6)² = 3"
+   ],
+   "solution": [
+    "(x − 6)² = 9",
+    "x − 6 = ±3",
+    "x = 9 or x = 3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "title": "An exact length",
+   "titleEs": "Una longitud exacta",
+   "story": "A design gives (x + 1)² = 7, where x is a length in centimeters. Find every value of x that solves it, in simplest radical form.",
+   "storyEs": "Un diseño da (x + 1)² = 7, donde x es una longitud en centímetros. Halla todos los valores de x que la resuelven, en su forma radical más simple.",
+   "target": "Solve (x + 1)² = 7",
+   "sample": [
+    "(x + 1)² = 7",
+    "x + 1 = √7",
+    "x = −1 + √7"
+   ],
+   "solution": [
+    "(x + 1)² = 7",
+    "x + 1 = ±√7",
+    "x = −1 ± √7"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 1,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "text": "Solve (x + 1)² = 2",
+   "sample": [
+    "x + 1 = √2",
+    "x = −1 + √2"
+   ],
+   "solution": [
+    "x + 1 = ±√2",
+    "x = −1 ± √2"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 0,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-sqrt-binomial-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-sqrt-binomial"
+   ],
+   "text": "Solve (x − 5)² = 12",
+   "sample": [
+    "x − 5 = ±√12",
+    "x − 5 = ±4√3"
+   ],
+   "solution": [
+    "x − 5 = ±√12",
+    "x − 5 = ±2√3",
+    "x = 5 ± 2√3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-complete-square-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "title": "A square plus a strip",
+   "titleEs": "Un cuadrado más una franja",
+   "story": "A square x meters on a side plus a strip of 6x square meters covers 40 square meters, so x² + 6x = 40. Solve by completing the square.",
+   "storyEs": "Un cuadrado de x metros de lado más una franja de 6x metros cuadrados cubre 40 metros cuadrados, así que x² + 6x = 40. Resuelve completando el cuadrado.",
+   "target": "Solve x² + 6x = 40",
+   "sample": [
+    "x² + 6x = 40",
+    "x² + 6x + 9 = 40"
+   ],
+   "solution": [
+    "x² + 6x = 40",
+    "x² + 6x + 9 = 49",
+    "(x + 3)² = 49",
+    "x + 3 = ±7",
+    "x = 4 or x = −10"
+   ],
+   "mistake": "complete-square-unbalanced",
+   "plant": 1,
+   "named": "complete-square-unbalanced"
+  },
+  {
+   "id": "pool-quad-complete-square-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "text": "Solve x² + 2x = 15",
+   "sample": [
+    "x² + 2x + 1 = 15"
+   ],
+   "solution": [
+    "x² + 2x + 1 = 16",
+    "(x + 1)² = 16",
+    "x + 1 = ±4",
+    "x = 3 or x = −5"
+   ],
+   "mistake": "complete-square-unbalanced",
+   "plant": 0,
+   "named": "complete-square-unbalanced"
+  },
+  {
+   "id": "pool-quad-complete-square-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "text": "Solve x² + 6x = 27",
+   "sample": [
+    "x² + 6x + 9 = 27"
+   ],
+   "solution": [
+    "x² + 6x + 9 = 36",
+    "(x + 3)² = 36",
+    "x + 3 = ±6",
+    "x = 3 or x = −9"
+   ],
+   "mistake": "complete-square-unbalanced",
+   "plant": 0,
+   "named": "complete-square-unbalanced"
+  },
+  {
+   "id": "pool-quad-complete-square-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "title": "A thrown stone",
+   "titleEs": "Una piedra lanzada",
+   "story": "A stone's path gives x² − 6x = 16, where x is the time in seconds. Solve by completing the square.",
+   "storyEs": "La trayectoria de una piedra da x² − 6x = 16, donde x es el tiempo en segundos. Resuelve completando el cuadrado.",
+   "target": "Solve x² − 6x = 16",
+   "sample": [
+    "x² − 6x = 16",
+    "x² − 6x + 9 = 25",
+    "(x − 3)² = 25",
+    "x − 3 = 5",
+    "x = 8"
+   ],
+   "solution": [
+    "x² − 6x = 16",
+    "x² − 6x + 9 = 25",
+    "(x − 3)² = 25",
+    "x − 3 = ±5",
+    "x = 8 or x = −2"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 3,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-complete-square-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "text": "Solve x² − 4x = 45",
+   "sample": [
+    "x² − 4x + 4 = 49",
+    "(x − 2)² = 49",
+    "x − 2 = 7",
+    "x = 9"
+   ],
+   "solution": [
+    "x² − 4x + 4 = 49",
+    "(x − 2)² = 49",
+    "x − 2 = ±7",
+    "x = 9 or x = −5"
+   ],
+   "mistake": "forgot-plus-minus",
+   "plant": 2,
+   "named": "forgot-plus-minus"
+  },
+  {
+   "id": "pool-quad-complete-square-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "text": "Solve x² + 6x − 40 = 0",
+   "sample": [
+    "x² + 6x = −40"
+   ],
+   "solution": [
+    "x² + 6x = 40",
+    "x² + 6x + 9 = 49",
+    "(x + 3)² = 49",
+    "x + 3 = ±7",
+    "x = 4 or x = −10"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-quad-complete-square-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "title": "An exact solution",
+   "titleEs": "Una solución exacta",
+   "story": "A model gives x² + 2x = 6. Solve by completing the square and leave the answer in simplest radical form.",
+   "storyEs": "Un modelo da x² + 2x = 6. Resuelve completando el cuadrado y deja la respuesta en su forma radical más simple.",
+   "target": "Solve x² + 2x = 6",
+   "sample": [
+    "x² + 2x = 6",
+    "x² + 2x + 1 = 7",
+    "(x + 1)² = 7",
+    "x + 1 = ±√7",
+    "x = 1 ± √7"
+   ],
+   "solution": [
+    "x² + 2x = 6",
+    "x² + 2x + 1 = 7",
+    "(x + 1)² = 7",
+    "x + 1 = ±√7",
+    "x = −1 ± √7"
+   ],
+   "mistake": "neg-b-dropped",
+   "plant": 4,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-complete-square-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "text": "Solve x² + 6x = −4",
+   "sample": [
+    "x² + 6x + 9 = 5",
+    "(x + 3)² = 5",
+    "x + 3 = ±√5",
+    "x = 3 ± √5"
+   ],
+   "solution": [
+    "x² + 6x + 9 = 5",
+    "(x + 3)² = 5",
+    "x + 3 = ±√5",
+    "x = −3 ± √5"
+   ],
+   "mistake": "neg-b-dropped",
+   "plant": 3,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-complete-square-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-complete-square"
+   ],
+   "text": "Solve x² + 7x = −10",
+   "sample": [
+    "x² + 7x + 49/4 = −10"
+   ],
+   "solution": [
+    "x² + 7x + 49/4 = 9/4",
+    "(x + 7/2)² = 9/4",
+    "x + 7/2 = ±3/2",
+    "x = −2 or x = −5"
+   ],
+   "mistake": "complete-square-unbalanced",
+   "plant": 0,
+   "named": "complete-square-unbalanced"
+  },
+  {
+   "id": "pool-quad-formula-rational-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "title": "A rocket by the formula",
+   "titleEs": "Un cohete con la fórmula",
+   "story": "A rocket's path gives x² − 5x − 6 = 0, where x is the time in seconds. Solve with the quadratic formula.",
+   "storyEs": "La trayectoria de un cohete da x² − 5x − 6 = 0, donde x es el tiempo en segundos. Resuelve con la fórmula cuadrática.",
+   "target": "Solve x² − 5x − 6 = 0",
+   "sample": [
+    "x² − 5x − 6 = 0",
+    "x = (−5 ± √((−5)² − 4(1)(−6)))/(2(1))"
+   ],
+   "solution": [
+    "x² − 5x − 6 = 0",
+    "x = (5 ± √((−5)² − 4(1)(−6)))/(2(1))",
+    "x = (5 ± √49)/2",
+    "x = (5 ± 7)/2",
+    "x = 6 or x = −1"
+   ],
+   "mistake": "neg-b-dropped",
+   "plant": 1,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-formula-rational-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "text": "Solve x² + 2x − 3 = 0",
+   "sample": [
+    "x = (2 ± √(2² − 4(1)(−3)))/(2(1))"
+   ],
+   "solution": [
+    "x = (−2 ± √(2² − 4(1)(−3)))/(2(1))",
+    "x = (−2 ± √16)/2",
+    "x = (−2 ± 4)/2",
+    "x = 1 or x = −3"
+   ],
+   "mistake": "neg-b-dropped",
+   "plant": 0,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-formula-rational-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "text": "Solve x² − x − 20 = 0",
+   "sample": [
+    "x = (−1 ± √((−1)² − 4(1)(−20)))/(2(1))"
+   ],
+   "solution": [
+    "x = (1 ± √((−1)² − 4(1)(−20)))/(2(1))",
+    "x = (1 ± √81)/2",
+    "x = (1 ± 9)/2",
+    "x = 5 or x = −4"
+   ],
+   "mistake": "neg-b-dropped",
+   "plant": 0,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-formula-rational-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "title": "A price by the formula",
+   "titleEs": "Un precio con la fórmula",
+   "story": "A sales model gives 2x² − 5x − 12 = 0, where x is a price in dollars. Solve with the quadratic formula.",
+   "storyEs": "Un modelo de ventas da 2x² − 5x − 12 = 0, donde x es un precio en dólares. Resuelve con la fórmula cuadrática.",
+   "target": "Solve 2x² − 5x − 12 = 0",
+   "sample": [
+    "2x² − 5x − 12 = 0",
+    "x = (5 ± √((−5)² − 4(2)(−12)))/(2(2))",
+    "x = (5 ± √121)/4",
+    "x = 5 ± 11/4"
+   ],
+   "solution": [
+    "2x² − 5x − 12 = 0",
+    "x = (5 ± √((−5)² − 4(2)(−12)))/(2(2))",
+    "x = (5 ± √121)/4",
+    "x = (5 ± 11)/4",
+    "x = −3/2 or x = 4"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 3,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-formula-rational-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "text": "Solve 2x² + 13x + 15 = 0",
+   "sample": [
+    "x = (−13 ± √(13² − 4(2)(15)))/(2(2))",
+    "x = (−13 ± √49)/4",
+    "x = −13 ± 7/4"
+   ],
+   "solution": [
+    "x = (−13 ± √(13² − 4(2)(15)))/(2(2))",
+    "x = (−13 ± √49)/4",
+    "x = (−13 ± 7)/4",
+    "x = −3/2 or x = −5"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 2,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-formula-rational-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "text": "Solve 3x² + 5x + 2 = 0",
+   "sample": [
+    "x = (−5 ± √(5² − 4(3)(2)))/(2(3))",
+    "x = (−5 ± √1)/6",
+    "x = (−5 ± 1)/6",
+    "x = −2/3"
+   ],
+   "solution": [
+    "x = (−5 ± √(5² − 4(3)(2)))/(2(3))",
+    "x = (−5 ± √1)/6",
+    "x = (−5 ± 1)/6",
+    "x = −2/3 or x = −1"
+   ],
+   "mistake": "lost-solution",
+   "plant": 3,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-formula-rational-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "title": "A field by the formula",
+   "titleEs": "Un campo con la fórmula",
+   "story": "A field's plan gives 3x² − 8x − 16 = 0, where x is a length in meters. Solve with the quadratic formula.",
+   "storyEs": "El plano de un campo da 3x² − 8x − 16 = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática.",
+   "target": "Solve 3x² − 8x − 16 = 0",
+   "sample": [
+    "3x² − 8x − 16 = 0",
+    "x = (8 ± √((−8)² − 4(3)(−16)))/(2(3))",
+    "x = (8 ± √256)/6",
+    "x = (8 ± 16)/6",
+    "x = −4/3"
+   ],
+   "solution": [
+    "3x² − 8x − 16 = 0",
+    "x = (8 ± √((−8)² − 4(3)(−16)))/(2(3))",
+    "x = (8 ± √256)/6",
+    "x = (8 ± 16)/6",
+    "x = −4/3 or x = 4"
+   ],
+   "mistake": "lost-solution",
+   "plant": 4,
+   "named": "lost-solution"
+  },
+  {
+   "id": "pool-quad-formula-rational-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "text": "Solve 2x² − 9x − 5 = 0",
+   "sample": [
+    "x = (9 ± √((−9)² + 4(2)(−5)))/(2(2))"
+   ],
+   "solution": [
+    "x = (9 ± √((−9)² − 4(2)(−5)))/(2(2))",
+    "x = (9 ± √121)/4",
+    "x = (9 ± 11)/4",
+    "x = −1/2 or x = 5"
+   ],
+   "mistake": "discriminant-sign",
+   "plant": 0,
+   "named": "discriminant-sign"
+  },
+  {
+   "id": "pool-quad-formula-rational-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-formula-rational"
+   ],
+   "text": "Solve x² − 2x = 15",
+   "sample": [
+    "x² − 2x + 15 = 0"
+   ],
+   "solution": [
+    "x² − 2x − 15 = 0",
+    "x = (2 ± √((−2)² − 4(1)(−15)))/(2(1))",
+    "x = (2 ± √64)/2",
+    "x = (2 ± 8)/2",
+    "x = 5 or x = −3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-formula-irrational-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "title": "An exact time",
+   "titleEs": "Un tiempo exacto",
+   "story": "A model gives x² + x − 3 = 0, where x is a time in seconds. Solve with the quadratic formula and keep the answer exact.",
+   "storyEs": "Un modelo da x² + x − 3 = 0, donde x es un tiempo en segundos. Resuelve con la fórmula cuadrática y deja la respuesta exacta.",
+   "target": "Solve x² + x − 3 = 0",
+   "sample": [
+    "x² + x − 3 = 0",
+    "x = (1 ± √(1² − 4(1)(−3)))/(2(1))"
+   ],
+   "solution": [
+    "x² + x − 3 = 0",
+    "x = (−1 ± √(1² − 4(1)(−3)))/(2(1))",
+    "x = (−1 ± √13)/2"
+   ],
+   "mistake": "neg-b-dropped",
+   "plant": 1,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-formula-irrational-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "text": "Solve x² + 3x − 1 = 0",
+   "sample": [
+    "x = (3 ± √(3² − 4(1)(−1)))/(2(1))"
+   ],
+   "solution": [
+    "x = (−3 ± √(3² − 4(1)(−1)))/(2(1))",
+    "x = (−3 ± √13)/2"
+   ],
+   "mistake": "neg-b-dropped",
+   "plant": 0,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-formula-irrational-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "text": "Solve x² + 3x − 3 = 0",
+   "sample": [
+    "x = (3 ± √(3² − 4(1)(−3)))/(2(1))"
+   ],
+   "solution": [
+    "x = (−3 ± √(3² − 4(1)(−3)))/(2(1))",
+    "x = (−3 ± √21)/2"
+   ],
+   "mistake": "neg-b-dropped",
+   "plant": 0,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-formula-irrational-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "title": "An exact length",
+   "titleEs": "Una longitud exacta",
+   "story": "A design gives x² − 4x + 2 = 0, where x is a length in meters. Solve with the quadratic formula, in simplest radical form.",
+   "storyEs": "Un diseño da x² − 4x + 2 = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática, en su forma radical más simple.",
+   "target": "Solve x² − 4x + 2 = 0",
+   "sample": [
+    "x² − 4x + 2 = 0",
+    "x = (4 ± √((−4)² − 4(1)(2)))/(2(1))",
+    "x = (4 ± √8)/2",
+    "x = (4 ± 2√2)/2",
+    "x = 2 ± 2√2"
+   ],
+   "solution": [
+    "x² − 4x + 2 = 0",
+    "x = (4 ± √((−4)² − 4(1)(2)))/(2(1))",
+    "x = (4 ± √8)/2",
+    "x = (4 ± 2√2)/2",
+    "x = 2 ± √2"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 4,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-formula-irrational-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "text": "Solve x² − 10x + 23 = 0",
+   "sample": [
+    "x = (10 ± √((−10)² − 4(1)(23)))/(2(1))",
+    "x = (10 ± √8)/2",
+    "x = (10 ± 2√2)/2",
+    "x = 5 ± 2√2"
+   ],
+   "solution": [
+    "x = (10 ± √((−10)² − 4(1)(23)))/(2(1))",
+    "x = (10 ± √8)/2",
+    "x = (10 ± 2√2)/2",
+    "x = 5 ± √2"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 3,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-formula-irrational-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "text": "Solve 2x² + 3x − 3 = 0",
+   "sample": [
+    "x = (−3 ± √(3² − 4(2)(−3)))/(2(2))",
+    "x = (−3 ± √33)/2"
+   ],
+   "solution": [
+    "x = (−3 ± √(3² − 4(2)(−3)))/(2(2))",
+    "x = (−3 ± √33)/4"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-formula-irrational-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "title": "A doubled design",
+   "titleEs": "Un diseño duplicado",
+   "story": "A doubled design gives 2x² − 4x − 2 = 0, where x is a length in feet. Solve with the quadratic formula, in simplest radical form.",
+   "storyEs": "Un diseño duplicado da 2x² − 4x − 2 = 0, donde x es una longitud en pies. Resuelve con la fórmula cuadrática, en su forma radical más simple.",
+   "target": "Solve 2x² − 4x − 2 = 0",
+   "sample": [
+    "2x² − 4x − 2 = 0",
+    "x = (4 ± √((−4)² − 4(2)(−2)))/(2(2))",
+    "x = (4 ± √32)/4",
+    "x = (4 ± 4√2)/4",
+    "x = 1 ± 4√2"
+   ],
+   "solution": [
+    "2x² − 4x − 2 = 0",
+    "x = (4 ± √((−4)² − 4(2)(−2)))/(2(2))",
+    "x = (4 ± √32)/4",
+    "x = (4 ± 4√2)/4",
+    "x = 1 ± √2"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 4,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-formula-irrational-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "text": "Solve x² + 2x − 4 = 0",
+   "sample": [
+    "x = (−2 ± √(2² − 4(1)(−4)))/(2(1))",
+    "x = (−2 ± √20)/2",
+    "x = (−2 ± 2√5)/2",
+    "x = 1 ± √5"
+   ],
+   "solution": [
+    "x = (−2 ± √(2² − 4(1)(−4)))/(2(1))",
+    "x = (−2 ± √20)/2",
+    "x = (−2 ± 2√5)/2",
+    "x = −1 ± √5"
+   ],
+   "mistake": "sign-slip",
+   "plant": 3,
+   "named": "neg-b-dropped"
+  },
+  {
+   "id": "pool-quad-formula-irrational-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-formula-irrational"
+   ],
+   "text": "Solve 2x² − 12x + 14 = 0",
+   "sample": [
+    "x = (12 ± √((−12)² − 4(2)(14)))/(2(2))",
+    "x = (12 ± √32)/4",
+    "x = (12 ± 4√2)/4",
+    "x = 3 ± 4√2"
+   ],
+   "solution": [
+    "x = (12 ± √((−12)² − 4(2)(14)))/(2(2))",
+    "x = (12 ± √32)/4",
+    "x = (12 ± 4√2)/4",
+    "x = 3 ± √2"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 3,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-quad-discriminant-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "How many real solutions",
+   "titleEs": "Cuántas soluciones reales",
+   "story": "For 3x² − 3x + 6 = 0, find the discriminant b² − 4ac. Its sign tells how many real solutions there are.",
+   "storyEs": "Para 3x² − 3x + 6 = 0, halla el discriminante b² − 4ac. Su signo dice cuántas soluciones reales hay.",
+   "target": "Simplify (−3)² − 4(3)(6)",
+   "sample": [
+    "(−3)² − 4(3)(6)",
+    "−9 − 72",
+    "−81"
+   ],
+   "solution": [
+    "(−3)² − 4(3)(6)",
+    "9 − 72",
+    "−63"
+   ],
+   "mistake": "negative-square",
+   "plant": 1,
+   "named": "negative-square"
+  },
+  {
+   "id": "pool-quad-discriminant-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "text": "Simplify (4)² − 4(2)(2)",
+   "sample": [
+    "−16 − 16",
+    "−32"
+   ],
+   "solution": [
+    "16 − 16",
+    "0"
+   ],
+   "mistake": "negative-square",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-discriminant-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "text": "Simplify (−7)² − 4(1)(5)",
+   "sample": [
+    "−49 − 20",
+    "−69"
+   ],
+   "solution": [
+    "49 − 20",
+    "29"
+   ],
+   "mistake": "negative-square",
+   "plant": 0,
+   "named": "negative-square"
+  },
+  {
+   "id": "pool-quad-discriminant-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "A discriminant with a minus",
+   "titleEs": "Un discriminante con un menos",
+   "story": "For x² − 3x − 1 = 0, find the discriminant b² − 4ac. Then say how many real solutions the equation has.",
+   "storyEs": "Para x² − 3x − 1 = 0, halla el discriminante b² − 4ac. Luego di cuántas soluciones reales tiene la ecuación.",
+   "target": "Simplify (−3)² − 4(1)(−1)",
+   "sample": [
+    "(−3)² − 4(1)(−1)",
+    "9 − 4",
+    "5"
+   ],
+   "solution": [
+    "(−3)² − 4(1)(−1)",
+    "9 + 4",
+    "13"
+   ],
+   "mistake": "discriminant-sign",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-discriminant-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "text": "Simplify (7)² − 4(3)(−4)",
+   "sample": [
+    "49 − 48",
+    "1"
+   ],
+   "solution": [
+    "49 + 48",
+    "97"
+   ],
+   "mistake": "discriminant-sign",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-discriminant-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "text": "Simplify (−5)² − 4(2)(−3)",
+   "sample": [
+    "25 − 24",
+    "1"
+   ],
+   "solution": [
+    "25 + 24",
+    "49"
+   ],
+   "mistake": "discriminant-sign",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-discriminant-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "Below zero",
+   "titleEs": "Por debajo de cero",
+   "story": "For 3x² + 3x + 4 = 0, find the discriminant b² − 4ac. What does its sign tell you about the real solutions?",
+   "storyEs": "Para 3x² + 3x + 4 = 0, halla el discriminante b² − 4ac. ¿Qué te dice su signo sobre las soluciones reales?",
+   "target": "Simplify (3)² − 4(3)(4)",
+   "sample": [
+    "(3)² − 4(3)(4)",
+    "9 − 48",
+    "39"
+   ],
+   "solution": [
+    "(3)² − 4(3)(4)",
+    "9 − 48",
+    "−39"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-discriminant-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "text": "Simplify (−2)² − 4(3)(5)",
+   "sample": [
+    "4 − 60",
+    "56"
+   ],
+   "solution": [
+    "4 − 60",
+    "−56"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-discriminant-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "text": "Simplify (5)² − 4(4)(7)",
+   "sample": [
+    "25 − 112",
+    "87"
+   ],
+   "solution": [
+    "25 − 112",
+    "−87"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "The axis of symmetry",
+   "titleEs": "El eje de simetría",
+   "story": "For y = x² + 8x + 3, find the axis of symmetry: the x value −b/(2a).",
+   "storyEs": "Para y = x² + 8x + 3, halla el eje de simetría: el valor de x −b/(2a).",
+   "target": "Simplify −(8)/(2 · 1)",
+   "sample": [
+    "−(8)/(2 · 1)",
+    "8/2",
+    "4"
+   ],
+   "solution": [
+    "−(8)/(2 · 1)",
+    "−8/2",
+    "−4"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Simplify −(4)/(2 · 1)",
+   "sample": [
+    "4/2",
+    "2"
+   ],
+   "solution": [
+    "−4/2",
+    "−2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Simplify −(−18)/(2 · 3)",
+   "sample": [
+    "−18/6",
+    "−3"
+   ],
+   "solution": [
+    "18/6",
+    "3"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "The axis with a coefficient",
+   "titleEs": "El eje con un coeficiente",
+   "story": "For y = 3x² + 6x + 9, find the axis of symmetry: the x value −b/(2a).",
+   "storyEs": "Para y = 3x² + 6x + 9, halla el eje de simetría: el valor de x −b/(2a).",
+   "target": "Simplify −(6)/(2 · 3)",
+   "sample": [
+    "−(6)/(2 · 3)",
+    "−6/3",
+    "−2"
+   ],
+   "solution": [
+    "−(6)/(2 · 3)",
+    "−6/6",
+    "−1"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-quad-axis-vertex-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Simplify −(4)/(2 · 4)",
+   "sample": [
+    "−4/4",
+    "−1"
+   ],
+   "solution": [
+    "−4/8",
+    "−1/2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-quad-axis-vertex-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Simplify −(−7)/(2 · 4)",
+   "sample": [
+    "7/4",
+    "7/4"
+   ],
+   "solution": [
+    "7/8",
+    "7/8"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-quad-axis-vertex-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "The vertex",
+   "titleEs": "El vértice",
+   "story": "The axis of y = x² − 2x + 5 is x = 1. Find the y value of the vertex by putting x = 1 into the function.",
+   "storyEs": "El eje de y = x² − 2x + 5 es x = 1. Halla el valor de y del vértice poniendo x = 1 en la función.",
+   "target": "Evaluate x² − 2x + 5 for x = 1",
+   "sample": [
+    "(1)² − 2(1) + 5",
+    "−1 − 2 + 5",
+    "2"
+   ],
+   "solution": [
+    "(1)² − 2(1) + 5",
+    "1 − 2 + 5",
+    "4"
+   ],
+   "mistake": "negative-square",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Evaluate x² − 4x − 5 for x = 2",
+   "sample": [
+    "(2)² − 4(2) − 5",
+    "−4 − 8 − 5",
+    "−17"
+   ],
+   "solution": [
+    "(2)² − 4(2) − 5",
+    "4 − 8 − 5",
+    "−9"
+   ],
+   "mistake": "negative-square",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Evaluate x² − 6x − 5 for x = 3",
+   "sample": [
+    "(3)² − 6(3) − 5",
+    "−9 − 18 − 5",
+    "−32"
+   ],
+   "solution": [
+    "(3)² − 6(3) − 5",
+    "9 − 18 − 5",
+    "−14"
+   ],
+   "mistake": "negative-square",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-create-equation-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "A rectangle",
+   "titleEs": "Un rectángulo",
+   "story": "A rectangle is x meters wide and 6 meters longer than it is wide. Its area is 40 square meters. Write an equation and solve it for every x.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 6 metros más de largo que de ancho. Su área es de 40 metros cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve x(x + 6) = 40",
+   "sample": [
+    "x + x + 6 = 40"
+   ],
+   "solution": [
+    "x(x + 6) = 40",
+    "x² + 6x = 40",
+    "x² + 6x − 40 = 0",
+    "(x + 10)(x − 4) = 0",
+    "x = 4 or x = −10"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-quad-create-equation-2",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "A rectangle",
+   "titleEs": "Un rectángulo",
+   "story": "A rectangle is x meters wide and 6 meters longer than it is wide. Its area is 16 square meters. Write an equation and solve it for every x.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 6 metros más de largo que de ancho. Su área es de 16 metros cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve x(x + 6) = 16",
+   "sample": [
+    "x + x + 6 = 16"
+   ],
+   "solution": [
+    "x(x + 6) = 16",
+    "x² + 6x = 16",
+    "x² + 6x − 16 = 0",
+    "(x + 8)(x − 2) = 0",
+    "x = 2 or x = −8"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-quad-create-equation-3",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "A number and its square",
+   "titleEs": "Un número y su cuadrado",
+   "story": "The square of a number x plus 3 times the number is 28. Write an equation and solve it for every x.",
+   "storyEs": "El cuadrado de un número x más 3 veces el número es 28. Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve x² + 3x = 28",
+   "sample": [
+    "2x + 3x = 28"
+   ],
+   "solution": [
+    "x² + 3x = 28",
+    "x² + 3x − 28 = 0",
+    "(x + 7)(x − 4) = 0",
+    "x = 4 or x = −7"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-quad-create-equation-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "Two numbers in a row",
+   "titleEs": "Dos números seguidos",
+   "story": "The product of a whole number x and the next whole number is 42. Write an equation and solve it for every x.",
+   "storyEs": "El producto de un número entero x y el siguiente es 42. Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve x(x + 1) = 42",
+   "sample": [
+    "x + x + 1 = 42"
+   ],
+   "solution": [
+    "x(x + 1) = 42",
+    "x² + x = 42",
+    "x² + x − 42 = 0",
+    "(x + 7)(x − 6) = 0",
+    "x = 6 or x = −7"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-quad-create-equation-5",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "Two numbers in a row",
+   "titleEs": "Dos números seguidos",
+   "story": "The product of a whole number x and the next whole number is 56. Write an equation and solve it for every x.",
+   "storyEs": "El producto de un número entero x y el siguiente es 56. Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve x(x + 1) = 56",
+   "sample": [
+    "x + x + 1 = 56"
+   ],
+   "solution": [
+    "x(x + 1) = 56",
+    "x² + x = 56",
+    "x² + x − 56 = 0",
+    "(x + 8)(x − 7) = 0",
+    "x = 7 or x = −8"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-quad-create-equation-6",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "A square and a strip",
+   "titleEs": "Un cuadrado y una franja",
+   "story": "A square x feet on a side and a strip 5 feet by x feet together cover 24 square feet. Write an equation and solve it for every x.",
+   "storyEs": "Un cuadrado de x pies de lado y una franja de 5 pies por x pies cubren juntos 24 pies cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve x² + 5x = 24",
+   "sample": [
+    "x² + 5 = 24"
+   ],
+   "solution": [
+    "x² + 5x = 24",
+    "x² + 5x − 24 = 0",
+    "(x + 8)(x − 3) = 0",
+    "x = 3 or x = −8"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-quad-create-equation-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "A ball at a height",
+   "titleEs": "Una pelota a cierta altura",
+   "story": "A ball's height after x seconds is 8x − x² meters. When is it 15 meters high? Write an equation and solve it for every x.",
+   "storyEs": "La altura de una pelota después de x segundos es 8x − x² metros. ¿Cuándo está a 15 metros de altura? Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve 8x − x² = 15",
+   "sample": [
+    "8x − x² = 15",
+    "x² − 8x − 15 = 0"
+   ],
+   "solution": [
+    "8x − x² = 15",
+    "x² − 8x + 15 = 0",
+    "(x − 3)(x − 5) = 0",
+    "x = 3 or x = 5"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-create-equation-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "A ball at a height",
+   "titleEs": "Una pelota a cierta altura",
+   "story": "A ball's height after x seconds is 10x − x² meters. When is it 24 meters high? Write an equation and solve it for every x.",
+   "storyEs": "La altura de una pelota después de x segundos es 10x − x² metros. ¿Cuándo está a 24 metros de altura? Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve 10x − x² = 24",
+   "sample": [
+    "10x − x² = 24",
+    "x² − 10x − 24 = 0"
+   ],
+   "solution": [
+    "10x − x² = 24",
+    "x² − 10x + 24 = 0",
+    "(x − 4)(x − 6) = 0",
+    "x = 4 or x = 6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-quad-create-equation-9",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-create-equation"
+   ],
+   "title": "A poster",
+   "titleEs": "Un cartel",
+   "story": "A poster is x inches tall and 2 inches wider than it is tall. Its area is 48 square inches. Write an equation and solve it for every x.",
+   "storyEs": "Un cartel mide x pulgadas de alto y 2 pulgadas más de ancho que de alto. Su área es de 48 pulgadas cuadradas. Escribe una ecuación y resuélvela para cada x.",
+   "target": "Solve x(x + 2) = 48",
+   "sample": [
+    "x(x + 2) = 48",
+    "x² + 2 = 48"
+   ],
+   "solution": [
+    "x(x + 2) = 48",
+    "x² + 2x = 48",
+    "x² + 2x − 48 = 0",
+    "(x + 8)(x − 6) = 0",
+    "x = 6 or x = −8"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
   }
  ]
 }

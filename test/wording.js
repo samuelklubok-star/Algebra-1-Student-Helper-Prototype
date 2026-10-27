@@ -71,6 +71,8 @@ Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => {
 }));
 Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).forEach((mid) => WU[mid].forEach((it, i) => { check('warm-up ' + mid + ' ' + i, it.text, 'en'); if (it.story) check('warm-up ' + mid + ' ' + i + ' story', it.story, 'en'); }));
 Object.keys(S.messages).forEach((k) => { check('engine ' + k, S.messages[k], 'en'); check('engine es ' + k, T.es.engine[k], 'es'); });
+// the moves' names and one-line descriptions (the generated examples of part 2 use the description as each step's why)
+require('../data/moves.json').forEach((m) => { check('move ' + m.id, m.name, 'en'); check('move ' + m.id + ' es', m.es, 'es'); check('move ' + m.id + ' why', m.description, 'en'); check('move ' + m.id + ' why es', m.descriptionEs, 'es'); });
 
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

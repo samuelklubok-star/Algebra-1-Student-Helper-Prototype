@@ -45,13 +45,26 @@ const FAMILY = {
   'found-term-meaning': ['found-combine-like-terms'], 'found-combine-like-terms': ['expr-poly-standard-form'], 'found-powers': ['found-order-of-operations'], 'found-integer-add-sub': ['found-order-of-operations'],
   'found-integer-mult-div': ['found-order-of-operations'], 'lin-ineq-two-step': ['lin-ineq-flip'], 'lin-fractions-decimals': ['found-one-step-equation', 'lin-two-step'],
   'lin-combine-first': ['lin-vars-both-sides', 'lin-two-step'], 'lin-special-cases': ['lin-vars-both-sides', 'lin-distribute'], 'found-inequality-graph': ['lin-ineq-two-step', 'lin-ineq-flip'],
-  'lin-ineq-compound': ['lin-ineq-two-step'], 'found-perfect-square-roots': ['found-order-of-operations'], 'found-gcf': ['found-fraction-add-sub', 'found-unit-rate'], 'found-evaluate-expression': ['found-order-of-operations']
+  'lin-ineq-compound': ['lin-ineq-two-step'], 'found-perfect-square-roots': ['found-order-of-operations'], 'found-gcf': ['found-fraction-add-sub', 'found-unit-rate'], 'found-evaluate-expression': ['found-order-of-operations'],
+  // part 2: factoring and quadratic shapes that read as a neighbour skill's
+  'expr-factor-structure': ['expr-factor-trinomial', 'expr-factor-dos', 'expr-factor-completely'], 'expr-factor-dos': ['expr-factor-completely', 'expr-factor-trinomial', 'expr-factor-gcf'],
+  'expr-factor-completely': ['expr-factor-dos', 'expr-factor-trinomial', 'expr-factor-gcf'], 'expr-add-sub-poly': ['found-combine-like-terms', 'expr-poly-standard-form', 'found-distribute-negative'],
+  'quad-formula-rational': ['quad-factor-solve', 'quad-factor-a-not-1', 'quad-factor-rearrange'], 'quad-formula-irrational': ['quad-factor-solve', 'quad-complete-square'], 'quad-zero-product': ['quad-factor-solve', 'quad-factor-gcf'],
+  'quad-sqrt-binomial': ['quad-complete-square', 'quad-sqrt-solve', 'quad-factor-rearrange'], 'quad-complete-square': ['quad-factor-solve', 'quad-factor-rearrange', 'quad-sqrt-binomial', 'quad-formula-irrational', 'quad-formula-rational'], 'quad-factor-rearrange': ['quad-factor-solve', 'quad-sqrt-solve'],
+  'linf-write-equation': ['lin-two-step', 'found-one-step-equation', 'sys-substitution', 'sys-elimination'], 'sys-substitution': ['sys-elimination'], 'sys-create': ['sys-substitution', 'sys-elimination'],
+  'sys-number-of-solutions': ['sys-substitution', 'sys-elimination'], 'sys-linquad-solve': ['quad-factor-solve', 'quad-factor-rearrange'], 'exp-write-context': ['exp-solve-table-graph'], 'exp-solve-table-graph': ['exp-write-context']
 };
+// part 2: a skill the engine reads only as arithmetic or a substitution (a slope, a mean, a term, a prediction, a
+// percent rate, a relative frequency, an intercept) is practiced through a foundations shape by design: the shape
+// reader's guess is then a foundations skill, and that is what the teacher view should show for the typed version
+const PART1_UNITS = ['foundations', 'linear-equations'];
+const unitById = Object.fromEntries(skills.map((s) => [s.id, s.unit]));
 typed.forEach((p) => {
   const got = run(p.text);
   if (p.pool) {
     const fam = [p.skills[0]].concat(FAMILY[p.skills[0]] || []);
-    ok(!got.length || got.some((id) => fam.includes(id)), `${p.id} "${p.text}": got [${got}], a shape of ${p.skills[0]} or its family`);
+    const foundationsShape = !PART1_UNITS.includes(unitById[p.skills[0]]) && got.length && got.every((id) => /^found-/.test(id));
+    ok(!got.length || foundationsShape || got.some((id) => fam.includes(id)), `${p.id} "${p.text}": got [${got}], a shape of ${p.skills[0]} or its family`);
     return;
   }
   ok(got.some((id) => p.skills.includes(id)), `${p.id} "${p.text}": got [${got}], tagged [${p.skills}]`);

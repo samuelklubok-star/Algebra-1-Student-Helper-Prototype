@@ -22,7 +22,9 @@ const S = require('../src/engine.js');
 const D = require('../src/problems.js');
 const POOL = require('../data/problems-pool.json');
 const ITEMS = require('../data/diagnostic-items.json');
-const EX = require('../data/examples.json');
+const EXH = require('../data/examples.json');
+const EXP = require('../data/examples-pool.json');
+const EX = { skills: Object.assign({}, EXP.skills, EXH.skills), dropped: EXH.dropped.concat(EXP.dropped) };
 const VIS = require('../data/skill-visuals.json');
 const WU = require('../data/warmups.json');
 const SKILLS = require('../data/skills.json');
@@ -36,8 +38,7 @@ function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; 
 const norm = (s) => S.normalize(String(s || '')).replace(/\s+/g, '');
 const body = (s) => String(s || '').replace(/^\s*\S+\s*/, '');
 const banned = (s) => /\b(wrong|incorrect|failed|incorrecto|mal hecho|fallaste)\b/i.test(String(s || ''));
-const UNITS = ['foundations', 'linear-equations'];
-const unitSkills = SKILLS.filter((s) => UNITS.includes(s.unit));
+const unitSkills = SKILLS.slice();   // part 2: every unit
 const skillIds = new Set(SKILLS.map((s) => s.id));
 const mistakeIds = new Set(D.mistakes.map((m) => m.id));
 const dropped = new Set(Object.keys(require('../scripts/content-templates.js').dropped));
@@ -69,7 +70,7 @@ POOL.problems.forEach((p) => {
   } else ok(!!p.text && !p.title, `${p.id}: a text`);
   ok(!banned(p.story) && !banned(p.title) && !banned(p.storyEs), `${p.id}: no banned words`);
 });
-ok(POOL.problems.length >= 250 && caught === POOL.problems.length, `${POOL.problems.length} pool problems, every sample caught at its planted line (${caught})`);
+ok(POOL.problems.length >= 800 && caught === POOL.problems.length, `${POOL.problems.length} pool problems, every sample caught at its planted line (${caught})`);
 console.log(`  pool: ${POOL.problems.length} problems (${stories} stories); the engine names the planted mistake in ${named}`);
 
 // ---------------------------------------------------------------- every item
@@ -111,7 +112,7 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   const cat = P.catalog(SKILLS, D.problems, D.typedSkillIds);
   const plan1 = G.plan(cat, D.problems, { items: ITEMS.items, used: {} });
   const withItems = plan1.ids.filter((id) => plan1.items[id]);
-  ok(withItems.length >= 25, `the check-up asks ${withItems.length} skills from the item pool`);
+  ok(withItems.length >= 60, `the check-up asks ${withItems.length} skills from the item pool`);
   const used = {};
   plan1.ids.forEach((id) => { if (plan1.items[id]) used[plan1.item[id]] = true; });
   const plan2 = G.plan(cat, D.problems, { items: ITEMS.items, used });
@@ -125,11 +126,15 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
 
 // ---------------------------------------------------------------- deterministic, documented
 {
-  const before = fs.readFileSync(path.join(__dirname, '..', 'data', 'problems-pool.json'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'data', 'diagnostic-items.json'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'docs', 'content-report.md'), 'utf8');
+  const files = ['data/problems-pool.json', 'data/diagnostic-items.json', 'data/examples-pool.json', 'docs/content-report.md', 'content/REPORT.md'];
+  const readAll = () => files.map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  const before = readAll();
   execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'content-gen.js')], { stdio: 'ignore' });
-  const after = fs.readFileSync(path.join(__dirname, '..', 'data', 'problems-pool.json'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'data', 'diagnostic-items.json'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'docs', 'content-report.md'), 'utf8');
-  ok(before === after, 'the committed pool, items and report are what the generator writes now (run node scripts/content-gen.js)');
+  const after = readAll();
+  ok(before === after, 'the committed pool, items, examples and reports are what the generator writes now (run node scripts/content-gen.js)');
   ok(fs.existsSync(path.join(__dirname, '..', 'docs', 'content-prompts.md')), 'the pipeline is documented in docs/content-prompts.md');
+  const r2 = fs.readFileSync(path.join(__dirname, '..', 'content', 'REPORT.md'), 'utf8');
+  ok(/## Counts per skill/.test(r2) && /## Unverifiable/.test(r2) && /## Step-checking coverage/.test(r2) && /## A random sample/.test(r2) && /## Every hint text/.test(r2) && /## Every generated example text/.test(r2), 'content/REPORT.md has the counts, the unverifiable list, the coverage table, the sample and every hint and example text');
   ok(/## Proposed engine extensions/.test(after) && /## Dropped/.test(after), 'the report lists what was dropped and the engine extensions');
 }
 

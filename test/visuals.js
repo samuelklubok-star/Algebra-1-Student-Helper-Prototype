@@ -162,7 +162,9 @@ D.problems.forEach((p) => {
       sc.labels.forEach((l) => {
         const nl = noSpace(l), own = li === lines.length - 1;
         // a label that is just the letter (the machine's input, an axis name) is never an answer given away
-        ok(own || /^[a-z]$/i.test(nl) || !answers.some((a) => a && a === nl), `${p.id} ${model} "${line}": the label "${l}" is the answer`);
+        // (a label that is the problem as written gives nothing away: the engine names a factoring problem's polynomial as
+        // its answer text when the only factor to take out is a common one, see docs/content-report.md, extension 14)
+        ok(own || /^[a-z]$/i.test(nl) || nl === noSpace(P.body || text) || !answers.some((a) => a && a === nl), `${p.id} ${model} "${line}": the label "${l}" is the answer`);
         ok(!(next && next.length > 3 && nl === next), `${p.id} ${model} "${line}": the label "${l}" is the next line`);
       });
       ['en', 'es'].forEach((lang) => {
@@ -232,7 +234,8 @@ ok(Object.keys(byModel).length >= 5, `at least five renderers draw bank lines ($
       ok(typeof e.reason === 'string' && e.reason.length > 10 && /color/i.test(e.instead || ''), `${id}: a stated reason and what is used instead`);
     }
   });
-  ok(mapped + none === ids.length && mapped >= 100, `${mapped} skills mapped, ${none} with a stated reason`);
+  // (part 2 turned nine skills the engine reads only as arithmetic into reason entries: 101 mapped before)
+  ok(mapped + none === ids.length && mapped >= 90, `${mapped} skills mapped, ${none} with a stated reason`);
   ok(noLine.length === 0, `every mapped skill with practice problems draws one of their lines (not: ${noLine.join(', ')})`);
   console.log(`  map: ${mapped} mapped (${drawsOne} draw a practice line), ${none} with a reason`);
 }

@@ -499,7 +499,7 @@
     all.forEach(function (p) {
       if (p.pool && !open && p.id !== state.problemId) return;   // closed: only the pool problem being worked on stays
       list.appendChild(h('button', {
-        type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false',
+        type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
       }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text)));
     });

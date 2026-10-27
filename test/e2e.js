@@ -3054,11 +3054,18 @@ let browser;
     await page.waitForSelector('text=Hint 3');
     const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, moves: e.querySelectorAll('.ex-move').length, src: e.querySelector('.hint-src').textContent }));
     ok('s4: the ladder\'s "Show me a similar example" is a worked example of the slip\'s skill with its moves and whys, marked as checked step by step', /Here’s a similar problem, worked correctly:/.test(h3.text) && h3.moves >= 1 && /Move /.test(h3.text) && /Why /.test(h3.text) && h3.src === 'Worked example, checked step by step by the math checker' && !/2x \+ 3 = 11|x = 4\b/.test(h3.text), JSON.stringify(h3));
-    // a skill with no hand-written examples: the template example of the next move
+    // a quadratic: part 2's generated examples (data/examples-pool.json) for its skill, with levels, never the student's numbers
     await customProblem(page, 'Solve x² − 5x + 6 = 0');
     await page.click('#btn-example');
     v = await xv();
-    ok('s4: a quadratic (no examples yet): the template example of the next move (factor) with other numbers, no level buttons', v && v.level === null && /Move Factor/.test(v.text) && /Factor x² \+ \d+x \+ \d+/.test(v.text) && !/x² − 5x \+ 6/.test(v.text) && v.btns.join() === 'Close', JSON.stringify({ text: v && v.text.slice(0, 160), btns: v && v.btns }));
+    ok('s4: a quadratic: a generated worked example of its skill (part 2), with its moves and level buttons, never the student\'s problem', v && /Solve x² \+ \d+x \+ \d+ = 0/.test(v.text) && /Move Factor/.test(v.text) && !/x² − 5x \+ 6/.test(v.text) && v.btns.includes('Close') && v.btns.length >= 2, JSON.stringify({ text: v && v.text.slice(0, 160), btns: v && v.btns }));
+    await page.focus('[data-fk="exm-close"]');
+    await page.keyboard.press('Enter');
+    // a shape with no skill (no real solutions): the template example of the next move with other numbers, no level buttons
+    await customProblem(page, 'Solve 2x² − 5x + 6 = 0');
+    await page.click('#btn-example');
+    v = await xv();
+    ok('s4: a problem with no skill example: the template example of the next move (the quadratic formula) with other numbers, no level buttons', v && v.level === null && /Move Use the quadratic formula/.test(v.text) && /Solve x² [+−] \d*x [+−] \d+ = 0/.test(v.text) && !/2x² − 5x \+ 6/.test(v.text) && v.btns.join() === 'Close', JSON.stringify({ text: v && v.text.slice(0, 160), btns: v && v.btns }));
     // a word problem: its example is a story example, the equation never the student's
     await page.click('#tab-word');
     await page.click('.problem-btn >> nth=0');
@@ -3334,7 +3341,7 @@ let browser;
           words: nodes.every((b) => b.querySelector('.tree-node__status svg') && b.querySelector('.tree-node__status').textContent.trim().length > 2 && b.getAttribute('aria-label').includes(b.querySelector('.tree-node__status').textContent.trim())) };
       });
       ok('tree progress: the sample the page opens with is not help: no skill is "working on it" at the start', await page.evaluate(() => !document.querySelector('.tree-node[data-status="working"]')));
-      ok('tree progress: a new visit starts with 4 skills open, 52 locked and 85 coming soon (section 5\'s pool: 35 locked and 102 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning' && start.locked === 52 && start.soon === 85, JSON.stringify(start));
+      ok('tree progress: a new visit starts with 4 skills open, 88 locked and 49 coming soon (part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning' && start.locked === 88 && start.soon === 49, JSON.stringify(start));
       ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
         start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
       await page.click('.tree-node[data-id="lin-distribute"]');
@@ -3428,11 +3435,16 @@ let browser;
       await page.click('.tree-node[data-id="expr-mult-monomials"]');
       await page.click('#tree-unlock');
       await page.uncheck('#tree-tutor');
-      await practiceFromTree(page, 'expr-mult-monomials');
-      await page.click('#btn-clear');
-      await typeLines(page, sol('expr-8'));
-      await practiceFromTree(page, 'expr-mult-monomials');
-      const own = await page.evaluate(() => ({ tab: document.getElementById('tab-custom').getAttribute('aria-selected'), note: (document.getElementById('tree-like') || {}).textContent || '', focus: document.activeElement.id }));
+      // (part 2 gave the skill a pool of problems: every built-in one is solved first, expr-8 and the pool's)
+      let ownRounds = 0, own = null;
+      while (ownRounds++ < 14) {
+        await practiceFromTree(page, 'expr-mult-monomials');
+        own = await page.evaluate(() => ({ tab: document.getElementById('tab-custom').getAttribute('aria-selected'), note: (document.getElementById('tree-like') || {}).textContent || '', focus: document.activeElement.id,
+          pid: (document.querySelector('.problem-btn[aria-pressed="true"]') || {}).dataset ? document.querySelector('.problem-btn[aria-pressed="true"]').dataset.id : null }));
+        if (own.tab === 'true') break;
+        await page.click('#btn-clear');
+        await typeLines(page, sol(own.pid));
+      }
       ok('tree progress: with no built-in problem left, "Your own" with a problem to copy the shape of', own.tab === 'true' && own.note.includes('To practice ' + NAME('expr-mult-monomials') + ', type a new problem like this one:') && own.focus === 'custom-problem', JSON.stringify(own));
       // one distribute problem solved alone first (whichever the skill opens), then the typed one: 2 of 3
       await practiceFromTree(page, 'found-distribute');

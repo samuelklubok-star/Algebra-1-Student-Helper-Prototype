@@ -33,6 +33,8 @@ const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify
   '; root.StepCheckSkillVisuals = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skill-visuals.json'), 'utf8')), null, 0) +
   // the worked examples (section 4), from data/examples.json
   '; root.StepCheckExamplesData = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'examples.json'), 'utf8')), null, 0) +
+  // the generated examples (part 2, section 5), from data/examples-pool.json
+  '; root.StepCheckExamplesPool = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'examples-pool.json'), 'utf8')), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {

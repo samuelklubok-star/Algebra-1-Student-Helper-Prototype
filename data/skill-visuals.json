@@ -467,10 +467,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-avg-rate": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A table and a grid of two points with the rise and run would fit, but the engine reads this skill only as the arithmetic (f(b) − f(a))/(b − a), which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the tableGraph picture.)",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-compare": {
    "visuals": [
@@ -520,10 +519,9 @@
    "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
   },
   "linf-slope-points": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A table and a grid of the two points would fit, but the engine reads this skill only as the arithmetic (y₂ − y₁)/(x₂ − x₁), which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the tableGraph picture.)",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "linf-graph-slope-intercept": {
    "visuals": [
@@ -532,10 +530,9 @@
    "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
   },
   "linf-horizontal-vertical": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A grid with the flat line would fit, but the engine reads this skill only as the arithmetic of a zero rise, which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the tableGraph picture.)",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "linf-point-on-line": {
    "visuals": [
@@ -551,10 +548,9 @@
    "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
   },
   "linf-write-equation": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A table and a grid would fit, but the engine reads this skill as finding b from one point (Solve) or m and b from two points (a system), lines no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the tableGraph picture.)",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "linf-interpret": {
    "visuals": [
@@ -581,10 +577,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "exp-interpret-params": {
-   "visuals": [
-    "machine"
-   ],
-   "why": "In, the rule as written, out: the value is never worked out in the picture."
+   "visuals": [],
+   "reason": "The engine reads this skill only as the arithmetic of a rate from a growth factor ((1.03 − 1) · 100), which no picture draws.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "exp-evaluate": {
    "visuals": [
@@ -727,16 +722,14 @@
    "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
   },
   "quad-discriminant": {
-   "visuals": [
-    "parabola"
-   ],
-   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "visuals": [],
+   "reason": "A parabola sketch would fit, but the engine reads this skill only as the arithmetic b² − 4ac, which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the parabola picture.)",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-axis-vertex": {
-   "visuals": [
-    "parabola"
-   ],
-   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "visuals": [],
+   "reason": "A parabola sketch would fit, but the engine reads this skill only as the arithmetic −b/(2a) and the value at it, which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the parabola picture.)",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-vertex-form-read": {
    "visuals": [
@@ -777,10 +770,9 @@
    "why": "The values as stacked dots over a number line; no mean or median is marked."
   },
   "stat-mean-median": {
-   "visuals": [
-    "dataPlot"
-   ],
-   "why": "The values as stacked dots over a number line; no mean or median is marked."
+   "visuals": [],
+   "reason": "A dot plot of the list would fit, but the engine reads this skill only as the arithmetic of the mean (the sum over the count), which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the dataPlot picture.)",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-five-number-iqr": {
    "visuals": [
@@ -829,10 +821,9 @@
    "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
   },
   "stat-regression-line": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A table and a grid would fit, but the engine reads this skill only as the arithmetic of a value from the line, which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the tableGraph picture.)",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-interpret-slope-intercept": {
    "visuals": [
