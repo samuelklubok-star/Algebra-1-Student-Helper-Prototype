@@ -1,0 +1,138 @@
+/*
+ * Checks the generated content (small steps, part 1, section 5: data/problems-pool.json and data/diagnostic-items.json,
+ * written by scripts/content-gen.js from scripts/content-templates.js) in Node.
+ * Usage: node test/content.js
+ *
+ *  - every pool problem: the engine finishes its solution step by step; its sample is flagged exactly at the planted line;
+ *    it names a mistake type from the catalog and a skill from the map; story problems carry a title and story in both
+ *    languages naming the letter; no banned words; the text is unique across the bank, the pool, the worked examples and
+ *    the items;
+ *  - every skill of the foundations and linear-equations units has at least 9 problems (3 per level, at least 3 stories)
+ *    counting the hand-written bank, at least 8 check-up items whose answers the engine finishes, 3 worked examples, a
+ *    visual mapping or a reason, hints and at least 3 warm-ups per mistake type, and its moves; or it is listed as dropped
+ *    with a reason;
+ *  - the generator is deterministic: running it again changes nothing (the committed files are up to date);
+ *  - the check-up planner uses the items and skips the ones already used; the pipeline doc exists.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const S = require('../src/engine.js');
+const D = require('../src/problems.js');
+const POOL = require('../data/problems-pool.json');
+const ITEMS = require('../data/diagnostic-items.json');
+const EX = require('../data/examples.json');
+const VIS = require('../data/skill-visuals.json');
+const WU = require('../data/warmups.json');
+const SKILLS = require('../data/skills.json');
+const P = require('../src/progress.js');
+const G = require('../src/diagnostic.js');
+const T = require('../src/strings.js');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
+const norm = (s) => S.normalize(String(s || '')).replace(/\s+/g, '');
+const body = (s) => String(s || '').replace(/^\s*\S+\s*/, '');
+const banned = (s) => /\b(wrong|incorrect|failed|incorrecto|mal hecho|fallaste)\b/i.test(String(s || ''));
+const UNITS = ['foundations', 'linear-equations'];
+const unitSkills = SKILLS.filter((s) => UNITS.includes(s.unit));
+const skillIds = new Set(SKILLS.map((s) => s.id));
+const mistakeIds = new Set(D.mistakes.map((m) => m.id));
+const dropped = new Set(Object.keys(require('../scripts/content-templates.js').dropped));
+
+// ---------------------------------------------------------------- every pool problem
+const seen = new Map();
+D.base.forEach((p) => seen.set(norm(body(p.target || p.text)), p.id));
+Object.values(EX.skills).forEach((list) => list.forEach((ex) => seen.set(norm(body(ex.problem)), 'example')));
+let caught = 0, named = 0, stories = 0;
+POOL.problems.forEach((p) => {
+  const text = p.story ? p.target : p.text, word = !!p.story, opts = word ? { word: true } : undefined;
+  ok(p.pool === true && /^pool-/.test(p.id) && [1, 2, 3].includes(p.level) && D.topics.some((t) => t.id === p.topic), `${p.id}: pool, level and topic`);
+  ok(p.skills.length >= 1 && p.skills.every((id) => skillIds.has(id)), `${p.id}: skills from the map`);
+  ok(mistakeIds.has(p.mistake), `${p.id}: the planted mistake ${p.mistake} is in the catalog`);
+  const r = S.check(text, p.solution, opts);
+  ok(r.ok && r.state === 'complete' && r.firstWrong < 0 && r.firstUnreadable < 0, `${p.id}: the engine finishes "${text}" (${r.ok ? r.state : 'unreadable'})`);
+  const rs = S.check(text, p.sample, opts);
+  if (ok(rs.ok && rs.firstWrong === p.plant, `${p.id}: the sample is flagged at the planted line ${p.plant + 1} (${rs.ok ? rs.firstWrong + 1 : '?'})`)) caught++;
+  if (rs.ok && D.pickMistake(rs) === p.mistake) named++;
+  ok(p.named === (rs.ok ? D.pickMistake(rs) : null), `${p.id}: the recorded name matches what the engine says now`);
+  const key = norm(body(text));
+  ok(!seen.has(key), `${p.id}: a new problem (not ${seen.get(key)})`);
+  seen.set(key, p.id);
+  if (word) {
+    stories++;
+    const PT = S.analyzeProblem(p.target), letter = PT.numeric ? null : PT.variable;
+    ok(p.title && p.titleEs && p.story && p.storyEs && (!letter || (new RegExp('\\b' + letter + '\\b').test(p.story) && new RegExp('\\b' + letter + '\\b').test(p.storyEs))), `${p.id}: a title and a story in both languages naming the letter ${letter || '(none)'}`);
+    ok(p.story.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length <= 4, `${p.id}: a short story`);
+  } else ok(!!p.text && !p.title, `${p.id}: a text`);
+  ok(!banned(p.story) && !banned(p.title) && !banned(p.storyEs), `${p.id}: no banned words`);
+});
+ok(POOL.problems.length >= 250 && caught === POOL.problems.length, `${POOL.problems.length} pool problems, every sample caught at its planted line (${caught})`);
+console.log(`  pool: ${POOL.problems.length} problems (${stories} stories); the engine names the planted mistake in ${named}`);
+
+// ---------------------------------------------------------------- every item
+const itemKeys = new Set();
+ITEMS.items.forEach((it, k) => {
+  ok(skillIds.has(it.skill) && it.text && it.answer, `item ${k}: skill, text and answer`);
+  const r = S.check(it.text, [it.answer]);
+  ok(r.ok && r.state === 'complete', `item ${k} (${it.skill}): the engine takes "${it.answer}" as the final answer to "${it.text}"`);
+  const key = norm(body(it.text));
+  ok(!seen.has(key) && !itemKeys.has(key), `item ${k}: not a practice problem, an example or another item`);
+  itemKeys.add(key);
+  if (it.story) ok(!!it.storyEs && !banned(it.story), `item ${k}: the story in both languages`);
+});
+
+// ---------------------------------------------------------------- per skill of the two units
+const perLevel = (id) => { const c = [0, 0, 0]; let w = 0; D.problems.forEach((p) => { if ((p.skills || [])[0] !== id) return; const lv = p.level || ((p.solution || []).length <= 1 ? 1 : (p.solution || []).length === 2 ? 2 : 3); c[lv - 1]++; if (p.story) w++; }); return { c, w, n: c[0] + c[1] + c[2] }; };
+let complete = 0;
+unitSkills.forEach((s) => {
+  if (dropped.has(s.id)) { ok(!POOL.problems.some((p) => p.skills[0] === s.id) && !ITEMS.items.some((it) => it.skill === s.id), `${s.id}: dropped, nothing shipped`); return; }
+  const { c, w, n } = perLevel(s.id), items = ITEMS.items.filter((it) => it.skill === s.id).length;
+  ok(n >= 9 && c.every((x) => x >= 3) && w >= 3, `${s.id}: at least 9 problems, 3 per level, 3 stories (${c.join('/')}, ${w} stories)`);
+  ok(items >= 8, `${s.id}: at least 8 check-up items (${items})`);
+  const exs = EX.skills[s.id];
+  ok((exs && exs.length === 3) || (EX.dropped || []).some((d) => d.skill === s.id), `${s.id}: three worked examples or a stated reason`);
+  const v = VIS.skills[s.id];
+  ok(v && (v.visuals.length > 0 || v.reason), `${s.id}: a visual mapping or a reason`);
+  ok((s.moves || []).length > 0, `${s.id}: its moves`);
+  (s.commonMistakes || []).forEach((m) => {
+    const cat = D.mistakeById(m);
+    ok(cat && cat.question && cat.nudge && T.es.mistakes[m], `${s.id}: hints for ${m} in both languages`);
+    ok((WU[m] || []).length >= 3, `${s.id}: at least 3 warm-ups for ${m} (${(WU[m] || []).length})`);
+  });
+  if (n >= 9 && items >= 8) complete++;
+});
+console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...dropped].length} dropped (${[...dropped].join(', ')})`);
+
+// ---------------------------------------------------------------- the check-up planner with items
+{
+  const cat = P.catalog(SKILLS, D.problems, D.typedSkillIds);
+  const plan1 = G.plan(cat, D.problems, { items: ITEMS.items, used: {} });
+  const withItems = plan1.ids.filter((id) => plan1.items[id]);
+  ok(withItems.length >= 25, `the check-up asks ${withItems.length} skills from the item pool`);
+  const used = {};
+  plan1.ids.forEach((id) => { if (plan1.items[id]) used[plan1.item[id]] = true; });
+  const plan2 = G.plan(cat, D.problems, { items: ITEMS.items, used });
+  ok(plan2.ids.every((id) => !plan1.items[id] || !plan2.items[id] || plan2.item[id] !== plan1.item[id]), 'a retake gets different items');
+  const all = {};
+  ITEMS.items.forEach((it, k) => { all['item:' + it.skill + ':' + k] = true; });
+  const plan3 = G.plan(cat, D.problems, { items: ITEMS.items, used: all });
+  ok(plan3.ids.every((id) => !plan3.items[id]), 'with every item used, the planner falls back to practice problems');
+  ok(G.plan(cat, D.problems).ids.length <= plan1.ids.length, 'with items the plan asks at least as many skills (the story-only ones join in)');
+}
+
+// ---------------------------------------------------------------- deterministic, documented
+{
+  const before = fs.readFileSync(path.join(__dirname, '..', 'data', 'problems-pool.json'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'data', 'diagnostic-items.json'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'docs', 'content-report.md'), 'utf8');
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'content-gen.js')], { stdio: 'ignore' });
+  const after = fs.readFileSync(path.join(__dirname, '..', 'data', 'problems-pool.json'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'data', 'diagnostic-items.json'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'docs', 'content-report.md'), 'utf8');
+  ok(before === after, 'the committed pool, items and report are what the generator writes now (run node scripts/content-gen.js)');
+  ok(fs.existsSync(path.join(__dirname, '..', 'docs', 'content-prompts.md')), 'the pipeline is documented in docs/content-prompts.md');
+  ok(/## Proposed engine extensions/.test(after) && /## Dropped/.test(after), 'the report lists what was dropped and the engine extensions');
+}
+
+fails.slice(0, 40).forEach((f) => console.log('FAIL content: ' + f));
+console.log(`Content: ${POOL.problems.length} pool problems and ${ITEMS.items.length} check-up items over ${complete} skills; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+process.exitCode = fails.length ? 1 : 0;

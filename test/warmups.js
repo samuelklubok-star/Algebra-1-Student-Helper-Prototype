@@ -1,0 +1,75 @@
+/*
+ * Checks the warm-up questions (data/warmups.json, small steps part 1, section 1d) in Node.
+ * Usage: node test/warmups.js
+ *
+ *  - every catalog mistake has at least 3 questions, ordered easier to harder (level 1, 2, 3), with no repeats;
+ *  - the engine reads every question and finds a correct final answer complete (a word item: the equation checks out);
+ *  - no question is a practice problem of the bank (the student is sent back to their own problem after);
+ *  - for the mistake types with a planted slip in the bank, that slip typed as a warm-up answer is named the same.
+ */
+'use strict';
+const S = require('../src/engine.js');
+const D = require('../src/problems.js');
+const W = require('../data/warmups.json');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
+const ids = Object.keys(W).filter((k) => k !== '_about');
+const bank = new Set(D.problems.map((p) => S.normalize(p.target || p.text)));
+let items = 0;
+
+D.mistakes.forEach((m) => ok(ids.includes(m.id), `${m.id}: has warm-up questions`));
+ids.forEach((id) => ok(D.mistakes.some((m) => m.id === id), `${id}: is a catalog mistake`));
+
+// a correct final answer for an item: the engine's own answer text (a solve), the simplified form (an expression),
+// the factored form, or the equation itself for a story
+function answerFor(P, item) {
+  if (item.answer) return item.answer;
+  if (item.story) return item.check;
+  if (P.kind === 'system') return P.sys.type === 'one' ? `${P.variables[0]} = ${S.fmtNum(P.sys.point[0])}, ${P.variables[1]} = ${S.fmtNum(P.sys.point[1])}` : (P.sys.type === 'none' ? 'no solution' : 'infinitely many solutions');
+  if (P.kind === 'expr') return P.answerText;
+  if (P.exact) return P.exact.text;
+  return P.answerText;
+}
+ids.forEach((id) => {
+  const list = W[id];
+  ok(Array.isArray(list) && list.length >= 3, `${id}: at least 3 questions (${list.length})`);
+  const levels = list.map((x) => x.level);
+  ok(levels.every((l, i) => i === 0 || l >= levels[i - 1]) && levels[0] === 1 && levels.includes(2) && levels.includes(3), `${id}: levels run 1 to 3 (${levels})`);
+  ok(new Set(list.map((x) => S.normalize(x.check || x.text))).size === list.length, `${id}: no repeated question`);
+  list.forEach((item, i) => {
+    items++;
+    const text = item.check || item.text, where = `${id} #${i + 1} "${item.story || text}"`;
+    const P = S.analyzeProblem(text);
+    if (!ok(P.ok, `${where}: reads (${P.messageKey})`)) return;
+    ok(!bank.has(S.normalize(text)), `${where}: not a practice problem of the bank`);
+    ok(!!item.story === !!item.check, `${where}: a story comes with its check equation`);
+    const ans = answerFor(P, item), r = S.check(text, [ans], item.story ? { word: true } : undefined);
+    if (item.story) ok(r.ok && r.firstWrong < 0 && r.firstUnreadable < 0 && r.modelIndex === 0, `${where}: its own equation checks out (${r.state})`);
+    else ok(r.ok && r.state === 'complete', `${where}: the answer "${ans}" is complete (${r.state})`);
+  });
+});
+
+// the planted slips of the bank, typed as one-line answers to a warm-up question of the same type, are named the same
+const PLANTED = [
+  ['distribute-partial', 'Simplify 3(x + 2)', '3x + 2'],
+  ['distribute-negative', 'Simplify −2(x − 3)', '−2x − 6'],
+  ['combine-unlike', 'Simplify 5x + 2 + 3x', '10x'],
+  ['like-terms-exponent', 'Simplify 4x + 3x', '7x²'],
+  ['sign-slip', 'Simplify −8 + 5', '−13'],
+  ['one-side-only', 'Solve x + 8 = 15', 'x = 15'],
+  ['divide-one-term', 'Solve 3x + 6 = 21', 'x + 6 = 7'],
+  ['order-of-operations', 'Simplify 5 + 2 × 3', '21'],
+  ['inequality-flip', 'Solve −3x ≤ 12', 'x ≤ −4'],
+  ['dropped-variable', 'Simplify 7x − 4x', '3']
+];
+PLANTED.forEach(([id, problem, line]) => {
+  ok(W[id].some((x) => S.normalize(x.text || '') === S.normalize(problem)), `${id}: "${problem}" is one of its warm-ups`);
+  const r = S.check(problem, [line]);
+  ok(r.ok && r.firstWrong === 0 && D.pickMistake(r) === id, `${id}: the slip "${line}" on "${problem}" is named ${r.ok ? D.pickMistake(r) : 'unread'}`);
+});
+
+fails.slice(0, 30).forEach((f) => console.log('FAIL warmups: ' + f));
+console.log(`Warm-ups: ${ids.length} mistake types, ${items} questions, each read and finished by the engine; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+process.exitCode = fails.length ? 1 : 0;

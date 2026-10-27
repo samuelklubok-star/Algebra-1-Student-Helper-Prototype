@@ -258,6 +258,262 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 - **Next for the track:** practice problems for the 102 coming-soon skills (starter issue #13) turn them into skills students can finish, and give the 5 branches without one a mission; a working "Check with a number" tool on the Practice tab.
 - **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
+## Small steps (October 27, 2026), part 1 (done; part 2 waits for the tryout)
+
+The owner's brief: going from one step to the next must be simple enough that a student never needs another app to do
+it for them. Everything works with built-in help only (the engine plus pre-built content); the AI coach stays optional.
+Part 1 (one branch, `claude/affectionate-meitner-e7dqo9`, one commit per feature, then one PR): the shared definitions, section 1
+(mistakes: show where, then what, then practice), section 2 (small steps), section 3 (visual hints), section 4 (worked
+examples), section 5 content for the foundations and linear-equations units only, then `docs/tryout-guide.md`. Part 2
+waits for the owner's feedback from a tryout with students.
+
+**Not in the repo:** the brief named `docs/content-prompts.md` and `docs/prototypes/like-terms-lab.html` as inputs.
+Neither exists, so the content pipeline is written fresh as `docs/content-prompts.md` in section 5 and the pictures follow
+the merged V1–V5 code.
+
+- **Definitions (done, commit 1):**
+  - **Moves:** `data/moves.json`, 30 moves (id, English and Spanish name, one-line description), on the page as
+    `window.StepCheckMoves`. Every skill in `data/skills.json` lists its moves (`moves`); the table is
+    `scripts/skill-moves.js` (run it to rewrite the JSON), and `scripts/check-skills.js` checks every id.
+  - **Mistake catalog:** five new ids in `src/problems.js` with English and Spanish hints: `one-side-only` (a change made
+    to one side only), `order-of-operations`, `dropped-variable` (5x − 3x as 2), `add-across-fractions`,
+    `fraction-divide-flip`. The starter list's other items map to existing ids: distributing to one term
+    `distribute-partial`, a minus applied to part of a group `distribute-negative`, combining unlike terms
+    `combine-unlike`, x + x = x² `like-terms-exponent`, a signed-number sign slip `sign-slip`, dividing one term
+    `divide-one-term`, forgetting to flip `inequality-flip`.
+  - **One home skill per mistake:** every catalog entry (except "other") has `skill`, the skill to mark "working on it"
+    and to warm up on; `StepCheckData.skillOfMistake(id)`. `scripts/check-skills.js` checks the skill exists and lists
+    the mistake.
+  - **Engine 0.13.0:** number-only problems are read ("Simplify 2 + 3 · 4", "−7 + 3", "1/2 + 1/3", "(−3)²", "√49";
+    `P.numeric`), and so is "Evaluate 3x + 2 for x = 4" (also when / if / para / cuando / si; the letter is replaced
+    first, `P.evaluate`). Their lines are checked like any expression's and must end in one simple number
+    (`fin-number`). New detectors: `one-side-only`, `order-of-operations` (the line equals the value worked strictly
+    left to right), `dropped-variable`, a sign flipped in a number-only sum (`sign`), (−3)² against −3²
+    (`negative-square`), `added-across`, `no-reciprocal`. The leak guard blocks a number-only answer the problem
+    doesn't write. `check()` gives the same result as 0.12.0 on every old case and practice problem.
+  - **Typed problems:** `skillsFor` maps number-only problems to the foundations skills (integers, fractions, powers,
+    roots, the order of operations, evaluating), so the tree counts them.
+  - **Tests:** 524 step cases (489 before; 36 new `N` cases), 116 leak cases (112 before), 817 typed-skill checks (735
+    before), 31 skill-checker checks (29 before); browser checks unchanged at 560.
+- **Section 1, mistakes: show where, then what, then practice (done, commit 2 with section 2: the page code of the two
+  sections shares the same functions, so one commit carries both):**
+  - **Show where (1a):** on Check, the first flagged line is only marked: the look-again icon in the gutter, the word
+    "look again", and under the input a copy of the line as typed with the part that went wrong under a wavy line
+    (`StepCheck.locate`: the relation sign, a sign, a number, a term, a run of terms with their signs flipped, a side,
+    or the whole line, tried from small to large; `StepCheck.normalizeMap` maps the span back to the typed
+    characters). Screen readers hear "Take another look at line 3, at 5." No verdict, no hint, no "wrong". Every later
+    line that doesn't follow from the line before it is marked too (`StepCheck.follows`), and a line that continues an
+    earlier slip correctly is not. Photo lines are the same inputs, so they are marked the same way.
+  - **Tries (1b–1d):** a try is an edit and a Check. The first try that doesn't work names the slip ("This looks like a
+    slip with the distributive property."; one phrase per mistake type, `mt-` strings) and opens the coach box with the
+    picture card where one fits (V3) and "I'd like a hint" (the ladder as before). The second try that doesn't work
+    opens the warm-up: "Let's warm up on this move.", three questions on that mistake type from `data/warmups.json`
+    (168 original questions over the 42 types, easier to harder, none seen already this visit), one typed answer each,
+    checked by the engine with no verdict words; the same slip during the warm-up gets the step-c question once more
+    and the warm-up moves on (never a loop); then "Back to your problem" with the work exactly as it was. A hint is
+    still one button away at any stage.
+  - **The tree (1e):** the mistake's home skill gets a `stumble`: "working on it" when open, and when done it stays done
+    and glows "ready for a refresh" until it is solved again with no help (`src/progress.js`). The tutor view's summary
+    lists "Mistakes this visit": type, skill, tries, whether the warm-up ran (memory only).
+  - **How often the mark is one term or smaller:** over the 547 planted and test slips (the bank, the generated pool and
+    the test slips), 69% mark a symbol, a sign, a number or a term; 9 mark a run of terms; the rest (quadratics in
+    factored or formula form, special answers like "no solution", the first equation of a story) mark the side or the
+    whole line (`test/locate.js` prints the breakdown).
+  - **Choices made (owner to review):** the first check says nothing at all (only the mark and "Change the line, then
+    check again." in the feedback box); a try is counted only when the sheet changed; retyping the same line counts as
+    a try; the named slip uses the first try's type when the engine can't name the new line; the warm-up runs once per
+    flagged spot; a hint asked for on a marked line opens the coach box as before section 1 (that counts as help).
+  - **New sentences (English and Spanish):** "look again" / "mira otra vez"; "Take another look at line {n}." and
+    "Take another look at line {n}, at {part}."; "Line {n} doesn't follow from the line before it. Take another look.";
+    "Take another look at line {n}" (the box title); "This looks like a slip with {what}."; "Change the line, then
+    check again."; the 42 `mt-` phrases; the warm-up: "Let's warm up on this move.", "Three quick questions, then back
+    to your problem. Your work stays as it is.", "Question {i} of {n}", "Your answer to question {i}", "Type your
+    answer", "Check", "Skip this one", "Nice.", "Not yet. Let's try the next one.", "That's the same slip. Here is the
+    help once more.", "On to the next one.", "Back to your problem", "Warm-up done. Your work is just as you left it.",
+    "Warm-up".
+  - **Tests:** new `test/locate.js` (33 starter cases over the 10 types, 547 slips marked with the pool, 3,133 lines
+    through `normalizeMap`) and `test/warmups.js` (902 checks); `test/progress.js` 3,563 checks (3,546 before); browser checks
+    612 with section 2 (560 before), including the full flow by keyboard (4k).
+- **Section 2, small steps (done, commit 2):**
+  - **One change per line:** Enter (and "+ Add a line") starts the new line as a copy of the line above, marked as a
+    copy (lighter text, "Copied from the line above. Change the part you're working on." for screen readers) until
+    the student changes it. A copy left as it is isn't checked (it isn't a step).
+  - **"What's next?"** (`src/steps.js`, `StepCheckSteps`): a button next to Check, always there. From the last correct
+    line (or the problem) it plans the next move by shape (distribute, clear the fractions, combine like terms, undo
+    adding or subtracting, undo multiplying or dividing, flip the inequality sign, take a square root, set each factor
+    to 0, factor, the quadratic formula, complete the square, the order of operations, substitute, write the equation,
+    add the equations...) and each press gives one more level: 1 the part to look at, marked in that line; 2 pick the
+    move from a menu of 4 ("Yes, that's the move." / "Not that one. Try another."); 3 the picture for the move
+    (`StepCheckSteps.visual` names the kind; the term groups, tiles and number line draw now, the balance, area, tape,
+    machine and parabola kinds come with section 3); 4 a worked example of the same move with other numbers, built
+    from templates, checked step by step by the engine, never sharing a number written in the student's problem and
+    never passing a number the leak guard would flag, with the move's name and a one-line "why". None of it shows the
+    next line. On a finished problem it says "You finished this one. Nice work."
+  - **The gentle offer:** after 45 seconds with no change to the sheet (`next.idleSeconds` in `src/steps-config.js`), one
+    quiet line under Check: "If you're stuck, press “What's next?” for one small step." Typing, checking or pressing
+    the button takes it away; nothing is forced.
+  - **The math keyboard on phones:** up to 640 px wide, the keys x, x², −, ( ), /, ≤ and ≥ show first and "More keys"
+    opens the rest (`keyboard` in `src/steps-config.js`).
+  - **Practice sets build up:** "Practice this skill" (and the warm-up) order problems by level: one move, two moves,
+    full problems (`level` on a problem, or its solution's length).
+  - **The tutor view** lists the moves "What's next?" was pressed for this visit.
+  - **The config file** `src/steps-config.js` holds every number of sections 1 and 2 (the tries, the warm-up length,
+    the levels, the menu size, the idle seconds, the phone keys).
+  - **Choices made (owner to review):** the levels never reset while the last correct line stays the same (a new
+    line, or a check that changes the last correct line, starts again at level 1); level 2's wrong picks are kept
+    visible (struck through) so the student sees what they tried; the example's numbers avoid every number written in
+    the student's problem (except 0, 1 and 2); the offer waits 45 s and shows once per quiet spell.
+  - **New sentences (English and Spanish):** "What's next?", "What's next? One small step of help, never the next
+    line.", "Look at this part of line {n}.", "Look at this part of the problem.", "Which move comes next?", "Yes,
+    that's the move. Try it on your next line.", "Not that one. Try another.", "Here is a picture for that move.", "No
+    picture for this move yet. The next press shows an example.", "Here is the same move with other numbers.", "You
+    finished this one. Nice work.", "I can't plan the next move for this line yet. A hint can still help.", "If you're
+    stuck, press “What's next?” for one small step.", "Help {k} of {n}", "More help", "Close", "Move", "Why", "Step
+    {k}", "Copied from the line above. Change the part you're working on.", "More keys", "Fewer keys", the example
+    story "Ana has ${a}. She saves ${b} every week, for w weeks, until she has ${c}." and the 20 "why" sentences
+    (`why-` keys, one per move with an example).
+  - **Tests:** new `test/steps.js` (242 plans over the 64 bank problems, 177 examples finished by the engine, 6,496
+    words through the leak guard in both languages); browser section 4l (levels by keyboard at 400 px, copy-down, the
+    offer with a fake clock, the phone keyboard, graded sets, the tutor log, Spanish); 612 browser checks in all.
+  - **Found while testing:** with the explore panel open, the feedback box now speaks after a Check that marked a line
+    (before, the hint request did that); the named slip's title keeps the engine's name through the hint ladder, so the
+    verdict is never read twice.
+
+- **Section 3, visual hints (done, commit 3):**
+  - **Seven more pictures** in `src/visuals.js` (`StepCheckVisuals`), all drawn by code from one line so they agree with
+    the symbols: the **balance scale** (one chip per term as written on each pan, a group in parentheses as one chip,
+    the beam level for "=" and tipped toward the heavier side for an inequality); the **area model** (k(a + b), a
+    product of two groups, a square, or a trinomial to factor: the factors along the edges and a blank "?" box for
+    every product); the **tape diagram** (ax + b = c: a boxes of x and the number over a bar of c, or the number
+    taken away beside c); the **function machine** (in, the rule as written, out "?"; an Evaluate problem puts its
+    number in); the **table + graph** (the points a line names in a table and on the grid, with the line through two
+    of them; or a rule y = mx + b as a table of x with every y blank and, on the grid, the start (0, b) and one step
+    of the slope as written); the **parabola sketch** (opens up or down, the y-intercept as written, unlabelled x
+    ticks); the **dot plot** (the values as stacked dots). The algebra tiles, term groups and number line of V1–V5
+    stay in `src/pictures.js`.
+  - **No answers in pictures:** a picture repeats what the student wrote and puts "?" where a value would be worked
+    out: no total, product, root, vertex, mean or next line. `test/visuals.js` runs every solution line of the bank
+    and every "What's next?" level-3 pick through every renderer, in English and Spanish: no label is the answer or
+    the next line, and every word with the student's own pieces stripped passes `StepCheck.leakCheck`. The page runs
+    the same guard before any picture shows (`vzSafe`).
+  - **Accessible:** every picture is an SVG with `role="img"` and its words as the label ("A balance scale. On the
+    left pan: 2x, 3. On the right pan: 11. The pans are level."); a negative chip has stripes and its minus sign, never
+    a color alone; forced-colors rules in `src/pictures.css`.
+  - **Where they show:** "What's next?" level 3 (`nextPicture`) and the named-slip coach box when no like-terms card
+    fits (`vzAttach`: the first picture mapped to the slip's home skill that draws the line before the flagged line,
+    or the problem). The figure stays the same node through the hint ladder.
+  - **The map:** `data/skill-visuals.json`, every one of the 141 skills: 101 mapped to one or two models (with why),
+    40 with a stated reason for none and "color-coding plus a worked example" instead (fraction strips, percent bars,
+    roots, exponent rules, two-way tables, story-reading skills, and skills whose picture would be the answer).
+  - **Choices made (owner to review):** the parabola sketch does cross the x axis where the roots are (a sketch
+    can't avoid that) but names nothing; the tape diagram draws up to 6 copies of x and whole numbers only; the table
+    for a rule leaves every y blank; a picture that would repeat an answer line is still allowed when the student
+    wrote that line.
+  - **New sentences (English and Spanish):** the `vz-` keys: the words of each picture ("A balance scale.", "On the
+    left pan: {items}.", "The pans are level.", "The right pan hangs lower: it holds more.", "An area model.", "It
+    shows {part}.", "Each box inside is blank. What goes in each one?", "A tape diagram.", "The top bar: {a} boxes of
+    x, then a box of {b}.", "The two bars are the same length.", "A function machine.", "In: {v}.", "The rule:
+    {rule}.", "Out: {out}.", "A table with columns {x} and {y}, next to a grid.", "From the dot, one step: up {m},
+    then 1 to the right.", "A sketch of {expr}.", "The curve opens up, like a cup.", "It crosses the y axis at {c}.
+    The x axis has tick marks with no numbers.", "A dot plot of {n} values.", ...), the captions ("Both pans must stay
+    level. Whatever you do to one pan, do to the other.", "Each box inside gets the product of its row and its
+    column.", "Which two numbers multiply to the corner number and add to the middle term?", "The two bars are the
+    same length. What is left for the x boxes?", "The number goes in, the rule works on it, and a number comes out.",
+    "Each row of the table is one point on the grid.", "The sketch shows the shape. The numbers come from the
+    algebra.", "Each dot is one value. Look at where the dots pile up."), the refusals ("No picture fits this line
+    yet.", "Too much to draw here.", ...) and "Line {n} as a picture." / "The problem as a picture.".
+  - **Tests:** new `test/visuals.js` (15,584 checks: 7 renderers × negatives, coefficient 1, x²; 306 bank lines drawn;
+    6,360 words through the leak guard in both languages; the map); browser checks for the coach-box picture and
+    level 3 (see the PR).
+
+- **Section 4, worked examples (done, commit 4):**
+  - **"See an example"** sits next to Check and "What's next?" and is always there. It opens a worked example of the
+    problem's skill (a practice problem's first skill, a typed problem's skills from its shape, or the named slip's home
+    skill) with other numbers: the story (for a word example), the problem, and every step as its line, its move
+    (from `data/moves.json`) and a one-line why; the skill's picture (section 3, or the tiles, term groups and number
+    line) when one draws; the typical example first, "Show an easier one" and "Show a harder one" by keyboard; Close
+    puts focus back on the button. The hint ladder's built-in "Show me a similar example" (level 3) now shows the same
+    kind of example instead of "look in your notes".
+  - **Never the student's problem:** an example is skipped when it is the student's own problem or one from its
+    practice set (same skills), when the engine can't finish its steps against the student's problem
+    (`StepCheck.verifyExample`, which also refuses the same answer), or when any of its words trips the leak guard in
+    either language. When no hand-written example fits, the template example of the next move (section 2's level 4)
+    shows; when none, "No example for this one yet. A hint can still help."
+  - **Content:** `data/examples.json`, 99 examples for 33 of the 36 skills of the foundations and linear-equations units
+    (3 each: easy, typical, harder; 18 with a story in both languages). 93 are finished step by step by the engine; the 6
+    with letters the engine can't read (rearranging formulas, letter coefficients) are checked in `test/examples.js` by
+    substituting random numbers into every line and the original equation, and are never shown for a problem the
+    engine reads. Three skills have no verifiable example and are listed in the file's `dropped` field with the
+    reason: plotting a point, classifying rational numbers, and writing an expression from words (no step the engine
+    can check).
+  - **The tutor view** lists the worked examples seen this visit, by skill (memory only).
+  - **Choices made (owner to review):** the typical example comes first; a "no solution" / "all real numbers" problem
+    gets the template example instead (every special-case example would share its answer); the Spanish problem text
+    is the English with the verb translated (Solve → Resuelve, Simplify → Simplifica, Evaluate → Evalúa, "for x =" →
+    "para x ="); the example's picture is drawn from the example's problem and goes through the leak guard against the
+    student's problem.
+  - **New sentences (English and Spanish):** "See an example" / "Ver un ejemplo", "A worked example of this kind of
+    problem, with other numbers. Never your own problem.", "A worked example", "Here is a problem like yours, worked
+    out one move at a time.", "An easier one", "A typical one", "A harder one", "Show an easier one", "Show a harder
+    one", "No example for this one yet. A hint can still help.", "Story", "Worked example, checked step by step by the
+    math checker", and the 99 examples' whys (`data/examples.json`).
+  - **Tests:** new `test/examples.js` (2,001 checks); browser section 4n (keyboard at 400 px, the levels, Close, the
+    ladder's example, the template fallback, a word problem, the tutor log, Spanish).
+
+- **Section 5, content for the foundations and linear-equations units (done, commit 5):**
+  - **The pipeline** is `docs/content-prompts.md` (the brief named it; it didn't exist). `scripts/content-templates.js`
+    holds a few shapes per level for every skill of the two units (stories included, with their Spanish);
+    `scripts/content-gen.js` draws from them with one seed, verifies every candidate with the engine and writes
+    `data/problems-pool.json`, `data/diagnostic-items.json` and `docs/content-report.md`. A candidate is kept only when
+    the engine finishes its solution one move per line and flags its sample exactly at the planted line; the text must
+    be new across the bank, the pool, the worked examples and the items. `test/content.js` reruns the generator and
+    fails if the committed files differ.
+  - **What the 36 skills got:** 31 skills have 9 generated practice problems each (3 easy, 3 typical, 3 harder; 3 stories
+    each, 9 for the three story skills), 279 problems in all (111 stories), plus 8 check-up items each (248). With the
+    hand-written bank, every one of them has at least 9. All 31 have their 3 worked examples, a visual mapping or a
+    reason, hints and at least 3 warm-ups for each of their mistake types, and their moves (`test/content.js` checks
+    every item of the list per skill). Five skills got nothing and are listed in the report with the reason and the
+    engine extension that would unblock them: plotting points, classifying rational numbers, writing an expression
+    from words, rearranging formulas, letter coefficients (the engine reads one letter and no words).
+  - **Boss problems:** the foundations branch now has two original Regents-style missions and linear equations a
+    second one; the page offers the second after a try that wasn't a launch (`tree.bossTries`, memory only). The save
+    code gained the `launch-foundations` bit at the end of its list (version 1 still reads every old code).
+  - **On the page:** the topic lists show the hand-written problems and a "More practice (n)" button (by keyboard,
+    `aria-expanded`) that opens the generated ones; a new "Numbers" topic holds the number-only pool; a pool problem
+    opened from the skill tree shows in its list. The check-up plans each run from the item pool and skips the items
+    asked earlier this visit, so a retake gets new questions (a story item shows its story); its cap rose from 15 to 17
+    questions at about 35 s each (about 10 minutes) because 52 skills can now be asked about (37 before). The skill
+    tree: 56 skills can be finished now (39 before), 85 coming soon; the game path lists the open foundations first
+    even though they carry no Regents weight.
+  - **Where step checking works:** the report's table says, per skill, whether the engine checks every step
+    (checkable), checks every line but judges the finished form loosely (partial: number-only and fraction problems),
+    or checks the lines while the skill itself lives in the hints (justify each step, interpret the solution). It also
+    gives the rate at which the engine names the planted mistake type (100% for most equation skills; 11–44% for
+    compound inequalities, special cases, combining first, fractions, order of operations and percent change, where
+    the hint stays general). Seven engine extensions are proposed, biggest gaps first.
+  - **Choices made (owner to review):** stories are at most three short sentences plus the question; the generated
+    problems stay behind "More practice" so the curated lists keep their size; every planted mistake is one the skill
+    (or a skill it lists, `also`) names in its common mistakes; the typed-problem reader may see a pool problem as its
+    shape's skill (a "justify each step" problem reads as a two-step equation), which `test/typed-skills.js` allows
+    for the pool.
+  - **New sentences (English and Spanish):** "More practice ({n})", "Fewer problems", "Read the story, then type the
+    final answer.", the "Numbers" topic, and the stories of the pool (111, each with its Spanish, in
+    `data/problems-pool.json`).
+  - **Tests:** new `test/content.js` (3,766 checks); `test/progress.js`, `test/diagnostic.js`, `test/game.js`,
+    `test/typed-skills.js`, `test/clicked.js`, `test/steps.js`, `test/visuals.js` and `test/examples.js` updated for
+    the bigger bank (343 problems); browser section 4o.
+
+- **The wording test and the tryout guide (done, commit 6):** `test/wording.js` (in `npm test`) reads every
+  student-facing string in both languages (828 keys of `src/strings.js` less the teacher-view ones, the mistake hints,
+  the stories of the bank and the pool, the worked examples' whys and stories, the warm-up questions, the engine
+  messages: 2,650 strings) and checks at most two sentences (a story: the setting, the letter and the question; the
+  page lead and the help panel's AI note are listed as longer), never "wrong", "incorrect" or "failed", and that a line
+  pointed at is named by its number. It found and fixed a "wrong" in the page lead and five strings of three sentences.
+  `docs/tryout-guide.md` gives five problems for the first tryout, what each tests and what to watch for.
+- **Not done / for the owner:** the live Artifact still runs version 5; say when the new build should go up.
+  The duplicate remote branch `feature-small-steps-part-1` (the same first commits) can be deleted on GitHub; the
+  session could not delete it.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

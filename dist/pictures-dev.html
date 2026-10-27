@@ -175,6 +175,49 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .row-note { grid-column: 2 / 4; padding: 0 .75rem .5rem; font-size: .88rem; color: var(--ink-2); }
 .row.is-wrong .row-note { font-family: var(--font-hand); font-size: 1.3rem; color: var(--warn); line-height: 1.1; }
 .sheet.is-stale .row { background: none; box-shadow: none; }
+/* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
+.look-line { grid-column: 2 / 4; padding: 0 .75rem .35rem; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
+.look-mark::before { content: '▸'; color: var(--warn); font-size: .8em; margin-right: .1em; }
+.row.is-after { box-shadow: inset 4px 0 0 var(--rule); }
+.row.is-after .mark { color: var(--ink-3); }
+.row.is-after .row-note { font-family: var(--font-hand); font-size: 1.2rem; color: var(--ink-3); line-height: 1.1; }
+.look-box { border: 1px dashed var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.look-box__note { color: var(--ink-2); }
+.warm { display: flex; flex-direction: column; gap: 1rem; }
+.warm-q { border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; background: var(--sheet); display: flex; flex-direction: column; gap: .7rem; }
+.warm-problem { font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.warm-problem .story { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400; line-height: 1.55; }
+.warm-input { width: 100%; max-width: 24rem; border: 1px solid var(--rule); border-radius: 8px; padding: .55rem .75rem; font-size: 1.12rem; background: var(--sheet); }
+.warm-msg { font-weight: 700; color: var(--ink); }
+.warm-done { color: var(--ink-2); }
+/* section 2: "What's next?", copied lines, the phone keyboard */
+.next { border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; background: var(--sheet); display: flex; flex-direction: column; gap: .9rem; margin-top: .25rem; }
+.next-level { display: flex; flex-direction: column; gap: .4rem; }
+.next-level + .next-level { border-top: 1px dashed var(--rule); padding-top: .85rem; }
+.next-line { font-size: 1.1rem; font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.next-mark { text-decoration-color: var(--pen); background: var(--pen-soft); }
+.next-mark::before { color: var(--pen); }
+.next-menu { display: flex; flex-wrap: wrap; gap: .5rem; }
+.next-move.is-right { border-color: var(--ok); color: var(--ok); }
+.next-move.is-right::before { content: '✓ '; }
+.next-move.is-tried { opacity: .6; text-decoration: line-through; }
+.next-note { font-weight: 700; }
+.next-pic { overflow-x: auto; }
+.next-done { font-size: 1.08rem; }
+/* "See an example" (section 4): the panel reuses .next; each step is its line, then its move and why */
+.exm-steps { display: flex; flex-direction: column; gap: .6rem; padding-left: 1.4rem; }
+.exm-steps li { line-height: 1.5; }
+.exm-line { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.exm-level { margin: 0; }
+.ex-move, .ex-why { color: var(--ink-2); }
+.next-offer { font-size: .95rem; color: var(--ink-2); background: var(--pen-soft); border-radius: 8px; padding: .45rem .7rem; }
+.row.is-copy .line-input { color: var(--ink-3); }
+.keys-toggle { display: none; }
+@media (max-width: 40rem) {
+  .keys:not(.is-open) .key--more { display: none; }
+  .keys-toggle { display: inline-flex; align-items: center; font-size: .9rem; }
+}
 .sheet.is-stale .mark { opacity: .35; }
 
 .sheet-tools { display: flex; flex-direction: column; gap: .6rem; }
@@ -216,7 +259,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .coach { border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1rem .9rem; display: flex; flex-direction: column; gap: .85rem; background: var(--sheet); position: relative; }
 .coach-label { font-family: var(--font-hand); font-size: 1.55rem; color: var(--pen); line-height: 1; }
 .hint { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; align-items: start; }
-.hint-tag { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: .3rem; white-space: nowrap; }
+.hint-tag, .ex-tag { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: .3rem; white-space: nowrap; }
 .hint-text { font-size: 1.08rem; line-height: 1.5; overflow-wrap: anywhere; }
 .hint-src { grid-column: 2; font-size: .8rem; color: var(--ink-3); }
 .hint + .hint { border-top: 1px dashed var(--rule); padding-top: .85rem; }
@@ -232,7 +275,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 @media (prefers-reduced-motion: reduce) { .dots span { animation: none; opacity: .7; } }
 /* the picture card for a like-terms slip (V3): a figure in the coach box, laid out like a hint (the tag, then the body:
    a short lead, the picture(s), the caption, the flip button, the source line) */
-.pm { margin: 0; }
+.pm, .vz { margin: 0; }
 .pm-body { grid-column: 2; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
 .pm-of { font-size: .95rem; color: var(--ink-2); }
 .pm-pics { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-start; min-width: 0; }
@@ -581,9 +624,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
   /* the picture card: the tag above the body, so the picture gets the whole width */
-  .pm { grid-template-columns: minmax(0, 1fr); }
+  .pm, .vz { grid-template-columns: minmax(0, 1fr); }
   .pm-body { grid-column: 1; }
 }
+
+/* section 1 in forced colors: the mark keeps a visible outline */
+@media (forced-colors: active) { .look-mark { outline: 2px solid Highlight; outline-offset: 1px; } .row.is-after { outline: 1px dotted CanvasText; } }
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -724,6 +770,55 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .pic .pic-chip--focus .pic-chip__box { stroke: Highlight; }
 }
 
+/* Visual hints (src/visuals.js, small steps part 1, section 3): the balance, area model, tape diagram, function
+   machine, table + graph, parabola sketch and dot plot. Chips take their kind color like tiles; a negative chip has
+   a second inner edge and its minus sign, never a different color and never dashes (dashes stay the number line's
+   jump to the left). A blank box or an unknown output has the lighter edge (--ink-3). Outlines (is-outlined) are the
+   ink, 3 px. */
+.vz { font-family: var(--font-body); }
+.vz-chip__box, .vz-head__box { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.vz-chip__hatch { fill: none; stroke: var(--k-edge); stroke-width: 1; }   /* a second, inner edge: a negative chip is double-edged and shows its minus sign */
+.vz-chip__label, .vz-head__label, .vz-tape__label, .vz-io__label, .vz-table__cell, .vz-cell__label { fill: var(--ink); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-cell__q, .vz-io__q, .vz-side-q { fill: var(--ink-2); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz .is-outlined .vz-chip__box, .vz .is-outlined .vz-tape__cell { stroke: var(--ink); stroke-width: 3; }
+.vz-beam, .vz-stand, .vz-pan { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+.vz-string { stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-pivot { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.vz-cell { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-cell--blank { fill: none; stroke: var(--ink-3); }
+.vz-tape__cell { fill: var(--k-face); stroke: var(--k-edge); stroke-width: 1.5; }
+.vz-tape__cell--take { fill: var(--sheet); }
+.vz-tape__same { stroke: var(--ink-3); stroke-width: 1.5; }
+.vz-io { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-io--out { stroke: var(--ink-3); }
+.vz-machine { fill: var(--tile-other); stroke: var(--tile-other-edge); stroke-width: 2; }
+.vz-machine__foot { fill: var(--tile-other-edge); }
+.vz-machine__rule { fill: var(--ink); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-arrow, .vz-step { stroke: var(--ink); stroke-width: 2; fill: none; }
+.vz-arrow-head, .vz-step-head { fill: var(--ink); stroke: none; }
+.vz-step, .vz-step-head { stroke: var(--pen); fill: none; } .vz-step-head { fill: var(--pen); }
+.vz-step__label, .vz-point__label, .vz-tick__label, .vz-axis__name { fill: var(--ink); font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-table { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-table__head { fill: var(--tile-1); stroke: none; }
+.vz-table__h { fill: var(--ink); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.vz-table__rule { stroke: var(--ink-3); stroke-width: 1; }
+.vz-grid { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
+.vz-gridline { stroke: var(--ink-3); stroke-width: 0.6; opacity: 0.6; }
+.vz-axis { stroke: var(--ink); stroke-width: 1.5; }
+.vz-tick { stroke: var(--ink); stroke-width: 1.5; }
+.vz-line { stroke: var(--tile-x-edge); stroke-width: 2; }
+.vz-curve { fill: none; stroke: var(--tile-x2-edge); stroke-width: 2.5; stroke-linejoin: round; }
+.vz-point { fill: var(--pen); stroke: var(--sheet); stroke-width: 1.5; }
+.vz-point--intercept { fill: var(--tile-x2-edge); }
+.vz-dot { fill: var(--tile-x-edge); stroke: var(--sheet); stroke-width: 1; }
+@media (forced-colors: active) {
+  .vz-chip__box, .vz-head__box, .vz-cell, .vz-tape__cell, .vz-io, .vz-machine, .vz-table, .vz-grid { fill: Canvas; stroke: CanvasText; }
+  .vz-beam, .vz-stand, .vz-pan, .vz-string, .vz-axis, .vz-tick, .vz-line, .vz-curve, .vz-arrow, .vz-step, .vz-gridline, .vz-table__rule, .vz-tape__same, .vz-chip__hatch { stroke: CanvasText; }
+  .vz-arrow-head, .vz-step-head, .vz-point, .vz-dot, .vz-machine__foot, .vz-pivot { fill: CanvasText; }
+  .vz text { fill: CanvasText; }
+  .vz .is-outlined .vz-chip__box, .vz .is-outlined .vz-tape__cell { stroke: Highlight; stroke-width: 3; }
+}
+
 /* Dev page only (dist/pictures-dev.html). Builds on the tokens in style.css. */
 html { scrollbar-gutter: stable; }
 .pd-page { max-width: 62rem; }
@@ -829,7 +924,7 @@ html { scrollbar-gutter: stable; }
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.12.0';
+  var VERSION = '0.13.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -2036,7 +2131,8 @@ html { scrollbar-gutter: stable; }
     'err-operator': 'I can’t check this kind of line yet.',
     'err-syntax': 'Check for a missing number, sign, or parenthesis.',
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
-    'fin-simplify': 'Every step is correct so far. Can you simplify more? Look for parentheses to multiply out or like terms to combine.',
+    'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
+    'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
@@ -2060,11 +2156,18 @@ html { scrollbar-gutter: stable; }
   // English verbs, plus the Spanish ones a student may type (Resuelve, Simplifica, Factoriza, ...).
   // "Combina / Combinar / Reduce / Reducir (los) términos semejantes (en|de)" is Spanish for "Combine like terms":
   // read as simplify.
-  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir)(?![a-záéíóúñ])/i;
+  // "Evaluate 3x + 2 for x = 4" / "Evalúa ... para x = 4" (small steps, part 1): a number-only problem after the letter
+  // is replaced. "Work out" and "Calcula" read as evaluate too.
+  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|evaluate|work out|find the value of|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir|eval[uú]a|evaluar|calcula|calcular|halla el valor de)(?![a-záéíóúñ])/i;
   var SPANISH_VERBS = { resuelve: 'solve', resolver: 'solve', simplifica: 'simplify', simplificar: 'simplify', factoriza: 'factor', factorizar: 'factor',
     desarrolla: 'expand', desarrollar: 'expand', multiplica: 'multiply', multiplicar: 'multiply',
-    combina: 'simplify', combinar: 'simplify', reduce: 'simplify', reducir: 'simplify' };
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+    combina: 'simplify', combinar: 'simplify', reduce: 'simplify', reducir: 'simplify',
+    'evalúa': 'evaluate', evalua: 'evaluate', evaluar: 'evaluate', calcula: 'evaluate', calcular: 'evaluate', 'halla el valor de': 'evaluate',
+    'work out': 'evaluate', 'find the value of': 'evaluate' };
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|evaluate|work out|find the value of|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir|eval[uú]a|evaluar|calcula|calcular|halla el valor de)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+
+  // the tail of an Evaluate problem: "for x = 4", "when x = -2", "if a = 1/2", "para x = 4", "cuando x = −2", "si x = 3"
+  var EVAL_TAIL = /\s*,?\s*(for|when|if|at|where|with|para|cuando|si|con|donde)\s+([a-z])\s*=\s*([^=<>]+?)\s*\.?\s*$/i;
 
   // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
   var METHOD_TAIL = /\s*,?\s*(?:(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando)\s*\.?\s*$/i;
@@ -2100,6 +2203,23 @@ html { scrollbar-gutter: stable; }
     if (verb && SPANISH_VERBS[verb]) verb = SPANISH_VERBS[verb];
     if (verb && verb.indexOf('factor') === 0) verb = 'factor';
     var body = sub ? sub.body : text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
+    // "3x + 2 for x = 4" (also when, if, at, para, cuando, si): the letter is replaced by the number before anything
+    // else, so the problem is a number-only one and every line is a step of working it out
+    var evaluate = null, em = body.match(EVAL_TAIL);
+    if (em && verb !== 'solve') {
+      var ev = parseExpr(normalize(em[3]));
+      var eb = parseExpr(normalize(body.slice(0, em.index)));
+      if (!ev.error && !ev.vars.length && !eb.error && eb.vars.length === 1 && eb.vars[0] === em[2].toLowerCase()) {
+        var val = evalAt(ev, 0), vname = em[2].toLowerCase();
+        if (isFinite(val)) {
+          var valNode = math.parse('(' + ev.text + ')');
+          var subst = eb.node.transform(function (n) { return n.isSymbolNode && n.name === vname ? valNode : n; });
+          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim() };
+          body = subst.toString();
+          verb = 'evaluate';
+        }
+      }
+    }
     var L = parseLine(body);
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
@@ -2109,10 +2229,15 @@ html { scrollbar-gutter: stable; }
     }
     if (L.special) return withMsg({ ok: false, error: 'syntax' }, 'problem-special');
     if (L.kind === 'statement' && !L.special && L.parts.length >= 2 && L.vars.length === 2 && (verb === null || verb === 'solve')) return analyzeSystem(text0, body, L);
-    if (L.vars.length === 0) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
+    // A number-only expression ("Simplify 2 + 3 · 4", "-7 + 3", "1/2 + 1/3", "(−3)²", "√49", or an Evaluate problem
+    // after the letter is replaced) is a Simplify problem whose answer is one number: P.numeric. Its lines are
+    // checked exactly like any other expression's (the same value, then one simple number to finish).
+    var numeric = L.vars.length === 0 && L.kind === 'expr' && verb !== 'solve' && verb !== 'factor';
+    if (L.vars.length === 0 && !numeric) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
     if (L.vars.length > 1) return withMsg({ ok: false, error: 'many-variables' }, 'problem-many-variables');
-    var v = L.vars[0];
+    var v = numeric ? (evaluate ? evaluate.variable : 'x') : L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
+    if (numeric) { P.numeric = true; if (evaluate) P.evaluate = evaluate; }
     if (L.kind === 'expr') {
       if (verb === 'solve') return withMsg({ ok: false, error: 'solve-expr' }, 'problem-solve-expr');
       P.kind = 'expr';
@@ -3666,6 +3791,25 @@ html { scrollbar-gutter: stable; }
         out.push({ rule: 'fraction-clearing', text: parts[0].join(' ') + ' ' + op + ' ' + parts[1].join(' ') });
       }
     });
+    // a change made to one side only (small steps, part 1): a term taken off one side (2x + 6 = 14 as 2x = 14),
+    // or one side divided by the number in front of x (3x = 12 as x = 12, 2x + 6 = 14 as x + 3 = 14). Added first,
+    // so the slips below, when one of them also fits, come first in the tags.
+    for (var s0 = 0; s0 < 2; s0++) {
+      var me0 = sides[s0], os0 = '(' + sides[1 - s0].toString() + ')', terms0 = signedTerms(me0), i0;
+      if (terms0.length >= 2) {
+        for (i0 = 0; i0 < terms0.length; i0++) {
+          out.push({ rule: 'one-side-only', text: buildSides(s0, terms0.filter(function (_, k) { return k !== i0; }).map(termStr).join(' '), os0, op) });
+        }
+      }
+      var tex0 = parseExpr(strip(me0).toString());
+      if (!tex0.error && tex0.vars.length === 1) {
+        var pc0 = exprPoly(tex0);
+        if (pc0 && pc0.length === 2 && !near(Math.abs(pc0[1]), 1) && !near(pc0[1], 0)) {
+          var k0 = '(' + fmtNum(pc0[1]) + ')';
+          out.push({ rule: 'one-side-only', text: buildSides(s0, '(' + strip(me0).toString() + ')/' + k0, os0, op) });
+        }
+      }
+    }
     for (var s = 0; s < 2; s++) {
       var me = sides[s], os = '(' + sides[1 - s].toString() + ')';
       var terms = signedTerms(me);
@@ -3833,6 +3977,108 @@ html { scrollbar-gutter: stable; }
     return d;
   }
 
+  // ------------------------------------------------- number-only lines (small steps, part 1)
+  // The value of a number-only expression worked strictly left to right, ignoring the order of operations
+  // (2 + 3 * 4 as 20, 2 * 3^2 as 36); parentheses are still worked first. null when the text isn't plain numbers
+  // and + − * / ^ (a letter, a square root, a decimal point inside a fraction bar...).
+  function ltrValue(text) {
+    var s = String(text || '').replace(/\s+/g, ''), i = 0;
+    function num() {
+      var m = /^-?\d+(?:\.\d+)?/.exec(s.slice(i));
+      if (m) { i += m[0].length; return Number(m[0]); }
+      if (s.charAt(i) === '(') { i++; var val = seq(); if (s.charAt(i) !== ')') throw new Error('paren'); i++; return val; }
+      if (s.charAt(i) === '-' && s.charAt(i + 1) === '(') { i++; return -num(); }
+      throw new Error('token');
+    }
+    function seq() {
+      var acc = num();
+      while (i < s.length && s.charAt(i) !== ')') {
+        var op = s.charAt(i++), b = num();
+        if (op === '+') acc += b; else if (op === '-') acc -= b; else if (op === '*') acc *= b;
+        else if (op === '/') acc /= b; else if (op === '^') acc = Math.pow(acc, b); else throw new Error('op');
+      }
+      return acc;
+    }
+    try { var r = seq(); return i === s.length && isFinite(r) ? r : null; } catch (e) { return null; }
+  }
+  // The value of a number-only sum with the sign of exactly one of its terms changed (−7 + 3 as −10, or as 10,
+  // or 7 + 3 as 4): the list of those values.
+  function signFlipValues(node) {
+    var terms = signedTerms(node), out = [];
+    if (terms.length < 2) return out;
+    var vals = terms.map(function (t) { return constValue(t.node); });
+    if (vals.some(function (x) { return x == null; })) return out;
+    var total = 0;
+    terms.forEach(function (t, k) { total += t.sign * vals[k]; });
+    terms.forEach(function (t, k) { out.push(total - 2 * t.sign * vals[k]); });
+    return out;
+  }
+  // (−3)² worked as −3², or −3² as (−3)²: the value with the parentheses the other way, or null.
+  function negSquareValue(node, ex) {
+    var hit = null;
+    try {
+      node.traverse(function (n) {
+        if (hit !== null || !n.isOperatorNode || n.fn !== 'pow') return;
+        var base = n.args[0], e = intOf(n.args[1]);
+        if (e == null || e % 2 !== 0) return;
+        if (base.isParenthesisNode && strip(base).isOperatorNode && strip(base).fn === 'unaryMinus') hit = { n: n, swap: new math.OperatorNode('-', 'unaryMinus', [new math.OperatorNode('^', 'pow', [strip(base).args[0], n.args[1]])]) };
+      });
+      if (hit === null) {
+        node.traverse(function (n) {
+          if (hit !== null || !n.isOperatorNode || n.fn !== 'unaryMinus') return;
+          var inner = strip(n.args[0]);
+          if (inner.isOperatorNode && inner.fn === 'pow' && inner.args[0].isConstantNode && intOf(inner.args[1]) != null && intOf(inner.args[1]) % 2 === 0) {
+            hit = { n: n, swap: new math.OperatorNode('^', 'pow', [new math.ParenthesisNode(new math.OperatorNode('-', 'unaryMinus', [inner.args[0]])), inner.args[1]]) };
+          }
+        });
+      }
+      if (hit === null) return null;
+      var alt = node.transform(function (n) { return n === hit.n ? hit.swap : n; });
+      var ex2 = parseExpr(alt.toString());
+      return ex2.error ? null : evalAt(ex2, 0);
+    } catch (e) { return null; }
+  }
+  // 1/2 + 1/3 worked as 2/5 (tops added and bottoms added), and 3/4 ÷ 2/5 worked as 3/4 × 2/5 (no flip): the
+  // tags those slips get, from the number-only line before and the value of the student's line.
+  function fractionSlipTags(node, value) {
+    var out = [], n = strip(node);
+    var frac = function (m) { m = strip(m); if (m.isOperatorNode && m.fn === 'divide') { var a = constValue(m.args[0]), b = constValue(m.args[1]); return a == null || b == null || !b ? null : { a: a, b: b }; } return null; };
+    if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && n.args.length === 2) {
+      var f1 = frac(n.args[0]), f2 = frac(n.args[1]);
+      if (f1 && f2 && f1.b !== f2.b && f1.b + f2.b !== 0 && near(value, (n.fn === 'add' ? f1.a + f2.a : f1.a - f2.a) / (f1.b + f2.b), 1e-9)) out.push('added-across');
+    }
+    if (n.isOperatorNode && n.fn === 'divide' && n.args.length === 2) {
+      var g1 = frac(n.args[0]), g2 = frac(n.args[1]);
+      if (g1 && g2 && near(value, (g1.a * g2.a) / (g1.b * g2.b), 1e-9) && !near(value, (g1.a * g2.b) / (g1.b * g2.a), 1e-9)) out.push('no-reciprocal');
+    }
+    return out;
+  }
+  // The slips a number-only line can show, from the line before it (pe, with no letter) and the student's line (W).
+  function numericTags(pe, W) {
+    var out = [], want = evalAt(pe, 0), got = evalAt(W, 0);
+    if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
+    var ltr = ltrValue(pe.normalized || pe.text);
+    if (ltr !== null && !near(ltr, want, 1e-9) && near(ltr, got, 1e-9)) out.push('order-of-operations');
+    if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
+    var ns = negSquareValue(pe.node, pe);
+    if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
+    return out.concat(fractionSlipTags(pe.node, got));
+  }
+  // 5x − 3x written as 2, or 5x − 3x + 4 as 2 + 4: the letter dropped. pc and wc are the polynomials of the line
+  // before and the student's line: true when every coefficient of a power of x that went missing was added into
+  // the number term and nothing else changed.
+  function droppedVariable(pc, wc) {
+    if (!pc || !wc || wc.length >= pc.length) return false;
+    var moved = 0, any = false;
+    for (var k = 1; k < pc.length; k++) {
+      var a = pc[k] || 0, b = wc[k] || 0;
+      if (near(a, b, 1e-9)) continue;
+      if (!near(b, 0, 1e-9) || near(a, 0, 1e-9)) return false;
+      moved += a; any = true;
+    }
+    return any && near((wc[0] || 0), (pc[0] || 0) + moved, 1e-9);
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -3841,6 +4087,12 @@ html { scrollbar-gutter: stable; }
       var pc = exprPoly(pe), wc = exprPoly(W);
       if (pc) facts.previousSimplified = polyToString(pc, v);
       if (wc) facts.lineSimplified = polyToString(wc, v);
+      // a number-only step (P.numeric, or a line after the letter dropped out): the order of operations, a sign,
+      // (−3)² against −3², fractions added across or divided without the flip
+      if (!pe.vars.length && !W.vars.length) {
+        try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+      }
+      if (droppedVariable(pc, wc)) tags.push('dropped-variable');
       if (pc && wc) {
         var n = Math.max(pc.length, wc.length), diffs = [], allFlip = true;
         for (var k = 0; k < n; k++) {
@@ -3873,6 +4125,18 @@ html { scrollbar-gutter: stable; }
     if (W && W.kind === 'statement') {
       var pEq = isEquationOnly(P.stmt), wEq = isEquationOnly(W);
       if (pEq !== wEq && !W.special && W.vars.length && !onlyNeq(W)) tags.push('changed-symbol');   // x ≠ 2 isn't an inequality slip
+      // the letter dropped on one side (5x − 3x = 2 written as 2 = 2), the other side as it was
+      try {
+        if (prev && prev.kind === 'statement' && !prev.special && !W.special && prev.parts.length === 1 && W.parts.length === 1 &&
+            prev.parts[0].sides.length === 2 && W.parts[0].sides.length === 2) {
+          var ps = prev.parts[0].sides.map(exprPoly), ws = W.parts[0].sides.map(exprPoly), same = function (a, b) {
+            if (!a || !b) return false;
+            for (var q = 0; q < Math.max(a.length, b.length); q++) if (!near(a[q] || 0, b[q] || 0, 1e-9)) return false;
+            return true;
+          };
+          if ((droppedVariable(ps[0], ws[0]) && same(ps[1], ws[1])) || (droppedVariable(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('dropped-variable');
+        }
+      } catch (ed) { /* best effort */ }
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {
         var R = ref.points, S = wset.points;
         var has = function (arr, x) { return arr.some(function (y) { return near(x, y, 1e-7); }); };
@@ -4071,6 +4335,8 @@ html { scrollbar-gutter: stable; }
         return isFactored(last.node) ? { done: true } :
           withMsg({ done: false }, 'fin-factor');
       }
+      // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
+      if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
       return isSimplified(last.node, v) ? { done: true } :
         withMsg({ done: false }, 'fin-simplify');
     }
@@ -4734,6 +5000,16 @@ html { scrollbar-gutter: stable; }
     }
     // A prime Factor problem's answer leaks as words ("it's prime", "can't be factored"), not as a formula.
     if (P.prime) { var pw = primeLeak(t); if (pw) return { form: pw }; }
+    // A number-only problem's answer is one number: it leaks when the hint writes that number and the problem
+    // doesn't (the numbers written in the problem may be talked about freely).
+    if (P.numeric && P.poly) {
+      var ans = P.poly[0] || 0, written = (P.normalized.match(/\d+(?:\.\d+)?(?:\/\d+)?/g) || []);
+      var ansForms = numberForms(ans).filter(function (f) { return written.indexOf(f) < 0; });
+      for (var na = 0; na < ansForms.length; na++) {
+        var nre = new RegExp('(?:^|[^0-9./a-z])' + escRe(ansForms[na]) + '(?![0-9]|[./][0-9])');
+        if (nre.test(t)) return { value: ans, form: ansForms[na] };
+      }
+    }
     var compact = t.replace(/\s+/g, '');
     var fs = expressionAnswerForms(P);
     for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };
@@ -4846,9 +5122,318 @@ html { scrollbar-gutter: stable; }
     return { ok: true, result: r };
   }
 
+  // ------------------------------------------------- where a line went wrong (small steps, part 1)
+  // normalizeMap(raw): the same text normalize(raw) gives, with, for each character of it, where it came from in
+  // the raw text: { text, from: [start index in raw], to: [end index in raw, exclusive] }. The page uses it to mark
+  // a span of the normalized line (locate()) in the line as the student typed it. ok is false when the two texts
+  // disagree (then the page marks the normalized copy instead); test/run.js checks they agree on every test line.
+  function mapReplace(st, re, rep) {
+    var t = st.t, from = st.from, to = st.to, out = '', nf = [], nt = [], last = 0, m, g = !!re.global;
+    re.lastIndex = 0;
+    while ((m = re.exec(t))) {
+      var idx = m.index, len = m[0].length, k;
+      out += t.slice(last, idx);
+      for (k = last; k < idx; k++) { nf.push(from[k]); nt.push(to[k]); }
+      var r = typeof rep === 'function' ? rep.apply(null, m.concat([idx, t])) : rep.replace(/\$(\d)/g, function (_, d) { return m[Number(d)] || ''; });
+      var f0 = len ? from[idx] : (idx < t.length ? from[idx] : (nf.length ? nt[nf.length - 1] : 0));
+      var t0 = len ? to[idx + len - 1] : f0;
+      for (k = 0; k < r.length; k++) {
+        // one new character for one old one keeps its own place; anything else covers the whole match
+        if (r.length === len) { nf.push(from[idx + k]); nt.push(to[idx + k]); } else { nf.push(f0); nt.push(t0); }
+      }
+      out += r; last = idx + len;
+      if (!g) break;
+      if (!len) { if (idx < t.length) { out += t.charAt(idx); nf.push(from[idx]); nt.push(to[idx]); } last = idx + 1; re.lastIndex = idx + 1; }
+    }
+    out += t.slice(last);
+    for (var j = last; j < t.length; j++) { nf.push(from[j]); nt.push(to[j]); }
+    return { t: out, from: nf, to: nt };
+  }
+  function mapTrim(st) {
+    var a = 0, b = st.t.length;
+    while (a < b && /\s/.test(st.t.charAt(a))) a++;
+    while (b > a && /\s/.test(st.t.charAt(b - 1))) b--;
+    return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) };
+  }
+  function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
+  function normalizeMap(raw) {
+    var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
+    for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
+    var R = function (re, rep) { st = mapReplace(st, re, rep); };
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    R(SUP_RUN, superscriptRun);
+    R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
+    R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(/∓/g, '±');
+    // lower case, one character at a time (a character that grows when lowered keeps its place)
+    var low = '', lf = [], lt = [];
+    for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
+    st = { t: low, from: lf, to: lt };
+    R(/\s+/g, ' '); st = mapTrim(st);
+    R(/(\d),(\d{3})(?!\d)/g, '$1$2');
+    R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
+    R(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
+    R(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    if (/^\(.*\)$/.test(st.t) && /[=<>]/.test(st.t)) {
+      var inner = st.t.slice(1, -1), depth = 0, balanced = true;
+      for (var ci = 0; ci < inner.length; ci++) {
+        if (inner[ci] === '(') depth++;
+        else if (inner[ci] === ')') { depth--; if (depth < 0) { balanced = false; break; } }
+      }
+      if (balanced && depth === 0) st = mapTrim(mapSlice(st, 1, st.t.length - 1));
+    }
+    R(/==/g, '='); R(/=>/g, '>='); R(/=</g, '<=');
+    R(/^=(?![=<>])\s*/, '');
+    R(/[.,;:\s]+$/, '');
+    R(/(^|[^0-9.a-z])0(?=[box])/g, '$10*');
+    R(/√\s*\(/g, 'sqrt(');
+    R(/√\s*(-\s*)?([0-9.]+|[a-z])/g, function (m, neg, x) { return 'sqrt(' + (neg ? '-' : '') + x + ')'; });
+    R(/(^|[^a-z])([a-z])\s*\(/g, '$1$2*(');
+    var want = normalize(raw);
+    return { ok: st.t === want, text: st.t, from: st.from, to: st.to };
+  }
+
+  // follows(prevText, lineText): does a line keep the same solutions (statements) or the same value (expressions) as
+  // the line before it? true / false, or null when the two can't be compared (one can't be read, or they are
+  // different kinds). The page uses it for the lines after the first flagged one: a line that continues an earlier
+  // slip correctly isn't a new slip. Special lines ("no solution") compare against the line's own solutions.
+  function follows(prevText, lineText) {
+    var A = parseLine(prevText), B = parseLine(lineText);
+    if (A.error || B.error || A.kind === 'empty' || B.kind === 'empty' || A.kind === 'prime' || B.kind === 'prime') return null;
+    try {
+      if (A.kind === 'expr' && B.kind === 'expr') return sameExpr(A, B);
+      if (A.kind === 'expr' && B.kind === 'statement' && !B.special && B.parts.length === 1 && isEquationOnly(B)) {
+        return B.parts[0].sides.every(function (sd) { return sameExpr(A, sd); });
+      }
+      if (A.kind === 'statement' && B.kind === 'statement') {
+        if (A.special || B.special || A.vars.length > 1 || B.vars.length > 1) return null;
+        return sameSet(A, B);
+      }
+    } catch (e) { return null; }
+    return null;
+  }
+
+  // locate(P, prevText, lineText): the smallest part of a wrong line that went wrong, as a span of the normalized
+  // line, for the "look again" mark. Tried from small to large, the first that fits wins:
+  //   symbol  the relation sign (<, ≤, =, ...): with another sign the line would follow
+  //   sign    the sign of one term: flipped, the line would follow
+  //   number  the number in one term (its coefficient, or a plain number): with another number there, it would follow
+  //   term    one whole term: another term of any kind in its place would make it follow, or the term is extra
+  //   terms   two to four neighbouring terms whose signs all flipped (a minus that should have reached them all)
+  //   side    one side of an equation or inequality changed and the other is as it was
+  //   line    anything else (two terms slipped at once, a term missing, a different shape)
+  // Returns { level, start, end, text (the normalized line) }. P is the problem (analyzeProblem); prevText is the
+  // line before (or the problem's body when it is the first line). The corrected line is never returned.
+  var LOCATE_LEVELS = ['symbol', 'sign', 'number', 'term', 'terms', 'side', 'line'];
+  function locate(P, prevText, lineText, opts) {
+    var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
+    if (!P || !P.ok || P.kind === 'system') return whole;
+    // what the line must agree with: the problem, or (opts.fromPrev: a line after the first flagged one) the line
+    // before it, so a line that continues an earlier slip is judged against that slip, not the problem
+    var ref = { kind: P.kind, expr: P.expr, stmt: P.stmt, set: P.set, holes: P.holes };
+    if (opts && opts.fromPrev && prevText != null) {
+      var A0 = parseLine(prevText);
+      if (A0.error || A0.kind === 'empty' || A0.kind === 'prime' || A0.special) return whole;
+      if (A0.kind === 'expr') ref = { kind: 'expr', expr: A0 };
+      else { try { ref = { kind: 'statement', stmt: A0, set: describeSet(A0, P.variable), holes: P.holes }; } catch (e8) { return whole; } }
+    }
+    // when every number or no number solves the reference (2x + 6 = 2x + 5), any line like it would match by set
+    // alone, so the gap between the two sides must stay too (the engine's rule for lines after the x terms cancel)
+    var degenerate = ref.kind === 'statement' && ref.set && (ref.set.all || ref.set.none);
+    var gapOf = function (L) {
+      if (L.parts.length !== 1 || L.parts[0].sides.length !== 2) return null;
+      var a = evalAt(L.parts[0].sides[0], 0.37) - evalAt(L.parts[0].sides[1], 0.37), b = evalAt(L.parts[0].sides[0], 1.73) - evalAt(L.parts[0].sides[1], 1.73);
+      return isFinite(a) && near(a, b, 1e-9) ? a : null;
+    };
+    var refGap = degenerate ? gapOf(ref.stmt) : null;
+    var fits = ref.kind === 'expr' ?
+      function (text) { var L = parseLine(text); if (L.error || L.kind !== 'expr') return false; try { return sameExpr(ref.expr, L); } catch (e) { return false; } } :
+      function (text) {
+        var L = parseLine(text);
+        if (L.error || L.kind !== 'statement' || L.special) return false;
+        try {
+          if (!sameSet(ref.stmt, L, ref.holes)) return false;
+          if (degenerate) { var g = gapOf(L); return refGap !== null && g !== null && (near(g, refGap, 1e-9) || near(g, -refGap, 1e-9)); }
+          return true;
+        } catch (e) { return false; }
+      };
+    var T;
+    try { T = writtenTerms(norm); } catch (e0) { T = null; }
+    if (!T || !T.ok || T.normalized !== norm) return sideLevel(P, prevText, norm, null) || whole;
+    var splice = function (a, b, rep) { return norm.slice(0, a) + rep + norm.slice(b); };
+    var sides = T.sides, s, i, t;
+    // symbol: another relation sign
+    if (T.kind !== 'expr' && sides.length === 2 && T.ops.length === 1) {
+      var gapStart = sides[0].end, gapEnd = sides[1].start, gap = norm.slice(gapStart, gapEnd), at = gap.indexOf(T.ops[0]);
+      if (at >= 0) {
+        var opStart = gapStart + at, opEnd = opStart + T.ops[0].length, others = ['<', '<=', '>', '>=', '='].filter(function (o) { return o !== T.ops[0]; });
+        var hits = others.filter(function (o) { return fits(splice(opStart, opEnd, o)); });
+        if (hits.length) return { level: 'symbol', start: opStart, end: opEnd, text: norm };
+      }
+    }
+    // the terms, outside parentheses (a term inside a group is left to the side or line level)
+    var loose = [];
+    for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) { t = sides[s].terms[i]; if (!t.group) loose.push({ t: t, s: s }); }
+    var signOf = function (t) { var c = norm.charAt(t.start); return c === '+' || c === '-' ? c : null; };
+    var bodyStart = function (t) { var k = t.start; if (signOf(t)) { k++; while (k < t.end && norm.charAt(k) === ' ') k++; } return k; };
+    // the sizes a term of this line may have taken from the line before: its terms, a number times each term of a
+    // group, two like terms put together. A sign flip that fits is a sign slip only when the size is one of these
+    // (x − 8 = 3 from 4x − 8 = 12: flipping the 3 fits by chance, but 3 comes from nowhere; the 8 is the slip).
+    var known = null;
+    try {
+      var PT = writtenTerms(prevText == null ? P.body : prevText);
+      if (PT && PT.ok) {
+        known = {};
+        var addq = function (q) { if (q && q.d) known[fmtNum(Math.abs(q.n / q.d))] = true; };
+        PT.sides.forEach(function (sd) {
+          sd.terms.forEach(function (u) { addq(u.coef); });
+          sd.groups.forEach(function (g) {
+            sd.terms.forEach(function (u) { if (u.group === g.id) addq({ n: u.coef.n * g.factor.n, d: u.coef.d * g.factor.d }); });
+          });
+          for (var a1 = 0; a1 < sd.terms.length; a1++) for (var b1 = a1 + 1; b1 < sd.terms.length; b1++) {
+            var ua = sd.terms[a1], ub = sd.terms[b1];
+            if (ua.like !== ub.like) continue;
+            addq({ n: ua.coef.n * ub.coef.d + ub.coef.n * ua.coef.d, d: ua.coef.d * ub.coef.d });
+            addq({ n: ua.coef.n * ub.coef.d - ub.coef.n * ua.coef.d, d: ua.coef.d * ub.coef.d });
+          }
+        });
+      }
+    } catch (e9) { known = null; }
+    var carried = function (t) { return !known || !!known[fmtNum(Math.abs(t.coef.n / t.coef.d))]; };
+    // sign: one term's sign flipped
+    for (i = 0; i < loose.length; i++) {
+      t = loose[i].t;
+      if (!carried(t)) continue;
+      var sg = signOf(t), body = norm.slice(bodyStart(t), t.end), flipped;
+      if (sg) flipped = splice(t.start, t.end, (sg === '+' ? '-' : '+') + ' ' + body);
+      else flipped = splice(t.start, t.end, '-' + body);
+      if (fits(flipped)) return sg ? { level: 'sign', start: t.start, end: t.start + 1, text: norm } : { level: 'sign', start: t.start, end: t.end, text: norm };
+    }
+    // number / term: another number in the term, or another term in its place (found by what the line is missing)
+    var x0 = null;
+    if (ref.kind === 'statement') {
+      var set = ref.set || {};
+      if (set.points && set.points.length) x0 = set.points[0];
+      else if (set.intervals && set.intervals.length) { var iv = set.intervals[0]; x0 = isFinite(iv.lo) ? iv.lo : (isFinite(iv.hi) ? iv.hi : null); }
+    }
+    var letter = (T.variables && T.variables[0]) || P.variable || 'x';
+    var kindText = function (q) { return q === 0 ? '' : q === 1 ? '*' + letter : '*' + letter + '^' + q; };
+    var withTerm = function (t, k, q) { return splice(t.start, t.end, (signOf(t) ? '+ ' : '') + '(' + fmtNum(k) + ')' + kindText(q)); };
+    var numberSpan = function (t) {
+      var b = bodyStart(t), m = /^\(?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\)?/.exec(norm.slice(b, t.end));
+      if (!m || !/^\s*(?:\*?\s*[a-z](?:\^\d+)?)?$/.test(norm.slice(b + m[0].length, t.end))) return null;   // 5 * 4, x·3: the whole term
+      return { start: b, end: b + m[0].length };
+    };
+    // every term that could be fixed on its own, then the one whose fix is the plainest number (a whole number
+    // before a fraction, a small bottom before a big one), the leftmost when they tie
+    var found = [];
+    var plainness = function (k) { var f = fmtNum(k), q = f.indexOf('/'); return q < 0 ? 0 : (Number(f.slice(q + 1)) <= 4 ? 1 : 2); };
+    // when two fixes are as plain, the one on the side the student worked on (2x + 3 = 14 from 2(x + 3) = 14: the 3)
+    var kept = [false, false];
+    try {
+      var Ap = parseLine(prevText == null ? P.body : prevText), Wp = parseLine(norm);
+      if (ref.kind === 'statement' && !Ap.error && Ap.kind === 'statement' && !Ap.special && Ap.parts.length === 1 && Ap.parts[0].sides.length === 2 &&
+          !Wp.error && Wp.kind === 'statement' && !Wp.special && Wp.parts.length === 1 && Wp.parts[0].sides.length === 2) {
+        var pz = Ap.parts[0].sides, wz = Wp.parts[0].sides;
+        kept = [sameExpr(wz[0], pz[0]) || sameExpr(wz[0], pz[1]), sameExpr(wz[1], pz[1]) || sameExpr(wz[1], pz[0])];
+      }
+    } catch (e7) { kept = [false, false]; }
+    var numberSpan = function (t) {
+      var b = bodyStart(t), m = /^\(?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\)?/.exec(norm.slice(b, t.end));
+      if (!m || !/^\s*(?:\*?\s*[a-z](?:\^\d+)?)?$/.test(norm.slice(b + m[0].length, t.end))) return null;   // 5 * 4, x·3: the whole term
+      return { start: b, end: b + m[0].length };
+    };
+    var spanFor = function (t, level) {
+      if (level === 'number') { var ns = numberSpan(t); return ns ? { level: 'number', start: ns.start, end: ns.end, text: norm } : { level: 'term', start: t.start, end: t.end, text: norm }; }
+      return { level: level, start: t.start, end: t.end, text: norm };
+    };
+    for (i = 0; i < loose.length; i++) {
+      t = loose[i].t; s = loose[i].s;
+      var zeroed = splice(t.start, t.end, signOf(t) ? '+ 0' : '0');
+      if (fits(zeroed)) { found.push({ span: spanFor(t, 'term'), score: kept[s] ? 0.5 : 0, at: t.start }); continue; }   // an extra term
+      var need = null;   // what the term should be: k·x^q
+      try {
+        if (ref.kind === 'expr') {
+          var rest = parseExpr(zeroed), diff = rest.error ? null : exprPoly(parseExpr('(' + ref.expr.text + ') - (' + rest.text + ')'));
+          if (diff) {
+            var nz = [];
+            for (var d = 0; d < diff.length; d++) if (!near(diff[d], 0, 1e-9)) nz.push(d);
+            if (nz.length === 1 && fits(withTerm(t, diff[nz[0]], nz[0]))) need = { k: diff[nz[0]], q: nz[0] };
+          }
+        } else if (x0 === null && degenerate && refGap !== null) {
+          // no number solves the reference (or every number does): the term must bring the gap between the sides
+          // back to the reference's gap, which only a plain number can do once the x terms cancel
+          var Zg = parseLine(zeroed), g0 = Zg.error || Zg.kind !== 'statement' || Zg.special ? null : gapOf(Zg);
+          if (g0 !== null) {
+            var targets = [refGap, -refGap];
+            for (var gi = 0; gi < targets.length && !need; gi++) {
+              var kg = (targets[gi] - g0) * (s === 0 ? 1 : -1);
+              if (isFinite(kg) && fits(withTerm(t, kg, 0))) need = { k: kg, q: 0 };
+            }
+          }
+        } else if (x0 !== null) {
+          var Z = parseLine(zeroed);
+          if (!Z.error && Z.kind === 'statement' && !Z.special && Z.parts.length === 1 && Z.parts[0].sides.length === 2) {
+            var r0 = evalAt(Z.parts[0].sides[0], x0) - evalAt(Z.parts[0].sides[1], x0), sgn = s === 0 ? 1 : -1;
+            var tried = [t.power].concat([0, 1, 2].filter(function (q) { return q !== t.power; }));
+            for (var qi = 0; qi < tried.length && !need; qi++) {
+              var q = tried[qi], base = Math.pow(x0, q);
+              if (!isFinite(r0) || near(base, 0, 1e-12)) continue;
+              var k = -r0 / (sgn * base);
+              if (isFinite(k) && fits(withTerm(t, k, q))) need = { k: k, q: q };
+            }
+          }
+        }
+      } catch (e1) { need = null; }
+      if (need) {
+        var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips, at: t.start });
+      }
+    }
+    if (found.length) {
+      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
+      return found[0].span;
+    }
+    // terms: a run of 2 to 4 neighbouring terms with every sign flipped (a minus that should have reached them all)
+    for (s = 0; s < sides.length; s++) {
+      var list = sides[s].terms.filter(function (u) { return !u.group; });
+      for (var len = 2; len <= 4; len++) {
+        for (i = 0; i + len <= list.length; i++) {
+          var run = list.slice(i, i + len), text = norm, j;
+          for (j = run.length - 1; j >= 0; j--) {
+            var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
+            text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+          }
+          if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
+        }
+      }
+    }
+    return sideLevel(P, prevText, norm, T) || whole;
+  }
+  // side: in an equation or inequality, the side that changed when the other one is as it was in the line before
+  function sideLevel(P, prevText, norm, T) {
+    if (!P || P.kind !== 'statement') return null;
+    try {
+      if (!T) { T = writtenTerms(norm); if (!T || !T.ok || T.normalized !== norm) return null; }
+      if (T.kind === 'expr' || T.sides.length !== 2) return null;
+      var A = parseLine(prevText == null ? P.body : prevText);
+      if (A.error || A.kind !== 'statement' || A.special || A.parts.length !== 1 || A.parts[0].sides.length !== 2) return null;
+      var W = parseLine(norm);
+      if (W.error || W.kind !== 'statement' || W.special || W.parts.length !== 1) return null;
+      var ps = A.parts[0].sides, ws = W.parts[0].sides, same = function (a, b) { try { return sameExpr(a, b); } catch (e) { return false; } };
+      var keep = [same(ws[0], ps[0]) || same(ws[0], ps[1]), same(ws[1], ps[1]) || same(ws[1], ps[0])];
+      if (keep[0] && !keep[1]) return { level: 'side', start: T.sides[1].start, end: T.sides[1].end, text: norm };
+      if (keep[1] && !keep[0]) return { level: 'side', start: T.sides[0].start, end: T.sides[0].end, text: norm };
+    } catch (e) { return null; }
+    return null;
+  }
+
   return {
     version: VERSION,
     normalize: normalize,
+    normalizeMap: normalizeMap,
+    locate: locate,
+    locateLevels: LOCATE_LEVELS.slice(),
+    follows: follows,
     parseLine: parseLine,
     terms: writtenTerms,
     rewrite: rewrite,
@@ -4886,7 +5471,7 @@ html { scrollbar-gutter: stable; }
   var en = {
     'eyebrow': 'Algebra 1 · Prototype',
     'title-a': 'Algebra ', 'title-b': 'Step', 'title-c': ' Checker',
-    'lede': 'Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.',
+    'lede': 'Write your work one step per line. The checker finds the first step that doesn’t follow and asks you a question so you can fix it yourself, and it never gives away the answer.',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
@@ -5089,9 +5674,9 @@ html { scrollbar-gutter: stable; }
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
-    'false-arith': '{L} isn’t a true statement. Work out each side again. Do they really match?',
+    'false-arith': '{L} isn’t a true statement. Work out each side again: do they really match?',
     'try-value': 'Try x = {x} in both: {p} comes out to {a}, but {n} comes out to {b}. Equal expressions always match.',
-    'ex-word': 'Read the story one sentence at a time. Write what each number means, like “$25 at the start” or “$8 each week.” Then build {n} again from those parts.',
+    'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-notes': 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try {n} again.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3',
     'ex-intro': 'Here’s a similar problem, worked correctly:',
@@ -5165,6 +5750,69 @@ html { scrollbar-gutter: stable; }
     'pic-shapes': 'Shapes with labels.', 'pic-shape-x': '{term} is a long {letter} bar.', 'pic-shape-x2': '{term} is a big {letter}² square.',
     'pic-shape-1': '{term} is a small number square.',
     'pic-term-x-1': '{letter}', 'pic-term-x-neg-1': 'negative {letter}', 'pic-term-x2-1': '{letter} squared', 'pic-term-x2-neg-1': 'negative {letter} squared',
+    // small steps, part 1, section 3: the visual hints (src/visuals.js). Each picture's words for a screen reader, its
+    // caption, and why one wasn't drawn. A picture never says a total, a product, a root or the next line.
+    'vz-balance': 'A balance scale.',
+    'vz-pan-left': 'On the left pan: {items}.',
+    'vz-pan-right': 'On the right pan: {items}.',
+    'vz-pan-empty': 'The {side} pan is empty.',
+    'vz-level': 'The pans are level.',
+    'vz-heavier-left': 'The left pan hangs lower: it holds more.',
+    'vz-heavier-right': 'The right pan hangs lower: it holds more.',
+    'vz-outlined': 'Outlined: {items}.',
+    'vz-area': 'An area model.',
+    'vz-area-of': 'It shows {part}.',
+    'vz-area-rows': 'Down the side: {items}.',
+    'vz-area-cols': 'Across the top: {items}.',
+    'vz-area-blank': 'Each box inside is blank. What goes in each one?',
+    'vz-area-factor': 'A frame for {part}, two boxes by two.',
+    'vz-area-corners': 'One corner holds {a}, the opposite corner holds {c}.',
+    'vz-area-middle': 'The two other boxes are blank. Together they make {b}.',
+    'vz-tape': 'A tape diagram.',
+    'vz-tape-top': 'The top bar: {a} boxes of x, then a box of {b}.',
+    'vz-tape-top-x': 'The top bar: {a} boxes of x.',
+    'vz-tape-bottom': 'The bottom bar: {c}.',
+    'vz-tape-bottom-take': 'The bottom bar: {c}, with the {b} that was taken away beside it.',
+    'vz-tape-same': 'The two bars are the same length.',
+    'vz-machine': 'A function machine.',
+    'vz-machine-in': 'In: {v}.',
+    'vz-machine-rule': 'The rule: {rule}.',
+    'vz-machine-out': 'Out: {out}.',
+    'vz-table': 'A table with columns {x} and {y}, next to a grid.',
+    'vz-table-row': 'A row: {x}, {y}.',
+    'vz-table-blank': 'The {x} column holds {xs}. The other column is blank.',
+    'vz-graph-points': 'The same {n} points are marked on the grid.',
+    'vz-graph-two': 'The two points are marked on the grid, with the line through them.',
+    'vz-graph-start': 'On the grid, a dot where x is 0 and the height is {b}.',
+    'vz-graph-step-up': 'From the dot, one step: up {m}, then 1 to the right.',
+    'vz-graph-step-down': 'From the dot, one step: down {m}, then 1 to the right.',
+    'vz-graph-step-flat': 'From the dot, one step: 1 to the right, no change in height.',
+    'vz-parabola': 'A sketch of {expr}.',
+    'vz-opens-up': 'The curve opens up, like a cup.',
+    'vz-opens-down': 'The curve opens down, like a hill.',
+    'vz-y-intercept': 'It crosses the y axis at {c}. The x axis has tick marks with no numbers.',
+    'vz-dots': 'A dot plot of {n} values.',
+    'vz-dots-values': 'The values: {items}.',
+    'vz-dot-each': 'Each dot is one value, stacked over its number.',
+    'vz-why-none': 'No picture for this line yet.',
+    'vz-why-too-many': 'Too much to draw here.',
+    'vz-why-shape': 'No picture fits this line yet.',
+    'vz-why-narrow': 'Not enough room to draw here.',
+    'vz-why-not-linear': 'This picture is for a line without a square.',
+    'vz-why-negative-copies': 'This picture needs a plus number of x’s.',
+    'vz-why-fraction': 'This picture is for whole numbers.',
+    'vz-cap-balance': 'Both pans must stay level. Whatever you do to one pan, do to the other.',
+    'vz-cap-area': 'Each box inside gets the product of its row and its column.',
+    'vz-cap-area-factor': 'Which two numbers multiply to the corner number and add to the middle term?',
+    'vz-cap-tape': 'The two bars are the same length. What is left for the x boxes?',
+    'vz-cap-machine': 'The number goes in, the rule works on it, and a number comes out.',
+    'vz-cap-tableGraph': 'Each row of the table is one point on the grid.',
+    'vz-cap-parabola': 'The sketch shows the shape. The numbers come from the algebra.',
+    'vz-cap-dataPlot': 'Each dot is one value. Look at where the dots pile up.',
+    'vz-of-line': 'Line {n} as a picture.',
+    'vz-of-problem': 'The problem as a picture.',
+    'vz-x-axis': 'x axis',
+    'vz-y-axis': 'y axis',
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explore with pictures',
@@ -5383,13 +6031,113 @@ html { scrollbar-gutter: stable; }
     'ck-why': 'One quick question: why do {a} and {b} go together?',
     'ck-why-not': 'One quick question: why don’t {a} and {b} go together?',
     'ck-why-skip': 'Skip',
-    'ck-why-aria': 'Why these terms go together'
+    'ck-why-aria': 'Why these terms go together',
+    // small steps, part 1, section 1: show where (the look-again mark), then what (the named slip), then a warm-up
+    'note-look': 'look again',
+    'sr-look': 'Take another look at line {n}.',
+    'sr-look-part': 'Take another look at line {n}, at {part}.',
+    'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
+    'look-mark': 'look here',
+    'look-t': 'Take another look at line {n}',
+    'look-named': 'This looks like a slip with {what}.',
+    'look-named-help': 'The picture and the example below show the move.',
+    'look-tries': 'Change the line, then check again.',
+    'mt-distribute-partial': 'the distributive property', 'mt-distribute-negative': 'a minus sign in front of parentheses',
+    'mt-move-term-sign': 'moving a term to the other side', 'mt-divide-one-term': 'dividing every term', 'mt-inverse-operation': 'the opposite operation',
+    'mt-sign-slip': 'a negative sign', 'mt-arithmetic': 'the arithmetic', 'mt-combine-unlike': 'like terms', 'mt-inequality-flip': 'the inequality sign',
+    'mt-inequality-endpoint': 'the boundary number (< or ≤)', 'mt-square-binomial': 'squaring a sum', 'mt-factoring': 'the factors',
+    'mt-called-prime': 'a factoring pattern', 'mt-zero-product': 'setting each factor to 0', 'mt-lost-solution': 'a lost solution',
+    'mt-extra-solution': 'checking the answer', 'mt-exponent-rules': 'an exponent rule', 'mt-like-terms-exponent': 'adding x and x',
+    'mt-setup-reversed-order': 'the order of a subtraction', 'mt-fraction-clearing': 'clearing the fractions', 'mt-changed-symbol': 'the symbol between the sides',
+    'mt-changed-type': 'an equals sign that doesn’t belong', 'mt-substituted-same-equation': 'which equation to substitute into',
+    'mt-elimination-alignment': 'lining up the terms', 'mt-special-case-mixup': '“no solution” and “all real numbers”', 'mt-forgot-plus-minus': 'the ± after a square root',
+    'mt-negative-square': 'squaring a negative number', 'mt-discriminant-sign': 'the signs in b² − 4ac', 'mt-neg-b-dropped': 'the −b in the formula',
+    'mt-complete-square-unbalanced': 'adding to both sides', 'mt-word-setup': 'matching the equation to the story', 'mt-rate-start-swap': 'the starting amount',
+    'mt-add-vs-multiply': 'adding or multiplying', 'mt-setup-wrong-operation': 'going up or going down', 'mt-growth-factor-rate': 'the growth factor',
+    'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same thing to both sides', 'mt-order-of-operations': 'the order of operations',
+    'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
+    'warm-t': 'Let’s warm up on this move.',
+    'warm-intro': 'Three quick questions, then back to your problem. Your work stays as it is.',
+    'warm-q': 'Question {i} of {n}',
+    'warm-input-aria': 'Your answer to question {i}',
+    'warm-placeholder': 'Type your answer',
+    'warm-check': 'Check',
+    'warm-skip': 'Skip this one',
+    'warm-good': 'Nice.',
+    'warm-not-yet': 'Not yet. Let’s try the next one.',
+    'warm-same': 'That’s the same slip. Here is the help once more.',
+    'warm-on': 'On to the next one.',
+    'warm-back': 'Back to your problem',
+    'warm-done': 'Warm-up done. Your work is just as you left it.',
+    'warm-tag': 'Warm-up',
+    'warm-aria': 'Warm-up',
+    // small steps, part 1, section 2: "What's next?", copy-down lines, the phone keyboard
+    'nx-btn': 'What’s next?',
+    'nx-aria': 'What’s next? One small step of help, never the next line.',
+    'nx-l1': 'Look at this part of line {n}.',
+    'nx-l1-problem': 'Look at this part of the problem.',
+    'nx-l2': 'Which move comes next?',
+    'nx-right': 'Yes, that’s the move. Try it on your next line.',
+    'nx-wrong': 'Not that one. Try another.',
+    'nx-l3': 'Here is a picture for that move.',
+    'nx-l3-none': 'No picture for this move yet. The next press shows an example.',
+    'nx-l4': 'Here is the same move with other numbers.',
+    'nx-done': 'You finished this one. Nice work.',
+    'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
+    'nx-offer': 'If you’re stuck, press “What’s next?” for one small step.',
+    'nx-level': 'Help {k} of {n}',
+    'nx-more': 'More help',
+    'nx-close': 'Close',
+    'nx-move-tag': 'Move',
+    'nx-why-tag': 'Why',
+    'nx-step': 'Step {k}',
+    // section 4: worked examples ("See an example")
+    'exm-btn': 'See an example',
+    'exm-aria': 'A worked example of this kind of problem, with other numbers. Never your own problem.',
+    'exm-title': 'A worked example',
+    'exm-intro': 'Here is a problem like yours, worked out one move at a time.',
+    'exm-level-easy': 'An easier one',
+    'exm-level-typical': 'A typical one',
+    'exm-level-harder': 'A harder one',
+    'exm-easier': 'Show an easier one',
+    'exm-harder': 'Show a harder one',
+    'exm-none': 'No example for this one yet. A hint can still help.',
+    'exm-story-tag': 'Story',
+    'exm-src': 'Worked example, checked step by step by the math checker',
+    // section 5: the generated practice pool behind the topic lists, and a story in the check-up
+    'more-practice': 'More practice ({n})',
+    'fewer-practice': 'Fewer problems',
+    'diag-story': 'Read the story, then type the final answer.',
+    'copy-badge': 'Copied from the line above. Change the part you’re working on.',
+    'keys-more': 'More keys',
+    'keys-fewer': 'Fewer keys',
+    'ex-story-saving': 'Ana has ${a}. She saves ${b} every week, for w weeks, until she has ${c}.',
+    'why-distribute': 'The {a} multiplies both terms inside: {a} times x and {a} times {b}, which is {ab}.',
+    'why-combine': '{a}x and {b}x are the same kind of term, so they add to {s}x.',
+    'why-undo-add': 'Taking away {c} on both sides keeps the two sides equal.',
+    'why-undo-mult': 'Dividing both sides by {a} leaves x by itself.',
+    'why-flip': 'Dividing by −{a} turns the inequality sign around.',
+    'why-clear': 'Multiplying every term by {a} clears the fraction.',
+    'why-classify': 'The letters dropped out and a false statement is left, so no number works.',
+    'why-order': 'Multiplying comes before adding.',
+    'why-power': 'The parentheses mean the whole −{a} is squared, and a negative times a negative is positive.',
+    'why-multiply-signed': 'A negative times a positive is negative.',
+    'why-add-signed': 'Start at −{a} and move {b} to the right.',
+    'why-factor': '{p} and {q} multiply to {m} and add to {s}.',
+    'why-zero-product': 'If a product is 0, one of the factors is 0.',
+    'why-square-root': 'Both {k} and −{k} square to the same number.',
+    'why-formula': 'a, b and c go into the formula with their signs.',
+    'why-complete': 'Half of {h} times 2 is {h}, and {h} squared is {hh}: add it to both sides.',
+    'why-exponent': 'Multiplying powers of x adds the exponents: {a} + {b}.',
+    'why-substitute': 'Put {x} in place of x, in parentheses, then work it out.',
+    'why-write': 'The starting amount stands alone; the amount that repeats goes with the letter.',
+    'why-add-equations': 'Adding the equations makes the y terms cancel.'
   };
 
   var es = {
     'eyebrow': 'Álgebra 1 · Prototipo',
     'title-a': 'Revisor de ', 'title-b': 'pasos', 'title-c': ' de álgebra',
-    'lede': 'Escribe tu trabajo, un paso por línea. El revisor encuentra el primer paso con un error y te hace una pregunta para que lo arregles tú. Nunca te da la respuesta.',
+    'lede': 'Escribe tu trabajo, un paso por línea. El revisor encuentra el primer paso que no sigue y te hace una pregunta para que lo arregles tú, y nunca te da la respuesta.',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
@@ -5587,9 +6335,9 @@ html { scrollbar-gutter: stable; }
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
-    'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez. ¿De verdad son iguales?',
+    'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez: ¿de verdad son iguales?',
     'try-value': 'Prueba x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
-    'ex-word': 'Lee la historia una oración a la vez. Escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
+    'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3',
     'ex-intro': 'Aquí tienes un problema parecido, resuelto bien:',
@@ -5659,6 +6407,68 @@ html { scrollbar-gutter: stable; }
     'pic-shapes': 'Formas con nombre.', 'pic-shape-x': '{term} es una barra larga de {letter}.', 'pic-shape-x2': '{term} es un cuadrado grande de {letter}².',
     'pic-shape-1': '{term} es un cuadrito de número.',
     'pic-term-x-1': '{letter}', 'pic-term-x-neg-1': 'menos {letter}', 'pic-term-x2-1': '{letter} al cuadrado', 'pic-term-x2-neg-1': 'menos {letter} al cuadrado',
+    // sección 3: las pistas visuales (src/visuals.js)
+    'vz-balance': 'Una balanza.',
+    'vz-pan-left': 'En el platillo izquierdo: {items}.',
+    'vz-pan-right': 'En el platillo derecho: {items}.',
+    'vz-pan-empty': 'El platillo {side} está vacío.',
+    'vz-level': 'Los platillos están nivelados.',
+    'vz-heavier-left': 'El platillo izquierdo baja: tiene más.',
+    'vz-heavier-right': 'El platillo derecho baja: tiene más.',
+    'vz-outlined': 'Marcados: {items}.',
+    'vz-area': 'Un modelo de área.',
+    'vz-area-of': 'Muestra {part}.',
+    'vz-area-rows': 'Por el lado: {items}.',
+    'vz-area-cols': 'Por arriba: {items}.',
+    'vz-area-blank': 'Cada casilla de adentro está vacía. ¿Qué va en cada una?',
+    'vz-area-factor': 'Un marco para {part}, de dos casillas por dos.',
+    'vz-area-corners': 'Una esquina tiene {a} y la esquina opuesta tiene {c}.',
+    'vz-area-middle': 'Las otras dos casillas están vacías. Juntas forman {b}.',
+    'vz-tape': 'Un diagrama de cinta.',
+    'vz-tape-top': 'La barra de arriba: {a} cajas de x y luego una caja de {b}.',
+    'vz-tape-top-x': 'La barra de arriba: {a} cajas de x.',
+    'vz-tape-bottom': 'La barra de abajo: {c}.',
+    'vz-tape-bottom-take': 'La barra de abajo: {c}, con el {b} que se quitó al lado.',
+    'vz-tape-same': 'Las dos barras miden lo mismo.',
+    'vz-machine': 'Una máquina de funciones.',
+    'vz-machine-in': 'Entra: {v}.',
+    'vz-machine-rule': 'La regla: {rule}.',
+    'vz-machine-out': 'Sale: {out}.',
+    'vz-table': 'Una tabla con columnas {x} y {y}, junto a una cuadrícula.',
+    'vz-table-row': 'Una fila: {x}, {y}.',
+    'vz-table-blank': 'La columna {x} tiene {xs}. La otra columna está vacía.',
+    'vz-graph-points': 'Los mismos {n} puntos están marcados en la cuadrícula.',
+    'vz-graph-two': 'Los dos puntos están marcados en la cuadrícula, con la recta que pasa por ellos.',
+    'vz-graph-start': 'En la cuadrícula, un punto donde x es 0 y la altura es {b}.',
+    'vz-graph-step-up': 'Desde el punto, un paso: {m} hacia arriba y 1 a la derecha.',
+    'vz-graph-step-down': 'Desde el punto, un paso: {m} hacia abajo y 1 a la derecha.',
+    'vz-graph-step-flat': 'Desde el punto, un paso: 1 a la derecha, sin cambiar de altura.',
+    'vz-parabola': 'Un bosquejo de {expr}.',
+    'vz-opens-up': 'La curva abre hacia arriba, como una taza.',
+    'vz-opens-down': 'La curva abre hacia abajo, como una loma.',
+    'vz-y-intercept': 'Cruza el eje y en {c}. El eje x tiene marcas sin números.',
+    'vz-dots': 'Un diagrama de puntos de {n} valores.',
+    'vz-dots-values': 'Los valores: {items}.',
+    'vz-dot-each': 'Cada punto es un valor, apilado sobre su número.',
+    'vz-why-none': 'Todavía no hay dibujo para esta línea.',
+    'vz-why-too-many': 'Es demasiado para dibujar aquí.',
+    'vz-why-shape': 'Ningún dibujo encaja con esta línea todavía.',
+    'vz-why-narrow': 'No hay espacio para dibujar aquí.',
+    'vz-why-not-linear': 'Este dibujo es para una línea sin cuadrado.',
+    'vz-why-negative-copies': 'Este dibujo necesita una cantidad positiva de x.',
+    'vz-why-fraction': 'Este dibujo es para números enteros.',
+    'vz-cap-balance': 'Los platillos deben quedar nivelados. Lo que hagas en uno, hazlo en el otro.',
+    'vz-cap-area': 'Cada casilla de adentro recibe el producto de su fila y su columna.',
+    'vz-cap-area-factor': '¿Qué dos números se multiplican para dar la esquina y se suman para dar el término del medio?',
+    'vz-cap-tape': 'Las dos barras miden lo mismo. ¿Cuánto queda para las cajas de x?',
+    'vz-cap-machine': 'El número entra, la regla lo trabaja y sale un número.',
+    'vz-cap-tableGraph': 'Cada fila de la tabla es un punto en la cuadrícula.',
+    'vz-cap-parabola': 'El bosquejo muestra la forma. Los números salen del álgebra.',
+    'vz-cap-dataPlot': 'Cada punto es un valor. Mira dónde se amontonan.',
+    'vz-of-line': 'La línea {n} como dibujo.',
+    'vz-of-problem': 'El problema como dibujo.',
+    'vz-x-axis': 'eje x',
+    'vz-y-axis': 'eje y',
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explorar con dibujos',
@@ -5871,9 +6681,108 @@ html { scrollbar-gutter: stable; }
     'ck-why-not': 'Una pregunta rápida: ¿por qué {a} y {b} no van juntos?',
     'ck-why-skip': 'Saltar',
     'ck-why-aria': 'Por qué estos términos van juntos',
+    // small steps, part 1, section 1
+    'note-look': 'mira otra vez',
+    'sr-look': 'Vuelve a mirar la línea {n}.',
+    'sr-look-part': 'Vuelve a mirar la línea {n}, en {part}.',
+    'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',
+    'look-mark': 'mira aquí',
+    'look-t': 'Vuelve a mirar la línea {n}',
+    'look-named': 'Parece un desliz con {what}.',
+    'look-named-help': 'El dibujo y el ejemplo de abajo muestran el movimiento.',
+    'look-tries': 'Cambia la línea y revisa otra vez.',
+    'mt-distribute-partial': 'la propiedad distributiva', 'mt-distribute-negative': 'un signo menos delante de un paréntesis',
+    'mt-move-term-sign': 'pasar un término al otro lado', 'mt-divide-one-term': 'dividir cada término', 'mt-inverse-operation': 'la operación opuesta',
+    'mt-sign-slip': 'un signo negativo', 'mt-arithmetic': 'la aritmética', 'mt-combine-unlike': 'los términos semejantes', 'mt-inequality-flip': 'el signo de la desigualdad',
+    'mt-inequality-endpoint': 'el número del borde (< o ≤)', 'mt-square-binomial': 'elevar una suma al cuadrado', 'mt-factoring': 'los factores',
+    'mt-called-prime': 'un patrón de factorización', 'mt-zero-product': 'igualar cada factor a 0', 'mt-lost-solution': 'una solución perdida',
+    'mt-extra-solution': 'comprobar la respuesta', 'mt-exponent-rules': 'una regla de exponentes', 'mt-like-terms-exponent': 'sumar x y x',
+    'mt-setup-reversed-order': 'el orden de una resta', 'mt-fraction-clearing': 'quitar las fracciones', 'mt-changed-symbol': 'el símbolo entre los lados',
+    'mt-changed-type': 'un signo igual que no va', 'mt-substituted-same-equation': 'en qué ecuación sustituir',
+    'mt-elimination-alignment': 'alinear los términos', 'mt-special-case-mixup': '“sin solución” y “todos los números reales”', 'mt-forgot-plus-minus': 'el ± después de una raíz cuadrada',
+    'mt-negative-square': 'elevar un número negativo al cuadrado', 'mt-discriminant-sign': 'los signos en b² − 4ac', 'mt-neg-b-dropped': 'el −b de la fórmula',
+    'mt-complete-square-unbalanced': 'sumar en los dos lados', 'mt-word-setup': 'hacer que la ecuación coincida con la historia', 'mt-rate-start-swap': 'la cantidad inicial',
+    'mt-add-vs-multiply': 'sumar o multiplicar', 'mt-setup-wrong-operation': 'subir o bajar', 'mt-growth-factor-rate': 'el factor de crecimiento',
+    'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
+    'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
+    'warm-t': 'Vamos a calentar con este movimiento.',
+    'warm-intro': 'Tres preguntas rápidas, y luego volvemos a tu problema. Tu trabajo se queda como está.',
+    'warm-q': 'Pregunta {i} de {n}',
+    'warm-input-aria': 'Tu respuesta a la pregunta {i}',
+    'warm-placeholder': 'Escribe tu respuesta',
+    'warm-check': 'Revisar',
+    'warm-skip': 'Saltar esta',
+    'warm-good': 'Bien.',
+    'warm-not-yet': 'Todavía no. Probemos la siguiente.',
+    'warm-same': 'Es el mismo desliz. Aquí está la ayuda otra vez.',
+    'warm-on': 'Vamos con la siguiente.',
+    'warm-back': 'Volver a tu problema',
+    'warm-done': 'Calentamiento listo. Tu trabajo está como lo dejaste.',
+    'warm-tag': 'Calentamiento',
+    'warm-aria': 'Calentamiento',
+    // small steps, part 1, section 2
+    'nx-btn': '¿Qué sigue?',
+    'nx-aria': '¿Qué sigue? Un pasito de ayuda, nunca la siguiente línea.',
+    'nx-l1': 'Mira esta parte de la línea {n}.',
+    'nx-l1-problem': 'Mira esta parte del problema.',
+    'nx-l2': '¿Qué movimiento sigue?',
+    'nx-right': 'Sí, ese es el movimiento. Pruébalo en tu siguiente línea.',
+    'nx-wrong': 'Ese no. Prueba otro.',
+    'nx-l3': 'Aquí hay un dibujo para ese movimiento.',
+    'nx-l3-none': 'Todavía no hay dibujo para este movimiento. El siguiente toque muestra un ejemplo.',
+    'nx-l4': 'Aquí está el mismo movimiento con otros números.',
+    'nx-done': 'Terminaste este. Buen trabajo.',
+    'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
+    'nx-offer': 'Si te atoras, toca “¿Qué sigue?” para un pasito.',
+    'nx-level': 'Ayuda {k} de {n}',
+    'nx-more': 'Más ayuda',
+    'nx-close': 'Cerrar',
+    'nx-move-tag': 'Movimiento',
+    'nx-why-tag': 'Por qué',
+    'nx-step': 'Paso {k}',
+    // sección 4: ejemplos resueltos
+    'exm-btn': 'Ver un ejemplo',
+    'exm-aria': 'Un ejemplo resuelto de este tipo de problema, con otros números. Nunca tu propio problema.',
+    'exm-title': 'Un ejemplo resuelto',
+    'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto un movimiento a la vez.',
+    'exm-level-easy': 'Uno más fácil',
+    'exm-level-typical': 'Uno típico',
+    'exm-level-harder': 'Uno más difícil',
+    'exm-easier': 'Ver uno más fácil',
+    'exm-harder': 'Ver uno más difícil',
+    'exm-none': 'Todavía no hay ejemplo para este. Una pista igual puede ayudar.',
+    'exm-story-tag': 'Historia',
+    'exm-src': 'Ejemplo resuelto, comprobado paso a paso por el verificador',
+    'more-practice': 'Más práctica ({n})',
+    'fewer-practice': 'Menos problemas',
+    'diag-story': 'Lee la historia y luego escribe la respuesta final.',
+    'copy-badge': 'Copiada de la línea de arriba. Cambia la parte en la que estás trabajando.',
+    'keys-more': 'Más teclas',
+    'keys-fewer': 'Menos teclas',
+    'ex-story-saving': 'Ana tiene ${a}. Ahorra ${b} cada semana, durante w semanas, hasta tener ${c}.',
+    'why-distribute': 'El {a} multiplica los dos términos de adentro: {a} por x y {a} por {b}, que da {ab}.',
+    'why-combine': '{a}x y {b}x son el mismo tipo de término, así que suman {s}x.',
+    'why-undo-add': 'Quitar {c} en los dos lados mantiene los dos lados iguales.',
+    'why-undo-mult': 'Dividir los dos lados entre {a} deja la x sola.',
+    'why-flip': 'Dividir entre −{a} da vuelta al signo de la desigualdad.',
+    'why-clear': 'Multiplicar cada término por {a} quita la fracción.',
+    'why-classify': 'Las letras se fueron y queda una afirmación falsa, así que ningún número funciona.',
+    'why-order': 'Multiplicar va antes que sumar.',
+    'why-power': 'El paréntesis dice que todo el −{a} se eleva al cuadrado, y negativo por negativo es positivo.',
+    'why-multiply-signed': 'Negativo por positivo es negativo.',
+    'why-add-signed': 'Empieza en −{a} y muévete {b} a la derecha.',
+    'why-factor': '{p} y {q} multiplican {m} y suman {s}.',
+    'why-zero-product': 'Si un producto es 0, uno de los factores es 0.',
+    'why-square-root': 'Tanto {k} como −{k} dan el mismo número al cuadrado.',
+    'why-formula': 'a, b y c entran en la fórmula con sus signos.',
+    'why-complete': 'La mitad de {h} por 2 es {h}, y {h} al cuadrado es {hh}: súmalo en los dos lados.',
+    'why-exponent': 'Multiplicar potencias de x suma los exponentes: {a} + {b}.',
+    'why-substitute': 'Pon {x} en lugar de x, entre paréntesis, y calcula.',
+    'why-write': 'La cantidad inicial va sola; la cantidad que se repite va con la letra.',
+    'why-add-equations': 'Sumar las ecuaciones hace que los términos con y se cancelen.',
 
     topics: {
-      linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
+      number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
       quadratic: 'Cuadráticas', system: 'Sistemas', word: 'Problemas verbales'
     },
 
@@ -5887,7 +6796,7 @@ html { scrollbar-gutter: stable; }
       'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con los de {p}, un término a la vez.'],
       'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.'],
       'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
-      'inequality-flip': ['No invirtió la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que haga verdadera {p}. ¿También hace verdadera {n}? Luego mira el símbolo.'],
+      'inequality-flip': ['No invirtió la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que haga verdadera {p} y mira si también hace verdadera {n}. Luego mira el símbolo.'],
       'inequality-endpoint': ['Cambió si el número del borde está incluido (< o ≤)', '¿El número del borde es una solución? ¿Qué símbolo lo muestra?', 'Compara los símbolos de desigualdad en {p} y {n}. ¿Algún paso cambió si el borde está incluido?'],
       'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
       'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
@@ -5915,18 +6824,23 @@ html { scrollbar-gutter: stable; }
       'setup-wrong-operation': ['Usó la operación equivocada para las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
       'growth-factor-rate': ['Usó el porcentaje en vez del factor de crecimiento', 'Si algo crece un 10% cada vez, ¿por cuánto multiplicas?', 'En {n}, crecer en una tasa r significa multiplicar por 1 + r. Bajar en r significa multiplicar por 1 − r.'],
       'inequality-words': ['Confundió “por lo menos” con “como máximo”', '¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?', 'En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.'],
+      'one-side-only': ['Cambió solo un lado', 'Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?', 'En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.'],
+      'order-of-operations': ['Desliz en el orden de las operaciones', '¿Qué operación va primero en {p}? Piensa: potencias, luego multiplicar y dividir, luego sumar y restar.', 'En {n}, haz la multiplicación o la división antes de la suma o la resta, y las potencias antes que todo.'],
+      'dropped-variable': ['Se le perdió la letra', 'Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?', 'En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.'],
+      'add-across-fractions': ['Sumó los de arriba y los de abajo', '¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?', 'En {n}, dale a las dos fracciones el mismo número de abajo primero. Luego suma solo los de arriba.'],
+      'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar ¿por qué?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
       'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?']
     },
 
     problems: {
       'word-1': ['Ahorrar cada semana', 'Maya tiene $25 ahorrados. Ahorra $8 más cada semana. Sea w el número de semanas. ¿Después de cuántas semanas tendrá $89?'],
       'word-2': ['Un tanque que se vacía', 'Un tanque tiene 600 galones de agua. Pierde 15 galones cada minuto. Sea m el número de minutos. ¿Después de cuántos minutos quedarán 150 galones?'],
-      'word-3': ['Meta de la venta de galletas', 'Un club ya tiene $120. Vende galletas a $2 cada una. Necesita por lo menos $300 en total. Sea c el número de galletas. ¿Cuántas galletas debe vender?'],
+      'word-3': ['Meta de la venta de galletas', 'Un club ya tiene $120 y vende galletas a $2 cada una. Necesita por lo menos $300 en total. Sea c el número de galletas. ¿Cuántas galletas debe vender?'],
       'word-4': ['Datos del teléfono', 'Un plan de teléfono cuesta $20 al mes más $5 por cada gigabyte de datos. Jordan puede gastar como máximo $50 al mes. Sea g el número de gigabytes. ¿Cuántos gigabytes puede comprar Jordan?'],
       'word-5': ['Bacterias que crecen', 'Un laboratorio empieza con 100 bacterias. El número se duplica cada hora. Sea h el número de horas. ¿Después de cuántas horas habrá 3,200 bacterias?'],
       'word-6': ['Un pueblo que crece', 'Un pueblo tiene 2,000 habitantes. Su población crece un 10% cada año. Sea t el número de años. ¿Después de cuántos años tendrá 2,420 habitantes?'],
       'word-7': ['Dos gimnasios', 'El gimnasio A cuesta $40 para inscribirse más $10 al mes. El gimnasio B cuesta $15 al mes y nada para inscribirse. Sea m el número de meses. ¿Después de cuántos meses cuestan lo mismo los dos gimnasios?'],
-      'word-8': ['Un jardín rectangular', 'Un jardín es un rectángulo. Su largo mide 3 pies más que el doble de su ancho. El perímetro mide 54 pies. Sea w el ancho en pies. ¿Cuánto mide el ancho?']
+      'word-8': ['Un jardín rectangular', 'Un jardín es un rectángulo cuyo largo mide 3 pies más que el doble de su ancho. El perímetro mide 54 pies. Sea w el ancho en pies. ¿Cuánto mide el ancho?']
     },
 
     // Spanish versions of the math engine's messages (keys and English text: StepCheck.messages)
@@ -5955,7 +6869,8 @@ html { scrollbar-gutter: stable; }
       'err-operator': 'Todavía no puedo revisar este tipo de línea.',
       'err-syntax': 'Busca si falta un número, un signo o un paréntesis.',
       'fin-factor': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede escrito como un producto de factores.',
-      'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más? Busca paréntesis para multiplicar o términos semejantes para combinar.',
+      'fin-number': 'Todos los pasos están bien hasta ahora. Llévalo hasta un solo número simple.',
+      'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más, como multiplicar paréntesis o combinar términos semejantes?',
       'fin-isolated-simplify': '{v} quedó sola. Ahora simplifica el número del otro lado.',
       'fin-isolated-radical': '{v} quedó sola. Ahora simplifica el número del otro lado: saca de la raíz cualquier cuadrado perfecto y reduce la fracción si puedes.',
       'fin-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola.',
@@ -6218,6 +7133,18 @@ html { scrollbar-gutter: stable; }
     // help, of at least varied.distinctShapes kinds (and every kind in mustInclude); the why question right on the
     // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which is always "not
     // yet": it needs the app to remember students between visits, a privacy decision the owner hasn't made.
+    // Small steps, part 1, section 3: the visual hints (src/visuals.js). Each picture's limits; over a limit the picture
+    // is refused with a reason (and "What's next?" says so, or the coach box shows no picture).
+    visuals: {
+      maxWidth: 520,                                   // widest a visual is laid out for (a wide panel gets margins)
+      balance: { maxChips: 8 },                        // most chips on one pan (one per term as written)
+      area: { maxCells: 16 },                          // most boxes in an area model (rows × columns)
+      tape: { maxCopies: 6 },                          // most boxes of x on the top bar (the coefficient)
+      tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
+      parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
+      dataPlot: { maxValues: 40, maxTicks: 25 }        // most values and most tick marks on the dot plot
+    },
+
     clicked: {
       // which problems count: Simplify with one letter, whole numbers and powers up to maxPower
       scope: { maxPower: 2 },

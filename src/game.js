@@ -50,8 +50,10 @@
   }
   function path(ids, w, statusOf) {
     var rank = { refresh: 0, working: 1, open: 1, locked: 3 };
-    return ids.filter(function (id) { var s = statusOf(id); return w[id] && rank.hasOwnProperty(s) && s !== 'refresh'; })
-      .sort(function (a, b) { return rank[statusOf(a)] - rank[statusOf(b)] || w[b] - w[a] || ids.indexOf(a) - ids.indexOf(b); });
+    // every skill with a Regents weight, plus the ones open now even without one (the foundations, section 5): a student
+    // always has a next skill to work on
+    return ids.filter(function (id) { var s = statusOf(id); return (w[id] || s === 'open' || s === 'working') && rank.hasOwnProperty(s) && s !== 'refresh'; })
+      .sort(function (a, b) { return rank[statusOf(a)] - rank[statusOf(b)] || (w[b] || 0) - (w[a] || 0) || ids.indexOf(a) - ids.indexOf(b); });
   }
 
   function xp(meta, kind) {
@@ -90,7 +92,7 @@
       var need = cat.ids.filter(function (id) { return unitOf(id) === b.branch && cat.byId[id].canFinish; });
       var left = need.filter(function (id) { return !isDone(id); });
       var launched = (meta.abilities || []).indexOf('launch-' + b.branch) >= 0;
-      return { branch: b.branch, problem: b.problem, need: need, left: left, status: launched ? 'launched' : left.length || !need.length ? 'locked' : 'ready' };
+      return { branch: b.branch, problem: b.problem, problems: (b.problems || [b.problem]).slice(), need: need, left: left, status: launched ? 'launched' : left.length || !need.length ? 'locked' : 'ready' };
     });
   }
   function quest(today, pathIds, leastFresh) {

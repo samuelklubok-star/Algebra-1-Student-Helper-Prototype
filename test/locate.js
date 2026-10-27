@@ -1,0 +1,171 @@
+/*
+ * Checks where the engine says a wrong line went wrong (StepCheck.locate, small steps part 1), the map from the
+ * normalized line back to the typed one (StepCheck.normalizeMap) and StepCheck.follows.
+ * Usage: node test/locate.js
+ *
+ *  - normalizeMap gives exactly normalize's text for every test and practice line, and its spans point back at the
+ *    typed characters;
+ *  - the starter list of mistake types: at least 3 cases each, with the exact part marked (the term, the sign, the
+ *    number or the relation sign) and never anything larger;
+ *  - every practice sample's planted mistake and every wrong line in test/cases.js gets a mark; how often the mark
+ *    had to fall back to more than one term (a run of terms, a side or the whole line) is reported;
+ *  - the marked span never holds the corrected line or the answer;
+ *  - follows: every step of every practice solution follows from the one before; a planted slip doesn't; a line that
+ *    continues a slip correctly does.
+ */
+'use strict';
+const S = require('../src/engine.js');
+const D = require('../src/problems.js');
+const C = require('./cases.js');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
+const marked = (L) => L.text.slice(L.start, L.end);
+const rawMarked = (raw, L) => { const M = S.normalizeMap(raw); return M.ok && L.end > L.start ? raw.slice(M.from[L.start], M.to[L.end - 1]) : null; };
+
+// ------------------------------------------------------------------ 1. normalizeMap agrees with normalize
+const lines = [];
+C.steps.forEach((c) => { lines.push(c.problem); c.lines.forEach((l) => lines.push(l)); });
+D.problems.forEach((p) => (p.sample || []).concat(p.solution || []).forEach((l) => lines.push(l)));
+['  2x+3 = 14 ', 'x² − 4 = (x-2)(x+2)', '−3x−12+2x=10', 'x ≤ −4', '1,000 + 2x', 'Answer: x = 4', '=> x = 5', '[x = 4]', '√(−4)', '2x2', '0x = -1',
+  'x(x+1)', '½x + ¼', '3 ** 2', '{2x + 1} = 7', '5 ✓', 'X = 4', 'x  =  4;', '3x ≥ 9', 'a +/- b', '7∓2', 'therefore x = 2', 'y = 2 (x + 1)'].forEach((l) => lines.push(l));
+let mismatches = 0;
+lines.forEach((l) => { const M = S.normalizeMap(l); if (!M.ok || M.text !== S.normalize(l)) mismatches++; });
+ok(mismatches === 0, `normalizeMap agrees with normalize on every line (${mismatches} of ${lines.length} differ)`);
+// spans point back at the typed characters: the marked part of the typed line reads as the normalized mark
+[['−3x − 12 + 2x = 10', '-'], ['x ≤ −4', '<='], ['2x² + 5 − 3x', '+ 5'], ['2(x + 3)  = 14', '3']].forEach(([raw, part]) => {
+  const n = S.normalize(raw), at = n.indexOf(part), M = S.normalizeMap(raw);
+  const back = raw.slice(M.from[at], M.to[at + part.length - 1]);
+  ok(S.normalize(back) === part, `"${raw}": the mark "${part}" maps back to "${back}"`);
+});
+
+// ------------------------------------------------------------------ 2. the starter list, 3 cases each
+// [mistake id, problem, line before (null: the problem), the wrong line, expected level, expected mark]
+const STARTER = [
+  // distributing to only one term
+  ['distribute-partial', 'Solve 2(x + 3) = 14', null, '2x + 3 = 14', 'number', '3'],
+  ['distribute-partial', 'Simplify 3(x − 4) + 2x', null, '3x − 4 + 2x', 'number', '4'],
+  ['distribute-partial', 'Simplify 2x(x + 5) − 3x', null, '2x² + 5 − 3x', 'term', '+ 5'],
+  ['distribute-partial', 'Solve 4(x + 3) − x = 3x + 3', null, '4x + 3 − x = 3x + 3', 'number', '3'],
+  // a minus sign outside parentheses applied to only part of the group
+  ['distribute-negative', 'Solve −3(x − 4) + 2x = 10', null, '−3x − 12 + 2x = 10', 'sign', '-'],
+  ['distribute-negative', 'Simplify 5x − 3(x − 2)', null, '5x − 3x − 6', 'sign', '-'],
+  ['distribute-negative', 'Simplify (7x + 6) − (x + 2)', null, '6x + 8', 'number', '8'],
+  ['distribute-negative', 'Simplify 4x² − 3x + 2 − (x² − 5x + 6)', null, '4x² − 3x + 2 − x² − 5x + 6', 'terms', '- 5x + 6'],
+  // combining unlike terms
+  ['combine-unlike', 'Simplify 3x + 2', null, '5x', 'line', '5x'],
+  ['combine-unlike', 'Simplify 3x + 5 − x + 2', '3x − x + 5 + 2', '9x', 'line', '9x'],
+  ['combine-unlike', 'Simplify 4x − 2 + x² − x + 3x²', 'x² + 3x² + 4x − x − 2', '7x² − 2', 'line', '7x^2 - 2'],
+  // x + x = x²
+  ['like-terms-exponent', 'Simplify x + x', null, 'x²', 'term', 'x^2'],
+  ['like-terms-exponent', 'Simplify 3x + 2x', null, '5x²', 'term', '5x^2'],
+  ['like-terms-exponent', 'Simplify 6x + 3 + 2x + 5', '6x + 2x + 3 + 5', '8x² + 8', 'term', '8x^2'],
+  // a sign slip when adding or subtracting signed numbers
+  ['sign-slip', 'Simplify −7 + 3', null, '−10', 'number', '10'],
+  ['sign-slip', 'Simplify 5x − 7 − 8x + 2', '5x − 8x − 7 + 2', '3x − 5', 'sign', '3x'],
+  ['sign-slip', 'Simplify 2x − 5x + 4 − 6', null, '3x − 2', 'sign', '3x'],
+  ['sign-slip', 'Simplify 5 − (−2)', null, '3', 'number', '3'],
+  // doing an operation to one side only
+  ['one-side-only', 'Solve 2x + 6 = 14', null, '2x = 14', 'number', '14'],
+  ['one-side-only', 'Solve 3x = 12', null, 'x = 12', 'term', 'x'],
+  ['one-side-only', 'Solve x − 7 = 3', null, 'x = 3', 'number', '3'],
+  // dividing only one term
+  ['divide-one-term', 'Solve 2x + 6 = 14', null, 'x + 6 = 7', 'number', '6'],
+  ['divide-one-term', 'Solve 3x + 9 = 15', null, 'x + 9 = 5', 'number', '9'],
+  ['divide-one-term', 'Solve 4x − 8 = 12', null, 'x − 8 = 3', 'number', '8'],
+  // an order of operations slip
+  ['order-of-operations', 'Simplify 2 + 3 × 4', null, '20', 'number', '20'],
+  ['order-of-operations', 'Simplify 10 − 2 · 3', null, '24', 'number', '24'],
+  ['order-of-operations', 'Simplify 2 + 3 × 4', null, '5 × 4', 'term', '5 * 4'],
+  // forgetting to flip the inequality sign
+  ['inequality-flip', 'Solve −2x + 7 ≤ 15', '−2x ≤ 8', 'x ≤ −4', 'symbol', '<='],
+  ['inequality-flip', 'Solve 4 − 3x < 2x − 11', '−5x < −15', 'x < 3', 'symbol', '<'],
+  ['inequality-flip', 'Solve −x > 5', null, 'x > −5', 'symbol', '>'],
+  // dropping the variable
+  ['dropped-variable', 'Simplify 5x − 3x', null, '2', 'term', '2'],
+  ['dropped-variable', 'Simplify 5x − 3x + 4', null, '2 + 4', 'term', '2'],
+  ['dropped-variable', 'Solve 4x + 2x = 18', null, '6 = 18', 'term', '6']
+];
+const byType = {};
+STARTER.forEach(([id, problem, prev, line, level, mark]) => {
+  byType[id] = (byType[id] || 0) + 1;
+  const P = S.analyzeProblem(problem);
+  if (!ok(P.ok, `${id}: "${problem}" reads`)) return;
+  const r = S.check(problem, prev ? [prev, line] : [line]);
+  ok(r.ok && r.firstWrong === (prev ? 1 : 0), `${id}: "${line}" is the flagged line`);
+  ok(D.pickMistake(r) === id, `${id}: "${line}" is named ${D.pickMistake(r)}`);
+  const L = S.locate(P, prev, line);
+  ok(L.level === level && marked(L) === mark, `${id}: "${line}" marks ${L.level} "${marked(L)}" (want ${level} "${mark}")`);
+  ok(S.locateLevels.indexOf(L.level) >= 0 && L.start >= 0 && L.end <= L.text.length && L.start < L.end, `${id}: "${line}" span is inside the line`);
+  const back = rawMarked(line, L);
+  ok(back !== null && S.normalize(back) === mark, `${id}: "${line}" the mark in the typed line is "${back}"`);
+});
+Object.keys(byType).forEach((id) => ok(byType[id] >= 3, `${id}: at least 3 cases (${byType[id]})`));
+ok(Object.keys(byType).length === 10, `the 10 starter mistake types (${Object.keys(byType).length})`);
+
+// ------------------------------------------------------------------ 3. every planted mistake and every wrong case line
+const tally = {};
+let total = 0, leaks = 0;
+function record(P, prevText, line, where) {
+  const L = S.locate(P, prevText, line);
+  total++;
+  tally[L.level] = (tally[L.level] || 0) + 1;
+  if (L.end <= L.start || L.end > L.text.length) fails.push(`${where}: empty or overflowing span`);
+  // never the corrected line or the answer: the mark is a piece of the student's own line, never longer than it
+  if (marked(L).length > L.text.length) leaks++;
+  if (P.answerText && L.level !== 'line' && S.normalize(marked(L)) === S.normalize(P.answerText) && S.normalize(line) !== S.normalize(P.answerText)) leaks++;
+  return L;
+}
+D.problems.forEach((p) => {
+  const text = p.target || p.text, r = S.check(text, p.sample, p.story ? { word: true } : undefined);
+  if (!r.ok || r.firstWrong < 0 || r.problem.kind === 'system') return;
+  const k = r.firstWrong, prev = r.lines[k].prevIndex >= 0 ? r.lines[r.lines[k].prevIndex].raw : null;
+  record(r.problem, prev, p.sample[k], 'sample ' + p.id);
+});
+C.steps.forEach((c) => {
+  const r = S.check(c.problem, c.lines, c.opts);
+  if (!r.ok || r.firstWrong < 0 || r.problem.kind === 'system') return;
+  const k = r.firstWrong, prev = r.lines[k].prevIndex >= 0 ? r.lines[r.lines[k].prevIndex].raw : null;
+  record(r.problem, prev, c.lines[k], 'case ' + c.id);
+});
+ok(leaks === 0, `the mark never spells the answer (${leaks})`);
+const small = (tally.symbol || 0) + (tally.sign || 0) + (tally.number || 0) + (tally.term || 0);
+const fallback = total - small;
+ok(fallback / total <= 0.6, `the mark is one term or smaller at least 40% of the time (${small} of ${total}; the rest are mostly quadratics in factored or formula form and special answers)`);
+// which kinds of problem fall back to the whole line (reported, for the pull request)
+const lineBy = {};
+D.problems.concat(C.steps.map((c) => ({ id: c.id, text: c.problem, sample: c.lines, opts: c.opts }))).forEach((p) => {
+  const text = p.target || p.text, r = S.check(text, p.sample, p.story ? { word: true } : p.opts);
+  if (!r.ok || r.firstWrong < 0 || r.problem.kind === 'system') return;
+  const k = r.firstWrong, prev = r.lines[k].prevIndex >= 0 ? r.lines[r.lines[k].prevIndex].raw : null, L = S.locate(r.problem, prev, p.sample[k]);
+  if (L.level === 'line' || L.level === 'side') { const key = r.problem.topic + (r.lines[k].model ? ' (story equation)' : r.problem.set && (r.problem.set.all || r.problem.set.none) ? ' (special answer)' : ''); lineBy[key] = (lineBy[key] || 0) + 1; }
+});
+
+// ------------------------------------------------------------------ 4. follows
+let steps = 0;
+D.problems.forEach((p) => {
+  const text = p.target || p.text, P = S.analyzeProblem(text);
+  if (!P.ok || P.kind === 'system') return;
+  const sol = p.solution || [];
+  for (let i = 1; i < sol.length; i++) {
+    const f = S.follows(sol[i - 1], sol[i]);
+    if (f === null) continue;   // a special line or a side calculation: not compared
+    steps++;
+    ok(f === true, `${p.id}: solution line ${i + 1} follows from line ${i}`);
+  }
+});
+ok(steps > 80, `follows: ${steps} solution steps compared`);
+ok(S.follows('2x + 6 = 14', '2x = 8') === true && S.follows('2x + 6 = 14', '2x = 14') === false, 'follows: an equation step, right and wrong');
+ok(S.follows('3x − 4 + 2x', '5x − 4') === true && S.follows('3x − 4 + 2x', '5x + 4') === false, 'follows: an expression step after an earlier slip, right and wrong');
+ok(S.follows('3x − 4 + 2x', '5x − 4 = 0') === null || S.follows('3x − 4 + 2x', '5x − 4 = 0') === false, 'follows: an expression and an equation are not compared as equal');
+ok(S.follows('no solution', 'x = 2') === null && S.follows('', 'x = 2') === null && S.follows('x = 2', 'banana') === null, 'follows: nothing to compare gives null');
+// a line judged against the line before (fromPrev): the 2 in "2x = 10" after the slip "2x + 3 = 14"
+const Pf = S.analyzeProblem('Solve 2(x + 3) = 14'), Lf = S.locate(Pf, '2x + 3 = 14', '2x = 10', { fromPrev: true });
+ok(Lf.level === 'number' && marked(Lf) === '10', `fromPrev: "2x = 10" after "2x + 3 = 14" marks ${Lf.level} "${marked(Lf)}"`);
+
+fails.slice(0, 30).forEach((f) => console.log('FAIL locate: ' + f));
+const dist = Object.keys(tally).sort((a, b) => S.locateLevels.indexOf(a) - S.locateLevels.indexOf(b)).map((k) => `${k} ${tally[k]}`).join(', ');
+console.log('  whole-line or whole-side marks by kind: ' + Object.keys(lineBy).sort((a, b) => lineBy[b] - lineBy[a]).map((k) => `${k} ${lineBy[k]}`).join(', '));
+console.log(`Where a line went wrong: ${STARTER.length} starter cases over 10 mistake types; ${total} planted and test slips marked (${dist}); one term or smaller ${small}/${total} (${Math.round(small / total * 100)}%), larger ${fallback}; normalizeMap on ${lines.length} lines; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+process.exitCode = fails.length ? 1 : 0;

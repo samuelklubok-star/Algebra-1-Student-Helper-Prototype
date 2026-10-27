@@ -1,0 +1,107 @@
+/*
+ * Algebra Step Checker: worked examples (small steps, part 1, section 4).
+ *
+ * The examples live in data/examples.json (on the page as window.StepCheckExamplesData): three per skill (easy,
+ * typical, harder), every step a line with its move (data/moves.json) and a short why in English and Spanish, a story
+ * for the word ones. This module picks the example to show for a student's problem and skills:
+ *   fits(ex, P, opts)   the example checks out for this student: the engine finishes its steps (StepCheck.verifyExample;
+ *                       an example marked check: 'second' has letters the engine can't read and is checked by
+ *                       test/examples.js instead), it is not the student's problem or one of the problems in
+ *                       opts.exclude (its practice set), and every word of it passes the answer-leak guard
+ *   pick(skills, P, opts)  the first skill (in order) with examples that fit; { skill, items (the fitting ones, easy to
+ *                       harder), at (the index of the preferred level, 'typical' unless opts.level) }, or null
+ *   esProblem(text)     the problem's words in Spanish (the verb and "for x =")
+ * UMD like src/engine.js: Node require / window.StepCheckExamples. Plain ES5, no DOM, clock, storage or network.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), function () { return require('../data/examples.json'); });
+  else root.StepCheckExamples = factory(root.StepCheck, function () { return root.StepCheckExamplesData; });
+}(typeof self !== 'undefined' ? self : this, function (S, getData) {
+  'use strict';
+
+  var VERSION = 1;
+  var LEVELS = ['easy', 'typical', 'harder'];
+  var VERBS = [
+    [/^Solve\b/i, 'Resuelve'], [/^Simplify\b/i, 'Simplifica'], [/^Evaluate\b/i, 'Evalúa'], [/^Factor\b/i, 'Factoriza'],
+    [/^Expand\b/i, 'Desarrolla'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye']
+  ];
+
+  function data() { var d = typeof getData === 'function' ? getData() : null; return d && d.skills ? d : { skills: {}, dropped: [] }; }
+  function forSkill(id) { var list = data().skills[id]; return list ? list.slice() : []; }
+  function skillsWithExamples() { return Object.keys(data().skills); }
+  function dropped() { return (data().dropped || []).slice(); }
+  function lines(ex) { return (ex.steps || []).map(function (st) { return st.line; }); }
+  function esProblem(text) {
+    var out = String(text);
+    for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
+    return out.replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');
+  }
+  // every word an example shows, in one language: the problem, the story, each line and each why
+  function wordsOf(ex, lang) {
+    var out = [lang === 'es' ? esProblem(ex.problem) : ex.problem];
+    if (ex.story) out.push(lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
+    (ex.steps || []).forEach(function (st) { out.push(st.line); out.push(lang === 'es' && st.whyEs ? st.whyEs : st.why); });
+    return out;
+  }
+  function norm(s) { try { return S.normalize(String(s || '')).replace(/\s+/g, ''); } catch (e) { return String(s || '').replace(/\s+/g, ''); } }
+  function body(text) { return String(text || '').replace(/^\s*[A-Za-zÁÉÍÓÚáéíóúñ]+\s*/, ''); }
+  // fits(ex, P, opts): { ok } or { ok: false, reason }
+  //   P: the student's problem (StepCheck.analyzeProblem); opts.exclude: problem texts the example must not be (its
+  //   practice set); opts.leak: the leak guard's options (a story's model); opts.lang: which words to guard ('en' or 'es';
+  //   both when not given)
+  function fits(ex, P, opts) {
+    opts = opts || {};
+    if (!ex || !ex.problem || !ex.steps || !ex.steps.length) return { ok: false, reason: 'empty' };
+    var mine = norm(body(ex.problem)), i;
+    if (P && P.ok && mine === norm(P.body || body(P.raw))) return { ok: false, reason: 'same-problem' };
+    var ex2 = opts.exclude || [];
+    for (i = 0; i < ex2.length; i++) if (norm(body(ex2[i])) === mine) return { ok: false, reason: 'in-practice-set' };
+    if (ex.check !== 'second') {
+      var v;
+      try { v = S.verifyExample(ex.problem, lines(ex), P && P.ok ? P : null); } catch (e) { v = { ok: false, reason: 'error' }; }
+      if (!v.ok) return { ok: false, reason: v.reason };
+    } else if (P && P.ok) {
+      return { ok: false, reason: 'letters' };   // an example with letters only for a problem the engine reads the same way: none yet
+    }
+    if (P && P.ok) {
+      var langs = opts.lang ? [opts.lang] : ['en', 'es'];
+      for (var k = 0; k < langs.length; k++) {
+        var ws = wordsOf(ex, langs[k]);
+        for (i = 0; i < ws.length; i++) {
+          var leak = null;
+          try { leak = S.leakCheck(ws[i], P, opts.leak); } catch (e2) { leak = null; }
+          if (leak) return { ok: false, reason: 'leak', word: ws[i] };
+        }
+      }
+    }
+    return { ok: true };
+  }
+  function levelIndex(level) { var i = LEVELS.indexOf(level); return i < 0 ? 1 : i; }
+  // pick(skills, P, opts): the examples of the first skill (in order) that has any fitting this student
+  function pick(skills, P, opts) {
+    opts = opts || {};
+    var list = (skills || []).slice(), i;
+    for (i = 0; i < list.length; i++) {
+      var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok; }).map(function (x) { return x.ex; });
+      if (!items.length) continue;
+      items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
+      var want = levelIndex(opts.level || 'typical'), at = 0, best = 99;
+      items.forEach(function (ex, j) { var d = Math.abs(levelIndex(ex.level) - want); if (d < best) { best = d; at = j; } });
+      return { skill: list[i], items: items, at: at };
+    }
+    return null;
+  }
+
+  return {
+    version: VERSION,
+    levels: LEVELS.slice(),
+    forSkill: forSkill,
+    skillsWithExamples: skillsWithExamples,
+    dropped: dropped,
+    lines: lines,
+    esProblem: esProblem,
+    wordsOf: wordsOf,
+    fits: fits,
+    pick: pick
+  };
+}));

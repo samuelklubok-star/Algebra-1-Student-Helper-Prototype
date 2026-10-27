@@ -1,0 +1,1541 @@
+{
+ "_about": "Check-up items (section 5): short final-answer questions per skill, at least 8 where the engine can check the answer, so a retake gets new ones. Generated and verified by scripts/content-gen.js; checked by test/content.js.",
+ "items": [
+  {
+   "skill": "found-integer-add-sub",
+   "text": "Simplify −11 + 8",
+   "answer": "−3",
+   "level": 1
+  },
+  {
+   "skill": "found-integer-add-sub",
+   "text": "Simplify 5 − 6",
+   "answer": "−1",
+   "level": 1
+  },
+  {
+   "skill": "found-integer-add-sub",
+   "text": "Simplify 2 − (−6)",
+   "answer": "8",
+   "level": 2
+  },
+  {
+   "skill": "found-integer-add-sub",
+   "text": "Simplify −5 − 6",
+   "answer": "−11",
+   "level": 2
+  },
+  {
+   "skill": "found-integer-add-sub",
+   "text": "Simplify −9 − 3 + 8",
+   "answer": "−4",
+   "level": 3
+  },
+  {
+   "skill": "found-integer-add-sub",
+   "text": "Simplify −11 + 6",
+   "answer": "−5",
+   "level": 1
+  },
+  {
+   "skill": "found-integer-add-sub",
+   "text": "Simplify 4 − 12",
+   "answer": "−8",
+   "level": 1
+  },
+  {
+   "skill": "found-integer-add-sub",
+   "text": "Simplify 6 − (−6)",
+   "answer": "12",
+   "level": 2
+  },
+  {
+   "skill": "found-integer-mult-div",
+   "text": "Simplify −9 · 7",
+   "answer": "−63",
+   "level": 1
+  },
+  {
+   "skill": "found-integer-mult-div",
+   "text": "Simplify −18 ÷ (−9)",
+   "answer": "2",
+   "level": 1
+  },
+  {
+   "skill": "found-integer-mult-div",
+   "text": "Simplify −20 ÷ 4",
+   "answer": "−5",
+   "level": 2
+  },
+  {
+   "skill": "found-integer-mult-div",
+   "text": "Simplify −3 · 7",
+   "answer": "−21",
+   "level": 1
+  },
+  {
+   "skill": "found-integer-mult-div",
+   "text": "Simplify −45 ÷ (−5)",
+   "answer": "9",
+   "level": 1
+  },
+  {
+   "skill": "found-integer-mult-div",
+   "text": "Simplify −12 ÷ 6",
+   "answer": "−2",
+   "level": 2
+  },
+  {
+   "skill": "found-integer-mult-div",
+   "text": "Simplify (−4)(−2)(−2)",
+   "answer": "−16",
+   "level": 2
+  },
+  {
+   "skill": "found-integer-mult-div",
+   "text": "Simplify (−4)(6) ÷ (−3)",
+   "answer": "8",
+   "level": 3
+  },
+  {
+   "skill": "found-inequality-graph",
+   "text": "Solve x + 1 > 4",
+   "answer": "x > 3",
+   "level": 1
+  },
+  {
+   "skill": "found-inequality-graph",
+   "text": "Solve x − 3 ≥ −6",
+   "answer": "x ≥ −3",
+   "level": 1
+  },
+  {
+   "skill": "found-inequality-graph",
+   "text": "Solve −1 ≥ x + 2",
+   "answer": "x ≤ −3",
+   "level": 2
+  },
+  {
+   "skill": "found-inequality-graph",
+   "text": "Solve 4x > 12",
+   "answer": "x > 3",
+   "level": 2
+  },
+  {
+   "skill": "found-inequality-graph",
+   "text": "Solve −2 ≤ x − 4",
+   "answer": "x ≥ 2",
+   "level": 3
+  },
+  {
+   "skill": "found-inequality-graph",
+   "text": "Solve x + 8 < 10",
+   "answer": "x < 2",
+   "level": 1
+  },
+  {
+   "skill": "found-inequality-graph",
+   "text": "Solve x − 7 ≥ −9",
+   "answer": "x ≥ −2",
+   "level": 1
+  },
+  {
+   "skill": "found-inequality-graph",
+   "text": "Solve 7 ≥ x + 8",
+   "answer": "x ≤ −1",
+   "level": 2
+  },
+  {
+   "skill": "found-gcf",
+   "text": "Simplify 16/36",
+   "answer": "4/9",
+   "level": 1
+  },
+  {
+   "skill": "found-gcf",
+   "text": "Simplify 60/75",
+   "answer": "4/5",
+   "level": 2
+  },
+  {
+   "skill": "found-gcf",
+   "text": "Simplify 9/36",
+   "answer": "1/4",
+   "level": 2
+  },
+  {
+   "skill": "found-gcf",
+   "text": "Simplify 80/100",
+   "answer": "4/5",
+   "level": 3
+  },
+  {
+   "skill": "found-gcf",
+   "text": "Simplify 20/40",
+   "answer": "1/2",
+   "level": 3
+  },
+  {
+   "skill": "found-gcf",
+   "text": "Simplify 24/42",
+   "answer": "4/7",
+   "level": 1
+  },
+  {
+   "skill": "found-gcf",
+   "text": "Simplify 10/12",
+   "answer": "5/6",
+   "level": 1
+  },
+  {
+   "skill": "found-gcf",
+   "text": "Simplify 30/50",
+   "answer": "3/5",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 3/10 + 3/10",
+   "answer": "3/5",
+   "level": 1
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 3/4 + 5/8",
+   "answer": "11/8",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 2/6 + 1/6",
+   "answer": "1/2",
+   "level": 1
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 3/6 + 1/6",
+   "answer": "2/3",
+   "level": 1
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 2/4 + 5/12",
+   "answer": "11/12",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 4/5 − 2/3",
+   "answer": "2/15",
+   "level": 3
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 1/6 + 1/6",
+   "answer": "1/3",
+   "level": 1
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 1/2 + 5/6",
+   "answer": "4/3",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-mult-div",
+   "text": "Simplify (5/2) ÷ 4",
+   "answer": "5/8",
+   "level": 3
+  },
+  {
+   "skill": "found-fraction-mult-div",
+   "text": "Simplify (3/2) ÷ (4/5)",
+   "answer": "15/8",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-mult-div",
+   "text": "Simplify (2/3) · 6",
+   "answer": "4",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-mult-div",
+   "text": "Simplify (3/2) · (3/7)",
+   "answer": "9/14",
+   "level": 1
+  },
+  {
+   "skill": "found-fraction-mult-div",
+   "text": "Simplify (3/4) · 12",
+   "answer": "9",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-mult-div",
+   "text": "Simplify (3/2) ÷ (2/7)",
+   "answer": "21/4",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-mult-div",
+   "text": "Simplify (1/3) · 6",
+   "answer": "2",
+   "level": 2
+  },
+  {
+   "skill": "found-fraction-mult-div",
+   "text": "Simplify (1/2) ÷ 4",
+   "answer": "1/8",
+   "level": 3
+  },
+  {
+   "skill": "found-powers",
+   "text": "Simplify 2³",
+   "answer": "8",
+   "level": 1
+  },
+  {
+   "skill": "found-powers",
+   "text": "Simplify −5²",
+   "answer": "−25",
+   "level": 2
+  },
+  {
+   "skill": "found-powers",
+   "text": "Simplify (−3)³",
+   "answer": "−27",
+   "level": 3
+  },
+  {
+   "skill": "found-powers",
+   "text": "Simplify 4² − 2²",
+   "answer": "12",
+   "level": 3
+  },
+  {
+   "skill": "found-powers",
+   "text": "Simplify 5² − 3²",
+   "answer": "16",
+   "level": 3
+  },
+  {
+   "skill": "found-powers",
+   "text": "Simplify (−2)²",
+   "answer": "4",
+   "level": 2
+  },
+  {
+   "skill": "found-powers",
+   "text": "Simplify −7²",
+   "answer": "−49",
+   "level": 2
+  },
+  {
+   "skill": "found-powers",
+   "text": "Simplify 5² − 1²",
+   "answer": "24",
+   "level": 3
+  },
+  {
+   "skill": "found-perfect-square-roots",
+   "text": "Simplify √64",
+   "answer": "8",
+   "level": 1
+  },
+  {
+   "skill": "found-perfect-square-roots",
+   "text": "Simplify 4√64",
+   "answer": "32",
+   "level": 2
+  },
+  {
+   "skill": "found-perfect-square-roots",
+   "text": "Simplify √(9 · 16)",
+   "answer": "12",
+   "level": 3
+  },
+  {
+   "skill": "found-perfect-square-roots",
+   "text": "Simplify √100 − √9",
+   "answer": "7",
+   "level": 3
+  },
+  {
+   "skill": "found-perfect-square-roots",
+   "text": "Simplify √36 + √64",
+   "answer": "14",
+   "level": 2
+  },
+  {
+   "skill": "found-perfect-square-roots",
+   "text": "Simplify 2√64",
+   "answer": "16",
+   "level": 2
+  },
+  {
+   "skill": "found-perfect-square-roots",
+   "text": "Simplify √(25 · 9)",
+   "answer": "15",
+   "level": 3
+  },
+  {
+   "skill": "found-perfect-square-roots",
+   "text": "Simplify √81 − √9",
+   "answer": "6",
+   "level": 3
+  },
+  {
+   "skill": "found-order-of-operations",
+   "text": "Simplify 5 + 3 · 3",
+   "answer": "14",
+   "level": 1
+  },
+  {
+   "skill": "found-order-of-operations",
+   "text": "Simplify (2 + 4) · 3",
+   "answer": "18",
+   "level": 2
+  },
+  {
+   "skill": "found-order-of-operations",
+   "text": "Simplify 23 − 3 · 2²",
+   "answer": "11",
+   "level": 2
+  },
+  {
+   "skill": "found-order-of-operations",
+   "text": "Simplify 24 ÷ 4 · 3",
+   "answer": "18",
+   "level": 3
+  },
+  {
+   "skill": "found-order-of-operations",
+   "text": "Simplify 3 + 2(5 − 2)²",
+   "answer": "21",
+   "level": 3
+  },
+  {
+   "skill": "found-order-of-operations",
+   "text": "Simplify 7 + 4 · 3",
+   "answer": "19",
+   "level": 1
+  },
+  {
+   "skill": "found-order-of-operations",
+   "text": "Simplify (3 + 2) · 5",
+   "answer": "25",
+   "level": 2
+  },
+  {
+   "skill": "found-order-of-operations",
+   "text": "Simplify 24 − 2 · 3²",
+   "answer": "6",
+   "level": 2
+  },
+  {
+   "skill": "found-evaluate-expression",
+   "text": "Evaluate 6x + 5 for x = 7",
+   "answer": "47",
+   "level": 1
+  },
+  {
+   "skill": "found-evaluate-expression",
+   "text": "Evaluate 4x − 8 for x = −6",
+   "answer": "−32",
+   "level": 2
+  },
+  {
+   "skill": "found-evaluate-expression",
+   "text": "Evaluate 8 − 3y for y = 2",
+   "answer": "2",
+   "level": 2
+  },
+  {
+   "skill": "found-evaluate-expression",
+   "text": "Evaluate x² − 3x when x = −3",
+   "answer": "18",
+   "level": 3
+  },
+  {
+   "skill": "found-evaluate-expression",
+   "text": "Evaluate (a + 5)/4 for a = 11",
+   "answer": "4",
+   "level": 3
+  },
+  {
+   "skill": "found-evaluate-expression",
+   "text": "Evaluate 6x + 5 for x = 2",
+   "answer": "17",
+   "level": 1
+  },
+  {
+   "skill": "found-evaluate-expression",
+   "text": "Evaluate 4x − 7 for x = −6",
+   "answer": "−31",
+   "level": 2
+  },
+  {
+   "skill": "found-evaluate-expression",
+   "text": "Evaluate 5 − 4y for y = 2",
+   "answer": "−3",
+   "level": 2
+  },
+  {
+   "skill": "found-term-meaning",
+   "text": "Simplify m + m + m",
+   "answer": "3m",
+   "level": 1
+  },
+  {
+   "skill": "found-term-meaning",
+   "text": "Simplify 4a + a",
+   "answer": "5a",
+   "level": 1
+  },
+  {
+   "skill": "found-term-meaning",
+   "text": "Simplify 9a − a + 7",
+   "answer": "8a + 7",
+   "level": 2
+  },
+  {
+   "skill": "found-term-meaning",
+   "text": "Simplify 2a − 2a + 1",
+   "answer": "1",
+   "level": 2
+  },
+  {
+   "skill": "found-term-meaning",
+   "text": "Simplify 3x + x + x + 7",
+   "answer": "5x + 7",
+   "level": 3
+  },
+  {
+   "skill": "found-term-meaning",
+   "text": "Simplify m + m + m + 6",
+   "answer": "3m + 6",
+   "level": 3
+  },
+  {
+   "skill": "found-term-meaning",
+   "text": "Simplify y + y + y + y",
+   "answer": "4y",
+   "level": 1
+  },
+  {
+   "skill": "found-term-meaning",
+   "text": "Simplify 4m + m",
+   "answer": "5m",
+   "level": 1
+  },
+  {
+   "skill": "found-combine-like-terms",
+   "text": "Simplify 6x + 5x",
+   "answer": "11x",
+   "level": 1
+  },
+  {
+   "skill": "found-combine-like-terms",
+   "text": "Simplify 8k − 4k",
+   "answer": "4k",
+   "level": 1
+  },
+  {
+   "skill": "found-combine-like-terms",
+   "text": "Simplify 5y + 8 − y + 6",
+   "answer": "4y + 14",
+   "level": 2
+  },
+  {
+   "skill": "found-combine-like-terms",
+   "text": "Simplify 3 + 5k − 10 + 2k",
+   "answer": "7k − 7",
+   "level": 2
+  },
+  {
+   "skill": "found-combine-like-terms",
+   "text": "Simplify 4n − 4 − 9n + 3",
+   "answer": "−5n − 1",
+   "level": 3
+  },
+  {
+   "skill": "found-combine-like-terms",
+   "text": "Simplify 2x² + 3x − x² + 1x",
+   "answer": "x² + 4x",
+   "level": 3
+  },
+  {
+   "skill": "found-combine-like-terms",
+   "text": "Simplify 3n + 2n",
+   "answer": "5n",
+   "level": 1
+  },
+  {
+   "skill": "found-combine-like-terms",
+   "text": "Simplify 9m − 8m",
+   "answer": "1m",
+   "level": 1
+  },
+  {
+   "skill": "found-distribute",
+   "text": "Simplify 6(x + 4)",
+   "answer": "6x + 24",
+   "level": 1
+  },
+  {
+   "skill": "found-distribute",
+   "text": "Simplify 2(2x − 9)",
+   "answer": "4x − 18",
+   "level": 2
+  },
+  {
+   "skill": "found-distribute",
+   "text": "Simplify 3(x + 3) + 5",
+   "answer": "3x + 14",
+   "level": 2
+  },
+  {
+   "skill": "found-distribute",
+   "text": "Simplify 2(x + 6) + 4x",
+   "answer": "6x + 12",
+   "level": 3
+  },
+  {
+   "skill": "found-distribute",
+   "text": "Simplify 3(3x + 1) + 4(x + 3)",
+   "answer": "13x + 15",
+   "level": 3
+  },
+  {
+   "skill": "found-distribute",
+   "text": "Simplify 2(x + 3)",
+   "answer": "2x + 6",
+   "level": 1
+  },
+  {
+   "skill": "found-distribute",
+   "text": "Simplify 3(3x − 5)",
+   "answer": "9x − 15",
+   "level": 2
+  },
+  {
+   "skill": "found-distribute",
+   "text": "Simplify 6(x + 6) + 4",
+   "answer": "6x + 40",
+   "level": 2
+  },
+  {
+   "skill": "found-distribute-negative",
+   "text": "Simplify −3(x + 3)",
+   "answer": "−3x − 9",
+   "level": 1
+  },
+  {
+   "skill": "found-distribute-negative",
+   "text": "Simplify −5(3x − 8)",
+   "answer": "−15x + 40",
+   "level": 2
+  },
+  {
+   "skill": "found-distribute-negative",
+   "text": "Simplify 9 − (x − 5)",
+   "answer": "14 − x",
+   "level": 2
+  },
+  {
+   "skill": "found-distribute-negative",
+   "text": "Simplify 12 − 3(x + 1)",
+   "answer": "9 − 3x",
+   "level": 3
+  },
+  {
+   "skill": "found-distribute-negative",
+   "text": "Simplify −(3x − 4) + 5x",
+   "answer": "2x + 4",
+   "level": 3
+  },
+  {
+   "skill": "found-distribute-negative",
+   "text": "Simplify −5(x + 3)",
+   "answer": "−5x − 15",
+   "level": 1
+  },
+  {
+   "skill": "found-distribute-negative",
+   "text": "Simplify −3(3x − 8)",
+   "answer": "−9x + 24",
+   "level": 2
+  },
+  {
+   "skill": "found-distribute-negative",
+   "text": "Simplify 6 − (x − 3)",
+   "answer": "9 − x",
+   "level": 2
+  },
+  {
+   "skill": "found-one-step-equation",
+   "text": "Solve x + 4 = 6",
+   "answer": "x = 2",
+   "level": 1
+  },
+  {
+   "skill": "found-one-step-equation",
+   "text": "Solve 7x = 21",
+   "answer": "x = 3",
+   "level": 1
+  },
+  {
+   "skill": "found-one-step-equation",
+   "text": "Solve x − 8 = −14",
+   "answer": "x = −6",
+   "level": 2
+  },
+  {
+   "skill": "found-one-step-equation",
+   "text": "Solve x/6 = 9",
+   "answer": "x = 54",
+   "level": 2
+  },
+  {
+   "skill": "found-one-step-equation",
+   "text": "Solve −6x = −36",
+   "answer": "x = 6",
+   "level": 3
+  },
+  {
+   "skill": "found-one-step-equation",
+   "text": "Solve 15 = x − 9",
+   "answer": "x = 24",
+   "level": 3
+  },
+  {
+   "skill": "found-one-step-equation",
+   "text": "Solve x + 7 = 17",
+   "answer": "x = 10",
+   "level": 1
+  },
+  {
+   "skill": "found-one-step-equation",
+   "text": "Solve 8x = 48",
+   "answer": "x = 6",
+   "level": 1
+  },
+  {
+   "skill": "found-unit-rate",
+   "text": "Simplify 40/4",
+   "answer": "10",
+   "level": 1
+  },
+  {
+   "skill": "found-unit-rate",
+   "text": "Simplify 18/4",
+   "answer": "4.5",
+   "level": 2
+  },
+  {
+   "skill": "found-unit-rate",
+   "text": "Simplify (1/4) ÷ (1/3)",
+   "answer": "3/4",
+   "level": 3
+  },
+  {
+   "skill": "found-unit-rate",
+   "text": "Simplify 60/2",
+   "answer": "30",
+   "level": 1
+  },
+  {
+   "skill": "found-unit-rate",
+   "text": "Simplify 14/4",
+   "answer": "3.5",
+   "level": 2
+  },
+  {
+   "skill": "found-unit-rate",
+   "text": "Simplify 17.5/5",
+   "answer": "3.5",
+   "level": 2
+  },
+  {
+   "skill": "found-unit-rate",
+   "text": "Simplify 12.5/5",
+   "answer": "2.5",
+   "level": 2
+  },
+  {
+   "skill": "found-unit-rate",
+   "text": "Simplify 80/2",
+   "answer": "40",
+   "level": 1
+  },
+  {
+   "skill": "found-percent-of",
+   "text": "Simplify 0.85 · 20",
+   "answer": "17",
+   "level": 2
+  },
+  {
+   "skill": "found-percent-of",
+   "text": "Solve 0.25x = 30",
+   "answer": "x = 120",
+   "level": 3
+  },
+  {
+   "skill": "found-percent-of",
+   "text": "Simplify 0.75 · 80",
+   "answer": "60",
+   "level": 1
+  },
+  {
+   "skill": "found-percent-of",
+   "text": "Simplify 0.45 · 40",
+   "answer": "18",
+   "level": 2
+  },
+  {
+   "skill": "found-percent-of",
+   "text": "Solve 0.5x = 75",
+   "answer": "x = 150",
+   "level": 3
+  },
+  {
+   "skill": "found-percent-of",
+   "text": "Simplify 0.75 · 200",
+   "answer": "150",
+   "level": 1
+  },
+  {
+   "skill": "found-percent-of",
+   "text": "Simplify 0.35 · 60",
+   "answer": "21",
+   "level": 2
+  },
+  {
+   "skill": "found-percent-of",
+   "text": "Simplify 0.1 · 40",
+   "answer": "4",
+   "level": 1
+  },
+  {
+   "skill": "found-percent-change",
+   "text": "Simplify 20 · 0.8",
+   "answer": "16",
+   "level": 2
+  },
+  {
+   "skill": "found-percent-change",
+   "text": "Simplify 500 · 1.1 · 1.1",
+   "answer": "605",
+   "level": 3
+  },
+  {
+   "skill": "found-percent-change",
+   "text": "Simplify 20 · 1.1",
+   "answer": "22",
+   "level": 1
+  },
+  {
+   "skill": "found-percent-change",
+   "text": "Simplify 80 · 0.8",
+   "answer": "64",
+   "level": 2
+  },
+  {
+   "skill": "found-percent-change",
+   "text": "Simplify 60 · 0.6",
+   "answer": "36",
+   "level": 2
+  },
+  {
+   "skill": "found-percent-change",
+   "text": "Simplify 200 · 1.2 · 1.2",
+   "answer": "288",
+   "level": 3
+  },
+  {
+   "skill": "found-percent-change",
+   "text": "Simplify 60 · 1.5",
+   "answer": "90",
+   "level": 1
+  },
+  {
+   "skill": "found-percent-change",
+   "text": "Simplify 60 · 0.9",
+   "answer": "54",
+   "level": 2
+  },
+  {
+   "skill": "lin-two-step",
+   "text": "Solve 3x + 3 = 30",
+   "answer": "x = 9",
+   "level": 1
+  },
+  {
+   "skill": "lin-two-step",
+   "text": "Solve 2x − 3 = 9",
+   "answer": "x = 6",
+   "level": 2
+  },
+  {
+   "skill": "lin-two-step",
+   "text": "Solve −1 = 2x − 5",
+   "answer": "x = 2",
+   "level": 2
+  },
+  {
+   "skill": "lin-two-step",
+   "text": "Solve 6 − 5x = −4",
+   "answer": "x = 2",
+   "level": 3
+  },
+  {
+   "skill": "lin-two-step",
+   "text": "Solve 4x + 5 = −23",
+   "answer": "x = −7",
+   "level": 3
+  },
+  {
+   "skill": "lin-two-step",
+   "text": "Solve 7x + 3 = 45",
+   "answer": "x = 6",
+   "level": 1
+  },
+  {
+   "skill": "lin-two-step",
+   "text": "Solve 2x − 4 = 4",
+   "answer": "x = 4",
+   "level": 2
+  },
+  {
+   "skill": "lin-two-step",
+   "text": "Solve 8 = 2x − 2",
+   "answer": "x = 5",
+   "level": 2
+  },
+  {
+   "skill": "lin-combine-first",
+   "text": "Solve 6x + 1x = 42",
+   "answer": "x = 6",
+   "level": 1
+  },
+  {
+   "skill": "lin-combine-first",
+   "text": "Solve 4x + 6 − 1x = 27",
+   "answer": "x = 7",
+   "level": 2
+  },
+  {
+   "skill": "lin-combine-first",
+   "text": "Solve 51 = 4x + 2 + 3x",
+   "answer": "x = 7",
+   "level": 2
+  },
+  {
+   "skill": "lin-combine-first",
+   "text": "Solve 8 + 5x + 8 = 41",
+   "answer": "x = 5",
+   "level": 3
+  },
+  {
+   "skill": "lin-combine-first",
+   "text": "Solve 5 − 1x + 5 = 6x − 4",
+   "answer": "x = 2",
+   "level": 3
+  },
+  {
+   "skill": "lin-combine-first",
+   "text": "Solve 2x + 2x = 12",
+   "answer": "x = 3",
+   "level": 1
+  },
+  {
+   "skill": "lin-combine-first",
+   "text": "Solve 8x + 9 − 2x = 57",
+   "answer": "x = 8",
+   "level": 2
+  },
+  {
+   "skill": "lin-combine-first",
+   "text": "Solve 19 = 3x + 4 + 2x",
+   "answer": "x = 3",
+   "level": 2
+  },
+  {
+   "skill": "lin-distribute",
+   "text": "Solve 2(x + 3) = 22",
+   "answer": "x = 8",
+   "level": 1
+  },
+  {
+   "skill": "lin-distribute",
+   "text": "Solve 2(2x − 1) = 10",
+   "answer": "x = 3",
+   "level": 2
+  },
+  {
+   "skill": "lin-distribute",
+   "text": "Solve 6(x − 2) = 2x − 4",
+   "answer": "x = 2",
+   "level": 2
+  },
+  {
+   "skill": "lin-distribute",
+   "text": "Solve 7 − 4(x + 4) = 7",
+   "answer": "x = −4",
+   "level": 3
+  },
+  {
+   "skill": "lin-distribute",
+   "text": "Solve 2(x + 4) + 2(x − 3) = 10",
+   "answer": "x = 2",
+   "level": 3
+  },
+  {
+   "skill": "lin-distribute",
+   "text": "Solve 2(x + 6) = 18",
+   "answer": "x = 3",
+   "level": 1
+  },
+  {
+   "skill": "lin-distribute",
+   "text": "Solve 2(4x − 6) = 12",
+   "answer": "x = 3",
+   "level": 2
+  },
+  {
+   "skill": "lin-distribute",
+   "text": "Solve 5(x − 3) = 4x − 11",
+   "answer": "x = 4",
+   "level": 2
+  },
+  {
+   "skill": "lin-vars-both-sides",
+   "text": "Solve 9x = 5x + 24",
+   "answer": "x = 6",
+   "level": 1
+  },
+  {
+   "skill": "lin-vars-both-sides",
+   "text": "Solve 5x + 7 = 4x + 11",
+   "answer": "x = 4",
+   "level": 2
+  },
+  {
+   "skill": "lin-vars-both-sides",
+   "text": "Solve 2x − 2 = 19 − x",
+   "answer": "x = 7",
+   "level": 2
+  },
+  {
+   "skill": "lin-vars-both-sides",
+   "text": "Solve 4(x − 4) = x − 10",
+   "answer": "x = 2",
+   "level": 3
+  },
+  {
+   "skill": "lin-vars-both-sides",
+   "text": "Solve 6x + 1 = 4x − 7",
+   "answer": "x = −4",
+   "level": 3
+  },
+  {
+   "skill": "lin-vars-both-sides",
+   "text": "Solve 7x = 3x + 8",
+   "answer": "x = 2",
+   "level": 1
+  },
+  {
+   "skill": "lin-vars-both-sides",
+   "text": "Solve 2x + 5 = x + 9",
+   "answer": "x = 4",
+   "level": 2
+  },
+  {
+   "skill": "lin-vars-both-sides",
+   "text": "Solve 2x − 6 = 29 − 3x",
+   "answer": "x = 7",
+   "level": 2
+  },
+  {
+   "skill": "lin-fractions-decimals",
+   "text": "Solve x/4 + 1 = 10",
+   "answer": "x = 36",
+   "level": 1
+  },
+  {
+   "skill": "lin-fractions-decimals",
+   "text": "Solve 0.4x + 3.5 = 6.7",
+   "answer": "x = 8",
+   "level": 2
+  },
+  {
+   "skill": "lin-fractions-decimals",
+   "text": "Solve (4/5)x = 20",
+   "answer": "x = 25",
+   "level": 2
+  },
+  {
+   "skill": "lin-fractions-decimals",
+   "text": "Solve x/3 + x/4 = 14",
+   "answer": "x = 24",
+   "level": 3
+  },
+  {
+   "skill": "lin-fractions-decimals",
+   "text": "Solve 2.5x = 0.3x + 19.8",
+   "answer": "x = 9",
+   "level": 3
+  },
+  {
+   "skill": "lin-fractions-decimals",
+   "text": "Solve x/3 + 5 = 10",
+   "answer": "x = 15",
+   "level": 1
+  },
+  {
+   "skill": "lin-fractions-decimals",
+   "text": "Solve 2.5x + 1.5 = 11.5",
+   "answer": "x = 4",
+   "level": 2
+  },
+  {
+   "skill": "lin-fractions-decimals",
+   "text": "Solve (1/3)x = 4",
+   "answer": "x = 12",
+   "level": 2
+  },
+  {
+   "skill": "lin-special-cases",
+   "text": "Solve 2x + 7 = 2x + 14",
+   "answer": "no solution",
+   "level": 1
+  },
+  {
+   "skill": "lin-special-cases",
+   "text": "Solve 2(x + 6) = 2x + 12",
+   "answer": "all real numbers",
+   "level": 2
+  },
+  {
+   "skill": "lin-special-cases",
+   "text": "Solve 2(x + 5) = 2x + 1",
+   "answer": "no solution",
+   "level": 2
+  },
+  {
+   "skill": "lin-special-cases",
+   "text": "Solve 3(x + 3) + 5 = 2(3/2x + 7)",
+   "answer": "all real numbers",
+   "level": 3
+  },
+  {
+   "skill": "lin-special-cases",
+   "text": "Solve 3(x − 5) + 1 = 3x − 8",
+   "answer": "no solution",
+   "level": 3
+  },
+  {
+   "skill": "lin-special-cases",
+   "text": "Solve 2x + 1 = 2x + 5",
+   "answer": "no solution",
+   "level": 1
+  },
+  {
+   "skill": "lin-special-cases",
+   "text": "Solve 5(x + 1) = 5x + 5",
+   "answer": "all real numbers",
+   "level": 2
+  },
+  {
+   "skill": "lin-special-cases",
+   "text": "Solve 2(x + 5) = 2x + 7",
+   "answer": "no solution",
+   "level": 2
+  },
+  {
+   "skill": "lin-justify-steps",
+   "text": "Solve 8x + 5 = 37",
+   "answer": "x = 4",
+   "level": 2
+  },
+  {
+   "skill": "lin-justify-steps",
+   "text": "Solve 2(x + 4) = 20",
+   "answer": "x = 6",
+   "level": 3
+  },
+  {
+   "skill": "lin-justify-steps",
+   "text": "Solve 3x + 8 = x + 16",
+   "answer": "x = 4",
+   "level": 3
+  },
+  {
+   "skill": "lin-justify-steps",
+   "text": "Solve x − 7 = 6",
+   "answer": "x = 13",
+   "level": 1
+  },
+  {
+   "skill": "lin-justify-steps",
+   "text": "Solve 3x + 4 = 13",
+   "answer": "x = 3",
+   "level": 2
+  },
+  {
+   "skill": "lin-justify-steps",
+   "text": "Solve 2(x + 6) = 28",
+   "answer": "x = 8",
+   "level": 3
+  },
+  {
+   "skill": "lin-justify-steps",
+   "text": "Solve 8x + 2 = 4x + 26",
+   "answer": "x = 6",
+   "level": 3
+  },
+  {
+   "skill": "lin-justify-steps",
+   "text": "Solve x − 4 = 7",
+   "answer": "x = 11",
+   "level": 1
+  },
+  {
+   "skill": "lin-create-equation",
+   "text": "Solve 37 + 11w = 147",
+   "answer": "w = 10",
+   "level": 1,
+   "story": "Ana has $37 and saves $11 every week. Let w be the number of weeks. After how many weeks will she have $147?",
+   "storyEs": "Ana tiene $37 y ahorra $11 cada semana. Sea w el número de semanas. ¿Después de cuántas semanas tendrá $147?"
+  },
+  {
+   "skill": "lin-create-equation",
+   "text": "Solve 7t + 3 = 31",
+   "answer": "t = 4",
+   "level": 1,
+   "story": "Concert tickets cost $7 each plus one $3 service fee for the order. Let t be the number of tickets. An order came to $31. How many tickets were bought?",
+   "storyEs": "Las entradas a un concierto cuestan $7 cada una más una tarifa de servicio de $3 por pedido. Sea t el número de entradas. Un pedido salió en $31. ¿Cuántas entradas se compraron?"
+  },
+  {
+   "skill": "lin-create-equation",
+   "text": "Solve 2(w + w + 6) = 44",
+   "answer": "w = 8",
+   "level": 2,
+   "story": "A rectangle is w meters wide. Its length is 6 meters more than its width, and its perimeter is 44 meters. Find w.",
+   "storyEs": "Un rectángulo mide w metros de ancho. Su largo es 6 metros más que el ancho, y su perímetro es de 44 metros. Halla w."
+  },
+  {
+   "skill": "lin-create-equation",
+   "text": "Solve n + n + 1 + n + 2 = 39",
+   "answer": "n = 12",
+   "level": 2,
+   "story": "Three consecutive whole numbers add up to 39. Let n be the smallest. Find n.",
+   "storyEs": "Tres números enteros consecutivos suman 39. Sea n el menor. Halla n."
+  },
+  {
+   "skill": "lin-create-equation",
+   "text": "Solve 54 − 3h = 30",
+   "answer": "h = 8",
+   "level": 2,
+   "story": "At 5 pm it was 54°F. The temperature fell 3°F each hour. Let h be the hours after 5 pm. When was it 30°F?",
+   "storyEs": "A las 5 pm había 54 °F. La temperatura bajó 3 °F cada hora. Sea h las horas después de las 5 pm. ¿Cuándo hubo 30 °F?"
+  },
+  {
+   "skill": "lin-create-equation",
+   "text": "Solve 6(c + 4) = 78",
+   "answer": "c = 9",
+   "level": 3,
+   "story": "6 friends each order a meal that costs c dollars plus a $4 drink. The bill is $78. What does a meal cost?",
+   "storyEs": "6 amigos piden cada uno una comida que cuesta c dólares más una bebida de $4. La cuenta es de $78. ¿Cuánto cuesta una comida?"
+  },
+  {
+   "skill": "lin-create-equation",
+   "text": "Solve a + a + 2 = 28",
+   "answer": "a = 13",
+   "level": 3,
+   "story": "Mia is a years old and her brother is 2 years older. Their ages add up to 28. How old is Mia?",
+   "storyEs": "Mia tiene a años y su hermano es 2 años mayor. Sus edades suman 28. ¿Cuántos años tiene Mia?"
+  },
+  {
+   "skill": "lin-create-equation",
+   "text": "Solve 25 + 8g = 49",
+   "answer": "g = 3",
+   "level": 1,
+   "story": "A phone plan costs $25 a month plus $8 for each gigabyte over the limit. Let g be the extra gigabytes. The bill was $49. How many extra gigabytes were used?",
+   "storyEs": "Un plan de teléfono cuesta $25 al mes más $8 por cada gigabyte extra. Sea g los gigabytes extra. La cuenta fue de $49. ¿Cuántos gigabytes extra se usaron?"
+  },
+  {
+   "skill": "lin-ineq-two-step",
+   "text": "Solve 4x + 6 < 18",
+   "answer": "x < 3",
+   "level": 1
+  },
+  {
+   "skill": "lin-ineq-two-step",
+   "text": "Solve 5x − 9 ≥ 11",
+   "answer": "x ≥ 4",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-two-step",
+   "text": "Solve 31 ≤ 5x − 4",
+   "answer": "x ≥ 7",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-two-step",
+   "text": "Solve 5x + 6 ≥ 26",
+   "answer": "x ≥ 4",
+   "level": 3
+  },
+  {
+   "skill": "lin-ineq-two-step",
+   "text": "Solve 5x + 4 ≥ −21",
+   "answer": "x ≥ −5",
+   "level": 3
+  },
+  {
+   "skill": "lin-ineq-two-step",
+   "text": "Solve 2x + 5 < 9",
+   "answer": "x < 2",
+   "level": 1
+  },
+  {
+   "skill": "lin-ineq-two-step",
+   "text": "Solve 4x − 3 ≤ 25",
+   "answer": "x ≤ 7",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-two-step",
+   "text": "Solve 36 ≤ 5x − 4",
+   "answer": "x ≥ 8",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-flip",
+   "text": "Solve −4x > −16",
+   "answer": "x < 4",
+   "level": 1
+  },
+  {
+   "skill": "lin-ineq-flip",
+   "text": "Solve 10 − 4x ≤ 2",
+   "answer": "x ≥ 2",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-flip",
+   "text": "Solve −3x + 3 ≥ 18",
+   "answer": "x ≤ −5",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-flip",
+   "text": "Solve −(x + 2) ≥ 7",
+   "answer": "x ≤ −9",
+   "level": 3
+  },
+  {
+   "skill": "lin-ineq-flip",
+   "text": "Solve x + 4 ≤ 6x − 31",
+   "answer": "x ≥ 7",
+   "level": 3
+  },
+  {
+   "skill": "lin-ineq-flip",
+   "text": "Solve −2x ≤ −8",
+   "answer": "x ≥ 4",
+   "level": 1
+  },
+  {
+   "skill": "lin-ineq-flip",
+   "text": "Solve 2 − 2x > −8",
+   "answer": "x < 5",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-flip",
+   "text": "Solve −3x + 5 ≥ 17",
+   "answer": "x ≤ −4",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-create",
+   "text": "Solve 5t ≤ 40",
+   "answer": "t ≤ 8",
+   "level": 1,
+   "story": "Tickets cost $5 each. Let t be the number of tickets. Sam can spend at most $40. Write and solve an inequality for t.",
+   "storyEs": "Las entradas cuestan $5 cada una. Sea t el número de entradas. Sam puede gastar como mucho $40. Escribe y resuelve una desigualdad para t."
+  },
+  {
+   "skill": "lin-ineq-create",
+   "text": "Solve 15 + 8h > 79",
+   "answer": "h > 8",
+   "level": 1,
+   "story": "A repair costs $15 plus $8 an hour. Let h be the hours. For which h is the bill more than $79? Write and solve an inequality.",
+   "storyEs": "Una reparación cuesta $15 más $8 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $79? Escribe y resuelve una desigualdad."
+  },
+  {
+   "skill": "lin-ineq-create",
+   "text": "Solve 27 + 10w ≥ 87",
+   "answer": "w ≥ 6",
+   "level": 2,
+   "story": "Jo has $27 and saves $10 a week. Let w be the weeks. When will she have at least $87? Write and solve an inequality.",
+   "storyEs": "Jo tiene $27 y ahorra $10 por semana. Sea w las semanas. ¿Cuándo tendrá al menos $87? Escribe y resuelve una desigualdad."
+  },
+  {
+   "skill": "lin-ineq-create",
+   "text": "Solve 20 + 14b ≤ 90",
+   "answer": "b ≤ 5",
+   "level": 2,
+   "story": "An elevator carries a 20-kilogram cart plus boxes of 14 kilograms each. Let b be the boxes. The total must stay at most 90 kilograms. Write and solve an inequality for b.",
+   "storyEs": "Un elevador lleva un carrito de 20 kilogramos más cajas de 14 kilogramos cada una. Sea b las cajas. El total debe quedar como mucho en 90 kilogramos. Escribe y resuelve una desigualdad para b."
+  },
+  {
+   "skill": "lin-ineq-create",
+   "text": "Solve 60 − 5d ≥ 15",
+   "answer": "d ≤ 9",
+   "level": 3,
+   "story": "A pool holds 60 gallons and loses 5 gallons a day. Let d be the days. For which d does it still hold at least 15 gallons? Write and solve an inequality.",
+   "storyEs": "Una alberca tiene 60 galones y pierde 5 galones al día. Sea d los días. ¿Para qué d todavía tiene al menos 15 galones? Escribe y resuelve una desigualdad."
+  },
+  {
+   "skill": "lin-ineq-create",
+   "text": "Solve (73 + 76 + s)/3 ≥ 80",
+   "answer": "s ≥ 91",
+   "level": 3,
+   "story": "Leo scored 73 and 76. Let s be his third score. For his average of three tests to be at least 80, what must s be? Write and solve an inequality.",
+   "storyEs": "Leo sacó 73 y 76. Sea s su tercera nota. Para que su promedio de tres exámenes sea al menos 80, ¿cuánto debe ser s? Escribe y resuelve una desigualdad."
+  },
+  {
+   "skill": "lin-ineq-create",
+   "text": "Solve 15 + 0.5m ≤ 30",
+   "answer": "m ≤ 30",
+   "level": 3,
+   "story": "A phone plan costs $15 plus $0.5 a minute. Let m be the minutes. Keep the bill at most $30. Write and solve an inequality for m.",
+   "storyEs": "Un plan de teléfono cuesta $15 más $0.5 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $30. Escribe y resuelve una desigualdad para m."
+  },
+  {
+   "skill": "lin-ineq-create",
+   "text": "Solve 15 + 10h > 45",
+   "answer": "h > 3",
+   "level": 1,
+   "story": "A repair costs $15 plus $10 an hour. Let h be the hours. For which h is the bill more than $45? Write and solve an inequality.",
+   "storyEs": "Una reparación cuesta $15 más $10 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $45? Escribe y resuelve una desigualdad."
+  },
+  {
+   "skill": "lin-interpret-solution",
+   "text": "Solve 9w = 63",
+   "answer": "w = 7",
+   "level": 1,
+   "story": "Sam saves $9 a week. Let w be the weeks. After how many weeks does he have $63? Say what your answer means in the story.",
+   "storyEs": "Sam ahorra $9 por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $63? Di qué significa tu respuesta en la historia."
+  },
+  {
+   "skill": "lin-interpret-solution",
+   "text": "Solve 12 + 3m = 39",
+   "answer": "m = 9",
+   "level": 2,
+   "story": "A taxi costs $12 plus $3 a mile. Let m be the miles. How many miles does $39 buy? Say what the answer means (a distance, not dollars).",
+   "storyEs": "Un taxi cuesta $12 más $3 por milla. Sea m las millas. ¿Cuántas millas compran $39? Di qué significa la respuesta (una distancia, no dólares)."
+  },
+  {
+   "skill": "lin-interpret-solution",
+   "text": "Solve 120 − 15h ≥ 60",
+   "answer": "h ≤ 4",
+   "level": 2,
+   "story": "A phone has 120 minutes of battery and uses 15 a hour. Let h be the hours. For how long does it keep at least 60 minutes? Say what the answer means: hours can't be negative.",
+   "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos 60 minutos? Di qué significa la respuesta: las horas no pueden ser negativas."
+  },
+  {
+   "skill": "lin-interpret-solution",
+   "text": "Solve 100 + 11s = 419",
+   "answer": "s = 29",
+   "level": 1,
+   "story": "A field trip costs $100 for the bus plus $11 per student, and this trip cost $419. Let s be the students. How many went, and what does s count?",
+   "storyEs": "Una excursión cuesta $100 por el autobús más $11 por estudiante, y esta excursión costó $419. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?"
+  },
+  {
+   "skill": "lin-interpret-solution",
+   "text": "Solve 22 − 4h = −6",
+   "answer": "h = 7",
+   "level": 3,
+   "story": "At noon it was 22°F and the temperature fell 4°F an hour. Let h be the hours after noon. When was it −6°F? Say what h means as a time of day.",
+   "storyEs": "Al mediodía había 22 °F y la temperatura bajó 4 °F por hora. Sea h las horas después del mediodía. ¿Cuándo hubo −6 °F? Di qué significa h como hora del día."
+  },
+  {
+   "skill": "lin-interpret-solution",
+   "text": "Solve 5(c + 2) = 60",
+   "answer": "c = 10",
+   "level": 3,
+   "story": "A hall has 5 rows with c chairs each plus 2 extra chairs per row, 60 chairs in all. What is c? Say what your answer counts.",
+   "storyEs": "Un salón tiene 5 filas con c sillas cada una más 2 sillas extra por fila, 60 sillas en total. ¿Cuánto es c? Di qué cuenta tu respuesta."
+  },
+  {
+   "skill": "lin-interpret-solution",
+   "text": "Solve 300 − 15d = 210",
+   "answer": "d = 6",
+   "level": 2,
+   "story": "A book has 300 pages and Mia reads 15 a day. Let d be the days. After how many days are 210 pages left, and what does d count?",
+   "storyEs": "Un libro tiene 300 páginas y Mia lee 15 al día. Sea d los días. ¿Después de cuántos días quedan 210 páginas, y qué cuenta d?"
+  },
+  {
+   "skill": "lin-interpret-solution",
+   "text": "Solve 12 + 5m = 8m",
+   "answer": "m = 4",
+   "level": 3,
+   "story": "Plan A costs $12 plus $5 a month and Plan B costs $8 a month. Let m be the months. When do they cost the same? Say what the answer means for a person choosing a plan.",
+   "storyEs": "El plan A cuesta $12 más $5 al mes y el plan B cuesta $8 al mes. Sea m los meses. ¿Cuándo cuestan lo mismo? Di qué significa la respuesta para alguien que elige un plan."
+  },
+  {
+   "skill": "lin-ineq-compound",
+   "text": "Solve 0 < x + 3 < 7",
+   "answer": "−3 < x < 4",
+   "level": 1
+  },
+  {
+   "skill": "lin-ineq-compound",
+   "text": "Solve 4 < 3x − 5 ≤ 13",
+   "answer": "3 < x ≤ 6",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-compound",
+   "text": "Solve −4 ≤ −2x + 4 < 10",
+   "answer": "−3 < x ≤ 4",
+   "level": 3
+  },
+  {
+   "skill": "lin-ineq-compound",
+   "text": "Solve −2 < x + 1 < 8",
+   "answer": "−3 < x < 7",
+   "level": 1
+  },
+  {
+   "skill": "lin-ineq-compound",
+   "text": "Solve 2 < 3x − 1 ≤ 20",
+   "answer": "1 < x ≤ 7",
+   "level": 2
+  },
+  {
+   "skill": "lin-ineq-compound",
+   "text": "Solve −6 ≤ −3x + 3 < 18",
+   "answer": "−5 < x ≤ 3",
+   "level": 3
+  },
+  {
+   "skill": "lin-ineq-compound",
+   "text": "Solve 1 < x + 2 < 8",
+   "answer": "−1 < x < 6",
+   "level": 1
+  },
+  {
+   "skill": "lin-ineq-compound",
+   "text": "Solve 6 < 2x − 2 ≤ 16",
+   "answer": "4 < x ≤ 9",
+   "level": 2
+  }
+ ]
+}

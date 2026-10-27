@@ -41,6 +41,7 @@ const SCOPE = { 'expr-1': 'times-group', 'expr-5': 'minus-group', 'expr-7': 'neg
 D.problems.forEach((p) => {
   const s = C.inScope(p.target || p.text);
   if (SCOPE[p.id]) ok(s.ok && s.shape === SCOPE[p.id], `scope: ${p.id} counts as ${SCOPE[p.id]} (${s.shape || s.reason})`);
+  else if (p.pool) ok(!s.ok || ['flat', 'flat-x2', 'times-group', 'negative-times-group', 'minus-group'].includes(s.shape), `scope: pool ${p.id} has a known shape when it counts (${s.shape || s.reason})`);
   else ok(!s.ok, `scope: ${p.id} does not count (${s.shape})`);
 });
 [['Simplify (5x² + 4x − 4) − (2x² − x + 4)', 'minus-group'], ['Simplify −(x − 4) + 3x', 'minus-group'], ['Simplify −2(x − 4) + 3x', 'negative-times-group'],

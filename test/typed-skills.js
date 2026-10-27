@@ -33,9 +33,27 @@ function under(id, seen) {
 // Regents' usual first try when it factors) and the formula second; quad-12 practices the formula, its second skill.
 const SAME_SHAPE = { 'quad-12': ['quad-factor-a-not-1', 'quad-formula-rational'] };
 const typed = D.problems.filter((p) => p.text);
-ok(typed.length === 56, `56 practice problems with text (${typed.length})`);
+ok(typed.filter((p) => !p.pool).length === 56 && typed.length === 56 + D.pool.filter((p) => p.text).length, `56 hand-written practice problems with text plus the pool (${typed.length})`);
+// The generated pool (section 5) practices skills whose problems look like another skill's by shape: a "justify each
+// step" problem is a two-step equation, a unit-rate problem is a division, a percent problem is a product with a
+// decimal. The shape reader gives the shape's skill; the pool's tag is the skill the problem is meant to practice.
+const FAMILY = {
+  'lin-justify-steps': ['found-one-step-equation', 'lin-two-step', 'lin-distribute', 'lin-vars-both-sides', 'lin-combine-first', 'lin-fractions-decimals'],
+  'lin-interpret-solution': ['found-one-step-equation', 'lin-two-step', 'lin-distribute', 'lin-vars-both-sides', 'lin-ineq-flip', 'lin-ineq-two-step'],
+  'found-unit-rate': ['found-fraction-mult-div', 'found-fraction-add-sub', 'found-integer-mult-div', 'found-gcf'],
+  'found-percent-of': ['found-fraction-mult-div', 'found-one-step-equation'], 'found-percent-change': ['found-fraction-mult-div', 'found-order-of-operations'],
+  'found-term-meaning': ['found-combine-like-terms'], 'found-combine-like-terms': ['expr-poly-standard-form'], 'found-powers': ['found-order-of-operations'], 'found-integer-add-sub': ['found-order-of-operations'],
+  'found-integer-mult-div': ['found-order-of-operations'], 'lin-ineq-two-step': ['lin-ineq-flip'], 'lin-fractions-decimals': ['found-one-step-equation', 'lin-two-step'],
+  'lin-combine-first': ['lin-vars-both-sides', 'lin-two-step'], 'lin-special-cases': ['lin-vars-both-sides', 'lin-distribute'], 'found-inequality-graph': ['lin-ineq-two-step', 'lin-ineq-flip'],
+  'lin-ineq-compound': ['lin-ineq-two-step'], 'found-perfect-square-roots': ['found-order-of-operations'], 'found-gcf': ['found-fraction-add-sub', 'found-unit-rate'], 'found-evaluate-expression': ['found-order-of-operations']
+};
 typed.forEach((p) => {
   const got = run(p.text);
+  if (p.pool) {
+    const fam = [p.skills[0]].concat(FAMILY[p.skills[0]] || []);
+    ok(!got.length || got.some((id) => fam.includes(id)), `${p.id} "${p.text}": got [${got}], a shape of ${p.skills[0]} or its family`);
+    return;
+  }
   ok(got.some((id) => p.skills.includes(id)), `${p.id} "${p.text}": got [${got}], tagged [${p.skills}]`);
   if (SAME_SHAPE[p.id]) ok(got.join() === SAME_SHAPE[p.id].join(), `${p.id}: listed same-shape skills [${got}]`);
   else ok(got[0] === p.skills[0], `${p.id} "${p.text}": main skill ${got[0]}, tagged ${p.skills[0]}`);
@@ -105,6 +123,23 @@ const HAND = [
   ['Solve t² − 9 = 0', ['quad-sqrt-solve']],
   ['Solve 2p² + 5p − 3 = 0', ['quad-factor-a-not-1', 'quad-formula-rational']],
   ['Factor n² − n − 12', ['expr-factor-trinomial']],
+  // number-only problems (small steps, part 1)
+  ['Simplify 2 + 3 × 4', ['found-order-of-operations']],
+  ['Simplify 8 − 2 × 3 + 4²', ['found-order-of-operations']],
+  ['Simplify (2 + 3) × 4', ['found-order-of-operations']],
+  ['Simplify −7 + 3', ['found-integer-add-sub']],
+  ['Simplify 5 − (−2)', ['found-integer-add-sub']],
+  ['Simplify −4 × 6', ['found-integer-mult-div']],
+  ['Simplify −18 ÷ 3', ['found-integer-mult-div']],
+  ['Simplify 1/2 + 1/3', ['found-fraction-add-sub']],
+  ['Simplify 2/3 − 1/6', ['found-fraction-add-sub']],
+  ['Simplify (3/4) × (2/5)', ['found-fraction-mult-div']],
+  ['Simplify (3/4) ÷ (2/5)', ['found-fraction-mult-div']],
+  ['Simplify (−3)²', ['found-powers']],
+  ['Simplify 2⁴', ['found-powers']],
+  ['Simplify √49', ['found-perfect-square-roots']],
+  ['Evaluate 3x + 2 for x = 4', ['found-evaluate-expression']],
+  ['Evalúa 2a² − a cuando a = −3', ['found-evaluate-expression']],
   // not sure
   ['Solve x³ = 8', []],
   ['Solve 1/x = 2', []],

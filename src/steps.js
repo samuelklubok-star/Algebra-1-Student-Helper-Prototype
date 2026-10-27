@@ -1,0 +1,340 @@
+/*
+ * Algebra Step Checker: "What's next?" (small steps, part 1, section 2). From the last correct line of the student's
+ * work (or the problem), it plans the next move and gives four levels of help, none of which shows the next line:
+ *   plan(P, fromText, opts) -> { ok: true, move, focus: { start, end } (a span of the normalized line to highlight),
+ *     text (the normalized line), flip (an inequality whose sign turns), kind: 'statement' | 'expr' | 'factor' |
+ *     'word' | 'system' } or { ok: false, reason: 'finished' | 'unknown' | 'special' }
+ *   menu(plan, seed) -> 3 or 4 move ids holding the right one, in a seeded order (level 2)
+ *   visual(plan) -> { model, line, opts } for StepCheckPictures / StepCheckVisuals, or null (level 3)
+ *   example(plan, P, seed) -> { problem, steps: [lines], point: { key, params } } with numbers that are not the
+ *     student's, every step checked by the engine and finished (StepCheck.verifyExample), or null (level 4)
+ * The move ids are data/moves.json. Every problem of the bank goes through every level in test/steps.js, and every
+ * word is run through the answer-leak guard. UMD (window.StepCheckSteps). Plain ES5. No DOM, clock, storage or network.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'));
+  else root.StepCheckSteps = factory(root.StepCheck);
+}(typeof self !== 'undefined' ? self : this, function (S) {
+  'use strict';
+
+  function hash(s) { var h = 7; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483647; return h || 1; }
+  function rng(seed) { var x = hash(seed); return function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; }
+  function pick(list, r) { return list[Math.floor(r() * list.length)]; }
+  function num(n) { return S.fmtNum(n); }
+  function signed(n) { return n < 0 ? '− ' + num(-n) : '+ ' + num(n); }   // "+ 3" / "− 4", for the middle of a line
+  function lead(n) { return n < 0 ? '−' + num(-n) : num(n); }               // "−3" / "3", at the start of a line
+  function coefText(k, letter) { return k === 1 ? letter : k === -1 ? '−' + letter : lead(k) + letter; }
+  function numbersIn(text) {
+    var out = {}, m, re = /\d+(?:\.\d+)?/g, s = S.normalize(text || '');
+    while ((m = re.exec(s))) out[m[0]] = true;
+    return out;
+  }
+
+  // ------------------------------------------------------------- the plan
+  function span(a, b) { return { start: a, end: b }; }
+  function whole(norm) { return span(0, norm.length); }
+  function statementPlan(P, norm, T) {
+    var sides = T.sides, i, s, t;
+    var ineq = T.kind === 'inequality';
+    // 1. parentheses with a number in front (or a minus): distribute
+    for (s = 0; s < sides.length; s++) if (sides[s].groups.length) { var g = sides[s].groups[0]; return { move: 'distribute', focus: span(g.start, g.end) }; }
+    // 2. a fraction or decimal coefficient: clear the fractions (a fraction with no letter, like 1/2 alone, counts too)
+    for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) {
+      t = sides[s].terms[i];
+      if (t.coef.d !== 1 || t.written === 'decimal') return { move: 'clear-fractions', focus: span(t.start, t.end) };
+    }
+    // 3. like terms on one side: combine
+    for (s = 0; s < sides.length; s++) {
+      var likes = sides[s].likes.filter(function (L) { return L.termIds.length >= 2; });
+      if (likes.length) {
+        var ids = likes[0].termIds, first = null, last = null;
+        sides[s].terms.forEach(function (u) { if (ids.indexOf(u.id) >= 0) { if (!first) first = u; last = u; } });
+        return { move: 'combine-like-terms', focus: span(first.start, last.end) };
+      }
+    }
+    var xOn = sides.map(function (sd) { return sd.terms.filter(function (u) { return u.variable; }); });
+    var nOn = sides.map(function (sd) { return sd.terms.filter(function (u) { return !u.variable; }); });
+    // 4. no letter left (6 = 5, 3 = 3): decide what it says
+    if (!xOn[0].length && !xOn[1].length) return { move: 'classify', focus: whole(norm) };
+    // 5. the letter on both sides: undo adding or subtracting the smaller letter term
+    if (xOn[0].length && xOn[1].length) {
+      var a = xOn[0][0], b = xOn[1][0], move = Math.abs(a.coef.n / a.coef.d) <= Math.abs(b.coef.n / b.coef.d) ? a : b;
+      return { move: 'undo-add-sub', focus: span(move.start, move.end) };
+    }
+    var xs = xOn[0].length ? 0 : 1, xt = xOn[xs][0];
+    // 6. a number term next to the letter: undo adding or subtracting it
+    if (nOn[xs].length) return { move: 'undo-add-sub', focus: span(nOn[xs][0].start, nOn[xs][0].end) };
+    // 7. a number in front of the letter (or a power): undo multiplying or dividing; in an inequality a negative flips the sign
+    var k = xt.coef.n / xt.coef.d;
+    if (xt.power > 1) return { move: 'square-root', focus: span(xt.start, xt.end) };
+    if (k !== 1) return { move: ineq && k < 0 ? 'flip-inequality' : 'undo-mult-div', focus: span(xt.start, xt.end), flip: ineq && k < 0 };
+    // 8. the letter alone: the other side must be one simple number
+    var other = sides[1 - xs];
+    if (other.terms.length > 1 || (other.terms[0] && (other.terms[0].notes || []).length)) return { move: 'simplify-number', focus: span(other.start, other.end) };
+    return null;
+  }
+  function numericPlan(norm, T) {
+    var m;
+    if ((m = /√\s*\(?[0-9.]+\)?|sqrt\([^()]*\)/.exec(norm))) return { move: 'square-root', focus: span(m.index, m.index + m[0].length) };
+    if ((m = /(\(\s*)?-?\d+(?:\.\d+)?(\s*\))?\s*\^\s*\d+/.exec(norm))) return { move: 'power', focus: span(m.index, m.index + m[0].length) };
+    if ((m = /\(([^()]*)\)/.exec(norm)) && /[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index, m.index + m[0].length) };
+    if ((m = /-?\d+(?:\.\d+)?(?:\/\d+)?\s*[*\/]\s*\(?-?\d+(?:\.\d+)?(?:\/\d+)?\)?/.exec(norm))) return { move: 'multiply-signed', focus: span(m.index, m.index + m[0].length) };
+    if (T && T.ok && T.sides[0].terms.length >= 2) {
+      var ts = T.sides[0].terms;
+      if (ts.some(function (u) { return u.coef.d !== 1; })) return { move: 'simplify-number', focus: span(ts[0].start, ts[1].end) };
+      return { move: 'add-signed', focus: span(ts[0].start, ts[1].end) };
+    }
+    return null;
+  }
+  function exprPlan(P, norm, T) {
+    if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T);
+    if (!T || !T.ok) return { move: 'distribute', focus: whole(norm) };   // products of groups, powers of groups: multiply them out
+    var sd = T.sides[0];
+    if (sd.groups.length) return { move: 'distribute', focus: span(sd.groups[0].start, sd.groups[0].end) };
+    var likes = sd.likes.filter(function (L) { return L.termIds.length >= 2; });
+    if (likes.length) {
+      var ids = likes[0].termIds, first = null, last = null;
+      sd.terms.forEach(function (u) { if (ids.indexOf(u.id) >= 0) { if (!first) first = u; last = u; } });
+      return { move: 'combine-like-terms', focus: span(first.start, last.end) };
+    }
+    // a product of letters or a power of one term: an exponent rule; a number part still to work out: simplify it
+    if (sd.terms.some(function (u) { return (u.notes || []).some(function (n) { return n === 'letter-times-letter' || n === 'power-of-product'; }); })) return { move: 'exponent-rule', focus: whole(norm) };
+    for (var i = 0; i < sd.terms.length; i++) {
+      var u = sd.terms[i];
+      if ((u.notes || []).some(function (n) { return n === 'number-power' || n === 'number-times-number'; })) return { move: 'simplify-number', focus: span(u.start, u.end) };
+    }
+    return null;
+  }
+  function quadraticPlan(P, norm, T, prevP) {
+    // the line as its own problem: its shape decides
+    if (/\bor\b/.test(norm)) return { move: 'undo-add-sub', focus: whole(norm) };   // x + 5 = 0 or x − 2 = 0: solve each small equation
+    if (/\)\s*\(.*\)\s*=\s*0\s*$/.test(norm) || /^\s*0\s*=\s*\(.*\)\s*\(/.test(norm) || /^[a-z]\s*\(.*\)\s*=\s*0$/.test(norm)) return { move: 'zero-product', focus: whole(norm) };
+    if (/^\(.*\)\s*\^\s*2\s*=\s*-?\d+(\.\d+)?$/.test(norm)) return { move: 'square-root', focus: span(0, norm.indexOf('=')) };
+    if (T && T.ok && T.sides.length === 2) {
+      var st = statementPlan(P, norm, T);
+      if (st && st.move === 'distribute') return st;
+      var L = T.sides[0].terms, R = T.sides[1].terms;
+      var zeroR = R.length === 1 && R[0].coef.n === 0, zeroL = L.length === 1 && L[0].coef.n === 0;
+      var sq = function (ts) { return ts.length === 1 && ts[0].power === 2; };
+      if ((sq(L) && R.every(function (u) { return !u.variable; })) || (sq(R) && L.every(function (u) { return !u.variable; }))) {
+        var xt = sq(L) ? L[0] : R[0];
+        if (xt.coef.n / xt.coef.d !== 1) return { move: 'undo-mult-div', focus: span(xt.start, xt.end) };
+        return { move: 'square-root', focus: span(xt.start, xt.end) };
+      }
+      if (!zeroR && !zeroL) return { move: 'undo-add-sub', focus: span(T.sides[1].start, T.sides[1].end) };
+      // standard form: the whole side with the letter
+      var side = zeroR ? 0 : 1, sd = T.sides[side], disc = prevP && prevP.exact ? null : prevP;
+      var factorable = false;
+      try {
+        var q = S.analyzeProblem('Solve ' + norm);
+        if (q.ok && q.set && q.set.points && q.set.points.length) factorable = q.set.points.every(function (r) { return Math.abs(r * 2 - Math.round(r * 2)) < 1e-9; });
+      } catch (e) { factorable = false; }
+      if (/complet/i.test(P.raw || '')) return { move: 'complete-square', focus: span(sd.start, sd.end) };
+      return { move: factorable ? 'factor' : 'quadratic-formula', focus: span(sd.start, sd.end) };
+    }
+    return { move: 'quadratic-formula', focus: whole(norm) };
+  }
+
+  function plan(P, fromText, opts) {
+    opts = opts || {};
+    if (!P || !P.ok) return { ok: false, reason: 'unknown' };
+    var norm = S.normalize(fromText == null ? P.body : fromText);
+    // the whole work so far (opts.lines): finished means there is no next move
+    if (opts.lines) {
+      try { var rr = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rr.ok && rr.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e9) { /* plan on */ }
+    }
+    if (P.kind === 'system') {
+      if (fromText == null) {
+        var iso = /(^|\band\b)\s*[a-z]\s*=|=\s*[a-z]\s*($|\band\b)/.test(P.normalized || norm);
+        return { ok: true, move: iso ? 'substitute' : 'add-equations', focus: whole(norm), text: norm, kind: 'system' };
+      }
+      // one letter found (x = 2): put it into an equation; else keep working the equation on this line
+      var one = /^[a-z]\s*=\s*-?[\d.\/]+$/.test(norm) || /^-?[\d.\/]+\s*=\s*[a-z]$/.test(norm);
+      return { ok: true, move: one ? 'substitute' : 'undo-add-sub', focus: whole(norm), text: norm, kind: 'system' };
+    }
+    // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
+    if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
+    var L = S.parseLine(norm);
+    if (L.error || L.kind === 'empty') return { ok: false, reason: 'unknown' };
+    if (L.special || L.kind === 'prime') return { ok: false, reason: 'finished' };
+    var T = S.terms(norm), out = null;
+    if (P.kind === 'expr') {
+      if (P.verb === 'factor') {
+        var done = false;
+        try { done = S.check(P.raw, [norm]).state === 'complete'; } catch (e0) { done = false; }
+        if (done) return { ok: false, reason: 'finished' };
+        out = { move: 'factor', focus: whole(norm) };
+      } else out = exprPlan(P, norm, T && T.ok ? T : null);
+    } else if (P.topic === 'quadratic' || (T && T.ok && T.sides.some(function (sd) { return sd.terms.some(function (u) { return u.power > 1; }); }))) {
+      out = quadraticPlan(P, norm, T && T.ok ? T : null, P);
+    } else if (T && T.ok && T.kind !== 'expr' && T.sides.length === 2) {
+      out = statementPlan(P, norm, T);
+    } else if (T && T.ok && T.kind !== 'expr') {
+      out = { move: 'undo-add-sub', focus: whole(norm) };   // a chain inequality: work both ends
+    } else out = null;
+    if (!out) {
+      var fin = false;
+      try { var r = S.check(P.raw, [norm], opts.word ? { word: true } : undefined); fin = r.ok && r.state === 'complete'; } catch (e1) { fin = false; }
+      return { ok: false, reason: fin ? 'finished' : 'unknown' };
+    }
+    return { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
+  }
+
+  // ------------------------------------------------------------- the menu (level 2)
+  var FAMILIES = {
+    statement: ['distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div', 'clear-fractions', 'flip-inequality', 'classify', 'square-root', 'factor', 'zero-product', 'quadratic-formula', 'complete-square', 'simplify-number'],
+    expr: ['distribute', 'combine-like-terms', 'simplify-number', 'factor', 'exponent-rule', 'power', 'multiply-signed', 'add-signed'],
+    factor: ['factor', 'distribute', 'combine-like-terms', 'exponent-rule'],
+    word: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'distribute'],
+    system: ['substitute', 'add-equations', 'undo-add-sub', 'undo-mult-div']
+  };
+  // the plain choices near each move (asked first, before the rest of the family)
+  var NEAR = {
+    distribute: ['combine-like-terms', 'undo-add-sub', 'undo-mult-div'], 'combine-like-terms': ['distribute', 'undo-add-sub', 'undo-mult-div'],
+    'undo-add-sub': ['undo-mult-div', 'combine-like-terms', 'distribute'], 'undo-mult-div': ['undo-add-sub', 'combine-like-terms', 'flip-inequality'],
+    'flip-inequality': ['undo-mult-div', 'undo-add-sub', 'combine-like-terms'], 'clear-fractions': ['undo-add-sub', 'undo-mult-div', 'distribute'],
+    classify: ['undo-add-sub', 'undo-mult-div', 'combine-like-terms'], 'square-root': ['undo-mult-div', 'factor', 'zero-product'],
+    factor: ['distribute', 'zero-product', 'quadratic-formula'], 'zero-product': ['factor', 'undo-add-sub', 'square-root'],
+    'quadratic-formula': ['factor', 'square-root', 'complete-square'], 'complete-square': ['quadratic-formula', 'factor', 'square-root'],
+    'simplify-number': ['combine-like-terms', 'distribute', 'add-signed'], power: ['multiply-signed', 'add-signed', 'simplify-number'],
+    'multiply-signed': ['add-signed', 'power', 'simplify-number'], 'add-signed': ['multiply-signed', 'power', 'simplify-number'],
+    'exponent-rule': ['distribute', 'combine-like-terms', 'power'], 'write-equation': ['undo-add-sub', 'undo-mult-div', 'distribute'],
+    substitute: ['add-equations', 'undo-add-sub', 'undo-mult-div'], 'add-equations': ['substitute', 'undo-add-sub', 'undo-mult-div']
+  };
+  function menu(pl, seed, size) {
+    size = size || 4;
+    if (!pl || !pl.ok) return [];
+    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = NEAR[pl.move] || [], out = [pl.move];
+    near.concat(fam).forEach(function (m) { if (out.length < size && out.indexOf(m) < 0 && (m !== 'flip-inequality' || pl.kind === 'statement')) out.push(m); });
+    var r = rng(String(seed) + '|' + pl.text + '|' + pl.move);
+    for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
+    return out;
+  }
+
+  // ------------------------------------------------------------- the picture (level 3)
+  // Which picture shows the move on the line: the kinds src/pictures.js draws (tiles, termGroups, numberLine) and the
+  // kinds src/visuals.js adds in section 3 (balance, area, tape, machine, ...). The page draws it; null means none.
+  function visual(pl) {
+    if (!pl || !pl.ok) return null;
+    var line = pl.text, m = pl.move;
+    if (m === 'distribute') return { model: 'area', line: line, focus: pl.focus };
+    if (m === 'combine-like-terms') return { model: 'termGroups', line: line, focus: pl.focus };
+    if (m === 'undo-add-sub' || m === 'undo-mult-div' || m === 'flip-inequality' || m === 'clear-fractions' || m === 'classify') return { model: 'balance', line: line, focus: pl.focus, flip: !!pl.flip };
+    if (m === 'add-signed' || m === 'multiply-signed') return { model: 'numberLine', line: line, focus: pl.focus };
+    if (m === 'factor' || m === 'zero-product') return { model: 'area', line: line, focus: pl.focus };
+    if (m === 'square-root' || m === 'quadratic-formula' || m === 'complete-square') return { model: 'parabola', line: line, focus: pl.focus };
+    if (m === 'substitute' || m === 'write-equation') return { model: 'machine', line: line, focus: pl.focus };
+    if (m === 'power' || m === 'simplify-number' || m === 'exponent-rule') return { model: 'tiles', line: line, focus: pl.focus };
+    return null;
+  }
+
+  // ------------------------------------------------------------- the example (level 4)
+  // One short worked example of the same move with other numbers. Each builder gives { problem, steps, point } for a
+  // random draw; example() tries draws until the engine finishes the steps, the answer isn't the student's, and no
+  // number written in the student's problem appears in it.
+  var LETTER = 'x';
+  var BUILD = {
+    distribute: function (r) {
+      var a = pick([2, 3, 4, 5], r), b = pick([1, 2, 3, 4, 5, 6], r), x0 = pick([1, 2, 3, 4, 5], r), c = a * (x0 + b);
+      return { problem: 'Solve ' + a + '(x + ' + b + ') = ' + c, steps: [a + 'x + ' + (a * b) + ' = ' + c, a + 'x = ' + (c - a * b), 'x = ' + x0], point: { key: 'why-distribute', params: { a: a, b: b, ab: a * b } } };
+    },
+    'combine-like-terms': function (r) {
+      var a = pick([2, 3, 4, 5], r), b = pick([1, 2, 3], r), c = pick([1, 2, 3, 4, 5], r), x0 = pick([1, 2, 3, 4], r), d = (a + b) * x0 + c;
+      return { problem: 'Solve ' + a + 'x + ' + b + 'x + ' + c + ' = ' + d, steps: [(a + b) + 'x + ' + c + ' = ' + d, (a + b) + 'x = ' + (d - c), 'x = ' + x0], point: { key: 'why-combine', params: { a: a, b: b, s: a + b } } };
+    },
+    'undo-add-sub': function (r) {
+      var a = pick([2, 3, 4, 5], r), c = pick([1, 2, 3, 4, 5, 6, 7], r), x0 = pick([1, 2, 3, 4, 5], r), d = a * x0 + c;
+      return { problem: 'Solve ' + a + 'x + ' + c + ' = ' + d, steps: [a + 'x = ' + (d - c), 'x = ' + x0], point: { key: 'why-undo-add', params: { c: c } } };
+    },
+    'undo-mult-div': function (r) {
+      var a = pick([2, 3, 4, 5, 6], r), x0 = pick([2, 3, 4, 5, 7], r);
+      return { problem: 'Solve ' + a + 'x = ' + (a * x0), steps: ['x = ' + x0], point: { key: 'why-undo-mult', params: { a: a } } };
+    },
+    'flip-inequality': function (r) {
+      var a = pick([2, 3, 4, 5], r), x0 = pick([1, 2, 3, 4], r), op = pick(['<', '≤', '>', '≥'], r), flipped = { '<': '>', '≤': '≥', '>': '<', '≥': '≤' }[op];
+      return { problem: 'Solve −' + a + 'x ' + op + ' ' + (a * x0), steps: ['x ' + flipped + ' −' + x0], point: { key: 'why-flip', params: { a: a } } };
+    },
+    'clear-fractions': function (r) {
+      var a = pick([2, 3, 4, 5], r), b = pick([1, 2, 3, 4], r), x0 = a * pick([1, 2, 3], r), c = x0 / a + b;
+      return { problem: 'Solve x/' + a + ' + ' + b + ' = ' + c, steps: ['x + ' + (a * b) + ' = ' + (a * c), 'x = ' + x0], point: { key: 'why-clear', params: { a: a } } };
+    },
+    classify: function (r) {
+      var a = pick([2, 3, 4, 5], r), b = pick([1, 2, 3], r), c = b + pick([2, 3, 4, 5], r);
+      return { problem: 'Solve ' + a + 'x + ' + b + ' = ' + a + 'x + ' + c, steps: [b + ' = ' + c, 'no solution'], point: { key: 'why-classify', params: {} } };
+    },
+    'simplify-number': function (r) {
+      var a = pick([2, 3, 4, 5, 6], r), b = pick([2, 3, 4], r), c = pick([1, 2, 3, 5], r);
+      return { problem: 'Simplify ' + a + ' + ' + b + ' × ' + c, steps: [a + ' + ' + (b * c), String(a + b * c)], point: { key: 'why-order', params: {} } };
+    },
+    power: function (r) {
+      var a = pick([2, 3, 4, 5, 6], r);
+      return { problem: 'Simplify (−' + a + ')²', steps: ['(−' + a + ')(−' + a + ')', String(a * a)], point: { key: 'why-power', params: { a: a } } };
+    },
+    'multiply-signed': function (r) {
+      var a = pick([2, 3, 4, 6, 7], r), b = pick([2, 3, 4, 5], r);
+      return { problem: 'Simplify −' + a + ' × ' + b, steps: ['−' + (a * b)], point: { key: 'why-multiply-signed', params: {} } };
+    },
+    'add-signed': function (r) {
+      var a = pick([5, 6, 7, 8, 9], r), b = pick([2, 3, 4], r);
+      return { problem: 'Simplify −' + a + ' + ' + b, steps: ['−' + (a - b)], point: { key: 'why-add-signed', params: { a: a, b: b } } };
+    },
+    factor: function (r) {
+      var p = pick([1, 2, 3, 4, 5], r), q = pick([1, 2, 3, 6, 7], r);
+      if (p === q) q = q + 1;
+      return { problem: 'Factor x² + ' + (p + q) + 'x + ' + (p * q), steps: ['(x + ' + p + ')(x + ' + q + ')'], point: { key: 'why-factor', params: { p: p, q: q, s: p + q, m: p * q } } };
+    },
+    'zero-product': function (r) {
+      var p = pick([2, 3, 4, 5, 6], r), q = pick([1, 2, 3, 7, 8], r);
+      return { problem: 'Solve (x − ' + p + ')(x + ' + q + ') = 0', steps: ['x − ' + p + ' = 0 or x + ' + q + ' = 0', 'x = ' + p + ' or x = −' + q], point: { key: 'why-zero-product', params: {} } };
+    },
+    'square-root': function (r) {
+      var k = pick([3, 4, 5, 6, 7, 8, 9], r);
+      return { problem: 'Solve x² = ' + (k * k), steps: ['x = ±' + k], point: { key: 'why-square-root', params: { k: k } } };
+    },
+    'quadratic-formula': function (r) {
+      var p = pick([1, 2, 3], r), q = pick([4, 5, 6], r), b = q - p, c = -p * q, disc = b * b - 4 * c, root = Math.round(Math.sqrt(disc));
+      return { problem: 'Solve x² + ' + coefText(b, 'x') + ' − ' + (p * q) + ' = 0', steps: ['x = (−' + b + ' ± √(' + (b * b) + ' + ' + (4 * p * q) + '))/2', 'x = (−' + b + ' ± ' + root + ')/2', 'x = ' + p + ' or x = −' + q], point: { key: 'why-formula', params: {} } };
+    },
+    'complete-square': function (r) {
+      var h = pick([1, 2, 3, 4], r), k = pick([1, 4, 9, 16], r), c = k - h * h, sq = Math.round(Math.sqrt(k));
+      return { problem: 'Solve x² + ' + (2 * h) + 'x = ' + lead(c) + ' by completing the square', steps: ['x² + ' + (2 * h) + 'x + ' + (h * h) + ' = ' + k, '(x + ' + h + ')² = ' + k, 'x + ' + h + ' = ±' + sq, 'x = ' + lead(-h + sq) + ' or x = ' + lead(-h - sq)], point: { key: 'why-complete', params: { h: h, hh: h * h } } };
+    },
+    'exponent-rule': function (r) {
+      var a = pick([2, 3, 4], r), b = pick([2, 3, 5], r);
+      return { problem: 'Simplify x^' + a + ' · x^' + b, steps: ['x^' + (a + b)], point: { key: 'why-exponent', params: { a: a, b: b } } };
+    },
+    substitute: function (r) {
+      var a = pick([2, 3, 4, 5], r), b = pick([1, 2, 3, 6], r), x0 = pick([2, 3, 4, 5], r);
+      return { problem: 'Evaluate ' + a + 'x + ' + b + ' for x = ' + x0, steps: [a + '(' + x0 + ') + ' + b, String(a * x0 + b)], point: { key: 'why-substitute', params: { x: x0 } } };
+    },
+    'write-equation': function (r) {
+      var a = pick([5, 8, 10, 12], r), b = pick([2, 3, 4, 6], r), n = pick([4, 5, 6, 7], r), c = a + b * n;
+      return { problem: 'Solve ' + a + ' + ' + b + 'w = ' + c, story: { key: 'ex-story-saving', params: { a: a, b: b, c: c } }, steps: [a + ' + ' + b + 'w = ' + c, b + 'w = ' + (c - a), 'w = ' + n], point: { key: 'why-write', params: {} } };
+    },
+    'add-equations': function (r) {
+      var x0 = pick([1, 2, 3, 4], r), y0 = pick([1, 2, 3, 5], r), a = pick([2, 3], r);
+      return { problem: 'Solve the system: ' + a + 'x + y = ' + (a * x0 + y0) + ' and x − y = ' + (x0 - y0), steps: [(a + 1) + 'x = ' + ((a + 1) * x0), 'x = ' + x0, 'y = ' + y0], point: { key: 'why-add-equations', params: {} } };
+    }
+  };
+  BUILD['check-answer'] = BUILD['undo-add-sub'];
+  function example(pl, P, seed, opts) {
+    if (!pl || !pl.ok || !BUILD[pl.move]) return null;
+    var taken = numbersIn(P && P.raw), r = rng(String(seed) + '|' + pl.move + '|' + (P && P.raw));
+    for (var tries = 0; tries < 24; tries++) {
+      var ex = BUILD[pl.move](r), nums = numbersIn(ex.problem), clash = false;
+      for (var k in nums) if (Object.prototype.hasOwnProperty.call(nums, k) && taken[k] && k !== '0' && k !== '1' && k !== '2') clash = true;
+      if (clash && tries < 20) continue;
+      var v;
+      try { v = S.verifyExample(ex.problem, ex.steps, P && P.ok ? P : null); } catch (e) { v = { ok: false }; }
+      if (!v.ok) continue;
+      // nothing in it may give the student's answer away (a shared root, say): the answer-leak guard on every line
+      var leaks = false;
+      try { leaks = P && P.ok && [ex.problem].concat(ex.steps).some(function (w) { return !!S.leakCheck(w, P, opts && opts.leak); }); } catch (e2) { leaks = false; }
+      if (leaks) continue;
+      return { problem: ex.problem, story: ex.story || null, steps: ex.steps, point: ex.point, move: pl.move };
+    }
+    return null;
+  }
+
+  return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD) };
+}));

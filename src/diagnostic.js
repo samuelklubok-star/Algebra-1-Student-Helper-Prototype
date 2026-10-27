@@ -35,7 +35,11 @@
   function plan(cat, problems, opts) {
     var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), byProblem = {}, i, j;
     for (i = 0; i < (problems || []).length; i++) byProblem[problems[i].id] = problems[i];
-    var P = { ids: [], item: {}, under: {}, over: {}, all: {}, maxQuestions: R.maxQuestions, secondsEach: R.secondsEach, used: {} };
+    var P = { ids: [], item: {}, items: {}, under: {}, over: {}, all: {}, maxQuestions: R.maxQuestions, secondsEach: R.secondsEach, used: {} };
+    // the item pool (section 5, data/diagnostic-items.json): short final-answer questions per skill; opts.used names the
+    // item keys asked earlier this visit, so a retake gets new ones; a skill with none left falls back to a practice problem
+    var pool = {}, usedItems = (opts && opts.used) || {};
+    ((opts && opts.items) || []).forEach(function (it, k) { if (!it || !it.skill || !it.text) return; (pool[it.skill] = pool[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, story: it.story || null, storyEs: it.storyEs || null, level: it.level || 2 }); });
     // every skill's skills under it (direct or not), over the whole map: a right answer marks all of them known
     function down(id, seen) {
       var c = cat.byId[id];
@@ -48,7 +52,8 @@
     // and never the same problem for two skills (harder skills, with more under them, choose first)
     var order = cat.ids.filter(function (id) { return cat.byId[id].canFinish; }).sort(function (a, b) { return P.all[b].length - P.all[a].length || (a < b ? -1 : 1); });
     for (i = 0; i < order.length; i++) {
-      var c = cat.byId[order[i]], pick = null;
+      var c = cat.byId[order[i]], pick = null, list = pool[order[i]] || [];
+      for (j = 0; j < list.length && !pick; j++) if (!usedItems[list[j].key]) { pick = list[j].key; P.items[order[i]] = list[j]; }
       for (j = 0; j < c.problems.length && !pick; j++) {
         var p = byProblem[c.problems[j]];
         if (p && p.text && !p.story && !P.used[p.id]) pick = p.id;

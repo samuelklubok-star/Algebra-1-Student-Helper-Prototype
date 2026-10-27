@@ -11,6 +11,7 @@
  *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
  *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
+ *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
  *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
@@ -66,7 +67,7 @@
 
   function init() { return { skills: {} }; }
   function rec(state, id) {
-    return state.skills[id] || (state.skills[id] = { clean: [], helped: [], flagged: 0, help: {}, explained: false, done: false, doneOn: null, freshOn: null, source: null, unlocked: false });
+    return state.skills[id] || (state.skills[id] = { clean: [], helped: [], flagged: 0, help: {}, explained: false, done: false, doneOn: null, freshOn: null, source: null, unlocked: false, stale: false });
   }
 
   // A prerequisite is met when it is done, or when it is coming soon and everything under it is met.
@@ -126,6 +127,7 @@
         if (helped) { if (!has(r.helped, key)) r.helped.push(key); }
         else if (!has(r.clean, key)) r.clean.push(key);
         if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
+        if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
       }
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
@@ -146,6 +148,11 @@
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);
       if (!m.done) { m.done = true; m.doneOn = ev.today || null; m.freshOn = ev.today || null; m.source = ev.source || 'tutor'; }
+    } else if (ev.type === 'stumble' && cat.byId[ev.id]) {
+      // a mistake of this skill's kind (small steps, part 1): a done skill stays done and glows "ready for a refresh"
+      // until it is solved again with no help; a skill not done yet counts it as a flagged line ("working on it")
+      var sm = rec(next, ev.id);
+      if (sm.done) sm.stale = true; else if (!ev.flagged) sm.flagged++;   // ev.flagged: this check's flagged event already counted it
     }
     settle(R, cat, next, ev.today);
     return next;
@@ -155,7 +162,7 @@
   function status(cat, state, id, today, opts) {
     var R = rules(opts), r = state.skills[id], c = cat.byId[id];
     if (!c) return null;
-    if (r && r.done) return today && r.freshOn && days(r.freshOn, today) >= R.refresh.days ? 'refresh' : 'done';
+    if (r && r.done) return r.stale || (today && r.freshOn && days(r.freshOn, today) >= R.refresh.days) ? 'refresh' : 'done';
     if (!c.canFinish) return 'soon';
     if (!isOpen(cat, state, id)) return 'locked';
     if (r && (r.flagged >= R.working.flagged || helpCount(r) + r.helped.length >= R.working.help)) return 'working';

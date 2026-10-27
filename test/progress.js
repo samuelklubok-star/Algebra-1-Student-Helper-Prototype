@@ -42,7 +42,8 @@ function finish(state, id, tag) {
 // ------------------------------------------------------------------ 1. the catalog
 const can = cat.ids.filter((id) => cat.byId[id].canFinish), soon = cat.ids.filter((id) => !cat.byId[id].canFinish);
 ok(can.length + soon.length === skills.length && cat.ids.length === skills.length, 'every skill in the catalog');
-ok(can.length === 39 && soon.length === 102, `39 skills can be finished now, 102 are coming soon (${can.length}, ${soon.length})`);
+// section 5's generated pool gives every foundations and linear-equations skill the engine can check its problems
+ok(can.length === 56 && soon.length === 85, `56 skills can be finished now, 85 are coming soon (${can.length}, ${soon.length})`);
 can.forEach((id) => {
   const c = cat.byId[id], n = c.problems.length;
   ok(n >= CFG.progress.canFinish.problems || (n >= CFG.progress.canFinish.withTyped && D.typedSkillIds.includes(id)), `${id} can be finished: ${n} problems${c.typed ? ', typed problems reach it' : ''}`);
@@ -55,7 +56,9 @@ soon.forEach((id) => {
 });
 let s0 = P.init();
 const open0 = cat.ids.filter((id) => st(s0, id) === 'open');
-ok(open0.sort().join() === ['expr-mult-monomials', 'found-combine-like-terms', 'found-distribute', 'found-one-step-equation'].join(), `open at the start: ${open0}`);
+// open at the start: every skill that can be finished and has no prerequisite that can be finished
+const expectOpen = can.filter((id) => cat.byId[id].prerequisites.every((p) => !cat.byId[p].canFinish)).sort();
+ok(open0.sort().join() === expectOpen.join() && open0.length >= 4 && open0.includes('found-integer-add-sub'), `open at the start: ${open0}`);
 ok(cat.ids.every((id) => ['open', 'locked', 'soon'].includes(st(s0, id))), 'at the start every skill is open, locked or coming soon');
 soon.forEach((id) => ok(st(s0, id) === 'soon', `${id} shows "coming soon"`));
 // a locked skill's missing list names only skills that can be finished, or coming-soon ones with something missing under them
@@ -69,7 +72,8 @@ cat.ids.filter((id) => cat.byId[id].canFinish && cat.byId[id].prerequisites.ever
   .forEach((id) => ok(st(s0, id) === 'open', `${id}: only coming-soon skills under it, so it is open`));
 
 // ------------------------------------------------------------------ 2. the done rule
-const ONE = 'found-combine-like-terms';
+const ONE = 'found-integer-add-sub';   // open at the start (no prerequisites), with problems from the pool
+const TWO = 'found-integer-mult-div';  // another one
 let s = s0;
 s = solve(s, [ONE], 'a'); s = solve(s, [ONE], 'b');
 ok(st(s, ONE) === 'open' && P.view(cat, s, ONE, DAY).clean === 2, 'two problems: still open, 2 counted');
@@ -114,10 +118,13 @@ ok(Object.keys(solve(s0, [ONE], '').skills).length === 0 || P.view(cat, solve(s0
 
 // ------------------------------------------------------------------ 3. hard locks, the tutor, working on it, refresh
 const LOCKED = 'lin-two-step';
-ok(st(s0, LOCKED) === 'locked' && P.view(cat, s0, LOCKED, DAY).missing.join() === 'found-one-step-equation', 'lin-two-step waits for the one-step equation');
+const NEEDS = P.view(cat, s0, LOCKED, DAY).missing;
+ok(st(s0, LOCKED) === 'locked' && NEEDS.includes('found-one-step-equation'), `lin-two-step waits for the one-step equation (${NEEDS})`);
 let sl = finish(s0, LOCKED);
 ok(st(sl, LOCKED) === 'locked' && P.view(cat, sl, LOCKED, DAY).clean === 3, 'work on a locked skill is kept, but it is not done while locked');
-sl = finish(sl, 'found-one-step-equation');
+// finish what it needs, and what those need first (with the pool, the one-step equation itself waits on integer skills)
+const finishDeep = (state, id) => { cat.byId[id].prerequisites.filter((p) => cat.byId[p].canFinish && st(state, p) !== 'done').forEach((p) => { state = finishDeep(state, p); }); return finish(state, id); };
+NEEDS.forEach((id) => { sl = finishDeep(sl, id); });
 ok(st(sl, 'found-one-step-equation') === 'done' && st(sl, LOCKED) === 'done', 'when what it needs is done, the locked skill opens and is done at once (it already met the rule)');
 let su = send(s0, { type: 'unlock', id: LOCKED });
 ok(st(su, LOCKED) === 'open' && P.view(cat, su, LOCKED, DAY).unlocked, 'the tutor unlocks a locked skill');
@@ -143,8 +150,8 @@ let sm = send(s0, { type: 'mark-done', id: LOCKED, source: 'diagnostic' });
 ok(st(sm, LOCKED) === 'done' && P.view(cat, sm, LOCKED, DAY).source === 'diagnostic', 'mark-done (for the diagnostic and the save code)');
 ok(st(sm, 'lin-combine-first') === 'locked' || st(sm, 'lin-combine-first') === 'open', 'skills after a marked one follow the usual locks');
 // the tutor's summary
-const T = P.tutor(cat, send(send(solve(s0, ['found-distribute'], 'p', [{ kind: 'hint-3', asked: true }]), { type: 'flagged', key: 'f', skills: [ONE] }), { type: 'unlock', id: LOCKED }), DAY);
-ok(T.gaps.map((g) => g.id).sort().join() === 'found-combine-like-terms,found-distribute' && T.unlocked.join() === LOCKED && T.done.length === 0, `tutor: gaps by help needed, unlocks (${JSON.stringify(T)})`);
+const T = P.tutor(cat, send(send(solve(s0, [TWO], 'p', [{ kind: 'hint-3', asked: true }]), { type: 'flagged', key: 'f', skills: [ONE] }), { type: 'unlock', id: LOCKED }), DAY);
+ok(T.gaps.map((g) => g.id).sort().join() === [ONE, TWO].sort().join() && T.unlocked.join() === LOCKED && T.done.length === 0, `tutor: gaps by help needed, unlocks (${JSON.stringify(T)})`);
 
 // ------------------------------------------------------------------ 4. a student who finishes everything, in order
 let all = s0, order = [], guard = 0;
@@ -154,7 +161,7 @@ while (guard++ < 500) {
   all = finish(all, next, 'all-' + next);
   order.push(next);
 }
-ok(order.length === 39 && can.every((id) => st(all, id) === 'done'), `every skill that can be finished gets done, each when it opens (${order.length})`);
+ok(order.length === 56 && can.every((id) => st(all, id) === 'done'), `every skill that can be finished gets done, each when it opens (${order.length})`);
 ok(soon.every((id) => st(all, id) === 'soon'), 'coming-soon skills stay coming soon');
 order.forEach((id, i) => {
   const before = order.slice(0, i);
@@ -189,7 +196,25 @@ const dump = JSON.stringify(sx);
 ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the record holds no problem text or work');
 const recKeys = new Set();
 Object.values(sx.skills).forEach((r) => Object.keys(r).forEach((k) => recKeys.add(k)));
-ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,done'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
+ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,done,stale'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
+
+// ------------------------------------------------------------------ 4b. a stumble (small steps, section 1e)
+{
+  let s = P.init();
+  s = send(s, { type: 'stumble', id: ONE });
+  ok(st(s, ONE) === 'working', 'a stumble on an open skill marks it "working on it"');
+  s = send(s, { type: 'stumble', id: ONE, flagged: true });
+  ok(s.skills[ONE].flagged === 1, 'a stumble already counted as a flagged line adds nothing');
+  let d = finish(P.init(), ONE);
+  ok(st(d, ONE) === 'done', 'a done skill');
+  d = send(d, { type: 'stumble', id: ONE });
+  ok(st(d, ONE) === 'refresh' && d.skills[ONE].done, 'a stumble on a done skill: it stays done and shows "ready for a refresh"');
+  d = solve(d, [ONE], 'again', [{ kind: 'hint-1', asked: true }]);
+  ok(st(d, ONE) === 'refresh', 'solving it with help doesn’t clear the glow');
+  d = solve(d, [ONE], 'again-2');
+  ok(st(d, ONE) === 'done', 'solving it with no help clears the glow');
+  ok(st(send(P.init(), { type: 'stumble', id: 'no-such-skill' }), ONE) === 'open', 'a stumble on an unknown id changes nothing');
+}
 
 // ------------------------------------------------------------------ 5. code
 ['progress.js'].forEach((f) => {

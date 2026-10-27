@@ -16,6 +16,9 @@
       "sign-slip",
       "arithmetic"
     ],
+    "moves": [
+      "add-signed"
+    ],
     "proposedMistakes": [
       {
         "id": "unlike-signs-add",
@@ -44,6 +47,9 @@
       "sign-slip",
       "arithmetic"
     ],
+    "moves": [
+      "multiply-signed"
+    ],
     "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
@@ -61,6 +67,9 @@
     "studentDescription": "Place numbers on a number line, and plot and read points on a grid, like (-3, 2).",
     "prerequisites": [],
     "commonMistakes": [],
+    "moves": [
+      "plot"
+    ],
     "proposedMistakes": [
       {
         "id": "coordinates-swapped",
@@ -92,6 +101,10 @@
     "commonMistakes": [
       "inequality-endpoint"
     ],
+    "moves": [
+      "graph",
+      "compare"
+    ],
     "proposedMistakes": [
       {
         "id": "shaded-wrong-side",
@@ -102,8 +115,8 @@
         "label": "Read an inequality like 3 < x backward, as x < 3"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Moved to foundations from the linear-equations draft (it was lin-ineq-graph) because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b); an Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality (NY-6.NS.7a covers reading an inequality as a position on the number line). Absolute value of a number has no skill in this map."
+    "engineSupport": "partial",
+    "reviewNotes": "Moved to foundations from the linear-equations draft (it was lin-ineq-graph) because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b); an Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality (NY-6.NS.7a covers reading an inequality as a position on the number line). Absolute value of a number has no skill in this map. The engine checks the solving of a one-step inequality (the symbol and its endpoint); the graph itself is not read yet (section 5)."
   },
   {
     "id": "found-gcf",
@@ -118,6 +131,10 @@
     "prerequisites": [],
     "commonMistakes": [
       "arithmetic"
+    ],
+    "moves": [
+      "factor",
+      "simplify-number"
     ],
     "proposedMistakes": [
       {
@@ -154,14 +171,14 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "add-across-fractions"
     ],
-    "proposedMistakes": [
-      {
-        "id": "add-across-fractions",
-        "label": "Added the tops and the bottoms straight across (1/2 + 1/3 = 2/5)"
-      }
+    "moves": [
+      "simplify-number",
+      "add-signed"
     ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "Adding fractions is first taught in grade 5 (5.NF.1), which was not researched; tagged with the grade 7 rational-number codes, which add signed fractions. Finding a common denominator (LCM) is treated as part of this skill."
   },
@@ -183,14 +200,14 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "fraction-divide-flip"
     ],
-    "proposedMistakes": [
-      {
-        "id": "fraction-divide-flip",
-        "label": "Divided fractions without using the reciprocal"
-      }
+    "moves": [
+      "multiply-signed",
+      "simplify-number"
     ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
   },
@@ -212,6 +229,9 @@
       "sign-slip",
       "arithmetic",
       "negative-square"
+    ],
+    "moves": [
+      "power"
     ],
     "proposedMistakes": [
       {
@@ -239,6 +259,9 @@
       "arithmetic",
       "extra-solution"
     ],
+    "moves": [
+      "square-root"
+    ],
     "proposedMistakes": [
       {
         "id": "root-as-half",
@@ -263,6 +286,9 @@
       "found-perfect-square-roots"
     ],
     "commonMistakes": [],
+    "moves": [
+      "classify"
+    ],
     "proposedMistakes": [
       {
         "id": "sqrt-always-irrational",
@@ -292,14 +318,16 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "sign-slip"
+      "sign-slip",
+      "order-of-operations"
     ],
-    "proposedMistakes": [
-      {
-        "id": "order-of-operations",
-        "label": "Did the operations in the wrong order (8 - 2 × 3 = 18)"
-      }
+    "moves": [
+      "simplify-number",
+      "power",
+      "multiply-signed",
+      "add-signed"
     ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
   },
@@ -320,7 +348,12 @@
     "commonMistakes": [
       "sign-slip",
       "arithmetic",
-      "negative-square"
+      "negative-square",
+      "order-of-operations"
+    ],
+    "moves": [
+      "substitute",
+      "simplify-number"
     ],
     "proposedMistakes": [
       {
@@ -349,6 +382,9 @@
       "word-setup",
       "setup-reversed-order"
     ],
+    "moves": [
+      "write-equation"
+    ],
     "proposedMistakes": [
       {
         "id": "missing-grouping",
@@ -371,7 +407,12 @@
     "prerequisites": [],
     "commonMistakes": [
       "combine-unlike",
-      "exponent-rules"
+      "exponent-rules",
+      "dropped-variable",
+      "like-terms-exponent"
+    ],
+    "moves": [
+      "combine-like-terms"
     ],
     "proposedMistakes": [
       {
@@ -407,7 +448,11 @@
       "arithmetic",
       "exponent-rules",
       "changed-type",
-      "like-terms-exponent"
+      "like-terms-exponent",
+      "dropped-variable"
+    ],
+    "moves": [
+      "combine-like-terms"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -432,6 +477,9 @@
       "arithmetic",
       "sign-slip"
     ],
+    "moves": [
+      "distribute"
+    ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": ""
@@ -453,6 +501,9 @@
       "distribute-negative",
       "distribute-partial",
       "sign-slip"
+    ],
+    "moves": [
+      "distribute"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -476,7 +527,12 @@
       "inverse-operation",
       "move-term-sign",
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "one-side-only"
+    ],
+    "moves": [
+      "undo-add-sub",
+      "undo-mult-div"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -500,6 +556,9 @@
     ],
     "commonMistakes": [
       "arithmetic"
+    ],
+    "moves": [
+      "unit-rate"
     ],
     "proposedMistakes": [
       {
@@ -528,6 +587,10 @@
       "inverse-operation",
       "arithmetic"
     ],
+    "moves": [
+      "percent-decimal",
+      "multiply-signed"
+    ],
     "proposedMistakes": [
       {
         "id": "percent-decimal",
@@ -555,6 +618,10 @@
       "arithmetic",
       "growth-factor-rate"
     ],
+    "moves": [
+      "percent-decimal",
+      "multiply-signed"
+    ],
     "proposedMistakes": [
       {
         "id": "percent-decimal",
@@ -581,6 +648,10 @@
     "commonMistakes": [
       "arithmetic"
     ],
+    "moves": [
+      "multiply-signed",
+      "unit-rate"
+    ],
     "proposedMistakes": [
       {
         "id": "conversion-upside-down",
@@ -606,6 +677,9 @@
     "studentDescription": "Round an answer to a place that fits the situation, like the nearest cent for money or the nearest tenth for a measurement.",
     "prerequisites": [],
     "commonMistakes": [],
+    "moves": [
+      "simplify-number"
+    ],
     "proposedMistakes": [
       {
         "id": "rounding-precision",
@@ -630,6 +704,10 @@
     ],
     "commonMistakes": [
       "arithmetic"
+    ],
+    "moves": [
+      "square-root",
+      "factor"
     ],
     "proposedMistakes": [
       {
@@ -663,6 +741,10 @@
       "arithmetic",
       "sign-slip"
     ],
+    "moves": [
+      "combine-like-terms",
+      "square-root"
+    ],
     "proposedMistakes": [
       {
         "id": "add-radicands",
@@ -691,6 +773,10 @@
     ],
     "commonMistakes": [
       "arithmetic"
+    ],
+    "moves": [
+      "square-root",
+      "multiply-signed"
     ],
     "proposedMistakes": [
       {
@@ -722,6 +808,10 @@
     "commonMistakes": [
       "arithmetic"
     ],
+    "moves": [
+      "square-root",
+      "multiply-signed"
+    ],
     "proposedMistakes": [
       {
         "id": "rationalize-one-part",
@@ -747,6 +837,9 @@
       "num-add-sub-radicals"
     ],
     "commonMistakes": [],
+    "moves": [
+      "classify"
+    ],
     "proposedMistakes": [
       {
         "id": "rational-irrational-rule",
@@ -776,6 +869,10 @@
     ],
     "commonMistakes": [
       "sign-slip"
+    ],
+    "moves": [
+      "combine-like-terms",
+      "rewrite-form"
     ],
     "proposedMistakes": [
       {
@@ -807,6 +904,9 @@
     ],
     "commonMistakes": [
       "rate-start-swap"
+    ],
+    "moves": [
+      "interpret"
     ],
     "proposedMistakes": [
       {
@@ -841,6 +941,10 @@
       "like-terms-exponent",
       "setup-reversed-order"
     ],
+    "moves": [
+      "distribute",
+      "combine-like-terms"
+    ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "Merges the drafted expr-add-poly and expr-subtract-poly skills."
@@ -863,6 +967,9 @@
       "exponent-rules",
       "sign-slip",
       "arithmetic"
+    ],
+    "moves": [
+      "exponent-rule"
     ],
     "proposedMistakes": [
       {
@@ -891,6 +998,10 @@
       "exponent-rules",
       "sign-slip"
     ],
+    "moves": [
+      "exponent-rule",
+      "power"
+    ],
     "proposedMistakes": [
       {
         "id": "power-skipped-coefficient",
@@ -918,6 +1029,9 @@
     "commonMistakes": [
       "exponent-rules",
       "arithmetic"
+    ],
+    "moves": [
+      "exponent-rule"
     ],
     "proposedMistakes": [
       {
@@ -953,6 +1067,10 @@
       "exponent-rules",
       "changed-type"
     ],
+    "moves": [
+      "distribute",
+      "exponent-rule"
+    ],
     "proposedMistakes": [
       {
         "id": "dropped-variable-factor",
@@ -985,6 +1103,10 @@
       "distribute-negative",
       "changed-type"
     ],
+    "moves": [
+      "distribute",
+      "combine-like-terms"
+    ],
     "proposedMistakes": [
       {
         "id": "missing-middle-term",
@@ -1012,6 +1134,10 @@
       "square-binomial",
       "sign-slip",
       "exponent-rules"
+    ],
+    "moves": [
+      "distribute",
+      "combine-like-terms"
     ],
     "proposedMistakes": [
       {
@@ -1042,6 +1168,10 @@
       "exponent-rules",
       "distribute-negative"
     ],
+    "moves": [
+      "distribute",
+      "combine-like-terms"
+    ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "Closure (the AI-A.APR.1 idea that adding, subtracting or multiplying polynomials gives a polynomial) has no skill of its own: a drafted closure skill was cut to stay within the 120-skill cap for the Algebra I units. Add it back if you want to track it."
@@ -1064,6 +1194,9 @@
       "factoring",
       "sign-slip",
       "called-prime"
+    ],
+    "moves": [
+      "factor"
     ],
     "proposedMistakes": [
       {
@@ -1095,6 +1228,9 @@
       "factoring",
       "sign-slip",
       "called-prime"
+    ],
+    "moves": [
+      "factor"
     ],
     "proposedMistakes": [
       {
@@ -1133,6 +1269,9 @@
       "sign-slip",
       "called-prime"
     ],
+    "moves": [
+      "factor"
+    ],
     "proposedMistakes": [
       {
         "id": "dos-as-square",
@@ -1166,6 +1305,9 @@
       "distribute-negative",
       "sign-slip"
     ],
+    "moves": [
+      "factor"
+    ],
     "proposedMistakes": [
       {
         "id": "not-factored-completely",
@@ -1192,6 +1334,10 @@
     "commonMistakes": [
       "factoring",
       "exponent-rules"
+    ],
+    "moves": [
+      "factor",
+      "substitute"
     ],
     "proposedMistakes": [
       {
@@ -1221,6 +1367,10 @@
     ],
     "commonMistakes": [
       "exponent-rules"
+    ],
+    "moves": [
+      "exponent-rule",
+      "rewrite-form"
     ],
     "proposedMistakes": [
       {
@@ -1254,7 +1404,12 @@
       "move-term-sign",
       "divide-one-term",
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "one-side-only"
+    ],
+    "moves": [
+      "undo-add-sub",
+      "undo-mult-div"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -1279,7 +1434,14 @@
       "combine-unlike",
       "move-term-sign",
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "one-side-only",
+      "dropped-variable"
+    ],
+    "moves": [
+      "combine-like-terms",
+      "undo-add-sub",
+      "undo-mult-div"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -1304,7 +1466,14 @@
       "distribute-partial",
       "distribute-negative",
       "sign-slip",
-      "move-term-sign"
+      "move-term-sign",
+      "one-side-only"
+    ],
+    "moves": [
+      "distribute",
+      "combine-like-terms",
+      "undo-add-sub",
+      "undo-mult-div"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -1328,7 +1497,13 @@
       "move-term-sign",
       "sign-slip",
       "combine-unlike",
-      "arithmetic"
+      "arithmetic",
+      "one-side-only"
+    ],
+    "moves": [
+      "undo-add-sub",
+      "combine-like-terms",
+      "undo-mult-div"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -1354,7 +1529,13 @@
       "fraction-clearing",
       "divide-one-term",
       "inverse-operation",
-      "arithmetic"
+      "arithmetic",
+      "one-side-only"
+    ],
+    "moves": [
+      "clear-fractions",
+      "undo-add-sub",
+      "undo-mult-div"
     ],
     "proposedMistakes": [
       {
@@ -1386,6 +1567,10 @@
       "special-case-mixup",
       "extra-solution"
     ],
+    "moves": [
+      "undo-add-sub",
+      "classify"
+    ],
     "proposedMistakes": [
       {
         "id": "variable-canceled-to-zero",
@@ -1409,14 +1594,19 @@
       "lin-distribute"
     ],
     "commonMistakes": [],
+    "moves": [
+      "undo-add-sub",
+      "undo-mult-div",
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "wrong-property-name",
         "label": "Named the wrong property for a step"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill."
+    "engineSupport": "partial",
+    "reviewNotes": "AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill. The engine checks every solving step; the property that justifies each step lives in the hints and the worked examples, not in a line it can judge (section 5)."
   },
   {
     "id": "lin-create-equation",
@@ -1437,6 +1627,11 @@
       "rate-start-swap",
       "word-setup",
       "setup-reversed-order"
+    ],
+    "moves": [
+      "write-equation",
+      "undo-add-sub",
+      "undo-mult-div"
     ],
     "proposedMistakes": [],
     "engineSupport": "partial",
@@ -1461,7 +1656,12 @@
       "inequality-endpoint",
       "move-term-sign",
       "inverse-operation",
-      "divide-one-term"
+      "divide-one-term",
+      "one-side-only"
+    ],
+    "moves": [
+      "undo-add-sub",
+      "undo-mult-div"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -1485,6 +1685,10 @@
       "sign-slip",
       "distribute-negative",
       "inequality-endpoint"
+    ],
+    "moves": [
+      "undo-mult-div",
+      "flip-inequality"
     ],
     "proposedMistakes": [
       {
@@ -1516,6 +1720,11 @@
       "word-setup",
       "setup-wrong-operation"
     ],
+    "moves": [
+      "write-equation",
+      "undo-add-sub",
+      "undo-mult-div"
+    ],
     "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
@@ -1537,6 +1746,9 @@
       "num-accuracy"
     ],
     "commonMistakes": [],
+    "moves": [
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "non-viable-answer",
@@ -1547,8 +1759,8 @@
         "label": "Rounded the wrong way for the story"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Covers viable answers and rounding the right way for the story (x ≤ 7.5 tickets means at most 7; 7.5 buses means 8). Rounding to a stated place, like the nearest cent, is num-accuracy (AI-N.Q.3)."
+    "engineSupport": "partial",
+    "reviewNotes": "Covers viable answers and rounding the right way for the story (x ≤ 7.5 tickets means at most 7; 7.5 buses means 8). Rounding to a stated place, like the nearest cent, is num-accuracy (AI-N.Q.3). The engine checks the story problem to its answer; what the answer means in the story is asked in the story and lives in the hints (section 5)."
   },
   {
     "id": "lin-formula-rearrange",
@@ -1568,7 +1780,12 @@
       "divide-one-term",
       "move-term-sign",
       "inverse-operation",
-      "sign-slip"
+      "sign-slip",
+      "one-side-only"
+    ],
+    "moves": [
+      "undo-add-sub",
+      "undo-mult-div"
     ],
     "proposedMistakes": [
       {
@@ -1600,6 +1817,11 @@
       "distribute-partial",
       "combine-unlike"
     ],
+    "moves": [
+      "undo-add-sub",
+      "undo-mult-div",
+      "factor"
+    ],
     "proposedMistakes": [
       {
         "id": "variable-not-isolated",
@@ -1625,6 +1847,11 @@
       "inequality-endpoint",
       "divide-one-term"
     ],
+    "moves": [
+      "undo-add-sub",
+      "undo-mult-div",
+      "flip-inequality"
+    ],
     "proposedMistakes": [
       {
         "id": "and-or-mixup",
@@ -1649,6 +1876,9 @@
       "linf-graph-slope-intercept"
     ],
     "commonMistakes": [],
+    "moves": [
+      "graph"
+    ],
     "proposedMistakes": [
       {
         "id": "coordinates-swapped",
@@ -1685,6 +1915,11 @@
       "arithmetic",
       "substituted-same-equation"
     ],
+    "moves": [
+      "substitute",
+      "undo-add-sub",
+      "undo-mult-div"
+    ],
     "proposedMistakes": [
       {
         "id": "missing-second-value",
@@ -1714,6 +1949,11 @@
       "arithmetic",
       "distribute-negative",
       "elimination-alignment"
+    ],
+    "moves": [
+      "add-equations",
+      "undo-mult-div",
+      "substitute"
     ],
     "proposedMistakes": [
       {
@@ -1747,6 +1987,10 @@
     "commonMistakes": [
       "special-case-mixup"
     ],
+    "moves": [
+      "classify",
+      "compare"
+    ],
     "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "The skill’s text matches NY-8.EE.8a; in Algebra I it sits under AI-A.REI.6a."
@@ -1767,6 +2011,9 @@
     ],
     "commonMistakes": [
       "setup-wrong-operation"
+    ],
+    "moves": [
+      "write-equation"
     ],
     "proposedMistakes": [
       {
@@ -1796,6 +2043,9 @@
       "inequality-endpoint",
       "inequality-words"
     ],
+    "moves": [
+      "write-equation"
+    ],
     "proposedMistakes": [
       {
         "id": "setup-mixed-quantities",
@@ -1824,6 +2074,9 @@
       "inequality-endpoint",
       "inequality-flip"
     ],
+    "moves": [
+      "graph"
+    ],
     "proposedMistakes": [
       {
         "id": "shaded-wrong-side",
@@ -1848,6 +2101,9 @@
     ],
     "commonMistakes": [
       "inequality-endpoint"
+    ],
+    "moves": [
+      "graph"
     ],
     "proposedMistakes": [
       {
@@ -1879,6 +2135,10 @@
     ],
     "commonMistakes": [
       "lost-solution"
+    ],
+    "moves": [
+      "graph",
+      "read-table"
     ],
     "proposedMistakes": [
       {
@@ -1913,6 +2173,11 @@
       "zero-product",
       "lost-solution"
     ],
+    "moves": [
+      "substitute",
+      "factor",
+      "zero-product"
+    ],
     "proposedMistakes": [
       {
         "id": "missing-second-value",
@@ -1936,6 +2201,9 @@
       "found-plot-points"
     ],
     "commonMistakes": [],
+    "moves": [
+      "classify"
+    ],
     "proposedMistakes": [
       {
         "id": "function-test-reversed",
@@ -1962,7 +2230,12 @@
     "commonMistakes": [
       "sign-slip",
       "arithmetic",
-      "negative-square"
+      "negative-square",
+      "order-of-operations"
+    ],
+    "moves": [
+      "substitute",
+      "simplify-number"
     ],
     "proposedMistakes": [
       {
@@ -1991,6 +2264,9 @@
       "func-evaluate"
     ],
     "commonMistakes": [],
+    "moves": [
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "input-output-swap",
@@ -2022,6 +2298,10 @@
     "commonMistakes": [
       "inequality-endpoint"
     ],
+    "moves": [
+      "graph",
+      "read-table"
+    ],
     "proposedMistakes": [
       {
         "id": "input-output-swap",
@@ -2050,6 +2330,9 @@
       "func-interpret-notation"
     ],
     "commonMistakes": [],
+    "moves": [
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "non-viable-answer",
@@ -2075,6 +2358,9 @@
     ],
     "commonMistakes": [
       "inequality-endpoint"
+    ],
+    "moves": [
+      "graph"
     ],
     "proposedMistakes": [
       {
@@ -2107,6 +2393,9 @@
       "func-intercepts-sign"
     ],
     "commonMistakes": [],
+    "moves": [
+      "graph"
+    ],
     "proposedMistakes": [
       {
         "id": "sign-vs-direction",
@@ -2138,6 +2427,10 @@
       "func-increase-decrease"
     ],
     "commonMistakes": [],
+    "moves": [
+      "graph",
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "graph-as-picture",
@@ -2168,6 +2461,10 @@
     "commonMistakes": [
       "arithmetic",
       "sign-slip"
+    ],
+    "moves": [
+      "substitute",
+      "simplify-number"
     ],
     "proposedMistakes": [
       {
@@ -2201,6 +2498,9 @@
       "func-increase-decrease"
     ],
     "commonMistakes": [],
+    "moves": [
+      "compare"
+    ],
     "proposedMistakes": [
       {
         "id": "compare-wrong-feature",
@@ -2226,6 +2526,10 @@
     ],
     "commonMistakes": [
       "sign-slip"
+    ],
+    "moves": [
+      "graph",
+      "read-table"
     ],
     "proposedMistakes": [
       {
@@ -2258,6 +2562,10 @@
       "inequality-endpoint",
       "arithmetic"
     ],
+    "moves": [
+      "substitute",
+      "compare"
+    ],
     "proposedMistakes": [
       {
         "id": "piecewise-wrong-piece",
@@ -2285,6 +2593,9 @@
     "commonMistakes": [
       "inequality-endpoint"
     ],
+    "moves": [
+      "graph"
+    ],
     "proposedMistakes": [
       {
         "id": "piece-past-boundary",
@@ -2308,6 +2619,10 @@
       "func-graph-abs-sqrt"
     ],
     "commonMistakes": [],
+    "moves": [
+      "graph",
+      "compare"
+    ],
     "proposedMistakes": [
       {
         "id": "shift-axis-swap",
@@ -2331,6 +2646,10 @@
       "func-transform-vertical"
     ],
     "commonMistakes": [],
+    "moves": [
+      "graph",
+      "compare"
+    ],
     "proposedMistakes": [
       {
         "id": "horizontal-shift-direction",
@@ -2358,6 +2677,10 @@
       "func-transform-vertical"
     ],
     "commonMistakes": [],
+    "moves": [
+      "graph",
+      "compare"
+    ],
     "proposedMistakes": [
       {
         "id": "stretch-as-shift",
@@ -2391,6 +2714,10 @@
     "commonMistakes": [
       "sign-slip"
     ],
+    "moves": [
+      "graph",
+      "unit-rate"
+    ],
     "proposedMistakes": [
       {
         "id": "slope-flipped",
@@ -2422,6 +2749,10 @@
     "commonMistakes": [
       "sign-slip",
       "arithmetic"
+    ],
+    "moves": [
+      "substitute",
+      "simplify-number"
     ],
     "proposedMistakes": [
       {
@@ -2458,6 +2789,10 @@
       "sign-slip",
       "rate-start-swap"
     ],
+    "moves": [
+      "plot",
+      "graph"
+    ],
     "proposedMistakes": [
       {
         "id": "intercept-axis-swap",
@@ -2488,6 +2823,10 @@
       "func-is-function"
     ],
     "commonMistakes": [],
+    "moves": [
+      "graph",
+      "classify"
+    ],
     "proposedMistakes": [
       {
         "id": "zero-undefined-swap",
@@ -2521,6 +2860,10 @@
     "commonMistakes": [
       "arithmetic",
       "sign-slip"
+    ],
+    "moves": [
+      "substitute",
+      "check-answer"
     ],
     "proposedMistakes": [
       {
@@ -2556,6 +2899,10 @@
       "inverse-operation",
       "move-term-sign"
     ],
+    "moves": [
+      "substitute",
+      "plot"
+    ],
     "proposedMistakes": [
       {
         "id": "intercept-axis-swap",
@@ -2589,6 +2936,10 @@
       "distribute-partial",
       "distribute-negative",
       "arithmetic"
+    ],
+    "moves": [
+      "substitute",
+      "undo-add-sub"
     ],
     "proposedMistakes": [
       {
@@ -2629,6 +2980,9 @@
     "commonMistakes": [
       "rate-start-swap"
     ],
+    "moves": [
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "missing-units",
@@ -2663,6 +3017,10 @@
       "word-setup",
       "add-vs-multiply"
     ],
+    "moves": [
+      "write-equation",
+      "substitute"
+    ],
     "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
@@ -2683,6 +3041,10 @@
     "commonMistakes": [
       "arithmetic",
       "add-vs-multiply"
+    ],
+    "moves": [
+      "read-table",
+      "classify"
     ],
     "proposedMistakes": [
       {
@@ -2715,6 +3077,9 @@
     "commonMistakes": [
       "add-vs-multiply"
     ],
+    "moves": [
+      "classify"
+    ],
     "proposedMistakes": [],
     "engineSupport": "not-yet",
     "reviewNotes": "AI-F.LE.1b is the linear side. It is tagged here because the skill is choosing between linear and exponential."
@@ -2740,6 +3105,10 @@
       "arithmetic",
       "rate-start-swap",
       "growth-factor-rate"
+    ],
+    "moves": [
+      "interpret",
+      "percent-decimal"
     ],
     "proposedMistakes": [
       {
@@ -2771,6 +3140,10 @@
     ],
     "commonMistakes": [
       "arithmetic"
+    ],
+    "moves": [
+      "substitute",
+      "power"
     ],
     "proposedMistakes": [
       {
@@ -2811,6 +3184,10 @@
       "word-setup",
       "add-vs-multiply"
     ],
+    "moves": [
+      "write-equation",
+      "percent-decimal"
+    ],
     "proposedMistakes": [
       {
         "id": "growth-decay-swap",
@@ -2837,6 +3214,10 @@
       "func-increase-decrease"
     ],
     "commonMistakes": [],
+    "moves": [
+      "graph",
+      "substitute"
+    ],
     "proposedMistakes": [
       {
         "id": "graph-touches-axis",
@@ -2870,6 +3251,10 @@
       "arithmetic",
       "rate-start-swap",
       "add-vs-multiply"
+    ],
+    "moves": [
+      "substitute",
+      "undo-mult-div"
     ],
     "proposedMistakes": [
       {
@@ -2905,6 +3290,10 @@
       "word-setup",
       "growth-factor-rate"
     ],
+    "moves": [
+      "read-table",
+      "graph"
+    ],
     "proposedMistakes": [
       {
         "id": "input-output-swap",
@@ -2938,6 +3327,10 @@
       "func-compare"
     ],
     "commonMistakes": [],
+    "moves": [
+      "compare",
+      "read-table"
+    ],
     "proposedMistakes": [
       {
         "id": "early-values-only",
@@ -2971,6 +3364,10 @@
       "arithmetic",
       "sign-slip",
       "add-vs-multiply"
+    ],
+    "moves": [
+      "classify",
+      "compare"
     ],
     "proposedMistakes": [
       {
@@ -3006,14 +3403,14 @@
       "arithmetic",
       "sign-slip"
     ],
+    "moves": [
+      "substitute",
+      "simplify-number"
+    ],
     "proposedMistakes": [
       {
         "id": "n-not-n-minus-1",
         "label": "Used n instead of n − 1 in the formula"
-      },
-      {
-        "id": "order-of-operations",
-        "label": "Did the operations in the wrong order (8 - 2 × 3 = 18)"
       }
     ],
     "engineSupport": "partial",
@@ -3043,6 +3440,10 @@
       "rate-start-swap",
       "add-vs-multiply",
       "word-setup"
+    ],
+    "moves": [
+      "write-equation",
+      "rewrite-form"
     ],
     "proposedMistakes": [
       {
@@ -3076,6 +3477,11 @@
       "distribute-negative",
       "word-setup"
     ],
+    "moves": [
+      "substitute",
+      "undo-add-sub",
+      "undo-mult-div"
+    ],
     "proposedMistakes": [
       {
         "id": "term-not-whole",
@@ -3101,6 +3507,10 @@
     "commonMistakes": [
       "arithmetic",
       "sign-slip"
+    ],
+    "moves": [
+      "substitute",
+      "power"
     ],
     "proposedMistakes": [
       {
@@ -3137,6 +3547,10 @@
       "add-vs-multiply",
       "rate-start-swap"
     ],
+    "moves": [
+      "write-equation",
+      "rewrite-form"
+    ],
     "proposedMistakes": [
       {
         "id": "division-reversed",
@@ -3168,6 +3582,10 @@
       "lost-solution",
       "inverse-operation"
     ],
+    "moves": [
+      "zero-product",
+      "undo-add-sub"
+    ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "Includes factors with a number in front of x, like (2x − 1)(x + 3) = 0. The factored form is given, so no a ≠ 1 factoring is needed. quad-4’s planted mistake (x = 1 from 2x − 1 = 0) belongs to this skill."
@@ -3191,6 +3609,10 @@
       "zero-product",
       "lost-solution",
       "extra-solution"
+    ],
+    "moves": [
+      "factor",
+      "zero-product"
     ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
@@ -3217,6 +3639,11 @@
       "sign-slip",
       "factoring",
       "distribute-partial"
+    ],
+    "moves": [
+      "undo-add-sub",
+      "factor",
+      "zero-product"
     ],
     "proposedMistakes": [
       {
@@ -3249,6 +3676,10 @@
       "factoring",
       "zero-product"
     ],
+    "moves": [
+      "factor",
+      "zero-product"
+    ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "The NY note on AI-A.SSE.2 limits Algebra I factoring to a GCF, a difference of squares, and trinomials with a = 1. So in Algebra I, equations with a leading coefficient other than 1 that are solved by factoring belong here, where a GCF brings a down to 1. Trinomials with a ≠ 1 and no common factor are in quad-factor-a-not-1, which is Algebra II scope. Default: Yes, keep the scope as written. Equations like 2x² − 8x − 10 = 0 belong here; a ≠ 1 trinomials with no common factor go to the enrichment skill quad-factor-a-not-1 or are solved with the quadratic formula."
@@ -3273,6 +3704,10 @@
       "zero-product",
       "sign-slip"
     ],
+    "moves": [
+      "factor",
+      "zero-product"
+    ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "Algebra II scope, kept as optional enrichment. The AI-A.SSE.2 note limits Algebra I factoring to a GCF, a difference of squares and trinomials with a = 1, with no factoring by grouping; Algebra I solves an equation like 2x² + 5x − 3 = 0 with the quadratic formula (quad-formula-rational). Kept because existing practice problem quad-4 (2x² + 5x − 3 = 0) needs a tag; it merges the drafted expressions skill for factoring such trinomials. Teacher: keep as enrichment or remove; removing it entirely was also proposed, since quad-4’s planted mistake (x = 1 from 2x − 1 = 0) is now covered by quad-zero-product. If kept, split factoring from solving, and consider dropping AI-A.REI.4b so mastery here does not count toward an Algebra I standard. Default: Keep this skill as optional enrichment, labeled [enrichment], so practice problem quad-4 (2x² + 5x − 3 = 0) keeps its tag; it is not split and does not count toward Algebra I progress. Algebra I students can solve quad-4 with the quadratic formula instead."
@@ -3296,6 +3731,10 @@
     "commonMistakes": [
       "zero-product",
       "lost-solution"
+    ],
+    "moves": [
+      "factor",
+      "graph"
     ],
     "proposedMistakes": [
       {
@@ -3329,6 +3768,10 @@
       "move-term-sign",
       "sign-slip"
     ],
+    "moves": [
+      "undo-mult-div",
+      "square-root"
+    ],
     "proposedMistakes": [
       {
         "id": "unsimplified-radical",
@@ -3358,6 +3801,10 @@
       "sign-slip",
       "move-term-sign",
       "forgot-plus-minus"
+    ],
+    "moves": [
+      "square-root",
+      "undo-add-sub"
     ],
     "proposedMistakes": [
       {
@@ -3391,6 +3838,11 @@
       "move-term-sign",
       "complete-square-unbalanced",
       "forgot-plus-minus"
+    ],
+    "moves": [
+      "complete-square",
+      "square-root",
+      "undo-add-sub"
     ],
     "proposedMistakes": [
       {
@@ -3428,6 +3880,10 @@
       "forgot-plus-minus",
       "lost-solution"
     ],
+    "moves": [
+      "quadratic-formula",
+      "simplify-number"
+    ],
     "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "“Identify a, b, and c” is folded into this skill so it isn’t a skill on its own that’s too small. Split it out if you want it as a separate prerequisite for the discriminant and axis-of-symmetry skills. Choosing an efficient method among square roots, factoring, completing the square and the formula was drafted as its own skill and cut; treat it as mixed review across the solving skills (AI-A.REI.1a covers justifying the method)."
@@ -3456,6 +3912,10 @@
       "negative-square",
       "discriminant-sign",
       "neg-b-dropped"
+    ],
+    "moves": [
+      "quadratic-formula",
+      "square-root"
     ],
     "proposedMistakes": [
       {
@@ -3489,6 +3949,10 @@
       "discriminant-sign",
       "negative-square"
     ],
+    "moves": [
+      "substitute",
+      "classify"
+    ],
     "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "The discriminant comes from the NY note on AI-A.REI.4b (“the discriminant is enough to recognize no real solutions”); it is not its own standard."
@@ -3514,6 +3978,10 @@
       "neg-b-dropped",
       "negative-square"
     ],
+    "moves": [
+      "substitute",
+      "simplify-number"
+    ],
     "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
@@ -3535,6 +4003,9 @@
     ],
     "commonMistakes": [
       "sign-slip"
+    ],
+    "moves": [
+      "interpret"
     ],
     "proposedMistakes": [
       {
@@ -3570,6 +4041,10 @@
       "square-binomial",
       "complete-square-unbalanced"
     ],
+    "moves": [
+      "complete-square",
+      "rewrite-form"
+    ],
     "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "The AI-A.REI.4a limits (a = 1, even b after any GCF) are written for equations. Teacher: confirm whether a ≠ 1 (like h(t) = −16t² + 64t + 5) is expected here. Default: Only a = 1 with an even b, the same limits NY sets for completing the square (AI-A.REI.4a). For a ≠ 1, like h(t) = −16t² + 64t + 5, students find the vertex with x = −b/(2a) instead."
@@ -3591,6 +4066,10 @@
     "commonMistakes": [
       "sign-slip",
       "arithmetic"
+    ],
+    "moves": [
+      "graph",
+      "substitute"
     ],
     "proposedMistakes": [
       {
@@ -3623,6 +4102,9 @@
       "func-domain-context"
     ],
     "commonMistakes": [],
+    "moves": [
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "non-viable-answer",
@@ -3662,6 +4144,9 @@
       "setup-wrong-operation",
       "word-setup"
     ],
+    "moves": [
+      "write-equation"
+    ],
     "proposedMistakes": [
       {
         "id": "missing-grouping",
@@ -3686,6 +4171,9 @@
       "found-plot-points"
     ],
     "commonMistakes": [],
+    "moves": [
+      "plot"
+    ],
     "proposedMistakes": [
       {
         "id": "freq-vs-value",
@@ -3717,6 +4205,9 @@
     "commonMistakes": [
       "arithmetic"
     ],
+    "moves": [
+      "compute-statistic"
+    ],
     "proposedMistakes": [
       {
         "id": "median-unsorted",
@@ -3725,10 +4216,6 @@
       {
         "id": "mean-wrong-count",
         "label": "Divided by the wrong number of values"
-      },
-      {
-        "id": "order-of-operations",
-        "label": "Did the operations in the wrong order (8 - 2 × 3 = 18)"
       }
     ],
     "engineSupport": "partial",
@@ -3750,6 +4237,9 @@
     ],
     "commonMistakes": [
       "arithmetic"
+    ],
+    "moves": [
+      "compute-statistic"
     ],
     "proposedMistakes": [
       {
@@ -3780,6 +4270,10 @@
       "stat-dot-plot-histogram"
     ],
     "commonMistakes": [],
+    "moves": [
+      "plot",
+      "compute-statistic"
+    ],
     "proposedMistakes": [
       {
         "id": "box-section-size",
@@ -3804,6 +4298,10 @@
       "num-accuracy"
     ],
     "commonMistakes": [],
+    "moves": [
+      "compute-statistic",
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "population-sd",
@@ -3838,6 +4336,10 @@
       "stat-std-dev"
     ],
     "commonMistakes": [],
+    "moves": [
+      "classify",
+      "compare"
+    ],
     "proposedMistakes": [
       {
         "id": "skew-direction",
@@ -3867,6 +4369,10 @@
       "stat-box-plot"
     ],
     "commonMistakes": [],
+    "moves": [
+      "compare",
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "mixed-measures",
@@ -3896,6 +4402,10 @@
     "commonMistakes": [
       "arithmetic"
     ],
+    "moves": [
+      "read-table",
+      "compute-statistic"
+    ],
     "proposedMistakes": [
       {
         "id": "wrong-denominator",
@@ -3920,6 +4430,10 @@
     ],
     "commonMistakes": [
       "arithmetic"
+    ],
+    "moves": [
+      "read-table",
+      "compute-statistic"
     ],
     "proposedMistakes": [
       {
@@ -3948,6 +4462,10 @@
       "found-plot-points"
     ],
     "commonMistakes": [],
+    "moves": [
+      "plot",
+      "classify"
+    ],
     "proposedMistakes": [
       {
         "id": "association-sign",
@@ -3981,6 +4499,10 @@
       "arithmetic",
       "rate-start-swap"
     ],
+    "moves": [
+      "compute-statistic",
+      "substitute"
+    ],
     "proposedMistakes": [
       {
         "id": "regression-lists-swapped",
@@ -4011,6 +4533,9 @@
     "commonMistakes": [
       "rate-start-swap"
     ],
+    "moves": [
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "missing-units",
@@ -4034,6 +4559,10 @@
       "stat-regression-line"
     ],
     "commonMistakes": [],
+    "moves": [
+      "compute-statistic",
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "r-sign-strength",
@@ -4061,6 +4590,10 @@
       "stat-scatter-association"
     ],
     "commonMistakes": [],
+    "moves": [
+      "classify",
+      "interpret"
+    ],
     "proposedMistakes": [
       {
         "id": "correlation-as-cause",

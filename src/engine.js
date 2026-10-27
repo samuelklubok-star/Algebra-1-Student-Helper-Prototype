@@ -14,7 +14,7 @@
 }(typeof self !== 'undefined' ? self : this, function (math) {
   'use strict';
 
-  var VERSION = '0.12.0';
+  var VERSION = '0.13.0';
   var ALLOWED_FUNCS = { sqrt: true, abs: true };
   var ALLOWED_OPS = { add: true, subtract: true, multiply: true, divide: true, pow: true, unaryMinus: true, unaryPlus: true };
   var CONSTANTS = { pi: true };
@@ -1221,7 +1221,8 @@
     'err-operator': 'I can’t check this kind of line yet.',
     'err-syntax': 'Check for a missing number, sign, or parenthesis.',
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
-    'fin-simplify': 'Every step is correct so far. Can you simplify more? Look for parentheses to multiply out or like terms to combine.',
+    'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
+    'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
@@ -1245,11 +1246,18 @@
   // English verbs, plus the Spanish ones a student may type (Resuelve, Simplifica, Factoriza, ...).
   // "Combina / Combinar / Reduce / Reducir (los) términos semejantes (en|de)" is Spanish for "Combine like terms":
   // read as simplify.
-  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir)(?![a-záéíóúñ])/i;
+  // "Evaluate 3x + 2 for x = 4" / "Evalúa ... para x = 4" (small steps, part 1): a number-only problem after the letter
+  // is replaced. "Work out" and "Calcula" read as evaluate too.
+  var VERB_RE = /^\s*(solve|simplify|expand|factor|factorise|factorize|multiply|combine|write|evaluate|work out|find the value of|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir|eval[uú]a|evaluar|calcula|calcular|halla el valor de)(?![a-záéíóúñ])/i;
   var SPANISH_VERBS = { resuelve: 'solve', resolver: 'solve', simplifica: 'simplify', simplificar: 'simplify', factoriza: 'factor', factorizar: 'factor',
     desarrolla: 'expand', desarrollar: 'expand', multiplica: 'multiply', multiplicar: 'multiply',
-    combina: 'simplify', combinar: 'simplify', reduce: 'simplify', reducir: 'simplify' };
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+    combina: 'simplify', combinar: 'simplify', reduce: 'simplify', reducir: 'simplify',
+    'evalúa': 'evaluate', evalua: 'evaluate', evaluar: 'evaluate', calcula: 'evaluate', calcular: 'evaluate', 'halla el valor de': 'evaluate',
+    'work out': 'evaluate', 'find the value of': 'evaluate' };
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|evaluate|work out|find the value of|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir|eval[uú]a|evaluar|calcula|calcular|halla el valor de)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+
+  // the tail of an Evaluate problem: "for x = 4", "when x = -2", "if a = 1/2", "para x = 4", "cuando x = −2", "si x = 3"
+  var EVAL_TAIL = /\s*,?\s*(for|when|if|at|where|with|para|cuando|si|con|donde)\s+([a-z])\s*=\s*([^=<>]+?)\s*\.?\s*$/i;
 
   // "by completing the square", "using the quadratic formula", ... name a method; the checker accepts any valid steps.
   var METHOD_TAIL = /\s*,?\s*(?:(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando)\s*\.?\s*$/i;
@@ -1285,6 +1293,23 @@
     if (verb && SPANISH_VERBS[verb]) verb = SPANISH_VERBS[verb];
     if (verb && verb.indexOf('factor') === 0) verb = 'factor';
     var body = sub ? sub.body : text0.replace(VERB_STRIP, '').replace(METHOD_TAIL, '').replace(/\s+(?:for|para)\s+[a-z]\s*\.?\s*$/i, '');
+    // "3x + 2 for x = 4" (also when, if, at, para, cuando, si): the letter is replaced by the number before anything
+    // else, so the problem is a number-only one and every line is a step of working it out
+    var evaluate = null, em = body.match(EVAL_TAIL);
+    if (em && verb !== 'solve') {
+      var ev = parseExpr(normalize(em[3]));
+      var eb = parseExpr(normalize(body.slice(0, em.index)));
+      if (!ev.error && !ev.vars.length && !eb.error && eb.vars.length === 1 && eb.vars[0] === em[2].toLowerCase()) {
+        var val = evalAt(ev, 0), vname = em[2].toLowerCase();
+        if (isFinite(val)) {
+          var valNode = math.parse('(' + ev.text + ')');
+          var subst = eb.node.transform(function (n) { return n.isSymbolNode && n.name === vname ? valNode : n; });
+          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim() };
+          body = subst.toString();
+          verb = 'evaluate';
+        }
+      }
+    }
     var L = parseLine(body);
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
@@ -1294,10 +1319,15 @@
     }
     if (L.special) return withMsg({ ok: false, error: 'syntax' }, 'problem-special');
     if (L.kind === 'statement' && !L.special && L.parts.length >= 2 && L.vars.length === 2 && (verb === null || verb === 'solve')) return analyzeSystem(text0, body, L);
-    if (L.vars.length === 0) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
+    // A number-only expression ("Simplify 2 + 3 · 4", "-7 + 3", "1/2 + 1/3", "(−3)²", "√49", or an Evaluate problem
+    // after the letter is replaced) is a Simplify problem whose answer is one number: P.numeric. Its lines are
+    // checked exactly like any other expression's (the same value, then one simple number to finish).
+    var numeric = L.vars.length === 0 && L.kind === 'expr' && verb !== 'solve' && verb !== 'factor';
+    if (L.vars.length === 0 && !numeric) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
     if (L.vars.length > 1) return withMsg({ ok: false, error: 'many-variables' }, 'problem-many-variables');
-    var v = L.vars[0];
+    var v = numeric ? (evaluate ? evaluate.variable : 'x') : L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
+    if (numeric) { P.numeric = true; if (evaluate) P.evaluate = evaluate; }
     if (L.kind === 'expr') {
       if (verb === 'solve') return withMsg({ ok: false, error: 'solve-expr' }, 'problem-solve-expr');
       P.kind = 'expr';
@@ -2851,6 +2881,25 @@
         out.push({ rule: 'fraction-clearing', text: parts[0].join(' ') + ' ' + op + ' ' + parts[1].join(' ') });
       }
     });
+    // a change made to one side only (small steps, part 1): a term taken off one side (2x + 6 = 14 as 2x = 14),
+    // or one side divided by the number in front of x (3x = 12 as x = 12, 2x + 6 = 14 as x + 3 = 14). Added first,
+    // so the slips below, when one of them also fits, come first in the tags.
+    for (var s0 = 0; s0 < 2; s0++) {
+      var me0 = sides[s0], os0 = '(' + sides[1 - s0].toString() + ')', terms0 = signedTerms(me0), i0;
+      if (terms0.length >= 2) {
+        for (i0 = 0; i0 < terms0.length; i0++) {
+          out.push({ rule: 'one-side-only', text: buildSides(s0, terms0.filter(function (_, k) { return k !== i0; }).map(termStr).join(' '), os0, op) });
+        }
+      }
+      var tex0 = parseExpr(strip(me0).toString());
+      if (!tex0.error && tex0.vars.length === 1) {
+        var pc0 = exprPoly(tex0);
+        if (pc0 && pc0.length === 2 && !near(Math.abs(pc0[1]), 1) && !near(pc0[1], 0)) {
+          var k0 = '(' + fmtNum(pc0[1]) + ')';
+          out.push({ rule: 'one-side-only', text: buildSides(s0, '(' + strip(me0).toString() + ')/' + k0, os0, op) });
+        }
+      }
+    }
     for (var s = 0; s < 2; s++) {
       var me = sides[s], os = '(' + sides[1 - s].toString() + ')';
       var terms = signedTerms(me);
@@ -3018,6 +3067,108 @@
     return d;
   }
 
+  // ------------------------------------------------- number-only lines (small steps, part 1)
+  // The value of a number-only expression worked strictly left to right, ignoring the order of operations
+  // (2 + 3 * 4 as 20, 2 * 3^2 as 36); parentheses are still worked first. null when the text isn't plain numbers
+  // and + − * / ^ (a letter, a square root, a decimal point inside a fraction bar...).
+  function ltrValue(text) {
+    var s = String(text || '').replace(/\s+/g, ''), i = 0;
+    function num() {
+      var m = /^-?\d+(?:\.\d+)?/.exec(s.slice(i));
+      if (m) { i += m[0].length; return Number(m[0]); }
+      if (s.charAt(i) === '(') { i++; var val = seq(); if (s.charAt(i) !== ')') throw new Error('paren'); i++; return val; }
+      if (s.charAt(i) === '-' && s.charAt(i + 1) === '(') { i++; return -num(); }
+      throw new Error('token');
+    }
+    function seq() {
+      var acc = num();
+      while (i < s.length && s.charAt(i) !== ')') {
+        var op = s.charAt(i++), b = num();
+        if (op === '+') acc += b; else if (op === '-') acc -= b; else if (op === '*') acc *= b;
+        else if (op === '/') acc /= b; else if (op === '^') acc = Math.pow(acc, b); else throw new Error('op');
+      }
+      return acc;
+    }
+    try { var r = seq(); return i === s.length && isFinite(r) ? r : null; } catch (e) { return null; }
+  }
+  // The value of a number-only sum with the sign of exactly one of its terms changed (−7 + 3 as −10, or as 10,
+  // or 7 + 3 as 4): the list of those values.
+  function signFlipValues(node) {
+    var terms = signedTerms(node), out = [];
+    if (terms.length < 2) return out;
+    var vals = terms.map(function (t) { return constValue(t.node); });
+    if (vals.some(function (x) { return x == null; })) return out;
+    var total = 0;
+    terms.forEach(function (t, k) { total += t.sign * vals[k]; });
+    terms.forEach(function (t, k) { out.push(total - 2 * t.sign * vals[k]); });
+    return out;
+  }
+  // (−3)² worked as −3², or −3² as (−3)²: the value with the parentheses the other way, or null.
+  function negSquareValue(node, ex) {
+    var hit = null;
+    try {
+      node.traverse(function (n) {
+        if (hit !== null || !n.isOperatorNode || n.fn !== 'pow') return;
+        var base = n.args[0], e = intOf(n.args[1]);
+        if (e == null || e % 2 !== 0) return;
+        if (base.isParenthesisNode && strip(base).isOperatorNode && strip(base).fn === 'unaryMinus') hit = { n: n, swap: new math.OperatorNode('-', 'unaryMinus', [new math.OperatorNode('^', 'pow', [strip(base).args[0], n.args[1]])]) };
+      });
+      if (hit === null) {
+        node.traverse(function (n) {
+          if (hit !== null || !n.isOperatorNode || n.fn !== 'unaryMinus') return;
+          var inner = strip(n.args[0]);
+          if (inner.isOperatorNode && inner.fn === 'pow' && inner.args[0].isConstantNode && intOf(inner.args[1]) != null && intOf(inner.args[1]) % 2 === 0) {
+            hit = { n: n, swap: new math.OperatorNode('^', 'pow', [new math.ParenthesisNode(new math.OperatorNode('-', 'unaryMinus', [inner.args[0]])), inner.args[1]]) };
+          }
+        });
+      }
+      if (hit === null) return null;
+      var alt = node.transform(function (n) { return n === hit.n ? hit.swap : n; });
+      var ex2 = parseExpr(alt.toString());
+      return ex2.error ? null : evalAt(ex2, 0);
+    } catch (e) { return null; }
+  }
+  // 1/2 + 1/3 worked as 2/5 (tops added and bottoms added), and 3/4 ÷ 2/5 worked as 3/4 × 2/5 (no flip): the
+  // tags those slips get, from the number-only line before and the value of the student's line.
+  function fractionSlipTags(node, value) {
+    var out = [], n = strip(node);
+    var frac = function (m) { m = strip(m); if (m.isOperatorNode && m.fn === 'divide') { var a = constValue(m.args[0]), b = constValue(m.args[1]); return a == null || b == null || !b ? null : { a: a, b: b }; } return null; };
+    if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && n.args.length === 2) {
+      var f1 = frac(n.args[0]), f2 = frac(n.args[1]);
+      if (f1 && f2 && f1.b !== f2.b && f1.b + f2.b !== 0 && near(value, (n.fn === 'add' ? f1.a + f2.a : f1.a - f2.a) / (f1.b + f2.b), 1e-9)) out.push('added-across');
+    }
+    if (n.isOperatorNode && n.fn === 'divide' && n.args.length === 2) {
+      var g1 = frac(n.args[0]), g2 = frac(n.args[1]);
+      if (g1 && g2 && near(value, (g1.a * g2.a) / (g1.b * g2.b), 1e-9) && !near(value, (g1.a * g2.b) / (g1.b * g2.a), 1e-9)) out.push('no-reciprocal');
+    }
+    return out;
+  }
+  // The slips a number-only line can show, from the line before it (pe, with no letter) and the student's line (W).
+  function numericTags(pe, W) {
+    var out = [], want = evalAt(pe, 0), got = evalAt(W, 0);
+    if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
+    var ltr = ltrValue(pe.normalized || pe.text);
+    if (ltr !== null && !near(ltr, want, 1e-9) && near(ltr, got, 1e-9)) out.push('order-of-operations');
+    if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
+    var ns = negSquareValue(pe.node, pe);
+    if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
+    return out.concat(fractionSlipTags(pe.node, got));
+  }
+  // 5x − 3x written as 2, or 5x − 3x + 4 as 2 + 4: the letter dropped. pc and wc are the polynomials of the line
+  // before and the student's line: true when every coefficient of a power of x that went missing was added into
+  // the number term and nothing else changed.
+  function droppedVariable(pc, wc) {
+    if (!pc || !wc || wc.length >= pc.length) return false;
+    var moved = 0, any = false;
+    for (var k = 1; k < pc.length; k++) {
+      var a = pc[k] || 0, b = wc[k] || 0;
+      if (near(a, b, 1e-9)) continue;
+      if (!near(b, 0, 1e-9) || near(a, 0, 1e-9)) return false;
+      moved += a; any = true;
+    }
+    return any && near((wc[0] || 0), (pc[0] || 0) + moved, 1e-9);
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -3026,6 +3177,12 @@
       var pc = exprPoly(pe), wc = exprPoly(W);
       if (pc) facts.previousSimplified = polyToString(pc, v);
       if (wc) facts.lineSimplified = polyToString(wc, v);
+      // a number-only step (P.numeric, or a line after the letter dropped out): the order of operations, a sign,
+      // (−3)² against −3², fractions added across or divided without the flip
+      if (!pe.vars.length && !W.vars.length) {
+        try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+      }
+      if (droppedVariable(pc, wc)) tags.push('dropped-variable');
       if (pc && wc) {
         var n = Math.max(pc.length, wc.length), diffs = [], allFlip = true;
         for (var k = 0; k < n; k++) {
@@ -3058,6 +3215,18 @@
     if (W && W.kind === 'statement') {
       var pEq = isEquationOnly(P.stmt), wEq = isEquationOnly(W);
       if (pEq !== wEq && !W.special && W.vars.length && !onlyNeq(W)) tags.push('changed-symbol');   // x ≠ 2 isn't an inequality slip
+      // the letter dropped on one side (5x − 3x = 2 written as 2 = 2), the other side as it was
+      try {
+        if (prev && prev.kind === 'statement' && !prev.special && !W.special && prev.parts.length === 1 && W.parts.length === 1 &&
+            prev.parts[0].sides.length === 2 && W.parts[0].sides.length === 2) {
+          var ps = prev.parts[0].sides.map(exprPoly), ws = W.parts[0].sides.map(exprPoly), same = function (a, b) {
+            if (!a || !b) return false;
+            for (var q = 0; q < Math.max(a.length, b.length); q++) if (!near(a[q] || 0, b[q] || 0, 1e-9)) return false;
+            return true;
+          };
+          if ((droppedVariable(ps[0], ws[0]) && same(ps[1], ws[1])) || (droppedVariable(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('dropped-variable');
+        }
+      } catch (ed) { /* best effort */ }
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {
         var R = ref.points, S = wset.points;
         var has = function (arr, x) { return arr.some(function (y) { return near(x, y, 1e-7); }); };
@@ -3256,6 +3425,8 @@
         return isFactored(last.node) ? { done: true } :
           withMsg({ done: false }, 'fin-factor');
       }
+      // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
+      if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
       return isSimplified(last.node, v) ? { done: true } :
         withMsg({ done: false }, 'fin-simplify');
     }
@@ -3919,6 +4090,16 @@
     }
     // A prime Factor problem's answer leaks as words ("it's prime", "can't be factored"), not as a formula.
     if (P.prime) { var pw = primeLeak(t); if (pw) return { form: pw }; }
+    // A number-only problem's answer is one number: it leaks when the hint writes that number and the problem
+    // doesn't (the numbers written in the problem may be talked about freely).
+    if (P.numeric && P.poly) {
+      var ans = P.poly[0] || 0, written = (P.normalized.match(/\d+(?:\.\d+)?(?:\/\d+)?/g) || []);
+      var ansForms = numberForms(ans).filter(function (f) { return written.indexOf(f) < 0; });
+      for (var na = 0; na < ansForms.length; na++) {
+        var nre = new RegExp('(?:^|[^0-9./a-z])' + escRe(ansForms[na]) + '(?![0-9]|[./][0-9])');
+        if (nre.test(t)) return { value: ans, form: ansForms[na] };
+      }
+    }
     var compact = t.replace(/\s+/g, '');
     var fs = expressionAnswerForms(P);
     for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };
@@ -4031,9 +4212,318 @@
     return { ok: true, result: r };
   }
 
+  // ------------------------------------------------- where a line went wrong (small steps, part 1)
+  // normalizeMap(raw): the same text normalize(raw) gives, with, for each character of it, where it came from in
+  // the raw text: { text, from: [start index in raw], to: [end index in raw, exclusive] }. The page uses it to mark
+  // a span of the normalized line (locate()) in the line as the student typed it. ok is false when the two texts
+  // disagree (then the page marks the normalized copy instead); test/run.js checks they agree on every test line.
+  function mapReplace(st, re, rep) {
+    var t = st.t, from = st.from, to = st.to, out = '', nf = [], nt = [], last = 0, m, g = !!re.global;
+    re.lastIndex = 0;
+    while ((m = re.exec(t))) {
+      var idx = m.index, len = m[0].length, k;
+      out += t.slice(last, idx);
+      for (k = last; k < idx; k++) { nf.push(from[k]); nt.push(to[k]); }
+      var r = typeof rep === 'function' ? rep.apply(null, m.concat([idx, t])) : rep.replace(/\$(\d)/g, function (_, d) { return m[Number(d)] || ''; });
+      var f0 = len ? from[idx] : (idx < t.length ? from[idx] : (nf.length ? nt[nf.length - 1] : 0));
+      var t0 = len ? to[idx + len - 1] : f0;
+      for (k = 0; k < r.length; k++) {
+        // one new character for one old one keeps its own place; anything else covers the whole match
+        if (r.length === len) { nf.push(from[idx + k]); nt.push(to[idx + k]); } else { nf.push(f0); nt.push(t0); }
+      }
+      out += r; last = idx + len;
+      if (!g) break;
+      if (!len) { if (idx < t.length) { out += t.charAt(idx); nf.push(from[idx]); nt.push(to[idx]); } last = idx + 1; re.lastIndex = idx + 1; }
+    }
+    out += t.slice(last);
+    for (var j = last; j < t.length; j++) { nf.push(from[j]); nt.push(to[j]); }
+    return { t: out, from: nf, to: nt };
+  }
+  function mapTrim(st) {
+    var a = 0, b = st.t.length;
+    while (a < b && /\s/.test(st.t.charAt(a))) a++;
+    while (b > a && /\s/.test(st.t.charAt(b - 1))) b--;
+    return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) };
+  }
+  function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
+  function normalizeMap(raw) {
+    var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
+    for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
+    var R = function (re, rep) { st = mapReplace(st, re, rep); };
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    R(SUP_RUN, superscriptRun);
+    R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
+    R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(/∓/g, '±');
+    // lower case, one character at a time (a character that grows when lowered keeps its place)
+    var low = '', lf = [], lt = [];
+    for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
+    st = { t: low, from: lf, to: lt };
+    R(/\s+/g, ' '); st = mapTrim(st);
+    R(/(\d),(\d{3})(?!\d)/g, '$1$2');
+    R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
+    R(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
+    R(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    if (/^\(.*\)$/.test(st.t) && /[=<>]/.test(st.t)) {
+      var inner = st.t.slice(1, -1), depth = 0, balanced = true;
+      for (var ci = 0; ci < inner.length; ci++) {
+        if (inner[ci] === '(') depth++;
+        else if (inner[ci] === ')') { depth--; if (depth < 0) { balanced = false; break; } }
+      }
+      if (balanced && depth === 0) st = mapTrim(mapSlice(st, 1, st.t.length - 1));
+    }
+    R(/==/g, '='); R(/=>/g, '>='); R(/=</g, '<=');
+    R(/^=(?![=<>])\s*/, '');
+    R(/[.,;:\s]+$/, '');
+    R(/(^|[^0-9.a-z])0(?=[box])/g, '$10*');
+    R(/√\s*\(/g, 'sqrt(');
+    R(/√\s*(-\s*)?([0-9.]+|[a-z])/g, function (m, neg, x) { return 'sqrt(' + (neg ? '-' : '') + x + ')'; });
+    R(/(^|[^a-z])([a-z])\s*\(/g, '$1$2*(');
+    var want = normalize(raw);
+    return { ok: st.t === want, text: st.t, from: st.from, to: st.to };
+  }
+
+  // follows(prevText, lineText): does a line keep the same solutions (statements) or the same value (expressions) as
+  // the line before it? true / false, or null when the two can't be compared (one can't be read, or they are
+  // different kinds). The page uses it for the lines after the first flagged one: a line that continues an earlier
+  // slip correctly isn't a new slip. Special lines ("no solution") compare against the line's own solutions.
+  function follows(prevText, lineText) {
+    var A = parseLine(prevText), B = parseLine(lineText);
+    if (A.error || B.error || A.kind === 'empty' || B.kind === 'empty' || A.kind === 'prime' || B.kind === 'prime') return null;
+    try {
+      if (A.kind === 'expr' && B.kind === 'expr') return sameExpr(A, B);
+      if (A.kind === 'expr' && B.kind === 'statement' && !B.special && B.parts.length === 1 && isEquationOnly(B)) {
+        return B.parts[0].sides.every(function (sd) { return sameExpr(A, sd); });
+      }
+      if (A.kind === 'statement' && B.kind === 'statement') {
+        if (A.special || B.special || A.vars.length > 1 || B.vars.length > 1) return null;
+        return sameSet(A, B);
+      }
+    } catch (e) { return null; }
+    return null;
+  }
+
+  // locate(P, prevText, lineText): the smallest part of a wrong line that went wrong, as a span of the normalized
+  // line, for the "look again" mark. Tried from small to large, the first that fits wins:
+  //   symbol  the relation sign (<, ≤, =, ...): with another sign the line would follow
+  //   sign    the sign of one term: flipped, the line would follow
+  //   number  the number in one term (its coefficient, or a plain number): with another number there, it would follow
+  //   term    one whole term: another term of any kind in its place would make it follow, or the term is extra
+  //   terms   two to four neighbouring terms whose signs all flipped (a minus that should have reached them all)
+  //   side    one side of an equation or inequality changed and the other is as it was
+  //   line    anything else (two terms slipped at once, a term missing, a different shape)
+  // Returns { level, start, end, text (the normalized line) }. P is the problem (analyzeProblem); prevText is the
+  // line before (or the problem's body when it is the first line). The corrected line is never returned.
+  var LOCATE_LEVELS = ['symbol', 'sign', 'number', 'term', 'terms', 'side', 'line'];
+  function locate(P, prevText, lineText, opts) {
+    var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
+    if (!P || !P.ok || P.kind === 'system') return whole;
+    // what the line must agree with: the problem, or (opts.fromPrev: a line after the first flagged one) the line
+    // before it, so a line that continues an earlier slip is judged against that slip, not the problem
+    var ref = { kind: P.kind, expr: P.expr, stmt: P.stmt, set: P.set, holes: P.holes };
+    if (opts && opts.fromPrev && prevText != null) {
+      var A0 = parseLine(prevText);
+      if (A0.error || A0.kind === 'empty' || A0.kind === 'prime' || A0.special) return whole;
+      if (A0.kind === 'expr') ref = { kind: 'expr', expr: A0 };
+      else { try { ref = { kind: 'statement', stmt: A0, set: describeSet(A0, P.variable), holes: P.holes }; } catch (e8) { return whole; } }
+    }
+    // when every number or no number solves the reference (2x + 6 = 2x + 5), any line like it would match by set
+    // alone, so the gap between the two sides must stay too (the engine's rule for lines after the x terms cancel)
+    var degenerate = ref.kind === 'statement' && ref.set && (ref.set.all || ref.set.none);
+    var gapOf = function (L) {
+      if (L.parts.length !== 1 || L.parts[0].sides.length !== 2) return null;
+      var a = evalAt(L.parts[0].sides[0], 0.37) - evalAt(L.parts[0].sides[1], 0.37), b = evalAt(L.parts[0].sides[0], 1.73) - evalAt(L.parts[0].sides[1], 1.73);
+      return isFinite(a) && near(a, b, 1e-9) ? a : null;
+    };
+    var refGap = degenerate ? gapOf(ref.stmt) : null;
+    var fits = ref.kind === 'expr' ?
+      function (text) { var L = parseLine(text); if (L.error || L.kind !== 'expr') return false; try { return sameExpr(ref.expr, L); } catch (e) { return false; } } :
+      function (text) {
+        var L = parseLine(text);
+        if (L.error || L.kind !== 'statement' || L.special) return false;
+        try {
+          if (!sameSet(ref.stmt, L, ref.holes)) return false;
+          if (degenerate) { var g = gapOf(L); return refGap !== null && g !== null && (near(g, refGap, 1e-9) || near(g, -refGap, 1e-9)); }
+          return true;
+        } catch (e) { return false; }
+      };
+    var T;
+    try { T = writtenTerms(norm); } catch (e0) { T = null; }
+    if (!T || !T.ok || T.normalized !== norm) return sideLevel(P, prevText, norm, null) || whole;
+    var splice = function (a, b, rep) { return norm.slice(0, a) + rep + norm.slice(b); };
+    var sides = T.sides, s, i, t;
+    // symbol: another relation sign
+    if (T.kind !== 'expr' && sides.length === 2 && T.ops.length === 1) {
+      var gapStart = sides[0].end, gapEnd = sides[1].start, gap = norm.slice(gapStart, gapEnd), at = gap.indexOf(T.ops[0]);
+      if (at >= 0) {
+        var opStart = gapStart + at, opEnd = opStart + T.ops[0].length, others = ['<', '<=', '>', '>=', '='].filter(function (o) { return o !== T.ops[0]; });
+        var hits = others.filter(function (o) { return fits(splice(opStart, opEnd, o)); });
+        if (hits.length) return { level: 'symbol', start: opStart, end: opEnd, text: norm };
+      }
+    }
+    // the terms, outside parentheses (a term inside a group is left to the side or line level)
+    var loose = [];
+    for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) { t = sides[s].terms[i]; if (!t.group) loose.push({ t: t, s: s }); }
+    var signOf = function (t) { var c = norm.charAt(t.start); return c === '+' || c === '-' ? c : null; };
+    var bodyStart = function (t) { var k = t.start; if (signOf(t)) { k++; while (k < t.end && norm.charAt(k) === ' ') k++; } return k; };
+    // the sizes a term of this line may have taken from the line before: its terms, a number times each term of a
+    // group, two like terms put together. A sign flip that fits is a sign slip only when the size is one of these
+    // (x − 8 = 3 from 4x − 8 = 12: flipping the 3 fits by chance, but 3 comes from nowhere; the 8 is the slip).
+    var known = null;
+    try {
+      var PT = writtenTerms(prevText == null ? P.body : prevText);
+      if (PT && PT.ok) {
+        known = {};
+        var addq = function (q) { if (q && q.d) known[fmtNum(Math.abs(q.n / q.d))] = true; };
+        PT.sides.forEach(function (sd) {
+          sd.terms.forEach(function (u) { addq(u.coef); });
+          sd.groups.forEach(function (g) {
+            sd.terms.forEach(function (u) { if (u.group === g.id) addq({ n: u.coef.n * g.factor.n, d: u.coef.d * g.factor.d }); });
+          });
+          for (var a1 = 0; a1 < sd.terms.length; a1++) for (var b1 = a1 + 1; b1 < sd.terms.length; b1++) {
+            var ua = sd.terms[a1], ub = sd.terms[b1];
+            if (ua.like !== ub.like) continue;
+            addq({ n: ua.coef.n * ub.coef.d + ub.coef.n * ua.coef.d, d: ua.coef.d * ub.coef.d });
+            addq({ n: ua.coef.n * ub.coef.d - ub.coef.n * ua.coef.d, d: ua.coef.d * ub.coef.d });
+          }
+        });
+      }
+    } catch (e9) { known = null; }
+    var carried = function (t) { return !known || !!known[fmtNum(Math.abs(t.coef.n / t.coef.d))]; };
+    // sign: one term's sign flipped
+    for (i = 0; i < loose.length; i++) {
+      t = loose[i].t;
+      if (!carried(t)) continue;
+      var sg = signOf(t), body = norm.slice(bodyStart(t), t.end), flipped;
+      if (sg) flipped = splice(t.start, t.end, (sg === '+' ? '-' : '+') + ' ' + body);
+      else flipped = splice(t.start, t.end, '-' + body);
+      if (fits(flipped)) return sg ? { level: 'sign', start: t.start, end: t.start + 1, text: norm } : { level: 'sign', start: t.start, end: t.end, text: norm };
+    }
+    // number / term: another number in the term, or another term in its place (found by what the line is missing)
+    var x0 = null;
+    if (ref.kind === 'statement') {
+      var set = ref.set || {};
+      if (set.points && set.points.length) x0 = set.points[0];
+      else if (set.intervals && set.intervals.length) { var iv = set.intervals[0]; x0 = isFinite(iv.lo) ? iv.lo : (isFinite(iv.hi) ? iv.hi : null); }
+    }
+    var letter = (T.variables && T.variables[0]) || P.variable || 'x';
+    var kindText = function (q) { return q === 0 ? '' : q === 1 ? '*' + letter : '*' + letter + '^' + q; };
+    var withTerm = function (t, k, q) { return splice(t.start, t.end, (signOf(t) ? '+ ' : '') + '(' + fmtNum(k) + ')' + kindText(q)); };
+    var numberSpan = function (t) {
+      var b = bodyStart(t), m = /^\(?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\)?/.exec(norm.slice(b, t.end));
+      if (!m || !/^\s*(?:\*?\s*[a-z](?:\^\d+)?)?$/.test(norm.slice(b + m[0].length, t.end))) return null;   // 5 * 4, x·3: the whole term
+      return { start: b, end: b + m[0].length };
+    };
+    // every term that could be fixed on its own, then the one whose fix is the plainest number (a whole number
+    // before a fraction, a small bottom before a big one), the leftmost when they tie
+    var found = [];
+    var plainness = function (k) { var f = fmtNum(k), q = f.indexOf('/'); return q < 0 ? 0 : (Number(f.slice(q + 1)) <= 4 ? 1 : 2); };
+    // when two fixes are as plain, the one on the side the student worked on (2x + 3 = 14 from 2(x + 3) = 14: the 3)
+    var kept = [false, false];
+    try {
+      var Ap = parseLine(prevText == null ? P.body : prevText), Wp = parseLine(norm);
+      if (ref.kind === 'statement' && !Ap.error && Ap.kind === 'statement' && !Ap.special && Ap.parts.length === 1 && Ap.parts[0].sides.length === 2 &&
+          !Wp.error && Wp.kind === 'statement' && !Wp.special && Wp.parts.length === 1 && Wp.parts[0].sides.length === 2) {
+        var pz = Ap.parts[0].sides, wz = Wp.parts[0].sides;
+        kept = [sameExpr(wz[0], pz[0]) || sameExpr(wz[0], pz[1]), sameExpr(wz[1], pz[1]) || sameExpr(wz[1], pz[0])];
+      }
+    } catch (e7) { kept = [false, false]; }
+    var numberSpan = function (t) {
+      var b = bodyStart(t), m = /^\(?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\)?/.exec(norm.slice(b, t.end));
+      if (!m || !/^\s*(?:\*?\s*[a-z](?:\^\d+)?)?$/.test(norm.slice(b + m[0].length, t.end))) return null;   // 5 * 4, x·3: the whole term
+      return { start: b, end: b + m[0].length };
+    };
+    var spanFor = function (t, level) {
+      if (level === 'number') { var ns = numberSpan(t); return ns ? { level: 'number', start: ns.start, end: ns.end, text: norm } : { level: 'term', start: t.start, end: t.end, text: norm }; }
+      return { level: level, start: t.start, end: t.end, text: norm };
+    };
+    for (i = 0; i < loose.length; i++) {
+      t = loose[i].t; s = loose[i].s;
+      var zeroed = splice(t.start, t.end, signOf(t) ? '+ 0' : '0');
+      if (fits(zeroed)) { found.push({ span: spanFor(t, 'term'), score: kept[s] ? 0.5 : 0, at: t.start }); continue; }   // an extra term
+      var need = null;   // what the term should be: k·x^q
+      try {
+        if (ref.kind === 'expr') {
+          var rest = parseExpr(zeroed), diff = rest.error ? null : exprPoly(parseExpr('(' + ref.expr.text + ') - (' + rest.text + ')'));
+          if (diff) {
+            var nz = [];
+            for (var d = 0; d < diff.length; d++) if (!near(diff[d], 0, 1e-9)) nz.push(d);
+            if (nz.length === 1 && fits(withTerm(t, diff[nz[0]], nz[0]))) need = { k: diff[nz[0]], q: nz[0] };
+          }
+        } else if (x0 === null && degenerate && refGap !== null) {
+          // no number solves the reference (or every number does): the term must bring the gap between the sides
+          // back to the reference's gap, which only a plain number can do once the x terms cancel
+          var Zg = parseLine(zeroed), g0 = Zg.error || Zg.kind !== 'statement' || Zg.special ? null : gapOf(Zg);
+          if (g0 !== null) {
+            var targets = [refGap, -refGap];
+            for (var gi = 0; gi < targets.length && !need; gi++) {
+              var kg = (targets[gi] - g0) * (s === 0 ? 1 : -1);
+              if (isFinite(kg) && fits(withTerm(t, kg, 0))) need = { k: kg, q: 0 };
+            }
+          }
+        } else if (x0 !== null) {
+          var Z = parseLine(zeroed);
+          if (!Z.error && Z.kind === 'statement' && !Z.special && Z.parts.length === 1 && Z.parts[0].sides.length === 2) {
+            var r0 = evalAt(Z.parts[0].sides[0], x0) - evalAt(Z.parts[0].sides[1], x0), sgn = s === 0 ? 1 : -1;
+            var tried = [t.power].concat([0, 1, 2].filter(function (q) { return q !== t.power; }));
+            for (var qi = 0; qi < tried.length && !need; qi++) {
+              var q = tried[qi], base = Math.pow(x0, q);
+              if (!isFinite(r0) || near(base, 0, 1e-12)) continue;
+              var k = -r0 / (sgn * base);
+              if (isFinite(k) && fits(withTerm(t, k, q))) need = { k: k, q: q };
+            }
+          }
+        }
+      } catch (e1) { need = null; }
+      if (need) {
+        var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips, at: t.start });
+      }
+    }
+    if (found.length) {
+      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
+      return found[0].span;
+    }
+    // terms: a run of 2 to 4 neighbouring terms with every sign flipped (a minus that should have reached them all)
+    for (s = 0; s < sides.length; s++) {
+      var list = sides[s].terms.filter(function (u) { return !u.group; });
+      for (var len = 2; len <= 4; len++) {
+        for (i = 0; i + len <= list.length; i++) {
+          var run = list.slice(i, i + len), text = norm, j;
+          for (j = run.length - 1; j >= 0; j--) {
+            var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
+            text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+          }
+          if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
+        }
+      }
+    }
+    return sideLevel(P, prevText, norm, T) || whole;
+  }
+  // side: in an equation or inequality, the side that changed when the other one is as it was in the line before
+  function sideLevel(P, prevText, norm, T) {
+    if (!P || P.kind !== 'statement') return null;
+    try {
+      if (!T) { T = writtenTerms(norm); if (!T || !T.ok || T.normalized !== norm) return null; }
+      if (T.kind === 'expr' || T.sides.length !== 2) return null;
+      var A = parseLine(prevText == null ? P.body : prevText);
+      if (A.error || A.kind !== 'statement' || A.special || A.parts.length !== 1 || A.parts[0].sides.length !== 2) return null;
+      var W = parseLine(norm);
+      if (W.error || W.kind !== 'statement' || W.special || W.parts.length !== 1) return null;
+      var ps = A.parts[0].sides, ws = W.parts[0].sides, same = function (a, b) { try { return sameExpr(a, b); } catch (e) { return false; } };
+      var keep = [same(ws[0], ps[0]) || same(ws[0], ps[1]), same(ws[1], ps[1]) || same(ws[1], ps[0])];
+      if (keep[0] && !keep[1]) return { level: 'side', start: T.sides[1].start, end: T.sides[1].end, text: norm };
+      if (keep[1] && !keep[0]) return { level: 'side', start: T.sides[0].start, end: T.sides[0].end, text: norm };
+    } catch (e) { return null; }
+    return null;
+  }
+
   return {
     version: VERSION,
     normalize: normalize,
+    normalizeMap: normalizeMap,
+    locate: locate,
+    locateLevels: LOCATE_LEVELS.slice(),
+    follows: follows,
     parseLine: parseLine,
     terms: writtenTerms,
     rewrite: rewrite,

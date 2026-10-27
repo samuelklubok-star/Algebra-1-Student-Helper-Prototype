@@ -204,14 +204,74 @@ the student fixes it themselves. See `README.md` for the full picture and
   rows, nothing stored or sent, five-field "custom" class bodies and nothing for Watch) and the skill tree tab (T1:
   every skill and line once, keyboard, work kept across tabs, no page scroll sideways at 320 to 1280 px, Spanish,
   dark, forced colors, `dist/standalone.html`).
+- `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
+  engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
+  "failed", a line pointed at is named by its number. In `npm test`.
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
 - `data/skills-es.json` – every skill's name and student description in Spanish (T6), shown in the skill tree tab
   when the page is in Spanish (`window.StepCheckSkillMapEs`, from `build.js`); `test/strings-selftest.js` checks every
   skill is there, the math matches the English, and no banned words. The tutor view and map review stay English.
+- Small steps, part 1, section 1 (show where, then what, then practice): `StepCheck.locate(P, prevText, lineText, {fromPrev})`
+  gives the smallest part of a wrong line that went wrong (symbol, sign, number, term, terms, side, line) as a span of
+  the normalized line, `StepCheck.normalizeMap(raw)` maps it back to the typed characters, and `StepCheck.follows(a, b)`
+  says whether a later line keeps the line before it (so a line that continues a slip correctly is not a new slip).
+  `src/app.js` marks the line (`lookLine`: a wavy underline under the part, the "look again" marker, screen-reader
+  words) and counts tries (`state.look`): the first check only marks; the second try that doesn't work names the slip
+  (`look-named`, the `mt-` phrases) and opens the coach box with the picture card and the hint ladder; the third opens
+  the warm-up (`state.warm`: three questions on that mistake type from `data/warmups.json`, easier to harder, none seen
+  this visit, the engine checks each answer, then back to the student's work). A mistake's home skill gets a `stumble`
+  (`src/progress.js`: "working on it", or "ready for a refresh" when done). The tutor view logs type, skill, tries and
+  the warm-up (memory only). Tested by `test/locate.js`, `test/warmups.js` and `test/e2e.js`.
+- `src/steps.js`, `src/steps-config.js` – "What's next?" (small steps, part 1, section 2): `plan(P, fromText, {word, lines})`
+  names the next move from the last correct line by its shape (never the next line), `menu()` the 3–4 moves to pick
+  from, `visual()` the picture kind for the move, `example()` a worked example of the move with other numbers (built
+  from templates, checked by `StepCheck.verifyExample` and the leak guard). `src/steps-config.js` holds every number of
+  sections 1 and 2 (the tries, the warm-up length, the levels, the menu size, the 45 s idle offer, the phone keys).
+  `src/app.js`'s "What's next?" section shows the four levels (`state.next`, `renderNextPanel`), the gentle offer
+  (`nextIdleArm`), copy-down lines (`addCopiedLine`; an unchanged copy isn't checked), the phone keyboard ("More keys")
+  and graded practice sets (`gradedProblems`). UMD (`window.StepCheckSteps`, `window.StepCheckStepsConfig`), plain ES5.
+  Tested by `test/steps.js` (every bank problem, every level, leak tests in both languages) and `test/e2e.js` (4l).
+- `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
+  (balance scale, area model, tape diagram, function machine, table + graph, parabola sketch, dot plot), each a plain-data
+  `scene(vis, opts)` or a refusal with a reason; only `draw()` touches the DOM (SVG, `role="img"`, the words as its label).
+  A picture shows the student's line as written and "?" where a value would be worked out, never a total, a product, a
+  root, a vertex, a mean or the next line; `leakTexts()` gives the words with the student's own pieces stripped for the
+  leak guard (`vzSafe` in `src/app.js` runs it before any picture shows). `data/skill-visuals.json` maps every skill to
+  one or two models (or a stated reason and "color-coding plus a worked example"). The limits are the `visuals` section
+  of `src/pictures-config.js`, the words `vz-` keys in `src/strings.js`, the styles in `src/pictures.css`. Shown at
+  "What's next?" level 3 (`nextPicture`) and in the named-slip coach box when no V3 card fits (`vzAttach`, drawn from the
+  line before the flagged line). UMD (`window.StepCheckVisuals`), plain ES5. Tested by `test/visuals.js` (each renderer
+  with a negative, a coefficient of 1 and x², the bank through the picture leak tests in both languages, the map).
+- `src/examples.js`, `data/examples.json` – worked examples (small steps, part 1, section 4): three per skill (easy,
+  typical, harder) for the foundations and linear-equations units, every step a line with its move and a short why in
+  English and Spanish, a story for the word ones; `pick(skills, P, opts)` gives the examples that fit a student's problem
+  (the engine finishes every step with `StepCheck.verifyExample`, never the student's problem or one of its practice set,
+  every word through the leak guard). The page's "See an example" button (`examplePress`, always next to Check) shows the
+  typical one first with "Show an easier one" / "Show a harder one"; the hint ladder's built-in level 3 shows the same
+  kind of example; a skill with none falls back to the template example of the next move (`src/steps.js`), then a kind
+  note. Examples with letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
+  numbers instead and never shown for a problem the engine reads. `dropped` lists the skills with no verifiable example.
+  UMD (`window.StepCheckExamples`), plain ES5. Tested by `test/examples.js` and `test/e2e.js` (4n).
+- `scripts/content-gen.js`, `scripts/content-templates.js` – the content pipeline (small steps, part 1, section 5; the rules
+  are `docs/content-prompts.md`): templates per skill and level for the foundations and linear-equations units, a
+  seeded generator that verifies every candidate with the engine (the solution finishes step by step, the sample is
+  flagged exactly at its planted line, the text is new) and writes `data/problems-pool.json` (practice problems,
+  `pool: true`, each with `mistake`, `plant` and `named`), `data/diagnostic-items.json` (check-up items, at least 8 per
+  skill) and `docs/content-report.md` (per skill: counts, naming rate, where step checking works, what was dropped and
+  why, proposed engine extensions). `src/problems.js` appends the pool after the hand-written bank (`D.base`, `D.pool`;
+  the page gets it as `window.StepCheckProblemPool`); the topic lists keep it behind "More practice". The check-up
+  plans from the items (`plan(cat, problems, { items, used })`; the page keeps the used keys in memory so a retake gets
+  new questions); `game.bosses` holds two missions for the foundations and linear-equations branches. Run
+  `node scripts/content-gen.js` after editing a template: `npm test` (`test/content.js`) fails while the committed
+  files differ from what it writes. Never edit the pool by hand.
+- `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
+  (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
+  and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every
+  mistake in the catalog names one home skill (`skill`), checked by `scripts/check-skills.js`.
 - `data/skills.json` – skill map (141 skills, NY standards, prerequisites, common
-  mistakes, how well the engine checks each one). Every practice problem in
+  mistakes, moves, how well the engine checks each one). Every practice problem in
   `src/problems.js` is tagged with its skill ids, and the teacher view shows them.
   Explanations and mastery estimates must carry skill ids when they are built (not
   yet). `data/skill-engine-notes.json` holds what the engine does with each skill.
@@ -235,7 +295,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js` and `src/game.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js` and `src/examples.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
