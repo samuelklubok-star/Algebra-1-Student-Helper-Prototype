@@ -25,12 +25,13 @@ D.mistakes.forEach((m) => {
 });
 Object.keys(T.es.mistakes).filter((id) => !D.mistakes.some((m) => m.id === id)).forEach((id) => problems.push('mistake ' + id + ': not in the catalog'));
 D.problems.filter((p) => p.story).forEach((p) => {
-  const es = T.es.problems[p.id] || [];
+  // the hand-written bank's stories are translated in src/strings.js; the generated pool carries its own (storyEs, titleEs)
+  const es = T.es.problems[p.id] || (p.storyEs ? [p.titleEs, p.storyEs] : []);
   same('problem ' + p.id + ' title', p.title, es[0]);
   same('problem ' + p.id + ' story', p.story, es[1]);
-  // the story must name the same letter as its hidden equation
-  const letter = S.analyzeProblem(p.target).variable;
-  if (es[1] && !new RegExp('\\b' + letter + '\\b').test(es[1])) problems.push('problem ' + p.id + ': Spanish story does not name the letter ' + letter);
+  // the story must name the same letter as its hidden equation (a number-only story has no letter)
+  const PT = S.analyzeProblem(p.target), letter = PT.numeric ? null : PT.variable;
+  if (letter && es[1] && !new RegExp('\\b' + letter + '\\b').test(es[1])) problems.push('problem ' + p.id + ': Spanish story does not name the letter ' + letter);
 });
 Object.keys(S.messages).forEach((k) => same('engine ' + k, S.messages[k], T.es.engine[k]));
 

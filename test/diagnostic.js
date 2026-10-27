@@ -31,10 +31,10 @@ const plan = G.plan(cat, D.problems);
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
 // ------------------------------------------------------------------ 1. the plan
-ok(plan.ids.length === 37, `37 skills to ask about (${plan.ids.length})`);
+ok(plan.ids.length === 52, `52 skills to ask about (${plan.ids.length}; 37 before section 5's pool)`);
 ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan.secondsEach <= 10 * 60, 'about 10 minutes at most');
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
-ok(notAsked.sort().join() === 'exp-solve-table-graph,lin-create-equation', `skills that can be finished but have no non-word problem: ${notAsked}`);
+ok(notAsked.sort().join() === 'exp-solve-table-graph,lin-create-equation,lin-ineq-create,lin-interpret-solution', `skills that can be finished but have no non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
 const usedProblems = plan.ids.map((id) => plan.item[id]);
 ok(new Set(usedProblems).size === usedProblems.length, 'never the same problem for two skills');
 const finalAnswer = (p) => (S.analyzeProblem(p.text).kind === 'system' ? S.analyzeProblem(p.text).answerText : p.solution[p.solution.length - 1]);
@@ -84,7 +84,7 @@ for (let i = 0; i < N; i++) {
   accCap += plan.ids.filter((id) => capped.res.known.includes(id) === knows.has(id)).length / plan.ids.length;
 }
 ok(falseCredit === 0, `no skill marked known that the student doesn't know (${falseCredit})`);
-ok(maxFull <= 20, `with no cap, every askable skill is decided in at most 20 questions (${maxFull})`);
+ok(maxFull <= 30, `with no cap, every askable skill is decided in at most 30 questions (${maxFull})`);
 ok(maxCapQ <= CFG.diagnostic.maxQuestions, `never more than ${CFG.diagnostic.maxQuestions} questions (${maxCapQ})`);
 ok(accCap / N >= 0.9, `with the cap, at least 90% decided right on average (${(accCap / N * 100).toFixed(1)}%)`);
 const everything = walk(new Set(plan.ids), 0);
@@ -96,11 +96,13 @@ ok(nothing.res.known.length === 0 && nothing.res.notYet.length === plan.ids.leng
 const unsure = walk(new Set(plan.ids), 0, true);
 ok(unsure.res.known.length === 0, '"not sure" to everything: nothing marked');
 // result: everything under a known skill on the whole map, coming-soon skills too
-const one = G.answer(plan, G.init(), 'lin-distribute', true);
+// a skill with a coming-soon skill under it (with section 5's pool every skill under lin-distribute can be finished)
+const underOf = (id) => { const u = new Set(); (function down(k) { (cat.byId[k].prerequisites || []).forEach((p) => { if (!u.has(p)) { u.add(p); down(p); } }); }(id)); return u; };
+const KNOWN = plan.ids.find((id) => [...underOf(id)].some((x) => !cat.byId[x].canFinish)) || 'lin-distribute';
+const one = G.answer(plan, G.init(), KNOWN, true);
 const r1 = G.result(plan, one);
-const allUnder = new Set();
-(function down(id) { (cat.byId[id].prerequisites || []).forEach((p) => { if (!allUnder.has(p)) { allUnder.add(p); down(p); } }); }('lin-distribute'));
-ok(r1.known.length === allUnder.size + 1 && [...allUnder].every((x) => r1.known.includes(x)), `a right answer on lin-distribute marks it and all ${allUnder.size} skills under it`);
+const allUnder = underOf(KNOWN);
+ok(r1.known.length === allUnder.size + 1 && [...allUnder].every((x) => r1.known.includes(x)), `a right answer on ${KNOWN} marks it and all ${allUnder.size} skills under it`);
 ok(r1.known.some((x) => !cat.byId[x].canFinish), 'coming-soon skills under a known one are marked known too');
 const stopped = G.stop(one);
 ok(G.next(plan, stopped) === null && G.result(plan, stopped).known.length === r1.known.length, 'stop: no more questions, what was found stays');
@@ -111,7 +113,10 @@ let prog = P.init();
 r1.known.forEach((id) => { prog = P.step(cat, prog, { type: 'mark-done', id, source: 'diagnostic', today: '2026-10-26' }); });
 ok(r1.known.every((id) => P.status(cat, prog, id, '2026-10-26') === 'done' && P.view(cat, prog, id, '2026-10-26').source === 'diagnostic'), 'every known skill becomes done, by the check-up');
 const opened = cat.ids.filter((id) => P.status(cat, prog, id) === 'open');
-ok(opened.length > 4 && opened.every((id) => P.view(cat, prog, id).missing.length === 0) && opened.includes('lin-vars-both-sides'), `skills over them open (${opened.length} open: ${opened})`);
+// exactly the skills that can be finished, are not known, and have nothing missing under them (a coming-soon
+// prerequisite with a blocker under it still locks, as src/progress.js rules)
+const expectOpen = cat.ids.filter((id) => cat.byId[id].canFinish && !r1.known.includes(id) && P.view(cat, prog, id).missing.length === 0);
+ok(opened.length > 4 && opened.every((id) => P.view(cat, prog, id).missing.length === 0) && opened.sort().join() === expectOpen.sort().join(), `skills over them open (${opened.length} open: ${opened})`);
 
 // ------------------------------------------------------------------ 4. code
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'diagnostic.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

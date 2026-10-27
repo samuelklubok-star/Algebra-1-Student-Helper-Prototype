@@ -214,6 +214,7 @@
     m = /(^|[^a-z0-9)*])(-?\s*(?:\d+(?:\.\d+)?(?:\/\d+)?\s*)?x?)\s*\*?\s*\(([^()]+)\)(?!\s*[\^²³])/.exec(n);
     if (m) {
       var k = m[2].replace(/\s+/g, ''), inner = sideTerms(m[3]);
+      if (inner && !/[a-z]/i.test(m[3]) && !/[a-z]/i.test(k)) inner = null;   // a number-only group: the order of operations, not an area
       if (inner) {
         if (k === '' || k === '-') k = k + '1';
         var klabel = pretty(k);

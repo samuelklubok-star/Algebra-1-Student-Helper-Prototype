@@ -115,8 +115,8 @@
         "label": "Read an inequality like 3 < x backward, as x < 3"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Moved to foundations from the linear-equations draft (it was lin-ineq-graph) because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b); an Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality (NY-6.NS.7a covers reading an inequality as a position on the number line). Absolute value of a number has no skill in this map."
+    "engineSupport": "partial",
+    "reviewNotes": "Moved to foundations from the linear-equations draft (it was lin-ineq-graph) because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b); an Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality (NY-6.NS.7a covers reading an inequality as a position on the number line). Absolute value of a number has no skill in this map. The engine checks the solving of a one-step inequality (the symbol and its endpoint); the graph itself is not read yet (section 5)."
   },
   {
     "id": "found-gcf",
@@ -1605,8 +1605,8 @@
         "label": "Named the wrong property for a step"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill."
+    "engineSupport": "partial",
+    "reviewNotes": "AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill. The engine checks every solving step; the property that justifies each step lives in the hints and the worked examples, not in a line it can judge (section 5)."
   },
   {
     "id": "lin-create-equation",
@@ -1759,8 +1759,8 @@
         "label": "Rounded the wrong way for the story"
       }
     ],
-    "engineSupport": "not-yet",
-    "reviewNotes": "Covers viable answers and rounding the right way for the story (x ≤ 7.5 tickets means at most 7; 7.5 buses means 8). Rounding to a stated place, like the nearest cent, is num-accuracy (AI-N.Q.3)."
+    "engineSupport": "partial",
+    "reviewNotes": "Covers viable answers and rounding the right way for the story (x ≤ 7.5 tickets means at most 7; 7.5 buses means 8). Rounding to a stated place, like the nearest cent, is num-accuracy (AI-N.Q.3). The engine checks the story problem to its answer; what the answer means in the story is asked in the story and lives in the hints (section 5)."
   },
   {
     "id": "lin-formula-rearrange",

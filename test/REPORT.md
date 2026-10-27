@@ -10,9 +10,9 @@ Step cases: 524
   Cases fully passing: 524/524 (100%)
 Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
-Problem bank: 64/64 problems valid; samples with a detected mistake type: 63/64; planted mistake listed by its skills: 64/64
+Problem bank: 343/343 problems valid; samples with a detected mistake type: 321/343; planted mistake listed by its skills: 343/343
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 412/412 pass (324 read, 88 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 1875/1875 pass (1753 read, 122 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -753,10 +753,289 @@ prime | yes | yes | pass |
 | word-6 | Town growth (story; equation 2000(1.1)^t = 2420) | exp-write-context, exp-solve-table-graph | line 1 | growth-factor-rate | yes | pass |
 | word-7 | Two gyms (story; equation 40 + 10m = 15m) | lin-create-equation, lin-vars-both-sides | line 1 | rate-start-swap | yes | pass |
 | word-8 | Rectangle garden (story; equation 2w + 2(2w + 3) = 54) | lin-create-equation, lin-distribute | line 2 | distribute-partial | yes | pass |
+| pool-found-integer-add-sub-1 | A bank balance (story; equation Simplify 22 − 62) | found-integer-add-sub | line 2 | sign-slip | yes | pass |
+| pool-found-integer-add-sub-2 | Simplify 3 − 13 | found-integer-add-sub | line 1 | sign-slip | yes | pass |
+| pool-found-integer-add-sub-3 | Simplify −5 + 7 | found-integer-add-sub | line 1 | sign-slip | yes | pass |
+| pool-found-integer-add-sub-4 | Morning temperature (story; equation Simplify −8 + 10) | found-integer-add-sub | line 2 | sign-slip | yes | pass |
+| pool-found-integer-add-sub-5 | Simplify 4 − (−9) | found-integer-add-sub | line 1 | sign-slip | yes | pass |
+| pool-found-integer-add-sub-6 | Simplify −8 − 8 | found-integer-add-sub | line 1 | sign-slip | yes | pass |
+| pool-found-integer-add-sub-7 | A diver (story; equation Simplify −20 + 5 − 2) | found-integer-add-sub | line 3 | sign-slip | yes | pass |
+| pool-found-integer-add-sub-8 | Simplify −5 − 3 + 3 | found-integer-add-sub | line 1 | sign-slip | yes | pass |
+| pool-found-integer-add-sub-9 | Simplify −5 − 5 + 2 | found-integer-add-sub | line 1 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-1 | A falling price (story; equation Simplify 4 · (−4)) | found-integer-mult-div | line 2 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-2 | Simplify −7 · 2 | found-integer-mult-div | line 1 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-3 | Simplify −28 ÷ (−7) | found-integer-mult-div | line 1 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-4 | Splitting a debt (story; equation Simplify −12 ÷ 3) | found-integer-mult-div | line 2 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-5 | Simplify −24 ÷ 6 | found-integer-mult-div | line 1 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-6 | Simplify (−5)(−2)(−1) | found-integer-mult-div | line 1 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-7 | A submarine (story; equation Simplify 8 · (−7)) | found-integer-mult-div | line 2 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-8 | Simplify (−6)(3) ÷ (−2) | found-integer-mult-div | line 1 | sign-slip | yes | pass |
+| pool-found-integer-mult-div-9 | Simplify (−6)(2) ÷ (−3) | found-integer-mult-div | line 1 | sign-slip | yes | pass |
+| pool-found-inequality-graph-1 | More than enough (story; equation Solve x + 4 > 44) | found-inequality-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-found-inequality-graph-2 | Solve x + 4 > 11 | found-inequality-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-found-inequality-graph-3 | Solve x − 6 ≥ −10 | found-inequality-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-found-inequality-graph-4 | Room on the bus (story; equation Solve x + 5 ≤ 24) | found-inequality-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-found-inequality-graph-5 | Solve 5 ≥ x + 2 | found-inequality-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-found-inequality-graph-6 | Solve 4x ≤ 36 | found-inequality-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-found-inequality-graph-7 | Enough chairs (story; equation Solve 2x ≥ 10) | found-inequality-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-found-inequality-graph-8 | Solve x + 5 < 18 − 3 | found-inequality-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-found-inequality-graph-9 | Solve x + 2 < 10 − 4 | found-inequality-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-found-gcf-1 | Walking to school (story; equation Simplify 4/14) | found-gcf | line 2 | arithmetic | yes | pass |
+| pool-found-gcf-2 | Simplify 3/6 | found-gcf | line 1 | arithmetic | yes | pass |
+| pool-found-gcf-3 | Simplify 12/16 | found-gcf | line 1 | arithmetic | yes | pass |
+| pool-found-gcf-4 | Slices left (story; equation Simplify 9/12) | found-gcf | line 2 | arithmetic | yes | pass |
+| pool-found-gcf-5 | Simplify 18/24 | found-gcf | line 2 | arithmetic | yes | pass |
+| pool-found-gcf-6 | Simplify 6/24 | found-gcf | line 2 | arithmetic | yes | pass |
+| pool-found-gcf-7 | Part of an hour (story; equation Simplify 24/60) | found-gcf | line 2 | arithmetic | yes | pass |
+| pool-found-gcf-8 | Simplify 54/72 | found-gcf | line 2 | arithmetic | yes | pass |
+| pool-found-gcf-9 | Simplify 24/120 | found-gcf | line 2 | arithmetic | yes | pass |
+| pool-found-fraction-add-sub-1 | Two pizzas (story; equation Simplify 2/8 + 2/8) | found-fraction-add-sub | line 2 | arithmetic | yes | pass |
+| pool-found-fraction-add-sub-2 | Simplify 5/10 + 3/10 | found-fraction-add-sub | line 1 | arithmetic | yes | pass |
+| pool-found-fraction-add-sub-3 | Simplify 5/8 + 1/8 | found-fraction-add-sub | line 1 | arithmetic | yes | pass |
+| pool-found-fraction-add-sub-4 | Flour for a recipe (story; equation Simplify 1/2 + 1/4) | found-fraction-add-sub | line 2 | add-across-fractions | yes | pass |
+| pool-found-fraction-add-sub-5 | Simplify 1/4 + 5/12 | found-fraction-add-sub | line 1 | add-across-fractions | yes | pass |
+| pool-found-fraction-add-sub-6 | Simplify 3/4 + 11/12 | found-fraction-add-sub | line 1 | add-across-fractions | yes | pass |
+| pool-found-fraction-add-sub-7 | Ribbon left (story; equation Simplify 2/5 − 1/3) | found-fraction-add-sub | line 2 | arithmetic | yes | pass |
+| pool-found-fraction-add-sub-8 | Simplify 1/3 − 1/4 | found-fraction-add-sub | line 1 | add-across-fractions | yes | pass |
+| pool-found-fraction-add-sub-9 | Simplify 2/5 − 1/4 | found-fraction-add-sub | line 1 | arithmetic | yes | pass |
+| pool-found-fraction-mult-div-1 | Half of a bag (story; equation Simplify (1/2) · (1/9)) | found-fraction-mult-div | line 2 | arithmetic | yes | pass |
+| pool-found-fraction-mult-div-2 | Simplify (3/4) · (1/7) | found-fraction-mult-div | line 1 | arithmetic | yes | pass |
+| pool-found-fraction-mult-div-3 | Simplify (1/5) · (4/5) | found-fraction-mult-div | line 1 | arithmetic | yes | pass |
+| pool-found-fraction-mult-div-4 | Servings in a bowl (story; equation Simplify 2 ÷ (1/4)) | found-fraction-mult-div | line 2 | arithmetic | yes | pass |
+| pool-found-fraction-mult-div-5 | Simplify (3/2) ÷ (4/3) | found-fraction-mult-div | line 1 | fraction-divide-flip | yes | pass |
+| pool-found-fraction-mult-div-6 | Simplify (2/5) ÷ (3/7) | found-fraction-mult-div | line 1 | fraction-divide-flip | yes | pass |
+| pool-found-fraction-mult-div-7 | Filling a jug (story; equation Simplify (3/4) ÷ (3/5)) | found-fraction-mult-div | line 2 | fraction-divide-flip | yes | pass |
+| pool-found-fraction-mult-div-8 | Simplify (3/4) ÷ 5 | found-fraction-mult-div | line 1 | arithmetic | yes | pass |
+| pool-found-fraction-mult-div-9 | Simplify (4/3) ÷ 5 | found-fraction-mult-div | line 1 | arithmetic | yes | pass |
+| pool-found-powers-1 | A square tile (story; equation Simplify 8²) | found-powers | line 2 | arithmetic | yes | pass |
+| pool-found-powers-2 | Simplify 5³ | found-powers | line 1 | arithmetic | yes | pass |
+| pool-found-powers-3 | Simplify 4³ | found-powers | line 1 | arithmetic | yes | pass |
+| pool-found-powers-4 | A cube-shaped box (story; equation Simplify 3³) | found-powers | line 2 | arithmetic | yes | pass |
+| pool-found-powers-5 | Simplify (−6)² | found-powers | line 1 | negative-square | yes | pass |
+| pool-found-powers-6 | Simplify −4² | found-powers | line 1 | negative-square | yes | pass |
+| pool-found-powers-7 | A squared reading (story; equation Simplify (−5)²) | found-powers | line 2 | negative-square | yes | pass |
+| pool-found-powers-8 | Simplify (−2)³ | found-powers | line 1 | sign-slip | yes | pass |
+| pool-found-powers-9 | Simplify 7² − 2² | found-powers | line 1 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-1 | A square garden (story; equation Simplify √16) | found-perfect-square-roots | line 2 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-2 | Simplify √36 | found-perfect-square-roots | line 1 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-3 | Simplify √121 | found-perfect-square-roots | line 1 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-4 | Two square rugs (story; equation Simplify √25 + √9) | found-perfect-square-roots | line 2 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-5 | Simplify √9 + √4 | found-perfect-square-roots | line 1 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-6 | Simplify 3√36 | found-perfect-square-roots | line 1 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-7 | Fencing a square (story; equation Simplify 4√9) | found-perfect-square-roots | line 2 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-8 | Simplify √(4 · 9) | found-perfect-square-roots | line 1 | arithmetic | yes | pass |
+| pool-found-perfect-square-roots-9 | Simplify √36 − √9 | found-perfect-square-roots | line 1 | arithmetic | yes | pass |
+| pool-found-order-of-operations-1 | Movie tickets (story; equation Simplify 2 · 9 + 5 · 3) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
+| pool-found-order-of-operations-2 | Simplify 6 + 3 · 4 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
+| pool-found-order-of-operations-3 | Simplify 7 + 3 · 3 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
+| pool-found-order-of-operations-4 | Splitting a bill (story; equation Simplify (32 − 6) ÷ 2) | found-order-of-operations | line 2 | arithmetic | yes | pass |
+| pool-found-order-of-operations-5 | Simplify (4 + 2) · 2 | found-order-of-operations | line 1 | arithmetic | yes | pass |
+| pool-found-order-of-operations-6 | Simplify 22 − 3 · 2² | found-order-of-operations | line 1 | arithmetic | yes | pass |
+| pool-found-order-of-operations-7 | Paint for squares (story; equation Simplify 3 · 5² + 6) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
+| pool-found-order-of-operations-8 | Simplify 10 ÷ 2 · 4 | found-order-of-operations | line 1 | arithmetic | yes | pass |
+| pool-found-order-of-operations-9 | Simplify 6 + 3(8 − 5)² | found-order-of-operations | line 2 | arithmetic | yes | pass |
+| pool-found-evaluate-expression-1 | Taxi fare (story; equation Evaluate 5 + 3m for m = 7) | found-evaluate-expression | line 2 | arithmetic | yes | pass |
+| pool-found-evaluate-expression-2 | Evaluate 4x + 8 for x = 5 | found-evaluate-expression | line 1 | arithmetic | yes | pass |
+| pool-found-evaluate-expression-3 | Evaluate 2x + 9 for x = 2 | found-evaluate-expression | line 1 | arithmetic | yes | pass |
+| pool-found-evaluate-expression-4 | Temperature with height (story; equation Evaluate 13 + 3h for h = −3) | found-evaluate-expression | line 2 | sign-slip | yes | pass |
+| pool-found-evaluate-expression-5 | Evaluate 4x − 8 for x = −4 | found-evaluate-expression | line 3 | sign-slip | yes | pass |
+| pool-found-evaluate-expression-6 | Evaluate 11 − 2y for y = 3 | found-evaluate-expression | line 2 | arithmetic | yes | pass |
+| pool-found-evaluate-expression-7 | A dropped ball (story; equation Evaluate 100 − 16t² for t = 1) | found-evaluate-expression | line 2 | arithmetic | yes | pass |
+| pool-found-evaluate-expression-8 | Evaluate x² − 5x when x = −4 | found-evaluate-expression | line 2 | negative-square | yes | pass |
+| pool-found-evaluate-expression-9 | Evaluate (a + 5)/3 for a = 10 | found-evaluate-expression | line 2 | arithmetic | yes | pass |
+| pool-found-term-meaning-1 | Boxes of pencils (story; equation Simplify x + x + x + x + 1) | found-term-meaning | line 2 | combine-unlike | yes | pass |
+| pool-found-term-meaning-2 | Simplify m + m + m + m | found-term-meaning | line 1 | other | yes | pass |
+| pool-found-term-meaning-3 | Simplify 3y + y | found-term-meaning | line 1 | like-terms-exponent | yes | pass |
+| pool-found-term-meaning-4 | Bags of marbles (story; equation Simplify 4n + 1n) | found-term-meaning | line 2 | like-terms-exponent | yes | pass |
+| pool-found-term-meaning-5 | Simplify 5x − x + 2 | found-term-meaning | line 1 | other | yes | pass |
+| pool-found-term-meaning-6 | Simplify 8y − 8y + 4 | found-term-meaning | line 1 | other | yes | pass |
+| pool-found-term-meaning-7 | Tickets given away (story; equation Simplify 6t + 2 − t) | found-term-meaning | line 2 | other | yes | pass |
+| pool-found-term-meaning-8 | Simplify 4x + x + x + 8 | found-term-meaning | line 1 | combine-unlike | yes | pass |
+| pool-found-term-meaning-9 | Simplify n + n + n + n + 5 | found-term-meaning | line 1 | combine-unlike | yes | pass |
+| pool-found-combine-like-terms-1 | Apples over three days (story; equation Simplify x + 5 + 4x) | found-combine-like-terms | line 2 | combine-unlike | yes | pass |
+| pool-found-combine-like-terms-2 | Simplify 3x + 5x | found-combine-like-terms | line 1 | like-terms-exponent | yes | pass |
+| pool-found-combine-like-terms-3 | Simplify 7a − 6a | found-combine-like-terms | line 1 | dropped-variable | yes | pass |
+| pool-found-combine-like-terms-4 | Two lunch orders (story; equation Simplify 3s + 7 + 4s + 2) | found-combine-like-terms | line 2 | combine-unlike | yes | pass |
+| pool-found-combine-like-terms-5 | Simplify 7m + 7 − m + 6 | found-combine-like-terms | line 1 | sign-slip | yes | pass |
+| pool-found-combine-like-terms-6 | Simplify 1 + 5a − 12 + 2a | found-combine-like-terms | line 1 | sign-slip | yes | pass |
+| pool-found-combine-like-terms-7 | Earned and spent (story; equation Simplify 6h − 4h + 6 − 6) | found-combine-like-terms | line 2 | sign-slip | yes | pass |
+| pool-found-combine-like-terms-8 | Simplify 4y − 3 − 9y + 1 | found-combine-like-terms | line 1 | sign-slip | yes | pass |
+| pool-found-combine-like-terms-9 | Simplify 2x² + 6x − x² + 2x | found-combine-like-terms | line 1 | combine-unlike | yes | pass |
+| pool-found-distribute-1 | Marbles in bags (story; equation Simplify 3(x + 5)) | found-distribute | line 2 | distribute-partial | yes | pass |
+| pool-found-distribute-2 | Simplify 2(x + 2) | found-distribute | line 1 | distribute-partial | yes | pass |
+| pool-found-distribute-3 | Simplify 6(x + 2) | found-distribute | line 1 | distribute-partial | yes | pass |
+| pool-found-distribute-4 | A trip for friends (story; equation Simplify 3(t + 3)) | found-distribute | line 2 | distribute-partial | yes | pass |
+| pool-found-distribute-5 | Simplify 5(4x − 4) | found-distribute | line 1 | distribute-partial | yes | pass |
+| pool-found-distribute-6 | Simplify 5(x + 4) + 6 | found-distribute | line 1 | distribute-partial | yes | pass |
+| pool-found-distribute-7 | Rows of plants (story; equation Simplify 4(p + 4) + 5) | found-distribute | line 2 | distribute-partial | yes | pass |
+| pool-found-distribute-8 | Simplify 5(x + 1) + 1x | found-distribute | line 1 | distribute-partial | yes | pass |
+| pool-found-distribute-9 | Simplify 4(4x + 5) + 3(x + 5) | found-distribute | line 1 | distribute-partial | yes | pass |
+| pool-found-distribute-negative-1 | A gift card (story; equation Simplify 40 − 3(x + 3)) | found-distribute-negative | line 2 | distribute-negative | yes | pass |
+| pool-found-distribute-negative-2 | Simplify −6(x + 6) | found-distribute-negative | line 1 | distribute-negative | yes | pass |
+| pool-found-distribute-negative-3 | Simplify −5(x + 6) | found-distribute-negative | line 1 | distribute-negative | yes | pass |
+| pool-found-distribute-negative-4 | Drinks taken out (story; equation Simplify 27 − (d − 2)) | found-distribute-negative | line 2 | distribute-negative | yes | pass |
+| pool-found-distribute-negative-5 | Simplify −4(2x − 9) | found-distribute-negative | line 1 | distribute-negative | yes | pass |
+| pool-found-distribute-negative-6 | Simplify 8 − (x − 7) | found-distribute-negative | line 1 | distribute-negative | yes | pass |
+| pool-found-distribute-negative-7 | A class budget (story; equation Simplify 80 − 4(4m − 4)) | found-distribute-negative | line 2 | distribute-negative | yes | pass |
+| pool-found-distribute-negative-8 | Simplify 7 − 4(x + 1) | found-distribute-negative | line 1 | distribute-negative | yes | pass |
+| pool-found-distribute-negative-9 | Simplify −(4x − 3) + 7x | found-distribute-negative | line 1 | distribute-negative | yes | pass |
+| pool-found-one-step-equation-1 | Stickers given away (story; equation Solve s − 8 = 12) | found-one-step-equation | line 2 | move-term-sign | yes | pass |
+| pool-found-one-step-equation-2 | Solve x + 3 = 6 | found-one-step-equation | line 1 | move-term-sign | yes | pass |
+| pool-found-one-step-equation-3 | Solve 6x = 30 | found-one-step-equation | line 1 | inverse-operation | yes | pass |
+| pool-found-one-step-equation-4 | An even split (story; equation Solve b/5 = 15) | found-one-step-equation | line 2 | inverse-operation | yes | pass |
+| pool-found-one-step-equation-5 | Solve x − 6 = −3 | found-one-step-equation | line 1 | move-term-sign | yes | pass |
+| pool-found-one-step-equation-6 | Solve x/6 = 8 | found-one-step-equation | line 1 | inverse-operation | yes | pass |
+| pool-found-one-step-equation-7 | Pens in packs (story; equation Solve 8p = 72) | found-one-step-equation | line 2 | inverse-operation | yes | pass |
+| pool-found-one-step-equation-8 | Solve −5x = −40 | found-one-step-equation | line 1 | sign-slip | yes | pass |
+| pool-found-one-step-equation-9 | Solve 15 = x − 8 | found-one-step-equation | line 1 | move-term-sign | yes | pass |
+| pool-found-unit-rate-1 | Miles per hour (story; equation Simplify 325/5) | found-unit-rate | line 2 | arithmetic | yes | pass |
+| pool-found-unit-rate-2 | Simplify 80/4 | found-unit-rate | line 1 | arithmetic | yes | pass |
+| pool-found-unit-rate-3 | Simplify 160/4 | found-unit-rate | line 1 | arithmetic | yes | pass |
+| pool-found-unit-rate-4 | Price of one (story; equation Simplify 9/6) | found-unit-rate | line 2 | arithmetic | yes | pass |
+| pool-found-unit-rate-5 | Simplify 10/4 | found-unit-rate | line 1 | arithmetic | yes | pass |
+| pool-found-unit-rate-6 | Simplify 5/2 | found-unit-rate | line 1 | arithmetic | yes | pass |
+| pool-found-unit-rate-7 | A whole batch (story; equation Simplify (1/2) ÷ (1/3)) | found-unit-rate | line 2 | fraction-divide-flip | yes | pass |
+| pool-found-unit-rate-8 | Simplify (4/3) ÷ (1/2) | found-unit-rate | line 1 | fraction-divide-flip | yes | pass |
+| pool-found-unit-rate-9 | Simplify (5/2) ÷ (1/3) | found-unit-rate | line 1 | fraction-divide-flip | yes | pass |
+| pool-found-percent-of-1 | A discount (story; equation Simplify 0.2 · 20) | found-percent-of | line 2 | arithmetic | yes | pass |
+| pool-found-percent-of-2 | Simplify 0.5 · 200 | found-percent-of | line 1 | arithmetic | yes | pass |
+| pool-found-percent-of-3 | Simplify 0.25 · 200 | found-percent-of | line 1 | arithmetic | yes | pass |
+| pool-found-percent-of-4 | Leaving a tip (story; equation Simplify 0.15 · 60) | found-percent-of | line 2 | arithmetic | yes | pass |
+| pool-found-percent-of-5 | Simplify 0.85 · 60 | found-percent-of | line 1 | arithmetic | yes | pass |
+| pool-found-percent-of-6 | Simplify 0.15 · 80 | found-percent-of | line 1 | arithmetic | yes | pass |
+| pool-found-percent-of-7 | Riding the bus (story; equation Solve 0.5x = 15) | found-percent-of | line 2 | inverse-operation | yes | pass |
+| pool-found-percent-of-8 | Solve 0.4x = 16 | found-percent-of | line 1 | inverse-operation | yes | pass |
+| pool-found-percent-of-9 | Solve 0.1x = 6 | found-percent-of | line 1 | inverse-operation | yes | pass |
+| pool-found-percent-change-1 | A price goes up (story; equation Simplify 80 · 1.2) | found-percent-change | line 2 | arithmetic | yes | pass |
+| pool-found-percent-change-2 | Simplify 40 · 1.5 | found-percent-change | line 1 | arithmetic | yes | pass |
+| pool-found-percent-change-3 | Simplify 40 · 1.2 | found-percent-change | line 1 | arithmetic | yes | pass |
+| pool-found-percent-change-4 | A sale price (story; equation Simplify 40 · 0.75) | found-percent-change | line 2 | arithmetic | yes | pass |
+| pool-found-percent-change-5 | Simplify 50 · 0.9 | found-percent-change | line 1 | arithmetic | yes | pass |
+| pool-found-percent-change-6 | Simplify 50 · 0.7 | found-percent-change | line 1 | arithmetic | yes | pass |
+| pool-found-percent-change-7 | Two years of growth (story; equation Simplify 100 · 1.05 · 1.05) | found-percent-change | line 3 | arithmetic | yes | pass |
+| pool-found-percent-change-8 | Simplify 500 · 1.2 · 1.2 | found-percent-change | line 2 | arithmetic | yes | pass |
+| pool-found-percent-change-9 | Simplify 200 · 1.1 · 1.1 | found-percent-change | line 2 | arithmetic | yes | pass |
+| pool-lin-two-step-1 | A gym membership (story; equation Solve 10 + 5m = 50) | lin-two-step | line 2 | move-term-sign | yes | pass |
+| pool-lin-two-step-2 | Solve 9x + 7 = 25 | lin-two-step | line 2 | inverse-operation | yes | pass |
+| pool-lin-two-step-3 | Solve 2x + 3 = 17 | lin-two-step | line 2 | inverse-operation | yes | pass |
+| pool-lin-two-step-4 | A taxi ride (story; equation Solve 3 + 2d = 25) | lin-two-step | line 2 | other | yes | pass |
+| pool-lin-two-step-5 | Solve 2x − 6 = 6 | lin-two-step | line 1 | move-term-sign | yes | pass |
+| pool-lin-two-step-6 | Solve 13 = 2x − 1 | lin-two-step | line 1 | move-term-sign | yes | pass |
+| pool-lin-two-step-7 | Phone battery (story; equation Solve 80 − 8h = 32) | lin-two-step | line 3 | sign-slip | yes | pass |
+| pool-lin-two-step-8 | Solve 6 − 4x = 22 | lin-two-step | line 2 | sign-slip | yes | pass |
+| pool-lin-two-step-9 | Solve 7x + 6 = −36 | lin-two-step | line 1 | move-term-sign | yes | pass |
+| pool-lin-combine-first-1 | Three friends share (story; equation Solve n + 3n + n + 7 = 47) | lin-combine-first | line 2 | other | yes | pass |
+| pool-lin-combine-first-2 | Solve 3x + 2x = 40 | lin-combine-first | line 1 | other | yes | pass |
+| pool-lin-combine-first-3 | Solve 3x + 4x = 21 | lin-combine-first | line 1 | other | yes | pass |
+| pool-lin-combine-first-4 | Two shifts (story; equation Solve 6h + 4h + 20 = 60) | lin-combine-first | line 3 | move-term-sign | yes | pass |
+| pool-lin-combine-first-5 | Solve 9x + 9 − 7x = 13 | lin-combine-first | line 1 | move-term-sign | yes | pass |
+| pool-lin-combine-first-6 | Solve 9 = 3x + 1 + 1x | lin-combine-first | line 1 | other | yes | pass |
+| pool-lin-combine-first-7 | A garden fence (story; equation Solve w + w + 3 + w + w + 3 = 42) | lin-combine-first | line 2 | other | yes | pass |
+| pool-lin-combine-first-8 | Solve 4 + 3x + 8 = 27 | lin-combine-first | line 3 | inverse-operation | yes | pass |
+| pool-lin-combine-first-9 | Solve 2 − 3x + 5 = 5x − 25 | lin-combine-first | line 2 | move-term-sign | yes | pass |
+| pool-lin-distribute-1 | Tickets and snacks (story; equation Solve 5(t + 1) = 35) | lin-distribute | line 2 | distribute-partial | yes | pass |
+| pool-lin-distribute-2 | Solve 5(x + 4) = 45 | lin-distribute | line 1 | distribute-partial | yes | pass |
+| pool-lin-distribute-3 | Solve 3(x + 1) = 21 | lin-distribute | line 1 | distribute-partial | yes | pass |
+| pool-lin-distribute-4 | Perimeter of a rectangle (story; equation Solve 2(w + w + 6) = 40) | lin-distribute | line 3 | distribute-partial | yes | pass |
+| pool-lin-distribute-5 | Solve 2(3x − 1) = 28 | lin-distribute | line 2 | move-term-sign | yes | pass |
+| pool-lin-distribute-6 | Solve 4(x − 4) = x + 5 | lin-distribute | line 1 | distribute-partial | yes | pass |
+| pool-lin-distribute-7 | Money left (story; equation Solve 60 − 4(p + 2) = 24) | lin-distribute | line 2 | distribute-negative | yes | pass |
+| pool-lin-distribute-8 | Solve 7 − 2(x + 4) = −5 | lin-distribute | line 1 | distribute-negative | yes | pass |
+| pool-lin-distribute-9 | Solve 3(x + 2) + 2(x − 1) = 19 | lin-distribute | line 1 | other | yes | pass |
+| pool-lin-vars-both-sides-1 | Two phone plans (story; equation Solve 20 + 2m = 4m) | lin-vars-both-sides | line 2 | move-term-sign | yes | pass |
+| pool-lin-vars-both-sides-2 | Solve 8x = 2x + 18 | lin-vars-both-sides | line 1 | move-term-sign | yes | pass |
+| pool-lin-vars-both-sides-3 | Solve 9x = 2x + 21 | lin-vars-both-sides | line 1 | move-term-sign | yes | pass |
+| pool-lin-vars-both-sides-4 | Two tanks filling (story; equation Solve 31 + 3t = 19 + 5t) | lin-vars-both-sides | line 2 | move-term-sign | yes | pass |
+| pool-lin-vars-both-sides-5 | Solve 4x + 9 = 3x + 17 | lin-vars-both-sides | line 2 | move-term-sign | yes | pass |
+| pool-lin-vars-both-sides-6 | Solve 2x − 3 = 17 − 2x | lin-vars-both-sides | line 1 | move-term-sign | yes | pass |
+| pool-lin-vars-both-sides-7 | Ages in a few years (story; equation Solve 2(a + 3) = a + 3 + 13) | lin-vars-both-sides, lin-distribute | line 2 | distribute-partial | yes | pass |
+| pool-lin-vars-both-sides-8 | Solve 4(x − 3) = x + 12 | lin-vars-both-sides | line 3 | move-term-sign | yes | pass |
+| pool-lin-vars-both-sides-9 | Solve 6x + 6 = x − 19 | lin-vars-both-sides | line 3 | sign-slip | yes | pass |
+| pool-lin-fractions-decimals-1 | Part of a class (story; equation Solve x/3 + 4 = 10) | lin-fractions-decimals | line 3 | inverse-operation | yes | pass |
+| pool-lin-fractions-decimals-2 | Solve x/6 + 9 = 15 | lin-fractions-decimals | line 2 | inverse-operation | yes | pass |
+| pool-lin-fractions-decimals-3 | Solve x/6 + 5 = 9 | lin-fractions-decimals | line 2 | inverse-operation | yes | pass |
+| pool-lin-fractions-decimals-4 | A delivery fee (story; equation Solve 0.4m + 5 = 21) | lin-fractions-decimals | line 2 | move-term-sign | yes | pass |
+| pool-lin-fractions-decimals-5 | Solve 0.5x + 1.5 = 4.5 | lin-fractions-decimals | line 2 | inverse-operation | yes | pass |
+| pool-lin-fractions-decimals-6 | Solve (1/3)x = 5 | lin-fractions-decimals | line 1 | inverse-operation | yes | pass |
+| pool-lin-fractions-decimals-7 | Most of a trip (story; equation Solve t − (3/4)t = 9) | lin-fractions-decimals | line 3 | inverse-operation | yes | pass |
+| pool-lin-fractions-decimals-8 | Solve x/3 + x/4 = 21 | lin-fractions-decimals | line 1 | other | yes | pass |
+| pool-lin-fractions-decimals-9 | Solve 1.5x = 0.2x + 7.8 | lin-fractions-decimals | line 1 | move-term-sign | yes | pass |
+| pool-lin-special-cases-1 | Two plans, same rate (story; equation Solve 19 + 7m = 21 + 7m) | lin-special-cases | line 3 | extra-solution | yes | pass |
+| pool-lin-special-cases-2 | Solve 4x + 6 = 4x + 7 | lin-special-cases | line 2 | extra-solution | yes | pass |
+| pool-lin-special-cases-3 | Solve x + 7 = x + 10 | lin-special-cases | line 2 | extra-solution | yes | pass |
+| pool-lin-special-cases-4 | Two ways to pay (story; equation Solve 4(p + 4) = 4p + 16) | lin-special-cases | line 3 | move-term-sign | yes | pass |
+| pool-lin-special-cases-5 | Solve 4(x + 2) = 4x + 8 | lin-special-cases | line 2 | move-term-sign | yes | pass |
+| pool-lin-special-cases-6 | Solve 3(x + 6) = 3x + 7 | lin-special-cases | line 3 | special-case-mixup | yes | pass |
+| pool-lin-special-cases-7 | Two tanks, same rate (story; equation Solve 27 + 6t = 48 + 6t) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
+| pool-lin-special-cases-8 | Solve 2(x + 2) + 2 = 2(1x + 3) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
+| pool-lin-special-cases-9 | Solve 2(x − 5) + 2 = 2x − 5 | lin-special-cases | line 4 | extra-solution | yes | pass |
+| pool-lin-justify-steps-1 | Weekly allowance (story; equation Solve 8a = 48) | lin-justify-steps | line 2 | inverse-operation | yes | pass |
+| pool-lin-justify-steps-2 | Solve x − 5 = 17 | lin-justify-steps | line 1 | move-term-sign | yes | pass |
+| pool-lin-justify-steps-3 | Solve x − 9 = 2 | lin-justify-steps | line 1 | move-term-sign | yes | pass |
+| pool-lin-justify-steps-4 | Club dues (story; equation Solve 9 + 3m = 18) | lin-justify-steps | line 2 | one-side-only | yes | pass |
+| pool-lin-justify-steps-5 | Solve 6x + 2 = 44 | lin-justify-steps | line 2 | inverse-operation | yes | pass |
+| pool-lin-justify-steps-6 | Solve 6x + 7 = 43 | lin-justify-steps | line 1 | move-term-sign | yes | pass |
+| pool-lin-justify-steps-7 | Boxes of pears (story; equation Solve 2(p + 2) = 22) | lin-justify-steps | line 2 | distribute-partial | yes | pass |
+| pool-lin-justify-steps-8 | Solve 5(x + 5) = 40 | lin-justify-steps | line 2 | move-term-sign | yes | pass |
+| pool-lin-justify-steps-9 | Solve 2x + 6 = x + 9 | lin-justify-steps | line 3 | other | yes | pass |
+| pool-lin-create-equation-1 | Saving each week (story; equation Solve 36 + 10w = 96) | lin-create-equation | line 1 | rate-start-swap | yes | pass |
+| pool-lin-create-equation-2 | Saving each week (story; equation Solve 22 + 6w = 70) | lin-create-equation | line 1 | rate-start-swap | yes | pass |
+| pool-lin-create-equation-3 | Tickets plus a fee (story; equation Solve 7t + 2 = 16) | lin-create-equation | line 1 | setup-wrong-operation | yes | pass |
+| pool-lin-create-equation-4 | A rectangle's width (story; equation Solve 2(w + w + 3) = 18) | lin-create-equation | line 1 | word-setup | yes | pass |
+| pool-lin-create-equation-5 | Three in a row (story; equation Solve n + n + 1 + n + 2 = 72) | lin-create-equation | line 1 | word-setup | yes | pass |
+| pool-lin-create-equation-6 | A cooling evening (story; equation Solve 62 − 3h = 38) | lin-create-equation | line 1 | setup-wrong-operation | yes | pass |
+| pool-lin-create-equation-7 | A group order (story; equation Solve 3(c + 2) = 48) | lin-create-equation | line 1 | word-setup | yes | pass |
+| pool-lin-create-equation-8 | A group order (story; equation Solve 4(c + 4) = 68) | lin-create-equation | line 1 | word-setup | yes | pass |
+| pool-lin-create-equation-9 | A trip in two parts (story; equation Solve 30 + 40h = 150) | lin-create-equation | line 1 | rate-start-swap | yes | pass |
+| pool-lin-ineq-two-step-1 | Tickets on a budget (story; equation Solve 3t + 5 ≤ 26) | lin-ineq-two-step | line 3 | inequality-endpoint | yes | pass |
+| pool-lin-ineq-two-step-2 | Solve 2x + 2 < 16 | lin-ineq-two-step | line 2 | inequality-endpoint | yes | pass |
+| pool-lin-ineq-two-step-3 | Solve 2x + 9 > 23 | lin-ineq-two-step | line 2 | inequality-endpoint | yes | pass |
+| pool-lin-ineq-two-step-4 | A repair bill (story; equation Solve 20 + 10h > 80) | lin-ineq-two-step | line 2 | move-term-sign | yes | pass |
+| pool-lin-ineq-two-step-5 | Solve 2x − 9 ≥ 3 | lin-ineq-two-step | line 1 | move-term-sign | yes | pass |
+| pool-lin-ineq-two-step-6 | Solve 37 ≤ 5x − 3 | lin-ineq-two-step | line 3 | inequality-endpoint | yes | pass |
+| pool-lin-ineq-two-step-7 | The score she needs (story; equation Solve (71 + 90 + s)/3 ≥ 80) | lin-ineq-two-step | line 2 | one-side-only | yes | pass |
+| pool-lin-ineq-two-step-8 | Solve 2x + 5 > 15 | lin-ineq-two-step | line 1 | divide-one-term | yes | pass |
+| pool-lin-ineq-two-step-9 | Solve 2x + 7 < −5 | lin-ineq-two-step | line 1 | one-side-only | yes | pass |
+| pool-lin-ineq-flip-1 | A draining tank (story; equation Solve 80 − 3d ≥ 62) | lin-ineq-flip | line 3 | inequality-flip | yes | pass |
+| pool-lin-ineq-flip-2 | Solve −4x > −24 | lin-ineq-flip | line 1 | inequality-flip | yes | pass |
+| pool-lin-ineq-flip-3 | Solve −5x ≥ −15 | lin-ineq-flip | line 1 | inequality-flip | yes | pass |
+| pool-lin-ineq-flip-4 | Coffee on a gift card (story; equation Solve 60 − 6c > 36) | lin-ineq-flip | line 3 | inequality-flip | yes | pass |
+| pool-lin-ineq-flip-5 | Solve 2 − 5x > −18 | lin-ineq-flip | line 2 | inequality-flip | yes | pass |
+| pool-lin-ineq-flip-6 | Solve −4x + 8 ≥ 32 | lin-ineq-flip | line 2 | other | yes | pass |
+| pool-lin-ineq-flip-7 | Going down (story; equation Solve 30 − 3s < 9) | lin-ineq-flip | line 3 | inequality-flip | yes | pass |
+| pool-lin-ineq-flip-8 | Solve −(x + 1) ≥ 8 | lin-ineq-flip | line 1 | distribute-negative | yes | pass |
+| pool-lin-ineq-flip-9 | Solve 2x + 2 < 4x − 4 | lin-ineq-flip | line 3 | inequality-flip | yes | pass |
+| pool-lin-ineq-create-1 | How many tickets (story; equation Solve 3t ≤ 24) | lin-ineq-create | line 1 | inequality-words | yes | pass |
+| pool-lin-ineq-create-2 | How many tickets (story; equation Solve 9t ≤ 36) | lin-ineq-create | line 1 | inequality-words | yes | pass |
+| pool-lin-ineq-create-3 | When the bill passes (story; equation Solve 25 + 12h > 97) | lin-ineq-create | line 1 | inequality-words | yes | pass |
+| pool-lin-ineq-create-4 | Saving for a goal (story; equation Solve 17 + 12w ≥ 125) | lin-ineq-create | line 1 | rate-start-swap | yes | pass |
+| pool-lin-ineq-create-5 | Saving for a goal (story; equation Solve 10 + 8w ≥ 82) | lin-ineq-create | line 1 | rate-start-swap | yes | pass |
+| pool-lin-ineq-create-6 | An elevator limit (story; equation Solve 20 + 10b ≤ 70) | lin-ineq-create | line 2 | move-term-sign | yes | pass |
+| pool-lin-ineq-create-7 | A test average (story; equation Solve (85 + 73 + s)/3 ≥ 80) | lin-ineq-create | line 1 | inequality-words | yes | pass |
+| pool-lin-ineq-create-8 | A test average (story; equation Solve (76 + 79 + s)/3 ≥ 85) | lin-ineq-create | line 1 | inequality-words | yes | pass |
+| pool-lin-ineq-create-9 | Minutes on a budget (story; equation Solve 10 + 0.5m ≤ 40) | lin-ineq-create | line 3 | inverse-operation | yes | pass |
+| pool-lin-interpret-solution-1 | Weeks of saving (story; equation Solve 11w = 99) | lin-interpret-solution | line 2 | inverse-operation | yes | pass |
+| pool-lin-interpret-solution-2 | Weeks of saving (story; equation Solve 9w = 81) | lin-interpret-solution | line 2 | inverse-operation | yes | pass |
+| pool-lin-interpret-solution-3 | A field trip (story; equation Solve 100 + 10s = 300) | lin-interpret-solution | line 3 | inverse-operation | yes | pass |
+| pool-lin-interpret-solution-4 | Miles for the money (story; equation Solve 12 + 2m = 26) | lin-interpret-solution | line 2 | move-term-sign | yes | pass |
+| pool-lin-interpret-solution-5 | Miles for the money (story; equation Solve 15 + 2.5m = 32.5) | lin-interpret-solution | line 2 | move-term-sign | yes | pass |
+| pool-lin-interpret-solution-6 | Battery that lasts (story; equation Solve 90 − 10h ≥ 30) | lin-interpret-solution, lin-ineq-flip | line 3 | inequality-flip | yes | pass |
+| pool-lin-interpret-solution-7 | Below zero (story; equation Solve 26 − 5h = −4) | lin-interpret-solution | line 3 | sign-slip | yes | pass |
+| pool-lin-interpret-solution-8 | Below zero (story; equation Solve 12 − 4h = −8) | lin-interpret-solution | line 3 | sign-slip | yes | pass |
+| pool-lin-interpret-solution-9 | Chairs in rows (story; equation Solve 6(c + 2) = 54) | lin-interpret-solution, lin-distribute | line 2 | distribute-partial | yes | pass |
+| pool-lin-ineq-compound-1 | Guests and staff (story; equation Solve 20 < g + 6 ≤ 80) | lin-ineq-compound | line 2 | other | yes | pass |
+| pool-lin-ineq-compound-2 | Solve 3 < x + 6 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
+| pool-lin-ineq-compound-3 | Solve 0 < x + 3 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
+| pool-lin-ineq-compound-4 | Hours of heating (story; equation Solve 12 < 3h + 3 ≤ 21) | lin-ineq-compound | line 3 | inequality-endpoint | yes | pass |
+| pool-lin-ineq-compound-5 | Solve 6 < 3x − 6 ≤ 21 | lin-ineq-compound | line 2 | other | yes | pass |
+| pool-lin-ineq-compound-6 | Solve 13 < 4x − 3 ≤ 25 | lin-ineq-compound | line 2 | other | yes | pass |
+| pool-lin-ineq-compound-7 | A cooling drink (story; equation Solve 36 ≤ 60 − 3m < 51) | lin-ineq-compound | line 3 | other | yes | pass |
+| pool-lin-ineq-compound-8 | Solve −6 ≤ −2x + 4 < 14 | lin-ineq-compound | line 2 | inequality-endpoint | yes | pass |
+| pool-lin-ineq-compound-9 | Solve −10 ≤ −3x + 2 < 8 | lin-ineq-compound | line 2 | other | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 412 lines from the practice problems and the real-work set (324 read, 88 refused: exponent 8, letter-in-denominator 1, letter-times-group 4, power-of-group 5, product-of-groups 16, several-parts 50, unreadable:symbol 1, words 3; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 1875 lines from the practice problems and the real-work set (1753 read, 122 refused: exponent 8, function 21, letter-in-denominator 1, letter-times-group 4, power-of-group 6, product-of-groups 16, several-parts 50, unreadable:symbol 1, words 15; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

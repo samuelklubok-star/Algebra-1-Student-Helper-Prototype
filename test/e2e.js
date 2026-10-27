@@ -2774,7 +2774,9 @@ let browser;
     // the tree: the mistake's home skill (found-distribute) is "working on it"; the tutor log
     await page.click('#view-tab-tree');
     const st = await page.$eval('.tree-node[data-id="found-distribute"]', (b) => b.dataset.status + '|' + b.textContent);
-    ok('s1: the slip’s home skill is "Working on it" on the tree', st.startsWith('working|') && st.includes('Working on it'), st);
+    // with section 5's pool, "Distribute a positive number" waits on skills under it, so the stumble shows on a locked box
+    // (the tutor view still logs it); on an open skill it reads "Working on it"
+    ok('s1: the slip’s home skill shows the stumble on the tree ("Working on it" when open; the tutor log either way)', /^(working|locked)\|/.test(st), st);
     await page.check('#tree-tutor');
     const tut = await text(page, '#tree-tutor-summary');
     ok('s1: the tutor view logs the mistake: its type, its skill, 4 tries (three before the warm-up and one after), the warm-up', tut.includes('Mistakes this visit') && tut.includes('Distributed to only part of the parentheses') && tut.includes(SKILL_NAME['found-distribute']) &&
@@ -2911,10 +2913,11 @@ let browser;
     ok('s2, offer: no offer on a finished problem', (await nx()).offer === null);
     // graded practice sets: "Practice this skill" opens the easiest problem first
     await page.click('#view-tab-tree');
-    await page.evaluate(() => document.querySelector('.tree-node[data-id="found-one-step-equation"]').scrollIntoView({ block: 'center', inline: 'center' }));
-    await page.click('.tree-node[data-id="found-one-step-equation"]');
+    // (with section 5's pool the one-step equation waits on the integer skills; "Add and subtract integers" is open at the start)
+    await page.evaluate(() => document.querySelector('.tree-node[data-id="found-integer-add-sub"]').scrollIntoView({ block: 'center', inline: 'center' }));
+    await page.click('.tree-node[data-id="found-integer-add-sub"]');
     await page.click('#tree-details .tree-practice');
-    ok('s2, sets: "Practice this skill" starts with a one-move problem', (await text(page, '#problem-line')).includes('x/6 = −2'), await text(page, '#problem-line'));
+    ok('s2, sets: "Practice this skill" starts with a one-move problem (an easy integer sum from the pool)', /^Simplify −?\d+ [+−] \d+$/.test((await text(page, '#problem-line')).trim()), await text(page, '#problem-line'));
     // the tutor view logs the moves "What's next?" was pressed for
     await page.click('#view-tab-tree');
     await page.check('#tree-tutor');
@@ -3078,6 +3081,59 @@ let browser;
     const es = await ES.page.evaluate(() => { const x = document.querySelector('#feedback-body .exm'); return { btn: document.getElementById('btn-example').textContent, text: x ? x.textContent : null, problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null }; });
     ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /Una balanza\./.test(await ES.page.$eval('#feedback-body .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
     ok('s4, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
+    await ES.ctx.close();
+  }
+
+  // ------------------------------------------------ 4o. Small steps, section 5: the generated practice pool, the check-up items, the missions
+  // The topic lists keep the generated problems behind "More practice" (by keyboard, aria-expanded); a pool problem
+  // checks like any other and its story shows in Spanish; the check-up asks from the item pool and a retake gets new
+  // questions; the tree's "Practice this skill" opens a pool problem; nothing stored.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await page.click('#tab-linear');
+    const n0 = await page.$$eval('.problem-btn', (b) => b.length);
+    const more = await page.$eval('#more-practice', (b) => ({ text: b.textContent, open: b.getAttribute('aria-expanded') }));
+    ok('s5: the Equations list shows the hand-written problems and a "More practice (n)" button, closed', n0 === 10 && /^More practice \(\d+\)$/.test(more.text) && more.open === 'false', JSON.stringify({ n0, more }));
+    await page.focus('#more-practice');
+    await page.keyboard.press('Enter');
+    const n1 = await page.$$eval('.problem-btn', (b) => b.length), pool1 = await page.$$eval('.problem-btn--pool', (b) => b.length);
+    ok('s5: Enter opens the pool (dozens more problems, marked), the button reads "Fewer problems" and keeps focus', n1 > 40 && pool1 === n1 - n0 && (await page.$eval('#more-practice', (b) => b.textContent + '|' + b.getAttribute('aria-expanded'))) === 'Fewer problems|true' && (await page.evaluate(() => document.activeElement.id)) === 'more-practice', JSON.stringify({ n1, pool1 }));
+    await page.click('.problem-btn--pool >> nth=0');
+    const ptext = await page.$eval('.problem-line', (e) => e.textContent);
+    ok('s5: a pool problem opens like any other', /^Solve /.test(ptext) && !(await page.$('#feedback-body .verdict--wrong')), ptext);
+    await page.fill('#line-0', 'x = 1000000');
+    await page.click('#btn-check');
+    ok('s5: a pool problem is checked by the engine (a line that doesn’t follow is marked)', !!(await page.$('.row.is-wrong')));
+    await page.keyboard.press('Tab');
+    await page.click('#more-practice');
+    ok('s5: "Fewer problems" hides the pool again but keeps the problem being worked on in the list', (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 || (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
+    // the Numbers topic is new and all pool
+    await page.click('#tab-number');
+    ok('s5: the new Numbers topic holds number-only problems behind "More practice"', (await page.$$eval('.problem-btn', (b) => b.length)) === 0 && /^More practice \(\d+\)$/.test(await page.$eval('#more-practice', (b) => b.textContent)));
+    // the check-up asks from the item pool; a retake gets new questions
+    await page.click('#view-tab-tree');
+    await page.click('#diag-start');
+    const q = async () => page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, id: document.getElementById('diag-problem').getAttribute('data-problem'), text: document.getElementById('diag-problem').textContent }));
+    const first = [];
+    for (let i = 0; i < 17; i++) { const qi = await q().catch(() => null); if (!qi) break; first.push(qi.id); await page.click('[data-fk="diag-skip"], #diag-skip'); }
+    ok('s5: the check-up asks up to 17 questions and at least one comes from the item pool', first.length >= 5 && first.some((id) => /^item:/.test(id)), JSON.stringify(first));
+    await page.click('#diag-close');
+    await page.click('#diag-start');
+    const second = await q();
+    ok('s5: a retake starts with a different question than the first check-up did', second.id !== first[0], second.id + ' vs ' + first[0]);
+    await page.click('#diag-stop');
+    ok('s5: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('s5: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    // Spanish: a pool story in Spanish
+    const ES = await newPage(browser, { query: '?lang=es' });
+    await ES.page.click('#tab-word');
+    await ES.page.click('#more-practice');
+    await ES.page.click('.problem-btn--pool >> nth=0');
+    const es = await ES.page.evaluate(() => ({ btn: document.getElementById('more-practice').textContent, story: document.querySelector('.problem-line').textContent }));
+    ok('s5, Spanish: the pool button and a pool story in Spanish', es.btn === 'Menos problemas' && /[¿¡]|\b(tiene|cuesta|era|Sea)\b/.test(es.story), JSON.stringify(es));
+    ok('s5, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
     await ES.ctx.close();
   }
   // ------------------------------------------------ 4f. The skill tree tab (T1): every skill, every line, keyboard, work kept

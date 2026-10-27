@@ -2131,7 +2131,7 @@ html { scrollbar-gutter: stable; }
     'err-operator': 'I can’t check this kind of line yet.',
     'err-syntax': 'Check for a missing number, sign, or parenthesis.',
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
-    'fin-simplify': 'Every step is correct so far. Can you simplify more? Look for parentheses to multiply out or like terms to combine.',
+    'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
@@ -5471,7 +5471,7 @@ html { scrollbar-gutter: stable; }
   var en = {
     'eyebrow': 'Algebra 1 · Prototype',
     'title-a': 'Algebra ', 'title-b': 'Step', 'title-c': ' Checker',
-    'lede': 'Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.',
+    'lede': 'Write your work one step per line. The checker finds the first step that doesn’t follow and asks you a question so you can fix it yourself, and it never gives away the answer.',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
@@ -5674,9 +5674,9 @@ html { scrollbar-gutter: stable; }
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
-    'false-arith': '{L} isn’t a true statement. Work out each side again. Do they really match?',
+    'false-arith': '{L} isn’t a true statement. Work out each side again: do they really match?',
     'try-value': 'Try x = {x} in both: {p} comes out to {a}, but {n} comes out to {b}. Equal expressions always match.',
-    'ex-word': 'Read the story one sentence at a time. Write what each number means, like “$25 at the start” or “$8 each week.” Then build {n} again from those parts.',
+    'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-notes': 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try {n} again.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3',
     'ex-intro': 'Here’s a similar problem, worked correctly:',
@@ -6104,6 +6104,10 @@ html { scrollbar-gutter: stable; }
     'exm-none': 'No example for this one yet. A hint can still help.',
     'exm-story-tag': 'Story',
     'exm-src': 'Worked example, checked step by step by the math checker',
+    // section 5: the generated practice pool behind the topic lists, and a story in the check-up
+    'more-practice': 'More practice ({n})',
+    'fewer-practice': 'Fewer problems',
+    'diag-story': 'Read the story, then type the final answer.',
     'copy-badge': 'Copied from the line above. Change the part you’re working on.',
     'keys-more': 'More keys',
     'keys-fewer': 'Fewer keys',
@@ -6133,7 +6137,7 @@ html { scrollbar-gutter: stable; }
   var es = {
     'eyebrow': 'Álgebra 1 · Prototipo',
     'title-a': 'Revisor de ', 'title-b': 'pasos', 'title-c': ' de álgebra',
-    'lede': 'Escribe tu trabajo, un paso por línea. El revisor encuentra el primer paso con un error y te hace una pregunta para que lo arregles tú. Nunca te da la respuesta.',
+    'lede': 'Escribe tu trabajo, un paso por línea. El revisor encuentra el primer paso que no sigue y te hace una pregunta para que lo arregles tú, y nunca te da la respuesta.',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
@@ -6331,9 +6335,9 @@ html { scrollbar-gutter: stable; }
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
-    'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez. ¿De verdad son iguales?',
+    'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez: ¿de verdad son iguales?',
     'try-value': 'Prueba x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
-    'ex-word': 'Lee la historia una oración a la vez. Escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
+    'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3',
     'ex-intro': 'Aquí tienes un problema parecido, resuelto bien:',
@@ -6749,6 +6753,9 @@ html { scrollbar-gutter: stable; }
     'exm-none': 'Todavía no hay ejemplo para este. Una pista igual puede ayudar.',
     'exm-story-tag': 'Historia',
     'exm-src': 'Ejemplo resuelto, comprobado paso a paso por el verificador',
+    'more-practice': 'Más práctica ({n})',
+    'fewer-practice': 'Menos problemas',
+    'diag-story': 'Lee la historia y luego escribe la respuesta final.',
     'copy-badge': 'Copiada de la línea de arriba. Cambia la parte en la que estás trabajando.',
     'keys-more': 'Más teclas',
     'keys-fewer': 'Menos teclas',
@@ -6775,7 +6782,7 @@ html { scrollbar-gutter: stable; }
     'why-add-equations': 'Sumar las ecuaciones hace que los términos con y se cancelen.',
 
     topics: {
-      linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
+      number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
       quadratic: 'Cuadráticas', system: 'Sistemas', word: 'Problemas verbales'
     },
 
@@ -6789,7 +6796,7 @@ html { scrollbar-gutter: stable; }
       'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con los de {p}, un término a la vez.'],
       'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.'],
       'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
-      'inequality-flip': ['No invirtió la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que haga verdadera {p}. ¿También hace verdadera {n}? Luego mira el símbolo.'],
+      'inequality-flip': ['No invirtió la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que haga verdadera {p} y mira si también hace verdadera {n}. Luego mira el símbolo.'],
       'inequality-endpoint': ['Cambió si el número del borde está incluido (< o ≤)', '¿El número del borde es una solución? ¿Qué símbolo lo muestra?', 'Compara los símbolos de desigualdad en {p} y {n}. ¿Algún paso cambió si el borde está incluido?'],
       'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
       'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
@@ -6828,12 +6835,12 @@ html { scrollbar-gutter: stable; }
     problems: {
       'word-1': ['Ahorrar cada semana', 'Maya tiene $25 ahorrados. Ahorra $8 más cada semana. Sea w el número de semanas. ¿Después de cuántas semanas tendrá $89?'],
       'word-2': ['Un tanque que se vacía', 'Un tanque tiene 600 galones de agua. Pierde 15 galones cada minuto. Sea m el número de minutos. ¿Después de cuántos minutos quedarán 150 galones?'],
-      'word-3': ['Meta de la venta de galletas', 'Un club ya tiene $120. Vende galletas a $2 cada una. Necesita por lo menos $300 en total. Sea c el número de galletas. ¿Cuántas galletas debe vender?'],
+      'word-3': ['Meta de la venta de galletas', 'Un club ya tiene $120 y vende galletas a $2 cada una. Necesita por lo menos $300 en total. Sea c el número de galletas. ¿Cuántas galletas debe vender?'],
       'word-4': ['Datos del teléfono', 'Un plan de teléfono cuesta $20 al mes más $5 por cada gigabyte de datos. Jordan puede gastar como máximo $50 al mes. Sea g el número de gigabytes. ¿Cuántos gigabytes puede comprar Jordan?'],
       'word-5': ['Bacterias que crecen', 'Un laboratorio empieza con 100 bacterias. El número se duplica cada hora. Sea h el número de horas. ¿Después de cuántas horas habrá 3,200 bacterias?'],
       'word-6': ['Un pueblo que crece', 'Un pueblo tiene 2,000 habitantes. Su población crece un 10% cada año. Sea t el número de años. ¿Después de cuántos años tendrá 2,420 habitantes?'],
       'word-7': ['Dos gimnasios', 'El gimnasio A cuesta $40 para inscribirse más $10 al mes. El gimnasio B cuesta $15 al mes y nada para inscribirse. Sea m el número de meses. ¿Después de cuántos meses cuestan lo mismo los dos gimnasios?'],
-      'word-8': ['Un jardín rectangular', 'Un jardín es un rectángulo. Su largo mide 3 pies más que el doble de su ancho. El perímetro mide 54 pies. Sea w el ancho en pies. ¿Cuánto mide el ancho?']
+      'word-8': ['Un jardín rectangular', 'Un jardín es un rectángulo cuyo largo mide 3 pies más que el doble de su ancho. El perímetro mide 54 pies. Sea w el ancho en pies. ¿Cuánto mide el ancho?']
     },
 
     // Spanish versions of the math engine's messages (keys and English text: StepCheck.messages)
@@ -6863,7 +6870,7 @@ html { scrollbar-gutter: stable; }
       'err-syntax': 'Busca si falta un número, un signo o un paréntesis.',
       'fin-factor': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede escrito como un producto de factores.',
       'fin-number': 'Todos los pasos están bien hasta ahora. Llévalo hasta un solo número simple.',
-      'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más? Busca paréntesis para multiplicar o términos semejantes para combinar.',
+      'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más, como multiplicar paréntesis o combinar términos semejantes?',
       'fin-isolated-simplify': '{v} quedó sola. Ahora simplifica el número del otro lado.',
       'fin-isolated-radical': '{v} quedó sola. Ahora simplifica el número del otro lado: saca de la raíz cualquier cuadrado perfecto y reduce la fracción si puedes.',
       'fin-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola.',

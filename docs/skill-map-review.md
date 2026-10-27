@@ -51,7 +51,7 @@ What a skill includes or leaves out, merges and splits, and code choices worth a
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Foundations (grades 6-8) | Add and subtract integers<br><sub>`found-integer-add-sub`</sub> | Add and subtract positive and negative numbers, like -7 + 3 or 5 - (-2). | — | NY-7.NS.1, NY-7.NS.1b, NY-7.NS.1c | Common: Lost or changed a negative sign; Arithmetic slip<br>Planned: Added the sizes of two numbers with different signs (-7 + 3 = -10)<br>Checker: partial | NY-7.NS.1 also covers fractions; this skill is integers only. |  |
 | Foundations (grades 6-8) | Plot and read points on a number line and the coordinate plane<br><sub>`found-plot-points`</sub> | Place numbers on a number line, and plot and read points on a grid, like (-3, 2). | — | NY-6.NS.6c, NY-6.NS.8 | Planned: Swapped x and y when plotting or reading a point; Went the wrong way on an axis for a negative coordinate<br>Checker: not-yet | NY-6.NS.6 covers both the number line and the coordinate plane. NY-6.NS.6c is the part about placing numbers on a number line and points on the coordinate plane. |  |
-| Foundations (grades 6-8) | Use inequality symbols and graph a simple inequality on a number line<br><sub>`found-inequality-graph`</sub> | Use <, >, ≤ and ≥ to compare numbers. Show an inequality like x > 3 on a number line with an open or closed dot and an arrow. | Plot and read points on a number line and the coordinate plane | NY-6.EE.8, NY-6.NS.7a, NY-7.EE.4b | Common: Changed whether the boundary is included (< vs ≤)<br>Planned: Shaded the wrong side; Read an inequality like 3 < x backward, as x < 3<br>Checker: not-yet | Moved to foundations from the linear-equations draft (it was lin-ineq-graph) because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b); an Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality (NY-6.NS.7a covers reading an inequality as a position on the number line). Absolute value of a number has no skill in this map. |  |
+| Foundations (grades 6-8) | Use inequality symbols and graph a simple inequality on a number line<br><sub>`found-inequality-graph`</sub> | Use <, >, ≤ and ≥ to compare numbers. Show an inequality like x > 3 on a number line with an open or closed dot and an arrow. | Plot and read points on a number line and the coordinate plane | NY-6.EE.8, NY-6.NS.7a, NY-7.EE.4b | Common: Changed whether the boundary is included (< vs ≤)<br>Planned: Shaded the wrong side; Read an inequality like 3 < x backward, as x < 3<br>Checker: partial | Moved to foundations from the linear-equations draft (it was lin-ineq-graph) because comparing numbers and graphing x > c on a number line are grade 6-7 standards (NY-6.EE.8, NY-7.EE.4b); an Algebra I item like 'graph the solution of 3x - 5 > 10' is tagged with this skill plus lin-ineq-two-step. Also covers reading a number-line graph and writing its inequality (NY-6.NS.7a covers reading an inequality as a position on the number line). Absolute value of a number has no skill in this map. The engine checks the solving of a one-step inequality (the symbol and its endpoint); the graph itself is not read yet (section 5). |  |
 | Foundations (grades 6-8) | Find the greatest common factor and use it to simplify a fraction<br><sub>`found-gcf`</sub> | Find the biggest number that divides evenly into two numbers, like 6 for 18 and 24. Use it to simplify a fraction, like 18/24 = 3/4. | — | NY-6.NS.4 | Common: Arithmetic slip<br>Planned: Used a common factor that is not the greatest one; Mixed up the greatest common factor and the least common multiple; Left a fraction that can still be simplified<br>Checker: partial | Added because factoring out a GCF (expr-factor-gcf) and simplifying fractions, monomial quotients and slopes depend on it. Simplifying fractions is first taught in grade 4 (4.NF.1, not researched). |  |
 | Foundations (grades 6-8) | Add and subtract fractions with unlike denominators<br><sub>`found-fraction-add-sub`</sub> | Add and subtract fractions by finding a common denominator, like 2/3 - 5/6. | Find the greatest common factor and use it to simplify a fraction; Add and subtract integers | NY-7.NS.1, NY-7.NS.3, NY-6.NS.4 | Common: Arithmetic slip; Lost or changed a negative sign; Added the tops and the bottoms<br>Checker: partial | Adding fractions is first taught in grade 5 (5.NF.1), which was not researched; tagged with the grade 7 rational-number codes, which add signed fractions. Finding a common denominator (LCM) is treated as part of this skill. |  |
 | Foundations (grades 6-8) | Evaluate whole-number powers, including negative bases<br><sub>`found-powers`</sub> | Find the value of a power, like 2^5. Notice that (-3)^2 and -3^2 are different. | Multiply and divide integers | NY-6.EE.1, NY-7.NS.2 | Common: Lost or changed a negative sign; Arithmetic slip; Squared a negative without parentheses (−3² instead of (−3)²)<br>Planned: Multiplied the base by the exponent (3^2 = 6)<br>Checker: partial | Whole-number exponents only; exponent rules and zero or negative exponents belong to the expressions unit. |  |
@@ -82,10 +82,10 @@ What a skill includes or leaves out, merges and splits, and code choices worth a
 | Expressions and polynomials | Factor completely: take out the GCF, then factor what is left<br><sub>`expr-factor-completely`</sub> | First pull out the greatest common factor, then see if what's left factors again, like in 3x² − 3x − 18 or 16x² − 36. Keep going until no factor breaks down further. | Factor out the greatest common factor; Factor a trinomial x² + bx + c; Factor a difference of two squares | AI-A.SSE.2 | Common: Factors don’t multiply back to the original; Sign error with a negative and parentheses; Lost or changed a negative sign<br>Planned: Stopped before every factor was fully factored<br>Checker: partial | This includes taking out a negative GCF, as in the NY example −2x² + 8x + 10 = −2(x − 5)(x + 1). |  |
 | Linear equations and inequalities | Solve a linear equation that needs the distributive property<br><sub>`lin-distribute`</sub> | Multiply out the parentheses first, then solve, like in 2(x + 3) = 14. | Solve a linear equation that needs like terms combined first; Distribute a negative number over a sum or difference | AI-A.REI.3, NY-8.EE.7b | Common: Distributed to only part of the parentheses; Sign error with a negative and parentheses; Lost or changed a negative sign; Moved a term to the other side without changing its sign; Changed one side only<br>Checker: checkable | Covers parentheses on one or both sides, like −3(x − 4) + 2x = 10 or 2(x + 4) = 3(x − 1). Split off a “both sides” skill if students need it. |  |
 | Linear equations and inequalities | Solve a linear equation with fraction or decimal coefficients<br><sub>`lin-fractions-decimals`</sub> | Clear the fractions or decimals first to make the numbers easier, like in x/4 + 1/2 = 3. | Solve a linear equation that needs the distributive property; Multiply and divide fractions; Add and subtract fractions with unlike denominators | AI-A.REI.3, NY-8.EE.7b | Common: Didn’t multiply every term when clearing a fraction; Divided only some of the terms; Used the wrong opposite operation; Arithmetic slip; Changed one side only<br>Planned: Rounded too early or to the wrong place<br>Checker: checkable | Fractions and decimals are merged because the move is the same (multiply every term, or use the reciprocal). Could be split. |  |
-| Linear equations and inequalities | Justify each step of solving an equation with a property<br><sub>`lin-justify-steps`</sub> | Name the rule that makes each step work, like the distributive property. | Solve a linear equation that needs the distributive property | AI-A.REI.1a | Planned: Named the wrong property for a step<br>Checker: not-yet | AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill. |  |
+| Linear equations and inequalities | Justify each step of solving an equation with a property<br><sub>`lin-justify-steps`</sub> | Name the rule that makes each step work, like the distributive property. | Solve a linear equation that needs the distributive property | AI-A.REI.1a | Planned: Named the wrong property for a step<br>Checker: partial | AI-A.REI.1a also covers quadratic equations; tag quadratic justification items with this skill too. Naming the properties of operations (grade 6) has no separate foundations skill. The engine checks every solving step; the property that justifies each step lives in the hints and the worked examples, not in a line it can judge (section 5). |  |
 | Linear equations and inequalities | Write a one-variable linear equation for a real-world situation<br><sub>`lin-create-equation`</sub> | Turn a short story into an equation, with x for the number you don’t know. | Solve a two-step linear equation; Translate a verbal phrase into an algebraic expression | AI-A.CED.1 | Common: Used the wrong operation for the words; Mixed up the starting amount and the amount that changes; Equation doesn’t match the story; Wrote a subtraction in reverse order<br>Checker: partial | AI-A.CED.1 is only building the model; solving it is a separate skill. Since this skill only builds the model, lin-two-step could be loosened to found-one-step-equation; it is kept because students usually write equations after they can solve them. |  |
 | Linear equations and inequalities | Solve a two-step linear inequality<br><sub>`lin-ineq-two-step`</sub> | Solve an inequality the same way you solve an equation, like 3x − 5 > 10. | Solve a two-step linear equation; Use inequality symbols and graph a simple inequality on a number line | AI-A.REI.3 | Common: Changed the symbol between lines; Changed whether the boundary is included (< vs ≤); Moved a term to the other side without changing its sign; Used the wrong opposite operation; Divided only some of the terms; Changed one side only<br>Checker: checkable | Graphing the solution on a number line is found-inequality-graph. |  |
-| Linear equations and inequalities | Interpret the solution of an equation or inequality in context<br><sub>`lin-interpret-solution`</sub> | Decide which answers make sense in the story, like a whole number of tickets. | Write a one-variable linear inequality for a real-world situation; Solve a two-step linear inequality; Choose a sensible level of accuracy when reporting an answer | AI-A.CED.3, AI-N.Q.1 | Planned: Gave an answer that can’t happen in the story; Rounded the wrong way for the story<br>Checker: not-yet | Covers viable answers and rounding the right way for the story (x ≤ 7.5 tickets means at most 7; 7.5 buses means 8). Rounding to a stated place, like the nearest cent, is num-accuracy (AI-N.Q.3). |  |
+| Linear equations and inequalities | Interpret the solution of an equation or inequality in context<br><sub>`lin-interpret-solution`</sub> | Decide which answers make sense in the story, like a whole number of tickets. | Write a one-variable linear inequality for a real-world situation; Solve a two-step linear inequality; Choose a sensible level of accuracy when reporting an answer | AI-A.CED.3, AI-N.Q.1 | Planned: Gave an answer that can’t happen in the story; Rounded the wrong way for the story<br>Checker: partial | Covers viable answers and rounding the right way for the story (x ≤ 7.5 tickets means at most 7; 7.5 buses means 8). Rounding to a stated place, like the nearest cent, is num-accuracy (AI-N.Q.3). The engine checks the story problem to its answer; what the answer means in the story is asked in the story and lives in the hints (section 5). |  |
 | Linear equations and inequalities | Rewrite a formula or a two-variable equation to solve for a given variable<br><sub>`lin-formula-rearrange`</sub> | Move things around to get a different letter by itself, like solving d = rt for t or 2x + 3y = 12 for y. | Solve a two-step linear equation; Multiply and divide fractions | AI-A.CED.4 | Common: Divided only some of the terms; Moved a term to the other side without changing its sign; Used the wrong opposite operation; Lost or changed a negative sign; Changed one side only<br>Planned: Divided in the wrong order<br>Checker: not-yet | Merges the drafted linear-functions skill for rewriting standard form (2x + 3y = 12) as y = mx + b, since both are AI-A.CED.4 and use the same moves. Keep to linear rearranging (d = rt, P = 2l + 2w, A = ½bh, 2x + 3y = 12). Regents formulas that need a square root (V = πr²h for r) depend on quad-sqrt-solve. |  |
 | Linear equations and inequalities | Solve a linear equation whose coefficients are letters<br><sub>`lin-literal-coef`</sub> | Solve for x even when other letters stand for numbers, like in ax + b = c. | Rewrite a formula or a two-variable equation to solve for a given variable; Solve a linear equation that needs the distributive property; Factor out the greatest common factor | AI-A.REI.3 | Common: Divided only some of the terms; Moved a term to the other side without changing its sign; Distributed to only part of the parentheses; Combined unlike terms<br>Planned: Left the letter being solved for on both sides<br>Checker: not-yet | Includes the Regents style 4(ax + 3) − 3ax = 25 + 3a and cases where x must be factored out (ax + bx = c). Split off the factoring case if it is too big for one session. |  |
 | Functions | Evaluate a function at a given input from a rule, table, or graph<br><sub>`func-evaluate`</sub> | Find the output for one input. For f(x) = 2x + 1, f(3) means put 3 in for x. | Decide whether a relation is a function; Evaluate an algebraic expression for given values | AI-F.IF.2 | Common: Lost or changed a negative sign; Arithmetic slip; Squared a negative without parentheses (−3² instead of (−3)²); Order of operations slip<br>Planned: Read f(3) as f times 3; Mixed up the input (x) and the output (y or f(x))<br>Checker: partial | One skill covers a rule, a table, and a graph; split it if students can do one form but not the others. The reverse direction, finding the input that gives an output (solve f(x) = 5 from a table or graph), has no skill; a func-solve-for-input skill was proposed but not added because the Algebra I units are at their 120-skill cap. |  |
@@ -174,7 +174,7 @@ What a skill includes or leaves out, merges and splits, and code choices worth a
 | Quadratics | Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | Use x = −b/(2a) to find the axis of symmetry. Then put that x into the function to get the y-value of the vertex. | Write a polynomial in standard form and name its parts; Evaluate a function at a given input from a rule, table, or graph; Multiply and divide fractions | AI-F.IF.8a | Common: Lost or changed a negative sign; Arithmetic slip; Used b instead of −b in the quadratic formula; Squared a negative without parentheses (−3² instead of (−3)²)<br>Checker: partial |  |
 | Quadratics | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> | Plot the vertex, the zeros, and the y-intercept, then draw a smooth U shape through them. Mark the axis of symmetry down the middle. | Find the axis of symmetry and the vertex from standard form; Connect zeros, factors, and x-intercepts of a quadratic function | AI-F.IF.7a | Common: Lost or changed a negative sign; Arithmetic slip<br>Planned: Mixed up whether the parabola opens up or down (minimum vs. maximum); Mixed up the x-intercept and the y-intercept<br>Checker: not-yet |  |
 
-## Practice problems and their skills (64)
+## Practice problems and their skills (343)
 
 Each practice problem is tagged with the skill it exists to practice (main skill), then any other skills its correct solution uses that aren't already prerequisites of the main skill. Check that the main skill is right and nothing important is missing.
 
@@ -244,6 +244,285 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Town growth (word problem)<br><sub>`word-6`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | Solve an exponential equation in context using a table or graph <sub>`exp-solve-table-graph`</sub> |  |
 | Two gyms (word problem)<br><sub>`word-7`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> |  |
 | Rectangle garden (word problem)<br><sub>`word-8`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> |  |
+| A bank balance (word problem)<br><sub>`pool-found-integer-add-sub-1`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| Simplify 3 − 13<br><sub>`pool-found-integer-add-sub-2`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| Simplify −5 + 7<br><sub>`pool-found-integer-add-sub-3`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| Morning temperature (word problem)<br><sub>`pool-found-integer-add-sub-4`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| Simplify 4 − (−9)<br><sub>`pool-found-integer-add-sub-5`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| Simplify −8 − 8<br><sub>`pool-found-integer-add-sub-6`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| A diver (word problem)<br><sub>`pool-found-integer-add-sub-7`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| Simplify −5 − 3 + 3<br><sub>`pool-found-integer-add-sub-8`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| Simplify −5 − 5 + 2<br><sub>`pool-found-integer-add-sub-9`</sub> | Add and subtract integers <sub>`found-integer-add-sub`</sub> | — |  |
+| A falling price (word problem)<br><sub>`pool-found-integer-mult-div-1`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| Simplify −7 · 2<br><sub>`pool-found-integer-mult-div-2`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| Simplify −28 ÷ (−7)<br><sub>`pool-found-integer-mult-div-3`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| Splitting a debt (word problem)<br><sub>`pool-found-integer-mult-div-4`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| Simplify −24 ÷ 6<br><sub>`pool-found-integer-mult-div-5`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| Simplify (−5)(−2)(−1)<br><sub>`pool-found-integer-mult-div-6`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| A submarine (word problem)<br><sub>`pool-found-integer-mult-div-7`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| Simplify (−6)(3) ÷ (−2)<br><sub>`pool-found-integer-mult-div-8`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| Simplify (−6)(2) ÷ (−3)<br><sub>`pool-found-integer-mult-div-9`</sub> | Multiply and divide integers <sub>`found-integer-mult-div`</sub> | — |  |
+| More than enough (word problem)<br><sub>`pool-found-inequality-graph-1`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Solve x + 4 > 11<br><sub>`pool-found-inequality-graph-2`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Solve x − 6 ≥ −10<br><sub>`pool-found-inequality-graph-3`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Room on the bus (word problem)<br><sub>`pool-found-inequality-graph-4`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Solve 5 ≥ x + 2<br><sub>`pool-found-inequality-graph-5`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Solve 4x ≤ 36<br><sub>`pool-found-inequality-graph-6`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Enough chairs (word problem)<br><sub>`pool-found-inequality-graph-7`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Solve x + 5 < 18 − 3<br><sub>`pool-found-inequality-graph-8`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Solve x + 2 < 10 − 4<br><sub>`pool-found-inequality-graph-9`</sub> | Use inequality symbols and graph a simple inequality on a number line <sub>`found-inequality-graph`</sub> | — |  |
+| Walking to school (word problem)<br><sub>`pool-found-gcf-1`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Simplify 3/6<br><sub>`pool-found-gcf-2`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Simplify 12/16<br><sub>`pool-found-gcf-3`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Slices left (word problem)<br><sub>`pool-found-gcf-4`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Simplify 18/24<br><sub>`pool-found-gcf-5`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Simplify 6/24<br><sub>`pool-found-gcf-6`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Part of an hour (word problem)<br><sub>`pool-found-gcf-7`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Simplify 54/72<br><sub>`pool-found-gcf-8`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Simplify 24/120<br><sub>`pool-found-gcf-9`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Two pizzas (word problem)<br><sub>`pool-found-fraction-add-sub-1`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Simplify 5/10 + 3/10<br><sub>`pool-found-fraction-add-sub-2`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Simplify 5/8 + 1/8<br><sub>`pool-found-fraction-add-sub-3`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Flour for a recipe (word problem)<br><sub>`pool-found-fraction-add-sub-4`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Simplify 1/4 + 5/12<br><sub>`pool-found-fraction-add-sub-5`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Simplify 3/4 + 11/12<br><sub>`pool-found-fraction-add-sub-6`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Ribbon left (word problem)<br><sub>`pool-found-fraction-add-sub-7`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Simplify 1/3 − 1/4<br><sub>`pool-found-fraction-add-sub-8`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Simplify 2/5 − 1/4<br><sub>`pool-found-fraction-add-sub-9`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
+| Half of a bag (word problem)<br><sub>`pool-found-fraction-mult-div-1`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| Simplify (3/4) · (1/7)<br><sub>`pool-found-fraction-mult-div-2`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| Simplify (1/5) · (4/5)<br><sub>`pool-found-fraction-mult-div-3`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| Servings in a bowl (word problem)<br><sub>`pool-found-fraction-mult-div-4`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| Simplify (3/2) ÷ (4/3)<br><sub>`pool-found-fraction-mult-div-5`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| Simplify (2/5) ÷ (3/7)<br><sub>`pool-found-fraction-mult-div-6`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| Filling a jug (word problem)<br><sub>`pool-found-fraction-mult-div-7`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| Simplify (3/4) ÷ 5<br><sub>`pool-found-fraction-mult-div-8`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| Simplify (4/3) ÷ 5<br><sub>`pool-found-fraction-mult-div-9`</sub> | Multiply and divide fractions <sub>`found-fraction-mult-div`</sub> | — |  |
+| A square tile (word problem)<br><sub>`pool-found-powers-1`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| Simplify 5³<br><sub>`pool-found-powers-2`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| Simplify 4³<br><sub>`pool-found-powers-3`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| A cube-shaped box (word problem)<br><sub>`pool-found-powers-4`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| Simplify (−6)²<br><sub>`pool-found-powers-5`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| Simplify −4²<br><sub>`pool-found-powers-6`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| A squared reading (word problem)<br><sub>`pool-found-powers-7`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| Simplify (−2)³<br><sub>`pool-found-powers-8`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| Simplify 7² − 2²<br><sub>`pool-found-powers-9`</sub> | Evaluate whole-number powers, including negative bases <sub>`found-powers`</sub> | — |  |
+| A square garden (word problem)<br><sub>`pool-found-perfect-square-roots-1`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Simplify √36<br><sub>`pool-found-perfect-square-roots-2`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Simplify √121<br><sub>`pool-found-perfect-square-roots-3`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Two square rugs (word problem)<br><sub>`pool-found-perfect-square-roots-4`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Simplify √9 + √4<br><sub>`pool-found-perfect-square-roots-5`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Simplify 3√36<br><sub>`pool-found-perfect-square-roots-6`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Fencing a square (word problem)<br><sub>`pool-found-perfect-square-roots-7`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Simplify √(4 · 9)<br><sub>`pool-found-perfect-square-roots-8`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Simplify √36 − √9<br><sub>`pool-found-perfect-square-roots-9`</sub> | Find square roots of perfect squares <sub>`found-perfect-square-roots`</sub> | — |  |
+| Movie tickets (word problem)<br><sub>`pool-found-order-of-operations-1`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Simplify 6 + 3 · 4<br><sub>`pool-found-order-of-operations-2`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Simplify 7 + 3 · 3<br><sub>`pool-found-order-of-operations-3`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Splitting a bill (word problem)<br><sub>`pool-found-order-of-operations-4`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Simplify (4 + 2) · 2<br><sub>`pool-found-order-of-operations-5`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Simplify 22 − 3 · 2²<br><sub>`pool-found-order-of-operations-6`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Paint for squares (word problem)<br><sub>`pool-found-order-of-operations-7`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Simplify 10 ÷ 2 · 4<br><sub>`pool-found-order-of-operations-8`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Simplify 6 + 3(8 − 5)²<br><sub>`pool-found-order-of-operations-9`</sub> | Use the order of operations on a numerical expression <sub>`found-order-of-operations`</sub> | — |  |
+| Taxi fare (word problem)<br><sub>`pool-found-evaluate-expression-1`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| Evaluate 4x + 8 for x = 5<br><sub>`pool-found-evaluate-expression-2`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| Evaluate 2x + 9 for x = 2<br><sub>`pool-found-evaluate-expression-3`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| Temperature with height (word problem)<br><sub>`pool-found-evaluate-expression-4`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| Evaluate 4x − 8 for x = −4<br><sub>`pool-found-evaluate-expression-5`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| Evaluate 11 − 2y for y = 3<br><sub>`pool-found-evaluate-expression-6`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| A dropped ball (word problem)<br><sub>`pool-found-evaluate-expression-7`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| Evaluate x² − 5x when x = −4<br><sub>`pool-found-evaluate-expression-8`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| Evaluate (a + 5)/3 for a = 10<br><sub>`pool-found-evaluate-expression-9`</sub> | Evaluate an algebraic expression for given values <sub>`found-evaluate-expression`</sub> | — |  |
+| Boxes of pencils (word problem)<br><sub>`pool-found-term-meaning-1`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Simplify m + m + m + m<br><sub>`pool-found-term-meaning-2`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Simplify 3y + y<br><sub>`pool-found-term-meaning-3`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Bags of marbles (word problem)<br><sub>`pool-found-term-meaning-4`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Simplify 5x − x + 2<br><sub>`pool-found-term-meaning-5`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Simplify 8y − 8y + 4<br><sub>`pool-found-term-meaning-6`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Tickets given away (word problem)<br><sub>`pool-found-term-meaning-7`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Simplify 4x + x + x + 8<br><sub>`pool-found-term-meaning-8`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Simplify n + n + n + n + 5<br><sub>`pool-found-term-meaning-9`</sub> | Read a term: 3x means 3 copies of x <sub>`found-term-meaning`</sub> | — |  |
+| Apples over three days (word problem)<br><sub>`pool-found-combine-like-terms-1`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Simplify 3x + 5x<br><sub>`pool-found-combine-like-terms-2`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Simplify 7a − 6a<br><sub>`pool-found-combine-like-terms-3`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Two lunch orders (word problem)<br><sub>`pool-found-combine-like-terms-4`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Simplify 7m + 7 − m + 6<br><sub>`pool-found-combine-like-terms-5`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Simplify 1 + 5a − 12 + 2a<br><sub>`pool-found-combine-like-terms-6`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Earned and spent (word problem)<br><sub>`pool-found-combine-like-terms-7`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Simplify 4y − 3 − 9y + 1<br><sub>`pool-found-combine-like-terms-8`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Simplify 2x² + 6x − x² + 2x<br><sub>`pool-found-combine-like-terms-9`</sub> | Combine like terms in a linear expression <sub>`found-combine-like-terms`</sub> | — |  |
+| Marbles in bags (word problem)<br><sub>`pool-found-distribute-1`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| Simplify 2(x + 2)<br><sub>`pool-found-distribute-2`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| Simplify 6(x + 2)<br><sub>`pool-found-distribute-3`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| A trip for friends (word problem)<br><sub>`pool-found-distribute-4`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| Simplify 5(4x − 4)<br><sub>`pool-found-distribute-5`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| Simplify 5(x + 4) + 6<br><sub>`pool-found-distribute-6`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| Rows of plants (word problem)<br><sub>`pool-found-distribute-7`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| Simplify 5(x + 1) + 1x<br><sub>`pool-found-distribute-8`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| Simplify 4(4x + 5) + 3(x + 5)<br><sub>`pool-found-distribute-9`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| A gift card (word problem)<br><sub>`pool-found-distribute-negative-1`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| Simplify −6(x + 6)<br><sub>`pool-found-distribute-negative-2`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| Simplify −5(x + 6)<br><sub>`pool-found-distribute-negative-3`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| Drinks taken out (word problem)<br><sub>`pool-found-distribute-negative-4`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| Simplify −4(2x − 9)<br><sub>`pool-found-distribute-negative-5`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| Simplify 8 − (x − 7)<br><sub>`pool-found-distribute-negative-6`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| A class budget (word problem)<br><sub>`pool-found-distribute-negative-7`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| Simplify 7 − 4(x + 1)<br><sub>`pool-found-distribute-negative-8`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| Simplify −(4x − 3) + 7x<br><sub>`pool-found-distribute-negative-9`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
+| Stickers given away (word problem)<br><sub>`pool-found-one-step-equation-1`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Solve x + 3 = 6<br><sub>`pool-found-one-step-equation-2`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Solve 6x = 30<br><sub>`pool-found-one-step-equation-3`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| An even split (word problem)<br><sub>`pool-found-one-step-equation-4`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Solve x − 6 = −3<br><sub>`pool-found-one-step-equation-5`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Solve x/6 = 8<br><sub>`pool-found-one-step-equation-6`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Pens in packs (word problem)<br><sub>`pool-found-one-step-equation-7`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Solve −5x = −40<br><sub>`pool-found-one-step-equation-8`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Solve 15 = x − 8<br><sub>`pool-found-one-step-equation-9`</sub> | Solve a one-step linear equation <sub>`found-one-step-equation`</sub> | — |  |
+| Miles per hour (word problem)<br><sub>`pool-found-unit-rate-1`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| Simplify 80/4<br><sub>`pool-found-unit-rate-2`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| Simplify 160/4<br><sub>`pool-found-unit-rate-3`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| Price of one (word problem)<br><sub>`pool-found-unit-rate-4`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| Simplify 10/4<br><sub>`pool-found-unit-rate-5`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| Simplify 5/2<br><sub>`pool-found-unit-rate-6`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| A whole batch (word problem)<br><sub>`pool-found-unit-rate-7`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| Simplify (4/3) ÷ (1/2)<br><sub>`pool-found-unit-rate-8`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| Simplify (5/2) ÷ (1/3)<br><sub>`pool-found-unit-rate-9`</sub> | Find a unit rate from a ratio or a table <sub>`found-unit-rate`</sub> | — |  |
+| A discount (word problem)<br><sub>`pool-found-percent-of-1`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| Simplify 0.5 · 200<br><sub>`pool-found-percent-of-2`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| Simplify 0.25 · 200<br><sub>`pool-found-percent-of-3`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| Leaving a tip (word problem)<br><sub>`pool-found-percent-of-4`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| Simplify 0.85 · 60<br><sub>`pool-found-percent-of-5`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| Simplify 0.15 · 80<br><sub>`pool-found-percent-of-6`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| Riding the bus (word problem)<br><sub>`pool-found-percent-of-7`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| Solve 0.4x = 16<br><sub>`pool-found-percent-of-8`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| Solve 0.1x = 6<br><sub>`pool-found-percent-of-9`</sub> | Find a percent of a number or the whole from a part <sub>`found-percent-of`</sub> | — |  |
+| A price goes up (word problem)<br><sub>`pool-found-percent-change-1`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| Simplify 40 · 1.5<br><sub>`pool-found-percent-change-2`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| Simplify 40 · 1.2<br><sub>`pool-found-percent-change-3`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| A sale price (word problem)<br><sub>`pool-found-percent-change-4`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| Simplify 50 · 0.9<br><sub>`pool-found-percent-change-5`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| Simplify 50 · 0.7<br><sub>`pool-found-percent-change-6`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| Two years of growth (word problem)<br><sub>`pool-found-percent-change-7`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| Simplify 500 · 1.2 · 1.2<br><sub>`pool-found-percent-change-8`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| Simplify 200 · 1.1 · 1.1<br><sub>`pool-found-percent-change-9`</sub> | Apply a percent increase or decrease with a multiplier <sub>`found-percent-change`</sub> | — |  |
+| A gym membership (word problem)<br><sub>`pool-lin-two-step-1`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Solve 9x + 7 = 25<br><sub>`pool-lin-two-step-2`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Solve 2x + 3 = 17<br><sub>`pool-lin-two-step-3`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| A taxi ride (word problem)<br><sub>`pool-lin-two-step-4`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Solve 2x − 6 = 6<br><sub>`pool-lin-two-step-5`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Solve 13 = 2x − 1<br><sub>`pool-lin-two-step-6`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Phone battery (word problem)<br><sub>`pool-lin-two-step-7`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Solve 6 − 4x = 22<br><sub>`pool-lin-two-step-8`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Solve 7x + 6 = −36<br><sub>`pool-lin-two-step-9`</sub> | Solve a two-step linear equation <sub>`lin-two-step`</sub> | — |  |
+| Three friends share (word problem)<br><sub>`pool-lin-combine-first-1`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Solve 3x + 2x = 40<br><sub>`pool-lin-combine-first-2`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Solve 3x + 4x = 21<br><sub>`pool-lin-combine-first-3`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Two shifts (word problem)<br><sub>`pool-lin-combine-first-4`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Solve 9x + 9 − 7x = 13<br><sub>`pool-lin-combine-first-5`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Solve 9 = 3x + 1 + 1x<br><sub>`pool-lin-combine-first-6`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| A garden fence (word problem)<br><sub>`pool-lin-combine-first-7`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Solve 4 + 3x + 8 = 27<br><sub>`pool-lin-combine-first-8`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Solve 2 − 3x + 5 = 5x − 25<br><sub>`pool-lin-combine-first-9`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Tickets and snacks (word problem)<br><sub>`pool-lin-distribute-1`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Solve 5(x + 4) = 45<br><sub>`pool-lin-distribute-2`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Solve 3(x + 1) = 21<br><sub>`pool-lin-distribute-3`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Perimeter of a rectangle (word problem)<br><sub>`pool-lin-distribute-4`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Solve 2(3x − 1) = 28<br><sub>`pool-lin-distribute-5`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Solve 4(x − 4) = x + 5<br><sub>`pool-lin-distribute-6`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Money left (word problem)<br><sub>`pool-lin-distribute-7`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Solve 7 − 2(x + 4) = −5<br><sub>`pool-lin-distribute-8`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Solve 3(x + 2) + 2(x − 1) = 19<br><sub>`pool-lin-distribute-9`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> | — |  |
+| Two phone plans (word problem)<br><sub>`pool-lin-vars-both-sides-1`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | — |  |
+| Solve 8x = 2x + 18<br><sub>`pool-lin-vars-both-sides-2`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | — |  |
+| Solve 9x = 2x + 21<br><sub>`pool-lin-vars-both-sides-3`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | — |  |
+| Two tanks filling (word problem)<br><sub>`pool-lin-vars-both-sides-4`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | — |  |
+| Solve 4x + 9 = 3x + 17<br><sub>`pool-lin-vars-both-sides-5`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | — |  |
+| Solve 2x − 3 = 17 − 2x<br><sub>`pool-lin-vars-both-sides-6`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | — |  |
+| Ages in a few years (word problem)<br><sub>`pool-lin-vars-both-sides-7`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> |  |
+| Solve 4(x − 3) = x + 12<br><sub>`pool-lin-vars-both-sides-8`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | — |  |
+| Solve 6x + 6 = x − 19<br><sub>`pool-lin-vars-both-sides-9`</sub> | Solve a linear equation with variables on both sides <sub>`lin-vars-both-sides`</sub> | — |  |
+| Part of a class (word problem)<br><sub>`pool-lin-fractions-decimals-1`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| Solve x/6 + 9 = 15<br><sub>`pool-lin-fractions-decimals-2`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| Solve x/6 + 5 = 9<br><sub>`pool-lin-fractions-decimals-3`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| A delivery fee (word problem)<br><sub>`pool-lin-fractions-decimals-4`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| Solve 0.5x + 1.5 = 4.5<br><sub>`pool-lin-fractions-decimals-5`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| Solve (1/3)x = 5<br><sub>`pool-lin-fractions-decimals-6`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| Most of a trip (word problem)<br><sub>`pool-lin-fractions-decimals-7`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| Solve x/3 + x/4 = 21<br><sub>`pool-lin-fractions-decimals-8`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| Solve 1.5x = 0.2x + 7.8<br><sub>`pool-lin-fractions-decimals-9`</sub> | Solve a linear equation with fraction or decimal coefficients <sub>`lin-fractions-decimals`</sub> | — |  |
+| Two plans, same rate (word problem)<br><sub>`pool-lin-special-cases-1`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Solve 4x + 6 = 4x + 7<br><sub>`pool-lin-special-cases-2`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Solve x + 7 = x + 10<br><sub>`pool-lin-special-cases-3`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Two ways to pay (word problem)<br><sub>`pool-lin-special-cases-4`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Solve 4(x + 2) = 4x + 8<br><sub>`pool-lin-special-cases-5`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Solve 3(x + 6) = 3x + 7<br><sub>`pool-lin-special-cases-6`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Two tanks, same rate (word problem)<br><sub>`pool-lin-special-cases-7`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Solve 2(x + 2) + 2 = 2(1x + 3)<br><sub>`pool-lin-special-cases-8`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Solve 2(x − 5) + 2 = 2x − 5<br><sub>`pool-lin-special-cases-9`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Weekly allowance (word problem)<br><sub>`pool-lin-justify-steps-1`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Solve x − 5 = 17<br><sub>`pool-lin-justify-steps-2`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Solve x − 9 = 2<br><sub>`pool-lin-justify-steps-3`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Club dues (word problem)<br><sub>`pool-lin-justify-steps-4`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Solve 6x + 2 = 44<br><sub>`pool-lin-justify-steps-5`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Solve 6x + 7 = 43<br><sub>`pool-lin-justify-steps-6`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Boxes of pears (word problem)<br><sub>`pool-lin-justify-steps-7`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Solve 5(x + 5) = 40<br><sub>`pool-lin-justify-steps-8`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Solve 2x + 6 = x + 9<br><sub>`pool-lin-justify-steps-9`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
+| Saving each week (word problem)<br><sub>`pool-lin-create-equation-1`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| Saving each week (word problem)<br><sub>`pool-lin-create-equation-2`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| Tickets plus a fee (word problem)<br><sub>`pool-lin-create-equation-3`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| A rectangle's width (word problem)<br><sub>`pool-lin-create-equation-4`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| Three in a row (word problem)<br><sub>`pool-lin-create-equation-5`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| A cooling evening (word problem)<br><sub>`pool-lin-create-equation-6`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| A group order (word problem)<br><sub>`pool-lin-create-equation-7`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| A group order (word problem)<br><sub>`pool-lin-create-equation-8`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| A trip in two parts (word problem)<br><sub>`pool-lin-create-equation-9`</sub> | Write a one-variable linear equation for a real-world situation <sub>`lin-create-equation`</sub> | — |  |
+| Tickets on a budget (word problem)<br><sub>`pool-lin-ineq-two-step-1`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| Solve 2x + 2 < 16<br><sub>`pool-lin-ineq-two-step-2`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| Solve 2x + 9 > 23<br><sub>`pool-lin-ineq-two-step-3`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| A repair bill (word problem)<br><sub>`pool-lin-ineq-two-step-4`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| Solve 2x − 9 ≥ 3<br><sub>`pool-lin-ineq-two-step-5`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| Solve 37 ≤ 5x − 3<br><sub>`pool-lin-ineq-two-step-6`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| The score she needs (word problem)<br><sub>`pool-lin-ineq-two-step-7`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| Solve 2x + 5 > 15<br><sub>`pool-lin-ineq-two-step-8`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| Solve 2x + 7 < −5<br><sub>`pool-lin-ineq-two-step-9`</sub> | Solve a two-step linear inequality <sub>`lin-ineq-two-step`</sub> | — |  |
+| A draining tank (word problem)<br><sub>`pool-lin-ineq-flip-1`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| Solve −4x > −24<br><sub>`pool-lin-ineq-flip-2`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| Solve −5x ≥ −15<br><sub>`pool-lin-ineq-flip-3`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| Coffee on a gift card (word problem)<br><sub>`pool-lin-ineq-flip-4`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| Solve 2 − 5x > −18<br><sub>`pool-lin-ineq-flip-5`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| Solve −4x + 8 ≥ 32<br><sub>`pool-lin-ineq-flip-6`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| Going down (word problem)<br><sub>`pool-lin-ineq-flip-7`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| Solve −(x + 1) ≥ 8<br><sub>`pool-lin-ineq-flip-8`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| Solve 2x + 2 < 4x − 4<br><sub>`pool-lin-ineq-flip-9`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> | — |  |
+| How many tickets (word problem)<br><sub>`pool-lin-ineq-create-1`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| How many tickets (word problem)<br><sub>`pool-lin-ineq-create-2`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| When the bill passes (word problem)<br><sub>`pool-lin-ineq-create-3`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| Saving for a goal (word problem)<br><sub>`pool-lin-ineq-create-4`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| Saving for a goal (word problem)<br><sub>`pool-lin-ineq-create-5`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| An elevator limit (word problem)<br><sub>`pool-lin-ineq-create-6`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| A test average (word problem)<br><sub>`pool-lin-ineq-create-7`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| A test average (word problem)<br><sub>`pool-lin-ineq-create-8`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| Minutes on a budget (word problem)<br><sub>`pool-lin-ineq-create-9`</sub> | Write a one-variable linear inequality for a real-world situation <sub>`lin-ineq-create`</sub> | — |  |
+| Weeks of saving (word problem)<br><sub>`pool-lin-interpret-solution-1`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | — |  |
+| Weeks of saving (word problem)<br><sub>`pool-lin-interpret-solution-2`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | — |  |
+| A field trip (word problem)<br><sub>`pool-lin-interpret-solution-3`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | — |  |
+| Miles for the money (word problem)<br><sub>`pool-lin-interpret-solution-4`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | — |  |
+| Miles for the money (word problem)<br><sub>`pool-lin-interpret-solution-5`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | — |  |
+| Battery that lasts (word problem)<br><sub>`pool-lin-interpret-solution-6`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | Solve a linear inequality that requires reversing the sign <sub>`lin-ineq-flip`</sub> |  |
+| Below zero (word problem)<br><sub>`pool-lin-interpret-solution-7`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | — |  |
+| Below zero (word problem)<br><sub>`pool-lin-interpret-solution-8`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | — |  |
+| Chairs in rows (word problem)<br><sub>`pool-lin-interpret-solution-9`</sub> | Interpret the solution of an equation or inequality in context <sub>`lin-interpret-solution`</sub> | Solve a linear equation that needs the distributive property <sub>`lin-distribute`</sub> |  |
+| Guests and staff (word problem)<br><sub>`pool-lin-ineq-compound-1`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
+| Solve 3 < x + 6 < 8<br><sub>`pool-lin-ineq-compound-2`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
+| Solve 0 < x + 3 < 8<br><sub>`pool-lin-ineq-compound-3`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
+| Hours of heating (word problem)<br><sub>`pool-lin-ineq-compound-4`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
+| Solve 6 < 3x − 6 ≤ 21<br><sub>`pool-lin-ineq-compound-5`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
+| Solve 13 < 4x − 3 ≤ 25<br><sub>`pool-lin-ineq-compound-6`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
+| A cooling drink (word problem)<br><sub>`pool-lin-ineq-compound-7`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
+| Solve −6 ≤ −2x + 4 < 14<br><sub>`pool-lin-ineq-compound-8`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
+| Solve −10 ≤ −3x + 2 < 8<br><sub>`pool-lin-ineq-compound-9`</sub> | Solve a compound inequality (and / or) [enrichment] <sub>`lin-ineq-compound`</sub> | — |  |
 
 ### Skills the checker handles that have no practice problem yet (0)
 

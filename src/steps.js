@@ -75,6 +75,7 @@
   }
   function numericPlan(norm, T) {
     var m;
+    if ((m = /√\s*\(?[0-9.]+\)?|sqrt\([^()]*\)/.exec(norm))) return { move: 'square-root', focus: span(m.index, m.index + m[0].length) };
     if ((m = /(\(\s*)?-?\d+(?:\.\d+)?(\s*\))?\s*\^\s*\d+/.exec(norm))) return { move: 'power', focus: span(m.index, m.index + m[0].length) };
     if ((m = /\(([^()]*)\)/.exec(norm)) && /[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index, m.index + m[0].length) };
     if ((m = /-?\d+(?:\.\d+)?(?:\/\d+)?\s*[*\/]\s*\(?-?\d+(?:\.\d+)?(?:\/\d+)?\)?/.exec(norm))) return { move: 'multiply-signed', focus: span(m.index, m.index + m[0].length) };

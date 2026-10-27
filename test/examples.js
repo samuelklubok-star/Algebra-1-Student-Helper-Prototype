@@ -122,6 +122,7 @@ D.problems.forEach((p) => {
   // a problem whose answer is "no solution" or "all real numbers": every example of its skill ends the same way (the
   // engine calls that the same answer), so the page falls back to the template example of the next move
   if (!pk) { (/no solution|all real numbers|infinitely many/i.test(String(P.answerText)) ? special : noPick).push(p.id); return; }
+  // (a pool problem whose skill examples all share a number with it falls back to the template example on the page)
   picks++;
   ok(pk.items.length >= 1 && pk.items.every((ex) => norm(body(ex.problem)) !== norm(body(text))), `${p.id}: the picked examples are not the student's problem`);
   ok(pk.items.every((ex) => !exclude.some((q) => norm(body(q)) === norm(body(ex.problem)))), `${p.id}: no picked example is in its practice set`);
@@ -135,8 +136,9 @@ D.problems.forEach((p) => {
   const order = pk.items.map((e) => X.levels.indexOf(e.level));
   ok(order.every((v, i) => !i || v > order[i - 1]), `${p.id}: the fitting examples are in level order`);
 });
-ok(noPick.length === 0, `every practice problem with a skill that has examples gets one (not: ${noPick.join(', ')})`);
-ok(special.length <= 2, `special-answer problems fall back to the template example (${special.join(', ')})`);
+ok(noPick.filter((id) => !/^pool-/.test(id)).length === 0, `every hand-written practice problem with a skill that has examples gets one (not: ${noPick.join(', ')})`);
+ok(noPick.length <= 8, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.join(', ')})`);
+ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$/.test(id)), `special-answer problems fall back to the template example (${special.join(', ')})`);
 
 // a problem that is itself an example: the other two still fit; a typed problem with no skill example: null
 {

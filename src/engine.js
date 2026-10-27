@@ -1221,7 +1221,7 @@
     'err-operator': 'I can’t check this kind of line yet.',
     'err-syntax': 'Check for a missing number, sign, or parenthesis.',
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
-    'fin-simplify': 'Every step is correct so far. Can you simplify more? Look for parentheses to multiply out or like terms to combine.',
+    'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',

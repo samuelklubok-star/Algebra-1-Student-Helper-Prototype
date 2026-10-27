@@ -48,8 +48,11 @@ function fill(template, parts) {
 // src/tree.js, and the whole skill map as window.StepCheckSkillMap) its progress (T2: src/progress.js) and
 // the check-up (T3: src/diagnostic.js) the save code (T4: src/savecode.js) and the game layer
 // (T5: src/game.js), then the page logic.
+// the generated practice pool and the check-up items (section 5), in front of src/problems.js, which appends the pool
+const poolScript = '(function (root) { root.StepCheckProblemPool = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'problems-pool.json'), 'utf8')), null, 0) +
+  '; root.StepCheckDiagnosticItems = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'diagnostic-items.json'), 'utf8')), null, 0) + '; }(typeof self !== \'undefined\' ? self : this));\n';
 html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@ENGINE@@*/': src('engine.js'),
-  '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
+  '/*@@PROBLEMS@@*/': poolScript + src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
   '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@VISUALS@@*/': src('visuals.js'), '/*@@EXAMPLES@@*/': src('examples.js'), '/*@@EXPLORE@@*/': src('explore.js'),
   '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@TREE@@*/': src('tree.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });

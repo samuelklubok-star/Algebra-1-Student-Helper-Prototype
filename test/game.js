@@ -52,7 +52,7 @@ const p0 = GM.path(cat.ids, w, statusOf(st0));
 ok(p0.length > 0 && p0.every((id) => ['open', 'working', 'locked'].includes(statusOf(st0)(id))), 'the path holds only skills to work on');
 const firstLocked = p0.findIndex((id) => statusOf(st0)(id) === 'locked');
 ok(firstLocked > 0 && p0.slice(0, firstLocked).every((id) => statusOf(st0)(id) !== 'locked') && p0.slice(firstLocked).every((id) => statusOf(st0)(id) === 'locked'), 'open skills before locked ones');
-for (let i = 1; i < firstLocked; i++) ok(w[p0[i - 1]] >= w[p0[i]], `bigger Regents share first (${p0[i - 1]}, ${p0[i]})`);
+for (let i = 1; i < firstLocked; i++) ok((w[p0[i - 1]] || 0) >= (w[p0[i]] || 0), `bigger Regents share first (${p0[i - 1]}, ${p0[i]}); open foundations without a share come in map order`);
 ok(!p0.some((id) => !cat.byId[id].canFinish), 'no coming-soon skill on the path');
 
 // ------------------------------------------------------------------ 3. XP and the streak
@@ -86,7 +86,7 @@ ok(C.abilities.length <= 16, 'the save code has room for every ability and launc
 ok(GM.rocketParts(0) === 0 && GM.rocketParts(1) === 1 && GM.rocketParts(39) === 8 && GM.rocketParts(100) === 8, 'the rocket: 0 to 8 parts');
 const unitOf = (id) => byId[id].unit;
 let B = GM.bosses(cat, unitOf, () => false, m0);
-ok(B.length === 5 && B.every((b) => b.status === 'locked' && b.left.length > 0), 'every boss locked at the start');
+ok(B.length === 6 && B.every((b) => b.status === 'locked' && b.left.length > 0), 'every boss locked at the start (six branches with missions)');
 const exprDone = (id) => byId[id].unit === 'expressions';
 B = GM.bosses(cat, unitOf, exprDone, m0);
 ok(B.find((b) => b.branch === 'expressions').status === 'ready' && B.filter((b) => b.status === 'ready').length === 1, 'a branch with every skill done: its boss is ready');
@@ -97,18 +97,32 @@ ok(Q.skill === p0[0] && Q.refresh === 'found-distribute' && Q.need === CFG.game.
 
 // ------------------------------------------------------------------ 5. boss problems
 const BOSS_WORK = {
+  foundations: ['8x − 12 − 2x + 10', '6x − 2'],
   expressions: ['2x² − 8x + 3x − 12 − x² + 5x − 2', 'x² − 14'],
   'linear-equations': ['6x − 8 − 5 = 4x + 8 + 1', '6x − 13 = 4x + 9', '2x = 22', 'x = 11'],
   systems: ['5x − 2y = 34', '10x − 4y = 68', '13x = 78', 'x = 6, y = −2'],
   exponential: ['2^x = 32', 'x = 5'],
   quadratics: ['(2x − 5)(x + 4) = 0', 'x = 5/2 or x = −4']
 };
+// the second mission of a branch (section 5): its work, finished by the engine
+const BOSS_WORK_2 = {
+  foundations: ['3(−2)² − 2(−2 − 4)', '3 · 4 − 2(−6)', '12 + 12', '24'],
+  'linear-equations': ['5x − 10 + 3x = 8x − 14 + 4', '8x − 10 = 8x − 10', 'all real numbers']
+};
 CFG.game.bosses.forEach((b) => {
   ok(!D.problems.some((p) => p.text && S.normalize(p.text) === S.normalize(b.problem)), `${b.branch}: the boss problem is not a practice problem`);
   const r = S.check(b.problem, BOSS_WORK[b.branch]);
   ok(r.ok && r.state === 'complete', `${b.branch}: the engine finishes "${b.problem}" (${r.state})`);
   ok(cat.ids.some((id) => byId[id].unit === b.branch && cat.byId[id].canFinish), `${b.branch}: has skills to finish`);
+  if (b.problems) {
+    ok(b.problems.length === 2 && b.problems[0] === b.problem && b.problems[1] !== b.problem, `${b.branch}: two different missions, the first is \`problem\``);
+    ok(!D.problems.some((p) => (p.text || p.target) && S.normalize(p.text || p.target) === S.normalize(b.problems[1])), `${b.branch}: the second mission is not a practice problem`);
+    const r2 = S.check(b.problems[1], BOSS_WORK_2[b.branch]);
+    ok(r2.ok && r2.state === 'complete', `${b.branch}: the engine finishes the second mission "${b.problems[1]}" (${r2 && r2.state})`);
+  }
 });
+ok(CFG.game.bosses.filter((b) => b.branch === 'foundations' || b.branch === 'linear-equations').every((b) => b.problems && b.problems.length === 2), 'the foundations and linear-equations branches have two missions each');
+ok(GM.bosses(cat, unitOf, () => false, m0).every((b) => Array.isArray(b.problems) && b.problems.length >= 1 && b.problems[0] === b.problem), 'bosses() carries the mission list');
 
 // ------------------------------------------------------------------ 6. code
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'game.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

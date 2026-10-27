@@ -1,0 +1,6380 @@
+{
+ "_about": "Generated practice problems (small steps, part 1, section 5) for the foundations and linear-equations units: node scripts/content-gen.js writes this file from scripts/content-templates.js and verifies every problem with the engine (the solution finishes step by step; the sample is flagged exactly at its planted line, `plant`, with the mistake `mistake`; `named` is what the engine calls it). Original problems, not copied from any exam or book. Loaded by src/problems.js after the hand-written bank, each marked pool: true; the page keeps them behind \"More practice\". Checked by test/content.js. Do not edit by hand: change a template and rerun.",
+ "seed": 20261027,
+ "problems": [
+  {
+   "id": "pool-found-integer-add-sub-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "title": "A bank balance",
+   "titleEs": "Saldo del banco",
+   "story": "Leo has $22 in his account and spends $62. What is his balance now?",
+   "storyEs": "Leo tiene $22 en su cuenta y gasta $62. ¿Cuál es su saldo ahora?",
+   "target": "Simplify 22 − 62",
+   "sample": [
+    "22 − 62",
+    "40"
+   ],
+   "solution": [
+    "22 − 62",
+    "−40"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-add-sub-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "text": "Simplify 3 − 13",
+   "sample": [
+    "10"
+   ],
+   "solution": [
+    "−10"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-add-sub-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "text": "Simplify −5 + 7",
+   "sample": [
+    "−12"
+   ],
+   "solution": [
+    "2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-add-sub-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "title": "Morning temperature",
+   "titleEs": "Temperatura de la mañana",
+   "story": "At dawn the temperature was −8°F. By noon it had risen 10°F. What was the temperature at noon?",
+   "storyEs": "Al amanecer la temperatura era de −8 °F. Para el mediodía había subido 10 °F. ¿Cuál era la temperatura al mediodía?",
+   "target": "Simplify −8 + 10",
+   "sample": [
+    "−8 + 10",
+    "−18"
+   ],
+   "solution": [
+    "−8 + 10",
+    "2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-add-sub-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "text": "Simplify 4 − (−9)",
+   "sample": [
+    "4 − 9",
+    "−5"
+   ],
+   "solution": [
+    "4 + 9",
+    "13"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-add-sub-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "text": "Simplify −8 − 8",
+   "sample": [
+    "0"
+   ],
+   "solution": [
+    "−16"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-add-sub-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "title": "A diver",
+   "titleEs": "Una buceadora",
+   "story": "A diver is at −20 m. She goes up 5 m, then down 2 m. Where is she now?",
+   "storyEs": "Una buceadora está a −20 m. Sube 5 m y luego baja 2 m. ¿Dónde está ahora?",
+   "target": "Simplify −20 + 5 − 2",
+   "sample": [
+    "−20 + 5 − 2",
+    "−15 − 2",
+    "−13"
+   ],
+   "solution": [
+    "−20 + 5 − 2",
+    "−15 − 2",
+    "−17"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-add-sub-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "text": "Simplify −5 − 3 + 3",
+   "sample": [
+    "−2 + 3",
+    "1"
+   ],
+   "solution": [
+    "−8 + 3",
+    "−5"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-add-sub-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-integer-add-sub"
+   ],
+   "text": "Simplify −5 − 5 + 2",
+   "sample": [
+    "0 + 2",
+    "2"
+   ],
+   "solution": [
+    "−10 + 2",
+    "−8"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "title": "A falling price",
+   "titleEs": "Un precio que baja",
+   "story": "A share price falls $4 each day for 4 days. What is the change in price over the 4 days?",
+   "storyEs": "El precio de una acción baja $4 cada día durante 4 días. ¿Cuál es el cambio de precio en los 4 días?",
+   "target": "Simplify 4 · (−4)",
+   "sample": [
+    "4 · (−4)",
+    "16"
+   ],
+   "solution": [
+    "4 · (−4)",
+    "−16"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "text": "Simplify −7 · 2",
+   "sample": [
+    "14"
+   ],
+   "solution": [
+    "−14"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "text": "Simplify −28 ÷ (−7)",
+   "sample": [
+    "−4"
+   ],
+   "solution": [
+    "4"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "title": "Splitting a debt",
+   "titleEs": "Repartir una deuda",
+   "story": "3 friends share a debt of $12 equally. What is each friend's share, as a signed number?",
+   "storyEs": "3 amigos se reparten en partes iguales una deuda de $12. ¿Cuál es la parte de cada uno, como número con signo?",
+   "target": "Simplify −12 ÷ 3",
+   "sample": [
+    "−12 ÷ 3",
+    "4"
+   ],
+   "solution": [
+    "−12 ÷ 3",
+    "−4"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "text": "Simplify −24 ÷ 6",
+   "sample": [
+    "4"
+   ],
+   "solution": [
+    "−4"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "text": "Simplify (−5)(−2)(−1)",
+   "sample": [
+    "−10 · (−1)",
+    "10"
+   ],
+   "solution": [
+    "10 · (−1)",
+    "−10"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "title": "A submarine",
+   "titleEs": "Un submarino",
+   "story": "A submarine descends 7 m every minute for 8 minutes. Write its change in depth as a signed number.",
+   "storyEs": "Un submarino desciende 7 m cada minuto durante 8 minutos. Escribe su cambio de profundidad como número con signo.",
+   "target": "Simplify 8 · (−7)",
+   "sample": [
+    "8 · (−7)",
+    "56"
+   ],
+   "solution": [
+    "8 · (−7)",
+    "−56"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "text": "Simplify (−6)(3) ÷ (−2)",
+   "sample": [
+    "18 ÷ (−2)",
+    "−9"
+   ],
+   "solution": [
+    "−18 ÷ (−2)",
+    "9"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-integer-mult-div-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-integer-mult-div"
+   ],
+   "text": "Simplify (−6)(2) ÷ (−3)",
+   "sample": [
+    "12 ÷ (−3)",
+    "−4"
+   ],
+   "solution": [
+    "−12 ÷ (−3)",
+    "4"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-inequality-graph-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "title": "More than enough",
+   "titleEs": "Más que suficiente",
+   "story": "Leo has x dollars. After he earns 4 more, he will have more than 44 dollars. What do we know about x?",
+   "storyEs": "Leo tiene x dólares. Después de ganar 4 más, tendrá más de 44 dólares. ¿Qué sabemos de x?",
+   "target": "Solve x + 4 > 44",
+   "sample": [
+    "x + 4 > 44",
+    "x ≥ 40"
+   ],
+   "solution": [
+    "x + 4 > 44",
+    "x > 40"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-inequality-graph-2",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "text": "Solve x + 4 > 11",
+   "sample": [
+    "x ≥ 7"
+   ],
+   "solution": [
+    "x > 7"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-inequality-graph-3",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "text": "Solve x − 6 ≥ −10",
+   "sample": [
+    "x > −4"
+   ],
+   "solution": [
+    "x ≥ −4"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-inequality-graph-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "title": "Room on the bus",
+   "titleEs": "Lugar en el autobús",
+   "story": "A bus seats at most 24 people. 5 adults ride with x students. What do we know about x?",
+   "storyEs": "En un autobús caben como mucho 24 personas. Viajan 5 adultos con x estudiantes. ¿Qué sabemos de x?",
+   "target": "Solve x + 5 ≤ 24",
+   "sample": [
+    "x + 5 ≤ 24",
+    "x < 19"
+   ],
+   "solution": [
+    "x + 5 ≤ 24",
+    "x ≤ 19"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-inequality-graph-5",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "text": "Solve 5 ≥ x + 2",
+   "sample": [
+    "3 ≥ x",
+    "x < 3"
+   ],
+   "solution": [
+    "3 ≥ x",
+    "x ≤ 3"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-inequality-graph-6",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "text": "Solve 4x ≤ 36",
+   "sample": [
+    "x < 9"
+   ],
+   "solution": [
+    "x ≤ 9"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-inequality-graph-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "title": "Enough chairs",
+   "titleEs": "Sillas suficientes",
+   "story": "Each of 2 tables gets x chairs. The room needs at least 10 chairs in all. What do we know about x?",
+   "storyEs": "Cada una de 2 mesas recibe x sillas. La sala necesita al menos 10 sillas en total. ¿Qué sabemos de x?",
+   "target": "Solve 2x ≥ 10",
+   "sample": [
+    "2x ≥ 10",
+    "x > 5"
+   ],
+   "solution": [
+    "2x ≥ 10",
+    "x ≥ 5"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-inequality-graph-8",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "text": "Solve x + 5 < 18 − 3",
+   "sample": [
+    "x + 5 < 15",
+    "x ≤ 10"
+   ],
+   "solution": [
+    "x + 5 < 15",
+    "x < 10"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-inequality-graph-9",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-inequality-graph"
+   ],
+   "text": "Solve x + 2 < 10 − 4",
+   "sample": [
+    "x + 2 < 6",
+    "x ≤ 4"
+   ],
+   "solution": [
+    "x + 2 < 6",
+    "x < 4"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-found-gcf-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "title": "Walking to school",
+   "titleEs": "Caminar a la escuela",
+   "story": "4 of the 14 students in a class walk to school. Write that fraction in simplest form.",
+   "storyEs": "4 de los 14 estudiantes de una clase caminan a la escuela. Escribe esa fracción en su forma más simple.",
+   "target": "Simplify 4/14",
+   "sample": [
+    "4/14",
+    "2/14"
+   ],
+   "solution": [
+    "4/14",
+    "2/7"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-gcf-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "text": "Simplify 3/6",
+   "sample": [
+    "1/6"
+   ],
+   "solution": [
+    "1/2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-gcf-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "text": "Simplify 12/16",
+   "sample": [
+    "3/16"
+   ],
+   "solution": [
+    "3/4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-gcf-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "title": "Slices left",
+   "titleEs": "Rebanadas que quedan",
+   "story": "A pizza was cut into 12 equal slices and 9 are left. What fraction of the pizza is left, in simplest form?",
+   "storyEs": "Una pizza se cortó en 12 rebanadas iguales y quedan 9. ¿Qué fracción de la pizza queda, en su forma más simple?",
+   "target": "Simplify 9/12",
+   "sample": [
+    "9/12",
+    "9/4"
+   ],
+   "solution": [
+    "9/12",
+    "3/4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-gcf-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "text": "Simplify 18/24",
+   "sample": [
+    "6/8",
+    "3/8"
+   ],
+   "solution": [
+    "6/8",
+    "3/4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-gcf-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "text": "Simplify 6/24",
+   "sample": [
+    "2/8",
+    "1/8"
+   ],
+   "solution": [
+    "2/8",
+    "1/4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-gcf-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "title": "Part of an hour",
+   "titleEs": "Parte de una hora",
+   "story": "A song lasts 24 minutes out of a 60-minute hour. What fraction of the hour is that, in simplest form?",
+   "storyEs": "Una canción dura 24 minutos de una hora de 60 minutos. ¿Qué fracción de la hora es, en su forma más simple?",
+   "target": "Simplify 24/60",
+   "sample": [
+    "24/60",
+    "2/60"
+   ],
+   "solution": [
+    "24/60",
+    "2/5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-gcf-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "text": "Simplify 54/72",
+   "sample": [
+    "27/36",
+    "3/8"
+   ],
+   "solution": [
+    "27/36",
+    "3/4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-gcf-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-gcf"
+   ],
+   "text": "Simplify 24/120",
+   "sample": [
+    "8/40",
+    "1/15"
+   ],
+   "solution": [
+    "8/40",
+    "1/5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "title": "Two pizzas",
+   "titleEs": "Dos pizzas",
+   "story": "Sam eats 2/8 of a pizza and later 2/8 of the same pizza. What fraction did he eat, in simplest form?",
+   "storyEs": "Sam come 2/8 de una pizza y luego 2/8 de la misma pizza. ¿Qué fracción comió, en su forma más simple?",
+   "target": "Simplify 2/8 + 2/8",
+   "sample": [
+    "2/8 + 2/8",
+    "4/16"
+   ],
+   "solution": [
+    "2/8 + 2/8",
+    "4/8",
+    "1/2"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "text": "Simplify 5/10 + 3/10",
+   "sample": [
+    "8/20",
+    "2/5"
+   ],
+   "solution": [
+    "8/10",
+    "4/5"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "text": "Simplify 5/8 + 1/8",
+   "sample": [
+    "6/16",
+    "3/8"
+   ],
+   "solution": [
+    "6/8",
+    "3/4"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "title": "Flour for a recipe",
+   "titleEs": "Harina para una receta",
+   "story": "A recipe uses 1/2 cup of flour for the dough and 1/4 cup for dusting. How much flour is that in all?",
+   "storyEs": "Una receta usa 1/2 de taza de harina para la masa y 1/4 de taza para espolvorear. ¿Cuánta harina es en total?",
+   "target": "Simplify 1/2 + 1/4",
+   "sample": [
+    "1/2 + 1/4",
+    "1/3"
+   ],
+   "solution": [
+    "1/2 + 1/4",
+    "2/4 + 1/4",
+    "3/4"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 1,
+   "named": "add-across-fractions"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "text": "Simplify 1/4 + 5/12",
+   "sample": [
+    "3/8"
+   ],
+   "solution": [
+    "3/12 + 5/12",
+    "2/3"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 0,
+   "named": "add-across-fractions"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "text": "Simplify 3/4 + 11/12",
+   "sample": [
+    "7/8"
+   ],
+   "solution": [
+    "9/12 + 11/12",
+    "5/3"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 0,
+   "named": "add-across-fractions"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "title": "Ribbon left",
+   "titleEs": "Cinta que queda",
+   "story": "Mia has 2/5 yard of ribbon and uses 1/3 yard. How much ribbon is left?",
+   "storyEs": "Mia tiene 2/5 de yarda de cinta y usa 1/3 de yarda. ¿Cuánta cinta le queda?",
+   "target": "Simplify 2/5 − 1/3",
+   "sample": [
+    "2/5 − 1/3",
+    "1/2"
+   ],
+   "solution": [
+    "2/5 − 1/3",
+    "6/15 − 5/15",
+    "1/15"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "text": "Simplify 1/3 − 1/4",
+   "sample": [
+    "0"
+   ],
+   "solution": [
+    "4/12 − 3/12",
+    "1/12"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 0,
+   "named": "add-across-fractions"
+  },
+  {
+   "id": "pool-found-fraction-add-sub-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "text": "Simplify 2/5 − 1/4",
+   "sample": [
+    "1"
+   ],
+   "solution": [
+    "8/20 − 5/20",
+    "3/20"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "title": "Half of a bag",
+   "titleEs": "La mitad de una bolsa",
+   "story": "A bag holds 1/9 pound of rice. Ana uses half of it. How much rice does she use?",
+   "storyEs": "Una bolsa tiene 1/9 de libra de arroz. Ana usa la mitad. ¿Cuánto arroz usa?",
+   "target": "Simplify (1/2) · (1/9)",
+   "sample": [
+    "(1/2) · (1/9)",
+    "2/11"
+   ],
+   "solution": [
+    "(1/2) · (1/9)",
+    "1/18"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "text": "Simplify (3/4) · (1/7)",
+   "sample": [
+    "4/11"
+   ],
+   "solution": [
+    "3/28"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "text": "Simplify (1/5) · (4/5)",
+   "sample": [
+    "1/2"
+   ],
+   "solution": [
+    "4/25"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "title": "Servings in a bowl",
+   "titleEs": "Porciones en un tazón",
+   "story": "A bowl holds 2 cups of soup. Each serving is 1/4 cup. How many servings are in the bowl?",
+   "storyEs": "Un tazón tiene 2 tazas de sopa. Cada porción es 1/4 de taza. ¿Cuántas porciones hay en el tazón?",
+   "target": "Simplify 2 ÷ (1/4)",
+   "sample": [
+    "2 ÷ (1/4)",
+    "1/2"
+   ],
+   "solution": [
+    "2 ÷ (1/4)",
+    "2 · 4",
+    "8"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "text": "Simplify (3/2) ÷ (4/3)",
+   "sample": [
+    "2"
+   ],
+   "solution": [
+    "(3/2) · (3/4)",
+    "9/8"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 0,
+   "named": "fraction-divide-flip"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "text": "Simplify (2/5) ÷ (3/7)",
+   "sample": [
+    "6/35"
+   ],
+   "solution": [
+    "(2/5) · (7/3)",
+    "14/15"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 0,
+   "named": "fraction-divide-flip"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "title": "Filling a jug",
+   "titleEs": "Llenar una jarra",
+   "story": "A 3/4-liter bottle fills 3/5 of a jug. How many liters does the whole jug hold?",
+   "storyEs": "Una botella de 3/4 de litro llena 3/5 de una jarra. ¿Cuántos litros caben en toda la jarra?",
+   "target": "Simplify (3/4) ÷ (3/5)",
+   "sample": [
+    "(3/4) ÷ (3/5)",
+    "9/20"
+   ],
+   "solution": [
+    "(3/4) ÷ (3/5)",
+    "(3/4) · (5/3)",
+    "5/4"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 1,
+   "named": "fraction-divide-flip"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "text": "Simplify (3/4) ÷ 5",
+   "sample": [
+    "15/4"
+   ],
+   "solution": [
+    "(3/4) · (1/5)",
+    "3/20"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-fraction-mult-div-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-fraction-mult-div"
+   ],
+   "text": "Simplify (4/3) ÷ 5",
+   "sample": [
+    "20/3"
+   ],
+   "solution": [
+    "(4/3) · (1/5)",
+    "4/15"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-powers-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "title": "A square tile",
+   "titleEs": "Una loseta cuadrada",
+   "story": "A square tile is 8 cm on each side. What is its area, in square centimeters?",
+   "storyEs": "Una loseta cuadrada mide 8 cm de lado. ¿Cuál es su área, en centímetros cuadrados?",
+   "target": "Simplify 8²",
+   "sample": [
+    "8²",
+    "16"
+   ],
+   "solution": [
+    "8²",
+    "64"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-powers-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "text": "Simplify 5³",
+   "sample": [
+    "15"
+   ],
+   "solution": [
+    "125"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-powers-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "text": "Simplify 4³",
+   "sample": [
+    "12"
+   ],
+   "solution": [
+    "64"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-powers-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "title": "A cube-shaped box",
+   "titleEs": "Una caja cúbica",
+   "story": "A box is a cube 3 inches on each edge. What is its volume, in cubic inches?",
+   "storyEs": "Una caja es un cubo de 3 pulgadas de arista. ¿Cuál es su volumen, en pulgadas cúbicas?",
+   "target": "Simplify 3³",
+   "sample": [
+    "3³",
+    "9"
+   ],
+   "solution": [
+    "3³",
+    "27"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-powers-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "text": "Simplify (−6)²",
+   "sample": [
+    "−36"
+   ],
+   "solution": [
+    "36"
+   ],
+   "mistake": "negative-square",
+   "plant": 0,
+   "named": "negative-square"
+  },
+  {
+   "id": "pool-found-powers-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "text": "Simplify −4²",
+   "sample": [
+    "16"
+   ],
+   "solution": [
+    "−16"
+   ],
+   "mistake": "negative-square",
+   "plant": 0,
+   "named": "negative-square"
+  },
+  {
+   "id": "pool-found-powers-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "title": "A squared reading",
+   "titleEs": "Una lectura al cuadrado",
+   "story": "A formula squares a temperature reading. The reading is −5. What is (−5)²?",
+   "storyEs": "Una fórmula eleva al cuadrado una lectura de temperatura. La lectura es −5. ¿Cuánto es (−5)²?",
+   "target": "Simplify (−5)²",
+   "sample": [
+    "(−5)²",
+    "−25"
+   ],
+   "solution": [
+    "(−5)²",
+    "25"
+   ],
+   "mistake": "negative-square",
+   "plant": 1,
+   "named": "negative-square"
+  },
+  {
+   "id": "pool-found-powers-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "text": "Simplify (−2)³",
+   "sample": [
+    "8"
+   ],
+   "solution": [
+    "−8"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-powers-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-powers"
+   ],
+   "text": "Simplify 7² − 2²",
+   "sample": [
+    "14 − 4",
+    "10"
+   ],
+   "solution": [
+    "49 − 4",
+    "45"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "title": "A square garden",
+   "titleEs": "Un jardín cuadrado",
+   "story": "A square garden has an area of 16 square feet. How long is each side?",
+   "storyEs": "Un jardín cuadrado tiene un área de 16 pies cuadrados. ¿Cuánto mide cada lado?",
+   "target": "Simplify √16",
+   "sample": [
+    "√16",
+    "8"
+   ],
+   "solution": [
+    "√16",
+    "4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "text": "Simplify √36",
+   "sample": [
+    "18"
+   ],
+   "solution": [
+    "6"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "text": "Simplify √121",
+   "sample": [
+    "60.5"
+   ],
+   "solution": [
+    "11"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "title": "Two square rugs",
+   "titleEs": "Dos tapetes cuadrados",
+   "story": "Two square rugs have areas of 25 and 9 square feet. Laid side by side, how long are they together?",
+   "storyEs": "Dos tapetes cuadrados tienen áreas de 25 y 9 pies cuadrados. Puestos uno junto al otro, ¿cuánto miden juntos de largo?",
+   "target": "Simplify √25 + √9",
+   "sample": [
+    "√25 + √9",
+    "√34"
+   ],
+   "solution": [
+    "√25 + √9",
+    "5 + 3",
+    "8"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "text": "Simplify √9 + √4",
+   "sample": [
+    "√13"
+   ],
+   "solution": [
+    "3 + 2",
+    "5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "text": "Simplify 3√36",
+   "sample": [
+    "√108"
+   ],
+   "solution": [
+    "3 · 6",
+    "18"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "title": "Fencing a square",
+   "titleEs": "Cercar un cuadrado",
+   "story": "A square pen has an area of 9 square meters. How many meters of fence go around it? (Four sides.)",
+   "storyEs": "Un corral cuadrado tiene un área de 9 metros cuadrados. ¿Cuántos metros de cerca lo rodean? (Cuatro lados.)",
+   "target": "Simplify 4√9",
+   "sample": [
+    "4√9",
+    "√36"
+   ],
+   "solution": [
+    "4√9",
+    "4 · 3",
+    "12"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "text": "Simplify √(4 · 9)",
+   "sample": [
+    "4 · 3",
+    "12"
+   ],
+   "solution": [
+    "√36",
+    "6"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-perfect-square-roots-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-perfect-square-roots"
+   ],
+   "text": "Simplify √36 − √9",
+   "sample": [
+    "√27"
+   ],
+   "solution": [
+    "6 − 3",
+    "3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-order-of-operations-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "title": "Movie tickets",
+   "titleEs": "Boletos de cine",
+   "story": "2 adult tickets cost $9 each and 5 child tickets cost $3 each. What is the total cost?",
+   "storyEs": "2 boletos de adulto cuestan $9 cada uno y 5 boletos de niño cuestan $3 cada uno. ¿Cuál es el costo total?",
+   "target": "Simplify 2 · 9 + 5 · 3",
+   "sample": [
+    "2 · 9 + 5 · 3",
+    "23 · 3",
+    "69"
+   ],
+   "solution": [
+    "2 · 9 + 5 · 3",
+    "18 + 15",
+    "33"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "order-of-operations"
+  },
+  {
+   "id": "pool-found-order-of-operations-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "text": "Simplify 6 + 3 · 4",
+   "sample": [
+    "9 · 4",
+    "36"
+   ],
+   "solution": [
+    "6 + 12",
+    "18"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 0,
+   "named": "order-of-operations"
+  },
+  {
+   "id": "pool-found-order-of-operations-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "text": "Simplify 7 + 3 · 3",
+   "sample": [
+    "10 · 3",
+    "30"
+   ],
+   "solution": [
+    "7 + 9",
+    "16"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 0,
+   "named": "order-of-operations"
+  },
+  {
+   "id": "pool-found-order-of-operations-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "title": "Splitting a bill",
+   "titleEs": "Dividir la cuenta",
+   "story": "A dinner bill is $32. After taking off a $6 coupon, 2 friends split the rest equally. How much does each pay?",
+   "storyEs": "La cuenta de una cena es de $32. Después de restar un cupón de $6, 2 amigos se reparten el resto en partes iguales. ¿Cuánto paga cada uno?",
+   "target": "Simplify (32 − 6) ÷ 2",
+   "sample": [
+    "(32 − 6) ÷ 2",
+    "32 − 3"
+   ],
+   "solution": [
+    "(32 − 6) ÷ 2",
+    "26 ÷ 2",
+    "13"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-order-of-operations-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "text": "Simplify (4 + 2) · 2",
+   "sample": [
+    "4 + 4",
+    "8"
+   ],
+   "solution": [
+    "6 · 2",
+    "12"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-order-of-operations-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "text": "Simplify 22 − 3 · 2²",
+   "sample": [
+    "22 − 6²",
+    "22 − 36",
+    "−14"
+   ],
+   "solution": [
+    "22 − 3 · 4",
+    "22 − 12",
+    "10"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-order-of-operations-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "title": "Paint for squares",
+   "titleEs": "Pintura para cuadrados",
+   "story": "A mural has 3 squares, each 5 feet on a side, plus 6 square feet of border. How many square feet is that in all?",
+   "storyEs": "Un mural tiene 3 cuadrados de 5 pies de lado cada uno, más 6 pies cuadrados de borde. ¿Cuántos pies cuadrados son en total?",
+   "target": "Simplify 3 · 5² + 6",
+   "sample": [
+    "3 · 5² + 6",
+    "15² + 6",
+    "225 + 6",
+    "231"
+   ],
+   "solution": [
+    "3 · 5² + 6",
+    "3 · 25 + 6",
+    "75 + 6",
+    "81"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "order-of-operations"
+  },
+  {
+   "id": "pool-found-order-of-operations-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "text": "Simplify 10 ÷ 2 · 4",
+   "sample": [
+    "10 ÷ 8",
+    "5/4"
+   ],
+   "solution": [
+    "5 · 4",
+    "20"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-order-of-operations-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-order-of-operations"
+   ],
+   "text": "Simplify 6 + 3(8 − 5)²",
+   "sample": [
+    "6 + 3(3)²",
+    "6 + 9²",
+    "6 + 81",
+    "87"
+   ],
+   "solution": [
+    "6 + 3(3)²",
+    "6 + 3 · 9",
+    "6 + 27",
+    "33"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-evaluate-expression-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "title": "Taxi fare",
+   "titleEs": "Tarifa de taxi",
+   "story": "A taxi charges 5 + 3m dollars for a ride of m miles. What does a 7-mile ride cost?",
+   "storyEs": "Un taxi cobra 5 + 3m dólares por un viaje de m millas. ¿Cuánto cuesta un viaje de 7 millas?",
+   "target": "Evaluate 5 + 3m for m = 7",
+   "sample": [
+    "5 + 3(7)",
+    "8(7)",
+    "56"
+   ],
+   "solution": [
+    "5 + 3(7)",
+    "5 + 21",
+    "26"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-evaluate-expression-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "text": "Evaluate 4x + 8 for x = 5",
+   "sample": [
+    "45 + 8",
+    "53"
+   ],
+   "solution": [
+    "4(5) + 8",
+    "20 + 8",
+    "28"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-evaluate-expression-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "text": "Evaluate 2x + 9 for x = 2",
+   "sample": [
+    "22 + 9",
+    "31"
+   ],
+   "solution": [
+    "2(2) + 9",
+    "4 + 9",
+    "13"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-evaluate-expression-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "title": "Temperature with height",
+   "titleEs": "Temperatura con la altura",
+   "story": "On a mountain the temperature is 13 + 3h degrees, where h is the change in height in thousands of feet. What is the temperature when h = −3?",
+   "storyEs": "En una montaña la temperatura es 13 + 3h grados, donde h es el cambio de altura en miles de pies. ¿Cuál es la temperatura cuando h = −3?",
+   "target": "Evaluate 13 + 3h for h = −3",
+   "sample": [
+    "13 + 3(−3)",
+    "13 + 9",
+    "22"
+   ],
+   "solution": [
+    "13 + 3(−3)",
+    "13 − 9",
+    "4"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-evaluate-expression-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "text": "Evaluate 4x − 8 for x = −4",
+   "sample": [
+    "4(−4) − 8",
+    "−16 − 8",
+    "−8"
+   ],
+   "solution": [
+    "4(−4) − 8",
+    "−16 − 8",
+    "−24"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-evaluate-expression-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "text": "Evaluate 11 − 2y for y = 3",
+   "sample": [
+    "11 − 2(3)",
+    "9(3)",
+    "27"
+   ],
+   "solution": [
+    "11 − 2(3)",
+    "11 − 6",
+    "5"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-evaluate-expression-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "title": "A dropped ball",
+   "titleEs": "Una pelota que cae",
+   "story": "A ball dropped from 100 feet is at a height of 100 − 16t² feet after t seconds. How high is it after 1 seconds?",
+   "storyEs": "Una pelota que se suelta desde 100 pies está a una altura de 100 − 16t² pies después de t segundos. ¿A qué altura está después de 1 segundos?",
+   "target": "Evaluate 100 − 16t² for t = 1",
+   "sample": [
+    "100 − 16(1)²",
+    "100 − 16²",
+    "100 − 256",
+    "−156"
+   ],
+   "solution": [
+    "100 − 16(1)²",
+    "100 − 16 · 1",
+    "100 − 16",
+    "84"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-evaluate-expression-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "text": "Evaluate x² − 5x when x = −4",
+   "sample": [
+    "(−4)² − 5(−4)",
+    "−16 + 20",
+    "4"
+   ],
+   "solution": [
+    "(−4)² − 5(−4)",
+    "16 + 20",
+    "36"
+   ],
+   "mistake": "negative-square",
+   "plant": 1,
+   "named": "negative-square"
+  },
+  {
+   "id": "pool-found-evaluate-expression-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-evaluate-expression"
+   ],
+   "text": "Evaluate (a + 5)/3 for a = 10",
+   "sample": [
+    "(10 + 5)/3",
+    "10 + 5/3"
+   ],
+   "solution": [
+    "(10 + 5)/3",
+    "15/3",
+    "5"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-term-meaning-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "title": "Boxes of pencils",
+   "titleEs": "Cajas de lápices",
+   "story": "A box holds x pencils. Jo has 4 boxes and 1 loose pencils. Write how many pencils Jo has, as simply as you can.",
+   "storyEs": "Una caja tiene x lápices. Jo tiene 4 cajas y 1 lápices sueltos. Escribe cuántos lápices tiene Jo, lo más simple que puedas.",
+   "target": "Simplify x + x + x + x + 1",
+   "sample": [
+    "x + x + x + x + 1",
+    "5x"
+   ],
+   "solution": [
+    "x + x + x + x + 1",
+    "4x + 1"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-found-term-meaning-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "text": "Simplify m + m + m + m",
+   "sample": [
+    "m⁴"
+   ],
+   "solution": [
+    "4m"
+   ],
+   "mistake": "like-terms-exponent",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-term-meaning-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "text": "Simplify 3y + y",
+   "sample": [
+    "3y²"
+   ],
+   "solution": [
+    "4y"
+   ],
+   "mistake": "like-terms-exponent",
+   "plant": 0,
+   "named": "like-terms-exponent"
+  },
+  {
+   "id": "pool-found-term-meaning-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "title": "Bags of marbles",
+   "titleEs": "Bolsas de canicas",
+   "story": "Each bag holds n marbles. Ana has 4 bags and her brother gives her 1 more bags. How many marbles does she have, in terms of n?",
+   "storyEs": "Cada bolsa tiene n canicas. Ana tiene 4 bolsas y su hermano le da 1 bolsas más. ¿Cuántas canicas tiene, en términos de n?",
+   "target": "Simplify 4n + 1n",
+   "sample": [
+    "4n + 1n",
+    "5n²"
+   ],
+   "solution": [
+    "4n + 1n",
+    "5n"
+   ],
+   "mistake": "like-terms-exponent",
+   "plant": 1,
+   "named": "like-terms-exponent"
+  },
+  {
+   "id": "pool-found-term-meaning-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "text": "Simplify 5x − x + 2",
+   "sample": [
+    "5x + 2"
+   ],
+   "solution": [
+    "4x + 2"
+   ],
+   "mistake": "dropped-variable",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-term-meaning-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "text": "Simplify 8y − 8y + 4",
+   "sample": [
+    "y + 4"
+   ],
+   "solution": [
+    "4"
+   ],
+   "mistake": "dropped-variable",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-term-meaning-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "title": "Tickets given away",
+   "titleEs": "Boletos regalados",
+   "story": "Sam has 6 books of t tickets each and 2 single tickets. He gives one whole book away. How many tickets does he have left, in terms of t?",
+   "storyEs": "Sam tiene 6 talonarios de t boletos cada uno y 2 boletos sueltos. Regala un talonario entero. ¿Cuántos boletos le quedan, en términos de t?",
+   "target": "Simplify 6t + 2 − t",
+   "sample": [
+    "6t + 2 − t",
+    "6t + 1"
+   ],
+   "solution": [
+    "6t + 2 − t",
+    "5t + 2"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-term-meaning-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "text": "Simplify 4x + x + x + 8",
+   "sample": [
+    "6x + 8x",
+    "14x"
+   ],
+   "solution": [
+    "6x + 8"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 0,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-found-term-meaning-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-term-meaning"
+   ],
+   "text": "Simplify n + n + n + n + 5",
+   "sample": [
+    "9n"
+   ],
+   "solution": [
+    "4n + 5"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 0,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-found-combine-like-terms-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "title": "Apples over three days",
+   "titleEs": "Manzanas en tres días",
+   "story": "Sam buys x apples on Monday, 5 apples on Tuesday and 4x apples on Wednesday. Write the total as simply as you can.",
+   "storyEs": "Sam compra x manzanas el lunes, 5 manzanas el martes y 4x manzanas el miércoles. Escribe el total lo más simple que puedas.",
+   "target": "Simplify x + 5 + 4x",
+   "sample": [
+    "x + 5 + 4x",
+    "10x"
+   ],
+   "solution": [
+    "x + 5 + 4x",
+    "5x + 5"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-found-combine-like-terms-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "text": "Simplify 3x + 5x",
+   "sample": [
+    "8x²"
+   ],
+   "solution": [
+    "8x"
+   ],
+   "mistake": "like-terms-exponent",
+   "plant": 0,
+   "named": "like-terms-exponent"
+  },
+  {
+   "id": "pool-found-combine-like-terms-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "text": "Simplify 7a − 6a",
+   "sample": [
+    "1"
+   ],
+   "solution": [
+    "1a"
+   ],
+   "mistake": "dropped-variable",
+   "plant": 0,
+   "named": "dropped-variable"
+  },
+  {
+   "id": "pool-found-combine-like-terms-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "title": "Two lunch orders",
+   "titleEs": "Dos pedidos de almuerzo",
+   "story": "One order costs 3s + 7 dollars and another costs 4s + 2 dollars, where s is the price of a sandwich. Write the total cost as simply as you can.",
+   "storyEs": "Un pedido cuesta 3s + 7 dólares y otro cuesta 4s + 2 dólares, donde s es el precio de un sándwich. Escribe el costo total lo más simple que puedas.",
+   "target": "Simplify 3s + 7 + 4s + 2",
+   "sample": [
+    "3s + 7 + 4s + 2",
+    "7s + 9s",
+    "16s"
+   ],
+   "solution": [
+    "3s + 7 + 4s + 2",
+    "7s + 9"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-found-combine-like-terms-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "text": "Simplify 7m + 7 − m + 6",
+   "sample": [
+    "8m + 13"
+   ],
+   "solution": [
+    "6m + 13"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-combine-like-terms-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "text": "Simplify 1 + 5a − 12 + 2a",
+   "sample": [
+    "7a + 11"
+   ],
+   "solution": [
+    "7a − 11"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-combine-like-terms-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "title": "Earned and spent",
+   "titleEs": "Ganado y gastado",
+   "story": "Mia earns 6h dollars for h hours, spends 4h dollars on bus fare, gets a $6 tip and spends $6 on lunch. Write what she has left as simply as you can.",
+   "storyEs": "Mia gana 6h dólares por h horas, gasta 4h dólares en el autobús, recibe $6 de propina y gasta $6 en el almuerzo. Escribe lo que le queda lo más simple que puedas.",
+   "target": "Simplify 6h − 4h + 6 − 6",
+   "sample": [
+    "6h − 4h + 6 − 6",
+    "10h + 0"
+   ],
+   "solution": [
+    "6h − 4h + 6 − 6",
+    "2h"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-combine-like-terms-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "text": "Simplify 4y − 3 − 9y + 1",
+   "sample": [
+    "5y − 2"
+   ],
+   "solution": [
+    "−5y − 2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-combine-like-terms-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-combine-like-terms"
+   ],
+   "text": "Simplify 2x² + 6x − x² + 2x",
+   "sample": [
+    "9x²"
+   ],
+   "solution": [
+    "x² + 8x"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 0,
+   "named": "combine-unlike"
+  },
+  {
+   "id": "pool-found-distribute-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "title": "Marbles in bags",
+   "titleEs": "Canicas en bolsas",
+   "story": "Each of 3 bags holds x red marbles and 5 blue marbles. How many marbles are there in all, in terms of x?",
+   "storyEs": "Cada una de 3 bolsas tiene x canicas rojas y 5 azules. ¿Cuántas canicas hay en total, en términos de x?",
+   "target": "Simplify 3(x + 5)",
+   "sample": [
+    "3(x + 5)",
+    "3x + 5"
+   ],
+   "solution": [
+    "3(x + 5)",
+    "3x + 15"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "text": "Simplify 2(x + 2)",
+   "sample": [
+    "2x + 2"
+   ],
+   "solution": [
+    "2x + 4"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "text": "Simplify 6(x + 2)",
+   "sample": [
+    "6x + 2"
+   ],
+   "solution": [
+    "6x + 12"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "title": "A trip for friends",
+   "titleEs": "Un paseo con amigos",
+   "story": "3 friends each pay t dollars for a ticket and $3 for a snack. Write the total they pay as simply as you can.",
+   "storyEs": "3 amigos pagan cada uno t dólares por una entrada y $3 por un refrigerio. Escribe el total que pagan lo más simple que puedas.",
+   "target": "Simplify 3(t + 3)",
+   "sample": [
+    "3(t + 3)",
+    "3t + 3"
+   ],
+   "solution": [
+    "3(t + 3)",
+    "3t + 9"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "text": "Simplify 5(4x − 4)",
+   "sample": [
+    "20x − 4"
+   ],
+   "solution": [
+    "20x − 20"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "text": "Simplify 5(x + 4) + 6",
+   "sample": [
+    "5x + 4 + 6",
+    "5x + 10"
+   ],
+   "solution": [
+    "5x + 20 + 6",
+    "5x + 26"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "title": "Rows of plants",
+   "titleEs": "Filas de plantas",
+   "story": "A garden has 4 rows with p plants and 4 flowers each, plus 5 extra plants by the gate. Write how many plants and flowers there are, in terms of p.",
+   "storyEs": "Un jardín tiene 4 filas con p plantas y 4 flores cada una, más 5 plantas extra junto a la puerta. Escribe cuántas plantas y flores hay, en términos de p.",
+   "target": "Simplify 4(p + 4) + 5",
+   "sample": [
+    "4(p + 4) + 5",
+    "4p + 4 + 5",
+    "4p + 9"
+   ],
+   "solution": [
+    "4(p + 4) + 5",
+    "4p + 16 + 5",
+    "4p + 21"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "text": "Simplify 5(x + 1) + 1x",
+   "sample": [
+    "5x + 1 + 1x",
+    "6x + 1"
+   ],
+   "solution": [
+    "5x + 5 + 1x",
+    "6x + 5"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-distribute"
+   ],
+   "text": "Simplify 4(4x + 5) + 3(x + 5)",
+   "sample": [
+    "16x + 5 + 3x + 15",
+    "19x + 20"
+   ],
+   "solution": [
+    "16x + 20 + 3x + 15",
+    "19x + 35"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-distribute-negative-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "title": "A gift card",
+   "titleEs": "Una tarjeta de regalo",
+   "story": "A $40 gift card pays for 3 songs that cost x + 3 dollars each. Write what is left on the card as simply as you can.",
+   "storyEs": "Una tarjeta de regalo de $40 paga 3 canciones que cuestan x + 3 dólares cada una. Escribe lo que queda en la tarjeta lo más simple que puedas.",
+   "target": "Simplify 40 − 3(x + 3)",
+   "sample": [
+    "40 − 3(x + 3)",
+    "40 − 3x + 9",
+    "49 − 3x"
+   ],
+   "solution": [
+    "40 − 3(x + 3)",
+    "40 − 3x − 9",
+    "31 − 3x"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 1,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-distribute-negative-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "text": "Simplify −6(x + 6)",
+   "sample": [
+    "−6x + 36"
+   ],
+   "solution": [
+    "−6x − 36"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-distribute-negative-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "text": "Simplify −5(x + 6)",
+   "sample": [
+    "−5x + 30"
+   ],
+   "solution": [
+    "−5x − 30"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-distribute-negative-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "title": "Drinks taken out",
+   "titleEs": "Bebidas que se sacan",
+   "story": "A cooler holds 27 drinks. A team takes out a pack of d drinks minus the 2 that were missing from the pack. Write how many drinks are left, in terms of d.",
+   "storyEs": "Una hielera tiene 27 bebidas. Un equipo saca un paquete de d bebidas menos las 2 que faltaban en el paquete. Escribe cuántas bebidas quedan, en términos de d.",
+   "target": "Simplify 27 − (d − 2)",
+   "sample": [
+    "27 − (d − 2)",
+    "27 − d − 2",
+    "25 − d"
+   ],
+   "solution": [
+    "27 − (d − 2)",
+    "27 − d + 2",
+    "29 − d"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 1,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-distribute-negative-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "text": "Simplify −4(2x − 9)",
+   "sample": [
+    "−8x − 36"
+   ],
+   "solution": [
+    "−8x + 36"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-distribute-negative-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "text": "Simplify 8 − (x − 7)",
+   "sample": [
+    "8 − x − 7",
+    "1 − x"
+   ],
+   "solution": [
+    "8 − x + 7",
+    "15 − x"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-distribute-negative-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "title": "A class budget",
+   "titleEs": "El presupuesto de la clase",
+   "story": "A class has $80. It buys 4 kits that each cost 4m − 4 dollars, where m is the number of members. Write what is left as simply as you can.",
+   "storyEs": "Una clase tiene $80. Compra 4 kits que cuestan 4m − 4 dólares cada uno, donde m es el número de miembros. Escribe lo que queda lo más simple que puedas.",
+   "target": "Simplify 80 − 4(4m − 4)",
+   "sample": [
+    "80 − 4(4m − 4)",
+    "80 − 16m − 16",
+    "64 − 16m"
+   ],
+   "solution": [
+    "80 − 4(4m − 4)",
+    "80 − 16m + 16",
+    "96 − 16m"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 1,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-distribute-negative-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "text": "Simplify 7 − 4(x + 1)",
+   "sample": [
+    "7 − 4x + 4",
+    "11 − 4x"
+   ],
+   "solution": [
+    "7 − 4x − 4",
+    "3 − 4x"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-distribute-negative-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-distribute-negative"
+   ],
+   "text": "Simplify −(4x − 3) + 7x",
+   "sample": [
+    "−4x − 3 + 7x",
+    "3x − 3"
+   ],
+   "solution": [
+    "−4x + 3 + 7x",
+    "3x + 3"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-found-one-step-equation-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "title": "Stickers given away",
+   "titleEs": "Calcomanías regaladas",
+   "story": "Mia had s stickers. She gave away 8 and has 12 left. How many did she start with?",
+   "storyEs": "Mia tenía s calcomanías. Regaló 8 y le quedan 12. ¿Con cuántas empezó?",
+   "target": "Solve s − 8 = 12",
+   "sample": [
+    "s − 8 = 12",
+    "s = 4"
+   ],
+   "solution": [
+    "s − 8 = 12",
+    "s = 20"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-found-one-step-equation-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "text": "Solve x + 3 = 6",
+   "sample": [
+    "x = 9"
+   ],
+   "solution": [
+    "x = 3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-found-one-step-equation-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "text": "Solve 6x = 30",
+   "sample": [
+    "x = 24"
+   ],
+   "solution": [
+    "x = 5"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-found-one-step-equation-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "title": "An even split",
+   "titleEs": "Una cuenta repartida",
+   "story": "5 friends split a bill of b dollars evenly and each pays $15. What was the bill?",
+   "storyEs": "5 amigos se reparten una cuenta de b dólares en partes iguales y cada uno paga $15. ¿De cuánto era la cuenta?",
+   "target": "Solve b/5 = 15",
+   "sample": [
+    "b/5 = 15",
+    "b = 3"
+   ],
+   "solution": [
+    "b/5 = 15",
+    "b = 75"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-found-one-step-equation-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "text": "Solve x − 6 = −3",
+   "sample": [
+    "x = −9"
+   ],
+   "solution": [
+    "x = 3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-found-one-step-equation-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "text": "Solve x/6 = 8",
+   "sample": [
+    "x = 4/3"
+   ],
+   "solution": [
+    "x = 48"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-found-one-step-equation-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "title": "Pens in packs",
+   "titleEs": "Bolígrafos en paquetes",
+   "story": "A teacher buys 8 packs of pens, p pens in each pack, and gets 72 pens in all. How many pens are in a pack?",
+   "storyEs": "Una maestra compra 8 paquetes de bolígrafos, con p bolígrafos cada uno, y recibe 72 bolígrafos en total. ¿Cuántos bolígrafos hay en un paquete?",
+   "target": "Solve 8p = 72",
+   "sample": [
+    "8p = 72",
+    "p = 64"
+   ],
+   "solution": [
+    "8p = 72",
+    "p = 9"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-found-one-step-equation-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "text": "Solve −5x = −40",
+   "sample": [
+    "x = −8"
+   ],
+   "solution": [
+    "x = 8"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-one-step-equation-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-one-step-equation"
+   ],
+   "text": "Solve 15 = x − 8",
+   "sample": [
+    "7 = x",
+    "x = 7"
+   ],
+   "solution": [
+    "23 = x",
+    "x = 23"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-found-unit-rate-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "title": "Miles per hour",
+   "titleEs": "Millas por hora",
+   "story": "A car goes 325 miles in 5 hours at a steady speed. How many miles does it go in one hour?",
+   "storyEs": "Un auto recorre 325 millas en 5 horas a velocidad constante. ¿Cuántas millas recorre en una hora?",
+   "target": "Simplify 325/5",
+   "sample": [
+    "325/5",
+    "1625"
+   ],
+   "solution": [
+    "325/5",
+    "65"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-unit-rate-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "text": "Simplify 80/4",
+   "sample": [
+    "320"
+   ],
+   "solution": [
+    "20"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-unit-rate-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "text": "Simplify 160/4",
+   "sample": [
+    "640"
+   ],
+   "solution": [
+    "40"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-unit-rate-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "title": "Price of one",
+   "titleEs": "Precio de uno",
+   "story": "6 notebooks cost $9 in all. What does one notebook cost?",
+   "storyEs": "6 cuadernos cuestan $9 en total. ¿Cuánto cuesta un cuaderno?",
+   "target": "Simplify 9/6",
+   "sample": [
+    "9/6",
+    "54"
+   ],
+   "solution": [
+    "9/6",
+    "1.5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-unit-rate-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "text": "Simplify 10/4",
+   "sample": [
+    "40"
+   ],
+   "solution": [
+    "2.5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-unit-rate-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "text": "Simplify 5/2",
+   "sample": [
+    "10"
+   ],
+   "solution": [
+    "2.5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-unit-rate-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "title": "A whole batch",
+   "titleEs": "Una tanda completa",
+   "story": "A recipe uses 1/2 cup of sugar for 1/3 of a batch. How much sugar does a whole batch use?",
+   "storyEs": "Una receta usa 1/2 de taza de azúcar para 1/3 de tanda. ¿Cuánta azúcar usa una tanda completa?",
+   "target": "Simplify (1/2) ÷ (1/3)",
+   "sample": [
+    "(1/2) ÷ (1/3)",
+    "1/6"
+   ],
+   "solution": [
+    "(1/2) ÷ (1/3)",
+    "(1/2) · 3",
+    "3/2"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 1,
+   "named": "fraction-divide-flip"
+  },
+  {
+   "id": "pool-found-unit-rate-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "text": "Simplify (4/3) ÷ (1/2)",
+   "sample": [
+    "2/3"
+   ],
+   "solution": [
+    "(4/3) · 2",
+    "8/3"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 0,
+   "named": "fraction-divide-flip"
+  },
+  {
+   "id": "pool-found-unit-rate-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-unit-rate"
+   ],
+   "text": "Simplify (5/2) ÷ (1/3)",
+   "sample": [
+    "5/6"
+   ],
+   "solution": [
+    "(5/2) · 3",
+    "15/2"
+   ],
+   "mistake": "fraction-divide-flip",
+   "plant": 0,
+   "named": "fraction-divide-flip"
+  },
+  {
+   "id": "pool-found-percent-of-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "title": "A discount",
+   "titleEs": "Un descuento",
+   "story": "A $20 game is 20% off. How many dollars is the discount?",
+   "storyEs": "Un juego de $20 tiene 20% de descuento. ¿De cuántos dólares es el descuento?",
+   "target": "Simplify 0.2 · 20",
+   "sample": [
+    "0.2 · 20",
+    "40"
+   ],
+   "solution": [
+    "0.2 · 20",
+    "4"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-of-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "text": "Simplify 0.5 · 200",
+   "sample": [
+    "1000"
+   ],
+   "solution": [
+    "100"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-of-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "text": "Simplify 0.25 · 200",
+   "sample": [
+    "500"
+   ],
+   "solution": [
+    "50"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-of-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "title": "Leaving a tip",
+   "titleEs": "Dejar propina",
+   "story": "A meal costs $60. Ana leaves a 15% tip. How much is the tip?",
+   "storyEs": "Una comida cuesta $60. Ana deja 15% de propina. ¿De cuánto es la propina?",
+   "target": "Simplify 0.15 · 60",
+   "sample": [
+    "0.15 · 60",
+    "400"
+   ],
+   "solution": [
+    "0.15 · 60",
+    "9"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-of-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "text": "Simplify 0.85 · 60",
+   "sample": [
+    "70.59"
+   ],
+   "solution": [
+    "51"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-of-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "text": "Simplify 0.15 · 80",
+   "sample": [
+    "533.33"
+   ],
+   "solution": [
+    "12"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-of-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "title": "Riding the bus",
+   "titleEs": "En autobús",
+   "story": "15 students ride the bus, and that is 50% of the class. Let x be the class size. How many students are in the class?",
+   "storyEs": "15 estudiantes van en autobús, y eso es el 50% de la clase. Sea x el tamaño de la clase. ¿Cuántos estudiantes hay en la clase?",
+   "target": "Solve 0.5x = 15",
+   "sample": [
+    "0.5x = 15",
+    "x = 7.5"
+   ],
+   "solution": [
+    "0.5x = 15",
+    "x = 30"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-found-percent-of-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "text": "Solve 0.4x = 16",
+   "sample": [
+    "x = 6.4"
+   ],
+   "solution": [
+    "x = 40"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-found-percent-of-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-percent-of"
+   ],
+   "text": "Solve 0.1x = 6",
+   "sample": [
+    "x = 0.6"
+   ],
+   "solution": [
+    "x = 60"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-found-percent-change-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "title": "A price goes up",
+   "titleEs": "Un precio que sube",
+   "story": "A $80 jacket goes up 20% in price. What is the new price?",
+   "storyEs": "Una chaqueta de $80 sube 20% de precio. ¿Cuál es el precio nuevo?",
+   "target": "Simplify 80 · 1.2",
+   "sample": [
+    "80 · 1.2",
+    "16"
+   ],
+   "solution": [
+    "80 · 1.2",
+    "96"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-change-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "text": "Simplify 40 · 1.5",
+   "sample": [
+    "20"
+   ],
+   "solution": [
+    "60"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-change-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "text": "Simplify 40 · 1.2",
+   "sample": [
+    "8"
+   ],
+   "solution": [
+    "48"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-change-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "title": "A sale price",
+   "titleEs": "Un precio de oferta",
+   "story": "A $40 pair of shoes is 25% off. What is the sale price?",
+   "storyEs": "Un par de zapatos de $40 tiene 25% de descuento. ¿Cuál es el precio de oferta?",
+   "target": "Simplify 40 · 0.75",
+   "sample": [
+    "40 · 0.75",
+    "10"
+   ],
+   "solution": [
+    "40 · 0.75",
+    "30"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-change-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "text": "Simplify 50 · 0.9",
+   "sample": [
+    "5"
+   ],
+   "solution": [
+    "45"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-change-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "text": "Simplify 50 · 0.7",
+   "sample": [
+    "15"
+   ],
+   "solution": [
+    "35"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-change-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "title": "Two years of growth",
+   "titleEs": "Dos años de crecimiento",
+   "story": "$100 in an account grows 5% each year. How much is in the account after 2 years?",
+   "storyEs": "$100 en una cuenta crecen 5% cada año. ¿Cuánto hay en la cuenta después de 2 años?",
+   "target": "Simplify 100 · 1.05 · 1.05",
+   "sample": [
+    "100 · 1.05 · 1.05",
+    "105 · 1.05",
+    "110"
+   ],
+   "solution": [
+    "100 · 1.05 · 1.05",
+    "105 · 1.05",
+    "110.25"
+   ],
+   "mistake": "arithmetic",
+   "plant": 2,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-change-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "text": "Simplify 500 · 1.2 · 1.2",
+   "sample": [
+    "600 · 1.2",
+    "700"
+   ],
+   "solution": [
+    "600 · 1.2",
+    "720"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-found-percent-change-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-percent-change"
+   ],
+   "text": "Simplify 200 · 1.1 · 1.1",
+   "sample": [
+    "220 · 1.1",
+    "240"
+   ],
+   "solution": [
+    "220 · 1.1",
+    "242"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-lin-two-step-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "title": "A gym membership",
+   "titleEs": "Una membresía de gimnasio",
+   "story": "A gym charges $10 to join and $5 a month. Let m be the number of months. After how many months has Sam paid $50?",
+   "storyEs": "Un gimnasio cobra $10 por inscribirse y $5 al mes. Sea m el número de meses. ¿Después de cuántos meses ha pagado Sam $50?",
+   "target": "Solve 10 + 5m = 50",
+   "sample": [
+    "10 + 5m = 50",
+    "5m = 60",
+    "m = 12"
+   ],
+   "solution": [
+    "10 + 5m = 50",
+    "5m = 40",
+    "m = 8"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-two-step-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "text": "Solve 9x + 7 = 25",
+   "sample": [
+    "9x = 18",
+    "x = 9"
+   ],
+   "solution": [
+    "9x = 18",
+    "x = 2"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-two-step-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "text": "Solve 2x + 3 = 17",
+   "sample": [
+    "2x = 14",
+    "x = 12"
+   ],
+   "solution": [
+    "2x = 14",
+    "x = 7"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-two-step-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "title": "A taxi ride",
+   "titleEs": "Un viaje en taxi",
+   "story": "A taxi costs $3 plus $2 per mile. Let d be the miles. How many miles is a $25 ride?",
+   "storyEs": "Un taxi cuesta $3 más $2 por milla. Sea d las millas. ¿Cuántas millas tiene un viaje de $25?",
+   "target": "Solve 3 + 2d = 25",
+   "sample": [
+    "3 + 2d = 25",
+    "d = 20"
+   ],
+   "solution": [
+    "3 + 2d = 25",
+    "2d = 22",
+    "d = 11"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-two-step-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "text": "Solve 2x − 6 = 6",
+   "sample": [
+    "2x = 0",
+    "x = 0"
+   ],
+   "solution": [
+    "2x = 12",
+    "x = 6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-two-step-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "text": "Solve 13 = 2x − 1",
+   "sample": [
+    "12 = 2x",
+    "x = 6"
+   ],
+   "solution": [
+    "14 = 2x",
+    "x = 7"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-two-step-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "title": "Phone battery",
+   "titleEs": "Batería del teléfono",
+   "story": "A phone starts at 80% battery and loses 8% each hour. Let h be the hours. After how many hours is it at 32%?",
+   "storyEs": "Un teléfono empieza con 80% de batería y pierde 8% cada hora. Sea h las horas. ¿Después de cuántas horas está en 32%?",
+   "target": "Solve 80 − 8h = 32",
+   "sample": [
+    "80 − 8h = 32",
+    "−8h = −48",
+    "h = −6"
+   ],
+   "solution": [
+    "80 − 8h = 32",
+    "−8h = −48",
+    "h = 6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-lin-two-step-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "text": "Solve 6 − 4x = 22",
+   "sample": [
+    "−4x = 16",
+    "x = 4"
+   ],
+   "solution": [
+    "−4x = 16",
+    "x = −4"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-lin-two-step-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-two-step"
+   ],
+   "text": "Solve 7x + 6 = −36",
+   "sample": [
+    "7x = −30",
+    "x = −30/7"
+   ],
+   "solution": [
+    "7x = −42",
+    "x = −6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-combine-first-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "title": "Three friends share",
+   "titleEs": "Tres amigos comparten",
+   "story": "Al has n stickers, Bo has 3n and Cy has 7 more than Al. Together they have 47. How many does Al have?",
+   "storyEs": "Al tiene n calcomanías, Bo tiene 3n y Cy tiene 7 más que Al. Juntos tienen 47. ¿Cuántas tiene Al?",
+   "target": "Solve n + 3n + n + 7 = 47",
+   "sample": [
+    "n + 3n + n + 7 = 47",
+    "12n = 47"
+   ],
+   "solution": [
+    "n + 3n + n + 7 = 47",
+    "5n + 7 = 47",
+    "5n = 40",
+    "n = 8"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-combine-first-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "text": "Solve 3x + 2x = 40",
+   "sample": [
+    "5x² = 40"
+   ],
+   "solution": [
+    "5x = 40",
+    "x = 8"
+   ],
+   "mistake": "like-terms-exponent",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-combine-first-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "text": "Solve 3x + 4x = 21",
+   "sample": [
+    "7x² = 21"
+   ],
+   "solution": [
+    "7x = 21",
+    "x = 3"
+   ],
+   "mistake": "like-terms-exponent",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-combine-first-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "title": "Two shifts",
+   "titleEs": "Dos turnos",
+   "story": "Mia works h hours at $6 an hour and the same h hours at $4 an hour, plus a $20 tip. She earns $60. How many hours is h?",
+   "storyEs": "Mia trabaja h horas a $6 la hora y las mismas h horas a $4 la hora, más una propina de $20. Gana $60. ¿Cuántas horas es h?",
+   "target": "Solve 6h + 4h + 20 = 60",
+   "sample": [
+    "6h + 4h + 20 = 60",
+    "10h + 20 = 60",
+    "10h = 80",
+    "h = 8"
+   ],
+   "solution": [
+    "6h + 4h + 20 = 60",
+    "10h + 20 = 60",
+    "10h = 40",
+    "h = 4"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 2,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-combine-first-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "text": "Solve 9x + 9 − 7x = 13",
+   "sample": [
+    "16x + 9 = 13",
+    "16x = 4",
+    "x = 1/4"
+   ],
+   "solution": [
+    "2x + 9 = 13",
+    "2x = 4",
+    "x = 2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-combine-first-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "text": "Solve 9 = 3x + 1 + 1x",
+   "sample": [
+    "9 = 5x",
+    "x = 9/5"
+   ],
+   "solution": [
+    "9 = 4x + 1",
+    "8 = 4x",
+    "x = 2"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-combine-first-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "title": "A garden fence",
+   "titleEs": "La cerca de un jardín",
+   "story": "A garden is w meters wide and 3 meters longer than it is wide. Its perimeter is 42 meters. Find w.",
+   "storyEs": "Un jardín mide w metros de ancho y 3 metros más de largo que de ancho. Su perímetro es de 42 metros. Halla w.",
+   "target": "Solve w + w + 3 + w + w + 3 = 42",
+   "sample": [
+    "w + w + 3 + w + w + 3 = 42",
+    "10w = 42"
+   ],
+   "solution": [
+    "w + w + 3 + w + w + 3 = 42",
+    "4w + 6 = 42",
+    "4w = 36",
+    "w = 9"
+   ],
+   "mistake": "combine-unlike",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-combine-first-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "text": "Solve 4 + 3x + 8 = 27",
+   "sample": [
+    "3x + 12 = 27",
+    "3x = 15",
+    "x = 12"
+   ],
+   "solution": [
+    "3x + 12 = 27",
+    "3x = 15",
+    "x = 5"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-combine-first-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-combine-first"
+   ],
+   "text": "Solve 2 − 3x + 5 = 5x − 25",
+   "sample": [
+    "7 − 3x = 5x − 25",
+    "7 = 2x − 25"
+   ],
+   "solution": [
+    "7 − 3x = 5x − 25",
+    "7 = 8x − 25",
+    "32 = 8x",
+    "x = 4"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-distribute-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "title": "Tickets and snacks",
+   "titleEs": "Entradas y refrigerios",
+   "story": "Each of 5 friends buys a ticket for t dollars and a $1 snack. They spend $35 in all. What does a ticket cost?",
+   "storyEs": "Cada uno de 5 amigos compra una entrada de t dólares y un refrigerio de $1. Gastan $35 en total. ¿Cuánto cuesta una entrada?",
+   "target": "Solve 5(t + 1) = 35",
+   "sample": [
+    "5(t + 1) = 35",
+    "5t + 1 = 35",
+    "5t = 34",
+    "t = 34/5"
+   ],
+   "solution": [
+    "5(t + 1) = 35",
+    "5t + 5 = 35",
+    "5t = 30",
+    "t = 6"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-distribute-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "text": "Solve 5(x + 4) = 45",
+   "sample": [
+    "5x + 4 = 45",
+    "5x = 41",
+    "x = 41/5"
+   ],
+   "solution": [
+    "5x + 20 = 45",
+    "5x = 25",
+    "x = 5"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-distribute-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "text": "Solve 3(x + 1) = 21",
+   "sample": [
+    "3x + 1 = 21",
+    "3x = 20",
+    "x = 20/3"
+   ],
+   "solution": [
+    "3x + 3 = 21",
+    "3x = 18",
+    "x = 6"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-distribute-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "title": "Perimeter of a rectangle",
+   "titleEs": "Perímetro de un rectángulo",
+   "story": "A rectangle is w centimeters wide and its length is 6 centimeters more than its width. Its perimeter is 40 centimeters. Find w.",
+   "storyEs": "Un rectángulo mide w centímetros de ancho y su largo es 6 centímetros más que el ancho. Su perímetro es de 40 centímetros. Halla w.",
+   "target": "Solve 2(w + w + 6) = 40",
+   "sample": [
+    "2(w + w + 6) = 40",
+    "2(2w + 6) = 40",
+    "4w + 6 = 40",
+    "4w = 34",
+    "w = 17/2"
+   ],
+   "solution": [
+    "2(w + w + 6) = 40",
+    "2(2w + 6) = 40",
+    "4w + 12 = 40",
+    "4w = 28",
+    "w = 7"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 2,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-distribute-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "text": "Solve 2(3x − 1) = 28",
+   "sample": [
+    "6x − 2 = 28",
+    "6x = 26",
+    "x = 13/3"
+   ],
+   "solution": [
+    "6x − 2 = 28",
+    "6x = 30",
+    "x = 5"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-distribute-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "text": "Solve 4(x − 4) = x + 5",
+   "sample": [
+    "4x − 4 = x + 5"
+   ],
+   "solution": [
+    "4x − 16 = x + 5",
+    "3x − 16 = 5",
+    "3x = 21",
+    "x = 7"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-distribute-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "title": "Money left",
+   "titleEs": "Dinero que queda",
+   "story": "Jo has $60 and buys 4 books that each cost p dollars plus $2 tax. She has $24 left. What is p?",
+   "storyEs": "Jo tiene $60 y compra 4 libros que cuestan p dólares más $2 de impuesto cada uno. Le quedan $24. ¿Cuánto es p?",
+   "target": "Solve 60 − 4(p + 2) = 24",
+   "sample": [
+    "60 − 4(p + 2) = 24",
+    "60 − 4p + 8 = 24"
+   ],
+   "solution": [
+    "60 − 4(p + 2) = 24",
+    "60 − 4p − 8 = 24",
+    "52 − 4p = 24",
+    "−4p = −28",
+    "p = 7"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 1,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-lin-distribute-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "text": "Solve 7 − 2(x + 4) = −5",
+   "sample": [
+    "7 − 2x + 8 = −5",
+    "15 − 2x = −5"
+   ],
+   "solution": [
+    "7 − 2x − 8 = −5",
+    "−1 − 2x = −5",
+    "−2x = −4",
+    "x = 2"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-lin-distribute-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-distribute"
+   ],
+   "text": "Solve 3(x + 2) + 2(x − 1) = 19",
+   "sample": [
+    "3x + 6 + 2x + 2 = 19"
+   ],
+   "solution": [
+    "3x + 6 + 2x − 2 = 19",
+    "5x + 4 = 19",
+    "5x = 15",
+    "x = 3"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides"
+   ],
+   "title": "Two phone plans",
+   "titleEs": "Dos planes de teléfono",
+   "story": "Plan A costs $20 plus $2 a month. Plan B costs $4 a month. Let m be the months. After how many months do they cost the same?",
+   "storyEs": "El plan A cuesta $20 más $2 al mes. El plan B cuesta $4 al mes. Sea m los meses. ¿Después de cuántos meses cuestan lo mismo?",
+   "target": "Solve 20 + 2m = 4m",
+   "sample": [
+    "20 + 2m = 4m",
+    "20 = 6m",
+    "m = 10/3"
+   ],
+   "solution": [
+    "20 + 2m = 4m",
+    "20 = 2m",
+    "m = 10"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides"
+   ],
+   "text": "Solve 8x = 2x + 18",
+   "sample": [
+    "10x = 18",
+    "x = 9/5"
+   ],
+   "solution": [
+    "6x = 18",
+    "x = 3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides"
+   ],
+   "text": "Solve 9x = 2x + 21",
+   "sample": [
+    "11x = 21",
+    "x = 21/11"
+   ],
+   "solution": [
+    "7x = 21",
+    "x = 3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides"
+   ],
+   "title": "Two tanks filling",
+   "titleEs": "Dos tanques que se llenan",
+   "story": "Tank A has 31 liters and gains 3 liters a minute. Tank B has 19 liters and gains 5 liters a minute. Let t be the minutes. When do they hold the same amount?",
+   "storyEs": "El tanque A tiene 31 litros y gana 3 litros por minuto. El tanque B tiene 19 litros y gana 5 litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?",
+   "target": "Solve 31 + 3t = 19 + 5t",
+   "sample": [
+    "31 + 3t = 19 + 5t",
+    "31 = 19 + 8t"
+   ],
+   "solution": [
+    "31 + 3t = 19 + 5t",
+    "31 = 19 + 2t",
+    "12 = 2t",
+    "t = 6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides"
+   ],
+   "text": "Solve 4x + 9 = 3x + 17",
+   "sample": [
+    "x + 9 = 17",
+    "x = 26",
+    "x = 26"
+   ],
+   "solution": [
+    "x + 9 = 17",
+    "x = 8",
+    "x = 8"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides"
+   ],
+   "text": "Solve 2x − 3 = 17 − 2x",
+   "sample": [
+    "0x − 3 = 17"
+   ],
+   "solution": [
+    "4x − 3 = 17",
+    "4x = 20",
+    "x = 5"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides",
+    "lin-distribute"
+   ],
+   "title": "Ages in a few years",
+   "titleEs": "Edades en unos años",
+   "story": "Lia is a years old. In 3 years her uncle will be 2 times as old as she will be then, and he will also be a + 3 + 13. How old is Lia now?",
+   "storyEs": "Lia tiene a años. En 3 años su tío tendrá 2 veces la edad que ella tendrá entonces, y también tendrá a + 3 + 13. ¿Cuántos años tiene Lia ahora?",
+   "target": "Solve 2(a + 3) = a + 3 + 13",
+   "sample": [
+    "2(a + 3) = a + 3 + 13",
+    "2a + 3 = a + 16"
+   ],
+   "solution": [
+    "2(a + 3) = a + 3 + 13",
+    "2a + 6 = a + 16",
+    "a + 6 = 16",
+    "a = 10",
+    "a = 10"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides"
+   ],
+   "text": "Solve 4(x − 3) = x + 12",
+   "sample": [
+    "4x − 12 = x + 12",
+    "3x − 12 = 12",
+    "3x = 0",
+    "x = 0"
+   ],
+   "solution": [
+    "4x − 12 = x + 12",
+    "3x − 12 = 12",
+    "3x = 24",
+    "x = 8"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 2,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-vars-both-sides-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-vars-both-sides"
+   ],
+   "text": "Solve 6x + 6 = x − 19",
+   "sample": [
+    "5x + 6 = −19",
+    "5x = −25",
+    "x = 5"
+   ],
+   "solution": [
+    "5x + 6 = −19",
+    "5x = −25",
+    "x = −5"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "title": "Part of a class",
+   "titleEs": "Parte de una clase",
+   "story": "A third of a class of x students plus 4 helpers makes 10 people. How many students are in the class?",
+   "storyEs": "Un tercio de una clase de x estudiantes más 4 ayudantes son 10 personas. ¿Cuántos estudiantes hay en la clase?",
+   "target": "Solve x/3 + 4 = 10",
+   "sample": [
+    "x/3 + 4 = 10",
+    "x/3 = 6",
+    "x = 2"
+   ],
+   "solution": [
+    "x/3 + 4 = 10",
+    "x/3 = 6",
+    "x = 18"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "text": "Solve x/6 + 9 = 15",
+   "sample": [
+    "x/6 = 6",
+    "x = 1"
+   ],
+   "solution": [
+    "x/6 = 6",
+    "x = 36"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "text": "Solve x/6 + 5 = 9",
+   "sample": [
+    "x/6 = 4",
+    "x = 2/3"
+   ],
+   "solution": [
+    "x/6 = 4",
+    "x = 24"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "title": "A delivery fee",
+   "titleEs": "Una tarifa de entrega",
+   "story": "A courier charges $0.4 per mile plus a $5 fee. Let m be the miles. A delivery cost $21. How many miles was it?",
+   "storyEs": "Un mensajero cobra $0.4 por milla más una tarifa de $5. Sea m las millas. Una entrega costó $21. ¿Cuántas millas fueron?",
+   "target": "Solve 0.4m + 5 = 21",
+   "sample": [
+    "0.4m + 5 = 21",
+    "0.4m = 26",
+    "m = 65"
+   ],
+   "solution": [
+    "0.4m + 5 = 21",
+    "0.4m = 16",
+    "m = 40"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "text": "Solve 0.5x + 1.5 = 4.5",
+   "sample": [
+    "0.5x = 3",
+    "x = 1.5"
+   ],
+   "solution": [
+    "0.5x = 3",
+    "x = 6"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "text": "Solve (1/3)x = 5",
+   "sample": [
+    "x = 5/3"
+   ],
+   "solution": [
+    "x = 15"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "title": "Most of a trip",
+   "titleEs": "La mayor parte de un viaje",
+   "story": "A trip is t miles long. After driving 3/4 of it, 9 miles are left. How long is the trip?",
+   "storyEs": "Un viaje tiene t millas. Después de manejar 3/4 del viaje, quedan 9 millas. ¿Cuánto mide el viaje?",
+   "target": "Solve t − (3/4)t = 9",
+   "sample": [
+    "t − (3/4)t = 9",
+    "(1/4)t = 9",
+    "t = 9/4"
+   ],
+   "solution": [
+    "t − (3/4)t = 9",
+    "(1/4)t = 9",
+    "t = 36"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "text": "Solve x/3 + x/4 = 21",
+   "sample": [
+    "4x + 3x = 21",
+    "7x = 21",
+    "x = 3"
+   ],
+   "solution": [
+    "4x + 3x = 252",
+    "7x = 252",
+    "x = 36"
+   ],
+   "mistake": "fraction-clearing",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-fractions-decimals-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-fractions-decimals"
+   ],
+   "text": "Solve 1.5x = 0.2x + 7.8",
+   "sample": [
+    "1.7x = 7.8",
+    "x = 4.59"
+   ],
+   "solution": [
+    "1.3x = 7.8",
+    "x = 6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-special-cases-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "title": "Two plans, same rate",
+   "titleEs": "Dos planes, misma tarifa",
+   "story": "Plan A costs $19 plus $7 a month and Plan B costs $21 plus $7 a month. Let m be the months. When do the plans cost the same?",
+   "storyEs": "El plan A cuesta $19 más $7 al mes y el plan B cuesta $21 más $7 al mes. Sea m los meses. ¿Cuándo cuestan lo mismo los planes?",
+   "target": "Solve 19 + 7m = 21 + 7m",
+   "sample": [
+    "19 + 7m = 21 + 7m",
+    "19 = 21",
+    "m = 2"
+   ],
+   "solution": [
+    "19 + 7m = 21 + 7m",
+    "19 = 21",
+    "no solution"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 2,
+   "named": "extra-solution"
+  },
+  {
+   "id": "pool-lin-special-cases-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "text": "Solve 4x + 6 = 4x + 7",
+   "sample": [
+    "6 = 7",
+    "x = 1"
+   ],
+   "solution": [
+    "6 = 7",
+    "no solution"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 1,
+   "named": "extra-solution"
+  },
+  {
+   "id": "pool-lin-special-cases-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "text": "Solve x + 7 = x + 10",
+   "sample": [
+    "7 = 10",
+    "x = 3"
+   ],
+   "solution": [
+    "7 = 10",
+    "no solution"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 1,
+   "named": "extra-solution"
+  },
+  {
+   "id": "pool-lin-special-cases-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "title": "Two ways to pay",
+   "titleEs": "Dos formas de pagar",
+   "story": "A shop charges 4(p + 4) dollars for 4 prints at p dollars each with $4 handling on each, or 4p + 16 dollars. For which p are the two charges equal?",
+   "storyEs": "Una tienda cobra 4(p + 4) dólares por 4 impresiones a p dólares cada una con $4 de manejo por cada una, o 4p + 16 dólares. ¿Para qué p son iguales los dos cobros?",
+   "target": "Solve 4(p + 4) = 4p + 16",
+   "sample": [
+    "4(p + 4) = 4p + 16",
+    "4p + 16 = 4p + 16",
+    "p = 0"
+   ],
+   "solution": [
+    "4(p + 4) = 4p + 16",
+    "4p + 16 = 4p + 16",
+    "all real numbers"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 2,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-special-cases-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "text": "Solve 4(x + 2) = 4x + 8",
+   "sample": [
+    "4x + 8 = 4x + 8",
+    "x = 0"
+   ],
+   "solution": [
+    "4x + 8 = 4x + 8",
+    "all real numbers"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-special-cases-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "text": "Solve 3(x + 6) = 3x + 7",
+   "sample": [
+    "3x + 18 = 3x + 7",
+    "18 = 7",
+    "all real numbers"
+   ],
+   "solution": [
+    "3x + 18 = 3x + 7",
+    "18 = 7",
+    "no solution"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 2,
+   "named": "special-case-mixup"
+  },
+  {
+   "id": "pool-lin-special-cases-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "title": "Two tanks, same rate",
+   "titleEs": "Dos tanques, misma velocidad",
+   "story": "Tank A holds 27 liters and tank B holds 48 liters. Both gain 6 liters a minute. Let t be the minutes. When do they hold the same amount?",
+   "storyEs": "El tanque A tiene 27 litros y el tanque B tiene 48 litros. Los dos ganan 6 litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?",
+   "target": "Solve 27 + 6t = 48 + 6t",
+   "sample": [
+    "27 + 6t = 48 + 6t",
+    "27 = 48",
+    "all real numbers"
+   ],
+   "solution": [
+    "27 + 6t = 48 + 6t",
+    "27 = 48",
+    "no solution"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 2,
+   "named": "special-case-mixup"
+  },
+  {
+   "id": "pool-lin-special-cases-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "text": "Solve 2(x + 2) + 2 = 2(1x + 3)",
+   "sample": [
+    "2x + 4 + 2 = 2x + 6",
+    "2x + 6 = 2x + 6",
+    "no solution"
+   ],
+   "solution": [
+    "2x + 4 + 2 = 2x + 6",
+    "2x + 6 = 2x + 6",
+    "all real numbers"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 2,
+   "named": "special-case-mixup"
+  },
+  {
+   "id": "pool-lin-special-cases-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-special-cases"
+   ],
+   "text": "Solve 2(x − 5) + 2 = 2x − 5",
+   "sample": [
+    "2x − 10 + 2 = 2x − 5",
+    "2x − 8 = 2x − 5",
+    "−8 = −5",
+    "x = 3"
+   ],
+   "solution": [
+    "2x − 10 + 2 = 2x − 5",
+    "2x − 8 = 2x − 5",
+    "−8 = −5",
+    "no solution"
+   ],
+   "mistake": "special-case-mixup",
+   "plant": 3,
+   "named": "extra-solution"
+  },
+  {
+   "id": "pool-lin-justify-steps-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "title": "Weekly allowance",
+   "titleEs": "Mesada semanal",
+   "story": "Jo saves her whole allowance of a dollars a week. After 8 weeks she has $48. Find a, and name the property you use.",
+   "storyEs": "Jo ahorra toda su mesada de a dólares por semana. Después de 8 semanas tiene $48. Halla a y di qué propiedad usas.",
+   "target": "Solve 8a = 48",
+   "sample": [
+    "8a = 48",
+    "a = 40"
+   ],
+   "solution": [
+    "8a = 48",
+    "a = 6"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-justify-steps-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "text": "Solve x − 5 = 17",
+   "sample": [
+    "x = 12"
+   ],
+   "solution": [
+    "x = 22"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-justify-steps-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "text": "Solve x − 9 = 2",
+   "sample": [
+    "x = -7"
+   ],
+   "solution": [
+    "x = 11"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-justify-steps-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "title": "Club dues",
+   "titleEs": "Cuotas del club",
+   "story": "A club charges $9 to join and $3 per meeting. Let m be the meetings. Pat paid $18 in all. Find m, naming the property for each step.",
+   "storyEs": "Un club cobra $9 por inscribirse y $3 por reunión. Sea m las reuniones. Pat pagó $18 en total. Halla m y nombra la propiedad de cada paso.",
+   "target": "Solve 9 + 3m = 18",
+   "sample": [
+    "9 + 3m = 18",
+    "3m = 18",
+    "m = 6"
+   ],
+   "solution": [
+    "9 + 3m = 18",
+    "3m = 9",
+    "m = 3"
+   ],
+   "mistake": "one-side-only",
+   "plant": 1,
+   "named": "one-side-only"
+  },
+  {
+   "id": "pool-lin-justify-steps-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "text": "Solve 6x + 2 = 44",
+   "sample": [
+    "6x = 42",
+    "x = 36"
+   ],
+   "solution": [
+    "6x = 42",
+    "x = 7"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-justify-steps-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "text": "Solve 6x + 7 = 43",
+   "sample": [
+    "6x = 50",
+    "x = 25/3"
+   ],
+   "solution": [
+    "6x = 36",
+    "x = 6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-justify-steps-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "title": "Boxes of pears",
+   "titleEs": "Cajas de peras",
+   "story": "2 boxes each hold p pears and 2 apples, 22 pieces of fruit in all. Find p, naming the property for each step.",
+   "storyEs": "2 cajas tienen cada una p peras y 2 manzanas, 22 frutas en total. Halla p y nombra la propiedad de cada paso.",
+   "target": "Solve 2(p + 2) = 22",
+   "sample": [
+    "2(p + 2) = 22",
+    "2p + 2 = 22",
+    "2p = 20",
+    "p = 10"
+   ],
+   "solution": [
+    "2(p + 2) = 22",
+    "2p + 4 = 22",
+    "2p = 18",
+    "p = 9"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-justify-steps-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "text": "Solve 5(x + 5) = 40",
+   "sample": [
+    "5x + 25 = 40",
+    "5x = 65",
+    "x = 13"
+   ],
+   "solution": [
+    "5x + 25 = 40",
+    "5x = 15",
+    "x = 3"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-justify-steps-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-justify-steps"
+   ],
+   "text": "Solve 2x + 6 = x + 9",
+   "sample": [
+    "x + 6 = 9",
+    "x = 3",
+    "x = 2"
+   ],
+   "solution": [
+    "x + 6 = 9",
+    "x = 3",
+    "x = 3"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-create-equation-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "Saving each week",
+   "titleEs": "Ahorrar cada semana",
+   "story": "Ana has $36 and saves $10 every week. Let w be the number of weeks. After how many weeks will she have $96?",
+   "storyEs": "Ana tiene $36 y ahorra $10 cada semana. Sea w el número de semanas. ¿Después de cuántas semanas tendrá $96?",
+   "target": "Solve 36 + 10w = 96",
+   "sample": [
+    "10 + 36w = 96",
+    "36w = 86",
+    "w = 43/18"
+   ],
+   "solution": [
+    "36 + 10w = 96",
+    "10w = 60",
+    "w = 6"
+   ],
+   "mistake": "rate-start-swap",
+   "plant": 0,
+   "named": "rate-start-swap"
+  },
+  {
+   "id": "pool-lin-create-equation-2",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "Saving each week",
+   "titleEs": "Ahorrar cada semana",
+   "story": "Ana has $22 and saves $6 every week. Let w be the number of weeks. After how many weeks will she have $70?",
+   "storyEs": "Ana tiene $22 y ahorra $6 cada semana. Sea w el número de semanas. ¿Después de cuántas semanas tendrá $70?",
+   "target": "Solve 22 + 6w = 70",
+   "sample": [
+    "6 + 22w = 70",
+    "22w = 64",
+    "w = 32/11"
+   ],
+   "solution": [
+    "22 + 6w = 70",
+    "6w = 48",
+    "w = 8"
+   ],
+   "mistake": "rate-start-swap",
+   "plant": 0,
+   "named": "rate-start-swap"
+  },
+  {
+   "id": "pool-lin-create-equation-3",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "Tickets plus a fee",
+   "titleEs": "Entradas más una tarifa",
+   "story": "Concert tickets cost $7 each plus one $2 service fee for the order. Let t be the number of tickets. An order came to $16. How many tickets were bought?",
+   "storyEs": "Las entradas a un concierto cuestan $7 cada una más una tarifa de servicio de $2 por pedido. Sea t el número de entradas. Un pedido salió en $16. ¿Cuántas entradas se compraron?",
+   "target": "Solve 7t + 2 = 16",
+   "sample": [
+    "7t − 2 = 16",
+    "7t = 18",
+    "t = 18/7"
+   ],
+   "solution": [
+    "7t + 2 = 16",
+    "7t = 14",
+    "t = 2"
+   ],
+   "mistake": "setup-wrong-operation",
+   "plant": 0,
+   "named": "setup-wrong-operation"
+  },
+  {
+   "id": "pool-lin-create-equation-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "A rectangle's width",
+   "titleEs": "El ancho de un rectángulo",
+   "story": "A rectangle is w meters wide. Its length is 3 meters more than its width, and its perimeter is 18 meters. Find w.",
+   "storyEs": "Un rectángulo mide w metros de ancho. Su largo es 3 metros más que el ancho, y su perímetro es de 18 metros. Halla w.",
+   "target": "Solve 2(w + w + 3) = 18",
+   "sample": [
+    "w + w + 3 = 18",
+    "2w + 3 = 18",
+    "2w = 15",
+    "w = 15/2"
+   ],
+   "solution": [
+    "2(w + w + 3) = 18",
+    "2(2w + 3) = 18",
+    "4w + 6 = 18",
+    "4w = 12",
+    "w = 3"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-lin-create-equation-5",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "Three in a row",
+   "titleEs": "Tres seguidos",
+   "story": "Three consecutive whole numbers add up to 72. Let n be the smallest. Find n.",
+   "storyEs": "Tres números enteros consecutivos suman 72. Sea n el menor. Halla n.",
+   "target": "Solve n + n + 1 + n + 2 = 72",
+   "sample": [
+    "n + n + n = 72",
+    "3n = 72",
+    "n = 24"
+   ],
+   "solution": [
+    "n + n + 1 + n + 2 = 72",
+    "3n + 3 = 72",
+    "3n = 69",
+    "n = 23"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-lin-create-equation-6",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "A cooling evening",
+   "titleEs": "Una tarde que se enfría",
+   "story": "At 5 pm it was 62°F. The temperature fell 3°F each hour. Let h be the hours after 5 pm. When was it 38°F?",
+   "storyEs": "A las 5 pm había 62 °F. La temperatura bajó 3 °F cada hora. Sea h las horas después de las 5 pm. ¿Cuándo hubo 38 °F?",
+   "target": "Solve 62 − 3h = 38",
+   "sample": [
+    "62 + 3h = 38",
+    "3h = −24",
+    "h = −8"
+   ],
+   "solution": [
+    "62 − 3h = 38",
+    "−3h = −24",
+    "h = 8"
+   ],
+   "mistake": "setup-wrong-operation",
+   "plant": 0,
+   "named": "setup-wrong-operation"
+  },
+  {
+   "id": "pool-lin-create-equation-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "A group order",
+   "titleEs": "Un pedido en grupo",
+   "story": "3 friends each order a meal that costs c dollars plus a $2 drink. The bill is $48. What does a meal cost?",
+   "storyEs": "3 amigos piden cada uno una comida que cuesta c dólares más una bebida de $2. La cuenta es de $48. ¿Cuánto cuesta una comida?",
+   "target": "Solve 3(c + 2) = 48",
+   "sample": [
+    "3c + 2 = 48",
+    "3c = 46",
+    "c = 46/3"
+   ],
+   "solution": [
+    "3(c + 2) = 48",
+    "3c + 6 = 48",
+    "3c = 42",
+    "c = 14"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-lin-create-equation-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "A group order",
+   "titleEs": "Un pedido en grupo",
+   "story": "4 friends each order a meal that costs c dollars plus a $4 drink. The bill is $68. What does a meal cost?",
+   "storyEs": "4 amigos piden cada uno una comida que cuesta c dólares más una bebida de $4. La cuenta es de $68. ¿Cuánto cuesta una comida?",
+   "target": "Solve 4(c + 4) = 68",
+   "sample": [
+    "4c + 4 = 68",
+    "4c = 64",
+    "c = 16"
+   ],
+   "solution": [
+    "4(c + 4) = 68",
+    "4c + 16 = 68",
+    "4c = 52",
+    "c = 13"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-lin-create-equation-9",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-create-equation"
+   ],
+   "title": "A trip in two parts",
+   "titleEs": "Un viaje en dos partes",
+   "story": "Leo drives 30 miles to the highway, then 40 miles per hour for h hours. The whole trip is 150 miles. How many hours was he on the highway?",
+   "storyEs": "Leo maneja 30 millas hasta la autopista y luego 40 millas por hora durante h horas. El viaje completo es de 150 millas. ¿Cuántas horas estuvo en la autopista?",
+   "target": "Solve 30 + 40h = 150",
+   "sample": [
+    "40 + 30h = 150",
+    "30h = 110",
+    "h = 11/3"
+   ],
+   "solution": [
+    "30 + 40h = 150",
+    "40h = 120",
+    "h = 3"
+   ],
+   "mistake": "rate-start-swap",
+   "plant": 0,
+   "named": "rate-start-swap"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "title": "Tickets on a budget",
+   "titleEs": "Entradas con presupuesto",
+   "story": "Tickets cost $3 each plus a $5 fee for the order. Let t be the tickets. Mia can spend at most $26. How many tickets can she buy?",
+   "storyEs": "Las entradas cuestan $3 cada una más una tarifa de $5 por pedido. Sea t las entradas. Mia puede gastar como mucho $26. ¿Cuántas entradas puede comprar?",
+   "target": "Solve 3t + 5 ≤ 26",
+   "sample": [
+    "3t + 5 ≤ 26",
+    "3t ≤ 21",
+    "t < 7"
+   ],
+   "solution": [
+    "3t + 5 ≤ 26",
+    "3t ≤ 21",
+    "t ≤ 7"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 2,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-2",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "text": "Solve 2x + 2 < 16",
+   "sample": [
+    "2x < 14",
+    "x ≤ 7"
+   ],
+   "solution": [
+    "2x < 14",
+    "x < 7"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-3",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "text": "Solve 2x + 9 > 23",
+   "sample": [
+    "2x > 14",
+    "x ≥ 7"
+   ],
+   "solution": [
+    "2x > 14",
+    "x > 7"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "title": "A repair bill",
+   "titleEs": "Una cuenta de reparación",
+   "story": "A plumber charges $20 plus $10 an hour. Let h be the hours. For which h is the bill more than $80?",
+   "storyEs": "Un plomero cobra $20 más $10 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $80?",
+   "target": "Solve 20 + 10h > 80",
+   "sample": [
+    "20 + 10h > 80",
+    "10h > 100",
+    "h > 10"
+   ],
+   "solution": [
+    "20 + 10h > 80",
+    "10h > 60",
+    "h > 6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-5",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "text": "Solve 2x − 9 ≥ 3",
+   "sample": [
+    "2x ≥ −6",
+    "x ≥ −3"
+   ],
+   "solution": [
+    "2x ≥ 12",
+    "x ≥ 6"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-6",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "text": "Solve 37 ≤ 5x − 3",
+   "sample": [
+    "40 ≤ 5x",
+    "8 ≤ x",
+    "x > 8"
+   ],
+   "solution": [
+    "40 ≤ 5x",
+    "8 ≤ x",
+    "x ≥ 8"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 2,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "title": "The score she needs",
+   "titleEs": "La nota que necesita",
+   "story": "Ana scored 71 and 90 on two tests. Let s be her third score. What must s be for her average of the three to be at least 80?",
+   "storyEs": "Ana sacó 71 y 90 en dos exámenes. Sea s su tercera nota. ¿Cuánto debe ser s para que su promedio de las tres sea al menos 80?",
+   "target": "Solve (71 + 90 + s)/3 ≥ 80",
+   "sample": [
+    "(71 + 90 + s)/3 ≥ 80",
+    "71 + 90 + s ≥ 80"
+   ],
+   "solution": [
+    "(71 + 90 + s)/3 ≥ 80",
+    "71 + 90 + s ≥ 240",
+    "161 + s ≥ 240",
+    "s ≥ 79"
+   ],
+   "mistake": "one-side-only",
+   "plant": 1,
+   "named": "one-side-only"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-8",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "text": "Solve 2x + 5 > 15",
+   "sample": [
+    "x + 5 > 15/2"
+   ],
+   "solution": [
+    "2x > 10",
+    "x > 5"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 0,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-lin-ineq-two-step-9",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-two-step"
+   ],
+   "text": "Solve 2x + 7 < −5",
+   "sample": [
+    "2x < −5",
+    "x < −5/2"
+   ],
+   "solution": [
+    "2x < −12",
+    "x < −6"
+   ],
+   "mistake": "one-side-only",
+   "plant": 0,
+   "named": "one-side-only"
+  },
+  {
+   "id": "pool-lin-ineq-flip-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "title": "A draining tank",
+   "titleEs": "Un tanque que se vacía",
+   "story": "A tank holds 80 gallons and loses 3 gallons a day. Let d be the days. For how many days does it keep at least 62 gallons?",
+   "storyEs": "Un tanque tiene 80 galones y pierde 3 galones al día. Sea d los días. ¿Durante cuántos días conserva al menos 62 galones?",
+   "target": "Solve 80 − 3d ≥ 62",
+   "sample": [
+    "80 − 3d ≥ 62",
+    "−3d ≥ −18",
+    "d ≥ 6"
+   ],
+   "solution": [
+    "80 − 3d ≥ 62",
+    "−3d ≥ −18",
+    "d ≤ 6"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 2,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-lin-ineq-flip-2",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "text": "Solve −4x > −24",
+   "sample": [
+    "x > 6"
+   ],
+   "solution": [
+    "x < 6"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 0,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-lin-ineq-flip-3",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "text": "Solve −5x ≥ −15",
+   "sample": [
+    "x ≥ 3"
+   ],
+   "solution": [
+    "x ≤ 3"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 0,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-lin-ineq-flip-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "title": "Coffee on a gift card",
+   "titleEs": "Café con una tarjeta",
+   "story": "A $60 gift card buys coffees at $6 each. Let c be the coffees. For how many coffees does more than $36 stay on the card?",
+   "storyEs": "Una tarjeta de regalo de $60 compra cafés a $6 cada uno. Sea c los cafés. ¿Para cuántos cafés quedan más de $36 en la tarjeta?",
+   "target": "Solve 60 − 6c > 36",
+   "sample": [
+    "60 − 6c > 36",
+    "−6c > −24",
+    "c > 4"
+   ],
+   "solution": [
+    "60 − 6c > 36",
+    "−6c > −24",
+    "c < 4"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 2,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-lin-ineq-flip-5",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "text": "Solve 2 − 5x > −18",
+   "sample": [
+    "−5x > −20",
+    "x > 4"
+   ],
+   "solution": [
+    "−5x > −20",
+    "x < 4"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 1,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-lin-ineq-flip-6",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "text": "Solve −4x + 8 ≥ 32",
+   "sample": [
+    "−4x ≥ 24",
+    "x ≤ 6"
+   ],
+   "solution": [
+    "−4x ≥ 24",
+    "x ≤ −6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-ineq-flip-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "title": "Going down",
+   "titleEs": "Bajando",
+   "story": "An elevator starts at floor 30 and goes down 3 floors every second. Let s be the seconds. When is it below floor 9?",
+   "storyEs": "Un elevador empieza en el piso 30 y baja 3 pisos cada segundo. Sea s los segundos. ¿Cuándo está por debajo del piso 9?",
+   "target": "Solve 30 − 3s < 9",
+   "sample": [
+    "30 − 3s < 9",
+    "−3s < −21",
+    "s < 7"
+   ],
+   "solution": [
+    "30 − 3s < 9",
+    "−3s < −21",
+    "s > 7"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 2,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-lin-ineq-flip-8",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "text": "Solve −(x + 1) ≥ 8",
+   "sample": [
+    "−x + 1 ≥ 8"
+   ],
+   "solution": [
+    "−x − 1 ≥ 8",
+    "−x ≥ 9",
+    "x ≤ −9"
+   ],
+   "mistake": "distribute-negative",
+   "plant": 0,
+   "named": "distribute-negative"
+  },
+  {
+   "id": "pool-lin-ineq-flip-9",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-flip"
+   ],
+   "text": "Solve 2x + 2 < 4x − 4",
+   "sample": [
+    "−2x + 2 < −4",
+    "−2x < −6",
+    "x < 3"
+   ],
+   "solution": [
+    "−2x + 2 < −4",
+    "−2x < −6",
+    "x > 3"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 2,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-lin-ineq-create-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "How many tickets",
+   "titleEs": "Cuántas entradas",
+   "story": "Tickets cost $3 each. Let t be the number of tickets. Sam can spend at most $24. Write and solve an inequality for t.",
+   "storyEs": "Las entradas cuestan $3 cada una. Sea t el número de entradas. Sam puede gastar como mucho $24. Escribe y resuelve una desigualdad para t.",
+   "target": "Solve 3t ≤ 24",
+   "sample": [
+    "3t < 24",
+    "t < 8"
+   ],
+   "solution": [
+    "3t ≤ 24",
+    "t ≤ 8"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-lin-ineq-create-2",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "How many tickets",
+   "titleEs": "Cuántas entradas",
+   "story": "Tickets cost $9 each. Let t be the number of tickets. Sam can spend at most $36. Write and solve an inequality for t.",
+   "storyEs": "Las entradas cuestan $9 cada una. Sea t el número de entradas. Sam puede gastar como mucho $36. Escribe y resuelve una desigualdad para t.",
+   "target": "Solve 9t ≤ 36",
+   "sample": [
+    "9t < 36",
+    "t < 4"
+   ],
+   "solution": [
+    "9t ≤ 36",
+    "t ≤ 4"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-lin-ineq-create-3",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "When the bill passes",
+   "titleEs": "Cuando la cuenta pasa",
+   "story": "A repair costs $25 plus $12 an hour. Let h be the hours. For which h is the bill more than $97? Write and solve an inequality.",
+   "storyEs": "Una reparación cuesta $25 más $12 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $97? Escribe y resuelve una desigualdad.",
+   "target": "Solve 25 + 12h > 97",
+   "sample": [
+    "25 + 12h ≥ 97",
+    "12h ≥ 72",
+    "h ≥ 6"
+   ],
+   "solution": [
+    "25 + 12h > 97",
+    "12h > 72",
+    "h > 6"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-lin-ineq-create-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "Saving for a goal",
+   "titleEs": "Ahorrar para una meta",
+   "story": "Jo has $17 and saves $12 a week. Let w be the weeks. When will she have at least $125? Write and solve an inequality.",
+   "storyEs": "Jo tiene $17 y ahorra $12 por semana. Sea w las semanas. ¿Cuándo tendrá al menos $125? Escribe y resuelve una desigualdad.",
+   "target": "Solve 17 + 12w ≥ 125",
+   "sample": [
+    "12 + 17w ≥ 125",
+    "17w ≥ 113"
+   ],
+   "solution": [
+    "17 + 12w ≥ 125",
+    "12w ≥ 108",
+    "w ≥ 9"
+   ],
+   "mistake": "rate-start-swap",
+   "plant": 0,
+   "named": "rate-start-swap"
+  },
+  {
+   "id": "pool-lin-ineq-create-5",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "Saving for a goal",
+   "titleEs": "Ahorrar para una meta",
+   "story": "Jo has $10 and saves $8 a week. Let w be the weeks. When will she have at least $82? Write and solve an inequality.",
+   "storyEs": "Jo tiene $10 y ahorra $8 por semana. Sea w las semanas. ¿Cuándo tendrá al menos $82? Escribe y resuelve una desigualdad.",
+   "target": "Solve 10 + 8w ≥ 82",
+   "sample": [
+    "8 + 10w ≥ 82",
+    "10w ≥ 74"
+   ],
+   "solution": [
+    "10 + 8w ≥ 82",
+    "8w ≥ 72",
+    "w ≥ 9"
+   ],
+   "mistake": "rate-start-swap",
+   "plant": 0,
+   "named": "rate-start-swap"
+  },
+  {
+   "id": "pool-lin-ineq-create-6",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "An elevator limit",
+   "titleEs": "El límite de un elevador",
+   "story": "An elevator carries a 20-kilogram cart plus boxes of 10 kilograms each. Let b be the boxes. The total must stay at most 70 kilograms. Write and solve an inequality for b.",
+   "storyEs": "Un elevador lleva un carrito de 20 kilogramos más cajas de 10 kilogramos cada una. Sea b las cajas. El total debe quedar como mucho en 70 kilogramos. Escribe y resuelve una desigualdad para b.",
+   "target": "Solve 20 + 10b ≤ 70",
+   "sample": [
+    "20 + 10b ≤ 70",
+    "10b ≤ 90"
+   ],
+   "solution": [
+    "20 + 10b ≤ 70",
+    "10b ≤ 50",
+    "b ≤ 5"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-ineq-create-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "A test average",
+   "titleEs": "Un promedio de exámenes",
+   "story": "Leo scored 85 and 73. Let s be his third score. For his average of three tests to be at least 80, what must s be? Write and solve an inequality.",
+   "storyEs": "Leo sacó 85 y 73. Sea s su tercera nota. Para que su promedio de tres exámenes sea al menos 80, ¿cuánto debe ser s? Escribe y resuelve una desigualdad.",
+   "target": "Solve (85 + 73 + s)/3 ≥ 80",
+   "sample": [
+    "(85 + 73 + s)/3 > 80",
+    "85 + 73 + s > 240",
+    "s > 82"
+   ],
+   "solution": [
+    "(85 + 73 + s)/3 ≥ 80",
+    "85 + 73 + s ≥ 240",
+    "s ≥ 82"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-lin-ineq-create-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "A test average",
+   "titleEs": "Un promedio de exámenes",
+   "story": "Leo scored 76 and 79. Let s be his third score. For his average of three tests to be at least 85, what must s be? Write and solve an inequality.",
+   "storyEs": "Leo sacó 76 y 79. Sea s su tercera nota. Para que su promedio de tres exámenes sea al menos 85, ¿cuánto debe ser s? Escribe y resuelve una desigualdad.",
+   "target": "Solve (76 + 79 + s)/3 ≥ 85",
+   "sample": [
+    "(76 + 79 + s)/3 > 85",
+    "76 + 79 + s > 255",
+    "s > 100"
+   ],
+   "solution": [
+    "(76 + 79 + s)/3 ≥ 85",
+    "76 + 79 + s ≥ 255",
+    "s ≥ 100"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-lin-ineq-create-9",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-create"
+   ],
+   "title": "Minutes on a budget",
+   "titleEs": "Minutos con presupuesto",
+   "story": "A phone plan costs $10 plus $0.5 a minute. Let m be the minutes. Keep the bill at most $40. Write and solve an inequality for m.",
+   "storyEs": "Un plan de teléfono cuesta $10 más $0.5 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $40. Escribe y resuelve una desigualdad para m.",
+   "target": "Solve 10 + 0.5m ≤ 40",
+   "sample": [
+    "10 + 0.5m ≤ 40",
+    "0.5m ≤ 30",
+    "m ≤ 15"
+   ],
+   "solution": [
+    "10 + 0.5m ≤ 40",
+    "0.5m ≤ 30",
+    "m ≤ 60"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-interpret-solution-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution"
+   ],
+   "title": "Weeks of saving",
+   "titleEs": "Semanas de ahorro",
+   "story": "Sam saves $11 a week. Let w be the weeks. After how many weeks does he have $99? Say what your answer means in the story.",
+   "storyEs": "Sam ahorra $11 por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $99? Di qué significa tu respuesta en la historia.",
+   "target": "Solve 11w = 99",
+   "sample": [
+    "11w = 99",
+    "w = 88"
+   ],
+   "solution": [
+    "11w = 99",
+    "w = 9"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-interpret-solution-2",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution"
+   ],
+   "title": "Weeks of saving",
+   "titleEs": "Semanas de ahorro",
+   "story": "Sam saves $9 a week. Let w be the weeks. After how many weeks does he have $81? Say what your answer means in the story.",
+   "storyEs": "Sam ahorra $9 por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $81? Di qué significa tu respuesta en la historia.",
+   "target": "Solve 9w = 81",
+   "sample": [
+    "9w = 81",
+    "w = 72"
+   ],
+   "solution": [
+    "9w = 81",
+    "w = 9"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-interpret-solution-3",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution"
+   ],
+   "title": "A field trip",
+   "titleEs": "Una excursión",
+   "story": "A field trip costs $100 for the bus plus $10 per student, and this trip cost $300. Let s be the students. How many went, and what does s count?",
+   "storyEs": "Una excursión cuesta $100 por el autobús más $10 por estudiante, y esta excursión costó $300. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?",
+   "target": "Solve 100 + 10s = 300",
+   "sample": [
+    "100 + 10s = 300",
+    "10s = 200",
+    "s = 190"
+   ],
+   "solution": [
+    "100 + 10s = 300",
+    "10s = 200",
+    "s = 20"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-interpret-solution-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution"
+   ],
+   "title": "Miles for the money",
+   "titleEs": "Millas por el dinero",
+   "story": "A taxi costs $12 plus $2 a mile. Let m be the miles. How many miles does $26 buy? Say what the answer means (a distance, not dollars).",
+   "storyEs": "Un taxi cuesta $12 más $2 por milla. Sea m las millas. ¿Cuántas millas compran $26? Di qué significa la respuesta (una distancia, no dólares).",
+   "target": "Solve 12 + 2m = 26",
+   "sample": [
+    "12 + 2m = 26",
+    "2m = 38"
+   ],
+   "solution": [
+    "12 + 2m = 26",
+    "2m = 14",
+    "m = 7"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-interpret-solution-5",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution"
+   ],
+   "title": "Miles for the money",
+   "titleEs": "Millas por el dinero",
+   "story": "A taxi costs $15 plus $2.5 a mile. Let m be the miles. How many miles does $32.5 buy? Say what the answer means (a distance, not dollars).",
+   "storyEs": "Un taxi cuesta $15 más $2.5 por milla. Sea m las millas. ¿Cuántas millas compran $32.5? Di qué significa la respuesta (una distancia, no dólares).",
+   "target": "Solve 15 + 2.5m = 32.5",
+   "sample": [
+    "15 + 2.5m = 32.5",
+    "2.5m = 47.5"
+   ],
+   "solution": [
+    "15 + 2.5m = 32.5",
+    "2.5m = 17.5",
+    "m = 7"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-interpret-solution-6",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution",
+    "lin-ineq-flip"
+   ],
+   "title": "Battery that lasts",
+   "titleEs": "Batería que dura",
+   "story": "A phone has 90 minutes of battery and uses 10 a hour. Let h be the hours. For how long does it keep at least 30 minutes? Say what the answer means: hours can't be negative.",
+   "storyEs": "Un teléfono tiene 90 minutos de batería y gasta 10 por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos 30 minutos? Di qué significa la respuesta: las horas no pueden ser negativas.",
+   "target": "Solve 90 − 10h ≥ 30",
+   "sample": [
+    "90 − 10h ≥ 30",
+    "−10h ≥ −60",
+    "h ≥ 6"
+   ],
+   "solution": [
+    "90 − 10h ≥ 30",
+    "−10h ≥ −60",
+    "h ≤ 6"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 2,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-lin-interpret-solution-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution"
+   ],
+   "title": "Below zero",
+   "titleEs": "Bajo cero",
+   "story": "At noon it was 26°F and the temperature fell 5°F an hour. Let h be the hours after noon. When was it −4°F? Say what h means as a time of day.",
+   "storyEs": "Al mediodía había 26 °F y la temperatura bajó 5 °F por hora. Sea h las horas después del mediodía. ¿Cuándo hubo −4 °F? Di qué significa h como hora del día.",
+   "target": "Solve 26 − 5h = −4",
+   "sample": [
+    "26 − 5h = −4",
+    "−5h = −30",
+    "h = −6"
+   ],
+   "solution": [
+    "26 − 5h = −4",
+    "−5h = −30",
+    "h = 6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-lin-interpret-solution-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution"
+   ],
+   "title": "Below zero",
+   "titleEs": "Bajo cero",
+   "story": "At noon it was 12°F and the temperature fell 4°F an hour. Let h be the hours after noon. When was it −8°F? Say what h means as a time of day.",
+   "storyEs": "Al mediodía había 12 °F y la temperatura bajó 4 °F por hora. Sea h las horas después del mediodía. ¿Cuándo hubo −8 °F? Di qué significa h como hora del día.",
+   "target": "Solve 12 − 4h = −8",
+   "sample": [
+    "12 − 4h = −8",
+    "−4h = −20",
+    "h = −5"
+   ],
+   "solution": [
+    "12 − 4h = −8",
+    "−4h = −20",
+    "h = 5"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-lin-interpret-solution-9",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-interpret-solution",
+    "lin-distribute"
+   ],
+   "title": "Chairs in rows",
+   "titleEs": "Sillas en filas",
+   "story": "A hall has 6 rows with c chairs each plus 2 extra chairs per row, 54 chairs in all. What is c? Say what your answer counts.",
+   "storyEs": "Un salón tiene 6 filas con c sillas cada una más 2 sillas extra por fila, 54 sillas en total. ¿Cuánto es c? Di qué cuenta tu respuesta.",
+   "target": "Solve 6(c + 2) = 54",
+   "sample": [
+    "6(c + 2) = 54",
+    "6c + 2 = 54"
+   ],
+   "solution": [
+    "6(c + 2) = 54",
+    "6c + 12 = 54",
+    "6c = 42",
+    "c = 7"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-ineq-compound-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "title": "Guests and staff",
+   "titleEs": "Invitados y personal",
+   "story": "A room holds more than 20 and at most 80 people. 6 staff are there with g guests. What do we know about g?",
+   "storyEs": "En un salón caben más de 20 y como mucho 80 personas. Hay 6 miembros del personal con g invitados. ¿Qué sabemos de g?",
+   "target": "Solve 20 < g + 6 ≤ 80",
+   "sample": [
+    "20 < g + 6 ≤ 80",
+    "14 < g ≤ 80"
+   ],
+   "solution": [
+    "20 < g + 6 ≤ 80",
+    "14 < g ≤ 74"
+   ],
+   "mistake": "one-side-only",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-ineq-compound-2",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "text": "Solve 3 < x + 6 < 8",
+   "sample": [
+    "−3 < x < 8"
+   ],
+   "solution": [
+    "−3 < x < 2"
+   ],
+   "mistake": "one-side-only",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-ineq-compound-3",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "text": "Solve 0 < x + 3 < 8",
+   "sample": [
+    "−3 < x < 8"
+   ],
+   "solution": [
+    "−3 < x < 5"
+   ],
+   "mistake": "one-side-only",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-ineq-compound-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "title": "Hours of heating",
+   "titleEs": "Horas de calentamiento",
+   "story": "A heater raises a pool's temperature by 3 degrees an hour after a first jump of 3 degrees. Let h be the hours. The total rise must be more than 12 and at most 21 degrees. What do we know about h?",
+   "storyEs": "Un calentador sube la temperatura de una alberca 3 grados por hora después de un primer salto de 3 grados. Sea h las horas. La subida total debe ser más de 12 y como mucho 21 grados. ¿Qué sabemos de h?",
+   "target": "Solve 12 < 3h + 3 ≤ 21",
+   "sample": [
+    "12 < 3h + 3 ≤ 21",
+    "9 < 3h ≤ 18",
+    "3 ≤ h ≤ 6"
+   ],
+   "solution": [
+    "12 < 3h + 3 ≤ 21",
+    "9 < 3h ≤ 18",
+    "3 < h ≤ 6"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 2,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-lin-ineq-compound-5",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "text": "Solve 6 < 3x − 6 ≤ 21",
+   "sample": [
+    "12 < 3x ≤ 27",
+    "4 < x ≤ 27"
+   ],
+   "solution": [
+    "12 < 3x ≤ 27",
+    "4 < x ≤ 9"
+   ],
+   "mistake": "one-side-only",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-ineq-compound-6",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "text": "Solve 13 < 4x − 3 ≤ 25",
+   "sample": [
+    "16 < 4x ≤ 28",
+    "4 < x ≤ 28"
+   ],
+   "solution": [
+    "16 < 4x ≤ 28",
+    "4 < x ≤ 7"
+   ],
+   "mistake": "one-side-only",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-ineq-compound-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "title": "A cooling drink",
+   "titleEs": "Una bebida que se enfría",
+   "story": "A drink starts at 60°F and cools 3°F a minute. Let m be the minutes. When is it at least 36°F and less than 51°F?",
+   "storyEs": "Una bebida empieza a 60 °F y se enfría 3 °F por minuto. Sea m los minutos. ¿Cuándo está al menos a 36 °F y a menos de 51 °F?",
+   "target": "Solve 36 ≤ 60 − 3m < 51",
+   "sample": [
+    "36 ≤ 60 − 3m < 51",
+    "−24 ≤ −3m < −9",
+    "−8 ≤ m < −3"
+   ],
+   "solution": [
+    "36 ≤ 60 − 3m < 51",
+    "−24 ≤ −3m < −9",
+    "8 ≥ m > 3",
+    "3 < m ≤ 8"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 2,
+   "named": "other"
+  },
+  {
+   "id": "pool-lin-ineq-compound-8",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "text": "Solve −6 ≤ −2x + 4 < 14",
+   "sample": [
+    "−10 ≤ −2x < 10",
+    "−5 ≤ x < 5"
+   ],
+   "solution": [
+    "−10 ≤ −2x < 10",
+    "5 ≥ x > −5",
+    "−5 < x ≤ 5"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-lin-ineq-compound-9",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-ineq-compound"
+   ],
+   "text": "Solve −10 ≤ −3x + 2 < 8",
+   "sample": [
+    "−12 ≤ −3x < 6",
+    "−4 ≤ x < 2"
+   ],
+   "solution": [
+    "−12 ≤ −3x < 6",
+    "4 ≥ x > −2",
+    "−2 < x ≤ 4"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 1,
+   "named": "other"
+  }
+ ]
+}

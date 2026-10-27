@@ -64,7 +64,7 @@
   var LISTS = { 1: V1 };
   // The abilities and launches (T5) in bit order, 16 at most: add new ones at the end only.
   var ABILITIES = ['zero-pairs', 'check-number', 'flip-group', 'balance', 'factor-finder', 'graph-glasses', 'pattern-spotter', 'formula-key',
-    'launch-expressions', 'launch-linear-equations', 'launch-systems', 'launch-exponential', 'launch-quadratics'];
+    'launch-expressions', 'launch-linear-equations', 'launch-systems', 'launch-exponential', 'launch-quadratics', 'launch-foundations'];
   var VERSION = 1;
 
   function dayNum(s) {

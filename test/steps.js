@@ -29,6 +29,9 @@ const fill = (tpl, params) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (param
 const t = (lang, key, params) => fill(lang === 'es' ? (T.es[key] || T.en[key]) : T.en[key], params);
 
 let plans = 0, finished = 0, examples = 0, leakChecks = 0, sameAcrossSeeds = 0;
+// a word holds a line when the line appears whole in it (not "x = 2" inside "5x = 25"), spaces aside
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const holdsLine = (w, line) => { const l = String(line).replace(/\s+/g, ''); return l.length > 3 && new RegExp('(^|[^0-9a-z.])' + esc(l) + '($|[^0-9a-z.])', 'i').test(String(w).replace(/\s+/g, '')); };
 const byMove = {};
 D.problems.forEach((p) => {
   const text = p.target || p.text, word = !!p.story, P = S.analyzeProblem(text);
@@ -81,7 +84,7 @@ D.problems.forEach((p) => {
         leakChecks++;
         const leak = S.leakCheck(w, P, leakOpts);
         ok(!leak, `${where} (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`);
-        ok(!(next && w.replace(/\s+/g, '') .includes(next.replace(/\s+/g, '')) && next.length > 3), `${where} (${lang}): "${w}" holds the next line`);
+        ok(!(next && holdsLine(w, next)), `${where} (${lang}): "${w}" holds the next line`);
       });
     });
   }

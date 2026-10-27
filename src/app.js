@@ -58,6 +58,7 @@
   function topicLabel(tp) { var es = lang !== 'en' && T[lang] && T[lang].topics; return (es && es[tp.id]) || tp.label; }
   function problemWords(p) {
     var es = lang !== 'en' && T[lang] && T[lang].problems && T[lang].problems[p.id];
+    if (!es && lang !== 'en' && p.storyEs) es = [p.titleEs || p.title, p.storyEs];   // the generated pool carries its own Spanish
     return es ? { title: es[0], story: es[1] } : { title: p.title, story: p.story };
   }
 
@@ -424,6 +425,7 @@
     // (StepCheckClicked state) and the why question after a problem done on one's own
     path: null, pathProblem: '', pathSet: null, pathPrereq: null, pathAttempt: null, clicked: null, ckWhy: null,
     feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
+    morePractice: {},    // section 5: which topic lists show the generated pool ("More practice"); memory only
     guardLog: [],
     teacher: false,
     photo: { file: null, url: null, ctl: null, busy: false },
@@ -489,13 +491,23 @@
       return;
     }
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
-    D.problems.filter(function (p) { return p.topic === state.topic; }).forEach(function (p) {
+    // the hand-written problems of the topic, then the generated pool (section 5) behind "More practice"; the pool shows
+    // when the student opened it, or when the problem being worked on is one of them (opened from the skill tree)
+    var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
+    var open = !!state.morePractice[state.topic] || poolHere.some(function (p) { return p.id === state.problemId; });
+    all.forEach(function (p) {
+      if (p.pool && !open) return;
       list.appendChild(h('button', {
-        type: 'button', class: 'problem-btn', 'aria-pressed': state.problemId === p.id ? 'true' : 'false',
+        type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false',
         onclick: function () { selectProblem(p.id); }
       }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text)));
     });
     body.appendChild(list);
+    if (poolHere.length) {
+      body.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'more-practice', 'aria-expanded': open ? 'true' : 'false', onclick: function () {
+        state.morePractice[state.topic] = !open; renderTopicBody(); var b = $('more-practice'); if (b) b.focus();
+      } }, open ? t('fewer-practice') : t('more-practice', { n: poolHere.length })));
+    }
   }
 
   function renderProblemLine() {
@@ -3368,10 +3380,22 @@
   // verdict is never shown, so the check-up never says right or wrong; nothing is stored.
   var DG = window.StepCheckDiagnostic;
   function diagReady() { return !!(progReady() && DG); }
+  // section 5: each check-up plans its questions again from the item pool (data/diagnostic-items.json), skipping the
+  // items asked earlier this visit, so a retake gets new questions; a skill with no item left falls back to a practice
+  // problem. Memory only: nothing about the questions or the answers is stored.
+  function diagItems() { var d = window.StepCheckDiagnosticItems; return d && d.items ? d.items : []; }
+  function diagPlanNow() { tree.diagUsed = tree.diagUsed || {}; tree.diagPlan = DG.plan(tree.cat, D.problems, { items: diagItems(), used: tree.diagUsed }); return tree.diagPlan; }
   function diagStart() {
-    if (!tree.diagPlan) tree.diagPlan = DG.plan(tree.cat, D.problems);
+    diagPlanNow();
     tree.diag = { state: DG.init(), current: null, note: '', typed: '', finished: false, marked: 0 };
     diagNext();
+  }
+  // the question's text and story: an item of the pool, or a practice problem
+  function diagQuestion(plan, id) {
+    var it = plan.items && plan.items[id];
+    if (it) return { id: plan.item[id], text: it.text, story: lang === 'es' && it.storyEs ? it.storyEs : it.story || null };
+    var p = practice(plan.item[id]);
+    return p ? { id: p.id, text: p.text, story: null } : null;
   }
   function diagNext() {
     var G = tree.diag;
@@ -3382,6 +3406,7 @@
   }
   function diagFinish(stopped) {
     var G = tree.diag, res = DG.result(tree.diagPlan, stopped ? DG.stop(G.state) : G.state);
+    G.state.asked.forEach(function (id) { if (tree.diagPlan.items && tree.diagPlan.items[id]) tree.diagUsed[tree.diagPlan.item[id]] = true; });
     var before = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
     progSendMany(res.known.map(function (id) { return { type: 'mark-done', id: id, source: 'diagnostic' }; }));
     var after = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
@@ -3393,7 +3418,7 @@
   function diagAnswer(skip) {
     var G = tree.diag, input = $('diag-answer');
     if (!G || !G.current) return;
-    var p = practice(tree.diagPlan.item[G.current]), text = input ? input.value.trim() : '';
+    var p = diagQuestion(tree.diagPlan, G.current), text = input ? input.value.trim() : '';
     var knows = false;
     if (!skip) {
       if (!text) { G.note = 'diag-empty'; renderDiag(true); return; }
@@ -3410,7 +3435,7 @@
     var el = clear($('tree-diag'));
     el.hidden = !diagReady();
     if (el.hidden) return;
-    var G = tree.diag, plan = tree.diagPlan || (tree.diagPlan = DG.plan(tree.cat, D.problems));
+    var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
     if (!G || (G.finished && G.closed)) {
       var any = tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; });
       el.appendChild(h('h3', { text: any ? t('diag-again-title') : t('diag-title') }));
@@ -3430,10 +3455,11 @@
       if (focus) title.focus();
       return;
     }
-    var p = practice(plan.item[G.current]), n = G.state.asked.length + 1;
+    var p = diagQuestion(plan, G.current), n = G.state.asked.length + 1;
     el.appendChild(h('p', { class: 'diag-count', id: 'diag-count', text: t('diag-q', { n: n, max: plan.maxQuestions }) }));
-    el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, problemNodes(p.text)));
-    el.appendChild(h('p', { class: 'field-note', text: t('diag-prompt') }));
+    if (p.story) el.appendChild(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }));
+    el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text)));
+    el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: t('diag-placeholder') });
     input.value = G.typed || '';
@@ -3551,7 +3577,7 @@
     if (state.topic === 'custom' && state.boss && S.normalize(problemText()) === S.normalize(state.boss.problem)) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
-      } else if (!clean) note.bossRetry = state.boss.branch;
+      } else if (!clean) { note.bossRetry = state.boss.branch; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }
     }
     note.xp = tree.meta.xp - before;
     return note;
@@ -3562,10 +3588,12 @@
     return { xp: tree.meta.xp - before, abilities: gameAbilities() };
   }
   function practiceBoss(b) {
+    // two missions per branch (section 5): the first on a first try, the other after a try that wasn't a launch
+    var tries = (tree.bossTries && tree.bossTries[b.branch]) || 0, list = b.problems && b.problems.length ? b.problems : [b.problem], problem = list[tries % list.length];
     showView('practice');
     selectTopic('custom');
-    state.custom = b.problem; state.customError = ''; state.customLike = null;
-    state.boss = { branch: b.branch, problem: b.problem };
+    state.custom = problem; state.customError = ''; state.customLike = null;
+    state.boss = { branch: b.branch, problem: problem };
     resetWork(['']);
     renderAll();
     $('pick-title').scrollIntoView({ block: 'start' });

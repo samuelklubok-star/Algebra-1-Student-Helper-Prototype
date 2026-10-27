@@ -94,6 +94,8 @@ const leakWords = (sc, lang) => V.texts(sc, say(lang));
 // is drawn from, and repeating what the student wrote is not giving an answer away. What is left must pass the guard.
 const guardWords = (sc, lang) => V.leakTexts(sc, say(lang));
 const noSpace = (s) => S.normalize(String(s)).replace(/\s+/g, '');
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const holdsLine = (w, l) => l && l.length > 3 && new RegExp('(^|[^0-9a-z.])' + esc(l) + '($|[^0-9a-z.])', 'i').test(noSpace(w));
 Object.keys(CASES).forEach((model) => {
   const all = [CASES[model].negative, CASES[model].one, CASES[model].square].concat(CASES[model].more);
   all.forEach(([line, expect, why]) => {
@@ -153,12 +155,14 @@ D.problems.forEach((p) => {
       const sc = V.scene({ model, line, problem: P }, {});
       if (!sc.ok) return;
       drawn++; byModel[model] = (byModel[model] || 0) + 1;
-      const next = li < sol.length ? noSpace(sol[li]) : null;   // the line after this one in the solution
+      // the line after this one in the solution (a story's first solution line repeats its equation: then there is no "next")
+      const next = li < sol.length && noSpace(sol[li]) !== noSpace(line) ? noSpace(sol[li]) : null;
       const answers = P.answerText ? String(P.answerText).split(/\s+or\s+/).map(noSpace) : [];
       // no label is the answer (unless the drawn line is itself the last solution line) and no label is the next line
       sc.labels.forEach((l) => {
         const nl = noSpace(l), own = li === lines.length - 1;
-        ok(own || !answers.some((a) => a && a === nl), `${p.id} ${model} "${line}": the label "${l}" is the answer`);
+        // a label that is just the letter (the machine's input, an axis name) is never an answer given away
+        ok(own || /^[a-z]$/i.test(nl) || !answers.some((a) => a && a === nl), `${p.id} ${model} "${line}": the label "${l}" is the answer`);
         ok(!(next && next.length > 3 && nl === next), `${p.id} ${model} "${line}": the label "${l}" is the next line`);
       });
       ['en', 'es'].forEach((lang) => {
@@ -168,7 +172,7 @@ D.problems.forEach((p) => {
           ok(!leak, `${p.id} ${model} "${line}" (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`);
         });
         leakWords(sc, lang).forEach((w) => {
-          ok(!(next && next.length > 3 && noSpace(w).includes(next) && !noSpace(line).includes(next)), `${p.id} ${model} "${line}" (${lang}): "${w}" holds the next line`);
+          ok(!(next && holdsLine(w, next) && !holdsLine(line, next)), `${p.id} ${model} "${line}" (${lang}): "${w}" holds the next line`);
         });
       });
     });
@@ -191,7 +195,7 @@ D.problems.forEach((p) => {
         const leak = S.leakCheck(w, P, leakOpts);
         ok(!leak, `${p.id} next level 3 ${vis.model} "${vis.line}" (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`);
       });
-      leakWords(sc, lang).forEach((w) => ok(!(next && next.length > 3 && noSpace(w).includes(next) && !noSpace(vis.line).includes(next)), `${p.id} next level 3 ${vis.model} (${lang}): "${w}" holds the next line`));
+      leakWords(sc, lang).forEach((w) => ok(!(next && holdsLine(w, next) && !holdsLine(vis.line, next)), `${p.id} next level 3 ${vis.model} (${lang}): "${w}" holds the next line`));
     });
   }
 });

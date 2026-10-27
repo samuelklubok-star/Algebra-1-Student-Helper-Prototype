@@ -7,12 +7,16 @@
  * is one those skills list.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.StepCheckData = factory();
-}(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) {
+    var pool = null;
+    try { pool = require('../data/problems-pool.json'); } catch (e) { pool = null; }   // the pool is optional (scripts/content-gen.js writes it)
+    module.exports = factory(pool);
+  } else root.StepCheckData = factory(root.StepCheckProblemPool || null);
+}(typeof self !== 'undefined' ? self : this, function (pool) {
   'use strict';
 
   var topics = [
+    { id: 'number', label: 'Numbers' },
     { id: 'linear', label: 'Equations' },
     { id: 'inequality', label: 'Inequalities' },
     { id: 'expression', label: 'Simplify & factor' },
@@ -302,7 +306,7 @@
       solution: ['600 − 15m = 150', '−15m = −450', 'm = 30'],
       skills: ['lin-create-equation'] },
     { id: 'word-3', topic: 'word', title: 'Bake sale goal', target: '120 + 2c ≥ 300',
-      story: 'A club already has $120. It sells cookies for $2 each. It needs at least $300 in all. Let c be the number of cookies. How many cookies must it sell?',
+      story: 'A club already has $120 and sells cookies for $2 each. It needs at least $300 in all. Let c be the number of cookies. How many cookies must it sell?',
       sample: ['120 + 2c ≤ 300', '2c ≤ 180', 'c ≤ 90'],
       solution: ['120 + 2c ≥ 300', '2c ≥ 180', 'c ≥ 90'],
       skills: ['lin-ineq-create', 'lin-ineq-two-step'] },
@@ -327,11 +331,16 @@
       solution: ['40 + 10m = 15m', '40 = 5m', 'm = 8'],
       skills: ['lin-create-equation', 'lin-vars-both-sides'] },
     { id: 'word-8', topic: 'word', title: 'Rectangle garden', target: '2w + 2(2w + 3) = 54',
-      story: 'A garden is a rectangle. Its length is 3 feet more than twice its width. The perimeter is 54 feet. Let w be the width in feet. What is the width?',
+      story: 'A garden is a rectangle whose length is 3 feet more than twice its width. The perimeter is 54 feet. Let w be the width in feet. What is the width?',
       sample: ['2w + 2(2w + 3) = 54', '2w + 4w + 3 = 54', '6w + 3 = 54', '6w = 51', 'w = 8.5'],
       solution: ['2w + 2(2w + 3) = 54', '2w + 4w + 6 = 54', '6w + 6 = 54', '6w = 48', 'w = 8'],
       skills: ['lin-create-equation', 'lin-distribute'] }
   ];
+  // the hand-written bank above; the generated pool (small steps part 1, section 5: data/problems-pool.json, written and
+  // verified by scripts/content-gen.js) comes after it, each problem marked pool: true. The page keeps the pool behind
+  // "More practice" in the topic lists; the skill tree, the check-up and the practice sets use it like any problem.
+  var base = problems.slice();
+  ((pool && pool.problems) || []).forEach(function (p) { if (!problems.some(function (q) { return q.id === p.id; })) problems.push(p); });
 
   // Common Algebra 1 mistakes. {n} = the wrong line, {p} = the line before it.
   // question = hint 1 (a guiding question), nudge = hint 2 (points at the spot).
@@ -362,7 +371,7 @@
       nudge: 'In {n}, only terms with the same variable part (like 3x and 2x) can be combined.' },
     { id: 'inequality-flip', label: 'Didn’t flip the inequality after multiplying or dividing by a negative', skill: 'lin-ineq-flip',
       question: 'What happens to the inequality symbol when you multiply or divide both sides by a negative number?',
-      nudge: 'Pick a number that makes {p} true. Does it make {n} true too? Then look at the symbol.' },
+      nudge: 'Pick a number that makes {p} true and see if it makes {n} true too. Then look at the symbol.' },
     { id: 'inequality-endpoint', label: 'Changed whether the boundary is included (< vs ≤)', skill: 'found-inequality-graph',
       question: 'Is the boundary number itself a solution? Which symbol shows that?',
       nudge: 'Compare the inequality symbols in {p} and {n}. Did any step change whether the boundary is included?' },
@@ -809,6 +818,6 @@
     return kept;
   }
 
-  return { topics: topics, problems: problems, mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake,
+  return { topics: topics, problems: problems, base: base, pool: (pool && pool.problems) || [], mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake,
     skillOfMistake: skillOfMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds };
 }));
