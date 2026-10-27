@@ -3506,7 +3506,9 @@ let browser;
   {
     const ENG = require('../src/engine.js');
     const PDATA = require('../src/problems.js');
-    const finalOf = (pid) => { const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
+    // a check-up question is a check-up item (section 5: "item:<skill>:<k>") or a practice problem
+    const DITEMS = require('../data/diagnostic-items.json');
+    const finalOf = (pid) => { const m = /^item:.*:(\d+)$/.exec(pid); if (m) return DITEMS.items[Number(m[1])].answer; const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
     const doneCount = (page) => page.$$eval('.tree-node[data-status="done"]', (bs) => bs.length);
     {
       const { page, ctx, errors } = await newPage(browser, {});
@@ -3588,7 +3590,9 @@ let browser;
   {
     const ENG = require('../src/engine.js');
     const PDATA = require('../src/problems.js');
-    const finalOf = (pid) => { const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
+    // a check-up question is a check-up item (section 5: "item:<skill>:<k>") or a practice problem
+    const DITEMS = require('../data/diagnostic-items.json');
+    const finalOf = (pid) => { const m = /^item:.*:(\d+)$/.exec(pid); if (m) return DITEMS.items[Number(m[1])].answer; const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
     const doneIds = (page) => page.$$eval('.tree-node[data-status="done"]', (bs) => bs.map((b) => b.dataset.id).sort().join());
     let code = '', saved = '';
     {
