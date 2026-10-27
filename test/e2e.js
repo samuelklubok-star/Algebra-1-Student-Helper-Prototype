@@ -3355,18 +3355,23 @@ let browser;
         (await text(page, '#tree-details')).includes('Still to do: explain one step in your own words.') && !!(await page.$('#tree-details .tree-practice')));
       await page.focus('#tree-details .tree-practice');
       await page.keyboard.press('Enter');
-      ok('tree progress: "Practice this skill" opens the Practice tab with the skill\'s first problem, focus on line 1', await page.evaluate(() =>
-        !document.getElementById('view-practice').hidden && document.getElementById('view-tab-practice').getAttribute('aria-selected') === 'true' &&
-        document.activeElement.id === 'line-0' && document.getElementById('problem-line').textContent.includes('3x + 5 − x + 2')));
+      // the problem that opens: the skill's easiest (with section 5's pool, a generated one comes before expr-13)
+      const shownProblem = async () => { const t = (await text(page, '#problem-line')).trim(); return PDATA.problems.find((q) => (q.skills || [])[0] === 'found-combine-like-terms' && ((q.story && t.includes(q.story)) || (q.text && t.includes(q.text.replace(/^\S+\s*/, ''))))); };
+      const p1 = await shownProblem();
+      ok('tree progress: "Practice this skill" opens the Practice tab with one of the skill\'s problems, focus on line 1', !!p1 && await page.evaluate(() =>
+        !document.getElementById('view-practice').hidden && document.getElementById('view-tab-practice').getAttribute('aria-selected') === 'true' && document.activeElement.id === 'line-0'), p1 && p1.id);
       // practice to tree: three problems with no hints, then an explanation
-      await typeLines(page, sol('expr-13'));
+      await typeLines(page, p1.solution);
       let fb = await text(page, '#feedback-body');
       ok('tree progress: a solved problem counts on the tree, said under "You solved it"', fb.includes('Skill tree: ' + NAME('found-combine-like-terms') + ', 1 of 3 problems with no hints.') && fb.includes('See it on the tree'), fb.slice(0, 400));
       await practiceFromTree(page, 'found-combine-like-terms');
-      ok('tree progress: the next "Practice this skill" skips the problem already solved', (await text(page, '#problem-line')).includes('2x − 5x + 4 − 6'));
-      await typeLines(page, sol('expr-14'));
+      const p2 = await shownProblem();
+      ok('tree progress: the next "Practice this skill" skips the problem already solved', !!p2 && p2.id !== p1.id, p2 && p2.id);
+      await typeLines(page, p2.solution);
       await practiceFromTree(page, 'found-combine-like-terms');
-      await typeLines(page, sol('expr-16'));
+      const p3 = await shownProblem();
+      ok('tree progress: the third is new too', !!p3 && p3.id !== p1.id && p3.id !== p2.id, p3 && p3.id);
+      await typeLines(page, p3.solution);
       fb = await text(page, '#feedback-body');
       ok('tree progress: after 3 problems, the note asks for one explained step', fb.includes('3 of 3 problems with no hints.') && fb.includes('Now explain one step below to finish it.'), fb.slice(0, 400));
       ok('tree progress: not done before the explanation', (await statusOf(page, 'found-combine-like-terms')).startsWith('open|'));
@@ -3381,7 +3386,12 @@ let browser;
           document.getElementById('tree-details').textContent.includes('This skill stays done.');
       }));
       ok('tree progress: finishing a skill opens the skills that needed only it', (await statusOf(page, 'expr-poly-standard-form')).startsWith('open|'), await statusOf(page, 'expr-poly-standard-form'));
-      // working on it: a flagged line
+      // working on it: a flagged line (the tutor opens "Distribute a positive number" first: with the pool it waits on skills under it)
+      await page.click('#view-tab-tree');
+      await page.check('#tree-tutor');
+      await page.click('.tree-node[data-id="found-distribute"]');
+      await page.click('#tree-unlock');
+      await page.uncheck('#tree-tutor');
       await practiceFromTree(page, 'found-distribute');
       await typeLines(page, ['3x − 4 + 2x']);
       await page.click('#view-tab-tree');
