@@ -3391,7 +3391,7 @@ let browser;
       const needsNow = await text(page, '#tree-details');
       const missingBlock = (needsNow.match(/It opens when these skills are done:((?:→ [^→]*)+)/) || [])[1] || '';
       // the list ends at the next heading (which ends with a colon): the "Needs" list after it names every prerequisite
-      const missingNames = missingBlock.split(':')[0].split('→').map((x) => x.split('·')[0].trim()).filter(Boolean);
+      const missingNames = missingBlock.split('Needs first')[0].split('→').map((x) => x.split('·')[0].trim()).filter(Boolean);
       ok('tree progress: finishing a skill takes it off the missing list of the skills over it', (missingNames.length > 0 && !missingNames.includes(NAME('found-combine-like-terms'))) || (await statusOf(page, 'expr-poly-standard-form')).startsWith('open|'), JSON.stringify(missingNames));
       // working on it: a flagged line (the tutor opens "Distribute a positive number" first: with the pool it waits on skills under it)
       await page.click('#view-tab-tree');
