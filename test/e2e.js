@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const SKILL_NAME = Object.fromEntries(require('../data/skills.json').map((s) => [s.id, s.name]));
+const ES_SKILLS = require('../data/skills-es.json');
 // Use the Playwright that matches the preinstalled Chromium; fall back to a local install elsewhere.
 let chromium;
 try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catch (e) { ({ chromium } = require('playwright')); }
@@ -2746,15 +2747,18 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
       await page.click('#view-tab-tree');
       const es = await page.evaluate(() => ({ tab: document.getElementById('view-tab-tree').textContent, title: document.getElementById('tree-title').textContent,
-        names: Array.from(document.querySelectorAll('.tree-branch-name')).map((x) => x.textContent), note: document.querySelector('.tree-names').textContent,
-        label: document.querySelector('.tree-node').getAttribute('aria-label'), bonus: document.querySelector('.tree-node--bonus').textContent }));
-      ok('skill tree, Spanish: tab, title, branch names, the note that skill names are in English for now, and "Extra"', es.tab.includes('Árbol de habilidades') && es.title === 'Tu árbol de habilidades' &&
-        es.names.includes('Bases (grados 6–8)') && es.names.includes('Cuadráticas') && es.note.includes('inglés') && es.bonus.includes('Extra') && /Bases \(grados 6–8\)/.test(es.label), JSON.stringify(es).slice(0, 300));
+        names: Array.from(document.querySelectorAll('.tree-branch-name')).map((x) => x.textContent), note: !!document.querySelector('.tree-names'),
+        label: document.querySelector('.tree-node').getAttribute('aria-label'), bonus: document.querySelector('.tree-node--bonus').textContent,
+        skill: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__name').textContent }));
+      ok('skill tree, Spanish: tab, title, branch names, skill names in Spanish (T6), and "Extra"', es.tab.includes('Árbol de habilidades') && es.title === 'Tu árbol de habilidades' &&
+        es.names.includes('Bases (grados 6–8)') && es.names.includes('Cuadráticas') && !es.note && es.bonus.includes('Extra') && /Bases \(grados 6–8\)/.test(es.label) &&
+        es.skill === ES_SKILLS['lin-distribute'].name, JSON.stringify(es).slice(0, 300));
       await page.click('.tree-node[data-id="lin-distribute"]');
-      ok('skill tree, Spanish: details in Spanish around the English skill name, which is marked lang="en"', await page.evaluate(() => {
+      ok('skill tree, Spanish: details all in Spanish: the skill\'s name and description (T6)', await page.evaluate((w) => {
         const d = document.getElementById('tree-details');
-        return d.textContent.includes('Necesita antes') && d.textContent.includes('Abre') && d.querySelector('h3').getAttribute('lang') === 'en';
-      }));
+        return d.textContent.includes('Necesita antes') && d.textContent.includes('Abre') && d.querySelector('h3').textContent === w.name && !d.querySelector('h3').getAttribute('lang') &&
+          d.textContent.includes(w.studentDescription);
+      }, ES_SKILLS['lin-distribute']));
       await page.click('#lang-toggle');
       ok('skill tree: switching language redraws the tree in English with the same skill picked', await page.evaluate(() =>
         document.getElementById('view-tab-tree').textContent.includes('Skill tree') && Array.from(document.querySelectorAll('.tree-branch-name')).some((x) => x.textContent === 'Quadratics') &&
@@ -2941,6 +2945,233 @@ let browser;
         return Array.from(document.querySelectorAll('.tree-node[data-status="open"]')).some((b) => { const r = b.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left < box.right && r.right > box.left; });
       }));
       ok('tree progress, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
+  // ------------------------------------------------ 4h. The check-up (T3): a short diagnostic in the tree tab
+  {
+    const ENG = require('../src/engine.js');
+    const PDATA = require('../src/problems.js');
+    const finalOf = (pid) => { const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
+    const doneCount = (page) => page.$$eval('.tree-node[data-status="done"]', (bs) => bs.length);
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      const card = await text(page, '#tree-diag');
+      ok('check-up: a new visit offers it, about 10 minutes', card.includes('New here? Start with a quick check-up') && card.includes('about 10 minutes') && !!(await page.$('#diag-start')), card);
+      await page.click('#diag-start');
+      ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
+        document.getElementById('diag-count').textContent === 'Question 1 of up to 15' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
+        document.getElementById('diag-problem').textContent.length > 5));
+      await page.fill('#diag-answer', '%%%');
+      await page.press('#diag-answer', 'Enter');
+      ok('check-up: an answer it can\'t read: a kind note, the same question', (await text(page, '#tree-diag')).includes('I can’t read that yet. Try writing it like x = 5.') &&
+        (await text(page, '#diag-count')) === 'Question 1 of up to 15');
+      // answer everything right, by keyboard, until it ends
+      let n = 0, sawVerdict = false;
+      while (await page.$('#diag-answer') && n < 20) {
+        const pid = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+        await page.fill('#diag-answer', finalOf(pid));
+        await page.press('#diag-answer', 'Enter');
+        const box = await text(page, '#tree-diag');
+        if (/\b(correct|incorrect|wrong|right)\b/i.test(box)) sawVerdict = true;
+        n++;
+      }
+      const done = await text(page, '#tree-diag');
+      ok('check-up: never more than 15 questions, and it never says right or wrong', n <= 15 && !sawVerdict, n + ' ' + done);
+      const marked = await doneCount(page);
+      ok('check-up: at the end it says how many skills are known, and they are done on the tree', done.includes('Check-up done') && /You already know \d+ skills\. They are marked done on your tree\./.test(done) &&
+        marked >= 20 && await page.evaluate(() => document.activeElement.id === 'diag-done'), marked + ' ' + done);
+      await page.click('#view-tab-practice');
+      await page.click('#view-tab-tree');
+      ok('check-up: the tree keeps it across tabs', (await doneCount(page)) === marked);
+      await page.click('#diag-close');
+      ok('check-up: "See my tree" moves focus to a skill to practice, and offers the check-up again', await page.evaluate(() => {
+        const a = document.activeElement; return a.classList.contains('tree-node') && /open|working/.test(a.dataset.status);
+      }) && (await text(page, '#tree-diag')).includes('Take the check-up again'));
+      await page.check('#tree-tutor');
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      ok('tutor view: the check-up\'s answer for a skill', /Check-up(answered: knew it|known from a harder answer)/.test((await text(page, '#tree-details')).replace(/\s+/g, '')) ||
+        /Check-up\s*(answered: knew it|known from a harder answer)/.test(await text(page, '#tree-details')), (await text(page, '#tree-details')).slice(-400));
+      ok('check-up: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
+      ok('check-up: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // "not sure" to everything, then a second check-up stopped early
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      await page.click('#diag-start');
+      let n = 0;
+      while (await page.$('#diag-skip') && n < 20) { await page.click('#diag-skip'); n++; }
+      ok('check-up: "Not sure yet" to every question: nothing marked, a kind ending', (await doneCount(page)) === 0 && (await text(page, '#tree-diag')).includes('Your tree is ready. Start with an open skill.'), String(n));
+      await page.click('#diag-close');
+      await page.click('#diag-start');
+      const pid = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+      await page.fill('#diag-answer', finalOf(pid));
+      await page.click('#diag-next');
+      await page.click('#diag-stop');
+      ok('check-up: "Stop for now" keeps what was found', (await text(page, '#tree-diag')).includes('You stopped the check-up. The skills found so far are marked done.'));
+      ok('check-up ("not sure", stopped): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Spanish, phone width
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('¿Eres nuevo? Empieza con una prueba rápida'));
+      await page.click('#diag-start');
+      const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
+        ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
+        small: Array.from(document.querySelectorAll('#tree-diag button, #diag-answer')).filter((b) => b.getBoundingClientRect().height < 44).length }));
+      ok('check-up, Spanish: the question in Spanish, fits a phone, 44 px controls', es.count === 'Pregunta 1 de 15 como máximo' && es.skip === 'Todavía no sé' && es.ph === 'Como x = 5' && es.w <= 390 && es.small === 0, JSON.stringify(es));
+      ok('check-up, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
+  // ------------------------------------------------ 4i. The save code (T4): save, copy, load in a new visit
+  {
+    const ENG = require('../src/engine.js');
+    const PDATA = require('../src/problems.js');
+    const finalOf = (pid) => { const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
+    const doneIds = (page) => page.$$eval('.tree-node[data-status="done"]', (bs) => bs.map((b) => b.dataset.id).sort().join());
+    let code = '', saved = '';
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' });
+      await page.click('#view-tab-tree');
+      const fresh = await page.$eval('#save-code', (e) => e.textContent);
+      ok('save code: a new visit shows a short code and how to keep it', /^[0-9A-Z]{4}(-[0-9A-Z]{1,4}){3,5}$/.test(fresh) &&
+        (await text(page, '#tree-save')).includes('Write this code down or take a photo of it.'), fresh);
+      await page.click('#diag-start');
+      for (let n = 0; n < 6 && await page.$('#diag-answer'); n++) {
+        const pid = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+        await page.fill('#diag-answer', finalOf(pid));
+        await page.press('#diag-answer', 'Enter');
+      }
+      if (await page.$('#diag-stop')) await page.click('#diag-stop');
+      code = await page.$eval('#save-code', (e) => e.textContent);
+      saved = await doneIds(page);
+      ok('save code: it changes as the tree changes', code !== fresh && saved.length > 0, code);
+      await page.click('#save-copy');
+      ok('save code: "Copy code" copies it and says so', (await page.evaluate(() => navigator.clipboard.readText())) === code && (await text(page, '#save-note')) === 'Copied.');
+      ok('save code: nothing stored in the browser', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+      ok('save code: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      const typo = code.slice(0, 5) + (code[5] === 'A' ? 'B' : 'A') + code.slice(6);
+      await page.fill('#save-input', typo);
+      await page.press('#save-input', 'Enter');
+      ok('save code: a typo is caught, kindly, with focus on the note', (await text(page, '#save-note')).includes('That code doesn’t match. Check each letter and number, then try again.') &&
+        await page.evaluate(() => document.activeElement.id === 'save-note') && (await doneIds(page)) === '');
+      await page.fill('#save-input', code.toLowerCase().replace(/-/g, ' '));
+      await page.click('#save-load');
+      ok('save code: loading it in a new visit brings the tree back (any case, spaces instead of dashes)', (await doneIds(page)) === saved &&
+        /Welcome back! Your tree is loaded with \d+ done skills\./.test(await text(page, '#save-note')), (await text(page, '#save-note')));
+      ok('save code: the loaded tree makes the same code', (await page.$eval('#save-code', (e) => e.textContent)) === code);
+      ok('save code (load): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 700 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      const es = await page.evaluate(() => ({ t: document.getElementById('tree-save').textContent, w: document.documentElement.scrollWidth,
+        small: Array.from(document.querySelectorAll('#tree-save button, #save-input')).filter((b) => b.getBoundingClientRect().height < 44).length }));
+      ok('save code, Spanish at 320 px: the words, no sideways scroll, 44 px controls', es.t.includes('Tu código para guardar') && es.t.includes('Cargar mi árbol') && es.w <= 320 && es.small === 0, JSON.stringify(es).slice(0, 300));
+      ok('save code, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
+  // ------------------------------------------------ 4j. The game layer (T5): XP, streak, quest, Regents ready, rocket, missions, toolbox
+  {
+    const SCODE = require('../src/savecode.js');
+    const PRG = require('../src/progress.js');
+    const PDATA = require('../src/problems.js');
+    const MAPJ = require('../data/skills.json');
+    const catJ = PRG.catalog(MAPJ, PDATA.problems, PDATA.typedSkillIds);
+    // a save code with every skill of the expressions branch done (and what's under them), made today
+    const dayStr = await (async () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+    const under = new Set();
+    const down = (id) => (catJ.byId[id].prerequisites || []).forEach((p) => { if (!under.has(p)) { under.add(p); down(p); } });
+    const exprIds = MAPJ.filter((s) => s.unit === 'expressions' && catJ.byId[s.id].canFinish).map((s) => s.id);
+    exprIds.forEach((id) => { under.add(id); down(id); });
+    const exprCode = SCODE.encode({ day: dayStr, done: [...under], fresh: {}, xp: 400, streak: 0, freezes: 0, abilities: [] });
+    let afterLaunch = '';
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      const hud = await text(page, '#tree-hud');
+      ok('game: the bar over the tree: XP, streak, freeze days, Regents ready 0%, the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
+        hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 8 parts built. Launches: 0 of 5.') && hud.includes('Next on your path:'), hud);
+      ok('game: the progress bar is labelled with its value', await page.$eval('#tree-hud [role="progressbar"]', (b) => b.getAttribute('aria-valuenow') === '0' && b.getAttribute('aria-label') === 'Regents ready'));
+      ok('game: the quest, 5 missions locked, 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest (about 10 minutes)') &&
+        await page.$$eval('.mission--locked', (x) => x.length) === 5 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
+      // next on the path: practice, solve it with no hints
+      await page.click('#hud-practice');
+      const pid = await page.evaluate(() => document.getElementById('problem-line').textContent);
+      const prob = PDATA.problems.find((p) => p.text && pid.replace(/\s+/g, ' ').includes(p.text.replace(/^(Solve|Simplify|Factor)\s+/, '').trim()));
+      if (prob) {
+        for (let i = 0; i < prob.solution.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
+        await page.click('#btn-check');
+      }
+      const fb = await text(page, '#feedback-body');
+      ok('game: a problem solved with no hints: XP and a new streak, said under "You solved it"', !!prob && fb.includes('+10 XP') && fb.includes('Streak started: 1 day.'), (prob ? prob.id : 'no problem') + ' ' + fb.slice(0, 400));
+      await page.click('#view-tab-tree');
+      ok('game: the bar shows the new XP, the streak and the quest count', (await text(page, '#hud-xp')) === '12' && (await text(page, '#hud-streak')) === '1' && (await text(page, '#tree-quest')).includes('(1 of 2)'),
+        [await text(page, '#hud-xp'), await text(page, '#hud-streak'), await text(page, '#tree-quest')].join(' | '));
+      // a save code with the starting skills done: the skills over them open, with a short animation
+      await page.fill('#save-input', SCODE.encode({ day: dayStr, done: ['found-one-step-equation', 'found-combine-like-terms', 'found-distribute', 'found-distribute-negative', 'expr-mult-monomials'] }));
+      await page.click('#save-load');
+      ok('game: a skill that just opened gets a short animation', await page.$$eval('.tree-node.just-opened', (x) => x.length) > 0);
+      // a save code with the expressions branch done: the mission opens, its tools are earned
+      await page.fill('#save-input', exprCode);
+      await page.click('#save-load');
+      ok('game: loading a tree opens the branch\'s mission, earns its tools, raises Regents ready, builds rocket parts', await page.$('.mission--ready[data-branch="expressions"] .mission__go') !== null &&
+        await page.$$eval('.tool.is-earned', (x) => x.map((e) => e.dataset.ability).join()) !== '' && (await page.$eval('.tool[data-ability="factor-finder"]', (e) => e.classList.contains('is-earned'))) &&
+        !/Regents ready: 0%/.test(await text(page, '#tree-hud')) && !/Rocket: 0 of 8/.test(await text(page, '#tree-hud')), await text(page, '#tree-hud'));
+      await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+      ok('game: "Try the launch" opens the boss problem on Practice', (await page.$eval('#custom-problem', (e) => e.value)) === 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)');
+      await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² + 5x − 2');
+      await page.click('#btn-add');
+      await page.fill('#line-1', 'x² − 14');
+      await page.click('#btn-check');
+      const launch = await text(page, '#feedback-body');
+      ok('game: the boss solved with no hints is a launch, with its XP', launch.includes('Launch! You finished the Expressions and polynomials mission.') && launch.includes('XP'), launch.slice(0, 400));
+      await page.click('#view-tab-tree');
+      ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 5') && await page.$('.rocket__flame') !== null);
+      afterLaunch = await page.$eval('#save-code', (e) => e.textContent);
+      ok('game: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
+      ok('game: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, { reduced: true });
+      await page.click('#view-tab-tree');
+      await page.fill('#save-input', afterLaunch);
+      await page.click('#save-load');
+      ok('game: the save code carries XP, the streak and the launch', Number(await text(page, '#hud-xp')) > 400 && (await text(page, '#hud-streak')) === '1' && await page.$('.mission--launched[data-branch="expressions"]') !== null);
+      ok('game, reduced motion: no animation on opened skills or the rocket', await page.evaluate(() =>
+        Array.from(document.querySelectorAll('.tree-node.just-opened, .rocket')).every((e) => getComputedStyle(e).animationName === 'none')));
+      ok('game (load, reduced motion): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+      await page.click('#view-tab-tree');
+      const es = await page.evaluate(() => ({ hud: document.getElementById('tree-hud').textContent, q: document.getElementById('tree-quest').textContent, tools: document.getElementById('tree-tools').textContent, w: document.documentElement.scrollWidth }));
+      const allEs = await page.evaluate((W) => Array.from(document.querySelectorAll('.tree-node')).every((b) => {
+        const w = W[b.dataset.id]; return w && b.querySelector('.tree-node__name').textContent === w.name && b.getAttribute('aria-label').startsWith(w.name);
+      }), ES_SKILLS);
+      ok('Spanish (T6): every one of the 141 skills shows its Spanish name, also in its label', allEs);
+      ok('Spanish (T6): the next skill on the path and the quest name skills in Spanish', Object.values(ES_SKILLS).some((w) => es.hud.includes(w.name)) && Object.values(ES_SKILLS).some((w) => es.q.includes(w.name)));
+      ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Listo para el Regents: 0%') && es.q.includes('Misión de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
+      ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
   }

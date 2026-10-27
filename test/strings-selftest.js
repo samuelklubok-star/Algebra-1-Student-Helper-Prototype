@@ -39,7 +39,7 @@ Object.keys(S.messages).forEach((k) => same('engine ' + k, S.messages[k], T.es.e
 // counts as a word, 0.5 is not a sentence end) and none of the words a student should never read from it.
 const BANNED = { en: /\b(wrong|incorrect|incorrectly|mistakes?|errors?)\b/i, es: /(^|[^a-záéíóúñ])(mal|incorrect[oa]s?|equivocad[oa]s?|err[oó]r(es)?)(?![a-záéíóúñ])/i };
 const sentences = (s) => s.replace(/\{\w+\}/g, 'X').replace(/(\d)\.(\d)/g, '$1$2').split(/(?<=[.?!…])\s+(?=\S)/).filter((p) => p.trim()).length;
-const labKeys = Object.keys(T.en).filter((k) => /^(lab|pm|fd|ck|tree|branch|view)-/.test(k));
+const labKeys = Object.keys(T.en).filter((k) => /^(lab|pm|fd|ck|tree|branch|view|diag|save|hud|quest|mission|tool|ab|game|nick)-/.test(k));
 labKeys.forEach((k) => {
   ['en', 'es'].forEach((lang) => {
     const s = T[lang][k];
@@ -55,7 +55,22 @@ labKeys.forEach((k) => {
 });
 if (sentences('From {a}, move {b} to the left to end at {c}.') !== 1 || sentences('¿No sabes cómo empezar? Prueba los dibujos.') !== 2) problems.push('lab lint counts sentences wrongly');
 
+// The skill tree's skill names and student descriptions in Spanish (T6, data/skills-es.json): every skill, kind words,
+// the same math as the English, at most 2 sentences (the English has at most 2)
+const SKILLS = require('../data/skills.json');
+const ES_SKILLS = require('../data/skills-es.json');
+const mathOf = (x) => (String(x).match(/[0-9=+−±√²³<>≤≥÷×·()]/g) || []).join('');
+SKILLS.forEach((k) => {
+  const es = ES_SKILLS[k.id];
+  if (!es || !String(es.name || '').trim() || !String(es.studentDescription || '').trim()) { problems.push('skill ' + k.id + ': missing Spanish name or description'); return; }
+  if (/\[enrichment\]/.test(es.name)) problems.push('skill ' + k.id + ': the Spanish name keeps the [enrichment] tag');
+  if (BANNED.es.test(es.name + ' ' + es.studentDescription)) problems.push('skill ' + k.id + ': uses a word a student should never read');
+  if (mathOf(k.studentDescription) !== mathOf(es.studentDescription)) problems.push('skill ' + k.id + ': the math differs from the English description');
+  if (sentences(es.studentDescription) > Math.max(2, sentences(k.studentDescription))) problems.push('skill ' + k.id + ': description longer than 2 sentences');
+});
+Object.keys(ES_SKILLS).filter((id) => !SKILLS.some((k) => k.id === id)).forEach((id) => problems.push('skill ' + id + ': Spanish for a skill not in the map'));
+
 problems.forEach((p) => console.log('FAIL strings: ' + p));
 const total = Object.keys(T.en).length + D.topics.length + D.mistakes.length * 3 + D.problems.filter((p) => p.story).length * 2 + Object.keys(S.messages).length;
-console.log(`Spanish strings: ${problems.length ? problems.length + ' problems' : 'all ' + total + ' translated'}; picture, path and skill tree words (lab-, pm-, fd-, ck-, tree-, branch-, view-): ${labKeys.length} keys, each at most 2 sentences with no banned words`);
+console.log(`Spanish strings: ${problems.length ? problems.length + ' problems' : 'all ' + total + ' translated'}; picture, path and skill tree words (lab-, pm-, fd-, ck-, tree-, branch-, view-, diag-, save-, hud-, quest-, mission-, tool-, ab-, game-, nick-): ${labKeys.length} keys, each at most 2 sentences with no banned words; ${SKILLS.length} skill names and descriptions in Spanish`);
 process.exitCode = problems.length ? 1 : 0;

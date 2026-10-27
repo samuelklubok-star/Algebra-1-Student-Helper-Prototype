@@ -164,6 +164,8 @@ Each needs a case in `test/cases.js` that fails before and passes after. Details
 
 ## 12. Spanish skill descriptions
 
+**Done in T6** (the skill-tree track): every skill's name and student description in Spanish in `data/skills-es.json`, shown in the Skill tree tab; checked by `test/strings-selftest.js`.
+
 **What to build**
 - Spanish versions of each skill's `studentDescription`, in `src/strings.js` with the other Spanish text, checked by `test/strings-selftest.js`, before any page shows skill descriptions to students.
 

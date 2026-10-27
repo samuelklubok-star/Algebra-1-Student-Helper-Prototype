@@ -225,11 +225,11 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 | Step | What | Status |
 | --- | --- | --- |
 | T1 | The tab bar and the tree view: all 141 skills drawn from `data/skills.json`, no progress yet | merged (PR #26) |
-| T2 | Progress for one visit: node states, hard locks, the done rule, "working on it", tutor unlock and tutor view; practice results update the tree | PR open (branch `step-t2-progress`) |
-| T3 | Diagnostic (about 10 minutes) that walks down the prerequisites | next |
-| T4 | Save code (format proposed to the owner first), privacy docs | |
-| T5 | Game layer: XP, abilities, boss problems, daily quest, streaks with freeze days, path to passing, rocket theme (may be two PRs) | |
-| T6 | Spanish for every word in the tab, including skill names, nicknames and descriptions (starter issue #12) | |
+| T2 | Progress for one visit: node states, hard locks, the done rule, "working on it", tutor unlock and tutor view; practice results update the tree | merged (PR #27) |
+| T3 | Diagnostic (about 10 minutes) that walks down the prerequisites | PR open (branch `step-t3-diagnostic`) |
+| T4 | Save code (format proposed to the owner first), privacy docs | PR open (branch `step-t4-save-code`, built on T3) |
+| T5 | Game layer (PR open, branch `step-t5-game`, built on T4): XP, abilities, boss problems, daily quest, streaks with freeze days, path to passing, rocket theme (may be two PRs) | |
+| T6 | Spanish for every word in the tab, including skill names, nicknames and descriptions (starter issue #12) | PR open (branch `step-t6-spanish`, built on T5) |
 
 **Working rule for this track (owner, October 26, 2026):** don't stop for plan OKs; use the recommended defaults and list every choice in the PR. Finish each step fully, then open its PR; the owner merges.
 
@@ -240,12 +240,20 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
   - **New sentences:** 29 strings in English and Spanish (`view-`, `tree-`, `branch-`), listed in the T1 PR. Skill names and descriptions stay English until T6.
   - **Tests now:** new `test/tree.js` 3,200 checks; 482 browser checks (444 before); 656 Spanish strings (627 before).
 - **Found while planning T2:** only 40 of the 141 skills have a practice problem as their main skill, and almost none of the 21 foundations do. With strict hard locks, 136 skills could never open.
-- **T2: progress for one visit** (PR open).
+- **T2: progress for one visit** (merged as PR #27 on October 26, 2026).
   - **What it does, in plain words:** each box shows its state with an icon and words (Open, Working on it, Done, Ready for a refresh, Locked, Coming soon), with a legend. A skill opens when the skills it needs are done. It is done after 3 different problems solved with no hints plus one step explained in the student's own words, and never goes back. Tapping an open skill shows its progress and "Practice this skill", which opens its next problem on the Practice tab (none left: the "Your own" tab with a problem of the same shape to copy). Work on the Practice tab updates the tree, with a line under "You solved it" and "See it on the tree". A "Tutor view" switch (English only) lists the gaps this visit and the help each skill needed, and can unlock any locked skill for the session. Progress lasts for the visit only (the save code is T4).
   - **The blocking answer:** a skill can be finished now when it has 3 built-in problems, or 1 and typed problems reach it. That's 39 skills. The other 102 are "Coming soon": they never block, so the skills above them need only what is under them. At the start 4 skills are open (combine like terms, distribute, one-step equations, multiply monomials), 35 are locked. A scripted student can finish all 39.
   - **Choices made (owner to review):** help = a hint asked for, the example, a picture card's flip, the explore panel, lines the pictures wrote, sample work, a worked or half-done path problem; a hint 1 or picture card that opens by itself when a line is flagged is not help (config `autoHelpCounts`), and a flagged line fixed alone is "fixing your own mistake", allowed; the sample the page opens with is not help; a problem counts for every skill it lists; the explanation counts when the student writes at least 3 words and presses "Check my reason" (AI coach on; its verdict is feedback only) or "Done explaining" (no AI coach; the tutor reads it); the refresh glow after 14 days (can't happen within one visit until T4 saves dates); tapping a skill shows its details with "Practice this skill" first instead of jumping straight to Practice, so a tap while scrolling a phone doesn't pull the student away; the tutor view is English only, like the teacher view; mastery estimates (#8) aren't built, so only the done rule is.
   - **Rules:** the `progress` section of `src/tree-config.js`.
-- **Next, T3 (diagnostic):** about 10 minutes inside the tree tab, marking skills done (`mark-done` is ready in `src/progress.js`).
+- **T3: the check-up** (PR open).
+  - **What it does, in plain words:** a "New here? Start with a quick check-up" card at the top of the Skill tree tab. About 10 minutes, at most 15 questions. Each question is a practice problem: the student works it on paper and types only the final answer; the math engine checks it, and the page never shows right or wrong. A right answer marks that skill and everything under it known; "Not sure yet" or another answer rules out the skills over it. At the end the known skills are marked done on the tree (the tutor view shows each skill's check-up answer). It can be taken again; it only adds done skills.
+  - **How it stays short:** it only asks about the 37 skills that can be finished now and have a non-word problem (coming-soon skills never block, and are marked done when a skill over them is known). Each question is the one that splits the undecided skills best, like guessing a number by halves. With no cap all 37 are decided in at most 20 questions; with the cap of 15, simulated students get 93% decided right, and a skill it doesn't reach is simply not marked done, never a false "done".
+  - **Choices made (owner to review):** 15 questions × 40 seconds (config `diagnostic`); final answers only (systems as "x = 2, y = 5"); an answer that's a step on the way gets one "type your final answer" note; no verdict shown; known skills marked done skip the 3-problem rule (that's the point of the check-up); coming-soon skills under a known skill are marked done too.
+- **T4: the save code** (PR open). A short code shown in the tree tab ("Write this code down or take a photo of it"), with "Copy code" and "Have a save code? Type it here". It holds the format version, the day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each one is by week; nothing else (`docs/privacy/privacy-review.md`). Crockford base32 in groups of 4 with 2 check characters: every single typo and swap is caught. 19 characters for a new student, about 40 after a check-up, at most 72. Version 1's skill list is frozen; a new map adds version 2. Loading merges (never removes). The format was built as proposed in the PR; the owner can change it in review.
+- **Owner, October 26:** presenting at 3:45 pm; T4–T6 are built back to back, each on top of the one before.
+- **T5: the game layer** (PR open). The bar over the tree (XP, streak, freeze days, Regents ready, the rocket, next on the path), the daily quest, missions (5 original boss problems; a launch when solved with no hints), the toolbox (8 abilities), nicknames for the 39 skills that can be finished (proposed), XP under "You solved it", a short unlock animation. Regents weights: NYSED's Educator Guide to the Regents Examination in Algebra I (Next Generation, October 2023): Number & Quantity 4–10%, Algebra 48–61%, Functions 24–32%, Statistics & Probability 7–15%, the middle of each range, split over each category's Algebra I skills. The ranges were read from search results quoting the guide (the network here couldn't open nysed.gov): **owner to confirm against the guide.**
+- **T6: Spanish** (PR open). Every skill's name and description in Spanish (`data/skills-es.json`, 141 of each), shown everywhere in the tab in Spanish; nicknames, abilities, the check-up, the save code and the game words were already in both. The tutor view and map review stay English. **The Spanish should be read by a Spanish-speaking teacher before students see it.**
+- **Republishing for students:** after T3–T6 are merged, `dist/algebra-step-checker.html` has the whole skill-tree track; the live Artifact is still version 5 (step 9b).
 - **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
 ## Planned next work (from `docs/starter-issues.md`)
@@ -256,7 +264,7 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 - **#8 Mastery estimates by skill, with the AI tutor.** A per-visit, in-page estimate (nothing stored), shown in the teacher view and used to suggest the next problem. The owner deferred the AI tutor to later.
 - **#9 Skills for problems a student types.** Done in Step 10 (PR #25).
 - **#10 Real-work test set by skill.** Agreement numbers broken down per skill.
-- **#12 Spanish skill descriptions** before any page shows skill descriptions to students.
+- **#12 Spanish skill descriptions:** done in T6 (`data/skills-es.json`).
 - **#13 Practice problems for the 52 partial skills.**
 
 **Also waiting:**

@@ -129,6 +129,25 @@ the student fixes it themselves. See `README.md` for the full picture and
   the Practice tab (`noteHelp`, `progressCheck`, the explanation; the sample the page opens with is not help) and opens
   a skill's problems from the tree ("Practice this skill"; none left: "Your own" with an example). The tutor view
   (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
+- `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
+  can be finished now: 37), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
+  everything under it known; "not yet": it and everything over it not yet), `result()`. At most 15 questions, about 10
+  minutes (the `diagnostic` section of `src/tree-config.js`); a skill it doesn't reach is never marked done. The page
+  checks the typed final answer with `StepCheck.check` (finished = knows), never shows a verdict, and marks the known
+  skills done with source 'diagnostic'. Ids and true / false only; memory only. UMD (`window.StepCheckDiagnostic`),
+  plain ES5. Tested by `test/diagnostic.js`.
+- `src/savecode.js` – the save code (T4): `encode(snapshot)` / `decode(code)`. The code holds the format version, the
+  day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each is (by week), in
+  Crockford base32 groups of 4 with 2 check characters (any one typo or swap is caught). Version 1's skill list is
+  frozen: a new skill map adds version 2. Nothing is stored: the code is shown, copied on request and typed back in
+  (`docs/privacy/privacy-review.md` lists exactly what it holds). `src/progress.js` gives `snapshot()` and takes
+  `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`.
+- `src/game.js` – the game layer (T5): Regents weights (`weights()`, `regentsReady()`: each category's share is the middle
+  of the NYSED range in the `game.regents` section of `src/tree-config.js`, split over its Algebra I skills), `path()`
+  (next on the path), `xp()`, `dayDone()` / `streakNow()` (streaks with freeze days), `abilitiesFor()`, `rocketParts()`,
+  `bosses()` (one original boss problem per branch; solved with no help = a launch) and `quest()`. The page keeps
+  `tree.meta` (XP, streak, freeze days, abilities and launches), which the save code carries. Every number is in the
+  `game` section of `src/tree-config.js`. UMD (`window.StepCheckGame`), plain ES5. Tested by `test/game.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -168,6 +187,12 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (39 can be finished now,
   102 coming soon, 4 open at the start), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5.
+- `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
+  engine, 600 simulated students (no false credit; all decided in at most 20 questions; 93% right with the cap of 15).
+- `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
+  versions, lengths, what a code holds, save and load with the progress record, ES5.
+- `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
+  and freeze days, abilities, the rocket, bosses (original, finished by the engine), the quest, ES5.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -182,6 +207,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
+- `data/skills-es.json` – every skill's name and student description in Spanish (T6), shown in the skill tree tab
+  when the page is in Spanish (`window.StepCheckSkillMapEs`, from `build.js`); `test/strings-selftest.js` checks every
+  skill is there, the math matches the English, and no banned words. The tutor view and map review stay English.
 - `data/skills.json` – skill map (141 skills, NY standards, prerequisites, common
   mistakes, how well the engine checks each one). Every practice problem in
   `src/problems.js` is tagged with its skill ids, and the teacher view shows them.
@@ -207,7 +235,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js` and `src/progress.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js` and `src/game.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

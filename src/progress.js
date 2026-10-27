@@ -9,7 +9,8 @@
  *      { type: 'help', key, skills, kind, asked }                        some help came up
  *      { type: 'explained', skills, words, today }                       a step explained in the student's own words
  *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
- *      { type: 'mark-done', id, source, today }                          later steps: the diagnostic, a save code
+ *      { type: 'mark-done', id, source, today }                          the check-up (T3)
+ *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
  *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
@@ -137,6 +138,11 @@
       rec(next, ev.id).unlocked = true;
     } else if (ev.type === 'relock' && next.skills[ev.id]) {
       next.skills[ev.id].unlocked = false;
+    } else if (ev.type === 'restore' && cat.byId[ev.id]) {
+      // from a save code (T4): done, with the dates it carries; a skill already done keeps the fresher date
+      var rr = rec(next, ev.id);
+      if (!rr.done) { rr.done = true; rr.doneOn = ev.doneOn || ev.today || null; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code'; }
+      else if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);
       if (!m.done) { m.done = true; m.doneOn = ev.today || null; m.freshOn = ev.today || null; m.source = ev.source || 'tutor'; }
@@ -175,5 +181,15 @@
     return { gaps: gaps, unlocked: unlocked, done: done };
   }
 
-  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, config: CONFIG.progress };
+  // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.
+  function snapshot(cat, state) {
+    var done = [], fresh = {};
+    for (var i = 0; i < cat.ids.length; i++) {
+      var r = state.skills[cat.ids[i]];
+      if (r && r.done) { done.push(cat.ids[i]); if (r.freshOn) fresh[cat.ids[i]] = r.freshOn; }
+    }
+    return { done: done, fresh: fresh };
+  }
+
+  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, snapshot: snapshot, config: CONFIG.progress };
 }));

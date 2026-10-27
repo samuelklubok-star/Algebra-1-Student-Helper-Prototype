@@ -496,6 +496,72 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-note p { margin: 0 0 .2rem; }
 .tree-note__go { margin-top: .3rem; padding-inline: 0; }
 @media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
+.diag { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); }
+.diag h3 { font-size: 1.1rem; }
+.diag h3:focus { outline: none; }
+.diag h3:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.diag button { align-self: flex-start; }
+.diag-count { font-weight: 700; color: var(--ink-2); font-size: .9rem; }
+.diag-problem { font-size: 1.25rem; }
+.diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
+.diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.diag-actions button { min-height: 44px; }
+.save { border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.save h3 { font-size: 1.05rem; }
+.save-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.save-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: .06em; background: var(--desk); border: 1px dashed var(--ink-3); border-radius: 8px; padding: .4rem .7rem; overflow-wrap: anywhere; max-width: 100%; }
+.save-load { display: flex; flex-direction: column; gap: .3rem; }
+.save-load label { font-weight: 700; font-size: .92rem; }
+.save-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; background: var(--sheet); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1rem; text-transform: uppercase; min-height: 44px; }
+.save button { min-height: 44px; }
+.save-note--bad { color: var(--warn); font-weight: 700; }
+.save-note:focus { outline: none; }
+/* the game layer (T5): clean shapes, words beside every number, no sound */
+.hud { border: 1px solid var(--rule); border-radius: 14px; padding: .9rem 1rem; background: var(--sheet); }
+.hud-main { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.hud-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; color: var(--ink-2); }
+.hud-stats strong { color: var(--ink); font-size: 1.15rem; }
+.hud-icon { color: var(--pen); margin-right: .3rem; }
+.hud-ready__label { font-size: 1rem; }
+.hud-ready__bar { height: .7rem; border-radius: 999px; background: var(--grid); border: 1px solid var(--rule); overflow: hidden; max-width: 28rem; }
+.hud-ready__bar span { display: block; height: 100%; background: var(--ok); }
+.hud-ready__note { max-width: 36rem; }
+.hud-next { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
+.hud-next button { min-height: 44px; }
+.hud-rocket { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.hud-rocket__words { font-size: .78rem; color: var(--ink-2); text-align: center; }
+.rocket { width: 6rem; height: auto; overflow: visible; }
+.rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
+.rocket__flame { fill: var(--mark); stroke: var(--warn); stroke-width: 1.5; }
+.rocket--launch { animation: rocket-lift 1.4s ease-out 1; }
+@keyframes rocket-lift { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
+.game-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.quest, .missions-box, .tools-box { border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.quest h3, .missions-box h3, .tools-box h3 { font-size: 1.05rem; }
+.quest-list, .missions, .tools { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.quest-list li { display: flex; gap: .5rem; align-items: baseline; }
+.quest-list li.is-done { color: var(--ok); font-weight: 700; }
+.quest-mark { flex: none; width: 1.2rem; text-align: center; }
+.quest button, .mission__go { align-self: flex-start; min-height: 44px; }
+.mission { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .2rem .5rem; align-items: center; padding: .3rem 0; border-bottom: 1px dashed var(--rule); }
+.mission:last-child { border-bottom: 0; }
+.mission__state { font-size: .85rem; color: var(--ink-2); grid-column: 2 / 4; }
+.mission__name { font-weight: 700; }
+.mission--launched .mission__mark { color: var(--ok); }
+.mission--ready .mission__mark { color: var(--pen); }
+.mission__go { grid-column: 2 / 4; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .5rem; }
+.tool { display: flex; gap: .6rem; align-items: flex-start; padding: .5rem .6rem; border: 1px dashed var(--rule); border-radius: 10px; color: var(--ink-2); font-size: .9rem; }
+.tool.is-earned { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.tool__icon { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-weight: 700; }
+.tree-details__nick { color: var(--ink-2); font-size: .92rem; }
+.tree-node.just-opened { animation: node-open 1.2s ease-out 1; }
+@keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
+@media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
   .tree-link.is-related { stroke: Highlight; }
