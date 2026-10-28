@@ -546,6 +546,18 @@ let browser;
     await page.click('#btn-check');
     const productFb = await text(page, '#feedback-body');
     ok('no-AI: "2(x² + 4) is prime" finishes as a factored answer', productFb.includes('It’s factored') && !productFb.includes('can’t be factored'), productFb.slice(0, 200));
+    // a product whose factors still factor is correct but not finished (fin-factor-more); every factor out finishes it
+    await page.fill('#custom-problem', 'Factor x⁴ − 13x² + 36');
+    await page.click('text=Use this problem');
+    await page.fill('#line-0', '(x² − 9)(x² − 4)');
+    await page.click('#btn-check');
+    const moreFb = await text(page, '#feedback-body');
+    ok('no-AI: (x² − 9)(x² − 4) for x⁴ − 13x² + 36 is a correct step but not finished: "Can one of the factors in parentheses be factored again?"', isOkMark((await marks(page, 1))[0]) && moreFb.includes('Every step is correct so far. Can one of the factors in parentheses be factored again?') && !/It’s factored|wrong|incorrect/.test(moreFb), moreFb.slice(0, 200));
+    await page.click('#btn-add');
+    await page.fill('#line-1', '(x + 3)(x − 3)(x + 2)(x − 2)');
+    await page.click('#btn-check');
+    const allFb = await text(page, '#feedback-body');
+    ok('no-AI: every factor out finishes it', allFb.includes('It’s factored'), allFb.slice(0, 200));
     // a, b and c named for the quadratic formula: a side line, and the formula work after it is checked
     await page.fill('#custom-problem', 'Solve 2x^2 + 5x - 3 = 0 using the quadratic formula');
     await page.click('text=Use this problem');

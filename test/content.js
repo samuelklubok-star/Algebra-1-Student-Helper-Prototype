@@ -44,7 +44,7 @@ const mistakeIds = new Set(D.mistakes.map((m) => m.id));
 const dropped = new Set(Object.keys(require('../scripts/content-templates.js').dropped));
 // the generator's rule for impossible answers (scripts/content-gen.js): a story that calls x a length, a width, a
 // height, a time or a count, in either language, and has a negative solution asks which value makes sense in both
-const QUANTITY_EN = /\b(length|width|height|time|count|wide|tall|long|high)\b/i, QUANTITY_ES = /\b(longitud|ancho|alto|altura|tiempo|cantidad|largo)\b/i;
+const QUANTITY_EN = /\b(length|width|height|time|count|wide|tall|long|high|side|number of)\b/i, QUANTITY_ES = /\b(longitud|ancho|alto|altura|tiempo|cantidad|largo|lado|número de)\b/i;
 function impossibleValue(p, PT) {
   if (!p.story || !PT.set || !Array.isArray(PT.set.points) || !PT.set.points.some((v) => v < 0)) return false;
   if (!QUANTITY_EN.test(p.story) && !QUANTITY_ES.test(p.storyEs || '')) return false;
@@ -92,7 +92,8 @@ ITEMS.items.forEach((it, k) => {
   ok(!seen.has(key) && !itemKeys.has(key), `item ${k}: not a practice problem, an example or another item`);
   itemKeys.add(key);
   if (it.story) ok(!!it.storyEs && !banned(it.story), `item ${k}: the story in both languages`);
-  if (it.story) ok(!impossibleValue(it, S.analyzeProblem(it.text)), `item ${k}: a story with a negative length or time asks which value makes sense ("${it.story}")`);
+  // a check-up item takes one typed final answer that must hold every value, so its story never asks to keep one
+  if (it.story) ok(!/makes sense|tiene sentido/i.test(it.story + ' ' + (it.storyEs || '')), `item ${k}: a check-up story does not ask which value makes sense ("${it.story}")`);
 });
 
 // ---------------------------------------------------------------- per skill of the two units

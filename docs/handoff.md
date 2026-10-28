@@ -718,11 +718,21 @@ page") describe the items in detail; this is the map.
   3,913; browser 673 → 699 (the five-level ladder by keyboard, every warm-up path, the tree order and the 12 px walk,
   the second Watch picture, the check-up intro).
 - **Differences from the Artifact, all deliberate:** the story problem `pool-expr-factor-dos-4` keeps its restated
-  first line (every story does); `pool-quad-sqrt-solve-4` and five check-up stories also got the "makes sense"
-  sentence (same rule, same templates); the number puzzle's title is "A number puzzle" / "Un acertijo de números" (the
+  first line (every story does); `pool-quad-sqrt-solve-4` (a falling time), `pool-quad-sqrt-solve-1` (a tile's side) and
+  `pool-quad-factor-solve-4` (a number of boxes, with a new count sentence: "Then decide which value makes sense: a
+  count can’t be negative." / "Luego decide qué valor tiene sentido: una cantidad no puede ser negativa.") also got the
+  sentence (the rule's words now include side and "number of"); check-up stories never carry it, because the check-up
+  takes one typed final answer that must hold every value (a student who kept only the sensible one would be graded a
+  lost solution: the generator takes the sentence off item stories and `test/content.js` checks that); the number
+  puzzle's title is "A number puzzle" / "Un acertijo de números" (the
   Artifact kept "An exact length"); `normalizeMap` learned mixed numbers too (the Artifact only taught `normalize`);
   rewrite-form plans have worked examples (the Artifact had none); level 5 is refused outright on typed and path
   problems (the Artifact relied on the engine check failing); the dead `.rocket-map__label` CSS is gone.
+- **Found by the review of this port, left for the owner:** on the Practice page the engine and the new wording still
+  disagree a little: a student who follows "decide which value makes sense" by writing "x = 7" under "x = 7 or x = −11"
+  gets that line flagged as a lost solution (the same in the Artifact; the engine has no "which makes sense" line yet).
+  Three price stories (`pool-quad-zero-product-4`, `pool-quad-factor-a-not-1-4`, `pool-quad-formula-rational-4`) have a
+  negative root with x a price in dollars, outside the stated rule. Both are small Part B candidates.
 - **Still open for Part B (owner's list):** B1 the check-up's credit (one right answer marks everything under it: the
   owner suggests crediting one level down and the rest only after an easy foundation question in the same branch;
   propose and wait), B2 content for the 38 coming-soon tree skills, B3 "What's next?" on systems and statistics (list

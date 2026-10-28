@@ -15815,8 +15815,8 @@
    ],
    "title": "Breaking even",
    "titleEs": "Sin ganar ni perder",
-   "story": "A club breaks even when x² + x − 20 = 0, where x is the number of boxes. Find both values of x.",
-   "storyEs": "Un club no gana ni pierde cuando x² + x − 20 = 0, donde x es el número de cajas. Halla los dos valores de x.",
+   "story": "A club breaks even when x² + x − 20 = 0, where x is the number of boxes. Find both values of x. Then decide which value makes sense: a count can’t be negative.",
+   "storyEs": "Un club no gana ni pierde cuando x² + x − 20 = 0, donde x es el número de cajas. Halla los dos valores de x. Luego decide qué valor tiene sentido: una cantidad no puede ser negativa.",
    "target": "Solve x² + x − 20 = 0",
    "sample": [
     "x² + x − 20 = 0",
@@ -16818,8 +16818,8 @@
    ],
    "title": "A square tile",
    "titleEs": "Una loseta cuadrada",
-   "story": "A square tile has an area of 100 square inches, so x² = 100 for its side x. Find every value of x that solves it.",
-   "storyEs": "Una loseta cuadrada tiene un área de 100 pulgadas cuadradas, así que x² = 100 para su lado x. Halla todos los valores de x que la resuelven.",
+   "story": "A square tile has an area of 100 square inches, so x² = 100 for its side x. Find every value of x that solves it. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Una loseta cuadrada tiene un área de 100 pulgadas cuadradas, así que x² = 100 para su lado x. Halla todos los valores de x que la resuelven. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² = 100",
    "sample": [
     "x² = 100",

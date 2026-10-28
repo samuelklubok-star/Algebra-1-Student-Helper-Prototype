@@ -51,8 +51,10 @@ engine (`test/game.js`).
    letters, the second check in `test/examples.js`) did not actually check. A story that calls x a length, a width, a
    height, a time or a count (in either language) and whose equation has a negative solution must end by asking which
    value makes sense ("Then decide which value makes sense: a length can’t be negative." / "Luego decide qué valor tiene
-   sentido: una longitud no puede ser negativa.", or the time version); the generator drops a part-2 candidate without
-   that sentence, and `test/content.js` checks the shipped stories and items the same way.
+   sentido: una longitud no puede ser negativa.", or the time or count version); the words that count are length, width,
+   height, side, time, count and "number of" (and their Spanish). The generator drops a part-2 candidate without that
+   sentence, and `test/content.js` checks the shipped stories the same way. A check-up item's story has the sentence
+   taken off (the check-up takes one typed final answer that must hold every value), and `test/content.js` checks that.
 9. **Stories with a numeric target (part 2).** For a skill whose reasoning the engine cannot read (a slope, an average
    rate, a mean, a term of a sequence, an intercept, a percent rate, a relative frequency, a prediction from a line), the
    problem is a story that asks the question and names the arithmetic in words ("the change in y over the change in

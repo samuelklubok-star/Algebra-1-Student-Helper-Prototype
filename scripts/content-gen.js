@@ -115,8 +115,11 @@ function nextWordsLeak(c, P, word) {
 // of the target gives the solutions (P.set.points for an equation; a numeric target has none and no letter to call
 // anything). A candidate that breaks the rule is dropped with the reason (the review of October 2026: 17 quadratic
 // stories asked for a length or a time and had a negative root).
-const QUANTITY_EN = /\b(length|width|height|time|count|wide|tall|long|high)\b/i;
-const QUANTITY_ES = /\b(longitud|ancho|alto|altura|tiempo|cantidad|largo)\b/i;
+const QUANTITY_EN = /\b(length|width|height|time|count|wide|tall|long|high|side|number of)\b/i;
+const QUANTITY_ES = /\b(longitud|ancho|alto|altura|tiempo|cantidad|largo|lado|número de)\b/i;
+// the sentence itself, taken off a check-up item's story: the check-up takes one typed final answer that must hold
+// every value, so the item cannot ask the student to keep only the one that makes sense
+const SENSE_EN = / Then decide which value makes sense: [^.]*\.$/, SENSE_ES = / Luego decide qué valor tiene sentido: [^.]*\.$/;
 const ASKS_SENSE_EN = /makes sense/i, ASKS_SENSE_ES = /tiene sentido/i;
 function impossibleValue(c, P) {
   if (!c.story || !P || !P.set || !Array.isArray(P.set.points)) return null;
@@ -125,7 +128,7 @@ function impossibleValue(c, P) {
   const neg = P.set.points.filter((v) => v < 0);
   if (!neg.length) return null;
   if (ASKS_SENSE_EN.test(c.story) && ASKS_SENSE_ES.test(c.storyEs || '')) return null;
-  return 'the story calls x a length or a time but a solution is negative (' + P.set.text + ') and it does not ask which value makes sense' + (ASKS_SENSE_EN.test(c.story) || ASKS_SENSE_ES.test(c.storyEs || '') ? ' in both languages' : '');
+  return 'the story calls x a length, a time or a count but a solution is negative (' + P.set.text + ') and it does not ask which value makes sense' + (ASKS_SENSE_EN.test(c.story) || ASKS_SENSE_ES.test(c.storyEs || '') ? ' in both languages' : '');
 }
 function okText(c) {
   const t = c.story ? c.target : c.text;
@@ -245,7 +248,7 @@ unitSkills.forEach((skill) => {
   tryTemplates(itemTpls, ITEMS, (c, v, tpl) => {
     // a system's final answer is both values (the engine's answer text), not its last line
     const it = { skill: skill.id, text: c.story ? c.target : c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level };
-    if (c.story) { it.story = c.story; it.storyEs = c.storyEs; }
+    if (c.story) { it.story = c.story.replace(SENSE_EN, ''); it.storyEs = c.storyEs.replace(SENSE_ES, ''); }
     items.push(it);
     row.items++;
   }, skill.id + ' (items)');

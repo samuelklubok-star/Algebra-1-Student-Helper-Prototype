@@ -18,7 +18,9 @@ const SENSE = {
   length: ' Then decide which value makes sense: a length can’t be negative.',
   lengthEs: ' Luego decide qué valor tiene sentido: una longitud no puede ser negativa.',
   time: ' Then decide which value makes sense: a time can’t be negative.',
-  timeEs: ' Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.'
+  timeEs: ' Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.',
+  count: ' Then decide which value makes sense: a count can’t be negative.',
+  countEs: ' Luego decide qué valor tiene sentido: una cantidad no puede ser negativa.'
 };
 // the sentence only when a root is negative (a story whose roots are both positive has nothing to decide)
 const ifNeg = (neg, s) => (neg ? s : '');
@@ -91,7 +93,7 @@ T['quad-factor-solve'] = [
   } },
   { name: 'break-even', level: 2, topic: 'word', word: true, moves: ['factor', 'zero-product'], make(r) {
     const p = ri(r, 1, 6), q = -ri(r, 1, 8); if (p + q === 0) return null;
-    return Object.assign(story('Breaking even', 'Sin ganar ni perder', `A club breaks even when ${poly(1, p + q, p * q)} = 0, where x is the number of boxes. Find both values of x.`, `Un club no gana ni pierde cuando ${poly(1, p + q, p * q)} = 0, donde x es el número de cajas. Halla los dos valores de x.`, `Solve ${poly(1, p + q, p * q)} = 0`),
+    return Object.assign(story('Breaking even', 'Sin ganar ni perder', `A club breaks even when ${poly(1, p + q, p * q)} = 0, where x is the number of boxes. Find both values of x.${SENSE.count}`, `Un club no gana ni pierde cuando ${poly(1, p + q, p * q)} = 0, donde x es el número de cajas. Halla los dos valores de x.${SENSE.countEs}`, `Solve ${poly(1, p + q, p * q)} = 0`),
       { solution: [`${poly(1, p + q, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`${poly(1, p + q, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, `x = ${n(-q)}`], mistake: 'lost-solution' });
   } },
   { name: 'area equation', level: 3, topic: 'word', word: true, moves: ['factor', 'zero-product'], make(r) {
@@ -271,7 +273,7 @@ T['quad-sqrt-solve'] = [
   } },
   { name: 'square tile', level: 1, topic: 'word', word: true, moves: ['square-root'], make(r) {
     const k = ri(r, 3, 12);
-    return Object.assign(story('A square tile', 'Una loseta cuadrada', `A square tile has an area of ${k * k} square inches, so x² = ${k * k} for its side x. Find every value of x that solves it.`, `Una loseta cuadrada tiene un área de ${k * k} pulgadas cuadradas, así que x² = ${k * k} para su lado x. Halla todos los valores de x que la resuelven.`, `Solve x² = ${k * k}`),
+    return Object.assign(story('A square tile', 'Una loseta cuadrada', `A square tile has an area of ${k * k} square inches, so x² = ${k * k} for its side x. Find every value of x that solves it.${SENSE.length}`, `Una loseta cuadrada tiene un área de ${k * k} pulgadas cuadradas, así que x² = ${k * k} para su lado x. Halla todos los valores de x que la resuelven.${SENSE.lengthEs}`, `Solve x² = ${k * k}`),
       { solution: [`x² = ${k * k}`, `x = ±${k}`], sample: [`x² = ${k * k}`, `x = ${k}`], mistake: 'forgot-plus-minus' });
   } },
   { name: 'falling time', level: 2, topic: 'word', word: true, moves: ['undo-mult-div', 'square-root'], make(r) {
@@ -308,8 +310,8 @@ T['quad-sqrt-binomial'] = [
     return { text: `Solve ${bin(-h)}² = ${s * s * m}`, solution: [`x ${M} ${h} = ±√${s * s * m}`, `x ${M} ${h} = ±${s}√${m}`, `x = ${h} ± ${s}√${m}`], sample: [`x ${M} ${h} = ±√${s * s * m}`, `x ${M} ${h} = ±${s * s}√${m}`], mistake: 'arithmetic' };
   } },
   { name: 'shifted square', level: 1, topic: 'word', word: true, moves: ['square-root', 'undo-add-sub'], make(r) {
-    const h = ri(r, 1, 6), k = ri(r, 3, 9);
-    return Object.assign(story('A square with a border', 'Un cuadrado con borde', `A square's side is x ${M} ${h} and its area is ${k * k}, so ${bin(-h)}² = ${k * k}. Find every value of x that solves it.`, `El lado de un cuadrado es x ${M} ${h} y su área es ${k * k}, así que ${bin(-h)}² = ${k * k}. Halla todos los valores de x que la resuelven.`, `Solve ${bin(-h)}² = ${k * k}`),
+    const h = ri(r, 1, 6), k = ri(r, 3, 9), neg = h - k < 0;   // x = h − k is a side: when it is negative, the story asks which value makes sense
+    return Object.assign(story('A square with a border', 'Un cuadrado con borde', `A square's side is x ${M} ${h} and its area is ${k * k}, so ${bin(-h)}² = ${k * k}. Find every value of x that solves it.${ifNeg(neg, SENSE.length)}`, `El lado de un cuadrado es x ${M} ${h} y su área es ${k * k}, así que ${bin(-h)}² = ${k * k}. Halla todos los valores de x que la resuelven.${ifNeg(neg, SENSE.lengthEs)}`, `Solve ${bin(-h)}² = ${k * k}`),
       { solution: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ${k}`, `x = ${h + k}`], mistake: 'forgot-plus-minus' });
   } },
   { name: 'target distance', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'square-root'], make(r) {
