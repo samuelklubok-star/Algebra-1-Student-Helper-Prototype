@@ -2242,7 +2242,7 @@
   {
    "skill": "expr-factor-gcf",
    "text": "Factor 4x³ + 6x² + 2x",
-   "answer": "2x(2x² + 3x + 1)",
+   "answer": "2x(2x + 1)(x + 1)",
    "level": 3
   },
   {
@@ -2446,7 +2446,7 @@
   {
    "skill": "expr-factor-structure",
    "text": "Factor x⁴ − 13x² + 36",
-   "answer": "(x + 3)(x − 3)(x² − 4)",
+   "answer": "(x + 3)(x − 3)(x + 2)(x − 2)",
    "level": 2
   },
   {

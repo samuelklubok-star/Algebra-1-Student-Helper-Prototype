@@ -9570,8 +9570,8 @@
    ],
    "title": "Two square fields",
    "titleEs": "Dos campos cuadrados",
-   "story": "A field 4x meters on a side loses a square plot 4 meters on a side, leaving 16x² − 16 square meters, where x is a number. Write that area as a product of two binomials.",
-   "storyEs": "Un campo de 4x metros de lado pierde una parcela cuadrada de 4 metros de lado, y quedan 16x² − 16 metros cuadrados, donde x es un número. Escribe esa área como el producto de dos binomios.",
+   "story": "A field 4x meters on a side loses a square plot 4 meters on a side, leaving 16x² − 16 square meters, where x is a number. Factor that area completely: take out the common factor first.",
+   "storyEs": "Un campo de 4x metros de lado pierde una parcela cuadrada de 4 metros de lado, y quedan 16x² − 16 metros cuadrados, donde x es un número. Factoriza esa área por completo: saca primero el factor común.",
    "target": "Factor 16x² − 16",
    "sample": [
     "16x² − 16",
@@ -9579,7 +9579,8 @@
    ],
    "solution": [
     "16x² − 16",
-    "(4x + 4)(4x − 4)"
+    "16(x² − 1)",
+    "16(x + 1)(x − 1)"
    ],
    "mistake": "factoring",
    "plant": 1,
@@ -9617,7 +9618,8 @@
     "(9x + 6)(x − 6)"
    ],
    "solution": [
-    "(3x + 6)(3x − 6)"
+    "9(x² − 4)",
+    "9(x + 2)(x − 2)"
    ],
    "mistake": "factoring",
    "plant": 0,

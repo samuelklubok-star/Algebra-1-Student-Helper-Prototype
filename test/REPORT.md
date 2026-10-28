@@ -1,6 +1,6 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-10-27.
+Engine version 0.13.0, run 2026-10-28.
 
 ```
 Step cases: 524
@@ -12,7 +12,7 @@ Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and 
 Example verifier: 11/11
 Problem bank: 892/892 problems valid; samples with a detected mistake type: 812/892; planted mistake listed by its skills: 892/892
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5031/5031 pass (3884 read, 1147 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5033/5033 pass (3886 read, 1147 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -1584,7 +1584,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5031 lines from the practice problems and the real-work set (3884 read, 1147 refused: exponent 109, function 182, letter-in-denominator 16, letter-times-group 63, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 4, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5033 lines from the practice problems and the real-work set (3886 read, 1147 refused: exponent 109, function 182, letter-in-denominator 16, letter-times-group 63, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 4, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

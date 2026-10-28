@@ -513,6 +513,47 @@ T['expr-poly-product'] = [
 ];
 
 // ======================================================================= expressions: factoring and exponents
+// A Factor answer is finished only when it is factored completely: no factor in parentheses can be factored again over
+// the integers (src/engine.js, finished()). So a difference of squares a²x² − k² with a common factor g = gcd(a, k)
+// takes g² out first (16x² − 16 → 16(x² − 1) → 16(x + 1)(x − 1), never (4x + 4)(4x − 4)); a trinomial left in
+// parentheses that factors is factored too (2x(2x² + 3x + 1) → 2x(2x + 1)(x + 1)); and a difference of squares left
+// after a quadratic in form is opened ((x + 3)(x − 3)(x² − 4) → (x + 3)(x − 3)(x + 2)(x − 2)).
+const dosLines = (a, k) => {
+  const g = gcd(a, k);
+  if (g === 1) return [`${binA(a, k)}${binA(a, -k)}`];
+  const a1 = a / g, k1 = k / g;
+  return [`${g * g}(${sq(a1 * a1)} ${M} ${k1 * k1})`, `${g * g}${binA(a1, k1)}${binA(a1, -k1)}`];
+};
+// the factors (p₁x + q₁)(p₂x + q₂) of ax² + bx + c with a, b, c > 0, the bigger x-coefficient first, or null when it is
+// prime over the integers
+const triFactors = (a, b, c) => {
+  for (let p1 = a; p1 >= 1; p1--) {
+    if (a % p1) continue;
+    const p2 = a / p1;
+    if (p1 < p2) break;
+    for (let q1 = 1; q1 <= c; q1++) {
+      if (c % q1) continue;
+      const q2 = c / q1;
+      if (p1 * q2 + p2 * q1 === b && (p1 > p2 || q1 <= q2)) return `${binA(p1, q1)}${binA(p2, q2)}`;
+    }
+  }
+  return null;
+};
+// gx(ax² + bx + c), then the trinomial factored when it can be
+const gcfCubicLines = (g, a, b, c) => {
+  const f = triFactors(a, b, c);
+  return [`${g}x(${poly(a, b, c)})`].concat(f ? [`${g}x${f}`] : []);
+};
+// x⁴ − (k² + q)x² + k²q as (x² − k²)(x² − q), the first difference of squares opened, then the second when q is a square
+const quarticLines = (k, q) => {
+  const m = Math.round(Math.sqrt(q)), lines = [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(k)}${bin(-k)}(x² ${M} ${q})`];
+  return m * m === q ? lines.concat([`${bin(k)}${bin(-k)}${bin(m)}${bin(-m)}`]) : lines;
+};
+// the ending of a difference-of-squares story: with a common factor it asks for the whole factoring
+const dosAsk = (a, k, es) => gcd(a, k) === 1
+  ? (es ? 'Escribe esa área como el producto de dos binomios.' : 'Write that area as a product of two binomials.')
+  : (es ? 'Factoriza esa área por completo: saca primero el factor común.' : 'Factor that area completely: take out the common factor first.');
+
 T['expr-factor-gcf'] = [
   { name: 'number gcf', level: 1, topic: 'expression', moves: ['factor'], make(r) {
     const g = pick(r, [2, 3, 4, 5]), a = ri(r, 1, 4), b = ri(r, 1, 5); if (gcd(a, b) !== 1) return null;
@@ -528,7 +569,7 @@ T['expr-factor-gcf'] = [
   } },
   { name: 'three terms', level: 3, topic: 'expression', moves: ['factor'], make(r) {
     const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = ri(r, 1, 5); if (gcd(gcd(a, b), c) !== 1) return null;
-    return { text: `Factor ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x`, solution: [`${g}x(${poly(a, b, c)})`], sample: [`${g}x(${poly(a, b, g * c)})`], mistake: 'factoring' };
+    return { text: `Factor ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x`, solution: gcfCubicLines(g, a, b, c), sample: [`${g}x(${poly(a, b, g * c)})`], mistake: 'factoring' };
   } },
   { name: 'equal rows', level: 1, topic: 'word', word: true, moves: ['factor'], make(r) {
     const g = pick(r, [2, 3, 4, 5]), a = ri(r, 1, 4), b = ri(r, 1, 5); if (gcd(a, b) !== 1) return null;
@@ -540,7 +581,7 @@ T['expr-factor-gcf'] = [
   } },
   { name: 'shared cost', level: 3, topic: 'word', word: true, moves: ['factor'], make(r) {
     const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = ri(r, 1, 5); if (gcd(gcd(a, b), c) !== 1) return null;
-    return numStory('A volume factored', 'Un volumen factorizado', `A box's volume is ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x. Write it as its greatest common factor times what is left.`, `El volumen de una caja es ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x. Escríbelo como su máximo factor común por lo que queda.`, `Factor ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x`, [`${g}x(${poly(a, b, c)})`], [`${g}x(${poly(a, b, g * c)})`], 'factoring');
+    return numStory('A volume factored', 'Un volumen factorizado', `A box's volume is ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x. Write it as its greatest common factor times what is left.`, `El volumen de una caja es ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x. Escríbelo como su máximo factor común por lo que queda.`, `Factor ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x`, gcfCubicLines(g, a, b, c), [`${g}x(${poly(a, b, g * c)})`], 'factoring');
   } }
 ];
 
@@ -587,7 +628,7 @@ T['expr-factor-dos'] = [
   } },
   { name: 'a²x² − k²', level: 2, topic: 'expression', moves: ['factor'], make(r) {
     const a = ri(r, 2, 5), k = ri(r, 1, 7);
-    return { text: `Factor ${sq(a * a)} ${M} ${k * k}`, solution: [`${binA(a, k)}${binA(a, -k)}`], sample: [`${binA(a * a, k)}${bin(-k)}`], mistake: 'factoring' };
+    return { text: `Factor ${sq(a * a)} ${M} ${k * k}`, solution: dosLines(a, k), sample: [`${binA(a * a, k)}${bin(-k)}`], mistake: 'factoring' };
   } },
   { name: 'sum of squares', level: 3, topic: 'expression', moves: ['factor'], make(r) {
     const k = ri(r, 2, 9);
@@ -603,7 +644,7 @@ T['expr-factor-dos'] = [
   } },
   { name: 'two square fields', level: 2, topic: 'word', word: true, moves: ['factor'], make(r) {
     const a = ri(r, 2, 4), k = ri(r, 1, 6);
-    return numStory('Two square fields', 'Dos campos cuadrados', `A field ${a}x meters on a side loses a square plot ${k} meters on a side, leaving ${sq(a * a)} ${M} ${k * k} square meters. Write that area as a product of two binomials.`, `Un campo de ${a}x metros de lado pierde una parcela cuadrada de ${k} metros de lado, y quedan ${sq(a * a)} ${M} ${k * k} metros cuadrados. Escribe esa área como el producto de dos binomios.`, `Factor ${sq(a * a)} ${M} ${k * k}`, [`${binA(a, k)}${binA(a, -k)}`], [`${binA(a * a, k)}${bin(-k)}`], 'factoring');
+    return numStory('Two square fields', 'Dos campos cuadrados', `A field ${a}x meters on a side loses a square plot ${k} meters on a side, leaving ${sq(a * a)} ${M} ${k * k} square meters. ${dosAsk(a, k, false)}`, `Un campo de ${a}x metros de lado pierde una parcela cuadrada de ${k} metros de lado, y quedan ${sq(a * a)} ${M} ${k * k} metros cuadrados. ${dosAsk(a, k, true)}`, `Factor ${sq(a * a)} ${M} ${k * k}`, dosLines(a, k), [`${binA(a * a, k)}${bin(-k)}`], 'factoring');
   } },
   { name: 'cannot be done', level: 3, topic: 'word', word: true, moves: ['factor'], make(r) {
     const k = ri(r, 2, 8);
@@ -649,7 +690,7 @@ T['expr-factor-structure'] = [
   } },
   { name: 'then difference of squares', level: 2, topic: 'expression', moves: ['factor', 'substitute'], make(r) {
     const k = ri(r, 1, 3), q = ri(r, 2, 6); if (q === k * k) return null;
-    return { text: `Factor x⁴ ${M} ${k * k + q}x² + ${k * k * q}`, solution: [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(k)}${bin(-k)}(x² ${M} ${q})`], sample: [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(-k)}${bin(-k)}(x² ${M} ${q})`], mistake: 'factoring' };
+    return { text: `Factor x⁴ ${M} ${k * k + q}x² + ${k * k * q}`, solution: quarticLines(k, q), sample: [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(-k)}${bin(-k)}(x² ${M} ${q})`], mistake: 'factoring' };
   } },
   { name: 'group as a unit', level: 3, topic: 'expression', moves: ['factor', 'substitute'], make(r) {
     const p = ri(r, 1, 4), q = ri(r, p + 1, 6), a = ri(r, 1, 5);
@@ -661,7 +702,7 @@ T['expr-factor-structure'] = [
   } },
   { name: 'all four factors', level: 2, topic: 'word', word: true, moves: ['factor', 'substitute'], make(r) {
     const k = ri(r, 1, 3), q = ri(r, 2, 6); if (q === k * k) return null;
-    return numStory('Factor it all the way', 'Factoriza hasta el final', `A volume is x⁴ ${M} ${k * k + q}x² + ${k * k * q}. Treat x² as one quantity, then factor every piece you can.`, `Un volumen es x⁴ ${M} ${k * k + q}x² + ${k * k * q}. Trata x² como una sola cantidad y luego factoriza cada pieza que puedas.`, `Factor x⁴ ${M} ${k * k + q}x² + ${k * k * q}`, [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(k)}${bin(-k)}(x² ${M} ${q})`], [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(-k)}${bin(-k)}(x² ${M} ${q})`], 'factoring');
+    return numStory('Factor it all the way', 'Factoriza hasta el final', `A volume is x⁴ ${M} ${k * k + q}x² + ${k * k * q}. Treat x² as one quantity, then factor every piece you can.`, `Un volumen es x⁴ ${M} ${k * k + q}x² + ${k * k * q}. Trata x² como una sola cantidad y luego factoriza cada pieza que puedas.`, `Factor x⁴ ${M} ${k * k + q}x² + ${k * k * q}`, quarticLines(k, q), [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(-k)}${bin(-k)}(x² ${M} ${q})`], 'factoring');
   } },
   { name: 'a group as the unit', level: 3, topic: 'word', word: true, moves: ['factor', 'substitute'], make(r) {
     const p = ri(r, 1, 4), q = ri(r, p + 1, 6), a = ri(r, 1, 5);
