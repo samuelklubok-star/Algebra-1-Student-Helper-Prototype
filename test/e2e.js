@@ -131,7 +131,16 @@ async function tryAgain(page) { const i = await flaggedIndex(page); if (i < 0) r
 // the student asks for a hint: "I'd like a hint" in the coach box (pm-hint; look-hint when the line is only marked)
 async function askHint(page) { await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('text=Hint 1'); }
 // through the warm-up without answering: skip each question, then back to the problem
-async function warmThrough(page) { for (let i = 0; i < 3; i++) { await page.click('[data-fk="warm-skip"]'); await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]'); } }
+// skip the three warm-up questions; a skip shows the item's answer first ("Answer" tag), so each step is recorded
+async function warmThrough(page) {
+  const shown = [];
+  for (let i = 0; i < 3; i++) {
+    await page.click('[data-fk="warm-skip"]');
+    shown.push(await page.evaluate(() => { const a = document.querySelector('.warm-shown'), m = document.querySelector('[data-fk="warm-msg"]'); return (m ? m.textContent : '') + '|' + (a ? a.textContent : ''); }));
+    await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+  }
+  return shown;
+}
 
 // A page from a running server/index.js (math.js and fonts served locally, as in newPage).
 async function serverPage(browser, url, opts) {
@@ -1896,7 +1905,8 @@ let browser;
     await page.click('#btn-check');
     v = await pmv(page);
     ok('pm: a second try that doesn’t work opens the warm-up (section 1d): three questions, then back', v.text.includes('Let’s warm up on this move.') && v.text.includes('Question 1 of 3'), v.text.slice(0, 200));
-    await warmThrough(page);
+    const skipped = await warmThrough(page);
+    ok('pm: a skipped warm-up question shows the item’s own answer to compare with ("Answer" tag), then the way on', skipped.length === 3 && skipped.every((s) => /^Here is how it comes out\. Compare it with your answer\.\|Answer \S/.test(s)), JSON.stringify(skipped));
     v = await pmv(page);
     ok('pm: back from the warm-up, the slip on the same line has its new card and no hint yet', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
     await page.click('#btn-pm-hint');
@@ -2736,24 +2746,52 @@ let browser;
     v = await look();
     ok('s1: the second try that doesn’t work opens the warm-up, worded as a warm-up, with question 1 of 3 (the easiest)', v.fb.includes('Let’s warm up on this move.') && v.fb.includes('Question 1 of 3') && v.fb.includes('3(x + 2)') && !/punish|wrong/i.test(v.fb), v.fb.slice(0, 300));
     ok('s1: Tab from Check reaches the warm-up answer box', await tabUntil(page, () => document.activeElement.id === 'warm-input'));
-    await page.keyboard.type('3x + 6');
+    // the warm-up box: its message, the hint after a miss, the answer when shown, the buttons, whether typing is still open
+    const warm = () => page.evaluate(() => {
+      const q = (s) => document.querySelector(s), inp = q('#warm-input');
+      return { msg: (q('[data-fk="warm-msg"]') || {}).textContent || '', hint: (q('.warm-q .hint') || {}).textContent || '', shown: (q('.warm-shown') || {}).textContent || '',
+        buttons: Array.from(document.querySelectorAll('.warm-q .coach-actions button')).map((b) => b.textContent), open: !!inp && !inp.disabled, value: inp ? inp.value : null,
+        focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null, fb: document.getElementById('feedback-body').textContent };
+    });
+    // question 1: a miss, then right. The first miss gets a hint and one more try (no answer yet); the right answer clears the hint
+    await page.keyboard.type('3x + 5');
     await page.keyboard.press('Enter');
+    let w = await warm();
+    ok('s1 warm-up, a miss: "Not yet. Read the hint, then try this one once more.", the hint (the question for what the engine saw), "Check again" and "Show me how", typing still open, no answer shown, focus on the message',
+      w.msg === 'Not yet. Read the hint, then try this one once more.' && w.hint.includes('Hint 1') && w.hint.includes('Compare line 1 with the problem.') && w.buttons.join() === 'Check again,Show me how' &&
+      w.open && w.shown === '' && w.focus === 'warm-msg' && !/3x \+ 6|wrong|incorrect/.test(w.fb), JSON.stringify(w));
+    await page.fill('#warm-input', '3x + 6');
+    await page.press('#warm-input', 'Enter');
+    w = await warm();
     v = await look();
-    ok('s1: a right answer: "Nice.", focus on the message, then "On to the next one."', v.fb.includes('Nice.') && v.focus === 'warm-msg' && v.fb.includes('On to the next one.'), JSON.stringify(v));
+    ok('s1 warm-up, then right: "Nice.", the hint gone, focus on the message, then "On to the next one."', w.msg === 'Nice.' && w.hint === '' && w.shown === '' && v.focus === 'warm-msg' && w.buttons.join() === 'On to the next one.' && !w.open, JSON.stringify(w));
     ok('s1: Tab reaches the next button', await tabUntil(page, () => document.activeElement.getAttribute('data-fk') === 'warm-next'));
     await page.keyboard.press('Enter');
     v = await look();
     ok('s1: question 2 of 3, focus in its answer box', v.fb.includes('Question 2 of 3') && v.fb.includes('4(2x − 5)') && v.focus === 'warm-input', JSON.stringify(v));
+    // question 2: the same slip as the student's own, then a second miss: the item's answer to compare with, then on (no third try)
     await page.keyboard.type('8x − 5');
     await page.keyboard.press('Enter');
-    v = await look();
-    ok('s1: the same slip in the warm-up: the step-c help once more (the question for the slip), then on', v.fb.includes('That’s the same slip. Here is the help once more.') && v.fb.includes('which terms inside the group does it multiply'), v.fb.slice(0, 400));
+    w = await warm();
+    ok('s1 warm-up, the same slip: "That’s the same slip. Here is the help once more." with the step-c question, and one more try', w.msg === 'That’s the same slip. Here is the help once more.' &&
+      w.hint.includes('which terms inside the group does it multiply') && w.buttons.join() === 'Check again,Show me how' && w.open && w.shown === '', JSON.stringify(w));
+    await page.fill('#warm-input', '8x − 9');
+    await page.press('#warm-input', 'Enter');
+    w = await warm();
+    ok('s1 warm-up, a second miss: "Here is how it comes out. Compare it with your answer." with the item’s answer under an "Answer" tag, typing closed, only the way on',
+      w.msg === 'Here is how it comes out. Compare it with your answer.' && /^Answer\s*8x [−-] 20$/.test(w.shown.trim()) && !w.open && w.buttons.join() === 'On to the next one.' && w.focus === 'warm-msg', JSON.stringify(w));
     await page.focus('[data-fk="warm-next"]');
     await page.keyboard.press('Enter');
-    await page.keyboard.type('6x − 3');
+    // question 3: a miss, then "Show me how": the answer, then "Back to your problem"
+    await page.keyboard.type('6x − 4');
     await page.keyboard.press('Enter');
-    v = await look();
-    ok('s1: the last question answered: "Back to your problem"', v.fb.includes('Question 3 of 3') && v.fb.includes('Nice.') && v.fb.includes('Back to your problem'), v.fb.slice(0, 300));
+    w = await warm();
+    ok('s1 warm-up, question 3, a miss: the hint and "Show me how"', w.msg === 'Not yet. Read the hint, then try this one once more.' && w.buttons.join() === 'Check again,Show me how' && w.fb.includes('Question 3 of 3'), JSON.stringify(w));
+    await page.focus('[data-fk="warm-show"]');
+    await page.keyboard.press('Enter');
+    w = await warm();
+    ok('s1 warm-up, "Show me how": the item’s answer under its tag, then "Back to your problem" (no loop)', w.msg === 'Here is how it comes out. Compare it with your answer.' && /^Answer\s*6x [−-] 3$/.test(w.shown.trim()) &&
+      !w.open && w.buttons.join() === 'Back to your problem' && w.focus === 'warm-msg', JSON.stringify(w));
     await page.focus('[data-fk="warm-back"]');
     await page.keyboard.press('Enter');
     v = await look();

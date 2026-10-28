@@ -191,6 +191,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .warm-input { width: 100%; max-width: 24rem; border: 1px solid var(--rule); border-radius: 8px; padding: .55rem .75rem; font-size: 1.12rem; background: var(--sheet); }
 .warm-msg { font-weight: 700; color: var(--ink); }
 .warm-done { color: var(--ink-2); }
+.warm-shown { font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.warm-shown .hint-tag { padding-top: 0; }
 /* section 2: "What's next?", copied lines, the phone keyboard */
 .next { border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; background: var(--sheet); display: flex; flex-direction: column; gap: .9rem; margin-top: .25rem; }
 .next-level { display: flex; flex-direction: column; gap: .4rem; }
@@ -6160,6 +6162,11 @@ html { scrollbar-gutter: stable; }
     'warm-good': 'Nice.',
     'warm-not-yet': 'Not yet. Let’s try the next one.',
     'warm-same': 'That’s the same slip. Here is the help once more.',
+    'warm-retry': 'Not yet. Read the hint, then try this one once more.',
+    'warm-again': 'Check again',
+    'warm-show-btn': 'Show me how',
+    'warm-show': 'Here is how it comes out. Compare it with your answer.',
+    'warm-answer-tag': 'Answer',
     'warm-on': 'On to the next one.',
     'warm-back': 'Back to your problem',
     'warm-done': 'Warm-up done. Your work is just as you left it.',
@@ -6854,6 +6861,11 @@ html { scrollbar-gutter: stable; }
     'warm-good': 'Bien.',
     'warm-not-yet': 'Todavía no. Probemos la siguiente.',
     'warm-same': 'Es el mismo desliz. Aquí está la ayuda otra vez.',
+    'warm-retry': 'Todavía no. Lee la pista y prueba esta una vez más.',
+    'warm-again': 'Revisar otra vez',
+    'warm-show-btn': 'Muéstrame cómo',
+    'warm-show': 'Así queda. Compáralo con tu respuesta.',
+    'warm-answer-tag': 'Respuesta',
     'warm-on': 'Vamos con la siguiente.',
     'warm-back': 'Volver a tu problema',
     'warm-done': 'Calentamiento listo. Tu trabajo está como lo dejaste.',

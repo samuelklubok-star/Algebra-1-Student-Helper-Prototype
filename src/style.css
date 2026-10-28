@@ -180,6 +180,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .warm-input { width: 100%; max-width: 24rem; border: 1px solid var(--rule); border-radius: 8px; padding: .55rem .75rem; font-size: 1.12rem; background: var(--sheet); }
 .warm-msg { font-weight: 700; color: var(--ink); }
 .warm-done { color: var(--ink-2); }
+.warm-shown { font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.warm-shown .hint-tag { padding-top: 0; }
 /* section 2: "What's next?", copied lines, the phone keyboard */
 .next { border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; background: var(--sheet); display: flex; flex-direction: column; gap: .9rem; margin-top: .25rem; }
 .next-level { display: flex; flex-direction: column; gap: .4rem; }

@@ -240,7 +240,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   sentence, and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
   at 2 the first check only marks; at `tries.warm` (3) a try that doesn't work opens
   the warm-up (`state.warm`: three questions on that mistake type from `data/warmups.json`, easier to harder, none seen
-  this visit, the engine checks each answer, then back to the student's work). A mistake's home skill gets a `stumble`
+  this visit, the engine checks each answer; a miss gets the mistake's question as a hint and one more try ("Check
+  again" / "Show me how"); a second miss, a skip or "Show me how" shows the item's own answer under an "Answer" tag
+  (`item.answer`, else the engine's `answerText`), then the student moves on, never a loop; then back to the student's
+  work). A mistake's home skill gets a `stumble`
   (`src/progress.js`: "working on it", or "ready for a refresh" when done). The tutor view logs type, skill, tries and
   the warm-up (memory only). Tested by `test/locate.js`, `test/warmups.js` and `test/e2e.js`.
 - `src/steps.js`, `src/steps-config.js` – "What's next?" (small steps, part 1, section 2): `plan(P, fromText, {word, lines})`

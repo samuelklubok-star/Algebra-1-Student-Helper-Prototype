@@ -959,7 +959,9 @@
     if (last && last.key === L.key && last.line === L.lineIndex) { last.type = L.mistake; last.skill = L.skill; last.tries = L.tries; last.practiced = L.warmed; return; }
     log.push({ key: L.key, line: L.lineIndex, type: L.mistake, skill: L.skill, tries: L.tries, practiced: L.warmed });
   }
-  // ---- the warm-up (1d): three questions on the mistake type, easier to harder, none seen this visit, then back
+  // ---- the warm-up (1d): three questions on the mistake type, easier to harder, none seen this visit, then back.
+  // A miss gets a hint (the mistake's question) and one more try; a second miss, a skip or "Show me how" shows the
+  // item's own answer to compare with, then the student moves on (help that ends, never a loop of guessing).
   var WU = window.StepCheckWarmups || {};
   function warmItems(mid) {
     var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; });
@@ -972,13 +974,21 @@
   function warmStart(L) {
     L.warmed = true;
     tutorLogMistake(L);
-    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, helped: false, help: null, done: false, results: [] };
+    // retry: the hint is up and one more try is open; shown: the item's answer on show (null until then)
+    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, retry: false, help: null, shown: null, done: false, results: [] };
   }
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
-  function warmCheck(skip) {
+  // the item's own answer to show: its answer field, else what the engine says the item comes out to
+  function warmAnswer(item, text) {
+    var ans = item.answer || null;
+    if (!ans) { try { ans = S.check(text, []).problem.answerText || null; } catch (e) { ans = null; } }
+    return ans;
+  }
+  // skip: "Skip this one"; show: "Show me how" (after a miss); both show the answer and move on
+  function warmCheck(skip, show) {
     var Wm = state.warm, item = warmItem();
-    if (!Wm || !item || Wm.msg) return;
-    var text = item.check || item.text, answer = skip ? '' : Wm.answer.trim(), pass = false, mid = null;
+    if (!Wm || !item || (Wm.msg && !Wm.retry)) return;
+    var text = item.check || item.text, answer = (skip || show) ? '' : Wm.answer.trim(), pass = false, mid = null;
     if (answer) {
       var r = S.check(text, [answer], item.story ? { word: true } : undefined);
       if (r.ok) {
@@ -986,21 +996,28 @@
         if (!pass && r.firstWrong >= 0) mid = D.pickMistake(r);
       }
     }
+    // the first miss: a hint (the question for the slip the engine saw, else for the warm-up's mistake type) and one
+    // more try; the same slip as the student's own is said so
+    if (!pass && !skip && !show && !Wm.retry && answer) {
+      Wm.retry = true;
+      Wm.msg = { key: mid === Wm.mistake ? 'warm-same' : 'warm-retry' };
+      Wm.help = cap(mistakeText(mid || Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
+      renderFeedback();
+      pmLand('[data-fk="warm-msg"]');
+      return;
+    }
+    // a right answer clears the hint; a second miss, a skip or "Show me how" shows the answer, then on
+    Wm.retry = false;
     Wm.results.push(pass);
-    if (pass) Wm.msg = { key: 'warm-good' };
-    else if (mid === Wm.mistake && !Wm.helped) {
-      // the same slip during the warm-up: the step-c help once more, then on (never a loop)
-      Wm.helped = true;
-      Wm.msg = { key: 'warm-same' };
-      Wm.help = cap(mistakeText(Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
-    } else Wm.msg = { key: 'warm-not-yet' };
+    if (pass) { Wm.msg = { key: 'warm-good' }; Wm.shown = null; Wm.help = null; }
+    else { Wm.msg = { key: 'warm-show' }; Wm.shown = warmAnswer(item, text); }
     renderFeedback();
     pmLand('[data-fk="warm-msg"]');
   }
   function warmNext() {
     var Wm = state.warm;
     if (!Wm) return;
-    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null;
+    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null; Wm.retry = false; Wm.shown = null;
     if (Wm.at >= Wm.items.length) { Wm.done = true; }
     renderFeedback();
     pmLand(Wm.done ? '[data-fk="warm-back"]' : '#warm-input');
@@ -1029,13 +1046,19 @@
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); warmCheck(false); } });
     q.appendChild(input);
     var row = h('div', { class: 'coach-actions' });
-    if (!Wm.msg) {
-      row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-check', onclick: function () { warmCheck(false); } }, t('warm-check')));
-      row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'warm-skip', onclick: function () { warmCheck(true); } }, t('warm-skip')));
-    } else {
-      input.disabled = true;
+    // the message, the hint after a miss, and the answer when it is shown ("Answer" tag)
+    if (Wm.msg) {
       q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
       if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), h('p', { class: 'hint-text' }, mathNodes(Wm.help, true))));
+      if (Wm.shown) q.appendChild(h('p', { class: 'warm-shown' }, h('span', { class: 'hint-tag', text: t('warm-answer-tag') }), ' ', mathNodes(Wm.shown, true)));
+    }
+    // no answer checked yet: Check and Skip; after the first miss: Check again and Show me how; then the way on
+    if (!Wm.msg || Wm.retry) {
+      row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-check', onclick: function () { warmCheck(false); } }, t(Wm.retry ? 'warm-again' : 'warm-check')));
+      if (Wm.retry) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'warm-show', onclick: function () { warmCheck(false, true); } }, t('warm-show-btn')));
+      else row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'warm-skip', onclick: function () { warmCheck(true); } }, t('warm-skip')));
+    } else {
+      input.disabled = true;
       if (Wm.at + 1 < n) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-next', onclick: warmNext }, t('warm-on')));
       else row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-back', onclick: warmBack }, t('warm-back')));
     }
