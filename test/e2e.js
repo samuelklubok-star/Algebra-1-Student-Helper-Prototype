@@ -3394,6 +3394,37 @@ let browser;
         boxRight: box.getBoundingClientRect().right };
     };
     const wantLinks = MAPJ.flatMap((s) => (s.prerequisites || []).map((p) => p + '>' + s.id)).sort().join();
+    // the tab's order (A10): the check-up first, the tree right after it, and the rocket bar, the quest, the missions, the
+    // save code and the toolbox below the tree, in the markup (so by keyboard too) and on the screen
+    const treeOrder = () => {
+      const ids = ['tree-diag', 'tree-scroll', 'tree-details', 'tree-hud', 'tree-quest', 'tree-missions', 'tree-save', 'tree-tools'];
+      const els = ids.map((id) => document.getElementById(id));
+      const domOrder = els.every((e, i) => e && (i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)));
+      const shown = els.filter((e) => e && !e.hidden), tops = shown.map((e) => Math.round(e.getBoundingClientRect().top));
+      const screenOrder = tops.every((y, i) => i === 0 || y >= tops[i - 1]);
+      // the check-up is the first section of the tab and nothing but the legend and the tutor summary sits between it and the tree
+      const panel = document.getElementById('tree-diag').parentElement;
+      const kids = Array.from(panel.children).filter((e) => !/^(H2|P)$/.test(e.tagName));
+      const between = kids.slice(kids.indexOf(els[0]) + 1, kids.indexOf(els[1])).map((e) => e.id);
+      return { domOrder, screenOrder, shown: shown.map((e) => e.id), tops, first: kids[0] && kids[0].id, between };
+    };
+    // every visible text node on the tree tab with a font size under 12 px (hidden boxes, screen-reader-only words and
+    // unrendered text skipped): the small words on the boxes and under the rocket must stay readable
+    const treeSmallText = () => {
+      const out = [], walker = document.createTreeWalker(document.getElementById('view-tree'), NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) {
+        const el = n.parentElement;
+        if (!n.nodeValue.trim() || !el || el.closest('.sr-only, script, style')) continue;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const r = document.createRange(); r.selectNodeContents(n);
+        if (!Array.from(r.getClientRects()).some((q) => q.width > 0 && q.height > 0)) continue;
+        const px = parseFloat(cs.fontSize);
+        if (px < 12) out.push(n.nodeValue.trim().slice(0, 30) + ' @ ' + px.toFixed(1) + 'px (' + (el.getAttribute('class') || el.tagName) + ')');
+      }
+      return out;
+    };
     // the tabs, every skill once, every line, labels, by keyboard, work kept across tabs (the Artifact file)
     {
       const { page, ctx, errors } = await newPage(browser, {});
@@ -3410,6 +3441,10 @@ let browser;
       await page.fill('#line-1', 'x = 5');
       await page.click('#btn-check');
       const before = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body') };
+      // a work line with keyboard focus shows a ring (a text field matches :focus-visible whenever it has focus)
+      await page.focus('#line-1');
+      const ring = await page.evaluate(() => { const cs = getComputedStyle(document.getElementById('line-1')); return { style: cs.outlineStyle, width: cs.outlineWidth, color: cs.outlineColor, bg: cs.backgroundColor, matches: document.getElementById('line-1').matches(':focus-visible') }; });
+      ok('work lines: a focused line shows a 2 px focus ring in the pen color', ring.matches && ring.style === 'solid' && ring.width === '2px' && ring.color !== ring.bg && ring.color !== 'rgba(0, 0, 0, 0)', JSON.stringify(ring));
       // to the tree by keyboard: focus Practice, ArrowRight
       await page.focus('#view-tab-practice');
       await page.keyboard.press('ArrowRight');
@@ -3421,6 +3456,11 @@ let browser;
       ok('skill tree: every prerequisite link is drawn, once, from the skill needed to the skill that needs it (' + LINKS + ')', f.links.length === LINKS && f.links.slice().sort().join() === wantLinks, f.links.length);
       ok('skill tree: every skill has a label, and the tree is one Tab stop', f.labels === MAPJ.length && f.stops === 1, JSON.stringify([f.labels, f.stops]));
       ok('skill tree: no page scroll sideways at 1280 px; the tree scrolls inside its own box', f.pageW <= f.winW && f.boxScrollsX && f.boxScrollsY, JSON.stringify(f));
+      const ord = await page.evaluate(treeOrder);
+      ok('skill tree: the check-up comes first and the tree right after it; the rocket bar, the quest, the missions, the save code and the toolbox follow, in the markup and on the screen',
+        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'tree-legend,tree-tutor-summary' && ord.shown.includes('tree-hud') && ord.shown.includes('tree-save'), JSON.stringify(ord));
+      const small = await page.evaluate(treeSmallText);
+      ok('skill tree at 1280 px: no visible words under 12 px (the boxes\' badges and status, the rocket\'s words)', small.length === 0, small.slice(0, 8).join(' | '));
       ok('skill tree: the two bonus skills are marked "Bonus" in words', await page.$$eval('.tree-node--bonus', (bs) => bs.length === 2 && bs.every((b) => b.textContent.includes('Bonus') && /bonus skill/.test(b.getAttribute('aria-label')))));
       ok('skill tree: branch names on the tree', await page.evaluate(() => {
         const names = Array.from(document.querySelectorAll('.tree-branch-name')).map((x) => x.textContent);
@@ -3485,6 +3525,9 @@ let browser;
       }));
       ok('skill tree at ' + vw + ' px: tab buttons and skill boxes are at least 44 px tall', await page.evaluate(() =>
         Array.from(document.querySelectorAll('.view-tab, .tree-node')).every((b) => b.getBoundingClientRect().height >= 44)));
+      const ordP = await page.evaluate(treeOrder), smallP = await page.evaluate(treeSmallText);
+      ok('skill tree at ' + vw + ' px: the check-up, then the tree, then the rocket bar, the quest, the missions and the save code, top to bottom', ordP.domOrder && ordP.screenOrder && ordP.first === 'tree-diag', JSON.stringify(ordP));
+      ok('skill tree at ' + vw + ' px: no visible words under 12 px', smallP.length === 0, smallP.slice(0, 8).join(' | '));
       ok('skill tree at ' + vw + ' px: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -3515,6 +3558,9 @@ let browser;
     // dark and forced colors: the boxes' words readable, the picked box marked
     for (const mode of ['dark', 'forced']) {
       const { page, ctx, errors } = await newPage(browser, mode === 'dark' ? { dark: true } : { forced: true });
+      await page.focus('#line-0');
+      const ring = await page.evaluate(() => { const cs = getComputedStyle(document.getElementById('line-0')); return { style: cs.outlineStyle, width: cs.outlineWidth, color: cs.outlineColor, bg: getComputedStyle(document.querySelector('.sheet')).backgroundColor }; });
+      ok('work lines, ' + mode + ': the focus ring on a line is drawn and stands out from the sheet',ring.style === 'solid' && ring.width === '2px' && (mode === 'forced' || contrast(ring.color, ring.bg) >= 3), JSON.stringify(ring));
       await page.click('#view-tab-tree');
       await page.click('.tree-node[data-id="lin-distribute"]');
       const c = await page.evaluate(() => {
@@ -3909,17 +3955,19 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, {});
       await page.click('#view-tab-tree');
       const hud = await text(page, '#tree-hud');
-      ok('game: the bar over the tree: XP, streak, freeze days, Regents ready 0%, the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
+      ok('game: the bar under the tree: XP, streak, freeze days, Regents ready 0%, the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
         hud.includes('Regents ready: 0%') && hud.includes('Rocket: 0 of 12 parts, 0 upgrades, 0 decorations. Launches: 0 of 6, now at the launch pad.') && hud.includes('Next on your path:'), hud);
       ok('game: the progress bar is labelled with its value', await page.$eval('#tree-hud [role="progressbar"]', (b) => b.getAttribute('aria-valuenow') === '0' && b.getAttribute('aria-label') === 'Regents ready'));
       // the rocket (part 2, section 7): a picture with words, the journey map, and a next upgrade always in view
       const rkOf = () => page.evaluate(() => ({ svg: (document.querySelector('#tree-hud .rocket') || {}).getAttribute ? document.querySelector('#tree-hud .rocket').getAttribute('aria-label') : null,
         map: (document.querySelector('#tree-hud .rocket-map') || {}).getAttribute ? document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') : null,
         next: (document.getElementById('hud-rocket-next') || {}).textContent, part: (document.getElementById('hud-rocket-part') || {}).textContent,
-        parts: document.querySelectorAll('#tree-hud .rocket .rocket__part.is-built').length, ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length }));
+        parts: document.querySelectorAll('#tree-hud .rocket .rocket__part.is-built').length, ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length,
+        mapWords: document.querySelectorAll('#tree-hud .rocket-map text').length, mapStops: document.querySelectorAll('#tree-hud .rocket-map .rocket-map__stop').length }));
       const rk0 = await rkOf();
       ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations.' &&
         rk0.map === 'Journey map: at the launch pad, stop 1 of 7.' && /^Next( upgrade)?: /.test(rk0.next) && rk0.part === 'Next part: finish one more skill for the launch pad.' && rk0.parts === 0 && rk0.ups === 0, JSON.stringify(rk0));
+      ok('rocket: the journey map has its 7 stops and no tiny words under them (the stop is named in its label)', rk0.mapStops === 7 && rk0.mapWords === 0, JSON.stringify(rk0));
       ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest (about 10 minutes)') &&
         await page.$$eval('.mission--locked', (x) => x.length) === 6 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
       // next on the path: practice, solve it with no hints

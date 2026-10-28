@@ -3854,18 +3854,16 @@
     for (var s = 0; s < Math.min(R.stars, 6); s++) { var st = svgEl(NS, 'text', { x: 16 + 13 * s, y: 142, 'text-anchor': 'middle', 'font-size': '8' }, 'rocket__deco rocket__star'); st.textContent = '✦'; svg.appendChild(st); }
     return svg;
   }
-  // the journey map: a line of stops, the ones passed filled, the rocket at the current one
+  // the journey map: a line of stops, the ones passed filled, the rocket at the current one. No words under the stops:
+  // at the map's size they were too small to read; the current stop is named in the map's label and in the words above it
   function rocketMap(R) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), n = R.stops.length;
-    svg.setAttribute('viewBox', '0 0 240 44'); svg.setAttribute('class', 'rocket-map'); svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
+    svg.setAttribute('viewBox', '0 0 240 26'); svg.setAttribute('class', 'rocket-map'); svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-label', t('rk-map-aria', { stop: t('rk-stop-' + R.stopId), n: R.stop + 1, all: n }));
     svg.appendChild(svgEl(NS, 'path', { d: 'M16 18 H224' }, 'rocket-map__line'));
     R.stops.forEach(function (id, i) {
       var x = 16 + (208 / (n - 1)) * i;
       svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 18, r: i === R.stop ? 5 : 3.5 }, 'rocket-map__stop' + (i < R.stop ? ' is-passed' : '') + (i === R.stop ? ' is-here' : '')));
-      var label = svgEl(NS, 'text', { x: x, y: 36, 'text-anchor': 'middle', 'font-size': '7' }, 'rocket-map__label' + (i === R.stop ? ' is-here' : ''));
-      label.textContent = t('rk-stop-' + id).replace(/^(the|la|el|los|las) /i, '');
-      svg.appendChild(label);
       if (i === R.stop) svg.appendChild(svgEl(NS, 'path', { d: 'M' + (x - 4) + ' 10 L' + x + ' 2 L' + (x + 4) + ' 10 Z' }, 'rocket-map__here'));
     });
     return svg;
@@ -3889,7 +3887,8 @@
     var B = GM.bosses(tree.cat, unitOf, isDoneId, tree.meta), launches = B.filter(function (b) { return b.status === 'launched'; }).length;
     var streak = GM.streakNow(tree.meta, today()), next = gamePath()[0];
     var R = GM.rocket(tree.meta, doneCount, launches, streak), parts = R.parts;
-    // the bar over the tree: XP, the streak, Regents ready, the rocket, next on the path
+    // the bar under the tree (the check-up and the tree come first on the tab): XP, the streak, Regents ready, the rocket,
+    // next on the path
     var stats = h('ul', { class: 'hud-stats' },
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),

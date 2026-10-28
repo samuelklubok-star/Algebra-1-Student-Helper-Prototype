@@ -160,6 +160,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .line-input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .55rem .75rem; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
 .line-input::placeholder { color: var(--ink-3); opacity: .8; }
 .line-input:focus { outline: none; background: color-mix(in srgb, var(--pen-soft) 55%, transparent); }
+/* keyboard focus on a work line shows a ring inside the row (the mouse keeps the soft background alone) */
+.line-input:focus-visible { outline: 2px solid var(--pen); outline-offset: -3px; border-radius: 6px; }
 .row-del { border: 0; background: transparent; color: var(--ink-3); width: 2.5rem; height: 2.5rem; border-radius: 8px; cursor: pointer; font-size: 1.25rem; line-height: 1; opacity: 0; }
 .row:hover .row-del, .row:focus-within .row-del { opacity: 1; }
 .row-del:hover { color: var(--warn); background: var(--warn-soft); }
@@ -492,7 +494,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-node[aria-current="true"] { border-color: var(--pen); box-shadow: 0 0 0 3px var(--pen-soft), var(--shadow); }
 .tree-node__name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
 .is-review .tree-node__name { -webkit-line-clamp: 2; }
-.tree-node__badge { font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.tree-node__badge { font-size: .78rem; font-weight: 700; color: var(--ink-2); }   /* the small words on a box stay at 12 px or more */
 .tree-node__meta { font-size: .68rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tree-details { border: 1px solid var(--rule); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
 .tree-details h3 { font-size: 1.1rem; }
@@ -507,7 +509,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-review dt { font-weight: 700; color: var(--ink-2); }
 .tree-review dd { margin: 0; overflow-wrap: anywhere; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
-.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 700; color: var(--ink-2); }
 .tree-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .tree-node--open { border-color: var(--pen); border-width: 2px; }
 .tree-node--open .tree-node__status { color: var(--pen); }
@@ -564,7 +566,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: 14px; padding: .9rem 1rem; background: var(--sheet); }
-.hud-main { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.hud-main { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; align-items: center; }
 .hud-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; color: var(--ink-2); }
 .hud-stats strong { color: var(--ink); font-size: 1.15rem; }
@@ -576,7 +578,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .hud-next { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
 .hud-next button { min-height: 44px; }
 .hud-rocket { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
-.hud-rocket__words { font-size: .78rem; color: var(--ink-2); text-align: center; }
+.hud-rocket__words { font-size: .88rem; color: var(--ink-2); text-align: center; }
 .rocket { width: 6rem; height: auto; overflow: visible; }
 .rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
@@ -592,8 +594,6 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .rocket-map__stop.is-passed { fill: var(--pen); stroke: var(--pen); }
 .rocket-map__stop.is-here { fill: var(--mark); stroke: var(--warn); stroke-width: 2; }
 .rocket-map__here { fill: var(--pen); }
-.rocket-map__label { fill: var(--ink-2); font-family: var(--font-body); }
-.rocket-map__label.is-here { fill: var(--ink); font-weight: 700; }
 .rocket--launch { animation: rocket-lift 1.4s ease-out 1; }
 @keyframes rocket-lift { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
 .game-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
