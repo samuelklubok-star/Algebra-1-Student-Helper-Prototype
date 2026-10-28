@@ -634,6 +634,20 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
   whose second factor is a difference of squares opens it too ((x + 3)(x − 3)(x + 2)(x − 2)). Regenerating changed two
   pool problems (`pool-expr-factor-dos-4`, `-6`) and two check-up answers, nothing else; part 1's pool stayed
   byte-identical.
+- **The hint ladder has five levels (October 28, 2026, ported from the owner's review of Artifact version 3):** after
+  the example, "Guide me through this step" (level 4) names the planner's move for the flagged line from the last
+  correct line (`src/steps.js` `plan`, the move's name and description from `data/moves.json`, "Use this move on
+  line 2: Distribute. …") with the note to write only that one change, never the line itself; after that, on a
+  built-in practice problem only, "Show the full solution" (level 5) lists the problem's own stored solution
+  (`solutionFor` in `src/app.js`: only when `StepCheck.check` finishes it; a typed or path problem has no button)
+  with "Solution checked step by step by the math checker" and "Read each line and ask what changed. Then clear
+  your work and try it again without looking." Both levels are built in (`useAI` only for levels 1 to 3). Level 5
+  is the one hint that shows the answer: rule 2 in `CLAUDE.md` and `.github/copilot-instructions.md` says so, and
+  `hint-4` / `hint-5` are in `progress.done.help` of `src/tree-config.js` (a solve after them is "with help";
+  `HELP_NAMES` and `src/clicked.js`'s `HELP_WORDS` call them "the guided step" and "the full solution"). The ladder
+  reads "Hint {n} of 5" / "Picture, then hint {n} of 5". Browser block 4q climbs all five by keyboard, checks hint 4
+  for the next line and the answer, the solve after level 5 (0 of 3 with no hints, the tutor view, the skill not
+  done), a typed problem without the button, the AI mock asking nothing for 4 and 5, and Spanish.
 - **Fixes the new content forced, all in this part (so the next person knows why they are there):**
   - `src/steps.js`: a story from the start is "write the equation" even when its hidden target is a system (the test's
     rule; part 2 has system stories); the numeric plan works out an exponent still in parentheses first (`5(2)^(6 − 1)`),

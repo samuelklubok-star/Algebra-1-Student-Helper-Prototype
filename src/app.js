@@ -1341,6 +1341,23 @@
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
     }
+    // 4: a guided step (built-in only, never the AI coach): the planner's move for the flagged line from the last
+    // correct line (src/steps.js), named with its description. Never the line itself; the note says to write it alone.
+    if (level === 4) {
+      var fromRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, pl4 = null;
+      try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
+      var mv4 = pl4 && pl4.ok ? (window.StepCheckMoves || []).filter(function (x) { return x.id === pl4.move; })[0] : null;
+      var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
+      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
+    }
+    // 5: the full worked solution of a bank problem (built-in only), only after every other level; the engine checks
+    // it first (solutionFor). The one hint that shows the answer: it counts as help (tree-config.js progress.done.help).
+    if (level === 5) {
+      var sol = solutionFor(r);
+      if (sol) return { level: 5, kind: 'solution', source: 'built-in', text: '', solution: sol };
+      return { level: 5, kind: 'solution', source: 'built-in', text: t('solution-none') };
+    }
     // a worked example of the slip's home skill (section 4), when one fits this problem; else the words as before
     var pk = exampleFor([state.look && state.look.skill, D.skillOfMistake(m.id)].filter(function (x) { return x; }).concat(attemptSkills()));
     if (pk) {
@@ -1354,6 +1371,19 @@
         t('ex-word', { n: lineLabel(r.firstWrong) }) :
         t('ex-notes', { n: lineLabel(r.firstWrong) })
     };
+  }
+
+  // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
+  // engine finishes it step by step; else null and level 5 says there is none.
+  function solutionFor(r) {
+    if (state.topic === 'custom' || state.topic === 'path') return null;
+    var pr = practice(state.problemId);
+    if (!pr || !pr.solution || !pr.solution.length) return null;
+    try {
+      var c = S.check(r.problem.raw, pr.solution, checkOpts());
+      if (!c.ok || c.state !== 'complete') return null;
+    } catch (e) { return null; }
+    return { problem: r.problem.raw, steps: pr.solution.slice() };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }
@@ -1510,7 +1540,8 @@
     renderFeedback();
     if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
-    var useAI = AI.usable() && !(opts && opts.noAI) && !(level === 3 && modelLine);
+    // the AI coach writes levels 1 to 3 only; the guided step (4) and the full solution (5) are always built in
+    var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine);
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
@@ -1543,8 +1574,23 @@
   }
 
   function hintNode(item) {
-    var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : t('hint-3');
+    var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : item.kind === 'guided' ? t('hint-4') : item.kind === 'solution' ? t('hint-5') : t('hint-3');
     var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
+    // level 4: the move to make, named and explained, and the note to write only that one change
+    if (item.kind === 'guided') {
+      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, mathNodes(item.text, true)), item.note ? h('p', { class: 'field-note' }, item.note) : null));
+      node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));
+      return node;
+    }
+    // level 5: the bank problem's own solution, line by line (with no solution the words of solution-none, below)
+    if (item.kind === 'solution' && item.solution) {
+      var sl = h('ol');
+      item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(st))); });
+      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
+      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem)), sl, h('p', null, t('solution-after'))));
+      node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
+      return node;
+    }
     if (item.kind === 'example' && item.example && item.example.rich) {
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
       node.appendChild(exampleCard(item.example.rich, { skill: item.example.skill }));
@@ -1591,10 +1637,14 @@
     if (!H.loading && H.level === 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
+    // levels 4 and 5 are built in only (noAI): the guided step after the example, and the bank problem's full solution
+    // after that, only when the engine finishes the stored solution (a typed or path problem has none)
+    if (!H.loading && H.level === 3) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'guide-step', onclick: function () { requestHint(4, { asked: true, noAI: true }); } }, t('guide-step')));
+    if (!H.loading && H.level === 4 && state.result && solutionFor(state.result)) actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'show-solution', onclick: function () { requestHint(5, { asked: true, noAI: true }); } }, t('show-solution')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
     var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
       H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
-    for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
+    for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
   }
@@ -4079,7 +4129,7 @@
   }
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   // the tutor view's log of the mistakes this visit (section 1e): type, home skill, tries, whether the warm-up ran
   function renderTutorMistakes(el) {

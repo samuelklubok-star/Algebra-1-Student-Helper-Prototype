@@ -14,7 +14,10 @@ the student fixes it themselves. See `README.md` for the full picture and
 2. **Hints never give away the answer.** Every AI hint passes
    `StepCheck.leakCheck()`; every AI worked example passes
    `StepCheck.verifyExample()`. If either fails, fall back to the built-in hint
-   from `src/problems.js`.
+   from `src/problems.js`. Hint levels 1–4 follow this rule. The one exception
+   is level 5, the full worked solution of a bank problem: built-in only, shown
+   only after every other level, and it counts as help (the solve never counts
+   toward "done").
 3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
    anywhere else.
 4. **No student personal data.** No accounts, tracking, per-student records, or

@@ -6610,11 +6610,20 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'try-value': 'Try x = {x} in both: {p} comes out to {a}, but {n} comes out to {b}. Equal expressions always match.',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-notes': 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try {n} again.',
-    'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3',
+    'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
     'ex-intro': 'Here’s a similar problem, worked correctly:',
     'src-ai': 'From the AI coach, checked for answer giveaways', 'src-ai-example': 'From the AI coach, checked for answer giveaways and verified step by step', 'src-builtin': 'Built-in hint',
     'coach': 'Coach', 'thinking-example': 'Writing a similar example and checking every step…', 'thinking-question': 'Writing a question for you…',
-    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 3',
+    // the ladder's levels 4 (a guided step: the move, never the line) and 5 (the bank problem's own worked solution)
+    'guide-step': 'Guide me through this step', 'show-solution': 'Show the full solution',
+    'guided': 'Use this move on {from}: {move}. {desc}',
+    'guided-none': 'Start from {from} and make one small change that keeps both sides equal.',
+    'guided-note': 'Write only that one change as line {n}, then press Check my work.',
+    'solution-intro': 'Here is this problem worked out, one change per line.',
+    'solution-after': 'Read each line and ask what changed. Then clear your work and try it again without looking.',
+    'solution-src': 'Solution checked step by step by the math checker',
+    'solution-none': 'There is no worked solution for a problem you typed. Try Show me a similar example, or ask your teacher.',
+    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 5',
     'explain-from-line': 'Line {n}', 'explain-from-problem': 'The problem', 'explain-to': '{from} → line {n}',
     'explain-aria': 'Step to explain', 'explain-placeholder': 'I did this because…', 'explain-label': 'Explain one step in your own words',
     'explain-note': 'Saying why a step works helps you remember it on the test.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my reason',
@@ -6893,7 +6902,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'pm-of': '{L} as a picture.',
     'pm-src': 'Picture from the math checker',
     'pm-hint': 'I’d like a hint',
-    'pm-ladder': 'Picture, then hint {n} of 3',
+    'pm-ladder': 'Picture, then hint {n} of 5',
     'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
     'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
@@ -7308,11 +7317,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'try-value': 'Prueba x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
-    'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3',
+    'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
     'ex-intro': 'Aquí tienes un problema parecido, resuelto bien:',
     'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA, revisado para que no dé la respuesta y comprobado paso a paso', 'src-builtin': 'Pista incluida',
     'coach': 'Tutor', 'thinking-example': 'Escribiendo un ejemplo parecido y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
-    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 3',
+    'guide-step': 'Guíame en este paso', 'show-solution': 'Mostrar la solución completa',
+    'guided': 'Usa este movimiento en {from}: {move}. {desc}',
+    'guided-none': 'Empieza desde {from} y haz un cambio pequeño que mantenga los dos lados iguales.',
+    'guided-note': 'Escribe solo ese cambio como la línea {n} y luego presiona Revisar mi trabajo.',
+    'solution-intro': 'Aquí está este problema resuelto, un cambio por línea.',
+    'solution-after': 'Lee cada línea y pregúntate qué cambió. Luego borra tu trabajo e inténtalo otra vez sin mirar.',
+    'solution-src': 'Solución revisada paso a paso por el revisor de matemáticas',
+    'solution-none': 'No hay una solución resuelta para un problema que escribiste. Prueba Muéstrame un ejemplo parecido o pregúntale a tu maestro.',
+    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 5',
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
     'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo en el examen.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi razón',
@@ -7584,7 +7601,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'pm-of': '{L} como dibujo.',
     'pm-src': 'Dibujo del revisor de matemáticas',
     'pm-hint': 'Quiero una pista',
-    'pm-ladder': 'Dibujo, luego pista {n} de 3',
+    'pm-ladder': 'Dibujo, luego pista {n} de 5',
     'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
     'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
@@ -7901,10 +7918,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       // explained in the student's own words. A done skill never goes back.
       done: {
         problems: 3,
-        // what counts as help: the hints and the example (hint-3), a picture card and its flip, the explore panel,
-        // a line the pictures wrote, sample work, a worked (Watch) or half-done (Finish) problem. A line the checker
-        // flagged that the student fixed alone is not help.
-        help: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+        // what counts as help: the hints, the example (hint-3), the guided step (hint-4) and the full solution (hint-5),
+        // a picture card and its flip, the explore panel, a line the pictures wrote, sample work, a worked (Watch) or
+        // half-done (Finish) problem. A line the checker flagged that the student fixed alone is not help.
+        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
         autoHelpCounts: false,
         // a solved problem counts for every skill it lists ('all'), or only its main skill ('main')
@@ -14149,7 +14166,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // English, for the teacher view only
   var SHAPE_WORDS = { flat: 'no parentheses', 'flat-x2': 'x² terms', 'times-group': 'a number times parentheses',
     'negative-times-group': 'a negative number times parentheses', 'minus-group': 'a minus before parentheses' };
-  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', card: 'a picture card', 'card-demo': 'the flip',
+  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip',
     explore: 'the explore panel', 'pictures-wrote': 'lines written with the pictures', sample: 'sample work', worked: 'a worked example',
     partial: 'line 1 done for them', flagged: 'a flagged line' };
   var STAGE_WORDS = { worked: 'Watch', partial: 'Finish', fresh: 'On your own' };
@@ -15675,6 +15692,23 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
     }
+    // 4: a guided step (built-in only, never the AI coach): the planner's move for the flagged line from the last
+    // correct line (src/steps.js), named with its description. Never the line itself; the note says to write it alone.
+    if (level === 4) {
+      var fromRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, pl4 = null;
+      try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
+      var mv4 = pl4 && pl4.ok ? (window.StepCheckMoves || []).filter(function (x) { return x.id === pl4.move; })[0] : null;
+      var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
+      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
+    }
+    // 5: the full worked solution of a bank problem (built-in only), only after every other level; the engine checks
+    // it first (solutionFor). The one hint that shows the answer: it counts as help (tree-config.js progress.done.help).
+    if (level === 5) {
+      var sol = solutionFor(r);
+      if (sol) return { level: 5, kind: 'solution', source: 'built-in', text: '', solution: sol };
+      return { level: 5, kind: 'solution', source: 'built-in', text: t('solution-none') };
+    }
     // a worked example of the slip's home skill (section 4), when one fits this problem; else the words as before
     var pk = exampleFor([state.look && state.look.skill, D.skillOfMistake(m.id)].filter(function (x) { return x; }).concat(attemptSkills()));
     if (pk) {
@@ -15688,6 +15722,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
         t('ex-word', { n: lineLabel(r.firstWrong) }) :
         t('ex-notes', { n: lineLabel(r.firstWrong) })
     };
+  }
+
+  // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
+  // engine finishes it step by step; else null and level 5 says there is none.
+  function solutionFor(r) {
+    if (state.topic === 'custom' || state.topic === 'path') return null;
+    var pr = practice(state.problemId);
+    if (!pr || !pr.solution || !pr.solution.length) return null;
+    try {
+      var c = S.check(r.problem.raw, pr.solution, checkOpts());
+      if (!c.ok || c.state !== 'complete') return null;
+    } catch (e) { return null; }
+    return { problem: r.problem.raw, steps: pr.solution.slice() };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }
@@ -15844,7 +15891,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     renderFeedback();
     if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
-    var useAI = AI.usable() && !(opts && opts.noAI) && !(level === 3 && modelLine);
+    // the AI coach writes levels 1 to 3 only; the guided step (4) and the full solution (5) are always built in
+    var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine);
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
@@ -15877,8 +15925,23 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
 
   function hintNode(item) {
-    var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : t('hint-3');
+    var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : item.kind === 'guided' ? t('hint-4') : item.kind === 'solution' ? t('hint-5') : t('hint-3');
     var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
+    // level 4: the move to make, named and explained, and the note to write only that one change
+    if (item.kind === 'guided') {
+      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, mathNodes(item.text, true)), item.note ? h('p', { class: 'field-note' }, item.note) : null));
+      node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));
+      return node;
+    }
+    // level 5: the bank problem's own solution, line by line (with no solution the words of solution-none, below)
+    if (item.kind === 'solution' && item.solution) {
+      var sl = h('ol');
+      item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(st))); });
+      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
+      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem)), sl, h('p', null, t('solution-after'))));
+      node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
+      return node;
+    }
     if (item.kind === 'example' && item.example && item.example.rich) {
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
       node.appendChild(exampleCard(item.example.rich, { skill: item.example.skill }));
@@ -15925,10 +15988,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!H.loading && H.level === 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
+    // levels 4 and 5 are built in only (noAI): the guided step after the example, and the bank problem's full solution
+    // after that, only when the engine finishes the stored solution (a typed or path problem has none)
+    if (!H.loading && H.level === 3) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'guide-step', onclick: function () { requestHint(4, { asked: true, noAI: true }); } }, t('guide-step')));
+    if (!H.loading && H.level === 4 && state.result && solutionFor(state.result)) actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'show-solution', onclick: function () { requestHint(5, { asked: true, noAI: true }); } }, t('show-solution')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
     var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
       H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
-    for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
+    for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
   }
@@ -18413,7 +18480,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   }
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   // the tutor view's log of the mistakes this visit (section 1e): type, home skill, tries, whether the warm-up ran
   function renderTutorMistakes(el) {

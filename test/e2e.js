@@ -1884,13 +1884,13 @@ let browser;
     await page.waitForSelector('text=Hint 1');
     v = await pmv(page);
     ok('pm: "I’d like a hint" brings hint 1 (the reworded like-terms question) under the card; the card stays', v.hints.join() === 'Hint 1' && v.text.includes('Are the terms you combined in line 2 the same kind? Which terms are like terms?') &&
-      v.card && v.card.pic === 'termGroups' && v.cardFirst && v.actions.join() === 'I’m still stuck' && v.ladder === 'Picture, then hint 1 of 3', JSON.stringify(v));
+      v.card && v.card.pic === 'termGroups' && v.cardFirst && v.actions.join() === 'I’m still stuck' && v.ladder === 'Picture, then hint 1 of 5', JSON.stringify(v));
     await page.click('text=I’m still stuck');
     await page.waitForSelector('text=Hint 2');
     await page.click('text=Show me a similar example');
     await page.waitForSelector('text=Hint 3');
     v = await pmv(page);
-    ok('pm: hints 2 and 3 follow as before, with the picture still first', v.hints.join() === 'Hint 1,Hint 2,Hint 3' && v.ladder === 'Picture, then hint 3 of 3' && v.card && v.cardFirst, JSON.stringify(v.hints) + ' ' + v.ladder);
+    ok('pm: hints 2 and 3 follow as before, with the picture still first', v.hints.join() === 'Hint 1,Hint 2,Hint 3' && v.ladder === 'Picture, then hint 3 of 5' && v.card && v.cardFirst, JSON.stringify(v.hints) + ' ' + v.ladder);
     // a second and third slip on the same problem: a card each; a hint asked right after the second flags the teacher view
     await page.fill('#line-1', '10x');
     await page.click('#btn-check');
@@ -1918,7 +1918,7 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     v = await pmv(page);
-    ok('pm: after three cards on one problem the fourth slip gets hint 1 directly (maxPerProblem)', !v.card && v.hints.join() === 'Hint 1' && v.ladder === 'Hint 1 of 3' && v.actions.join() === 'I’m still stuck', JSON.stringify(v));
+    ok('pm: after three cards on one problem the fourth slip gets hint 1 directly (maxPerProblem)', !v.card && v.hints.join() === 'Hint 1' && v.ladder === 'Hint 1 of 5' && v.actions.join() === 'I’m still stuck', JSON.stringify(v));
     await page.check('#teacher-toggle');
     const tv = await text(page, '#teacher');
     ok('pm: the teacher view lists the cards (which picture, a hint asked after it, fixed on the next check) and flags two hints asked right after a picture',
@@ -2057,7 +2057,7 @@ let browser;
     const f0 = await page.evaluate(() => document.activeElement && (document.activeElement.getAttribute('data-fk') || document.activeElement.tagName));
     await page.waitForSelector('text=From the AI coach');
     v = await pmv(page);
-    ok('pm, focus: Enter on "I’d like a hint" puts focus on the thinking row while the coach writes, then on hint 1 when it arrives; the ladder says "Picture, then hint 1 of 3"', f0 === 'pm-thinking' && v.focus === 'hint-1' && v.hints.join() === 'Hint 1' && v.ladder === 'Picture, then hint 1 of 3', f0 + ' → ' + v.focus + ' ' + v.ladder);
+    ok('pm, focus: Enter on "I’d like a hint" puts focus on the thinking row while the coach writes, then on hint 1 when it arrives; the ladder says "Picture, then hint 1 of 3"', f0 === 'pm-thinking' && v.focus === 'hint-1' && v.hints.join() === 'Hint 1' && v.ladder === 'Picture, then hint 1 of 5', f0 + ' → ' + v.focus + ' ' + v.ladder);
     await page.keyboard.press('Tab');
     ok('pm, focus: Tab from hint 1 reaches "I’m still stuck"', (await pmv(page)).focus === 'still-stuck', (await pmv(page)).focus);
     await page.keyboard.press('Enter');
@@ -2131,7 +2131,7 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     const v = await pmv(page);
-    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term to the other side really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 3', v.text + ' | ' + v.ladder);
+    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term to the other side really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 5', v.text + ' | ' + v.ladder);
     ok('pm, equation: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -3090,6 +3090,103 @@ let browser;
     const es = await ES.page.evaluate(() => { const x = document.querySelector('#feedback-body .exm'); return { btn: document.getElementById('btn-example').textContent, text: x ? x.textContent : null, problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null }; });
     ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /Una balanza\./.test(await ES.page.$eval('#feedback-body .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
     ok('s4, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
+    await ES.ctx.close();
+  }
+
+  // ------------------------------------------------ 4q. The hint ladder's levels 4 and 5: a guided step, then the full solution
+  // On the opening sample (lin-1), by keyboard: after the example, "Guide me through this step" names the move for the
+  // flagged line with its description (never the line or the answer); after that, "Show the full solution" lists the
+  // bank's own solution (the engine finished it first) with its source line and "Hint 5 of 5"; the solve after it counts
+  // as help on the skill tree (0 of 3 with no hints, "the full solution" in the tutor view, the skill not done); a typed
+  // problem gets the guided step but no solution button; Spanish. Both levels are built in, with or without the AI coach.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const lvOf = (pg) => pg.evaluate(() => {
+      const b = document.getElementById('feedback-body'), a = document.activeElement, q = (s) => b.querySelector(s), tx = (s) => (q(s) ? q(s).textContent : '');
+      return { text: b.textContent, hints: Array.from(b.querySelectorAll('.hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent),
+        actions: Array.from(b.querySelectorAll('.coach-actions button')).map((x) => x.textContent),
+        ladder: (q('.ladder') || { getAttribute: () => null }).getAttribute('aria-label'), rungs: b.querySelectorAll('.ladder i').length, on: b.querySelectorAll('.ladder i.on').length,
+        focus: a ? (a.getAttribute('data-fk') || a.id || a.tagName) : null,
+        h4: tx('[data-fk="hint-4"]'), h5: tx('[data-fk="hint-5"]'), src4: tx('[data-fk="hint-4"] .hint-src'), src5: tx('[data-fk="hint-5"] .hint-src'),
+        sol: Array.from(b.querySelectorAll('[data-fk="hint-5"] ol li')).map((li) => li.textContent) };
+    });
+    const lv = () => lvOf(page);
+    // Tab until the coach box's button is focused (through the example's own buttons on the way), then Enter
+    const tabTo = async (fk) => { for (let i = 0; i < 60; i++) { if (await page.evaluate((fk) => !!document.activeElement && document.activeElement.getAttribute('data-fk') === fk, fk)) return true; await page.keyboard.press('Tab'); } return false; };
+    await page.focus('#line-0');
+    const r1 = await tabTo('pm-hint'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-1"]');
+    const r2 = await tabTo('still-stuck'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-2"]');
+    const r3 = await tabTo('show-example'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-3"]');
+    let v = await lv();
+    ok('ladder 4–5: after the example the box offers "Guide me through this step" and only that; the ladder has 5 rungs, 3 lit, "hint 3 of 5"', r1 && r2 && r3 && v.actions.join() === 'Guide me through this step' && v.rungs === 5 && v.on === 3 && /[Hh]int 3 of 5$/.test(v.ladder), JSON.stringify({ r: [r1, r2, r3], actions: v.actions, rungs: v.rungs, on: v.on, ladder: v.ladder }));
+    const r4 = await tabTo('guide-step'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-4"]');
+    v = await lv();
+    ok('ladder 4–5: hint 4 by keyboard names the move for line 1 from the problem (Distribute, with its description) and the note to write only that change as line 1; built in; focus lands on it',
+      r4 && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4' && v.h4.includes('Use this move on the problem: Distribute. Multiply the number in front by every term inside the parentheses.') && v.h4.includes('Write only that one change as line 1, then press Check my work.') && v.src4 === 'Built-in hint' && v.focus === 'hint-4', JSON.stringify({ r4, hints: v.hints, h4: v.h4, src4: v.src4, focus: v.focus }));
+    ok('ladder 4–5: hint 4 never shows the next line or the answer', !/2x \+ 6|2x = 8|x = 4\b/.test(v.h4), v.h4);
+    ok('ladder 4–5: after hint 4 the box offers "Show the full solution" (a bank problem whose solution the engine finishes), 4 rungs lit, "hint 4 of 5"', v.actions.join() === 'Show the full solution' && v.on === 4 && /[Hh]int 4 of 5$/.test(v.ladder), JSON.stringify({ actions: v.actions, on: v.on, ladder: v.ladder }));
+    const r5 = await tabTo('show-solution'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-5"]');
+    v = await lv();
+    ok('ladder 4–5: the Solution panel lists the bank\'s solution line by line (each named for a screen reader) with the intro, the "try it again" words and the source line; focus on it; no button left; "Hint 5 of 5"',
+      r5 && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4,Solution' && v.sol.length === 3 && v.sol[0].startsWith('Line 1: ') && /2x \+ 6 = 14/.test(v.sol[0]) && /2x = 8/.test(v.sol[1]) && /x = 4/.test(v.sol[2]) &&
+      v.h5.includes('Here is this problem worked out, one change per line.') && v.h5.includes('Read each line and ask what changed. Then clear your work and try it again without looking.') && v.src5 === 'Solution checked step by step by the math checker' &&
+      v.focus === 'hint-5' && v.actions.length === 0 && v.on === 5 && /[Hh]int 5 of 5$/.test(v.ladder), JSON.stringify({ r5, hints: v.hints, sol: v.sol, src5: v.src5, focus: v.focus, actions: v.actions, on: v.on, ladder: v.ladder }));
+    // the solve after it: finished, but with help
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body');
+    ok('ladder 4–5: the solve after the full solution is finished but counts as help: 0 of 3 problems with no hints on the tree', fb.includes('Every step checks out') && fb.includes('0 of 3 problems with no hints.'), fb.slice(0, 500));
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    await page.click('.tree-node[data-id="lin-distribute"]');
+    const det = await text(page, '#tree-details'), st = await page.$eval('.tree-node[data-id="lin-distribute"]', (n) => n.getAttribute('data-status'));
+    ok('ladder 4–5: the tutor view counts the solve as solved with help, lists "the guided step" and "the full solution" among the help used, and the skill is not done', /Solved with help\s*1/.test(det) && det.includes('the guided step × 1') && det.includes('the full solution × 1') && st !== 'done', st + ' ' + det.slice(0, 600));
+    await page.uncheck('#tree-tutor');
+    await page.click('#view-tab-practice');
+    // a typed problem: the guided step, but no stored solution and so no "Show the full solution"
+    await customProblem(page, 'Solve 3(x + 2) = 15');
+    await page.fill('#line-0', '3x + 2 = 15');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    await page.click('[data-fk="guide-step"]'); await page.waitForSelector('[data-fk="hint-4"]');
+    v = await lv();
+    ok('ladder 4–5, typed problem: the guided step names Distribute (never 3x + 6 or x = 3) and there is no "Show the full solution" button; 5 rungs, "hint 4 of 5"', /Distribute/.test(v.h4) && !/3x \+ 6|x = 3\b/.test(v.h4) && v.actions.length === 0 && v.rungs === 5 && /[Hh]int 4 of 5$/.test(v.ladder), JSON.stringify({ h4: v.h4, actions: v.actions, rungs: v.rungs, ladder: v.ladder }));
+    ok('ladder 4–5: nothing stored but the teacher toggle, no page errors', (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    // with the AI mock: levels 4 and 5 are still built in (no model call)
+    const AI = await newPage(browser, { mock: true });
+    await AI.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await AI.page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await AI.page.waitForSelector('[data-fk="hint-1"]');
+    await AI.page.click('[data-fk="still-stuck"]'); await AI.page.waitForSelector('[data-fk="hint-2"]');
+    await AI.page.click('[data-fk="show-example"]'); await AI.page.waitForSelector('[data-fk="hint-3"]', { timeout: 15000 });
+    const calls3 = await AI.page.evaluate(() => window.__calls.length);
+    await AI.page.click('[data-fk="guide-step"]'); await AI.page.waitForSelector('[data-fk="hint-4"]');
+    await AI.page.click('[data-fk="show-solution"]'); await AI.page.waitForSelector('[data-fk="hint-5"]');
+    v = await lvOf(AI.page);
+    const calls5 = await AI.page.evaluate(() => window.__calls.length);
+    ok('ladder 4–5, AI coach on: hints 4 and 5 are built in and ask the model nothing', calls5 === calls3 && v.src4 === 'Built-in hint' && v.src5 === 'Solution checked step by step by the math checker' && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4,Solution' && AI.errors.length === 0, JSON.stringify({ calls3, calls5, src4: v.src4, src5: v.src5, hints: v.hints, errors: AI.errors }));
+    await AI.ctx.close();
+    // Spanish
+    const ES = await newPage(browser, { query: '?lang=es' });
+    await ES.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await ES.page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await ES.page.waitForSelector('[data-fk="hint-1"]');
+    await ES.page.click('[data-fk="still-stuck"]'); await ES.page.waitForSelector('[data-fk="hint-2"]');
+    await ES.page.click('[data-fk="show-example"]'); await ES.page.waitForSelector('[data-fk="hint-3"]');
+    const esBtn4 = (await lvOf(ES.page)).actions.join();
+    await ES.page.click('[data-fk="guide-step"]'); await ES.page.waitForSelector('[data-fk="hint-4"]');
+    const esBtn5 = (await lvOf(ES.page)).actions.join();
+    await ES.page.click('[data-fk="show-solution"]'); await ES.page.waitForSelector('[data-fk="hint-5"]');
+    v = await lvOf(ES.page);
+    ok('ladder 4–5, Spanish: the buttons, the tags (Pista 4, Solución), the guided step with the move in Spanish, the solution panel\'s words and source line, "de 5"',
+      esBtn4 === 'Guíame en este paso' && esBtn5 === 'Mostrar la solución completa' && v.hints.join() === 'Pista 1,Pista 2,Pista 3,Pista 4,Solución' &&
+      v.h4.includes('Usa este movimiento en el problema: Distribuir. Multiplica el número de afuera por cada término de adentro del paréntesis.') && v.h4.includes('Escribe solo ese cambio como la línea 1 y luego presiona Revisar mi trabajo.') &&
+      v.h5.includes('Aquí está este problema resuelto, un cambio por línea.') && v.src5 === 'Solución revisada paso a paso por el revisor de matemáticas' && v.sol.length === 3 && v.sol[0].startsWith('La línea 1: ') && /de 5$/.test(v.ladder) && ES.errors.length === 0,
+      JSON.stringify({ esBtn4, esBtn5, hints: v.hints, h4: v.h4, h5: v.h5.slice(0, 120), src5: v.src5, sol: v.sol, ladder: v.ladder, errors: ES.errors }));
     await ES.ctx.close();
   }
 
