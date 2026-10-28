@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-10-28.
 
 ```
-Step cases: 524
-  First wrong step found in the right place: 524/524 (100%)
-  Finished / unfinished state correct: 524/524 (100%)
+Step cases: 536
+  First wrong step found in the right place: 536/536 (100%)
+  Finished / unfinished state correct: 536/536 (100%)
   Mistake type detected (where specified): 202/202 (100%)
-  Cases fully passing: 524/524 (100%)
+  Cases fully passing: 536/536 (100%)
 Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 892/892 problems valid; samples with a detected mistake type: 812/892; planted mistake listed by its skills: 892/892
@@ -403,6 +403,18 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | E90 | expression | guard: every sign flipped on a plain Simplify problem is a sign slip, not the reversed subtraction | line 1 | line 1 (wrong) | sign | pass |
 | E91 | expression | Subtract one term from another | none | none (complete) |  | pass |
 | E92 | expression | the reversed subtraction after a right first line | line 2 | line 2 (wrong) | subtract-order, combine-sign, sign | pass |
+| E93 | expression | factored completely: (x² − 9)(x² − 4) still has two differences of squares | none | none (incomplete) |  | pass |
+| E94 | expression | factored completely: one difference of squares opened, the other still in parentheses | none | none (incomplete) |  | pass |
+| E95 | expression | factored completely: four linear factors is the answer | none | none (complete) |  | pass |
+| E96 | expression | factored completely: (4x + 4)(4x − 4) still has a common factor in each parenthesis | none | none (incomplete) |  | pass |
+| E97 | expression | factored completely: the common square factor out first, then the difference of squares | none | none (complete) |  | pass |
+| E98 | expression | factored completely: 9(x + 2)(x − 2) after (3x + 6)(3x − 6) was not finished | none | none (incomplete) |  | pass |
+| E99 | expression | factored completely: the GCF out, but the trinomial left still factors | none | none (incomplete) |  | pass |
+| E100 | expression | factored completely: the GCF, then the trinomial, is the answer | none | none (complete) |  | pass |
+| E101 | expression | factored completely: sums of squares in the factors are prime, so this is the answer | none | none (complete) |  | pass |
+| E102 | expression | factored completely: x² − 2 and x² − 3 are prime over the integers, so this is the answer | none | none (complete) |  | pass |
+| E103 | expression | guard: when the engine can’t tell (x⁴ + 1: degree 4, no rational root) it accepts as before | none | none (complete) |  | pass |
+| E104 | expression | guard: fraction coefficients are outside the rule, so (x + 1/2)(x − 1/2) is accepted as before | none | none (complete) |  | pass |
 | P10 | parsing | guard: "prime" on a Solve problem stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | X19 | spanish | prime: "no se puede factorizar" | none | none (complete) |  | pass |
 | X20 | spanish | prime: "Es primo." | none | none (complete) |  | pass |

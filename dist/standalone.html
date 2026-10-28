@@ -2170,6 +2170,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'err-operator': 'I can’t check this kind of line yet.',
     'err-syntax': 'Check for a missing number, sign, or parenthesis.',
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
+    'fin-factor-more': 'Every step is correct so far. Can one of the factors in parentheses be factored again?',
     'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
@@ -4371,8 +4372,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       // "prime" that is true about the whole problem is the answer
       if (last.kind === 'prime') return { done: true };
       if (P.verb === 'factor') {
-        return isFactored(last.node) ? { done: true } :
-          withMsg({ done: false }, 'fin-factor');
+        if (!isFactored(last.node)) return withMsg({ done: false }, 'fin-factor');
+        // Factored completely: no factor in parentheses can be factored again over the integers
+        // ((x² − 9)(x² − 4), (4x + 4)(4x − 4) and 2x(2x² + 3x + 1) are not finished). When the engine can't
+        // tell (a fraction or decimal coefficient, a radical, degree 4 and up with no rational root), it accepts.
+        var more = sumFactors(last.node, []).some(function (f) {
+          try { return isPrimeZ(exprPoly(nodeExpr(f, v))) === false; } catch (e) { return false; }
+        });
+        return more ? withMsg({ done: false }, 'fin-factor-more') : { done: true };
       }
       // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
       if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
@@ -7806,6 +7813,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       'err-operator': 'Todavía no puedo revisar este tipo de línea.',
       'err-syntax': 'Busca si falta un número, un signo o un paréntesis.',
       'fin-factor': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede escrito como un producto de factores.',
+      'fin-factor-more': 'Todos los pasos están bien hasta ahora. ¿Se puede factorizar otra vez alguno de los factores entre paréntesis?',
       'fin-number': 'Todos los pasos están bien hasta ahora. Llévalo hasta un solo número simple.',
       'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más, como multiplicar paréntesis o combinar términos semejantes?',
       'fin-isolated-simplify': '{v} quedó sola. Ahora simplifica el número del otro lado.',

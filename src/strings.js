@@ -1482,6 +1482,7 @@
       'err-operator': 'Todavía no puedo revisar este tipo de línea.',
       'err-syntax': 'Busca si falta un número, un signo o un paréntesis.',
       'fin-factor': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede escrito como un producto de factores.',
+      'fin-factor-more': 'Todos los pasos están bien hasta ahora. ¿Se puede factorizar otra vez alguno de los factores entre paréntesis?',
       'fin-number': 'Todos los pasos están bien hasta ahora. Llévalo hasta un solo número simple.',
       'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más, como multiplicar paréntesis o combinar términos semejantes?',
       'fin-isolated-simplify': '{v} quedó sola. Ahora simplifica el número del otro lado.',

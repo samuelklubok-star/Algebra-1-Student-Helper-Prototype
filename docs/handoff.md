@@ -605,6 +605,20 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
   line with only spacing changed is not a new slip (no new card, no "next check" counted), and the Spanish reason
   reads "del problema". The part 1 notes below this section describe the old two-step behavior; the config comment
   says which number gives which. Every browser check that encoded "the first check says nothing" was rewritten.
+- **Factor answers must be factored completely (October 28, 2026, from the owner's review of the Artifact, version 3):**
+  `finished()` in `src/engine.js` now asks, for a Factor problem, whether any factor in parentheses can still be factored
+  over the integers (`sumFactors` + `isPrimeZ`): (x² − 9)(x² − 4), (4x + 4)(4x − 4) and 2x(2x² + 3x + 1) are correct
+  but not finished, with the new message `fin-factor-more` ("Every step is correct so far. Can one of the factors in
+  parentheses be factored again?" / "Todos los pasos están bien hasta ahora. ¿Se puede factorizar otra vez alguno de
+  los factores entre paréntesis?"). When the engine can't tell (a fraction or decimal coefficient, a radical, degree 4
+  and up with no rational root, like x⁴ + 1) it accepts as before, and so are (x² + 1)(x² + 5) and (x² − 2)(x² − 3),
+  whose factors are prime. Cases E93 to E104. The templates moved with it (`scripts/content-templates-part2.js`): a
+  difference of squares a²x² − k² with a common factor takes its square out first (16x² − 16 → 16(x² − 1) →
+  16(x + 1)(x − 1); the "Two square fields" story then asks "Factor that area completely: take out the common factor
+  first."), a GCF line whose trinomial still factors gets the factored line (2x(2x + 1)(x + 1)), and a quadratic in form
+  whose second factor is a difference of squares opens it too ((x + 3)(x − 3)(x + 2)(x − 2)). Regenerating changed two
+  pool problems (`pool-expr-factor-dos-4`, `-6`) and two check-up answers, nothing else; part 1's pool stayed
+  byte-identical.
 - **Fixes the new content forced, all in this part (so the next person knows why they are there):**
   - `src/steps.js`: a story from the start is "write the equation" even when its hidden target is a system (the test's
     rule; part 2 has system stories); the numeric plan works out an exponent still in parentheses first (`5(2)^(6 − 1)`),
