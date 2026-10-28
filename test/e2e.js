@@ -3618,7 +3618,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, {});
       await page.click('#view-tab-tree');
       const card = await text(page, '#tree-diag');
-      ok('check-up: a new visit offers it, about 10 minutes', card.includes('New here? Start with a quick check-up') && card.includes('about 10 minutes') && !!(await page.$('#diag-start')), card);
+      ok('check-up: a new visit offers it, about 10 minutes, "Not sure yet" invited', card.includes('New here? Start with a quick check-up') && card.includes('about 10 minutes and finds the skills you already know') && card.includes('press Not sure yet whenever you like') && !!(await page.$('#diag-start')), card);
       await page.click('#diag-start');
       ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
         document.getElementById('diag-count').textContent === 'Question 1 of up to 17' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
