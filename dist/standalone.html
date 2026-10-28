@@ -6963,6 +6963,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'fd-w-join': 'Line {n} puts the {tiles} together as one term.',
     'fd-w-zero': 'All the {tiles} made zero pairs, so none are left in line {n}.',
     'fd-w-done': 'No two terms are the same kind now, so it is finished. Now you finish one.',
+    'fd-pic-move': 'The move in line {n}: these terms join.',
+    'fd-pic-after': 'After line {n}: each kind of term is now one group.',
     'fd-your-turn': 'My turn',
     'fd-badge': 'Done for you',
     'fd-partial-start': 'Line 1 is done for you. Finish the problem, then press Check my work.',
@@ -7663,6 +7665,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     'fd-w-join': 'La línea {n} junta las {tiles} en un solo término.',
     'fd-w-zero': 'Todas las {tiles} formaron pares cero, así que no queda ninguna en la línea {n}.',
     'fd-w-done': 'Ya no hay dos términos del mismo tipo, así que está terminado. Ahora termina tú uno.',
+    'fd-pic-move': 'El movimiento de la línea {n}: estos términos se juntan.',
+    'fd-pic-after': 'Después de la línea {n}: cada tipo de término es ahora un solo grupo.',
     'fd-your-turn': 'Me toca',
     'fd-badge': 'Hecha para ti',
     'fd-partial-start': 'La línea 1 ya está hecha. Termina el problema y luego presiona Revisar mi trabajo.',
@@ -17424,8 +17428,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
       var last = W.lines[W.lines.length - 1], fig = h('figure', { class: 'path-pic' }), pics = h('div', { class: 'path-pic__box' });
       fig.appendChild(pics);
       region.appendChild(fig);
+      // the picture shows the move that wrote the last line (the terms still apart, outlined); once the work is
+      // finished, a second picture shows the result, so the picture and the finished line agree
+      if (W.done) pics.appendChild(h('p', { class: 'pm-of', text: t('fd-pic-move', { n: W.lines.length }) }));
       pathPicture(pics, last);
       fig.appendChild(h('figcaption', { class: 'pm-caption', text: say(last.caption) }));
+      if (W.done && last.model) {
+        var after = h('div', { class: 'path-pic__box' });
+        after.appendChild(h('p', { class: 'pm-of', text: t('fd-pic-after', { n: W.lines.length }) }));
+        pathPicture(after, { line: last.text, model: last.model, opts: last.opts, marks: [] });
+        if (after.querySelector('svg')) fig.appendChild(after);
+      }
     }
     var row = h('div', { class: 'coach-actions path-actions' });
     if (!W.done) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'path-next-step', onclick: pathReveal }, t('fd-next-step')));

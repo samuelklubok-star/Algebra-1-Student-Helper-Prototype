@@ -2413,6 +2413,11 @@ let browser;
     v = await pathv(page);
     ok('path: after the last step, every line is on the list, the last caption says it is finished, Next step is gone and focus is on My turn',
       v.watchLines.length === plan.length && v.caption.endsWith('No two terms are the same kind now, so it is finished. Now you finish one.') && v.buttons.join() === 'My turn' && v.focus === 'path-my-turn', JSON.stringify(v));
+    // once the work is finished, a second picture shows the result, so the picture matches the finished line (8x + 8)
+    const pics = await page.evaluate(() => Array.from(document.querySelectorAll('.path-pic .path-pic__box')).map((b) => ({ of: (b.querySelector('.pm-of') || {}).textContent || '', label: (b.querySelector('svg') || { getAttribute: () => null }).getAttribute('aria-label') })));
+    ok('path: the finished problem shows two pictures, "The move in line 3: these terms join." (the terms still apart, outlined) and "After line 3: each kind of term is now one group." whose words are "8 x tiles. 8 unit tiles."',
+      pics.length === 2 && pics[0].of === 'The move in line ' + plan.length + ': these terms join.' && /3 unit tiles\. 5 unit tiles\./.test(pics[0].label || '') &&
+      pics[1].of === 'After line ' + plan.length + ': each kind of term is now one group.' && pics[1].label === 'Algebra tiles. 8 x tiles. 8 unit tiles.', JSON.stringify(pics));
     await page.screenshot({ path: path.join(SHOTS, 'path-watch.png'), fullPage: true });
     await page.keyboard.press('Enter');
     v = await pathv(page);
@@ -2615,8 +2620,9 @@ let browser;
     if (look.name === 'phone') {
       await page.setViewportSize({ width: 844, height: 390 });
       await page.waitForTimeout(300);
-      const fit2 = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && document.querySelectorAll('.path-pic svg').length === 1);
-      ok('path, phone turned: the picture is drawn again for the new width, nothing too wide', fit2);
+      // the worked problem is finished after its 3 steps, so there are two pictures: the last move and the result
+      const fit2 = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && document.querySelectorAll('.path-pic svg').length === 2);
+      ok('path, phone turned: the pictures are drawn again for the new width, nothing too wide', fit2);
       await page.click('#path-my-turn');
       const fin = await pathv(page);
       ok('path, phone: Finish with its badge', fin.rowBadges.join() === 'Done for you', JSON.stringify(fin.rowBadges));

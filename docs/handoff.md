@@ -648,6 +648,20 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
   reads "Hint {n} of 5" / "Picture, then hint {n} of 5". Browser block 4q climbs all five by keyboard, checks hint 4
   for the next line and the answer, the solve after level 5 (0 of 3 with no hints, the tutor view, the skill not
   done), a typed problem without the button, the AI mock asking nothing for 4 and 5, and Spanish.
+- **Owner's review of the published page (October 28, 2026), ported from the Artifact:**
+  - *The warm-up gives one more try, then shows the answer.* A first miss on a warm-up question gets a hint (the
+    question for the slip the engine saw, else for the warm-up's mistake type: "Not yet. Read the hint, then try this
+    one once more.", or "That's the same slip. Here is the help once more.") with "Check again" and "Show me how". A
+    second miss, a skip or "Show me how" shows the item's own answer under an "Answer" tag ("Here is how it comes out.
+    Compare it with your answer."; `item.answer`, else the engine's `answerText` for the item), and the only way is on
+    ("On to the next one" / "Back to your problem"): help that ends, never a loop of guessing. A right answer clears the
+    hint. `state.warm.retry` and `state.warm.shown` in `src/app.js`; the strings `warm-retry`, `warm-again`,
+    `warm-show-btn`, `warm-show`, `warm-answer-tag` in both languages; browser checks in `test/e2e.js` (4k) for each path.
+  - *Watch shows the result too.* Once the pictures finish a worked problem, the figure holds two pictures: "The move in
+    line {n}: these terms join." (the last line's move, the terms still apart and outlined, as before) and "After line
+    {n}: each kind of term is now one group." (the finished line itself, no terms outlined), so the picture matches the
+    finished line; for the first Watch problem its words are "Algebra tiles. 8 x tiles. 8 unit tiles." (`fd-pic-move` /
+    `fd-pic-after`; `test/fading.js` 1c and the path checks in `test/e2e.js`).
 - **Fixes the new content forced, all in this part (so the next person knows why they are there):**
   - `src/steps.js`: a story from the start is "write the equation" even when its hidden target is a system (the test's
     rule; part 2 has system stories); the numeric plan works out an exponent still in parentheses first (`5(2)^(6 − 1)`),

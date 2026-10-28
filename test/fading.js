@@ -150,6 +150,34 @@ LEVELS.forEach((lv) => {
   ok(first['poly-sub/partial'] && /^Subtract/.test(first['poly-sub/partial']), `anchors: the "Subtract A from B" pilot is a Finish problem of level 4 (${first['poly-sub/partial']})`);
 }
 
+// -------------------------------------------------------------------------------- 1c. the picture after the last Watch line
+// Once a worked problem is finished, the page draws a second picture from the finished line itself (the last line's
+// model with no terms outlined), so the picture and the line agree: for the first Watch problem (level 1's first anchor,
+// whatever the seed) its words are "8 x tiles. 8 unit tiles." Every level's first problem has such a picture, and its
+// words name only the finished line's terms.
+{
+  const picAfter = (p) => {
+    const last = p.lines[p.lines.length - 1], T = S.terms(last.text);
+    const sc = last.model && T.ok ? P[last.model](T, Object.assign({ width: 324 }, last.opts || {})) : null;
+    return sc && sc.ok ? { en: P.words(sc.text, tEn), es: P.words(sc.text, tEs), line: last.text } : null;
+  };
+  [1, 7, 71, 2147483646].forEach((seed) => {
+    const g = F.generate(LEVELS[0], seed, null);
+    const pic = g.ok ? picAfter(g.problem) : null;
+    ok(g.ok && g.problem.text === PC.fading.levels[0].anchors[0], `pic-after: the first Watch problem is the first anchor for seed ${seed} (${g.ok ? g.problem.text : g.reason})`);
+    ok(pic && pic.line === '8x + 8' && pic.en === 'Algebra tiles. 8 x tiles. 8 unit tiles.', `pic-after: the last picture of the first Watch problem says "8 x tiles. 8 unit tiles." (${JSON.stringify(pic)})`);
+    ok(pic && pic.es === 'Fichas de álgebra. 8 fichas de x. 8 fichas de 1.', `pic-after: the same in Spanish (${pic && pic.es})`);
+  });
+  LEVELS.forEach((lv) => {
+    const g = F.generate(lv, 1, null), pic = g.ok ? picAfter(g.problem) : null;
+    ok(pic, `pic-after: ${lv}'s first problem has a picture of its finished line (${g.ok ? g.problem.text : g.reason})`);
+    if (!pic) return;
+    const T = S.terms(pic.line), counts = T.sides[0].terms.map((t) => String(Math.abs(t.coef.n)));
+    const nums = (pic.en.match(/\d+/g) || []);
+    ok(nums.length === counts.length && nums.every((n) => counts.includes(n)), `pic-after: ${lv}'s picture names only the finished line's terms (${pic.en} for ${pic.line})`);
+  });
+}
+
 // -------------------------------------------------------------------------------- 2. the path, by events
 function harness(opts) {
   const h = { st: F.init(opts || { seed: 7 }), problems: [], says: [], effects: [], prereqs: [] };
@@ -409,7 +437,7 @@ const say = (r) => r.effects.filter((e) => e.type === 'say').map((e) => e.key);
   ['fd-stage-worked', 'fd-stage-partial', 'fd-stage-fresh'].concat(LEVELS.map((l) => 'fd-level-' + l)).forEach((k) => used.add(k));
   // shown by the page (src/app.js)
   const PAGE = ['fd-intro', 'fd-progress', 'fd-level', 'fd-stage-now', 'fd-stage-done', 'fd-stage-later', 'fd-worked-title', 'fd-next-step', 'fd-your-turn', 'fd-badge',
-    'fd-ladder-0', 'fd-next'];
+    'fd-ladder-0', 'fd-next', 'fd-pic-move', 'fd-pic-after'];
   Object.keys(STR.en).filter((k) => /^fd-/.test(k)).forEach((k) => ok(used.has(k) || PAGE.includes(k), `strings: ${k} is said by src/fading.js or shown by the page`));
   [...used].concat(PAGE).forEach((k) => ok(typeof STR.en[k] === 'string' && typeof STR.es[k] === 'string', `strings: ${k} is in English and Spanish`));
   const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');

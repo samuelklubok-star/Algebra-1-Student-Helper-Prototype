@@ -72,7 +72,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   the verdict and the card stay the same nodes; focus moves to the thinking row, then to the new hint), and
   `state.session.pictures` (memory only) for the teacher view's "Pictures for mistakes" rows; the AI coach gets
   the caption in `hints_already_given`. Its "Like terms practice" section (V4) shows the path tab (`state.path`,
-  `state.pathSet`; Watch hides steps 2 and 3; `state.prefilled` drives the "Done for you" badge; `pathHintWaits()`,
+  `state.pathSet`; Watch hides steps 2 and 3 and shows the picture of the last line's move, plus, once the work is
+  finished, a second picture of the result so it matches the finished line (`fd-pic-move` / `fd-pic-after`);
+  `state.prefilled` drives the "Done for you" badge; `pathHintWaits()`,
   `pathNoCards()`, `pathPictures()` switch the hint, cards and explore button by stage) and its "did it click"
   section feeds `state.clicked` (`ckHelp`, `ckCheck`, the why question `state.ckWhy`) and the teacher view's "Did it
   click?" tables. Path problems count as "custom" in class totals; Watch problems never count.

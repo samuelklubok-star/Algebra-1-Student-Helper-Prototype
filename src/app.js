@@ -3054,8 +3054,17 @@
       var last = W.lines[W.lines.length - 1], fig = h('figure', { class: 'path-pic' }), pics = h('div', { class: 'path-pic__box' });
       fig.appendChild(pics);
       region.appendChild(fig);
+      // the picture shows the move that wrote the last line (the terms still apart, outlined); once the work is
+      // finished, a second picture shows the result, so the picture and the finished line agree
+      if (W.done) pics.appendChild(h('p', { class: 'pm-of', text: t('fd-pic-move', { n: W.lines.length }) }));
       pathPicture(pics, last);
       fig.appendChild(h('figcaption', { class: 'pm-caption', text: say(last.caption) }));
+      if (W.done && last.model) {
+        var after = h('div', { class: 'path-pic__box' });
+        after.appendChild(h('p', { class: 'pm-of', text: t('fd-pic-after', { n: W.lines.length }) }));
+        pathPicture(after, { line: last.text, model: last.model, opts: last.opts, marks: [] });
+        if (after.querySelector('svg')) fig.appendChild(after);
+      }
     }
     var row = h('div', { class: 'coach-actions path-actions' });
     if (!W.done) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'path-next-step', onclick: pathReveal }, t('fd-next-step')));
