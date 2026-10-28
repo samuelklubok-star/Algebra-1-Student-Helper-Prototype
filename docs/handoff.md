@@ -690,7 +690,10 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
   - Test counts moved with the map: 92 skills can be finished now and 49 are coming soon (56 / 85 before), 88 locked at
     the start, 79 check-up skills, 13 story-only skills the check-up asks from the item pool.
 
-## Review fixes, Part A (October 28, 2026; branch `claude/affectionate-meitner-e7dqo9`, restarted from `main` after PR #34)
+## Review fixes, Part A (October 28, 2026): merged as PR #35
+
+(Branch `claude/affectionate-meitner-e7dqo9`, restarted from `main` after PR #34; merged the same day. Part B follows on the
+same branch name, restarted from `main` again. The Artifact is not republished yet: that waits until Part B is merged.)
 
 The owner tested the published Artifact (version 3, built on the "slip named at the first check" build) as a teacher
 and fixed what they found directly in the Artifact, then asked for every fix to go into the source so a rebuild keeps
@@ -733,7 +736,8 @@ page") describe the items in detail; this is the map.
   gets that line flagged as a lost solution (the same in the Artifact; the engine has no "which makes sense" line yet).
   Three price stories (`pool-quad-zero-product-4`, `pool-quad-factor-a-not-1-4`, `pool-quad-formula-rational-4`) have a
   negative root with x a price in dollars, outside the stated rule. Both are small Part B candidates.
-- **Still open for Part B (owner's list):** B1 the check-up's credit (one right answer marks everything under it: the
+- **Next: Part B (owner's list; each item is described to the owner in two or three sentences before it is built, and
+  B1 waits for the owner's answer):** B1 the check-up's credit (one right answer marks everything under it: the
   owner suggests crediting one level down and the rest only after an easy foundation question in the same branch;
   propose and wait), B2 content for the 38 coming-soon tree skills, B3 "What's next?" on systems and statistics (list
   the 10 most common disagreements per unit, fix the real ones, let the menu accept valid alternatives), B4 re-flagged
