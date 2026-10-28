@@ -979,7 +979,7 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | A target (word problem)<br><sub>`pool-quad-sqrt-binomial-4`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | Solve (x + 2)² = 9<br><sub>`pool-quad-sqrt-binomial-5`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | Solve (x − 3)² − 2 = 7<br><sub>`pool-quad-sqrt-binomial-6`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
-| An exact length (word problem)<br><sub>`pool-quad-sqrt-binomial-7`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
+| A number puzzle (word problem)<br><sub>`pool-quad-sqrt-binomial-7`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | Solve (x + 1)² = 2<br><sub>`pool-quad-sqrt-binomial-8`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | Solve (x − 1)² = 8<br><sub>`pool-quad-sqrt-binomial-9`</sub> | Solve (x − p)² = q by taking square roots <sub>`quad-sqrt-binomial`</sub> | — |  |
 | A square plus a strip (word problem)<br><sub>`pool-quad-complete-square-1`</sub> | Solve a quadratic equation by completing the square <sub>`quad-complete-square`</sub> | — |  |

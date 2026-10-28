@@ -1500,7 +1500,7 @@ prime | yes | yes | pass |
 | pool-quad-sqrt-binomial-4 | A target (story; equation Solve (x − 5)² − 4 = 12) | quad-sqrt-binomial | line 2 | move-term-sign | yes | pass |
 | pool-quad-sqrt-binomial-5 | Solve (x + 2)² = 9 | quad-sqrt-binomial | line 2 | zero-product | yes | pass |
 | pool-quad-sqrt-binomial-6 | Solve (x − 3)² − 2 = 7 | quad-sqrt-binomial | line 1 | move-term-sign | yes | pass |
-| pool-quad-sqrt-binomial-7 | An exact length (story; equation Solve (x + 4)² = 7) | quad-sqrt-binomial | line 2 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-binomial-7 | A number puzzle (story; equation Solve (x + 4)² = 7) | quad-sqrt-binomial | line 2 | forgot-plus-minus | yes | pass |
 | pool-quad-sqrt-binomial-8 | Solve (x + 1)² = 2 | quad-sqrt-binomial | line 1 | forgot-plus-minus | yes | pass |
 | pool-quad-sqrt-binomial-9 | Solve (x − 1)² = 8 | quad-sqrt-binomial | line 2 | divide-one-term | yes | pass |
 | pool-quad-complete-square-1 | A square plus a strip (story; equation Solve x² + 8x = 20) | quad-complete-square | line 2 | complete-square-unbalanced | yes | pass |

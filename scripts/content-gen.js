@@ -109,6 +109,24 @@ function nextWordsLeak(c, P, word) {
   }
   return null;
 }
+// A story that calls x a length, a width, a height, a time or a count (in English or in Spanish) cannot have a negative
+// solution unless it asks which value makes sense ("Then decide which value makes sense: a length can’t be negative." /
+// "Luego decide qué valor tiene sentido: una longitud no puede ser negativa.", in both languages). The engine's reading
+// of the target gives the solutions (P.set.points for an equation; a numeric target has none and no letter to call
+// anything). A candidate that breaks the rule is dropped with the reason (the review of October 2026: 17 quadratic
+// stories asked for a length or a time and had a negative root).
+const QUANTITY_EN = /\b(length|width|height|time|count|wide|tall|long|high)\b/i;
+const QUANTITY_ES = /\b(longitud|ancho|alto|altura|tiempo|cantidad|largo)\b/i;
+const ASKS_SENSE_EN = /makes sense/i, ASKS_SENSE_ES = /tiene sentido/i;
+function impossibleValue(c, P) {
+  if (!c.story || !P || !P.set || !Array.isArray(P.set.points)) return null;
+  const en = QUANTITY_EN.test(c.story), es = QUANTITY_ES.test(c.storyEs || '');
+  if (!en && !es) return null;
+  const neg = P.set.points.filter((v) => v < 0);
+  if (!neg.length) return null;
+  if (ASKS_SENSE_EN.test(c.story) && ASKS_SENSE_ES.test(c.storyEs || '')) return null;
+  return 'the story calls x a length or a time but a solution is negative (' + P.set.text + ') and it does not ask which value makes sense' + (ASKS_SENSE_EN.test(c.story) || ASKS_SENSE_ES.test(c.storyEs || '') ? ' in both languages' : '');
+}
 function okText(c) {
   const t = c.story ? c.target : c.text;
   if (/\b(wrong|incorrect|failed)\b/i.test((c.story || '') + ' ' + (c.title || ''))) return false;
@@ -155,7 +173,7 @@ const warm = new Set();
 Object.keys(WARMUPS).filter((k) => k.charAt(0) !== '_').forEach((k) => WARMUPS[k].forEach((w) => warm.add(norm(body(w.check || w.text)))));
 const rng = mulberry(SEED);
 const pool = [], items = [], report = [], dropped = [], examplesPool = {}, examplesDropped = [];
-let dupes = 0;
+let dupes = 0, impossibleCount = 0;   // impossibleCount: stories dropped for a negative length, time or count
 const byMove = {};
 const perSkill = {};   // kept / dropped / regenerated counts for content/REPORT.md
 
@@ -177,6 +195,8 @@ function tryTemplates(list, want, accept, label, maxTries) {
       if (!okText(c)) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the story is too long or has no Spanish' }); counts.dropped++; continue; }
       const v = verify(c, strict);
       if (!v.ok) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: v.why }); counts.dropped++; continue; }
+      const impossible = strict ? impossibleValue(c, v.P) : null;   // part 1's pool is frozen as drawn (no such story in it)
+      if (impossible) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: impossible }); counts.dropped++; impossibleCount++; continue; }
       seen.add(key);
       if (accept(c, v, tpl) === false) { counts.dropped++; continue; }
       counts.kept++;
@@ -325,5 +345,5 @@ fs.writeFileSync(path.join(ROOT, 'docs', 'content-report.md'), md);
   fs.mkdirSync(path.join(ROOT, 'content'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'content', 'REPORT.md'), out);
 }
-console.log(`content-gen: ${pool.length} problems (${totals.words} stories), ${items.length} items, ${Object.keys(examplesPool).length * 3} generated examples, ${dropped.length} candidates dropped, ${none.length} skills with nothing; moves: ${Object.keys(byMove).join(', ')}`);
+console.log(`content-gen: ${pool.length} problems (${totals.words} stories), ${items.length} items, ${Object.keys(examplesPool).length * 3} generated examples, ${dropped.length} candidates dropped (${impossibleCount} for a negative length, time or count), ${none.length} skills with nothing; moves: ${Object.keys(byMove).join(', ')}`);
 report.forEach((r) => { if (r.total && (r.total < 9 || r.words < WORDS || r.levels.some((k) => k < PER_LEVEL) || r.items < ITEMS || (r.examples || 0) < EXAMPLES)) console.log('  short: ' + r.id + ' levels ' + r.levels.join('/') + ' words ' + r.words + ' items ' + r.items + ' examples ' + (r.examples || 0)); });

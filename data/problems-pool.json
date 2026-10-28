@@ -15537,8 +15537,8 @@
    ],
    "title": "When the ball lands",
    "titleEs": "Cuándo cae la pelota",
-   "story": "A ball's height is 0 when (x − 5)(x + 4) = 0, where t is replaced by x seconds. Find both values of x.",
-   "storyEs": "La altura de una pelota es 0 cuando (x − 5)(x + 4) = 0, con x en lugar de t segundos. Halla los dos valores de x.",
+   "story": "A ball is thrown, and its height is 0 when (x − 5)(x + 4) = 0, where x is the time in seconds. Find both values of x. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "Lanzan una pelota, y su altura es 0 cuando (x − 5)(x + 4) = 0, donde x es el tiempo en segundos. Halla los dos valores de x. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve (x − 5)(x + 4) = 0",
    "sample": [
     "(x − 5)(x + 4) = 0",
@@ -15884,8 +15884,8 @@
    ],
    "title": "A garden equation",
    "titleEs": "La ecuación de un jardín",
-   "story": "A garden's design leads to x² − 9x − 22 = 0, where x is a length in feet. Find both values of x.",
-   "storyEs": "El diseño de un jardín lleva a x² − 9x − 22 = 0, donde x es una longitud en pies. Halla los dos valores de x.",
+   "story": "A garden's design leads to x² − 9x − 22 = 0, where x is a length in feet. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "El diseño de un jardín lleva a x² − 9x − 22 = 0, donde x es una longitud en pies. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² − 9x − 22 = 0",
    "sample": [
     "x² − 9x − 22 = 0",
@@ -15953,8 +15953,8 @@
    ],
    "title": "A rectangle from its area",
    "titleEs": "Un rectángulo a partir de su área",
-   "story": "A rectangle x feet wide and x − 7 feet long has an area of 60 square feet, so x² − 7x = 60. Find both values of x.",
-   "storyEs": "Un rectángulo de x pies de ancho y x − 7 pies de largo tiene un área de 60 pies cuadrados, así que x² − 7x = 60. Halla los dos valores de x.",
+   "story": "A rectangle x feet wide and x − 7 feet long has an area of 60 square feet, so x² − 7x = 60. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un rectángulo de x pies de ancho y x − 7 pies de largo tiene un área de 60 pies cuadrados, así que x² − 7x = 60. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² − 7x = 60",
    "sample": [
     "x² − 7x = 60",
@@ -16091,8 +16091,8 @@
    ],
    "title": "A photo in a frame",
    "titleEs": "Una foto en un marco",
-   "story": "A photo x inches wide and x − 5 inches tall covers 36 square inches, so x(x − 5) = 36. Find both values of x.",
-   "storyEs": "Una foto de x pulgadas de ancho y x − 5 pulgadas de alto cubre 36 pulgadas cuadradas, así que x(x − 5) = 36. Halla los dos valores de x.",
+   "story": "A photo x inches wide and x − 5 inches tall covers 36 square inches, so x(x − 5) = 36. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Una foto de x pulgadas de ancho y x − 5 pulgadas de alto cubre 36 pulgadas cuadradas, así que x(x − 5) = 36. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x(x − 5) = 36",
    "sample": [
     "x(x − 5) = 36",
@@ -16232,8 +16232,8 @@
    ],
    "title": "Twice the area",
    "titleEs": "El doble del área",
-   "story": "A design doubles every term and gives 2x² − 2x − 24 = 0, where x is a length in meters. Find both values of x.",
-   "storyEs": "Un diseño duplica cada término y da 2x² − 2x − 24 = 0, donde x es una longitud en metros. Halla los dos valores de x.",
+   "story": "A garden plan gives 2x² − 2x − 24 = 0, where x is a length in meters. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "El plano de un jardín da 2x² − 2x − 24 = 0, donde x es una longitud en metros. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve 2x² − 2x − 24 = 0",
    "sample": [
     "2x² − 2x − 24 = 0",
@@ -16374,8 +16374,8 @@
    ],
    "title": "A poster",
    "titleEs": "Un cartel",
-   "story": "A poster's size leads to 2x² − 7x − 4 = 0, where x is a length in inches. Find both values of x.",
-   "storyEs": "El tamaño de un cartel lleva a 2x² − 7x − 4 = 0, donde x es una longitud en pulgadas. Halla los dos valores de x.",
+   "story": "A poster's size leads to 2x² − 7x − 4 = 0, where x is a length in inches. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "El tamaño de un cartel lleva a 2x² − 7x − 4 = 0, donde x es una longitud en pulgadas. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve 2x² − 7x − 4 = 0",
    "sample": [
     "2x² − 7x − 4 = 0",
@@ -16514,8 +16514,8 @@
    ],
    "title": "A launch",
    "titleEs": "Un lanzamiento",
-   "story": "A launch model gives 2x² + 7x − 30 = 0, where x is the time in seconds. Find both values of x.",
-   "storyEs": "Un modelo de lanzamiento da 2x² + 7x − 30 = 0, donde x es el tiempo en segundos. Halla los dos valores de x.",
+   "story": "A launch model gives 2x² + 7x − 30 = 0, where x is the time in seconds. Find both values of x. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "Un modelo de lanzamiento da 2x² + 7x − 30 = 0, donde x es el tiempo en segundos. Halla los dos valores de x. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve 2x² + 7x − 30 = 0",
    "sample": [
     "2x² + 7x − 30 = 0",
@@ -16881,8 +16881,8 @@
    ],
    "title": "Time to fall",
    "titleEs": "Tiempo de caída",
-   "story": "An object falls 64 feet, and 16x² = 64 where x is the time in seconds. Find every value of x that solves it.",
-   "storyEs": "Un objeto cae 64 pies, y 16x² = 64 donde x es el tiempo en segundos. Halla todos los valores de x que la resuelven.",
+   "story": "An object falls 64 feet, and 16x² = 64 where x is the time in seconds. Find every value of x that solves it. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "Un objeto cae 64 pies, y 16x² = 64 donde x es el tiempo en segundos. Halla todos los valores de x que la resuelven. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve 16x² = 64",
    "sample": [
     "16x² = 64",
@@ -17153,10 +17153,10 @@
    "skills": [
     "quad-sqrt-binomial"
    ],
-   "title": "An exact length",
-   "titleEs": "Una longitud exacta",
-   "story": "A design gives (x + 4)² = 7, where x is a length in centimeters. Find every value of x that solves it, in simplest radical form.",
-   "storyEs": "Un diseño da (x + 4)² = 7, donde x es una longitud en centímetros. Halla todos los valores de x que la resuelven, en su forma radical más simple.",
+   "title": "A number puzzle",
+   "titleEs": "Un acertijo de números",
+   "story": "A number puzzle gives (x + 4)² = 7. Find every value of x that solves it, in simplest radical form.",
+   "storyEs": "Un acertijo de números da (x + 4)² = 7. Halla todos los valores de x que la resuelven, en su forma radical más simple.",
    "target": "Solve (x + 4)² = 7",
    "sample": [
     "(x + 4)² = 7",
@@ -17225,8 +17225,8 @@
    ],
    "title": "A square plus a strip",
    "titleEs": "Un cuadrado más una franja",
-   "story": "A square x meters on a side plus a strip of 8x square meters covers 20 square meters, so x² + 8x = 20. Solve by completing the square.",
-   "storyEs": "Un cuadrado de x metros de lado más una franja de 8x metros cuadrados cubre 20 metros cuadrados, así que x² + 8x = 20. Resuelve completando el cuadrado.",
+   "story": "A square x meters on a side plus a strip of 8x square meters covers 20 square meters, so x² + 8x = 20. Solve by completing the square. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un cuadrado de x metros de lado más una franja de 8x metros cuadrados cubre 20 metros cuadrados, así que x² + 8x = 20. Resuelve completando el cuadrado. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² + 8x = 20",
    "sample": [
     "x² + 8x = 20",
@@ -17297,8 +17297,8 @@
    ],
    "title": "A thrown stone",
    "titleEs": "Una piedra lanzada",
-   "story": "A stone's path gives x² − 4x = 32, where x is the time in seconds. Solve by completing the square.",
-   "storyEs": "La trayectoria de una piedra da x² − 4x = 32, donde x es el tiempo en segundos. Resuelve completando el cuadrado.",
+   "story": "A stone's path gives x² − 4x = 32, where x is the time in seconds. Solve by completing the square. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "La trayectoria de una piedra da x² − 4x = 32, donde x es el tiempo en segundos. Resuelve completando el cuadrado. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve x² − 4x = 32",
    "sample": [
     "x² − 4x = 32",
@@ -17454,8 +17454,8 @@
    ],
    "title": "A rocket by the formula",
    "titleEs": "Un cohete con la fórmula",
-   "story": "A rocket's path gives x² − x − 2 = 0, where x is the time in seconds. Solve with the quadratic formula.",
-   "storyEs": "La trayectoria de un cohete da x² − x − 2 = 0, donde x es el tiempo en segundos. Resuelve con la fórmula cuadrática.",
+   "story": "A rocket's path gives x² − x − 2 = 0, where x is the time in seconds. Solve with the quadratic formula. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "La trayectoria de un cohete da x² − x − 2 = 0, donde x es el tiempo en segundos. Resuelve con la fórmula cuadrática. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve x² − x − 2 = 0",
    "sample": [
     "x² − x − 2 = 0",
@@ -17605,8 +17605,8 @@
    ],
    "title": "A field by the formula",
    "titleEs": "Un campo con la fórmula",
-   "story": "A field's plan gives 3x² − 8x − 16 = 0, where x is a length in meters. Solve with the quadratic formula.",
-   "storyEs": "El plano de un campo da 3x² − 8x − 16 = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática.",
+   "story": "A field's plan gives 3x² − 8x − 16 = 0, where x is a length in meters. Solve with the quadratic formula. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "El plano de un campo da 3x² − 8x − 16 = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve 3x² − 8x − 16 = 0",
    "sample": [
     "3x² − 8x − 16 = 0",
@@ -17681,8 +17681,8 @@
    ],
    "title": "An exact time",
    "titleEs": "Un tiempo exacto",
-   "story": "A model gives x² + 3x − 1 = 0, where x is a time in seconds. Solve with the quadratic formula and keep the answer exact.",
-   "storyEs": "Un modelo da x² + 3x − 1 = 0, donde x es un tiempo en segundos. Resuelve con la fórmula cuadrática y deja la respuesta exacta.",
+   "story": "A model gives x² + 3x − 1 = 0, where x is a time in seconds. Solve with the quadratic formula and keep the answer exact. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "Un modelo da x² + 3x − 1 = 0, donde x es un tiempo en segundos. Resuelve con la fórmula cuadrática y deja la respuesta exacta. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve x² + 3x − 1 = 0",
    "sample": [
     "x² + 3x − 1 = 0",
@@ -18323,8 +18323,8 @@
    ],
    "title": "A rectangle",
    "titleEs": "Un rectángulo",
-   "story": "A rectangle is x meters wide and 4 meters longer than it is wide. Its area is 77 square meters. Write an equation and solve it for every x.",
-   "storyEs": "Un rectángulo mide x metros de ancho y 4 metros más de largo que de ancho. Su área es de 77 metros cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "story": "A rectangle is x meters wide and 4 meters longer than it is wide. Its area is 77 square meters. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 4 metros más de largo que de ancho. Su área es de 77 metros cuadrados. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x(x + 4) = 77",
    "sample": [
     "x + x + 4 = 77"
@@ -18350,8 +18350,8 @@
    ],
    "title": "A rectangle",
    "titleEs": "Un rectángulo",
-   "story": "A rectangle is x meters wide and 2 meters longer than it is wide. Its area is 24 square meters. Write an equation and solve it for every x.",
-   "storyEs": "Un rectángulo mide x metros de ancho y 2 metros más de largo que de ancho. Su área es de 24 metros cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "story": "A rectangle is x meters wide and 2 meters longer than it is wide. Its area is 24 square meters. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 2 metros más de largo que de ancho. Su área es de 24 metros cuadrados. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x(x + 2) = 24",
    "sample": [
     "x + x + 2 = 24"
@@ -18457,8 +18457,8 @@
    ],
    "title": "A square and a strip",
    "titleEs": "Un cuadrado y una franja",
-   "story": "A square x feet on a side and a strip 5 feet by x feet together cover 104 square feet. Write an equation and solve it for every x.",
-   "storyEs": "Un cuadrado de x pies de lado y una franja de 5 pies por x pies cubren juntos 104 pies cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "story": "A square x feet on a side and a strip 5 feet by x feet together cover 104 square feet. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un cuadrado de x pies de lado y una franja de 5 pies por x pies cubren juntos 104 pies cuadrados. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² + 5x = 104",
    "sample": [
     "x² + 5 = 104"
@@ -18537,8 +18537,8 @@
    ],
    "title": "A poster",
    "titleEs": "Un cartel",
-   "story": "A poster is x inches tall and 5 inches wider than it is tall. Its area is 36 square inches. Write an equation and solve it for every x.",
-   "storyEs": "Un cartel mide x pulgadas de alto y 5 pulgadas más de ancho que de alto. Su área es de 36 pulgadas cuadradas. Escribe una ecuación y resuélvela para cada x.",
+   "story": "A poster is x inches tall and 5 inches wider than it is tall. Its area is 36 square inches. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un cartel mide x pulgadas de alto y 5 pulgadas más de ancho que de alto. Su área es de 36 pulgadas cuadradas. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x(x + 5) = 36",
    "sample": [
     "x(x + 5) = 36",
