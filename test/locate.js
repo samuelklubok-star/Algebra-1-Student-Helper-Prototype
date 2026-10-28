@@ -29,16 +29,29 @@ const lines = [];
 C.steps.forEach((c) => { lines.push(c.problem); c.lines.forEach((l) => lines.push(l)); });
 D.problems.forEach((p) => (p.sample || []).concat(p.solution || []).forEach((l) => lines.push(l)));
 ['  2x+3 = 14 ', 'x² − 4 = (x-2)(x+2)', '−3x−12+2x=10', 'x ≤ −4', '1,000 + 2x', 'Answer: x = 4', '=> x = 5', '[x = 4]', '√(−4)', '2x2', '0x = -1',
-  'x(x+1)', '½x + ¼', '3 ** 2', '{2x + 1} = 7', '5 ✓', 'X = 4', 'x  =  4;', '3x ≥ 9', 'a +/- b', '7∓2', 'therefore x = 2', 'y = 2 (x + 1)'].forEach((l) => lines.push(l));
+  'x(x+1)', '½x + ¼', '3 ** 2', '{2x + 1} = 7', '5 ✓', 'X = 4', 'x  =  4;', '3x ≥ 9', 'a +/- b', '7∓2', 'therefore x = 2', 'y = 2 (x + 1)',
+  '1 1/2', '−2 3/4', 'x = 1 1/2 + 3', '1 1/2 + 2 1/4 = 3 3/4', '(1 1/2)x', '3 5/4', 'x 1/2'].forEach((l) => lines.push(l));
 let mismatches = 0;
 lines.forEach((l) => { const M = S.normalizeMap(l); if (!M.ok || M.text !== S.normalize(l)) mismatches++; });
 ok(mismatches === 0, `normalizeMap agrees with normalize on every line (${mismatches} of ${lines.length} differ)`);
 // spans point back at the typed characters: the marked part of the typed line reads as the normalized mark
-[['−3x − 12 + 2x = 10', '-'], ['x ≤ −4', '<='], ['2x² + 5 − 3x', '+ 5'], ['2(x + 3)  = 14', '3']].forEach(([raw, part]) => {
+[['−3x − 12 + 2x = 10', '-'], ['x ≤ −4', '<='], ['2x² + 5 − 3x', '+ 5'], ['2(x + 3)  = 14', '3'], ['x = 1 1/2 + 3', '+ 3'], ['x = 1 1/2 + 3', '3/2']].forEach(([raw, part]) => {
   const n = S.normalize(raw), at = n.indexOf(part), M = S.normalizeMap(raw);
   const back = raw.slice(M.from[at], M.to[at + part.length - 1]);
   ok(S.normalize(back) === part, `"${raw}": the mark "${part}" maps back to "${back}"`);
 });
+// a mixed number: the fraction written for "1 1/2" covers exactly the typed mixed number, not the space before it
+ok(rawMarked('x = 1 1/2 + 3', { text: 'x = 3/2 + 3', start: 4, end: 7 }) === '1 1/2', 'a mark on "3/2" lands on the typed "1 1/2"');
+// slips around a mixed number: the mark lands on the typed slip
+{
+  const Pm = S.analyzeProblem('Solve x + 1 1/2 = 4');
+  const L1 = S.locate(Pm, null, 'x = 3');
+  ok(L1.level === 'number' && rawMarked('x = 3', L1) === '3', `a slip after a mixed number in the problem: "x = 3" marks ${L1.level} "${rawMarked('x = 3', L1)}"`);
+  const L2 = S.locate(Pm, 'x = 4 − 1 1/2', 'x = 2 1/2 + 1', { fromPrev: true });
+  ok(L2.level === 'term' && rawMarked('x = 2 1/2 + 1', L2) === '+ 1', `a slip after a mixed number in the line: "x = 2 1/2 + 1" marks ${L2.level} "${rawMarked('x = 2 1/2 + 1', L2)}"`);
+  const L3 = S.locate(Pm, null, 'x = 1 1/2 + 4');
+  ok(rawMarked('x = 1 1/2 + 4', L3) === '1 1/2', `a mixed number whose sign was dropped: the mark is the typed "1 1/2" (got "${rawMarked('x = 1 1/2 + 4', L3)}")`);
+}
 
 // ------------------------------------------------------------------ 2. the starter list, 3 cases each
 // [mistake id, problem, line before (null: the problem), the wrong line, expected level, expected mark]

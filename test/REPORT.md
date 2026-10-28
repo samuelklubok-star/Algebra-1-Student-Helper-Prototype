@@ -1,18 +1,18 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-10-27.
+Engine version 0.13.0, run 2026-10-28.
 
 ```
-Step cases: 524
-  First wrong step found in the right place: 524/524 (100%)
-  Finished / unfinished state correct: 524/524 (100%)
+Step cases: 545
+  First wrong step found in the right place: 545/545 (100%)
+  Finished / unfinished state correct: 545/545 (100%)
   Mistake type detected (where specified): 202/202 (100%)
-  Cases fully passing: 524/524 (100%)
+  Cases fully passing: 545/545 (100%)
 Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 892/892 problems valid; samples with a detected mistake type: 812/892; planted mistake listed by its skills: 892/892
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5031/5031 pass (3884 read, 1147 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5033/5033 pass (3886 read, 1147 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -403,6 +403,18 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | E90 | expression | guard: every sign flipped on a plain Simplify problem is a sign slip, not the reversed subtraction | line 1 | line 1 (wrong) | sign | pass |
 | E91 | expression | Subtract one term from another | none | none (complete) |  | pass |
 | E92 | expression | the reversed subtraction after a right first line | line 2 | line 2 (wrong) | subtract-order, combine-sign, sign | pass |
+| E93 | expression | factored completely: (x² − 9)(x² − 4) still has two differences of squares | none | none (incomplete) |  | pass |
+| E94 | expression | factored completely: one difference of squares opened, the other still in parentheses | none | none (incomplete) |  | pass |
+| E95 | expression | factored completely: four linear factors is the answer | none | none (complete) |  | pass |
+| E96 | expression | factored completely: (4x + 4)(4x − 4) still has a common factor in each parenthesis | none | none (incomplete) |  | pass |
+| E97 | expression | factored completely: the common square factor out first, then the difference of squares | none | none (complete) |  | pass |
+| E98 | expression | factored completely: 9(x + 2)(x − 2) after (3x + 6)(3x − 6) was not finished | none | none (incomplete) |  | pass |
+| E99 | expression | factored completely: the GCF out, but the trinomial left still factors | none | none (incomplete) |  | pass |
+| E100 | expression | factored completely: the GCF, then the trinomial, is the answer | none | none (complete) |  | pass |
+| E101 | expression | factored completely: sums of squares in the factors are prime, so this is the answer | none | none (complete) |  | pass |
+| E102 | expression | factored completely: x² − 2 and x² − 3 are prime over the integers, so this is the answer | none | none (complete) |  | pass |
+| E103 | expression | guard: when the engine can’t tell (x⁴ + 1: degree 4, no rational root) it accepts as before | none | none (complete) |  | pass |
+| E104 | expression | guard: fraction coefficients are outside the rule, so (x + 1/2)(x − 1/2) is accepted as before | none | none (complete) |  | pass |
 | P10 | parsing | guard: "prime" on a Solve problem stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | X19 | spanish | prime: "no se puede factorizar" | none | none (complete) |  | pass |
 | X20 | spanish | prime: "Es primo." | none | none (complete) |  | pass |
@@ -475,6 +487,15 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L135 | linear | equations stay as before V3: k reaching one term of a subtracted group (a − kb + c) is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
 | L136 | linear | equations stay as before V3: every term but the last multiplied is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
 | P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P16 | parsing | a mixed number in the problem: 1 1/2 is 3/2 | none | none (complete) |  | pass |
+| P17 | parsing | mixed numbers in the lines too: 4 − 1 1/2 and the answer 2 1/2 | none | none (complete) |  | pass |
+| P18 | parsing | a slip after a mixed number is still a slip | line 1 | line 1 (wrong) |  | pass |
+| P19 | parsing | two mixed numbers added: 2 3/4 + 1 1/4 is 4 | none | none (complete) |  | pass |
+| P20 | parsing | a negative mixed number: −2 3/4 is −11/4 | none | none (complete) |  | pass |
+| P21 | parsing | a negative mixed number in an expression: −2 3/4 + 1/4 is −5/2 | none | none (complete) |  | pass |
+| P22 | parsing | guard: an improper "3 5/4" is not a mixed number and stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P23 | parsing | guard: a letter before the fraction ("x 1/2") is not a mixed number | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P24 | parsing | guard: 2x/3 is untouched | none | none (complete) |  | pass |
 | EX01 | exponential | 1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
 | EX02 | exponential | 5000(1.02)^t = 7000: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
 | EX03 | exponential | decay factor 0.98: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
@@ -1114,14 +1135,14 @@ prime | yes | yes | pass |
 | pool-expr-power-monomial-8 | Simplify (−2x²)³ | expr-power-monomial | line 1 | sign-slip | yes | pass |
 | pool-expr-power-monomial-9 | Simplify (−3x³)² | expr-power-monomial | line 1 | sign-slip | yes | pass |
 | pool-expr-divide-monomials-1 | Seats per row (story; equation Simplify 18x⁴ ÷ 3x²) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
-| pool-expr-divide-monomials-2 | Simplify 4x^5 ÷ 2x² | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
-| pool-expr-divide-monomials-3 | Simplify 15x² ÷ 5x | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-2 | Simplify (4x^5) ÷ (2x²) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-3 | Simplify (15x²) ÷ (5x) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-divide-monomials-4 | Height of a box (story; equation Simplify 4x³/(2x²)) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
 | pool-expr-divide-monomials-5 | Simplify 9x⁴/(3x³) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-divide-monomials-6 | Simplify 18x^5/(3x³) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-divide-monomials-7 | Boxes of the same size (story; equation Simplify 9x⁴ ÷ 3x⁴) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
-| pool-expr-divide-monomials-8 | Simplify 8x⁴ ÷ 4x⁴ | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
-| pool-expr-divide-monomials-9 | Simplify 6x² ÷ 3x² | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-8 | Simplify (8x⁴) ÷ (4x⁴) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-9 | Simplify (6x²) ÷ (3x²) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-mono-times-poly-1 | Area of a long rectangle (story; equation Simplify x(2x + 2)) | expr-mono-times-poly | line 2 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-2 | Simplify x(4x + 2) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-3 | Simplify x(2x + 6) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
@@ -1383,34 +1404,34 @@ prime | yes | yes | pass |
 | pool-seq-identify-type-7 | A sequence going down (story; equation Simplify 21 − 27) | seq-identify-type | line 2 | sign-slip | yes | pass |
 | pool-seq-identify-type-8 | Simplify 40/80 | seq-identify-type | line 1 | arithmetic | yes | pass |
 | pool-seq-identify-type-9 | Simplify 20/80 | seq-identify-type | line 1 | arithmetic | yes | pass |
-| pool-seq-arith-term-1 | A term of a sequence (story; equation Simplify 1 + (12 − 1)(2)) | seq-arith-term | line 2 | arithmetic | yes | pass |
-| pool-seq-arith-term-2 | Evaluate 1 + (n − 1)(4) for n = 13 | seq-arith-term | line 2 | arithmetic | yes | pass |
-| pool-seq-arith-term-3 | Evaluate 3 + (n − 1)(6) for n = 14 | seq-arith-term | line 2 | arithmetic | yes | pass |
-| pool-seq-arith-term-4 | A term going down (story; equation Simplify 54 + (5 − 1)(−3)) | seq-arith-term | line 3 | sign-slip | yes | pass |
-| pool-seq-arith-term-5 | Evaluate 34 + (n − 1)(−5) for n = 10 | seq-arith-term | line 3 | sign-slip | yes | pass |
-| pool-seq-arith-term-6 | Evaluate 41 + (n − 1)(−4) for n = 7 | seq-arith-term | line 3 | sign-slip | yes | pass |
-| pool-seq-arith-term-7 | Far along the list (story; equation Simplify 8 + (20 − 1)(6)) | seq-arith-term | line 2 | arithmetic | yes | pass |
-| pool-seq-arith-term-8 | Evaluate 7n − 7 for n = 19 | seq-arith-term | line 2 | sign-slip | yes | pass |
-| pool-seq-arith-term-9 | Evaluate 5n − 4 for n = 18 | seq-arith-term | line 2 | sign-slip | yes | pass |
-| pool-seq-arith-write-1 | A formula for the nth term (story; equation Simplify 9 + (n − 1)(4)) | seq-arith-write | line 1 | word-setup | yes | pass |
-| pool-seq-arith-write-2 | A formula for the nth term (story; equation Simplify 4 + (n − 1)(7)) | seq-arith-write | line 1 | word-setup | yes | pass |
-| pool-seq-arith-write-3 | Savings by week (story; equation Simplify 25 + (n − 1)(6)) | seq-arith-write | line 1 | word-setup | yes | pass |
-| pool-seq-arith-write-4 | A formula going down (story; equation Simplify 57 + (n − 1)(−7)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
-| pool-seq-arith-write-5 | A formula going down (story; equation Simplify 48 + (n − 1)(−8)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
-| pool-seq-arith-write-6 | Two terms given (story; equation Simplify 4 + (n − 1)(9)) | seq-arith-write | line 1 | word-setup | yes | pass |
-| pool-seq-arith-write-7 | Seats in rows (story; equation Simplify 17 + (n − 1)(3)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-write-8 | Seats in rows (story; equation Simplify 20 + (n − 1)(4)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-write-9 | A stack of cups (story; equation Simplify 8 + (n − 1)(3)) | seq-arith-write | line 3 | other | yes | pass |
-| pool-seq-arith-find-n-1 | Which term is it (story; equation Solve 4 + 3(n − 1) = 43) | seq-arith-find-n | line 1 | word-setup | yes | pass |
-| pool-seq-arith-find-n-2 | Which term is it (story; equation Solve 6 + 5(n − 1) = 56) | seq-arith-find-n | line 1 | word-setup | yes | pass |
-| pool-seq-arith-find-n-3 | Which row (story; equation Solve 19 + 4(n − 1) = 47) | seq-arith-find-n | line 3 | other | yes | pass |
-| pool-seq-arith-find-n-4 | Term number by distributing (story; equation Solve 8 + 8(n − 1) = 48) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-find-n-5 | Term number by distributing (story; equation Solve 6 + 3(n − 1) = 36) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-find-n-6 | Term number by distributing (story; equation Solve 5 + 5(n − 1) = 45) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-find-n-7 | A countdown (story; equation Solve 56 − 6(n − 1) = 20) | seq-arith-find-n | line 3 | other | yes | pass |
-| pool-seq-arith-find-n-8 | A countdown (story; equation Solve 61 − 5(n − 1) = 41) | seq-arith-find-n | line 3 | other | yes | pass |
-| pool-seq-arith-find-n-9 | How many cups (story; equation Solve 12 + 2(n − 1) = 38) | seq-arith-find-n | line 4 | move-term-sign | yes | pass |
-| pool-seq-geom-term-1 | A term of a geometric sequence (story; equation Simplify 4(3)^(4 − 1)) | seq-geom-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-1 | A term of a sequence (story; equation Simplify 9 + (8 − 1)(4)) | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-2 | Evaluate 2 + (n − 1)(2) for n = 8 | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-3 | Evaluate 6 + (n − 1)(2) for n = 12 | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-4 | A term going down (story; equation Simplify 67 + (9 − 1)(−3)) | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-5 | Evaluate 46 + (n − 1)(−6) for n = 9 | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-6 | Evaluate 80 + (n − 1)(−5) for n = 6 | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-7 | Far along the list (story; equation Simplify 8 + (12 − 1)(6)) | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-8 | Evaluate 7n + 8 for n = 19 | seq-arith-term | line 2 | sign-slip | yes | pass |
+| pool-seq-arith-term-9 | Evaluate 2n − 3 for n = 18 | seq-arith-term | line 2 | sign-slip | yes | pass |
+| pool-seq-arith-write-1 | A formula for the nth term (story; equation Simplify 7 + (n − 1)(8)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-2 | A formula for the nth term (story; equation Simplify 7 + (n − 1)(6)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-3 | Savings by week (story; equation Simplify 25 + (n − 1)(4)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-4 | A formula going down (story; equation Simplify 60 + (n − 1)(−7)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
+| pool-seq-arith-write-5 | A formula going down (story; equation Simplify 45 + (n − 1)(−9)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
+| pool-seq-arith-write-6 | Two terms given (story; equation Simplify 8 + (n − 1)(6)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-7 | Seats in rows (story; equation Simplify 19 + (n − 1)(3)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-write-8 | Seats in rows (story; equation Simplify 16 + (n − 1)(2)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-write-9 | A stack of cups (story; equation Simplify 5 + (n − 1)(2)) | seq-arith-write | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-1 | Which term is it (story; equation Solve 6 + 5(n − 1) = 56) | seq-arith-find-n | line 1 | word-setup | yes | pass |
+| pool-seq-arith-find-n-2 | Which term is it (story; equation Solve 9 + 6(n − 1) = 57) | seq-arith-find-n | line 1 | word-setup | yes | pass |
+| pool-seq-arith-find-n-3 | Which row (story; equation Solve 19 + 4(n − 1) = 43) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-4 | Term number by distributing (story; equation Solve 6 + 3(n − 1) = 36) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-5 | Term number by distributing (story; equation Solve 7 + 6(n − 1) = 55) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-6 | Term number by distributing (story; equation Solve 4 + 8(n − 1) = 60) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-7 | A countdown (story; equation Solve 61 − 5(n − 1) = 41) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-8 | A countdown (story; equation Solve 90 − 4(n − 1) = 46) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-9 | How many cups (story; equation Solve 6 + 2(n − 1) = 24) | seq-arith-find-n | line 4 | move-term-sign | yes | pass |
+| pool-seq-geom-term-1 | A term of a geometric sequence (story; equation Simplify 3(3)^(5 − 1)) | seq-geom-term | line 2 | arithmetic | yes | pass |
 | pool-seq-geom-term-2 | Evaluate 3(3)^(n − 1) for n = 5 | seq-geom-term | line 2 | arithmetic | yes | pass |
 | pool-seq-geom-term-3 | Evaluate 3(2)^(n − 1) for n = 5 | seq-geom-term | line 2 | arithmetic | yes | pass |
 | pool-seq-geom-term-4 | A sequence that halves (story; equation Simplify 160(0.5)^(4 − 1)) | seq-geom-term | line 3 | arithmetic | yes | pass |
@@ -1488,7 +1509,7 @@ prime | yes | yes | pass |
 | pool-quad-sqrt-binomial-4 | A target (story; equation Solve (x − 5)² − 4 = 12) | quad-sqrt-binomial | line 2 | move-term-sign | yes | pass |
 | pool-quad-sqrt-binomial-5 | Solve (x + 2)² = 9 | quad-sqrt-binomial | line 2 | zero-product | yes | pass |
 | pool-quad-sqrt-binomial-6 | Solve (x − 3)² − 2 = 7 | quad-sqrt-binomial | line 1 | move-term-sign | yes | pass |
-| pool-quad-sqrt-binomial-7 | An exact length (story; equation Solve (x + 4)² = 7) | quad-sqrt-binomial | line 2 | forgot-plus-minus | yes | pass |
+| pool-quad-sqrt-binomial-7 | A number puzzle (story; equation Solve (x + 4)² = 7) | quad-sqrt-binomial | line 2 | forgot-plus-minus | yes | pass |
 | pool-quad-sqrt-binomial-8 | Solve (x + 1)² = 2 | quad-sqrt-binomial | line 1 | forgot-plus-minus | yes | pass |
 | pool-quad-sqrt-binomial-9 | Solve (x − 1)² = 8 | quad-sqrt-binomial | line 2 | divide-one-term | yes | pass |
 | pool-quad-complete-square-1 | A square plus a strip (story; equation Solve x² + 8x = 20) | quad-complete-square | line 2 | complete-square-unbalanced | yes | pass |
@@ -1584,7 +1605,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5031 lines from the practice problems and the real-work set (3884 read, 1147 refused: exponent 109, function 182, letter-in-denominator 16, letter-times-group 63, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 4, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5033 lines from the practice problems and the real-work set (3886 read, 1147 refused: exponent 109, function 182, letter-in-denominator 16, letter-times-group 63, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 4, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

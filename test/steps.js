@@ -100,6 +100,111 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   });
 });
 
+// Hand cases (the owner's review of October 2026): the problem, the line planned from (null: the problem), the move and
+// the highlighted part. Exponential equations never get the quadratic formula; an Evaluate problem starts by putting the
+// number in (the plan shows the expression alone, the letter marked); a system line with one letter left is planned
+// like any one-letter equation; one fraction with a bar is reduced, two fractions get the same bottom first; a filled-in
+// quadratic formula is worked out, not started again.
+[
+  ['Solve 100(2)^h = 3200', null, 'undo-mult-div', '100', 'statement'],
+  ['Solve 100(2)^h = 3200', '2^h = 32', 'rewrite-form', '2^h = 32', 'statement'],
+  ['Solve 3^x = 81', null, 'rewrite-form', '3^x = 81', 'statement'],
+  ['Solve 1.5^t = 2.25', null, 'rewrite-form', '1.5^t = 2.25', 'statement'],
+  ['Solve 5^x = 30', null, 'read-table', '5^x = 30', 'statement'],
+  ['Solve 100(2)^h = 3200', 'h = 5', null, null, null],   // finished: the letter is alone (with and without the work so far)
+  ['Solve 3^x = 81', 'x = 4', null, null, null],
+  ['Evaluate 3x + 2 for x = 4', null, 'substitute', 'x', 'expr', '3x + 2'],
+  ['Evaluate x² − 2x when x = −3', null, 'substitute', 'x', 'expr', 'x^2 - 2x'],
+  ['Evaluate 3x + 2 for x = 4', '3(4) + 2', 'multiply-signed', '3(4)', 'expr'],
+  ['Solve the system: y = 2x and x + y = 6', null, 'substitute', 'y = 2x and x + y = 6', 'system'],
+  ['Solve the system: y = 2x and x + y = 6', 'x + 2x = 6', 'combine-like-terms', 'x + 2x', 'system'],
+  ['Solve the system: y = 2x and x + y = 6', '3x = 6', 'undo-mult-div', '3x', 'system'],
+  ['Solve the system: 2x + y = 10 and y = 4', '2x + 4 = 10', 'undo-add-sub', '+ 4', 'system'],
+  ['Solve the system: y = 2x and x + y = 6', 'x = 2', 'substitute', 'x = 2', 'system'],
+  ['Simplify 12/18', null, 'simplify-number', '12/18', 'expr'],
+  ['Simplify 12 ÷ 18', null, 'multiply-signed', '12 / 18', 'expr'],
+  ['Simplify 1/4 + 2/4', null, 'add-signed', '1/4 + 2/4', 'expr'],
+  ['Simplify 3/5 − 1/5', null, 'add-signed', '3/5 - 1/5', 'expr'],
+  ['Simplify 1/4 + 1/3', null, 'rewrite-form', '1/4 + 1/3', 'expr'],
+  ['Simplify 1/2 + 1/4', '2/4 + 1/4', 'add-signed', '2/4 + 1/4', 'expr'],
+  ['Solve x² − 5x − 14 = 0', 'x = (5 ± √81)/2', 'simplify-number', '(5 ± sqrt(81))/2', 'statement'],
+  ['Solve x² − 5x − 14 = 0', 'x = (5 ± 9)/2', 'simplify-number', '(5 ± 9)/2', 'statement'],
+  ['Solve x² − 5x − 14 = 0', null, 'factor', 'x^2 - 5x - 14', 'statement'],
+  ['Solve x² + 3x − 1 = 0', null, 'quadratic-formula', 'x^2 + 3x - 1', 'statement']
+].forEach(([text, from, move, part, kind, shown]) => {
+  const P = S.analyzeProblem(text), pl = ST.plan(P, from, {}), where = `hand case ${text} from ${from || 'the problem'}`;
+  if (move === null) {
+    const pl2 = ST.plan(P, from, { lines: [from] });   // the page passes the work so far
+    ok(!pl.ok && pl.reason === 'finished' && !pl2.ok && pl2.reason === 'finished', `${where}: finished (got ${pl.ok ? pl.move : pl.reason} / ${pl2.ok ? pl2.move : pl2.reason})`);
+    return;
+  }
+  if (!ok(pl.ok && pl.move === move, `${where}: the move is ${move} (got ${pl.ok ? pl.move : pl.reason})`)) return;
+  ok(pl.text.slice(pl.focus.start, pl.focus.end).trim() === part, `${where}: the highlighted part is "${part}" (got "${pl.text.slice(pl.focus.start, pl.focus.end)}")`);
+  ok(pl.kind === kind, `${where}: the kind is ${kind} (got ${pl.kind})`);
+  if (shown) ok(pl.text === shown, `${where}: the plan's text is the expression alone, "${shown}" (got "${pl.text}")`);
+});
+// the Evaluate menu: substituting, then the arithmetic that follows
+{
+  const P = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), m = ST.menu(ST.plan(P, null, {}), 7, 4);
+  ok(m.length === 4 && ['substitute', 'multiply-signed', 'power', 'add-signed'].every((id) => m.includes(id)), `the Evaluate menu holds substitute, multiply-signed, power and add-signed (${m})`);
+}
+// the substitution example for a system is a system, not an Evaluate problem; the rewrite-form examples fit the plan's shape
+{
+  const P = S.analyzeProblem('Solve the system: y = 2x and x + y = 6'), ex = ST.example(ST.plan(P, 'x = 2', {}), P, 3);
+  ok(ex && /^Solve the system: y = \d+x and x \+ y = \d+$/.test(ex.problem) && ex.point.key === 'why-substitute-system' && S.verifyExample(ex.problem, ex.steps, P).ok, `the system substitution example is a system the engine finishes (${ex && ex.problem})`);
+  ok(T.en['why-substitute-system'] === 'Put the expression for y into the other equation, so only x is left to solve for.' && T.es['why-substitute-system'] === 'Pon la expresión de y en la otra ecuación, así solo queda x por resolver.', 'the owner\'s why-substitute-system wording in both languages');
+  const P2 = S.analyzeProblem('Solve 3^x = 81'), ex2 = ST.example(ST.plan(P2, null, {}), P2, 3);
+  ok(ex2 && /^Solve \d+\^x = \d+$/.test(ex2.problem) && ex2.point.key === 'why-rewrite-power' && S.verifyExample(ex2.problem, ex2.steps, P2).ok, `the rewrite-form example for an exponential equation (${ex2 && ex2.problem})`);
+  const P3 = S.analyzeProblem('Simplify 1/4 + 1/3'), ex3 = ST.example(ST.plan(P3, null, {}), P3, 3);
+  ok(ex3 && /^Simplify 1\/\d+ \+ \d+\/\d+$/.test(ex3.problem) && ex3.point.key === 'why-rewrite-fraction' && S.verifyExample(ex3.problem, ex3.steps, P3).ok, `the rewrite-form example for two fractions (${ex3 && ex3.problem})`);
+  const P4 = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), ex4 = ST.example(ST.plan(P4, null, {}), P4, 3);
+  ok(ex4 && /^Evaluate /.test(ex4.problem) && ex4.point.key === 'why-substitute', `the Evaluate substitution example stays an Evaluate problem (${ex4 && ex4.problem})`);
+}
+ok(T.en['nx-wrong'] === 'That’s not the move this hint has in mind. Try another one.' && T.es['nx-wrong'] === 'Ese no es el movimiento que esta pista tiene en mente. Prueba otro.', 'the softer nx-wrong wording in both languages');
+
+// A measurement that never fails the build: how often the planner agrees with the hand-labeled move of every worked
+// example (data/examples.json and data/examples-pool.json: each step carries its move), planned from the line before it
+// (or the problem), per unit of the step's skill (data/skills.json) and overall. Exact matches are counted first; a
+// small printed table of near-synonyms (the same step under another move's name) counts a second time. The
+// owner measured 46% exact before the planner changes of October 2026 and 59% after them.
+(function measureAgreement() {
+  const SK = require('../data/skills.json');
+  const unitOf = Object.fromEntries(SK.map((s) => [s.id, s.unit]));
+  // the arithmetic family (work the numbers out) counts both ways; a flip is a divide by a negative; a check is a substitution
+  const ARITH = ['simplify-number', 'multiply-signed', 'add-signed', 'power'];
+  const EQUIV = { 'flip-inequality': ['undo-mult-div'], 'check-answer': ['substitute'] };
+  ARITH.forEach((a) => { EQUIV[a] = ARITH.filter((b) => b !== a); });
+  const units = {}, mismatch = {};
+  let steps = 0, exact = 0, near = 0, noPlan = 0;
+  ['examples.json', 'examples-pool.json'].forEach((file) => {
+    const bank = require('../data/' + file).skills || {};
+    Object.keys(bank).forEach((skill) => bank[skill].forEach((e) => {
+      let P;
+      try { P = S.analyzeProblem(e.problem); } catch (err) { P = null; }
+      if (!P || !P.ok) return;
+      const u = unitOf[skill] || '(no unit)', row = (units[u] = units[u] || { steps: 0, exact: 0, near: 0 });
+      e.steps.forEach((st, i) => {
+        const from = i === 0 ? null : e.steps[i - 1].line, lines = e.steps.slice(0, i).map((x) => x.line);
+        let pl;
+        try { pl = ST.plan(P, from, { lines }); } catch (err) { pl = { ok: false, reason: 'threw' }; }
+        steps++; row.steps++;
+        if (!pl.ok) { noPlan++; mismatch[st.move + ' <- (' + pl.reason + ')'] = (mismatch[st.move + ' <- (' + pl.reason + ')'] || 0) + 1; return; }
+        if (pl.move === st.move) { exact++; row.exact++; return; }
+        if ((EQUIV[st.move] || []).includes(pl.move)) { near++; row.near++; return; }
+        mismatch[st.move + ' <- ' + pl.move] = (mismatch[st.move + ' <- ' + pl.move] || 0) + 1;
+      });
+    }));
+  });
+  const pct = (a, b) => (b ? Math.round(100 * a / b) : 0) + '%';
+  console.log('Planner vs the labeled moves of the worked examples (measurement only, never a failure):');
+  console.log('  unit'.padEnd(22) + 'steps'.padStart(6) + 'exact'.padStart(8) + ' with near-synonyms');
+  Object.keys(units).sort().forEach((u) => { const r = units[u]; console.log(('  ' + u).padEnd(22) + String(r.steps).padStart(6) + pct(r.exact, r.steps).padStart(8) + pct(r.exact + r.near, r.steps).padStart(10)); });
+  console.log('  overall'.padEnd(22) + String(steps).padStart(6) + pct(exact, steps).padStart(8) + pct(exact + near, steps).padStart(10) + `   (${exact} exact, ${near} near, ${noPlan} with no plan, of ${steps} steps)`);
+  console.log('  near-synonyms accepted (labeled <- planned): ' + Object.keys(EQUIV).map((k) => k + ' <- ' + EQUIV[k].join('/')).join('; '));
+  const top = Object.keys(mismatch).sort((a, b) => mismatch[b] - mismatch[a]).slice(0, 12);
+  console.log('  most common disagreements (labeled <- planned): ' + top.map((k) => k + ' ' + mismatch[k]).join(', '));
+}());
+
 // config and code
 ok(CFG.next.levels === 4 && CFG.next.menuSize >= 3 && CFG.next.idleSeconds > 0 && CFG.tries.name < CFG.tries.warm && CFG.warm.questions === 3, 'the config holds the numbers');
 ['steps.js', 'steps-config.js'].forEach((f) => {

@@ -14,7 +14,10 @@ the student fixes it themselves. See `README.md` for the full picture and
 2. **Hints never give away the answer.** Every AI hint passes
    `StepCheck.leakCheck()`; every AI worked example passes
    `StepCheck.verifyExample()`. If either fails, fall back to the built-in hint
-   from `src/problems.js`.
+   from `src/problems.js`. Hint levels 1–4 follow this rule. The one exception
+   is level 5, the full worked solution of a bank problem: built-in only, shown
+   only after every other level, and it counts as help (the solve never counts
+   toward "done").
 3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
    anywhere else.
 4. **No student personal data.** No accounts, tracking, per-student records, or
@@ -69,7 +72,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   the verdict and the card stay the same nodes; focus moves to the thinking row, then to the new hint), and
   `state.session.pictures` (memory only) for the teacher view's "Pictures for mistakes" rows; the AI coach gets
   the caption in `hints_already_given`. Its "Like terms practice" section (V4) shows the path tab (`state.path`,
-  `state.pathSet`; Watch hides steps 2 and 3; `state.prefilled` drives the "Done for you" badge; `pathHintWaits()`,
+  `state.pathSet`; Watch hides steps 2 and 3 and shows the picture of the last line's move, plus, once the work is
+  finished, a second picture of the result so it matches the finished line (`fd-pic-move` / `fd-pic-after`);
+  `state.prefilled` drives the "Done for you" badge; `pathHintWaits()`,
   `pathNoCards()`, `pathPictures()` switch the hint, cards and explore button by stage) and its "did it click"
   section feeds `state.clicked` (`ckHelp`, `ckCheck`, the why question `state.ckWhy`) and the teacher view's "Did it
   click?" tables. Path problems count as "custom" in class totals; Watch problems never count.
@@ -232,10 +237,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   the normalized line, `StepCheck.normalizeMap(raw)` maps it back to the typed characters, and `StepCheck.follows(a, b)`
   says whether a later line keeps the line before it (so a line that continues a slip correctly is not a new slip).
   `src/app.js` marks the line (`lookLine`: a wavy underline under the part, the "look again" marker, screen-reader
-  words) and counts tries (`state.look`): the first check only marks; the second try that doesn't work names the slip
-  (`look-named`, the `mt-` phrases) and opens the coach box with the picture card and the hint ladder; the third opens
+  words) and counts tries (`state.look`): at `tries.name` tries (`src/steps-config.js`; 1 since October 27, 2026, so
+  right away, the opening sample included) the slip is named (`look-named`, the `mt-` phrases) with the engine's reason
+  sentence, and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
+  at 2 the first check only marks; at `tries.warm` (3) a try that doesn't work opens
   the warm-up (`state.warm`: three questions on that mistake type from `data/warmups.json`, easier to harder, none seen
-  this visit, the engine checks each answer, then back to the student's work). A mistake's home skill gets a `stumble`
+  this visit, the engine checks each answer; a miss gets the mistake's question as a hint and one more try ("Check
+  again" / "Show me how"); a second miss, a skip or "Show me how" shows the item's own answer under an "Answer" tag
+  (`item.answer`, else the engine's `answerText`), then the student moves on, never a loop; then back to the student's
+  work). A mistake's home skill gets a `stumble`
   (`src/progress.js`: "working on it", or "ready for a refresh" when done). The tutor view logs type, skill, tries and
   the warm-up (memory only). Tested by `test/locate.js`, `test/warmups.js` and `test/e2e.js`.
 - `src/steps.js`, `src/steps-config.js` – "What's next?" (small steps, part 1, section 2): `plan(P, fromText, {word, lines})`
@@ -246,7 +256,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   `src/app.js`'s "What's next?" section shows the four levels (`state.next`, `renderNextPanel`), the gentle offer
   (`nextIdleArm`), copy-down lines (`addCopiedLine`; an unchanged copy isn't checked), the phone keyboard ("More keys")
   and graded practice sets (`gradedProblems`). UMD (`window.StepCheckSteps`, `window.StepCheckStepsConfig`), plain ES5.
-  Tested by `test/steps.js` (every bank problem, every level, leak tests in both languages) and `test/e2e.js` (4l).
+  The owner's review (October 2026): a letter in an exponent is never the quadratic formula (undo the number in front,
+  then `rewrite-form` or `read-table`; finished when the letter is alone); an Evaluate problem starts with `substitute`
+  on the expression alone, the letter marked (the page drops "for x = …" from the marked line), with multiply-signed,
+  power and add-signed as the menu's other choices; a system line with one letter left goes through `statementPlan`;
+  substitute in a system gets its own example (`BUILD['substitute-system']`, `why-substitute-system`); one fraction with
+  a bar is `simplify-number`, two fractions added or subtracted are `add-signed` (same bottom) or `rewrite-form`; a
+  filled-in quadratic formula is `simplify-number`. Tested by `test/steps.js` (every bank problem, every level, leak tests
+  in both languages, the hand cases, and a printed measurement of how often the plan matches each worked example's
+  labeled move, which never fails) and `test/e2e.js` (4l).
 - `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
   (balance scale, area model, tape diagram, function machine, table + graph, parabola sketch, dot plot), each a plain-data
   `scene(vis, opts)` or a refusal with a reason; only `draw()` touches the DOM (SVG, `role="img"`, the words as its label).

@@ -7,7 +7,10 @@
 'use strict';
 const H = require('./content-templates.js').helpers;
 const H2 = require('./content-templates-part2.js').helpers;
-const { M, n, ri, pick, nz, fr, tm, lin, story } = H;
+const { M, n, ri, pick, nz, fr, tm, lin, story, plural } = H;
+// "at 1 minute" / "at 5 minutes", and in Spanish "al minuto 1" / "a los 5 minutos"
+const atMinutes = (k) => `at ${k} ${plural(k, 'minute', 'minutes')}`;
+const atMinutesEs = (k) => (k === 1 ? 'al minuto 1' : `a los ${k} minutos`);
 const dec = (v) => n(String(Math.round(v * 1e6) / 1e6));   // exact to six places (0.729, 0.03125), never rounded to the cent
 const { numStory, poly, bin } = H2;
 const T = {};
@@ -706,7 +709,7 @@ T['func-avg-rate'] = [
   } },
   { name: 'distance over time', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = a + ri(r, 2, 4), da = ri(r, 10, 40), rate = ri(r, 5, 15), db = da + rate * (b - a);
-    return numStory('Average speed', 'Velocidad promedio', `A walker is ${da} meters along a path at ${a} minutes and ${db} meters at ${b} minutes. Find the average rate: the change in meters over the change in minutes.`, `Una persona va ${da} metros por un camino a los ${a} minutos y ${db} metros a los ${b} minutos. Halla la tasa promedio: el cambio en metros entre el cambio en minutos.`, `Simplify (${db} ${M} ${da})/(${b} ${M} ${a})`, [`${db - da}/${b - a}`, n(rate)], [`${db - da}/${b}`], 'arithmetic');
+    return numStory('Average speed', 'Velocidad promedio', `A walker is ${da} meters along a path ${atMinutes(a)} and ${db} meters ${atMinutes(b)}. Find the average rate: the change in meters over the change in minutes.`, `Una persona va ${da} metros por un camino ${atMinutesEs(a)} y ${db} metros ${atMinutesEs(b)}. Halla la tasa promedio: el cambio en metros entre el cambio en minutos.`, `Simplify (${db} ${M} ${da})/(${b} ${M} ${a})`, [`${db - da}/${b - a}`, n(rate)], [`${db - da}/${b}`], 'arithmetic');
   } }
 ];
 

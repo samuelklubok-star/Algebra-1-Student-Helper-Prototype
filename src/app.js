@@ -25,7 +25,7 @@
   var Fd = window.StepCheckFading, CK = window.StepCheckClicked;
   // small steps, part 1: "What's next?" (src/steps.js) and the numbers for the tries, the warm-up, the idle offer and
   // the phone keyboard (src/steps-config.js)
-  var NX = window.StepCheckSteps, NXC = window.StepCheckStepsConfig || { tries: { name: 2, warm: 3 }, warm: { questions: 3 }, next: { levels: 4, menuSize: 4, idleSeconds: 45 }, keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] } };
+  var NX = window.StepCheckSteps, NXC = window.StepCheckStepsConfig || { tries: { name: 1, warm: 3 }, warm: { questions: 3 }, next: { levels: 4, menuSize: 4, idleSeconds: 45 }, keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] } };
 
   // ---------------------------------------------------------------- language
   // English or Spanish. Chosen from ?lang=es, else the browser's language; the switch button changes it
@@ -858,7 +858,7 @@
     if (!opts.auto && r.ok) progressCheck(r, opts);
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
-      if (!opts.auto && !opts.byModel) pmCountCheck(key);
+      if (!opts.auto && !opts.byModel) pmCountCheck(key, r);
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
@@ -872,10 +872,12 @@
         var mid = D.pickMistake(r);
         var line = r.lines[r.firstWrong];
         lookCheck(r, key, mid, opts);
-        var named = state.look && state.look.tries >= NXC.tries.name;
-        var same = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && state.hint.raw === line.raw;
-        // the coach box (the named slip, its picture card and the hint ladder) opens on the second try that didn't
-        // work (section 1c), or when the student asks for a hint (lookAskHint); the first check only marks the line
+        var named = lookNamed(state.look);
+        // the same line as the coach box is about (spacing aside: a space added and a check again is not a new slip)
+        var same = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && sameRaw(state.hint.raw, line.raw);
+        // the coach box (the named slip, its picture card and the hint ladder) opens at tries.name tries (section 1c; 1
+        // since the owner asked for the kind of slip to be clear right away), or when the student asks for a hint
+        // (lookAskHint); with tries.name above 1 the first check only marks the line
         if (named) {
           if (!same) {
             if (state.hint && state.hint.ctl) state.hint.ctl.abort();
@@ -911,8 +913,9 @@
 
   // ---------------------------------------------------------------- show where, then what, then practice (section 1)
   // A check that flagged a line: where it went wrong (StepCheck.locate), the later lines that don't follow the one
-  // before them (StepCheck.follows), and the tries on this spot. A try is an edit followed by a check. The first check
-  // only marks the line (1a); the second try that doesn't work names the slip (1c); the third opens the warm-up (1d).
+  // before them (StepCheck.follows), and the tries on this spot. A try is an edit followed by a check. The mark (1a)
+  // comes with every check; at tries.name tries the slip is named (1c; 1 now, so right away); at tries.warm the warm-up
+  // opens (1d).
   // The skill tree hears a stumble on the mistake's home skill (1e), and the tutor view keeps a log (memory only).
   function lookCheck(r, key, mid, opts) {
     var k = r.firstWrong, line = r.lines[k], prevRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null;
@@ -956,7 +959,9 @@
     if (last && last.key === L.key && last.line === L.lineIndex) { last.type = L.mistake; last.skill = L.skill; last.tries = L.tries; last.practiced = L.warmed; return; }
     log.push({ key: L.key, line: L.lineIndex, type: L.mistake, skill: L.skill, tries: L.tries, practiced: L.warmed });
   }
-  // ---- the warm-up (1d): three questions on the mistake type, easier to harder, none seen this visit, then back
+  // ---- the warm-up (1d): three questions on the mistake type, easier to harder, none seen this visit, then back.
+  // A miss gets a hint (the mistake's question) and one more try; a second miss, a skip or "Show me how" shows the
+  // item's own answer to compare with, then the student moves on (help that ends, never a loop of guessing).
   var WU = window.StepCheckWarmups || {};
   function warmItems(mid) {
     var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; });
@@ -969,13 +974,21 @@
   function warmStart(L) {
     L.warmed = true;
     tutorLogMistake(L);
-    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, helped: false, help: null, done: false, results: [] };
+    // retry: the hint is up and one more try is open; shown: the item's answer on show (null until then)
+    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, retry: false, help: null, shown: null, done: false, results: [] };
   }
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
-  function warmCheck(skip) {
+  // the item's own answer to show: its answer field, else what the engine says the item comes out to
+  function warmAnswer(item, text) {
+    var ans = item.answer || null;
+    if (!ans) { try { ans = S.check(text, []).problem.answerText || null; } catch (e) { ans = null; } }
+    return ans;
+  }
+  // skip: "Skip this one"; show: "Show me how" (after a miss); both show the answer and move on
+  function warmCheck(skip, show) {
     var Wm = state.warm, item = warmItem();
-    if (!Wm || !item || Wm.msg) return;
-    var text = item.check || item.text, answer = skip ? '' : Wm.answer.trim(), pass = false, mid = null;
+    if (!Wm || !item || (Wm.msg && !Wm.retry)) return;
+    var text = item.check || item.text, answer = (skip || show) ? '' : Wm.answer.trim(), pass = false, mid = null;
     if (answer) {
       var r = S.check(text, [answer], item.story ? { word: true } : undefined);
       if (r.ok) {
@@ -983,21 +996,28 @@
         if (!pass && r.firstWrong >= 0) mid = D.pickMistake(r);
       }
     }
+    // the first miss: a hint (the question for the slip the engine saw, else for the warm-up's mistake type) and one
+    // more try; the same slip as the student's own is said so
+    if (!pass && !skip && !show && !Wm.retry && answer) {
+      Wm.retry = true;
+      Wm.msg = { key: mid === Wm.mistake ? 'warm-same' : 'warm-retry' };
+      Wm.help = cap(mistakeText(mid || Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
+      renderFeedback();
+      pmLand('[data-fk="warm-msg"]');
+      return;
+    }
+    // a right answer clears the hint; a second miss, a skip or "Show me how" shows the answer, then on
+    Wm.retry = false;
     Wm.results.push(pass);
-    if (pass) Wm.msg = { key: 'warm-good' };
-    else if (mid === Wm.mistake && !Wm.helped) {
-      // the same slip during the warm-up: the step-c help once more, then on (never a loop)
-      Wm.helped = true;
-      Wm.msg = { key: 'warm-same' };
-      Wm.help = cap(mistakeText(Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
-    } else Wm.msg = { key: 'warm-not-yet' };
+    if (pass) { Wm.msg = { key: 'warm-good' }; Wm.shown = null; Wm.help = null; }
+    else { Wm.msg = { key: 'warm-show' }; Wm.shown = warmAnswer(item, text); }
     renderFeedback();
     pmLand('[data-fk="warm-msg"]');
   }
   function warmNext() {
     var Wm = state.warm;
     if (!Wm) return;
-    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null;
+    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null; Wm.retry = false; Wm.shown = null;
     if (Wm.at >= Wm.items.length) { Wm.done = true; }
     renderFeedback();
     pmLand(Wm.done ? '[data-fk="warm-back"]' : '#warm-input');
@@ -1026,13 +1046,19 @@
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); warmCheck(false); } });
     q.appendChild(input);
     var row = h('div', { class: 'coach-actions' });
-    if (!Wm.msg) {
-      row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-check', onclick: function () { warmCheck(false); } }, t('warm-check')));
-      row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'warm-skip', onclick: function () { warmCheck(true); } }, t('warm-skip')));
-    } else {
-      input.disabled = true;
+    // the message, the hint after a miss, and the answer when it is shown ("Answer" tag)
+    if (Wm.msg) {
       q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
       if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), h('p', { class: 'hint-text' }, mathNodes(Wm.help, true))));
+      if (Wm.shown) q.appendChild(h('p', { class: 'warm-shown' }, h('span', { class: 'hint-tag', text: t('warm-answer-tag') }), ' ', mathNodes(Wm.shown, true)));
+    }
+    // no answer checked yet: Check and Skip; after the first miss: Check again and Show me how; then the way on
+    if (!Wm.msg || Wm.retry) {
+      row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-check', onclick: function () { warmCheck(false); } }, t(Wm.retry ? 'warm-again' : 'warm-check')));
+      if (Wm.retry) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'warm-show', onclick: function () { warmCheck(false, true); } }, t('warm-show-btn')));
+      else row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'warm-skip', onclick: function () { warmCheck(true); } }, t('warm-skip')));
+    } else {
+      input.disabled = true;
       if (Wm.at + 1 < n) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-next', onclick: warmNext }, t('warm-on')));
       else row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-back', onclick: warmBack }, t('warm-back')));
     }
@@ -1098,6 +1124,8 @@
   // the part to look at, marked in the line it comes from (the same mark as the look-again one, in the pen color)
   function nextFocusLine(N) {
     var pl = N.plan, raw = N.fromRaw == null ? (wordProblem() ? null : problemText().replace(/^\s*\S+\s*/, '')) : N.fromRaw;
+    // an Evaluate problem's plan is the expression alone (src/steps.js): drop the "for x = …" part so the typed text matches
+    if (N.fromRaw == null && raw != null && /^\s*evaluate\b/i.test(problemText())) raw = raw.replace(/^(.+?)\s+(?:for|when|if)\s+[a-z]\s*=.*$/i, '$1');
     if (!pl.text) return null;   // a story from the start: nothing to mark (its equation stays hidden)
     var span = { level: 'part', start: pl.focus.start, end: pl.focus.end, text: pl.text };
     if (raw == null || S.normalize(raw) !== pl.text) return h('p', { class: 'next-line' }, h('mark', { class: 'look-mark next-mark', text: pl.text.slice(pl.focus.start, pl.focus.end) }));
@@ -1336,6 +1364,23 @@
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
     }
+    // 4: a guided step (built-in only, never the AI coach): the planner's move for the flagged line from the last
+    // correct line (src/steps.js), named with its description. Never the line itself; the note says to write it alone.
+    if (level === 4) {
+      var fromRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, pl4 = null;
+      try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
+      var mv4 = pl4 && pl4.ok ? (window.StepCheckMoves || []).filter(function (x) { return x.id === pl4.move; })[0] : null;
+      var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
+      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
+    }
+    // 5: the full worked solution of a bank problem (built-in only), only after every other level; the engine checks
+    // it first (solutionFor). The one hint that shows the answer: it counts as help (tree-config.js progress.done.help).
+    if (level === 5) {
+      var sol = solutionFor(r);
+      if (sol) return { level: 5, kind: 'solution', source: 'built-in', text: '', solution: sol };
+      return { level: 5, kind: 'solution', source: 'built-in', text: t('solution-none') };
+    }
     // a worked example of the slip's home skill (section 4), when one fits this problem; else the words as before
     var pk = exampleFor([state.look && state.look.skill, D.skillOfMistake(m.id)].filter(function (x) { return x; }).concat(attemptSkills()));
     if (pk) {
@@ -1349,6 +1394,19 @@
         t('ex-word', { n: lineLabel(r.firstWrong) }) :
         t('ex-notes', { n: lineLabel(r.firstWrong) })
     };
+  }
+
+  // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
+  // engine finishes it step by step; else null and level 5 says there is none.
+  function solutionFor(r) {
+    if (state.topic === 'custom' || state.topic === 'path') return null;
+    var pr = practice(state.problemId);
+    if (!pr || !pr.solution || !pr.solution.length) return null;
+    try {
+      var c = S.check(r.problem.raw, pr.solution, checkOpts());
+      if (!c.ok || c.state !== 'complete') return null;
+    } catch (e) { return null; }
+    return { problem: r.problem.raw, steps: pr.solution.slice() };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }
@@ -1505,7 +1563,8 @@
     renderFeedback();
     if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
-    var useAI = AI.usable() && !(opts && opts.noAI) && !(level === 3 && modelLine);
+    // the AI coach writes levels 1 to 3 only; the guided step (4) and the full solution (5) are always built in
+    var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine);
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
@@ -1538,8 +1597,23 @@
   }
 
   function hintNode(item) {
-    var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : t('hint-3');
+    var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : item.kind === 'guided' ? t('hint-4') : item.kind === 'solution' ? t('hint-5') : t('hint-3');
     var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
+    // level 4: the move to make, named and explained, and the note to write only that one change
+    if (item.kind === 'guided') {
+      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, mathNodes(item.text, true)), item.note ? h('p', { class: 'field-note' }, item.note) : null));
+      node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));
+      return node;
+    }
+    // level 5: the bank problem's own solution, line by line (with no solution the words of solution-none, below)
+    if (item.kind === 'solution' && item.solution) {
+      var sl = h('ol');
+      item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(st))); });
+      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
+      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem)), sl, h('p', null, t('solution-after'))));
+      node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
+      return node;
+    }
     if (item.kind === 'example' && item.example && item.example.rich) {
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
       node.appendChild(exampleCard(item.example.rich, { skill: item.example.skill }));
@@ -1586,10 +1660,14 @@
     if (!H.loading && H.level === 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
+    // levels 4 and 5 are built in only (noAI): the guided step after the example, and the bank problem's full solution
+    // after that, only when the engine finishes the stored solution (a typed or path problem has none)
+    if (!H.loading && H.level === 3) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'guide-step', onclick: function () { requestHint(4, { asked: true, noAI: true }); } }, t('guide-step')));
+    if (!H.loading && H.level === 4 && state.result && solutionFor(state.result)) actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'show-solution', onclick: function () { requestHint(5, { asked: true, noAI: true }); } }, t('show-solution')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
     var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
       H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
-    for (var i = 1; i <= 3; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
+    for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
   }
@@ -1610,23 +1688,32 @@
     coachTail(coach, H);
     return true;
   }
-  // the verdict of the first wrong line: after the second try that didn't work it names the slip (section 1c); before
-  // that (the student asked for a hint on a line that is only marked) it says what it said before section 1
-  function wrongVerdict(r) {
-    var k = r.firstWrong, line = r.lines[k], L = state.look;
-    if (L && L.key === problemKey() && L.lineIndex === k && L.tries >= NXC.tries.name) {
-      // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
-      var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
-      return verdict('wrong', t('look-t', { n: k + 1 }), t('look-named', { what: t('mt-' + mid) }));
-    }
-    var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
-    var why = line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
+  // is the slip named (section 1c)? at tries.name tries; with tries.name at 1, right away, the opening sample's own check
+  // included (an automatic check counts no try)
+  function lookNamed(L) { return !!L && (L.tries >= NXC.tries.name || NXC.tries.name <= 1); }
+  function sameRaw(a, b) { return String(a || '').replace(/\s+/g, '') === String(b || '').replace(/\s+/g, ''); }
+  // the engine's reason for the first wrong line, as one sentence
+  function whyText(r, k) {
+    var line = r.lines[k];
+    return (line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
       line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
       line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
       // the line follows from the one before, but it keeps a number that makes a denominator 0
       line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
-        t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) });
+        t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) })).replace(/\bde el\b/g, 'del');   // Spanish: "de el problema" reads "del problema"
+  }
+  // the verdict of the first wrong line: at tries.name tries (1: right away) it names the kind of slip and gives the
+  // engine's reason (section 1c); with a slip the engine can't name, the reason and "fix that line" alone; before
+  // tries.name (the student asked for a hint on a line that is only marked) it says what it said before section 1
+  function wrongVerdict(r) {
+    var k = r.firstWrong, line = r.lines[k], L = state.look, why = whyText(r, k);
+    if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
+      // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
+      var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'));
+    }
+    var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
     return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'));
   }
 
@@ -1960,7 +2047,11 @@
   // the card's record is closed: the hint it belonged to is over (a new line flagged, the work reset, the line fixed)
   function pmClose() { var H = state.hint; if (H && H.record) H.record.open = false; }
   // one of the student's own checks after a card: "fixed on the next check" counts these
-  function pmCountCheck(key) { state.session.pictures.forEach(function (x) { if (x.open && x.key === key) x.checks++; }); }
+  // a check after a card counts toward "fixed on the next check", unless the flagged line is as it was (spacing aside)
+  function pmCountCheck(key, r) {
+    var H = state.hint, unchanged = H && H.record && r && r.ok && r.firstWrong === H.lineIndex && sameRaw(H.raw, r.lines[r.firstWrong].raw);
+    state.session.pictures.forEach(function (x) { if (x.open && x.key === key && !(unchanged && x === H.record)) x.checks++; });
+  }
   // the line at index idx still has the line before that the card was drawn from
   function pmSameBefore(r, idx, card) {
     var line = r.lines[idx], prev = line && typeof line.prevIndex === 'number' ? line.prevIndex : -1;
@@ -2963,8 +3054,17 @@
       var last = W.lines[W.lines.length - 1], fig = h('figure', { class: 'path-pic' }), pics = h('div', { class: 'path-pic__box' });
       fig.appendChild(pics);
       region.appendChild(fig);
+      // the picture shows the move that wrote the last line (the terms still apart, outlined); once the work is
+      // finished, a second picture shows the result, so the picture and the finished line agree
+      if (W.done) pics.appendChild(h('p', { class: 'pm-of', text: t('fd-pic-move', { n: W.lines.length }) }));
       pathPicture(pics, last);
       fig.appendChild(h('figcaption', { class: 'pm-caption', text: say(last.caption) }));
+      if (W.done && last.model) {
+        var after = h('div', { class: 'path-pic__box' });
+        after.appendChild(h('p', { class: 'pm-of', text: t('fd-pic-after', { n: W.lines.length }) }));
+        pathPicture(after, { line: last.text, model: last.model, opts: last.opts, marks: [] });
+        if (after.querySelector('svg')) fig.appendChild(after);
+      }
     }
     var row = h('div', { class: 'coach-actions path-actions' });
     if (!W.done) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'path-next-step', onclick: pathReveal }, t('fd-next-step')));
@@ -3754,18 +3854,16 @@
     for (var s = 0; s < Math.min(R.stars, 6); s++) { var st = svgEl(NS, 'text', { x: 16 + 13 * s, y: 142, 'text-anchor': 'middle', 'font-size': '8' }, 'rocket__deco rocket__star'); st.textContent = '✦'; svg.appendChild(st); }
     return svg;
   }
-  // the journey map: a line of stops, the ones passed filled, the rocket at the current one
+  // the journey map: a line of stops, the ones passed filled, the rocket at the current one. No words under the stops:
+  // at the map's size they were too small to read; the current stop is named in the map's label and in the words above it
   function rocketMap(R) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), n = R.stops.length;
-    svg.setAttribute('viewBox', '0 0 240 44'); svg.setAttribute('class', 'rocket-map'); svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
+    svg.setAttribute('viewBox', '0 0 240 26'); svg.setAttribute('class', 'rocket-map'); svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-label', t('rk-map-aria', { stop: t('rk-stop-' + R.stopId), n: R.stop + 1, all: n }));
     svg.appendChild(svgEl(NS, 'path', { d: 'M16 18 H224' }, 'rocket-map__line'));
     R.stops.forEach(function (id, i) {
       var x = 16 + (208 / (n - 1)) * i;
       svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 18, r: i === R.stop ? 5 : 3.5 }, 'rocket-map__stop' + (i < R.stop ? ' is-passed' : '') + (i === R.stop ? ' is-here' : '')));
-      var label = svgEl(NS, 'text', { x: x, y: 36, 'text-anchor': 'middle', 'font-size': '7' }, 'rocket-map__label' + (i === R.stop ? ' is-here' : ''));
-      label.textContent = t('rk-stop-' + id).replace(/^(the|la|el|los|las) /i, '');
-      svg.appendChild(label);
       if (i === R.stop) svg.appendChild(svgEl(NS, 'path', { d: 'M' + (x - 4) + ' 10 L' + x + ' 2 L' + (x + 4) + ' 10 Z' }, 'rocket-map__here'));
     });
     return svg;
@@ -3789,7 +3887,8 @@
     var B = GM.bosses(tree.cat, unitOf, isDoneId, tree.meta), launches = B.filter(function (b) { return b.status === 'launched'; }).length;
     var streak = GM.streakNow(tree.meta, today()), next = gamePath()[0];
     var R = GM.rocket(tree.meta, doneCount, launches, streak), parts = R.parts;
-    // the bar over the tree: XP, the streak, Regents ready, the rocket, next on the path
+    // the bar under the tree (the check-up and the tree come first on the tab): XP, the streak, Regents ready, the rocket,
+    // next on the path
     var stats = h('ul', { class: 'hud-stats' },
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
@@ -4061,7 +4160,7 @@
   }
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   // the tutor view's log of the mistakes this visit (section 1e): type, home skill, tries, whether the warm-up ran
   function renderTutorMistakes(el) {

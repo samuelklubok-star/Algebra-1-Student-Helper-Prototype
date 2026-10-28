@@ -160,6 +160,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .line-input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .55rem .75rem; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
 .line-input::placeholder { color: var(--ink-3); opacity: .8; }
 .line-input:focus { outline: none; background: color-mix(in srgb, var(--pen-soft) 55%, transparent); }
+/* keyboard focus on a work line shows a ring inside the row (the mouse keeps the soft background alone) */
+.line-input:focus-visible { outline: 2px solid var(--pen); outline-offset: -3px; border-radius: 6px; }
 .row-del { border: 0; background: transparent; color: var(--ink-3); width: 2.5rem; height: 2.5rem; border-radius: 8px; cursor: pointer; font-size: 1.25rem; line-height: 1; opacity: 0; }
 .row:hover .row-del, .row:focus-within .row-del { opacity: 1; }
 .row-del:hover { color: var(--warn); background: var(--warn-soft); }
@@ -191,6 +193,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .warm-input { width: 100%; max-width: 24rem; border: 1px solid var(--rule); border-radius: 8px; padding: .55rem .75rem; font-size: 1.12rem; background: var(--sheet); }
 .warm-msg { font-weight: 700; color: var(--ink); }
 .warm-done { color: var(--ink-2); }
+.warm-shown { font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.warm-shown .hint-tag { padding-top: 0; }
 /* section 2: "What's next?", copied lines, the phone keyboard */
 .next { border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; background: var(--sheet); display: flex; flex-direction: column; gap: .9rem; margin-top: .25rem; }
 .next-level { display: flex; flex-direction: column; gap: .4rem; }
@@ -490,7 +494,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-node[aria-current="true"] { border-color: var(--pen); box-shadow: 0 0 0 3px var(--pen-soft), var(--shadow); }
 .tree-node__name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
 .is-review .tree-node__name { -webkit-line-clamp: 2; }
-.tree-node__badge { font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.tree-node__badge { font-size: .78rem; font-weight: 700; color: var(--ink-2); }   /* the small words on a box stay at 12 px or more */
 .tree-node__meta { font-size: .68rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tree-details { border: 1px solid var(--rule); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
 .tree-details h3 { font-size: 1.1rem; }
@@ -505,7 +509,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-review dt { font-weight: 700; color: var(--ink-2); }
 .tree-review dd { margin: 0; overflow-wrap: anywhere; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
-.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 700; color: var(--ink-2); }
 .tree-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .tree-node--open { border-color: var(--pen); border-width: 2px; }
 .tree-node--open .tree-node__status { color: var(--pen); }
@@ -562,7 +566,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: 14px; padding: .9rem 1rem; background: var(--sheet); }
-.hud-main { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.hud-main { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; align-items: center; }
 .hud-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; color: var(--ink-2); }
 .hud-stats strong { color: var(--ink); font-size: 1.15rem; }
@@ -574,7 +578,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .hud-next { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
 .hud-next button { min-height: 44px; }
 .hud-rocket { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
-.hud-rocket__words { font-size: .78rem; color: var(--ink-2); text-align: center; }
+.hud-rocket__words { font-size: .88rem; color: var(--ink-2); text-align: center; }
 .rocket { width: 6rem; height: auto; overflow: visible; }
 .rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
@@ -590,8 +594,6 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .rocket-map__stop.is-passed { fill: var(--pen); stroke: var(--pen); }
 .rocket-map__stop.is-here { fill: var(--mark); stroke: var(--warn); stroke-width: 2; }
 .rocket-map__here { fill: var(--pen); }
-.rocket-map__label { fill: var(--ink-2); font-family: var(--font-body); }
-.rocket-map__label.is-here { fill: var(--ink); font-weight: 700; }
 .rocket--launch { animation: rocket-lift 1.4s ease-out 1; }
 @keyframes rocket-lift { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
 .game-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
@@ -1185,6 +1187,15 @@ html { scrollbar-gutter: stable; }
   }
   var SUP_RUN = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g;
 
+  // A mixed number, 1 1/2 or −2 3/4 (a whole number, one space, a proper fraction), is the same fraction: 3/2, −11/4.
+  // math.js can't read "1 1/2" at all, so only lines that were unreadable change: an improper "3 5/4", "x 1/2" and
+  // "2x/3" stay as written. The match carries the character before it (not a digit, a letter, "." "/" ")" or "^")
+  // and refuses one right after (a digit, "." "/" "(" or "^"), so 2x/3, 1/2 1/3 and 1 1/2^2 are left alone.
+  var MIXED_RUN = /(^|[^\d.\/a-z)^])(-?)(\d+) (\d+)\/(\d+)(?![\d.\/(^])/g;
+  function mixedNumber(m, pre, neg, w, num, den) {
+    return Number(num) < Number(den) && Number(den) > 0 ? pre + neg + (Number(w) * Number(den) + Number(num)) + '/' + den : m;
+  }
+
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[−‒–—―﹣－]/g, '-')
@@ -1202,6 +1213,7 @@ html { scrollbar-gutter: stable; }
       .replace(/∓/g, '±');
     s = s.toLowerCase().replace(/\s+/g, ' ').trim();
     s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');   // 1,000 -> 1000 (a comma with no space)
+    s = s.replace(MIXED_RUN, mixedNumber);   // 1 1/2 -> 3/2, -2 3/4 -> -11/4
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
     s = s.replace(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     s = s.replace(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
@@ -2144,6 +2156,7 @@ html { scrollbar-gutter: stable; }
     'err-operator': 'I can’t check this kind of line yet.',
     'err-syntax': 'Check for a missing number, sign, or parenthesis.',
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
+    'fin-factor-more': 'Every step is correct so far. Can one of the factors in parentheses be factored again?',
     'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
@@ -4345,8 +4358,14 @@ html { scrollbar-gutter: stable; }
       // "prime" that is true about the whole problem is the answer
       if (last.kind === 'prime') return { done: true };
       if (P.verb === 'factor') {
-        return isFactored(last.node) ? { done: true } :
-          withMsg({ done: false }, 'fin-factor');
+        if (!isFactored(last.node)) return withMsg({ done: false }, 'fin-factor');
+        // Factored completely: no factor in parentheses can be factored again over the integers
+        // ((x² − 9)(x² − 4), (4x + 4)(4x − 4) and 2x(2x² + 3x + 1) are not finished). When the engine can't
+        // tell (a fraction or decimal coefficient, a radical, degree 4 and up with no rational root), it accepts.
+        var more = sumFactors(last.node, []).some(function (f) {
+          try { return isPrimeZ(exprPoly(nodeExpr(f, v))) === false; } catch (e) { return false; }
+        });
+        return more ? withMsg({ done: false }, 'fin-factor-more') : { done: true };
       }
       // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
       if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
@@ -5169,6 +5188,24 @@ html { scrollbar-gutter: stable; }
     return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) };
   }
   function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
+  // the mixed numbers (MIXED_RUN): the character before one keeps its own place, and the fraction written for it
+  // covers exactly the typed "1 1/2", so a mark on "3/2" lands on the mixed number and not on the space before it
+  function mapMixed(st) {
+    var t = st.t, out = '', nf = [], nt = [], last = 0, m, k;
+    MIXED_RUN.lastIndex = 0;
+    while ((m = MIXED_RUN.exec(t))) {
+      var r = mixedNumber.apply(null, m);
+      if (r === m[0]) continue;
+      var start = m.index + m[1].length, end = m.index + m[0].length, frac = r.slice(m[1].length);
+      out += t.slice(last, start);
+      for (k = last; k < start; k++) { nf.push(st.from[k]); nt.push(st.to[k]); }
+      for (k = 0; k < frac.length; k++) { nf.push(st.from[start]); nt.push(st.to[end - 1]); }
+      out += frac; last = end;
+    }
+    out += t.slice(last);
+    for (k = last; k < t.length; k++) { nf.push(st.from[k]); nt.push(st.to[k]); }
+    return { t: out, from: nf, to: nt };
+  }
   function normalizeMap(raw) {
     var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
     for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
@@ -5183,6 +5220,7 @@ html { scrollbar-gutter: stable; }
     st = { t: low, from: lf, to: lt };
     R(/\s+/g, ' '); st = mapTrim(st);
     R(/(\d),(\d{3})(?!\d)/g, '$1$2');
+    st = mapMixed(st);   // "1 1/2" becomes "3/2": the fraction covers the typed mixed number
     R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
     R(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     R(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
@@ -5542,7 +5580,7 @@ html { scrollbar-gutter: stable; }
     // the check-up (T3)
     'diag-aria': 'Check-up',
     'diag-title': 'New here? Start with a quick check-up',
-    'diag-text': 'It takes about {minutes} minutes. It finds the skills you already know and marks them done.',
+    'diag-text': 'It takes about {minutes} minutes and finds the skills you already know. Some questions are hard on purpose, so press Not sure yet whenever you like.',
     'diag-start': 'Start the check-up',
     'diag-again-title': 'Check-up',
     'diag-again-text': 'You can take the check-up again. It only adds done skills and never takes any away.',
@@ -5727,11 +5765,20 @@ html { scrollbar-gutter: stable; }
     'try-value': 'Try x = {x} in both: {p} comes out to {a}, but {n} comes out to {b}. Equal expressions always match.',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-notes': 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try {n} again.',
-    'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3',
+    'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
     'ex-intro': 'Here’s a similar problem, worked correctly:',
     'src-ai': 'From the AI coach, checked for answer giveaways', 'src-ai-example': 'From the AI coach, checked for answer giveaways and verified step by step', 'src-builtin': 'Built-in hint',
     'coach': 'Coach', 'thinking-example': 'Writing a similar example and checking every step…', 'thinking-question': 'Writing a question for you…',
-    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 3',
+    // the ladder's levels 4 (a guided step: the move, never the line) and 5 (the bank problem's own worked solution)
+    'guide-step': 'Guide me through this step', 'show-solution': 'Show the full solution',
+    'guided': 'Use this move on {from}: {move}. {desc}',
+    'guided-none': 'Start from {from} and make one small change that keeps both sides equal.',
+    'guided-note': 'Write only that one change as line {n}, then press Check my work.',
+    'solution-intro': 'Here is this problem worked out, one change per line.',
+    'solution-after': 'Read each line and ask what changed. Then clear your work and try it again without looking.',
+    'solution-src': 'Solution checked step by step by the math checker',
+    'solution-none': 'There is no worked solution for a problem you typed. Try Show me a similar example, or ask your teacher.',
+    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 5',
     'explain-from-line': 'Line {n}', 'explain-from-problem': 'The problem', 'explain-to': '{from} → line {n}',
     'explain-aria': 'Step to explain', 'explain-placeholder': 'I did this because…', 'explain-label': 'Explain one step in your own words',
     'explain-note': 'Saying why a step works helps you remember it on the test.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my reason',
@@ -6010,7 +6057,7 @@ html { scrollbar-gutter: stable; }
     'pm-of': '{L} as a picture.',
     'pm-src': 'Picture from the math checker',
     'pm-hint': 'I’d like a hint',
-    'pm-ladder': 'Picture, then hint {n} of 3',
+    'pm-ladder': 'Picture, then hint {n} of 5',
     'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
     'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
@@ -6062,6 +6109,8 @@ html { scrollbar-gutter: stable; }
     'fd-w-join': 'Line {n} puts the {tiles} together as one term.',
     'fd-w-zero': 'All the {tiles} made zero pairs, so none are left in line {n}.',
     'fd-w-done': 'No two terms are the same kind now, so it is finished. Now you finish one.',
+    'fd-pic-move': 'The move in line {n}: these terms join.',
+    'fd-pic-after': 'After line {n}: each kind of term is now one group.',
     'fd-your-turn': 'My turn',
     'fd-badge': 'Done for you',
     'fd-partial-start': 'Line 1 is done for you. Finish the problem, then press Check my work.',
@@ -6115,6 +6164,11 @@ html { scrollbar-gutter: stable; }
     'warm-good': 'Nice.',
     'warm-not-yet': 'Not yet. Let’s try the next one.',
     'warm-same': 'That’s the same slip. Here is the help once more.',
+    'warm-retry': 'Not yet. Read the hint, then try this one once more.',
+    'warm-again': 'Check again',
+    'warm-show-btn': 'Show me how',
+    'warm-show': 'Here is how it comes out. Compare it with your answer.',
+    'warm-answer-tag': 'Answer',
     'warm-on': 'On to the next one.',
     'warm-back': 'Back to your problem',
     'warm-done': 'Warm-up done. Your work is just as you left it.',
@@ -6127,7 +6181,7 @@ html { scrollbar-gutter: stable; }
     'nx-l1-problem': 'Look at this part of the problem.',
     'nx-l2': 'Which move comes next?',
     'nx-right': 'Yes, that’s the move. Try it on your next line.',
-    'nx-wrong': 'Not that one. Try another.',
+    'nx-wrong': 'That’s not the move this hint has in mind. Try another one.',
     'nx-l3': 'Here is a picture for that move.',
     'nx-l3-none': 'No picture for this move yet. The next press shows an example.',
     'nx-l4': 'Here is the same move with other numbers.',
@@ -6179,6 +6233,9 @@ html { scrollbar-gutter: stable; }
     'why-complete': 'Half of {h} times 2 is {h}, and {h} squared is {hh}: add it to both sides.',
     'why-exponent': 'Multiplying powers of x adds the exponents: {a} + {b}.',
     'why-substitute': 'Put {x} in place of x, in parentheses, then work it out.',
+    'why-substitute-system': 'Put the expression for y into the other equation, so only x is left to solve for.',
+    'why-rewrite-fraction': 'Write 1/{d1} with the bottom {d2}: it is {k}/{d2}. Then the tops add and the bottom stays.',
+    'why-rewrite-power': 'Write {c} as a power of {b}: {b}^{e}. Then the exponents must match.',
     'why-write': 'The starting amount stands alone; the amount that repeats goes with the letter.',
     'why-add-equations': 'Adding the equations makes the y terms cancel.'
   };
@@ -6241,7 +6298,7 @@ html { scrollbar-gutter: stable; }
     'explain-done': 'Ya lo expliqué', 'explain-saved': '¡Gracias! Puedes leerlo con tu tutor.',
     'diag-aria': 'Prueba inicial',
     'diag-title': '¿Eres nuevo? Empieza con una prueba rápida',
-    'diag-text': 'Toma unos {minutes} minutos. Encuentra las habilidades que ya sabes y las marca como hechas.',
+    'diag-text': 'Toma unos {minutes} minutos y encuentra las habilidades que ya sabes. Algunas preguntas son difíciles a propósito, así que presiona Todavía no sé cuando quieras.',
     'diag-start': 'Empezar la prueba',
     'diag-again-title': 'Prueba inicial',
     'diag-again-text': 'Puedes hacer la prueba otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
@@ -6422,11 +6479,19 @@ html { scrollbar-gutter: stable; }
     'try-value': 'Prueba x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
-    'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3',
+    'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
     'ex-intro': 'Aquí tienes un problema parecido, resuelto bien:',
     'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA, revisado para que no dé la respuesta y comprobado paso a paso', 'src-builtin': 'Pista incluida',
     'coach': 'Tutor', 'thinking-example': 'Escribiendo un ejemplo parecido y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
-    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 3',
+    'guide-step': 'Guíame en este paso', 'show-solution': 'Mostrar la solución completa',
+    'guided': 'Usa este movimiento en {from}: {move}. {desc}',
+    'guided-none': 'Empieza desde {from} y haz un cambio pequeño que mantenga los dos lados iguales.',
+    'guided-note': 'Escribe solo ese cambio como la línea {n} y luego presiona Revisar mi trabajo.',
+    'solution-intro': 'Aquí está este problema resuelto, un cambio por línea.',
+    'solution-after': 'Lee cada línea y pregúntate qué cambió. Luego borra tu trabajo e inténtalo otra vez sin mirar.',
+    'solution-src': 'Solución revisada paso a paso por el revisor de matemáticas',
+    'solution-none': 'No hay una solución resuelta para un problema que escribiste. Prueba Muéstrame un ejemplo parecido o pregúntale a tu maestro.',
+    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 5',
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
     'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo en el examen.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi razón',
@@ -6698,7 +6763,7 @@ html { scrollbar-gutter: stable; }
     'pm-of': '{L} como dibujo.',
     'pm-src': 'Dibujo del revisor de matemáticas',
     'pm-hint': 'Quiero una pista',
-    'pm-ladder': 'Dibujo, luego pista {n} de 3',
+    'pm-ladder': 'Dibujo, luego pista {n} de 5',
     'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
     'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
@@ -6746,6 +6811,8 @@ html { scrollbar-gutter: stable; }
     'fd-w-join': 'La línea {n} junta las {tiles} en un solo término.',
     'fd-w-zero': 'Todas las {tiles} formaron pares cero, así que no queda ninguna en la línea {n}.',
     'fd-w-done': 'Ya no hay dos términos del mismo tipo, así que está terminado. Ahora termina tú uno.',
+    'fd-pic-move': 'El movimiento de la línea {n}: estos términos se juntan.',
+    'fd-pic-after': 'Después de la línea {n}: cada tipo de término es ahora un solo grupo.',
     'fd-your-turn': 'Me toca',
     'fd-badge': 'Hecha para ti',
     'fd-partial-start': 'La línea 1 ya está hecha. Termina el problema y luego presiona Revisar mi trabajo.',
@@ -6798,6 +6865,11 @@ html { scrollbar-gutter: stable; }
     'warm-good': 'Bien.',
     'warm-not-yet': 'Todavía no. Probemos la siguiente.',
     'warm-same': 'Es el mismo desliz. Aquí está la ayuda otra vez.',
+    'warm-retry': 'Todavía no. Lee la pista y prueba esta una vez más.',
+    'warm-again': 'Revisar otra vez',
+    'warm-show-btn': 'Muéstrame cómo',
+    'warm-show': 'Así queda. Compáralo con tu respuesta.',
+    'warm-answer-tag': 'Respuesta',
     'warm-on': 'Vamos con la siguiente.',
     'warm-back': 'Volver a tu problema',
     'warm-done': 'Calentamiento listo. Tu trabajo está como lo dejaste.',
@@ -6810,7 +6882,7 @@ html { scrollbar-gutter: stable; }
     'nx-l1-problem': 'Mira esta parte del problema.',
     'nx-l2': '¿Qué movimiento sigue?',
     'nx-right': 'Sí, ese es el movimiento. Pruébalo en tu siguiente línea.',
-    'nx-wrong': 'Ese no. Prueba otro.',
+    'nx-wrong': 'Ese no es el movimiento que esta pista tiene en mente. Prueba otro.',
     'nx-l3': 'Aquí hay un dibujo para ese movimiento.',
     'nx-l3-none': 'Todavía no hay dibujo para este movimiento. El siguiente toque muestra un ejemplo.',
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
@@ -6861,6 +6933,9 @@ html { scrollbar-gutter: stable; }
     'why-complete': 'La mitad de {h} por 2 es {h}, y {h} al cuadrado es {hh}: súmalo en los dos lados.',
     'why-exponent': 'Multiplicar potencias de x suma los exponentes: {a} + {b}.',
     'why-substitute': 'Pon {x} en lugar de x, entre paréntesis, y calcula.',
+    'why-substitute-system': 'Pon la expresión de y en la otra ecuación, así solo queda x por resolver.',
+    'why-rewrite-fraction': 'Escribe 1/{d1} con el denominador {d2}: es {k}/{d2}. Luego se suman los de arriba y el de abajo se queda.',
+    'why-rewrite-power': 'Escribe {c} como una potencia de {b}: {b}^{e}. Entonces los exponentes tienen que ser iguales.',
     'why-write': 'La cantidad inicial va sola; la cantidad que se repite va con la letra.',
     'why-add-equations': 'Sumar las ecuaciones hace que los términos con y se cancelen.',
 
@@ -6897,7 +6972,7 @@ html { scrollbar-gutter: stable; }
       'elimination-alignment': ['Sumó o restó ecuaciones sin alinear los términos semejantes', 'Cuando sumas dos ecuaciones, ¿qué términos se pueden combinar entre sí?', 'En {n}, alinea x con x, y con y, y números con números antes de sumar o restar.'],
       'special-case-mixup': ['Confundió “no tiene solución” con “infinitas soluciones”', 'Cuando las letras desaparecen, ¿lo que queda es verdadero o falso? ¿Qué te dice eso?', 'Mira la línea donde desaparecieron las letras. Algo falso como 4 = 8 significa que no tiene solución; algo verdadero como 4 = 4 significa infinitas soluciones.'],
       'forgot-plus-minus': ['Olvidó el ± al sacar raíz cuadrada', '¿Qué dos números al cuadrado dan el número del otro lado?', 'En {n}, sacar raíz cuadrada da dos respuestas, una con + y otra con −. Escribe ± para quedarte con las dos.'],
-      'negative-square': ['Elevó al cuadrado un negativo sin paréntesis (−3² en vez de (−3)²)', '¿b² es lo mismo que −b² cuando b es negativo? ¿Cuánto es (−3)² comparado con −3²?', 'En {n}, b² siempre es positivo o cero. Pon el número de b entre paréntesis antes de elevarlo al cuadrado.'],
+      'negative-square': ['Elevó al cuadrado un negativo sin paréntesis (−3² en vez de (−3)²)', '¿Cuánto es (−3)² comparado con −3²? ¿Cuál de los dos es b² cuando b es −3?', 'En {n}, b² siempre es positivo o cero. Pon el número de b entre paréntesis antes de elevarlo al cuadrado.'],
       'discriminant-sign': ['Error de signo en b² − 4ac', '¿Cuáles son a, b y c aquí, con sus signos? ¿Cuánto es −4 por a por c?', 'En {n}, calcula b² − 4ac despacio. Cuida el signo de 4ac cuando a o c es negativo.'],
       'neg-b-dropped': ['Usó b en vez de −b en la fórmula cuadrática', 'La fórmula empieza con −b. Si b es un número, ¿cuál es el opuesto de ese número?', 'En {n}, revisa el primer número de arriba. Debe ser el opuesto de b.'],
       'complete-square-unbalanced': ['Sumó el número a un solo lado al completar el cuadrado', 'Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?', 'En {n}, lo que sumas a un lado, súmalo también al otro lado.'],
@@ -6952,6 +7027,7 @@ html { scrollbar-gutter: stable; }
       'err-operator': 'Todavía no puedo revisar este tipo de línea.',
       'err-syntax': 'Busca si falta un número, un signo o un paréntesis.',
       'fin-factor': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede escrito como un producto de factores.',
+      'fin-factor-more': 'Todos los pasos están bien hasta ahora. ¿Se puede factorizar otra vez alguno de los factores entre paréntesis?',
       'fin-number': 'Todos los pasos están bien hasta ahora. Llévalo hasta un solo número simple.',
       'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más, como multiplicar paréntesis o combinar términos semejantes?',
       'fin-isolated-simplify': '{v} quedó sola. Ahora simplifica el número del otro lado.',

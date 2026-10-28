@@ -10,16 +10,17 @@ the teacher view (the toggle at the bottom) if you want to see the tutor rows af
 
 ## 1. Solve 2(x + 3) = 14  (Equations, the first problem)
 
-**Tests:** the first check that only marks the slip (section 1a), the second try that names it (1c), the picture for
+**Tests:** the first check, which marks the slip and names its kind right away (sections 1a and 1c), the picture for
 the slip (section 3), the warm-up (1d).
 
 Ask the student to write their own steps. Many write `2x + 3 = 14` first (the 2 reaches only the x).
 
 **Watch for:**
-- After the first Check, does the student notice the wavy line under the `3` and the "look again" marker, with no
-  message? Do they look back at the line, or wait for a message?
-- If the second try still doesn't work: "This looks like a slip with the distributive property." plus the area model
-  (a 2 along the side, x and 3 across the top, blank boxes). Does the picture help, or do they skip it?
+- After the first Check: the wavy line under the `3` and the "look again" marker, and right away "This looks like a
+  slip with the distributive property. Line 1 doesn't follow from the problem." plus the area model (a 2 along the
+  side, x and 3 across the top, blank boxes). Does the student read the kind of slip, look at the picture, or press
+  "I'd like a hint" at once?
+- If the second try still doesn't work: the same words with the mark moved to the new part. Do they fix it now?
 - If the third try doesn't work: "Let's warm up on this move." Three short questions. Does the student feel it as
   practice or as a punishment? Do they come back to their own work and fix it?
 - Does anyone press "I'd like a hint" before trying again? (That is allowed; note it.)
@@ -44,8 +45,8 @@ to press "What's next?" once, twice, three and four times before writing anythin
 **Tests:** like terms with the term groups and tiles, "See an example", the Spanish page (`?lang=es`).
 
 **Watch for:**
-- A student who writes `4x + 7` (the minus sign lost): the slip is marked at the `−`; on the second try the picture
-  card shows the terms in groups. Does the card's question about which terms go together land?
+- A student who writes `4x + 7` (the minus sign lost): the slip is marked at the `−` and named, and the picture
+  card shows the terms in groups right away. Does the card's question about which terms go together land?
 - "See an example": a typical example first ("Simplify 4a + 7 − a + 2"), with the move and the why on every step.
   Do they read the why, or only copy the shape? Try "Show an easier one".
 - For a Spanish-speaking student: open the page with `?lang=es`. Every word, picture and example should be in
@@ -59,8 +60,8 @@ Maya has $25 and saves $8 every week; after how many weeks will she have $89? Th
 solves it.
 
 **Watch for:**
-- A student who writes `8 + 25w = 89` (start and rate swapped): the first check marks the line; the hint talks about
-  what each number means. Does the student reread the story or guess?
+- A student who writes `8 + 25w = 89` (start and rate swapped): the first check marks the line and names the slip
+  (the starting amount); the hint talks about what each number means. Does the student reread the story or guess?
 - "What's next?" from the story says "write the equation" without showing it. Is that enough of a nudge?
 - "See an example" gives a story example (the Story tag). Do they see the link between the example's equation and
   their own?

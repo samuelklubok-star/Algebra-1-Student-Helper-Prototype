@@ -12,6 +12,18 @@ const { numStory, sq, poly, bin, binA } = H2;
 const T = {};
 const roots = (a, b) => `x = ${a} or x = ${b}`;
 const squarefree = [2, 3, 5, 6, 7, 10];
+// A story that calls x a length or a time and has a negative solution ends by asking which value makes sense (the
+// review of October 2026): scripts/content-gen.js drops such a story without this sentence.
+const SENSE = {
+  length: ' Then decide which value makes sense: a length can’t be negative.',
+  lengthEs: ' Luego decide qué valor tiene sentido: una longitud no puede ser negativa.',
+  time: ' Then decide which value makes sense: a time can’t be negative.',
+  timeEs: ' Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.',
+  count: ' Then decide which value makes sense: a count can’t be negative.',
+  countEs: ' Luego decide qué valor tiene sentido: una cantidad no puede ser negativa.'
+};
+// the sentence only when a root is negative (a story whose roots are both positive has nothing to decide)
+const ifNeg = (neg, s) => (neg ? s : '');
 // (ax + p)(x + q) multiplied out
 const expand = (a, p, q) => poly(a, a * q + p, p * q);
 
@@ -38,7 +50,7 @@ T['quad-zero-product'] = [
   } },
   { name: 'ball on the ground', level: 1, topic: 'word', word: true, moves: ['zero-product', 'undo-add-sub'], make(r) {
     const p = ri(r, 2, 8), q = ri(r, 1, 5); if (p === q) return null;
-    return Object.assign(story('When the ball lands', 'Cuándo cae la pelota', `A ball's height is 0 when ${bin(-p)}${bin(q)} = 0, where t is replaced by x seconds. Find both values of x.`, `La altura de una pelota es 0 cuando ${bin(-p)}${bin(q)} = 0, con x en lugar de t segundos. Halla los dos valores de x.`, `Solve ${bin(-p)}${bin(q)} = 0`),
+    return Object.assign(story('When the ball lands', 'Cuándo cae la pelota', `A ball is thrown, and its height is 0 when ${bin(-p)}${bin(q)} = 0, where x is the time in seconds. Find both values of x.${SENSE.time}`, `Lanzan una pelota, y su altura es 0 cuando ${bin(-p)}${bin(q)} = 0, donde x es el tiempo en segundos. Halla los dos valores de x.${SENSE.timeEs}`, `Solve ${bin(-p)}${bin(q)} = 0`),
       { solution: [`${bin(-p)}${bin(q)} = 0`, `x ${M} ${p} = 0 or x + ${q} = 0`, roots(p, n(-q))], sample: [`${bin(-p)}${bin(q)} = 0`, `x ${M} ${p} = 0 or x + ${q} = 0`, roots(n(-p), q)], mistake: 'zero-product' });
   } },
   { name: 'two prices', level: 2, topic: 'word', word: true, moves: ['zero-product', 'undo-add-sub', 'undo-mult-div'], make(r) {
@@ -81,12 +93,12 @@ T['quad-factor-solve'] = [
   } },
   { name: 'break-even', level: 2, topic: 'word', word: true, moves: ['factor', 'zero-product'], make(r) {
     const p = ri(r, 1, 6), q = -ri(r, 1, 8); if (p + q === 0) return null;
-    return Object.assign(story('Breaking even', 'Sin ganar ni perder', `A club breaks even when ${poly(1, p + q, p * q)} = 0, where x is the number of boxes. Find both values of x.`, `Un club no gana ni pierde cuando ${poly(1, p + q, p * q)} = 0, donde x es el número de cajas. Halla los dos valores de x.`, `Solve ${poly(1, p + q, p * q)} = 0`),
+    return Object.assign(story('Breaking even', 'Sin ganar ni perder', `A club breaks even when ${poly(1, p + q, p * q)} = 0, where x is the number of boxes. Find both values of x.${SENSE.count}`, `Un club no gana ni pierde cuando ${poly(1, p + q, p * q)} = 0, donde x es el número de cajas. Halla los dos valores de x.${SENSE.countEs}`, `Solve ${poly(1, p + q, p * q)} = 0`),
       { solution: [`${poly(1, p + q, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`${poly(1, p + q, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, `x = ${n(-q)}`], mistake: 'lost-solution' });
   } },
   { name: 'area equation', level: 3, topic: 'word', word: true, moves: ['factor', 'zero-product'], make(r) {
     const p = ri(r, 2, 5), q = -ri(r, 6, 11);
-    return Object.assign(story('A garden equation', 'La ecuación de un jardín', `A garden's design leads to ${poly(1, p + q, p * q)} = 0, where x is a length in feet. Find both values of x.`, `El diseño de un jardín lleva a ${poly(1, p + q, p * q)} = 0, donde x es una longitud en pies. Halla los dos valores de x.`, `Solve ${poly(1, p + q, p * q)} = 0`),
+    return Object.assign(story('A garden equation', 'La ecuación de un jardín', `A garden's design leads to ${poly(1, p + q, p * q)} = 0, where x is a length in feet. Find both values of x.${SENSE.length}`, `El diseño de un jardín lleva a ${poly(1, p + q, p * q)} = 0, donde x es una longitud en pies. Halla los dos valores de x.${SENSE.lengthEs}`, `Solve ${poly(1, p + q, p * q)} = 0`),
       { solution: [`${poly(1, p + q, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`${poly(1, p + q, p * q)} = 0`, `${bin(-p)}${bin(-q)} = 0`, roots(p, q)], mistake: 'factoring' });
   } }
 ];
@@ -114,7 +126,7 @@ T['quad-factor-rearrange'] = [
   } },
   { name: 'rectangle area', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 2, 6), q = -ri(r, 7, 12), k = p + q;
-    return Object.assign(story('A rectangle from its area', 'Un rectángulo a partir de su área', `A rectangle x feet wide and x ${M} ${-k} feet long has an area of ${-p * q} square feet, so x² ${M} ${-k}x = ${-p * q}. Find both values of x.`, `Un rectángulo de x pies de ancho y x ${M} ${-k} pies de largo tiene un área de ${-p * q} pies cuadrados, así que x² ${M} ${-k}x = ${-p * q}. Halla los dos valores de x.`, `Solve x² ${M} ${-k}x = ${-p * q}`),
+    return Object.assign(story('A rectangle from its area', 'Un rectángulo a partir de su área', `A rectangle x feet wide and x ${M} ${-k} feet long has an area of ${-p * q} square feet, so x² ${M} ${-k}x = ${-p * q}. Find both values of x.${SENSE.length}`, `Un rectángulo de x pies de ancho y x ${M} ${-k} pies de largo tiene un área de ${-p * q} pies cuadrados, así que x² ${M} ${-k}x = ${-p * q}. Halla los dos valores de x.${SENSE.lengthEs}`, `Solve x² ${M} ${-k}x = ${-p * q}`),
       { solution: [`x² ${M} ${-k}x = ${-p * q}`, `${poly(1, k, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`x² ${M} ${-k}x = ${-p * q}`, `${poly(1, k, -p * q)} = 0`], mistake: 'move-term-sign' });
   } },
   { name: 'number squared equals multiple', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'factor', 'zero-product'], make(r) {
@@ -124,7 +136,7 @@ T['quad-factor-rearrange'] = [
   } },
   { name: 'frame', level: 3, topic: 'word', word: true, moves: ['distribute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 1, 5), q = -ri(r, 6, 10), k = p + q;
-    return Object.assign(story('A photo in a frame', 'Una foto en un marco', `A photo x inches wide and x ${M} ${-k} inches tall covers ${-p * q} square inches, so x(x ${M} ${-k}) = ${-p * q}. Find both values of x.`, `Una foto de x pulgadas de ancho y x ${M} ${-k} pulgadas de alto cubre ${-p * q} pulgadas cuadradas, así que x(x ${M} ${-k}) = ${-p * q}. Halla los dos valores de x.`, `Solve x(x ${M} ${-k}) = ${-p * q}`),
+    return Object.assign(story('A photo in a frame', 'Una foto en un marco', `A photo x inches wide and x ${M} ${-k} inches tall covers ${-p * q} square inches, so x(x ${M} ${-k}) = ${-p * q}. Find both values of x.${SENSE.length}`, `Una foto de x pulgadas de ancho y x ${M} ${-k} pulgadas de alto cubre ${-p * q} pulgadas cuadradas, así que x(x ${M} ${-k}) = ${-p * q}. Halla los dos valores de x.${SENSE.lengthEs}`, `Solve x(x ${M} ${-k}) = ${-p * q}`),
       { solution: [`x(x ${M} ${-k}) = ${-p * q}`, `x² ${M} ${-k}x = ${-p * q}`, `${poly(1, k, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`x(x ${M} ${-k}) = ${-p * q}`, `x = ${-p * q} or x ${M} ${-k} = ${-p * q}`], mistake: 'zero-product' });
   } }
 ];
@@ -157,7 +169,7 @@ T['quad-factor-gcf'] = [
   } },
   { name: 'doubled equation', level: 2, topic: 'word', word: true, moves: ['factor', 'zero-product'], make(r) {
     const g = pick(r, [2, 3]), p = ri(r, 1, 5), q = -ri(r, 1, 6); if (p + q === 0 || -q === g || -p === g) return null;
-    return Object.assign(story('Twice the area', 'El doble del área', `A design doubles every term and gives ${poly(g, g * (p + q), g * p * q)} = 0, where x is a length in meters. Find both values of x.`, `Un diseño duplica cada término y da ${poly(g, g * (p + q), g * p * q)} = 0, donde x es una longitud en metros. Halla los dos valores de x.`, `Solve ${poly(g, g * (p + q), g * p * q)} = 0`),
+    return Object.assign(story('Twice the area', 'El doble del área', `A garden plan gives ${poly(g, g * (p + q), g * p * q)} = 0, where x is a length in meters. Find both values of x.${SENSE.length}`, `El plano de un jardín da ${poly(g, g * (p + q), g * p * q)} = 0, donde x es una longitud en metros. Halla los dos valores de x.${SENSE.lengthEs}`, `Solve ${poly(g, g * (p + q), g * p * q)} = 0`),
       { solution: [`${poly(g, g * (p + q), g * p * q)} = 0`, `${g}(${poly(1, p + q, p * q)}) = 0`, `${g}${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`${poly(g, g * (p + q), g * p * q)} = 0`, `${g}(${poly(1, p + q, p * q)}) = 0`, `${g}${bin(p)}${bin(q)} = 0`, `x = ${g} or x = ${n(-p)} or x = ${n(-q)}`], mistake: 'extra-solution' });
   } },
   { name: 'tripled', level: 3, topic: 'word', word: true, moves: ['undo-mult-div', 'factor', 'zero-product'], make(r) {
@@ -190,7 +202,7 @@ T['quad-factor-a-not-1'] = [
   } },
   { name: 'frame with a = 2', level: 1, topic: 'word', word: true, moves: ['factor', 'zero-product', 'undo-mult-div'], make(r) {
     const p = pick(r, [1, 3, 5]), q = -ri(r, 1, 6);
-    return Object.assign(story('A poster', 'Un cartel', `A poster's size leads to ${expand(2, p, q)} = 0, where x is a length in inches. Find both values of x.`, `El tamaño de un cartel lleva a ${expand(2, p, q)} = 0, donde x es una longitud en pulgadas. Halla los dos valores de x.`, `Solve ${expand(2, p, q)} = 0`),
+    return Object.assign(story('A poster', 'Un cartel', `A poster's size leads to ${expand(2, p, q)} = 0, where x is a length in inches. Find both values of x.${SENSE.length}`, `El tamaño de un cartel lleva a ${expand(2, p, q)} = 0, donde x es una longitud en pulgadas. Halla los dos valores de x.${SENSE.lengthEs}`, `Solve ${expand(2, p, q)} = 0`),
       { solution: [`${expand(2, p, q)} = 0`, `${binA(2, p)}${bin(q)} = 0`, roots(fr(-p, 2), n(-q))], sample: [`${expand(2, p, q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], mistake: 'factoring' });
   } },
   { name: 'ticket price', level: 2, topic: 'word', word: true, moves: ['factor', 'zero-product', 'undo-mult-div'], make(r) {
@@ -200,7 +212,7 @@ T['quad-factor-a-not-1'] = [
   } },
   { name: 'launch', level: 3, topic: 'word', word: true, moves: ['factor', 'zero-product', 'undo-mult-div'], make(r) {
     const a = pick(r, [2, 5]), p = -ri(r, 1, 7), q = ri(r, 1, 6); if (p % a === 0 || a * q + p === 0) return null;
-    return Object.assign(story('A launch', 'Un lanzamiento', `A launch model gives ${expand(a, p, q)} = 0, where x is the time in seconds. Find both values of x.`, `Un modelo de lanzamiento da ${expand(a, p, q)} = 0, donde x es el tiempo en segundos. Halla los dos valores de x.`, `Solve ${expand(a, p, q)} = 0`),
+    return Object.assign(story('A launch', 'Un lanzamiento', `A launch model gives ${expand(a, p, q)} = 0, where x is the time in seconds. Find both values of x.${SENSE.time}`, `Un modelo de lanzamiento da ${expand(a, p, q)} = 0, donde x es el tiempo en segundos. Halla los dos valores de x.${SENSE.timeEs}`, `Solve ${expand(a, p, q)} = 0`),
       { solution: [`${expand(a, p, q)} = 0`, `${binA(a, p)}${bin(q)} = 0`, roots(fr(-p, a), n(-q))], sample: [`${expand(a, p, q)} = 0`, `${binA(a, p)}${bin(q)} = 0`, roots(fr(p, a), q)], mistake: 'zero-product' });
   } }
 ];
@@ -261,12 +273,12 @@ T['quad-sqrt-solve'] = [
   } },
   { name: 'square tile', level: 1, topic: 'word', word: true, moves: ['square-root'], make(r) {
     const k = ri(r, 3, 12);
-    return Object.assign(story('A square tile', 'Una loseta cuadrada', `A square tile has an area of ${k * k} square inches, so x² = ${k * k} for its side x. Find every value of x that solves it.`, `Una loseta cuadrada tiene un área de ${k * k} pulgadas cuadradas, así que x² = ${k * k} para su lado x. Halla todos los valores de x que la resuelven.`, `Solve x² = ${k * k}`),
+    return Object.assign(story('A square tile', 'Una loseta cuadrada', `A square tile has an area of ${k * k} square inches, so x² = ${k * k} for its side x. Find every value of x that solves it.${SENSE.length}`, `Una loseta cuadrada tiene un área de ${k * k} pulgadas cuadradas, así que x² = ${k * k} para su lado x. Halla todos los valores de x que la resuelven.${SENSE.lengthEs}`, `Solve x² = ${k * k}`),
       { solution: [`x² = ${k * k}`, `x = ±${k}`], sample: [`x² = ${k * k}`, `x = ${k}`], mistake: 'forgot-plus-minus' });
   } },
   { name: 'falling time', level: 2, topic: 'word', word: true, moves: ['undo-mult-div', 'square-root'], make(r) {
     const k = ri(r, 2, 5);
-    return Object.assign(story('Time to fall', 'Tiempo de caída', `An object falls ${16 * k * k} feet, and 16x² = ${16 * k * k} where x is the time in seconds. Find every value of x that solves it.`, `Un objeto cae ${16 * k * k} pies, y 16x² = ${16 * k * k} donde x es el tiempo en segundos. Halla todos los valores de x que la resuelven.`, `Solve 16x² = ${16 * k * k}`),
+    return Object.assign(story('Time to fall', 'Tiempo de caída', `An object falls ${16 * k * k} feet, and 16x² = ${16 * k * k} where x is the time in seconds. Find every value of x that solves it.${SENSE.time}`, `Un objeto cae ${16 * k * k} pies, y 16x² = ${16 * k * k} donde x es el tiempo en segundos. Halla todos los valores de x que la resuelven.${SENSE.timeEs}`, `Solve 16x² = ${16 * k * k}`),
       { solution: [`16x² = ${16 * k * k}`, `x² = ${k * k}`, `x = ±${k}`], sample: [`16x² = ${16 * k * k}`, `x² = ${k * k}`, `x = ${k}`], mistake: 'forgot-plus-minus' });
   } },
   { name: 'radius squared', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'square-root'], make(r) {
@@ -298,8 +310,8 @@ T['quad-sqrt-binomial'] = [
     return { text: `Solve ${bin(-h)}² = ${s * s * m}`, solution: [`x ${M} ${h} = ±√${s * s * m}`, `x ${M} ${h} = ±${s}√${m}`, `x = ${h} ± ${s}√${m}`], sample: [`x ${M} ${h} = ±√${s * s * m}`, `x ${M} ${h} = ±${s * s}√${m}`], mistake: 'arithmetic' };
   } },
   { name: 'shifted square', level: 1, topic: 'word', word: true, moves: ['square-root', 'undo-add-sub'], make(r) {
-    const h = ri(r, 1, 6), k = ri(r, 3, 9);
-    return Object.assign(story('A square with a border', 'Un cuadrado con borde', `A square's side is x ${M} ${h} and its area is ${k * k}, so ${bin(-h)}² = ${k * k}. Find every value of x that solves it.`, `El lado de un cuadrado es x ${M} ${h} y su área es ${k * k}, así que ${bin(-h)}² = ${k * k}. Halla todos los valores de x que la resuelven.`, `Solve ${bin(-h)}² = ${k * k}`),
+    const h = ri(r, 1, 6), k = ri(r, 3, 9), neg = h - k < 0;   // x = h − k is a side: when it is negative, the story asks which value makes sense
+    return Object.assign(story('A square with a border', 'Un cuadrado con borde', `A square's side is x ${M} ${h} and its area is ${k * k}, so ${bin(-h)}² = ${k * k}. Find every value of x that solves it.${ifNeg(neg, SENSE.length)}`, `El lado de un cuadrado es x ${M} ${h} y su área es ${k * k}, así que ${bin(-h)}² = ${k * k}. Halla todos los valores de x que la resuelven.${ifNeg(neg, SENSE.lengthEs)}`, `Solve ${bin(-h)}² = ${k * k}`),
       { solution: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ${k}`, `x = ${h + k}`], mistake: 'forgot-plus-minus' });
   } },
   { name: 'target distance', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'square-root'], make(r) {
@@ -309,7 +321,8 @@ T['quad-sqrt-binomial'] = [
   } },
   { name: 'exact answer', level: 3, topic: 'word', word: true, moves: ['square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 6), m = pick(r, [2, 3, 5, 7]);
-    return Object.assign(story('An exact length', 'Una longitud exacta', `A design gives ${bin(h)}² = ${m}, where x is a length in centimeters. Find every value of x that solves it, in simplest radical form.`, `Un diseño da ${bin(h)}² = ${m}, donde x es una longitud en centímetros. Halla todos los valores de x que la resuelven, en su forma radical más simple.`, `Solve ${bin(h)}² = ${m}`),
+    // both values are negative (−h ± √m with √m < h for most draws), so x is a number, not a length
+    return Object.assign(story('A number puzzle', 'Un acertijo de números', `A number puzzle gives ${bin(h)}² = ${m}. Find every value of x that solves it, in simplest radical form.`, `Un acertijo de números da ${bin(h)}² = ${m}. Halla todos los valores de x que la resuelven, en su forma radical más simple.`, `Solve ${bin(h)}² = ${m}`),
       { solution: [`${bin(h)}² = ${m}`, `x + ${h} = ±√${m}`, `x = ${n(-h)} ± √${m}`], sample: [`${bin(h)}² = ${m}`, `x + ${h} = √${m}`, `x = ${n(-h)} + √${m}`], mistake: 'forgot-plus-minus' });
   } }
 ];
@@ -339,12 +352,12 @@ T['quad-complete-square'] = [
   } },
   { name: 'garden plus path', level: 1, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), k = ri(r, h + 1, 9), c = k * k - h * h;
-    return Object.assign(story('A square plus a strip', 'Un cuadrado más una franja', `A square x meters on a side plus a strip of ${2 * h}x square meters covers ${c} square meters, so x² + ${2 * h}x = ${c}. Solve by completing the square.`, `Un cuadrado de x metros de lado más una franja de ${2 * h}x metros cuadrados cubre ${c} metros cuadrados, así que x² + ${2 * h}x = ${c}. Resuelve completando el cuadrado.`, `Solve x² + ${2 * h}x = ${c}`),
+    return Object.assign(story('A square plus a strip', 'Un cuadrado más una franja', `A square x meters on a side plus a strip of ${2 * h}x square meters covers ${c} square meters, so x² + ${2 * h}x = ${c}. Solve by completing the square.${SENSE.length}`, `Un cuadrado de x metros de lado más una franja de ${2 * h}x metros cuadrados cubre ${c} metros cuadrados, así que x² + ${2 * h}x = ${c}. Resuelve completando el cuadrado.${SENSE.lengthEs}`, `Solve x² + ${2 * h}x = ${c}`),
       { solution: [`x² + ${2 * h}x = ${c}`, `x² + ${2 * h}x + ${h * h} = ${k * k}`, `${bin(h)}² = ${k * k}`, `x + ${h} = ±${k}`, roots(k - h, n(-k - h))], sample: [`x² + ${2 * h}x = ${c}`, `x² + ${2 * h}x + ${h * h} = ${c}`], mistake: 'complete-square-unbalanced' });
   } },
   { name: 'drop', level: 2, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), k = ri(r, h + 1, 9), c = k * k - h * h;
-    return Object.assign(story('A thrown stone', 'Una piedra lanzada', `A stone's path gives x² ${M} ${2 * h}x = ${c}, where x is the time in seconds. Solve by completing the square.`, `La trayectoria de una piedra da x² ${M} ${2 * h}x = ${c}, donde x es el tiempo en segundos. Resuelve completando el cuadrado.`, `Solve x² ${M} ${2 * h}x = ${c}`),
+    return Object.assign(story('A thrown stone', 'Una piedra lanzada', `A stone's path gives x² ${M} ${2 * h}x = ${c}, where x is the time in seconds. Solve by completing the square.${SENSE.time}`, `La trayectoria de una piedra da x² ${M} ${2 * h}x = ${c}, donde x es el tiempo en segundos. Resuelve completando el cuadrado.${SENSE.timeEs}`, `Solve x² ${M} ${2 * h}x = ${c}`),
       { solution: [`x² ${M} ${2 * h}x = ${c}`, `x² ${M} ${2 * h}x + ${h * h} = ${k * k}`, `${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`x² ${M} ${2 * h}x = ${c}`, `x² ${M} ${2 * h}x + ${h * h} = ${k * k}`, `${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ${k}`, `x = ${h + k}`], mistake: 'forgot-plus-minus' });
   } },
   { name: 'exact root', level: 3, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
@@ -389,7 +402,7 @@ T['quad-formula-rational'] = [
   { name: 'rocket by formula', level: 1, topic: 'word', word: true, moves: ['quadratic-formula', 'simplify-number'], make(r) {
     const p = ri(r, 1, 6), q = -ri(r, 1, 7), b = p + q, c = p * q; if (!b) return null;
     const F = formula(1, b, c), s = Math.round(Math.sqrt(F.D));
-    return Object.assign(story('A rocket by the formula', 'Un cohete con la fórmula', `A rocket's path gives ${poly(1, b, c)} = 0, where x is the time in seconds. Solve with the quadratic formula.`, `La trayectoria de un cohete da ${poly(1, b, c)} = 0, donde x es el tiempo en segundos. Resuelve con la fórmula cuadrática.`, `Solve ${poly(1, b, c)} = 0`),
+    return Object.assign(story('A rocket by the formula', 'Un cohete con la fórmula', `A rocket's path gives ${poly(1, b, c)} = 0, where x is the time in seconds. Solve with the quadratic formula.${SENSE.time}`, `La trayectoria de un cohete da ${poly(1, b, c)} = 0, donde x es el tiempo en segundos. Resuelve con la fórmula cuadrática.${SENSE.timeEs}`, `Solve ${poly(1, b, c)} = 0`),
       { solution: [`${poly(1, b, c)} = 0`, F.line1, F.line2, `x = (${n(-b)} ± ${s})/2`, roots(n(-q), n(-p))], sample: [`${poly(1, b, c)} = 0`, F.wrong1], mistake: 'neg-b-dropped' });
   } },
   { name: 'price by formula', level: 2, topic: 'word', word: true, moves: ['quadratic-formula', 'simplify-number'], make(r) {
@@ -401,7 +414,7 @@ T['quad-formula-rational'] = [
   { name: 'field by formula', level: 3, topic: 'word', word: true, moves: ['quadratic-formula', 'simplify-number'], make(r) {
     const p = pick(r, [1, 2, 4]), q = -ri(r, 1, 4), a = 3, b = a * q + p, c = p * q; if (!b) return null;
     const F = formula(a, b, c), s = Math.round(Math.sqrt(F.D));
-    return Object.assign(story('A field by the formula', 'Un campo con la fórmula', `A field's plan gives ${poly(a, b, c)} = 0, where x is a length in meters. Solve with the quadratic formula.`, `El plano de un campo da ${poly(a, b, c)} = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática.`, `Solve ${poly(a, b, c)} = 0`),
+    return Object.assign(story('A field by the formula', 'Un campo con la fórmula', `A field's plan gives ${poly(a, b, c)} = 0, where x is a length in meters. Solve with the quadratic formula.${SENSE.length}`, `El plano de un campo da ${poly(a, b, c)} = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática.${SENSE.lengthEs}`, `Solve ${poly(a, b, c)} = 0`),
       { solution: [`${poly(a, b, c)} = 0`, F.line1, F.line2, `x = (${n(-b)} ± ${s})/${2 * a}`, roots(fr(-p, a), n(-q))], sample: [`${poly(a, b, c)} = 0`, F.line1, F.line2, `x = (${n(-b)} ± ${s})/${2 * a}`, `x = ${fr(-p, a)}`], mistake: 'lost-solution' });
   } }
 ];
@@ -435,19 +448,19 @@ T['quad-formula-irrational'] = [
   { name: 'exact time', level: 1, topic: 'word', word: true, moves: ['quadratic-formula', 'square-root'], make(r) {
     const b = pick(r, [1, 3, 5]), c = -pick(r, [1, 2, 3, 5]), D = b * b - 4 * c; if ([5, 13, 17, 21, 29, 33, 37, 41, 53].indexOf(D) < 0) return null;
     const F = formula(1, b, c);
-    return Object.assign(story('An exact time', 'Un tiempo exacto', `A model gives ${poly(1, b, c)} = 0, where x is a time in seconds. Solve with the quadratic formula and keep the answer exact.`, `Un modelo da ${poly(1, b, c)} = 0, donde x es un tiempo en segundos. Resuelve con la fórmula cuadrática y deja la respuesta exacta.`, `Solve ${poly(1, b, c)} = 0`),
+    return Object.assign(story('An exact time', 'Un tiempo exacto', `A model gives ${poly(1, b, c)} = 0, where x is a time in seconds. Solve with the quadratic formula and keep the answer exact.${SENSE.time}`, `Un modelo da ${poly(1, b, c)} = 0, donde x es un tiempo en segundos. Resuelve con la fórmula cuadrática y deja la respuesta exacta.${SENSE.timeEs}`, `Solve ${poly(1, b, c)} = 0`),
       { solution: [`${poly(1, b, c)} = 0`, F.line1, F.line2], sample: [`${poly(1, b, c)} = 0`, F.wrong1], mistake: 'neg-b-dropped' });
   } },
   { name: 'exact length', level: 2, topic: 'word', word: true, moves: ['quadratic-formula', 'square-root', 'simplify-number'], make(r) {
-    const h = ri(r, 1, 5), m = pick(r, [2, 3, 5, 6, 7]), b = -2 * h, c = h * h - m;
+    const h = ri(r, 1, 5), m = pick(r, [2, 3, 5, 6, 7]), b = -2 * h, c = h * h - m, neg = h * h < m;   // h − √m < 0
     const F = formula(1, b, c);
-    return Object.assign(story('An exact length', 'Una longitud exacta', `A design gives ${poly(1, b, c)} = 0, where x is a length in meters. Solve with the quadratic formula, in simplest radical form.`, `Un diseño da ${poly(1, b, c)} = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática, en su forma radical más simple.`, `Solve ${poly(1, b, c)} = 0`),
+    return Object.assign(story('An exact length', 'Una longitud exacta', `A design gives ${poly(1, b, c)} = 0, where x is a length in meters. Solve with the quadratic formula, in simplest radical form.${ifNeg(neg, SENSE.length)}`, `Un diseño da ${poly(1, b, c)} = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática, en su forma radical más simple.${ifNeg(neg, SENSE.lengthEs)}`, `Solve ${poly(1, b, c)} = 0`),
       { solution: [`${poly(1, b, c)} = 0`, F.line1, F.line2, `x = (${2 * h} ± 2√${m})/2`, `x = ${h} ± √${m}`], sample: [`${poly(1, b, c)} = 0`, F.line1, F.line2, `x = (${2 * h} ± 2√${m})/2`, `x = ${h} ± 2√${m}`], mistake: 'divide-one-term' });
   } },
   { name: 'exact with a = 2', level: 3, topic: 'word', word: true, moves: ['quadratic-formula', 'square-root', 'simplify-number'], make(r) {
-    const h = ri(r, 1, 3), m = pick(r, [2, 3, 5]), a = 2, b = -4 * h, c = 2 * (h * h - m);
+    const h = ri(r, 1, 3), m = pick(r, [2, 3, 5]), a = 2, b = -4 * h, c = 2 * (h * h - m), neg = h * h < m;   // h − √m < 0
     const F = formula(a, b, c);
-    return Object.assign(story('A doubled design', 'Un diseño duplicado', `A doubled design gives ${poly(a, b, c)} = 0, where x is a length in feet. Solve with the quadratic formula, in simplest radical form.`, `Un diseño duplicado da ${poly(a, b, c)} = 0, donde x es una longitud en pies. Resuelve con la fórmula cuadrática, en su forma radical más simple.`, `Solve ${poly(a, b, c)} = 0`),
+    return Object.assign(story('A doubled design', 'Un diseño duplicado', `A doubled design gives ${poly(a, b, c)} = 0, where x is a length in feet. Solve with the quadratic formula, in simplest radical form.${ifNeg(neg, SENSE.length)}`, `Un diseño duplicado da ${poly(a, b, c)} = 0, donde x es una longitud en pies. Resuelve con la fórmula cuadrática, en su forma radical más simple.${ifNeg(neg, SENSE.lengthEs)}`, `Solve ${poly(a, b, c)} = 0`),
       { solution: [`${poly(a, b, c)} = 0`, F.line1, F.line2, `x = (${4 * h} ± 4√${m})/4`, `x = ${h} ± √${m}`], sample: [`${poly(a, b, c)} = 0`, F.line1, F.line2, `x = (${4 * h} ± 4√${m})/4`, `x = ${h} ± 4√${m}`], mistake: 'divide-one-term' });
   } }
 ];
@@ -510,7 +523,7 @@ T['quad-axis-vertex'] = [
 T['quad-create-equation'] = [
   { name: 'rectangle', level: 1, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 2, 7), k = ri(r, 1, 6), A = p * (p + k);
-    return Object.assign(story('A rectangle', 'Un rectángulo', `A rectangle is x meters wide and ${k} meters longer than it is wide. Its area is ${A} square meters. Write an equation and solve it for every x.`, `Un rectángulo mide x metros de ancho y ${k} metros más de largo que de ancho. Su área es de ${A} metros cuadrados. Escribe una ecuación y resuélvela para cada x.`, `Solve x(x + ${k}) = ${A}`),
+    return Object.assign(story('A rectangle', 'Un rectángulo', `A rectangle is x meters wide and ${k} meters longer than it is wide. Its area is ${A} square meters. Write an equation and solve it for every x.${SENSE.length}`, `Un rectángulo mide x metros de ancho y ${k} metros más de largo que de ancho. Su área es de ${A} metros cuadrados. Escribe una ecuación y resuélvela para cada x.${SENSE.lengthEs}`, `Solve x(x + ${k}) = ${A}`),
       { solution: [`x(x + ${k}) = ${A}`, `x² + ${k}x = ${A}`, `x² + ${k}x ${M} ${A} = 0`, `${bin(p + k)}${bin(-p)} = 0`, roots(p, n(-p - k))], sample: [`x + x + ${k} = ${A}`], mistake: 'word-setup' });
   } },
   { name: 'consecutive numbers', level: 2, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
@@ -520,7 +533,7 @@ T['quad-create-equation'] = [
   } },
   { name: 'square plus strip', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 2, 8), k = ri(r, 2, 6), A = p * p + k * p;
-    return Object.assign(story('A square and a strip', 'Un cuadrado y una franja', `A square x feet on a side and a strip ${k} feet by x feet together cover ${A} square feet. Write an equation and solve it for every x.`, `Un cuadrado de x pies de lado y una franja de ${k} pies por x pies cubren juntos ${A} pies cuadrados. Escribe una ecuación y resuélvela para cada x.`, `Solve x² + ${k}x = ${A}`),
+    return Object.assign(story('A square and a strip', 'Un cuadrado y una franja', `A square x feet on a side and a strip ${k} feet by x feet together cover ${A} square feet. Write an equation and solve it for every x.${SENSE.length}`, `Un cuadrado de x pies de lado y una franja de ${k} pies por x pies cubren juntos ${A} pies cuadrados. Escribe una ecuación y resuélvela para cada x.${SENSE.lengthEs}`, `Solve x² + ${k}x = ${A}`),
       { solution: [`x² + ${k}x = ${A}`, `x² + ${k}x ${M} ${A} = 0`, `${bin(p + k)}${bin(-p)} = 0`, roots(p, n(-p - k))], sample: [`x² + ${k} = ${A}`], mistake: 'word-setup' });
   } },
   { name: 'ball height', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
@@ -530,7 +543,7 @@ T['quad-create-equation'] = [
   } },
   { name: 'frame width', level: 3, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 2, 6), k = ri(r, 2, 5), A = p * (p + k);
-    return Object.assign(story('A poster', 'Un cartel', `A poster is x inches tall and ${k} inches wider than it is tall. Its area is ${A} square inches. Write an equation and solve it for every x.`, `Un cartel mide x pulgadas de alto y ${k} pulgadas más de ancho que de alto. Su área es de ${A} pulgadas cuadradas. Escribe una ecuación y resuélvela para cada x.`, `Solve x(x + ${k}) = ${A}`),
+    return Object.assign(story('A poster', 'Un cartel', `A poster is x inches tall and ${k} inches wider than it is tall. Its area is ${A} square inches. Write an equation and solve it for every x.${SENSE.length}`, `Un cartel mide x pulgadas de alto y ${k} pulgadas más de ancho que de alto. Su área es de ${A} pulgadas cuadradas. Escribe una ecuación y resuélvela para cada x.${SENSE.lengthEs}`, `Solve x(x + ${k}) = ${A}`),
       { solution: [`x(x + ${k}) = ${A}`, `x² + ${k}x = ${A}`, `x² + ${k}x ${M} ${A} = 0`, `${bin(p + k)}${bin(-p)} = 0`, roots(p, n(-p - k))], sample: [`x(x + ${k}) = ${A}`, `x² + ${k} = ${A}`], mistake: 'distribute-partial' });
   } },
   { name: 'number and its square', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'factor', 'zero-product'], make(r) {

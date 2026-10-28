@@ -11,9 +11,10 @@
   'use strict';
 
   return {
-    // Section 1: a try is an edit followed by a Check. The first check only marks the line; at `name` tries the slip
-    // is named (the coach box opens); at `warm` tries the warm-up opens, once per flagged spot.
-    tries: { name: 2, warm: 3 },
+    // Section 1: a try is an edit followed by a Check. At `name` tries the slip is named and the coach box opens (the
+    // owner asked for the kind of slip to be clear right away, so 1: the first check marks the line and names it; 2 was
+    // the part-1 design, where the first check only marked the line); at `warm` tries the warm-up opens, once per spot.
+    tries: { name: 1, warm: 3 },
     // the warm-up: this many questions, easier to harder, none seen already this visit
     warm: { questions: 3 },
     // Section 2, "What's next?": each press gives one more level of help (1 highlight the part, 2 pick the move from a

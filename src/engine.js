@@ -262,6 +262,15 @@
   }
   var SUP_RUN = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g;
 
+  // A mixed number, 1 1/2 or −2 3/4 (a whole number, one space, a proper fraction), is the same fraction: 3/2, −11/4.
+  // math.js can't read "1 1/2" at all, so only lines that were unreadable change: an improper "3 5/4", "x 1/2" and
+  // "2x/3" stay as written. The match carries the character before it (not a digit, a letter, "." "/" ")" or "^")
+  // and refuses one right after (a digit, "." "/" "(" or "^"), so 2x/3, 1/2 1/3 and 1 1/2^2 are left alone.
+  var MIXED_RUN = /(^|[^\d.\/a-z)^])(-?)(\d+) (\d+)\/(\d+)(?![\d.\/(^])/g;
+  function mixedNumber(m, pre, neg, w, num, den) {
+    return Number(num) < Number(den) && Number(den) > 0 ? pre + neg + (Number(w) * Number(den) + Number(num)) + '/' + den : m;
+  }
+
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[−‒–—―﹣－]/g, '-')
@@ -279,6 +288,7 @@
       .replace(/∓/g, '±');
     s = s.toLowerCase().replace(/\s+/g, ' ').trim();
     s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');   // 1,000 -> 1000 (a comma with no space)
+    s = s.replace(MIXED_RUN, mixedNumber);   // 1 1/2 -> 3/2, -2 3/4 -> -11/4
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
     s = s.replace(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     s = s.replace(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
@@ -1221,6 +1231,7 @@
     'err-operator': 'I can’t check this kind of line yet.',
     'err-syntax': 'Check for a missing number, sign, or parenthesis.',
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
+    'fin-factor-more': 'Every step is correct so far. Can one of the factors in parentheses be factored again?',
     'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
@@ -3422,8 +3433,14 @@
       // "prime" that is true about the whole problem is the answer
       if (last.kind === 'prime') return { done: true };
       if (P.verb === 'factor') {
-        return isFactored(last.node) ? { done: true } :
-          withMsg({ done: false }, 'fin-factor');
+        if (!isFactored(last.node)) return withMsg({ done: false }, 'fin-factor');
+        // Factored completely: no factor in parentheses can be factored again over the integers
+        // ((x² − 9)(x² − 4), (4x + 4)(4x − 4) and 2x(2x² + 3x + 1) are not finished). When the engine can't
+        // tell (a fraction or decimal coefficient, a radical, degree 4 and up with no rational root), it accepts.
+        var more = sumFactors(last.node, []).some(function (f) {
+          try { return isPrimeZ(exprPoly(nodeExpr(f, v))) === false; } catch (e) { return false; }
+        });
+        return more ? withMsg({ done: false }, 'fin-factor-more') : { done: true };
       }
       // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
       if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
@@ -4246,6 +4263,24 @@
     return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) };
   }
   function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
+  // the mixed numbers (MIXED_RUN): the character before one keeps its own place, and the fraction written for it
+  // covers exactly the typed "1 1/2", so a mark on "3/2" lands on the mixed number and not on the space before it
+  function mapMixed(st) {
+    var t = st.t, out = '', nf = [], nt = [], last = 0, m, k;
+    MIXED_RUN.lastIndex = 0;
+    while ((m = MIXED_RUN.exec(t))) {
+      var r = mixedNumber.apply(null, m);
+      if (r === m[0]) continue;
+      var start = m.index + m[1].length, end = m.index + m[0].length, frac = r.slice(m[1].length);
+      out += t.slice(last, start);
+      for (k = last; k < start; k++) { nf.push(st.from[k]); nt.push(st.to[k]); }
+      for (k = 0; k < frac.length; k++) { nf.push(st.from[start]); nt.push(st.to[end - 1]); }
+      out += frac; last = end;
+    }
+    out += t.slice(last);
+    for (k = last; k < t.length; k++) { nf.push(st.from[k]); nt.push(st.to[k]); }
+    return { t: out, from: nf, to: nt };
+  }
   function normalizeMap(raw) {
     var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
     for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
@@ -4260,6 +4295,7 @@
     st = { t: low, from: lf, to: lt };
     R(/\s+/g, ' '); st = mapTrim(st);
     R(/(\d),(\d{3})(?!\d)/g, '$1$2');
+    st = mapMixed(st);   // "1 1/2" becomes "3/2": the fraction covers the typed mixed number
     R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
     R(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     R(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');

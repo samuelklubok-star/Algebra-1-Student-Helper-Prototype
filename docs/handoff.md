@@ -251,7 +251,7 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
   - **Choices made (owner to review):** 15 questions × 40 seconds (config `diagnostic`); final answers only (systems as "x = 2, y = 5"); an answer that's a step on the way gets one "type your final answer" note; no verdict shown; known skills marked done skip the 3-problem rule (that's the point of the check-up); coming-soon skills under a known skill are marked done too.
 - **T4: the save code** (merged as PR #29 on October 27, 2026). A short code shown in the tree tab ("Write this code down or take a photo of it"), with "Copy code" and "Have a save code? Type it here". It holds the format version, the day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each one is by week; nothing else (`docs/privacy/privacy-review.md`). Crockford base32 in groups of 4 with 2 check characters: every single typo and swap is caught. 19 characters for a new student, about 40 after a check-up, at most 72. Version 1's skill list is frozen; a new map adds version 2. Loading merges (never removes). The format was built as proposed in the PR; the owner can change it in review.
 - **Owner, October 26:** presenting at 3:45 pm; T4–T6 are built back to back, each on top of the one before.
-- **T5: the game layer** (merged as PR #30 on October 27, 2026). The bar over the tree (XP, streak, freeze days, Regents ready, the rocket, next on the path), the daily quest, missions (5 original boss problems; a launch when solved with no hints), the toolbox (8 abilities), nicknames for the 39 skills that can be finished (proposed), XP under "You solved it", a short unlock animation. Regents weights: NYSED's Educator Guide to the Regents Examination in Algebra I (Next Generation, October 2023): Number & Quantity 4–10%, Algebra 48–61%, Functions 24–32%, Statistics & Probability 7–15%, the middle of each range, split over each category's Algebra I skills. The ranges were read from search results quoting the guide (the network here couldn't open nysed.gov): **owner to confirm against the guide.**
+- **T5: the game layer** (merged as PR #30 on October 27, 2026). The bar over the tree (since the owner's review of October 28, 2026, under it: the check-up and the tree come first on the tab, then the bar, the quest and missions, the save code and the toolbox, in the markup too so the keyboard order matches; XP, streak, freeze days, Regents ready, the rocket, next on the path), the daily quest, missions (5 original boss problems; a launch when solved with no hints), the toolbox (8 abilities), nicknames for the 39 skills that can be finished (proposed), XP under "You solved it", a short unlock animation. Regents weights: NYSED's Educator Guide to the Regents Examination in Algebra I (Next Generation, October 2023): Number & Quantity 4–10%, Algebra 48–61%, Functions 24–32%, Statistics & Probability 7–15%, the middle of each range, split over each category's Algebra I skills. The ranges were read from search results quoting the guide (the network here couldn't open nysed.gov): **owner to confirm against the guide.**
 - **T6: Spanish** (merged as PR #31 on October 27, 2026; GitHub merged #31 first, which carried T3–T5 with it, then closed #28–#30 as merged). Every skill's name and description in Spanish (`data/skills-es.json`, 141 of each), shown everywhere in the tab in Spanish; nicknames, abilities, the check-up, the save code and the game words were already in both. The tutor view and map review stay English. **The Spanish should be read by a Spanish-speaking teacher before students see it.**
 - **Preview for the owner's presentation (October 26):** a private Artifact of the full build, https://claude.ai/artifact/HaRpnDpWzKWk9MnzbEqPPy (only the owner can open it until shared). The live student Artifact is still version 5 (step 9b); `dist/algebra-step-checker.html` on `main` now has the whole skill-tree track, ready to republish when the owner chooses.
 - **Waiting on the owner:** confirm the Regents ranges against the NYSED guide (`src/tree-config.js`, `game.regents`); a Spanish-speaking teacher's read of `data/skills-es.json` and the `nick-` and `ab-` strings; review of the nicknames, abilities, boss problems, the save-code format and the check-up length (15 questions).
@@ -343,7 +343,7 @@ the merged V1–V5 code.
     adding or subtracting, undo multiplying or dividing, flip the inequality sign, take a square root, set each factor
     to 0, factor, the quadratic formula, complete the square, the order of operations, substitute, write the equation,
     add the equations...) and each press gives one more level: 1 the part to look at, marked in that line; 2 pick the
-    move from a menu of 4 ("Yes, that's the move." / "Not that one. Try another."); 3 the picture for the move
+    move from a menu of 4 ("Yes, that's the move." / "That’s not the move this hint has in mind. Try another one."); 3 the picture for the move
     (`StepCheckSteps.visual` names the kind; the term groups, tiles and number line draw now, the balance, area, tape,
     machine and parabola kinds come with section 3); 4 a worked example of the same move with other numbers, built
     from templates, checked step by step by the engine, never sharing a number written in the student's problem and
@@ -365,7 +365,8 @@ the merged V1–V5 code.
     the student's problem (except 0, 1 and 2); the offer waits 45 s and shows once per quiet spell.
   - **New sentences (English and Spanish):** "What's next?", "What's next? One small step of help, never the next
     line.", "Look at this part of line {n}.", "Look at this part of the problem.", "Which move comes next?", "Yes,
-    that's the move. Try it on your next line.", "Not that one. Try another.", "Here is a picture for that move.", "No
+    that's the move. Try it on your next line.", "That’s not the move this hint has in mind. Try another one." (softened
+    in the owner's review of October 2026; it was "Not that one. Try another."), "Here is a picture for that move.", "No
     picture for this move yet. The next press shows an example.", "Here is the same move with other numbers.", "You
     finished this one. Nice work.", "I can't plan the next move for this line yet. A hint can still help.", "If you're
     stuck, press “What's next?” for one small step.", "Help {k} of {n}", "More help", "Close", "Move", "Why", "Step
@@ -378,6 +379,20 @@ the merged V1–V5 code.
   - **Found while testing:** with the explore panel open, the feedback box now speaks after a Check that marked a line
     (before, the hint request did that); the named slip's title keeps the engine's name through the hint ladder, so the
     verdict is never read twice.
+  - **The owner's review (October 2026, ported from the published page):** the planner never names the quadratic
+    formula for a letter in an exponent (100(2)^h = 3200: undo the 100, then write 32 as a power of 2, `rewrite-form`,
+    or read a table when the number is not a power; finished when the letter is alone); an Evaluate problem starts with
+    "substitute" on the expression alone with the letter marked (the page drops "for x = …" from the marked line) and
+    its menu offers multiply-signed, power and add-signed; a system line with one letter left (3x = 6, 2x + 4 = 10) is
+    planned like any one-letter equation; substitution in a system has its own example (y = 2x and x + y = 6, "Put the
+    expression for y into the other equation, so only x is left to solve for."); one fraction written with a bar is
+    "simplify-number" (12 ÷ 18 stays a division), two fractions added or subtracted are "add-signed" with the same
+    bottom and "rewrite-form" otherwise (each with a worked example the engine finishes); a filled-in quadratic formula
+    (x = (5 ± √81)/2) is "simplify-number", not the formula again. `test/steps.js` holds the hand cases and prints a
+    measurement that never fails the build: the plan against the labeled move of every worked-example step (602 steps):
+    45% exact before these changes, 57% after (48% and 66% counting the arithmetic moves as one family); the owner
+    measured 46% and 59% on the page. The generator's leak check uses the planner's words, so `node
+    scripts/content-gen.js` redraws four `seq-identify-type` check-up items and shifts the sequences unit's later draws.
 
 - **Section 3, visual hints (done, commit 3):**
   - **Seven more pictures** in `src/visuals.js` (`StepCheckVisuals`), all drawn by code from one line so they agree with
@@ -586,7 +601,9 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
   problems, quest and streak; ties rotate with the problems solved so it does not always say the same thing),
   `nextPart` (one more skill, or a star) and `nextTrip`; the page shows two lines under the picture (`#hud-rocket-next`,
   `#hud-rocket-part`). Drawn as SVG by `rocketSvg` and `rocketMap` in `src/app.js` (grown-up look: flat shapes, the
-  page's own colors, forced-colors rules, `role="img"` with the words as its label, text glyphs for the decorations), no
+  page's own colors, forced-colors rules, `role="img"` with the words as its label, text glyphs for the decorations; the
+  journey map has no words under its stops since the owner's review of October 28, 2026: at the map's size they were
+  unreadable, and the current stop is named in the map's label and in the words above it), no
   motion under reduced motion (the one-off lift on a launch, `.rocket--launch`, is switched off). The page counts
   `tree.meta.solved` on every solved problem and `tree.meta.quests` on each quest done; `src/savecode.js` carries both as
   a short tail after the fresh section (a flag and two Elias-gamma counts, capped at 4,095 and 1,023; a code from before
@@ -596,6 +613,57 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
   browser 4j (the picture and map words, the next lines, one problem solved, every part built from a save code and the
   star, a launch moving the map to orbit, Spanish on a phone, reduced motion).
 
+- **The kind of slip is named right away (October 27, 2026, owner's request after the part 2 PR went up):**
+  `tries.name` in `src/steps-config.js` went from 2 to 1. The first Check (the opening sample's own check too) marks the
+  line and says "Take another look at line 1" with "This looks like a slip with {kind}." followed by the engine's reason
+  sentence ("Line 1 doesn't follow from the problem."); a slip the engine can't name gets the reason and "Fix that line"
+  alone. The coach box opens at once with the picture card (or the section 3 picture) and hint 1 waits behind "I'd like
+  a hint", as before. The warm-up still opens at the third try. Two small page fixes came with it: a check of the same
+  line with only spacing changed is not a new slip (no new card, no "next check" counted), and the Spanish reason
+  reads "del problema". The part 1 notes below this section describe the old two-step behavior; the config comment
+  says which number gives which. Every browser check that encoded "the first check says nothing" was rewritten.
+- **Factor answers must be factored completely (October 28, 2026, from the owner's review of the Artifact, version 3):**
+  `finished()` in `src/engine.js` now asks, for a Factor problem, whether any factor in parentheses can still be factored
+  over the integers (`sumFactors` + `isPrimeZ`): (x² − 9)(x² − 4), (4x + 4)(4x − 4) and 2x(2x² + 3x + 1) are correct
+  but not finished, with the new message `fin-factor-more` ("Every step is correct so far. Can one of the factors in
+  parentheses be factored again?" / "Todos los pasos están bien hasta ahora. ¿Se puede factorizar otra vez alguno de
+  los factores entre paréntesis?"). When the engine can't tell (a fraction or decimal coefficient, a radical, degree 4
+  and up with no rational root, like x⁴ + 1) it accepts as before, and so are (x² + 1)(x² + 5) and (x² − 2)(x² − 3),
+  whose factors are prime. Cases E93 to E104. The templates moved with it (`scripts/content-templates-part2.js`): a
+  difference of squares a²x² − k² with a common factor takes its square out first (16x² − 16 → 16(x² − 1) →
+  16(x + 1)(x − 1); the "Two square fields" story then asks "Factor that area completely: take out the common factor
+  first."), a GCF line whose trinomial still factors gets the factored line (2x(2x + 1)(x + 1)), and a quadratic in form
+  whose second factor is a difference of squares opens it too ((x + 3)(x − 3)(x + 2)(x − 2)). Regenerating changed two
+  pool problems (`pool-expr-factor-dos-4`, `-6`) and two check-up answers, nothing else; part 1's pool stayed
+  byte-identical.
+- **The hint ladder has five levels (October 28, 2026, ported from the owner's review of Artifact version 3):** after
+  the example, "Guide me through this step" (level 4) names the planner's move for the flagged line from the last
+  correct line (`src/steps.js` `plan`, the move's name and description from `data/moves.json`, "Use this move on
+  line 2: Distribute. …") with the note to write only that one change, never the line itself; after that, on a
+  built-in practice problem only, "Show the full solution" (level 5) lists the problem's own stored solution
+  (`solutionFor` in `src/app.js`: only when `StepCheck.check` finishes it; a typed or path problem has no button)
+  with "Solution checked step by step by the math checker" and "Read each line and ask what changed. Then clear
+  your work and try it again without looking." Both levels are built in (`useAI` only for levels 1 to 3). Level 5
+  is the one hint that shows the answer: rule 2 in `CLAUDE.md` and `.github/copilot-instructions.md` says so, and
+  `hint-4` / `hint-5` are in `progress.done.help` of `src/tree-config.js` (a solve after them is "with help";
+  `HELP_NAMES` and `src/clicked.js`'s `HELP_WORDS` call them "the guided step" and "the full solution"). The ladder
+  reads "Hint {n} of 5" / "Picture, then hint {n} of 5". Browser block 4q climbs all five by keyboard, checks hint 4
+  for the next line and the answer, the solve after level 5 (0 of 3 with no hints, the tutor view, the skill not
+  done), a typed problem without the button, the AI mock asking nothing for 4 and 5, and Spanish.
+- **Owner's review of the published page (October 28, 2026), ported from the Artifact:**
+  - *The warm-up gives one more try, then shows the answer.* A first miss on a warm-up question gets a hint (the
+    question for the slip the engine saw, else for the warm-up's mistake type: "Not yet. Read the hint, then try this
+    one once more.", or "That's the same slip. Here is the help once more.") with "Check again" and "Show me how". A
+    second miss, a skip or "Show me how" shows the item's own answer under an "Answer" tag ("Here is how it comes out.
+    Compare it with your answer."; `item.answer`, else the engine's `answerText` for the item), and the only way is on
+    ("On to the next one" / "Back to your problem"): help that ends, never a loop of guessing. A right answer clears the
+    hint. `state.warm.retry` and `state.warm.shown` in `src/app.js`; the strings `warm-retry`, `warm-again`,
+    `warm-show-btn`, `warm-show`, `warm-answer-tag` in both languages; browser checks in `test/e2e.js` (4k) for each path.
+  - *Watch shows the result too.* Once the pictures finish a worked problem, the figure holds two pictures: "The move in
+    line {n}: these terms join." (the last line's move, the terms still apart and outlined, as before) and "After line
+    {n}: each kind of term is now one group." (the finished line itself, no terms outlined), so the picture matches the
+    finished line; for the first Watch problem its words are "Algebra tiles. 8 x tiles. 8 unit tiles." (`fd-pic-move` /
+    `fd-pic-after`; `test/fading.js` 1c and the path checks in `test/e2e.js`).
 - **Fixes the new content forced, all in this part (so the next person knows why they are there):**
   - `src/steps.js`: a story from the start is "write the equation" even when its hidden target is a system (the test's
     rule; part 2 has system stories); the numeric plan works out an exponent still in parentheses first (`5(2)^(6 − 1)`),
@@ -621,6 +689,56 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
     problem as written as a leak. Practice buttons carry `data-id` (for the tests).
   - Test counts moved with the map: 92 skills can be finished now and 49 are coming soon (56 / 85 before), 88 locked at
     the start, 79 check-up skills, 13 story-only skills the check-up asks from the item pool.
+
+## Review fixes, Part A (October 28, 2026; branch `claude/affectionate-meitner-e7dqo9`, restarted from `main` after PR #34)
+
+The owner tested the published Artifact (version 3, built on the "slip named at the first check" build) as a teacher
+and fixed what they found directly in the Artifact, then asked for every fix to go into the source so a rebuild keeps
+them. **The spec file the brief names, `docs/review-fixes-for-repo.md`, was not in the repo on any branch**, so the
+Artifact itself was the spec: its page was diffed against the build (the owner's inline code, strings and data edits),
+and each item was ported into the source files with the owner's exact wording in both languages. The bullets above
+("Factor answers must be factored completely", "The hint ladder has five levels", "Owner's review of the published
+page") describe the items in detail; this is the map.
+
+- **Commits, one per item, each with `npm run check` green before it landed:** A2 (templates fully factored, first so
+  the engine rule lands on content that already passes), A1 (`finished()` refuses a product with a factor that still
+  factors over the integers, `fin-factor-more`), A3 (17 quadratic stories say which value makes sense, three rewritten,
+  a generator check for impossible lengths and times), A4 (parentheses on monomial divisions, "1 second" / "1 minute",
+  the negative-square question), A5 (mixed numbers read by `normalize` and `normalizeMap`), A11 (check-up intro),
+  A6 ("What's next?" planner: exponentials, Evaluate, systems, fractions, the filled-in formula, the softer miss
+  wording, worked examples for rewrite-form plans, the agreement measurement), A7 (hint levels 4 and 5), A8 (warm-up
+  retry), A9 (the second Watch picture), A10 (tree tab order, map labels, text sizes, the focus ring).
+- **Generated data moved three times, all through the templates or the generator, never by hand:** A2 (two problems,
+  two items), A3 (18 stories and five items), A4 (six problems, five items, two examples), A6 (the planner's words feed
+  the generator's leak check, so four seq-identify-type items were dropped and the sequences unit's 28 later draws
+  shifted). Part 1's pool stayed byte-identical except A4's "1 second" story.
+- **Test counts, before → after:** engine cases 524 → 545 (12 factoring, 9 mixed numbers); locate 1,414 → 1,422;
+  "What's next?" 192,114 → 193,904 (25 hand plans, the measurement 45% → 57% exact, 67% with near-synonyms); content
+  11,318 → 11,792; worked examples 34,054 → 34,061; wording 10,248 → 10,380; fading 97,189 → 97,215; progress 3,909 →
+  3,913; browser 673 → 699 (the five-level ladder by keyboard, every warm-up path, the tree order and the 12 px walk,
+  the second Watch picture, the check-up intro).
+- **Differences from the Artifact, all deliberate:** the story problem `pool-expr-factor-dos-4` keeps its restated
+  first line (every story does); `pool-quad-sqrt-solve-4` (a falling time), `pool-quad-sqrt-solve-1` (a tile's side) and
+  `pool-quad-factor-solve-4` (a number of boxes, with a new count sentence: "Then decide which value makes sense: a
+  count can’t be negative." / "Luego decide qué valor tiene sentido: una cantidad no puede ser negativa.") also got the
+  sentence (the rule's words now include side and "number of"); check-up stories never carry it, because the check-up
+  takes one typed final answer that must hold every value (a student who kept only the sensible one would be graded a
+  lost solution: the generator takes the sentence off item stories and `test/content.js` checks that); the number
+  puzzle's title is "A number puzzle" / "Un acertijo de números" (the
+  Artifact kept "An exact length"); `normalizeMap` learned mixed numbers too (the Artifact only taught `normalize`);
+  rewrite-form plans have worked examples (the Artifact had none); level 5 is refused outright on typed and path
+  problems (the Artifact relied on the engine check failing); the dead `.rocket-map__label` CSS is gone.
+- **Found by the review of this port, left for the owner:** on the Practice page the engine and the new wording still
+  disagree a little: a student who follows "decide which value makes sense" by writing "x = 7" under "x = 7 or x = −11"
+  gets that line flagged as a lost solution (the same in the Artifact; the engine has no "which makes sense" line yet).
+  Three price stories (`pool-quad-zero-product-4`, `pool-quad-factor-a-not-1-4`, `pool-quad-formula-rational-4`) have a
+  negative root with x a price in dollars, outside the stated rule. Both are small Part B candidates.
+- **Still open for Part B (owner's list):** B1 the check-up's credit (one right answer marks everything under it: the
+  owner suggests crediting one level down and the rest only after an easy foundation question in the same branch;
+  propose and wait), B2 content for the 38 coming-soon tree skills, B3 "What's next?" on systems and statistics (list
+  the 10 most common disagreements per unit, fix the real ones, let the menu accept valid alternatives), B4 re-flagged
+  lines shown as "check this after you fix line 1", B5 level-1 marks the part on expression problems and "Show me how"
+  shows a worked step for one-move warm-up items.
 
 ## Planned next work (from `docs/starter-issues.md`)
 

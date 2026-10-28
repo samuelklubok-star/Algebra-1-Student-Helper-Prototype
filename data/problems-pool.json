@@ -1936,8 +1936,8 @@
    ],
    "title": "A dropped ball",
    "titleEs": "Una pelota que cae",
-   "story": "A ball dropped from 100 feet is at a height of 100 − 16t² feet after t seconds. How high is it after 1 seconds?",
-   "storyEs": "Una pelota que se suelta desde 100 pies está a una altura de 100 − 16t² pies después de t segundos. ¿A qué altura está después de 1 segundos?",
+   "story": "A ball dropped from 100 feet is at a height of 100 − 16t² feet after t seconds. How high is it after 1 second?",
+   "storyEs": "Una pelota que se suelta desde 100 pies está a una altura de 100 − 16t² pies después de t segundos. ¿A qué altura está después de 1 segundo?",
    "target": "Evaluate 100 − 16t² for t = 1",
    "sample": [
     "100 − 16(1)²",
@@ -8167,7 +8167,7 @@
    "skills": [
     "expr-divide-monomials"
    ],
-   "text": "Simplify 4x^5 ÷ 2x²",
+   "text": "Simplify (4x^5) ÷ (2x²)",
    "sample": [
     "2x^5"
    ],
@@ -8186,7 +8186,7 @@
    "skills": [
     "expr-divide-monomials"
    ],
-   "text": "Simplify 15x² ÷ 5x",
+   "text": "Simplify (15x²) ÷ (5x)",
    "sample": [
     "3x³"
    ],
@@ -8293,7 +8293,7 @@
    "skills": [
     "expr-divide-monomials"
    ],
-   "text": "Simplify 8x⁴ ÷ 4x⁴",
+   "text": "Simplify (8x⁴) ÷ (4x⁴)",
    "sample": [
     "2x"
    ],
@@ -8312,7 +8312,7 @@
    "skills": [
     "expr-divide-monomials"
    ],
-   "text": "Simplify 6x² ÷ 3x²",
+   "text": "Simplify (6x²) ÷ (3x²)",
    "sample": [
     "2x"
    ],
@@ -9570,8 +9570,8 @@
    ],
    "title": "Two square fields",
    "titleEs": "Dos campos cuadrados",
-   "story": "A field 4x meters on a side loses a square plot 4 meters on a side, leaving 16x² − 16 square meters, where x is a number. Write that area as a product of two binomials.",
-   "storyEs": "Un campo de 4x metros de lado pierde una parcela cuadrada de 4 metros de lado, y quedan 16x² − 16 metros cuadrados, donde x es un número. Escribe esa área como el producto de dos binomios.",
+   "story": "A field 4x meters on a side loses a square plot 4 meters on a side, leaving 16x² − 16 square meters, where x is a number. Factor that area completely: take out the common factor first.",
+   "storyEs": "Un campo de 4x metros de lado pierde una parcela cuadrada de 4 metros de lado, y quedan 16x² − 16 metros cuadrados, donde x es un número. Factoriza esa área por completo: saca primero el factor común.",
    "target": "Factor 16x² − 16",
    "sample": [
     "16x² − 16",
@@ -9579,7 +9579,8 @@
    ],
    "solution": [
     "16x² − 16",
-    "(4x + 4)(4x − 4)"
+    "16(x² − 1)",
+    "16(x + 1)(x − 1)"
    ],
    "mistake": "factoring",
    "plant": 1,
@@ -9617,7 +9618,8 @@
     "(9x + 6)(x − 6)"
    ],
    "solution": [
-    "(3x + 6)(3x − 6)"
+    "9(x² − 4)",
+    "9(x + 2)(x − 2)"
    ],
    "mistake": "factoring",
    "plant": 0,
@@ -11927,8 +11929,8 @@
    ],
    "title": "Average speed",
    "titleEs": "Velocidad promedio",
-   "story": "A walker is 19 meters along a path at 1 minutes and 59 meters at 5 minutes. Find the average rate: the change in meters over the change in minutes.",
-   "storyEs": "Una persona va 19 metros por un camino a los 1 minutos y 59 metros a los 5 minutos. Halla la tasa promedio: el cambio en metros entre el cambio en minutos.",
+   "story": "A walker is 19 meters along a path at 1 minute and 59 meters at 5 minutes. Find the average rate: the change in meters over the change in minutes.",
+   "storyEs": "Una persona va 19 metros por un camino al minuto 1 y 59 metros a los 5 minutos. Halla la tasa promedio: el cambio en metros entre el cambio en minutos.",
    "target": "Simplify (59 − 19)/(5 − 1)",
    "sample": [
     "(59 − 19)/(5 − 1)",
@@ -14587,19 +14589,19 @@
    ],
    "title": "A term of a sequence",
    "titleEs": "Un término de una sucesión",
-   "story": "A sequence has a₁ = 1 and common difference 2, so the nth term is 1 + (n − 1)(2). Find the 12th term.",
-   "storyEs": "Una sucesión tiene a₁ = 1 y diferencia común 2, así que el término n es 1 + (n − 1)(2). Halla el término 12.",
-   "target": "Simplify 1 + (12 − 1)(2)",
+   "story": "A sequence has a₁ = 9 and common difference 4, so the nth term is 9 + (n − 1)(4). Find the 8th term.",
+   "storyEs": "Una sucesión tiene a₁ = 9 y diferencia común 4, así que el término n es 9 + (n − 1)(4). Halla el término 8.",
+   "target": "Simplify 9 + (8 − 1)(4)",
    "sample": [
-    "1 + (12 − 1)(2)",
-    "1 + 12(2)",
-    "25"
+    "9 + (8 − 1)(4)",
+    "9 + 8(4)",
+    "41"
    ],
    "solution": [
-    "1 + (12 − 1)(2)",
-    "1 + 11(2)",
-    "1 + 22",
-    "23"
+    "9 + (8 − 1)(4)",
+    "9 + 7(4)",
+    "9 + 28",
+    "37"
    ],
    "mistake": "arithmetic",
    "plant": 1,
@@ -14613,17 +14615,17 @@
    "skills": [
     "seq-arith-term"
    ],
-   "text": "Evaluate 1 + (n − 1)(4) for n = 13",
+   "text": "Evaluate 2 + (n − 1)(2) for n = 8",
    "sample": [
-    "1 + (13 − 1)(4)",
-    "1 + 13(4)",
-    "53"
+    "2 + (8 − 1)(2)",
+    "2 + 8(2)",
+    "18"
    ],
    "solution": [
-    "1 + (13 − 1)(4)",
-    "1 + 12(4)",
-    "1 + 48",
-    "49"
+    "2 + (8 − 1)(2)",
+    "2 + 7(2)",
+    "2 + 14",
+    "16"
    ],
    "mistake": "arithmetic",
    "plant": 1,
@@ -14637,17 +14639,17 @@
    "skills": [
     "seq-arith-term"
    ],
-   "text": "Evaluate 3 + (n − 1)(6) for n = 14",
+   "text": "Evaluate 6 + (n − 1)(2) for n = 12",
    "sample": [
-    "3 + (14 − 1)(6)",
-    "3 + 14(6)",
-    "87"
+    "6 + (12 − 1)(2)",
+    "6 + 12(2)",
+    "30"
    ],
    "solution": [
-    "3 + (14 − 1)(6)",
-    "3 + 13(6)",
-    "3 + 78",
-    "81"
+    "6 + (12 − 1)(2)",
+    "6 + 11(2)",
+    "6 + 22",
+    "28"
    ],
    "mistake": "arithmetic",
    "plant": 1,
@@ -14663,20 +14665,20 @@
    ],
    "title": "A term going down",
    "titleEs": "Un término que baja",
-   "story": "A sequence has a₁ = 54 and common difference −3, so the nth term is 54 + (n − 1)(−3). Find the 5th term.",
-   "storyEs": "Una sucesión tiene a₁ = 54 y diferencia común −3, así que el término n es 54 + (n − 1)(−3). Halla el término 5.",
-   "target": "Simplify 54 + (5 − 1)(−3)",
+   "story": "A sequence has a₁ = 67 and common difference −3, so the nth term is 67 + (n − 1)(−3). Find the 9th term.",
+   "storyEs": "Una sucesión tiene a₁ = 67 y diferencia común −3, así que el término n es 67 + (n − 1)(−3). Halla el término 9.",
+   "target": "Simplify 67 + (9 − 1)(−3)",
    "sample": [
-    "54 + (5 − 1)(−3)",
-    "54 + 4(−3)",
-    "54 + 12",
-    "66"
+    "67 + (9 − 1)(−3)",
+    "67 + 8(−3)",
+    "67 + 24",
+    "91"
    ],
    "solution": [
-    "54 + (5 − 1)(−3)",
-    "54 + 4(−3)",
-    "54 − 12",
-    "42"
+    "67 + (9 − 1)(−3)",
+    "67 + 8(−3)",
+    "67 − 24",
+    "43"
    ],
    "mistake": "sign-slip",
    "plant": 2,
@@ -14690,18 +14692,18 @@
    "skills": [
     "seq-arith-term"
    ],
-   "text": "Evaluate 34 + (n − 1)(−5) for n = 10",
+   "text": "Evaluate 46 + (n − 1)(−6) for n = 9",
    "sample": [
-    "34 + (10 − 1)(−5)",
-    "34 + 9(−5)",
-    "34 + 45",
-    "79"
+    "46 + (9 − 1)(−6)",
+    "46 + 8(−6)",
+    "46 + 48",
+    "94"
    ],
    "solution": [
-    "34 + (10 − 1)(−5)",
-    "34 + 9(−5)",
-    "34 − 45",
-    "−11"
+    "46 + (9 − 1)(−6)",
+    "46 + 8(−6)",
+    "46 − 48",
+    "−2"
    ],
    "mistake": "sign-slip",
    "plant": 2,
@@ -14715,18 +14717,18 @@
    "skills": [
     "seq-arith-term"
    ],
-   "text": "Evaluate 41 + (n − 1)(−4) for n = 7",
+   "text": "Evaluate 80 + (n − 1)(−5) for n = 6",
    "sample": [
-    "41 + (7 − 1)(−4)",
-    "41 + 6(−4)",
-    "41 + 24",
-    "65"
+    "80 + (6 − 1)(−5)",
+    "80 + 5(−5)",
+    "80 + 25",
+    "105"
    ],
    "solution": [
-    "41 + (7 − 1)(−4)",
-    "41 + 6(−4)",
-    "41 − 24",
-    "17"
+    "80 + (6 − 1)(−5)",
+    "80 + 5(−5)",
+    "80 − 25",
+    "55"
    ],
    "mistake": "sign-slip",
    "plant": 2,
@@ -14742,19 +14744,19 @@
    ],
    "title": "Far along the list",
    "titleEs": "Lejos en la lista",
-   "story": "A sequence starts 8, 14, 20, 26, … Its nth term is 8 + (n − 1)(6). Find the 20th term.",
-   "storyEs": "Una sucesión empieza 8, 14, 20, 26, … Su término n es 8 + (n − 1)(6). Halla el término 20.",
-   "target": "Simplify 8 + (20 − 1)(6)",
+   "story": "A sequence starts 8, 14, 20, 26, … Its nth term is 8 + (n − 1)(6). Find the 12th term.",
+   "storyEs": "Una sucesión empieza 8, 14, 20, 26, … Su término n es 8 + (n − 1)(6). Halla el término 12.",
+   "target": "Simplify 8 + (12 − 1)(6)",
    "sample": [
-    "8 + (20 − 1)(6)",
-    "27(6)",
-    "162"
+    "8 + (12 − 1)(6)",
+    "19(6)",
+    "114"
    ],
    "solution": [
-    "8 + (20 − 1)(6)",
-    "8 + 19(6)",
-    "8 + 114",
-    "122"
+    "8 + (12 − 1)(6)",
+    "8 + 11(6)",
+    "8 + 66",
+    "74"
    ],
    "mistake": "order-of-operations",
    "plant": 1,
@@ -14768,16 +14770,16 @@
    "skills": [
     "seq-arith-term"
    ],
-   "text": "Evaluate 7n − 7 for n = 19",
+   "text": "Evaluate 7n + 8 for n = 19",
    "sample": [
-    "7(19) − 7",
-    "133 + 7",
-    "140"
+    "7(19) + 8",
+    "133 − 8",
+    "125"
    ],
    "solution": [
-    "7(19) − 7",
-    "133 − 7",
-    "126"
+    "7(19) + 8",
+    "133 + 8",
+    "141"
    ],
    "mistake": "sign-slip",
    "plant": 1,
@@ -14791,16 +14793,16 @@
    "skills": [
     "seq-arith-term"
    ],
-   "text": "Evaluate 5n − 4 for n = 18",
+   "text": "Evaluate 2n − 3 for n = 18",
    "sample": [
-    "5(18) − 4",
-    "90 + 4",
-    "94"
+    "2(18) − 3",
+    "36 + 3",
+    "39"
    ],
    "solution": [
-    "5(18) − 4",
-    "90 − 4",
-    "86"
+    "2(18) − 3",
+    "36 − 3",
+    "33"
    ],
    "mistake": "sign-slip",
    "plant": 1,
@@ -14816,16 +14818,16 @@
    ],
    "title": "A formula for the nth term",
    "titleEs": "Una fórmula para el término n",
-   "story": "A sequence is 9, 13, 17, 21, … Write a formula for the nth term, starting from 9 + (n − 1)(4), and simplify it.",
-   "storyEs": "Una sucesión es 9, 13, 17, 21, … Escribe una fórmula para el término n, empezando por 9 + (n − 1)(4), y simplifícala.",
-   "target": "Simplify 9 + (n − 1)(4)",
+   "story": "A sequence is 7, 15, 23, 31, … Write a formula for the nth term, starting from 7 + (n − 1)(8), and simplify it.",
+   "storyEs": "Una sucesión es 7, 15, 23, 31, … Escribe una fórmula para el término n, empezando por 7 + (n − 1)(8), y simplifícala.",
+   "target": "Simplify 7 + (n − 1)(8)",
    "sample": [
-    "9 + 4n"
+    "7 + 8n"
    ],
    "solution": [
-    "9 + (n − 1)(4)",
-    "9 + 4n − 4",
-    "4n + 5"
+    "7 + (n − 1)(8)",
+    "7 + 8n − 8",
+    "8n − 1"
    ],
    "mistake": "word-setup",
    "plant": 0,
@@ -14841,16 +14843,16 @@
    ],
    "title": "A formula for the nth term",
    "titleEs": "Una fórmula para el término n",
-   "story": "A sequence is 4, 11, 18, 25, … Write a formula for the nth term, starting from 4 + (n − 1)(7), and simplify it.",
-   "storyEs": "Una sucesión es 4, 11, 18, 25, … Escribe una fórmula para el término n, empezando por 4 + (n − 1)(7), y simplifícala.",
-   "target": "Simplify 4 + (n − 1)(7)",
+   "story": "A sequence is 7, 13, 19, 25, … Write a formula for the nth term, starting from 7 + (n − 1)(6), and simplify it.",
+   "storyEs": "Una sucesión es 7, 13, 19, 25, … Escribe una fórmula para el término n, empezando por 7 + (n − 1)(6), y simplifícala.",
+   "target": "Simplify 7 + (n − 1)(6)",
    "sample": [
-    "4 + 7n"
+    "7 + 6n"
    ],
    "solution": [
-    "4 + (n − 1)(7)",
-    "4 + 7n − 7",
-    "7n − 3"
+    "7 + (n − 1)(6)",
+    "7 + 6n − 6",
+    "6n + 1"
    ],
    "mistake": "word-setup",
    "plant": 0,
@@ -14866,16 +14868,16 @@
    ],
    "title": "Savings by week",
    "titleEs": "Ahorros por semana",
-   "story": "Jo has $25 after week 1 and adds $6 every week. Write a formula for the amount after week n, starting from 25 + (n − 1)(6), and simplify it.",
-   "storyEs": "Jo tiene $25 después de la semana 1 y agrega $6 cada semana. Escribe una fórmula para la cantidad después de la semana n, empezando por 25 + (n − 1)(6), y simplifícala.",
-   "target": "Simplify 25 + (n − 1)(6)",
+   "story": "Jo has $25 after week 1 and adds $4 every week. Write a formula for the amount after week n, starting from 25 + (n − 1)(4), and simplify it.",
+   "storyEs": "Jo tiene $25 después de la semana 1 y agrega $4 cada semana. Escribe una fórmula para la cantidad después de la semana n, empezando por 25 + (n − 1)(4), y simplifícala.",
+   "target": "Simplify 25 + (n − 1)(4)",
    "sample": [
-    "25 + 6n"
+    "25 + 4n"
    ],
    "solution": [
-    "25 + (n − 1)(6)",
-    "25 + 6n − 6",
-    "6n + 19"
+    "25 + (n − 1)(4)",
+    "25 + 4n − 4",
+    "4n + 21"
    ],
    "mistake": "word-setup",
    "plant": 0,
@@ -14891,18 +14893,18 @@
    ],
    "title": "A formula going down",
    "titleEs": "Una fórmula que baja",
-   "story": "A sequence is 57, 50, 43, 36, … Write a formula for the nth term, starting from 57 + (n − 1)(−7), and simplify it.",
-   "storyEs": "Una sucesión es 57, 50, 43, 36, … Escribe una fórmula para el término n, empezando por 57 + (n − 1)(−7), y simplifícala.",
-   "target": "Simplify 57 + (n − 1)(−7)",
+   "story": "A sequence is 60, 53, 46, 39, … Write a formula for the nth term, starting from 60 + (n − 1)(−7), and simplify it.",
+   "storyEs": "Una sucesión es 60, 53, 46, 39, … Escribe una fórmula para el término n, empezando por 60 + (n − 1)(−7), y simplifícala.",
+   "target": "Simplify 60 + (n − 1)(−7)",
    "sample": [
-    "57 + (n − 1)(−7)",
-    "57 − 7n − 7",
-    "−7n + 50"
+    "60 + (n − 1)(−7)",
+    "60 − 7n − 7",
+    "−7n + 53"
    ],
    "solution": [
-    "57 + (n − 1)(−7)",
-    "57 − 7n + 7",
-    "−7n + 64"
+    "60 + (n − 1)(−7)",
+    "60 − 7n + 7",
+    "−7n + 67"
    ],
    "mistake": "distribute-negative",
    "plant": 1,
@@ -14918,18 +14920,18 @@
    ],
    "title": "A formula going down",
    "titleEs": "Una fórmula que baja",
-   "story": "A sequence is 48, 40, 32, 24, … Write a formula for the nth term, starting from 48 + (n − 1)(−8), and simplify it.",
-   "storyEs": "Una sucesión es 48, 40, 32, 24, … Escribe una fórmula para el término n, empezando por 48 + (n − 1)(−8), y simplifícala.",
-   "target": "Simplify 48 + (n − 1)(−8)",
+   "story": "A sequence is 45, 36, 27, 18, … Write a formula for the nth term, starting from 45 + (n − 1)(−9), and simplify it.",
+   "storyEs": "Una sucesión es 45, 36, 27, 18, … Escribe una fórmula para el término n, empezando por 45 + (n − 1)(−9), y simplifícala.",
+   "target": "Simplify 45 + (n − 1)(−9)",
    "sample": [
-    "48 + (n − 1)(−8)",
-    "48 − 8n − 8",
-    "−8n + 40"
+    "45 + (n − 1)(−9)",
+    "45 − 9n − 9",
+    "−9n + 36"
    ],
    "solution": [
-    "48 + (n − 1)(−8)",
-    "48 − 8n + 8",
-    "−8n + 56"
+    "45 + (n − 1)(−9)",
+    "45 − 9n + 9",
+    "−9n + 54"
    ],
    "mistake": "distribute-negative",
    "plant": 1,
@@ -14945,16 +14947,16 @@
    ],
    "title": "Two terms given",
    "titleEs": "Dos términos dados",
-   "story": "In an arithmetic sequence a₁ = 4 and a₂ = 13. Write a formula for the nth term, starting from 4 + (n − 1)(9), and simplify it.",
-   "storyEs": "En una sucesión aritmética a₁ = 4 y a₂ = 13. Escribe una fórmula para el término n, empezando por 4 + (n − 1)(9), y simplifícala.",
-   "target": "Simplify 4 + (n − 1)(9)",
+   "story": "In an arithmetic sequence a₁ = 8 and a₂ = 14. Write a formula for the nth term, starting from 8 + (n − 1)(6), and simplify it.",
+   "storyEs": "En una sucesión aritmética a₁ = 8 y a₂ = 14. Escribe una fórmula para el término n, empezando por 8 + (n − 1)(6), y simplifícala.",
+   "target": "Simplify 8 + (n − 1)(6)",
    "sample": [
-    "9 + (n − 1)(4)"
+    "6 + (n − 1)(8)"
    ],
    "solution": [
-    "4 + (n − 1)(9)",
-    "4 + 9n − 9",
-    "9n − 5"
+    "8 + (n − 1)(6)",
+    "8 + 6n − 6",
+    "6n + 2"
    ],
    "mistake": "rate-start-swap",
    "plant": 0,
@@ -14970,17 +14972,17 @@
    ],
    "title": "Seats in rows",
    "titleEs": "Asientos en filas",
-   "story": "A theater's first row has 17 seats and each row has 3 more than the row before. Write a formula for the seats in row n, starting from 17 + (n − 1)(3), and simplify it.",
-   "storyEs": "La primera fila de un teatro tiene 17 asientos y cada fila tiene 3 más que la fila de delante. Escribe una fórmula para los asientos de la fila n, empezando por 17 + (n − 1)(3), y simplifícala.",
-   "target": "Simplify 17 + (n − 1)(3)",
+   "story": "A theater's first row has 19 seats and each row has 3 more than the row before. Write a formula for the seats in row n, starting from 19 + (n − 1)(3), and simplify it.",
+   "storyEs": "La primera fila de un teatro tiene 19 asientos y cada fila tiene 3 más que la fila de delante. Escribe una fórmula para los asientos de la fila n, empezando por 19 + (n − 1)(3), y simplifícala.",
+   "target": "Simplify 19 + (n − 1)(3)",
    "sample": [
-    "17 + (n − 1)(3)",
-    "17 + 3n − 1"
+    "19 + (n − 1)(3)",
+    "19 + 3n − 1"
    ],
    "solution": [
-    "17 + (n − 1)(3)",
-    "17 + 3n − 3",
-    "3n + 14"
+    "19 + (n − 1)(3)",
+    "19 + 3n − 3",
+    "3n + 16"
    ],
    "mistake": "distribute-partial",
    "plant": 1,
@@ -14996,17 +14998,17 @@
    ],
    "title": "Seats in rows",
    "titleEs": "Asientos en filas",
-   "story": "A theater's first row has 20 seats and each row has 4 more than the row before. Write a formula for the seats in row n, starting from 20 + (n − 1)(4), and simplify it.",
-   "storyEs": "La primera fila de un teatro tiene 20 asientos y cada fila tiene 4 más que la fila de delante. Escribe una fórmula para los asientos de la fila n, empezando por 20 + (n − 1)(4), y simplifícala.",
-   "target": "Simplify 20 + (n − 1)(4)",
+   "story": "A theater's first row has 16 seats and each row has 2 more than the row before. Write a formula for the seats in row n, starting from 16 + (n − 1)(2), and simplify it.",
+   "storyEs": "La primera fila de un teatro tiene 16 asientos y cada fila tiene 2 más que la fila de delante. Escribe una fórmula para los asientos de la fila n, empezando por 16 + (n − 1)(2), y simplifícala.",
+   "target": "Simplify 16 + (n − 1)(2)",
    "sample": [
-    "20 + (n − 1)(4)",
-    "20 + 4n − 1"
+    "16 + (n − 1)(2)",
+    "16 + 2n − 1"
    ],
    "solution": [
-    "20 + (n − 1)(4)",
-    "20 + 4n − 4",
-    "4n + 16"
+    "16 + (n − 1)(2)",
+    "16 + 2n − 2",
+    "2n + 14"
    ],
    "mistake": "distribute-partial",
    "plant": 1,
@@ -15022,18 +15024,18 @@
    ],
    "title": "A stack of cups",
    "titleEs": "Una pila de vasos",
-   "story": "One cup is 8 cm tall, and each cup added to the stack adds 3 cm. Write a formula for the height of n cups, starting from 8 + (n − 1)(3), and simplify it.",
-   "storyEs": "Un vaso mide 8 cm, y cada vaso que se agrega a la pila suma 3 cm. Escribe una fórmula para la altura de n vasos, empezando por 8 + (n − 1)(3), y simplifícala.",
-   "target": "Simplify 8 + (n − 1)(3)",
+   "story": "One cup is 5 cm tall, and each cup added to the stack adds 2 cm. Write a formula for the height of n cups, starting from 5 + (n − 1)(2), and simplify it.",
+   "storyEs": "Un vaso mide 5 cm, y cada vaso que se agrega a la pila suma 2 cm. Escribe una fórmula para la altura de n vasos, empezando por 5 + (n − 1)(2), y simplifícala.",
+   "target": "Simplify 5 + (n − 1)(2)",
    "sample": [
-    "8 + (n − 1)(3)",
-    "8 + 3n − 3",
-    "11n − 3"
+    "5 + (n − 1)(2)",
+    "5 + 2n − 2",
+    "7n − 2"
    ],
    "solution": [
-    "8 + (n − 1)(3)",
-    "8 + 3n − 3",
-    "3n + 5"
+    "5 + (n − 1)(2)",
+    "5 + 2n − 2",
+    "2n + 3"
    ],
    "mistake": "combine-unlike",
    "plant": 2,
@@ -15041,32 +15043,6 @@
   },
   {
    "id": "pool-seq-arith-find-n-1",
-   "topic": "word",
-   "level": 1,
-   "pool": true,
-   "skills": [
-    "seq-arith-find-n"
-   ],
-   "title": "Which term is it",
-   "titleEs": "Qué término es",
-   "story": "A sequence has a₁ = 4 and common difference 3, so the nth term is 4 + 3(n − 1). Which term equals 43? Write an equation and solve for n.",
-   "storyEs": "Una sucesión tiene a₁ = 4 y diferencia común 3, así que el término n es 4 + 3(n − 1). ¿Qué término es igual a 43? Escribe una ecuación y despeja n.",
-   "target": "Solve 4 + 3(n − 1) = 43",
-   "sample": [
-    "4 + 3n = 43"
-   ],
-   "solution": [
-    "4 + 3(n − 1) = 43",
-    "3(n − 1) = 39",
-    "n − 1 = 13",
-    "n = 14"
-   ],
-   "mistake": "word-setup",
-   "plant": 0,
-   "named": "word-setup"
-  },
-  {
-   "id": "pool-seq-arith-find-n-2",
    "topic": "word",
    "level": 1,
    "pool": true,
@@ -15092,6 +15068,32 @@
    "named": "word-setup"
   },
   {
+   "id": "pool-seq-arith-find-n-2",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "seq-arith-find-n"
+   ],
+   "title": "Which term is it",
+   "titleEs": "Qué término es",
+   "story": "A sequence has a₁ = 9 and common difference 6, so the nth term is 9 + 6(n − 1). Which term equals 57? Write an equation and solve for n.",
+   "storyEs": "Una sucesión tiene a₁ = 9 y diferencia común 6, así que el término n es 9 + 6(n − 1). ¿Qué término es igual a 57? Escribe una ecuación y despeja n.",
+   "target": "Solve 9 + 6(n − 1) = 57",
+   "sample": [
+    "9 + 6n = 57"
+   ],
+   "solution": [
+    "9 + 6(n − 1) = 57",
+    "6(n − 1) = 48",
+    "n − 1 = 8",
+    "n = 9"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-seq-arith-find-n-3",
    "topic": "word",
    "level": 1,
@@ -15101,19 +15103,19 @@
    ],
    "title": "Which row",
    "titleEs": "Qué fila",
-   "story": "Row 1 of a theater has 19 seats and each row has 4 more than the one before: row n has 19 + 4(n − 1) seats. Which row has 47 seats? Write an equation and solve for n.",
-   "storyEs": "La fila 1 de un teatro tiene 19 asientos y cada fila tiene 4 más que la fila de delante: la fila n tiene 19 + 4(n − 1) asientos. ¿Qué fila tiene 47 asientos? Escribe una ecuación y despeja n.",
-   "target": "Solve 19 + 4(n − 1) = 47",
+   "story": "Row 1 of a theater has 19 seats and each row has 4 more than the one before: row n has 19 + 4(n − 1) seats. Which row has 43 seats? Write an equation and solve for n.",
+   "storyEs": "La fila 1 de un teatro tiene 19 asientos y cada fila tiene 4 más que la fila de delante: la fila n tiene 19 + 4(n − 1) asientos. ¿Qué fila tiene 43 asientos? Escribe una ecuación y despeja n.",
+   "target": "Solve 19 + 4(n − 1) = 43",
    "sample": [
-    "19 + 4(n − 1) = 47",
-    "4(n − 1) = 28",
-    "n − 1 = 24"
+    "19 + 4(n − 1) = 43",
+    "4(n − 1) = 24",
+    "n − 1 = 20"
    ],
    "solution": [
-    "19 + 4(n − 1) = 47",
-    "4(n − 1) = 28",
-    "n − 1 = 7",
-    "n = 8"
+    "19 + 4(n − 1) = 43",
+    "4(n − 1) = 24",
+    "n − 1 = 6",
+    "n = 7"
    ],
    "mistake": "inverse-operation",
    "plant": 2,
@@ -15121,34 +15123,6 @@
   },
   {
    "id": "pool-seq-arith-find-n-4",
-   "topic": "word",
-   "level": 2,
-   "pool": true,
-   "skills": [
-    "seq-arith-find-n"
-   ],
-   "title": "Term number by distributing",
-   "titleEs": "Número de término al distribuir",
-   "story": "The nth term of a sequence is 8 + 8(n − 1). Which term equals 48? Write an equation and solve for n.",
-   "storyEs": "El término n de una sucesión es 8 + 8(n − 1). ¿Qué término es igual a 48? Escribe una ecuación y despeja n.",
-   "target": "Solve 8 + 8(n − 1) = 48",
-   "sample": [
-    "8 + 8(n − 1) = 48",
-    "8 + 8n − 1 = 48"
-   ],
-   "solution": [
-    "8 + 8(n − 1) = 48",
-    "8 + 8n − 8 = 48",
-    "8n = 48",
-    "8n = 48",
-    "n = 6"
-   ],
-   "mistake": "distribute-partial",
-   "plant": 1,
-   "named": "distribute-partial"
-  },
-  {
-   "id": "pool-seq-arith-find-n-5",
    "topic": "word",
    "level": 2,
    "pool": true,
@@ -15176,6 +15150,34 @@
    "named": "distribute-partial"
   },
   {
+   "id": "pool-seq-arith-find-n-5",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "seq-arith-find-n"
+   ],
+   "title": "Term number by distributing",
+   "titleEs": "Número de término al distribuir",
+   "story": "The nth term of a sequence is 7 + 6(n − 1). Which term equals 55? Write an equation and solve for n.",
+   "storyEs": "El término n de una sucesión es 7 + 6(n − 1). ¿Qué término es igual a 55? Escribe una ecuación y despeja n.",
+   "target": "Solve 7 + 6(n − 1) = 55",
+   "sample": [
+    "7 + 6(n − 1) = 55",
+    "7 + 6n − 1 = 55"
+   ],
+   "solution": [
+    "7 + 6(n − 1) = 55",
+    "7 + 6n − 6 = 55",
+    "6n − -1 = 55",
+    "6n = 54",
+    "n = 9"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
    "id": "pool-seq-arith-find-n-6",
    "topic": "word",
    "level": 2,
@@ -15185,19 +15187,19 @@
    ],
    "title": "Term number by distributing",
    "titleEs": "Número de término al distribuir",
-   "story": "The nth term of a sequence is 5 + 5(n − 1). Which term equals 45? Write an equation and solve for n.",
-   "storyEs": "El término n de una sucesión es 5 + 5(n − 1). ¿Qué término es igual a 45? Escribe una ecuación y despeja n.",
-   "target": "Solve 5 + 5(n − 1) = 45",
+   "story": "The nth term of a sequence is 4 + 8(n − 1). Which term equals 60? Write an equation and solve for n.",
+   "storyEs": "El término n de una sucesión es 4 + 8(n − 1). ¿Qué término es igual a 60? Escribe una ecuación y despeja n.",
+   "target": "Solve 4 + 8(n − 1) = 60",
    "sample": [
-    "5 + 5(n − 1) = 45",
-    "5 + 5n − 1 = 45"
+    "4 + 8(n − 1) = 60",
+    "4 + 8n − 1 = 60"
    ],
    "solution": [
-    "5 + 5(n − 1) = 45",
-    "5 + 5n − 5 = 45",
-    "5n = 45",
-    "5n = 45",
-    "n = 9"
+    "4 + 8(n − 1) = 60",
+    "4 + 8n − 8 = 60",
+    "8n − 4 = 60",
+    "8n = 64",
+    "n = 8"
    ],
    "mistake": "distribute-partial",
    "plant": 1,
@@ -15205,35 +15207,6 @@
   },
   {
    "id": "pool-seq-arith-find-n-7",
-   "topic": "word",
-   "level": 3,
-   "pool": true,
-   "skills": [
-    "seq-arith-find-n"
-   ],
-   "title": "A countdown",
-   "titleEs": "Una cuenta regresiva",
-   "story": "A sequence has a₁ = 56 and common difference −6, so the nth term is 56 − 6(n − 1). Which term equals 20? Write an equation and solve for n.",
-   "storyEs": "Una sucesión tiene a₁ = 56 y diferencia común −6, así que el término n es 56 − 6(n − 1). ¿Qué término es igual a 20? Escribe una ecuación y despeja n.",
-   "target": "Solve 56 − 6(n − 1) = 20",
-   "sample": [
-    "56 − 6(n − 1) = 20",
-    "−6(n − 1) = −36",
-    "n − 1 = −6",
-    "n = −5"
-   ],
-   "solution": [
-    "56 − 6(n − 1) = 20",
-    "−6(n − 1) = −36",
-    "n − 1 = 6",
-    "n = 7"
-   ],
-   "mistake": "sign-slip",
-   "plant": 2,
-   "named": "other"
-  },
-  {
-   "id": "pool-seq-arith-find-n-8",
    "topic": "word",
    "level": 3,
    "pool": true,
@@ -15262,6 +15235,35 @@
    "named": "other"
   },
   {
+   "id": "pool-seq-arith-find-n-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "seq-arith-find-n"
+   ],
+   "title": "A countdown",
+   "titleEs": "Una cuenta regresiva",
+   "story": "A sequence has a₁ = 90 and common difference −4, so the nth term is 90 − 4(n − 1). Which term equals 46? Write an equation and solve for n.",
+   "storyEs": "Una sucesión tiene a₁ = 90 y diferencia común −4, así que el término n es 90 − 4(n − 1). ¿Qué término es igual a 46? Escribe una ecuación y despeja n.",
+   "target": "Solve 90 − 4(n − 1) = 46",
+   "sample": [
+    "90 − 4(n − 1) = 46",
+    "−4(n − 1) = −44",
+    "n − 1 = −11",
+    "n = −10"
+   ],
+   "solution": [
+    "90 − 4(n − 1) = 46",
+    "−4(n − 1) = −44",
+    "n − 1 = 11",
+    "n = 12"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "other"
+  },
+  {
    "id": "pool-seq-arith-find-n-9",
    "topic": "word",
    "level": 3,
@@ -15271,21 +15273,21 @@
    ],
    "title": "How many cups",
    "titleEs": "Cuántos vasos",
-   "story": "One cup is 12 cm tall and each added cup adds 2 cm, so n cups are 12 + 2(n − 1) cm tall. How many cups make a stack 38 cm tall? Write an equation and solve for n.",
-   "storyEs": "Un vaso mide 12 cm y cada vaso agregado suma 2 cm, así que n vasos miden 12 + 2(n − 1) cm. ¿Cuántos vasos hacen una pila de 38 cm? Escribe una ecuación y despeja n.",
-   "target": "Solve 12 + 2(n − 1) = 38",
+   "story": "One cup is 6 cm tall and each added cup adds 2 cm, so n cups are 6 + 2(n − 1) cm tall. How many cups make a stack 24 cm tall? Write an equation and solve for n.",
+   "storyEs": "Un vaso mide 6 cm y cada vaso agregado suma 2 cm, así que n vasos miden 6 + 2(n − 1) cm. ¿Cuántos vasos hacen una pila de 24 cm? Escribe una ecuación y despeja n.",
+   "target": "Solve 6 + 2(n − 1) = 24",
    "sample": [
-    "12 + 2(n − 1) = 38",
-    "12 + 2n − 2 = 38",
-    "2n + 10 = 38",
-    "2n = 48"
+    "6 + 2(n − 1) = 24",
+    "6 + 2n − 2 = 24",
+    "2n + 4 = 24",
+    "2n = 28"
    ],
    "solution": [
-    "12 + 2(n − 1) = 38",
-    "12 + 2n − 2 = 38",
-    "2n + 10 = 38",
-    "2n = 28",
-    "n = 14"
+    "6 + 2(n − 1) = 24",
+    "6 + 2n − 2 = 24",
+    "2n + 4 = 24",
+    "2n = 20",
+    "n = 10"
    ],
    "mistake": "move-term-sign",
    "plant": 3,
@@ -15301,19 +15303,19 @@
    ],
    "title": "A term of a geometric sequence",
    "titleEs": "Un término de una sucesión geométrica",
-   "story": "A sequence has a₁ = 4 and common ratio 3, so the nth term is 4(3)^(n − 1). Find the 4th term.",
-   "storyEs": "Una sucesión tiene a₁ = 4 y razón común 3, así que el término n es 4(3)^(n − 1). Halla el término 4.",
-   "target": "Simplify 4(3)^(4 − 1)",
+   "story": "A sequence has a₁ = 3 and common ratio 3, so the nth term is 3(3)^(n − 1). Find the 5th term.",
+   "storyEs": "Una sucesión tiene a₁ = 3 y razón común 3, así que el término n es 3(3)^(n − 1). Halla el término 5.",
+   "target": "Simplify 3(3)^(5 − 1)",
    "sample": [
-    "4(3)^(4 − 1)",
-    "4(3)⁴",
-    "324"
+    "3(3)^(5 − 1)",
+    "3(3)⁵",
+    "729"
    ],
    "solution": [
-    "4(3)^(4 − 1)",
-    "4(3)³",
-    "4(27)",
-    "108"
+    "3(3)^(5 − 1)",
+    "3(3)⁴",
+    "3(81)",
+    "243"
    ],
    "mistake": "arithmetic",
    "plant": 1,
@@ -15535,8 +15537,8 @@
    ],
    "title": "When the ball lands",
    "titleEs": "Cuándo cae la pelota",
-   "story": "A ball's height is 0 when (x − 5)(x + 4) = 0, where t is replaced by x seconds. Find both values of x.",
-   "storyEs": "La altura de una pelota es 0 cuando (x − 5)(x + 4) = 0, con x en lugar de t segundos. Halla los dos valores de x.",
+   "story": "A ball is thrown, and its height is 0 when (x − 5)(x + 4) = 0, where x is the time in seconds. Find both values of x. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "Lanzan una pelota, y su altura es 0 cuando (x − 5)(x + 4) = 0, donde x es el tiempo en segundos. Halla los dos valores de x. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve (x − 5)(x + 4) = 0",
    "sample": [
     "(x − 5)(x + 4) = 0",
@@ -15813,8 +15815,8 @@
    ],
    "title": "Breaking even",
    "titleEs": "Sin ganar ni perder",
-   "story": "A club breaks even when x² + x − 20 = 0, where x is the number of boxes. Find both values of x.",
-   "storyEs": "Un club no gana ni pierde cuando x² + x − 20 = 0, donde x es el número de cajas. Halla los dos valores de x.",
+   "story": "A club breaks even when x² + x − 20 = 0, where x is the number of boxes. Find both values of x. Then decide which value makes sense: a count can’t be negative.",
+   "storyEs": "Un club no gana ni pierde cuando x² + x − 20 = 0, donde x es el número de cajas. Halla los dos valores de x. Luego decide qué valor tiene sentido: una cantidad no puede ser negativa.",
    "target": "Solve x² + x − 20 = 0",
    "sample": [
     "x² + x − 20 = 0",
@@ -15882,8 +15884,8 @@
    ],
    "title": "A garden equation",
    "titleEs": "La ecuación de un jardín",
-   "story": "A garden's design leads to x² − 9x − 22 = 0, where x is a length in feet. Find both values of x.",
-   "storyEs": "El diseño de un jardín lleva a x² − 9x − 22 = 0, donde x es una longitud en pies. Halla los dos valores de x.",
+   "story": "A garden's design leads to x² − 9x − 22 = 0, where x is a length in feet. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "El diseño de un jardín lleva a x² − 9x − 22 = 0, donde x es una longitud en pies. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² − 9x − 22 = 0",
    "sample": [
     "x² − 9x − 22 = 0",
@@ -15951,8 +15953,8 @@
    ],
    "title": "A rectangle from its area",
    "titleEs": "Un rectángulo a partir de su área",
-   "story": "A rectangle x feet wide and x − 7 feet long has an area of 60 square feet, so x² − 7x = 60. Find both values of x.",
-   "storyEs": "Un rectángulo de x pies de ancho y x − 7 pies de largo tiene un área de 60 pies cuadrados, así que x² − 7x = 60. Halla los dos valores de x.",
+   "story": "A rectangle x feet wide and x − 7 feet long has an area of 60 square feet, so x² − 7x = 60. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un rectángulo de x pies de ancho y x − 7 pies de largo tiene un área de 60 pies cuadrados, así que x² − 7x = 60. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² − 7x = 60",
    "sample": [
     "x² − 7x = 60",
@@ -16089,8 +16091,8 @@
    ],
    "title": "A photo in a frame",
    "titleEs": "Una foto en un marco",
-   "story": "A photo x inches wide and x − 5 inches tall covers 36 square inches, so x(x − 5) = 36. Find both values of x.",
-   "storyEs": "Una foto de x pulgadas de ancho y x − 5 pulgadas de alto cubre 36 pulgadas cuadradas, así que x(x − 5) = 36. Halla los dos valores de x.",
+   "story": "A photo x inches wide and x − 5 inches tall covers 36 square inches, so x(x − 5) = 36. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Una foto de x pulgadas de ancho y x − 5 pulgadas de alto cubre 36 pulgadas cuadradas, así que x(x − 5) = 36. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x(x − 5) = 36",
    "sample": [
     "x(x − 5) = 36",
@@ -16230,8 +16232,8 @@
    ],
    "title": "Twice the area",
    "titleEs": "El doble del área",
-   "story": "A design doubles every term and gives 2x² − 2x − 24 = 0, where x is a length in meters. Find both values of x.",
-   "storyEs": "Un diseño duplica cada término y da 2x² − 2x − 24 = 0, donde x es una longitud en metros. Halla los dos valores de x.",
+   "story": "A garden plan gives 2x² − 2x − 24 = 0, where x is a length in meters. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "El plano de un jardín da 2x² − 2x − 24 = 0, donde x es una longitud en metros. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve 2x² − 2x − 24 = 0",
    "sample": [
     "2x² − 2x − 24 = 0",
@@ -16372,8 +16374,8 @@
    ],
    "title": "A poster",
    "titleEs": "Un cartel",
-   "story": "A poster's size leads to 2x² − 7x − 4 = 0, where x is a length in inches. Find both values of x.",
-   "storyEs": "El tamaño de un cartel lleva a 2x² − 7x − 4 = 0, donde x es una longitud en pulgadas. Halla los dos valores de x.",
+   "story": "A poster's size leads to 2x² − 7x − 4 = 0, where x is a length in inches. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "El tamaño de un cartel lleva a 2x² − 7x − 4 = 0, donde x es una longitud en pulgadas. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve 2x² − 7x − 4 = 0",
    "sample": [
     "2x² − 7x − 4 = 0",
@@ -16512,8 +16514,8 @@
    ],
    "title": "A launch",
    "titleEs": "Un lanzamiento",
-   "story": "A launch model gives 2x² + 7x − 30 = 0, where x is the time in seconds. Find both values of x.",
-   "storyEs": "Un modelo de lanzamiento da 2x² + 7x − 30 = 0, donde x es el tiempo en segundos. Halla los dos valores de x.",
+   "story": "A launch model gives 2x² + 7x − 30 = 0, where x is the time in seconds. Find both values of x. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "Un modelo de lanzamiento da 2x² + 7x − 30 = 0, donde x es el tiempo en segundos. Halla los dos valores de x. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve 2x² + 7x − 30 = 0",
    "sample": [
     "2x² + 7x − 30 = 0",
@@ -16816,8 +16818,8 @@
    ],
    "title": "A square tile",
    "titleEs": "Una loseta cuadrada",
-   "story": "A square tile has an area of 100 square inches, so x² = 100 for its side x. Find every value of x that solves it.",
-   "storyEs": "Una loseta cuadrada tiene un área de 100 pulgadas cuadradas, así que x² = 100 para su lado x. Halla todos los valores de x que la resuelven.",
+   "story": "A square tile has an area of 100 square inches, so x² = 100 for its side x. Find every value of x that solves it. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Una loseta cuadrada tiene un área de 100 pulgadas cuadradas, así que x² = 100 para su lado x. Halla todos los valores de x que la resuelven. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² = 100",
    "sample": [
     "x² = 100",
@@ -16879,8 +16881,8 @@
    ],
    "title": "Time to fall",
    "titleEs": "Tiempo de caída",
-   "story": "An object falls 64 feet, and 16x² = 64 where x is the time in seconds. Find every value of x that solves it.",
-   "storyEs": "Un objeto cae 64 pies, y 16x² = 64 donde x es el tiempo en segundos. Halla todos los valores de x que la resuelven.",
+   "story": "An object falls 64 feet, and 16x² = 64 where x is the time in seconds. Find every value of x that solves it. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "Un objeto cae 64 pies, y 16x² = 64 donde x es el tiempo en segundos. Halla todos los valores de x que la resuelven. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve 16x² = 64",
    "sample": [
     "16x² = 64",
@@ -17151,10 +17153,10 @@
    "skills": [
     "quad-sqrt-binomial"
    ],
-   "title": "An exact length",
-   "titleEs": "Una longitud exacta",
-   "story": "A design gives (x + 4)² = 7, where x is a length in centimeters. Find every value of x that solves it, in simplest radical form.",
-   "storyEs": "Un diseño da (x + 4)² = 7, donde x es una longitud en centímetros. Halla todos los valores de x que la resuelven, en su forma radical más simple.",
+   "title": "A number puzzle",
+   "titleEs": "Un acertijo de números",
+   "story": "A number puzzle gives (x + 4)² = 7. Find every value of x that solves it, in simplest radical form.",
+   "storyEs": "Un acertijo de números da (x + 4)² = 7. Halla todos los valores de x que la resuelven, en su forma radical más simple.",
    "target": "Solve (x + 4)² = 7",
    "sample": [
     "(x + 4)² = 7",
@@ -17223,8 +17225,8 @@
    ],
    "title": "A square plus a strip",
    "titleEs": "Un cuadrado más una franja",
-   "story": "A square x meters on a side plus a strip of 8x square meters covers 20 square meters, so x² + 8x = 20. Solve by completing the square.",
-   "storyEs": "Un cuadrado de x metros de lado más una franja de 8x metros cuadrados cubre 20 metros cuadrados, así que x² + 8x = 20. Resuelve completando el cuadrado.",
+   "story": "A square x meters on a side plus a strip of 8x square meters covers 20 square meters, so x² + 8x = 20. Solve by completing the square. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un cuadrado de x metros de lado más una franja de 8x metros cuadrados cubre 20 metros cuadrados, así que x² + 8x = 20. Resuelve completando el cuadrado. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² + 8x = 20",
    "sample": [
     "x² + 8x = 20",
@@ -17295,8 +17297,8 @@
    ],
    "title": "A thrown stone",
    "titleEs": "Una piedra lanzada",
-   "story": "A stone's path gives x² − 4x = 32, where x is the time in seconds. Solve by completing the square.",
-   "storyEs": "La trayectoria de una piedra da x² − 4x = 32, donde x es el tiempo en segundos. Resuelve completando el cuadrado.",
+   "story": "A stone's path gives x² − 4x = 32, where x is the time in seconds. Solve by completing the square. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "La trayectoria de una piedra da x² − 4x = 32, donde x es el tiempo en segundos. Resuelve completando el cuadrado. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve x² − 4x = 32",
    "sample": [
     "x² − 4x = 32",
@@ -17452,8 +17454,8 @@
    ],
    "title": "A rocket by the formula",
    "titleEs": "Un cohete con la fórmula",
-   "story": "A rocket's path gives x² − x − 2 = 0, where x is the time in seconds. Solve with the quadratic formula.",
-   "storyEs": "La trayectoria de un cohete da x² − x − 2 = 0, donde x es el tiempo en segundos. Resuelve con la fórmula cuadrática.",
+   "story": "A rocket's path gives x² − x − 2 = 0, where x is the time in seconds. Solve with the quadratic formula. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "La trayectoria de un cohete da x² − x − 2 = 0, donde x es el tiempo en segundos. Resuelve con la fórmula cuadrática. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve x² − x − 2 = 0",
    "sample": [
     "x² − x − 2 = 0",
@@ -17603,8 +17605,8 @@
    ],
    "title": "A field by the formula",
    "titleEs": "Un campo con la fórmula",
-   "story": "A field's plan gives 3x² − 8x − 16 = 0, where x is a length in meters. Solve with the quadratic formula.",
-   "storyEs": "El plano de un campo da 3x² − 8x − 16 = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática.",
+   "story": "A field's plan gives 3x² − 8x − 16 = 0, where x is a length in meters. Solve with the quadratic formula. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "El plano de un campo da 3x² − 8x − 16 = 0, donde x es una longitud en metros. Resuelve con la fórmula cuadrática. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve 3x² − 8x − 16 = 0",
    "sample": [
     "3x² − 8x − 16 = 0",
@@ -17679,8 +17681,8 @@
    ],
    "title": "An exact time",
    "titleEs": "Un tiempo exacto",
-   "story": "A model gives x² + 3x − 1 = 0, where x is a time in seconds. Solve with the quadratic formula and keep the answer exact.",
-   "storyEs": "Un modelo da x² + 3x − 1 = 0, donde x es un tiempo en segundos. Resuelve con la fórmula cuadrática y deja la respuesta exacta.",
+   "story": "A model gives x² + 3x − 1 = 0, where x is a time in seconds. Solve with the quadratic formula and keep the answer exact. Then decide which value makes sense: a time can’t be negative.",
+   "storyEs": "Un modelo da x² + 3x − 1 = 0, donde x es un tiempo en segundos. Resuelve con la fórmula cuadrática y deja la respuesta exacta. Luego decide qué valor tiene sentido: un tiempo no puede ser negativo.",
    "target": "Solve x² + 3x − 1 = 0",
    "sample": [
     "x² + 3x − 1 = 0",
@@ -18321,8 +18323,8 @@
    ],
    "title": "A rectangle",
    "titleEs": "Un rectángulo",
-   "story": "A rectangle is x meters wide and 4 meters longer than it is wide. Its area is 77 square meters. Write an equation and solve it for every x.",
-   "storyEs": "Un rectángulo mide x metros de ancho y 4 metros más de largo que de ancho. Su área es de 77 metros cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "story": "A rectangle is x meters wide and 4 meters longer than it is wide. Its area is 77 square meters. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 4 metros más de largo que de ancho. Su área es de 77 metros cuadrados. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x(x + 4) = 77",
    "sample": [
     "x + x + 4 = 77"
@@ -18348,8 +18350,8 @@
    ],
    "title": "A rectangle",
    "titleEs": "Un rectángulo",
-   "story": "A rectangle is x meters wide and 2 meters longer than it is wide. Its area is 24 square meters. Write an equation and solve it for every x.",
-   "storyEs": "Un rectángulo mide x metros de ancho y 2 metros más de largo que de ancho. Su área es de 24 metros cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "story": "A rectangle is x meters wide and 2 meters longer than it is wide. Its area is 24 square meters. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un rectángulo mide x metros de ancho y 2 metros más de largo que de ancho. Su área es de 24 metros cuadrados. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x(x + 2) = 24",
    "sample": [
     "x + x + 2 = 24"
@@ -18455,8 +18457,8 @@
    ],
    "title": "A square and a strip",
    "titleEs": "Un cuadrado y una franja",
-   "story": "A square x feet on a side and a strip 5 feet by x feet together cover 104 square feet. Write an equation and solve it for every x.",
-   "storyEs": "Un cuadrado de x pies de lado y una franja de 5 pies por x pies cubren juntos 104 pies cuadrados. Escribe una ecuación y resuélvela para cada x.",
+   "story": "A square x feet on a side and a strip 5 feet by x feet together cover 104 square feet. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un cuadrado de x pies de lado y una franja de 5 pies por x pies cubren juntos 104 pies cuadrados. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² + 5x = 104",
    "sample": [
     "x² + 5 = 104"
@@ -18535,8 +18537,8 @@
    ],
    "title": "A poster",
    "titleEs": "Un cartel",
-   "story": "A poster is x inches tall and 5 inches wider than it is tall. Its area is 36 square inches. Write an equation and solve it for every x.",
-   "storyEs": "Un cartel mide x pulgadas de alto y 5 pulgadas más de ancho que de alto. Su área es de 36 pulgadas cuadradas. Escribe una ecuación y resuélvela para cada x.",
+   "story": "A poster is x inches tall and 5 inches wider than it is tall. Its area is 36 square inches. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un cartel mide x pulgadas de alto y 5 pulgadas más de ancho que de alto. Su área es de 36 pulgadas cuadradas. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x(x + 5) = 36",
    "sample": [
     "x(x + 5) = 36",

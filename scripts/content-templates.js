@@ -23,6 +23,8 @@ const lin = (a, b, v) => b === 0 ? tm(a, v) : tm(a, v) + (b > 0 ? ' + ' + b : ' 
 const linR = (b, a, v) => (a > 0 ? n(b) + ' + ' + tm(a, v) : n(b) + ' ' + M + ' ' + tm(-a, v));
 const eq = (l, rr) => l + ' = ' + rr;
 const dec = (v) => n(String(Math.round(v * 100) / 100));
+// the unit after a count: "1 second", "3 seconds" (and "1 segundo", "3 segundos"); a story never says "1 seconds"
+const plural = (k, one, many) => (k === 1 ? one : many);
 const T = {};
 const dropped = {
   'found-plot-points': 'Plotting a point has no line the engine can check (proposed extension 6).',
@@ -403,7 +405,7 @@ T['found-evaluate-expression'] = [
   } },
   { name: 'falling object', level: 3, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
     const h0 = pick(r, [80, 100, 150, 200]), t = ri(r, 1, 3); if (h0 - 16 * t * t <= 0) return null;
-    return Object.assign(story('A dropped ball', 'Una pelota que cae', `A ball dropped from ${h0} feet is at a height of ${h0} ${M} 16t² feet after t seconds. How high is it after ${t} seconds?`, `Una pelota que se suelta desde ${h0} pies está a una altura de ${h0} ${M} 16t² pies después de t segundos. ¿A qué altura está después de ${t} segundos?`, `Evaluate ${h0} ${M} 16t² for t = ${t}`),
+    return Object.assign(story('A dropped ball', 'Una pelota que cae', `A ball dropped from ${h0} feet is at a height of ${h0} ${M} 16t² feet after t seconds. How high is it after ${t} ${plural(t, 'second', 'seconds')}?`, `Una pelota que se suelta desde ${h0} pies está a una altura de ${h0} ${M} 16t² pies después de t segundos. ¿A qué altura está después de ${t} ${plural(t, 'segundo', 'segundos')}?`, `Evaluate ${h0} ${M} 16t² for t = ${t}`),
       { solution: [`${h0} ${M} 16(${t})²`, `${h0} ${M} 16 · ${t * t}`, `${h0} ${M} ${16 * t * t}`, n(h0 - 16 * t * t)], sample: [`${h0} ${M} 16(${t})²`, `${h0} ${M} ${(16 * t)}²`, `${h0} ${M} ${16 * t * 16 * t}`, n(h0 - 16 * t * 16 * t)], mistake: 'order-of-operations' });
   } }
 ];
@@ -1231,7 +1233,7 @@ T['lin-ineq-compound'] = [
 
 module.exports = T;
 module.exports.dropped = dropped;
-module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP };
+module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP, plural };
 // part 2 (the other units): scripts/content-templates-part2*.js reuse the helpers above, so they load after the exports
 [require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js')].forEach((part) => {
   Object.keys(part.T || {}).forEach((id) => { T[id] = part.T[id]; });

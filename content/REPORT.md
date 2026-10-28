@@ -75,11 +75,11 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `exp-evaluate` | exponential | 20 | 0 | 6 |
 | `exp-write-context` | exponential | 20 | 5 | 5 |
 | `exp-solve-table-graph` | exponential | 20 | 1 | 6 |
-| `seq-identify-type` | sequences | 20 | 0 | 3 |
+| `seq-identify-type` | sequences | 20 | 4 | 3 |
 | `seq-arith-term` | sequences | 20 | 0 | 0 |
 | `seq-arith-write` | sequences | 20 | 0 | 1 |
 | `seq-arith-find-n` | sequences | 20 | 1 | 0 |
-| `seq-geom-term` | sequences | 20 | 0 | 1 |
+| `seq-geom-term` | sequences | 20 | 0 | 0 |
 | `quad-zero-product` | quadratics | 20 | 0 | 2 |
 | `quad-factor-solve` | quadratics | 20 | 1 | 3 |
 | `quad-factor-rearrange` | quadratics | 20 | 5 | 2 |
@@ -351,9 +351,9 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - **pool-expr-add-sub-poly-2** (expr-add-sub-poly, level 1): Simplify (2x² − x − 2) + (4x² − 3x + 5)
   - solution: 6x² − 4x + 3
   - sample with `combine-unlike` at line 1: 6x² − x
-- **pool-seq-arith-term-6** (seq-arith-term, level 2): Evaluate 41 + (n − 1)(−4) for n = 7
-  - solution: 41 + (7 − 1)(−4) → 41 + 6(−4) → 41 − 24 → 17
-  - sample with `sign-slip` at line 3: 41 + (7 − 1)(−4) → 41 + 6(−4) → 41 + 24 → 65
+- **pool-seq-arith-term-6** (seq-arith-term, level 2): Evaluate 80 + (n − 1)(−5) for n = 6
+  - solution: 80 + (6 − 1)(−5) → 80 + 5(−5) → 80 − 25 → 55
+  - sample with `sign-slip` at line 3: 80 + (6 − 1)(−5) → 80 + 5(−5) → 80 + 25 → 105
 - **pool-lin-ineq-compound-3** (lin-ineq-compound, level 1): Solve 0 < x + 3 < 8
   - solution: −3 < x < 5
   - sample with `one-side-only` at line 1: −3 < x < 8
@@ -538,10 +538,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - La fórmula empieza con −b. Si b es un número, ¿cuál es el opuesto de ese número?
   - En {n}, revisa el primer número de arriba. Debe ser el opuesto de b.
 - `negative-square` (Squared a negative without parentheses (−3² instead of (−3)²)):
-  - Is b² the same as −b² when b is negative? What is (−3)² compared with −3²?
+  - What is (−3)² compared with −3²? Which one is b² when b is −3?
   - In {n}, b² is always positive or zero. Put the number for b in parentheses before you square it.
   - undefined
-  - ¿b² es lo mismo que −b² cuando b es negativo? ¿Cuánto es (−3)² comparado con −3²?
+  - ¿Cuánto es (−3)² comparado con −3²? ¿Cuál de los dos es b² cuando b es −3?
   - En {n}, b² siempre es positivo o cero. Pon el número de b entre paréntesis antes de elevarlo al cuadrado.
 - `one-side-only` (Changed one side only):
   - You changed one side between {p} and {n}. Did the other side get the same change?
@@ -676,11 +676,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - −64x^6 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **expr-power-monomial**, harder: Simplify (3x³)²
   - 9x^6 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **expr-divide-monomials**, easy: Simplify 4x^5 ÷ 2x³
+- **expr-divide-monomials**, easy: Simplify (4x^5) ÷ (2x³)
   - 2x² (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **expr-divide-monomials**, typical: Simplify 4x^6/(2x⁴)
   - 2x² (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
-- **expr-divide-monomials**, harder: Simplify 4x² ÷ 2x²
+- **expr-divide-monomials**, harder: Simplify (4x²) ÷ (2x²)
   - 2 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **expr-mono-times-poly**, easy: Simplify x(4x − 5)
   - 4x² − 5x (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
@@ -980,48 +980,48 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **exp-solve-table-graph**, harder: Solve 1000(0.5)^h = 62.5
   - 0.5^h = 0.0625 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - h = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **seq-identify-type**, easy: Simplify 5 − 3
+- **seq-identify-type**, easy: Simplify 9 − 7
   - 2 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
-- **seq-identify-type**, typical: Simplify 9/3
-  - 3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **seq-identify-type**, harder: Simplify 16/64
+- **seq-identify-type**, typical: Simplify 20/4
+  - 5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **seq-identify-type**, harder: Simplify 8/32
   - 1/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **seq-arith-term**, easy: Evaluate 2 + (n − 1)(7) for n = 12
-  - 2 + (12 − 1)(7) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 2 + 11(7) (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - 2 + 77 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - 79 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **seq-arith-term**, typical: Evaluate 65 + (n − 1)(−6) for n = 5
-  - 65 + (5 − 1)(−6) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 65 + 4(−6) (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
-  - 65 − 24 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
-  - 41 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
-- **seq-arith-term**, harder: Evaluate 8n + 9 for n = 15
-  - 8(15) + 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 120 + 9 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - 129 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **seq-arith-write**, easy: Simplify 5 + (n − 1)(3)
-  - 5 + 3n − 3 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - 3n + 2 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
-- **seq-arith-write**, typical: Simplify 47 + (n − 1)(−4)
-  - 47 − 4n + 4 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - −4n + 51 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
-- **seq-arith-write**, harder: Simplify 12 + (n − 1)(3)
-  - 12 + 3n − 3 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - 3n + 9 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
-- **seq-arith-find-n**, easy: Solve 9 + 6(n − 1) = 87
-  - 6(n − 1) = 78 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - n − 1 = 13 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-  - n = 14 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-- **seq-arith-find-n**, typical: Solve 7 + 7(n − 1) = 70
-  - 7 + 7n − 7 = 70 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - 7n = 70 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - 7n = 70 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-  - n = 10 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-- **seq-arith-find-n**, harder: Solve 51 − 3(n − 1) = 39
-  - −3(n − 1) = −12 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - n − 1 = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **seq-arith-term**, easy: Evaluate 2 + (n − 1)(7) for n = 14
+  - 2 + (14 − 1)(7) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 2 + 13(7) (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 2 + 91 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 93 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **seq-arith-term**, typical: Evaluate 59 + (n − 1)(−6) for n = 7
+  - 59 + (7 − 1)(−6) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 59 + 6(−6) (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 59 − 36 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
+  - 23 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
+- **seq-arith-term**, harder: Evaluate 3n + 6 for n = 20
+  - 3(20) + 6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 60 + 6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 66 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **seq-arith-write**, easy: Simplify 4 + (n − 1)(7)
+  - 4 + 7n − 7 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 7n − 3 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+- **seq-arith-write**, typical: Simplify 43 + (n − 1)(−9)
+  - 43 − 9n + 9 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - −9n + 52 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+- **seq-arith-write**, harder: Simplify 6 + (n − 1)(3)
+  - 6 + 3n − 3 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 3n + 3 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+- **seq-arith-find-n**, easy: Solve 6 + 6(n − 1) = 66
+  - 6(n − 1) = 60 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - n − 1 = 10 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - n = 11 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **seq-arith-find-n**, typical: Solve 3 + 4(n − 1) = 19
+  - 3 + 4n − 4 = 19 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 4n − 1 = 19 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - 4n = 20 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - n = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+- **seq-arith-find-n**, harder: Solve 66 − 5(n − 1) = 41
+  - −5(n − 1) = −25 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - n − 1 = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - n = 6 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
 - **seq-geom-term**, easy: Evaluate 3(2)^(n − 1) for n = 6
   - 3(2)^(6 − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 3(2)⁵ (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)

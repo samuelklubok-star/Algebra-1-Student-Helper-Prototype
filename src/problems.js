@@ -426,7 +426,7 @@
       question: 'Which two numbers squared give the number on the other side?',
       nudge: 'In {n}, a square root step gives two answers, one with + and one with −. Write ± so you keep both.' },
     { id: 'negative-square', label: 'Squared a negative without parentheses (−3² instead of (−3)²)', skill: 'found-powers',
-      question: 'Is b² the same as −b² when b is negative? What is (−3)² compared with −3²?',
+      question: 'What is (−3)² compared with −3²? Which one is b² when b is −3?',
       nudge: 'In {n}, b² is always positive or zero. Put the number for b in parentheses before you square it.' },
     { id: 'discriminant-sign', label: 'Sign slip in b² − 4ac', skill: 'quad-formula-rational',
       question: 'What are a, b, and c here, signs included? What is −4 times a times c?',
