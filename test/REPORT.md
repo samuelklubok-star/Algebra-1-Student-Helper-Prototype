@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-10-28.
 
 ```
-Step cases: 536
-  First wrong step found in the right place: 536/536 (100%)
-  Finished / unfinished state correct: 536/536 (100%)
+Step cases: 545
+  First wrong step found in the right place: 545/545 (100%)
+  Finished / unfinished state correct: 545/545 (100%)
   Mistake type detected (where specified): 202/202 (100%)
-  Cases fully passing: 536/536 (100%)
+  Cases fully passing: 545/545 (100%)
 Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 892/892 problems valid; samples with a detected mistake type: 812/892; planted mistake listed by its skills: 892/892
@@ -487,6 +487,15 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L135 | linear | equations stay as before V3: k reaching one term of a subtracted group (a − kb + c) is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
 | L136 | linear | equations stay as before V3: every term but the last multiplied is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
 | P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P16 | parsing | a mixed number in the problem: 1 1/2 is 3/2 | none | none (complete) |  | pass |
+| P17 | parsing | mixed numbers in the lines too: 4 − 1 1/2 and the answer 2 1/2 | none | none (complete) |  | pass |
+| P18 | parsing | a slip after a mixed number is still a slip | line 1 | line 1 (wrong) |  | pass |
+| P19 | parsing | two mixed numbers added: 2 3/4 + 1 1/4 is 4 | none | none (complete) |  | pass |
+| P20 | parsing | a negative mixed number: −2 3/4 is −11/4 | none | none (complete) |  | pass |
+| P21 | parsing | a negative mixed number in an expression: −2 3/4 + 1/4 is −5/2 | none | none (complete) |  | pass |
+| P22 | parsing | guard: an improper "3 5/4" is not a mixed number and stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P23 | parsing | guard: a letter before the fraction ("x 1/2") is not a mixed number | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| P24 | parsing | guard: 2x/3 is untouched | none | none (complete) |  | pass |
 | EX01 | exponential | 1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
 | EX02 | exponential | 5000(1.02)^t = 7000: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
 | EX03 | exponential | decay factor 0.98: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
