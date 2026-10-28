@@ -1404,34 +1404,34 @@ prime | yes | yes | pass |
 | pool-seq-identify-type-7 | A sequence going down (story; equation Simplify 21 − 27) | seq-identify-type | line 2 | sign-slip | yes | pass |
 | pool-seq-identify-type-8 | Simplify 40/80 | seq-identify-type | line 1 | arithmetic | yes | pass |
 | pool-seq-identify-type-9 | Simplify 20/80 | seq-identify-type | line 1 | arithmetic | yes | pass |
-| pool-seq-arith-term-1 | A term of a sequence (story; equation Simplify 1 + (12 − 1)(2)) | seq-arith-term | line 2 | arithmetic | yes | pass |
-| pool-seq-arith-term-2 | Evaluate 1 + (n − 1)(4) for n = 13 | seq-arith-term | line 2 | arithmetic | yes | pass |
-| pool-seq-arith-term-3 | Evaluate 3 + (n − 1)(6) for n = 14 | seq-arith-term | line 2 | arithmetic | yes | pass |
-| pool-seq-arith-term-4 | A term going down (story; equation Simplify 54 + (5 − 1)(−3)) | seq-arith-term | line 3 | sign-slip | yes | pass |
-| pool-seq-arith-term-5 | Evaluate 34 + (n − 1)(−5) for n = 10 | seq-arith-term | line 3 | sign-slip | yes | pass |
-| pool-seq-arith-term-6 | Evaluate 41 + (n − 1)(−4) for n = 7 | seq-arith-term | line 3 | sign-slip | yes | pass |
-| pool-seq-arith-term-7 | Far along the list (story; equation Simplify 8 + (20 − 1)(6)) | seq-arith-term | line 2 | arithmetic | yes | pass |
-| pool-seq-arith-term-8 | Evaluate 7n − 7 for n = 19 | seq-arith-term | line 2 | sign-slip | yes | pass |
-| pool-seq-arith-term-9 | Evaluate 5n − 4 for n = 18 | seq-arith-term | line 2 | sign-slip | yes | pass |
-| pool-seq-arith-write-1 | A formula for the nth term (story; equation Simplify 9 + (n − 1)(4)) | seq-arith-write | line 1 | word-setup | yes | pass |
-| pool-seq-arith-write-2 | A formula for the nth term (story; equation Simplify 4 + (n − 1)(7)) | seq-arith-write | line 1 | word-setup | yes | pass |
-| pool-seq-arith-write-3 | Savings by week (story; equation Simplify 25 + (n − 1)(6)) | seq-arith-write | line 1 | word-setup | yes | pass |
-| pool-seq-arith-write-4 | A formula going down (story; equation Simplify 57 + (n − 1)(−7)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
-| pool-seq-arith-write-5 | A formula going down (story; equation Simplify 48 + (n − 1)(−8)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
-| pool-seq-arith-write-6 | Two terms given (story; equation Simplify 4 + (n − 1)(9)) | seq-arith-write | line 1 | word-setup | yes | pass |
-| pool-seq-arith-write-7 | Seats in rows (story; equation Simplify 17 + (n − 1)(3)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-write-8 | Seats in rows (story; equation Simplify 20 + (n − 1)(4)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-write-9 | A stack of cups (story; equation Simplify 8 + (n − 1)(3)) | seq-arith-write | line 3 | other | yes | pass |
-| pool-seq-arith-find-n-1 | Which term is it (story; equation Solve 4 + 3(n − 1) = 43) | seq-arith-find-n | line 1 | word-setup | yes | pass |
-| pool-seq-arith-find-n-2 | Which term is it (story; equation Solve 6 + 5(n − 1) = 56) | seq-arith-find-n | line 1 | word-setup | yes | pass |
-| pool-seq-arith-find-n-3 | Which row (story; equation Solve 19 + 4(n − 1) = 47) | seq-arith-find-n | line 3 | other | yes | pass |
-| pool-seq-arith-find-n-4 | Term number by distributing (story; equation Solve 8 + 8(n − 1) = 48) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-find-n-5 | Term number by distributing (story; equation Solve 6 + 3(n − 1) = 36) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-find-n-6 | Term number by distributing (story; equation Solve 5 + 5(n − 1) = 45) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
-| pool-seq-arith-find-n-7 | A countdown (story; equation Solve 56 − 6(n − 1) = 20) | seq-arith-find-n | line 3 | other | yes | pass |
-| pool-seq-arith-find-n-8 | A countdown (story; equation Solve 61 − 5(n − 1) = 41) | seq-arith-find-n | line 3 | other | yes | pass |
-| pool-seq-arith-find-n-9 | How many cups (story; equation Solve 12 + 2(n − 1) = 38) | seq-arith-find-n | line 4 | move-term-sign | yes | pass |
-| pool-seq-geom-term-1 | A term of a geometric sequence (story; equation Simplify 4(3)^(4 − 1)) | seq-geom-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-1 | A term of a sequence (story; equation Simplify 9 + (8 − 1)(4)) | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-2 | Evaluate 2 + (n − 1)(2) for n = 8 | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-3 | Evaluate 6 + (n − 1)(2) for n = 12 | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-4 | A term going down (story; equation Simplify 67 + (9 − 1)(−3)) | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-5 | Evaluate 46 + (n − 1)(−6) for n = 9 | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-6 | Evaluate 80 + (n − 1)(−5) for n = 6 | seq-arith-term | line 3 | sign-slip | yes | pass |
+| pool-seq-arith-term-7 | Far along the list (story; equation Simplify 8 + (12 − 1)(6)) | seq-arith-term | line 2 | arithmetic | yes | pass |
+| pool-seq-arith-term-8 | Evaluate 7n + 8 for n = 19 | seq-arith-term | line 2 | sign-slip | yes | pass |
+| pool-seq-arith-term-9 | Evaluate 2n − 3 for n = 18 | seq-arith-term | line 2 | sign-slip | yes | pass |
+| pool-seq-arith-write-1 | A formula for the nth term (story; equation Simplify 7 + (n − 1)(8)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-2 | A formula for the nth term (story; equation Simplify 7 + (n − 1)(6)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-3 | Savings by week (story; equation Simplify 25 + (n − 1)(4)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-4 | A formula going down (story; equation Simplify 60 + (n − 1)(−7)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
+| pool-seq-arith-write-5 | A formula going down (story; equation Simplify 45 + (n − 1)(−9)) | seq-arith-write | line 2 | distribute-negative | yes | pass |
+| pool-seq-arith-write-6 | Two terms given (story; equation Simplify 8 + (n − 1)(6)) | seq-arith-write | line 1 | word-setup | yes | pass |
+| pool-seq-arith-write-7 | Seats in rows (story; equation Simplify 19 + (n − 1)(3)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-write-8 | Seats in rows (story; equation Simplify 16 + (n − 1)(2)) | seq-arith-write | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-write-9 | A stack of cups (story; equation Simplify 5 + (n − 1)(2)) | seq-arith-write | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-1 | Which term is it (story; equation Solve 6 + 5(n − 1) = 56) | seq-arith-find-n | line 1 | word-setup | yes | pass |
+| pool-seq-arith-find-n-2 | Which term is it (story; equation Solve 9 + 6(n − 1) = 57) | seq-arith-find-n | line 1 | word-setup | yes | pass |
+| pool-seq-arith-find-n-3 | Which row (story; equation Solve 19 + 4(n − 1) = 43) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-4 | Term number by distributing (story; equation Solve 6 + 3(n − 1) = 36) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-5 | Term number by distributing (story; equation Solve 7 + 6(n − 1) = 55) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-6 | Term number by distributing (story; equation Solve 4 + 8(n − 1) = 60) | seq-arith-find-n | line 2 | distribute-partial | yes | pass |
+| pool-seq-arith-find-n-7 | A countdown (story; equation Solve 61 − 5(n − 1) = 41) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-8 | A countdown (story; equation Solve 90 − 4(n − 1) = 46) | seq-arith-find-n | line 3 | other | yes | pass |
+| pool-seq-arith-find-n-9 | How many cups (story; equation Solve 6 + 2(n − 1) = 24) | seq-arith-find-n | line 4 | move-term-sign | yes | pass |
+| pool-seq-geom-term-1 | A term of a geometric sequence (story; equation Simplify 3(3)^(5 − 1)) | seq-geom-term | line 2 | arithmetic | yes | pass |
 | pool-seq-geom-term-2 | Evaluate 3(3)^(n − 1) for n = 5 | seq-geom-term | line 2 | arithmetic | yes | pass |
 | pool-seq-geom-term-3 | Evaluate 3(2)^(n − 1) for n = 5 | seq-geom-term | line 2 | arithmetic | yes | pass |
 | pool-seq-geom-term-4 | A sequence that halves (story; equation Simplify 160(0.5)^(4 − 1)) | seq-geom-term | line 3 | arithmetic | yes | pass |

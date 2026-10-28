@@ -3,7 +3,10 @@
  * work (or the problem), it plans the next move and gives four levels of help, none of which shows the next line:
  *   plan(P, fromText, opts) -> { ok: true, move, focus: { start, end } (a span of the normalized line to highlight),
  *     text (the normalized line), flip (an inequality whose sign turns), kind: 'statement' | 'expr' | 'factor' |
- *     'word' | 'system' } or { ok: false, reason: 'finished' | 'unknown' | 'special' }
+ *     'word' | 'system' } or { ok: false, reason: 'finished' | 'unknown' | 'special' }. An Evaluate problem's first plan
+ *     shows the expression alone with the letter marked; a system line with one letter left is planned like any
+ *     one-letter equation; a letter in an exponent is never the quadratic formula (undo the number in front, then
+ *     rewrite-form or read-table).
  *   menu(plan, seed) -> 3 or 4 move ids holding the right one, in a seeded order (level 2)
  *   visual(plan) -> { model, line, opts } for StepCheckPictures / StepCheckVisuals, or null (level 3)
  *   example(plan, P, seed) -> { problem, steps: [lines], point: { key, params } } with numbers that are not the
@@ -73,9 +76,13 @@
     if (other.terms.length > 1 || (other.terms[0] && (other.terms[0].notes || []).length)) return { move: 'simplify-number', focus: span(other.start, other.end) };
     return null;
   }
-  function numericPlan(norm, T) {
+  function numericPlan(norm, T, raw) {
     var m;
     if ((m = /√\s*\(?[0-9.]+\)?|sqrt\([^()]*\)/.exec(norm))) return { move: 'square-root', focus: span(m.index, m.index + m[0].length) };
+    // one fraction written with a bar (not ÷, which is a division to do): reduce it; two fractions added or subtracted:
+    // the same bottom first (add them when the bottoms already match, else rewrite one or both)
+    if (/^\s*-?\d+\s*\/\s*\d+\s*$/.test(norm) && !/÷/.test(raw || '')) return { move: 'simplify-number', focus: whole(norm) };
+    if ((m = /^\s*(-?\d+)\s*\/\s*(\d+)\s*([+\-])\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(norm))) return { move: m[2] === m[5] ? 'add-signed' : 'rewrite-form', focus: whole(norm) };
     // an exponent still to work out, (6 − 1) in 5(2)^(6 − 1): simplify it first (part 2: sequence and growth formulas)
     if ((m = /\^\s*(\([^()]*\))/.exec(norm)) && /[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index + m[0].indexOf('('), m.index + m[0].length) };
     if ((m = /(\(\s*)?-?\d+(?:\.\d+)?(\s*\))?\s*\^\s*\d+/.exec(norm))) return { move: 'power', focus: span(m.index, m.index + m[0].length) };
@@ -93,7 +100,7 @@
     return null;
   }
   function exprPlan(P, norm, T) {
-    if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T);
+    if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T, P.raw);
     if (!T || !T.ok) return { move: 'distribute', focus: whole(norm) };   // products of groups, powers of groups: multiply them out
     var sd = T.sides[0];
     if (sd.groups.length) return { move: 'distribute', focus: span(sd.groups[0].start, sd.groups[0].end) };
@@ -114,6 +121,8 @@
   function quadraticPlan(P, norm, T, prevP) {
     // the line as its own problem: its shape decides
     if (/\bor\b/.test(norm)) return { move: 'undo-add-sub', focus: whole(norm) };   // x + 5 = 0 or x − 2 = 0: solve each small equation
+    // the formula is already filled in (x = (5 ± √81)/2): work out the numbers, don't start the formula again
+    if (/^\s*[a-z]\s*=/.test(norm) && /±|sqrt/.test(norm) && /[-+*\/^]\s*\(?\s*\d|\d\s*\)?\s*[-+*\/^]/.test(norm.split('=')[1] || '')) return { move: 'simplify-number', focus: span(norm.indexOf('=') + 1, norm.length) };
     if (/\)\s*\(.*\)\s*=\s*0\s*$/.test(norm) || /^\s*0\s*=\s*\(.*\)\s*\(/.test(norm) || /^[a-z]\s*\(.*\)\s*=\s*0$/.test(norm)) return { move: 'zero-product', focus: whole(norm) };
     if (/^\(.*\)\s*\^\s*2\s*=\s*-?\d+(\.\d+)?$/.test(norm)) return { move: 'square-root', focus: span(0, norm.indexOf('=')) };
     if (T && T.ok && T.sides.length === 2) {
@@ -156,14 +165,51 @@
         var iso = /(^|\band\b)\s*[a-z]\s*=|=\s*[a-z]\s*($|\band\b)/.test(P.normalized || norm);
         return { ok: true, move: iso ? 'substitute' : 'add-equations', focus: whole(norm), text: norm, kind: 'system' };
       }
-      // one letter found (x = 2): put it into an equation; else keep working the equation on this line
+      // one letter found (x = 2): put it into an equation
       var one = /^[a-z]\s*=\s*-?[\d.\/]+$/.test(norm) || /^-?[\d.\/]+\s*=\s*[a-z]$/.test(norm);
-      return { ok: true, move: one ? 'substitute' : 'undo-add-sub', focus: whole(norm), text: norm, kind: 'system' };
+      if (one) return { ok: true, move: 'substitute', focus: whole(norm), text: norm, kind: 'system' };
+      // a line with one letter left (3x = 6, 2x + 4 = 10): solve it like any one-letter equation
+      var letters = (norm.replace(/sqrt/g, '').match(/[a-z]/g) || []).filter(function (c, i, a) { return a.indexOf(c) === i; });
+      if (letters.length === 1 && /=/.test(norm)) {
+        try {
+          var T1 = S.terms(norm), st1 = T1 && T1.ok && T1.sides.length === 2 ? statementPlan(P, norm, T1) : null;
+          if (st1) return { ok: true, move: st1.move, focus: st1.focus, flip: !!st1.flip, text: norm, kind: 'system' };
+        } catch (e8) { /* fall through */ }
+      }
+      // else keep working the equation on this line
+      return { ok: true, move: 'undo-add-sub', focus: whole(norm), text: norm, kind: 'system' };
     }
     var L = S.parseLine(norm);
     if (L.error || L.kind === 'empty') return { ok: false, reason: 'unknown' };
     if (L.special || L.kind === 'prime') return { ok: false, reason: 'finished' };
     var T = S.terms(norm), out = null;
+    // the letter alone with one number (h = 5) and the engine takes that line as the whole answer: finished (an
+    // exponential equation reads as topic 'quadratic', whose plan would otherwise go on)
+    if (fromText != null && /^\s*(?:[a-z]\s*=\s*-?[\d.\/]+|-?[\d.\/]+\s*=\s*[a-z])\s*$/.test(norm)) {
+      try { var r1 = S.check(P.raw, [norm], opts.word ? { word: true } : undefined); if (r1.ok && r1.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e7) { /* plan on */ }
+    }
+    // "Evaluate … for x = …": the first move is to put the number in place of the letter. The plan shows the expression
+    // as written (not the "for x = …" part) with the letter marked.
+    if (fromText == null && /^\s*evaluate\b/i.test(P.raw || '')) {
+      var mE = /^\s*evaluate\s+(.+?)\s+(?:for|when|if)\s+([a-z])\s*=/i.exec(P.raw || ''), shown = mE ? S.normalize(mE[1]) : norm;
+      var at0 = mE ? shown.indexOf(mE[2]) : -1;
+      return { ok: true, move: 'substitute', focus: at0 >= 0 ? span(at0, at0 + 1) : whole(shown), text: shown, kind: 'expr' };
+    }
+    // the letter in an exponent (100(2)^h = 3200, 3^x = 81): undo the number in front, then write the other side as a
+    // power of the same base (or read a table when it isn't one); never the quadratic formula. Finished once the letter
+    // is alone.
+    var expo = P.kind !== 'expr' && /\^\s*(?:\([^()]*[a-z][^()]*\)|[a-z])/.test(norm.replace(/sqrt/g, ''));
+    if (expo) {
+      var sides2 = norm.split(/<=|>=|=|<|>/), withX = /\^\s*(?:\([^()]*[a-z][^()]*\)|[a-z])/.test(sides2[0]) ? sides2[0] : sides2[1] || '';
+      var front = /^\s*(-?\d+(?:\.\d+)?)\s*(?:\*\s*)?(?:\(\s*[\d.]+\s*\)|[\d.]+)\s*\^/.exec(withX);
+      var at = norm.indexOf(withX.trim());
+      if (front && Number(front[1]) !== 1) return { ok: true, move: 'undo-mult-div', focus: span(at, at + front[1].length), text: norm, kind: 'statement' };
+      var rest = (withX === sides2[0] ? sides2[1] : sides2[0]) || '', base = /(?:\(\s*([\d.]+)\s*\)|([\d.]+))\s*\^/.exec(withX), c = Number(rest.trim());
+      var bnum = base ? Number(base[1] || base[2]) : NaN, isPow = false;
+      if (isFinite(c) && isFinite(bnum) && bnum > 1 && c > 0) { var lg = Math.log(c) / Math.log(bnum); isPow = Math.abs(lg - Math.round(lg)) < 1e-9; }
+      if (/^\s*[a-z]\s*$/.test(rest) || /^\s*[a-z]\s*=/.test(norm)) return { ok: false, reason: 'finished' };
+      return { ok: true, move: isPow ? 'rewrite-form' : 'read-table', focus: whole(norm), text: norm, kind: 'statement' };
+    }
     if (P.kind === 'expr') {
       if (P.verb === 'factor') {
         var done = false;
@@ -210,7 +256,8 @@
   function menu(pl, seed, size) {
     size = size || 4;
     if (!pl || !pl.ok) return [];
-    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = NEAR[pl.move] || [], out = [pl.move];
+    // substituting into an expression (an Evaluate problem): the other choices are the arithmetic that comes after it
+    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = pl.move === 'substitute' && pl.kind === 'expr' ? ['multiply-signed', 'power', 'add-signed'] : NEAR[pl.move] || [], out = [pl.move];
     near.concat(fam).forEach(function (m) { if (out.length < size && out.indexOf(m) < 0 && (m !== 'flip-inequality' || pl.kind === 'statement')) out.push(m); });
     var r = rng(String(seed) + '|' + pl.text + '|' + pl.move);
     for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
@@ -322,12 +369,40 @@
       return { problem: 'Solve the system: ' + a + 'x + y = ' + (a * x0 + y0) + ' and x − y = ' + (x0 - y0), steps: [(a + 1) + 'x = ' + ((a + 1) * x0), 'x = ' + x0, 'y = ' + y0], point: { key: 'why-add-equations', params: {} } };
     }
   };
+  // substitution in a system: put the expression for y into the other equation (not an "Evaluate" problem)
+  BUILD['substitute-system'] = function (r) {
+    var a = pick([2, 3, 4], r), x0 = pick([1, 2, 3, 4], r), y0 = a * x0, c = x0 + y0;
+    return { problem: 'Solve the system: y = ' + a + 'x and x + y = ' + c, steps: ['x + ' + a + 'x = ' + c, (a + 1) + 'x = ' + c, 'x = ' + x0, 'y = ' + a + '(' + x0 + ')', 'y = ' + y0], point: { key: 'why-substitute-system', params: {} } };
+  };
+  // rewrite-form on an expression: two fractions with different bottoms get the same bottom (one bottom a multiple of the other)
+  BUILD['rewrite-form'] = function (r) {
+    var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
+    var d1 = 2, k = 2, n = 1, d2 = 4;
+    // a sum that is already in lowest terms and below 1, so the second line finishes the example
+    for (var i = 0; i < 8; i++) {
+      var D1 = pick([2, 3, 5], r), K = pick([2, 3], r), N = pick([1, 2], r);
+      if (K + N < D1 * K && gcd(K + N, D1 * K) === 1) { d1 = D1; k = K; n = N; d2 = D1 * K; break; }
+    }
+    return { problem: 'Simplify 1/' + d1 + ' + ' + n + '/' + d2, steps: [k + '/' + d2 + ' + ' + n + '/' + d2, (k + n) + '/' + d2], point: { key: 'why-rewrite-fraction', params: { d1: d1, d2: d2, k: k } } };
+  };
+  // rewrite-form on an equation with the letter in the exponent: write the other side as a power of the same base
+  BUILD['rewrite-form-power'] = function (r) {
+    var b = pick([2, 3, 5], r), e = pick([2, 3, 4], r), c = Math.pow(b, e);
+    return { problem: 'Solve ' + b + '^x = ' + c, steps: [b + '^x = ' + b + '^' + e, 'x = ' + e], point: { key: 'why-rewrite-power', params: { b: b, c: c, e: e } } };
+  };
   BUILD['check-answer'] = BUILD['undo-add-sub'];
+  // the builder for a plan: the system version of substitute when the plan is about a system, the power version of
+  // rewrite-form when the plan is about an equation
+  function builderFor(pl) {
+    if (pl.move === 'substitute' && pl.kind === 'system') return BUILD['substitute-system'];
+    if (pl.move === 'rewrite-form' && pl.kind !== 'expr') return BUILD['rewrite-form-power'];
+    return BUILD[pl.move];
+  }
   function example(pl, P, seed, opts) {
     if (!pl || !pl.ok || !BUILD[pl.move]) return null;
-    var taken = numbersIn(P && P.raw), r = rng(String(seed) + '|' + pl.move + '|' + (P && P.raw));
+    var taken = numbersIn(P && P.raw), r = rng(String(seed) + '|' + pl.move + '|' + (P && P.raw)), build = builderFor(pl);
     for (var tries = 0; tries < 24; tries++) {
-      var ex = BUILD[pl.move](r), nums = numbersIn(ex.problem), clash = false;
+      var ex = build(r), nums = numbersIn(ex.problem), clash = false;
       for (var k in nums) if (Object.prototype.hasOwnProperty.call(nums, k) && taken[k] && k !== '0' && k !== '1' && k !== '2') clash = true;
       if (clash && tries < 20) continue;
       var v;

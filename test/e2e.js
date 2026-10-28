@@ -2854,7 +2854,7 @@ let browser;
     await page.focus('[data-fk="nx-move-combine-like-terms"]');
     await page.keyboard.press('Enter');
     v = await nx();
-    ok('s2, next 2: a move that isn’t next: "Not that one. Try another.", the button marked tried, focus on the note', v.note === 'Not that one. Try another.' && v.menu.some((m) => m.startsWith('Combine like terms|true')) && v.focus === 'nx-pick-note', JSON.stringify(v));
+    ok('s2, next 2: a move that isn’t next: "That’s not the move this hint has in mind. Try another one.", the button marked tried, focus on the note', v.note === 'That’s not the move this hint has in mind. Try another one.' && v.menu.some((m) => m.startsWith('Combine like terms|true')) && v.focus === 'nx-pick-note', JSON.stringify(v));
     await page.focus('[data-fk="nx-move-distribute"]');
     await page.keyboard.press('Enter');
     v = await nx();

@@ -1101,6 +1101,8 @@
   // the part to look at, marked in the line it comes from (the same mark as the look-again one, in the pen color)
   function nextFocusLine(N) {
     var pl = N.plan, raw = N.fromRaw == null ? (wordProblem() ? null : problemText().replace(/^\s*\S+\s*/, '')) : N.fromRaw;
+    // an Evaluate problem's plan is the expression alone (src/steps.js): drop the "for x = …" part so the typed text matches
+    if (N.fromRaw == null && raw != null && /^\s*evaluate\b/i.test(problemText())) raw = raw.replace(/^(.+?)\s+(?:for|when|if)\s+[a-z]\s*=.*$/i, '$1');
     if (!pl.text) return null;   // a story from the start: nothing to mark (its equation stays hidden)
     var span = { level: 'part', start: pl.focus.start, end: pl.focus.end, text: pl.text };
     if (raw == null || S.normalize(raw) !== pl.text) return h('p', { class: 'next-line' }, h('mark', { class: 'look-mark next-mark', text: pl.text.slice(pl.focus.start, pl.focus.end) }));

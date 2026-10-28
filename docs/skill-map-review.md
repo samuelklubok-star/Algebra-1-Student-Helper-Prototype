@@ -875,14 +875,14 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify 40/80<br><sub>`pool-seq-identify-type-8`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
 | Simplify 20/80<br><sub>`pool-seq-identify-type-9`</sub> | Read subscript notation and identify an arithmetic or geometric sequence <sub>`seq-identify-type`</sub> | — |  |
 | A term of a sequence (word problem)<br><sub>`pool-seq-arith-term-1`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
-| Evaluate 1 + (n − 1)(4) for n = 13<br><sub>`pool-seq-arith-term-2`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
-| Evaluate 3 + (n − 1)(6) for n = 14<br><sub>`pool-seq-arith-term-3`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 2 + (n − 1)(2) for n = 8<br><sub>`pool-seq-arith-term-2`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 6 + (n − 1)(2) for n = 12<br><sub>`pool-seq-arith-term-3`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
 | A term going down (word problem)<br><sub>`pool-seq-arith-term-4`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
-| Evaluate 34 + (n − 1)(−5) for n = 10<br><sub>`pool-seq-arith-term-5`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
-| Evaluate 41 + (n − 1)(−4) for n = 7<br><sub>`pool-seq-arith-term-6`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 46 + (n − 1)(−6) for n = 9<br><sub>`pool-seq-arith-term-5`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 80 + (n − 1)(−5) for n = 6<br><sub>`pool-seq-arith-term-6`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
 | Far along the list (word problem)<br><sub>`pool-seq-arith-term-7`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
-| Evaluate 7n − 7 for n = 19<br><sub>`pool-seq-arith-term-8`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
-| Evaluate 5n − 4 for n = 18<br><sub>`pool-seq-arith-term-9`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 7n + 8 for n = 19<br><sub>`pool-seq-arith-term-8`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
+| Evaluate 2n − 3 for n = 18<br><sub>`pool-seq-arith-term-9`</sub> | Find a term of an arithmetic sequence from its explicit formula <sub>`seq-arith-term`</sub> | — |  |
 | A formula for the nth term (word problem)<br><sub>`pool-seq-arith-write-1`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
 | A formula for the nth term (word problem)<br><sub>`pool-seq-arith-write-2`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |
 | Savings by week (word problem)<br><sub>`pool-seq-arith-write-3`</sub> | Write an explicit formula for an arithmetic sequence <sub>`seq-arith-write`</sub> | — |  |

@@ -343,7 +343,7 @@ the merged V1–V5 code.
     adding or subtracting, undo multiplying or dividing, flip the inequality sign, take a square root, set each factor
     to 0, factor, the quadratic formula, complete the square, the order of operations, substitute, write the equation,
     add the equations...) and each press gives one more level: 1 the part to look at, marked in that line; 2 pick the
-    move from a menu of 4 ("Yes, that's the move." / "Not that one. Try another."); 3 the picture for the move
+    move from a menu of 4 ("Yes, that's the move." / "That’s not the move this hint has in mind. Try another one."); 3 the picture for the move
     (`StepCheckSteps.visual` names the kind; the term groups, tiles and number line draw now, the balance, area, tape,
     machine and parabola kinds come with section 3); 4 a worked example of the same move with other numbers, built
     from templates, checked step by step by the engine, never sharing a number written in the student's problem and
@@ -365,7 +365,8 @@ the merged V1–V5 code.
     the student's problem (except 0, 1 and 2); the offer waits 45 s and shows once per quiet spell.
   - **New sentences (English and Spanish):** "What's next?", "What's next? One small step of help, never the next
     line.", "Look at this part of line {n}.", "Look at this part of the problem.", "Which move comes next?", "Yes,
-    that's the move. Try it on your next line.", "Not that one. Try another.", "Here is a picture for that move.", "No
+    that's the move. Try it on your next line.", "That’s not the move this hint has in mind. Try another one." (softened
+    in the owner's review of October 2026; it was "Not that one. Try another."), "Here is a picture for that move.", "No
     picture for this move yet. The next press shows an example.", "Here is the same move with other numbers.", "You
     finished this one. Nice work.", "I can't plan the next move for this line yet. A hint can still help.", "If you're
     stuck, press “What's next?” for one small step.", "Help {k} of {n}", "More help", "Close", "Move", "Why", "Step
@@ -378,6 +379,20 @@ the merged V1–V5 code.
   - **Found while testing:** with the explore panel open, the feedback box now speaks after a Check that marked a line
     (before, the hint request did that); the named slip's title keeps the engine's name through the hint ladder, so the
     verdict is never read twice.
+  - **The owner's review (October 2026, ported from the published page):** the planner never names the quadratic
+    formula for a letter in an exponent (100(2)^h = 3200: undo the 100, then write 32 as a power of 2, `rewrite-form`,
+    or read a table when the number is not a power; finished when the letter is alone); an Evaluate problem starts with
+    "substitute" on the expression alone with the letter marked (the page drops "for x = …" from the marked line) and
+    its menu offers multiply-signed, power and add-signed; a system line with one letter left (3x = 6, 2x + 4 = 10) is
+    planned like any one-letter equation; substitution in a system has its own example (y = 2x and x + y = 6, "Put the
+    expression for y into the other equation, so only x is left to solve for."); one fraction written with a bar is
+    "simplify-number" (12 ÷ 18 stays a division), two fractions added or subtracted are "add-signed" with the same
+    bottom and "rewrite-form" otherwise (each with a worked example the engine finishes); a filled-in quadratic formula
+    (x = (5 ± √81)/2) is "simplify-number", not the formula again. `test/steps.js` holds the hand cases and prints a
+    measurement that never fails the build: the plan against the labeled move of every worked-example step (602 steps):
+    45% exact before these changes, 57% after (48% and 66% counting the arithmetic moves as one family); the owner
+    measured 46% and 59% on the page. The generator's leak check uses the planner's words, so `node
+    scripts/content-gen.js` redraws four `seq-identify-type` check-up items and shifts the sequences unit's later draws.
 
 - **Section 3, visual hints (done, commit 3):**
   - **Seven more pictures** in `src/visuals.js` (`StepCheckVisuals`), all drawn by code from one line so they agree with

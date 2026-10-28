@@ -254,7 +254,7 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
-Candidates the generator made and threw away because a check failed: 16 (the templates then made another), plus 257 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 256 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)
@@ -268,6 +268,8 @@ Candidates the generator made and threw away because a check failed: 16 (the tem
 - linf-slope-points | a "…" word would give the answer away ("…" gives away 1) (2)
 - quad-axis-vertex (items) | a "…" word would give the answer away ("…" gives away 3) (1)
 - seq-arith-find-n | the engine names factoring, which the skill does not list (1)
+- seq-identify-type (items) | a "…" word would give the answer away ("…" gives away 2) (2)
+- seq-identify-type (items) | a "…" word would give the answer away ("…" gives away 3) (2)
 - sys-elimination | the sample is flagged at line 0, not the planted line 2 (1)
 
 Skills with no generated worked examples:

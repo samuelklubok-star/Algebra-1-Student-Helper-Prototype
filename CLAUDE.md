@@ -248,7 +248,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   `src/app.js`'s "What's next?" section shows the four levels (`state.next`, `renderNextPanel`), the gentle offer
   (`nextIdleArm`), copy-down lines (`addCopiedLine`; an unchanged copy isn't checked), the phone keyboard ("More keys")
   and graded practice sets (`gradedProblems`). UMD (`window.StepCheckSteps`, `window.StepCheckStepsConfig`), plain ES5.
-  Tested by `test/steps.js` (every bank problem, every level, leak tests in both languages) and `test/e2e.js` (4l).
+  The owner's review (October 2026): a letter in an exponent is never the quadratic formula (undo the number in front,
+  then `rewrite-form` or `read-table`; finished when the letter is alone); an Evaluate problem starts with `substitute`
+  on the expression alone, the letter marked (the page drops "for x = …" from the marked line), with multiply-signed,
+  power and add-signed as the menu's other choices; a system line with one letter left goes through `statementPlan`;
+  substitute in a system gets its own example (`BUILD['substitute-system']`, `why-substitute-system`); one fraction with
+  a bar is `simplify-number`, two fractions added or subtracted are `add-signed` (same bottom) or `rewrite-form`; a
+  filled-in quadratic formula is `simplify-number`. Tested by `test/steps.js` (every bank problem, every level, leak tests
+  in both languages, the hand cases, and a printed measurement of how often the plan matches each worked example's
+  labeled move, which never fails) and `test/e2e.js` (4l).
 - `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
   (balance scale, area model, tape diagram, function machine, table + graph, parabola sketch, dot plot), each a plain-data
   `scene(vis, opts)` or a refusal with a reason; only `draw()` touches the DOM (SVG, `role="img"`, the words as its label).
