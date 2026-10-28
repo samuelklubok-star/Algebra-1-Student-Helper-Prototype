@@ -1126,14 +1126,14 @@ prime | yes | yes | pass |
 | pool-expr-power-monomial-8 | Simplify (−2x²)³ | expr-power-monomial | line 1 | sign-slip | yes | pass |
 | pool-expr-power-monomial-9 | Simplify (−3x³)² | expr-power-monomial | line 1 | sign-slip | yes | pass |
 | pool-expr-divide-monomials-1 | Seats per row (story; equation Simplify 18x⁴ ÷ 3x²) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
-| pool-expr-divide-monomials-2 | Simplify 4x^5 ÷ 2x² | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
-| pool-expr-divide-monomials-3 | Simplify 15x² ÷ 5x | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-2 | Simplify (4x^5) ÷ (2x²) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-3 | Simplify (15x²) ÷ (5x) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-divide-monomials-4 | Height of a box (story; equation Simplify 4x³/(2x²)) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
 | pool-expr-divide-monomials-5 | Simplify 9x⁴/(3x³) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-divide-monomials-6 | Simplify 18x^5/(3x³) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-divide-monomials-7 | Boxes of the same size (story; equation Simplify 9x⁴ ÷ 3x⁴) | expr-divide-monomials | line 2 | exponent-rules | yes | pass |
-| pool-expr-divide-monomials-8 | Simplify 8x⁴ ÷ 4x⁴ | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
-| pool-expr-divide-monomials-9 | Simplify 6x² ÷ 3x² | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-8 | Simplify (8x⁴) ÷ (4x⁴) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
+| pool-expr-divide-monomials-9 | Simplify (6x²) ÷ (3x²) | expr-divide-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-mono-times-poly-1 | Area of a long rectangle (story; equation Simplify x(2x + 2)) | expr-mono-times-poly | line 2 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-2 | Simplify x(4x + 2) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-3 | Simplify x(2x + 6) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |

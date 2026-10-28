@@ -1936,8 +1936,8 @@
    ],
    "title": "A dropped ball",
    "titleEs": "Una pelota que cae",
-   "story": "A ball dropped from 100 feet is at a height of 100 − 16t² feet after t seconds. How high is it after 1 seconds?",
-   "storyEs": "Una pelota que se suelta desde 100 pies está a una altura de 100 − 16t² pies después de t segundos. ¿A qué altura está después de 1 segundos?",
+   "story": "A ball dropped from 100 feet is at a height of 100 − 16t² feet after t seconds. How high is it after 1 second?",
+   "storyEs": "Una pelota que se suelta desde 100 pies está a una altura de 100 − 16t² pies después de t segundos. ¿A qué altura está después de 1 segundo?",
    "target": "Evaluate 100 − 16t² for t = 1",
    "sample": [
     "100 − 16(1)²",
@@ -8167,7 +8167,7 @@
    "skills": [
     "expr-divide-monomials"
    ],
-   "text": "Simplify 4x^5 ÷ 2x²",
+   "text": "Simplify (4x^5) ÷ (2x²)",
    "sample": [
     "2x^5"
    ],
@@ -8186,7 +8186,7 @@
    "skills": [
     "expr-divide-monomials"
    ],
-   "text": "Simplify 15x² ÷ 5x",
+   "text": "Simplify (15x²) ÷ (5x)",
    "sample": [
     "3x³"
    ],
@@ -8293,7 +8293,7 @@
    "skills": [
     "expr-divide-monomials"
    ],
-   "text": "Simplify 8x⁴ ÷ 4x⁴",
+   "text": "Simplify (8x⁴) ÷ (4x⁴)",
    "sample": [
     "2x"
    ],
@@ -8312,7 +8312,7 @@
    "skills": [
     "expr-divide-monomials"
    ],
-   "text": "Simplify 6x² ÷ 3x²",
+   "text": "Simplify (6x²) ÷ (3x²)",
    "sample": [
     "2x"
    ],
@@ -11929,8 +11929,8 @@
    ],
    "title": "Average speed",
    "titleEs": "Velocidad promedio",
-   "story": "A walker is 19 meters along a path at 1 minutes and 59 meters at 5 minutes. Find the average rate: the change in meters over the change in minutes.",
-   "storyEs": "Una persona va 19 metros por un camino a los 1 minutos y 59 metros a los 5 minutos. Halla la tasa promedio: el cambio en metros entre el cambio en minutos.",
+   "story": "A walker is 19 meters along a path at 1 minute and 59 meters at 5 minutes. Find the average rate: the change in meters over the change in minutes.",
+   "storyEs": "Una persona va 19 metros por un camino al minuto 1 y 59 metros a los 5 minutos. Halla la tasa promedio: el cambio en metros entre el cambio en minutos.",
    "target": "Simplify (59 − 19)/(5 − 1)",
    "sample": [
     "(59 − 19)/(5 − 1)",

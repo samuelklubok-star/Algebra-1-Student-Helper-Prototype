@@ -433,7 +433,7 @@
   "expr-divide-monomials": [
    {
     "level": "easy",
-    "problem": "Simplify 4x^5 ÷ 2x³",
+    "problem": "Simplify (4x^5) ÷ (2x³)",
     "steps": [
      {
       "line": "2x²",
@@ -459,7 +459,7 @@
    },
    {
     "level": "harder",
-    "problem": "Simplify 4x² ÷ 2x²",
+    "problem": "Simplify (4x²) ÷ (2x²)",
     "steps": [
      {
       "line": "2",

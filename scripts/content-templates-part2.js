@@ -353,7 +353,9 @@ T['expr-power-monomial'] = [
 T['expr-divide-monomials'] = [
   { name: 'divide', level: 1, topic: 'expression', moves: ['exponent-rule'], make(r) {
     const q = ri(r, 2, 6), b = ri(r, 2, 5), e2 = ri(r, 1, 3), e1 = e2 + ri(r, 1, 3);
-    return { text: `Simplify ${mono(q * b, e1)} ÷ ${mono(b, e2)}`, solution: [mono(q, e1 - e2)], sample: [mono(q, e1 + e2 <= 6 ? e1 + e2 : e1)], mistake: 'exponent-rules' };
+    // each monomial in parentheses, "(18x⁴) ÷ (3x²)", so the student sees two whole terms divided (the engine reads
+    // both forms the same way)
+    return { text: `Simplify (${mono(q * b, e1)}) ÷ (${mono(b, e2)})`, solution: [mono(q, e1 - e2)], sample: [mono(q, e1 + e2 <= 6 ? e1 + e2 : e1)], mistake: 'exponent-rules' };
   } },
   { name: 'fraction bar', level: 2, topic: 'expression', moves: ['exponent-rule'], make(r) {
     const q = ri(r, 2, 6), b = ri(r, 2, 4), e2 = ri(r, 2, 4), e1 = e2 + ri(r, 1, 2); if (e1 > 6) return null;
@@ -361,7 +363,7 @@ T['expr-divide-monomials'] = [
   } },
   { name: 'zero exponent', level: 3, topic: 'expression', moves: ['exponent-rule'], make(r) {
     const q = ri(r, 2, 5), b = ri(r, 2, 4), e = ri(r, 2, 5);
-    return { text: `Simplify ${mono(q * b, e)} ÷ ${mono(b, e)}`, solution: [n(q)], sample: [mono(q, 1)], mistake: 'exponent-rules' };
+    return { text: `Simplify (${mono(q * b, e)}) ÷ (${mono(b, e)})`, solution: [n(q)], sample: [mono(q, 1)], mistake: 'exponent-rules' };
   } },
   { name: 'rows of seats', level: 1, topic: 'word', word: true, moves: ['exponent-rule'], make(r) {
     const q = ri(r, 2, 6), b = ri(r, 2, 4), e2 = ri(r, 1, 2), e1 = e2 + ri(r, 1, 2);

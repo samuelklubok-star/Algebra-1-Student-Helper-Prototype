@@ -1971,7 +1971,7 @@
   },
   {
    "skill": "expr-divide-monomials",
-   "text": "Simplify 16x⁴ ÷ 4x²",
+   "text": "Simplify (16x⁴) ÷ (4x²)",
    "answer": "4x²",
    "level": 1
   },
@@ -1983,13 +1983,13 @@
   },
   {
    "skill": "expr-divide-monomials",
-   "text": "Simplify 20x^5 ÷ 4x^5",
+   "text": "Simplify (20x^5) ÷ (4x^5)",
    "answer": "5",
    "level": 3
   },
   {
    "skill": "expr-divide-monomials",
-   "text": "Simplify 20x⁴ ÷ 5x²",
+   "text": "Simplify (20x⁴) ÷ (5x²)",
    "answer": "4x²",
    "level": 1
   },
@@ -2001,13 +2001,13 @@
   },
   {
    "skill": "expr-divide-monomials",
-   "text": "Simplify 6x⁴ ÷ 3x⁴",
+   "text": "Simplify (6x⁴) ÷ (3x⁴)",
    "answer": "2",
    "level": 3
   },
   {
    "skill": "expr-divide-monomials",
-   "text": "Simplify 8x^6 ÷ 2x³",
+   "text": "Simplify (8x^6) ÷ (2x³)",
    "answer": "4x³",
    "level": 1
   },

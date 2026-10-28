@@ -605,14 +605,14 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify (−2x²)³<br><sub>`pool-expr-power-monomial-8`</sub> | Raise a monomial to a power <sub>`expr-power-monomial`</sub> | — |  |
 | Simplify (−3x³)²<br><sub>`pool-expr-power-monomial-9`</sub> | Raise a monomial to a power <sub>`expr-power-monomial`</sub> | — |  |
 | Seats per row (word problem)<br><sub>`pool-expr-divide-monomials-1`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
-| Simplify 4x^5 ÷ 2x²<br><sub>`pool-expr-divide-monomials-2`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
-| Simplify 15x² ÷ 5x<br><sub>`pool-expr-divide-monomials-3`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
+| Simplify (4x^5) ÷ (2x²)<br><sub>`pool-expr-divide-monomials-2`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
+| Simplify (15x²) ÷ (5x)<br><sub>`pool-expr-divide-monomials-3`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
 | Height of a box (word problem)<br><sub>`pool-expr-divide-monomials-4`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
 | Simplify 9x⁴/(3x³)<br><sub>`pool-expr-divide-monomials-5`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
 | Simplify 18x^5/(3x³)<br><sub>`pool-expr-divide-monomials-6`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
 | Boxes of the same size (word problem)<br><sub>`pool-expr-divide-monomials-7`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
-| Simplify 8x⁴ ÷ 4x⁴<br><sub>`pool-expr-divide-monomials-8`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
-| Simplify 6x² ÷ 3x²<br><sub>`pool-expr-divide-monomials-9`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
+| Simplify (8x⁴) ÷ (4x⁴)<br><sub>`pool-expr-divide-monomials-8`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
+| Simplify (6x²) ÷ (3x²)<br><sub>`pool-expr-divide-monomials-9`</sub> | Divide monomials and use the zero exponent <sub>`expr-divide-monomials`</sub> | — |  |
 | Area of a long rectangle (word problem)<br><sub>`pool-expr-mono-times-poly-1`</sub> | Multiply a polynomial by a monomial <sub>`expr-mono-times-poly`</sub> | — |  |
 | Simplify x(4x + 2)<br><sub>`pool-expr-mono-times-poly-2`</sub> | Multiply a polynomial by a monomial <sub>`expr-mono-times-poly`</sub> | — |  |
 | Simplify x(2x + 6)<br><sub>`pool-expr-mono-times-poly-3`</sub> | Multiply a polynomial by a monomial <sub>`expr-mono-times-poly`</sub> | — |  |

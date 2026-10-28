@@ -538,10 +538,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - La fórmula empieza con −b. Si b es un número, ¿cuál es el opuesto de ese número?
   - En {n}, revisa el primer número de arriba. Debe ser el opuesto de b.
 - `negative-square` (Squared a negative without parentheses (−3² instead of (−3)²)):
-  - Is b² the same as −b² when b is negative? What is (−3)² compared with −3²?
+  - What is (−3)² compared with −3²? Which one is b² when b is −3?
   - In {n}, b² is always positive or zero. Put the number for b in parentheses before you square it.
   - undefined
-  - ¿b² es lo mismo que −b² cuando b es negativo? ¿Cuánto es (−3)² comparado con −3²?
+  - ¿Cuánto es (−3)² comparado con −3²? ¿Cuál de los dos es b² cuando b es −3?
   - En {n}, b² siempre es positivo o cero. Pon el número de b entre paréntesis antes de elevarlo al cuadrado.
 - `one-side-only` (Changed one side only):
   - You changed one side between {p} and {n}. Did the other side get the same change?
@@ -676,11 +676,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - −64x^6 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **expr-power-monomial**, harder: Simplify (3x³)²
   - 9x^6 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **expr-divide-monomials**, easy: Simplify 4x^5 ÷ 2x³
+- **expr-divide-monomials**, easy: Simplify (4x^5) ÷ (2x³)
   - 2x² (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **expr-divide-monomials**, typical: Simplify 4x^6/(2x⁴)
   - 2x² (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
-- **expr-divide-monomials**, harder: Simplify 4x² ÷ 2x²
+- **expr-divide-monomials**, harder: Simplify (4x²) ÷ (2x²)
   - 2 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **expr-mono-times-poly**, easy: Simplify x(4x − 5)
   - 4x² − 5x (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
