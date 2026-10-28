@@ -690,6 +690,46 @@ new word, and `content/REPORT.md`. One commit per feature or content batch.
   - Test counts moved with the map: 92 skills can be finished now and 49 are coming soon (56 / 85 before), 88 locked at
     the start, 79 check-up skills, 13 story-only skills the check-up asks from the item pool.
 
+## Review fixes, Part A (October 28, 2026; branch `claude/affectionate-meitner-e7dqo9`, restarted from `main` after PR #34)
+
+The owner tested the published Artifact (version 3, built on the "slip named at the first check" build) as a teacher
+and fixed what they found directly in the Artifact, then asked for every fix to go into the source so a rebuild keeps
+them. **The spec file the brief names, `docs/review-fixes-for-repo.md`, was not in the repo on any branch**, so the
+Artifact itself was the spec: its page was diffed against the build (the owner's inline code, strings and data edits),
+and each item was ported into the source files with the owner's exact wording in both languages. The bullets above
+("Factor answers must be factored completely", "The hint ladder has five levels", "Owner's review of the published
+page") describe the items in detail; this is the map.
+
+- **Commits, one per item, each with `npm run check` green before it landed:** A2 (templates fully factored, first so
+  the engine rule lands on content that already passes), A1 (`finished()` refuses a product with a factor that still
+  factors over the integers, `fin-factor-more`), A3 (17 quadratic stories say which value makes sense, three rewritten,
+  a generator check for impossible lengths and times), A4 (parentheses on monomial divisions, "1 second" / "1 minute",
+  the negative-square question), A5 (mixed numbers read by `normalize` and `normalizeMap`), A11 (check-up intro),
+  A6 ("What's next?" planner: exponentials, Evaluate, systems, fractions, the filled-in formula, the softer miss
+  wording, worked examples for rewrite-form plans, the agreement measurement), A7 (hint levels 4 and 5), A8 (warm-up
+  retry), A9 (the second Watch picture), A10 (tree tab order, map labels, text sizes, the focus ring).
+- **Generated data moved three times, all through the templates or the generator, never by hand:** A2 (two problems,
+  two items), A3 (18 stories and five items), A4 (six problems, five items, two examples), A6 (the planner's words feed
+  the generator's leak check, so four seq-identify-type items were dropped and the sequences unit's 28 later draws
+  shifted). Part 1's pool stayed byte-identical except A4's "1 second" story.
+- **Test counts, before → after:** engine cases 524 → 545 (12 factoring, 9 mixed numbers); locate 1,414 → 1,422;
+  "What's next?" 192,114 → 193,904 (25 hand plans, the measurement 45% → 57% exact, 67% with near-synonyms); content
+  11,318 → 11,792; worked examples 34,054 → 34,061; wording 10,248 → 10,380; fading 97,189 → 97,215; progress 3,909 →
+  3,913; browser 673 → 699 (the five-level ladder by keyboard, every warm-up path, the tree order and the 12 px walk,
+  the second Watch picture, the check-up intro).
+- **Differences from the Artifact, all deliberate:** the story problem `pool-expr-factor-dos-4` keeps its restated
+  first line (every story does); `pool-quad-sqrt-solve-4` and five check-up stories also got the "makes sense"
+  sentence (same rule, same templates); the number puzzle's title is "A number puzzle" / "Un acertijo de números" (the
+  Artifact kept "An exact length"); `normalizeMap` learned mixed numbers too (the Artifact only taught `normalize`);
+  rewrite-form plans have worked examples (the Artifact had none); level 5 is refused outright on typed and path
+  problems (the Artifact relied on the engine check failing); the dead `.rocket-map__label` CSS is gone.
+- **Still open for Part B (owner's list):** B1 the check-up's credit (one right answer marks everything under it: the
+  owner suggests crediting one level down and the rest only after an easy foundation question in the same branch;
+  propose and wait), B2 content for the 38 coming-soon tree skills, B3 "What's next?" on systems and statistics (list
+  the 10 most common disagreements per unit, fix the real ones, let the menu accept valid alternatives), B4 re-flagged
+  lines shown as "check this after you fix line 1", B5 level-1 marks the part on expression problems and "Show me how"
+  shows a worked step for one-move warm-up items.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
