@@ -283,7 +283,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   every word through the leak guard). The page's "See an example" button (`examplePress`, always next to Check) shows the
   typical one first with "Show an easier one" / "Show a harder one"; the hint ladder's built-in level 3 shows the same
   kind of example; a skill with none falls back to the template example of the next move (`src/steps.js`), then a kind
-  note. Examples with letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
+  note. `preferSkill(skills, problemSkill, prereqsOf)` (plan item 10) puts the problem's own skill first when the slip's
+  home skill is a prerequisite of it, direct or through the map, so a slip on a foundation step of a multi-step problem
+  gets a multi-step example when one fits (`exampleFor` in `src/app.js`, for the button and level 3 alike). Examples with
+  letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
   numbers instead and never shown for a problem the engine reads. `dropped` lists the skills with no verifiable example.
   UMD (`window.StepCheckExamples`), plain ES5. Tested by `test/examples.js` and `test/e2e.js` (4n).
 - `scripts/content-gen.js`, `scripts/content-templates.js`, `scripts/content-templates-part2*.js` – the content pipeline

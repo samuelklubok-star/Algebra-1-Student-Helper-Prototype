@@ -11,6 +11,8 @@
  *                       opts.exclude (its practice set), and every word of it passes the answer-leak guard
  *   pick(skills, P, opts)  the first skill (in order) with examples that fit; { skill, items (the fitting ones, easy to
  *                       harder), at (the index of the preferred level, 'typical' unless opts.level) }, or null
+ *   preferSkill(skills, problemSkill, prereqsOf)  the order to try: the problem's own skill first when the slip's home
+ *                       skill (skills[0]) is a prerequisite of it, direct or through the map; else the order given
  *   esProblem(text)     the problem's words in Spanish (the verb and "for x =")
  * UMD like src/engine.js: Node require / window.StepCheckExamples. Plain ES5, no DOM, clock, storage or network.
  */
@@ -102,6 +104,30 @@
     }
     return null;
   }
+  // under(id, top, prereqsOf): id is a prerequisite of top, directly or through the map (prereqsOf: skill id -> its
+  // direct prerequisites, window.StepCheckSkillPrereqs on the page); a skill is never under itself
+  function under(id, top, prereqsOf) {
+    var seen = {}, stack = [top], cur, ps, i;
+    while (stack.length) {
+      cur = stack.pop();
+      ps = (prereqsOf && prereqsOf[cur]) || [];
+      for (i = 0; i < ps.length; i++) {
+        if (ps[i] === id) return true;
+        if (!seen[ps[i]]) { seen[ps[i]] = true; stack.push(ps[i]); }
+      }
+    }
+    return false;
+  }
+  // preferSkill(skills, problemSkill, prereqsOf): the order pick() tries the skills in. skills is the page's order (the
+  // slip's home skill first, then the problem's); when that home skill is a prerequisite of the problem's own skill
+  // (direct or through the map), the problem's skill moves to the front, so a slip on a foundation step of a multi-step
+  // problem gets a multi-step example when one fits; otherwise the order is kept. pick() still falls through to the
+  // rest when the problem's skill has no fitting example.
+  function preferSkill(skills, problemSkill, prereqsOf) {
+    var list = (skills || []).filter(function (x) { return !!x; });
+    if (!problemSkill || !list.length || list[0] === problemSkill || !under(list[0], problemSkill, prereqsOf)) return list;
+    return [problemSkill].concat(list.filter(function (x) { return x !== problemSkill; }));
+  }
 
   return {
     version: VERSION,
@@ -113,6 +139,7 @@
     esProblem: esProblem,
     wordsOf: wordsOf,
     fits: fits,
-    pick: pick
+    pick: pick,
+    preferSkill: preferSkill
   };
 }));

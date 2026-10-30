@@ -11969,6 +11969,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
  *                       opts.exclude (its practice set), and every word of it passes the answer-leak guard
  *   pick(skills, P, opts)  the first skill (in order) with examples that fit; { skill, items (the fitting ones, easy to
  *                       harder), at (the index of the preferred level, 'typical' unless opts.level) }, or null
+ *   preferSkill(skills, problemSkill, prereqsOf)  the order to try: the problem's own skill first when the slip's home
+ *                       skill (skills[0]) is a prerequisite of it, direct or through the map; else the order given
  *   esProblem(text)     the problem's words in Spanish (the verb and "for x =")
  * UMD like src/engine.js: Node require / window.StepCheckExamples. Plain ES5, no DOM, clock, storage or network.
  */
@@ -12060,6 +12062,30 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     }
     return null;
   }
+  // under(id, top, prereqsOf): id is a prerequisite of top, directly or through the map (prereqsOf: skill id -> its
+  // direct prerequisites, window.StepCheckSkillPrereqs on the page); a skill is never under itself
+  function under(id, top, prereqsOf) {
+    var seen = {}, stack = [top], cur, ps, i;
+    while (stack.length) {
+      cur = stack.pop();
+      ps = (prereqsOf && prereqsOf[cur]) || [];
+      for (i = 0; i < ps.length; i++) {
+        if (ps[i] === id) return true;
+        if (!seen[ps[i]]) { seen[ps[i]] = true; stack.push(ps[i]); }
+      }
+    }
+    return false;
+  }
+  // preferSkill(skills, problemSkill, prereqsOf): the order pick() tries the skills in. skills is the page's order (the
+  // slip's home skill first, then the problem's); when that home skill is a prerequisite of the problem's own skill
+  // (direct or through the map), the problem's skill moves to the front, so a slip on a foundation step of a multi-step
+  // problem gets a multi-step example when one fits; otherwise the order is kept. pick() still falls through to the
+  // rest when the problem's skill has no fitting example.
+  function preferSkill(skills, problemSkill, prereqsOf) {
+    var list = (skills || []).filter(function (x) { return !!x; });
+    if (!problemSkill || !list.length || list[0] === problemSkill || !under(list[0], problemSkill, prereqsOf)) return list;
+    return [problemSkill].concat(list.filter(function (x) { return x !== problemSkill; }));
+  }
 
   return {
     version: VERSION,
@@ -12071,7 +12097,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     esProblem: esProblem,
     wordsOf: wordsOf,
     fits: fits,
-    pick: pick
+    pick: pick,
+    preferSkill: preferSkill
   };
 }));
 
@@ -15700,7 +15727,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   // A worked example of the problem's skill (its practice problem's first skill, a typed problem's skills, or the
   // named slip's home skill), never the student's own problem or one from its practice set, every step with its move
   // and a short why, the skill's picture where one draws. Three levels (easy, typical, harder); "typical" first. When
-  // no skill example fits, the template example of the next move (src/steps.js); when none, a kind note.
+  // no skill example fits, the template example of the next move (src/steps.js); when none, a kind note. A slip whose
+  // home skill is a prerequisite of the problem's own skill gets the problem's skill's example first (a multi-step
+  // example on a multi-step problem), for the button and the hint ladder's level 3 alike: src/examples.js preferSkill.
   function exampleSkills() {
     var out = [], seen = {};
     function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
@@ -15718,8 +15747,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
     if (!EXM) return null;
     var P = state.result && state.result.ok ? state.result.problem : S.analyzeProblem(problemText());
     if (!P || !P.ok) return null;
-    for (var i = 0; i < skills.length; i++) {
-      var pk = EXM.pick([skills[i]], P, { exclude: exampleExclude(skills[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
+    // the problem's own skill first when the slip's home skill is under it in the map (the rule lives in src/examples.js)
+    var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
+    for (var i = 0; i < order.length; i++) {
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
       if (pk) return pk;
     }
     return null;

@@ -1158,7 +1158,9 @@
   // A worked example of the problem's skill (its practice problem's first skill, a typed problem's skills, or the
   // named slip's home skill), never the student's own problem or one from its practice set, every step with its move
   // and a short why, the skill's picture where one draws. Three levels (easy, typical, harder); "typical" first. When
-  // no skill example fits, the template example of the next move (src/steps.js); when none, a kind note.
+  // no skill example fits, the template example of the next move (src/steps.js); when none, a kind note. A slip whose
+  // home skill is a prerequisite of the problem's own skill gets the problem's skill's example first (a multi-step
+  // example on a multi-step problem), for the button and the hint ladder's level 3 alike: src/examples.js preferSkill.
   function exampleSkills() {
     var out = [], seen = {};
     function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
@@ -1176,8 +1178,10 @@
     if (!EXM) return null;
     var P = state.result && state.result.ok ? state.result.problem : S.analyzeProblem(problemText());
     if (!P || !P.ok) return null;
-    for (var i = 0; i < skills.length; i++) {
-      var pk = EXM.pick([skills[i]], P, { exclude: exampleExclude(skills[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
+    // the problem's own skill first when the slip's home skill is under it in the map (the rule lives in src/examples.js)
+    var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
+    for (var i = 0; i < order.length; i++) {
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
       if (pk) return pk;
     }
     return null;

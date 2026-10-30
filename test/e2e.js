@@ -3207,6 +3207,48 @@ let browser;
     await ES.ctx.close();
   }
 
+  // 4n, plan item 10: the level-3 example prefers the problem's own skill. On "Solve 3x + 5x + 4 = 20" (lin-combine-first)
+  // the engine names 8x + 4 = 20 → 8x = 24 as move-term-sign, home found-one-step-equation (a prerequisite through
+  // lin-two-step): hint 3 and "See an example" show the multi-step example of lin-combine-first, not "Solve 3x = 21";
+  // a slip on a one-step problem keeps the one-step example. Nothing stored, no page errors.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const exOf = (sel) => page.evaluate((sel) => {
+      const x = document.querySelector(sel);
+      return x ? { text: x.textContent, problem: x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null, steps: Array.from(x.querySelectorAll('.exm-steps > li .exm-line')).map((e) => e.textContent.trim()), src: x.querySelector('.hint-src') ? x.querySelector('.hint-src').textContent : null } : null;
+    }, sel);
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    await page.fill('#line-0', '8x + 4 = 20');
+    await page.click('#btn-add');
+    await page.fill('#line-1', '8x = 24');
+    await page.click('#btn-check');
+    const named = await text(page, '#feedback-body');
+    ok('s4, own skill: the slip on line 2 is named as a moved term (home skill: one-step equations)', /line 2/.test(named) && /moving a term to the other side/.test(named), named.slice(0, 300));
+    await askHint(page);
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    let v = await exOf('#feedback-body [data-fk="hint-3"]');
+    ok('s4, own skill: hint 3 is the multi-step example of the problem\'s skill (combine first), three steps, checked step by step', v && v.problem === 'Solve 4x + 5 − x = 17' && v.steps.join('|') === '3x + 5 = 17|3x = 12|x = 4' && v.src === 'Worked example, checked step by step by the math checker', JSON.stringify(v));
+    ok('s4, own skill: not the one-step example, and nothing from the student\'s problem or its answer', v && !/Solve 3x = 21|x = 7\b|3x \+ 5x \+ 4|8x = 16|x = 2\b/.test(v.text), v && v.text);
+    await page.click('#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    v = await exOf('#feedback-body .exm');
+    ok('s4, own skill: "See an example" shows the same multi-step example', v && v.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(v && { problem: v.problem, steps: v.steps }));
+    await page.click('[data-fk="exm-close"]');
+    // a one-step problem: the slip's home skill is the problem's skill, so the one-step example stays
+    await customProblem(page, 'Solve 5x = 30');
+    await page.fill('#line-0', 'x = 25');
+    await page.click('#btn-check');
+    await askHint(page);
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    v = await exOf('#feedback-body [data-fk="hint-3"]');
+    ok('s4, own skill: a one-step problem keeps the one-step example', v && v.problem === 'Solve 3x = 21' && v.steps.join('|') === 'x = 7', JSON.stringify(v && { problem: v.problem, steps: v.steps }));
+    ok('s4, own skill: nothing stored but the teacher toggle, no page errors', (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ------------------------------------------------ 4q. The hint ladder's levels 4 and 5: a guided step, then the full solution
   // On the opening sample (lin-1), by keyboard: after the example, "Guide me through this step" names the move for the
   // flagged line with its description (never the line or the answer); after that, "Show the full solution" lists the
