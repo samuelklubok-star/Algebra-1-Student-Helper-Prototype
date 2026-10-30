@@ -1,0 +1,223 @@
+/*
+ * Checks "Which move comes first?" (src/which.js, Algebra 1 plan, part 2, item 2) in Node.
+ * Usage: node test/which.js
+ *
+ *  - data/which-move.json: every item's equation reaches `complete` with its stated solution and has exactly one
+ *    solution; every example first line per legal bin is `ok` in StepCheck.check; the recommended bin is legal;
+ *  - legalMoves() and recommendedMove() agree with the table for all ten items;
+ *  - the state machine accepts any legal bin, marks the recommended one, refuses a bin that is not a first move, asks
+ *    the reason and judges it by bin, and never emits a line of work (no example line, no solution) in any effect or
+ *    view text; the pass rule and the sizes read the config;
+ *  - the unlock rule on synthetic progress records (one clean, one helped, both done, neither, one missing);
+ *  - mixed sets of size 2 to 4 drawn across the three skills from a seed: deterministic per seed, no repeats, never a
+ *    problem in `avoid`, each with legal and recommended bins from the same functions;
+ *  - ES5, no DOM, storage, network or clock, and the strings in both languages carry no numbers.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const S = require('../src/engine.js');
+const D = require('../src/problems.js');
+const T = require('../src/strings.js');
+const W = require('../src/which.js');
+const CFG = require('../src/steps-config.js');
+const DATA = require('../data/which-move.json');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
+const squash = (s) => String(s).replace(/\s+/g, '').replace(/-/g, '−');
+
+// ---- the data
+ok(DATA.items.length === 10 && DATA.items.map((it) => it.id).join() === 'S1,S2,S3,S4,S5,S6,S7,S8,S9,S10', 'data: S1 to S10 in order');
+ok(DATA.bins.join() === 'distribute,combine,both-sides' && W.bins.join() === DATA.bins.join(), 'data: the three bins, in the module too');
+const TABLE = {
+  S1: ['combine', 'combine,both-sides', 2], S2: ['both-sides', 'both-sides', 3], S3: ['distribute', 'distribute,both-sides', 4], S4: ['combine', 'combine,both-sides', 4],
+  S5: ['both-sides', 'both-sides', 6], S6: ['combine', 'combine,both-sides', 3], S7: ['both-sides', 'both-sides', 5], S8: ['distribute', 'distribute', 4],
+  S9: ['both-sides', 'both-sides', 5], S10: ['combine', 'combine,both-sides', 4]
+};
+const EXAMPLES = [], SOLUTIONS = [];
+DATA.items.forEach((it) => {
+  const row = TABLE[it.id];
+  ok(/^Solve /.test(it.text) && !/-/.test(it.text), `${it.id}: "Solve …" with the house minus sign`);
+  ok(it.bins.recommended === row[0] && it.bins.legal.join() === row[1], `${it.id}: bins as the research table (${it.bins.recommended}; ${it.bins.legal.join()})`);
+  ok(it.bins.legal.indexOf(it.bins.recommended) >= 0, `${it.id}: the recommended bin is legal`);
+  ok(it.solution === 'x = ' + row[2], `${it.id}: the solution of the table (${it.solution})`);
+  const A = S.analyzeProblem(it.text);
+  ok(A.ok && A.set && A.set.points && A.set.points.length === 1 && !A.set.all && !A.set.none && A.set.points[0] === row[2], `${it.id}: exactly one solution, ${row[2]}`);
+  const c = S.check(it.text, [it.solution]);
+  ok(c.ok && c.state === 'complete', `${it.id}: the solution as the only line finishes it (${c.ok ? c.state : 'not read'})`);
+  SOLUTIONS.push(it.solution);
+  ok(Object.keys(it.examples).sort().join() === it.bins.legal.slice().sort().join(), `${it.id}: one example first line per legal bin`);
+  it.bins.legal.forEach((bin) => {
+    const ex = it.examples[bin], r = S.check(it.text, [ex]);
+    ok(r.ok && r.lines[0].status === 'ok', `${it.id}: the ${bin} example "${ex}" is ok as a first line (${r.ok ? r.lines[0].status : 'not read'})`);
+    EXAMPLES.push(ex);
+  });
+  // the module agrees with the table
+  ok(W.legalMoves(it.text).join() === row[1], `${it.id}: legalMoves = ${row[1]} (got ${W.legalMoves(it.text).join()})`);
+  ok(W.recommendedMove(it.text) === row[0], `${it.id}: recommendedMove = ${row[0]} (got ${W.recommendedMove(it.text)})`);
+  ok(W.legalMoves(it.text.replace(/^Solve /, '')).join() === row[1], `${it.id}: legalMoves reads the bare equation too`);
+});
+// a few other shapes
+ok(W.legalMoves('Solve 2x = 8').join() === 'both-sides' && W.recommendedMove('Solve 2x = 8') === 'both-sides', 'one letter term alone: both sides (divide)');
+ok(W.legalMoves('Solve −3(x − 4) + 2x = 10').join() === 'distribute', 'a minus number in front of parentheses: distribute only');
+ok(W.legalMoves('Simplify 3x + 5x').length === 0 && W.recommendedMove('Simplify 3x + 5x') === null, 'a Simplify problem has no first move here');
+ok(W.legalMoves('Solve 4(x − 1) − 2(x + 3) = 0').join() === 'distribute', 'two groups: distribute only');
+
+// ---- the view and the effects never carry a line of work
+// the problem texts the section may show or keep: the sort items and the bank problems of the mixed pool (never a line of work)
+const ITEM_TEXTS = DATA.items.map((it) => squash(it.text)).concat(D.problems.map((p) => squash(p.text)));
+function stringsIn(x, out) {
+  out = out || [];
+  if (typeof x === 'string') out.push(x);
+  else if (Array.isArray(x)) x.forEach((y) => stringsIn(y, out));
+  else if (x && typeof x === 'object') Object.keys(x).forEach((k) => stringsIn(x[k], out));
+  return out;
+}
+function noLeak(x, what) {
+  const words = stringsIn(x).map(squash).filter((s) => ITEM_TEXTS.indexOf(s) < 0);
+  const bad = words.filter((s) => EXAMPLES.some((e) => s.indexOf(squash(e)) >= 0) || SOLUTIONS.some((e) => s.indexOf(squash(e)) >= 0));
+  ok(bad.length === 0, `${what}: no example line or solution in any text (${bad.slice(0, 3).join(' | ')})`);
+}
+
+// ---- the sort
+let st = W.init({ seed: 7, problems: D.problems });
+ok(st.phase === 'sort' && W.view(st).total === 10 && W.view(st).picked === 0 && !W.view(st).ready, 'init: the sort, ten items, nothing picked');
+noLeak(W.view(st), 'view at the start');
+noLeak(st, 'the record at the start');
+DATA.items.forEach((it) => {
+  W.bins.forEach((bin) => {
+    const r = W.step(st, { type: 'pick', item: it.id, bin });
+    const fx = r.effects[0], legal = it.bins.legal.indexOf(bin) >= 0;
+    ok(fx && fx.type === 'feedback' && fx.item === it.id && fx.bin === bin, `${it.id} ${bin}: a feedback effect`);
+    ok(fx.verdict === (bin === it.bins.recommended ? 'recommended' : legal ? 'legal' : 'none'), `${it.id} ${bin}: verdict ${fx.verdict}`);
+    if (fx.verdict === 'recommended') ok(fx.say.length === 1 && fx.say[0].key === 'wm-fb-rec', `${it.id} ${bin}: the recommended words`);
+    else if (fx.verdict === 'legal') ok(fx.say.map((s) => s.key).join() === 'wm-fb-legal,wm-nudge-' + it.bins.recommended, `${it.id} ${bin}: allowed, with the nudge toward ${it.bins.recommended}`);
+    else ok(fx.say.map((s) => s.key).join() === 'wm-none-' + bin + ',wm-nudge-' + it.bins.recommended, `${it.id} ${bin}: not here, with the nudge toward ${it.bins.recommended}`);
+    fx.say.forEach((s) => ok(typeof T.en[s.key] === 'string' && typeof T.es[s.key] === 'string', `${s.key}: in both languages`));
+    noLeak(r.effects, `${it.id} ${bin}: effects`);
+    const v = W.view(r.state).items.find((x) => x.id === it.id);
+    ok(v.pick === bin && v.verdict === fx.verdict, `${it.id} ${bin}: the view shows the pick and its verdict`);
+    // the reason: combine and distribute rewrite one side; both sides takes something off both
+    ['rewrite', 'takes'].forEach((choice) => {
+      const rr = W.step(r.state, { type: 'reason', item: it.id, choice });
+      const right = (bin === 'both-sides') === (choice === 'takes');
+      ok(rr.effects[0] && rr.effects[0].type === 'reasonFeedback' && rr.effects[0].right === right, `${it.id} ${bin} ${choice}: reason ${right ? 'right' : 'not yet'}`);
+      ok(rr.effects[0].say[0].key === (right ? 'wm-reason-yes' : bin === 'both-sides' ? 'wm-reason-is-takes' : 'wm-reason-is-rewrite'), `${it.id} ${bin} ${choice}: the reason words`);
+      ok(W.view(rr.state).items.find((x) => x.id === it.id).reasonRight === right, `${it.id} ${bin} ${choice}: the view keeps the reason`);
+    });
+  });
+  // the pick that stays: the recommended one, except S2 (both sides, the only legal bin) picked as combine for the count below
+  st = W.step(st, { type: 'pick', item: it.id, bin: it.id === 'S2' ? 'combine' : it.bins.recommended }).state;
+});
+ok(W.step(st, { type: 'pick', item: 'S99', bin: 'combine' }).effects.length === 0 && W.step(st, { type: 'pick', item: 'S1', bin: 'guess' }).effects.length === 0, 'an unknown item or bin does nothing');
+ok(W.step(st, { type: 'reason', item: 'S1', choice: 'maybe' }).effects.length === 0, 'an unknown reason choice does nothing');
+let v = W.view(st);
+ok(v.ready && v.picked === 10 && v.works === 9 && v.passSort === CFG.which.passSort && !v.belowPass, `all picked: ready, 9 of 10 work, at the pass line (${v.works}, pass ${v.passSort})`);
+const st8 = W.step(st, { type: 'pick', item: 'S5', bin: 'distribute' }).state;
+ok(W.view(st8).works === 8 && W.view(st8).belowPass && W.view(st8).ready, 'a second pick that is not a first move: 8 work, below the pass line, still ready (never blocked)');
+ok(W.view(st8).items.find((x) => x.id === 'S5').reason === null, 'a new pick asks the reason again');
+const stSmall = W.init({ seed: 7, problems: D.problems, config: { which: { sortItems: 4, passSort: 2 } } });
+ok(W.view(stSmall).total === 4 && W.view(stSmall).passSort === 2 && W.items({ config: { which: { sortItems: 4 } } }).length === 4, 'the sort size and the pass line read the config');
+noLeak(W.view(st), 'view with every pick');
+noLeak(W.teacherSummary(st), 'teacher summary');
+const ts = W.teacherSummary(st);
+ok(ts.picked === 10 && ts.works === 9 && ts.recommended === 9 && ts.sort.length === 10 && ts.sort[1].verdict === 'none' && ts.mixed.length === 0, 'teacher summary: the counts and the per-item rows');
+ok(!JSON.stringify(ts).includes('Solve'), 'teacher summary: no problem text');
+
+// ---- the unlock rule
+const rec = (clean, helped, done) => ({ clean, helped, flagged: 0, help: {}, explained: false, done, doneOn: null, freshOn: null, source: null, unlocked: false, stale: false });
+const prog = (a, b) => ({ skills: Object.assign({}, a ? { 'lin-combine-first': a } : {}, b ? { 'lin-vars-both-sides': b } : {}) });
+ok(W.unlocked(prog(rec(['lin-9'], [], false), rec([], ['lin-2'], false)), null) === true, 'unlock: one clean solve and one helped solve open it');
+ok(W.unlocked(prog(rec([], [], true), rec([], [], true)), null) === true, 'unlock: both done open it');
+ok(W.unlocked(prog(null, null), null) === false && W.unlocked({ skills: {} }, null) === false && W.unlocked(null, null) === false, 'unlock: nothing solved keeps it closed');
+ok(W.unlocked(prog(rec(['lin-9'], [], false), null), null) === false, 'unlock: one skill solved, the other not: closed');
+ok(W.unlocked(prog(rec([], [], false), rec(['x'], [], false)), null) === false, 'unlock: a record with no solve on one skill: closed');
+ok(W.unlocked(prog(rec(['lin-9'], [], false), null), null, { config: { which: { unlockAfter: ['lin-combine-first'] } } }) === true, 'unlock: the skills come from the config');
+
+// ---- the mixed set
+const SK = CFG.which.mixedSkills;
+ok(st.pool.length >= 6 && st.pool.every((p) => SK.indexOf(p.skills[0]) >= 0 && /^Solve /.test(p.text)) && SK.every((id) => st.pool.some((p) => p.skills[0] === id)), `pool: ${st.pool.length} Solve problems across the three skills`);
+ok(!st.pool.some((p) => D.problems.find((q) => q.id === p.id).story), 'pool: no word problems');
+[2, 3, 4].forEach((n) => {
+  const a = W.drawMixed(st.pool, 11, [], { config: { which: { mixedItems: n } } }), b = W.drawMixed(st.pool, 11, [], { config: { which: { mixedItems: n } } });
+  ok(a.length === n && JSON.stringify(a) === JSON.stringify(b), `mixed set of ${n}: that size, the same for the same seed`);
+  ok(new Set(a.map((p) => p.id)).size === n, `mixed set of ${n}: no repeats`);
+  const skillsIn = new Set(a.map((p) => p.skills[0]));
+  ok(skillsIn.size === Math.min(n, 3), `mixed set of ${n}: drawn across ${Math.min(n, 3)} skills (${[...skillsIn].join(', ')})`);
+  a.forEach((p) => ok(p.legal.join() === W.legalMoves(p.text).join() && p.recommended === W.recommendedMove(p.text) && p.legal.indexOf(p.recommended) >= 0, `mixed ${p.id}: legal and recommended from the same functions`));
+});
+const seeds = [1, 2, 3, 4, 5, 6, 7, 8].map((s) => W.drawMixed(st.pool, s, []).map((p) => p.id).join());
+ok(new Set(seeds).size >= 4, `different seeds draw different sets (${new Set(seeds).size} of 8)`);
+const avoid = st.pool.slice(0, 15).map((p) => p.id);
+const drawn = W.drawMixed(st.pool, 3, avoid);
+ok(drawn.length >= 1 && drawn.every((p) => avoid.indexOf(p.id) < 0), 'a problem solved this visit is never drawn');
+ok(W.drawMixed(st.pool, 3, st.pool.map((p) => p.id)).length === 0, 'nothing left to draw: an empty set');
+
+// the mixed phase: pick before line 1 (any legal bin accepted), solved, next, finished, back to the sort
+let m = W.step(st, { type: 'start', avoid: ['lin-1'] });
+ok(m.state.phase === 'mixed' && m.effects[0].type === 'setProblem' && m.effects[0].count === CFG.which.mixedItems && m.effects[0].index === 0, 'start: the first mixed problem');
+ok(m.effects[0].skills.length >= 1 && !m.effects[0].text.includes('2(x + 3) = 14'), 'start: skills on the problem, lin-1 avoided');
+noLeak(m.effects, 'start effects');
+let mv = W.view(m.state);
+ok(mv.mixed && mv.mixed.awaiting && mv.mixed.pick === null && mv.mixed.index === 0 && mv.mixed.text === m.effects[0].text, 'view: the move is awaited before line 1');
+ok(W.step(m.state, { type: 'solved', clean: true }).effects.length === 0 && !W.step(m.state, { type: 'solved', clean: true }).state.mixed.results[0], 'solved before a problem is picked: nothing counted');
+const p0 = m.effects[0];
+let any = W.step(m.state, { type: 'move', bin: p0.legal[p0.legal.length - 1] });
+ok(any.effects[0].type === 'feedback' && any.effects[0].verdict !== 'none' && any.effects[1] && any.effects[1].type === 'open', 'move: a legal bin is accepted and the sheet opens');
+const notBin = W.bins.filter((b) => p0.legal.indexOf(b) < 0)[0];
+if (notBin) {
+  const nb = W.step(m.state, { type: 'move', bin: notBin });
+  ok(nb.effects[0].verdict === 'none' && nb.effects[1].type === 'open', 'move: a bin that is not a first move here is said so, and the sheet still opens');
+}
+m = W.step(m.state, { type: 'move', bin: p0.recommended });
+ok(m.effects[0].verdict === 'recommended' && W.view(m.state).mixed.pick === p0.recommended && !W.view(m.state).mixed.awaiting, 'move: the recommended bin is marked');
+ok(W.step(m.state, { type: 'move', bin: 'combine' }).effects.length === 0, 'move: a second pick on the same problem does nothing');
+const noAsk = W.step(W.init({ seed: 7, problems: D.problems, config: { which: { askMoveBeforeLine1: false } } }), { type: 'start', avoid: [] });
+ok(W.view(noAsk.state).mixed.awaiting === false, 'askMoveBeforeLine1 false: the sheet is open right away');
+m = W.step(m.state, { type: 'solved', clean: true });
+ok(m.state.mixed.results[0].clean === true && W.view(m.state).mixed.solved, 'solved: counted once');
+m = W.step(m.state, { type: 'solved', clean: false });
+ok(m.state.mixed.results[0].clean === true, 'solved again: the first result stays');
+let count = m.state.mixed.set.length, seen = [m.state.mixed.set[0].id];
+for (let i = 1; i < count; i++) {
+  m = W.step(m.state, { type: 'next' });
+  ok(m.effects[0].type === 'setProblem' && m.effects[0].index === i, `next: problem ${i + 1} of ${count}`);
+  seen.push(m.state.mixed.set[i].id);
+  m = W.step(m.state, { type: 'move', bin: 'both-sides' });
+  m = W.step(m.state, { type: 'solved', clean: i % 2 === 0 });
+}
+ok(new Set(seen).size === count, 'the mixed problems were all different');
+m = W.step(m.state, { type: 'next' });
+ok(m.effects[0].type === 'finished' && W.view(m.state).finished && W.view(m.state).mixed === null, 'after the last problem: finished');
+noLeak(W.view(m.state), 'finished view');
+const ts2 = W.teacherSummary(m.state);
+ok(ts2.mixed.length === count && ts2.mixed[0].pick === W.binWords[p0.recommended] && ts2.mixed[0].verdict === 'recommended' && ts2.mixed[0].clean === true && ts2.mixed.every((r) => r.solved), 'teacher summary: one mixed row per problem with the pick and the result');
+ok(!JSON.stringify(ts2).includes('Solve') && !JSON.stringify(ts2).includes('x ='), 'teacher summary: no problem text, no line of work');
+const back = W.step(m.state, { type: 'sort' });
+ok(back.state.phase === 'sort' && back.effects[0].type === 'focus' && W.view(back.state).picked === 10 && W.view(back.state).mixed === null, 'back to the sort: the picks are kept');
+const again = W.step(back.state, { type: 'start', avoid: [] });
+ok(again.effects[0].type === 'setProblem' && again.effects[0].text !== p0.text, 'mixed practice again: a new draw');
+ok(again.state.mixed.set.every((p) => seen.indexOf(p.id) < 0), 'mixed practice again: none of the problems solved in the first round');
+ok(JSON.stringify(st) === JSON.stringify(W.step(st, { type: 'start', avoid: [] }).state) === false && W.view(st).phase === 'sort', 'step never changes the record it is given');
+
+// ---- the words: no numbers in the student's feedback (they never name the student's terms), both languages present
+const KEYS = Object.keys(T.en).filter((k) => /^wm-|^tab-which$/.test(k));
+ok(KEYS.length >= 30, `${KEYS.length} wm- strings`);
+KEYS.forEach((k) => {
+  ok(typeof T.es[k] === 'string' && T.es[k].trim(), `${k}: Spanish`);
+  ok(!/\d/.test(T.en[k]) && !/\d/.test(T.es[k]), `${k}: no numbers in the words`);
+});
+['distribute', 'combine', 'both-sides'].forEach((b) => ok(T.en['wm-bin-' + b] && T.en['wm-nudge-' + b] && T.en['wm-none-' + b], `${b}: bin, nudge and not-here words`));
+
+// ---- ES5 and no side channels
+const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'which.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+ok(!/=>|\blet\b|\bconst\b|`/.test(src), 'src/which.js is plain ES5');
+ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)|setTimeout/.test(src), 'src/which.js: no DOM, storage, network or clock');
+ok(/which:\s*\{/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'steps-config.js'), 'utf8')) && CFG.which.sortItems === 10 && CFG.which.mixedItems === 4 && CFG.which.mixedMin === 2 && CFG.which.passSort === 9 &&
+  CFG.which.unlockAfter.join() === 'lin-combine-first,lin-vars-both-sides' && CFG.which.mixedSkills.join() === 'lin-combine-first,lin-vars-both-sides,lin-distribute' && CFG.which.askMoveBeforeLine1 === true, 'the config holds the numbers');
+
+fails.forEach((f) => console.log('FAIL which: ' + f));
+console.log(`Which move comes first?: ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+process.exitCode = fails.length ? 1 : 0;

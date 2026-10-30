@@ -670,6 +670,46 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
 #ho-close { align-self: flex-start; }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left-color: Highlight; } }
+/* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
+   sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
+.which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }
+.which-intro, .which-note { margin: 0; color: var(--ink-2); }
+.which-locked { display: flex; flex-direction: column; gap: .5rem; padding: .75rem .9rem; border: 2px dashed var(--rule); border-radius: var(--radius); }
+.which-locked p { margin: 0; }
+.which-locked ul, .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.which-items { display: flex; flex-direction: column; gap: .6rem; }
+.which-item { margin: 0; padding: .6rem .8rem .7rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); min-width: 0; }
+.which-item legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: 0 .3rem; font-size: 1.1rem; font-weight: 700; }
+.which-item__st { display: inline-flex; align-items: center; gap: .3rem; font-size: .85rem; font-weight: 700; color: var(--ink-3); }
+.which-item__st.is-works { color: var(--ok); }
+.which-item__st .which-ico { display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; border: 2px solid currentColor; border-radius: 50%; font-size: .8rem; line-height: 1; }
+.which-choices { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+.which-choice { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .3rem .8rem; border: 1px solid var(--rule); border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .95rem; }
+.which-choice:has(input:checked) { border: 2px solid var(--pen); background: var(--pen-soft); }
+.which-choice:has(input:focus-visible) { outline: 3px solid var(--pen); outline-offset: 2px; }
+.which-choice input { margin: 0; width: 1rem; height: 1rem; accent-color: var(--pen); }
+.which-fb { margin: .5rem 0 0; padding: .45rem .7rem; border-left: 4px solid var(--pen); background: var(--pen-soft); border-radius: 6px; }
+.which-fb.is-not { border-left-color: var(--mark); background: var(--mark-soft); }
+.which-reason { margin-top: .5rem; display: flex; flex-direction: column; gap: .35rem; }
+.which-reason__q { margin: 0; font-weight: 600; }
+.which-ready { margin: 0; font-weight: 700; }
+.which-mixed { display: flex; flex-direction: column; gap: .5rem; }
+.which-mixed h3 { margin: 0; font-size: 1.1rem; }
+.which-pick { display: flex; flex-direction: column; gap: .5rem; margin: .5rem 0 .9rem; padding: .75rem .9rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--pen-soft); }
+.which-pick h4 { margin: 0; font-size: 1rem; }
+.which-pick p { margin: 0; }
+.which-pick .which-choices { margin-top: 0; }
+.which-pick .btn { min-height: 44px; }
+.sheet.is-waiting .line-input { opacity: .55; }
+.tree-which { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--pen-soft); }
+.tree-which h4 { margin: 0 0 .3rem; }
+.tree-which p { margin: 0 0 .5rem; }
+@media (forced-colors: active) {
+  .which-choice:has(input:checked) { border: 2px solid Highlight; }
+  .which-fb { border-left-color: CanvasText; }
+  .which-pick, .which-item, .tree-which { border-color: CanvasText; }
+  .which-item__st .which-ico { border-color: CanvasText; }
+}
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -6427,7 +6467,47 @@ html { scrollbar-gutter: stable; }
     // the teacher hand-off card (Algebra 1 plan, Part 2, item 1): the student's button and the one student message; the
     // card itself is teacher text, English only, in src/app.js
     'ho-show': 'Show your teacher',
-    'ho-flag': 'The same kind of step has been hard three times now. Your teacher can show this one with real objects, so it’s a good time to ask.'
+    'ho-flag': 'The same kind of step has been hard three times now. Your teacher can show this one with real objects, so it’s a good time to ask.',
+    // Algebra 1 plan, part 2, item 2: "Which move comes first?" (the sort, the reason, mixed practice, the tree box)
+    'tab-which': 'Which move comes first?',
+    'wm-locked': 'Solve one problem of {a} and one of {b}, then this opens.',
+    'wm-intro': 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.',
+    'wm-bin-distribute': 'Distribute first',
+    'wm-bin-combine': 'Combine like terms first, on one side',
+    'wm-bin-both-sides': 'Same thing to both sides first',
+    'wm-eq': 'Equation {n}',
+    'wm-pick-aria': 'First move for equation {n}',
+    'wm-st-none': 'no pick yet',
+    'wm-st-works': 'works',
+    'wm-st-not': 'not a first move here',
+    'wm-fb-rec': 'Your pick works, and it leaves the fewest terms to carry.',
+    'wm-fb-legal': 'That move is allowed, and it is not the one with the fewest terms.',
+    'wm-nudge-combine': 'Look for two terms of the same kind on one side.',
+    'wm-nudge-distribute': 'Look for parentheses you can open.',
+    'wm-nudge-both-sides': 'Which move changes both sides the same way?',
+    'wm-none-combine': 'There are no two terms of the same kind on one side here.',
+    'wm-none-distribute': 'There are no parentheses to open here.',
+    'wm-none-both-sides': 'Nothing is ready to come off both sides yet.',
+    'wm-reason-q': 'Does this move only rewrite one side, or does it take something new off both sides?',
+    'wm-reason-aria': 'The reason for equation {n}',
+    'wm-reason-rewrite': 'Rewrites one side',
+    'wm-reason-takes': 'Takes something off both sides',
+    'wm-reason-yes': 'Yes, that is just what this move does.',
+    'wm-reason-is-rewrite': 'This move only rewrites one side. The other side stays as it is.',
+    'wm-reason-is-takes': 'This move takes the same thing off both sides. Both sides change.',
+    'wm-ready': 'Ready: {n} of {k} picks were a first move that works.',
+    'wm-ready-look': 'If you like, take another look at the equations marked ○ before you go on.',
+    'wm-mixed-btn': 'Mixed practice',
+    'wm-mixed-title': 'Mixed practice: equation {n} of {k}',
+    'wm-mixed-intro': 'Pick the first move, then solve it on the sheet.',
+    'wm-pick-title': 'Which move comes first?',
+    'wm-picked': 'Your pick: {move}.',
+    'wm-sheet-open': 'Now write your first line.',
+    'wm-closing': 'You picked a first move for every equation and solved them. Nice work.',
+    'wm-back': 'Back to the sort',
+    'wm-tree-title': 'Which move comes first?',
+    'wm-tree-note': 'Sort ten equations by their first move, then solve a mixed set.',
+    'wm-tree-go': 'Try it'
   };
 
   var es = {
@@ -7149,6 +7229,46 @@ html { scrollbar-gutter: stable; }
     // the teacher hand-off card (Part 2, item 1): the student's button and message; the card stays English
     'ho-show': 'Muéstraselo a tu maestro',
     'ho-flag': 'El mismo tipo de paso ha costado trabajo tres veces ya. Tu maestro puede enseñarte este con objetos reales, así que es un buen momento para preguntar.',
+    // Algebra 1 plan, part 2, item 2: "Which move comes first?"
+    'tab-which': '¿Qué paso va primero?',
+    'wm-locked': 'Resuelve un problema de {a} y uno de {b}, y esto se abre.',
+    'wm-intro': 'Antes de resolver, elige el primer paso para cada ecuación. Puedes cambiar tu elección después de ver la razón.',
+    'wm-bin-distribute': 'Distribuir primero',
+    'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',
+    'wm-bin-both-sides': 'Lo mismo en los dos lados primero',
+    'wm-eq': 'Ecuación {n}',
+    'wm-pick-aria': 'Primer paso para la ecuación {n}',
+    'wm-st-none': 'sin elegir',
+    'wm-st-works': 'funciona',
+    'wm-st-not': 'aquí no es un primer paso',
+    'wm-fb-rec': 'Tu elección funciona, y deja menos términos que cargar.',
+    'wm-fb-legal': 'Ese paso se permite, y no es el que deja menos términos.',
+    'wm-nudge-combine': 'Busca dos términos de la misma clase en un lado.',
+    'wm-nudge-distribute': 'Busca un paréntesis que puedas abrir.',
+    'wm-nudge-both-sides': '¿Qué paso cambia los dos lados de la misma manera?',
+    'wm-none-combine': 'Aquí no hay dos términos de la misma clase en un lado.',
+    'wm-none-distribute': 'Aquí no hay paréntesis que abrir.',
+    'wm-none-both-sides': 'Todavía no hay nada listo para quitar en los dos lados.',
+    'wm-reason-q': '¿Este paso solo reescribe un lado, o quita algo nuevo en los dos lados?',
+    'wm-reason-aria': 'La razón para la ecuación {n}',
+    'wm-reason-rewrite': 'Reescribe un lado',
+    'wm-reason-takes': 'Quita algo en los dos lados',
+    'wm-reason-yes': 'Sí, eso es justo lo que hace este paso.',
+    'wm-reason-is-rewrite': 'Este paso solo reescribe un lado. El otro lado se queda igual.',
+    'wm-reason-is-takes': 'Este paso quita lo mismo en los dos lados. Los dos lados cambian.',
+    'wm-ready': 'Listo: {n} de {k} elecciones fueron un primer paso que funciona.',
+    'wm-ready-look': 'Si quieres, mira otra vez las ecuaciones marcadas con ○ antes de seguir.',
+    'wm-mixed-btn': 'Práctica mixta',
+    'wm-mixed-title': 'Práctica mixta: ecuación {n} de {k}',
+    'wm-mixed-intro': 'Elige el primer paso y luego resuélvela en la hoja.',
+    'wm-pick-title': '¿Qué paso va primero?',
+    'wm-picked': 'Tu elección: {move}.',
+    'wm-sheet-open': 'Ahora escribe tu primera línea.',
+    'wm-closing': 'Elegiste un primer paso para cada ecuación y las resolviste. Buen trabajo.',
+    'wm-back': 'Volver a la clasificación',
+    'wm-tree-title': '¿Qué paso va primero?',
+    'wm-tree-note': 'Ordena diez ecuaciones por su primer paso y luego resuelve un grupo mixto.',
+    'wm-tree-go': 'Probarlo',
 
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")
     mistakes: {

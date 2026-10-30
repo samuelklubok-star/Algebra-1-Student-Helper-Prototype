@@ -268,12 +268,14 @@
     reportAttempt('unfinished');
     // back on the practice tab with the same problem: the same attempt (its hints, flagged checks and help still count)
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
+    if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
     state.attempt = {
-      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' ? 'custom' : state.problemId,
+      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? 'custom' : state.problemId,
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
       help: [], progressed: false
     };
     if (state.topic === 'path') state.pathAttempt = state.attempt;
+    if (state.topic === 'which') WMS.attempt = state.attempt;
     ckStart();
   }
   function countCheck(r) {
@@ -441,12 +443,13 @@
   function problemText() {
     if (state.topic === 'custom') return state.custom;
     if (state.topic === 'path') return state.pathProblem || '';
+    if (state.topic === 'which') return WMS.cur ? WMS.cur.text : '';
     var p = practice(state.problemId);
     return p ? (p.target || p.text) : '';
   }
   // The word problem being worked on, or null. Its story is shown; its target equation stays hidden.
   function wordProblem() {
-    var p = state.topic === 'custom' || state.topic === 'path' ? null : practice(state.problemId);
+    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? null : practice(state.problemId);
     return p && p.story ? p : null;
   }
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
@@ -455,13 +458,14 @@
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   function problemKey() {
     if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
+    if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '');
     return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom) : state.problemId;
   }
 
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
+    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
         'aria-selected': state.topic === tp.id ? 'true' : 'false',
@@ -473,9 +477,10 @@
   function renderTopicBody() {
     var body = clear($('topic-body'));
     // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
-    $('work').hidden = pathWatching();
-    $('feedback').hidden = pathWatching();
+    $('work').hidden = pathWatching() || whichNoSheet();
+    $('feedback').hidden = pathWatching() || whichNoSheet();
     if (state.topic === 'path') { renderPath(body); return; }
+    if (state.topic === 'which') { renderWhich(body); return; }
     if (state.topic === 'custom') {
       var input = h('input', {
         type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false',
@@ -525,7 +530,7 @@
       note.appendChild(h('strong', { text: t('sample-a') }));
       note.appendChild(document.createTextNode(t('sample-b')));
     }
-    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path';
+    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which';
   }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
@@ -550,6 +555,7 @@
     state.topic = id;
     state.customLike = null;
     if (id === 'path') { pathEnter(); return; }
+    if (id === 'which') { whichEnter(); return; }
     if (id !== 'custom') {
       var first = D.problems.filter(function (p) { return p.topic === id; })[0];
       state.problemId = first.id;
@@ -591,6 +597,7 @@
         placeholder: i === 0 ? (wordProblem() ? t('placeholder-word', { v: S.analyzeProblem(problemText()).variable || 'x' }) : t('placeholder-first')) : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
       input.value = text;
+      if (whichPickerUp()) input.disabled = true;   // "Which move comes first?": the first move is picked before line 1
       input.addEventListener('input', function () { onLineInput(i, input); });
       input.addEventListener('keydown', function (e) { onLineKey(i, input, e); });
       input.addEventListener('focus', function () { state.focusIndex = i; });
@@ -1451,7 +1458,7 @@
   // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
   // engine finishes it step by step; else null and level 5 says there is none.
   function solutionFor(r) {
-    if (state.topic === 'custom' || state.topic === 'path') return null;
+    if (state.topic === 'custom' || state.topic === 'path' || state.topic === 'which') return null;
     var pr = practice(state.problemId);
     if (!pr || !pr.solution || !pr.solution.length) return null;
     try {
@@ -1846,6 +1853,7 @@
 
   function nextProblem() {
     if (state.topic === 'path') { pathNext(); return; }
+    if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'custom') { state.custom = ''; resetWork(['']); renderAll(); return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
@@ -1977,7 +1985,7 @@
       row('Answer', mathNodes(P.answerText || 'n/a'));
     }
     // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
-    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : practice(state.problemId);
+    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
@@ -3430,16 +3438,17 @@
   // the skills of the problem being worked on: a practice problem's tags, a typed problem's shape, a path level's
   function attemptSkills() {
     if (state.topic === 'path') return state.pathSet ? state.pathSet.skills || [] : [];
+    if (state.topic === 'which') return WMS.cur ? (WMS.cur.skills || []).slice() : [];
     if (state.topic === 'custom') return typedSkills();
     var p = practice(state.problemId);
     return p && p.skills ? p.skills.slice() : [];
   }
   // a problem's key in the record: its practice id, or a short hash of a typed or made problem (never its text)
   function progressKey() {
-    if (state.topic !== 'custom' && state.topic !== 'path') return state.problemId;
+    if (state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which') return state.problemId;
     var text = S.normalize(problemText()), hsh = 5381;
     for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
-    return (state.topic === 'path' ? 'path:' : 'typed:') + (hsh >>> 0).toString(36);
+    return (state.topic === 'path' ? 'path:' : state.topic === 'which' ? 'which:' : 'typed:') + (hsh >>> 0).toString(36);
   }
   // Some help came up on this problem: the "did it click" record hears it, and so does the tree (asked: the student
   // pressed for it; a hint 1 or picture card that opened by itself on a check is not asked)
@@ -3461,7 +3470,7 @@
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
     if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
-    var changes = progSend({ type: 'solved', key: progressKey(), skills: skills, help: help });
+    var changes = progSend(whichSolvedEvent({ type: 'solved', key: progressKey(), skills: skills, help: help }));
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -4162,6 +4171,239 @@
     if (target) target.focus();
   }
 
+  // ---------------------------------------------------------------- "Which move comes first?" (Algebra 1 plan, part 2, item 2)
+  // StepCheckWhich (src/which.js; numbers in the `which` section of src/steps-config.js) decides the sort (ten equations,
+  // three bins, any legal first move accepted, the recommended one marked, a two-option reason) and the mixed set (2 to 4
+  // bank problems across three skills, drawn from a seed picked here once per visit). This section shows the topic tab
+  // (locked until one solve of each skill in `unlockAfter` this visit, or both done), carries out its effects, puts each
+  // mixed problem on the normal sheet behind a move picker (the pick is not help: noteHelp is never called for it), adds
+  // the pick to the solved event for the tree (mixed: true, firstMove), the small box on three tree nodes and the tutor
+  // view's rows. Memory only: nothing is stored or sent; a mixed problem counts as "custom" in the class totals.
+  var WM = window.StepCheckWhich, WMC = NXC.which || null;
+  var WMS = { st: null, cur: null, attempt: null };   // the record, the mixed problem on the sheet (the setProblem effect), its attempt
+  function whichReady() { return !!(WM && WMC && progReady()); }
+  function whichUnlocked() { return whichReady() && WM.unlocked(tree.prog, tree.cat); }
+  function whichNoSheet() { return state.topic === 'which' && !WMS.cur; }
+  function whichView() { return whichReady() && WMS.st ? WM.view(WMS.st) : null; }
+  function whichPickerUp() { var v = state.topic === 'which' && WMS.cur ? whichView() : null; return !!(v && v.mixed && v.mixed.awaiting); }
+  function whichSay(list) { return (list || []).map(function (s) { return t(s.key, s.params); }).join(' '); }
+  function whichLockedText() { var ids = WMC.unlockAfter || []; return t('wm-locked', { a: skillName(ids[0]), b: skillName(ids[1] || ids[0]) }); }
+  function whichEnter() {
+    if (!whichReady()) return;
+    if (!WMS.st) WMS.st = WM.init({ seed: Math.floor(Math.random() * 2147483646) + 1, problems: D.problems });
+    if (WMS.cur) resetWork(['']);   // back to the tab: the same mixed problem, from a fresh sheet (as the path does)
+    renderAll();
+  }
+  // one event through the record; the effects that change the page are carried out here
+  function whichSend(ev) {
+    var out = { says: [], focus: null, finished: false };
+    if (!whichReady() || !WMS.st) return out;
+    var r = WM.step(WMS.st, ev);
+    WMS.st = r.state;
+    r.effects.forEach(function (fx) {
+      if (fx.type === 'setProblem') { WMS.cur = fx; resetWork(['']); }
+      else if (fx.type === 'feedback' || fx.type === 'reasonFeedback') out.says = out.says.concat(fx.say);
+      else if (fx.type === 'open') out.focus = 'sheet';
+      else if (fx.type === 'finished') { WMS.cur = null; out.finished = true; resetWork(['']); }
+      else if (fx.type === 'focus') out.focus = fx.target;
+    });
+    return out;
+  }
+  // the sort: a pick or a reason redraws the panel, keeps focus on the control pressed, and says the feedback
+  function whichRender(focusId) {
+    renderTopicBody();
+    if (focusId && $(focusId)) $(focusId).focus();
+  }
+  function whichPick(item, bin, focusId) { var out = whichSend({ type: 'pick', item: item, bin: bin }); whichRender(focusId); pathStatus(whichSay(out.says)); }
+  function whichReason(item, choice, focusId) { var out = whichSend({ type: 'reason', item: item, choice: choice }); whichRender(focusId); pathStatus(whichSay(out.says)); }
+  // the problems solved this visit are never drawn: the finished keys of this visit and the record's solves of the three skills
+  function whichAvoid() {
+    var ids = Object.keys(state.session.finished).filter(function (k) { return !!practice(k); });
+    (WMC.mixedSkills || []).forEach(function (id) { var r = tree.prog.skills[id]; if (r) ids = ids.concat(r.clean, r.helped); });
+    return ids;
+  }
+  function whichStart() {
+    var out = whichSend({ type: 'start', avoid: whichAvoid() });
+    renderAll();
+    var v = whichView();
+    if (out.finished || !v || !v.mixed) { var c = $('which-closing'); if (c) c.focus(); return; }
+    pathStatus(t('wm-mixed-title', { n: v.mixed.index + 1, k: v.mixed.count }) + ' ' + t('wm-mixed-intro'));
+    var b = document.querySelector('#which-pick button');
+    if (b) b.focus();
+  }
+  // the first move picked before line 1 (not help): the feedback words, then the sheet opens
+  function whichMove(bin) {
+    var out = whichSend({ type: 'move', bin: bin });
+    renderAll();
+    pathStatus(whichSay(out.says) + ' ' + t('wm-sheet-open'));
+    if (out.focus === 'sheet') focusLine(0);
+  }
+  function whichNext() {
+    var out = whichSend({ type: 'next' });
+    renderAll();
+    var v = whichView();
+    if (out.finished || !v || !v.mixed) { pathStatus(t('wm-closing')); var c = $('which-closing'); if (c) c.focus(); return; }
+    pathStatus(t('wm-mixed-title', { n: v.mixed.index + 1, k: v.mixed.count }) + ' ' + t('wm-mixed-intro'));
+    var b = document.querySelector('#which-pick button');
+    if (b) b.focus();
+  }
+  function whichBack() {
+    whichSend({ type: 'sort' });
+    WMS.cur = null;
+    resetWork(['']);
+    renderAll();
+    var first = document.querySelector('#topic-body .which-item input');
+    if (first) first.focus();
+  }
+  // from a tree node's box: the Practice tab, this topic
+  function whichOpen() {
+    showView('practice');
+    selectTopic('which');
+    $('pick-title').scrollIntoView({ block: 'start' });
+    if ($('tab-which')) $('tab-which').focus();
+  }
+  // the contract with the mastery item (part 2, item 3): a mixed solve carries mixed: true and the first move picked
+  function whichSolvedEvent(ev) {
+    if (state.topic !== 'which' || !WMS.cur || !whichReady()) return ev;
+    var v = whichView(), m = v && v.mixed;
+    ev.mixed = true;
+    ev.firstMove = m && m.pick ? m.pick : '';
+    var R = PG.config.done, clean = !(ev.help || []).some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
+    whichSend({ type: 'solved', clean: clean });
+    return ev;
+  }
+  function whichStatusNode(verdict) {
+    var st = verdict == null ? 'none' : verdict === 'none' ? 'not' : 'works';
+    return h('span', { class: 'which-item__st' + (st === 'works' ? ' is-works' : ''), 'data-st': st },
+      h('span', { class: 'which-ico', 'aria-hidden': 'true', text: st === 'works' ? '✓' : '○' }), h('span', { text: t('wm-st-' + st) }));
+  }
+  function whichRadios(name, prefix, choices, picked, onPick) {
+    var row = h('div', { class: 'which-choices' });
+    choices.forEach(function (c) {
+      var id = prefix + '-' + c.value, input = h('input', { type: 'radio', name: name, id: id, value: c.value });
+      input.checked = picked === c.value;
+      input.addEventListener('change', function () { onPick(c.value, id); });
+      row.appendChild(h('label', { class: 'which-choice', for: id }, input, h('span', { text: c.label })));
+    });
+    return row;
+  }
+  // the tab: locked (the rule, with links to the two skills on the tree), the sort, or mixed practice
+  function renderWhich(body) {
+    var box = h('div', { class: 'which', role: 'tabpanel', 'aria-labelledby': 'tab-which' });
+    body.appendChild(box);
+    if (!whichReady()) return;
+    if (!whichUnlocked()) {
+      var ul = h('ul');
+      (WMC.unlockAfter || []).forEach(function (id) {
+        var st = nodeStatus(id);
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
+          onclick: function () { showView('tree', true); selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }),
+          st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
+      });
+      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { text: whichLockedText() }), ul));
+      return;
+    }
+    var v = whichView();
+    if (!v) return;
+    if (v.phase === 'mixed') { renderWhichMixed(box, v); return; }
+    box.appendChild(h('p', { class: 'which-intro', text: t('wm-intro') }));
+    var list = h('div', { class: 'which-items' });
+    v.items.forEach(function (it, i) {
+      var n = i + 1, fs = h('fieldset', { class: 'which-item', id: 'wm-item-' + it.id, 'data-item': it.id, 'data-verdict': it.verdict || 'none' });
+      fs.appendChild(h('legend', null, h('span', { class: 'sr-only', text: t('wm-eq', { n: n }) + ': ' }), problemNodes(it.text), whichStatusNode(it.verdict)));
+      fs.appendChild(whichRadios('wm-' + it.id, 'wm-' + it.id, v.bins.map(function (b) { return { value: b, label: t('wm-bin-' + b) }; }), it.pick,
+        function (bin, id) { whichPick(it.id, bin, id); }));
+      if (it.pick) {
+        fs.appendChild(h('p', { class: 'which-fb' + (it.verdict === 'none' ? ' is-not' : ''), id: 'wm-fb-' + it.id, text: whichSay(it.say) }));
+        fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
+        var reason = h('div', { class: 'which-reason', role: 'group', 'aria-labelledby': 'wm-rq-' + it.id },
+          h('p', { class: 'which-reason__q', id: 'wm-rq-' + it.id, text: t('wm-reason-q') }),
+          whichRadios('wmr-' + it.id, 'wmr-' + it.id, [{ value: 'rewrite', label: t('wm-reason-rewrite') }, { value: 'takes', label: t('wm-reason-takes') }], it.reason,
+            function (choice, id) { whichReason(it.id, choice, id); }));
+        if (it.reason) reason.appendChild(h('p', { class: 'which-fb' + (it.reasonRight ? '' : ' is-not'), id: 'wm-rfb-' + it.id, text: whichSay(it.reasonSay) }));
+        fs.appendChild(reason);
+      }
+      list.appendChild(fs);
+    });
+    box.appendChild(list);
+    if (v.ready) {
+      box.appendChild(h('p', { class: 'which-ready', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
+      if (v.belowPass) box.appendChild(h('p', { class: 'which-note', id: 'which-ready-look', text: t('wm-ready-look') }));
+      box.appendChild(h('div', { class: 'coach-actions path-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'which-mixed', onclick: whichStart }, t('wm-mixed-btn'))));
+    }
+  }
+  function renderWhichMixed(box, v) {
+    var m = v.mixed, wrap = h('div', { class: 'which-mixed' });
+    if (m) {
+      wrap.appendChild(h('h3', { id: 'which-mixed-title', text: t('wm-mixed-title', { n: m.index + 1, k: m.count }) }));
+      wrap.appendChild(h('p', { class: 'which-intro', text: t('wm-mixed-intro') }));
+    } else {
+      wrap.appendChild(h('h3', { id: 'which-mixed-title', text: t('wm-mixed-btn') }));
+      wrap.appendChild(h('p', { class: 'which-ready', id: 'which-closing', tabindex: '-1', text: t('wm-closing') }));
+    }
+    wrap.appendChild(h('div', { class: 'coach-actions path-actions' },
+      m ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'which-next', onclick: whichNext }, t('fd-next')) : null,
+      h('button', { type: 'button', class: m ? 'btn btn--quiet' : 'btn btn--primary', id: 'which-back', onclick: whichBack }, t('wm-back'))));
+    box.appendChild(wrap);
+  }
+  // the move picker over the sheet (#which-pick): three labelled buttons before line 1; after the pick, the pick and its
+  // feedback stay above the sheet while the problem is solved. While the pick waits, the lines and the sheet's buttons
+  // are disabled (no line, no check, no "What's next?", no example until the move is picked).
+  function whichRenderPicker() {
+    var box = $('which-pick');
+    if (!box) return;
+    var v = state.topic === 'which' && WMS.cur ? whichView() : null, m = v && v.mixed, waiting = !!(m && m.awaiting);
+    clear(box);
+    box.hidden = !m;
+    $('lines').classList.toggle('is-waiting', waiting);
+    ['btn-check', 'btn-add', 'btn-next', 'btn-example'].forEach(function (id) { var b = $(id); if (b) b.disabled = waiting; });
+    if (!m) return;
+    box.appendChild(h('h4', { id: 'which-pick-title', text: t('wm-pick-title') }));
+    if (waiting) {
+      box.appendChild(h('p', { class: 'field-note', text: t('wm-mixed-intro') }));
+      var row = h('div', { class: 'which-choices' });
+      v.bins.forEach(function (bin) {
+        row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-bin': bin, onclick: function () { whichMove(bin); } }, t('wm-bin-' + bin)));
+      });
+      box.appendChild(row);
+      return;
+    }
+    box.appendChild(h('p', { id: 'which-picked', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) }));
+    box.appendChild(h('p', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict, text: whichSay(m.say) + ' ' + t('wm-sheet-open') }));
+  }
+  // the small box on the three tree nodes: the way in, or the unlock rule while locked
+  function whichTreeBox(el, id) {
+    if (!whichReady()) return;
+    var ids = (WMC.unlockAfter || []).concat(WMC.mixedSkills || []);
+    if (ids.indexOf(id) < 0) return;
+    var open = whichUnlocked(), box = h('div', { class: 'tree-which', 'data-which': open ? 'open' : 'locked' }, h('h4', { text: t('wm-tree-title') }));
+    box.appendChild(h('p', { text: open ? t('wm-tree-note') : whichLockedText() }));
+    if (open) box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-which__go', onclick: whichOpen }, t('wm-tree-go')));
+    el.appendChild(box);
+  }
+  // the tutor view (English only): the sort's picks, the reasons, the mixed picks and results; ids and counts, nothing else
+  function whichTutorRows(el) {
+    if (!whichReady()) return;
+    el.appendChild(h('h4', { text: '“Which move comes first?” this visit' }));
+    if (!WMS.st) { el.appendChild(h('p', { text: whichUnlocked() ? 'Open, not started yet.' : 'Locked: one solve of ' + (WMC.unlockAfter || []).map(skillNameEn).join(' and ') + ' opens it.' })); return; }
+    var ts = WM.teacherSummary(WMS.st);
+    el.appendChild(h('p', { text: 'Sort: ' + ts.picked + ' of ' + ts.total + ' picked, ' + ts.works + ' a first move that works, ' + ts.recommended + ' the recommended one; reasons right: ' + ts.reasonsRight + ' of ' + ts.reasonsAnswered + ' answered.' }));
+    if (ts.picked) {
+      var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: 'Item' }), h('th', { text: 'Pick' }), h('th', { text: 'Works' }), h('th', { text: 'Reason' })))), tb = h('tbody');
+      ts.sort.forEach(function (r) {
+        if (!r.pick) return;
+        tb.appendChild(h('tr', null, h('td', { text: r.item }), h('td', { text: r.pick }), h('td', { text: r.verdict === 'recommended' ? 'yes, recommended' : r.verdict === 'legal' ? 'yes' : 'no' }),
+          h('td', { text: r.reason ? (r.reason === 'takes' ? 'takes off both sides' : 'rewrites one side') + (r.reasonRight ? ' (right)' : ' (not yet)') : '—' })));
+      });
+      table.appendChild(tb);
+      el.appendChild(h('div', { class: 'table-wrap' }, table));
+    }
+    el.appendChild(h('p', { text: ts.mixed.length ? 'Mixed: ' + ts.mixed.map(function (r) {
+      return r.n + ': ' + r.pick + (r.verdict === 'recommended' ? ' (recommended)' : r.verdict === 'legal' ? ' (allowed; recommended ' + r.recommended + ')' : ' (not a first move; recommended ' + r.recommended + ')') +
+        (r.solved ? (r.clean ? ', solved alone' : ', solved with help') : ', not solved');
+    }).join('; ') : 'Mixed practice: not started yet.' }));
+  }
+
   // ---- the tabs
   function showView(name, focusTab) {
     if (!treeReady()) name = 'practice';
@@ -4359,6 +4601,7 @@
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids, en) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
+    whichTreeBox(el, n.id);
     if (tree.tutor && v) el.appendChild(tutorDetails(n, v));
     if (!tree.review) return;
     // The map review (English only, like the teacher view): what a teacher checks in docs/skill-map-review.md
@@ -4457,6 +4700,7 @@
     el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === m; }).map(function (x) { return x.name; })[0] + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
     var hc = hoCard({ id: 'ho-card-tutor' });   // the teacher hand-off card, the same as behind "Show your teacher" (Part 2, item 1)
     if (hc) el.appendChild(hc);
+    whichTutorRows(el);
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -4485,6 +4729,7 @@
     renderTabs(); renderTopicBody(); renderProblemLine();
     renderSheet(focusIndex); renderFeedback(); renderSession(); renderTeacher();
     renderExplore(null);
+    whichRenderPicker();
   }
 
   function boot() {
@@ -4505,7 +4750,7 @@
     $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
-      if (!p || state.topic === 'custom' || state.topic === 'path') return;
+      if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which') return;
       resetWork(p.sample, true);
       renderAll();
     });

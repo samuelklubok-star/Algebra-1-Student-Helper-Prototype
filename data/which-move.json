@@ -1,0 +1,26 @@
+{
+  "_about": "The sort items of \"Which move comes first?\" (Algebra 1 plan, part 2, item 2): S1 to S10 from docs/ALGEBRA1_RESEARCH_AND_RECOMMENDATIONS.md. bins.recommended is the first move with the fewest terms to carry; bins.legal lists every first move that is allowed. The examples are one correct first line per legal bin: test/which.js checks each with StepCheck.check, and the page never shows them (the student sees only the bin names and the feedback words).",
+  "bins": ["distribute", "combine", "both-sides"],
+  "items": [
+    { "id": "S1", "text": "Solve 3x + 5x + 4 = 20", "bins": { "recommended": "combine", "legal": ["combine", "both-sides"] }, "solution": "x = 2",
+      "examples": { "combine": "8x + 4 = 20", "both-sides": "3x + 5x = 16" } },
+    { "id": "S2", "text": "Solve 4x + 10 = 2x + 16", "bins": { "recommended": "both-sides", "legal": ["both-sides"] }, "solution": "x = 3",
+      "examples": { "both-sides": "2x + 10 = 16" } },
+    { "id": "S3", "text": "Solve 2(x + 3) = 14", "bins": { "recommended": "distribute", "legal": ["distribute", "both-sides"] }, "solution": "x = 4",
+      "examples": { "distribute": "2x + 6 = 14", "both-sides": "x + 3 = 7" } },
+    { "id": "S4", "text": "Solve 7x − 2x + 1 = 21", "bins": { "recommended": "combine", "legal": ["combine", "both-sides"] }, "solution": "x = 4",
+      "examples": { "combine": "5x + 1 = 21", "both-sides": "7x − 2x = 20" } },
+    { "id": "S5", "text": "Solve 6x − 5 = 4x + 7", "bins": { "recommended": "both-sides", "legal": ["both-sides"] }, "solution": "x = 6",
+      "examples": { "both-sides": "2x − 5 = 7" } },
+    { "id": "S6", "text": "Solve 9 = 2x + 3x − 6", "bins": { "recommended": "combine", "legal": ["combine", "both-sides"] }, "solution": "x = 3",
+      "examples": { "combine": "9 = 5x − 6", "both-sides": "15 = 2x + 3x" } },
+    { "id": "S7", "text": "Solve 5x + 3 = 2x + 18", "bins": { "recommended": "both-sides", "legal": ["both-sides"] }, "solution": "x = 5",
+      "examples": { "both-sides": "3x + 3 = 18" } },
+    { "id": "S8", "text": "Solve 3(x − 2) + x = 10", "bins": { "recommended": "distribute", "legal": ["distribute"] }, "solution": "x = 4",
+      "examples": { "distribute": "3x − 6 + x = 10" } },
+    { "id": "S9", "text": "Solve x + 12 = 4x − 3", "bins": { "recommended": "both-sides", "legal": ["both-sides"] }, "solution": "x = 5",
+      "examples": { "both-sides": "12 = 3x − 3" } },
+    { "id": "S10", "text": "Solve 2x + 6 + 4x = 30", "bins": { "recommended": "combine", "legal": ["combine", "both-sides"] }, "solution": "x = 4",
+      "examples": { "combine": "6x + 6 = 30", "both-sides": "2x + 4x = 24" } }
+  ]
+}

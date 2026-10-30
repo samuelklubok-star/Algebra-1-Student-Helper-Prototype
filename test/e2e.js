@@ -4705,6 +4705,216 @@ let browser;
     }
   }
 
+  // ------------------------------------------------ P2-2. "Which move comes first?" (Algebra 1 plan, part 2, item 2)
+  // The topic tab is locked at the start and shows the rule; one solve of lin-combine-first and one of lin-vars-both-sides
+  // open it; the sort by keyboard only (feedback words, the ✓/○ status beside each equation, the reason); mixed practice
+  // with the move picked before line 1 by keyboard, the sheet closed until then, the solve counted clean on the tree; the
+  // box on the lin-distribute node; Spanish; 320 px with no sideways scroll; forced colors; nothing stored or sent.
+  {
+    const PDATA = require('../src/problems.js');
+    const WDATA = require('../data/which-move.json');
+    const NAME = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]$/, '');
+    const solOf = (id) => PDATA.problems.find((p) => p.id === id).solution;
+    async function typeLines(page, lines) {
+      for (let i = 0; i < lines.length; i++) {
+        if (i > 0) await page.click('#btn-add');
+        await page.fill('#line-' + i, lines[i]);
+      }
+      await page.click('#btn-check');
+    }
+    // the two solves that open the section
+    async function unlockWhich(page) {
+      await page.click('#tab-linear');
+      await page.click('.problem-btn[data-id="lin-9"]');
+      await typeLines(page, solOf('lin-9'));
+      await page.click('.problem-btn[data-id="lin-2"]');
+      await typeLines(page, solOf('lin-2'));
+    }
+    // the bank problem on the sheet (a mixed problem is one of the bank's, never a line of work)
+    const onSheet = async (page) => { const txt = (await text(page, '#problem-line')).replace(/\s/g, ''); return PDATA.problems.find((p) => p.text && p.text.replace(/\s/g, '') === txt) || null; };
+    const RULE = 'Solve one problem of ' + NAME('lin-combine-first') + ' and one of ' + NAME('lin-vars-both-sides') + ', then this opens.';
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      const sent = [];
+      page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+      ok('which: the topic tab is on the Practice tab', await page.$eval('#tab-which', (b) => b.textContent === 'Which move comes first?' && b.getAttribute('role') === 'tab'));
+      await page.click('#tab-which');
+      const locked = await page.evaluate(() => ({ text: document.querySelector('#which-locked p').textContent, links: Array.from(document.querySelectorAll('#which-locked .tree-go')).map((b) => b.textContent.trim()),
+        work: document.getElementById('work').hidden, fb: document.getElementById('feedback').hidden, items: document.querySelectorAll('.which-item').length, picker: document.getElementById('which-pick').hidden }));
+      ok('which, locked: the rule in words with links to the two skills, no sheet, no items', locked.text === RULE && locked.links.length === 2 && locked.links[0].includes(NAME('lin-combine-first')) && locked.links[1].includes(NAME('lin-vars-both-sides')) &&
+        locked.work && locked.fb && locked.items === 0 && locked.picker, JSON.stringify(locked));
+      // the tree node's box shows the rule while locked
+      await page.click('#view-tab-tree');
+      await page.evaluate(() => document.querySelector('.tree-node[data-id="lin-distribute"]').scrollIntoView({ block: 'center', inline: 'center' }));
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      const tb0 = await page.evaluate(() => { const b = document.querySelector('#tree-details .tree-which'); return b ? { st: b.getAttribute('data-which'), text: b.querySelector('p').textContent, btn: !!b.querySelector('button') } : null; });
+      ok('which, locked: the lin-distribute node shows the rule instead of the way in', tb0 && tb0.st === 'locked' && tb0.text === RULE && !tb0.btn, JSON.stringify(tb0));
+      await page.evaluate(() => document.querySelector('.tree-node[data-id="found-integer-add-sub"]').scrollIntoView({ block: 'center', inline: 'center' }));
+      await page.click('.tree-node[data-id="found-integer-add-sub"]');
+      ok('which: a node outside the three has no box', await page.evaluate(() => !document.querySelector('#tree-details .tree-which')));
+      await page.click('#view-tab-practice');
+      // one solve of each: the tab opens
+      await unlockWhich(page);
+      await page.click('#tab-which');
+      const open = await page.evaluate(() => ({ intro: (document.querySelector('.which-intro') || {}).textContent, items: document.querySelectorAll('.which-item').length,
+        legends: Array.from(document.querySelectorAll('.which-item legend')).map((l) => l.textContent.replace(/\s+/g, ' ').trim()), radios: document.querySelectorAll('.which-item input[type="radio"]').length,
+        labels: Array.from(document.querySelectorAll('#wm-item-S1 .which-choice span')).map((s) => s.textContent), st: Array.from(document.querySelectorAll('.which-item__st')).map((s) => s.textContent),
+        ready: !!document.getElementById('which-ready'), work: document.getElementById('work').hidden }));
+      ok('which, open: the intro, ten equations as legends, three labelled radios each, "no pick yet" beside each, no sheet yet',
+        open.intro === 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.' && open.items === 10 && open.radios === 30 &&
+        open.legends[0] === 'Equation 1: Solve 3x + 5x + 4 = 20○no pick yet' && open.legends[9].startsWith('Equation 10: Solve 2x + 6 + 4x = 30') &&
+        open.labels.join('|') === 'Distribute first|Combine like terms first, on one side|Same thing to both sides first' && open.st.every((s) => s === '○no pick yet') && !open.ready && open.work, JSON.stringify(open));
+      // the sort by keyboard only: Tab to the first equation's radios, the arrow keys pick a bin
+      await page.focus('#tab-which');
+      ok('which, keyboard: Tab reaches the first equation\'s first radio', await tabUntil(page, () => document.activeElement.id === 'wm-S1-distribute'));
+      await page.keyboard.press('ArrowRight');   // combine: the recommended move for S1
+      await page.waitForSelector('#wm-fb-S1');
+      const s1 = await page.evaluate(() => ({ focus: document.activeElement.id, checked: document.querySelector('#wm-item-S1 input:checked').value, fb: document.getElementById('wm-fb-S1').textContent,
+        st: document.querySelector('#wm-item-S1 .which-item__st').textContent, verdict: document.getElementById('wm-item-S1').getAttribute('data-verdict'), q: document.getElementById('wm-rq-S1').textContent, status: document.getElementById('path-status').textContent.trim() }));
+      ok('which, S1 combine by arrow key: focus stays, "Your pick works…", ✓ works, the reason question', s1.focus === 'wm-S1-combine' && s1.checked === 'combine' && s1.fb === 'Your pick works, and it leaves the fewest terms to carry.' &&
+        s1.st === '✓works' && s1.verdict === 'recommended' && s1.q === 'Does this move only rewrite one side, or does it take something new off both sides?' && s1.status === s1.fb, JSON.stringify(s1));
+      ok('which, keyboard: Tab reaches the reason', await tabUntil(page, () => document.activeElement.id === 'wmr-S1-rewrite'));
+      await page.keyboard.press('Space');
+      await page.waitForSelector('#wm-rfb-S1');
+      ok('which, S1 reason "rewrites one side": yes', (await text(page, '#wm-rfb-S1')) === 'Yes, that is just what this move does.' && await page.evaluate(() => document.activeElement.id === 'wmr-S1-rewrite'));
+      // a pick can change: S1 to both sides (allowed, not the fewest terms); the reason is asked again
+      await page.focus('#wm-S1-combine');
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.getElementById('wm-item-S1').getAttribute('data-verdict') === 'legal');
+      const s1b = await page.evaluate(() => ({ fb: document.getElementById('wm-fb-S1').textContent, st: document.querySelector('#wm-item-S1 .which-item__st').textContent, rfb: !!document.getElementById('wm-rfb-S1') }));
+      ok('which, S1 changed to both sides: allowed, with the nudge, still ✓, the reason asked again', s1b.fb === 'That move is allowed, and it is not the one with the fewest terms. Look for two terms of the same kind on one side.' && s1b.st === '✓works' && !s1b.rfb, JSON.stringify(s1b));
+      // S2 picked as combine: not a first move here, ○
+      await page.focus('#wm-S2-distribute');
+      await page.keyboard.press('ArrowRight');
+      await page.waitForSelector('#wm-fb-S2');
+      const s2 = await page.evaluate(() => ({ fb: document.getElementById('wm-fb-S2').textContent, st: document.querySelector('#wm-item-S2 .which-item__st').textContent, cls: document.getElementById('wm-fb-S2').className }));
+      ok('which, S2 combine: "no two terms of the same kind…", ○ not a first move here', s2.fb === 'There are no two terms of the same kind on one side here. Which move changes both sides the same way?' && s2.st === '○not a first move here' && /is-not/.test(s2.cls), JSON.stringify(s2));
+      // S3 by both sides (allowed): the nudge names the parentheses; then the rest by the recommended bin, keyboard only
+      await page.focus('#wm-S3-distribute');
+      await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+      await page.waitForSelector('#wm-fb-S3');
+      ok('which, S3 both sides: allowed, "Look for parentheses you can open."', (await text(page, '#wm-fb-S3')) === 'That move is allowed, and it is not the one with the fewest terms. Look for parentheses you can open.');
+      for (const it of WDATA.items.slice(3)) {
+        await page.focus('#wm-' + it.id + '-distribute');
+        const steps = ['distribute', 'combine', 'both-sides'].indexOf(it.bins.recommended);
+        if (steps === 0) await page.keyboard.press('Space');   // the first radio: Space picks it
+        for (let k = 0; k < steps; k++) await page.keyboard.press('ArrowRight');
+        await page.waitForSelector('#wm-fb-' + it.id);
+      }
+      const ready = await page.evaluate(() => ({ ready: (document.getElementById('which-ready') || {}).textContent, look: (document.getElementById('which-ready-look') || {}).textContent || null, btn: (document.getElementById('which-mixed') || {}).textContent,
+        rec: document.querySelectorAll('.which-item[data-verdict="recommended"]').length, works: document.querySelectorAll('.which-item__st.is-works').length }));
+      ok('which, all picked: "Ready: 9 of 10 picks were a first move that works.", at the pass line (no extra line), the Mixed practice button', ready.ready === 'Ready: 9 of 10 picks were a first move that works.' && ready.look === null && ready.btn === 'Mixed practice' && ready.rec === 7 && ready.works === 9, JSON.stringify(ready));
+      // below the pass line: one kind line, the button stays
+      await page.focus('#wm-S5-both-sides'); await page.keyboard.press('ArrowLeft');
+      await page.waitForFunction(() => document.getElementById('which-ready-look'));
+      ok('which, 8 of 10: the look-again line, the button never blocked', (await text(page, '#which-ready-look')) === 'If you like, take another look at the equations marked ○ before you go on.' && (await text(page, '#which-ready')) === 'Ready: 8 of 10 picks were a first move that works.' && !!(await page.$('#which-mixed')));
+      await page.focus('#wm-S5-combine'); await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => !document.getElementById('which-ready-look'));
+      // mixed practice: the sheet with the move picker over it, the lines and buttons disabled until the pick
+      await page.focus('#which-mixed');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#which-pick:not([hidden])');
+      const mx = await page.evaluate(() => ({ title: document.getElementById('which-mixed-title').textContent, work: document.getElementById('work').hidden, focus: document.activeElement.closest('#which-pick') ? document.activeElement.getAttribute('data-bin') : null,
+        btns: Array.from(document.querySelectorAll('#which-pick button')).map((b) => b.textContent), line: document.getElementById('line-0').disabled, check: document.getElementById('btn-check').disabled, next: document.getElementById('btn-next').disabled,
+        example: document.getElementById('btn-example').disabled, add: document.getElementById('btn-add').disabled, items: document.querySelectorAll('.which-item').length, sample: document.getElementById('btn-sample').disabled, problem: document.getElementById('problem-line').textContent }));
+      const p1 = await onSheet(page);
+      ok('which, mixed: "equation 1 of 4", a bank problem on the sheet, the three move buttons with focus on the first, line 1 and every button closed until the pick', mx.title === 'Mixed practice: equation 1 of 4' && !mx.work && mx.focus === 'distribute' &&
+        mx.btns.join('|') === 'Distribute first|Combine like terms first, on one side|Same thing to both sides first' && mx.line && mx.check && mx.next && mx.example && mx.add && mx.sample && mx.items === 0 && !!p1 && /^Solve /.test(mx.problem), JSON.stringify(mx) + ' ' + (p1 && p1.id));
+      ok('which, mixed: the problem is one of the three skills and not one solved this visit', !!p1 && ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'].includes(p1.skills[0]) && p1.id !== 'lin-9' && p1.id !== 'lin-2', p1 && p1.id + ' ' + p1.skills);
+      // the pick by keyboard: the second button (combine) by Tab and Enter; the words, then the sheet opens with focus on line 1
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => !document.getElementById('line-0').disabled);
+      const pk = await page.evaluate(() => ({ picked: document.getElementById('which-picked').textContent, fb: document.getElementById('which-pick-fb').textContent, verdict: document.getElementById('which-pick-fb').getAttribute('data-verdict'),
+        focus: document.activeElement.id, check: document.getElementById('btn-check').disabled, btns: document.querySelectorAll('#which-pick button').length, hint: document.querySelectorAll('.coach, .hint').length }));
+      const WM = require('../src/which.js');
+      const legal = WM.legalMoves(p1.text), rec = WM.recommendedMove(p1.text), expect = !legal.includes('combine') ? 'none' : rec === 'combine' ? 'recommended' : 'legal';
+      ok('which, mixed: "Your pick: Combine…", the feedback for this problem, focus on line 1, the sheet open, no hint opened', pk.picked === 'Your pick: Combine like terms first, on one side.' && pk.verdict === expect && / Now write your first line\.$/.test(pk.fb) &&
+        pk.focus === 'line-0' && !pk.check && pk.btns === 0 && pk.hint === 0, JSON.stringify(pk) + ' expected ' + expect);
+      // solve it: the tree counts it clean (the pick is not help)
+      await typeLines(page, p1.solution);
+      const st = await page.evaluate(() => ({ strip: (document.querySelector('#tree-strip .tree-strip__text') || {}).textContent || '', done: document.querySelector('.verdict--ok') !== null, next: !!document.getElementById('which-next') }));
+      ok('which, mixed solved: "You solved it", the strip says solved on your own (the pick counted no help)', st.done && st.strip.startsWith(NAME(p1.skills[0]) + ': ') && /solved on your own|done!/.test(st.strip) && !/help/.test(st.strip) && st.next, JSON.stringify(st));
+      // the record: the mixed solve counted on the skill with the mixed flag's key, not the bank id (the bank problem stays for "Practice this skill")
+      await page.click('#which-next');
+      await page.waitForSelector('#which-pick:not([hidden])');
+      const p2 = await onSheet(page);
+      ok('which, next: equation 2 of 4, a different problem, the picker again', (await text(page, '#which-mixed-title')) === 'Mixed practice: equation 2 of 4' && !!p2 && p2.id !== p1.id && await page.$eval('#line-0', (e) => e.disabled), p2 && p2.id);
+      ok('which: nothing sent, nothing stored but the teacher toggle', sent.length === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), JSON.stringify(sent));
+      // the tree node's way in, and the tutor rows
+      await page.click('#view-tab-tree');
+      await page.evaluate(() => document.querySelector('.tree-node[data-id="lin-distribute"]').scrollIntoView({ block: 'center', inline: 'center' }));
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      const tb = await page.evaluate(() => { const b = document.querySelector('#tree-details .tree-which'); return b ? { st: b.getAttribute('data-which'), h: b.querySelector('h4').textContent, text: b.querySelector('p').textContent, btn: (b.querySelector('button') || {}).textContent } : null; });
+      ok('which, open: the lin-distribute node has the box with "Try it"', tb && tb.st === 'open' && tb.h === 'Which move comes first?' && tb.text === 'Sort ten equations by their first move, then solve a mixed set.' && tb.btn === 'Try it', JSON.stringify(tb));
+      await page.check('#tree-tutor');
+      const tut = await text(page, '#tree-tutor-summary');
+      ok('which, tutor view: the sort counts, the per-item rows and the mixed picks in English', /“Which move comes first\?” this visit/.test(tut) && /Sort: 10 of 10 picked, 9 a first move that works/.test(tut) && /reasons right: 0 of 0 answered/.test(tut) && /Mixed: 1: Combine like terms/.test(tut) && /solved alone/.test(tut), tut.slice(tut.indexOf('Which move'), tut.indexOf('Which move') + 300));
+      await page.uncheck('#tree-tutor');
+      await page.click('#tree-details .tree-which__go');
+      const back = await page.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, tab: document.getElementById('tab-which').getAttribute('aria-selected'), focus: document.activeElement.id, title: (document.getElementById('which-mixed-title') || {}).textContent }));
+      ok('which: "Try it" opens the Practice tab on this topic, where it was', back.practice && back.tab === 'true' && back.focus === 'tab-which' && back.title === 'Mixed practice: equation 2 of 4', JSON.stringify(back));
+      // back to the sort keeps the picks
+      await page.click('#which-back');
+      const srt = await page.evaluate(() => ({ items: document.querySelectorAll('.which-item').length, picked: document.querySelectorAll('.which-item input:checked').length, work: document.getElementById('work').hidden, focus: document.activeElement.id, picker: document.getElementById('which-pick').hidden }));
+      ok('which, back to the sort: the ten picks are kept, the sheet is hidden, focus on the first radio', srt.items === 10 && srt.picked === 10 && srt.work && srt.focus === 'wm-S1-distribute' && srt.picker, JSON.stringify(srt));
+      ok('which: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Spanish
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+      ok('which, Spanish: the tab', (await text(page, '#tab-which')) === '¿Qué paso va primero?');
+      await page.click('#tab-which');
+      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Resuelve un problema de ' + ES_SKILLS['lin-combine-first'].name + ' y uno de ' + ES_SKILLS['lin-vars-both-sides'].name + ', y esto se abre.', await text(page, '#which-locked p'));
+      await unlockWhich(page);
+      await page.click('#tab-which');
+      await page.click('label[for="wm-S2-combine"]');
+      await page.waitForSelector('#wm-fb-S2');
+      const es = await page.evaluate(() => ({ intro: document.querySelector('.which-intro').textContent, labels: Array.from(document.querySelectorAll('#wm-item-S1 .which-choice span')).map((s) => s.textContent), fb: document.getElementById('wm-fb-S2').textContent,
+        st: document.querySelector('#wm-item-S2 .which-item__st').textContent, q: document.getElementById('wm-rq-S2').textContent, lang: document.documentElement.lang }));
+      ok('which, Spanish: the intro, the bins, the feedback, the status and the reason question', es.intro === 'Antes de resolver, elige el primer paso para cada ecuación. Puedes cambiar tu elección después de ver la razón.' &&
+        es.labels.join('|') === 'Distribuir primero|Juntar términos semejantes primero, en un lado|Lo mismo en los dos lados primero' && es.fb === 'Aquí no hay dos términos de la misma clase en un lado. ¿Qué paso cambia los dos lados de la misma manera?' &&
+        es.st === '○aquí no es un primer paso' && es.q === '¿Este paso solo reescribe un lado, o quita algo nuevo en los dos lados?' && es.lang === 'es', JSON.stringify(es));
+      ok('which, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // 320 px: no sideways scroll, locked and open, the sort and the picker
+    {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 700 } });
+      const wide = () => page.evaluate(() => document.documentElement.scrollWidth <= 320 && document.body.scrollWidth <= 320);
+      await page.click('#tab-which');
+      ok('which, 320 px, locked: no sideways scroll', await wide());
+      await unlockWhich(page);
+      await page.click('#tab-which');
+      await page.click('label[for="wm-S1-combine"]');
+      await page.waitForSelector('#wm-fb-S1');
+      ok('which, 320 px, the sort with a pick: no sideways scroll, the radios at least 40 px tall', await wide() && await page.$eval('#wm-item-S1 .which-choice', (l) => l.getBoundingClientRect().height >= 40));
+      for (const it of WDATA.items.slice(1)) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
+      await page.click('#which-mixed');
+      await page.waitForSelector('#which-pick:not([hidden])');
+      ok('which, 320 px, the move picker: no sideways scroll, every button at least 44 px tall', await wide() && await page.$$eval('#which-pick button', (bs) => bs.every((b) => b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().right <= 320)));
+      ok('which, 320 px: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // forced colors: the picked choice and the status keep a visible edge, the words are there
+    {
+      const { page, ctx, errors } = await newPage(browser, { forced: true });
+      await unlockWhich(page);
+      await page.click('#tab-which');
+      await page.click('label[for="wm-S1-combine"]');
+      await page.waitForSelector('#wm-fb-S1');
+      const fc = await page.evaluate(() => {
+        const l = document.querySelector('label[for="wm-S1-combine"]'), cs = getComputedStyle(l), st = document.querySelector('#wm-item-S1 .which-item__st'), ico = getComputedStyle(st.querySelector('.which-ico'));
+        return { active: matchMedia('(forced-colors: active)').matches, border: cs.borderTopWidth + ' ' + cs.borderTopStyle, icoBorder: ico.borderTopWidth + ' ' + ico.borderTopStyle, st: st.textContent, fb: document.getElementById('wm-fb-S1').offsetHeight > 0,
+          fbBorder: getComputedStyle(document.getElementById('wm-fb-S1')).borderLeftWidth };
+      });
+      ok('which, forced colors: the picked choice has a 2 px edge, the status icon its ring, the feedback its bar, and the words show', fc.active && fc.border === '2px solid' && fc.icoBorder === '2px solid' && fc.st === '✓works' && fc.fb && fc.fbBorder === '4px', JSON.stringify(fc));
+      ok('which, forced colors: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   await browser.close();
   const failed = results.filter((r) => !r.pass);
   results.forEach((r) => console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.detail ? '  -- ' + String(r.detail).slice(0, 400) : '')));
