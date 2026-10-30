@@ -43,7 +43,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   `minus-dropped`, two more `distribute-partial` shapes, `combine-sign`, `combine-added`, `like-terms-exponent`, and the
   facts `group` / `merged` / `picture` that name the written terms a picture may outline; a `_SECRET` sibling holds
   what was missed or flipped and never reaches a scene) name slips on Simplify problems only (`exprOnly` variants):
-  equations keep the tags and hints they had in 0.10.0. `check()`'s status and reason changed for no old case or
+  equations keep the tags and hints they had in 0.10.0 (the Algebra 1 plan's Part 1 adds `inverse-inside-side`, a term
+  taken away inside one side instead of combined, and `combine-added` on equations for the signs-ignored shape;
+  `variable-canceled-to-zero` for x = 0 written on an identity; `slope-flipped` / `rate-ignores-x-step` on slope lines;
+  and a one-side-only variant for a term of the other side taken off one side only: each matched to the written line
+  only). `check()`'s status and reason changed for no old case or
   practice problem; only tags and facts grew. V5 (0.12.0): `analyzeProblem` reads "Subtract A from B" / "Resta A de B"
   as the Simplify problem B − (A) (`P.subtractFrom`), and the tag `subtract-order` (mistake `setup-reversed-order`)
   names a line equal to A − B; `forMistake` gives it no picture.

@@ -1808,6 +1808,15 @@
 
   // Is W the line S itself (as simplified sides), S with its sides swapped, or S with the x terms dropped?
   // False when either isn't one plain equation with polynomial sides (a special line like "no solution").
+  // The candidate is the student's line as written, sides compared term by term (either order), equations and
+  // inequalities alike: the literal test for the variants that must not match by solution set alone
+  function sameWritten(S, W) {
+    var w = sideCoefs(W, false);
+    if (!w) return false;
+    var eq = function (u, v) { return u && v && u.length === v.length && u.every(function (x, i) { return near(x, v[i], 1e-9); }); };
+    for (var sw = 0; sw < 2; sw++) { var c = sideCoefs(S, !!sw); if (c && eq(c, w)) return true; }
+    return false;
+  }
   function sameCancelled(S, W) {
     if (sideGap(S) === null || sideGap(W) === null) return false;
     var w = sideCoefs(W, false);
@@ -2921,7 +2930,9 @@
     for (var s1 = 0; hasLetter && s1 < 2; s1++) {
       var me1 = '(' + sides[s1].toString() + ')', os1 = '(' + sides[1 - s1].toString() + ')';
       signedTerms(sides[1 - s1]).forEach(function (t) {
-        out.push({ rule: 'one-side-only', text: buildSides(s1, me1 + (t.sign < 0 ? ' + (' : ' - (') + t.node.toString() + ')', os1, op) });
+        // literal: the student's line must be this line itself (sides swapped or the x terms dropped count), never a
+        // line that only shares its solution (3x = 6 for 3x − 3(0) = 3, a bare "no solution" claim)
+        out.push({ rule: 'one-side-only', literal: true, text: buildSides(s1, me1 + (t.sign < 0 ? ' + (' : ' - (') + t.node.toString() + ')', os1, op) });
       });
     }
     for (var s = 0; s < 2; s++) {
@@ -2993,7 +3004,9 @@
         });
         if (!parts3.length) parts3.push('+ (0)');
         var ambiguous = near(sum3 - like.length * c3, sizes3, 1e-9);
-        out.push({ rule: ambiguous ? 'combine-added' : 'inverse-inside-side', text: buildSides(s3, parts3.join(' '), os3, op) });
+        // literal: only the written line itself is this slip (its continued work, x = 8 after 2x + 4 = 20, keeps the
+        // names it had: the hint "one side lost a term and the other stayed the same" is about the line as written)
+        out.push({ rule: ambiguous ? 'combine-added' : 'inverse-inside-side', literal: true, text: buildSides(s3, parts3.join(' '), os3, op) });
       }
     }
     return out;
@@ -3076,9 +3089,9 @@
     candidates.forEach(function (c) {
       var S = parseLine(c.text);
       if (S.kind !== 'statement' || !sameSet(S, W)) return;
-      if (strict) {
+      if (strict || c.literal) {
         var same = false;
-        try { same = sameCancelled(S, W); } catch (e2) { same = false; }
+        try { same = sameCancelled(S, W) || (!!c.literal && sameWritten(S, W)); } catch (e2) { same = false; }
         if (!same) return;
       }
       add(c.rule);
@@ -3105,6 +3118,9 @@
     var allReals = !!(P.set && P.set.all);
     var prevTrue = !!prev && prev.kind === 'statement' && !prev.special && prev.vars.length === 0 && isEquationOnly(prev) && stmtTruth(prev, 0) === true;
     if (!allReals && !prevTrue) return false;
+    // the line says x = 0 (or 0 = x) and nothing else: a slip on an identity that merely solves to 0 (4x + 6 = 6) keeps
+    // its own name
+    if (!/^\s*(?:[a-z]\s*=\s*0|0\s*=\s*[a-z])\s*$/.test(W.normalized || W.text || '')) return false;
     var ws = describeSet(W, W.vars[0]);
     return !ws.all && !ws.none && !ws.allBut && !ws.intervals.length && ws.points.length === 1 && near(ws.points[0], 0, 1e-9);
   }
@@ -3272,13 +3288,27 @@
   // Nothing when the two changes are the same size (the reciprocal is the slope itself) or either is ±1 (the change
   // in y alone is the slope): those are coincidences, and the line keeps its arithmetic name. A line that is both
   // (2 for (6 − 4)/(7 − 3)) is named slope-flipped, whose hint also leads a student who skipped the division.
-  function slopeTags(pe, got) {
+  // a line written as one fraction of two plain numbers, 6/9: its top and bottom as written (null otherwise)
+  function writtenFraction(node) {
+    try {
+      if (!node || node.type !== 'OperatorNode' || node.op !== '/' || node.args.length !== 2) return null;
+      var a = node.args[0].evaluate(), b = node.args[1].evaluate();
+      if (typeof a !== 'number' || typeof b !== 'number' || !isFinite(a) || !isFinite(b)) return null;
+      return { num: a, den: b };
+    } catch (e) { return null; }
+  }
+  function slopeTags(pe, got, W) {
     var out = [], d = slopeDiffs(pe.node);
     if (!d || !isFinite(got) || near(d.dx, 0) || near(d.dy, 0)) return out;
-    if (near(Math.abs(d.dy), Math.abs(d.dx)) || near(Math.abs(d.dy), 1) || near(Math.abs(d.dx), 1)) return out;
-    if (near(got, d.dy / d.dx)) return out;
-    if (near(got, d.dx / d.dy)) out.push('slope-flipped');
-    else if (near(got, d.dy)) out.push('rate-ignores-x-step');
+    // equal changes: the flip is the slope itself; the slope itself is no slip
+    if (near(Math.abs(d.dy), Math.abs(d.dx)) || near(got, d.dy / d.dx)) return out;
+    var frac = writtenFraction(W && W.node);
+    // the flip: the change in x over the change in y. Not when the change in y is ±1 (the value is also "the change in
+    // x alone"), and not when the line is written as a fraction with the change in y still on top (6/9 for
+    // (17 − 11)/(9 − 5): the bottom is the slip, so the hint about what is on top would be false)
+    if (near(got, d.dx / d.dy) && !near(Math.abs(d.dy), 1) && !(frac && near(Math.abs(frac.num), Math.abs(d.dy)))) out.push('slope-flipped');
+    // the change in y alone: only a slip when x moved more than one step
+    else if (near(got, d.dy) && !near(Math.abs(d.dx), 1)) out.push('rate-ignores-x-step');
     return out;
   }
   // 5x − 3x written as 2, or 5x − 3x + 4 as 2 + 4: the letter dropped. pc and wc are the polynomials of the line
@@ -3309,7 +3339,7 @@
       if (!pe.vars.length && !W.vars.length) {
         try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
         // a slope shape worked upside down or as the change in y alone (A3): after the number-only slips, never over them
-        try { slopeTags(pe, evalAt(W, 0)).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
+        try { slopeTags(pe, evalAt(W, 0), W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
       }
       if (droppedVariable(pc, wc)) tags.push('dropped-variable');
       if (pc && wc) {

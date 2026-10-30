@@ -968,11 +968,16 @@
   // id, its home skill, how much help had been asked for when it was flagged, and whether it was fixed alone: the spot
   // cleared on a later check with no help asked for in between. Ids and counts only, memory only, never stored or sent.
   function cameUpList() { return tree.cameUp || (tree.cameUp = []); }
+  // the help asked for so far on this attempt, counting the kinds the done rule counts (src/tree-config.js
+  // progress.done.help), so "fixed alone" and "solved on your own" mean the same thing
   function helpAskedCount() {
-    var A = state.attempt;
-    return A && A.key === problemKey() ? A.help.filter(function (x) { return x.asked; }).length : 0;
+    var A = state.attempt, R = PG && PG.config && PG.config.done;
+    if (!A || A.key !== problemKey()) return 0;
+    return A.help.filter(function (x) { return (!R || R.help.indexOf(x.kind) >= 0) && (x.asked || (R && R.autoHelpCounts)); }).length;
   }
   function cameUpLog(L) {
+    var A = state.attempt;
+    if (A && A.key === problemKey() && A.sample) return;   // a sample's planted slip is not the student's (as in the class totals)
     var list = cameUpList(), spot = progressKey() + '#' + L.lineIndex, i;
     for (i = list.length - 1; i >= 0; i--) {
       if (list[i].spot === spot && !list[i].fixed) { list[i].type = L.mistake; list[i].skill = L.skill; return; }   // the same spot checked again
@@ -1020,6 +1025,9 @@
   function warmAnswer(item, text) {
     var ans = item.answer || null;
     if (!ans) { try { ans = S.check(text, []).problem.answerText || null; } catch (e) { ans = null; } }
+    // the two word answers in the page's language
+    if (ans && /^all real numbers$/i.test(ans)) return t('warm-ans-all');
+    if (ans && /^no solutions?$/i.test(ans)) return t('warm-ans-none');
     return ans;
   }
   // skip: "Skip this one"; show: "Show me how" (after a miss); both show the answer and move on
@@ -3443,7 +3451,8 @@
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
-    if (r.state !== 'complete' || A.progressed) return;
+    if (r.state !== 'complete') return;
+    if (A.progressed) { if (A.stripInfo) state.strip = { key: problemKey(), skill: A.stripInfo.skill, clean: A.stripInfo.clean }; return; }   // solved again (after Clear): the same strip
     A.progressed = true;
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
@@ -3455,6 +3464,7 @@
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
     state.strip = { key: problemKey(), skill: main, clean: clean };   // the "On your tree" strip (Tree, part 1)
+    A.stripInfo = { skill: main, clean: clean };
   }
   // The "On your tree" strip (Tree, part 1): after a Check that finished a problem, one line near the feedback box with
   // the node the solve counted toward and what changed (the progress record's clean count against the done rule's
@@ -3466,8 +3476,8 @@
     if (!Sp || Sp.key !== problemKey() || !progReady()) return '';
     var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
     if (!v) return '';
-    if (v.status === 'done' || v.status === 'refresh') return t('strip-done', { skill: name });
-    if (!Sp.clean) return t('strip-help', { skill: name });
+    if (!Sp.clean) return t('strip-help', { skill: name });   // help first: a helped solve never reads as done
+    if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
     return t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
   }

@@ -3,14 +3,14 @@
 Engine version 0.13.0, run 2026-10-30.
 
 ```
-Step cases: 603
-  First wrong step found in the right place: 603/603 (100%)
-  Finished / unfinished state correct: 603/603 (100%)
-  Mistake type detected (where specified): 254/254 (100%)
-  Cases fully passing: 603/603 (100%)
+Step cases: 611
+  First wrong step found in the right place: 611/611 (100%)
+  Finished / unfinished state correct: 611/611 (100%)
+  Mistake type detected (where specified): 262/262 (100%)
+  Cases fully passing: 611/611 (100%)
 Answer-leak guard: 122/122; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
-Problem bank: 892/892 problems valid; samples with a detected mistake type: 813/892; planted mistake listed by its skills: 892/892
+Problem bank: 892/892 problems valid; samples with a detected mistake type: 812/892; planted mistake listed by its skills: 892/892
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 5033/5033 pass (3886 read, 1147 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
@@ -33,7 +33,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L09 | linear | cleared the fraction by multiplying by 3 | none | none (complete) |  | pass |
 | L10 | linear | multiplied only some terms by 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
 | L11 | linear | decimal coefficient | none | none (complete) |  | pass |
-| L12 | linear | divided only one term by 2 | line 1 | line 1 (wrong) | divide-one-term, one-side-only | pass |
+| L12 | linear | divided only one term by 2 | line 1 | line 1 (wrong) | divide-one-term | pass |
 | L13 | linear | subtracted 2 instead of dividing by 2 | line 1 | line 1 (wrong) | inverse-operation | pass |
 | L14 | linear | dropped the negative on -x | line 2 | line 2 (wrong) | dropped-negative, sign | pass |
 | L15 | linear | typed with unicode minus and times signs | none | none (complete) |  | pass |
@@ -206,7 +206,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | S08 | system | both values on one line | none | none (complete) |  | pass |
 | S09 | system | found x but not y yet | none | none (incomplete) |  | pass |
 | S10 | system | slip finding y at the end | line 5 | line 5 (wrong) | one-side-only | pass |
-| S11 | system | moved a number without changing its sign after substituting | line 5 | line 5 (wrong) | move-term-sign, one-side-only | pass |
+| S11 | system | moved a number without changing its sign after substituting | line 5 | line 5 (wrong) | move-term-sign | pass |
 | S12 | system | no solution: letters drop out, false statement | none | none (complete) |  | pass |
 | S13 | system | no-solution system called infinitely many | line 3 | line 3 (wrong) | special-mixup | pass |
 | S14 | system | same line twice: infinitely many solutions | none | none (complete) |  | pass |
@@ -498,6 +498,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | VZ10 | linear | another letter: y = 0 after 0 = 0 in an identity | line 3 | line 3 (wrong) | variable-canceled-to-zero, extra-solution | pass |
 | VZ11 | linear | an inequality every number solves: x = 0 is a changed symbol first, not variable-canceled-to-zero | line 1 | line 1 (wrong) | changed-symbol | pass |
 | VZ12 | linear | the new linear-equations mission (one solution, x = 3) on its full path | none | none (complete) |  | pass |
+| VZ13 | linear | guard: a slip on an identity that merely solves to 0 keeps its own name (the line is not x = 0) | line 2 | line 2 (wrong) | move-term-sign, one-side-only, extra-solution | pass |
+| VZ14 | linear | guard: 4x = 0 after a true number line is not "x = 0" written | line 2 | line 2 (wrong) | move-term-sign, one-side-only, extra-solution | pass |
 | P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P16 | parsing | a mixed number in the problem: 1 1/2 is 3/2 | none | none (complete) |  | pass |
 | P17 | parsing | mixed numbers in the lines too: 4 − 1 1/2 and the answer 2 1/2 | none | none (complete) |  | pass |
@@ -594,15 +596,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | II13 | linear | ambiguous: 7x − 2x as 9x is the signs ignored (also −2x taken from both): sign-slip, not inverse-inside-side | line 1 | line 1 (wrong) | combine-added, move-term-sign | pass |
 | II14 | linear | ambiguous: 6x − 2x as 8x is the signs ignored: sign-slip | line 1 | line 1 (wrong) | combine-added, move-term-sign | pass |
 | II15 | linear | ambiguous: 9x − 7x as 16x (pool-lin-combine-first-5’s planted sign slip, named move-term-sign before) | line 1 | line 1 (wrong) | combine-added, move-term-sign | pass |
-| II16 | linear | guard: 2x really moved across without its sign changing is still move-term-sign | line 1 | line 1 (wrong) | move-term-sign, one-side-only | pass |
+| II16 | linear | guard: 2x really moved across without its sign changing is still move-term-sign | line 1 | line 1 (wrong) | move-term-sign | pass |
 | II17 | linear | guard: 3x moved across without its sign changing, the like terms still apart, is move-term-sign | line 1 | line 1 (wrong) | move-term-sign | pass |
 | II18 | linear | guard: the total with the other sign (−5x for 5x) is a sign slip, not a term taken away inside the side | line 1 | line 1 (wrong) | sign | pass |
 | II19 | linear | guard: the Simplify path is unchanged (combine-sign, a sign slip, with its number-line card) | line 1 | line 1 (wrong) | combine-sign | pass |
 | II20 | linear | guard: the like terms put together, then undone on both sides, is complete | none | none (complete) |  | pass |
 | II21 | linear | inverse inside one side on an inequality | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II22 | linear | inverse inside one side with another letter | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II23 | linear | guard: the answer line of continued work after the slip is not the slip (named as before) | line 1 | line 1 (wrong) | move-term-sign | pass |
 | OS1 | linear | took the right side's 2x off the left side only (no solution left): one-side-only, not other | line 1 | line 1 (wrong) | one-side-only | pass |
-| OS2 | linear | guard: moved 2x without changing its sign stays move-term-sign (one-side-only also fits by chance, and yields) | line 1 | line 1 (wrong) | move-term-sign, one-side-only | pass |
+| OS2 | linear | guard: moved 2x without changing its sign stays move-term-sign (one-side-only also fits by chance, and yields) | line 1 | line 1 (wrong) | move-term-sign | pass |
 | OS3 | linear | guard: a term of this side dropped stays one-side-only | line 1 | line 1 (wrong) | one-side-only | pass |
 | OS4 | linear | took the left side's 3x off the right side only | line 1 | line 1 (wrong) | one-side-only | pass |
 | OS5 | linear | took the left side's 4 off the right side only | line 1 | line 1 (wrong) | one-side-only | pass |
@@ -612,19 +615,24 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | OS9 | linear | guard: another line with no solution is not the slip's line (strict test), so it stays unnamed | line 1 | line 1 (wrong) |  | pass |
 | OS10 | linear | guard: like terms taken apart on the same side (3x + 5x as 2x) is not this slip (plan item 1 names it) | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | OS11 | linear | an inequality: took the right side's 2x off the left side only | line 1 | line 1 (wrong) | one-side-only | pass |
-| OS12 | system | guard: in a system, a number moved without changing its sign stays move-term-sign (the one-variable slips come in the same order as for one equation) | line 5 | line 5 (wrong) | move-term-sign, one-side-only | pass |
+| OS12 | system | guard: in a system, a number moved without changing its sign stays move-term-sign (the one-variable slips come in the same order as for one equation) | line 5 | line 5 (wrong) | move-term-sign | pass |
+| OS13 | linear | guard: a line that only shares the solution (3(0) read as 3, then 3 added to both sides) is not one-side-only | line 1 | line 1 (wrong) |  | pass |
+| OS14 | linear | guard: a bare "no solution" claim on a one-solution problem is not one-side-only | line 1 | line 1 (wrong) |  | pass |
 | SL1 | numeric | slope: the change in x on top (4/8 for (13 − 5)/(6 − 2)) | line 1 | line 1 (wrong) | slope-flipped | pass |
 | SL2 | numeric | slope: the reciprocal, then reduced: the first line is the slip | line 1 | line 1 (wrong) | slope-flipped | pass |
 | SL3 | numeric | rate: the change in y alone while x moved 2 steps | line 1 | line 1 (wrong) | rate-ignores-x-step | pass |
 | SL4 | numeric | slope worked out stays complete (guard) | none | none (complete) |  | pass |
 | SL5 | numeric | a plain slip in the division after 8/4 stays arithmetic (guard: 8/4 is not a slope shape) | line 2 | line 2 (wrong) |  | pass |
 | SL6 | numeric | equal changes: 5 is the change in y alone and the change in x alone, so no slope tag (guard) | line 1 | line 1 (wrong) |  | pass |
-| SL7 | numeric | a change in x of 1: the reciprocal 1/8 is a coincidence, so no slope tag (guard) | line 1 | line 1 (wrong) |  | pass |
+| SL7 | numeric | a change in x of 1 (the flip 1/8 is unambiguous; the change in y alone would be the slope, so only that tag is skipped) of 1: the reciprocal 1/8 is a coincidence, so no slope tag (guard) | line 1 | line 1 (wrong) | slope-flipped | pass |
 | SL8 | numeric | slope with negatives inside the parentheses: the reciprocal is still named | line 1 | line 1 (wrong) | slope-flipped | pass |
 | SL9 | numeric | the problem copied as line 1, then the reciprocal on line 2 | line 2 | line 2 (wrong) | slope-flipped | pass |
 | SL10 | numeric | rate with a falling y: the change in y alone, sign kept (−30 for (10 − 40)/(5 − 2)) | line 1 | line 1 (wrong) | rate-ignores-x-step | pass |
 | SL11 | numeric | a line that is both the reciprocal and the change in y (2 for (6 − 4)/(7 − 3)) is named slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
 | SL12 | numeric | a slip that is neither slope slip stays arithmetic (12/6 for (16 − 4)/(6 − 3)) | line 1 | line 1 (wrong) |  | pass |
+| SL13 | numeric | the change in y on top, the bottom wrong (9 instead of 9 − 5): arithmetic, not the flip, although 6/9 = 4/6 by chance | line 1 | line 1 (wrong) |  | pass |
+| SL14 | numeric | the change in y on top over a wrong bottom (8/16 = 4/8 by chance): arithmetic | line 1 | line 1 (wrong) |  | pass |
+| SL15 | numeric | a change in x of 1 with the flip written: slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
 
 ## Answer-leak guard
 
@@ -1377,7 +1385,7 @@ prime | yes | yes | pass |
 | pool-linf-slope-points-6 | Simplify (15 − 0)/(5 − 2) | linf-slope-points | line 2 | sign-slip | yes | pass |
 | pool-linf-slope-points-7 | A slope that is a fraction (story; equation Simplify (0 − (−5))/(1 − (−3))) | linf-slope-points | line 2 | arithmetic | yes | pass |
 | pool-linf-slope-points-8 | A slope that is a fraction (story; equation Simplify (0 − (−3))/(3 − (−1))) | linf-slope-points | line 2 | arithmetic | yes | pass |
-| pool-linf-slope-points-9 | Cost per mile (story; equation Simplify (17 − 11)/(9 − 5)) | linf-slope-points | line 2 | slope-flipped | yes | pass |
+| pool-linf-slope-points-9 | Cost per mile (story; equation Simplify (17 − 11)/(9 − 5)) | linf-slope-points | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-1 | A flat line (story; equation Simplify (−3 − (−3))/(5 − 0)) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-2 | Simplify (−4 − (−4))/(1 − 0) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-3 | Simplify (−6 − (−6))/(8 − 4) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
@@ -1399,7 +1407,7 @@ prime | yes | yes | pass |
 | pool-linf-graph-intercepts-1 | The x-intercept (story; equation Solve 3x + 5(0) = 6) | linf-graph-intercepts | line 3 | inverse-operation | yes | pass |
 | pool-linf-graph-intercepts-2 | The x-intercept (story; equation Solve 5x + 5(0) = 20) | linf-graph-intercepts | line 3 | inverse-operation | yes | pass |
 | pool-linf-graph-intercepts-3 | The y-intercept (story; equation Solve 4(0) + 4y = 4) | linf-graph-intercepts | line 3 | inverse-operation | yes | pass |
-| pool-linf-graph-intercepts-4 | An intercept with a minus (story; equation Solve 3x − 3(0) = 3) | linf-graph-intercepts | line 2 | one-side-only | yes | pass |
+| pool-linf-graph-intercepts-4 | An intercept with a minus (story; equation Solve 3x − 3(0) = 3) | linf-graph-intercepts | line 2 | other | yes | pass |
 | pool-linf-graph-intercepts-5 | An intercept with a minus (story; equation Solve 5x − 4(0) = 20) | linf-graph-intercepts | line 2 | other | yes | pass |
 | pool-linf-graph-intercepts-6 | A negative y-intercept (story; equation Solve 2(0) + 5y = −10) | linf-graph-intercepts | line 3 | sign-slip | yes | pass |
 | pool-linf-graph-intercepts-7 | Where a line crosses the x-axis (story; equation Solve 0 = 5x − 15) | linf-graph-intercepts | line 2 | move-term-sign | yes | pass |

@@ -12390,7 +12390,7 @@
    ],
    "mistake": "arithmetic",
    "plant": 1,
-   "named": "slope-flipped"
+   "named": "arithmetic"
   },
   {
    "id": "pool-linf-horizontal-vertical-1",
@@ -12907,7 +12907,7 @@
    ],
    "mistake": "arithmetic",
    "plant": 1,
-   "named": "one-side-only"
+   "named": "other"
   },
   {
    "id": "pool-linf-graph-intercepts-5",

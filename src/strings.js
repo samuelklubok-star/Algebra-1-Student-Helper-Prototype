@@ -672,6 +672,7 @@
     'warm-show-btn': 'Show me how',
     'warm-show': 'Here is how it comes out. Compare it with your answer.',
     'warm-answer-tag': 'Answer',
+    'warm-ans-all': 'all real numbers', 'warm-ans-none': 'no solution',
     'warm-on': 'On to the next one.',
     'warm-back': 'Back to your problem',
     'warm-done': 'Warm-up done. Your work is just as you left it.',
@@ -1384,6 +1385,7 @@
     'warm-show-btn': 'Muéstrame cómo',
     'warm-show': 'Así queda. Compáralo con tu respuesta.',
     'warm-answer-tag': 'Respuesta',
+    'warm-ans-all': 'todos los números reales', 'warm-ans-none': 'no hay solución',
     'warm-on': 'Vamos con la siguiente.',
     'warm-back': 'Volver a tu problema',
     'warm-done': 'Calentamiento listo. Tu trabajo está como lo dejaste.',
@@ -1464,7 +1466,7 @@
       'distribute-negative': ['Error de signo con un negativo y un paréntesis', 'Cuando multiplicas un grupo por un número negativo, o restas un grupo entero, ¿qué pasa con el signo de cada término de adentro?', 'En {n}, revisa el signo de cada término que salió del paréntesis. Negativo por negativo da positivo.'],
       'move-term-sign': ['Pasó un término al otro lado sin cambiar su signo', 'Pasar un término al otro lado en realidad es sumarlo o restarlo en los dos lados. ¿Qué le hace eso a su signo?', 'En {n}, busca el término que cambió de lado. Escribe qué sumaste o restaste en los dos lados.'],
       'divide-one-term': ['Dividió solo algunos términos', 'Cuando divides un lado entre un número, ¿se divide cada término de ese lado?', 'En {n}, revisa cada término de los dos lados. ¿Se dividió cada uno entre el mismo número?'],
-      'inverse-operation': ['Usó la operación opuesta equivocada', '¿Qué operación une el número con la x, y qué operación la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
+      'inverse-operation': ['Usó una operación opuesta que no deshace el paso', '¿Qué operación une el número con la x, y qué operación la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
       'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con los de {p}, un término a la vez.'],
       'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.'],
       'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
@@ -1473,7 +1475,7 @@
       'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
       'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
       'called-prime': ['Dijo que no se puede factorizar, pero sí se puede', '¿Todos los términos tienen un factor común? ¿Se parece a un patrón que conoces, como (x + a)(x + b) o una diferencia de dos cuadrados?', 'En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego prueba los patrones de factorización que conoces.'],
-      'zero-product': ['Resolvió los factores con el signo equivocado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
+      'zero-product': ['Resolvió los factores con el signo volteado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
       'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
       'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
       'setup-reversed-order': ['Escribió una resta en el orden contrario', 'Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.', '“Resta A de B” significa B − A. En {n}, pon primero la expresión que va después de “de”.'],
@@ -1493,7 +1495,7 @@
       'word-setup': ['La ecuación no coincide con la historia', '¿Cuál es la cantidad inicial, y qué cambia cada vez?', '¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.'],
       'rate-start-swap': ['Confundió la cantidad inicial con la cantidad que cambia', '¿Cuál es la cantidad inicial? ¿Qué cambia cada vez?', 'En {n}, la cantidad inicial aparece una vez. La cantidad que cambia cada vez va con la letra.'],
       'add-vs-multiply': ['Sumó el cambio cuando debía multiplicarlo, o al revés', '¿El cambio se suma o se multiplica cada vez?', 'En {n}, la misma cantidad cada vez significa sumar. Duplicar o un porcentaje cada vez significa multiplicar.'],
-      'setup-wrong-operation': ['Usó la operación equivocada para las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
+      'setup-wrong-operation': ['Usó una operación que no va con las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
       'growth-factor-rate': ['Usó el porcentaje en vez del factor de crecimiento', 'Si algo crece un 10% cada vez, ¿por cuánto multiplicas?', 'En {n}, crecer en una tasa r significa multiplicar por 1 + r. Bajar en r significa multiplicar por 1 − r.'],
       'inequality-words': ['Confundió “por lo menos” con “como máximo”', '¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?', 'En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.'],
       'one-side-only': ['Cambió solo un lado', 'Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?', 'En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.'],
@@ -1508,7 +1510,7 @@
       'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
       'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?'],
       // plan item 8 (A4)
-      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para x en el problema. Si los dos lo hacen verdadero, la x = 0 de {n} no es la única respuesta.']
+      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.']
     },
 
     problems: {

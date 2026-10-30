@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 828 practice problems (370 stories), 736 check-up items and 276 worked examples (99 hand-written, 183 generated) over 92 skills; the engine named the planted mistake in 615 of 828 samples. 49 skills got nothing (listed below with the reason).
+**In all:** 828 practice problems (370 stories), 736 check-up items and 276 worked examples (99 hand-written, 183 generated) over 92 skills; the engine named the planted mistake in 616 of 828 samples. 49 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -124,7 +124,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Find the slope of a line from its graph<br><sub>`linf-slope-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find the slope (rate of change) from two points or a table<br><sub>`linf-slope-points`</sub> | partial | 3 / 3 / 3 | 7 | 8 | 3 | 67% | arithmetic (3), sign-slip (6) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find the slope (rate of change) from two points or a table<br><sub>`linf-slope-points`</sub> | partial | 3 / 3 / 3 | 7 | 8 | 3 | 78% | arithmetic (3), sign-slip (6) | every line is checked against the line before it; the final form is what the engine can judge |
 | Graph a line from slope-intercept form<br><sub>`linf-graph-slope-intercept`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Recognize zero and undefined slope and graph horizontal and vertical lines<br><sub>`linf-horizontal-vertical`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | arithmetic (6), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Check whether an ordered pair is a solution of an equation, an inequality, or a system<br><sub>`linf-point-on-line`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 89% | sign-slip (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |

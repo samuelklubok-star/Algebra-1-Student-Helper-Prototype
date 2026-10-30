@@ -489,7 +489,7 @@
     // plan item 8 (A4): x = 0 written when the x terms canceled in an equation every number solves
     { id: 'variable-canceled-to-zero', label: 'Wrote x = 0 when the x terms canceled', skill: 'lin-special-cases',
       question: 'When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work?',
-      nudge: 'Try two different numbers for x in the problem. If both make it true, the x = 0 in {n} is not the only answer.' },
+      nudge: 'Try two different numbers for the letter in the problem. If both make it true, the 0 in {n} is not the only answer.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }

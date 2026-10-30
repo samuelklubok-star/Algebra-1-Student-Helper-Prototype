@@ -785,8 +785,23 @@ Part 1 is this branch, one commit per item, `npm run check` green before each la
   `test/REPORT.md` and the tests' output for the live ones.
 - **Counts, before → after:** engine cases 545 → 603 (mistake type 202 → 254, leak guard 116 → 122); catalog 42 → 46;
   warm-ups 168 → 185 over 46 types; wording 10,380 → 10,503 checks; worked examples 34,061 → 34,075; browser 701 → 739.
-  Pool: 828 problems unchanged in text; seven `named` fields moved, all listed above; part 1's pool byte-identical
-  except those names.
+  Pool: 828 problems unchanged in text; five `named` fields moved (`pool-lin-combine-first-5`, `pool-lin-special-
+  cases-4`, `-5`, `pool-func-avg-rate-7`, `-8`); part 1's pool byte-identical except those names. Engine cases end at
+  611 after the review fixes.
+- **Review fixes (found by a skeptic workflow over the branch, fixed before the PR):** the three new variants match the
+  written line only, never a line that merely shares its solution (the continued work after Dulce's slip keeps the
+  names it had; `3x = 6` for `3x − 3(0) = 3` and a bare "no solution" claim stay "other"); `variable-canceled-to-zero`
+  needs the written line `x = 0` (a slip on an identity that merely solves to 0 keeps its own name); the slope flip is
+  never claimed for a fraction written with the change in y still on top (`6/9` for `(17 − 11)/(9 − 5)` is arithmetic
+  again; `pool-linf-slope-points-9` and `pool-linf-graph-intercepts-4` keep their names, so five pool names change
+  against `main`, not seven), and a change in x of 1 no longer hides an unambiguous flip (`1/8`); the strip never says
+  "done!" for a helped solve, comes back after Clear, and "fixed alone" counts the same help kinds as the done rule; a
+  sample's planted slip is not listed as "came up"; the warm-up's word answers show in the page's language ("todos los
+  números reales"); the three Spanish labels that said "equivocada" are reworded and `test/wording.js` now scans labels
+  in both languages; the `variable-canceled-to-zero` nudge no longer hard-codes x. Left as notes: `inverse-inside-side`
+  under `lin-two-step` in `commonMistakes` is harmless noise; the identity invariant treats a stored "no real
+  solution" answer as the label (three no-real-root pool quadratics) and does not scan the warm-ups (three pre-existing
+  special cases under `extra-solution`).
 - **How it was built:** six draft agents in parallel worktrees (one per item) with a structured report each, applied in
   order with `git apply --3way` (insert-insert conflicts at the catalog's tail, the `tagToMistake` map, the `mt-`
   lines, the Spanish mistakes table and the warm-ups file, all resolved by keeping both sides and the comma; `'other'`

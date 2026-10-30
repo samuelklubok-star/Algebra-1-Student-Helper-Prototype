@@ -22,7 +22,7 @@ const fails = [];
 function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
 // sentence pieces: text between . ! ? followed by a space or the end ("$8 each week.” Then" counts the quote as an end)
 const sentences = (s) => String(s).replace(/[”"]/g, '').split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length;
-const BANNED = /\b(wrong|incorrect|failed|incorrecto|incorrecta|mal hecho|fallaste|fallido)\b/i;
+const BANNED = /\b(wrong|incorrect|failed|incorrecto|incorrecta|equivocad[oa]s?|mal hecho|fallaste|fallido)\b/i;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
 // line needs its number
 // (a string that already names a line by its number, {n} or {p}, may say "the line before it")
@@ -55,10 +55,11 @@ function check(where, text, lang) {
   });
 });
 D.mistakes.forEach((m) => {
-  // the label is the teacher view's and the AI prompt's name for the type; students see the mt- phrases instead
-  ['question', 'nudge', 'example'].forEach((f) => check('mistake ' + m.id + ' ' + f, m[f], 'en'));
+  // the label is the teacher view's and the AI prompt's name for the type, and since the tree's "Came up this visit"
+  // list (Algebra 1 plan, Part 1) students read it too, in both languages
+  ['label', 'question', 'nudge', 'example'].forEach((f) => check('mistake ' + m.id + ' ' + f, m[f], 'en'));
   const es = T.es.mistakes[m.id] || [];
-  es.forEach((v, i) => { if (i > 0) check('mistake ' + m.id + ' es ' + i, v, 'es'); });
+  es.forEach((v, i) => check('mistake ' + m.id + ' es ' + i, v, 'es'));
 });
 D.problems.filter((p) => p.story).forEach((p) => {
   check('story ' + p.id, p.story, 'en');
