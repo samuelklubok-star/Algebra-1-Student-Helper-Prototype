@@ -744,7 +744,7 @@ page") describe the items in detail; this is the map.
   lines shown as "check this after you fix line 1", B5 level-1 marks the part on expression problems and "Show me how"
   shows a worked step for one-move warm-up items.
 
-## Algebra 1 plan, Part 1: accurate feedback, landing on the right node (October 30, 2026; branch `step-a-feedback-tree`)
+## Algebra 1 plan, Part 1: accurate feedback, landing on the right node (October 30, 2026; merged as PR #38 from `step-a-feedback-tree`)
 
 The owner's October 29 brief builds `docs/ALGEBRA1_IMPLEMENTATION_PLAN.md` (merged as PR #37) in two parts with six
 decisions: the skill tree is the spine of the app (every feature feeds it; no new skill nodes, the save code's skill
