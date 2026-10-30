@@ -786,7 +786,27 @@
     'wm-back': 'Back to the sort',
     'wm-tree-title': 'Which move comes first?',
     'wm-tree-note': 'Sort ten equations by their first move, then solve a mixed set.',
-    'wm-tree-go': 'Try it'
+    'wm-tree-go': 'Try it',
+    // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
+    // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
+    'vz-contrast': 'A balance scale, before and after.',
+    'vz-contrast-before': 'Before.',
+    'vz-contrast-after': 'After.',
+    'vz-contrast-after-same-pan': 'After: same pan.',
+    'vz-contrast-after-both-pans': 'After: both pans.',
+    'vz-contrast-after-one-pan': 'After: one pan only.',
+    'vz-contrast-same-pan': 'Same pan: putting the like terms together does not change what this pan weighs. The other pan stays as it is.',
+    'vz-contrast-both-pans': 'Both pans: take the same thing off each pan. The scale stays level.',
+    'vz-contrast-one-pan': 'One pan only: taking something off just one pan makes the scale tip. The two sides are no longer equal.',
+    'vz-contrast-grouped': 'Together in one ring: {items}.',
+    'vz-contrast-removed': 'Taken off each pan: {item}.',
+    'vz-contrast-up-left': 'The left pan went up: it lost some weight.',
+    'vz-contrast-up-right': 'The right pan went up: it lost some weight.',
+    'vz-cap-contrast': 'Same pan or both pans? Watch what the scale does.',
+    'vz-contrast-show': 'Show me the balance',
+    'vz-contrast-tree': 'See the balance picture',
+    'vz-contrast-hide': 'Hide the balance picture',
+    'vz-contrast-for': 'For {line}:'
   };
 
   var es = {
@@ -1499,6 +1519,25 @@
     'why-rewrite-power': 'Escribe {c} como una potencia de {b}: {b}^{e}. Entonces los exponentes tienen que ser iguales.',
     'why-write': 'La cantidad inicial va sola; la cantidad que se repite va con la letra.',
     'why-add-equations': 'Sumar las ecuaciones hace que los términos con y se cancelen.',
+    // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast)
+    'vz-contrast': 'Una balanza, antes y después.',
+    'vz-contrast-before': 'Antes.',
+    'vz-contrast-after': 'Después.',
+    'vz-contrast-after-same-pan': 'Después: el mismo platillo.',
+    'vz-contrast-after-both-pans': 'Después: los dos platillos.',
+    'vz-contrast-after-one-pan': 'Después: un solo platillo.',
+    'vz-contrast-same-pan': 'Mismo platillo: juntar los términos semejantes no cambia lo que pesa este platillo. El otro platillo queda igual.',
+    'vz-contrast-both-pans': 'Los dos platillos: quita lo mismo de cada platillo. La balanza sigue nivelada.',
+    'vz-contrast-one-pan': 'Un solo platillo: quitar algo de un solo platillo hace que la balanza se incline. Los dos lados ya no son iguales.',
+    'vz-contrast-grouped': 'Juntos en un anillo: {items}.',
+    'vz-contrast-removed': 'Quitado de cada platillo: {item}.',
+    'vz-contrast-up-left': 'El platillo izquierdo subió: perdió peso.',
+    'vz-contrast-up-right': 'El platillo derecho subió: perdió peso.',
+    'vz-cap-contrast': '¿El mismo platillo o los dos? Mira qué hace la balanza.',
+    'vz-contrast-show': 'Muéstrame la balanza',
+    'vz-contrast-tree': 'Ver el dibujo de la balanza',
+    'vz-contrast-hide': 'Ocultar el dibujo de la balanza',
+    'vz-contrast-for': 'Para {line}:',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',

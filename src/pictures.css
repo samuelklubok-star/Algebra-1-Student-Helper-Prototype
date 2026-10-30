@@ -185,3 +185,21 @@
   .vz text { fill: CanvasText; }
   .vz .is-outlined .vz-chip__box, .vz .is-outlined .vz-tape__cell { stroke: Highlight; stroke-width: 3; }
 }
+
+/* Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). Still frames only:
+   nothing moves, with or without reduced motion. Meaning is carried by strokes, dashes and the cross line, never a
+   fill alone. */
+.vz--contrast { overflow: visible; }
+.vz-frame { overflow: visible; }
+.vz-frame__cap { fill: var(--ink-2); font-size: 13px; font-weight: 700; text-anchor: start; dominant-baseline: central; }
+.vz-ring { fill: none; stroke: var(--ink); stroke-width: 2.5; rx: 8; }   /* one solid ring (dashes keep their one meaning: a jump to the left) */
+.vz-chip--gone { opacity: .5; }
+.vz-chip--gone .vz-chip__box { fill: var(--sheet); }   /* a chip taken off: faded, hollow, a line through it */
+.vz-chip__cross { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+@media (forced-colors: active) {
+  .vz-ring, .vz-chip__cross { stroke: CanvasText; }
+  .vz-chip--gone { opacity: 1; }
+  .vz-chip--gone .vz-chip__box { stroke: GrayText; }
+  .vz-chip--gone .vz-chip__label { fill: GrayText; }
+  .vz-frame__cap { fill: CanvasText; }
+}

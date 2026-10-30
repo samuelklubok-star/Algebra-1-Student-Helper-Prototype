@@ -270,8 +270,13 @@
   function visual(pl) {
     if (!pl || !pl.ok) return null;
     var line = pl.text, m = pl.move;
+    // Algebra 1 plan, Part 2, item 4: on a plain equation, putting like terms together and undoing adding or
+    // subtracting get the "same pan vs both pans" balance (src/visuals.js contrast); when it refuses (a minus, a
+    // solution that isn't positive, no like terms) the page draws `fallback` instead
+    var eqn = pl.kind === 'statement' && /=/.test(line) && !/[<>≤≥]/.test(line) && !/\bor\b|\band\b/.test(line);
     if (m === 'distribute') return { model: 'area', line: line, focus: pl.focus };
-    if (m === 'combine-like-terms') return { model: 'termGroups', line: line, focus: pl.focus };
+    if (m === 'combine-like-terms') return eqn ? { model: 'contrast', mode: 'same-pan', fallback: 'balance', line: line, focus: pl.focus } : { model: 'termGroups', line: line, focus: pl.focus };
+    if (m === 'undo-add-sub' && eqn) return { model: 'contrast', mode: 'both-pans', fallback: 'balance', line: line, focus: pl.focus, flip: !!pl.flip };
     if (m === 'undo-add-sub' || m === 'undo-mult-div' || m === 'flip-inequality' || m === 'clear-fractions' || m === 'classify') return { model: 'balance', line: line, focus: pl.focus, flip: !!pl.flip };
     if (m === 'add-signed' || m === 'multiply-signed') return { model: 'numberLine', line: line, focus: pl.focus };
     if (m === 'factor' || m === 'zero-product') return { model: 'area', line: line, focus: pl.focus };

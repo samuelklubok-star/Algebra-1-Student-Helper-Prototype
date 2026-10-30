@@ -699,3 +699,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .which-pick, .which-item, .tree-which { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
 }
+/* Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance in the coach box and under a tree node */
+.ct-pics { display: block; }
+.ct-pics .vz--contrast { max-width: 100%; height: auto; }
+.ct .pm-caption p { margin: 0 0 .35rem; }
+.ct .pm-caption p:last-child { margin-bottom: 0; }
+figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
+.tree-contrast { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+.tree-contrast__pics { display: flex; flex-direction: column; gap: .8rem; width: 100%; min-width: 0; }
+.tree-contrast__pics figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }

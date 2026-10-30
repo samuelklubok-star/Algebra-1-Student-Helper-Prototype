@@ -2878,9 +2878,11 @@ let browser;
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     const box = () => page.evaluate(() => {
       const fb = document.getElementById('feedback-body'), figs = Array.from(fb.querySelectorAll('figure')), ex = fb.querySelector('.exm-card');
-      const outside = (e) => !ex || !ex.contains(e);
-      return { text: fb.textContent, labels: Array.from(fb.querySelectorAll('[aria-label]')).filter(outside).map((e) => e.getAttribute('aria-label')).join(' | '),
-        pics: figs.map((f) => f.dataset.pic || f.className), captions: figs.map((f) => (f.querySelector('figcaption') || {}).textContent || ''),
+      // (Part 2, item 4 put the "same pan vs both pans" balance in this box, figure.ct: its own words are checked in its own block below)
+      const ct = fb.querySelector('figure.ct');
+      const outside = (e) => (!ex || !ex.contains(e)) && (!ct || !ct.contains(e));
+      return { text: ct ? fb.textContent.replace(ct.textContent, '') : fb.textContent, labels: Array.from(fb.querySelectorAll('[aria-label]')).filter(outside).map((e) => e.getAttribute('aria-label')).join(' | '),
+        pics: figs.map((f) => f.dataset.pic || f.className), captions: figs.filter((f) => f !== ct).map((f) => (f.querySelector('figcaption') || {}).textContent || ''),
         exPic: ex && ex.querySelector('svg') ? { label: ex.querySelector('svg').getAttribute('aria-label'), caption: !!ex.querySelector('figcaption') } : null,
         flagged: Array.from(document.querySelectorAll('.row.is-wrong')).map((r) => r.id), after: Array.from(document.querySelectorAll('.row.is-after')).map((r) => r.id) };
     });
@@ -2895,8 +2897,8 @@ let browser;
     let v = await box();
     ok('s1, inverse inside one side: Dulce’s line is named "combining terms on one side" on the first check; only line 1 is marked, lines 2 and 3 follow from it and are left alone',
       v.flagged.join() === 'row-0' && v.after.length === 0 && v.text.includes('This looks like a slip with combining terms on one side.') && v.text.includes('I’d like a hint'), JSON.stringify(v));
-    ok('s1, inverse inside one side: no "changed sides" wording, no balance with the both-pans caption and no other picture, nothing worked out',
-      !SIDES.test(v.text + ' ' + v.labels + ' ' + v.captions.join(' ')) && v.pics.length === 0 && !/8x|x = 2\b/.test(v.text + ' ' + v.labels), JSON.stringify({ pics: v.pics, captions: v.captions, text: v.text.slice(0, 200) }));
+    ok('s1, inverse inside one side: no "changed sides" wording, no balance with the both-pans caption; the only picture is the Part 2 contrast balance, nothing worked out',
+      !SIDES.test(v.text + ' ' + v.labels + ' ' + v.captions.join(' ')) && v.pics.join() === 'contrast' && !/8x|x = 2\b/.test(v.text + ' ' + v.labels), JSON.stringify({ pics: v.pics, captions: v.captions, text: v.text.slice(0, 200) }));
     await tryAgain(page);
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Hint 1');
@@ -2906,8 +2908,8 @@ let browser;
     await page.waitForSelector('text=Hint 3');
     v = await box();
     const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, problem: (e.querySelector('.ex-problem') || {}).textContent || '', steps: e.querySelectorAll('.exm-steps li').length, src: (e.querySelector('.hint-src') || {}).textContent || '' }));
-    ok('s1, inverse inside one side: hints 1 and 2 are the catalog’s (the same side; the side that lost a term), still no "changed sides" wording in the box and no coach-box picture',
-      v.text.includes('Are the two x-terms on the same side of the equals sign?') && v.text.includes('In line 1, one side lost a term and the other side stayed the same.') && !SIDES.test(v.text + ' ' + v.labels) && v.pics.length === 0, JSON.stringify({ labels: v.labels, pics: v.pics, text: v.text.slice(0, 400) }));
+    ok('s1, inverse inside one side: hints 1 and 2 are the catalog’s (the same side; the side that lost a term), still no "changed sides" wording in the box and no coach-box picture but the contrast balance',
+      v.text.includes('Are the two x-terms on the same side of the equals sign?') && v.text.includes('In line 1, one side lost a term and the other side stayed the same.') && !SIDES.test(v.text + ' ' + v.labels) && v.pics.join() === 'contrast', JSON.stringify({ labels: v.labels, pics: v.pics, text: v.text.slice(0, 400) }));
     ok('s1, inverse inside one side: hint 3 is the lin-combine-first worked example (combine first, then undo), multi-step, never the student’s numbers; its own picture, when it draws, is the example’s level balance with no caption',
       /Here’s a similar problem, worked correctly:/.test(h3.text) && /4x \+ 5 − x = 17/.test(h3.problem) && h3.steps === 3 && h3.src === 'Worked example, checked step by step by the math checker' && !/8x|x = 2\b/.test(h3.text) &&
       (!v.exPic || (/left pan: 4x, 5, −x\. On the right pan: 17\./.test(v.exPic.label) && !v.exPic.caption)), JSON.stringify({ h3, exPic: v.exPic }));
@@ -4957,6 +4959,125 @@ let browser;
     ok('credit rule: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
     ok('credit rule: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+  }
+  // ------------------------------------------------ 4r. Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance
+  // Dulce's line in the coach box: the line before, her line on the pans (it tips, the left pan up) and the same line
+  // with the like terms ringed (level), each frame an SVG with role img and its own words, "Before" / "After" captions
+  // as text, no kind total, solution or next line anywhere; the figure is kept through a hint request (its words are
+  // read once); the second slip of the visit shows by itself, the third waits behind "Show me the balance" (keyboard);
+  // the node panels of "combine first" and "both sides" draw the config example and hide it (keyboard); Spanish, reduced
+  // motion, dark, forced colors and 390 px (the frames stack, nothing moves, no sideways scroll); nothing stored.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const ct = () => page.evaluate(() => {
+      const fb = document.getElementById('feedback-body'), f = fb.querySelector('figure.ct'), outer = f && f.querySelector('svg.vz--contrast');
+      const frames = outer ? Array.from(outer.querySelectorAll('svg')) : [], btn = f && f.querySelector('[data-fk="ct-show"]');
+      return { fig: !!f, kind: f ? f.dataset.kind : null, pic: f ? f.dataset.pic : null, role: outer ? outer.getAttribute('role') : null, groupLabel: outer ? outer.getAttribute('aria-label') : null, cols: outer ? outer.dataset.cols : null,
+        frames: frames.map((s) => ({ role: s.getAttribute('role'), label: s.getAttribute('aria-label'), tilt: s.dataset.tilt, x: s.getAttribute('x') })),
+        caps: outer ? Array.from(outer.children).filter((c) => c.tagName.toLowerCase() === 'text').map((c) => c.textContent + '|' + c.getAttribute('aria-hidden')) : [],
+        texts: outer ? Array.from(outer.querySelectorAll('text')).map((t) => t.textContent) : [], captions: f ? Array.from(f.querySelectorAll('figcaption p')).map((p) => p.textContent) : [],
+        of: f && f.querySelector('.pm-of') ? f.querySelector('.pm-of').textContent : null, button: !!btn, buttonText: btn ? btn.textContent : null,
+        text: fb.textContent, labels: Array.from(fb.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label')), kept: !!(f && f.__kept), figures: fb.querySelectorAll('figure').length,
+        rings: outer ? outer.querySelectorAll('.vz-ring').length : 0, focused: document.activeElement === f, animations: document.getAnimations().length };
+    });
+    const LEAK = /8x|x = 2\b|x=2\b|8x \+ 4 = 20|2x = 16/;
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    await page.fill('#line-0', '2x + 4 = 20');
+    await page.click('#btn-check');
+    let v = await ct();
+    ok('contrast: Dulce’s line brings the balance right away: a figure, "The problem as a picture.", one labelled group of three role img frames',
+      v.fig && v.pic === 'contrast' && v.kind === 'shown' && v.role === 'group' && v.groupLabel === 'A balance scale, before and after.' && v.of === 'The problem as a picture.' && v.frames.length === 3 && v.frames.every((f) => f.role === 'img') && v.figures === 1, JSON.stringify(v).slice(0, 600));
+    ok('contrast: the frames’ words: before (level), her line (the left pan up), the same pan (level, 3x and 5x in one ring)',
+      v.frames.length === 3 && v.frames[0].label === 'Before. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level.' && v.frames[0].tilt === '0' &&
+      v.frames[1].label === 'After: one pan only. On the left pan: 2x, 4. On the right pan: 20. The left pan went up: it lost some weight.' && v.frames[1].tilt === '1' &&
+      v.frames[2].label === 'After: same pan. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level. Together in one ring: 3x, 5x.' && v.frames[2].tilt === '0' && v.rings === 1, JSON.stringify(v.frames));
+    ok('contrast: "Before" / "After" captions as text, hidden from the reader (each frame’s words begin with them), and the two sentences under the picture',
+      v.caps.join(',') === 'Before|true,After: one pan only|true,After: same pan|true' &&
+      v.captions.join(' ') === 'One pan only: taking something off just one pan makes the scale tip. The two sides are no longer equal. Same pan: putting the like terms together does not change what this pan weighs. The other pan stays as it is.', JSON.stringify({ caps: v.caps, captions: v.captions }));
+    ok('contrast: no "8x", no solution and no next line anywhere in the box, its labels or the drawn texts; every drawn text is a written term or a caption',
+      !LEAK.test(v.text + ' ' + v.labels.join(' ') + ' ' + v.texts.join(' ')) && v.texts.every((tx) => ['3x', '5x', '4', '20', '2x', 'Before', 'After: one pan only', 'After: same pan'].includes(tx)), JSON.stringify({ texts: v.texts }));
+    ok('contrast: each frame’s words sit on one element only (read once)', v.labels.filter((l) => l.startsWith('Before.')).length === 1 && v.labels.filter((l) => l.startsWith('After: same pan.')).length === 1 && v.labels.filter((l) => l.startsWith('After: one pan only.')).length === 1, v.labels.join(' | '));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'contrast-coach-light.png') });
+    // through "I'd like a hint" the figure is the same node (its words are not read again)
+    await page.evaluate(() => { document.querySelector('#feedback-body figure.ct').__kept = true; });
+    await page.click('[data-fk="pm-hint"]');
+    await page.waitForSelector('text=Hint 1');
+    v = await ct();
+    ok('contrast: through "I’d like a hint" the figure is kept (not read again) and hint 1 comes under it', v.kept && v.fig && v.text.includes('Hint 1') && v.figures === 1 && !LEAK.test(v.text), JSON.stringify({ kept: v.kept, figures: v.figures }));
+    // the second automatic show, then the third waits behind the button
+    await customProblem(page, 'Solve 2x + 6x + 3 = 19');
+    await page.fill('#line-0', '4x + 3 = 19');
+    await page.click('#btn-check');
+    v = await ct();
+    ok('contrast: the second slip of the visit shows the balance by itself again (autoShowPerVisit: 2)', v.fig && v.kind === 'shown' && v.frames.length === 3 && v.frames[0].label === 'Before. On the left pan: 2x, 6x, 3. On the right pan: 19. The pans are level.' && !/8x|x = 2\b/.test(v.text), JSON.stringify(v).slice(0, 300));
+    await customProblem(page, 'Solve x + 4x + 5 = 25');
+    await page.fill('#line-0', '3x + 5 = 25');
+    await page.click('#btn-check');
+    v = await ct();
+    ok('contrast: the third waits behind "Show me the balance": the figure holds the button and no frame, the slip is still named',
+      v.fig && v.kind === 'wait' && v.button && v.buttonText === 'Show me the balance' && v.frames.length === 0 && v.text.includes('This looks like a slip with combining terms on one side.'), JSON.stringify({ kind: v.kind, button: v.buttonText, frames: v.frames.length }));
+    await page.focus('[data-fk="ct-show"]');
+    await page.keyboard.press('Enter');
+    v = await ct();
+    ok('contrast: the press (keyboard) draws the frames in the figure’s place and moves focus to it; no "5x", no solution',
+      v.fig && v.kind === 'shown' && !v.button && v.frames.length === 3 && v.frames[0].label === 'Before. On the left pan: x, 4x, 5. On the right pan: 25. The pans are level.' && v.focused && v.figures === 1 && !/5x|x = 4\b/.test(v.text + v.labels.join(' ')), JSON.stringify({ kind: v.kind, frames: v.frames.length, focused: v.focused, text: v.text.slice(0, 200) }));
+    ok('contrast: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    // the node panel: "See the balance picture" on "combine first" draws the config example in both modes, and hides it
+    await page.click('#view-tab-tree');
+    await page.click('.tree-node[data-id="lin-combine-first"]');
+    const panel = () => page.evaluate(() => {
+      const b = document.getElementById('tree-contrast-btn'), pics = document.getElementById('tree-contrast-pics');
+      return { btn: b ? b.textContent : null, expanded: b ? b.getAttribute('aria-expanded') : null, focused: document.activeElement === b, pics: !!pics, frames: pics ? pics.querySelectorAll('svg[role="img"]').length : 0,
+        modes: pics ? Array.from(pics.querySelectorAll('figure')).map((f) => f.dataset.mode) : [], of: pics && pics.querySelector('.pm-of') ? pics.querySelector('.pm-of').textContent : null,
+        captions: pics ? Array.from(pics.querySelectorAll('figcaption')).map((c) => c.textContent) : [], text: pics ? pics.textContent + ' ' + Array.from(pics.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label')).join(' ') : '' };
+    });
+    let p = await panel();
+    ok('contrast, node panel: "See the balance picture" on "combine first", closed at first', p.btn === 'See the balance picture' && p.expanded === 'false' && !p.pics, JSON.stringify(p));
+    await page.focus('#tree-contrast-btn');
+    await page.keyboard.press('Enter');
+    p = await panel();
+    ok('contrast, node panel: the press draws the example in the same-pan and both-pans modes (four frames) with the captions, focus kept on the button, nothing worked out',
+      p.expanded === 'true' && p.btn === 'Hide the balance picture' && p.focused && p.modes.join() === 'same-pan,both-pans' && p.frames === 4 && p.of === 'For 3x + 5x + 4 = 20:' && p.captions.length === 2 && p.captions[0].startsWith('Same pan:') && p.captions[1].startsWith('Both pans:') && !/8x|x = 2\b|8x \+ 4 = 20|16/.test(p.text), JSON.stringify(p).slice(0, 600));
+    await page.locator('#tree-details').screenshot({ path: path.join(SHOTS, 'contrast-tree-light.png') });
+    await page.keyboard.press('Enter');
+    p = await panel();
+    ok('contrast, node panel: the second press hides the picture, focus stays on the button', p.expanded === 'false' && !p.pics && p.btn === 'See the balance picture' && p.focused, JSON.stringify(p));
+    await page.click('.tree-node[data-id="lin-vars-both-sides"]');
+    await page.click('#tree-contrast-btn');
+    p = await panel();
+    ok('contrast, node panel: "both sides" draws 4x + 10 = 2x + 16 in the both-pans mode (no like terms on one pan, so no same-pan frame), the 2x crossed off each pan',
+      p.modes.join() === 'both-pans' && p.frames === 2 && p.of === 'For 4x + 10 = 2x + 16:' && /Taken off each pan: 2x\./.test(p.text) && !/x = 3\b|2x \+ 10 = 16/.test(p.text), JSON.stringify(p).slice(0, 400));
+    ok('contrast, node panel: a skill without a config example has no button', await page.evaluate(() => { document.querySelector('.tree-node[data-id="found-distribute"]').click(); return !document.getElementById('tree-contrast-btn'); }));
+    ok('contrast: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    // Spanish, reduced motion, dark, forced colors, 390 px
+    {
+      const R = await newPage(browser, { query: '?lang=es', reduced: true, dark: true, forced: true, viewport: { width: 390, height: 844 } });
+      await R.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+      await R.page.click('#tab-custom');
+      await R.page.fill('#custom-problem', 'Resuelve 3x + 5x + 4 = 20');
+      await R.page.click('#topic-body .custom-row button');
+      await R.page.fill('#line-0', '2x + 4 = 20');
+      await R.page.click('#btn-check');
+      const rm = await R.page.evaluate(() => {
+        const f = document.querySelector('#feedback-body figure.ct'), outer = f && f.querySelector('svg.vz--contrast'), frames = outer ? Array.from(outer.querySelectorAll('svg')) : [];
+        const ring = outer && outer.querySelector('.vz-ring'), beam = outer && outer.querySelector('.vz-beam'), box = outer && outer.querySelector('.vz-chip__box');
+        return { frames: frames.length, cols: outer && outer.dataset.cols, xs: frames.map((s) => s.getAttribute('x')).join(), labels: frames.map((s) => s.getAttribute('aria-label')), group: outer && outer.getAttribute('aria-label'),
+          captions: f ? Array.from(f.querySelectorAll('figcaption p')).map((p) => p.textContent) : [], animations: document.getAnimations().length,
+          reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, forced: matchMedia('(forced-colors: active)').matches, dark: matchMedia('(prefers-color-scheme: dark)').matches,
+          ring: ring ? getComputedStyle(ring).stroke : null, beam: beam ? getComputedStyle(beam).stroke : null, box: box ? getComputedStyle(box).stroke : null,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1, fits: outer ? outer.getBoundingClientRect().right <= window.innerWidth && outer.getBoundingClientRect().width > 100 : false };
+      });
+      ok('contrast, Spanish + 390 px: the three frames stack (one column), the words in Spanish, the picture fits with no sideways scroll',
+        rm.frames === 3 && rm.cols === '1' && rm.xs === '0,0,0' && rm.group === 'Una balanza, antes y después.' && rm.labels[0] === 'Antes. En el platillo izquierdo: 3x, 5x, 4. En el platillo derecho: 20. Los platillos están nivelados.' &&
+        rm.labels[1].startsWith('Después: un solo platillo.') && rm.captions.length === 2 && rm.captions[0].startsWith('Un solo platillo:') && rm.captions[1].startsWith('Mismo platillo:') && !rm.overflow && rm.fits, JSON.stringify(rm));
+      ok('contrast, reduced motion + dark + forced colors: nothing moves, the beam, the ring and the chips are drawn with strokes in the system colors',
+        rm.reduce && rm.dark && rm.forced && rm.animations === 0 && rm.ring && rm.ring !== 'none' && rm.beam && rm.beam !== 'none' && rm.box && rm.box !== 'none', JSON.stringify(rm));
+      await R.page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'contrast-coach-es-phone-forced.png') });
+      ok('contrast, Spanish phone: nothing stored, no page errors', (await R.page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && R.errors.length === 0, R.errors.join(' | '));
+      await R.ctx.close();
+    }
   }
 
   await browser.close();

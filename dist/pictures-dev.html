@@ -710,6 +710,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .which-pick, .which-item, .tree-which { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
 }
+/* Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance in the coach box and under a tree node */
+.ct-pics { display: block; }
+.ct-pics .vz--contrast { max-width: 100%; height: auto; }
+.ct .pm-caption p { margin: 0 0 .35rem; }
+.ct .pm-caption p:last-child { margin-bottom: 0; }
+figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
+.tree-contrast { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+.tree-contrast__pics { display: flex; flex-direction: column; gap: .8rem; width: 100%; min-width: 0; }
+.tree-contrast__pics figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -897,6 +906,24 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .vz-arrow-head, .vz-step-head, .vz-point, .vz-dot, .vz-machine__foot, .vz-pivot { fill: CanvasText; }
   .vz text { fill: CanvasText; }
   .vz .is-outlined .vz-chip__box, .vz .is-outlined .vz-tape__cell { stroke: Highlight; stroke-width: 3; }
+}
+
+/* Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). Still frames only:
+   nothing moves, with or without reduced motion. Meaning is carried by strokes, dashes and the cross line, never a
+   fill alone. */
+.vz--contrast { overflow: visible; }
+.vz-frame { overflow: visible; }
+.vz-frame__cap { fill: var(--ink-2); font-size: 13px; font-weight: 700; text-anchor: start; dominant-baseline: central; }
+.vz-ring { fill: none; stroke: var(--ink); stroke-width: 2.5; rx: 8; }   /* one solid ring (dashes keep their one meaning: a jump to the left) */
+.vz-chip--gone { opacity: .5; }
+.vz-chip--gone .vz-chip__box { fill: var(--sheet); }   /* a chip taken off: faded, hollow, a line through it */
+.vz-chip__cross { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+@media (forced-colors: active) {
+  .vz-ring, .vz-chip__cross { stroke: CanvasText; }
+  .vz-chip--gone { opacity: 1; }
+  .vz-chip--gone .vz-chip__box { stroke: GrayText; }
+  .vz-chip--gone .vz-chip__label { fill: GrayText; }
+  .vz-frame__cap { fill: CanvasText; }
 }
 
 /* Dev page only (dist/pictures-dev.html). Builds on the tokens in style.css. */
@@ -6507,7 +6534,27 @@ html { scrollbar-gutter: stable; }
     'wm-back': 'Back to the sort',
     'wm-tree-title': 'Which move comes first?',
     'wm-tree-note': 'Sort ten equations by their first move, then solve a mixed set.',
-    'wm-tree-go': 'Try it'
+    'wm-tree-go': 'Try it',
+    // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
+    // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
+    'vz-contrast': 'A balance scale, before and after.',
+    'vz-contrast-before': 'Before.',
+    'vz-contrast-after': 'After.',
+    'vz-contrast-after-same-pan': 'After: same pan.',
+    'vz-contrast-after-both-pans': 'After: both pans.',
+    'vz-contrast-after-one-pan': 'After: one pan only.',
+    'vz-contrast-same-pan': 'Same pan: putting the like terms together does not change what this pan weighs. The other pan stays as it is.',
+    'vz-contrast-both-pans': 'Both pans: take the same thing off each pan. The scale stays level.',
+    'vz-contrast-one-pan': 'One pan only: taking something off just one pan makes the scale tip. The two sides are no longer equal.',
+    'vz-contrast-grouped': 'Together in one ring: {items}.',
+    'vz-contrast-removed': 'Taken off each pan: {item}.',
+    'vz-contrast-up-left': 'The left pan went up: it lost some weight.',
+    'vz-contrast-up-right': 'The right pan went up: it lost some weight.',
+    'vz-cap-contrast': 'Same pan or both pans? Watch what the scale does.',
+    'vz-contrast-show': 'Show me the balance',
+    'vz-contrast-tree': 'See the balance picture',
+    'vz-contrast-hide': 'Hide the balance picture',
+    'vz-contrast-for': 'For {line}:'
   };
 
   var es = {
@@ -7220,6 +7267,25 @@ html { scrollbar-gutter: stable; }
     'why-rewrite-power': 'Escribe {c} como una potencia de {b}: {b}^{e}. Entonces los exponentes tienen que ser iguales.',
     'why-write': 'La cantidad inicial va sola; la cantidad que se repite va con la letra.',
     'why-add-equations': 'Sumar las ecuaciones hace que los términos con y se cancelen.',
+    // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast)
+    'vz-contrast': 'Una balanza, antes y después.',
+    'vz-contrast-before': 'Antes.',
+    'vz-contrast-after': 'Después.',
+    'vz-contrast-after-same-pan': 'Después: el mismo platillo.',
+    'vz-contrast-after-both-pans': 'Después: los dos platillos.',
+    'vz-contrast-after-one-pan': 'Después: un solo platillo.',
+    'vz-contrast-same-pan': 'Mismo platillo: juntar los términos semejantes no cambia lo que pesa este platillo. El otro platillo queda igual.',
+    'vz-contrast-both-pans': 'Los dos platillos: quita lo mismo de cada platillo. La balanza sigue nivelada.',
+    'vz-contrast-one-pan': 'Un solo platillo: quitar algo de un solo platillo hace que la balanza se incline. Los dos lados ya no son iguales.',
+    'vz-contrast-grouped': 'Juntos en un anillo: {items}.',
+    'vz-contrast-removed': 'Quitado de cada platillo: {item}.',
+    'vz-contrast-up-left': 'El platillo izquierdo subió: perdió peso.',
+    'vz-contrast-up-right': 'El platillo derecho subió: perdió peso.',
+    'vz-cap-contrast': '¿El mismo platillo o los dos? Mira qué hace la balanza.',
+    'vz-contrast-show': 'Muéstrame la balanza',
+    'vz-contrast-tree': 'Ver el dibujo de la balanza',
+    'vz-contrast-hide': 'Ocultar el dibujo de la balanza',
+    'vz-contrast-for': 'Para {line}:',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -7639,9 +7705,17 @@ html { scrollbar-gutter: stable; }
       // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
       // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
       // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups
-      // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so nothing until item 5's
-      // same-pan scene.
-      byMistake: { 'inverse-inside-side': [] }
+      // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so the Part 2 contrast
+      // scene (one pan only: your line tips it; same pan: putting them together keeps it level), or nothing when it
+      // refuses (a minus, a solution that isn't positive).
+      byMistake: { 'inverse-inside-side': ['contrast'] },
+      // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). It shows by
+      // itself autoShowPerVisit times a visit in the coach box, then waits behind "Show me the balance". positiveOnly:
+      // only equations with plus signs and a positive solution (the balance breaks with negatives). minFrame: the
+      // narrowest frame drawn next to another (narrower, the frames stack); gap between frames. examples: the problem
+      // each skill's node panel draws in both modes (same pan and both pans).
+      contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
+        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
     },
 
     clicked: {

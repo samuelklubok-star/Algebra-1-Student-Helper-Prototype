@@ -31,7 +31,8 @@
   var VERSION = 1;
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var MINUS = '−';
-  var MODELS = ['balance', 'area', 'tape', 'machine', 'tableGraph', 'parabola', 'dataPlot'];
+  var MODELS = ['balance', 'area', 'tape', 'machine', 'tableGraph', 'parabola', 'dataPlot', 'contrast'];
+  var CONTRAST_MODES = ['same-pan', 'both-pans', 'one-pan'];   // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance
   // every text key a scene can hold (all in src/strings.js, English and Spanish)
   var TEXT_KEYS = [
     'vz-balance', 'vz-pan-left', 'vz-pan-right', 'vz-pan-empty', 'vz-level', 'vz-heavier-left', 'vz-heavier-right', 'vz-outlined',
@@ -43,7 +44,10 @@
     'vz-dots', 'vz-dots-values', 'vz-dot-each',
     'vz-why-none', 'vz-why-too-many', 'vz-why-shape', 'vz-why-narrow', 'vz-why-not-linear', 'vz-why-negative-copies', 'vz-why-fraction',
     'vz-cap-balance', 'vz-cap-area', 'vz-cap-area-factor', 'vz-cap-tape', 'vz-cap-machine', 'vz-cap-tableGraph', 'vz-cap-parabola', 'vz-cap-dataPlot',
-    'vz-of-line', 'vz-of-problem', 'vz-x-axis', 'vz-y-axis'
+    'vz-of-line', 'vz-of-problem', 'vz-x-axis', 'vz-y-axis',
+    'vz-contrast', 'vz-contrast-before', 'vz-contrast-after', 'vz-contrast-after-same-pan', 'vz-contrast-after-both-pans', 'vz-contrast-after-one-pan',
+    'vz-contrast-same-pan', 'vz-contrast-both-pans', 'vz-contrast-one-pan', 'vz-contrast-grouped', 'vz-contrast-removed', 'vz-contrast-up-left', 'vz-contrast-up-right',
+    'vz-cap-contrast'
   ];
   var WHY = { 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
   var FONT = 15, PAD = 8;
@@ -68,7 +72,8 @@
       tape: { maxCopies: 6 },
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },
       parabola: { samples: 48, span: 3 },
-      dataPlot: { maxValues: 40, maxTicks: 25 }
+      dataPlot: { maxValues: 40, maxTicks: 25 },
+      contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} }
     }
   };
   function configOf(opts) {
@@ -116,10 +121,13 @@
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len, hx = x2 - ux * 8, hy = y2 - uy * 8;
     return [line(x1, y1, hx, hy, cls), poly([[x2, y2], [hx - uy * 4.5, hy + ux * 4.5], [hx + uy * 4.5, hy - ux * 4.5]], cls + '-head')];
   }
-  function chipShape(x, y, label, kind, neg, outlined, extra) {
-    var w = r2(textWidth(label, FONT) + 2 * PAD), h = 28, out = [];
+  // mods (the contrast scene): gone, a chip taken off the pan (dashed, faded, a line through it); ring, a chip inside
+  // the outlined group of like terms
+  function chipShape(x, y, label, kind, neg, outlined, extra, mods) {
+    var w = r2(textWidth(label, FONT) + 2 * PAD), h = 28, out = [], gone = !!(mods && mods.gone);
     var box = rect(x, y, w, h, 'vz-chip__box' + (neg ? ' vz-chip__box--neg' : ''), extra);
-    out.push({ type: 'group', cls: 'vz-chip pic-k-' + kind + (neg ? ' vz-chip--neg' : '') + (outlined ? ' is-outlined' : ''), termId: extra && extra.termId, shapes: [box].concat(neg ? [rect(x + 3, y + 3, w - 6, h - 6, 'vz-chip__hatch')] : []).concat([text(x + w / 2, y + h / 2, label, 'vz-chip__label')]) });
+    out.push({ type: 'group', cls: 'vz-chip pic-k-' + kind + (neg ? ' vz-chip--neg' : '') + (outlined ? ' is-outlined' : '') + (gone ? ' vz-chip--gone' : '') + (mods && mods.ring ? ' vz-chip--ring' : ''), termId: extra && extra.termId,
+      shapes: [box].concat(neg ? [rect(x + 3, y + 3, w - 6, h - 6, 'vz-chip__hatch')] : []).concat([text(x + w / 2, y + h / 2, label, 'vz-chip__label')]).concat(gone ? [line(x + 4, y + h - 4, x + w - 4, y + 4, 'vz-chip__cross')] : []) });
     return { shapes: out, w: w, h: h };
   }
   // chips laid out in rows inside a width, bottom row first (they sit on a pan or a shelf)
@@ -135,6 +143,40 @@
   function focusHas(focus, term) { return !!(focus && typeof focus.start === 'number' && term.start >= focus.start && term.end <= focus.end); }
 
   // ------------------------------------------------------------------ balance
+  // The scale itself: the stand, the beam (level, or tilted: 1 means the right pan hangs lower), the strings, the two
+  // pans and the chips on them, one per item (label, kind, neg, id, outlined; the contrast scene adds gone and ring).
+  // Chips flow in rows from the pan up. The ring chips of a pan get one outline around them, behind the chips.
+  function panLayout(sides, W, tilt) {
+    var panW = Math.floor((W - 3 * PAD) / 2), gap = 6, flows = sides.map(function (it) { return flowChips(it, panW - 2 * PAD, gap); });
+    var rowsMax = Math.max(flows[0].rows.length, flows[1].rows.length), chipH = 28, stack = rowsMax * (chipH + 4);
+    var drop = tilt ? 9 : 0, beamY = PAD + 6 + drop, hang = 10, panY0 = beamY + hang + stack + 6, H = panY0 + drop + 26, shapes = [], cx = W / 2;
+    var pans = [{ x: PAD, dy: tilt < 0 ? drop : -drop }, { x: W - PAD - panW, dy: tilt > 0 ? drop : -drop }];
+    // the stand, the pivot and the beam
+    shapes.push(line(cx, beamY, cx, H - 4, 'vz-stand'));
+    shapes.push(line(cx - 24, H - 4, cx + 24, H - 4, 'vz-stand'));
+    shapes.push(line(pans[0].x + panW / 2, beamY + pans[0].dy, pans[1].x + panW / 2, beamY + pans[1].dy, 'vz-beam'));
+    shapes.push(circle(cx, beamY, 4, 'vz-pivot'));
+    pans.forEach(function (pan, i) {
+      var py = panY0 + pan.dy, px = pan.x, top = beamY + pan.dy;
+      // the strings from the beam end to the pan's ends, then the pan
+      shapes.push(line(px + panW / 2, top, px + 2, py, 'vz-string'));
+      shapes.push(line(px + panW / 2, top, px + panW - 2, py, 'vz-string'));
+      shapes.push(line(px, py, px + panW, py, 'vz-pan'));
+      // chips from the pan up
+      var y = py - chipH - 2, ringAt = shapes.length, ring = null;
+      flows[i].rows.forEach(function (row, ri) {
+        var x = px + (panW - flows[i].widths[ri]) / 2;
+        row.forEach(function (it) {
+          var c = chipShape(x, y, it.label, it.kind, it.neg, it.outlined, { termId: it.id }, { gone: it.gone, ring: it.ring });
+          if (it.ring) ring = ring ? { x0: Math.min(ring.x0, x), y0: Math.min(ring.y0, y), x1: Math.max(ring.x1, x + c.w), y1: Math.max(ring.y1, y + c.h) } : { x0: x, y0: y, x1: x + c.w, y1: y + c.h };
+          shapes = shapes.concat(c.shapes); x += c.w + gap;
+        });
+        y -= chipH + 4;
+      });
+      if (ring) shapes.splice(ringAt, 0, rect(ring.x0 - 4, ring.y0 - 4, ring.x1 - ring.x0 + 8, ring.y1 - ring.y0 + 8, 'vz-ring'));
+    });
+    return { shapes: shapes, height: H };
+  }
   // One chip per term as written on each pan (a group in parentheses is one chip with the group as written). The beam
   // is level for "=", and tips toward the heavier side for an inequality. Nothing is added up.
   function balance(vis, opts) {
@@ -158,32 +200,7 @@
     });
     if (sides[0].length > cfg.visuals.balance.maxChips || sides[1].length > cfg.visuals.balance.maxChips) return refuse('balance', 'too-many');
     var tilt = op === '=' ? 0 : (op === '<' || op === '≤' || op === '<=') ? 1 : -1;   // 1: the right pan hangs lower
-    var panW = Math.floor((W - 3 * PAD) / 2), gap = 6, flows = sides.map(function (it) { return flowChips(it, panW - 2 * PAD, gap); });
-    var rowsMax = Math.max(flows[0].rows.length, flows[1].rows.length), chipH = 28, stack = rowsMax * (chipH + 4);
-    var drop = tilt ? 9 : 0, beamY = PAD + 6 + drop, hang = 10, panY0 = beamY + hang + stack + 6, H = panY0 + drop + 26, shapes = [], cx = W / 2;
-    var pans = [{ x: PAD, dy: tilt < 0 ? drop : -drop }, { x: W - PAD - panW, dy: tilt > 0 ? drop : -drop }];
-    // the stand, the pivot and the beam
-    shapes.push(line(cx, beamY, cx, H - 4, 'vz-stand'));
-    shapes.push(line(cx - 24, H - 4, cx + 24, H - 4, 'vz-stand'));
-    shapes.push(line(pans[0].x + panW / 2, beamY + pans[0].dy, pans[1].x + panW / 2, beamY + pans[1].dy, 'vz-beam'));
-    shapes.push(circle(cx, beamY, 4, 'vz-pivot'));
-    pans.forEach(function (pan, i) {
-      var py = panY0 + pan.dy, px = pan.x, top = beamY + pan.dy;
-      // the strings from the beam end to the pan's ends, then the pan
-      shapes.push(line(px + panW / 2, top, px + 2, py, 'vz-string'));
-      shapes.push(line(px + panW / 2, top, px + panW - 2, py, 'vz-string'));
-      shapes.push(line(px, py, px + panW, py, 'vz-pan'));
-      // chips from the pan up
-      var y = py - chipH - 2;
-      flows[i].rows.forEach(function (row, ri) {
-        var x = px + (panW - flows[i].widths[ri]) / 2;
-        row.forEach(function (it) {
-          var c = chipShape(x, y, it.label, it.kind, it.neg, it.outlined, { termId: it.id });
-          shapes = shapes.concat(c.shapes); x += c.w + gap;
-        });
-        y -= chipH + 4;
-      });
-    });
+    var lay = panLayout(sides, W, tilt), shapes = lay.shapes, H = lay.height;
     var labels = sides.map(function (it) { return it.map(function (c) { return c.label; }); });
     var txt = [{ key: 'vz-balance' },
       { key: labels[0].length ? 'vz-pan-left' : 'vz-pan-empty', params: { items: labels[0].join(', '), side: 'left' } },
@@ -192,6 +209,143 @@
     var outlined = sides[0].concat(sides[1]).filter(function (c) { return c.outlined; }).map(function (c) { return c.label; });
     if (outlined.length) txt.push({ key: 'vz-outlined', params: { items: outlined.join(', ') } });
     return { ok: true, model: 'balance', width: W, height: H, shapes: shapes, text: txt, labels: labels[0].concat(labels[1]), op: op, tilt: tilt };
+  }
+
+  // ------------------------------------------------------------------ contrast (same pan vs both pans)
+  // Algebra 1 plan, Part 2, item 4. Two (or three) frames of the balance: the line before as written, then the scale
+  // after ONE action. same-pan: the like terms of one pan slide next to each other inside one ring, no total written,
+  // the beam level. both-pans: the same chip leaves each pan (crossed out), the beam level. one-pan: the student's own
+  // line (vis.after) on the pans, the beam tipped with the pan that lost weight up; which pan that is comes from
+  // comparing the two lines' terms side by side, never from a solution. vis.also adds a second after frame of another
+  // mode (the coach box shows "your move tips it" next to "putting them together keeps it level").
+  // Eligible: an equation with one letter, no parentheses, every term positive as written and a positive solution
+  // (visuals.contrast.positiveOnly; the solution is worked out here for that one check and never put in the data),
+  // at most visuals.balance.maxChips chips a pan. Anything else is refused with a reason, and the page falls back.
+  var CAP_H = 20;   // room over each frame for its "Before" / "After" caption
+  function chipItems(side) {
+    return side.terms.map(function (tm) { return { label: termLabel(tm), kind: kindOf(tm), neg: isNeg(tm), id: tm.id, outlined: false, power: tm.power, variable: tm.variable || '', coef: tm.coef ? tm.coef.n / tm.coef.d : null, key: String(tm.text).replace(/^\+\s*/, '').replace(/\s+/g, '') }; });
+  }
+  // the chips of an equation line, or why it can't go on the contrast scale
+  function contrastSides(lineText, cfg, needSolution) {
+    var T = S.terms(lineText), C = cfg.visuals.contrast;
+    if (!T.ok || T.sides.length !== 2 || T.ops[0] !== '=' || T.variables.length !== 1) return { why: 'shape' };
+    if (T.sides[0].groups.length || T.sides[1].groups.length || !T.sides[0].terms.length || !T.sides[1].terms.length) return { why: 'shape' };
+    var sides = T.sides.map(chipItems), i, j;
+    for (i = 0; i < 2; i++) {
+      if (sides[i].length > cfg.visuals.balance.maxChips) return { why: 'too-many' };
+      for (j = 0; j < sides[i].length; j++) if (sides[i][j].coef === null) return { why: 'shape' };
+    }
+    if (C.positiveOnly) {
+      if (/[-−]/.test(String(lineText))) return { why: 'negative' };
+      for (i = 0; i < 2; i++) for (j = 0; j < sides[i].length; j++) if (sides[i][j].neg || !(sides[i][j].coef > 0)) return { why: 'negative' };
+    }
+    if (needSolution && C.positiveOnly) {
+      // one positive solution: the engine solves it here; only the yes / no is kept
+      var Pr = S.analyzeProblem('Solve ' + T.normalized), set = Pr && Pr.ok ? Pr.set : null;
+      if (!set || set.all || set.none || !set.points || set.points.length !== 1 || !(set.points[0] > 0)) return { why: 'solution' };
+    }
+    return { sides: sides, T: T };
+  }
+  // which pans changed between two lines, by their written terms alone (no solving): { left, right }
+  function contrastChanged(beforeLine, afterLine) {
+    var A = S.terms(beforeLine), B = S.terms(afterLine);
+    if (!A.ok || !B.ok || A.sides.length !== 2 || B.sides.length !== 2) return null;
+    function keys(side) { return chipItems(side).map(function (c) { return c.key; }).sort().join('|'); }
+    return { left: keys(A.sides[0]) !== keys(B.sides[0]), right: keys(A.sides[1]) !== keys(B.sides[1]) };
+  }
+  function copyItems(sides) { return sides.map(function (s) { return s.map(function (c) { var o = {}; for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) o[k] = c[k]; return o; }); }); }
+  function panText(sides, skipGone) {
+    var lists = sides.map(function (s) { return s.filter(function (c) { return !(skipGone && c.gone); }).map(function (c) { return c.label; }); });
+    return [{ key: lists[0].length ? 'vz-pan-left' : 'vz-pan-empty', params: { items: lists[0].join(', '), side: 'left' } },
+      { key: lists[1].length ? 'vz-pan-right' : 'vz-pan-empty', params: { items: lists[1].join(', '), side: 'right' } }];
+  }
+  // the after frame of one mode: { sides, tilt, text } or { why }
+  function contrastAfter(mode, B, vis, cfg) {
+    var sides = copyItems(B.sides), i, j;
+    if (mode === 'same-pan') {
+      // the first pan with two or more terms of one kind (letters before numbers): those chips slide together into a ring
+      var pick = null;
+      for (i = 0; i < 2 && !pick; i++) {
+        var byKind = {}, order = [];
+        sides[i].forEach(function (c) { var k = c.power + '|' + c.variable; if (!byKind[k]) { byKind[k] = []; order.push(k); } byKind[k].push(c); });
+        order.sort(function (a, b) { return Number(b.split('|')[0]) - Number(a.split('|')[0]); });
+        for (j = 0; j < order.length && !pick; j++) if (byKind[order[j]].length >= 2) pick = { side: i, chips: byKind[order[j]] };
+      }
+      if (!pick) return { why: 'no-likes' };
+      pick.chips.forEach(function (c) { c.ring = true; });
+      var ringed = sides[pick.side].filter(function (c) { return c.ring; }), others = sides[pick.side].filter(function (c) { return !c.ring; }), at = 0;
+      while (at < sides[pick.side].length && !sides[pick.side][at].ring) at++;
+      sides[pick.side] = others.slice(0, at).concat(ringed, others.slice(at));
+      return { sides: sides, tilt: 0, text: panText(sides).concat([{ key: 'vz-level' }, { key: 'vz-contrast-grouped', params: { items: ringed.map(function (c) { return c.label; }).join(', ') } }]) };
+    }
+    if (mode === 'both-pans') {
+      // the chip the undo move takes off each pan: with letters on both pans, the smaller letter chip (the right pan's on a
+      // tie); else the number chip on the pan that holds the letter (the smallest). It leaves its own pan crossed out,
+      // and the same chip, crossed out, lands on the other pan.
+      var letters = [], pickC = null;
+      for (i = 0; i < 2; i++) sides[i].forEach(function (c) { if (c.power >= 1) letters.push({ side: i, chip: c }); });
+      var sidesWithX = {};
+      letters.forEach(function (l) { sidesWithX[l.side] = true; });
+      if (sidesWithX[0] && sidesWithX[1]) {
+        letters.forEach(function (l) { if (!pickC || l.chip.coef < pickC.chip.coef || (l.chip.coef === pickC.chip.coef && l.side === 1)) pickC = l; });
+      } else if (letters.length) {
+        var xs = letters[0].side;
+        sides[xs].forEach(function (c) { if (c.power === 0 && (!pickC || c.coef < pickC.chip.coef)) pickC = { side: xs, chip: c }; });
+      }
+      if (!pickC) return { why: 'shape' };
+      pickC.chip.gone = true;
+      var other = 1 - pickC.side, ghost = { label: pickC.chip.label, kind: pickC.chip.kind, neg: false, id: null, outlined: false, gone: true, power: pickC.chip.power, variable: pickC.chip.variable, coef: pickC.chip.coef, key: pickC.chip.key };
+      sides[other] = sides[other].concat([ghost]);
+      if (sides[other].length > cfg.visuals.balance.maxChips) return { why: 'too-many' };
+      return { sides: sides, tilt: 0, text: panText(sides, true).concat([{ key: 'vz-contrast-removed', params: { item: pickC.chip.label } }, { key: 'vz-level' }]) };
+    }
+    if (mode === 'one-pan') {
+      if (typeof vis.after !== 'string') return { why: 'shape' };
+      var A = contrastSides(vis.after, cfg, false);
+      if (A.why) return { why: A.why };
+      var ch = contrastChanged(B.T.normalized, A.T.normalized);
+      if (!ch || (ch.left && ch.right)) return { why: 'both-changed' };
+      if (!ch.left && !ch.right) return { why: 'no-change' };
+      // the pan that changed lost weight: it rises (tilt 1: the right pan hangs lower). A pan with more chips than
+      // before didn't lose anything: no picture.
+      var side = ch.left ? 0 : 1, tilt = ch.left ? 1 : -1;
+      if (A.sides[side].length > B.sides[side].length) return { why: 'gained' };
+      return { sides: A.sides, tilt: tilt, text: panText(A.sides).concat([{ key: ch.left ? 'vz-contrast-up-left' : 'vz-contrast-up-right' }]) };
+    }
+    return { why: 'shape' };
+  }
+  function contrast(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.contrast, mode = vis.mode || 'same-pan';
+    if (W < cfg.minWidth) return refuse('contrast', 'too-narrow');
+    if (CONTRAST_MODES.indexOf(mode) < 0) return refuse('contrast', 'shape');
+    var modes = [mode];
+    if (vis.also && vis.also !== mode && CONTRAST_MODES.indexOf(vis.also) >= 0) modes.push(vis.also);
+    var B = contrastSides(vis.line, cfg, true);
+    if (B.why) return refuse('contrast', B.why);
+    var frames = [{ kind: 'before', mode: null, caption: 'vz-contrast-before', sides: B.sides, tilt: 0, text: panText(B.sides).concat([{ key: 'vz-level' }]) }], i;
+    for (i = 0; i < modes.length; i++) {
+      var af = contrastAfter(modes[i], B, vis, cfg);
+      if (af.why) return refuse('contrast', af.why);
+      frames.push({ kind: 'after', mode: modes[i], caption: modes.length > 1 ? 'vz-contrast-after-' + modes[i] : 'vz-contrast-after', sides: af.sides, tilt: af.tilt, text: af.text });
+    }
+    // the frames in columns when the width allows (visuals.contrast.minFrame), else one under the other
+    var n = frames.length, gap = C.gap, cols = Math.max(1, Math.min(n, Math.floor((W + gap) / (C.minFrame + gap)))), fw = Math.floor((W - (cols - 1) * gap) / cols);
+    if (fw < cfg.minWidth) { cols = 1; fw = W; }
+    var labels = [], text = [{ key: 'vz-contrast' }], y = 0, rowH = 0, H = 0;
+    frames.forEach(function (f, k) {
+      var lay = panLayout(f.sides, fw, f.tilt), col = k % cols;
+      if (col === 0 && k > 0) { y += rowH + gap; rowH = 0; }
+      f.x = col * (fw + gap); f.y = y; f.width = fw; f.height = lay.height; f.shapes = lay.shapes;
+      f.labels = f.sides[0].concat(f.sides[1]).map(function (c) { return c.label; });
+      f.text = [{ key: f.caption }].concat(f.text);
+      delete f.sides;
+      rowH = Math.max(rowH, f.height + CAP_H);
+      H = y + rowH;
+      f.labels.forEach(function (l) { if (labels.indexOf(l) < 0) labels.push(l); });
+      text = text.concat(f.text);
+    });
+    modes.forEach(function (m) { text.push({ key: 'vz-contrast-' + m }); });
+    return { ok: true, model: 'contrast', mode: mode, modes: modes, width: cols * fw + (cols - 1) * gap, height: H, cols: cols, frames: frames, shapes: [], text: text, labels: labels };
   }
 
   // ------------------------------------------------------------------ area
@@ -548,7 +702,7 @@
   }
 
   // ------------------------------------------------------------------ scene, texts, draw
-  var SCENES = { balance: balance, area: area, tape: tape, machine: machine, tableGraph: tableGraph, parabola: parabola, dataPlot: dataPlot };
+  var SCENES = { balance: balance, area: area, tape: tape, machine: machine, tableGraph: tableGraph, parabola: parabola, dataPlot: dataPlot, contrast: contrast };
   function scene(vis, opts) {
     if (!vis || typeof vis.line !== 'string' || !SCENES[vis.model]) return refuse(vis && vis.model, 'shape');
     try { return SCENES[vis.model](vis, opts || {}); } catch (e) { return refuse(vis.model, 'shape'); }
@@ -561,6 +715,7 @@
     (sc.text || []).forEach(function (it) { out.push(typeof say === 'function' ? say(it.key, it.params || {}) : it.key + ' ' + JSON.stringify(it.params || {})); });
     function walk(list) { (list || []).forEach(function (s) { if (s.type === 'text') out.push(s.text); if (s.shapes) walk(s.shapes); }); }
     walk(sc.shapes);
+    (sc.frames || []).forEach(function (f) { walk(f.shapes); });   // the contrast scene draws its chips frame by frame
     return out;
   }
   function words(sc, say) { return (sc && sc.text || []).map(function (it) { return say(it.key, it.params || {}); }).join(' '); }
@@ -620,8 +775,23 @@
     var sc = vis && vis.ok === true && vis.shapes ? vis : scene(vis, opts);
     if (!sc || !sc.ok || !doc || typeof doc.createElementNS !== 'function') return null;
     var speak = typeof say === 'function' ? say : function (k) { return k; };
+    if (sc.model === 'contrast') return drawContrast(sc, doc, speak);
     var svg = el(doc, 'svg', { 'class': 'pic vz vz--' + sc.model, viewBox: '0 0 ' + sc.width + ' ' + sc.height, width: sc.width, height: sc.height, role: 'img', 'aria-label': words(sc, speak), focusable: 'false', 'data-model': sc.model });
     sc.shapes.forEach(function (s) { paint(doc, svg, s); });
+    return svg;
+  }
+  // the contrast scene: one outer SVG (a group) holding a frame per step, each its own <svg role="img"> with its own
+  // words; the "Before" / "After" captions are drawn as text and hidden from the reader, whose words begin with them.
+  // Nothing moves: the frames are still pictures, with or without reduced motion.
+  function drawContrast(sc, doc, speak) {
+    var svg = el(doc, 'svg', { 'class': 'pic vz vz--contrast', viewBox: '0 0 ' + sc.width + ' ' + sc.height, width: sc.width, height: sc.height, role: 'group', 'aria-label': speak('vz-contrast', {}), focusable: 'false', 'data-model': 'contrast', 'data-mode': sc.mode, 'data-cols': String(sc.cols) });
+    sc.frames.forEach(function (f, i) {
+      var cap = el(doc, 'text', { 'class': 'vz-frame__cap', x: f.x + 2, y: f.y + 12, 'aria-hidden': 'true' }, svg);
+      cap.textContent = String(speak(f.caption, {})).replace(/\.$/, '');
+      var inner = el(doc, 'svg', { 'class': 'vz-frame vz-frame--' + f.kind + (f.mode ? ' vz-frame--' + f.mode : ''), x: f.x, y: f.y + CAP_H, width: f.width, height: f.height, viewBox: '0 0 ' + f.width + ' ' + f.height,
+        role: 'img', 'aria-label': words(f, speak), focusable: 'false', 'data-frame': String(i), 'data-tilt': String(f.tilt) }, svg);
+      f.shapes.forEach(function (s) { paint(doc, inner, s); });
+    });
     return svg;
   }
   // the first model in `list` that draws this line (and its scene); null when none does
@@ -645,6 +815,8 @@
     shown: shown,
     words: words,
     textKeys: TEXT_KEYS.slice(),
+    contrastModes: CONTRAST_MODES.slice(),
+    contrastChanged: contrastChanged,
     captionKey: function (model) { return 'vz-cap-' + model; },
     config: function (opts) { return configOf(opts); }
   };

@@ -257,9 +257,17 @@
       // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
       // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
       // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups
-      // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so nothing until item 5's
-      // same-pan scene.
-      byMistake: { 'inverse-inside-side': [] }
+      // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so the Part 2 contrast
+      // scene (one pan only: your line tips it; same pan: putting them together keeps it level), or nothing when it
+      // refuses (a minus, a solution that isn't positive).
+      byMistake: { 'inverse-inside-side': ['contrast'] },
+      // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). It shows by
+      // itself autoShowPerVisit times a visit in the coach box, then waits behind "Show me the balance". positiveOnly:
+      // only equations with plus signs and a positive solution (the balance breaks with negatives). minFrame: the
+      // narrowest frame drawn next to another (narrower, the frames stack); gap between frames. examples: the problem
+      // each skill's node panel draws in both modes (same pan and both pans).
+      contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
+        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
     },
 
     clicked: {

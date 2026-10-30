@@ -1194,7 +1194,9 @@
     var drawn = null;
     try {
       if (V && typeof V.draw === 'function' && V.models && V.models.indexOf(vis.model) >= 0) {
-        var sc3 = V.scene({ model: vis.model, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, { width: pmWidth(box) });
+        var sc3 = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, { width: pmWidth(box) });
+        // the contrast balance (Part 2, item 4) refused: the move's plain picture instead (vis.fallback, src/steps.js)
+        if (!sc3.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) sc3 = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, { width: pmWidth(box) });
         drawn = sc3.ok && vzSafe(sc3, state.result && state.result.ok ? state.result.problem : null) ? V.draw(sc3, document, t) : null;
       }
       else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
@@ -2090,6 +2092,8 @@
     // reading of "Subtract A from B" are hidden by design: drawing them would hand over the setup)
     if (line.prevIndex < 0 && (r.problem.subtractFrom || wordProblem())) return;
     var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, sc = null;
+    // the "same pan vs both pans" balance (Part 2, item 4) when the config names it; when it refuses, the other pictures
+    if (models.indexOf('contrast') >= 0) { if (ctAttach(r, H, line, fromLine, skill)) return; models = models.filter(function (m) { return m !== 'contrast'; }); if (!models.length) return; }
     try { sc = V.first(models, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; }
     if (!sc || !vzSafe(sc, r.problem)) return;
     H.visual = { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill };
@@ -2097,6 +2101,7 @@
   }
   function vzFigure(parent, H) {
     var vz = H.visual, sc = vz.scene, svg = null;
+    if (vz.model === 'contrast') return ctFigure(parent, H);   // the "same pan vs both pans" balance (Part 2, item 4)
     try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
     if (!svg) return null;
     var fig = h('figure', { class: 'hint vz', 'data-pic': vz.model, 'data-kind': vz.kind || '', 'data-lang': lang, 'data-skill': vz.skill || '' });
@@ -4404,6 +4409,96 @@
     }).join('; ') : 'Mixed practice: not started yet.' }));
   }
 
+  // ---------------------------------------------------------------- the "same pan vs both pans" balance (Part 2, item 4)
+  // The contrast scene of src/visuals.js in two places. The coach box: for inverse-inside-side (a term taken away inside
+  // one side) the line before the flagged line, then the student's own line on the pans (one pan only: it tips) next
+  // to the same line with its like terms ringed together (same pan: level). It shows by itself visuals.contrast
+  // .autoShowPerVisit times a visit (a count in memory), then waits behind "Show me the balance"; never On your own in
+  // the practice path (vzAttach's pathNoCards guard). The tree: the node panels of the skills in
+  // visuals.contrast.examples draw the config example in the same-pan and both-pans modes behind a button. Every scene
+  // goes through vzSafe first; a refusal (a minus, a solution that isn't positive, both sides changed) means no picture.
+  // Nothing here is stored or sent.
+  function ctConfig() { var c = null; try { c = V && V.config().visuals.contrast; } catch (e) { c = null; } return c || {}; }
+  function ctScene(line, mode, after, also, Pr, width) {
+    if (!V || V.models.indexOf('contrast') < 0) return null;
+    var sc = null;
+    try { sc = V.scene({ model: 'contrast', mode: mode, line: line, after: after, also: also, problem: Pr }, { width: width }); } catch (e) { sc = null; }
+    return sc && sc.ok && vzSafe(sc, Pr) ? sc : null;
+  }
+  // the coach box: true when the scene fits (H.visual set; wait: the button instead of the picture)
+  function ctAttach(r, H, line, fromLine, skill) {
+    var cfg = ctConfig(), Pr = r.problem, sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', Pr, PC && PC.width);
+    if (!sc) return false;
+    var shows = state.session.contrastShows || 0, wait = shows >= (cfg.autoShowPerVisit || 0);
+    if (!wait) { state.session.contrastShows = shows + 1; noteHelp('card', false); }   // opens by itself on a check, like the other visuals
+    H.visual = { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: Pr, kind: null,
+      lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, wait: wait };
+    return true;
+  }
+  // the figure in the coach box (vzFigure hands the contrast scene here): the frames at the box's width, each mode's
+  // sentence under them; or, once the automatic shows are used up, the button
+  function ctFigure(parent, H) {
+    var vz = H.visual;
+    var fig = h('figure', { class: 'hint vz ct', 'data-pic': 'contrast', 'data-kind': vz.wait ? 'wait' : 'shown', 'data-lang': lang, 'data-skill': vz.skill || '', tabindex: '-1' });
+    var body = h('div', { class: 'pm-body' });
+    fig.appendChild(h('span', { class: 'hint-tag', text: t('pm-tag') }));
+    fig.appendChild(body);
+    parent.appendChild(fig);   // in the page first, so the frames are laid out for the width they get
+    if (vz.wait) {
+      body.appendChild(h('div', { class: 'pm-actions' }, h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'ct-show', onclick: ctShowPress }, t('vz-contrast-show'))));
+      return fig;
+    }
+    var sc = ctScene(vz.line, vz.mode, vz.after, vz.also, vz.problem, pmWidth(body)) || vz.scene, svg = null;
+    try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
+    if (!svg) { parent.removeChild(fig); return null; }
+    body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
+    body.appendChild(h('div', { class: 'pm-pics ct-pics' }, svg));
+    var cap = h('figcaption', { class: 'pm-caption' });
+    sc.modes.forEach(function (m) { cap.appendChild(h('p', { text: t('vz-contrast-' + m) })); });
+    body.appendChild(cap);
+    body.appendChild(h('span', { class: 'hint-src', text: t('pm-src') }));
+    return fig;
+  }
+  // "Show me the balance": the picture takes the button's place (the same figure node is swapped, so the verdict and
+  // the hints are not read again), and focus moves to it
+  function ctShowPress() {
+    var H = state.hint;
+    if (!H || !H.visual || H.visual.model !== 'contrast' || !H.visual.wait) return;
+    H.visual.wait = false;
+    noteHelp('card', true);
+    var old = document.querySelector('#feedback-body .coach > figure.ct');
+    if (!old || !old.parentNode) { renderFeedback(); return; }
+    var coach = old.parentNode, fig = ctFigure(coach, H);
+    if (fig) coach.insertBefore(fig, old);
+    coach.removeChild(old);
+    if (fig) fig.focus();
+  }
+  // the node panel of a skill in visuals.contrast.examples: "See the balance picture" draws the example in both modes
+  function ctTreePanel(el, id) {
+    var cfg = ctConfig(), ex = cfg.examples && cfg.examples[id], Pr = null;
+    if (!ex || !V) return;
+    try { Pr = S.analyzeProblem(ex); } catch (e) { Pr = null; }
+    if (!Pr || !Pr.ok) return;
+    var line = Pr.body || Pr.raw, open = tree.contrastOpen === id;
+    var box = h('div', { class: 'tree-contrast', 'data-skill': id });
+    box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-contrast-btn', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': 'tree-contrast-pics',
+      onclick: function () { tree.contrastOpen = open ? null : id; renderTreeDetails(); var b = $('tree-contrast-btn'); if (b) b.focus(); } }, t(open ? 'vz-contrast-hide' : 'vz-contrast-tree')));
+    el.appendChild(box);
+    if (!open) return;
+    var pics = h('div', { class: 'tree-contrast__pics', id: 'tree-contrast-pics' });
+    box.appendChild(pics);
+    pics.appendChild(h('p', { class: 'pm-of', text: t('vz-contrast-for', { line: line }) }));
+    var drawn = 0;
+    ['same-pan', 'both-pans'].forEach(function (m) {
+      var sc = ctScene(line, m, null, null, Pr, pmWidth(pics)), svg = null;
+      try { svg = sc ? V.draw(sc, document, t) : null; } catch (e) { svg = null; }
+      if (!svg) return;
+      drawn++;
+      pics.appendChild(h('figure', { class: 'vz ct', 'data-pic': 'contrast', 'data-mode': m }, h('div', { class: 'pm-pics ct-pics' }, svg), h('figcaption', { class: 'pm-caption', text: t('vz-contrast-' + m) })));
+    });
+    if (!drawn) pics.appendChild(h('p', { class: 'field-note', text: t('vz-why-none') }));
+  }
+
   // ---- the tabs
   function showView(name, focusTab) {
     if (!treeReady()) name = 'practice';
@@ -4602,6 +4697,7 @@
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
+    ctTreePanel(el, n.id);   // the "same pan vs both pans" balance of the config example (Part 2, item 4)
     if (tree.tutor && v) el.appendChild(tutorDetails(n, v));
     if (!tree.review) return;
     // The map review (English only, like the teacher view): what a teacher checks in docs/skill-map-review.md

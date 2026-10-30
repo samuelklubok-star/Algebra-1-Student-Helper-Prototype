@@ -255,6 +255,153 @@ ok(PC.visuals && PC.visuals.balance.maxChips > 0 && PC.visuals.tape.maxCopies > 
   ok(!/document\.|window\.|localStorage|fetch\(|Date\.now|new Date\(\)|innerHTML/.test(src), 'visuals.js: no DOM outside draw(), no storage, network or clock');
 }
 
+// ---------------------------------------------------------------------------- the "same pan vs both pans" balance (Algebra 1 plan, Part 2, item 4)
+// The contrast scene: the three modes on the owner's lines and Dulce's line, refusals with a reason, a leak scan of every
+// word in both languages (no kind total, no solution, never the next line), the tip direction from the written terms
+// alone, draw() with the stand-in DOM (one frame per step, each role img), the config switches, and "What's next?"
+// level 3's choice with its fallback.
+{
+  const DULCE = 'Solve 3x + 5x + 4 = 20', BOTH = 'Solve 4x + 10 = 2x + 16';
+  const sceneOf = (vis, opts) => V.scene(Object.assign({ model: 'contrast' }, vis), opts || { width: 520 });
+  const frameWords = (sc, lang) => sc.frames.map((f) => V.words(f, say(lang)));
+  ok(V.models.includes('contrast') && V.contrastModes.join() === 'same-pan,both-pans,one-pan', 'contrast is a listed model with three modes');
+  // 1. scene data for the three modes
+  const same = sceneOf({ mode: 'same-pan', line: '3x + 5x + 4 = 20' });
+  ok(same.ok && same.frames.length === 2 && same.frames[0].kind === 'before' && same.frames[1].mode === 'same-pan' && same.frames[1].tilt === 0 && same.frames[0].tilt === 0,
+    `same-pan on Dulce's problem: two frames, both level (${same.ok ? same.frames.map((f) => f.kind + ':' + f.tilt) : same.reason})`);
+  ok(same.ok && frameWords(same, 'en').join(' | ') === 'Before. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level. | After. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level. Together in one ring: 3x, 5x.',
+    'same-pan: the words of each frame, the ring named with the chips themselves: ' + (same.ok && frameWords(same, 'en').join(' | ')));
+  ok(same.ok && same.labels.join() === '3x,5x,4,20' && same.text.some((t) => t.key === 'vz-contrast-same-pan'), 'same-pan: the labels are the written terms and the sentence is the same-pan one');
+  const both = sceneOf({ mode: 'both-pans', line: '4x + 10 = 2x + 16' });
+  ok(both.ok && both.frames[1].tilt === 0 && frameWords(both, 'en')[1] === 'After. On the left pan: 4x, 10. On the right pan: 16. Taken off each pan: 2x. The pans are level.',
+    'both-pans on 4x + 10 = 2x + 16: the 2x leaves each pan, level: ' + (both.ok && frameWords(both, 'en')[1]));
+  const both2 = sceneOf({ mode: 'both-pans', line: '3x + 5x + 4 = 20' });
+  ok(both2.ok && frameWords(both2, 'en')[1] === 'After. On the left pan: 3x, 5x. On the right pan: 20. Taken off each pan: 4. The pans are level.', 'both-pans on Dulce\'s problem: the 4 leaves each pan: ' + (both2.ok && frameWords(both2, 'en')[1]));
+  const one = sceneOf({ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '2x + 4 = 20' });
+  ok(one.ok && one.frames[1].tilt === 1 && frameWords(one, 'en')[1] === 'After. On the left pan: 2x, 4. On the right pan: 20. The left pan went up: it lost some weight.',
+    'one-pan on Dulce\'s line: her line on the pans, the left pan up: ' + (one.ok ? frameWords(one, 'en')[1] + ' tilt ' + one.frames[1].tilt : one.reason));
+  const one2 = sceneOf({ mode: 'one-pan', line: '4x + 10 = 2x + 16', after: '4x + 10 = 16' });
+  ok(one2.ok && one2.frames[1].tilt === -1 && one2.text.some((t) => t.key === 'vz-contrast-up-right'), 'one-pan: the right pan lost the 2x, so it goes up');
+  const coach = sceneOf({ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '2x + 4 = 20', also: 'same-pan' });
+  ok(coach.ok && coach.frames.length === 3 && coach.frames.map((f) => f.caption).join() === 'vz-contrast-before,vz-contrast-after-one-pan,vz-contrast-after-same-pan' && coach.frames[1].tilt === 1 && coach.frames[2].tilt === 0 &&
+    coach.modes.join() === 'one-pan,same-pan', `the coach box scene: before, her line (tips), the same pan (level) (${coach.ok ? coach.frames.map((f) => f.caption + ':' + f.tilt) : coach.reason})`);
+  ok(frameWords(coach, 'es').join(' | ') === 'Antes. En el platillo izquierdo: 3x, 5x, 4. En el platillo derecho: 20. Los platillos están nivelados. | Después: un solo platillo. En el platillo izquierdo: 2x, 4. En el platillo derecho: 20. El platillo izquierdo subió: perdió peso. | Después: el mismo platillo. En el platillo izquierdo: 3x, 5x, 4. En el platillo derecho: 20. Los platillos están nivelados. Juntos en un anillo: 3x, 5x.',
+    'the coach box scene in Spanish: ' + frameWords(coach, 'es').join(' | '));
+  [same, both, both2, one, one2, coach].forEach((sc) => {
+    ok(JSON.stringify(JSON.parse(JSON.stringify(sc))) === JSON.stringify(sc), 'contrast: the scene is plain data');
+    ok(sc.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]), 'contrast: every text key is listed and in both languages (' + sc.text.map((t) => t.key) + ')');
+    ok(!/solution|answer|"set"|points/.test(JSON.stringify(sc)), 'contrast: no solution in the data');
+    ok(sc.frames.every((f) => f.width >= 160 && f.height > 40 && f.height < 300) && sc.width <= 520 && sc.height < 600, `contrast: a sensible size (${sc.width} × ${sc.height})`);
+  });
+  // 2. refusals, each with a reason as data
+  [[{ mode: 'same-pan', line: '6x − 5 = 4x + 7' }, 'negative'], [{ mode: 'both-pans', line: '2x + 10 = 4' }, 'solution'], [{ mode: 'same-pan', line: '3x + 5x + 4' }, 'shape'],
+    [{ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '8x + 4 = 16' }, 'both-changed'], [{ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '3x + 5x + 4 = 20' }, 'no-change'],
+    [{ mode: 'one-pan', line: 'x + 3 = 5', after: 'x + 3 + 2 = 5' }, 'gained'], [{ mode: 'same-pan', line: '4x + 10 = 2x + 16' }, 'no-likes'], [{ mode: 'both-pans', line: '3x = 12' }, 'shape'],
+    [{ mode: 'same-pan', line: '2(x + 1) + 3 = 9' }, 'shape'], [{ mode: 'same-pan', line: 'x + x = 0' }, 'negative'], [{ mode: 'same-pan', line: '2x + 3x = 5x' }, 'solution'], [{ mode: 'same-pan', line: 'x + 1 < 3 + x' }, 'shape'],
+    [{ mode: 'sideways', line: '3x + 5x + 4 = 20' }, 'shape'], [{ mode: 'one-pan', line: '3x + 5x + 4 = 20' }, 'shape'], [{ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '2x − 4 = 20' }, 'negative'],
+    [{ mode: 'same-pan', line: 'a + b + c + d + e + f + g + h + a = 1' }, 'shape'], [{ mode: 'same-pan', line: 'x + x + x + x + x + x + x + x + x = 18' }, 'too-many']].forEach(([vis, why]) => {
+    const sc = sceneOf(vis);
+    ok(!sc.ok && sc.reason === why && sc.text && T.en[sc.text[0].key] && T.es[sc.text[0].key], `contrast ${JSON.stringify(vis)}: refused with "${why}" (${sc.ok ? 'drew it' : sc.reason}; words: ${sc.text && sc.text[0].key})`);
+  });
+  ok(sceneOf({ mode: 'same-pan', line: '3x + 5x + 4 = 20' }, { width: 100 }).reason === 'too-narrow', 'contrast: too narrow is refused');
+  // 3. the leak scan, English and Spanish: every word, label, caption and text alternative through the guard against
+  // the student's problem; never a kind's total, the solution or the next line of the recommended move
+  [[DULCE, [same, both2, one, coach], '8x + 4 = 20'], [BOTH, [both, one2], '2x + 10 = 16']].forEach(([prob, scenes, nextLine]) => {
+    const P = S.analyzeProblem(prob), pl = ST.plan(P, null, {}), answers = String(P.answerText).split(/\s+or\s+/).map(noSpace);
+    const totals = [];
+    S.terms(P.body).sides.forEach((s) => s.likes.forEach((lk) => { if (lk.termIds.length > 1) totals.push(S.fmtNum ? String(lk.total.n) + (lk.like === '1' ? '' : lk.like) : ''); }));
+    ok(pl.ok && noSpace(nextLine).length > 3, `${prob}: the recommended move is ${pl.move}`);
+    scenes.forEach((sc) => {
+      ['en', 'es'].forEach((lang) => {
+        const all = leakWords(sc, lang), guard = guardWords(sc, lang), doc = V.draw(sc, fakeDoc(), say(lang)), aria = [];
+        walk(doc, (e) => { if (e.attrs['aria-label']) aria.push(e.attrs['aria-label']); if (e.tagName === 'text') aria.push(e.text); });
+        guard.forEach((w) => { leakChecks++; const leak = S.leakCheck(w, P); ok(!leak, `contrast ${sc.mode} (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); });
+        const everything = all.concat(aria).join(' ');
+        totals.forEach((tot) => ok(!new RegExp('(^|[^0-9a-z])' + esc(tot) + '($|[^0-9a-z])', 'i').test(everything), `contrast ${sc.mode} (${lang}): the kind total ${tot} appears: ${everything}`));
+        ok(!answers.some((a) => everything.split(/[,.:;|]\s*/).map(noSpace).includes(a)), `contrast ${sc.mode} (${lang}): the solution appears: ${everything}`);
+        ok(!all.concat(aria).some((w) => holdsLine(w, noSpace(nextLine))), `contrast ${sc.mode} (${lang}): the next line ${nextLine} appears: ${everything}`);
+        sc.labels.forEach((l) => ok(!answers.includes(noSpace(l)) && noSpace(l) !== noSpace(nextLine), `contrast ${sc.mode}: the label ${l} is the answer or the next line`));
+      });
+    });
+  });
+  ok(!/8x/.test(leakWords(coach, 'en').concat(leakWords(coach, 'es')).join(' ')), 'the coach box scene never says 8x');
+  // 4. the tip direction comes from the written terms alone (the solutions would point the other way)
+  ok(JSON.stringify(V.contrastChanged('3x + 5x + 4 = 20', '2x + 4 = 20')) === '{"left":true,"right":false}' && JSON.stringify(V.contrastChanged('4x + 10 = 2x + 16', '4x + 10 = 16')) === '{"left":false,"right":true}' &&
+    JSON.stringify(V.contrastChanged('4x + 10 = 2x + 16', '2x + 10 = 16')) === '{"left":true,"right":true}' && V.contrastChanged('3x + 5x + 4', '2x + 4') === null, 'contrastChanged: which pans changed, by the terms');
+  // 3x + 5x + 4 = 20 solves to 2 and 2x + 4 = 20 to 8 (bigger), yet the left pan went up; 4x + 10 = 2x + 16 solves to 3 and
+  // 4x + 10 = 16 to 1.5 (smaller), and the right pan went up: the direction is the changed pan's, not the solution's
+  ok(one.frames[1].tilt === 1 && one2.frames[1].tilt === -1, 'the tip follows the pan that changed, whichever way the solutions move');
+  {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'visuals.js'), 'utf8');
+    const fn = src.slice(src.indexOf('function contrastChanged('), src.indexOf('function copyItems('));
+    ok(fn.length > 50 && !/analyzeProblem|check\(|set\.|points|solve/i.test(fn), 'contrastChanged reads S.terms only, never a solution');
+  }
+  // 5. draw() with the stand-in DOM: one outer group, a role img frame per step with its own words, captions hidden
+  // from the reader (its words begin with them), the ring and the crossed chips as shapes, nothing but SVG
+  const drawn2 = V.draw(coach, fakeDoc(), say('en'));
+  const frames = []; walk(drawn2, (e) => { if (e.tagName === 'svg' && e !== drawn2) frames.push(e); });
+  ok(drawn2.tagName === 'svg' && drawn2.attrs.role === 'group' && drawn2.attrs['aria-label'] === 'A balance scale, before and after.' && drawn2.attrs['data-model'] === 'contrast' && drawn2.attrs['data-mode'] === 'one-pan', 'draw: the outer SVG is a labelled group');
+  ok(frames.length === 3 && frames.every((f, i) => f.attrs.role === 'img' && f.attrs['aria-label'] === V.words(coach.frames[i], say('en')) && f.attrs['data-tilt'] === String(coach.frames[i].tilt)), `draw: three role img frames with their own words (${frames.map((f) => f.attrs.role + ':' + f.attrs['data-tilt'])})`);
+  const caps = drawn2.children.filter((c) => c.tagName === 'text');
+  ok(caps.length === 3 && caps.map((c) => c.text).join('|') === 'Before|After: one pan only|After: same pan' && caps.every((c) => c.attrs['aria-hidden'] === 'true'), `draw: the captions are text, hidden from the reader (${caps.map((c) => c.text)})`);
+  ok(count(drawn2, (e) => hasClass(e, 'vz-ring')) === 1 && count(frames[2], (e) => hasClass(e, 'vz-ring')) === 1 && count(frames[2], (e) => hasClass(e, 'vz-chip--ring')) === 2, 'draw: one ring around the two ringed chips, in the same-pan frame only');
+  const drawnBoth = V.draw(both, fakeDoc(), say('en'));
+  ok(count(drawnBoth, (e) => hasClass(e, 'vz-chip--gone')) === 2 && count(drawnBoth, (e) => hasClass(e, 'vz-chip__cross')) === 2 && count(drawnBoth, (e) => e.tagName === 'svg') === 3, 'draw (both pans): the removed chip is crossed out on each pan');
+  const texts2 = []; walk(drawn2, (e) => { if (e.tagName === 'text' && !caps.includes(e)) texts2.push(e.text); });
+  ok(texts2.every((tx) => coach.labels.includes(tx)), `draw: every drawn text is a listed label (${texts2})`);
+  ok(V.texts(coach, say('en')).filter((w) => w === '3x').length === 2 && V.texts(coach, say('en')).filter((w) => w === '20').length === 3, 'texts(): the chips of every frame are in the list the guard reads');
+  // 6. the config: the switches live in src/pictures-config.js, and overrides work
+  const CC = PC.visuals.contrast;
+  ok(CC && CC.autoShowPerVisit === 2 && CC.positiveOnly === true && CC.minFrame > 0 && CC.gap >= 0 && CC.examples['lin-combine-first'] === DULCE && CC.examples['lin-vars-both-sides'] === BOTH && JSON.stringify(PC.visuals.byMistake['inverse-inside-side']) === '["contrast"]',
+    'the contrast switches are in src/pictures-config.js, and inverse-inside-side maps to it');
+  ok(sceneOf({ mode: 'same-pan', line: '6x − 5 = 4x + 7' }).reason === 'negative' && sceneOf({ mode: 'same-pan', line: '6x − 5x + 1 = 4' }, { width: 520, config: { visuals: { contrast: { positiveOnly: false } } } }).ok, 'config: positiveOnly off lets a minus through');
+  ok(sceneOf({ mode: 'same-pan', line: '3x + 5x + 4 = 20' }, { width: 324 }).cols === 1 && sceneOf({ mode: 'same-pan', line: '3x + 5x + 4 = 20' }, { width: 520 }).cols === 2 &&
+    sceneOf({ mode: 'same-pan', line: '3x + 5x + 4 = 20' }, { width: 520, config: { visuals: { contrast: { minFrame: 600 } } } }).cols === 1 && sceneOf({ mode: 'same-pan', line: '3x + 5x + 4 = 20' }, { width: 340, config: { visuals: { contrast: { minFrame: 150 } } } }).cols === 2,
+    'config: the frames sit side by side when the width allows minFrame, else stacked');
+  // the node panels' examples draw in both modes and pass the guard against their own problem (the page's vzSafe)
+  Object.keys(CC.examples).forEach((id) => {
+    const P = S.analyzeProblem(CC.examples[id]);
+    // (the both-sides example has no like terms on one pan, so its panel shows the both-pans mode alone)
+    const modes = ['same-pan', 'both-pans'].filter((mode) => {
+      const sc = sceneOf({ mode, line: P.body }, { width: 324 });
+      if (sc.ok) ['en', 'es'].forEach((lang) => guardWords(sc, lang).forEach((w) => { const leak = S.leakCheck(w, P); ok(!leak, `${id} ${mode} (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); }));
+      return sc.ok;
+    });
+    ok(modes.includes('both-pans') && (id !== 'lin-combine-first' || modes.includes('same-pan')), `${id}: the example draws (${modes})`);
+  });
+  // 7. "What's next?" level 3: the contrast for combining or undoing on a plain equation, the balance when it refuses
+  const v1 = ST.visual(ST.plan(S.analyzeProblem(DULCE), null, {})), v2 = ST.visual(ST.plan(S.analyzeProblem(BOTH), null, {})), v3 = ST.visual(ST.plan(S.analyzeProblem('Solve 2x + 10 = 4'), null, {}));
+  ok(v1 && v1.model === 'contrast' && v1.mode === 'same-pan' && v1.fallback === 'balance' && v2 && v2.model === 'contrast' && v2.mode === 'both-pans' && v2.fallback === 'balance', `level 3: contrast same-pan for combining, both-pans for undoing (${JSON.stringify([v1, v2])})`);
+  ok(ST.visual(ST.plan(S.analyzeProblem('Simplify 3x + 5x + 4'), null, {})).model === 'termGroups' && ST.visual(ST.plan(S.analyzeProblem('Solve x + 1 < 3'), null, {})).model === 'balance', 'level 3: an expression keeps term groups, an inequality the balance');
+  const fb = V.scene({ model: v3.model, mode: v3.mode, line: v3.line, focus: v3.focus }, { width: 324 });
+  ok(v3 && v3.model === 'contrast' && !fb.ok && fb.reason === 'solution' && V.scene({ model: v3.fallback, line: v3.line, focus: v3.focus }, { width: 324 }).ok, 'level 3 on 2x + 10 = 4: the contrast refuses (its solution is not positive) and the balance fallback draws');
+  // every level-3 pick of the bank with the page's rule (the pick, then its fallback), through the guard in both languages
+  let picks = 0, viaContrast = 0, viaFallback = 0;
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, word = !!p.story, P = S.analyzeProblem(text);
+    if (!P.ok) return;
+    const sol = p.solution;
+    for (let i = 0; i <= sol.length; i++) {
+      const pl = ST.plan(P, i ? sol[i - 1] : null, { word, lines: sol.slice(0, i) });
+      if (!pl.ok) continue;
+      const vis = ST.visual(pl);
+      if (!vis || vis.model !== 'contrast') continue;
+      picks++;
+      let sc = V.scene({ model: 'contrast', mode: vis.mode, line: vis.line, focus: vis.focus, problem: P }, {});
+      if (sc.ok) viaContrast++; else { sc = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: P }, {}); if (sc.ok) viaFallback++; }
+      if (!sc.ok) continue;
+      const next = i < sol.length ? noSpace(sol[i]) : null, answers = P.answerText ? String(P.answerText).split(/\s+or\s+/).map(noSpace) : [];
+      sc.labels.forEach((l) => ok(!answers.some((a) => a && a === noSpace(l)) && !(next && next.length > 3 && noSpace(l) === next), `${p.id} level 3 ${sc.model}: the label "${l}" is the answer or the next line`));
+      ['en', 'es'].forEach((lang) => {
+        guardWords(sc, lang).forEach((w) => { leakChecks++; const leak = S.leakCheck(w, P, word ? { model: p.target } : undefined); ok(!leak, `${p.id} level 3 ${sc.model} "${vis.line}" (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); });
+        leakWords(sc, lang).forEach((w) => ok(!(next && holdsLine(w, next) && !holdsLine(vis.line, next)), `${p.id} level 3 ${sc.model} (${lang}): "${w}" holds the next line`));
+      });
+    }
+  });
+  ok(picks > 50 && viaContrast > 10 && viaFallback > 10, `level 3 over the bank: ${picks} contrast picks, ${viaContrast} drawn as the contrast, ${viaFallback} as the balance fallback`);
+  console.log(`  contrast: ${picks} level-3 picks over the bank, ${viaContrast} drawn as the contrast, ${viaFallback} as the balance fallback`);
+}
+
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
 console.log(`Visual hints: 7 renderers, ${drawn} bank lines drawn (${Object.keys(byModel).map((k) => k + ' ' + byModel[k]).join(', ')}), ${planPics} of ${planned} "What's next?" level-3 picks drawn, ${leakChecks} words through the leak guard in English and Spanish; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
