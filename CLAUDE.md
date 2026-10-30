@@ -135,8 +135,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   a skill's problems from the tree ("Practice this skill"; none left: "Your own" with an example). The tutor view
   (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
-  can be finished now: 37), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
-  everything under it known; "not yet": it and everything over it not yet), `result()`. At most 15 questions, about 10
+  can be finished now and has a plain problem or a check-up item: 79), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
+  everything under it known; "not yet": it and everything over it not yet), `result()`. At most 17 questions, about 10
   minutes (the `diagnostic` section of `src/tree-config.js`); a skill it doesn't reach is never marked done. The page
   checks the typed final answer with `StepCheck.check` (finished = knows), never shows a verdict, and marks the known
   skills done with source 'diagnostic'. Ids and true / false only; memory only. UMD (`window.StepCheckDiagnostic`),
@@ -203,11 +203,12 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/tree.js` – the skill tree in Node (in `npm test`): every skill once, every line once and going up, no boxes
   touching, each inside its branch, keyboard reach from every skill, `draw()` with a stand-in DOM, branch names in
   both languages, ES5.
-- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (39 can be finished now,
-  102 coming soon, 4 open at the start), the done rule and its config, locks, the tutor's unlock, working on it, the
+- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (92 can be finished now,
+  49 coming soon, 4 open at the start; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5.
 - `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
-  engine, 600 simulated students (no false credit; all decided in at most 20 questions; 93% right with the cap of 15).
+  engine, 600 simulated students (no false credit; all decided with no cap; about 85% right with the cap of 17; `test/REPORT.md`
+  and the test's own output carry the live numbers).
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
