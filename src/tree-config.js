@@ -79,8 +79,10 @@
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
       // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
-      // a problem solved, a skill done, the daily quest, a launch (a branch's boss problem solved with no help)
-      xp: { attempt: 2, fixed: 10, solved: 10, skillDone: 100, quest: 50, launch: 200 },
+      // a problem solved with no help (solvedAlone) or with help (solvedWithHelp: smaller, never zero; Algebra 1 plan,
+      // Part 2, item 5), a skill done, the daily quest, a launch (a branch's boss problem solved with no help).
+      // Nothing is ever taken away: no kind is zero or negative, and no hint costs XP.
+      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200 },
       // A streak counts days with at least one problem solved. A freeze day covers one missed day; one is earned at
       // every `freezeEvery` days of streak, `maxFreezes` at most.
       streak: { freezeEvery: 7, maxFreezes: 3 },
@@ -110,8 +112,10 @@
       rocket: {
         // a new part for every skill done, in this order; after the last one, every further done skill adds a star
         parts: ['pad', 'engine', 'lower-body', 'fins', 'middle-body', 'window', 'upper-body', 'nose', 'booster-left', 'booster-right', 'antenna', 'flag'],
-        // a small upgrade every `every` problems solved (any problem, with or without help), in this order
-        upgrades: { every: 2, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
+        // a small upgrade every `every` problems solved, in this order. A solve with no help counts as one problem; a
+        // solve with help counts `helpedWeight` of one (Part 2, item 5; never zero). The save code carries one count of
+        // problems solved, so after a code is loaded its solves count fully: only this visit's helped solves are weighted.
+        upgrades: { every: 2, helpedWeight: 0.5, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
         // the engine trail: one flame for every `perDays` days of streak, `max` flames at most
         trail: { perDays: 2, max: 4 },
         // a decoration for every daily quest finished, in this order

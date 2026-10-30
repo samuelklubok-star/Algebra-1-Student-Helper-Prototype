@@ -166,6 +166,62 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'game.js'), 'utf8'
 ok(!/=>|\blet\b|\bconst\b|`/.test(src), 'game.js is plain ES5');
 ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), 'game.js: no DOM, storage, network or clock');
 
+// ------------------------------------------------------------------ 7. rewards (Algebra 1 plan, Part 2, item 5)
+// A solve on your own earns the full XP, a solve with help a smaller amount, never zero; nothing is ever taken away.
+// The rocket's upgrades count a solve on your own fully and a solve with help at the config weight.
+{
+  const X = CFG.game.xp;
+  ok(X.solvedAlone === 10 && X.solvedWithHelp === 4 && !Object.prototype.hasOwnProperty.call(X, 'solved'), `XP: solved on your own 10, with help 4, and the old \`solved\` kind is gone (${JSON.stringify(X)})`);
+  ok(GM.xp(m0, 'solvedAlone').xp === 10 && GM.xp(m0, 'solvedWithHelp').xp === 4, 'xp(): solvedAlone gives 10, solvedWithHelp gives 4');
+  ok(X.solvedWithHelp > 0 && X.solvedWithHelp < X.solvedAlone, 'a solve with help earns less than one on your own, but never zero');
+  ok(Object.keys(X).every((k) => typeof X[k] === 'number' && X[k] > 0), `no XP kind is zero or negative (${Object.keys(X).map((k) => k + ' ' + X[k]).join(', ')})`);
+  ok(GM.xp(m0, 'solved').xp === m0.xp && GM.xp(m0, 'hint').xp === m0.xp, 'an unknown kind (the old `solved`, a hint) adds nothing and takes nothing');
+  // 400 random kinds in a row, with and without help: XP never goes down
+  let m = m0, down = 0, expected = m0.xp || 0;
+  const KINDS = Object.keys(X).concat(['hint', 'solved', 'example', 'picture']);
+  for (let i = 0; i < 400; i++) { const k = KINDS[(i * 7 + 3) % KINDS.length], n = GM.xp(m, k); if (n.xp < m.xp) down++; expected += X[k] || 0; m = n; }
+  ok(down === 0 && m.xp === expected && m.xp > 0, `XP never goes down over 400 events (${m.xp} XP, expected ${expected}, ${down} drops)`);
+  // the rocket's upgrades
+  const RK5 = CFG.game.rocket, every = RK5.upgrades.every;
+  ok(RK5.upgrades.helpedWeight === 0.5, `rocket.upgrades.helpedWeight is 0.5 in the config (${RK5.upgrades.helpedWeight})`);
+  ok(every === 2, 'an upgrade every 2 problems (the cases below assume it)');
+  const whole = (r) => r.next && Number.isInteger(r.next.need) && r.next.need >= 1;
+  const rA = GM.rocket({ solved: 4 }, 0, 0, 0);
+  ok(rA.upgrades === 2 && rA.credit === 4 && rA.helped === 0, `4 solves on your own: 2 upgrades (${rA.upgrades}, credit ${rA.credit})`);
+  const rH = GM.rocket({ solved: 4, helped: 4 }, 0, 0, 0);
+  ok(rH.upgrades === 1 && rH.credit === 2 && whole(rH), `4 solves with help (solved 4, helped 4): 1 upgrade (${rH.upgrades}, credit ${rH.credit}, next ${JSON.stringify(rH.next)})`);
+  const rM = GM.rocket({ solved: 4, helped: 2 }, 0, 0, 0);
+  ok(rM.upgrades === 1 && rM.credit === 3 && rM.next.kind === 'problem' && rM.next.need === 1 && whole(rM), `2 on your own + 2 with help: 1 upgrade and one whole problem to the next (${rM.upgrades}, ${JSON.stringify(rM.next)})`);
+  const rHalf = GM.rocket({ solved: 3, helped: 1 }, 0, 0, 0);
+  ok(rHalf.upgrades === 1 && rHalf.credit === 2.5 && whole(rHalf) && rHalf.next.need === 2, `credit 2.5: need is rounded up to whole problems (${JSON.stringify(rHalf.next)})`);
+  ok(GM.rocket({ solved: 1, helped: 1 }, 0, 0, 0).upgrades === 0 && GM.rocket({ solved: 2, helped: 1 }, 0, 0, 0).upgrades === 0 && GM.rocket({ solved: 3, helped: 1 }, 0, 0, 0).upgrades === 1, 'a helped solve is never worth nothing: two helped solves and one alone reach the first upgrade');
+  ok(GM.rocket({ solved: 2, helped: 5 }, 0, 0, 0).upgrades === 0 && GM.rocket({ solved: 2, helped: 5 }, 0, 0, 0).credit === 1, 'more helped than solved (a code loaded mid-visit) is capped at the solves: never negative');
+  // a restored meta (a save code loaded: no `helped`) counts every solve fully
+  const rR = GM.rocket({ solved: 6, quests: 0 }, 0, 0, 0);
+  ok(rR.upgrades === 3 && rR.helped === 0 && rR.credit === 6, `a restored meta without \`helped\` counts fully (${rR.upgrades} upgrades)`);
+  // the weight is read from the config, live
+  const keep = RK5.upgrades.helpedWeight;
+  RK5.upgrades.helpedWeight = 1;
+  ok(GM.rocket({ solved: 4, helped: 4 }, 0, 0, 0).upgrades === 2, 'helpedWeight 1 in the config: helped solves count fully');
+  RK5.upgrades.helpedWeight = 0.25;
+  ok(GM.rocket({ solved: 4, helped: 4 }, 0, 0, 0).credit === 1 && GM.rocket({ solved: 4, helped: 4 }, 0, 0, 0).upgrades === 0, 'helpedWeight 0.25 in the config: four helped solves are one problem');
+  delete RK5.upgrades.helpedWeight;
+  ok(GM.rocket({ solved: 4, helped: 4 }, 0, 0, 0).upgrades === 2, 'no helpedWeight in the config: every solve counts fully, as before');
+  RK5.upgrades.helpedWeight = keep;
+  ok(GM.rocket({ solved: 4, helped: 4 }, 0, 0, 0).upgrades === 1 && GM.rocket({ solved: 4, helped: 4 }, 0, 0, 0).helpedWeight === 0.5, 'the config is back to 0.5');
+  // every combination: upgrades never go down when one more problem is solved, with or without help, and need stays whole
+  let bad = 0;
+  for (let s = 0; s < 30; s++) for (let hd = 0; hd <= s; hd++) {
+    const r = GM.rocket({ solved: s, helped: hd }, 0, 0, 0), r1 = GM.rocket({ solved: s + 1, helped: hd }, 0, 0, 0), r2 = GM.rocket({ solved: s + 1, helped: hd + 1 }, 0, 0, 0);
+    if (r1.upgrades < r.upgrades || r2.upgrades < r.upgrades || !whole(r) || r.credit < 0) bad++;
+  }
+  ok(bad === 0, `over every (solved, helped) pair up to 30: one more solve never loses an upgrade, need is whole, credit is never negative (${bad} bad)`);
+  // the save code is untouched: it carries one count of problems solved and nothing about help
+  const code = C.encode({ day: DAY, done: [], fresh: {}, xp: 14, streak: 1, freezes: 0, abilities: [], solved: 3, quests: 0, helped: 2 });
+  const back = C.decode(code);
+  ok(back.ok && back.snapshot.solved === 3 && !('helped' in back.snapshot), 'the save code still carries one problems-solved count and nothing about help');
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL game: ' + f));
 console.log(`Game layer: Regents weights from NYSED (N ${(mids.N / midTotal * 100).toFixed(1)}%, A ${(mids.A / midTotal * 100).toFixed(1)}%, F ${(mids.F / midTotal * 100).toFixed(1)}%, S ${(mids.S / midTotal * 100).toFixed(1)}%), streaks, abilities, 5 boss problems; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

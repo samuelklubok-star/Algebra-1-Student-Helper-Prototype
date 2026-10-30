@@ -6,13 +6,19 @@
  *    `regents` section of src/tree-config.js (a named NYSED source). regentsReady(weights, isDone) -> 0..100.
  *  - path(ids, weights, statusOf): the skills to work on next, best first: open ones before locked ones, the bigger
  *    Regents share first. The first is "next on your path".
- *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a solved problem, a done skill, the quest, a launch.
+ *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
+ *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
+ *    ever goes up: an unknown kind adds nothing, and nothing is taken away.
  *  - dayDone(meta, today) -> meta after a day with a problem solved: the streak goes on (a missed day uses a freeze
  *    day, if there is one; otherwise the streak starts again at 1), and a freeze day is earned every `freezeEvery` days.
  *    streakNow(meta, today): the streak as it stands today (0 when it has lapsed with no freeze days to cover it).
  *  - abilitiesFor(isDone) -> the abilities whose skill is done. rocketParts(doneCount) -> parts built (one per done skill).
  *  - rocket(meta, doneCount, launches, streak) -> the rocket's state (part 2, section 7): the parts built, the
- *    upgrades (one every few problems solved: meta.solved), the trail (the streak), the decorations (quests finished:
+ *    upgrades (one every few problems solved: meta.solved, every solve, which is the one count the save code carries,
+ *    minus the helped share: credit = solved − helped × (1 − helpedWeight), where helped = meta.helped || 0 is the
+ *    page's memory-only count of this visit's solves with help and helpedWeight is `rocket.upgrades.helpedWeight`
+ *    (Part 2, item 5); after a save code is loaded helped is 0, so the solves it carries count fully; `next.need`
+ *    stays in whole problems), the trail (the streak), the decorations (quests finished:
  *    meta.quests), the stop on the journey (launches), each as a count and a list of ids, and three things to see next:
  *    `next`, the nearest small upgrade { kind: 'problem' | 'quest' | 'streak', need, id } (the pick rotates among the
  *    equally near ones with the problems solved; the next part when every small upgrade is built), `nextPart`
@@ -91,8 +97,15 @@
   function rocketParts(doneCount) { return Math.min(Math.max(0, doneCount || 0), G.rocket.parts.length); }
   function rocket(meta, doneCount, launches, streak) {
     var R = G.rocket, solved = Math.max(0, (meta && meta.solved) || 0), quests = Math.max(0, (meta && meta.quests) || 0);
+    // the helped share (Part 2, item 5): a solve with help counts helpedWeight of a problem toward an upgrade, never
+    // less than 0 (a weight missing from the config counts every solve fully, as before)
+    var helped = Math.min(solved, Math.max(0, (meta && meta.helped) || 0));
+    var hw = typeof R.upgrades.helpedWeight === 'number' ? Math.min(1, Math.max(0, R.upgrades.helpedWeight)) : 1;
+    var credit = solved - helped * (1 - hw);
     var parts = rocketParts(doneCount), stars = Math.max(0, (doneCount || 0) - R.parts.length);
-    var upgrades = Math.min(Math.floor(solved / R.upgrades.every), R.upgrades.list.length);
+    var upgrades = Math.min(Math.floor(credit / R.upgrades.every + 1e-9), R.upgrades.list.length);
+    // problems still to solve (with no help) for the next upgrade: whole problems
+    var toNext = Math.max(1, Math.ceil(R.upgrades.every - (credit % R.upgrades.every) - 1e-9));
     var trail = Math.min(Math.floor((streak || 0) / R.trail.perDays), R.trail.max);
     var decorations = Math.min(quests, R.decorations.list.length);
     var stop = Math.min(launches || 0, R.stops.length - 1);
@@ -100,7 +113,7 @@
     // explanation, a quest two, a streak day one each, a mission four); among the equally near ones the pick rotates
     // with the problems solved, so the line under the rocket changes as the student plays
     var options = [];
-    if (upgrades < R.upgrades.list.length) options.push({ kind: 'problem', need: R.upgrades.every - (solved % R.upgrades.every), id: R.upgrades.list[upgrades], cost: R.upgrades.every - (solved % R.upgrades.every) });
+    if (upgrades < R.upgrades.list.length) options.push({ kind: 'problem', need: toNext, id: R.upgrades.list[upgrades], cost: toNext });
     if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: 3 });
     else options.push({ kind: 'skill', need: 1, id: 'star', cost: 3 });
     if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: 2 });
@@ -115,7 +128,7 @@
     var nextPart = { kind: 'skill', need: 1, id: parts < R.parts.length ? R.parts[parts] : 'star' };
     var nextTrip = stop < R.stops.length - 1 ? { kind: 'launch', need: 1, id: R.stops[stop + 1] } : null;
     return { parts: parts, partsAll: R.parts.length, partIds: R.parts.slice(0, parts), stars: stars,
-      upgrades: upgrades, upgradesAll: R.upgrades.list.length, upgradeIds: R.upgrades.list.slice(0, upgrades), solved: solved, every: R.upgrades.every,
+      upgrades: upgrades, upgradesAll: R.upgrades.list.length, upgradeIds: R.upgrades.list.slice(0, upgrades), solved: solved, helped: helped, credit: credit, helpedWeight: hw, every: R.upgrades.every,
       trail: trail, trailMax: R.trail.max, decorations: decorations, decorationsAll: R.decorations.list.length, decorationIds: R.decorations.list.slice(0, decorations),
       stop: stop, stopId: R.stops[stop], stops: R.stops.slice(), next: next || nextPart, nextPart: nextPart, nextTrip: nextTrip };
   }

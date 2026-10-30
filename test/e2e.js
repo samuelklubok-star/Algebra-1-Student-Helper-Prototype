@@ -5079,6 +5079,70 @@ let browser;
       await R.ctx.close();
     }
   }
+  // ------------------------------------------------ Part 2, item 5: rewards. A solve on your own earns the full XP (10), a
+  // solve with help a smaller amount (4), never zero; the line under "You solved it" says why; the bar under the tree says
+  // the two amounts; nothing is ever taken away; the rocket counts a helped solve at half a problem. English and Spanish.
+  {
+    const PD5 = require('../src/problems.js'), SC5 = require('../src/savecode.js');
+    const prob5 = (id) => PD5.problems.find((p) => p.id === id);
+    const lines5 = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+    const fix5 = async (page, p) => { for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (i >= p.sample.length) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); } await page.click('#btn-check'); };
+    const hudXp = async (page) => Number(await text(page, '#hud-xp'));
+    const rocket5 = (page) => page.evaluate(() => ({ ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length, words: (document.getElementById('hud-rocket') || {}).textContent || '',
+      next: (document.getElementById('hud-rocket-next') || {}).textContent || '' }));
+    const LANGS = [
+      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Help is never taken away.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrades', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
+      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. La ayuda nunca se quita.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejoras', whole: /resuelve 1 problema más|1 día más de racha|misión de hoy/ }
+    ];
+    for (const L of LANGS) {
+      const { page, ctx, errors } = await newPage(browser, { query: L.q });
+      const sent = [];
+      page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+      // the bar under the tree: one quiet line under the XP stat with both amounts, from the config
+      await page.click('#view-tab-tree');
+      ok(L.tag + ': the HUD has one quiet line under the XP stat with both amounts', (await text(page, '#hud-xp-note')) === L.note &&
+        await page.$eval('#hud-xp-note', (e) => !!e.closest('li') && e.closest('li').querySelector('#hud-xp') !== null && document.querySelectorAll('#hud-xp-note').length === 1), await text(page, '#hud-xp-note'));
+      const xp0 = await hudXp(page);
+      // a bank problem solved with no help: the full amount, and the line says why
+      await page.click('#view-tab-practice');
+      await page.click('.problem-btn[data-id="lin-2"]');
+      await lines5(page, prob5('lin-2').solution);
+      const fbA = await text(page, '#feedback-body');
+      ok(L.tag + ': a clean bank solve says "' + L.alone + '" and no total line', fbA.includes(L.alone) && !fbA.includes(L.help) && !/XP in all|XP en total/.test(fbA), fbA.slice(0, 400));
+      await page.click('#view-tab-tree');
+      const xp1 = await hudXp(page);
+      ok(L.tag + ': the HUD XP went up by the attempt (2) and the solve on your own (10)', xp1 === xp0 + 12, xp0 + ' -> ' + xp1);
+      // a solve after asking a hint: the smaller amount, never zero; the HUD goes up by 4 plus the attempt, never down
+      await page.click('#view-tab-practice');
+      await page.click('.problem-btn[data-id="lin-3"]');
+      await lines5(page, prob5('lin-3').sample);
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('#feedback-body .coach');
+      await fix5(page, prob5('lin-3'));
+      const fbH = await text(page, '#feedback-body');
+      ok(L.tag + ': a solve after a hint says "' + L.help + '" and no total line', fbH.includes(L.help) && !fbH.includes(L.alone) && !/XP in all|XP en total/.test(fbH), fbH.slice(0, 400));
+      await page.click('#view-tab-tree');
+      const xp2 = await hudXp(page);
+      ok(L.tag + ': the HUD XP went up by 4 plus the attempt XP (2), never down', xp2 === xp1 + 6 && xp2 > xp1, xp1 + ' -> ' + xp2);
+      // the rocket: one solve alone and one with help is a problem and a half, so no upgrade yet and a whole problem to the next
+      const r1 = await rocket5(page);
+      ok(L.tag + ': the rocket counts the helped solve at half: no upgrade yet after one alone and one with help, the next a whole problem away', r1.ups === 0 && r1.words.includes(L.ups0) && L.whole.test(r1.next) && !/0\.5|1\.5|,5/.test(r1.next), JSON.stringify(r1));
+      // one more solve on your own: two and a half problems, the first upgrade
+      await page.click('#view-tab-practice');
+      await page.click('.problem-btn[data-id="lin-1"]');
+      await lines5(page, prob5('lin-1').solution);
+      ok(L.tag + ': a third solve, on your own, says so', (await text(page, '#feedback-body')).includes(L.alone));
+      await page.click('#view-tab-tree');
+      const r2 = await rocket5(page), xp3 = await hudXp(page);
+      ok(L.tag + ': the first upgrade after two solves alone and one with help (2.5 problems); XP up by 12 again', r2.ups === 1 && r2.words.includes(L.ups1) && xp3 === xp2 + 12, JSON.stringify(r2) + ' ' + xp2 + ' -> ' + xp3);
+      // the save code is unchanged (version 1): it carries one count of problems solved, nothing about help
+      const code5 = SC5.decode(await page.$eval('#save-code', (e) => e.textContent));
+      ok(L.tag + ': the save code carries the three solves and nothing about help', code5.ok && code5.snapshot.solved === 3 && code5.snapshot.xp === xp3 && !('helped' in code5.snapshot), JSON.stringify(code5.snapshot || code5));
+      ok(L.tag + ': nothing stored or sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')) && sent.length === 0, sent.join(' | '));
+      ok(L.tag + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 
   await browser.close();
   const failed = results.filter((r) => !r.pass);

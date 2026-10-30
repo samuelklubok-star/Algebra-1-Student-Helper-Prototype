@@ -718,6 +718,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .tree-contrast { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
 .tree-contrast__pics { display: flex; flex-direction: column; gap: .8rem; width: 100%; min-width: 0; }
 .tree-contrast__pics figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+/* ---------------------------------------------------------------- rewards (Part 2, item 5): the quiet line under the XP stat */
+.hud-xp-note { display: block; font-size: .8rem; line-height: 1.3; margin-top: .1rem; }
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -6822,7 +6824,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'ab-graph-glasses-tip': 'Picture each equation as a line. Where the lines cross is the solution.',
     'ab-formula-key': 'Formula key',
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
-    'game-xp': '+{n} XP',
+    'game-xp': '+{n} XP in all.',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done!',
     'game-streak': 'Streak: {n} days.', 'game-streak-one': 'Streak started: 1 day.',
@@ -7439,7 +7441,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'vz-contrast-show': 'Show me the balance',
     'vz-contrast-tree': 'See the balance picture',
     'vz-contrast-hide': 'Hide the balance picture',
-    'vz-contrast-for': 'For {line}:'
+    'vz-contrast-for': 'For {line}:',
+    // rewards (Algebra 1 plan, Part 2, item 5): the XP line under "You solved it" says why, and the bar under the tree
+    // says what a solve earns; {n}, {alone}, {help} come from the `game.xp` section of src/tree-config.js
+    'game-xp-alone': 'Solved on your own: +{n} XP.',
+    'game-xp-help': 'Solved with help: +{n} XP. Help is never taken away.',
+    'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.'
   };
 
   var es = {
@@ -7613,7 +7620,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'ab-graph-glasses-tip': 'Imagina cada ecuación como una recta. Donde se cruzan está la solución.',
     'ab-formula-key': 'Llave de la fórmula',
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
-    'game-xp': '+{n} XP',
+    'game-xp': '+{n} XP en total.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': '¡La misión de hoy está terminada!',
     'game-streak': 'Racha: {n} días.', 'game-streak-one': 'Empezó tu racha: 1 día.',
@@ -8220,6 +8227,10 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'wm-tree-title': '¿Qué paso va primero?',
     'wm-tree-note': 'Ordena diez ecuaciones por su primer paso y luego resuelve un grupo mixto.',
     'wm-tree-go': 'Probarlo',
+    // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
+    'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
+    'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',
+    'hud-xp-note': 'Por tu cuenta +{alone}, con ayuda +{help}. Nunca se quita nada.',
 
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")
     mistakes: {
@@ -8415,8 +8426,10 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
       // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
-      // a problem solved, a skill done, the daily quest, a launch (a branch's boss problem solved with no help)
-      xp: { attempt: 2, fixed: 10, solved: 10, skillDone: 100, quest: 50, launch: 200 },
+      // a problem solved with no help (solvedAlone) or with help (solvedWithHelp: smaller, never zero; Algebra 1 plan,
+      // Part 2, item 5), a skill done, the daily quest, a launch (a branch's boss problem solved with no help).
+      // Nothing is ever taken away: no kind is zero or negative, and no hint costs XP.
+      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200 },
       // A streak counts days with at least one problem solved. A freeze day covers one missed day; one is earned at
       // every `freezeEvery` days of streak, `maxFreezes` at most.
       streak: { freezeEvery: 7, maxFreezes: 3 },
@@ -8446,8 +8459,10 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       rocket: {
         // a new part for every skill done, in this order; after the last one, every further done skill adds a star
         parts: ['pad', 'engine', 'lower-body', 'fins', 'middle-body', 'window', 'upper-body', 'nose', 'booster-left', 'booster-right', 'antenna', 'flag'],
-        // a small upgrade every `every` problems solved (any problem, with or without help), in this order
-        upgrades: { every: 2, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
+        // a small upgrade every `every` problems solved, in this order. A solve with no help counts as one problem; a
+        // solve with help counts `helpedWeight` of one (Part 2, item 5; never zero). The save code carries one count of
+        // problems solved, so after a code is loaded its solves count fully: only this visit's helped solves are weighted.
+        upgrades: { every: 2, helpedWeight: 0.5, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
         // the engine trail: one flame for every `perDays` days of streak, `max` flames at most
         trail: { perDays: 2, max: 4 },
         // a decoration for every daily quest finished, in this order
@@ -9638,13 +9653,19 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
  *    `regents` section of src/tree-config.js (a named NYSED source). regentsReady(weights, isDone) -> 0..100.
  *  - path(ids, weights, statusOf): the skills to work on next, best first: open ones before locked ones, the bigger
  *    Regents share first. The first is "next on your path".
- *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a solved problem, a done skill, the quest, a launch.
+ *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
+ *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
+ *    ever goes up: an unknown kind adds nothing, and nothing is taken away.
  *  - dayDone(meta, today) -> meta after a day with a problem solved: the streak goes on (a missed day uses a freeze
  *    day, if there is one; otherwise the streak starts again at 1), and a freeze day is earned every `freezeEvery` days.
  *    streakNow(meta, today): the streak as it stands today (0 when it has lapsed with no freeze days to cover it).
  *  - abilitiesFor(isDone) -> the abilities whose skill is done. rocketParts(doneCount) -> parts built (one per done skill).
  *  - rocket(meta, doneCount, launches, streak) -> the rocket's state (part 2, section 7): the parts built, the
- *    upgrades (one every few problems solved: meta.solved), the trail (the streak), the decorations (quests finished:
+ *    upgrades (one every few problems solved: meta.solved, every solve, which is the one count the save code carries,
+ *    minus the helped share: credit = solved − helped × (1 − helpedWeight), where helped = meta.helped || 0 is the
+ *    page's memory-only count of this visit's solves with help and helpedWeight is `rocket.upgrades.helpedWeight`
+ *    (Part 2, item 5); after a save code is loaded helped is 0, so the solves it carries count fully; `next.need`
+ *    stays in whole problems), the trail (the streak), the decorations (quests finished:
  *    meta.quests), the stop on the journey (launches), each as a count and a list of ids, and three things to see next:
  *    `next`, the nearest small upgrade { kind: 'problem' | 'quest' | 'streak', need, id } (the pick rotates among the
  *    equally near ones with the problems solved; the next part when every small upgrade is built), `nextPart`
@@ -9723,8 +9744,15 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   function rocketParts(doneCount) { return Math.min(Math.max(0, doneCount || 0), G.rocket.parts.length); }
   function rocket(meta, doneCount, launches, streak) {
     var R = G.rocket, solved = Math.max(0, (meta && meta.solved) || 0), quests = Math.max(0, (meta && meta.quests) || 0);
+    // the helped share (Part 2, item 5): a solve with help counts helpedWeight of a problem toward an upgrade, never
+    // less than 0 (a weight missing from the config counts every solve fully, as before)
+    var helped = Math.min(solved, Math.max(0, (meta && meta.helped) || 0));
+    var hw = typeof R.upgrades.helpedWeight === 'number' ? Math.min(1, Math.max(0, R.upgrades.helpedWeight)) : 1;
+    var credit = solved - helped * (1 - hw);
     var parts = rocketParts(doneCount), stars = Math.max(0, (doneCount || 0) - R.parts.length);
-    var upgrades = Math.min(Math.floor(solved / R.upgrades.every), R.upgrades.list.length);
+    var upgrades = Math.min(Math.floor(credit / R.upgrades.every + 1e-9), R.upgrades.list.length);
+    // problems still to solve (with no help) for the next upgrade: whole problems
+    var toNext = Math.max(1, Math.ceil(R.upgrades.every - (credit % R.upgrades.every) - 1e-9));
     var trail = Math.min(Math.floor((streak || 0) / R.trail.perDays), R.trail.max);
     var decorations = Math.min(quests, R.decorations.list.length);
     var stop = Math.min(launches || 0, R.stops.length - 1);
@@ -9732,7 +9760,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     // explanation, a quest two, a streak day one each, a mission four); among the equally near ones the pick rotates
     // with the problems solved, so the line under the rocket changes as the student plays
     var options = [];
-    if (upgrades < R.upgrades.list.length) options.push({ kind: 'problem', need: R.upgrades.every - (solved % R.upgrades.every), id: R.upgrades.list[upgrades], cost: R.upgrades.every - (solved % R.upgrades.every) });
+    if (upgrades < R.upgrades.list.length) options.push({ kind: 'problem', need: toNext, id: R.upgrades.list[upgrades], cost: toNext });
     if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: 3 });
     else options.push({ kind: 'skill', need: 1, id: 'star', cost: 3 });
     if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: 2 });
@@ -9747,7 +9775,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     var nextPart = { kind: 'skill', need: 1, id: parts < R.parts.length ? R.parts[parts] : 'star' };
     var nextTrip = stop < R.stops.length - 1 ? { kind: 'launch', need: 1, id: R.stops[stop + 1] } : null;
     return { parts: parts, partsAll: R.parts.length, partIds: R.parts.slice(0, parts), stars: stars,
-      upgrades: upgrades, upgradesAll: R.upgrades.list.length, upgradeIds: R.upgrades.list.slice(0, upgrades), solved: solved, every: R.upgrades.every,
+      upgrades: upgrades, upgradesAll: R.upgrades.list.length, upgradeIds: R.upgrades.list.slice(0, upgrades), solved: solved, helped: helped, credit: credit, helpedWeight: hw, every: R.upgrades.every,
       trail: trail, trailMax: R.trail.max, decorations: decorations, decorationsAll: R.decorations.list.length, decorationIds: R.decorations.list.slice(0, decorations),
       stop: stop, stopId: R.stops[stop], stops: R.stops.slice(), next: next || nextPart, nextPart: nextPart, nextTrip: nextTrip };
   }
@@ -18938,7 +18966,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   // record, the map review and the tutor view are for this visit only.
   var TR = window.StepCheckTree, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
   var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null, unlock: null, unlockUsed: {}, unlockLog: [],
-    meta: { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [], solved: 0, quests: 0 } };
+    meta: { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [], solved: 0, quests: 0, helped: 0 } };   // helped: this visit's solves with help (memory only, not in the save code)
   function treeReady() { return !!(TR && MAP && MAP.length); }
   function progReady() { return !!(treeReady() && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
@@ -19086,7 +19114,10 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t('game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
-      if (Gn.xp) lines.push(t('game-xp', { n: Gn.xp }));
+      // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
+      // came with it (a skill done, the quest, a launch)
+      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : 'game-xp-alone', { n: Gn.solveXp }));
+      if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
     }
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true', text: '▲' }));
@@ -19405,9 +19436,13 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   }
   // A problem finished on the Practice tab (called by progressCheck)
   function gameSolved(skills, clean, changes) {
-    var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null };
-    gameXp('solved');
-    tree.meta.solved = (tree.meta.solved || 0) + 1;   // the rocket's upgrades (part 2, section 7): every problem solved counts
+    // rewards (Part 2, item 5): a solve with no help earns the full XP, a solve with help a smaller amount, never zero;
+    // the note says which (`why`) so the words under "You solved it" can say why
+    var kind = clean ? 'solvedAlone' : 'solvedWithHelp';
+    var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: clean ? 'alone' : 'help', solveXp: GM.config.xp[kind] || 0 };
+    gameXp(kind);
+    tree.meta.solved = (tree.meta.solved || 0) + 1;   // the rocket's upgrades (part 2, section 7): every problem solved counts (the save code carries this count)
+    if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;   // ... a solve with help at the config weight (memory only, this visit)
     var m = GM.dayDone(tree.meta, today());
     if (m.streak !== tree.meta.streak || m.streakDay !== tree.meta.streakDay) note.streak = { days: m.streak, used: m.usedFreezes || 0 };
     delete m.usedFreezes;
@@ -19538,7 +19573,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     // the bar under the tree (the check-up and the tree come first on the tab): XP, the streak, Regents ready, the rocket,
     // next on the path
     var stats = h('ul', { class: 'hud-stats' },
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp')),
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
+        // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
+        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var bar = h('div', { class: 'hud-ready' },
