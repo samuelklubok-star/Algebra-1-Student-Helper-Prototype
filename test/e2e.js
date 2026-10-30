@@ -3903,6 +3903,129 @@ let browser;
       ok('tree progress, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
+    // Tree, part 1: the "On your tree" strip after a finished problem, and "Came up this visit" on a skill's details
+    {
+      const ENG1 = require('../src/engine.js');
+      const STR1 = require('../src/strings.js');
+      const prob = (id) => PDATA.problems.find((p) => p.id === id);
+      // the planted slip of a bank problem's sample: its id, home skill and label in both languages
+      const slip = (id) => { const p = prob(id), r = ENG1.check(p.text, p.sample), mid = PDATA.pickMistake(r); return { mid, skill: PDATA.skillOfMistake(mid), en: PDATA.mistakeById(mid).label, es: (STR1.es.mistakes[mid] || [])[0] }; };
+      const strip = (page) => page.evaluate(() => { const el = document.getElementById('tree-strip'); const b = el.querySelector('button'); return { n: document.querySelectorAll('#tree-strip').length, role: el.getAttribute('role'), text: (el.querySelector('.tree-strip__text') || {}).textContent || '', btn: b ? b.textContent : null, aria: b ? b.getAttribute('aria-label') : null, empty: el.childNodes.length === 0, h: el.offsetHeight, right: el.getBoundingClientRect().right }; });
+      const fixLines = async (page, p) => { for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (i >= p.sample.length) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); } await page.click('#btn-check'); };
+      const s2 = slip('lin-2'), s3 = slip('lin-3');
+      {
+        const { page, ctx, errors } = await newPage(browser, {});
+        const sent = [];
+        page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+        ok('on your tree: nothing shows before a problem is finished', (await strip(page)).empty);
+        // a bank problem solved alone: the strip names its main skill with the clean count against the done rule's need
+        await page.click('#btn-clear');
+        await typeLines(page, prob('lin-1').solution);
+        let st = await strip(page);
+        ok('on your tree: a bank problem solved alone shows one strip (role="status") with the skill and "1 of 3 solved on your own"', st.n === 1 && st.role === 'status' &&
+          st.text === NAME('lin-distribute') + ': 1 of 3 solved on your own.' && st.btn === 'Open it on your tree' && st.aria === 'Open ' + NAME('lin-distribute') + ' on your tree', JSON.stringify(st));
+        ok('on your tree: the strip sits outside the feedback box, so it is read once', await page.evaluate(() => !document.getElementById('feedback-body').contains(document.getElementById('tree-strip'))));
+        // the link by keyboard: the tree tab, the node selected, in view and focused
+        await page.focus('.tree-strip__go');
+        await page.keyboard.press('Enter');
+        const went = await page.evaluate(() => {
+          const b = document.querySelector('.tree-node[data-id="lin-distribute"]'), box = document.getElementById('tree-scroll').getBoundingClientRect(), r = b.getBoundingClientRect();
+          return { tree: !document.getElementById('view-tree').hidden, tab: document.getElementById('view-tab-tree').getAttribute('aria-selected'), current: b.getAttribute('aria-current'), focused: document.activeElement === b,
+            inView: r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1, details: document.getElementById('tree-details').querySelector('h3').textContent };
+        });
+        ok('on your tree: "Open it on your tree" by keyboard opens the tree tab with the node selected, in view and focused', went.tree && went.tab === 'true' && went.current === 'true' && went.focused && went.inView && went.details === NAME('lin-distribute'), JSON.stringify(went));
+        // a new problem clears the strip; a flagged line fixed alone: the strip again, and "Came up this visit" on the slip's home skill
+        await page.click('#view-tab-practice');
+        await page.click('.problem-btn[data-id="lin-2"]');
+        ok('on your tree: a new problem clears the strip', (await strip(page)).empty);
+        await typeLines(page, prob('lin-2').sample);
+        ok('on your tree: a flagged check shows no strip', (await strip(page)).empty);
+        await fixLines(page, prob('lin-2'));
+        st = await strip(page);
+        ok('on your tree: fixed alone and finished: the strip is replaced, not stacked', st.n === 1 && st.text === NAME('lin-vars-both-sides') + ': 1 of 3 solved on your own.', JSON.stringify(st));
+        await page.click('#view-tab-tree');
+        await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), s2.skill);
+        await page.click('.tree-node[data-id="' + s2.skill + '"]');
+        let det = await text(page, '#tree-details');
+        ok('came up this visit: the slip\'s home skill lists it with its label, once, fixed alone once', det.includes('Came up this visit') && det.includes(s2.en + ': once, fixed alone once.'), det.slice(-300));
+        ok('came up this visit: one row per mistake id, carrying the id', await page.$eval('#tree-details .tree-came li', (li) => li.dataset.mistake) === s2.mid);
+        await page.click('.tree-node[data-id="lin-distribute"]');
+        ok('came up this visit: a skill nothing came up on shows no such heading', !(await text(page, '#tree-details')).includes('Came up this visit'));
+        // a hint asked for, then finished: the help wording, and the slip not fixed alone
+        await page.click('#view-tab-practice');
+        await page.click('.problem-btn[data-id="lin-3"]');
+        await typeLines(page, prob('lin-3').sample);
+        await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+        await page.waitForSelector('#feedback-body .coach');
+        await fixLines(page, prob('lin-3'));
+        st = await strip(page);
+        ok('on your tree: a solve after a hint says so kindly and does not count', st.n === 1 && st.text === NAME('lin-distribute') + ': solved with help. Help is fine; this one just doesn’t count toward done.', JSON.stringify(st));
+        await page.click('#view-tab-tree');
+        await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), s3.skill);
+        await page.click('.tree-node[data-id="' + s3.skill + '"]');
+        det = await text(page, '#tree-details');
+        ok('came up this visit: with a hint asked in between, "not fixed alone yet"', det.includes(s3.en + ': once, not fixed alone yet.'), det.slice(-300));
+        ok('came up this visit: the tutor log keeps its own shape beside it', await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-tutor-summary').textContent; document.getElementById('tree-tutor').click(); return t.includes('Mistakes this visit') && t.includes('Tries'); }));
+        // three problems of one skill solved alone, then the explained step: "3 of 3", then "done!" (the tutor opens the skill first)
+        const shownOf1 = async (skill) => { const tx = (await text(page, '#problem-line')).trim(); return PDATA.problems.find((q) => (q.skills || [])[0] === skill && ((q.story && tx.includes(q.story)) || (q.text && tx.includes(q.text.replace(/^\S+\s*/, ''))))); };
+        await page.check('#tree-tutor');
+        await page.evaluate(() => document.querySelector('.tree-node[data-id="found-combine-like-terms"]').scrollIntoView({ block: 'center', inline: 'center' }));
+        await page.click('.tree-node[data-id="found-combine-like-terms"]');
+        await page.click('#tree-unlock');
+        await page.uncheck('#tree-tutor');
+        for (let i = 0; i < 3; i++) {
+          await practiceFromTree(page, 'found-combine-like-terms');
+          const q = await shownOf1('found-combine-like-terms');
+          await typeLines(page, q.solution);
+        }
+        st = await strip(page);
+        ok('on your tree: the third clean solve says "3 of 3 solved on your own"', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': 3 of 3 solved on your own.', JSON.stringify(st));
+        await page.fill('#explain-text', 'I put the x terms together');
+        await page.click('[data-fk="explain-done"]');
+        st = await strip(page);
+        ok('on your tree: once the explained step finishes the skill, the strip says "done!"', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done!', JSON.stringify(st));
+        // Clear empties it
+        await page.click('#view-tab-practice');
+        await page.click('#btn-clear');
+        ok('on your tree: Clear empties the strip', (await strip(page)).empty);
+        ok('on your tree: nothing sent anywhere, nothing in browser storage but the teacher toggle', sent.length === 0 &&
+          await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
+        ok('on your tree: no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+      // Spanish, on a phone
+      {
+        const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+        await page.click('#btn-clear');
+        await typeLines(page, prob('lin-1').solution);
+        const st = await strip(page);
+        ok('on your tree, Spanish on a phone: the strip in Spanish, inside 390 px, no sideways scroll', st.text === ES_SKILLS['lin-distribute'].name + ': 1 de 3 resueltos por tu cuenta.' && st.btn === 'Ábrelo en tu árbol' && st.h > 0 && st.right <= 390 &&
+          await page.evaluate(() => document.documentElement.scrollWidth <= 390), JSON.stringify(st));
+        await page.click('.problem-btn[data-id="lin-2"]');
+        await typeLines(page, prob('lin-2').sample);
+        await fixLines(page, prob('lin-2'));
+        await page.focus('.tree-strip__go');
+        await page.keyboard.press('Enter');
+        ok('on your tree, Spanish: the link lands on the node', await page.evaluate(() => document.activeElement === document.querySelector('.tree-node[data-id="lin-vars-both-sides"]')));
+        await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), s2.skill);
+        await page.click('.tree-node[data-id="' + s2.skill + '"]');
+        const det = await text(page, '#tree-details');
+        ok('came up this visit, Spanish: the heading and the row with the Spanish label', det.includes('Salió en esta visita') && det.includes(s2.es + ': una vez, corregido por tu cuenta una vez.') &&
+          await page.evaluate(() => document.documentElement.scrollWidth <= 390), det.slice(-300));
+        ok('on your tree, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+      // forced colors: the strip keeps a visible edge and its button
+      {
+        const { page, ctx, errors } = await newPage(browser, { forced: true });
+        await page.click('#btn-clear');
+        await typeLines(page, prob('lin-1').solution);
+        const fc = await page.evaluate(() => { const el = document.getElementById('tree-strip'), cs = getComputedStyle(el); return { h: el.offsetHeight, border: cs.borderLeftStyle + ' ' + cs.borderLeftWidth, btn: !!el.querySelector('button') && el.querySelector('button').offsetHeight > 0 }; });
+        ok('on your tree, forced colors: the strip shows with a solid edge and its button', fc.h > 0 && fc.border === 'solid 4px' && fc.btn, JSON.stringify(fc));
+        ok('on your tree, forced colors: no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+    }
   }
 
   // ------------------------------------------------ 4h. The check-up (T3): a short diagnostic in the tree tab
