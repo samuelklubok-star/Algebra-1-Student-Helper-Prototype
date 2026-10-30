@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-10-28.
+Engine version 0.13.0, run 2026-10-30.
 
 ```
-Step cases: 545
-  First wrong step found in the right place: 545/545 (100%)
-  Finished / unfinished state correct: 545/545 (100%)
-  Mistake type detected (where specified): 202/202 (100%)
-  Cases fully passing: 545/545 (100%)
+Step cases: 567
+  First wrong step found in the right place: 567/567 (100%)
+  Finished / unfinished state correct: 567/567 (100%)
+  Mistake type detected (where specified): 223/223 (100%)
+  Cases fully passing: 567/567 (100%)
 Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 892/892 problems valid; samples with a detected mistake type: 812/892; planted mistake listed by its skills: 892/892
@@ -567,6 +567,28 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | N34 | numeric | took −7 off one side only | line 1 | line 1 (wrong) | one-side-only | pass |
 | N35 | numeric | moved a term and changed its sign: still move-term-sign, not one-side-only | line 2 | line 2 (wrong) | move-term-sign | pass |
 | N36 | numeric | the wrong opposite operation is still inverse-operation | line 1 | line 1 (wrong) | inverse-operation | pass |
+| II1 | linear | inverse inside one side: 3x taken from 3x and from 5x (Dulce’s line), the right side as it was | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II2 | linear | inverse inside one side: 6x taken from 6x and from −2x | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II3 | linear | inverse inside one side: 7x taken from 7x and from −2x (−9x is not the sizes added, so not a sign slip) | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II4 | linear | inverse inside one side: 5x taken from 5x and from 3x | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II5 | linear | inverse inside one side: 2x taken from 2x and from 7x | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II6 | linear | inverse inside one side: the like terms on the right side | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II7 | linear | inverse inside one side: 2x taken from 2x and from 6x | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II8 | linear | inverse inside one side: 2x taken from 2x and from 3x; one-side-only and forgot-coefficient fit the same line and lose | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign, one-side-only, forgot-coefficient | pass |
+| II9 | linear | inverse inside one side: 4x taken from both 4x leaves a false number line, named for the move, not the arithmetic | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II10 | linear | inverse inside one side, a = 2b: 2x taken from 4x and 2x is also the larger term dropped (one-side-only); the decision is inverse-inside-side, whose warm-up and example (combine first) help either way | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign, one-side-only | pass |
+| II11 | linear | inverse inside one side, three like terms: 2x taken from each (0 + x + 2x) | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II12 | linear | inverse inside one side, continued: the first wrong line stays line 1; lines 2 and 3 follow from it and are left unchecked, not flagged | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II13 | linear | ambiguous: 7x − 2x as 9x is the signs ignored (also −2x taken from both): sign-slip, not inverse-inside-side | line 1 | line 1 (wrong) | combine-added, move-term-sign | pass |
+| II14 | linear | ambiguous: 6x − 2x as 8x is the signs ignored: sign-slip | line 1 | line 1 (wrong) | combine-added, move-term-sign | pass |
+| II15 | linear | ambiguous: 9x − 7x as 16x (pool-lin-combine-first-5’s planted sign slip, named move-term-sign before) | line 1 | line 1 (wrong) | combine-added, move-term-sign | pass |
+| II16 | linear | guard: 2x really moved across without its sign changing is still move-term-sign | line 1 | line 1 (wrong) | move-term-sign | pass |
+| II17 | linear | guard: 3x moved across without its sign changing, the like terms still apart, is move-term-sign | line 1 | line 1 (wrong) | move-term-sign | pass |
+| II18 | linear | guard: the total with the other sign (−5x for 5x) is a sign slip, not a term taken away inside the side | line 1 | line 1 (wrong) | sign | pass |
+| II19 | linear | guard: the Simplify path is unchanged (combine-sign, a sign slip, with its number-line card) | line 1 | line 1 (wrong) | combine-sign | pass |
+| II20 | linear | guard: the like terms put together, then undone on both sides, is complete | none | none (complete) |  | pass |
+| II21 | linear | inverse inside one side on an inequality | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| II22 | linear | inverse inside one side with another letter | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 
 ## Answer-leak guard
 
@@ -949,7 +971,7 @@ prime | yes | yes | pass |
 | pool-lin-combine-first-2 | Solve 3x + 2x = 40 | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-3 | Solve 3x + 4x = 21 | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-4 | Two shifts (story; equation Solve 6h + 4h + 20 = 60) | lin-combine-first | line 3 | move-term-sign | yes | pass |
-| pool-lin-combine-first-5 | Solve 9x + 9 − 7x = 13 | lin-combine-first | line 1 | move-term-sign | yes | pass |
+| pool-lin-combine-first-5 | Solve 9x + 9 − 7x = 13 | lin-combine-first | line 1 | sign-slip | yes | pass |
 | pool-lin-combine-first-6 | Solve 9 = 3x + 1 + 1x | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-7 | A garden fence (story; equation Solve w + w + 3 + w + w + 3 = 42) | lin-combine-first | line 2 | other | yes | pass |
 | pool-lin-combine-first-8 | Solve 4 + 3x + 8 = 27 | lin-combine-first | line 3 | inverse-operation | yes | pass |

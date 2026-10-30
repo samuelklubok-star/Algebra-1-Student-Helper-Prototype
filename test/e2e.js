@@ -2867,6 +2867,64 @@ let browser;
     await ctx.close();
   }
 
+  // Algebra 1 plan, item 1: a term taken away inside one side (Dulce's line, 3x + 5x + 4 = 20 as 2x + 4 = 20) is named
+  // "combining terms on one side", never "moving a term to the other side": no "changed sides" wording anywhere in the
+  // box through the ladder, no balance with the both-pans caption (visuals.byMistake gives this slip no picture), hint 3
+  // the lin-combine-first worked example (multi-step), the later lines left alone, the stumble on lin-combine-first, the
+  // tutor log's new label. (The worked example card draws its own picture of the example's problem, section 4's
+  // behavior for every lin-combine-first example: a level balance with no caption; its label is read apart.)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const box = () => page.evaluate(() => {
+      const fb = document.getElementById('feedback-body'), figs = Array.from(fb.querySelectorAll('figure')), ex = fb.querySelector('.exm-card');
+      const outside = (e) => !ex || !ex.contains(e);
+      return { text: fb.textContent, labels: Array.from(fb.querySelectorAll('[aria-label]')).filter(outside).map((e) => e.getAttribute('aria-label')).join(' | '),
+        pics: figs.map((f) => f.dataset.pic || f.className), captions: figs.map((f) => (f.querySelector('figcaption') || {}).textContent || ''),
+        exPic: ex && ex.querySelector('svg') ? { label: ex.querySelector('svg').getAttribute('aria-label'), caption: !!ex.querySelector('figcaption') } : null,
+        flagged: Array.from(document.querySelectorAll('.row.is-wrong')).map((r) => r.id), after: Array.from(document.querySelectorAll('.row.is-after')).map((r) => r.id) };
+    });
+    const SIDES = /changed sides|to the other side|Both pans|\bpans?\b/i;
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    await page.fill('#line-0', '2x + 4 = 20');
+    await page.click('#btn-add');
+    await page.fill('#line-1', '2x = 16');
+    await page.click('#btn-add');
+    await page.fill('#line-2', 'x = 8');
+    await page.click('#btn-check');
+    let v = await box();
+    ok('s1, inverse inside one side: Dulce’s line is named "combining terms on one side" on the first check; only line 1 is marked, lines 2 and 3 follow from it and are left alone',
+      v.flagged.join() === 'row-0' && v.after.length === 0 && v.text.includes('This looks like a slip with combining terms on one side.') && v.text.includes('I’d like a hint'), JSON.stringify(v));
+    ok('s1, inverse inside one side: no "changed sides" wording, no balance with the both-pans caption and no other picture, nothing worked out',
+      !SIDES.test(v.text + ' ' + v.labels + ' ' + v.captions.join(' ')) && v.pics.length === 0 && !/8x|x = 2\b/.test(v.text + ' ' + v.labels), JSON.stringify({ pics: v.pics, captions: v.captions, text: v.text.slice(0, 200) }));
+    await tryAgain(page);
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('text=Hint 1');
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('text=Hint 2');
+    await page.click('[data-fk="show-example"]');
+    await page.waitForSelector('text=Hint 3');
+    v = await box();
+    const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, problem: (e.querySelector('.ex-problem') || {}).textContent || '', steps: e.querySelectorAll('.exm-steps li').length, src: (e.querySelector('.hint-src') || {}).textContent || '' }));
+    ok('s1, inverse inside one side: hints 1 and 2 are the catalog’s (the same side; the side that lost a term), still no "changed sides" wording in the box and no coach-box picture',
+      v.text.includes('Are the two x-terms on the same side of the equals sign?') && v.text.includes('In line 1, one side lost a term and the other side stayed the same.') && !SIDES.test(v.text + ' ' + v.labels) && v.pics.length === 0, JSON.stringify({ labels: v.labels, pics: v.pics, text: v.text.slice(0, 400) }));
+    ok('s1, inverse inside one side: hint 3 is the lin-combine-first worked example (combine first, then undo), multi-step, never the student’s numbers; its own picture, when it draws, is the example’s level balance with no caption',
+      /Here’s a similar problem, worked correctly:/.test(h3.text) && /4x \+ 5 − x = 17/.test(h3.problem) && h3.steps === 3 && h3.src === 'Worked example, checked step by step by the math checker' && !/8x|x = 2\b/.test(h3.text) &&
+      (!v.exPic || (/left pan: 4x, 5, −x\. On the right pan: 17\./.test(v.exPic.label) && !v.exPic.caption)), JSON.stringify({ h3, exPic: v.exPic }));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's1-inverse-inside-side.png') });
+    // the tree and the tutor log: the stumble lands on lin-combine-first with the new label
+    await page.click('#view-tab-tree');
+    const st = await page.$eval('.tree-node[data-id="lin-combine-first"]', (b) => b.dataset.status);
+    ok('s1, inverse inside one side: the stumble lands on "combine first" on the tree ("Working on it" when open; the tutor log either way)', /^(working|locked)$/.test(st), st);
+    await page.check('#tree-tutor');
+    const tut = (await text(page, '#tree-tutor-summary')).replace(/\s+/g, ' ');
+    ok('s1, inverse inside one side: the tutor log reads the new label with its home skill', tut.includes('Took a term away inside one side instead of combining') && tut.includes(SKILL_NAME['lin-combine-first']), tut.slice(tut.indexOf('Mistakes this visit'), tut.indexOf('Mistakes this visit') + 300));
+    await page.uncheck('#tree-tutor');
+    ok('s1, inverse inside one side: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('s1, inverse inside one side: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ------------------------------------------------ 4l. Small steps, section 2: "What's next?", copy-down lines, the gentle offer, the phone keyboard
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 400, height: 800 }, scale: 2, clock: true });

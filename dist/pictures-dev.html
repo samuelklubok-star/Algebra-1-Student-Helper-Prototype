@@ -3869,6 +3869,45 @@ html { scrollbar-gutter: stable; }
         }
       }
     }
+    // A term taken away inside one side, as if undoing it, instead of putting the like terms together (Algebra 1
+    // plan, item 1): 3x + 5x + 4 = 20 as 2x + 4 = 20 (3x taken from 3x and from 5x), the other side as it was. For
+    // each side with two or more first-degree terms in one letter, and each such term c·x, c·x is subtracted from
+    // every like term on that side (the side's coefficient becomes Σc − n·c; zero terms are dropped). When that
+    // coefficient is the sizes added with every sign ignored (7x − 2x as 9x; 9x − 7x as 16x), the line is just as
+    // well the signs ignored, so it goes in as combine-added (named sign-slip) instead; −9x (7x taken from both)
+    // stays inverse-inside-side.
+    for (var s3 = 0; s3 < 2; s3++) {
+      var me3 = sides[s3], os3 = '(' + sides[1 - s3].toString() + ')', terms3 = signedTerms(me3);
+      if (terms3.length < 2) continue;
+      var like = [], letter3 = null, unread = false;
+      terms3.forEach(function (t3, idx) {
+        var ex3 = parseExpr(signedStr(t3));
+        if (ex3.error) { unread = true; return; }
+        if (ex3.vars.length !== 1) return;
+        var pc3 = exprPoly(ex3);
+        if (!pc3 || pc3.length !== 2 || !near(pc3[0], 0, 1e-12)) return;
+        if (letter3 === null) letter3 = ex3.vars[0];
+        if (ex3.vars[0] !== letter3) return;
+        like.push({ idx: idx, c: pc3[1] });
+      });
+      if (unread || like.length < 2) continue;
+      var sum3 = 0, sizes3 = 0;
+      like.forEach(function (L) { sum3 += L.c; sizes3 += Math.abs(L.c); });
+      for (var j3 = 0; j3 < like.length; j3++) {
+        var c3 = like[j3].c, parts3 = [];
+        terms3.forEach(function (t3, idx) {
+          var hit = null;
+          like.forEach(function (L) { if (L.idx === idx) hit = L; });
+          if (!hit) { parts3.push(termStr(t3)); return; }
+          var cc = hit.c - c3;
+          if (near(cc, 0, 1e-12)) return;
+          parts3.push((cc < 0 ? '- ' : '+ ') + '(' + fmtNum(Math.abs(cc)) + '*' + letter3 + ')');
+        });
+        if (!parts3.length) parts3.push('+ (0)');
+        var ambiguous = near(sum3 - like.length * c3, sizes3, 1e-9);
+        out.push({ rule: ambiguous ? 'combine-added' : 'inverse-inside-side', text: buildSides(s3, parts3.join(' '), os3, op) });
+      }
+    }
     return out;
   }
 
@@ -6154,6 +6193,7 @@ html { scrollbar-gutter: stable; }
     'mt-add-vs-multiply': 'adding or multiplying', 'mt-setup-wrong-operation': 'going up or going down', 'mt-growth-factor-rate': 'the growth factor',
     'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same thing to both sides', 'mt-order-of-operations': 'the order of operations',
     'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
+    'mt-inverse-inside-side': 'combining terms on one side',   // Algebra 1 plan, item 1
     'warm-t': 'Let’s warm up on this move.',
     'warm-intro': 'Three quick questions, then back to your problem. Your work stays as it is.',
     'warm-q': 'Question {i} of {n}',
@@ -6855,6 +6895,7 @@ html { scrollbar-gutter: stable; }
     'mt-add-vs-multiply': 'sumar o multiplicar', 'mt-setup-wrong-operation': 'subir o bajar', 'mt-growth-factor-rate': 'el factor de crecimiento',
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
     'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
+    'mt-inverse-inside-side': 'juntar los términos de un mismo lado',   // Algebra 1 plan, item 1
     'warm-t': 'Vamos a calentar con este movimiento.',
     'warm-intro': 'Tres preguntas rápidas, y luego volvemos a tu problema. Tu trabajo se queda como está.',
     'warm-q': 'Pregunta {i} de {n}',
@@ -6987,6 +7028,8 @@ html { scrollbar-gutter: stable; }
       'dropped-variable': ['Se le perdió la letra', 'Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?', 'En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.'],
       'add-across-fractions': ['Sumó los de arriba y los de abajo', '¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?', 'En {n}, dale a las dos fracciones el mismo número de abajo primero. Luego suma solo los de arriba.'],
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar ¿por qué?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
+      // Algebra 1 plan, item 1
+      'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, un lado perdió un término y el otro lado se quedó igual. Junta los términos semejantes de ese lado y deja el otro lado como está.'],
       'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?']
     },
 
@@ -7301,7 +7344,13 @@ html { scrollbar-gutter: stable; }
       tape: { maxCopies: 6 },                          // most boxes of x on the top bar (the coefficient)
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
-      dataPlot: { maxValues: 40, maxTicks: 25 }        // most values and most tick marks on the dot plot
+      dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
+      // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
+      // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
+      // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups
+      // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so nothing until item 5's
+      // same-pan scene.
+      byMistake: { 'inverse-inside-side': [] }
     },
 
     clicked: {

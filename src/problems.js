@@ -472,6 +472,12 @@
     { id: 'fraction-divide-flip', label: 'Divided fractions without flipping the second one', skill: 'found-fraction-mult-div',
       question: 'Dividing by a fraction is the same as multiplying by what?',
       nudge: 'In {n}, flip the second fraction upside down, then multiply.' },
+    // Algebra 1 plan, item 1: a term taken away inside one side, as if undoing it, instead of putting the like terms
+    // together (3x + 5x + 4 = 20 as 2x + 4 = 20); the engine's tag inverse-inside-side. Home skill lin-combine-first, so
+    // the stumble, the warm-up and the level-3 example land on combining first.
+    { id: 'inverse-inside-side', label: 'Took a term away inside one side instead of combining', skill: 'lin-combine-first',
+      question: 'Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.',
+      nudge: 'In {n}, one side lost a term and the other side stayed the same. Put the like terms on that side together instead, and leave the other side as it is.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -525,7 +531,8 @@
     'order-of-operations': 'order-of-operations',
     'dropped-variable': 'dropped-variable',
     'added-across': 'add-across-fractions',
-    'no-reciprocal': 'fraction-divide-flip'
+    'no-reciprocal': 'fraction-divide-flip',
+    'inverse-inside-side': 'inverse-inside-side'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -544,6 +551,10 @@
     var P = result.problem;
     // a false number line that came from dropping the letter (5x − 3x + 1 = 7 written as 3 = 7) names that slip
     if (tags.indexOf('dropped-variable') >= 0) return 'dropped-variable';
+    // a term taken away inside one side (Algebra 1 plan, item 1): ahead of move-term-sign, one-side-only and
+    // forgot-coefficient, which can rebuild the same line, and ahead of the false number line it can lead to
+    // (4x + 4x + 2 = 18 as 2 = 18)
+    if (tags.indexOf('inverse-inside-side') >= 0) return 'inverse-inside-side';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';

@@ -2017,7 +2017,11 @@
   function vzAttach(r, H) {
     if (!V || pathNoCards()) return;
     var k = r.firstWrong, line = r.lines[k], mid = (state.look && state.look.mistake) || H.builtInMistake, skill = D.skillOfMistake(mid);
-    var map = skill && VMAP[skill], models = map && map.visuals ? map.visuals.filter(function (m) { return V.models.indexOf(m) >= 0; }) : [];
+    // the slip's own pictures when the config names them (visuals.byMistake; [] = none), else its home skill's
+    var own = PC && PC.visuals && PC.visuals.byMistake ? PC.visuals.byMistake[mid] : null;
+    if (typeof own === 'string') own = [own];
+    var map = skill && VMAP[skill], list = own || (map && map.visuals) || [];
+    var models = list.filter(function (m) { return V.models.indexOf(m) >= 0; });
     if (!models.length) return;
     // the line before the flagged line; the problem itself only when it is shown as written (a story's equation and the
     // reading of "Subtract A from B" are hidden by design: drawing them would hand over the setup)

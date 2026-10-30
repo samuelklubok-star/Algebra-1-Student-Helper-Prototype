@@ -1413,7 +1413,8 @@
       "divide-one-term",
       "sign-slip",
       "arithmetic",
-      "one-side-only"
+      "one-side-only",
+      "inverse-inside-side"
     ],
     "moves": [
       "undo-add-sub",
@@ -1444,7 +1445,8 @@
       "sign-slip",
       "arithmetic",
       "one-side-only",
-      "dropped-variable"
+      "dropped-variable",
+      "inverse-inside-side"
     ],
     "moves": [
       "combine-like-terms",
@@ -1475,7 +1477,8 @@
       "distribute-negative",
       "sign-slip",
       "move-term-sign",
-      "one-side-only"
+      "one-side-only",
+      "inverse-inside-side"
     ],
     "moves": [
       "distribute",
@@ -1506,7 +1509,8 @@
       "sign-slip",
       "combine-unlike",
       "arithmetic",
-      "one-side-only"
+      "one-side-only",
+      "inverse-inside-side"
     ],
     "moves": [
       "undo-add-sub",
@@ -1573,7 +1577,8 @@
       "distribute-partial",
       "move-term-sign",
       "special-case-mixup",
-      "extra-solution"
+      "extra-solution",
+      "inverse-inside-side"
     ],
     "moves": [
       "undo-add-sub",

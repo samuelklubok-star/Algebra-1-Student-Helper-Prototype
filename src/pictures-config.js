@@ -252,7 +252,13 @@
       tape: { maxCopies: 6 },                          // most boxes of x on the top bar (the coefficient)
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
-      dataPlot: { maxValues: 40, maxTicks: 25 }        // most values and most tick marks on the dot plot
+      dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
+      // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
+      // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
+      // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups
+      // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so nothing until item 5's
+      // same-pan scene.
+      byMistake: { 'inverse-inside-side': [] }
     },
 
     clicked: {

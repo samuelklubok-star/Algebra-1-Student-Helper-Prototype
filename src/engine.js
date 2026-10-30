@@ -2944,6 +2944,45 @@
         }
       }
     }
+    // A term taken away inside one side, as if undoing it, instead of putting the like terms together (Algebra 1
+    // plan, item 1): 3x + 5x + 4 = 20 as 2x + 4 = 20 (3x taken from 3x and from 5x), the other side as it was. For
+    // each side with two or more first-degree terms in one letter, and each such term c·x, c·x is subtracted from
+    // every like term on that side (the side's coefficient becomes Σc − n·c; zero terms are dropped). When that
+    // coefficient is the sizes added with every sign ignored (7x − 2x as 9x; 9x − 7x as 16x), the line is just as
+    // well the signs ignored, so it goes in as combine-added (named sign-slip) instead; −9x (7x taken from both)
+    // stays inverse-inside-side.
+    for (var s3 = 0; s3 < 2; s3++) {
+      var me3 = sides[s3], os3 = '(' + sides[1 - s3].toString() + ')', terms3 = signedTerms(me3);
+      if (terms3.length < 2) continue;
+      var like = [], letter3 = null, unread = false;
+      terms3.forEach(function (t3, idx) {
+        var ex3 = parseExpr(signedStr(t3));
+        if (ex3.error) { unread = true; return; }
+        if (ex3.vars.length !== 1) return;
+        var pc3 = exprPoly(ex3);
+        if (!pc3 || pc3.length !== 2 || !near(pc3[0], 0, 1e-12)) return;
+        if (letter3 === null) letter3 = ex3.vars[0];
+        if (ex3.vars[0] !== letter3) return;
+        like.push({ idx: idx, c: pc3[1] });
+      });
+      if (unread || like.length < 2) continue;
+      var sum3 = 0, sizes3 = 0;
+      like.forEach(function (L) { sum3 += L.c; sizes3 += Math.abs(L.c); });
+      for (var j3 = 0; j3 < like.length; j3++) {
+        var c3 = like[j3].c, parts3 = [];
+        terms3.forEach(function (t3, idx) {
+          var hit = null;
+          like.forEach(function (L) { if (L.idx === idx) hit = L; });
+          if (!hit) { parts3.push(termStr(t3)); return; }
+          var cc = hit.c - c3;
+          if (near(cc, 0, 1e-12)) return;
+          parts3.push((cc < 0 ? '- ' : '+ ') + '(' + fmtNum(Math.abs(cc)) + '*' + letter3 + ')');
+        });
+        if (!parts3.length) parts3.push('+ (0)');
+        var ambiguous = near(sum3 - like.length * c3, sizes3, 1e-9);
+        out.push({ rule: ambiguous ? 'combine-added' : 'inverse-inside-side', text: buildSides(s3, parts3.join(' '), os3, op) });
+      }
+    }
     return out;
   }
 
