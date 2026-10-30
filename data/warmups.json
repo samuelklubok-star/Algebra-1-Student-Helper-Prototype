@@ -809,5 +809,41 @@
       "level": 3,
       "text": "Solve 18 = 3x + 4x + 4"
     }
+  ],
+  "slope-flipped": [
+    {
+      "level": 1,
+      "text": "Simplify (10 − 4)/(5 − 2)"
+    },
+    {
+      "level": 2,
+      "text": "Simplify (7 − 1)/(8 − 4)"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (2 − 8)/(5 − 1)"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (3 − (−1))/(4 − (−2))"
+    }
+  ],
+  "rate-ignores-x-step": [
+    {
+      "level": 1,
+      "text": "Simplify (20 − 8)/(4 − 0)"
+    },
+    {
+      "level": 2,
+      "text": "Simplify (35 − 15)/(6 − 2)"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (9 − 3)/(5 − 1)"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (100 − 40)/(8 − 3)"
+    }
   ]
 }

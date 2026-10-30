@@ -11890,7 +11890,7 @@
    ],
    "mistake": "arithmetic",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "slope-flipped"
   },
   {
    "id": "pool-func-avg-rate-8",
@@ -11917,7 +11917,7 @@
    ],
    "mistake": "arithmetic",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "slope-flipped"
   },
   {
    "id": "pool-func-avg-rate-9",
@@ -12390,7 +12390,7 @@
    ],
    "mistake": "arithmetic",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "slope-flipped"
   },
   {
    "id": "pool-linf-horizontal-vertical-1",

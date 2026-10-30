@@ -4151,6 +4151,43 @@ html { scrollbar-gutter: stable; }
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
     return out.concat(fractionSlipTags(pe.node, got));
   }
+  // ------------------------------------------------- slope from two points (A3, plan item 7)
+  // The two changes of a slope shape, (y2 − y1)/(x2 − x1): a fraction whose top and bottom are each one plain number
+  // minus another (the hidden target of the slope and average-rate stories, (13 − 5)/(6 − 2) or (0 − (−5))/(1 − (−3))).
+  // null for any other shape, so a line after 8/4 is never read as a slope line.
+  function slopeDiffs(node) {
+    var n = strip(node);
+    if (!n || !n.isOperatorNode || n.fn !== 'divide' || n.args.length !== 2) return null;
+    var plain = function (m) {
+      m = strip(m);
+      if (m.isConstantNode && typeof m.value === 'number') return m.value;
+      if (m.isOperatorNode && m.fn === 'unaryMinus' && m.args.length === 1) { var k = plain(m.args[0]); return k == null ? null : -k; }
+      return null;
+    };
+    var diff = function (m) {
+      m = strip(m);
+      if (!m.isOperatorNode || m.fn !== 'subtract' || m.args.length !== 2) return null;
+      var a = plain(m.args[0]), b = plain(m.args[1]);
+      return a == null || b == null ? null : a - b;
+    };
+    var dy = diff(n.args[0]), dx = diff(n.args[1]);
+    return dy == null || dx == null || !isFinite(dy) || !isFinite(dx) ? null : { dy: dy, dx: dx };
+  }
+  // The slope slips a number-only line can show after a slope shape (pe) from the value of the student's line (got):
+  // slope-flipped when the line is the change in x over the change in y (4/8, or 1/2, for (13 − 5)/(6 − 2)), and
+  // rate-ignores-x-step when it is the change in y alone while x moved more than 1 step (30 for (40 − 10)/(2 − 0)).
+  // Nothing when the two changes are the same size (the reciprocal is the slope itself) or either is ±1 (the change
+  // in y alone is the slope): those are coincidences, and the line keeps its arithmetic name. A line that is both
+  // (2 for (6 − 4)/(7 − 3)) is named slope-flipped, whose hint also leads a student who skipped the division.
+  function slopeTags(pe, got) {
+    var out = [], d = slopeDiffs(pe.node);
+    if (!d || !isFinite(got) || near(d.dx, 0) || near(d.dy, 0)) return out;
+    if (near(Math.abs(d.dy), Math.abs(d.dx)) || near(Math.abs(d.dy), 1) || near(Math.abs(d.dx), 1)) return out;
+    if (near(got, d.dy / d.dx)) return out;
+    if (near(got, d.dx / d.dy)) out.push('slope-flipped');
+    else if (near(got, d.dy)) out.push('rate-ignores-x-step');
+    return out;
+  }
   // 5x − 3x written as 2, or 5x − 3x + 4 as 2 + 4: the letter dropped. pc and wc are the polynomials of the line
   // before and the student's line: true when every coefficient of a power of x that went missing was added into
   // the number term and nothing else changed.
@@ -4178,6 +4215,8 @@ html { scrollbar-gutter: stable; }
       // (−3)² against −3², fractions added across or divided without the flip
       if (!pe.vars.length && !W.vars.length) {
         try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+        // a slope shape worked upside down or as the change in y alone (A3): after the number-only slips, never over them
+        try { slopeTags(pe, evalAt(W, 0)).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
       }
       if (droppedVariable(pc, wc)) tags.push('dropped-variable');
       if (pc && wc) {
@@ -6216,6 +6255,7 @@ html { scrollbar-gutter: stable; }
     'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same thing to both sides', 'mt-order-of-operations': 'the order of operations',
     'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
     'mt-inverse-inside-side': 'combining terms on one side',   // Algebra 1 plan, item 1
+    'mt-slope-flipped': 'the top and bottom of the slope', 'mt-rate-ignores-x-step': 'dividing by the change in x',
     'warm-t': 'Let’s warm up on this move.',
     'warm-intro': 'Three quick questions, then back to your problem. Your work stays as it is.',
     'warm-q': 'Question {i} of {n}',
@@ -6918,6 +6958,7 @@ html { scrollbar-gutter: stable; }
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
     'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
     'mt-inverse-inside-side': 'juntar los términos de un mismo lado',   // Algebra 1 plan, item 1
+    'mt-slope-flipped': 'la parte de arriba y la de abajo de la pendiente', 'mt-rate-ignores-x-step': 'dividir entre el cambio en x',
     'warm-t': 'Vamos a calentar con este movimiento.',
     'warm-intro': 'Tres preguntas rápidas, y luego volvemos a tu problema. Tu trabajo se queda como está.',
     'warm-q': 'Pregunta {i} de {n}',
@@ -7052,7 +7093,10 @@ html { scrollbar-gutter: stable; }
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar ¿por qué?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
       // Algebra 1 plan, item 1
       'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, un lado perdió un término y el otro lado se quedó igual. Junta los términos semejantes de ese lado y deja el otro lado como está.'],
-      'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?']
+      'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
+      // slope from two points (A3, plan item 7)
+      'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
+      'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?']
     },
 
     problems: {

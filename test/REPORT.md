@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-10-30.
 
 ```
-Step cases: 579
-  First wrong step found in the right place: 579/579 (100%)
-  Finished / unfinished state correct: 579/579 (100%)
-  Mistake type detected (where specified): 235/235 (100%)
-  Cases fully passing: 579/579 (100%)
+Step cases: 591
+  First wrong step found in the right place: 591/591 (100%)
+  Finished / unfinished state correct: 591/591 (100%)
+  Mistake type detected (where specified): 246/246 (100%)
+  Cases fully passing: 591/591 (100%)
 Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 892/892 problems valid; samples with a detected mistake type: 813/892; planted mistake listed by its skills: 892/892
@@ -601,6 +601,18 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | OS10 | linear | guard: like terms taken apart on the same side (3x + 5x as 2x) is not this slip (plan item 1 names it) | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | OS11 | linear | an inequality: took the right side's 2x off the left side only | line 1 | line 1 (wrong) | one-side-only | pass |
 | OS12 | system | guard: in a system, a number moved without changing its sign stays move-term-sign (the one-variable slips come in the same order as for one equation) | line 5 | line 5 (wrong) | move-term-sign, one-side-only | pass |
+| SL1 | numeric | slope: the change in x on top (4/8 for (13 − 5)/(6 − 2)) | line 1 | line 1 (wrong) | slope-flipped | pass |
+| SL2 | numeric | slope: the reciprocal, then reduced: the first line is the slip | line 1 | line 1 (wrong) | slope-flipped | pass |
+| SL3 | numeric | rate: the change in y alone while x moved 2 steps | line 1 | line 1 (wrong) | rate-ignores-x-step | pass |
+| SL4 | numeric | slope worked out stays complete (guard) | none | none (complete) |  | pass |
+| SL5 | numeric | a plain slip in the division after 8/4 stays arithmetic (guard: 8/4 is not a slope shape) | line 2 | line 2 (wrong) |  | pass |
+| SL6 | numeric | equal changes: 5 is the change in y alone and the change in x alone, so no slope tag (guard) | line 1 | line 1 (wrong) |  | pass |
+| SL7 | numeric | a change in x of 1: the reciprocal 1/8 is a coincidence, so no slope tag (guard) | line 1 | line 1 (wrong) |  | pass |
+| SL8 | numeric | slope with negatives inside the parentheses: the reciprocal is still named | line 1 | line 1 (wrong) | slope-flipped | pass |
+| SL9 | numeric | the problem copied as line 1, then the reciprocal on line 2 | line 2 | line 2 (wrong) | slope-flipped | pass |
+| SL10 | numeric | rate with a falling y: the change in y alone, sign kept (−30 for (10 − 40)/(5 − 2)) | line 1 | line 1 (wrong) | rate-ignores-x-step | pass |
+| SL11 | numeric | a line that is both the reciprocal and the change in y (2 for (6 − 4)/(7 − 3)) is named slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
+| SL12 | numeric | a slip that is neither slope slip stays arithmetic (12/6 for (16 − 4)/(6 − 3)) | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 
@@ -1327,8 +1339,8 @@ prime | yes | yes | pass |
 | pool-func-avg-rate-4 | A falling average rate (story; equation Simplify (10 − 30)/(5 − 1)) | func-avg-rate | line 2 | sign-slip | yes | pass |
 | pool-func-avg-rate-5 | Simplify (22 − 34)/(4 − 1) | func-avg-rate | line 1 | sign-slip | yes | pass |
 | pool-func-avg-rate-6 | Simplify (14 − 29)/(5 − 2) | func-avg-rate | line 1 | sign-slip | yes | pass |
-| pool-func-avg-rate-7 | A rate that is a fraction (story; equation Simplify (6 − 3)/(6 − 2)) | func-avg-rate | line 2 | arithmetic | yes | pass |
-| pool-func-avg-rate-8 | A rate that is a fraction (story; equation Simplify (10 − 8)/(3 − 0)) | func-avg-rate | line 2 | arithmetic | yes | pass |
+| pool-func-avg-rate-7 | A rate that is a fraction (story; equation Simplify (6 − 3)/(6 − 2)) | func-avg-rate | line 2 | slope-flipped | yes | pass |
+| pool-func-avg-rate-8 | A rate that is a fraction (story; equation Simplify (10 − 8)/(3 − 0)) | func-avg-rate | line 2 | slope-flipped | yes | pass |
 | pool-func-avg-rate-9 | Average speed (story; equation Simplify (59 − 19)/(5 − 1)) | func-avg-rate | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-1 | A function in two pieces (story; equation Evaluate 5x − 2 for x = 9) | func-piecewise | line 1 | word-setup | yes | pass |
 | pool-func-piecewise-2 | A function in two pieces (story; equation Evaluate 5x − 1 for x = 7) | func-piecewise | line 1 | word-setup | yes | pass |
@@ -1347,7 +1359,7 @@ prime | yes | yes | pass |
 | pool-linf-slope-points-6 | Simplify (15 − 0)/(5 − 2) | linf-slope-points | line 2 | sign-slip | yes | pass |
 | pool-linf-slope-points-7 | A slope that is a fraction (story; equation Simplify (0 − (−5))/(1 − (−3))) | linf-slope-points | line 2 | arithmetic | yes | pass |
 | pool-linf-slope-points-8 | A slope that is a fraction (story; equation Simplify (0 − (−3))/(3 − (−1))) | linf-slope-points | line 2 | arithmetic | yes | pass |
-| pool-linf-slope-points-9 | Cost per mile (story; equation Simplify (17 − 11)/(9 − 5)) | linf-slope-points | line 2 | arithmetic | yes | pass |
+| pool-linf-slope-points-9 | Cost per mile (story; equation Simplify (17 − 11)/(9 − 5)) | linf-slope-points | line 2 | slope-flipped | yes | pass |
 | pool-linf-horizontal-vertical-1 | A flat line (story; equation Simplify (−3 − (−3))/(5 − 0)) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-2 | Simplify (−4 − (−4))/(1 − 0) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-3 | Simplify (−6 − (−6))/(8 − 4) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |

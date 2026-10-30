@@ -3226,6 +3226,43 @@
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
     return out.concat(fractionSlipTags(pe.node, got));
   }
+  // ------------------------------------------------- slope from two points (A3, plan item 7)
+  // The two changes of a slope shape, (y2 − y1)/(x2 − x1): a fraction whose top and bottom are each one plain number
+  // minus another (the hidden target of the slope and average-rate stories, (13 − 5)/(6 − 2) or (0 − (−5))/(1 − (−3))).
+  // null for any other shape, so a line after 8/4 is never read as a slope line.
+  function slopeDiffs(node) {
+    var n = strip(node);
+    if (!n || !n.isOperatorNode || n.fn !== 'divide' || n.args.length !== 2) return null;
+    var plain = function (m) {
+      m = strip(m);
+      if (m.isConstantNode && typeof m.value === 'number') return m.value;
+      if (m.isOperatorNode && m.fn === 'unaryMinus' && m.args.length === 1) { var k = plain(m.args[0]); return k == null ? null : -k; }
+      return null;
+    };
+    var diff = function (m) {
+      m = strip(m);
+      if (!m.isOperatorNode || m.fn !== 'subtract' || m.args.length !== 2) return null;
+      var a = plain(m.args[0]), b = plain(m.args[1]);
+      return a == null || b == null ? null : a - b;
+    };
+    var dy = diff(n.args[0]), dx = diff(n.args[1]);
+    return dy == null || dx == null || !isFinite(dy) || !isFinite(dx) ? null : { dy: dy, dx: dx };
+  }
+  // The slope slips a number-only line can show after a slope shape (pe) from the value of the student's line (got):
+  // slope-flipped when the line is the change in x over the change in y (4/8, or 1/2, for (13 − 5)/(6 − 2)), and
+  // rate-ignores-x-step when it is the change in y alone while x moved more than 1 step (30 for (40 − 10)/(2 − 0)).
+  // Nothing when the two changes are the same size (the reciprocal is the slope itself) or either is ±1 (the change
+  // in y alone is the slope): those are coincidences, and the line keeps its arithmetic name. A line that is both
+  // (2 for (6 − 4)/(7 − 3)) is named slope-flipped, whose hint also leads a student who skipped the division.
+  function slopeTags(pe, got) {
+    var out = [], d = slopeDiffs(pe.node);
+    if (!d || !isFinite(got) || near(d.dx, 0) || near(d.dy, 0)) return out;
+    if (near(Math.abs(d.dy), Math.abs(d.dx)) || near(Math.abs(d.dy), 1) || near(Math.abs(d.dx), 1)) return out;
+    if (near(got, d.dy / d.dx)) return out;
+    if (near(got, d.dx / d.dy)) out.push('slope-flipped');
+    else if (near(got, d.dy)) out.push('rate-ignores-x-step');
+    return out;
+  }
   // 5x − 3x written as 2, or 5x − 3x + 4 as 2 + 4: the letter dropped. pc and wc are the polynomials of the line
   // before and the student's line: true when every coefficient of a power of x that went missing was added into
   // the number term and nothing else changed.
@@ -3253,6 +3290,8 @@
       // (−3)² against −3², fractions added across or divided without the flip
       if (!pe.vars.length && !W.vars.length) {
         try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+        // a slope shape worked upside down or as the change in y alone (A3): after the number-only slips, never over them
+        try { slopeTags(pe, evalAt(W, 0)).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
       }
       if (droppedVariable(pc, wc)) tags.push('dropped-variable');
       if (pc && wc) {

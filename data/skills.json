@@ -2475,17 +2475,15 @@
     "commonMistakes": [
       "arithmetic",
       "sign-slip",
-      "word-setup"
+      "word-setup",
+      "slope-flipped",
+      "rate-ignores-x-step"
     ],
     "moves": [
       "substitute",
       "simplify-number"
     ],
     "proposedMistakes": [
-      {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
-      },
       {
         "id": "slope-order-mismatch",
         "label": "Subtracted the points in a different order on top and bottom"
@@ -2728,17 +2726,14 @@
       "found-unit-rate"
     ],
     "commonMistakes": [
-      "sign-slip"
+      "sign-slip",
+      "slope-flipped"
     ],
     "moves": [
       "graph",
       "unit-rate"
     ],
     "proposedMistakes": [
-      {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
-      },
       {
         "id": "graph-scale-ignored",
         "label": "Counted grid boxes without using the axis scale"
@@ -2765,7 +2760,9 @@
     "commonMistakes": [
       "sign-slip",
       "arithmetic",
-      "word-setup"
+      "word-setup",
+      "slope-flipped",
+      "rate-ignores-x-step"
     ],
     "moves": [
       "substitute",
@@ -2773,16 +2770,8 @@
     ],
     "proposedMistakes": [
       {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
-      },
-      {
         "id": "slope-order-mismatch",
         "label": "Subtracted the points in a different order on top and bottom"
-      },
-      {
-        "id": "rate-ignores-x-step",
-        "label": "Used the change in y without dividing by the change in x"
       }
     ],
     "engineSupport": "partial",
@@ -2804,7 +2793,8 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "rate-start-swap"
+      "rate-start-swap",
+      "slope-flipped"
     ],
     "moves": [
       "plot",
@@ -2814,10 +2804,6 @@
       {
         "id": "intercept-axis-swap",
         "label": "Mixed up the x-intercept and the y-intercept"
-      },
-      {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
       }
     ],
     "engineSupport": "not-yet",
@@ -2955,7 +2941,8 @@
       "sign-slip",
       "distribute-partial",
       "distribute-negative",
-      "arithmetic"
+      "arithmetic",
+      "slope-flipped"
     ],
     "moves": [
       "substitute",
@@ -2969,10 +2956,6 @@
       {
         "id": "point-used-as-intercept",
         "label": "Used a point's y-value as the y-intercept"
-      },
-      {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
       },
       {
         "id": "slope-order-mismatch",

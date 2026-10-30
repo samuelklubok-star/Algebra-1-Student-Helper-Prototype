@@ -478,6 +478,14 @@
     { id: 'inverse-inside-side', label: 'Took a term away inside one side instead of combining', skill: 'lin-combine-first',
       question: 'Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.',
       nudge: 'In {n}, one side lost a term and the other side stayed the same. Put the like terms on that side together instead, and leave the other side as it is.' },
+    // slope from two points (A3, plan item 7): (y2 − y1)/(x2 − x1) worked upside down, or the change in y left alone.
+    // Kept ahead of 'other', which stays the last entry (mistakeById falls back to it).
+    { id: 'slope-flipped', label: 'Put the change in x over the change in y', skill: 'linf-slope-points',
+      question: 'Which change goes on top when you find slope: the change in x, or the change in y?',
+      nudge: 'In {n}, the change in x is on top. Slope is how much y changes for each 1 step in x, so which change goes on top?' },
+    { id: 'rate-ignores-x-step', label: 'Used the change in y without dividing by the change in x', skill: 'linf-slope-points',
+      question: 'Look at how far x moved between the two points. Is it 1 step, or more than 1?',
+      nudge: 'In {n}, y changed by the whole amount while x moved more than 1 step. How much does y change for each single step in x?' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -532,7 +540,9 @@
     'dropped-variable': 'dropped-variable',
     'added-across': 'add-across-fractions',
     'no-reciprocal': 'fraction-divide-flip',
-    'inverse-inside-side': 'inverse-inside-side'
+    'inverse-inside-side': 'inverse-inside-side',
+    'slope-flipped': 'slope-flipped',
+    'rate-ignores-x-step': 'rate-ignores-x-step'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
