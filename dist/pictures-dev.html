@@ -3836,6 +3836,19 @@ html { scrollbar-gutter: stable; }
         }
       }
     }
+    // a term of the other side taken off this side only (plan item 6): 4x + 10 = 2x + 16 as 2x + 10 = 2x + 16 (2x off
+    // the left, the right unchanged), x + 4 = 10 as x + 4 = 6 (4 off the right only). Each term of the other side is
+    // subtracted, with its sign, from this side; the other side is copied as it is. Like terms taken apart on the
+    // same side (3x + 5x + 4 = 20 as 2x + 4 = 20) are not this slip: no term of the other side is used, and neither
+    // is a number line (1 = 1), which has nothing left to solve. Here with the other one-side-only variants, before
+    // the slips below, so those still win when one of them also fits.
+    var hasLetter = [0, 1].some(function (k1) { var ex1 = parseExpr(sides[k1].toString()); return !ex1.error && ex1.vars.length > 0; });
+    for (var s1 = 0; hasLetter && s1 < 2; s1++) {
+      var me1 = '(' + sides[s1].toString() + ')', os1 = '(' + sides[1 - s1].toString() + ')';
+      signedTerms(sides[1 - s1]).forEach(function (t) {
+        out.push({ rule: 'one-side-only', text: buildSides(s1, me1 + (t.sign < 0 ? ' + (' : ' - (') + t.node.toString() + ')', os1, op) });
+      });
+    }
     for (var s = 0; s < 2; s++) {
       var me = sides[s], os = '(' + sides[1 - s].toString() + ')';
       var terms = signedTerms(me);
@@ -3976,6 +3989,15 @@ html { scrollbar-gutter: stable; }
         (!!(P.set && P.set.none) && !W.special && W.vars.length === 0);
       if (strict && !W.special) strict = describeSet(W, W.vars[0] || 'x').none;
     } catch (e) { strict = false; }
+    // A written line whose x terms cancel with a gap left (2x + 10 = 2x + 16, 10 = 16) after a line before that
+    // still has solutions (plan item 6): the slip that takes the other side's x term off one side only leaves such a
+    // line, which by solution set alone would also match any other line with no solution (2x + 10 = 2x + 20). The
+    // same strict test applies: the candidate must be the student's line itself. A special claim ("no solution")
+    // keeps matching by solution set, as it did: it is the answer the slip leads to (x² = −9 for x² − 9 = 0); so
+    // does a quadratic line with no real root, which the strict test can't read once its terms are moved.
+    if (!strict && !W.special) {
+      try { var wg = sideGap(W); strict = wg !== null && !isNaN(wg) && !near(wg, 0, 1e-9); } catch (e3) { strict = false; }
+    }
     candidates.forEach(function (c) {
       var S = parseLine(c.text);
       if (S.kind !== 'statement' || !sameSet(S, W)) return;
@@ -4932,7 +4954,7 @@ html { scrollbar-gutter: stable; }
           if (misalignedRows(P).some(function (m) { return sameRow(m, W); })) tags.push('misaligned-terms');
           // one-letter work after substituting: reuse the one-variable detectors
           if (lastOkL && lastOkL.kind === 'statement' && lastOkL.vars.length === 1 && Q.L.vars.length === 1 && lastOkL.vars[0] === Q.L.vars[0]) {
-            try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
+            try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).reverse().forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
           }
         }
       } else if (type !== 'many' && Q.eqs.every(function (e) { return isZeroRow(e.row) && near(e.row[2], 0, 1e-9); })) {
@@ -4943,7 +4965,7 @@ html { scrollbar-gutter: stable; }
         if (Q.eqs.length === 1 && !isZeroRow(Q.eqs[0].row) && misalignedRows(P).some(function (m) { return sameRow(m, Q.eqs[0].row); })) tags.push('misaligned-terms');
         // one-letter work after substituting: reuse the one-variable detectors
         if (lastOkL && lastOkL.kind === 'statement' && lastOkL.vars.length === 1 && Q.L.vars.length === 1 && lastOkL.vars[0] === Q.L.vars[0]) {
-          try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
+          try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).reverse().forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
         }
       } else r.status = 'ok';
       if (Q.kind === 'eqs') r.solution = Q.eqs.map(function (e) { return rowText(e.row, names); }).join(', ');
