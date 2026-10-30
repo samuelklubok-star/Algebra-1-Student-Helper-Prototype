@@ -4914,6 +4914,50 @@ let browser;
       await ctx.close();
     }
   }
+  // ------------------------------------------------ P2 3b. The check-up's credit rule: one level down, then one easy probe
+  // (the page runs src/diagnostic.js; the test mirrors its plan in Node to know which question is the probe)
+  {
+    const ENG = require('../src/engine.js'), PDATA = require('../src/problems.js'), PROG = require('../src/progress.js'), DIAG = require('../src/diagnostic.js');
+    const DITEMS = require('../data/diagnostic-items.json'), SKILLS = require('../data/skills.json');
+    const cat = PROG.catalog(SKILLS, PDATA.problems, PDATA.typedSkillIds);
+    const plan = DIAG.plan(cat, PDATA.problems, { items: DITEMS.items, used: {} });
+    const finalOf = (pid) => { const m = /^item:.*:(\d+)$/.exec(pid); if (m) return DITEMS.items[Number(m[1])].answer; const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    await page.click('#diag-start');
+    let st = DIAG.init();
+    const q1 = DIAG.next(plan, st);
+    const pid1 = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+    ok('credit rule: the page asks the plan\'s first question', pid1 === plan.item[q1], pid1 + ' vs ' + plan.item[q1] + ' (' + q1 + ')');
+    await page.fill('#diag-answer', finalOf(pid1));
+    await page.press('#diag-answer', 'Enter');
+    st = DIAG.answer(plan, st, q1, true);
+    const probe = st.confirm.length ? st.confirm[0].probe : null;
+    const pid2 = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+    ok('credit rule: after a right answer, question 2 is the easy probe in that branch (under the skill, not one level down)',
+      !!probe && pid2 === plan.item[probe] && plan.under[q1].includes(probe) && !plan.direct[q1].includes(probe) && (await text(page, '#diag-count')) === 'Question 2 of up to 17', JSON.stringify({ q1, probe, pid2 }));
+    // the tutor view in the middle of the check-up: a deep skill waits, a direct prerequisite is known from the harder answer
+    const pendingId = Object.keys(st.pending)[0], directId = plan.direct[q1][0];
+    await page.check('#tree-tutor');
+    await page.click('.tree-node[data-id="' + pendingId + '"]');
+    ok('tutor view: a deep skill under a right answer waits on one easy question', (await text(page, '#tree-details')).includes('waits on one easy question in its branch (a harder answer was right)'), (await text(page, '#tree-details')).slice(-300));
+    await page.click('.tree-node[data-id="' + directId + '"]');
+    ok('tutor view: the direct prerequisite is known from the harder answer', (await text(page, '#tree-details')).includes('known from a harder answer'), (await text(page, '#tree-details')).slice(-300));
+    ok('credit rule: the question in progress keeps its place while the tree is looked at', (await text(page, '#diag-count')) === 'Question 2 of up to 17' && (await page.$eval('#diag-problem', (e) => e.dataset.problem)) === pid2);
+    // the probe right: everything under the root is known; stop, and the tree shows exactly the result's known skills done
+    await page.fill('#diag-answer', finalOf(pid2));
+    await page.press('#diag-answer', 'Enter');
+    st = DIAG.answer(plan, st, probe, true);
+    await page.click('#diag-stop');
+    const res = DIAG.result(plan, DIAG.stop(st));
+    const doneIds = await page.$$eval('.tree-node[data-status="done"]', (bs) => bs.map((b) => b.dataset.id).sort());
+    ok('credit rule: a right probe credits the rest of the branch, and the tree marks exactly those skills done (' + res.known.length + ')',
+      plan.under[q1].every((x) => res.known.includes(x)) && doneIds.join() === res.known.join(), JSON.stringify({ doneIds, known: res.known }));
+    ok('credit rule: the deep skill is done after the probe, and the check-up says how many', doneIds.includes(pendingId) && (await text(page, '#tree-diag')).includes('You already know ' + res.known.length + ' skills.'), await text(page, '#tree-diag'));
+    ok('credit rule: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('credit rule: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 
   await browser.close();
   const failed = results.filter((r) => !r.pass);

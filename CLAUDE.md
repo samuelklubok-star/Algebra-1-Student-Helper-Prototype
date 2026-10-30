@@ -140,7 +140,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
   can be finished now and has a plain problem or a check-up item: 79), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
-  everything under it known; "not yet": it and everything over it not yet), `result()`. At most 17 questions, about 10
+  its direct prerequisites known, then one easy probe question in that branch whose right answer credits the rest under
+  it and whose miss leaves them to be asked; "not yet": it and everything over it not yet: Part 2, item 3b, the `credit`
+  part of the config; `confirm: false` brings back the older whole-closure rule), `result()`. At most 17 questions, about 10
   minutes (the `diagnostic` section of `src/tree-config.js`); a skill it doesn't reach is never marked done. The page
   checks the typed final answer with `StepCheck.check` (finished = knows), never shows a verdict, and marks the known
   skills done with source 'diagnostic'. Ids and true / false only; memory only. UMD (`window.StepCheckDiagnostic`),

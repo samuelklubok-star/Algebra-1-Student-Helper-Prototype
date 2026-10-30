@@ -4656,7 +4656,8 @@
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
       row('Check-up', Object.prototype.hasOwnProperty.call(dl0.knows, n.id) ? (dl0.knows[n.id] ? 'answered: knew it' : 'answered: not yet') :
-        Object.prototype.hasOwnProperty.call(dl0.decided, n.id) ? (dl0.decided[n.id] ? 'known from a harder answer' : 'not yet, from an easier answer') : 'not asked');
+        Object.prototype.hasOwnProperty.call(dl0.decided, n.id) ? (dl0.decided[n.id] ? 'known from a harder answer' : 'not yet, from an easier answer') :
+        dl0.pending && dl0.pending[n.id] ? 'waits on one easy question in its branch (a harder answer was right)' : 'not asked');
     }
     if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
     var ulog = (tree.unlockLog || []).filter(function (x) { return x.id === n.id; });

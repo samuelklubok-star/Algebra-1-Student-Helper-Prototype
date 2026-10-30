@@ -52,7 +52,7 @@
     var R = rules(opts), cat = { ids: [], byId: {} }, i;
     for (i = 0; i < skills.length; i++) {
       cat.ids.push(skills[i].id);
-      cat.byId[skills[i].id] = { id: skills[i].id, prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [] };
+      cat.byId[skills[i].id] = { id: skills[i].id, unit: skills[i].unit || '', prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [] };
     }
     for (i = 0; i < (problems || []).length; i++) {
       var p = problems[i], sk = p.skills || [];

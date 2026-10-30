@@ -61,7 +61,13 @@
     // get 93% of them decided right, and a skill it doesn't reach just isn't marked done.
     // section 5: with the generated pool 52 skills can be asked about, so the cap rose from 15 to 17 (about 10 minutes at
     // 35 s each; the item pool keeps questions short)
-    diagnostic: { maxQuestions: 17, secondsEach: 35 },
+    // Part 2, item 3b (the owner's decision 6): a right answer credits the skill and only the skills `credit.levels` below it
+    // (1 = its direct prerequisites among the skills it can ask about, through coming-soon skills that have no question);
+    // deeper skills in that branch are credited only after one easy question there (the probe: a `probeUnit` skill among
+    // them with the least under it, else the shallowest in the skill's unit, else the shallowest of all) is also right.
+    // `confirm: false` brings back the older rule (one right answer credits everything under the skill, no probe); it is
+    // kept for the before / after measurement in test/diagnostic.js and in case the owner wants it back.
+    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' } },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions
