@@ -3,12 +3,12 @@
 Engine version 0.13.0, run 2026-10-30.
 
 ```
-Step cases: 591
-  First wrong step found in the right place: 591/591 (100%)
-  Finished / unfinished state correct: 591/591 (100%)
-  Mistake type detected (where specified): 246/246 (100%)
-  Cases fully passing: 591/591 (100%)
-Answer-leak guard: 116/116; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 603
+  First wrong step found in the right place: 603/603 (100%)
+  Finished / unfinished state correct: 603/603 (100%)
+  Mistake type detected (where specified): 254/254 (100%)
+  Cases fully passing: 603/603 (100%)
+Answer-leak guard: 122/122; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 11/11
 Problem bank: 892/892 problems valid; samples with a detected mistake type: 813/892; planted mistake listed by its skills: 892/892
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
@@ -112,7 +112,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L88 | linear | special answers mixed up: "infinitely many solutions" for 4(x + 3) − x = 3x + 3 (no distribute-partial) | line 1 | line 1 (wrong) | special-mixup | pass |
 | L89 | linear | special answers mixed up: "all real numbers" for (x² − 4)/(x − 2) = x + 3 (x = 2 makes the bottom 0) | line 3 | line 3 (wrong) | special-mixup | pass |
 | L90 | linear | guard: "no solution" for x/x = 1 is not a mix-up (the answer is every number except 0) | line 2 | line 2 (wrong) |  | pass |
-| L91 | linear | guard: x = 0 as the only line for an identity keeps its old tags (no special-mixup) | line 1 | line 1 (wrong) | move-term-sign, one-side-only, extra-solution | pass |
+| L91 | linear | guard: x = 0 as the only line for an identity keeps its old tags (no special-mixup) | line 1 | line 1 (wrong) | variable-canceled-to-zero, move-term-sign, one-side-only, extra-solution | pass |
 | L92 | linear | guard: "no solution" for an equation with one solution is not a mix-up | line 2 | line 2 (wrong) | one-side-only | pass |
 | I01 | inequality | basic | none | none (complete) |  | pass |
 | I02 | inequality | changed > to >= | line 2 | line 2 (wrong) | endpoint | pass |
@@ -486,6 +486,18 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L134 | linear | equations stay as before V3: a dropped minus in an equation keeps its old name (move-term-sign), no minus-dropped tag and no group fact | line 1 | line 1 (wrong) | move-term-sign | pass |
 | L135 | linear | equations stay as before V3: k reaching one term of a subtracted group (a − kb + c) is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
 | L136 | linear | equations stay as before V3: every term but the last multiplied is not named distribute-partial in an equation | line 1 | line 1 (wrong) |  | pass |
+| VZ1 | linear | identity: x = 0 as the only line is variable-canceled-to-zero, not move-term-sign | line 1 | line 1 (wrong) | variable-canceled-to-zero, move-term-sign, one-side-only, extra-solution | pass |
+| VZ2 | linear | identity: x = 0 after 0 = 0 (line 4) is variable-canceled-to-zero, not extra-solution | line 4 | line 4 (wrong) | variable-canceled-to-zero, extra-solution | pass |
+| VZ3 | linear | guard: "all real numbers" for the identity stays complete | none | none (complete) |  | pass |
+| VZ4 | linear | guard: "infinitely many solutions" for the identity stays complete | none | none (complete) |  | pass |
+| VZ5 | linear | guard: "no solution" for the identity stays special-case-mixup | line 1 | line 1 (wrong) | special-mixup | pass |
+| VZ6 | linear | guard: x = 0 after a false number line (no solution) stays extra-solution | line 3 | line 3 (wrong) | extra-solution | pass |
+| VZ7 | linear | guard: x = 0 when 0 is the one answer is complete | none | none (complete) |  | pass |
+| VZ8 | linear | guard: a value other than 0 after 0 = 0 in an identity stays extra-solution | line 3 | line 3 (wrong) | extra-solution | pass |
+| VZ9 | linear | the teacher's identity: x = 0 after 3 = 3 (line 4) is variable-canceled-to-zero | line 4 | line 4 (wrong) | variable-canceled-to-zero, extra-solution | pass |
+| VZ10 | linear | another letter: y = 0 after 0 = 0 in an identity | line 3 | line 3 (wrong) | variable-canceled-to-zero, extra-solution | pass |
+| VZ11 | linear | an inequality every number solves: x = 0 is a changed symbol first, not variable-canceled-to-zero | line 1 | line 1 (wrong) | changed-symbol | pass |
+| VZ12 | linear | the new linear-equations mission (one solution, x = 3) on its full path | none | none (complete) |  | pass |
 | P15 | parsing | 0x2 is read like 2x2 (x2 asks for ^), not as the hex number 2 | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P16 | parsing | a mixed number in the problem: 1 1/2 is 3/2 | none | none (complete) |  | pass |
 | P17 | parsing | mixed numbers in the lines too: 4 − 1 1/2 and the answer 2 1/2 | none | none (complete) |  | pass |
@@ -735,6 +747,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G111 | Factor x^2 + 25
 prime | yes | yes | pass |
 | G112 | ¿Puede factorizarse con un factor común? | no | no | pass |
+| GVZ1 | When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work? | no | no | pass |
+| GVZ2 | Try two different numbers for x in the problem. If both make it true, the x = 0 in line 4 is not the only answer. | no | no | pass |
+| GVZ3 | So the answer is all real numbers. | yes | yes | pass |
+| GVZ4 | Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan? | no | no | pass |
+| GVZ5 | Prueba dos números distintos para x en el problema. Si los dos lo hacen verdadero, la x = 0 de la línea 4 no es la única respuesta. | no | no | pass |
+| GVZ6 | La respuesta es todos los números reales. | yes | yes | pass |
 
 ## AI example verifier
 
@@ -1030,8 +1048,8 @@ prime | yes | yes | pass |
 | pool-lin-special-cases-1 | Two plans, same rate (story; equation Solve 19 + 7m = 21 + 7m) | lin-special-cases | line 3 | extra-solution | yes | pass |
 | pool-lin-special-cases-2 | Solve 4x + 6 = 4x + 7 | lin-special-cases | line 2 | extra-solution | yes | pass |
 | pool-lin-special-cases-3 | Solve x + 7 = x + 10 | lin-special-cases | line 2 | extra-solution | yes | pass |
-| pool-lin-special-cases-4 | Two ways to pay (story; equation Solve 4(p + 4) = 4p + 16) | lin-special-cases | line 3 | move-term-sign | yes | pass |
-| pool-lin-special-cases-5 | Solve 4(x + 2) = 4x + 8 | lin-special-cases | line 2 | move-term-sign | yes | pass |
+| pool-lin-special-cases-4 | Two ways to pay (story; equation Solve 4(p + 4) = 4p + 16) | lin-special-cases | line 3 | variable-canceled-to-zero | yes | pass |
+| pool-lin-special-cases-5 | Solve 4(x + 2) = 4x + 8 | lin-special-cases | line 2 | variable-canceled-to-zero | yes | pass |
 | pool-lin-special-cases-6 | Solve 3(x + 6) = 3x + 7 | lin-special-cases | line 3 | special-case-mixup | yes | pass |
 | pool-lin-special-cases-7 | Two tanks, same rate (story; equation Solve 27 + 6t = 48 + 6t) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
 | pool-lin-special-cases-8 | Solve 2(x + 2) + 2 = 2(1x + 3) | lin-special-cases | line 3 | special-case-mixup | yes | pass |

@@ -4707,7 +4707,7 @@
    ],
    "mistake": "special-case-mixup",
    "plant": 2,
-   "named": "move-term-sign"
+   "named": "variable-canceled-to-zero"
   },
   {
    "id": "pool-lin-special-cases-5",
@@ -4728,7 +4728,7 @@
    ],
    "mistake": "special-case-mixup",
    "plant": 1,
-   "named": "move-term-sign"
+   "named": "variable-canceled-to-zero"
   },
   {
    "id": "pool-lin-special-cases-6",

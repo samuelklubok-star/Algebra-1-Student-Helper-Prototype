@@ -4021,6 +4021,19 @@ html { scrollbar-gutter: stable; }
     return W.constTruth ? !!P.set.none : !!P.set.all;
   }
 
+  // "x = 0" written when the x terms canceled (plan item 8): the equation is true for every number (2(x + 3) = 2x + 6),
+  // or the line before is a true number line with no letter (0 = 0), and the line says x = 0 and nothing else. The
+  // student read "nothing left" as "x is 0". Equations only: an inequality's x = 0 is a changed symbol first.
+  function variableCanceledToZero(P, prev, W) {
+    if (!P || P.kind !== 'statement' || !P.stmt || !isEquationOnly(P.stmt)) return false;
+    if (!W || W.kind !== 'statement' || W.special || W.vars.length !== 1 || !isEquationOnly(W)) return false;
+    var allReals = !!(P.set && P.set.all);
+    var prevTrue = !!prev && prev.kind === 'statement' && !prev.special && prev.vars.length === 0 && isEquationOnly(prev) && stmtTruth(prev, 0) === true;
+    if (!allReals && !prevTrue) return false;
+    var ws = describeSet(W, W.vars[0]);
+    return !ws.all && !ws.none && !ws.allBut && !ws.intervals.length && ws.points.length === 1 && near(ws.points[0], 0, 1e-9);
+  }
+
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W) {
@@ -4061,6 +4074,11 @@ html { scrollbar-gutter: stable; }
       });
     } catch (e2) { /* best effort */ }
     nr.forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+    // x = 0 after the x terms canceled: first, ahead of the coincidental slips (move-term-sign, one-side-only) and
+    // extra-solution, which name a value that doesn't work (0 does work; every number does)
+    var vz = false;
+    try { vz = variableCanceledToZero(P, prev, W); } catch (e4) { vz = false; }
+    if (vz && d.tags.indexOf('variable-canceled-to-zero') < 0) d.tags.unshift('variable-canceled-to-zero');
     return d;
   }
 
@@ -6256,6 +6274,7 @@ html { scrollbar-gutter: stable; }
     'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
     'mt-inverse-inside-side': 'combining terms on one side',   // Algebra 1 plan, item 1
     'mt-slope-flipped': 'the top and bottom of the slope', 'mt-rate-ignores-x-step': 'dividing by the change in x',
+    'mt-variable-canceled-to-zero': 'what is left when the x-terms cancel',
     'warm-t': 'Let’s warm up on this move.',
     'warm-intro': 'Three quick questions, then back to your problem. Your work stays as it is.',
     'warm-q': 'Question {i} of {n}',
@@ -6959,6 +6978,7 @@ html { scrollbar-gutter: stable; }
     'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
     'mt-inverse-inside-side': 'juntar los términos de un mismo lado',   // Algebra 1 plan, item 1
     'mt-slope-flipped': 'la parte de arriba y la de abajo de la pendiente', 'mt-rate-ignores-x-step': 'dividir entre el cambio en x',
+    'mt-variable-canceled-to-zero': 'lo que queda cuando los términos con x se cancelan',
     'warm-t': 'Vamos a calentar con este movimiento.',
     'warm-intro': 'Tres preguntas rápidas, y luego volvemos a tu problema. Tu trabajo se queda como está.',
     'warm-q': 'Pregunta {i} de {n}',
@@ -7096,7 +7116,9 @@ html { scrollbar-gutter: stable; }
       'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
       // slope from two points (A3, plan item 7)
       'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
-      'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?']
+      'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?'],
+      // plan item 8 (A4)
+      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para x en el problema. Si los dos lo hacen verdadero, la x = 0 de {n} no es la única respuesta.']
     },
 
     problems: {

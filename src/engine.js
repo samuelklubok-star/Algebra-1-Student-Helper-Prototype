@@ -3096,6 +3096,19 @@
     return W.constTruth ? !!P.set.none : !!P.set.all;
   }
 
+  // "x = 0" written when the x terms canceled (plan item 8): the equation is true for every number (2(x + 3) = 2x + 6),
+  // or the line before is a true number line with no letter (0 = 0), and the line says x = 0 and nothing else. The
+  // student read "nothing left" as "x is 0". Equations only: an inequality's x = 0 is a changed symbol first.
+  function variableCanceledToZero(P, prev, W) {
+    if (!P || P.kind !== 'statement' || !P.stmt || !isEquationOnly(P.stmt)) return false;
+    if (!W || W.kind !== 'statement' || W.special || W.vars.length !== 1 || !isEquationOnly(W)) return false;
+    var allReals = !!(P.set && P.set.all);
+    var prevTrue = !!prev && prev.kind === 'statement' && !prev.special && prev.vars.length === 0 && isEquationOnly(prev) && stmtTruth(prev, 0) === true;
+    if (!allReals && !prevTrue) return false;
+    var ws = describeSet(W, W.vars[0]);
+    return !ws.all && !ws.none && !ws.allBut && !ws.intervals.length && ws.points.length === 1 && near(ws.points[0], 0, 1e-9);
+  }
+
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W) {
@@ -3136,6 +3149,11 @@
       });
     } catch (e2) { /* best effort */ }
     nr.forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+    // x = 0 after the x terms canceled: first, ahead of the coincidental slips (move-term-sign, one-side-only) and
+    // extra-solution, which name a value that doesn't work (0 does work; every number does)
+    var vz = false;
+    try { vz = variableCanceledToZero(P, prev, W); } catch (e4) { vz = false; }
+    if (vz && d.tags.indexOf('variable-canceled-to-zero') < 0) d.tags.unshift('variable-canceled-to-zero');
     return d;
   }
 

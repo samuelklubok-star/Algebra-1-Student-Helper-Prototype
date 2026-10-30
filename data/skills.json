@@ -1578,18 +1578,14 @@
       "move-term-sign",
       "special-case-mixup",
       "extra-solution",
-      "inverse-inside-side"
+      "inverse-inside-side",
+      "variable-canceled-to-zero"
     ],
     "moves": [
       "undo-add-sub",
       "classify"
     ],
-    "proposedMistakes": [
-      {
-        "id": "variable-canceled-to-zero",
-        "label": "Wrote x = 0 when the x terms canceled"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Teacher: decide whether a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; that form matches the NY-8.EE.7a wording (a = a or a = b). Default: A last line like 0 = 0 or 2 = 5 counts as a finished answer, as NY-8.EE.7a describes. Students may also write \"no solution\" or \"infinitely many solutions\", and that is checked too."
   },

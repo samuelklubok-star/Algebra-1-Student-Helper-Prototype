@@ -125,7 +125,7 @@ const BOSS_WORK = {
 // the second mission of a branch (section 5): its work, finished by the engine
 const BOSS_WORK_2 = {
   foundations: ['3(−2)² − 2(−2 − 4)', '3 · 4 − 2(−6)', '12 + 12', '24'],
-  'linear-equations': ['5x − 10 + 3x = 8x − 14 + 4', '8x − 10 = 8x − 10', 'all real numbers'],
+  'linear-equations': ['5x − 10 + 3x = 4x − 14 + 16', '8x − 10 = 4x + 2', '4x − 10 = 2', '4x = 12', 'x = 3'],
   expressions: ['3x(x² − 4)', '3x(x + 2)(x − 2)'],
   systems: ['2x + 3(3x − 7) = 1', '2x + 9x − 21 = 1', '11x = 22', 'x = 2', 'y = 3(2) − 7', 'y = −1'],
   exponential: ['3^x = 81', 'x = 4'],
@@ -145,6 +145,21 @@ CFG.game.bosses.forEach((b) => {
 });
 ok(CFG.game.bosses.filter((b) => b.branch === 'foundations' || b.branch === 'linear-equations').every((b) => b.problems && b.problems.length === 2), 'the foundations and linear-equations branches have two missions each');
 ok(GM.bosses(cat, unitOf, () => false, m0).every((b) => Array.isArray(b.problems) && b.problems.length >= 1 && b.problems[0] === b.problem), 'bosses() carries the mission list');
+// plan item 8 (owner decision 3): no mission is an identity or has no solution unless its entry says `special: true`.
+// An equation mission has a definite answer (a linear one exactly one value, a quadratic one its real roots, never
+// "all real numbers" or "no solution"); a system mission has exactly one point.
+CFG.game.bosses.forEach((b) => (b.problems || [b.problem]).forEach((t) => {
+  if (b.special === true) return;
+  const P = S.analyzeProblem(t);
+  if (!ok(P.ok, `${b.branch}: the engine reads the mission "${t}"`)) return;
+  if (P.kind === 'system') ok(P.sys && P.sys.type === 'one', `${b.branch}: the system mission "${t}" has exactly one solution (${P.sys && P.sys.type})`);
+  else if (P.kind === 'statement') {
+    const set = P.set || {}, n = (set.points || []).length;
+    ok(!set.all && !set.none && !set.allBut && n >= 1 && !(set.intervals || []).length, `${b.branch}: the mission "${t}" has a definite answer, not an identity or no solution (${set.text})`);
+    if (P.topic === 'linear') ok(n === 1, `${b.branch}: the linear mission "${t}" has exactly one solution (${set.text})`);
+  }
+}));
+ok(CFG.game.bosses.some((b) => (b.problems || []).includes('Solve 5(x − 2) + 3x = 2(2x − 7) + 16')) && !CFG.game.bosses.some((b) => (b.problems || []).includes('Solve 5(x − 2) + 3x = 2(4x − 7) + 4')), 'the second linear-equations mission is the one-solution equation (x = 3), not the old identity');
 
 // ------------------------------------------------------------------ 6. code
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'game.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

@@ -845,5 +845,27 @@
       "level": 3,
       "text": "Simplify (100 − 40)/(8 − 3)"
     }
+  ],
+  "variable-canceled-to-zero": [
+    {
+      "level": 1,
+      "text": "Solve x + 4 = 4 + x",
+      "answer": "all real numbers"
+    },
+    {
+      "level": 2,
+      "text": "Solve 2(x + 5) = 2x + 10",
+      "answer": "all real numbers"
+    },
+    {
+      "level": 3,
+      "text": "Solve 4x + 3(x − 1) = 7x − 3",
+      "answer": "all real numbers"
+    },
+    {
+      "level": 3,
+      "text": "Solve 5(x − 1) + 2 = 5x − 3",
+      "answer": "all real numbers"
+    }
   ]
 }
