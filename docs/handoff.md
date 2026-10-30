@@ -744,6 +744,81 @@ page") describe the items in detail; this is the map.
   lines shown as "check this after you fix line 1", B5 level-1 marks the part on expression problems and "Show me how"
   shows a worked step for one-move warm-up items.
 
+## Algebra 1 plan, Part 1: accurate feedback, landing on the right node (October 30, 2026; branch `step-a-feedback-tree`)
+
+The owner's October 29 brief builds `docs/ALGEBRA1_IMPLEMENTATION_PLAN.md` (merged as PR #37) in two parts with six
+decisions: the skill tree is the spine of the app (every feature feeds it; no new skill nodes, the save code's skill
+list is frozen); no later-day check in the app (item 4b is out; the teacher rechecks on paper from the hand-off card);
+the boss identity is replaced; "Which move comes first?" is its own Practice-tab section with links from three nodes;
+rewards: helped solves earn less, never zero, nothing is taken away; check-up credit one level down (the earlier B1).
+Part 1 is this branch, one commit per item, `npm run check` green before each landed.
+
+- **Item 1, `inverse-inside-side`:** Dulce's line `3x + 5x + 4 = 20 → 2x + 4 = 20` is "This looks like a slip with
+  combining terms on one side." (home skill `lin-combine-first`, so the stumble, the five warm-ups and the level-3
+  example land on "combine first"); the signs-ignored shape (7x − 2x as 9x) stays a sign slip; `visuals.byMistake` in
+  `src/pictures-config.js` keeps the both-pans balance away from it (no picture until Part 2's same-pan scene). Cases
+  II1–II22. Renamed sample: `pool-lin-combine-first-5` (move-term-sign → sign-slip, its planted slip).
+- **Item 2, one-side-only:** a term of the other side taken off one side only (`4x + 10 = 2x + 16 → 2x + 10 =
+  2x + 16`) is `one-side-only`, not "other"; the strict test also runs when the student's line's x terms cancel with a
+  gap. Cases OS1–OS12. Renamed: `pool-linf-graph-intercepts-4` (other → one-side-only). Worth knowing: a bare "no
+  solution" claim on a 2:1 problem is now named one-side-only too (like `2x + 6 = 14 | no solution` already was).
+- **Item 3, slope slips:** `slope-flipped` ("Put the change in x over the change in y") and `rate-ignores-x-step` ("Used
+  the change in y without dividing by the change in x") on `Simplify (y2 − y1)/(x2 − x1)` lines, skipped when the
+  changes coincide (equal sizes, ±1, 0, the slope itself); home skill `linf-slope-points`, four warm-ups each. Cases
+  SL1–SL12. Renamed: `pool-func-avg-rate-7`, `-8`, `pool-linf-slope-points-9` (arithmetic → slope-flipped; the first two
+  are true flips that the "rate that is a fraction" template labels arithmetic: a one-line template follow-up).
+- **Item 4, identities:** the second linear-equations mission is `Solve 5(x − 2) + 3x = 2(2x − 7) + 16` (x = 3);
+  `variable-canceled-to-zero` ("Wrote x = 0 when the x terms canceled", home skill `lin-special-cases`, hints that never
+  say "all real numbers", four warm-up identities); the invariant in `test/game.js` and `test/content.js`: no mission,
+  bank or pool equation is an identity or has no solution unless labeled special (22 of 377 are, every one labeled).
+  Cases VZ1–VZ12 and GVZ1–GVZ6. Renamed: `pool-lin-special-cases-4`, `-5` (move-term-sign → variable-canceled-to-zero).
+- **Item 5, the level-3 example:** `preferSkill()` in `src/examples.js` (called from `exampleFor()` in `src/app.js`)
+  prefers the problem's own skill when the slip's home skill is under it, so Dulce sees `Solve 4x + 5 − x = 17` worked
+  in three steps, not `Solve 3x = 21`; 540 of the bank's samples change which skill's example they get.
+- **Item 6, the tree:** "Came up this visit" on a node's details panel (mistake labels with counts and how many were
+  fixed alone; `tree.cameUp`, memory only, ids and counts) and the "On your tree" strip on the Practice tab after a
+  finishing Check ("Combine like terms first: 2 of 3 solved on your own." / "…: solved with help. Help is fine; this one
+  just doesn’t count toward done." / "…: done!") with "Open it on your tree" (switches tabs, selects, scrolls and focuses
+  the node); `role=status` outside the live feedback box; keyboard, Spanish, 390 px, forced colors. Three catalog labels
+  that said "wrong" were reworded because students now see labels.
+- **Item 7, docs:** README, CLAUDE.md and `.github/copilot-instructions.md` carry today's counts and point to
+  `test/REPORT.md` and the tests' output for the live ones.
+- **Counts, before → after:** engine cases 545 → 603 (mistake type 202 → 254, leak guard 116 → 122); catalog 42 → 46;
+  warm-ups 168 → 185 over 46 types; wording 10,380 → 10,503 checks; worked examples 34,061 → 34,075; browser 701 → 739.
+  Pool: 828 problems unchanged in text; five `named` fields moved (`pool-lin-combine-first-5`, `pool-lin-special-
+  cases-4`, `-5`, `pool-func-avg-rate-7`, `-8`); part 1's pool byte-identical except those names. Engine cases end at
+  611 after the review fixes.
+- **Review fixes (found by a skeptic workflow over the branch, fixed before the PR):** the three new variants match the
+  written line only, never a line that merely shares its solution (the continued work after Dulce's slip keeps the
+  names it had; `3x = 6` for `3x − 3(0) = 3` and a bare "no solution" claim stay "other"); `variable-canceled-to-zero`
+  needs the written line `x = 0` (a slip on an identity that merely solves to 0 keeps its own name); the slope flip is
+  never claimed for a fraction written with the change in y still on top (`6/9` for `(17 − 11)/(9 − 5)` is arithmetic
+  again; `pool-linf-slope-points-9` and `pool-linf-graph-intercepts-4` keep their names, so five pool names change
+  against `main`, not seven), and a change in x of 1 no longer hides an unambiguous flip (`1/8`); the strip never says
+  "done!" for a helped solve, comes back after Clear, and "fixed alone" counts the same help kinds as the done rule; a
+  sample's planted slip is not listed as "came up"; the warm-up's word answers show in the page's language ("todos los
+  números reales"); the three Spanish labels that said "equivocada" are reworded and `test/wording.js` now scans labels
+  in both languages; the `variable-canceled-to-zero` nudge no longer hard-codes x. Left as notes: `inverse-inside-side`
+  under `lin-two-step` in `commonMistakes` is harmless noise; the identity invariant treats a stored "no real
+  solution" answer as the label (three no-real-root pool quadratics) and does not scan the warm-ups (three pre-existing
+  special cases under `extra-solution`).
+- **How it was built:** six draft agents in parallel worktrees (one per item) with a structured report each, applied in
+  order with `git apply --3way` (insert-insert conflicts at the catalog's tail, the `tagToMistake` map, the `mt-`
+  lines, the Spanish mistakes table and the warm-ups file, all resolved by keeping both sides and the comma; `'other'`
+  stays the last catalog entry because `mistakeById` falls back to it), `npm run check` after each, then a skeptic
+  workflow over the whole branch; its findings and the fixes are in the PR.
+
+**Next (Part 2, branch `step-b-tree-practice`, after Part 1 merges):** the teacher hand-off card by node (with
+"Recheck on paper another day" for the skills finished today, and `clicked.laterDay`'s summary reworded to say the
+teacher does that check); "Which move comes first?" (S1–S10 plus mixed equations, the unlock rule, links from
+`lin-combine-first`, `lin-vars-both-sides` and `lin-distribute`); mastery within a visit with the mixed-set and
+spacing conditions, the wheel-spinning guard and the check-up credit one level down (report the question counts on the
+same 600 students); the same-pan / both-pans balance; the rewards reweighting (`solvedAlone: 10`, `solvedWithHelp: 4`,
+helped solves at weight 0.5 for the rocket). **Still to do after that:** content for the 49 "coming soon" skills (the
+engine extensions in `docs/content-report.md`), a screen-reader check (VoiceOver, NVDA) of the new controls, and the
+earlier Part B items not in the October 29 brief (re-flagged lines shown quietly, "What's next?" level 1 marking the
+part on expressions, a worked step in the warm-up's "Show me how").
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

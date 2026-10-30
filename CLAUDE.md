@@ -43,7 +43,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   `minus-dropped`, two more `distribute-partial` shapes, `combine-sign`, `combine-added`, `like-terms-exponent`, and the
   facts `group` / `merged` / `picture` that name the written terms a picture may outline; a `_SECRET` sibling holds
   what was missed or flipped and never reaches a scene) name slips on Simplify problems only (`exprOnly` variants):
-  equations keep the tags and hints they had in 0.10.0. `check()`'s status and reason changed for no old case or
+  equations keep the tags and hints they had in 0.10.0 (the Algebra 1 plan's Part 1 adds `inverse-inside-side`, a term
+  taken away inside one side instead of combined, and `combine-added` on equations for the signs-ignored shape;
+  `variable-canceled-to-zero` for x = 0 written on an identity; `slope-flipped` / `rate-ignores-x-step` on slope lines;
+  and a one-side-only variant for a term of the other side taken off one side only: each matched to the written line
+  only). `check()`'s status and reason changed for no old case or
   practice problem; only tags and facts grew. V5 (0.12.0): `analyzeProblem` reads "Subtract A from B" / "Resta A de B"
   as the Simplify problem B − (A) (`P.subtractFrom`), and the tag `subtract-order` (mistake `setup-reversed-order`)
   names a line equal to A − B; `forMistake` gives it no picture.
@@ -135,8 +139,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   a skill's problems from the tree ("Practice this skill"; none left: "Your own" with an example). The tutor view
   (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
-  can be finished now: 37), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
-  everything under it known; "not yet": it and everything over it not yet), `result()`. At most 15 questions, about 10
+  can be finished now and has a plain problem or a check-up item: 79), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
+  everything under it known; "not yet": it and everything over it not yet), `result()`. At most 17 questions, about 10
   minutes (the `diagnostic` section of `src/tree-config.js`); a skill it doesn't reach is never marked done. The page
   checks the typed final answer with `StepCheck.check` (finished = knows), never shows a verdict, and marks the known
   skills done with source 'diagnostic'. Ids and true / false only; memory only. UMD (`window.StepCheckDiagnostic`),
@@ -203,11 +207,12 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/tree.js` – the skill tree in Node (in `npm test`): every skill once, every line once and going up, no boxes
   touching, each inside its branch, keyboard reach from every skill, `draw()` with a stand-in DOM, branch names in
   both languages, ES5.
-- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (39 can be finished now,
-  102 coming soon, 4 open at the start), the done rule and its config, locks, the tutor's unlock, working on it, the
+- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (92 can be finished now,
+  49 coming soon, 4 open at the start; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5.
 - `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
-  engine, 600 simulated students (no false credit; all decided in at most 20 questions; 93% right with the cap of 15).
+  engine, 600 simulated students (no false credit; all decided with no cap; about 85% right with the cap of 17; `test/REPORT.md`
+  and the test's own output carry the live numbers).
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
@@ -283,7 +288,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   every word through the leak guard). The page's "See an example" button (`examplePress`, always next to Check) shows the
   typical one first with "Show an easier one" / "Show a harder one"; the hint ladder's built-in level 3 shows the same
   kind of example; a skill with none falls back to the template example of the next move (`src/steps.js`), then a kind
-  note. Examples with letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
+  note. `preferSkill(skills, problemSkill, prereqsOf)` (plan item 10) puts the problem's own skill first when the slip's
+  home skill is a prerequisite of it, direct or through the map, so a slip on a foundation step of a multi-step problem
+  gets a multi-step example when one fits (`exampleFor` in `src/app.js`, for the button and level 3 alike). Examples with
+  letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
   numbers instead and never shown for a problem the engine reads. `dropped` lists the skills with no verifiable example.
   UMD (`window.StepCheckExamples`), plain ES5. Tested by `test/examples.js` and `test/e2e.js` (4n).
 - `scripts/content-gen.js`, `scripts/content-templates.js`, `scripts/content-templates-part2*.js` – the content pipeline

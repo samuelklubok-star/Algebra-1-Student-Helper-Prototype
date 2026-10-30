@@ -68,6 +68,14 @@
     'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
     'tree-fb-done': 'Skill tree: {skill} is done!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
     'tree-type-like': 'To practice {skill}, type a new problem like this one:',
+    // Tree, part 1: the "On your tree" strip after a finished problem, and "Came up this visit" on a skill's details
+    'strip-progress': '{skill}: {n} of {need} solved on your own.',
+    'strip-help': '{skill}: solved with help. Help is fine; this one just doesn’t count toward done.',
+    'strip-done': '{skill}: done!', 'strip-soon': '{skill}: solved on your own.',
+    'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open {skill} on your tree',
+    'tree-came-up': 'Came up this visit', 'tree-came-row': '{label}: {times}, {fixed}.',
+    'tree-came-once': 'once', 'tree-came-n': '{n} times',
+    'tree-came-fixed-0': 'not fixed alone yet', 'tree-came-fixed-once': 'fixed alone once', 'tree-came-fixed-n': 'fixed alone {n} times',
     'explain-done': 'Done explaining', 'explain-saved': 'Thanks! You can read it with your tutor.',
     // the check-up (T3)
     'diag-aria': 'Check-up',
@@ -646,6 +654,9 @@
     'mt-add-vs-multiply': 'adding or multiplying', 'mt-setup-wrong-operation': 'going up or going down', 'mt-growth-factor-rate': 'the growth factor',
     'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same thing to both sides', 'mt-order-of-operations': 'the order of operations',
     'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
+    'mt-inverse-inside-side': 'combining terms on one side',   // Algebra 1 plan, item 1
+    'mt-slope-flipped': 'the top and bottom of the slope', 'mt-rate-ignores-x-step': 'dividing by the change in x',
+    'mt-variable-canceled-to-zero': 'what is left when the x-terms cancel',
     'warm-t': 'Let’s warm up on this move.',
     'warm-intro': 'Three quick questions, then back to your problem. Your work stays as it is.',
     'warm-q': 'Question {i} of {n}',
@@ -661,6 +672,7 @@
     'warm-show-btn': 'Show me how',
     'warm-show': 'Here is how it comes out. Compare it with your answer.',
     'warm-answer-tag': 'Answer',
+    'warm-ans-all': 'all real numbers', 'warm-ans-none': 'no solution',
     'warm-on': 'On to the next one.',
     'warm-back': 'Back to your problem',
     'warm-done': 'Warm-up done. Your work is just as you left it.',
@@ -787,6 +799,14 @@
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
     'tree-fb-done': 'Árbol de habilidades: ¡{skill} está hecha!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
     'tree-type-like': 'Para practicar {skill}, escribe un problema nuevo como este:',
+    // Árbol, parte 1: la línea "En tu árbol" después de un problema terminado, y "Salió en esta visita" en los detalles de una habilidad
+    'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
+    'strip-help': '{skill}: resuelto con ayuda. Pedir ayuda está bien; este solo no cuenta para «hecha».',
+    'strip-done': '{skill}: ¡hecha!', 'strip-soon': '{skill}: resuelto por tu cuenta.',
+    'strip-go': 'Ábrelo en tu árbol', 'strip-go-aria': 'Abrir {skill} en tu árbol',
+    'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
+    'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
+    'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
     'explain-done': 'Ya lo expliqué', 'explain-saved': '¡Gracias! Puedes leerlo con tu tutor.',
     'diag-aria': 'Prueba inicial',
     'diag-title': '¿Eres nuevo? Empieza con una prueba rápida',
@@ -1347,6 +1367,9 @@
     'mt-add-vs-multiply': 'sumar o multiplicar', 'mt-setup-wrong-operation': 'subir o bajar', 'mt-growth-factor-rate': 'el factor de crecimiento',
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
     'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
+    'mt-inverse-inside-side': 'juntar los términos de un mismo lado',   // Algebra 1 plan, item 1
+    'mt-slope-flipped': 'la parte de arriba y la de abajo de la pendiente', 'mt-rate-ignores-x-step': 'dividir entre el cambio en x',
+    'mt-variable-canceled-to-zero': 'lo que queda cuando los términos con x se cancelan',
     'warm-t': 'Vamos a calentar con este movimiento.',
     'warm-intro': 'Tres preguntas rápidas, y luego volvemos a tu problema. Tu trabajo se queda como está.',
     'warm-q': 'Pregunta {i} de {n}',
@@ -1362,6 +1385,7 @@
     'warm-show-btn': 'Muéstrame cómo',
     'warm-show': 'Así queda. Compáralo con tu respuesta.',
     'warm-answer-tag': 'Respuesta',
+    'warm-ans-all': 'todos los números reales', 'warm-ans-none': 'no hay solución',
     'warm-on': 'Vamos con la siguiente.',
     'warm-back': 'Volver a tu problema',
     'warm-done': 'Calentamiento listo. Tu trabajo está como lo dejaste.',
@@ -1442,7 +1466,7 @@
       'distribute-negative': ['Error de signo con un negativo y un paréntesis', 'Cuando multiplicas un grupo por un número negativo, o restas un grupo entero, ¿qué pasa con el signo de cada término de adentro?', 'En {n}, revisa el signo de cada término que salió del paréntesis. Negativo por negativo da positivo.'],
       'move-term-sign': ['Pasó un término al otro lado sin cambiar su signo', 'Pasar un término al otro lado en realidad es sumarlo o restarlo en los dos lados. ¿Qué le hace eso a su signo?', 'En {n}, busca el término que cambió de lado. Escribe qué sumaste o restaste en los dos lados.'],
       'divide-one-term': ['Dividió solo algunos términos', 'Cuando divides un lado entre un número, ¿se divide cada término de ese lado?', 'En {n}, revisa cada término de los dos lados. ¿Se dividió cada uno entre el mismo número?'],
-      'inverse-operation': ['Usó la operación opuesta equivocada', '¿Qué operación une el número con la x, y qué operación la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
+      'inverse-operation': ['Usó una operación opuesta que no deshace el paso', '¿Qué operación une el número con la x, y qué operación la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
       'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con los de {p}, un término a la vez.'],
       'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.'],
       'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
@@ -1451,7 +1475,7 @@
       'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
       'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
       'called-prime': ['Dijo que no se puede factorizar, pero sí se puede', '¿Todos los términos tienen un factor común? ¿Se parece a un patrón que conoces, como (x + a)(x + b) o una diferencia de dos cuadrados?', 'En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego prueba los patrones de factorización que conoces.'],
-      'zero-product': ['Resolvió los factores con el signo equivocado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
+      'zero-product': ['Resolvió los factores con el signo volteado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
       'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
       'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
       'setup-reversed-order': ['Escribió una resta en el orden contrario', 'Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.', '“Resta A de B” significa B − A. En {n}, pon primero la expresión que va después de “de”.'],
@@ -1471,7 +1495,7 @@
       'word-setup': ['La ecuación no coincide con la historia', '¿Cuál es la cantidad inicial, y qué cambia cada vez?', '¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.'],
       'rate-start-swap': ['Confundió la cantidad inicial con la cantidad que cambia', '¿Cuál es la cantidad inicial? ¿Qué cambia cada vez?', 'En {n}, la cantidad inicial aparece una vez. La cantidad que cambia cada vez va con la letra.'],
       'add-vs-multiply': ['Sumó el cambio cuando debía multiplicarlo, o al revés', '¿El cambio se suma o se multiplica cada vez?', 'En {n}, la misma cantidad cada vez significa sumar. Duplicar o un porcentaje cada vez significa multiplicar.'],
-      'setup-wrong-operation': ['Usó la operación equivocada para las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
+      'setup-wrong-operation': ['Usó una operación que no va con las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
       'growth-factor-rate': ['Usó el porcentaje en vez del factor de crecimiento', 'Si algo crece un 10% cada vez, ¿por cuánto multiplicas?', 'En {n}, crecer en una tasa r significa multiplicar por 1 + r. Bajar en r significa multiplicar por 1 − r.'],
       'inequality-words': ['Confundió “por lo menos” con “como máximo”', '¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?', 'En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.'],
       'one-side-only': ['Cambió solo un lado', 'Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?', 'En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.'],
@@ -1479,7 +1503,14 @@
       'dropped-variable': ['Se le perdió la letra', 'Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?', 'En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.'],
       'add-across-fractions': ['Sumó los de arriba y los de abajo', '¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?', 'En {n}, dale a las dos fracciones el mismo número de abajo primero. Luego suma solo los de arriba.'],
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar ¿por qué?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
-      'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?']
+      // Algebra 1 plan, item 1
+      'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, un lado perdió un término y el otro lado se quedó igual. Junta los términos semejantes de ese lado y deja el otro lado como está.'],
+      'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
+      // slope from two points (A3, plan item 7)
+      'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
+      'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?'],
+      // plan item 8 (A4)
+      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.']
     },
 
     problems: {

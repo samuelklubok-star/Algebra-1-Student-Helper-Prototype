@@ -154,6 +154,52 @@ ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$|^sys-4$|^pool-sys-nu
   ok(X.dropped().length === EX.dropped.length && X.skillsWithExamples().length === Object.keys(EX.skills).length, 'the module reads the hand-written data and the generated pool');
 }
 
+// ---------------------------------------------------------------------------- preferSkill(): the problem's own skill first
+// (plan item 10) when the slip's home skill is a prerequisite of it, direct or through the map; else the order as given
+{
+  const pre = Object.fromEntries(SKILLS.filter((s) => (s.prerequisites || []).length).map((s) => [s.id, s.prerequisites]));
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  ok(eq(X.preferSkill(['found-one-step-equation', 'lin-combine-first'], 'lin-combine-first', pre), ['lin-combine-first', 'found-one-step-equation']), 'a home skill under the problem\'s skill through the map (one-step → two-step → combine first): the problem\'s skill first');
+  ok(eq(X.preferSkill(['lin-two-step', 'found-one-step-equation', 'lin-combine-first'], 'lin-combine-first', pre), ['lin-combine-first', 'lin-two-step', 'found-one-step-equation']), 'a direct prerequisite: the problem\'s skill first, the rest in their order, no repeat');
+  ok(eq(X.preferSkill(['found-one-step-equation', 'found-one-step-equation', 'lin-combine-first'], 'lin-combine-first', pre), ['lin-combine-first', 'found-one-step-equation', 'found-one-step-equation']), 'the page\'s list (the marked slip\'s skill, the hint\'s, then the problem\'s): the problem\'s skill first');
+  ok(eq(X.preferSkill(['expr-factor-trinomial', 'lin-combine-first'], 'lin-combine-first', pre), ['expr-factor-trinomial', 'lin-combine-first']), 'a home skill that is not under the problem\'s skill: the order as given');
+  ok(eq(X.preferSkill(['lin-combine-first', 'found-one-step-equation'], 'found-one-step-equation', pre), ['lin-combine-first', 'found-one-step-equation']), 'the other way round (the problem\'s skill under the slip\'s): the order as given');
+  ok(eq(X.preferSkill(['found-one-step-equation', 'lin-two-step'], 'found-one-step-equation', pre), ['found-one-step-equation', 'lin-two-step']), 'a slip on its own skill: the order as given');
+  ok(eq(X.preferSkill(['found-one-step-equation', 'lin-combine-first'], 'lin-combine-first', null), ['found-one-step-equation', 'lin-combine-first']) && eq(X.preferSkill(['found-one-step-equation', 'lin-combine-first'], null, pre), ['found-one-step-equation', 'lin-combine-first']), 'no map or no problem skill: the order as given');
+  ok(eq(X.preferSkill([], 'lin-combine-first', pre), []) && eq(X.preferSkill([null, 'found-one-step-equation', 'lin-combine-first'], 'lin-combine-first', pre), ['lin-combine-first', 'found-one-step-equation']), 'an empty list stays empty; empty entries are dropped');
+  ok(!SKILLS.some((s) => X.preferSkill([s.id], s.id, pre).join() !== s.id), 'no skill is under itself: the map has no cycle that moves a skill ahead of itself');
+  // through pick(): a sign slip named on a foundation step of "Solve 3x + 5x + 4 = 20" (its skill lin-combine-first; the
+  // engine names 8x + 4 = 20 → 8x = 24 move-term-sign, home found-one-step-equation): today's order gives the one-step
+  // example, the preferred order the multi-step one
+  const text = 'Solve 3x + 5x + 4 = 20', P = S.analyzeProblem(text);
+  const r = S.check(text, ['8x + 4 = 20', '8x = 24']), mid = D.pickMistake(r), home = D.skillOfMistake(mid);
+  ok(r.ok && r.firstWrong === 1 && home === 'found-one-step-equation' && D.skillsFor(text, S, { prereqs: pre })[0] === 'lin-combine-first', `the slip is named with a foundation home skill (${mid} → ${home}) on a lin-combine-first problem`);
+  const today = [home, home, 'lin-combine-first'], pref = X.preferSkill(today, 'lin-combine-first', pre);
+  const before = X.pick(today, P, {}), after = X.pick(pref, P, {});
+  ok(before && before.skill === 'found-one-step-equation' && before.items[before.at].problem === 'Solve 3x = 21', `today's order: the one-step example (${before && before.items[before.at].problem})`);
+  ok(after && after.skill === 'lin-combine-first' && after.items[after.at].problem === 'Solve 4x + 5 − x = 17' && X.lines(after.items[after.at]).join('|') === '3x + 5 = 17|3x = 12|x = 4', `the preferred order: the multi-step example of the problem's skill (${after && after.items[after.at].problem})`);
+  // the problem's skill has no fitting example: pick() falls through to today's order
+  const fake = { 'made-up-skill': ['lin-two-step'] }, fb = X.pick(X.preferSkill(['lin-two-step', 'made-up-skill'], 'made-up-skill', fake), S.analyzeProblem('Solve 4x − 3 = 13'), {});
+  ok(fb && fb.skill === 'lin-two-step', 'a problem skill with no example: the slip\'s home skill example as before');
+  // a slip on a one-step problem keeps the one-step example (the home skill is the problem's skill)
+  const one = X.pick(X.preferSkill(['found-one-step-equation', 'found-one-step-equation'], 'found-one-step-equation', pre), S.analyzeProblem('Solve 5x = 30'), {});
+  ok(one && one.skill === 'found-one-step-equation' && one.items[one.at].problem === 'Solve 3x = 21', 'a one-step problem: the one-step example as before');
+  // how many bank and pool samples change their level-3 example skill under the rule (printed, never fails)
+  let changed = 0, kept = 0, noHome = 0;
+  D.problems.forEach((p) => {
+    if (!p.sample || !p.sample.length) return;
+    const t = p.target || p.text;
+    let rr; try { rr = S.check(t, p.sample); } catch (e) { return; }
+    if (!rr.ok || rr.firstWrong < 0) return;
+    const hm = D.skillOfMistake(D.pickMistake(rr));
+    if (!hm) { noHome++; return; }
+    const sk = p.skills || [], ex = [t].concat(D.problems.filter((q) => (q.skills || []).some((id) => sk.includes(id) || id === hm)).map((q) => q.target || q.text)), lk = p.story ? { model: p.target } : undefined;
+    const b = X.pick([hm].concat(sk), rr.problem, { exclude: ex, leak: lk }), a = X.pick(X.preferSkill([hm].concat(sk), sk[0], pre), rr.problem, { exclude: ex, leak: lk });
+    if ((b && b.skill) !== (a && a.skill)) changed++; else kept++;
+  });
+  console.log(`  preferSkill: ${changed} practice samples get their own skill's example instead of the slip's home skill's, ${kept} keep it, ${noHome} have no home skill`);
+}
+
 // ---------------------------------------------------------------------------- strings and code
 Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
   ok(!!T.es[k], `${k} in Spanish`);

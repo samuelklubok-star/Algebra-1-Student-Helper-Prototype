@@ -1413,7 +1413,8 @@
       "divide-one-term",
       "sign-slip",
       "arithmetic",
-      "one-side-only"
+      "one-side-only",
+      "inverse-inside-side"
     ],
     "moves": [
       "undo-add-sub",
@@ -1444,7 +1445,8 @@
       "sign-slip",
       "arithmetic",
       "one-side-only",
-      "dropped-variable"
+      "dropped-variable",
+      "inverse-inside-side"
     ],
     "moves": [
       "combine-like-terms",
@@ -1475,7 +1477,8 @@
       "distribute-negative",
       "sign-slip",
       "move-term-sign",
-      "one-side-only"
+      "one-side-only",
+      "inverse-inside-side"
     ],
     "moves": [
       "distribute",
@@ -1506,7 +1509,8 @@
       "sign-slip",
       "combine-unlike",
       "arithmetic",
-      "one-side-only"
+      "one-side-only",
+      "inverse-inside-side"
     ],
     "moves": [
       "undo-add-sub",
@@ -1573,18 +1577,15 @@
       "distribute-partial",
       "move-term-sign",
       "special-case-mixup",
-      "extra-solution"
+      "extra-solution",
+      "inverse-inside-side",
+      "variable-canceled-to-zero"
     ],
     "moves": [
       "undo-add-sub",
       "classify"
     ],
-    "proposedMistakes": [
-      {
-        "id": "variable-canceled-to-zero",
-        "label": "Wrote x = 0 when the x terms canceled"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "First taught in grade 8 (NY-8.EE.7a). Teacher: decide whether a bare ‘2 = 5’ or ‘0 = 0’ is an acceptable final answer; that form matches the NY-8.EE.7a wording (a = a or a = b). Default: A last line like 0 = 0 or 2 = 5 counts as a finished answer, as NY-8.EE.7a describes. Students may also write \"no solution\" or \"infinitely many solutions\", and that is checked too."
   },
@@ -2470,17 +2471,15 @@
     "commonMistakes": [
       "arithmetic",
       "sign-slip",
-      "word-setup"
+      "word-setup",
+      "slope-flipped",
+      "rate-ignores-x-step"
     ],
     "moves": [
       "substitute",
       "simplify-number"
     ],
     "proposedMistakes": [
-      {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
-      },
       {
         "id": "slope-order-mismatch",
         "label": "Subtracted the points in a different order on top and bottom"
@@ -2723,17 +2722,14 @@
       "found-unit-rate"
     ],
     "commonMistakes": [
-      "sign-slip"
+      "sign-slip",
+      "slope-flipped"
     ],
     "moves": [
       "graph",
       "unit-rate"
     ],
     "proposedMistakes": [
-      {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
-      },
       {
         "id": "graph-scale-ignored",
         "label": "Counted grid boxes without using the axis scale"
@@ -2760,7 +2756,9 @@
     "commonMistakes": [
       "sign-slip",
       "arithmetic",
-      "word-setup"
+      "word-setup",
+      "slope-flipped",
+      "rate-ignores-x-step"
     ],
     "moves": [
       "substitute",
@@ -2768,16 +2766,8 @@
     ],
     "proposedMistakes": [
       {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
-      },
-      {
         "id": "slope-order-mismatch",
         "label": "Subtracted the points in a different order on top and bottom"
-      },
-      {
-        "id": "rate-ignores-x-step",
-        "label": "Used the change in y without dividing by the change in x"
       }
     ],
     "engineSupport": "partial",
@@ -2799,7 +2789,8 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "rate-start-swap"
+      "rate-start-swap",
+      "slope-flipped"
     ],
     "moves": [
       "plot",
@@ -2809,10 +2800,6 @@
       {
         "id": "intercept-axis-swap",
         "label": "Mixed up the x-intercept and the y-intercept"
-      },
-      {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
       }
     ],
     "engineSupport": "not-yet",
@@ -2950,7 +2937,8 @@
       "sign-slip",
       "distribute-partial",
       "distribute-negative",
-      "arithmetic"
+      "arithmetic",
+      "slope-flipped"
     ],
     "moves": [
       "substitute",
@@ -2964,10 +2952,6 @@
       {
         "id": "point-used-as-intercept",
         "label": "Used a point's y-value as the y-intercept"
-      },
-      {
-        "id": "slope-flipped",
-        "label": "Put the change in x over the change in y"
       },
       {
         "id": "slope-order-mismatch",

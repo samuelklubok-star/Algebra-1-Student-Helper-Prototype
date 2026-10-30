@@ -358,7 +358,7 @@
     { id: 'divide-one-term', label: 'Divided only some of the terms', skill: 'lin-two-step',
       question: 'When you divide one side by a number, does every term on that side get divided?',
       nudge: 'In {n}, check each term on both sides. Was every one divided by the same number?' },
-    { id: 'inverse-operation', label: 'Used the wrong opposite operation', skill: 'found-one-step-equation',
+    { id: 'inverse-operation', label: 'Used an opposite operation that doesn’t undo the step', skill: 'found-one-step-equation',
       question: 'What operation connects the number to x, and which operation undoes it?',
       nudge: 'In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?' },
     { id: 'sign-slip', label: 'Lost or changed a negative sign', skill: 'found-integer-add-sub',
@@ -385,7 +385,7 @@
     { id: 'called-prime', label: 'Said it can’t be factored when it can', skill: 'expr-factor-trinomial',
       question: 'Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?',
       nudge: 'In {n}, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know.' },
-    { id: 'zero-product', label: 'Solved the factors with the wrong sign', skill: 'quad-zero-product',
+    { id: 'zero-product', label: 'Solved the factors with the sign flipped', skill: 'quad-zero-product',
       question: 'If (x − a) = 0, what value of x makes that factor equal zero?',
       nudge: 'In {n}, set each factor equal to 0 and solve each small equation separately.' },
     { id: 'lost-solution', label: 'Lost a solution', skill: 'quad-sqrt-solve',
@@ -446,7 +446,7 @@
     { id: 'add-vs-multiply', label: 'Added the change when it should be multiplied, or the reverse', skill: 'exp-linear-or-exp-table',
       question: 'Is the change added or multiplied each time?',
       nudge: 'In {n}, the same amount each time means add. Doubling or a percent each time means multiply.' },
-    { id: 'setup-wrong-operation', label: 'Used the wrong operation for the words', skill: 'lin-create-equation',
+    { id: 'setup-wrong-operation', label: 'Used an operation that doesn’t match the words', skill: 'lin-create-equation',
       question: 'Does the story make the amount go up or go down?',
       nudge: 'In {n}, check the sign in front of the amount that changes each time.' },
     { id: 'growth-factor-rate', label: 'Used the percent rate instead of the growth factor', skill: 'found-percent-change',
@@ -472,6 +472,24 @@
     { id: 'fraction-divide-flip', label: 'Divided fractions without flipping the second one', skill: 'found-fraction-mult-div',
       question: 'Dividing by a fraction is the same as multiplying by what?',
       nudge: 'In {n}, flip the second fraction upside down, then multiply.' },
+    // Algebra 1 plan, item 1: a term taken away inside one side, as if undoing it, instead of putting the like terms
+    // together (3x + 5x + 4 = 20 as 2x + 4 = 20); the engine's tag inverse-inside-side. Home skill lin-combine-first, so
+    // the stumble, the warm-up and the level-3 example land on combining first.
+    { id: 'inverse-inside-side', label: 'Took a term away inside one side instead of combining', skill: 'lin-combine-first',
+      question: 'Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.',
+      nudge: 'In {n}, one side lost a term and the other side stayed the same. Put the like terms on that side together instead, and leave the other side as it is.' },
+    // slope from two points (A3, plan item 7): (y2 − y1)/(x2 − x1) worked upside down, or the change in y left alone.
+    // Kept ahead of 'other', which stays the last entry (mistakeById falls back to it).
+    { id: 'slope-flipped', label: 'Put the change in x over the change in y', skill: 'linf-slope-points',
+      question: 'Which change goes on top when you find slope: the change in x, or the change in y?',
+      nudge: 'In {n}, the change in x is on top. Slope is how much y changes for each 1 step in x, so which change goes on top?' },
+    { id: 'rate-ignores-x-step', label: 'Used the change in y without dividing by the change in x', skill: 'linf-slope-points',
+      question: 'Look at how far x moved between the two points. Is it 1 step, or more than 1?',
+      nudge: 'In {n}, y changed by the whole amount while x moved more than 1 step. How much does y change for each single step in x?' },
+    // plan item 8 (A4): x = 0 written when the x terms canceled in an equation every number solves
+    { id: 'variable-canceled-to-zero', label: 'Wrote x = 0 when the x terms canceled', skill: 'lin-special-cases',
+      question: 'When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work?',
+      nudge: 'Try two different numbers for the letter in the problem. If both make it true, the 0 in {n} is not the only answer.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -525,7 +543,11 @@
     'order-of-operations': 'order-of-operations',
     'dropped-variable': 'dropped-variable',
     'added-across': 'add-across-fractions',
-    'no-reciprocal': 'fraction-divide-flip'
+    'no-reciprocal': 'fraction-divide-flip',
+    'inverse-inside-side': 'inverse-inside-side',
+    'slope-flipped': 'slope-flipped',
+    'rate-ignores-x-step': 'rate-ignores-x-step',
+    'variable-canceled-to-zero': 'variable-canceled-to-zero'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -542,8 +564,15 @@
     var line = result.lines[result.firstWrong];
     var tags = (line.diag && line.diag.tags) || [];
     var P = result.problem;
+    // x = 0 after the x terms canceled (plan item 8) wins over extra-solution, move-term-sign and one-side-only, which
+    // fit the line only by chance: 0 does work, and so does every other number
+    if (tags.indexOf('variable-canceled-to-zero') >= 0) return 'variable-canceled-to-zero';
     // a false number line that came from dropping the letter (5x − 3x + 1 = 7 written as 3 = 7) names that slip
     if (tags.indexOf('dropped-variable') >= 0) return 'dropped-variable';
+    // a term taken away inside one side (Algebra 1 plan, item 1): ahead of move-term-sign, one-side-only and
+    // forgot-coefficient, which can rebuild the same line, and ahead of the false number line it can lead to
+    // (4x + 4x + 2 = 18 as 2 = 18)
+    if (tags.indexOf('inverse-inside-side') >= 0) return 'inverse-inside-side';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';

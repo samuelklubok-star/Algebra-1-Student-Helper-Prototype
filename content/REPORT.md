@@ -507,7 +507,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?
   - En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.
-- `inverse-operation` (Used the wrong opposite operation):
+- `inverse-operation` (Used an opposite operation that doesn’t undo the step):
   - What operation connects the number to x, and which operation undoes it?
   - In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?
   - undefined
@@ -567,7 +567,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.
   - “Resta A de B” significa B − A. En {n}, pon primero la expresión que va después de “de”.
-- `setup-wrong-operation` (Used the wrong operation for the words):
+- `setup-wrong-operation` (Used an operation that doesn’t match the words):
   - Does the story make the amount go up or go down?
   - In {n}, check the sign in front of the amount that changes each time.
   - undefined
@@ -603,7 +603,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Cuál es la cantidad inicial, y qué cambia cada vez?
   - ¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.
-- `zero-product` (Solved the factors with the wrong sign):
+- `zero-product` (Solved the factors with the sign flipped):
   - If (x − a) = 0, what value of x makes that factor equal zero?
   - In {n}, set each factor equal to 0 and solve each small equation separately.
   - undefined

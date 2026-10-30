@@ -2867,6 +2867,64 @@ let browser;
     await ctx.close();
   }
 
+  // Algebra 1 plan, item 1: a term taken away inside one side (Dulce's line, 3x + 5x + 4 = 20 as 2x + 4 = 20) is named
+  // "combining terms on one side", never "moving a term to the other side": no "changed sides" wording anywhere in the
+  // box through the ladder, no balance with the both-pans caption (visuals.byMistake gives this slip no picture), hint 3
+  // the lin-combine-first worked example (multi-step), the later lines left alone, the stumble on lin-combine-first, the
+  // tutor log's new label. (The worked example card draws its own picture of the example's problem, section 4's
+  // behavior for every lin-combine-first example: a level balance with no caption; its label is read apart.)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const box = () => page.evaluate(() => {
+      const fb = document.getElementById('feedback-body'), figs = Array.from(fb.querySelectorAll('figure')), ex = fb.querySelector('.exm-card');
+      const outside = (e) => !ex || !ex.contains(e);
+      return { text: fb.textContent, labels: Array.from(fb.querySelectorAll('[aria-label]')).filter(outside).map((e) => e.getAttribute('aria-label')).join(' | '),
+        pics: figs.map((f) => f.dataset.pic || f.className), captions: figs.map((f) => (f.querySelector('figcaption') || {}).textContent || ''),
+        exPic: ex && ex.querySelector('svg') ? { label: ex.querySelector('svg').getAttribute('aria-label'), caption: !!ex.querySelector('figcaption') } : null,
+        flagged: Array.from(document.querySelectorAll('.row.is-wrong')).map((r) => r.id), after: Array.from(document.querySelectorAll('.row.is-after')).map((r) => r.id) };
+    });
+    const SIDES = /changed sides|to the other side|Both pans|\bpans?\b/i;
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    await page.fill('#line-0', '2x + 4 = 20');
+    await page.click('#btn-add');
+    await page.fill('#line-1', '2x = 16');
+    await page.click('#btn-add');
+    await page.fill('#line-2', 'x = 8');
+    await page.click('#btn-check');
+    let v = await box();
+    ok('s1, inverse inside one side: Dulce’s line is named "combining terms on one side" on the first check; only line 1 is marked, lines 2 and 3 follow from it and are left alone',
+      v.flagged.join() === 'row-0' && v.after.length === 0 && v.text.includes('This looks like a slip with combining terms on one side.') && v.text.includes('I’d like a hint'), JSON.stringify(v));
+    ok('s1, inverse inside one side: no "changed sides" wording, no balance with the both-pans caption and no other picture, nothing worked out',
+      !SIDES.test(v.text + ' ' + v.labels + ' ' + v.captions.join(' ')) && v.pics.length === 0 && !/8x|x = 2\b/.test(v.text + ' ' + v.labels), JSON.stringify({ pics: v.pics, captions: v.captions, text: v.text.slice(0, 200) }));
+    await tryAgain(page);
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('text=Hint 1');
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('text=Hint 2');
+    await page.click('[data-fk="show-example"]');
+    await page.waitForSelector('text=Hint 3');
+    v = await box();
+    const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, problem: (e.querySelector('.ex-problem') || {}).textContent || '', steps: e.querySelectorAll('.exm-steps li').length, src: (e.querySelector('.hint-src') || {}).textContent || '' }));
+    ok('s1, inverse inside one side: hints 1 and 2 are the catalog’s (the same side; the side that lost a term), still no "changed sides" wording in the box and no coach-box picture',
+      v.text.includes('Are the two x-terms on the same side of the equals sign?') && v.text.includes('In line 1, one side lost a term and the other side stayed the same.') && !SIDES.test(v.text + ' ' + v.labels) && v.pics.length === 0, JSON.stringify({ labels: v.labels, pics: v.pics, text: v.text.slice(0, 400) }));
+    ok('s1, inverse inside one side: hint 3 is the lin-combine-first worked example (combine first, then undo), multi-step, never the student’s numbers; its own picture, when it draws, is the example’s level balance with no caption',
+      /Here’s a similar problem, worked correctly:/.test(h3.text) && /4x \+ 5 − x = 17/.test(h3.problem) && h3.steps === 3 && h3.src === 'Worked example, checked step by step by the math checker' && !/8x|x = 2\b/.test(h3.text) &&
+      (!v.exPic || (/left pan: 4x, 5, −x\. On the right pan: 17\./.test(v.exPic.label) && !v.exPic.caption)), JSON.stringify({ h3, exPic: v.exPic }));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's1-inverse-inside-side.png') });
+    // the tree and the tutor log: the stumble lands on lin-combine-first with the new label
+    await page.click('#view-tab-tree');
+    const st = await page.$eval('.tree-node[data-id="lin-combine-first"]', (b) => b.dataset.status);
+    ok('s1, inverse inside one side: the stumble lands on "combine first" on the tree ("Working on it" when open; the tutor log either way)', /^(working|locked)$/.test(st), st);
+    await page.check('#tree-tutor');
+    const tut = (await text(page, '#tree-tutor-summary')).replace(/\s+/g, ' ');
+    ok('s1, inverse inside one side: the tutor log reads the new label with its home skill', tut.includes('Took a term away inside one side instead of combining') && tut.includes(SKILL_NAME['lin-combine-first']), tut.slice(tut.indexOf('Mistakes this visit'), tut.indexOf('Mistakes this visit') + 300));
+    await page.uncheck('#tree-tutor');
+    ok('s1, inverse inside one side: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('s1, inverse inside one side: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ------------------------------------------------ 4l. Small steps, section 2: "What's next?", copy-down lines, the gentle offer, the phone keyboard
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 400, height: 800 }, scale: 2, clock: true });
@@ -3147,6 +3205,48 @@ let browser;
     ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /Una balanza\./.test(await ES.page.$eval('#feedback-body .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
     ok('s4, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
     await ES.ctx.close();
+  }
+
+  // 4n, plan item 10: the level-3 example prefers the problem's own skill. On "Solve 3x + 5x + 4 = 20" (lin-combine-first)
+  // the engine names 8x + 4 = 20 → 8x = 24 as move-term-sign, home found-one-step-equation (a prerequisite through
+  // lin-two-step): hint 3 and "See an example" show the multi-step example of lin-combine-first, not "Solve 3x = 21";
+  // a slip on a one-step problem keeps the one-step example. Nothing stored, no page errors.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const exOf = (sel) => page.evaluate((sel) => {
+      const x = document.querySelector(sel);
+      return x ? { text: x.textContent, problem: x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null, steps: Array.from(x.querySelectorAll('.exm-steps > li .exm-line')).map((e) => e.textContent.trim()), src: x.querySelector('.hint-src') ? x.querySelector('.hint-src').textContent : null } : null;
+    }, sel);
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    await page.fill('#line-0', '8x + 4 = 20');
+    await page.click('#btn-add');
+    await page.fill('#line-1', '8x = 24');
+    await page.click('#btn-check');
+    const named = await text(page, '#feedback-body');
+    ok('s4, own skill: the slip on line 2 is named as a moved term (home skill: one-step equations)', /line 2/.test(named) && /moving a term to the other side/.test(named), named.slice(0, 300));
+    await askHint(page);
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    let v = await exOf('#feedback-body [data-fk="hint-3"]');
+    ok('s4, own skill: hint 3 is the multi-step example of the problem\'s skill (combine first), three steps, checked step by step', v && v.problem === 'Solve 4x + 5 − x = 17' && v.steps.join('|') === '3x + 5 = 17|3x = 12|x = 4' && v.src === 'Worked example, checked step by step by the math checker', JSON.stringify(v));
+    ok('s4, own skill: not the one-step example, and nothing from the student\'s problem or its answer', v && !/Solve 3x = 21|x = 7\b|3x \+ 5x \+ 4|8x = 16|x = 2\b/.test(v.text), v && v.text);
+    await page.click('#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    v = await exOf('#feedback-body .exm');
+    ok('s4, own skill: "See an example" shows the same multi-step example', v && v.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(v && { problem: v.problem, steps: v.steps }));
+    await page.click('[data-fk="exm-close"]');
+    // a one-step problem: the slip's home skill is the problem's skill, so the one-step example stays
+    await customProblem(page, 'Solve 5x = 30');
+    await page.fill('#line-0', 'x = 25');
+    await page.click('#btn-check');
+    await askHint(page);
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    v = await exOf('#feedback-body [data-fk="hint-3"]');
+    ok('s4, own skill: a one-step problem keeps the one-step example', v && v.problem === 'Solve 3x = 21' && v.steps.join('|') === 'x = 7', JSON.stringify(v && { problem: v.problem, steps: v.steps }));
+    ok('s4, own skill: nothing stored but the teacher toggle, no page errors', (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 
   // ------------------------------------------------ 4q. The hint ladder's levels 4 and 5: a guided step, then the full solution
@@ -3802,6 +3902,129 @@ let browser;
       }));
       ok('tree progress, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
+    }
+    // Tree, part 1: the "On your tree" strip after a finished problem, and "Came up this visit" on a skill's details
+    {
+      const ENG1 = require('../src/engine.js');
+      const STR1 = require('../src/strings.js');
+      const prob = (id) => PDATA.problems.find((p) => p.id === id);
+      // the planted slip of a bank problem's sample: its id, home skill and label in both languages
+      const slip = (id) => { const p = prob(id), r = ENG1.check(p.text, p.sample), mid = PDATA.pickMistake(r); return { mid, skill: PDATA.skillOfMistake(mid), en: PDATA.mistakeById(mid).label, es: (STR1.es.mistakes[mid] || [])[0] }; };
+      const strip = (page) => page.evaluate(() => { const el = document.getElementById('tree-strip'); const b = el.querySelector('button'); return { n: document.querySelectorAll('#tree-strip').length, role: el.getAttribute('role'), text: (el.querySelector('.tree-strip__text') || {}).textContent || '', btn: b ? b.textContent : null, aria: b ? b.getAttribute('aria-label') : null, empty: el.childNodes.length === 0, h: el.offsetHeight, right: el.getBoundingClientRect().right }; });
+      const fixLines = async (page, p) => { for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (i >= p.sample.length) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); } await page.click('#btn-check'); };
+      const s2 = slip('lin-2'), s3 = slip('lin-3');
+      {
+        const { page, ctx, errors } = await newPage(browser, {});
+        const sent = [];
+        page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+        ok('on your tree: nothing shows before a problem is finished', (await strip(page)).empty);
+        // a bank problem solved alone: the strip names its main skill with the clean count against the done rule's need
+        await page.click('#btn-clear');
+        await typeLines(page, prob('lin-1').solution);
+        let st = await strip(page);
+        ok('on your tree: a bank problem solved alone shows one strip (role="status") with the skill and "1 of 3 solved on your own"', st.n === 1 && st.role === 'status' &&
+          st.text === NAME('lin-distribute') + ': 1 of 3 solved on your own.' && st.btn === 'Open it on your tree' && st.aria === 'Open ' + NAME('lin-distribute') + ' on your tree', JSON.stringify(st));
+        ok('on your tree: the strip sits outside the feedback box, so it is read once', await page.evaluate(() => !document.getElementById('feedback-body').contains(document.getElementById('tree-strip'))));
+        // the link by keyboard: the tree tab, the node selected, in view and focused
+        await page.focus('.tree-strip__go');
+        await page.keyboard.press('Enter');
+        const went = await page.evaluate(() => {
+          const b = document.querySelector('.tree-node[data-id="lin-distribute"]'), box = document.getElementById('tree-scroll').getBoundingClientRect(), r = b.getBoundingClientRect();
+          return { tree: !document.getElementById('view-tree').hidden, tab: document.getElementById('view-tab-tree').getAttribute('aria-selected'), current: b.getAttribute('aria-current'), focused: document.activeElement === b,
+            inView: r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1, details: document.getElementById('tree-details').querySelector('h3').textContent };
+        });
+        ok('on your tree: "Open it on your tree" by keyboard opens the tree tab with the node selected, in view and focused', went.tree && went.tab === 'true' && went.current === 'true' && went.focused && went.inView && went.details === NAME('lin-distribute'), JSON.stringify(went));
+        // a new problem clears the strip; a flagged line fixed alone: the strip again, and "Came up this visit" on the slip's home skill
+        await page.click('#view-tab-practice');
+        await page.click('.problem-btn[data-id="lin-2"]');
+        ok('on your tree: a new problem clears the strip', (await strip(page)).empty);
+        await typeLines(page, prob('lin-2').sample);
+        ok('on your tree: a flagged check shows no strip', (await strip(page)).empty);
+        await fixLines(page, prob('lin-2'));
+        st = await strip(page);
+        ok('on your tree: fixed alone and finished: the strip is replaced, not stacked', st.n === 1 && st.text === NAME('lin-vars-both-sides') + ': 1 of 3 solved on your own.', JSON.stringify(st));
+        await page.click('#view-tab-tree');
+        await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), s2.skill);
+        await page.click('.tree-node[data-id="' + s2.skill + '"]');
+        let det = await text(page, '#tree-details');
+        ok('came up this visit: the slip\'s home skill lists it with its label, once, fixed alone once', det.includes('Came up this visit') && det.includes(s2.en + ': once, fixed alone once.'), det.slice(-300));
+        ok('came up this visit: one row per mistake id, carrying the id', await page.$eval('#tree-details .tree-came li', (li) => li.dataset.mistake) === s2.mid);
+        await page.click('.tree-node[data-id="lin-distribute"]');
+        ok('came up this visit: a skill nothing came up on shows no such heading', !(await text(page, '#tree-details')).includes('Came up this visit'));
+        // a hint asked for, then finished: the help wording, and the slip not fixed alone
+        await page.click('#view-tab-practice');
+        await page.click('.problem-btn[data-id="lin-3"]');
+        await typeLines(page, prob('lin-3').sample);
+        await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+        await page.waitForSelector('#feedback-body .coach');
+        await fixLines(page, prob('lin-3'));
+        st = await strip(page);
+        ok('on your tree: a solve after a hint says so kindly and does not count', st.n === 1 && st.text === NAME('lin-distribute') + ': solved with help. Help is fine; this one just doesn’t count toward done.', JSON.stringify(st));
+        await page.click('#view-tab-tree');
+        await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), s3.skill);
+        await page.click('.tree-node[data-id="' + s3.skill + '"]');
+        det = await text(page, '#tree-details');
+        ok('came up this visit: with a hint asked in between, "not fixed alone yet"', det.includes(s3.en + ': once, not fixed alone yet.'), det.slice(-300));
+        ok('came up this visit: the tutor log keeps its own shape beside it', await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-tutor-summary').textContent; document.getElementById('tree-tutor').click(); return t.includes('Mistakes this visit') && t.includes('Tries'); }));
+        // three problems of one skill solved alone, then the explained step: "3 of 3", then "done!" (the tutor opens the skill first)
+        const shownOf1 = async (skill) => { const tx = (await text(page, '#problem-line')).trim(); return PDATA.problems.find((q) => (q.skills || [])[0] === skill && ((q.story && tx.includes(q.story)) || (q.text && tx.includes(q.text.replace(/^\S+\s*/, ''))))); };
+        await page.check('#tree-tutor');
+        await page.evaluate(() => document.querySelector('.tree-node[data-id="found-combine-like-terms"]').scrollIntoView({ block: 'center', inline: 'center' }));
+        await page.click('.tree-node[data-id="found-combine-like-terms"]');
+        await page.click('#tree-unlock');
+        await page.uncheck('#tree-tutor');
+        for (let i = 0; i < 3; i++) {
+          await practiceFromTree(page, 'found-combine-like-terms');
+          const q = await shownOf1('found-combine-like-terms');
+          await typeLines(page, q.solution);
+        }
+        st = await strip(page);
+        ok('on your tree: the third clean solve says "3 of 3 solved on your own"', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': 3 of 3 solved on your own.', JSON.stringify(st));
+        await page.fill('#explain-text', 'I put the x terms together');
+        await page.click('[data-fk="explain-done"]');
+        st = await strip(page);
+        ok('on your tree: once the explained step finishes the skill, the strip says "done!"', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done!', JSON.stringify(st));
+        // Clear empties it
+        await page.click('#view-tab-practice');
+        await page.click('#btn-clear');
+        ok('on your tree: Clear empties the strip', (await strip(page)).empty);
+        ok('on your tree: nothing sent anywhere, nothing in browser storage but the teacher toggle', sent.length === 0 &&
+          await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
+        ok('on your tree: no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+      // Spanish, on a phone
+      {
+        const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+        await page.click('#btn-clear');
+        await typeLines(page, prob('lin-1').solution);
+        const st = await strip(page);
+        ok('on your tree, Spanish on a phone: the strip in Spanish, inside 390 px, no sideways scroll', st.text === ES_SKILLS['lin-distribute'].name + ': 1 de 3 resueltos por tu cuenta.' && st.btn === 'Ábrelo en tu árbol' && st.h > 0 && st.right <= 390 &&
+          await page.evaluate(() => document.documentElement.scrollWidth <= 390), JSON.stringify(st));
+        await page.click('.problem-btn[data-id="lin-2"]');
+        await typeLines(page, prob('lin-2').sample);
+        await fixLines(page, prob('lin-2'));
+        await page.focus('.tree-strip__go');
+        await page.keyboard.press('Enter');
+        ok('on your tree, Spanish: the link lands on the node', await page.evaluate(() => document.activeElement === document.querySelector('.tree-node[data-id="lin-vars-both-sides"]')));
+        await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), s2.skill);
+        await page.click('.tree-node[data-id="' + s2.skill + '"]');
+        const det = await text(page, '#tree-details');
+        ok('came up this visit, Spanish: the heading and the row with the Spanish label', det.includes('Salió en esta visita') && det.includes(s2.es + ': una vez, corregido por tu cuenta una vez.') &&
+          await page.evaluate(() => document.documentElement.scrollWidth <= 390), det.slice(-300));
+        ok('on your tree, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+      // forced colors: the strip keeps a visible edge and its button
+      {
+        const { page, ctx, errors } = await newPage(browser, { forced: true });
+        await page.click('#btn-clear');
+        await typeLines(page, prob('lin-1').solution);
+        const fc = await page.evaluate(() => { const el = document.getElementById('tree-strip'), cs = getComputedStyle(el); return { h: el.offsetHeight, border: cs.borderLeftStyle + ' ' + cs.borderLeftWidth, btn: !!el.querySelector('button') && el.querySelector('button').offsetHeight > 0 }; });
+        ok('on your tree, forced colors: the strip shows with a solid edge and its button', fc.h > 0 && fc.border === 'solid 4px' && fc.btn, JSON.stringify(fc));
+        ok('on your tree, forced colors: no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
     }
   }
 

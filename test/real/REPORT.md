@@ -27,5 +27,5 @@ Real-work entries: 5 (0 real, 5 made-up examples)
 | example-01.json | yes | Solve 2(x + 3) = 14 | line 1 | line 1 | distribute-partial (Distributed to only part of the parentheses) | distribute-partial (Distributed to only part of the parentheses) | yes |
 | example-02.json | yes | Solve -2x + 7 ≤ 15 | none | none | — | — | yes |
 | example-03.json | yes | Solve -5 < 2x + 1 ≤ 9 | line 2 | line 2 | divide-one-term (Divided only some of the terms) | other (Other or unclear) | no |
-| example-04.json | yes | Solve 2(x + 3) = 14 | line 2 | none | inverse-operation (Used the wrong opposite operation) | — | no |
+| example-04.json | yes | Solve 2(x + 3) = 14 | line 2 | none | inverse-operation (Used an opposite operation that doesn’t undo the step) | — | no |
 | example-05.json | yes | Solve x^2 - 49 = 0 | none | can't read line 1 | — | — | no |

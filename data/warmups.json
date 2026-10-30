@@ -787,5 +787,85 @@
       "level": 3,
       "text": "Simplify 5x − 2(x − 4)"
     }
+  ],
+  "inverse-inside-side": [
+    {
+      "level": 1,
+      "text": "Solve 2x + 3x = 15"
+    },
+    {
+      "level": 1,
+      "text": "Solve x + 4x = 20"
+    },
+    {
+      "level": 2,
+      "text": "Solve 5x + 2x + 1 = 15"
+    },
+    {
+      "level": 2,
+      "text": "Solve 3x + 4x − 2 = 19"
+    },
+    {
+      "level": 3,
+      "text": "Solve 18 = 3x + 4x + 4"
+    }
+  ],
+  "slope-flipped": [
+    {
+      "level": 1,
+      "text": "Simplify (10 − 4)/(5 − 2)"
+    },
+    {
+      "level": 2,
+      "text": "Simplify (7 − 1)/(8 − 4)"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (2 − 8)/(5 − 1)"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (3 − (−1))/(4 − (−2))"
+    }
+  ],
+  "rate-ignores-x-step": [
+    {
+      "level": 1,
+      "text": "Simplify (20 − 8)/(4 − 0)"
+    },
+    {
+      "level": 2,
+      "text": "Simplify (35 − 15)/(6 − 2)"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (9 − 3)/(5 − 1)"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (100 − 40)/(8 − 3)"
+    }
+  ],
+  "variable-canceled-to-zero": [
+    {
+      "level": 1,
+      "text": "Solve x + 4 = 4 + x",
+      "answer": "all real numbers"
+    },
+    {
+      "level": 2,
+      "text": "Solve 2(x + 5) = 2x + 10",
+      "answer": "all real numbers"
+    },
+    {
+      "level": 3,
+      "text": "Solve 4x + 3(x − 1) = 7x − 3",
+      "answer": "all real numbers"
+    },
+    {
+      "level": 3,
+      "text": "Solve 5(x − 1) + 2 = 5x − 3",
+      "answer": "all real numbers"
+    }
   ]
 }

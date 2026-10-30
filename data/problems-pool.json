@@ -3868,7 +3868,7 @@
    ],
    "mistake": "sign-slip",
    "plant": 0,
-   "named": "move-term-sign"
+   "named": "sign-slip"
   },
   {
    "id": "pool-lin-combine-first-6",
@@ -4707,7 +4707,7 @@
    ],
    "mistake": "special-case-mixup",
    "plant": 2,
-   "named": "move-term-sign"
+   "named": "variable-canceled-to-zero"
   },
   {
    "id": "pool-lin-special-cases-5",
@@ -4728,7 +4728,7 @@
    ],
    "mistake": "special-case-mixup",
    "plant": 1,
-   "named": "move-term-sign"
+   "named": "variable-canceled-to-zero"
   },
   {
    "id": "pool-lin-special-cases-6",
@@ -11890,7 +11890,7 @@
    ],
    "mistake": "arithmetic",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "slope-flipped"
   },
   {
    "id": "pool-func-avg-rate-8",
@@ -11917,7 +11917,7 @@
    ],
    "mistake": "arithmetic",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "slope-flipped"
   },
   {
    "id": "pool-func-avg-rate-9",

@@ -396,6 +396,7 @@
     customError: '',
     customLike: null,      // "Practice this skill" with no built-in problem left: a problem of the same shape to type (T2)
     treeNote: null,        // under "You solved it": the skill tree's line (T2)
+    strip: null,           // the "On your tree" strip after a finished problem (Tree, part 1): the node it counted toward
     lines: [''],
     result: null,
     stale: false,
@@ -539,6 +540,7 @@
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
     state.next = null; state.copied = {}; state.example = null;
+    state.strip = null;   // the "On your tree" strip goes with the work (Clear, a new problem)
     nextIdleArm();
     exploreClose(true);
   }
@@ -864,6 +866,7 @@
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
         // fixing a flagged line with no help asked earns XP (T5)
         if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) gameXp('fixed');
+        cameUpFixed(state.pending.line);
         pmFixed(r, key);
         state.pending = null;
       }
@@ -939,6 +942,7 @@
     if (student) {
       if (L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
       tutorLogMistake(L);
+      cameUpLog(L);
       if (L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
     }
   }
@@ -958,6 +962,45 @@
     var log = tree.mistakes || (tree.mistakes = []), last = log[log.length - 1];
     if (last && last.key === L.key && last.line === L.lineIndex) { last.type = L.mistake; last.skill = L.skill; last.tries = L.tries; last.practiced = L.warmed; return; }
     log.push({ key: L.key, line: L.lineIndex, type: L.mistake, skill: L.skill, tries: L.tries, practiced: L.warmed });
+  }
+  // "Came up this visit" on a skill's details panel in the tree tab (Tree, part 1), kept beside the tutor log: one row
+  // per flagged spot (the progress key of the problem and the line's index, never the problem's text) with the mistake
+  // id, its home skill, how much help had been asked for when it was flagged, and whether it was fixed alone: the spot
+  // cleared on a later check with no help asked for in between. Ids and counts only, memory only, never stored or sent.
+  function cameUpList() { return tree.cameUp || (tree.cameUp = []); }
+  // the help asked for so far on this attempt, counting the kinds the done rule counts (src/tree-config.js
+  // progress.done.help), so "fixed alone" and "solved on your own" mean the same thing
+  function helpAskedCount() {
+    var A = state.attempt, R = PG && PG.config && PG.config.done;
+    if (!A || A.key !== problemKey()) return 0;
+    return A.help.filter(function (x) { return (!R || R.help.indexOf(x.kind) >= 0) && (x.asked || (R && R.autoHelpCounts)); }).length;
+  }
+  function cameUpLog(L) {
+    var A = state.attempt;
+    if (A && A.key === problemKey() && A.sample) return;   // a sample's planted slip is not the student's (as in the class totals)
+    var list = cameUpList(), spot = progressKey() + '#' + L.lineIndex, i;
+    for (i = list.length - 1; i >= 0; i--) {
+      if (list[i].spot === spot && !list[i].fixed) { list[i].type = L.mistake; list[i].skill = L.skill; return; }   // the same spot checked again
+    }
+    list.push({ spot: spot, type: L.mistake, skill: L.skill, helpAt: helpAskedCount(), fixed: false, alone: false });
+  }
+  // the flagged line at lineIndex cleared on this check (runCheck, before state.pending is dropped)
+  function cameUpFixed(lineIndex) {
+    var list = cameUpList(), spot = progressKey() + '#' + lineIndex, asked = helpAskedCount(), i;
+    for (i = list.length - 1; i >= 0; i--) {
+      if (list[i].spot === spot && !list[i].fixed) { list[i].fixed = true; list[i].alone = asked === list[i].helpAt; return; }
+    }
+  }
+  // the rows for one skill: each mistake id whose home skill it is, how many times it came up and how many fixed alone
+  function cameUpRows(id) {
+    var by = {}, order = [];
+    cameUpList().forEach(function (x) {
+      if (x.skill !== id) return;
+      if (!by[x.type]) { by[x.type] = { id: x.type, n: 0, alone: 0 }; order.push(x.type); }
+      by[x.type].n++;
+      if (x.alone) by[x.type].alone++;
+    });
+    return order.map(function (mid) { return by[mid]; });
   }
   // ---- the warm-up (1d): three questions on the mistake type, easier to harder, none seen this visit, then back.
   // A miss gets a hint (the mistake's question) and one more try; a second miss, a skip or "Show me how" shows the
@@ -982,6 +1025,9 @@
   function warmAnswer(item, text) {
     var ans = item.answer || null;
     if (!ans) { try { ans = S.check(text, []).problem.answerText || null; } catch (e) { ans = null; } }
+    // the two word answers in the page's language
+    if (ans && /^all real numbers$/i.test(ans)) return t('warm-ans-all');
+    if (ans && /^no solutions?$/i.test(ans)) return t('warm-ans-none');
     return ans;
   }
   // skip: "Skip this one"; show: "Show me how" (after a miss); both show the answer and move on
@@ -1158,7 +1204,9 @@
   // A worked example of the problem's skill (its practice problem's first skill, a typed problem's skills, or the
   // named slip's home skill), never the student's own problem or one from its practice set, every step with its move
   // and a short why, the skill's picture where one draws. Three levels (easy, typical, harder); "typical" first. When
-  // no skill example fits, the template example of the next move (src/steps.js); when none, a kind note.
+  // no skill example fits, the template example of the next move (src/steps.js); when none, a kind note. A slip whose
+  // home skill is a prerequisite of the problem's own skill gets the problem's skill's example first (a multi-step
+  // example on a multi-step problem), for the button and the hint ladder's level 3 alike: src/examples.js preferSkill.
   function exampleSkills() {
     var out = [], seen = {};
     function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
@@ -1176,8 +1224,10 @@
     if (!EXM) return null;
     var P = state.result && state.result.ok ? state.result.problem : S.analyzeProblem(problemText());
     if (!P || !P.ok) return null;
-    for (var i = 0; i < skills.length; i++) {
-      var pk = EXM.pick([skills[i]], P, { exclude: exampleExclude(skills[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
+    // the problem's own skill first when the slip's home skill is under it in the map (the rule lives in src/examples.js)
+    var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
+    for (var i = 0; i < order.length; i++) {
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
       if (pk) return pk;
     }
     return null;
@@ -1807,6 +1857,7 @@
     renderFeedbackBox(body);
     renderNextPanel(body);
     renderExamplePanel(body);
+    renderStrip();
     if (fk && !body.contains(document.activeElement)) {
       var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
@@ -2017,7 +2068,11 @@
   function vzAttach(r, H) {
     if (!V || pathNoCards()) return;
     var k = r.firstWrong, line = r.lines[k], mid = (state.look && state.look.mistake) || H.builtInMistake, skill = D.skillOfMistake(mid);
-    var map = skill && VMAP[skill], models = map && map.visuals ? map.visuals.filter(function (m) { return V.models.indexOf(m) >= 0; }) : [];
+    // the slip's own pictures when the config names them (visuals.byMistake; [] = none), else its home skill's
+    var own = PC && PC.visuals && PC.visuals.byMistake ? PC.visuals.byMistake[mid] : null;
+    if (typeof own === 'string') own = [own];
+    var map = skill && VMAP[skill], list = own || (map && map.visuals) || [];
+    var models = list.filter(function (m) { return V.models.indexOf(m) >= 0; });
     if (!models.length) return;
     // the line before the flagged line; the problem itself only when it is shown as written (a story's equation and the
     // reading of "Subtract A from B" are hidden by design: drawing them would hand over the setup)
@@ -3396,7 +3451,8 @@
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
-    if (r.state !== 'complete' || A.progressed) return;
+    if (r.state !== 'complete') return;
+    if (A.progressed) { if (A.stripInfo) state.strip = { key: problemKey(), skill: A.stripInfo.skill, clean: A.stripInfo.clean }; return; }   // solved again (after Clear): the same strip
     A.progressed = true;
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
@@ -3407,6 +3463,37 @@
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
+    state.strip = { key: problemKey(), skill: main, clean: clean };   // the "On your tree" strip (Tree, part 1)
+    A.stripInfo = { skill: main, clean: clean };
+  }
+  // The "On your tree" strip (Tree, part 1): after a Check that finished a problem, one line near the feedback box with
+  // the node the solve counted toward and what changed (the progress record's clean count against the done rule's
+  // need from src/tree-config.js; "done!" once the skill is done; the help wording when the solve had help), and a
+  // button that opens that node on the tree. One element (#tree-strip, role="status"): the next finish replaces it,
+  // resetWork clears it, and it is only redrawn when its words change, so a screen reader hears each line once.
+  function stripText() {
+    var Sp = state.strip;
+    if (!Sp || Sp.key !== problemKey() || !progReady()) return '';
+    var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
+    if (!v) return '';
+    if (!Sp.clean) return t('strip-help', { skill: name });   // help first: a helped solve never reads as done
+    if (v.status === 'done') return t('strip-done', { skill: name });
+    if (v.status === 'soon') return t('strip-soon', { skill: name });
+    return t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
+  }
+  function renderStrip() {
+    var el = $('tree-strip');
+    if (!el) return;
+    var words = stripText(), sig = words ? lang + '|' + state.strip.skill + '|' + words : '';
+    if ((el.getAttribute('data-sig') || '') === sig) return;
+    clear(el);
+    if (!sig) { el.removeAttribute('data-sig'); return; }
+    el.setAttribute('data-sig', sig);
+    var skill = state.strip.skill;
+    el.appendChild(h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }));
+    el.appendChild(h('span', { class: 'tree-strip__text', text: words }));
+    el.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
+      onclick: function () { showView('tree', true); selectSkill(skill, true); } }, t('strip-go')));
   }
   function progressExplained(text) {
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
@@ -4145,6 +4232,7 @@
     if (sk.studentDescription) el.appendChild(h('p', { text: skillDescription(sk) }));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids, en) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
+    cameUpBox(el, n.id);
     if (tree.tutor && v) el.appendChild(tutorDetails(n, v));
     if (!tree.review) return;
     // The map review (English only, like the teacher view): what a teacher checks in docs/skill-map-review.md
@@ -4157,6 +4245,19 @@
     row('Common mistakes', (sk.commonMistakes || []).map(function (m) { return D.mistakeById(m).label; }).join('; ') || 'none listed');
     if (sk.reviewNotes) row('Review notes', sk.reviewNotes);
     el.appendChild(h('div', { class: 'tree-review', lang: 'en' }, h('h4', { text: 'Map review' }), dl));
+  }
+  // "Came up this visit" (Tree, part 1): the mistakes whose home skill is this one, each with the catalog's label in the
+  // page's language, how many times it came up and how many of those were fixed alone. Nothing when none came up.
+  function cameUpBox(el, id) {
+    var rows = cameUpRows(id);
+    if (!rows.length) return;
+    var ul = h('ul', { class: 'tree-came__list' });
+    rows.forEach(function (c) {
+      var times = c.n === 1 ? t('tree-came-once') : t('tree-came-n', { n: c.n });
+      var fixed = c.alone === 0 ? t('tree-came-fixed-0') : c.alone === 1 ? t('tree-came-fixed-once') : t('tree-came-fixed-n', { n: c.alone });
+      ul.appendChild(h('li', { 'data-mistake': c.id, text: t('tree-came-row', { label: cap(mistakeText(c.id, 'label')), times: times, fixed: fixed }) }));
+    });
+    el.appendChild(h('div', { class: 'tree-came' }, h('h4', { text: t('tree-came-up') }), ul));
   }
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit

@@ -543,6 +543,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-note__icon { color: var(--ok); font-size: .9rem; line-height: 1.6; }
 .tree-note p { margin: 0 0 .2rem; }
 .tree-note__go { margin-top: .3rem; padding-inline: 0; }
+/* Tree, part 1: the "On your tree" strip under the feedback box after a finished problem (one line that wraps on a
+   phone, and the button to its node), and "Came up this visit" on a skill's details. An empty strip takes no room but
+   stays a live region, so the first line it shows is read once. */
+.tree-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: 12px; padding: .55rem .8rem; margin-top: .75rem; background: var(--sheet); font-size: .95rem; min-width: 0; }
+.tree-strip:empty { padding: 0; border: 0; margin: 0; }
+.tree-strip__icon { color: var(--pen); font-size: .85rem; }
+.tree-strip__text { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.tree-strip__go { padding-inline: 0; min-height: 36px; }
+.tree-came h4 { margin-bottom: .2rem; }
+.tree-came li { padding: .25rem 0; border-top: 1px dashed var(--rule); font-size: .92rem; }
+@media (forced-colors: active) { .tree-strip { border-left-color: Highlight; } .tree-strip__icon { color: Highlight; } }
 @media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
 .diag { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); }
 .diag h3 { font-size: 1.1rem; }
@@ -2733,6 +2744,15 @@ html { scrollbar-gutter: stable; }
 
   // Is W the line S itself (as simplified sides), S with its sides swapped, or S with the x terms dropped?
   // False when either isn't one plain equation with polynomial sides (a special line like "no solution").
+  // The candidate is the student's line as written, sides compared term by term (either order), equations and
+  // inequalities alike: the literal test for the variants that must not match by solution set alone
+  function sameWritten(S, W) {
+    var w = sideCoefs(W, false);
+    if (!w) return false;
+    var eq = function (u, v) { return u && v && u.length === v.length && u.every(function (x, i) { return near(x, v[i], 1e-9); }); };
+    for (var sw = 0; sw < 2; sw++) { var c = sideCoefs(S, !!sw); if (c && eq(c, w)) return true; }
+    return false;
+  }
   function sameCancelled(S, W) {
     if (sideGap(S) === null || sideGap(W) === null) return false;
     var w = sideCoefs(W, false);
@@ -3836,6 +3856,21 @@ html { scrollbar-gutter: stable; }
         }
       }
     }
+    // a term of the other side taken off this side only (plan item 6): 4x + 10 = 2x + 16 as 2x + 10 = 2x + 16 (2x off
+    // the left, the right unchanged), x + 4 = 10 as x + 4 = 6 (4 off the right only). Each term of the other side is
+    // subtracted, with its sign, from this side; the other side is copied as it is. Like terms taken apart on the
+    // same side (3x + 5x + 4 = 20 as 2x + 4 = 20) are not this slip: no term of the other side is used, and neither
+    // is a number line (1 = 1), which has nothing left to solve. Here with the other one-side-only variants, before
+    // the slips below, so those still win when one of them also fits.
+    var hasLetter = [0, 1].some(function (k1) { var ex1 = parseExpr(sides[k1].toString()); return !ex1.error && ex1.vars.length > 0; });
+    for (var s1 = 0; hasLetter && s1 < 2; s1++) {
+      var me1 = '(' + sides[s1].toString() + ')', os1 = '(' + sides[1 - s1].toString() + ')';
+      signedTerms(sides[1 - s1]).forEach(function (t) {
+        // literal: the student's line must be this line itself (sides swapped or the x terms dropped count), never a
+        // line that only shares its solution (3x = 6 for 3x − 3(0) = 3, a bare "no solution" claim)
+        out.push({ rule: 'one-side-only', literal: true, text: buildSides(s1, me1 + (t.sign < 0 ? ' + (' : ' - (') + t.node.toString() + ')', os1, op) });
+      });
+    }
     for (var s = 0; s < 2; s++) {
       var me = sides[s], os = '(' + sides[1 - s].toString() + ')';
       var terms = signedTerms(me);
@@ -3867,6 +3902,47 @@ html { scrollbar-gutter: stable; }
             }
           }
         }
+      }
+    }
+    // A term taken away inside one side, as if undoing it, instead of putting the like terms together (Algebra 1
+    // plan, item 1): 3x + 5x + 4 = 20 as 2x + 4 = 20 (3x taken from 3x and from 5x), the other side as it was. For
+    // each side with two or more first-degree terms in one letter, and each such term c·x, c·x is subtracted from
+    // every like term on that side (the side's coefficient becomes Σc − n·c; zero terms are dropped). When that
+    // coefficient is the sizes added with every sign ignored (7x − 2x as 9x; 9x − 7x as 16x), the line is just as
+    // well the signs ignored, so it goes in as combine-added (named sign-slip) instead; −9x (7x taken from both)
+    // stays inverse-inside-side.
+    for (var s3 = 0; s3 < 2; s3++) {
+      var me3 = sides[s3], os3 = '(' + sides[1 - s3].toString() + ')', terms3 = signedTerms(me3);
+      if (terms3.length < 2) continue;
+      var like = [], letter3 = null, unread = false;
+      terms3.forEach(function (t3, idx) {
+        var ex3 = parseExpr(signedStr(t3));
+        if (ex3.error) { unread = true; return; }
+        if (ex3.vars.length !== 1) return;
+        var pc3 = exprPoly(ex3);
+        if (!pc3 || pc3.length !== 2 || !near(pc3[0], 0, 1e-12)) return;
+        if (letter3 === null) letter3 = ex3.vars[0];
+        if (ex3.vars[0] !== letter3) return;
+        like.push({ idx: idx, c: pc3[1] });
+      });
+      if (unread || like.length < 2) continue;
+      var sum3 = 0, sizes3 = 0;
+      like.forEach(function (L) { sum3 += L.c; sizes3 += Math.abs(L.c); });
+      for (var j3 = 0; j3 < like.length; j3++) {
+        var c3 = like[j3].c, parts3 = [];
+        terms3.forEach(function (t3, idx) {
+          var hit = null;
+          like.forEach(function (L) { if (L.idx === idx) hit = L; });
+          if (!hit) { parts3.push(termStr(t3)); return; }
+          var cc = hit.c - c3;
+          if (near(cc, 0, 1e-12)) return;
+          parts3.push((cc < 0 ? '- ' : '+ ') + '(' + fmtNum(Math.abs(cc)) + '*' + letter3 + ')');
+        });
+        if (!parts3.length) parts3.push('+ (0)');
+        var ambiguous = near(sum3 - like.length * c3, sizes3, 1e-9);
+        // literal: only the written line itself is this slip (its continued work, x = 8 after 2x + 4 = 20, keeps the
+        // names it had: the hint "one side lost a term and the other stayed the same" is about the line as written)
+        out.push({ rule: ambiguous ? 'combine-added' : 'inverse-inside-side', literal: true, text: buildSides(s3, parts3.join(' '), os3, op) });
       }
     }
     return out;
@@ -3937,12 +4013,21 @@ html { scrollbar-gutter: stable; }
         (!!(P.set && P.set.none) && !W.special && W.vars.length === 0);
       if (strict && !W.special) strict = describeSet(W, W.vars[0] || 'x').none;
     } catch (e) { strict = false; }
+    // A written line whose x terms cancel with a gap left (2x + 10 = 2x + 16, 10 = 16) after a line before that
+    // still has solutions (plan item 6): the slip that takes the other side's x term off one side only leaves such a
+    // line, which by solution set alone would also match any other line with no solution (2x + 10 = 2x + 20). The
+    // same strict test applies: the candidate must be the student's line itself. A special claim ("no solution")
+    // keeps matching by solution set, as it did: it is the answer the slip leads to (x² = −9 for x² − 9 = 0); so
+    // does a quadratic line with no real root, which the strict test can't read once its terms are moved.
+    if (!strict && !W.special) {
+      try { var wg = sideGap(W); strict = wg !== null && !isNaN(wg) && !near(wg, 0, 1e-9); } catch (e3) { strict = false; }
+    }
     candidates.forEach(function (c) {
       var S = parseLine(c.text);
       if (S.kind !== 'statement' || !sameSet(S, W)) return;
-      if (strict) {
+      if (strict || c.literal) {
         var same = false;
-        try { same = sameCancelled(S, W); } catch (e2) { same = false; }
+        try { same = sameCancelled(S, W) || (!!c.literal && sameWritten(S, W)); } catch (e2) { same = false; }
         if (!same) return;
       }
       add(c.rule);
@@ -3958,6 +4043,22 @@ html { scrollbar-gutter: stable; }
     if (P.kind !== 'statement' || !P.set || !W || W.kind !== 'statement' || !W.special) return false;
     if (!xTermsCancel(P.stmt)) return false;
     return W.constTruth ? !!P.set.none : !!P.set.all;
+  }
+
+  // "x = 0" written when the x terms canceled (plan item 8): the equation is true for every number (2(x + 3) = 2x + 6),
+  // or the line before is a true number line with no letter (0 = 0), and the line says x = 0 and nothing else. The
+  // student read "nothing left" as "x is 0". Equations only: an inequality's x = 0 is a changed symbol first.
+  function variableCanceledToZero(P, prev, W) {
+    if (!P || P.kind !== 'statement' || !P.stmt || !isEquationOnly(P.stmt)) return false;
+    if (!W || W.kind !== 'statement' || W.special || W.vars.length !== 1 || !isEquationOnly(W)) return false;
+    var allReals = !!(P.set && P.set.all);
+    var prevTrue = !!prev && prev.kind === 'statement' && !prev.special && prev.vars.length === 0 && isEquationOnly(prev) && stmtTruth(prev, 0) === true;
+    if (!allReals && !prevTrue) return false;
+    // the line says x = 0 (or 0 = x) and nothing else: a slip on an identity that merely solves to 0 (4x + 6 = 6) keeps
+    // its own name
+    if (!/^\s*(?:[a-z]\s*=\s*0|0\s*=\s*[a-z])\s*$/.test(W.normalized || W.text || '')) return false;
+    var ws = describeSet(W, W.vars[0]);
+    return !ws.all && !ws.none && !ws.allBut && !ws.intervals.length && ws.points.length === 1 && near(ws.points[0], 0, 1e-9);
   }
 
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
@@ -4000,6 +4101,11 @@ html { scrollbar-gutter: stable; }
       });
     } catch (e2) { /* best effort */ }
     nr.forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+    // x = 0 after the x terms canceled: first, ahead of the coincidental slips (move-term-sign, one-side-only) and
+    // extra-solution, which name a value that doesn't work (0 does work; every number does)
+    var vz = false;
+    try { vz = variableCanceledToZero(P, prev, W); } catch (e4) { vz = false; }
+    if (vz && d.tags.indexOf('variable-canceled-to-zero') < 0) d.tags.unshift('variable-canceled-to-zero');
     return d;
   }
 
@@ -4090,6 +4196,57 @@ html { scrollbar-gutter: stable; }
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
     return out.concat(fractionSlipTags(pe.node, got));
   }
+  // ------------------------------------------------- slope from two points (A3, plan item 7)
+  // The two changes of a slope shape, (y2 − y1)/(x2 − x1): a fraction whose top and bottom are each one plain number
+  // minus another (the hidden target of the slope and average-rate stories, (13 − 5)/(6 − 2) or (0 − (−5))/(1 − (−3))).
+  // null for any other shape, so a line after 8/4 is never read as a slope line.
+  function slopeDiffs(node) {
+    var n = strip(node);
+    if (!n || !n.isOperatorNode || n.fn !== 'divide' || n.args.length !== 2) return null;
+    var plain = function (m) {
+      m = strip(m);
+      if (m.isConstantNode && typeof m.value === 'number') return m.value;
+      if (m.isOperatorNode && m.fn === 'unaryMinus' && m.args.length === 1) { var k = plain(m.args[0]); return k == null ? null : -k; }
+      return null;
+    };
+    var diff = function (m) {
+      m = strip(m);
+      if (!m.isOperatorNode || m.fn !== 'subtract' || m.args.length !== 2) return null;
+      var a = plain(m.args[0]), b = plain(m.args[1]);
+      return a == null || b == null ? null : a - b;
+    };
+    var dy = diff(n.args[0]), dx = diff(n.args[1]);
+    return dy == null || dx == null || !isFinite(dy) || !isFinite(dx) ? null : { dy: dy, dx: dx };
+  }
+  // The slope slips a number-only line can show after a slope shape (pe) from the value of the student's line (got):
+  // slope-flipped when the line is the change in x over the change in y (4/8, or 1/2, for (13 − 5)/(6 − 2)), and
+  // rate-ignores-x-step when it is the change in y alone while x moved more than 1 step (30 for (40 − 10)/(2 − 0)).
+  // Nothing when the two changes are the same size (the reciprocal is the slope itself) or either is ±1 (the change
+  // in y alone is the slope): those are coincidences, and the line keeps its arithmetic name. A line that is both
+  // (2 for (6 − 4)/(7 − 3)) is named slope-flipped, whose hint also leads a student who skipped the division.
+  // a line written as one fraction of two plain numbers, 6/9: its top and bottom as written (null otherwise)
+  function writtenFraction(node) {
+    try {
+      if (!node || node.type !== 'OperatorNode' || node.op !== '/' || node.args.length !== 2) return null;
+      var a = node.args[0].evaluate(), b = node.args[1].evaluate();
+      if (typeof a !== 'number' || typeof b !== 'number' || !isFinite(a) || !isFinite(b)) return null;
+      return { num: a, den: b };
+    } catch (e) { return null; }
+  }
+  function slopeTags(pe, got, W) {
+    var out = [], d = slopeDiffs(pe.node);
+    if (!d || !isFinite(got) || near(d.dx, 0) || near(d.dy, 0)) return out;
+    // equal changes: the flip is the slope itself; the slope itself is no slip
+    if (near(Math.abs(d.dy), Math.abs(d.dx)) || near(got, d.dy / d.dx)) return out;
+    var frac = writtenFraction(W && W.node);
+    // the flip: the change in x over the change in y. Not when the change in y is ±1 (the value is also "the change in
+    // x alone"), and not when the line is written as a fraction with the change in y still on top (6/9 for
+    // (17 − 11)/(9 − 5): the bottom is the slip, so the hint about what is on top would be false)
+    if (near(got, d.dx / d.dy) && !near(Math.abs(d.dy), 1) && !(frac && near(Math.abs(frac.num), Math.abs(d.dy)))) out.push('slope-flipped');
+    // the change in y alone: only a slip when x moved more than one step
+    else if (near(got, d.dy) && !near(Math.abs(d.dx), 1)) out.push('rate-ignores-x-step');
+    return out;
+  }
   // 5x − 3x written as 2, or 5x − 3x + 4 as 2 + 4: the letter dropped. pc and wc are the polynomials of the line
   // before and the student's line: true when every coefficient of a power of x that went missing was added into
   // the number term and nothing else changed.
@@ -4117,6 +4274,8 @@ html { scrollbar-gutter: stable; }
       // (−3)² against −3², fractions added across or divided without the flip
       if (!pe.vars.length && !W.vars.length) {
         try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+        // a slope shape worked upside down or as the change in y alone (A3): after the number-only slips, never over them
+        try { slopeTags(pe, evalAt(W, 0), W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
       }
       if (droppedVariable(pc, wc)) tags.push('dropped-variable');
       if (pc && wc) {
@@ -4893,7 +5052,7 @@ html { scrollbar-gutter: stable; }
           if (misalignedRows(P).some(function (m) { return sameRow(m, W); })) tags.push('misaligned-terms');
           // one-letter work after substituting: reuse the one-variable detectors
           if (lastOkL && lastOkL.kind === 'statement' && lastOkL.vars.length === 1 && Q.L.vars.length === 1 && lastOkL.vars[0] === Q.L.vars[0]) {
-            try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
+            try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).reverse().forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
           }
         }
       } else if (type !== 'many' && Q.eqs.every(function (e) { return isZeroRow(e.row) && near(e.row[2], 0, 1e-9); })) {
@@ -4904,7 +5063,7 @@ html { scrollbar-gutter: stable; }
         if (Q.eqs.length === 1 && !isZeroRow(Q.eqs[0].row) && misalignedRows(P).some(function (m) { return sameRow(m, Q.eqs[0].row); })) tags.push('misaligned-terms');
         // one-letter work after substituting: reuse the one-variable detectors
         if (lastOkL && lastOkL.kind === 'statement' && lastOkL.vars.length === 1 && Q.L.vars.length === 1 && lastOkL.vars[0] === Q.L.vars[0]) {
-          try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
+          try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).reverse().forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
         }
       } else r.status = 'ok';
       if (Q.kind === 'eqs') r.solution = Q.eqs.map(function (e) { return rowText(e.row, names); }).join(', ');
@@ -5576,6 +5735,14 @@ html { scrollbar-gutter: stable; }
     'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
     'tree-fb-done': 'Skill tree: {skill} is done!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
     'tree-type-like': 'To practice {skill}, type a new problem like this one:',
+    // Tree, part 1: the "On your tree" strip after a finished problem, and "Came up this visit" on a skill's details
+    'strip-progress': '{skill}: {n} of {need} solved on your own.',
+    'strip-help': '{skill}: solved with help. Help is fine; this one just doesn’t count toward done.',
+    'strip-done': '{skill}: done!', 'strip-soon': '{skill}: solved on your own.',
+    'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open {skill} on your tree',
+    'tree-came-up': 'Came up this visit', 'tree-came-row': '{label}: {times}, {fixed}.',
+    'tree-came-once': 'once', 'tree-came-n': '{n} times',
+    'tree-came-fixed-0': 'not fixed alone yet', 'tree-came-fixed-once': 'fixed alone once', 'tree-came-fixed-n': 'fixed alone {n} times',
     'explain-done': 'Done explaining', 'explain-saved': 'Thanks! You can read it with your tutor.',
     // the check-up (T3)
     'diag-aria': 'Check-up',
@@ -6154,6 +6321,9 @@ html { scrollbar-gutter: stable; }
     'mt-add-vs-multiply': 'adding or multiplying', 'mt-setup-wrong-operation': 'going up or going down', 'mt-growth-factor-rate': 'the growth factor',
     'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same thing to both sides', 'mt-order-of-operations': 'the order of operations',
     'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
+    'mt-inverse-inside-side': 'combining terms on one side',   // Algebra 1 plan, item 1
+    'mt-slope-flipped': 'the top and bottom of the slope', 'mt-rate-ignores-x-step': 'dividing by the change in x',
+    'mt-variable-canceled-to-zero': 'what is left when the x-terms cancel',
     'warm-t': 'Let’s warm up on this move.',
     'warm-intro': 'Three quick questions, then back to your problem. Your work stays as it is.',
     'warm-q': 'Question {i} of {n}',
@@ -6169,6 +6339,7 @@ html { scrollbar-gutter: stable; }
     'warm-show-btn': 'Show me how',
     'warm-show': 'Here is how it comes out. Compare it with your answer.',
     'warm-answer-tag': 'Answer',
+    'warm-ans-all': 'all real numbers', 'warm-ans-none': 'no solution',
     'warm-on': 'On to the next one.',
     'warm-back': 'Back to your problem',
     'warm-done': 'Warm-up done. Your work is just as you left it.',
@@ -6295,6 +6466,14 @@ html { scrollbar-gutter: stable; }
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
     'tree-fb-done': 'Árbol de habilidades: ¡{skill} está hecha!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
     'tree-type-like': 'Para practicar {skill}, escribe un problema nuevo como este:',
+    // Árbol, parte 1: la línea "En tu árbol" después de un problema terminado, y "Salió en esta visita" en los detalles de una habilidad
+    'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
+    'strip-help': '{skill}: resuelto con ayuda. Pedir ayuda está bien; este solo no cuenta para «hecha».',
+    'strip-done': '{skill}: ¡hecha!', 'strip-soon': '{skill}: resuelto por tu cuenta.',
+    'strip-go': 'Ábrelo en tu árbol', 'strip-go-aria': 'Abrir {skill} en tu árbol',
+    'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
+    'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
+    'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
     'explain-done': 'Ya lo expliqué', 'explain-saved': '¡Gracias! Puedes leerlo con tu tutor.',
     'diag-aria': 'Prueba inicial',
     'diag-title': '¿Eres nuevo? Empieza con una prueba rápida',
@@ -6855,6 +7034,9 @@ html { scrollbar-gutter: stable; }
     'mt-add-vs-multiply': 'sumar o multiplicar', 'mt-setup-wrong-operation': 'subir o bajar', 'mt-growth-factor-rate': 'el factor de crecimiento',
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
     'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
+    'mt-inverse-inside-side': 'juntar los términos de un mismo lado',   // Algebra 1 plan, item 1
+    'mt-slope-flipped': 'la parte de arriba y la de abajo de la pendiente', 'mt-rate-ignores-x-step': 'dividir entre el cambio en x',
+    'mt-variable-canceled-to-zero': 'lo que queda cuando los términos con x se cancelan',
     'warm-t': 'Vamos a calentar con este movimiento.',
     'warm-intro': 'Tres preguntas rápidas, y luego volvemos a tu problema. Tu trabajo se queda como está.',
     'warm-q': 'Pregunta {i} de {n}',
@@ -6870,6 +7052,7 @@ html { scrollbar-gutter: stable; }
     'warm-show-btn': 'Muéstrame cómo',
     'warm-show': 'Así queda. Compáralo con tu respuesta.',
     'warm-answer-tag': 'Respuesta',
+    'warm-ans-all': 'todos los números reales', 'warm-ans-none': 'no hay solución',
     'warm-on': 'Vamos con la siguiente.',
     'warm-back': 'Volver a tu problema',
     'warm-done': 'Calentamiento listo. Tu trabajo está como lo dejaste.',
@@ -6950,7 +7133,7 @@ html { scrollbar-gutter: stable; }
       'distribute-negative': ['Error de signo con un negativo y un paréntesis', 'Cuando multiplicas un grupo por un número negativo, o restas un grupo entero, ¿qué pasa con el signo de cada término de adentro?', 'En {n}, revisa el signo de cada término que salió del paréntesis. Negativo por negativo da positivo.'],
       'move-term-sign': ['Pasó un término al otro lado sin cambiar su signo', 'Pasar un término al otro lado en realidad es sumarlo o restarlo en los dos lados. ¿Qué le hace eso a su signo?', 'En {n}, busca el término que cambió de lado. Escribe qué sumaste o restaste en los dos lados.'],
       'divide-one-term': ['Dividió solo algunos términos', 'Cuando divides un lado entre un número, ¿se divide cada término de ese lado?', 'En {n}, revisa cada término de los dos lados. ¿Se dividió cada uno entre el mismo número?'],
-      'inverse-operation': ['Usó la operación opuesta equivocada', '¿Qué operación une el número con la x, y qué operación la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
+      'inverse-operation': ['Usó una operación opuesta que no deshace el paso', '¿Qué operación une el número con la x, y qué operación la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
       'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con los de {p}, un término a la vez.'],
       'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.'],
       'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
@@ -6959,7 +7142,7 @@ html { scrollbar-gutter: stable; }
       'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
       'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
       'called-prime': ['Dijo que no se puede factorizar, pero sí se puede', '¿Todos los términos tienen un factor común? ¿Se parece a un patrón que conoces, como (x + a)(x + b) o una diferencia de dos cuadrados?', 'En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego prueba los patrones de factorización que conoces.'],
-      'zero-product': ['Resolvió los factores con el signo equivocado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
+      'zero-product': ['Resolvió los factores con el signo volteado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
       'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
       'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
       'setup-reversed-order': ['Escribió una resta en el orden contrario', 'Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.', '“Resta A de B” significa B − A. En {n}, pon primero la expresión que va después de “de”.'],
@@ -6979,7 +7162,7 @@ html { scrollbar-gutter: stable; }
       'word-setup': ['La ecuación no coincide con la historia', '¿Cuál es la cantidad inicial, y qué cambia cada vez?', '¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.'],
       'rate-start-swap': ['Confundió la cantidad inicial con la cantidad que cambia', '¿Cuál es la cantidad inicial? ¿Qué cambia cada vez?', 'En {n}, la cantidad inicial aparece una vez. La cantidad que cambia cada vez va con la letra.'],
       'add-vs-multiply': ['Sumó el cambio cuando debía multiplicarlo, o al revés', '¿El cambio se suma o se multiplica cada vez?', 'En {n}, la misma cantidad cada vez significa sumar. Duplicar o un porcentaje cada vez significa multiplicar.'],
-      'setup-wrong-operation': ['Usó la operación equivocada para las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
+      'setup-wrong-operation': ['Usó una operación que no va con las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
       'growth-factor-rate': ['Usó el porcentaje en vez del factor de crecimiento', 'Si algo crece un 10% cada vez, ¿por cuánto multiplicas?', 'En {n}, crecer en una tasa r significa multiplicar por 1 + r. Bajar en r significa multiplicar por 1 − r.'],
       'inequality-words': ['Confundió “por lo menos” con “como máximo”', '¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?', 'En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.'],
       'one-side-only': ['Cambió solo un lado', 'Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?', 'En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.'],
@@ -6987,7 +7170,14 @@ html { scrollbar-gutter: stable; }
       'dropped-variable': ['Se le perdió la letra', 'Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?', 'En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.'],
       'add-across-fractions': ['Sumó los de arriba y los de abajo', '¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?', 'En {n}, dale a las dos fracciones el mismo número de abajo primero. Luego suma solo los de arriba.'],
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar ¿por qué?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
-      'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?']
+      // Algebra 1 plan, item 1
+      'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, un lado perdió un término y el otro lado se quedó igual. Junta los términos semejantes de ese lado y deja el otro lado como está.'],
+      'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
+      // slope from two points (A3, plan item 7)
+      'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
+      'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?'],
+      // plan item 8 (A4)
+      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.']
     },
 
     problems: {
@@ -7301,7 +7491,13 @@ html { scrollbar-gutter: stable; }
       tape: { maxCopies: 6 },                          // most boxes of x on the top bar (the coefficient)
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
-      dataPlot: { maxValues: 40, maxTicks: 25 }        // most values and most tick marks on the dot plot
+      dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
+      // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
+      // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
+      // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups
+      // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so nothing until item 5's
+      // same-pan scene.
+      byMistake: { 'inverse-inside-side': [] }
     },
 
     clicked: {

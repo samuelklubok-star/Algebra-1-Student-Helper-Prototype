@@ -82,6 +82,33 @@ POOL.problems.forEach((p) => {
 ok(POOL.problems.length >= 800 && caught === POOL.problems.length, `${POOL.problems.length} pool problems, every sample caught at its planted line (${caught})`);
 console.log(`  pool: ${POOL.problems.length} problems (${stories} stories); the engine names the planted mistake in ${named}`);
 
+// ---------------------------------------------------------------- no unlabeled identity or no-solution problem (plan item 8, owner decision 3)
+// Every bank and pool problem the engine reads as an equation has at least one solution and is not an identity, and a
+// system has exactly one point, unless the problem is marked special: its skills include a skill whose job is the
+// special answers (lin-special-cases, sys-number-of-solutions), it carries `special: true`, or it is a quadratic with
+// no real solution whose written solution ends in that answer (the 'no real solution' templates of quad-sqrt-solve and
+// sys-linquad-solve: a square is never negative).
+{
+  const SPECIAL_SKILLS = ['lin-special-cases', 'sys-number-of-solutions'];
+  let special = 0, equations = 0;
+  D.problems.forEach((p) => {
+    const text = p.story ? p.target : p.text;
+    const P = S.analyzeProblem(text);
+    if (!P.ok || (P.kind !== 'statement' && P.kind !== 'system')) return;
+    equations++;
+    const set = P.set || {};
+    const degenerate = P.kind === 'system' ? !(P.sys && P.sys.type === 'one') : !!(set.all || set.none || (!(set.points || []).length && !(set.intervals || []).length && !set.allBut));
+    if (!degenerate) return;
+    special++;
+    const last = (p.solution || [])[(p.solution || []).length - 1] || '';
+    const noRealQuad = P.kind === 'statement' && P.topic === 'quadratic' && !!set.none && /^no (real )?solutions?$/i.test(last.trim());
+    const marked = p.special === true || (p.skills || []).some((id) => SPECIAL_SKILLS.includes(id)) || noRealQuad;
+    ok(marked, `${p.id}: "${text}" is an identity or has no solution (${P.kind === 'system' ? P.sys.type : set.text}) but is not marked special (skills ${JSON.stringify(p.skills)})`);
+  });
+  ok(equations > 300 && special >= 1, `${equations} equations and systems scanned, ${special} special-case problems, every one marked`);
+  console.log(`  identities and no-solution problems: ${special} of ${equations} equations and systems, every one marked special`);
+}
+
 // ---------------------------------------------------------------- every item
 const itemKeys = new Set();
 ITEMS.items.forEach((it, k) => {

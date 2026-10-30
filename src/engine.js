@@ -1808,6 +1808,15 @@
 
   // Is W the line S itself (as simplified sides), S with its sides swapped, or S with the x terms dropped?
   // False when either isn't one plain equation with polynomial sides (a special line like "no solution").
+  // The candidate is the student's line as written, sides compared term by term (either order), equations and
+  // inequalities alike: the literal test for the variants that must not match by solution set alone
+  function sameWritten(S, W) {
+    var w = sideCoefs(W, false);
+    if (!w) return false;
+    var eq = function (u, v) { return u && v && u.length === v.length && u.every(function (x, i) { return near(x, v[i], 1e-9); }); };
+    for (var sw = 0; sw < 2; sw++) { var c = sideCoefs(S, !!sw); if (c && eq(c, w)) return true; }
+    return false;
+  }
   function sameCancelled(S, W) {
     if (sideGap(S) === null || sideGap(W) === null) return false;
     var w = sideCoefs(W, false);
@@ -2911,6 +2920,21 @@
         }
       }
     }
+    // a term of the other side taken off this side only (plan item 6): 4x + 10 = 2x + 16 as 2x + 10 = 2x + 16 (2x off
+    // the left, the right unchanged), x + 4 = 10 as x + 4 = 6 (4 off the right only). Each term of the other side is
+    // subtracted, with its sign, from this side; the other side is copied as it is. Like terms taken apart on the
+    // same side (3x + 5x + 4 = 20 as 2x + 4 = 20) are not this slip: no term of the other side is used, and neither
+    // is a number line (1 = 1), which has nothing left to solve. Here with the other one-side-only variants, before
+    // the slips below, so those still win when one of them also fits.
+    var hasLetter = [0, 1].some(function (k1) { var ex1 = parseExpr(sides[k1].toString()); return !ex1.error && ex1.vars.length > 0; });
+    for (var s1 = 0; hasLetter && s1 < 2; s1++) {
+      var me1 = '(' + sides[s1].toString() + ')', os1 = '(' + sides[1 - s1].toString() + ')';
+      signedTerms(sides[1 - s1]).forEach(function (t) {
+        // literal: the student's line must be this line itself (sides swapped or the x terms dropped count), never a
+        // line that only shares its solution (3x = 6 for 3x − 3(0) = 3, a bare "no solution" claim)
+        out.push({ rule: 'one-side-only', literal: true, text: buildSides(s1, me1 + (t.sign < 0 ? ' + (' : ' - (') + t.node.toString() + ')', os1, op) });
+      });
+    }
     for (var s = 0; s < 2; s++) {
       var me = sides[s], os = '(' + sides[1 - s].toString() + ')';
       var terms = signedTerms(me);
@@ -2942,6 +2966,47 @@
             }
           }
         }
+      }
+    }
+    // A term taken away inside one side, as if undoing it, instead of putting the like terms together (Algebra 1
+    // plan, item 1): 3x + 5x + 4 = 20 as 2x + 4 = 20 (3x taken from 3x and from 5x), the other side as it was. For
+    // each side with two or more first-degree terms in one letter, and each such term c·x, c·x is subtracted from
+    // every like term on that side (the side's coefficient becomes Σc − n·c; zero terms are dropped). When that
+    // coefficient is the sizes added with every sign ignored (7x − 2x as 9x; 9x − 7x as 16x), the line is just as
+    // well the signs ignored, so it goes in as combine-added (named sign-slip) instead; −9x (7x taken from both)
+    // stays inverse-inside-side.
+    for (var s3 = 0; s3 < 2; s3++) {
+      var me3 = sides[s3], os3 = '(' + sides[1 - s3].toString() + ')', terms3 = signedTerms(me3);
+      if (terms3.length < 2) continue;
+      var like = [], letter3 = null, unread = false;
+      terms3.forEach(function (t3, idx) {
+        var ex3 = parseExpr(signedStr(t3));
+        if (ex3.error) { unread = true; return; }
+        if (ex3.vars.length !== 1) return;
+        var pc3 = exprPoly(ex3);
+        if (!pc3 || pc3.length !== 2 || !near(pc3[0], 0, 1e-12)) return;
+        if (letter3 === null) letter3 = ex3.vars[0];
+        if (ex3.vars[0] !== letter3) return;
+        like.push({ idx: idx, c: pc3[1] });
+      });
+      if (unread || like.length < 2) continue;
+      var sum3 = 0, sizes3 = 0;
+      like.forEach(function (L) { sum3 += L.c; sizes3 += Math.abs(L.c); });
+      for (var j3 = 0; j3 < like.length; j3++) {
+        var c3 = like[j3].c, parts3 = [];
+        terms3.forEach(function (t3, idx) {
+          var hit = null;
+          like.forEach(function (L) { if (L.idx === idx) hit = L; });
+          if (!hit) { parts3.push(termStr(t3)); return; }
+          var cc = hit.c - c3;
+          if (near(cc, 0, 1e-12)) return;
+          parts3.push((cc < 0 ? '- ' : '+ ') + '(' + fmtNum(Math.abs(cc)) + '*' + letter3 + ')');
+        });
+        if (!parts3.length) parts3.push('+ (0)');
+        var ambiguous = near(sum3 - like.length * c3, sizes3, 1e-9);
+        // literal: only the written line itself is this slip (its continued work, x = 8 after 2x + 4 = 20, keeps the
+        // names it had: the hint "one side lost a term and the other stayed the same" is about the line as written)
+        out.push({ rule: ambiguous ? 'combine-added' : 'inverse-inside-side', literal: true, text: buildSides(s3, parts3.join(' '), os3, op) });
       }
     }
     return out;
@@ -3012,12 +3077,21 @@
         (!!(P.set && P.set.none) && !W.special && W.vars.length === 0);
       if (strict && !W.special) strict = describeSet(W, W.vars[0] || 'x').none;
     } catch (e) { strict = false; }
+    // A written line whose x terms cancel with a gap left (2x + 10 = 2x + 16, 10 = 16) after a line before that
+    // still has solutions (plan item 6): the slip that takes the other side's x term off one side only leaves such a
+    // line, which by solution set alone would also match any other line with no solution (2x + 10 = 2x + 20). The
+    // same strict test applies: the candidate must be the student's line itself. A special claim ("no solution")
+    // keeps matching by solution set, as it did: it is the answer the slip leads to (x² = −9 for x² − 9 = 0); so
+    // does a quadratic line with no real root, which the strict test can't read once its terms are moved.
+    if (!strict && !W.special) {
+      try { var wg = sideGap(W); strict = wg !== null && !isNaN(wg) && !near(wg, 0, 1e-9); } catch (e3) { strict = false; }
+    }
     candidates.forEach(function (c) {
       var S = parseLine(c.text);
       if (S.kind !== 'statement' || !sameSet(S, W)) return;
-      if (strict) {
+      if (strict || c.literal) {
         var same = false;
-        try { same = sameCancelled(S, W); } catch (e2) { same = false; }
+        try { same = sameCancelled(S, W) || (!!c.literal && sameWritten(S, W)); } catch (e2) { same = false; }
         if (!same) return;
       }
       add(c.rule);
@@ -3033,6 +3107,22 @@
     if (P.kind !== 'statement' || !P.set || !W || W.kind !== 'statement' || !W.special) return false;
     if (!xTermsCancel(P.stmt)) return false;
     return W.constTruth ? !!P.set.none : !!P.set.all;
+  }
+
+  // "x = 0" written when the x terms canceled (plan item 8): the equation is true for every number (2(x + 3) = 2x + 6),
+  // or the line before is a true number line with no letter (0 = 0), and the line says x = 0 and nothing else. The
+  // student read "nothing left" as "x is 0". Equations only: an inequality's x = 0 is a changed symbol first.
+  function variableCanceledToZero(P, prev, W) {
+    if (!P || P.kind !== 'statement' || !P.stmt || !isEquationOnly(P.stmt)) return false;
+    if (!W || W.kind !== 'statement' || W.special || W.vars.length !== 1 || !isEquationOnly(W)) return false;
+    var allReals = !!(P.set && P.set.all);
+    var prevTrue = !!prev && prev.kind === 'statement' && !prev.special && prev.vars.length === 0 && isEquationOnly(prev) && stmtTruth(prev, 0) === true;
+    if (!allReals && !prevTrue) return false;
+    // the line says x = 0 (or 0 = x) and nothing else: a slip on an identity that merely solves to 0 (4x + 6 = 6) keeps
+    // its own name
+    if (!/^\s*(?:[a-z]\s*=\s*0|0\s*=\s*[a-z])\s*$/.test(W.normalized || W.text || '')) return false;
+    var ws = describeSet(W, W.vars[0]);
+    return !ws.all && !ws.none && !ws.allBut && !ws.intervals.length && ws.points.length === 1 && near(ws.points[0], 0, 1e-9);
   }
 
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
@@ -3075,6 +3165,11 @@
       });
     } catch (e2) { /* best effort */ }
     nr.forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
+    // x = 0 after the x terms canceled: first, ahead of the coincidental slips (move-term-sign, one-side-only) and
+    // extra-solution, which name a value that doesn't work (0 does work; every number does)
+    var vz = false;
+    try { vz = variableCanceledToZero(P, prev, W); } catch (e4) { vz = false; }
+    if (vz && d.tags.indexOf('variable-canceled-to-zero') < 0) d.tags.unshift('variable-canceled-to-zero');
     return d;
   }
 
@@ -3165,6 +3260,57 @@
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
     return out.concat(fractionSlipTags(pe.node, got));
   }
+  // ------------------------------------------------- slope from two points (A3, plan item 7)
+  // The two changes of a slope shape, (y2 − y1)/(x2 − x1): a fraction whose top and bottom are each one plain number
+  // minus another (the hidden target of the slope and average-rate stories, (13 − 5)/(6 − 2) or (0 − (−5))/(1 − (−3))).
+  // null for any other shape, so a line after 8/4 is never read as a slope line.
+  function slopeDiffs(node) {
+    var n = strip(node);
+    if (!n || !n.isOperatorNode || n.fn !== 'divide' || n.args.length !== 2) return null;
+    var plain = function (m) {
+      m = strip(m);
+      if (m.isConstantNode && typeof m.value === 'number') return m.value;
+      if (m.isOperatorNode && m.fn === 'unaryMinus' && m.args.length === 1) { var k = plain(m.args[0]); return k == null ? null : -k; }
+      return null;
+    };
+    var diff = function (m) {
+      m = strip(m);
+      if (!m.isOperatorNode || m.fn !== 'subtract' || m.args.length !== 2) return null;
+      var a = plain(m.args[0]), b = plain(m.args[1]);
+      return a == null || b == null ? null : a - b;
+    };
+    var dy = diff(n.args[0]), dx = diff(n.args[1]);
+    return dy == null || dx == null || !isFinite(dy) || !isFinite(dx) ? null : { dy: dy, dx: dx };
+  }
+  // The slope slips a number-only line can show after a slope shape (pe) from the value of the student's line (got):
+  // slope-flipped when the line is the change in x over the change in y (4/8, or 1/2, for (13 − 5)/(6 − 2)), and
+  // rate-ignores-x-step when it is the change in y alone while x moved more than 1 step (30 for (40 − 10)/(2 − 0)).
+  // Nothing when the two changes are the same size (the reciprocal is the slope itself) or either is ±1 (the change
+  // in y alone is the slope): those are coincidences, and the line keeps its arithmetic name. A line that is both
+  // (2 for (6 − 4)/(7 − 3)) is named slope-flipped, whose hint also leads a student who skipped the division.
+  // a line written as one fraction of two plain numbers, 6/9: its top and bottom as written (null otherwise)
+  function writtenFraction(node) {
+    try {
+      if (!node || node.type !== 'OperatorNode' || node.op !== '/' || node.args.length !== 2) return null;
+      var a = node.args[0].evaluate(), b = node.args[1].evaluate();
+      if (typeof a !== 'number' || typeof b !== 'number' || !isFinite(a) || !isFinite(b)) return null;
+      return { num: a, den: b };
+    } catch (e) { return null; }
+  }
+  function slopeTags(pe, got, W) {
+    var out = [], d = slopeDiffs(pe.node);
+    if (!d || !isFinite(got) || near(d.dx, 0) || near(d.dy, 0)) return out;
+    // equal changes: the flip is the slope itself; the slope itself is no slip
+    if (near(Math.abs(d.dy), Math.abs(d.dx)) || near(got, d.dy / d.dx)) return out;
+    var frac = writtenFraction(W && W.node);
+    // the flip: the change in x over the change in y. Not when the change in y is ±1 (the value is also "the change in
+    // x alone"), and not when the line is written as a fraction with the change in y still on top (6/9 for
+    // (17 − 11)/(9 − 5): the bottom is the slip, so the hint about what is on top would be false)
+    if (near(got, d.dx / d.dy) && !near(Math.abs(d.dy), 1) && !(frac && near(Math.abs(frac.num), Math.abs(d.dy)))) out.push('slope-flipped');
+    // the change in y alone: only a slip when x moved more than one step
+    else if (near(got, d.dy) && !near(Math.abs(d.dx), 1)) out.push('rate-ignores-x-step');
+    return out;
+  }
   // 5x − 3x written as 2, or 5x − 3x + 4 as 2 + 4: the letter dropped. pc and wc are the polynomials of the line
   // before and the student's line: true when every coefficient of a power of x that went missing was added into
   // the number term and nothing else changed.
@@ -3192,6 +3338,8 @@
       // (−3)² against −3², fractions added across or divided without the flip
       if (!pe.vars.length && !W.vars.length) {
         try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+        // a slope shape worked upside down or as the change in y alone (A3): after the number-only slips, never over them
+        try { slopeTags(pe, evalAt(W, 0), W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
       }
       if (droppedVariable(pc, wc)) tags.push('dropped-variable');
       if (pc && wc) {
@@ -3968,7 +4116,7 @@
           if (misalignedRows(P).some(function (m) { return sameRow(m, W); })) tags.push('misaligned-terms');
           // one-letter work after substituting: reuse the one-variable detectors
           if (lastOkL && lastOkL.kind === 'statement' && lastOkL.vars.length === 1 && Q.L.vars.length === 1 && lastOkL.vars[0] === Q.L.vars[0]) {
-            try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
+            try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).reverse().forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
           }
         }
       } else if (type !== 'many' && Q.eqs.every(function (e) { return isZeroRow(e.row) && near(e.row[2], 0, 1e-9); })) {
@@ -3979,7 +4127,7 @@
         if (Q.eqs.length === 1 && !isZeroRow(Q.eqs[0].row) && misalignedRows(P).some(function (m) { return sameRow(m, Q.eqs[0].row); })) tags.push('misaligned-terms');
         // one-letter work after substituting: reuse the one-variable detectors
         if (lastOkL && lastOkL.kind === 'statement' && lastOkL.vars.length === 1 && Q.L.vars.length === 1 && lastOkL.vars[0] === Q.L.vars[0]) {
-          try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
+          try { mistakeRules({ kind: 'statement' }, lastOkL, Q.L).reverse().forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (e) { /* best effort */ }
         }
       } else r.status = 'ok';
       if (Q.kind === 'eqs') r.solution = Q.eqs.map(function (e) { return rowText(e.row, names); }).join(', ');
