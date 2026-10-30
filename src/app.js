@@ -867,6 +867,7 @@
         // fixing a flagged line with no help asked earns XP (T5)
         if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) gameXp('fixed');
         cameUpFixed(state.pending.line);
+        hoWarmCleared(state.pending.line);
         pmFixed(r, key);
         state.pending = null;
       }
@@ -982,7 +983,8 @@
     for (i = list.length - 1; i >= 0; i--) {
       if (list[i].spot === spot && !list[i].fixed) { list[i].type = L.mistake; list[i].skill = L.skill; return; }   // the same spot checked again
     }
-    list.push({ spot: spot, type: L.mistake, skill: L.skill, helpAt: helpAskedCount(), fixed: false, alone: false });
+    // on: the node being worked on (the problem's main skill), for the hand-off card's rows (Part 2, item 1)
+    list.push({ spot: spot, type: L.mistake, skill: L.skill, on: attemptSkills()[0] || null, helpAt: helpAskedCount(), fixed: false, alone: false });
   }
   // the flagged line at lineIndex cleared on this check (runCheck, before state.pending is dropped)
   function cameUpFixed(lineIndex) {
@@ -1610,6 +1612,7 @@
     // or a sample's own first hint moves nothing.
     var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
+    if (opts && opts.asked) hoHintAsked();   // the hand-off card's rapid-hints count (Part 2, item 1)
     renderFeedback();
     if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
@@ -1954,6 +1957,7 @@
     el.appendChild(h('span', { class: 'chip', text: count(finished, 'finished') }));
     el.appendChild(h('span', { class: 'chip', text: count(fixedCount, 'fixed') }));
     fixed.forEach(function (k) { el.appendChild(h('span', { class: 'chip', text: mistakeText(k, 'label') + (s.fixed[k] > 1 ? ' ×' + s.fixed[k] : '') })); });
+    hoSessionPart(el, finished);   // the teacher hand-off card (Part 2, item 1)
   }
 
   function renderTeacher() {
@@ -4038,6 +4042,126 @@
     tel.appendChild(tl);
   }
 
+  // ---------------------------------------------------------------- the teacher hand-off card (Algebra 1 plan, Part 2, item 1)
+  // One row per tree node touched this visit, from PG.handoff (src/progress.js) over the progress record plus what the
+  // page keeps beside it (the "came up" spots, the warm-ups run, the rapid hint count): ids and counts only, memory
+  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once a problem is finished,
+  // and always in the tutor view's summary. Teacher text, English only (lang="en"), like the tutor view. No names, no
+  // problem text, no work, no clock values: the student's lines never reach it. Every threshold and the move table are
+  // the `handoff` section of src/tree-config.js; only the English words for the codes live here.
+  var HO_MOVES = { 'balance-objects': 'a 3-minute balance re-teach with real objects', 'number-line': 'a number-line repair with the same numbers',
+    'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
+    'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
+    'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
+    'watch-one-problem': 'watch one problem start to finish' };
+  var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
+    'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
+  var hoLast = { key: null, at: 0 };   // the last hint rung asked: which problem and when, for the interval only
+  function hoConfig() { return (PG && PG.handoffConfig) || { rungs: 5, sameMistake: { times: 3 }, rapidHints: { seconds: 5, times: 3 } }; }
+  function hoReady() { return !!(progReady() && typeof PG.handoff === 'function'); }
+  // a hint rung asked for (requestHint with asked): one asked less than rapidHints.seconds after the one before, on the
+  // same problem, counts once on each of the problem's skills (tree.rapid, a count per node)
+  function hoHintAsked() {
+    var now = Date.now(), key = problemKey(), cfg = hoConfig().rapidHints || {};
+    if (hoLast.key === key && hoLast.at && now - hoLast.at < (cfg.seconds == null ? 5 : cfg.seconds) * 1000) {
+      var R = tree.rapid || (tree.rapid = {});
+      attemptSkills().forEach(function (id) { R[id] = (R[id] || 0) + 1; });
+    }
+    hoLast.key = key; hoLast.at = now;
+  }
+  // the flagged line at lineIndex cleared on a check: the tutor log's row for that spot (and its warm-up) counts as cleared
+  function hoWarmCleared(lineIndex) {
+    var log = tree.mistakes || [], key = problemKey(), i;
+    for (i = log.length - 1; i >= 0; i--) if (log[i].key === key && log[i].line === lineIndex) { log[i].cleared = true; return; }
+  }
+  // what the page keeps outside the progress record, in the shape PG.handoff reads (ids and counts only)
+  function hoExtra() {
+    var cameUp = {}, units = {}, warm = [];
+    cameUpList().forEach(function (x) {
+      var node = x.on || x.skill;
+      if (!node) return;
+      var by = cameUp[node] || (cameUp[node] = {}), e = by[x.type] || (by[x.type] = { n: 0, alone: 0, home: x.skill || node });
+      e.n++;
+      if (x.alone) e.alone++;
+    });
+    (tree.mistakes || []).forEach(function (m) { if (m.practiced && m.skill) warm.push({ skill: m.skill, mistake: m.type, cleared: !!m.cleared }); });
+    MAP.forEach(function (s) { units[s.id] = s.unit; });
+    return { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units };
+  }
+  function hoData() { return hoReady() ? PG.handoff(tree.cat, tree.prog, hoExtra(), { today: today() }) : null; }
+  function hoRow(id) {
+    var d = hoData();
+    if (!d) return null;
+    for (var i = 0; i < d.rows.length; i++) if (d.rows[i].id === id) return d.rows[i];
+    return null;
+  }
+  function hoFlagWords(row) {
+    var most = 0;
+    row.mistakes.forEach(function (m) { if (m.n > most) most = m.n; });
+    return row.flags.map(function (f) { return (HO_FLAGS[f] || f).replace('{n}', String(most)); });
+  }
+  function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
+  function hoRowWords(row) {
+    var cfg = hoConfig(), bits = ['alone ' + row.alone + ', with help ' + row.helped];
+    if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed alone ' + m.alone + ')'; }).join(', '));
+    bits.push(row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked');
+    if (row.fulls) bits.push('full solutions ' + row.fulls);
+    if (row.flags.length) bits.push('flag: ' + hoFlagWords(row).join(', '));
+    bits.push('try: ' + hoMoveWords(row.suggest));
+    return bits.join('; ');
+  }
+  // the card (teacher text, English only): the same in the session summary (with Close) and the tutor view's summary
+  function hoCard(opts) {
+    var d = hoData();
+    if (!d) return null;
+    var card = h('section', { class: 'ho-card', lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: opts && opts.id });
+    card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: 'For your teacher' }));
+    card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
+    if (d.rows.length) {
+      var ul = h('ul', { class: 'ho-rows' });
+      d.rows.forEach(function (row) {
+        ul.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
+          h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { if (tree.view !== 'tree') showView('tree'); selectSkill(row.id, true); } },
+            h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillNameEn(row.id) })),
+          h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
+      });
+      card.appendChild(ul);
+    } else card.appendChild(h('p', { text: 'No skill touched yet this visit.' }));
+    card.appendChild(h('p', { class: 'ho-recheck', text: 'Recheck on paper another day: ' + (d.recheck.length ? d.recheck.map(skillNameEn).join('; ') : 'none yet') + '.' }));
+    card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
+    if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, 'Close'));
+    return card;
+  }
+  // the student's one message (EN/ES): a node with a 'same-mistake' flag, said once, from the problem where the flag
+  // first showed until the next problem
+  function hoStudentFlag() {
+    var d = hoData();
+    if (!d) return false;
+    var said = tree.hoSaid || (tree.hoSaid = {}), key = problemKey(), show = false;
+    d.rows.forEach(function (row) {
+      if (row.flags.indexOf('same-mistake') < 0) return;
+      if (!said[row.id]) said[row.id] = key;
+      if (said[row.id] === key) show = true;
+    });
+    return show;
+  }
+  // in the session summary: the message, and once a problem is finished the "Show your teacher" button and its card
+  function hoSessionPart(el, finished) {
+    if (!hoReady()) return;
+    if (hoStudentFlag()) el.appendChild(h('p', { class: 'ho-flag', role: 'note', text: t('ho-flag') }));
+    if (!finished) return;
+    var open = !!state.hoOpen;
+    el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show', id: 'ho-show', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'ho-card' : null,
+      onclick: function () { hoToggle(!open); } }, t('ho-show')));
+    if (open) el.appendChild(hoCard({ id: 'ho-card', close: function () { hoToggle(false); } }));
+  }
+  function hoToggle(open) {
+    state.hoOpen = open;
+    renderSession();
+    var target = open ? ($('ho-card') && $('ho-card').querySelector('.ho-card__title')) : $('ho-show');
+    if (target) target.focus();
+  }
+
   // ---- the tabs
   function showView(name, focusTab) {
     if (!treeReady()) name = 'practice';
@@ -4081,6 +4205,8 @@
     if (r.helped.length || help) bits.push((r.helped.length || help) + ' with help');
     if (r.flagged) bits.push(r.flagged + ' flagged');
     if (r.unlocked) bits.push('unlocked');
+    var hr = hoRow(id);   // the hand-off card's flags on the node (Part 2, item 1)
+    if (hr && hr.flags.length) bits.push('⚑ ' + hoFlagWords(hr).join(', '));
     return bits.length ? bits.join(' · ') : null;
   }
   function renderTree() {
@@ -4292,6 +4418,8 @@
     if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
     var ulog = (tree.unlockLog || []).filter(function (x) { return x.id === n.id; });
     if (ulog.length) row('Unlock check', ulog.map(function (x) { return (x.stopped ? 'stopped' : x.passed ? 'passed' : 'not yet') + ' (' + x.asked + ' questions, ' + x.misses + ' missed' + (x.gap && !x.passed ? ', gap: ' + skillNameEn(x.gap) : '') + ')'; }).join('; '));
+    var hr = hoRow(n.id);   // the hand-off card's flags and move for this node (Part 2, item 1)
+    if (hr) { row('Flags', hr.flags.length ? hoFlagWords(hr).join(', ') : 'none'); row('Try', hoMoveWords(hr.suggest)); }
     var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Tutor view' }), dl);
     if (v.status === 'locked' || v.unlocked && v.status !== 'done' && v.status !== 'refresh') {
       box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-unlock', onclick: function () {
@@ -4327,6 +4455,8 @@
     var log = tree.nextLog || {}, moves = Object.keys(log).sort(function (a, b) { return log[b] - log[a]; });
     el.appendChild(h('h4', { text: '“What’s next?” this visit, by move' }));
     el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === m; }).map(function (x) { return x.name; })[0] + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
+    var hc = hoCard({ id: 'ho-card-tutor' });   // the teacher hand-off card, the same as behind "Show your teacher" (Part 2, item 1)
+    if (hc) el.appendChild(hc);
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.

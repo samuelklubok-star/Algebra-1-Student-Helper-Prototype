@@ -64,7 +64,8 @@ ok(C.inScope('Simplify 3x + 5 − x + 2').sig === C.inScope('Simplify 3x+5-x+2')
   s = v.sum();
   ok(s.part1 && s.part2 && s.parts === 2 && /^2 of 3 parts this visit/.test(s.status), `varied + why on try 1: 2 of 3 parts (${s.status})`);
   ok(/right on try 1 \(after a problem\)/.test(s.why), `why: ${s.why}`);
-  ok(/^Later-day check: not yet/.test(s.laterDay), 'the later-day check is always not yet');
+  ok(/^Later-day check: the teacher’s, on paper/.test(s.laterDay) && /Recheck on paper another day/.test(s.laterDay) && /does not remember students between visits/.test(s.laterDay),
+    'the later-day check is the teacher’s, on paper, from the hand-off card (the app never does it)');
   ok(s.rows.length === 4 && s.rows[3].kind === 'a minus before parentheses' && s.rows[3].result === 'finished without help', 'rows: one per problem with its kind');
 }
 {

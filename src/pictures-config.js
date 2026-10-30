@@ -241,8 +241,9 @@
     // V4 "did it click" record (src/clicked.js; English rows in the teacher view, in this page's memory only, never
     // stored or sent). It clicked this visit when all three parts hold: need different problems finished without
     // help, of at least varied.distinctShapes kinds (and every kind in mustInclude); the why question right on the
-    // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which is always "not
-    // yet": it needs the app to remember students between visits, a privacy decision the owner hasn't made.
+    // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which the app never does
+    // (it does not remember students between visits): the teacher does it on paper, from the hand-off card's "Recheck on
+    // paper another day" list (Algebra 1 plan, Part 2, item 1; laterDay 'not-yet' below says the app's part is never done).
     // Small steps, part 1, section 3: the visual hints (src/visuals.js). Each picture's limits; over a limit the picture
     // is refused with a reason (and "What's next?" says so, or the coach box shows no picture).
     visuals: {

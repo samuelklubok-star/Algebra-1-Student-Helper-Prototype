@@ -19,6 +19,7 @@
  *  - view(cat, state, id, today): the status plus what the page shows (problems solved with no help, the need, the
  *    explanation, the skills still to do under a locked one, the help used).
  *  - tutor(cat, state, today): gaps (skills not done where help was needed or lines were flagged) and unlocks.
+ *  - handoff(cat, state, extra, { today, config }): the teacher hand-off card by tree node (Part 2, item 1), plain data.
  * Keeps skill ids, problem keys (a practice id or a hash of a typed problem), counts and dates only: never problem
  * text, work or explanations. No DOM, storage, clock or network: the page passes today's date ('2026-10-26').
  * The rules: the `progress` section of src/tree-config.js. UMD (window.StepCheckProgress). Plain ES5.
@@ -191,6 +192,79 @@
     return { gaps: gaps, unlocked: unlocked, done: done };
   }
 
+  // The teacher hand-off card (Algebra 1 plan, Part 2, item 1): one row per node touched this visit, as plain data.
+  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals }
+  //   extra (what the page keeps outside the record, ids and counts only):
+  //     cameUp:  { nodeId: { mistakeId: { n, alone, home } } }   mistakes that came up while working on the node (home: the
+  //              mistake's home skill when it differs from the node)
+  //     warmups: [{ skill, mistake, cleared }]                   warm-ups run and whether the spot was fixed after
+  //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
+  //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
+  //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
+  //   fulls (full solutions shown), flags: [codes], suggest: code }. Flags: 'stuck' (the record's stuck mark, set by the
+  //   mastery work of item 3, read defensively), 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'prerequisite-gap'.
+  //   recheck: the skills done today (doneOn === today), for the teacher's paper check another day (the app keeps nothing
+  //   between visits). totals: distinct problems finished alone and with help. Thresholds and the move table: the
+  //   `handoff` section of src/tree-config.js (opts.config overrides merge into it). No names, text, work or clock values.
+  function handoffRules(opts) { return merge(CONFIG.handoff, (opts && opts.config) || {}); }
+  function handoff(cat, state, extra, opts) {
+    var H = handoffRules(opts), today = (opts && opts.today) || (extra && extra.today) || null, X = extra || {};
+    var cameUp = X.cameUp || {}, warm = X.warmups || [], rapid = X.rapid || {}, units = X.units || {};
+    var rows = [], recheck = [], aloneKeys = [], helpedKeys = [], i, k;
+    state = state || init();
+    function flagsFor(id, r, mistakes) {
+      var flags = [], j;
+      if (r && r.stuck === true) flags.push('stuck');
+      for (j = 0; j < mistakes.length; j++) if (mistakes[j].n >= H.sameMistake.times) { flags.push('same-mistake'); break; }
+      for (j = 0; j < warm.length; j++) if (warm[j] && warm[j].skill === id && !warm[j].cleared) { flags.push('warm-up-not-cleared'); break; }
+      if ((rapid[id] || 0) >= H.rapidHints.times) flags.push('rapid-hints');
+      if (units[id] && units[id] !== H.prerequisiteGap.unit) {
+        for (j = 0; j < mistakes.length; j++) {
+          var home = mistakes[j].home || id;
+          if (home !== id && units[home] === H.prerequisiteGap.unit) { flags.push('prerequisite-gap'); break; }
+        }
+      }
+      return flags;
+    }
+    function suggestFor(flags, mistakes) {
+      var M = H.moves || {}, j, m;
+      for (j = 0; j < (H.order || []).length; j++) {
+        var rule = H.order[j];
+        if (rule === 'default') return M['default'] || null;
+        if (!has(flags, rule)) continue;
+        if (rule === 'same-mistake') {
+          for (m = 0; m < mistakes.length; m++) if (mistakes[m].n >= H.sameMistake.times && M[mistakes[m].id]) return M[mistakes[m].id];
+        }
+        if (M[rule]) return M[rule];
+      }
+      return M['default'] || null;
+    }
+    for (i = 0; i < cat.ids.length; i++) {
+      var id = cat.ids[i], r = state.skills[id], cu = cameUp[id] || {}, mistakes = [], mids = Object.keys(cu);
+      for (k = 0; k < mids.length; k++) {
+        var e = cu[mids[k]] || {};
+        mistakes.push({ id: mids[k], n: Number(e.n) || 0, alone: Number(e.alone) || 0, home: typeof e.home === 'string' ? e.home : id });
+      }
+      var helpN = r ? helpCount(r) : 0, deepest = 0, fulls = 0;
+      if (r) {
+        for (k = 1; k <= H.rungs; k++) if (r.help['hint-' + k]) { deepest = k; if (k === H.rungs) fulls = r.help['hint-' + k]; }
+        for (k = 0; k < r.clean.length; k++) if (!has(aloneKeys, r.clean[k])) aloneKeys.push(r.clean[k]);
+        for (k = 0; k < r.helped.length; k++) if (!has(helpedKeys, r.helped[k])) helpedKeys.push(r.helped[k]);
+        if (r.done && today && r.doneOn === today) recheck.push(id);
+      }
+      var touched = !!(r && (r.clean.length || r.helped.length || r.flagged || helpN || r.stuck === true)) || mistakes.length > 0 || (rapid[id] || 0) > 0;
+      if (!touched) continue;
+      var flags = flagsFor(id, r, mistakes);
+      rows.push({ id: id, alone: r ? r.clean.length : 0, helped: r ? r.helped.length : 0, flagged: r ? r.flagged : 0,
+        mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
+        deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes) });
+    }
+    // the rows a teacher should see first: flagged nodes, then the most help and mistakes
+    var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
+    rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
+    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.length } };
+  }
+
   // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.
   function snapshot(cat, state) {
     var done = [], fresh = {};
@@ -201,5 +275,5 @@
     return { done: done, fresh: fresh };
   }
 
-  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, snapshot: snapshot, config: CONFIG.progress };
+  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff };
 }));

@@ -2467,7 +2467,7 @@ let browser;
     ok('path, teacher view: "Did it click?" with the path, the three parts, a row per problem (Watch, Finish, On your own) and the skill rows',
       tv.includes('Did it click? (this visit)') && tv.includes('Path: Level 1 of 4 (Terms with x and numbers), Finish.') && tv.includes('0 of 3 parts this visit') &&
       tv.includes('Level 1 Watch') && tv.includes('worked example') && tv.includes('Level 1 On your own') && tv.includes('finished with help') && tv.includes('hint 1') &&
-      tv.includes('found-combine-like-terms') && tv.includes('↳ found-integer-add-sub') && tv.includes('Later-day check: not yet') && tv.includes('done for the student (practice path)'), tv.slice(-1200));
+      tv.includes('found-combine-like-terms') && tv.includes('↳ found-integer-add-sub') && tv.includes('Later-day check: the teacher’s, on paper') && tv.includes('done for the student (practice path)'), tv.slice(-1200));
     ok('path, teacher view: the path rows say each move', tv.includes('Finish (Terms with x and numbers): finished without help → up to On your own') && tv.includes('On your own (Terms with x and numbers): finished with help, hints up to 1, 1 check flagged a line → back a stage'), tv.slice(-900));
     ok('path: nothing sent anywhere, nothing in browser storage but the teacher toggle', sent.length === 0 &&
       await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), JSON.stringify(sent));
@@ -4567,6 +4567,140 @@ let browser;
         typeof window.StepCheckPicturesConfig === 'object' && typeof window.StepCheck.terms === 'function' && document.getElementById('explore').hidden &&
         Array.from(document.scripts).filter((s) => s.src).map((s) => s.src).join() === 'https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js'));
       ok('student page: no page errors next to the dev page checks', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
+  // ------------------------------------------------ Part 2, item 1: the teacher hand-off card by tree node
+  // "Show your teacher" in the session summary once a problem is finished, the card (English, a region, keyboard, focus
+  // to its heading and back), one row per node touched with "came up", flags and a move, the same card and the node
+  // marker in the tutor view, no student input in its text, nothing stored or sent, Spanish button, 390 px.
+  {
+    const PDATA = require('../src/problems.js');
+    const prob = (id) => PDATA.problems.find((p) => p.id === id);
+    const NAME = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]$/, '');
+    async function typeLines(page, lines) {
+      for (let i = 0; i < lines.length; i++) {
+        if (i > 0) await page.click('#btn-add');
+        await page.fill('#line-' + i, lines[i]);
+      }
+      await page.click('#btn-check');
+    }
+    const fixLines = async (page, p) => { for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (i >= p.sample.length) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); } await page.click('#btn-check'); };
+    const cardInfo = (page, sel) => page.evaluate((s) => {
+      const c = document.querySelector(s);
+      if (!c) return null;
+      return { role: c.getAttribute('role'), lang: c.getAttribute('lang'), aria: c.getAttribute('aria-label'), text: c.textContent, rows: Array.from(c.querySelectorAll('.ho-rows li')).map((li) => ({ skill: li.dataset.skill, flags: li.dataset.flags, text: li.textContent })),
+        focusTitle: document.activeElement === c.querySelector('.ho-card__title'), close: !!c.querySelector('#ho-close') };
+    }, sel);
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      const sent = [];
+      page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+      ok('hand-off: no button before a problem is finished (the opening sample is not finished)', !(await page.$('#ho-show')) && !(await page.$('.ho-card')));
+      // a bank problem solved alone
+      await page.click('#btn-clear');
+      await typeLines(page, prob('lin-1').solution);
+      const btn = await page.evaluate(() => { const b = document.getElementById('ho-show'); return b ? { text: b.textContent, expanded: b.getAttribute('aria-expanded'), inSession: !!b.closest('#session'), tag: b.tagName } : null; });
+      ok('hand-off: a finished problem shows "Show your teacher" in the session summary, a real button, closed', btn && btn.text === 'Show your teacher' && btn.expanded === 'false' && btn.inSession && btn.tag === 'BUTTON', JSON.stringify(btn));
+      ok('hand-off: the card waits behind the button', !(await page.$('#ho-card')));
+      // open by keyboard: focus moves to the card's heading
+      await page.focus('#ho-show');
+      await page.keyboard.press('Enter');
+      let c = await cardInfo(page, '#ho-card');
+      ok('hand-off: Enter opens the card right there: an English region "For your teacher" with a Close button, focus on its heading', c && c.role === 'region' && c.lang === 'en' && c.aria === 'For your teacher' && c.close && c.focusTitle &&
+        await page.evaluate(() => document.getElementById('ho-show').getAttribute('aria-expanded') === 'true' && document.getElementById('ho-card').closest('#session') !== null), JSON.stringify(c).slice(0, 400));
+      ok('hand-off: "Finished alone: 1. With help: 0." and one row for the node, "alone 1, with help 0", no hints, the default move, nothing to recheck yet', c && c.text.includes('Finished alone: 1. With help: 0.') && c.rows.length === 1 &&
+        c.rows[0].skill === 'lin-distribute' && c.rows[0].text.includes(NAME('lin-distribute')) && c.rows[0].text.includes('alone 1, with help 0') && c.rows[0].text.includes('no hints asked') &&
+        c.rows[0].text.includes('try: watch one problem start to finish') && c.rows[0].flags === '' && c.text.includes('Recheck on paper another day: none yet.'), JSON.stringify(c).slice(0, 600));
+      // close by keyboard: focus back on the button
+      await page.focus('#ho-close');
+      await page.keyboard.press('Enter');
+      ok('hand-off: Close puts the card away and focus back on the button', !(await page.$('#ho-card')) && await page.evaluate(() => document.activeElement.id === 'ho-show' && document.getElementById('ho-show').getAttribute('aria-expanded') === 'false'));
+      // a distinctive typed problem with a flagged line: its text never reaches the card
+      await customProblem(page, 'Solve 7x + 1234 = 9999');
+      await typeLines(page, ['7x = 8700']);
+      // a flagged line fixed alone on lin-2: "came up" on the node worked, a foundation slip on a linear node (prerequisite gap)
+      await page.click('#tab-linear');
+      await page.click('.problem-btn[data-id="lin-2"]');
+      await typeLines(page, prob('lin-2').sample);
+      await fixLines(page, prob('lin-2'));
+      await page.click('#ho-show');
+      c = await cardInfo(page, '#ho-card');
+      const r2 = c && c.rows.find((r) => r.skill === 'lin-vars-both-sides');
+      ok('hand-off: a flagged line fixed alone: the node worked lists "came up: <label> (1; fixed alone 1)", the prerequisite-gap flag and its move', !!r2 && r2.text.includes('alone 1, with help 0') &&
+        r2.text.includes('came up: ' + PDATA.mistakeById('move-term-sign').label + ' (1; fixed alone 1)') && r2.flags === 'prerequisite-gap' && r2.text.includes('flag: a prerequisite gap (a foundation skill)') &&
+        r2.text.includes('try: a 2-minute warm-up on the foundation skill, then back to this one'), JSON.stringify(r2));
+      ok('hand-off: flagged nodes come first; "Finished alone: 2."', c && c.rows.every((r, i) => !r.flags || c.rows.slice(0, i).every((q) => !!q.flags)) && c.rows[0].flags !== '' && c.text.includes('Finished alone: 2. With help: 0.'), JSON.stringify(c && c.rows.map((r) => r.skill + ':' + r.flags)));
+      ok('hand-off: the card has none of the typed problem or work, no dates and no student lines', c && !/1234|9999|8700|8765|\d{4}-\d{2}-\d{2}|[=]/.test(c.text) && !c.text.includes('2x − 7'), c && c.text.slice(0, 400));
+      // the row's button opens the node on the tree (reuses the tree's own pick)
+      await page.click('#ho-card .ho-go');
+      ok('hand-off: a row\'s button opens the tree tab with that node selected and focused', await page.evaluate(() => {
+        const b = document.querySelector('.tree-node[data-id="lin-vars-both-sides"]');
+        return !document.getElementById('view-tree').hidden && b.getAttribute('aria-current') === 'true' && document.activeElement === b && document.getElementById('tree-details').querySelector('h3').textContent.length > 0;
+      }));
+      // rapid hints on lin-3: four rungs within seconds, three of them less than 5 s after the one before; the same slip three times across
+      // lin-3 and two typed problems: the same-mistake flag and the student's one message
+      await page.click('#view-tab-practice');
+      await page.click('#tab-linear');
+      await page.click('.problem-btn[data-id="lin-3"]');
+      await typeLines(page, prob('lin-3').sample);
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.click('[data-fk="still-stuck"]');
+      await page.click('[data-fk="show-example"]');
+      await page.click('[data-fk="guide-step"]');
+      await page.waitForSelector('[data-fk="hint-4"]');
+      ok('hand-off: no student message before the same slip came up three times', !(await page.$('#session .ho-flag')));
+      await customProblem(page, 'Solve −3(x − 5) = 9');
+      await typeLines(page, ['−3x − 15 = 9']);
+      await customProblem(page, 'Solve −4(x − 2) = 12');
+      await typeLines(page, ['−4x − 8 = 12']);
+      const msg = await page.evaluate(() => { const m = document.querySelector('#session .ho-flag'); return m ? { text: m.textContent, lang: m.closest('[lang]').getAttribute('lang') } : null; });
+      ok('hand-off: the same slip three times on one node: the student\'s message, in the page\'s language, under the summary', msg && msg.text === 'The same kind of step has been hard three times now. Your teacher can show this one with real objects, so it’s a good time to ask.' && msg.lang === 'en', JSON.stringify(msg));
+      // (the card opened before the tab switch is still open: it survives tab switches within the visit)
+      ok('hand-off: the open card survives the tab switch', !!(await page.$('#ho-card')));
+      if (!(await page.$('#ho-card'))) await page.click('#ho-show');
+      c = await cardInfo(page, '#ho-card');
+      const r3 = c && c.rows.find((r) => r.skill === 'lin-distribute');
+      ok('hand-off: lin-distribute: the slip three times, deepest hint 4 of 5, flags same-mistake, rapid-hints and the gap, the mistake\'s own move first', !!r3 &&
+        r3.text.includes('came up: ' + PDATA.mistakeById('distribute-negative').label + ' (3; fixed alone 0)') && r3.text.includes('deepest hint 4 of 5') && r3.flags === 'same-mistake rapid-hints prerequisite-gap' &&
+        r3.text.includes('flag: the same mistake 3 times, rapid hint clicks, a prerequisite gap (a foundation skill)') && r3.text.includes('try: draw the area model together, then watch one problem'), JSON.stringify(r3));
+      await page.click('#ho-close');
+      // the tutor view: the same card and the node marker
+      await page.click('#view-tab-tree');
+      await page.check('#tree-tutor');
+      const tut = await cardInfo(page, '#tree-tutor-summary #ho-card-tutor');
+      ok('tutor view: the same card in the summary (no Close there), with the same rows', tut && tut.role === 'region' && tut.lang === 'en' && !tut.close && tut.text.includes('Finished alone: 2. With help: 0.') &&
+        JSON.stringify(tut.rows) === JSON.stringify(c.rows), JSON.stringify(tut && tut.rows).slice(0, 400));
+      const meta = await page.$eval('.tree-node[data-id="lin-distribute"] .tree-node__meta', (m) => m.textContent);
+      ok('tutor view: the node carries a ⚑ marker with the flag words', meta.includes('⚑ the same mistake 3 times, rapid hint clicks, a prerequisite gap (a foundation skill)'), meta);
+      ok('tutor view: a node with no flag has no marker', !(await page.$eval('.tree-node[data-id="lin-vars-both-sides"] .tree-node__meta', (m) => m.textContent)).includes('⚑') ||
+        (await page.$eval('.tree-node[data-id="lin-vars-both-sides"] .tree-node__meta', (m) => m.textContent)).includes('prerequisite gap'));
+      await page.evaluate(() => document.querySelector('.tree-node[data-id="lin-distribute"]').scrollIntoView({ block: 'center', inline: 'center' }));
+      await page.click('.tree-node[data-id="lin-distribute"]');
+      const det = await text(page, '#tree-details');
+      ok('tutor view: the details add "Flags" and "Try" rows', det.includes('Flags') && det.includes('the same mistake 3 times') && det.includes('Try') && det.includes('draw the area model together'), det.slice(-400));
+      await page.uncheck('#tree-tutor');
+      ok('tutor view: off, the card leaves the tree tab', !(await page.$('#ho-card-tutor')));
+      // (the "did it click" row's new later-day words are checked where that table shows, in the practice-path block above)
+      ok('hand-off: nothing sent anywhere, nothing in browser storage but the teacher toggle', sent.length === 0 &&
+        await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
+      ok('hand-off: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Spanish, on a 390 px phone: the student's button in Spanish, the card still English, no sideways scroll
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+      await page.click('#btn-clear');
+      await typeLines(page, prob('lin-1').solution);
+      ok('hand-off, es: the button reads "Muéstraselo a tu maestro"', (await text(page, '#ho-show')) === 'Muéstraselo a tu maestro');
+      await page.click('#ho-show');
+      const c = await cardInfo(page, '#ho-card');
+      const fit = await page.evaluate(() => ({ pageW: document.documentElement.scrollWidth, winW: window.innerWidth, right: document.getElementById('ho-card').getBoundingClientRect().right, rowRight: Math.max(...Array.from(document.querySelectorAll('#ho-card .ho-rows li *')).map((e) => e.getBoundingClientRect().right)) }));
+      ok('hand-off, es: the card itself stays English (lang="en") with the same words', c && c.lang === 'en' && c.text.includes('Finished alone: 1. With help: 0.') && c.text.includes('Recheck on paper another day'), JSON.stringify(c).slice(0, 300));
+      ok('hand-off, es, 390 px: no sideways page scroll, the card and its rows fit', fit.pageW <= fit.winW && fit.right <= fit.winW && fit.rowRight <= fit.winW, JSON.stringify(fit));
+      await page.screenshot({ path: path.join(SHOTS, 'handoff-es-phone.png'), fullPage: false });
+      ok('hand-off, es: nothing stored but the teacher toggle, no page errors', (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
   }

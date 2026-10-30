@@ -741,7 +741,12 @@
     'why-rewrite-fraction': 'Write 1/{d1} with the bottom {d2}: it is {k}/{d2}. Then the tops add and the bottom stays.',
     'why-rewrite-power': 'Write {c} as a power of {b}: {b}^{e}. Then the exponents must match.',
     'why-write': 'The starting amount stands alone; the amount that repeats goes with the letter.',
-    'why-add-equations': 'Adding the equations makes the y terms cancel.'
+    'why-add-equations': 'Adding the equations makes the y terms cancel.',
+
+    // the teacher hand-off card (Algebra 1 plan, Part 2, item 1): the student's button and the one student message; the
+    // card itself is teacher text, English only, in src/app.js
+    'ho-show': 'Show your teacher',
+    'ho-flag': 'The same kind of step has been hard three times now. Your teacher can show this one with real objects, so it’s a good time to ask.'
   };
 
   var es = {
@@ -1459,6 +1464,10 @@
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
       quadratic: 'Cuadráticas', system: 'Sistemas', exponential: 'Exponenciales', word: 'Problemas verbales'
     },
+
+    // the teacher hand-off card (Part 2, item 1): the student's button and message; the card stays English
+    'ho-show': 'Muéstraselo a tu maestro',
+    'ho-flag': 'El mismo tipo de paso ha costado trabajo tres veces ya. Tu maestro puede enseñarte este con objetos reales, así que es un buen momento para preguntar.',
 
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")
     mistakes: {

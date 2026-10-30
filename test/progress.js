@@ -217,6 +217,91 @@ ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,h
   ok(st(send(P.init(), { type: 'stumble', id: 'no-such-skill' }), ONE) === 'open', 'a stumble on an unknown id changes nothing');
 }
 
+// ------------------------------------------------------------------ 4c. the teacher hand-off card (Algebra 1 plan, Part 2, item 1)
+{
+  const HC = CFG.handoff;
+  const LIN = 'lin-distribute', FOUND = 'found-integer-add-sub';
+  const units = Object.fromEntries(skills.map((x) => [x.id, x.unit]));
+  const ho = (state, extra, opts) => P.handoff(cat, state, Object.assign({ units }, extra || {}), Object.assign({ today: DAY }, opts || {}));
+  const rowOf = (H, id) => H.rows.find((r) => r.id === id);
+  ok(HC && HC.sameMistake.times === 3 && HC.rapidHints.seconds === 5 && HC.rapidHints.times === 3 && HC.prerequisiteGap.unit === 'foundations' && HC.moves.default, 'the handoff config holds every threshold and a default move');
+  // an empty visit
+  let H = ho(P.init(), {});
+  ok(H.rows.length === 0 && H.recheck.length === 0 && H.totals.alone === 0 && H.totals.helped === 0, 'an empty visit: no rows, nothing to recheck');
+  // a clean solve, a helped solve, hints to rung 3: alone, helped, deepest, totals
+  let s = solve(P.init(), [LIN], 'p1');
+  s = solve(s, [LIN], 'p2', [{ kind: 'hint-3', asked: true }]);
+  s = send(s, { type: 'help', key: 'p2', skills: [LIN], kind: 'hint-1', asked: true });
+  s = send(s, { type: 'help', key: 'p2', skills: [LIN], kind: 'hint-3', asked: true });
+  H = ho(s, {});
+  let r = rowOf(H, LIN);
+  ok(H.rows.length === 1 && r.alone === 1 && r.helped === 1 && r.deepest === 3 && r.fulls === 0 && r.flags.length === 0 && r.suggest === HC.moves.default, `one row: alone 1, helped 1, deepest 3, no flags, the default move (${JSON.stringify(r)})`);
+  ok(H.totals.alone === 1 && H.totals.helped === 1, 'totals count distinct problems');
+  // a problem that credits two skills counts once in the totals
+  const two = solve(P.init(), [LIN, FOUND], 'p1');
+  ok(ho(two, {}).totals.alone === 1 && ho(two, {}).rows.length === 2, 'a solve credited to two skills: two rows, one problem in the totals');
+  // hint 5 asked twice: deepest 5, fulls 2
+  let s5 = send(P.init(), { type: 'help', key: 'k', skills: [LIN], kind: 'hint-5', asked: true });
+  s5 = send(s5, { type: 'help', key: 'k', skills: [LIN], kind: 'hint-5', asked: true });
+  ok(rowOf(ho(s5, {}), LIN).deepest === 5 && rowOf(ho(s5, {}), LIN).fulls === 2, 'two full solutions: deepest 5 of 5, fulls 2');
+  ok(rowOf(ho(send(P.init(), { type: 'help', key: 'k', skills: [LIN], kind: 'hint-1', asked: false }), {}), LIN) === undefined, 'a hint that opened by itself touches nothing');
+  // same-mistake at the boundary: 2 is no flag, 3 is
+  const came = (n, alone, home) => ({ cameUp: { [LIN]: { 'distribute-partial': { n, alone: alone || 0, home: home || 'found-distribute' } } } });
+  ok(rowOf(ho(P.init(), came(2)), LIN).flags.indexOf('same-mistake') < 0, 'the same mistake twice: no flag');
+  r = rowOf(ho(P.init(), came(3, 1)), LIN);
+  ok(r.flags.indexOf('same-mistake') >= 0 && r.mistakes.length === 1 && r.mistakes[0].id === 'distribute-partial' && r.mistakes[0].n === 3 && r.mistakes[0].alone === 1, `the same mistake three times: 'same-mistake', with the mistake row (${JSON.stringify(r)})`);
+  ok(r.suggest === HC.moves['distribute-partial'], 'the move for the mistake id comes first');
+  ok(rowOf(ho(P.init(), { cameUp: { [LIN]: { 'called-prime': { n: 3, alone: 0, home: 'expr-factor-trinomial' } } } }), LIN).suggest === HC.moves['same-mistake'], 'a mistake id with no move of its own: the same-mistake move');
+  ok(rowOf(ho(P.init(), came(3)), LIN).flags.indexOf('prerequisite-gap') >= 0, 'distribute-partial (home: a foundation skill) on a linear node is a prerequisite gap too');
+  ok(rowOf(ho(P.init(), came(4), { config: { sameMistake: { times: 5 } } }), LIN).flags.indexOf('same-mistake') < 0 && rowOf(ho(P.init(), came(4), { config: { sameMistake: { times: 4 } } }), LIN).flags.indexOf('same-mistake') >= 0, 'config: the same-mistake threshold');
+  // rapid hints at the boundary
+  ok(rowOf(ho(P.init(), { rapid: { [LIN]: 2 } }), LIN).flags.indexOf('rapid-hints') < 0, 'rapid hints twice: no flag');
+  r = rowOf(ho(P.init(), { rapid: { [LIN]: 3 } }), LIN);
+  ok(r.flags.indexOf('rapid-hints') >= 0 && r.suggest === HC.moves['rapid-hints'], 'rapid hints three times: the flag and "sit with the student for one line"');
+  ok(rowOf(ho(P.init(), { rapid: { [LIN]: 3 } }, { config: { rapidHints: { times: 4 } } }), LIN).flags.length === 0, 'config: the rapid-hints threshold');
+  // a foundation mistake on a linear node: prerequisite-gap; the same mistake on its own foundation node: none
+  const gap = { cameUp: { [LIN]: { 'sign-slip': { n: 1, alone: 0, home: FOUND } } } };
+  r = rowOf(ho(P.init(), gap), LIN);
+  ok(r.flags.join() === 'prerequisite-gap' && r.suggest === HC.moves['prerequisite-gap'], `a sign slip (home: integers) on a linear node: 'prerequisite-gap' and its move (${JSON.stringify(r)})`);
+  ok(rowOf(ho(P.init(), { cameUp: { [FOUND]: { 'sign-slip': { n: 1, alone: 0 } } } }), FOUND).flags.length === 0, 'the same slip on its own foundation node: no gap');
+  ok(rowOf(ho(P.init(), { cameUp: { [LIN]: { 'inverse-inside-side': { n: 1, alone: 0, home: 'lin-combine-first' } } } }), LIN).flags.length === 0, 'a mistake whose home is in the same unit: no gap');
+  ok(rowOf(ho(P.init(), gap, { config: { prerequisiteGap: { unit: 'number' } } }), LIN).flags.length === 0, 'config: the unit that counts as a prerequisite');
+  // the same mistake 3 times on a linear node with a foundation home: same-mistake before prerequisite-gap in the move
+  r = rowOf(ho(P.init(), { cameUp: { [LIN]: { 'sign-slip': { n: 3, alone: 0, home: FOUND } } } }), LIN);
+  ok(r.flags.join() === 'same-mistake,prerequisite-gap' && r.suggest === HC.moves['sign-slip'], `both flags: the mistake's own move wins (${JSON.stringify(r)})`);
+  // the warm-up
+  ok(rowOf(ho(P.init(), { warmups: [{ skill: LIN, mistake: 'distribute-partial', cleared: false }] }), LIN) === undefined, 'a warm-up alone is not a touch');
+  r = rowOf(ho(send(P.init(), { type: 'flagged', key: 'f', skills: [LIN] }), { warmups: [{ skill: LIN, mistake: 'distribute-partial', cleared: false }] }), LIN);
+  ok(r.flags.join() === 'warm-up-not-cleared' && r.flagged === 1 && r.suggest === HC.moves['warm-up-not-cleared'], `a warm-up that did not clear the spot: the flag and its move (${JSON.stringify(r)})`);
+  ok(rowOf(ho(send(P.init(), { type: 'flagged', key: 'f', skills: [LIN] }), { warmups: [{ skill: LIN, mistake: 'distribute-partial', cleared: true }] }), LIN).flags.length === 0, 'a warm-up that cleared it: no flag');
+  // the stuck mark (contract with item 3): read from the record when it is there, never set here
+  const stuckState = send(P.init(), { type: 'flagged', key: 'f', skills: [LIN] });
+  stuckState.skills[LIN].stuck = true;
+  r = rowOf(ho(stuckState, { rapid: { [LIN]: 3 } }), LIN);
+  ok(r.flags[0] === 'stuck' && r.flags.indexOf('rapid-hints') > 0 && r.suggest === HC.moves.stuck, `stuck comes first in the flags and the move (${JSON.stringify(r)})`);
+  ok(!('stuck' in send(P.init(), { type: 'flagged', key: 'f', skills: [LIN] }).skills[LIN]), 'nothing here sets stuck');
+  // recheck: only skills done today
+  let d = finish(P.init(), FOUND);
+  d = send(d, { type: 'restore', id: 'found-integer-mult-div', doneOn: '2026-10-01', freshOn: '2026-10-01' });
+  d = send(d, { type: 'mark-done', id: 'found-distribute', source: 'diagnostic' });
+  H = ho(d, {});
+  ok(H.recheck.sort().join() === ['found-distribute', FOUND].sort().join(), `recheck lists the skills done today only, however they were done (${H.recheck})`);
+  ok(ho(d, {}, { today: '2026-10-27' }).recheck.length === 0, 'another day: nothing to recheck');
+  ok(ho(d, {}, { today: null }).recheck.length === 0, 'no date: nothing to recheck');
+  // rows are sorted: flagged nodes first
+  const mixed = solve(solve(P.init(), ['found-distribute'], 'a'), [LIN], 'b');
+  ok(ho(mixed, { rapid: { [LIN]: 3 } }).rows[0].id === LIN, 'a flagged node comes first');
+  // the output holds ids, numbers and codes only: no text, no work, no dates
+  const dumpH = JSON.stringify(ho(stuckState, Object.assign({}, came(3, 1), { rapid: { [LIN]: 3 }, warmups: [{ skill: LIN, mistake: 'distribute-partial', cleared: false }] })));
+  ok(!/Solve|Simplify|[=]|\d{4}-\d{2}-\d{2}/.test(dumpH), 'the card holds no problem text, work or dates');
+  const codes = new Set(['stuck', 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'prerequisite-gap']);
+  const hoAll = ho(stuckState, Object.assign({}, came(3, 1), { rapid: { [LIN]: 3 } }));
+  ok(hoAll.rows.every((row) => Object.keys(row).sort().join() === 'alone,deepest,flagged,flags,fulls,helped,id,mistakes,suggest' && row.flags.every((f) => codes.has(f)) &&
+    typeof row.suggest === 'string' && Object.values(HC.moves).includes(row.suggest) && row.mistakes.every((m) => Object.keys(m).sort().join() === 'alone,id,n' && typeof m.n === 'number')), 'each row: these keys only, flags from the fixed set, a move from the table');
+  ok(JSON.stringify(stuckState.skills[LIN].help) === '{}' && JSON.stringify(ho(stuckState, {})) === JSON.stringify(ho(stuckState, {})), 'handoff() is pure and changes nothing');
+  ok(typeof P.handoff === 'function' && P.handoffConfig === CFG.handoff, 'exported beside tutor(), with its config');
+}
+
 // ------------------------------------------------------------------ 5. code
 ['progress.js'].forEach((f) => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

@@ -657,6 +657,20 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* section 1 in forced colors: the mark keeps a visible outline */
 @media (forced-colors: active) { .look-mark { outline: 2px solid Highlight; outline-offset: 1px; } .row.is-after { outline: 1px dotted CanvasText; } }
 
+/* the teacher hand-off card (Algebra 1 plan, Part 2, item 1): under the session summary and in the tutor view's summary */
+.ho-flag { flex: 1 1 100%; margin: .2rem 0 0; color: var(--ink); }
+.ho-show { flex: 0 0 auto; }
+.ho-card { flex: 1 1 100%; margin-top: .4rem; border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; color: var(--ink); font-size: .92rem; display: flex; flex-direction: column; gap: .4rem; }
+.ho-card h3, .ho-card__title { font-size: 1rem; margin: 0; }
+.ho-card p { margin: 0; }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.ho-rows li { display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: baseline; }
+.ho-rows .tree-go { width: auto; }
+.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
+#ho-close { align-self: flex-start; }
+@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left-color: Highlight; } }
+
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
    The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
@@ -6408,7 +6422,12 @@ html { scrollbar-gutter: stable; }
     'why-rewrite-fraction': 'Write 1/{d1} with the bottom {d2}: it is {k}/{d2}. Then the tops add and the bottom stays.',
     'why-rewrite-power': 'Write {c} as a power of {b}: {b}^{e}. Then the exponents must match.',
     'why-write': 'The starting amount stands alone; the amount that repeats goes with the letter.',
-    'why-add-equations': 'Adding the equations makes the y terms cancel.'
+    'why-add-equations': 'Adding the equations makes the y terms cancel.',
+
+    // the teacher hand-off card (Algebra 1 plan, Part 2, item 1): the student's button and the one student message; the
+    // card itself is teacher text, English only, in src/app.js
+    'ho-show': 'Show your teacher',
+    'ho-flag': 'The same kind of step has been hard three times now. Your teacher can show this one with real objects, so it’s a good time to ask.'
   };
 
   var es = {
@@ -7127,6 +7146,10 @@ html { scrollbar-gutter: stable; }
       quadratic: 'Cuadráticas', system: 'Sistemas', exponential: 'Exponenciales', word: 'Problemas verbales'
     },
 
+    // the teacher hand-off card (Part 2, item 1): the student's button and message; the card stays English
+    'ho-show': 'Muéstraselo a tu maestro',
+    'ho-flag': 'El mismo tipo de paso ha costado trabajo tres veces ya. Tu maestro puede enseñarte este con objetos reales, así que es un buen momento para preguntar.',
+
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")
     mistakes: {
       'distribute-partial': ['Distribuyó solo a una parte del paréntesis', 'Cuando un número multiplica un grupo entre paréntesis, ¿qué términos del grupo multiplica?', 'Mira {n}. Revisa que el número de afuera multiplique cada término de adentro, no solo el primero.'],
@@ -7480,8 +7503,9 @@ html { scrollbar-gutter: stable; }
     // V4 "did it click" record (src/clicked.js; English rows in the teacher view, in this page's memory only, never
     // stored or sent). It clicked this visit when all three parts hold: need different problems finished without
     // help, of at least varied.distinctShapes kinds (and every kind in mustInclude); the why question right on the
-    // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which is always "not
-    // yet": it needs the app to remember students between visits, a privacy decision the owner hasn't made.
+    // first try ('right-first-try', or 'right' for any right answer); and the later-day check, which the app never does
+    // (it does not remember students between visits): the teacher does it on paper, from the hand-off card's "Recheck on
+    // paper another day" list (Algebra 1 plan, Part 2, item 1; laterDay 'not-yet' below says the app's part is never done).
     // Small steps, part 1, section 3: the visual hints (src/visuals.js). Each picture's limits; over a limit the picture
     // is refused with a reason (and "What's next?" says so, or the coach box shows no picture).
     visuals: {

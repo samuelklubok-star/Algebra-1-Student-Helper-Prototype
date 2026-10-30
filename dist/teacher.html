@@ -656,6 +656,20 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* section 1 in forced colors: the mark keeps a visible outline */
 @media (forced-colors: active) { .look-mark { outline: 2px solid Highlight; outline-offset: 1px; } .row.is-after { outline: 1px dotted CanvasText; } }
 
+/* the teacher hand-off card (Algebra 1 plan, Part 2, item 1): under the session summary and in the tutor view's summary */
+.ho-flag { flex: 1 1 100%; margin: .2rem 0 0; color: var(--ink); }
+.ho-show { flex: 0 0 auto; }
+.ho-card { flex: 1 1 100%; margin-top: .4rem; border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; color: var(--ink); font-size: .92rem; display: flex; flex-direction: column; gap: .4rem; }
+.ho-card h3, .ho-card__title { font-size: 1rem; margin: 0; }
+.ho-card p { margin: 0; }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.ho-rows li { display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: baseline; }
+.ho-rows .tree-go { width: auto; }
+.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
+#ho-close { align-self: flex-start; }
+@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left-color: Highlight; } }
+
 /* Teacher page (dist/teacher.html). Builds on the tokens and components in style.css. */
 
 /* One color for every chart mark (single series). Checked with the dataviz palette validator:

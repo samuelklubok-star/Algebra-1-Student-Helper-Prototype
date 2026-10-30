@@ -127,6 +127,32 @@
         { branch: 'exponential', problem: 'Solve 3 · 2^x = 96', problems: ['Solve 3 · 2^x = 96', 'Solve 5(3)^x = 405'] },
         { branch: 'quadratics', problem: 'Solve 2x² + 3x − 20 = 0', problems: ['Solve 2x² + 3x − 20 = 0', 'Solve x² − 6x + 2 = 0'] }
       ]
+    },
+
+    // The teacher hand-off card (Algebra 1 plan, Part 2, item 1; src/progress.js handoff()): one row per tree node
+    // touched this visit, computed from memory only and never stored or sent. Each flag's threshold lives here.
+    handoff: {
+      rungs: 5,                                   // the hint ladder's rungs: "deepest hint r of 5"
+      sameMistake: { times: 3 },                  // 'same-mistake': one mistake id came up this many times on one node
+      rapidHints: { seconds: 5, times: 3 },       // 'rapid-hints': hint rungs asked less than `seconds` after the one before, `times` times
+      prerequisiteGap: { unit: 'foundations' },   // 'prerequisite-gap': a mistake whose home skill is in this unit, on a node of another unit
+      // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
+      // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
+      order: ['stuck', 'same-mistake', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
+      moves: {
+        stuck: 'prerequisite-first',
+        'inverse-inside-side': 'balance-objects',
+        'sign-slip': 'number-line',
+        'arithmetic': 'number-line',
+        'move-term-sign': 'balance-objects',
+        'distribute-partial': 'area-model',
+        'distribute-negative': 'area-model',
+        'same-mistake': 'redo-aloud',
+        'rapid-hints': 'sit-one-line',
+        'prerequisite-gap': 'warm-up-prereq',
+        'warm-up-not-cleared': 'retry-warm-up',
+        default: 'watch-one-problem'
+      }
     }
   };
 }));
