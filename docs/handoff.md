@@ -808,16 +808,87 @@ Part 1 is this branch, one commit per item, `npm run check` green before each la
   stays the last catalog entry because `mistakeById` falls back to it), `npm run check` after each, then a skeptic
   workflow over the whole branch; its findings and the fixes are in the PR.
 
-**Next (Part 2, branch `step-b-tree-practice`, after Part 1 merges):** the teacher hand-off card by node (with
-"Recheck on paper another day" for the skills finished today, and `clicked.laterDay`'s summary reworded to say the
-teacher does that check); "Which move comes first?" (S1–S10 plus mixed equations, the unlock rule, links from
-`lin-combine-first`, `lin-vars-both-sides` and `lin-distribute`); mastery within a visit with the mixed-set and
-spacing conditions, the wheel-spinning guard and the check-up credit one level down (report the question counts on the
-same 600 students); the same-pan / both-pans balance; the rewards reweighting (`solvedAlone: 10`, `solvedWithHelp: 4`,
-helped solves at weight 0.5 for the rocket). **Still to do after that:** content for the 49 "coming soon" skills (the
-engine extensions in `docs/content-report.md`), a screen-reader check (VoiceOver, NVDA) of the new controls, and the
-earlier Part B items not in the October 29 brief (re-flagged lines shown quietly, "What's next?" level 1 marking the
-part on expressions, a worked step in the warm-up's "Show me how").
+**Part 2 followed on branch `step-b-tree-practice` (the next section).**
+
+## Algebra 1 plan, Part 2: the tree as the spine (October 31, 2026; branch `step-b-tree-practice`)
+
+The five Part 2 items of the owner's October 29 brief, one commit each (item 3 in two commits, the check-up credit
+first and the mastery rule second), `npm run check` green after each (browser checks 764, 799, 808, 827, 849, then 873).
+Nothing new is stored or sent; no new skill; the save code is unchanged; no later-day check in the app.
+
+- **Item 1, the teacher hand-off card by tree node:** a pure `handoff(cat, state, extra, {today, config})` in
+  `src/progress.js` beside `tutor()` (one row per node touched this visit: solved alone, with help, the mistakes that
+  came up and how many were fixed alone, the deepest hint rung, full solutions, flags and one suggested teacher move;
+  `recheck`, the skills done today) with every threshold, the flag order and the move table in the `handoff` section of
+  `src/tree-config.js` (same mistake 3 times, a warm-up that did not clear it, 3 hint rungs under 5 s apart, a
+  foundation-skill slip on a later node, stuck). The page: "Show your teacher" in the session summary once a problem is
+  finished (an English region with Close; focus to the heading and back), the same card always at the end of the Tutor
+  view, "⚑" markers and "Flags" / "Try" rows on the nodes in the tutor view, one kind student message when a node
+  carries the same-mistake flag. `clicked.laterDay` now says the later-day check is the teacher's, on paper, from the
+  card's recheck list. Rapid hints are counted from in-memory intervals only; the card holds ids, counts and codes.
+- **Item 2, "Which move comes first?":** `src/which.js` (pure, ES5) and `data/which-move.json` (S1–S10 from the research
+  note, each with its bins, solution and one example first line per legal bin, which `test/which.js` checks and
+  `build.js` strips from the page). Its own topic on the Practice tab, before "Like terms practice" (an older browser
+  check wants the path tab last): locked until one solve of `lin-combine-first` and one of `lin-vars-both-sides` this
+  visit (clean or with help) or both done, with the rule and two tree links while locked; then the ten fieldsets with
+  three radio buttons each (keyboard, ✓/○ with words), any legal pick accepted and the recommended one marked, the
+  two-option reason, "Ready: n of 10", and mixed practice: 2 to 4 non-word bank equations across the three skills from
+  the visit's seed, a move picker over the sheet before line 1 (never help), "Next problem", a closing line. The node
+  panels of the three skills carry the box ("Try it", or the rule while locked); the tutor view gets the counts. The
+  solved event of a mixed problem carries `mixed: true` and `firstMove` for item 3. Both-sides legality follows the
+  research table strictly (S8 is distribute only), so on a bank problem like `4(x − 3) = x + 12` subtracting x is
+  told "not a first move here" and the sheet still opens: worth an owner look.
+- **Item 3, first half, the check-up's credit (decision 6):** `src/diagnostic.js` credits a right answer to the skill
+  and its direct askable prerequisites only, then serves one easy probe in that branch (a foundations skill first); a
+  right probe credits the rest under the root, a miss marks the probe and what is over it (never a known skill) not
+  yet and leaves the deep skills to be asked. `diagnostic.credit: { levels: 1, confirm: true, probeUnit: 'foundations' }`
+  (`confirm: false` brings the old whole-closure rule back; the test proves both). On the same 600 simulated students:
+  no false credit before and after; questions with no cap 32.5 → 35.2 (most 45 → 50); decided right with the cap of 17:
+  85.5% → 82.6% (2.7 probe questions per visit); on students with gaps under skills they know, false credit per student
+  with the cap 1.52 → 1.01 (10% gaps) and 2.96 → 1.67 (20% gaps). The full table is in the PR. The owner may want
+  `maxQuestions` 19 to buy the coverage back (a config change only).
+- **Item 3, second half, mastery within a visit (4a):** `progress.done.varied: { need: 1 }` (a clean solve from the
+  mixed set, or whose first move differs from the problem solved just before: `StepCheckWhich.moveTaken(problem,
+  line1)` over the written terms, with 'other' for a change that is none of the three bins so expression skills can
+  be done too) and `progress.done.spaced: { need: 1, others: 2 }` (a clean solve after two or more problems of other
+  skills since the last try of the skill; a new `attempt` event on a problem's first check keeps the order). The node
+  panel: "{n} of {need} on your own · {m} mixed · {k} later in this visit" with a note for the missing condition. The
+  wheel-spinning guard `progress.stuck: { attempts: 8, fullSolutions: 2 }`: never a status or a lockout; the path, the
+  quest and "next on your path" skip a stuck skill (`GM.path`'s `isStuck`), the node panel says "Let's try a smaller
+  step first" with `suggest()`'s prerequisite and one sibling (both marked "Try this" on the tree), the coach box
+  offers "Try a smaller step first" (the warm-up) before "I'd like a hint" and shows the balance at once, the teacher
+  card flags it; a clean solve clears it. Done never goes back; the refresh, the check-up and the save code are
+  unchanged. Worth knowing: a student who practices one skill from a cold start with the same first move every time
+  needs the mixed set or one problem of another kind in between; the node note says so.
+- **Item 4, the same-pan / both-pans balance:** the `contrast` scene in `src/visuals.js` (two still frames: before, and
+  after one move; same pan keeps the beam level with the like terms in one ring and no total, both pans level with the
+  same chip gone from each, one pan only tips with the pan that lost a term up, decided from the written terms alone;
+  positive quantities and a positive solution only, else a refusal). In the coach box for `inverse-inside-side`
+  (`visuals.byMistake`, by itself `contrast.autoShowPerVisit` = 2 times, then "Show me the balance"), under the node
+  panels of `lin-combine-first` and `lin-vars-both-sides` for the config examples, and at "What's next?" level 3 for
+  combine-like-terms and undo-add-sub on plain equations with the plain balance as the fallback. Leak tests in
+  English and Spanish over every word, label and DOM text; reduced motion, forced colors, 390 px.
+- **Item 5, rewards:** `game.xp.solvedAlone: 10`, `solvedWithHelp: 4` (never zero, nothing ever taken away), the line
+  under "You solved it" says which ("Solved on your own: +10 XP." / "Solved with help: +4 XP. Help is never taken
+  away."), the bar under the tree says both amounts; the rocket's upgrades count a helped solve at
+  `rocket.upgrades.helpedWeight` 0.5 through `meta.helped`, a per-visit count the save code does not carry (a loaded
+  code's solves count fully). The streak is unchanged.
+- **Counts, before → after (main 98127d8 → the branch):** engine cases 611 (unchanged); progress checks 3,913 → 4,299;
+  check-up 284,244 → 215,665 (fewer per-answer spread checks under the one-level rule; 82.6% right with the cap);
+  game 807 → 833; which 0 → 686; visual hints 141,757 → 148,239; wording 10,869 → 11,301 over 3,767 strings; Spanish
+  1,872 → 1,942 translated; browser 739 → 873. Pool and bank unchanged.
+- **How it was built:** five draft agents in parallel worktrees (items 1, 2, 3b, 4, 5) with a structured report each,
+  applied in order with `git apply --3way` (insert-insert conflicts at the four new `src/app.js` sections before
+  "// ---- the tabs", the ends of the EN and ES string tables, the CSS tail and the browser test's tail, resolved by
+  keeping both sides and the closing brace or comma), `npm run check` on each commit in its own worktree, then the
+  mastery half of item 3 drafted on the integrated branch (its contracts: `mixed` / `firstMove` on the solved event
+  from item 2, `state.skills[id].stuck` read by item 1's `handoff()`), then a skeptic workflow over the whole branch.
+
+**Still to do after Part 2:** content for the 49 "coming soon" skills (the engine extensions in
+`docs/content-report.md`), a screen-reader check (VoiceOver, NVDA) of the new controls (the teacher card, the sort,
+the move picker, the balance frames, the stuck links), and the earlier Part B items not in the October 29 brief
+(re-flagged lines shown quietly, "What's next?" level 1 marking the part on expressions, a worked step in the warm-up's
+"Show me how").
 
 ## Planned next work (from `docs/starter-issues.md`)
 
