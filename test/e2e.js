@@ -3751,7 +3751,7 @@ let browser;
       await page.uncheck('#tree-tutor');
       await page.focus('.tree-node[data-id="found-combine-like-terms"]');
       await page.keyboard.press('Enter');
-      ok('tree progress: an open skill shows its progress and "Practice this skill"', (await text(page, '#tree-details')).includes('Solved with no hints: 0 of 3 problems.') &&
+      ok('tree progress: an open skill shows its progress and "Practice this skill"', (await text(page, '#tree-details')).includes('0 of 3 on your own · 0 mixed · 0 later in this visit') &&
         (await text(page, '#tree-details')).includes('Still to do: explain one step in your own words.') && !!(await page.$('#tree-details .tree-practice')));
       await page.focus('#tree-details .tree-practice');
       await page.keyboard.press('Enter');
@@ -3765,6 +3765,13 @@ let browser;
       await typeLines(page, p1.solution);
       let fb = await text(page, '#feedback-body');
       ok('tree progress: a solved problem counts on the tree, said under "You solved it"', fb.includes('Skill tree: ' + NAME('found-combine-like-terms') + ', 1 of 3 problems with no hints.') && fb.includes('See it on the tree'), fb.slice(0, 400));
+      // the owner's done rule (Part 2, item 4a) wants one solve after two problems of other skills and one with a
+      // different first move than the problem before: two equations (undo a number) between the first and the second
+      await page.click('#tab-linear');
+      await page.click('.problem-btn[data-id="lin-8"]');
+      await typeLines(page, sol('lin-8'));
+      await page.click('.problem-btn[data-id="lin-4"]');
+      await typeLines(page, sol('lin-4'));
       await practiceFromTree(page, 'found-combine-like-terms');
       const p2 = await shownProblem();
       ok('tree progress: the next "Practice this skill" skips the problem already solved', !!p2 && p2.id !== p1.id, p2 && p2.id);
@@ -3979,6 +3986,15 @@ let browser;
           await practiceFromTree(page, 'found-combine-like-terms');
           const q = await shownOf1('found-combine-like-terms');
           await typeLines(page, q.solution);
+          if (i === 0) {
+            // the owner's done rule (Part 2, item 4a): one solve after two problems of other skills, one with a
+            // different first move than the problem before (the hinted lin-3 above opened parentheses; these undo a number)
+            await page.click('#tab-linear');
+            await page.click('.problem-btn[data-id="lin-8"]');
+            await typeLines(page, prob('lin-8').solution);
+            await page.click('.problem-btn[data-id="lin-4"]');
+            await typeLines(page, prob('lin-4').solution);
+          }
         }
         st = await strip(page);
         ok('on your tree: the third clean solve says "3 of 3 solved on your own"', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': 3 of 3 solved on your own.', JSON.stringify(st));
@@ -5140,6 +5156,190 @@ let browser;
       ok(L.tag + ': the save code carries the three solves and nothing about help', code5.ok && code5.snapshot.solved === 3 && code5.snapshot.xp === xp3 && !('helped' in code5.snapshot), JSON.stringify(code5.snapshot || code5));
       ok(L.tag + ': nothing stored or sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')) && sent.length === 0, sent.join(' | '));
       ok(L.tag + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
+  // ------------------------------------------------ Part 2, item 4a: mastery within a visit and the wheel-spinning guard. Three
+  // solves alone do not finish a skill: the node panel counts "on your own · mixed · later in this visit" with a note on
+  // what is missing; a solve after two other skills is "later in this visit"; a mixed-practice solve is "mixed" and
+  // finishes the skill once explained. The guard: eight checked problems with no solve alone mark a skill stuck (never a
+  // lockout): the node panel's smaller step with two links, the two nodes marked on the tree, the quest and "next on your
+  // path" move on, the teacher card's row says stuck, the coach box offers the warm-up first, the skill still opens from
+  // the tree. Spanish at 390 px. Nothing stored or sent.
+  {
+    const PDM = require('../src/problems.js');
+    const WDM = require('../data/which-move.json');
+    const NAME = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]$/, '');
+    const probM = (id) => PDM.problems.find((p) => p.id === id);
+    async function typeLines(page, lines) {
+      for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+    }
+    async function practiceFromTree(page, id) {
+      await page.click('#view-tab-tree');
+      await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), id);
+      await page.click('.tree-node[data-id="' + id + '"]');
+      await page.click('#tree-details .tree-practice');
+    }
+    async function unlockSkill(page, id) {
+      await page.click('#view-tab-tree');
+      await page.check('#tree-tutor');
+      await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), id);
+      await page.click('.tree-node[data-id="' + id + '"]');
+      await page.click('#tree-unlock');
+      await page.uncheck('#tree-tutor');
+    }
+    const shownOf = async (page, skill) => { const tx = (await text(page, '#problem-line')).trim(); return PDM.problems.find((q) => (q.skills || [])[0] === skill && ((q.story && tx.includes(q.story)) || (q.text && tx.includes(q.text.replace(/^\S+\s*/, ''))))); };
+    const onSheet = async (page) => { const txt = (await text(page, '#problem-line')).replace(/\s/g, ''); return PDM.problems.find((p) => p.text && p.text.replace(/\s/g, '') === txt) || null; };
+    // the node panel's status box as data
+    const panel = (page, id) => page.evaluate((x) => {
+      const b = document.querySelector('.tree-node[data-id="' + x + '"]'), d = document.getElementById('tree-details');
+      return { status: b.dataset.status, progress: (d.querySelector('.tree-status__progress') || {}).textContent || null, notes: Array.from(d.querySelectorAll('.tree-status__note')).map((p) => p.dataset.need + ': ' + p.textContent),
+        explained: /You explained a step|Explicaste un paso/.test(d.textContent), stays: /This skill stays done|Esta habilidad queda hecha/.test(d.textContent),
+        stuck: d.querySelector('.tree-stuck') ? { text: d.querySelector('.tree-stuck p').textContent, links: Array.from(d.querySelectorAll('.tree-stuck .tree-go')).map((l) => l.textContent.trim()) } : null, practice: !!d.querySelector('.tree-practice') };
+    }, id);
+    const openNode = async (page, id) => { await page.click('#view-tab-tree'); await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), id); await page.click('.tree-node[data-id="' + id + '"]'); return panel(page, id); };
+    // a typed problem checked once with a line that needs another look: one try, no solve
+    async function tryTyped(page, problem, line) {
+      await page.click('#view-tab-practice');
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', problem);
+      await page.click('#topic-body .custom-row button');
+      await typeLines(page, [line]);
+    }
+    const SK = 'lin-combine-first';
+    // the done rule
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      const sent = [];
+      page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+      await unlockSkill(page, SK);
+      const p0 = await openNode(page, SK);
+      ok('mastery: an open skill starts at "0 of 3 on your own · 0 mixed · 0 later in this visit" with no note yet', p0.progress === '0 of 3 on your own · 0 mixed · 0 later in this visit' && p0.notes.length === 0 && !p0.stuck, JSON.stringify(p0));
+      const solved = [];
+      for (let i = 0; i < 3; i++) {
+        await practiceFromTree(page, SK);
+        const q = await shownOf(page, SK);
+        solved.push(q && q.id);
+        await typeLines(page, q.solution);
+      }
+      await page.fill('#explain-text', 'I put the x terms together first');
+      await page.click('[data-fk="explain-done"]');
+      const strip3 = await text(page, '#tree-strip .tree-strip__text');
+      ok('mastery: the strip after the third solve alone says "3 of 3 solved on your own", never "done!"', strip3 === NAME(SK) + ': 3 of 3 solved on your own.' && new Set(solved).size === 3, strip3 + ' ' + solved.join());
+      const p3 = await openNode(page, SK);
+      ok('mastery: three solves alone in a row and the explained step: "3 of 3 on your own · 0 mixed · 0 later in this visit", not done, with both notes',
+        p3.progress === '3 of 3 on your own · 0 mixed · 0 later in this visit' && p3.status !== 'done' && p3.explained && !p3.stays &&
+        p3.notes.join('|') === 'varied: One more solve from the mixed set, or starting with a different first move, finishes this.|spaced: One more solve later in this visit, after 2 other skills, finishes this.', JSON.stringify(p3));
+      // two problems of another skill (the same first move, so only the spacing changes), then a fourth: "1 later in this visit"
+      for (let i = 0; i < 2; i++) {
+        await practiceFromTree(page, 'found-term-meaning');
+        const q = await shownOf(page, 'found-term-meaning');
+        await typeLines(page, q.solution);
+      }
+      await practiceFromTree(page, SK);
+      const q4 = await shownOf(page, SK);
+      await typeLines(page, q4.solution);
+      const p4 = await openNode(page, SK);
+      ok('mastery: a fourth solve after two problems of another skill: "1 later in this visit", still not done, one note left',
+        p4.progress === '3 of 3 on your own · 0 mixed · 1 later in this visit' && p4.status !== 'done' && p4.notes.length === 1 && /^varied:/.test(p4.notes[0]), JSON.stringify(p4));
+      // a mixed-practice solve (item 2's flow): the section opens after one solve of each of its two skills
+      await page.click('#view-tab-practice');
+      await page.click('#tab-linear');
+      await page.click('.problem-btn[data-id="lin-2"]');
+      await typeLines(page, probM('lin-2').solution);
+      await page.click('#tab-which');
+      for (const it of WDM.items) { await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id); }
+      await page.click('#which-mixed');
+      await page.waitForSelector('#which-pick:not([hidden])');
+      let mixedId = null, rounds = 0;
+      while (rounds++ < 4) {
+        const pm = await onSheet(page);
+        await page.click('#which-pick button[data-bin="' + (pm.skills[0] === SK ? 'combine' : 'both-sides') + '"]');
+        await page.waitForFunction(() => !document.getElementById('line-0').disabled);
+        await typeLines(page, pm.solution);
+        if (pm.skills[0] === SK) { mixedId = pm.id; break; }
+        await page.click('#which-next');
+        await page.waitForSelector('#which-pick:not([hidden])');
+      }
+      const stripM = await text(page, '#tree-strip .tree-strip__text');
+      ok('mastery: a mixed-practice solve of the skill finishes it: the strip says "done!"', !!mixedId && stripM === NAME(SK) + ': done!', mixedId + ' ' + stripM);
+      const pM = await openNode(page, SK);
+      ok('mastery: the node panel: done, "This skill stays done."', pM.status === 'done' && pM.stays && !pM.stuck, JSON.stringify(pM));
+      const tutM = await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-details').textContent; document.getElementById('tree-tutor').click(); return t.slice(t.indexOf('Mastery'), t.indexOf('Mastery') + 160); });
+      // (the mixed solve is spaced too when other mixed problems came before it: 1 or 2 of 1)
+      ok('mastery: the tutor view counts varied and later-in-this-visit solves', /^Mastery\s*varied 1 of 1, later in this visit [12] of 1; problems tried 5, full solutions since the last solve alone 0/.test(tutM), tutM);
+      ok('mastery: nothing sent, nothing stored but the teacher toggle', sent.length === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
+      ok('mastery: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // the wheel-spinning guard
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      const sent = [];
+      page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+      // the quest names the first skill on the path (an integer skill on a new visit)
+      await page.click('#view-tab-tree');
+      const quest0 = await text(page, '#tree-quest'), next0 = await text(page, '.hud-next');
+      ok('guard: on a new visit the quest and "next on your path" name the integer skill', quest0.includes(NAME('found-integer-add-sub')) && next0.includes(NAME('found-integer-add-sub')), quest0 + ' | ' + next0);
+      await unlockSkill(page, SK);
+      await unlockSkill(page, 'lin-vars-both-sides');
+      // eight typed problems of the skill, each checked once with a line that needs another look (the eighth marks it stuck)
+      const EQS = ['Solve 3x + 2x = 40', 'Solve 4x + 3x = 21', 'Solve 2x + 5x = 14', 'Solve 6x + 2x = 32', 'Solve x + 4x = 25', 'Solve 7x + x = 24', 'Solve 2x + 9x = 22', 'Solve 5x + 3x = 48'];
+      for (let i = 0; i < 7; i++) await tryTyped(page, EQS[i], '6x = ' + EQS[i].split('= ')[1]);
+      const p7 = await openNode(page, SK);
+      ok('guard: seven tries with no solve alone: not stuck yet, "working on it"', !p7.stuck && p7.status === 'working' && p7.practice, JSON.stringify(p7));
+      await tryTyped(page, EQS[7], '6x = 48');
+      const p8 = await openNode(page, SK);
+      ok('guard: the eighth try marks it stuck: the smaller-step message with two links (the prerequisite and a sibling), the status unchanged, "Practice this skill" still there',
+        !!p8.stuck && p8.status === 'working' && p8.practice && p8.stuck.text === 'Let’s try a smaller step first. ' + NAME('lin-two-step') + ' is one skill down your tree; ' + NAME('lin-vars-both-sides') + ' is a good one to mix in.' &&
+        p8.stuck.links.length === 2 && p8.stuck.links[0].includes(NAME('lin-two-step')) && p8.stuck.links[1].includes(NAME('lin-vars-both-sides')), JSON.stringify(p8));
+      const marks = await page.evaluate(() => Array.from(document.querySelectorAll('.tree-node--suggest')).map((b) => ({ id: b.dataset.id, mark: (b.querySelector('.tree-node__suggest') || {}).textContent, aria: b.getAttribute('aria-label'), outline: getComputedStyle(b).outlineStyle })));
+      ok('guard: the prerequisite and the sibling are marked on the tree with an outline, the words "Try this" and their label', marks.length === 2 && marks.map((m) => m.id).sort().join() === 'lin-two-step,lin-vars-both-sides' &&
+        marks.every((m) => m.mark === 'Try this' && m.aria.endsWith('A good next step.') && m.outline === 'dashed'), JSON.stringify(marks));
+      const quest8 = await text(page, '#tree-quest'), next8 = await text(page, '.hud-next');
+      ok('guard: the quest and "next on your path" no longer name the stuck skill', !quest8.includes(NAME(SK)) && !next8.includes(NAME(SK)) && next8.includes(NAME('lin-vars-both-sides')), quest8 + ' | ' + next8);
+      // the first link opens the prerequisite's node
+      await page.click('#tree-details .tree-stuck .tree-go');
+      ok('guard: the first link opens the prerequisite on the tree', await page.evaluate(() => document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'lin-two-step' && document.activeElement.dataset.id === 'lin-two-step'));
+      // the teacher card picks the flag up by itself
+      await page.check('#tree-tutor');
+      const row = await page.evaluate((x) => { const li = document.querySelector('#ho-card-tutor .ho-rows li[data-skill="' + x + '"]'); return li ? { flags: li.dataset.flags, words: li.querySelector('.ho-row__words').textContent } : null; }, SK);
+      ok('guard: the teacher card\'s row says stuck and the prerequisite-first move', row && /\bstuck\b/.test(row.flags) && row.words.includes('flag: stuck (many tries, no solve alone)') && row.words.includes('try: go one skill down the tree: practice the prerequisite first'), JSON.stringify(row));
+      await page.uncheck('#tree-tutor');
+      // no lockout: the skill still opens from the tree, and the coach box leads with the warm-up before hint 1
+      await practiceFromTree(page, SK);
+      const q = await shownOf(page, SK);
+      ok('guard: "Practice this skill" still opens one of the skill\'s problems (never a lockout)', !!q && await page.evaluate(() => !document.getElementById('view-practice').hidden), q && q.id);
+      // the solution up to the combined line (a story's first line sets up its equation), then a slip the engine names
+      // (the number subtracted instead of divided: inverse-operation)
+      const AXB = /^(\d+)([a-z]) = (\d+)$/, upTo = q.solution.findIndex((l) => AXB.test(l)), m1 = upTo >= 0 ? AXB.exec(q.solution[upTo]) : null;
+      await typeLines(page, m1 ? q.solution.slice(0, upTo + 1).concat([m1[2] + ' = ' + (Number(m1[3]) - Number(m1[1]))]) : q.solution.slice(0, -1).concat(['x = 999']));
+      const coach = await page.evaluate(() => ({ btns: Array.from(document.querySelectorAll('#feedback-body .coach-actions button')).map((b) => b.getAttribute('data-fk')), warm: (document.querySelector('[data-fk="stuck-warm"]') || {}).textContent || null,
+        fb: document.getElementById('feedback-body').textContent.slice(0, 200), lines: Array.from(document.querySelectorAll('.line-input')).map((l) => l.value) }));
+      ok('guard: the coach box offers "Try a smaller step first" before "I\'d like a hint", and the hint ladder stays reachable', coach.btns[0] === 'stuck-warm' && coach.btns.includes('pm-hint') && coach.warm === 'Try a smaller step first', q.id + ' ' + JSON.stringify(coach));
+      await page.click('[data-fk="stuck-warm"]');
+      await page.waitForSelector('#feedback-body .warm').catch(() => {});
+      const warm = await page.evaluate(() => ({ box: !!document.querySelector('#feedback-body .warm'), focus: document.activeElement.id, fb: document.getElementById('feedback-body').textContent.slice(0, 160) }));
+      ok('guard: the warm-up opens with focus on its answer box', warm.box && warm.focus === 'warm-input', JSON.stringify(warm));
+      ok('guard: nothing sent, nothing stored but the teacher toggle', sent.length === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
+      ok('guard: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Spanish at 390 px: the progress line, the notes and the smaller step, no sideways scroll
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
+      const INTS = ['Simplify 3 − 13', 'Simplify −5 + 7', 'Simplify −8 − 8', 'Simplify 4 − 9', 'Simplify −2 − 7', 'Simplify 6 − 11', 'Simplify −3 + 1', 'Simplify 2 − 8'];
+      for (const t0 of INTS) await tryTyped(page, t0, '100');
+      const es = await openNode(page, 'found-integer-add-sub');
+      ok('mastery, Spanish on a phone: the progress line in Spanish and the smaller-step message, one link (no prerequisite under a root skill), no sideways scroll',
+        es.progress === '0 de 3 por tu cuenta · 0 mixtos · 0 más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. ' + ES_SKILLS['found-inequality-graph'].name + ' es buena para mezclar.' && es.stuck.links.length === 1 &&
+        await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Prueba esta'), JSON.stringify(es));
+      // the quest named this skill on the first tree render (the first on the path); stuck, the quest moves to the next skill
+      const questEs = await text(page, '#tree-quest');
+      ok('mastery, Spanish: the quest that named the stuck skill moves to the next skill on the path', !questEs.includes(ES_SKILLS['found-integer-add-sub'].name) && questEs.includes(ES_SKILLS['found-inequality-graph'].name), questEs);
+      ok('mastery, Spanish: nothing stored, no page errors', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')) && errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
   }

@@ -44,8 +44,22 @@
         // a solved problem counts for every skill it lists ('all'), or only its main skill ('main')
         credit: 'all',
         // the explanation: one step explained after a problem of the skill was solved, at least minWords words
-        explanation: { need: true, minWords: 3 }
+        explanation: { need: true, minWords: 3 },
+        // Mastery within a visit (Algebra 1 plan, Part 2, item 4a, the owner's decision): of the clean solves, at least
+        // `varied.need` must be varied (the problem came from the mixed set of "Which move comes first?", or its first
+        // move differs from the first move of the problem solved just before it, any skill) and at least `spaced.need`
+        // must be spaced (the solve came after `spaced.others` or more problems of other skills since the student's
+        // last try of this skill). One solve may count for both. 0 and 0 bring back the plain rule.
+        varied: { need: 1 },
+        spaced: { need: 1, others: 2 }
       },
+      // The wheel-spinning guard (item 4a): a skill not done yet is `stuck` after `attempts` problems tried (checked at
+      // least once) with no solve with no help, or after `fullSolutions` full solutions (hint 5) since its last clean
+      // solve. Stuck is not a status and never a lockout: the skill stays open and can still be practiced from the
+      // tree; the path, the quest and "next on your path" stop serving it, the node panel points one skill down the
+      // tree and to a sibling to mix in, the coach box leads with a picture and the warm-up, and the teacher card
+      // carries the flag. A clean solve clears it; nothing else does within the visit.
+      stuck: { attempts: 8, fullSolutions: 2 },
       // A skill can be finished now when it has `problems` built-in practice problems, or `withTyped` of them and
       // typed problems reach it (StepCheckData.typedSkillIds). Any other skill is "coming soon": it never blocks the
       // skills after it (they need only what is under it), until practice for it exists.

@@ -710,3 +710,16 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .tree-contrast__pics figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 /* ---------------------------------------------------------------- rewards (Part 2, item 5): the quiet line under the XP stat */
 .hud-xp-note { display: block; font-size: .8rem; line-height: 1.3; margin-top: .1rem; }
+/* ---------------------------------------------------------------- mastery within a visit (Part 2, item 4a): the smaller-step box and the marked nodes */
+.tree-status__note { font-size: .92rem; }
+.tree-stuck { margin-top: .6rem; padding: .6rem .8rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--sheet); }
+.tree-stuck h4 { margin: 0 0 .3rem; font-size: 1rem; }
+.tree-stuck p { margin: 0 0 .4rem; }
+.tree-stuck ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.tree-node--suggest { outline: 3px dashed var(--pen); outline-offset: 3px; }
+.tree-node__suggest { display: inline-block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid var(--pen); border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--pen); background: var(--pen-soft); }
+@media (forced-colors: active) {
+  .tree-stuck { border-color: CanvasText; }
+  .tree-node--suggest { outline: 3px dashed Highlight; }
+  .tree-node__suggest { border-color: Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
+}

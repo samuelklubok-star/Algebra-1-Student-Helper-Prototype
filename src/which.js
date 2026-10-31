@@ -16,6 +16,8 @@
  *       to a number on one side, one letter term alone against numbers, or one whole side a multiplied group)
  *   recommendedMove(text) -> the bin of StepCheckSteps.plan's move (distribute → distribute, combine-like-terms →
  *       combine, undo-* → both-sides), always one of legalMoves (the first legal bin when the plan names another move)
+ *   moveTaken(problemText, line1) -> the first move a student's first line took: 'distribute' | 'combine' |
+ *       'both-sides' | 'other' | null (Part 2, item 4a: the varied rule of src/progress.js; see the function)
  *   items({ config }) -> the sort items (id, text, legal, recommended; never the examples or the solution)
  *   init({ seed, config, problems }) -> a new record for this visit; problems: the bank, from which the mixed pool is
  *       the non-story Solve problems whose main skill is one of config.which.mixedSkills
@@ -121,6 +123,37 @@
       if (pl && pl.ok) bin = MOVE_BIN[pl.move] || null;
     }
     return bin && has(legal, bin) ? bin : legal[0];
+  }
+  // The first move a student took (Algebra 1 plan, Part 2, item 4a, the varied rule): the problem's own line against
+  // the student's first line, both read with StepCheck.terms, as data only.
+  //   'both-sides'  an equation or inequality whose two sides both changed (the same thing done to both, or a term gone
+  //                 from each side)
+  //   'distribute'  one side changed and a group in parentheses was opened there (fewer parentheses than before)
+  //   'combine'     one side changed with fewer terms of a kind that had two or more like terms, the other side the same
+  //   'other'       the line changed in some other way (a reorder, arithmetic, a factored form, a line the engine can't
+  //                 read): a first move all the same, unlike the three above, so a Factor or Evaluate problem still has a
+  //                 first move to compare with the problem before it
+  //   null          nothing to compare: the problem can't be read, the line is empty or unchanged, or the shapes differ
+  function moveTaken(problemText, line1) {
+    var text = String(problemText || ''), line = String(line1 || '').trim();
+    if (!text || !line) return null;
+    var body = bodyOf(text), P0 = S.terms(body), L1 = S.terms(line);
+    if (!P0 || !P0.ok) return null;
+    var squash = function (s) { return String(s || '').replace(/\s+/g, ''); };
+    if (!L1 || !L1.ok) return squash(S.normalize(line)) === squash(S.normalize(body)) ? null : 'other';
+    if (P0.kind !== L1.kind || P0.sides.length !== L1.sides.length || P0.sides.length > 2) return null;
+    var sideText = function (T, i) { return squash(T.normalized.slice(T.sides[i].start, T.sides[i].end)); };
+    var changed = [], n = P0.sides.length, i;
+    for (i = 0; i < n; i++) changed.push(sideText(P0, i) !== sideText(L1, i));
+    if (!changed.some(function (c) { return c; })) return null;
+    if (n === 2 && changed[0] && changed[1]) return 'both-sides';
+    var k = changed[0] ? 0 : 1, before = P0.sides[k], after = L1.sides[k];
+    var parens = function (sd) { return sd.groups.filter(function (g) { return g.paren; }).length; };
+    if (before.groups.some(multiplied) && parens(after) < parens(before)) return 'distribute';
+    var count = function (sd) { var by = {}, ts = free(sd); for (var j = 0; j < ts.length; j++) by[ts[j].like] = (by[ts[j].like] || 0) + 1; return by; };
+    var was = count(before), now = count(after);
+    for (var like in was) if (Object.prototype.hasOwnProperty.call(was, like) && was[like] >= 2 && (now[like] || 0) < was[like]) return 'combine';
+    return 'other';
   }
 
   // -------------------------------------------------------------- the sort items (from the data, hand-verified)
@@ -292,6 +325,6 @@
     return ids.length > 0;
   }
 
-  return { legalMoves: legalMoves, recommendedMove: recommendedMove, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
+  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
     unlocked: unlocked, drawMixed: drawMixed, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
 }));

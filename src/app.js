@@ -1719,6 +1719,7 @@
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     var actions = h('div', { class: 'coach-actions' });
     // no hint yet: hint 1 waits behind this button (V3 with a picture card; since section 1, always)
+    if (!H.loading && H.level === 0) msWarmButton(actions);   // a stuck skill (item 4a): the warm-up offered first
     if (!H.loading && H.level === 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
@@ -1739,7 +1740,7 @@
   // card changed (then the box is built as a whole, as before).
   function pmUpdateCoach(body, vnode) {
     var H = state.hint, coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict');
-    if (!H || !coach || !old || state.stale || state.confirm) return false;
+    if (!H || !coach || !old || state.stale || state.confirm || (state.warm && state.warm.key === H.key)) return false;   // the warm-up takes the box over (item 4a's offer too)
     if (coach.getAttribute('data-hint') !== coachKey(H) || coach.getAttribute('data-lang') !== lang || old.textContent !== vnode.textContent) return false;
     var fig = coach.querySelector('figure.pm'), vfig = coach.querySelector('figure.vz');
     if (H.picture ? !(fig && fig.getAttribute('data-src') === pmSrc(H.picture) && fig.getAttribute('data-demo') === (H.demo ? 'true' : 'false') &&
@@ -3467,6 +3468,7 @@
   function progressCheck(r, opts) {
     var A = state.attempt, skills = attemptSkills();
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
+    if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete') return;
@@ -3475,7 +3477,7 @@
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
     if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
-    var changes = progSend(whichSolvedEvent({ type: 'solved', key: progressKey(), skills: skills, help: help }));
+    var changes = progSend(msSolvedEvent(whichSolvedEvent({ type: 'solved', key: progressKey(), skills: skills, help: help })));   // item 4a: the first move taken, when item 2 did not set it
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -3843,7 +3845,7 @@
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = tree.layout ? tree.layout.byId[id] : null; if (n) return n.unit; var s = MAP.filter(function (x) { return x.id === id; })[0]; return s ? s.unit : null; }
   function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
-  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }); }
+  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId); }   // never a stuck skill (item 4a)
   function leastFresh() {
     var best = null, bestDay = null;
     tree.cat.ids.forEach(function (id) {
@@ -3855,6 +3857,11 @@
   }
   function gameQuest() {
     if (!tree.quest || tree.quest.day !== today()) tree.quest = GM.quest(today(), gamePath(), leastFresh());
+    // the quest's skill got stuck (item 4a): the quest moves to the next skill on the path (the refresh part is kept)
+    if (!tree.quest.done && tree.quest.skill && isStuckId(tree.quest.skill)) {
+      var was = tree.quest, Qn = GM.quest(today(), gamePath(), was.refresh);
+      Qn.refreshed = was.refreshed; tree.quest = Qn;
+    }
     return tree.quest;
   }
   // after progress changed: new abilities, and what the feedback line should say
@@ -4438,7 +4445,7 @@
   function ctAttach(r, H, line, fromLine, skill) {
     var cfg = ctConfig(), Pr = r.problem, sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', Pr, PC && PC.width);
     if (!sc) return false;
-    var shows = state.session.contrastShows || 0, wait = shows >= (cfg.autoShowPerVisit || 0);
+    var shows = state.session.contrastShows || 0, wait = shows >= (cfg.autoShowPerVisit || 0) && !attemptStuck();   // a stuck skill (item 4a): the picture first
     if (!wait) { state.session.contrastShows = shows + 1; noteHelp('card', false); }   // opens by itself on a check, like the other visuals
     H.visual = { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: Pr, kind: null,
       lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, wait: wait };
@@ -4506,6 +4513,85 @@
       pics.appendChild(h('figure', { class: 'vz ct', 'data-pic': 'contrast', 'data-mode': m }, h('div', { class: 'pm-pics ct-pics' }, svg), h('figcaption', { class: 'pm-caption', text: t('vz-contrast-' + m) })));
     });
     if (!drawn) pics.appendChild(h('p', { class: 'field-note', text: t('vz-why-none') }));
+  }
+
+  // ---------------------------------------------------------------- mastery within a visit (Algebra 1 plan, Part 2, item 4a)
+  // The owner's done rule lives in src/progress.js (its numbers in the progress section of src/tree-config.js): three
+  // problems on your own, one step explained, at least one solve varied (the mixed set, or a first move unlike the
+  // problem before) and at least one spaced (after two problems of other skills since the last try of the skill). This
+  // section feeds it (the first move of every solved problem, from src/which.js moveTaken; the attempt event on a
+  // problem's first check) and shows it on the tree: the node panel's progress line and notes, and the wheel-spinning
+  // guard's effects when a skill is stuck (never a lockout: the skill still opens from the tree): the path, the quest and
+  // "next on your path" skip it (gamePath, gameQuest), the node panel points one skill down the tree and to a sibling to
+  // mix in (PG.suggest), those two nodes carry an outline and a text marker on the tree, the coach box on the skill's
+  // problems leads with a picture and offers the warm-up before hint 1, and the teacher card picks the flag up by itself
+  // (hoCard). Memory only: nothing new is stored or sent.
+  function isStuckId(id) { var r = progReady() && tree.prog.skills[id]; return !!(r && r.stuck === true); }
+  function attemptStuck() { var sk = attemptSkills(); return sk.length > 0 && isStuckId(sk[0]); }
+  // the first move of the sheet (item 2's mixed pick wins when it is there): the first non-empty line with a move against
+  // the problem; an unchanged copy of the problem (a copy-down line, an Evaluate substitution) is skipped
+  function msFirstMove() {
+    if (!WM || typeof WM.moveTaken !== 'function') return null;
+    var text = problemText(), lines = state.lines || [], i;
+    for (i = 0; i < lines.length; i++) {
+      if (!String(lines[i] || '').trim()) continue;
+      var m = null;
+      try { m = WM.moveTaken(text, lines[i]); } catch (e) { m = null; }
+      if (m) return m;
+    }
+    return null;
+  }
+  function msSolvedEvent(ev) {
+    if (!ev.firstMove) { var m = msFirstMove(); if (m) ev.firstMove = m; }
+    return ev;
+  }
+  function msSuggest(id) { return progReady() && typeof PG.suggest === 'function' ? PG.suggest(tree.cat, tree.prog, id) : { prereq: null, sibling: null }; }
+  // the node panel: the smaller-step box of a stuck skill, with tree-go buttons to the prerequisite and the sibling
+  function msStuckBox(el, id) {
+    if (!isStuckId(id)) return;
+    var sg = msSuggest(id), key = sg.prereq && sg.sibling ? 'stuck-both' : sg.prereq ? 'stuck-prereq' : sg.sibling ? 'stuck-sibling' : 'stuck-none';
+    var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t('stuck-title') }),
+      h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }));
+    var ids = [sg.prereq, sg.sibling].filter(Boolean);
+    if (ids.length) box.appendChild(goList(ids, {}));
+    el.appendChild(box);
+  }
+  // the tree: the prerequisite and the sibling of every stuck skill get an outline and a small text marker (and the words
+  // in their label); drawn again with the tree, so the marks go when the skill is no longer stuck
+  function msMarkTree(canvas) {
+    if (!progReady()) return;
+    var marked = {};
+    tree.cat.ids.forEach(function (id) {
+      if (!isStuckId(id)) return;
+      var sg = msSuggest(id);
+      [sg.prereq, sg.sibling].forEach(function (o) {
+        if (!o || marked[o]) return;
+        var nb = canvas.querySelector('.tree-node[data-id="' + o + '"]');
+        if (!nb) return;
+        marked[o] = true;
+        nb.classList.add('tree-node--suggest');
+        nb.setAttribute('data-suggest', 'true');
+        nb.appendChild(h('span', { class: 'tree-node__suggest', text: t('tree-suggest-mark') }));
+        nb.setAttribute('aria-label', (nb.getAttribute('aria-label') || '') + ' ' + t('tree-suggest-aria'));
+      });
+    });
+  }
+  // the coach box of a stuck skill's problem, before hint 1: the warm-up on the named slip (three questions on the
+  // mistake type from data/warmups.json, the prerequisite's kind of step), when there is one to offer
+  function msWarmOffered() {
+    var L = state.look;
+    return !!(attemptStuck() && L && L.key === problemKey() && !L.warmed && L.mistake && (WU[L.mistake] || WU.other || []).length);
+  }
+  function msWarmPress() {
+    var L = state.look;
+    if (!L || L.warmed) return;
+    warmStart(L);   // help that ends, as the automatic warm-up at tries.warm: not counted against done
+    renderFeedback();
+    pmLand('#warm-input');
+  }
+  function msWarmButton(actions) {
+    if (!msWarmOffered()) return;
+    actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'stuck-warm', onclick: msWarmPress }, t('stuck-warm')));
   }
 
   // ---- the tabs
@@ -4580,6 +4666,7 @@
       } : null
     });
     canvas.classList.toggle('is-review', tree.review || tree.tutor);
+    msMarkTree(canvas);   // the smaller steps of a stuck skill (item 4a)
     box.appendChild(canvas);
     // a skill that opened since the tree was last drawn: a short animation, no sound (none with reduced motion)
     if (progReady()) {
@@ -4690,8 +4777,13 @@
         h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }), t('tree-note-' + v.status)));
       if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
-        stBox.appendChild(h('p', { text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need }) }));
+        // the owner's progress line (item 4a): on your own, mixed (varied), later in this visit (spaced); a note when the
+        // count is there but a condition is missing
+        stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
         if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
+        if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t('tree-need-varied') }));
+        if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
+        msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
       }
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing, en));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
@@ -4757,6 +4849,9 @@
     row('Solved with help', String(v.helped));
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
+    // mastery within a visit (item 4a): the varied and spaced solves, the tries, the full solutions, the guard
+    row('Mastery', 'varied ' + (v.varied || 0) + ' of ' + (v.needVaried || 0) + ', later in this visit ' + (v.spaced || 0) + ' of ' + (v.needSpaced || 0) + '; problems tried ' + (v.attempts || 0) +
+      ', full solutions since the last solve alone ' + (v.fulls || 0) + (v.stuck ? '; stuck (the path, the quest and the hints step aside; never a lockout)' : ''));
     if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {

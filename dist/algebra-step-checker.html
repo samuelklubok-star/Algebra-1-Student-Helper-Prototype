@@ -715,6 +715,19 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .tree-contrast__pics figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 /* ---------------------------------------------------------------- rewards (Part 2, item 5): the quiet line under the XP stat */
 .hud-xp-note { display: block; font-size: .8rem; line-height: 1.3; margin-top: .1rem; }
+/* ---------------------------------------------------------------- mastery within a visit (Part 2, item 4a): the smaller-step box and the marked nodes */
+.tree-status__note { font-size: .92rem; }
+.tree-stuck { margin-top: .6rem; padding: .6rem .8rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--sheet); }
+.tree-stuck h4 { margin: 0 0 .3rem; font-size: 1rem; }
+.tree-stuck p { margin: 0 0 .4rem; }
+.tree-stuck ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.tree-node--suggest { outline: 3px dashed var(--pen); outline-offset: 3px; }
+.tree-node__suggest { display: inline-block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid var(--pen); border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--pen); background: var(--pen-soft); }
+@media (forced-colors: active) {
+  .tree-stuck { border-color: CanvasText; }
+  .tree-node--suggest { outline: 3px dashed Highlight; }
+  .tree-node__suggest { border-color: Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
+}
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -6690,7 +6703,18 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'tree-note-locked': 'It opens when these skills are done:',
     'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
     'tree-unlocked-note': 'Your tutor opened this skill for today.',
-    'tree-progress': 'Solved with no hints: {n} of {need} problems.',
+    // mastery within a visit (Algebra 1 plan, Part 2, item 4a): the node panel's progress line, the two notes when the
+    // count is there but a condition is missing, the smaller-step box of a stuck skill and the marker on the skills it points to
+    'tree-progress': '{n} of {need} on your own · {m} mixed · {k} later in this visit',
+    'tree-need-varied': 'One more solve from the mixed set, or starting with a different first move, finishes this.',
+    'tree-need-spaced': 'One more solve later in this visit, after {others} other skills, finishes this.',
+    'stuck-title': 'A smaller step',
+    'stuck-both': 'Let’s try a smaller step first. {prereq} is one skill down your tree; {sibling} is a good one to mix in.',
+    'stuck-prereq': 'Let’s try a smaller step first. {prereq} is one skill down your tree.',
+    'stuck-sibling': 'Let’s try a smaller step first. {sibling} is a good one to mix in.',
+    'stuck-none': 'Let’s try a smaller step first. Any other open skill on your tree is a good place to go for a while.',
+    'stuck-warm': 'Try a smaller step first',
+    'tree-suggest-mark': 'Try this', 'tree-suggest-aria': 'A good next step.',
     'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
     'tree-practice': 'Practice this skill',
     'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
@@ -7491,7 +7515,16 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'tree-note-locked': 'Se abre cuando termines estas habilidades:',
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
     'tree-unlocked-note': 'Tu tutor abrió esta habilidad por hoy.',
-    'tree-progress': 'Resueltos sin pistas: {n} de {need} problemas.',
+    'tree-progress': '{n} de {need} por tu cuenta · {m} mixtos · {k} más tarde en esta visita',
+    'tree-need-varied': 'Una resolución más del grupo mixto, o que empiece con un primer paso distinto, la termina.',
+    'tree-need-spaced': 'Una resolución más tarde en esta visita, después de {others} habilidades distintas, la termina.',
+    'stuck-title': 'Un paso más pequeño',
+    'stuck-both': 'Probemos primero un paso más pequeño. {prereq} está un nivel abajo en tu árbol; {sibling} es buena para mezclar.',
+    'stuck-prereq': 'Probemos primero un paso más pequeño. {prereq} está un nivel abajo en tu árbol.',
+    'stuck-sibling': 'Probemos primero un paso más pequeño. {sibling} es buena para mezclar.',
+    'stuck-none': 'Probemos primero un paso más pequeño. Cualquier otra habilidad abierta de tu árbol es un buen lugar por un rato.',
+    'stuck-warm': 'Prueba primero un paso más pequeño',
+    'tree-suggest-mark': 'Prueba esta', 'tree-suggest-aria': 'Un buen paso siguiente.',
     'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
     'tree-practice': 'Practicar esta habilidad',
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
@@ -8384,8 +8417,22 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
         // a solved problem counts for every skill it lists ('all'), or only its main skill ('main')
         credit: 'all',
         // the explanation: one step explained after a problem of the skill was solved, at least minWords words
-        explanation: { need: true, minWords: 3 }
+        explanation: { need: true, minWords: 3 },
+        // Mastery within a visit (Algebra 1 plan, Part 2, item 4a, the owner's decision): of the clean solves, at least
+        // `varied.need` must be varied (the problem came from the mixed set of "Which move comes first?", or its first
+        // move differs from the first move of the problem solved just before it, any skill) and at least `spaced.need`
+        // must be spaced (the solve came after `spaced.others` or more problems of other skills since the student's
+        // last try of this skill). One solve may count for both. 0 and 0 bring back the plain rule.
+        varied: { need: 1 },
+        spaced: { need: 1, others: 2 }
       },
+      // The wheel-spinning guard (item 4a): a skill not done yet is `stuck` after `attempts` problems tried (checked at
+      // least once) with no solve with no help, or after `fullSolutions` full solutions (hint 5) since its last clean
+      // solve. Stuck is not a status and never a lockout: the skill stays open and can still be practiced from the
+      // tree; the path, the quest and "next on your path" stop serving it, the node panel points one skill down the
+      // tree and to a sibling to mix in, the coach box leads with a picture and the warm-up, and the teacher card
+      // carries the flag. A clean solve clears it; nothing else does within the visit.
+      stuck: { attempts: 8, fullSolutions: 2 },
       // A skill can be finished now when it has `problems` built-in practice problems, or `withTyped` of them and
       // typed problems reach it (StepCheckData.typedSkillIds). Any other skill is "coming soon": it never blocks the
       // skills after it (they need only what is under it), until practice for it exists.
@@ -8781,7 +8828,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
  *    its built-in practice problems (main skill first) and whether it can be finished now. A skill that can't is
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
- *      { type: 'solved', key, skills, help: [{ kind, asked }], today }   a problem finished (every line checks out)
+ *      { type: 'solved', key, skills, help: [{ kind, asked }], today, mixed, firstMove }
+ *                                                                        a problem finished (every line checks out); mixed: true
+ *                                                                        from the mixed set of "Which move comes first?";
+ *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
+ *                                                                        (src/which.js moveTaken), for the varied rule
+ *      { type: 'attempt', key, skills }                                  the first check of a problem (the spacing rule, the guard)
  *      { type: 'flagged', key, skills }                                  a check flagged a line
  *      { type: 'help', key, skills, kind, asked }                        some help came up
  *      { type: 'explained', skills, words, today }                       a step explained in the student's own words
@@ -8792,9 +8844,16 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
+ *    The done rule (Algebra 1 plan, Part 2, item 4a): `problems` different problems solved with no help, one step
+ *    explained, and of those solves at least `varied.need` varied (from the mixed set, or a first move unlike the
+ *    problem solved just before it) and at least `spaced.need` spaced (after `spaced.others` or more problems of other
+ *    skills since the last try of this skill); one solve may be both. The wheel-spinning guard marks a skill `stuck`
+ *    (never a status, never a lockout) after `stuck.attempts` tries with no clean solve or `stuck.fullSolutions` full
+ *    solutions; a clean solve clears it. suggest(cat, state, id) -> { prereq, sibling } for a stuck skill: the nearest
+ *    prerequisite not done and one other open skill of the same unit.
  *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
  *  - view(cat, state, id, today): the status plus what the page shows (problems solved with no help, the need, the
- *    explanation, the skills still to do under a locked one, the help used).
+ *    explanation, the skills still to do under a locked one, the help used, the varied and spaced counts, stuck).
  *  - tutor(cat, state, today): gaps (skills not done where help was needed or lines were flagged) and unlocks.
  *  - handoff(cat, state, extra, { today, config }): the teacher hand-off card by tree node (Part 2, item 1), plain data.
  * Keeps skill ids, problem keys (a practice id or a hash of a typed problem), counts and dates only: never problem
@@ -8844,9 +8903,21 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     return cat;
   }
 
-  function init() { return { skills: {} }; }
+  // lastMove: the first move of the last problem solved with a known first move (any skill); recent: the problems tried
+  // this visit in order, each { key, skills } (ids only), for the spacing rule (Part 2, item 4a)
+  function init() { return { skills: {}, lastMove: null, recent: [] }; }
   function rec(state, id) {
-    return state.skills[id] || (state.skills[id] = { clean: [], helped: [], flagged: 0, help: {}, explained: false, done: false, doneOn: null, freshOn: null, source: null, unlocked: false, stale: false });
+    return state.skills[id] || (state.skills[id] = { clean: [], helped: [], flagged: 0, help: {}, explained: false, done: false, doneOn: null, freshOn: null, source: null, unlocked: false, stale: false,
+      varied: 0, spaced: 0, attempts: [], fulls: 0, stuck: false });
+  }
+  // older records (before item 4a) get the new fields when they are read
+  function fill(r) {
+    if (typeof r.varied !== 'number') r.varied = 0;
+    if (typeof r.spaced !== 'number') r.spaced = 0;
+    if (!(r.attempts instanceof Array)) r.attempts = [];
+    if (typeof r.fulls !== 'number') r.fulls = 0;
+    if (typeof r.stuck !== 'boolean') r.stuck = false;
+    return r;
   }
 
   // A prerequisite is met when it is done, or when it is coming soon and everything under it is met.
@@ -8871,8 +8942,37 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     var r = state.skills[id];
     return !!(r && r.unlocked) || missing(cat, state, id).length === 0;
   }
+  function needOf(part) { return part && typeof part.need === 'number' ? part.need : 0; }
   function meetsRule(R, r) {
-    return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained);
+    fill(r);
+    return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained) &&
+      r.varied >= needOf(R.done.varied) && r.spaced >= needOf(R.done.spaced);
+  }
+  // The problems tried this visit, in order (ids only): one entry per key, where it was first tried. noteTried adds an
+  // entry for the attempt, flagged and solved events; spacedCount says how many problems of other skills came between
+  // the last earlier try of `id` and this one (-1 when this is the first try of the skill).
+  function noteTried(state, key, ids) {
+    if (!key) return;
+    if (!(state.recent instanceof Array)) state.recent = [];
+    for (var i = 0; i < state.recent.length; i++) if (state.recent[i].key === key) return;
+    state.recent.push({ key: key, skills: ids.slice() });
+  }
+  function spacedCount(state, key, id) {
+    var list = state.recent || [], at = -1, i;
+    for (i = 0; i < list.length; i++) if (list[i].key === key) { at = i; break; }
+    if (at < 0) return -1;
+    for (i = at - 1; i >= 0; i--) if (has(list[i].skills, id)) return at - i - 1;
+    return -1;
+  }
+  // the wheel-spinning guard: `attempts` problems tried with no clean solve, or `fullSolutions` full solutions since
+  // the last clean solve; a clean solve clears it (and nothing else does); never on a done skill
+  function guard(R, r) {
+    fill(r);
+    if (r.done) { r.stuck = false; return; }
+    var G = R.stuck || {};
+    var byTries = typeof G.attempts === 'number' && r.attempts.length >= G.attempts && r.clean.length === 0;
+    var byFulls = typeof G.fullSolutions === 'number' && r.fulls >= G.fullSolutions;
+    if (byTries || byFulls) r.stuck = true;
   }
   function countsAsHelp(R, h) {
     return has(R.done.help, h.kind) && (h.asked || R.done.autoHelpCounts);
@@ -8897,21 +8997,37 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   function step(cat, state, ev, opts) {
     var R = rules(opts), next = copy(state || init()), i;
     if (!ev || !ev.type) return next;
-    var ids = credited(R, cat, ev.skills);
+    var ids = credited(R, cat, ev.skills), evKey = String(ev.key || '');
+    // the problems tried, in order, and each skill's attempts (item 4a: the spacing rule and the guard)
+    if ((ev.type === 'attempt' || ev.type === 'flagged' || ev.type === 'solved') && evKey) {
+      noteTried(next, evKey, ids);
+      for (i = 0; i < ids.length; i++) { var ar = fill(rec(next, ids[i])); if (!has(ar.attempts, evKey)) ar.attempts.push(evKey); }
+    }
     if (ev.type === 'solved') {
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
+      var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null;
       for (i = 0; i < ids.length; i++) {
-        var r = rec(next, ids[i]), key = String(ev.key || '');
+        var r = fill(rec(next, ids[i])), key = evKey;
         if (!key) continue;
         if (helped) { if (!has(r.helped, key)) r.helped.push(key); }
-        else if (!has(r.clean, key)) r.clean.push(key);
+        else if (!has(r.clean, key)) {
+          r.clean.push(key);
+          // varied: from the mixed set, or a first move unlike the problem solved just before (any skill);
+          // spaced: `others` or more problems of other skills since the last try of this skill
+          if (ev.mixed === true || (move && next.lastMove && move !== next.lastMove)) r.varied++;
+          var others = R.done.spaced && typeof R.done.spaced.others === 'number' ? R.done.spaced.others : 0;
+          if (spacedCount(next, key, ids[i]) >= others) r.spaced++;
+        }
+        if (!helped) { r.stuck = false; r.fulls = 0; }                 // a clean solve clears the guard
         if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
         if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
       }
+      if (move) next.lastMove = move;
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
     } else if (ev.type === 'help') {
       if (countsAsHelp(R, ev)) for (i = 0; i < ids.length; i++) { var hr = rec(next, ids[i]); hr.help[ev.kind] = (hr.help[ev.kind] || 0) + 1; }
+      if (ev.kind === 'hint-5' && ev.asked) for (i = 0; i < ids.length; i++) fill(rec(next, ids[i])).fulls++;
     } else if (ev.type === 'explained') {
       var words = typeof ev.words === 'number' ? ev.words : 0;
       if (words >= R.done.explanation.minWords) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
@@ -8936,6 +9052,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       if (sm.done) sm.stale = true; else if (!ev.flagged) sm.flagged++;   // ev.flagged: this check's flagged event already counted it
     }
     settle(R, cat, next, ev.today);
+    for (i = 0; i < ids.length; i++) guard(R, rec(next, ids[i]));
+    if (ev.id && next.skills[ev.id]) guard(R, next.skills[ev.id]);
     return next;
   }
 
@@ -8950,11 +9068,46 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     return 'open';
   }
   function view(cat, state, id, today, opts) {
-    var R = rules(opts), r = state.skills[id] || rec(init(), id), c = cat.byId[id];
+    var R = rules(opts), r = fill(copy(state.skills[id] || rec(init(), id))), c = cat.byId[id];
     if (!c) return null;
     return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: R.done.problems, explained: r.explained,
       needExplanation: !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
-      helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish };
+      helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
+      // mastery within a visit (item 4a): the varied and spaced solves against their need, the tries, the full
+      // solutions since the last clean solve, and the guard
+      varied: r.varied, spaced: r.spaced, needVaried: needOf(R.done.varied), needSpaced: needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls, stuck: r.stuck === true };
+  }
+  // For a stuck skill (item 4a): the nearest prerequisite not done (its direct prerequisites first, then theirs, the
+  // ones that can be finished now), and one other open skill of the same unit to mix in (the most clean solves first,
+  // then map order). Either is null when there is none.
+  function suggest(cat, state, id, opts) {
+    var c = cat.byId[id], out = { prereq: null, sibling: null };
+    if (!c) return out;
+    state = state || init();
+    var level = c.prerequisites.slice(), seen = {}, i, j;
+    seen[id] = true;
+    while (level.length && !out.prereq) {
+      var deeper = [];
+      for (i = 0; i < level.length && !out.prereq; i++) {
+        var p = level[i], pr = state.skills[p];
+        if (seen[p] || !cat.byId[p]) continue;
+        seen[p] = true;
+        if (!(pr && pr.done) && cat.byId[p].canFinish) out.prereq = p;
+        for (j = 0; j < cat.byId[p].prerequisites.length; j++) deeper.push(cat.byId[p].prerequisites[j]);
+      }
+      level = deeper;
+    }
+    var best = null, bestClean = -1;
+    for (i = 0; i < cat.ids.length; i++) {
+      var o = cat.ids[i], os = cat.byId[o];
+      if (o === id || o === out.prereq || os.unit !== c.unit || (state.skills[o] && state.skills[o].stuck === true)) continue;
+      var st = status(cat, state, o, null, opts);
+      if (st !== 'open' && st !== 'working') continue;
+      var n = state.skills[o] ? state.skills[o].clean.length : 0;
+      if (n > bestClean) { best = o; bestClean = n; }
+    }
+    out.sibling = best;
+    return out;
   }
   function tutor(cat, state, today, opts) {
     var gaps = [], unlocked = [], done = [];
@@ -9052,7 +9205,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     return { done: done, fresh: fresh };
   }
 
-  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff };
+  return { catalog: catalog, init: init, step: step, status: status, view: view, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff };
 }));
 
 </script>
@@ -9644,8 +9797,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
  *   meta = { xp, streak, streakDay ('YYYY-MM-DD' of the last day that counted), freezes, abilities: [ids and launches] }
  *  - weights(skills, opts): each Algebra I skill's share of the Regents (percent; they add up to 100), from the
  *    `regents` section of src/tree-config.js (a named NYSED source). regentsReady(weights, isDone) -> 0..100.
- *  - path(ids, weights, statusOf): the skills to work on next, best first: open ones before locked ones, the bigger
- *    Regents share first. The first is "next on your path".
+ *  - path(ids, weights, statusOf, isStuck): the skills to work on next, best first: open ones before locked ones, the
+ *    bigger Regents share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
+ *    The first is "next on your path".
  *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
  *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
  *    ever goes up: an unknown kind adds nothing, and nothing is taken away.
@@ -9700,11 +9854,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     for (var id in w) if (Object.prototype.hasOwnProperty.call(w, id) && isDone(id)) sum += w[id];
     return Math.min(100, Math.round(sum));
   }
-  function path(ids, w, statusOf) {
+  function path(ids, w, statusOf, isStuck) {
     var rank = { refresh: 0, working: 1, open: 1, locked: 3 };
     // every skill with a Regents weight, plus the ones open now even without one (the foundations, section 5): a student
-    // always has a next skill to work on
-    return ids.filter(function (id) { var s = statusOf(id); return (w[id] || s === 'open' || s === 'working') && rank.hasOwnProperty(s) && s !== 'refresh'; })
+    // always has a next skill to work on; a skill the wheel-spinning guard marked stuck (Part 2, item 4a) is left out
+    // while it is stuck (isStuck(id), optional), so the path, the quest and "next on your path" stop serving it
+    return ids.filter(function (id) { var s = statusOf(id); return (w[id] || s === 'open' || s === 'working') && rank.hasOwnProperty(s) && s !== 'refresh' && !(isStuck && isStuck(id)); })
       .sort(function (a, b) { return rank[statusOf(a)] - rank[statusOf(b)] || (w[b] || 0) - (w[a] || 0) || ids.indexOf(a) - ids.indexOf(b); });
   }
 
@@ -15280,6 +15435,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
  *       to a number on one side, one letter term alone against numbers, or one whole side a multiplied group)
  *   recommendedMove(text) -> the bin of StepCheckSteps.plan's move (distribute → distribute, combine-like-terms →
  *       combine, undo-* → both-sides), always one of legalMoves (the first legal bin when the plan names another move)
+ *   moveTaken(problemText, line1) -> the first move a student's first line took: 'distribute' | 'combine' |
+ *       'both-sides' | 'other' | null (Part 2, item 4a: the varied rule of src/progress.js; see the function)
  *   items({ config }) -> the sort items (id, text, legal, recommended; never the examples or the solution)
  *   init({ seed, config, problems }) -> a new record for this visit; problems: the bank, from which the mixed pool is
  *       the non-story Solve problems whose main skill is one of config.which.mixedSkills
@@ -15385,6 +15542,37 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       if (pl && pl.ok) bin = MOVE_BIN[pl.move] || null;
     }
     return bin && has(legal, bin) ? bin : legal[0];
+  }
+  // The first move a student took (Algebra 1 plan, Part 2, item 4a, the varied rule): the problem's own line against
+  // the student's first line, both read with StepCheck.terms, as data only.
+  //   'both-sides'  an equation or inequality whose two sides both changed (the same thing done to both, or a term gone
+  //                 from each side)
+  //   'distribute'  one side changed and a group in parentheses was opened there (fewer parentheses than before)
+  //   'combine'     one side changed with fewer terms of a kind that had two or more like terms, the other side the same
+  //   'other'       the line changed in some other way (a reorder, arithmetic, a factored form, a line the engine can't
+  //                 read): a first move all the same, unlike the three above, so a Factor or Evaluate problem still has a
+  //                 first move to compare with the problem before it
+  //   null          nothing to compare: the problem can't be read, the line is empty or unchanged, or the shapes differ
+  function moveTaken(problemText, line1) {
+    var text = String(problemText || ''), line = String(line1 || '').trim();
+    if (!text || !line) return null;
+    var body = bodyOf(text), P0 = S.terms(body), L1 = S.terms(line);
+    if (!P0 || !P0.ok) return null;
+    var squash = function (s) { return String(s || '').replace(/\s+/g, ''); };
+    if (!L1 || !L1.ok) return squash(S.normalize(line)) === squash(S.normalize(body)) ? null : 'other';
+    if (P0.kind !== L1.kind || P0.sides.length !== L1.sides.length || P0.sides.length > 2) return null;
+    var sideText = function (T, i) { return squash(T.normalized.slice(T.sides[i].start, T.sides[i].end)); };
+    var changed = [], n = P0.sides.length, i;
+    for (i = 0; i < n; i++) changed.push(sideText(P0, i) !== sideText(L1, i));
+    if (!changed.some(function (c) { return c; })) return null;
+    if (n === 2 && changed[0] && changed[1]) return 'both-sides';
+    var k = changed[0] ? 0 : 1, before = P0.sides[k], after = L1.sides[k];
+    var parens = function (sd) { return sd.groups.filter(function (g) { return g.paren; }).length; };
+    if (before.groups.some(multiplied) && parens(after) < parens(before)) return 'distribute';
+    var count = function (sd) { var by = {}, ts = free(sd); for (var j = 0; j < ts.length; j++) by[ts[j].like] = (by[ts[j].like] || 0) + 1; return by; };
+    var was = count(before), now = count(after);
+    for (var like in was) if (Object.prototype.hasOwnProperty.call(was, like) && was[like] >= 2 && (now[like] || 0) < was[like]) return 'combine';
+    return 'other';
   }
 
   // -------------------------------------------------------------- the sort items (from the data, hand-verified)
@@ -15556,7 +15744,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     return ids.length > 0;
   }
 
-  return { legalMoves: legalMoves, recommendedMove: recommendedMove, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
+  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
     unlocked: unlocked, drawMixed: drawMixed, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
 }));
 
@@ -17283,6 +17471,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     var actions = h('div', { class: 'coach-actions' });
     // no hint yet: hint 1 waits behind this button (V3 with a picture card; since section 1, always)
+    if (!H.loading && H.level === 0) msWarmButton(actions);   // a stuck skill (item 4a): the warm-up offered first
     if (!H.loading && H.level === 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
@@ -17303,7 +17492,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   // card changed (then the box is built as a whole, as before).
   function pmUpdateCoach(body, vnode) {
     var H = state.hint, coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict');
-    if (!H || !coach || !old || state.stale || state.confirm) return false;
+    if (!H || !coach || !old || state.stale || state.confirm || (state.warm && state.warm.key === H.key)) return false;   // the warm-up takes the box over (item 4a's offer too)
     if (coach.getAttribute('data-hint') !== coachKey(H) || coach.getAttribute('data-lang') !== lang || old.textContent !== vnode.textContent) return false;
     var fig = coach.querySelector('figure.pm'), vfig = coach.querySelector('figure.vz');
     if (H.picture ? !(fig && fig.getAttribute('data-src') === pmSrc(H.picture) && fig.getAttribute('data-demo') === (H.demo ? 'true' : 'false') &&
@@ -19031,6 +19220,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   function progressCheck(r, opts) {
     var A = state.attempt, skills = attemptSkills();
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
+    if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete') return;
@@ -19039,7 +19229,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
     if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
-    var changes = progSend(whichSolvedEvent({ type: 'solved', key: progressKey(), skills: skills, help: help }));
+    var changes = progSend(msSolvedEvent(whichSolvedEvent({ type: 'solved', key: progressKey(), skills: skills, help: help })));   // item 4a: the first move taken, when item 2 did not set it
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -19407,7 +19597,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = tree.layout ? tree.layout.byId[id] : null; if (n) return n.unit; var s = MAP.filter(function (x) { return x.id === id; })[0]; return s ? s.unit : null; }
   function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
-  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }); }
+  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId); }   // never a stuck skill (item 4a)
   function leastFresh() {
     var best = null, bestDay = null;
     tree.cat.ids.forEach(function (id) {
@@ -19419,6 +19609,11 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   }
   function gameQuest() {
     if (!tree.quest || tree.quest.day !== today()) tree.quest = GM.quest(today(), gamePath(), leastFresh());
+    // the quest's skill got stuck (item 4a): the quest moves to the next skill on the path (the refresh part is kept)
+    if (!tree.quest.done && tree.quest.skill && isStuckId(tree.quest.skill)) {
+      var was = tree.quest, Qn = GM.quest(today(), gamePath(), was.refresh);
+      Qn.refreshed = was.refreshed; tree.quest = Qn;
+    }
     return tree.quest;
   }
   // after progress changed: new abilities, and what the feedback line should say
@@ -20002,7 +20197,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   function ctAttach(r, H, line, fromLine, skill) {
     var cfg = ctConfig(), Pr = r.problem, sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', Pr, PC && PC.width);
     if (!sc) return false;
-    var shows = state.session.contrastShows || 0, wait = shows >= (cfg.autoShowPerVisit || 0);
+    var shows = state.session.contrastShows || 0, wait = shows >= (cfg.autoShowPerVisit || 0) && !attemptStuck();   // a stuck skill (item 4a): the picture first
     if (!wait) { state.session.contrastShows = shows + 1; noteHelp('card', false); }   // opens by itself on a check, like the other visuals
     H.visual = { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: Pr, kind: null,
       lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, wait: wait };
@@ -20070,6 +20265,85 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       pics.appendChild(h('figure', { class: 'vz ct', 'data-pic': 'contrast', 'data-mode': m }, h('div', { class: 'pm-pics ct-pics' }, svg), h('figcaption', { class: 'pm-caption', text: t('vz-contrast-' + m) })));
     });
     if (!drawn) pics.appendChild(h('p', { class: 'field-note', text: t('vz-why-none') }));
+  }
+
+  // ---------------------------------------------------------------- mastery within a visit (Algebra 1 plan, Part 2, item 4a)
+  // The owner's done rule lives in src/progress.js (its numbers in the progress section of src/tree-config.js): three
+  // problems on your own, one step explained, at least one solve varied (the mixed set, or a first move unlike the
+  // problem before) and at least one spaced (after two problems of other skills since the last try of the skill). This
+  // section feeds it (the first move of every solved problem, from src/which.js moveTaken; the attempt event on a
+  // problem's first check) and shows it on the tree: the node panel's progress line and notes, and the wheel-spinning
+  // guard's effects when a skill is stuck (never a lockout: the skill still opens from the tree): the path, the quest and
+  // "next on your path" skip it (gamePath, gameQuest), the node panel points one skill down the tree and to a sibling to
+  // mix in (PG.suggest), those two nodes carry an outline and a text marker on the tree, the coach box on the skill's
+  // problems leads with a picture and offers the warm-up before hint 1, and the teacher card picks the flag up by itself
+  // (hoCard). Memory only: nothing new is stored or sent.
+  function isStuckId(id) { var r = progReady() && tree.prog.skills[id]; return !!(r && r.stuck === true); }
+  function attemptStuck() { var sk = attemptSkills(); return sk.length > 0 && isStuckId(sk[0]); }
+  // the first move of the sheet (item 2's mixed pick wins when it is there): the first non-empty line with a move against
+  // the problem; an unchanged copy of the problem (a copy-down line, an Evaluate substitution) is skipped
+  function msFirstMove() {
+    if (!WM || typeof WM.moveTaken !== 'function') return null;
+    var text = problemText(), lines = state.lines || [], i;
+    for (i = 0; i < lines.length; i++) {
+      if (!String(lines[i] || '').trim()) continue;
+      var m = null;
+      try { m = WM.moveTaken(text, lines[i]); } catch (e) { m = null; }
+      if (m) return m;
+    }
+    return null;
+  }
+  function msSolvedEvent(ev) {
+    if (!ev.firstMove) { var m = msFirstMove(); if (m) ev.firstMove = m; }
+    return ev;
+  }
+  function msSuggest(id) { return progReady() && typeof PG.suggest === 'function' ? PG.suggest(tree.cat, tree.prog, id) : { prereq: null, sibling: null }; }
+  // the node panel: the smaller-step box of a stuck skill, with tree-go buttons to the prerequisite and the sibling
+  function msStuckBox(el, id) {
+    if (!isStuckId(id)) return;
+    var sg = msSuggest(id), key = sg.prereq && sg.sibling ? 'stuck-both' : sg.prereq ? 'stuck-prereq' : sg.sibling ? 'stuck-sibling' : 'stuck-none';
+    var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t('stuck-title') }),
+      h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }));
+    var ids = [sg.prereq, sg.sibling].filter(Boolean);
+    if (ids.length) box.appendChild(goList(ids, {}));
+    el.appendChild(box);
+  }
+  // the tree: the prerequisite and the sibling of every stuck skill get an outline and a small text marker (and the words
+  // in their label); drawn again with the tree, so the marks go when the skill is no longer stuck
+  function msMarkTree(canvas) {
+    if (!progReady()) return;
+    var marked = {};
+    tree.cat.ids.forEach(function (id) {
+      if (!isStuckId(id)) return;
+      var sg = msSuggest(id);
+      [sg.prereq, sg.sibling].forEach(function (o) {
+        if (!o || marked[o]) return;
+        var nb = canvas.querySelector('.tree-node[data-id="' + o + '"]');
+        if (!nb) return;
+        marked[o] = true;
+        nb.classList.add('tree-node--suggest');
+        nb.setAttribute('data-suggest', 'true');
+        nb.appendChild(h('span', { class: 'tree-node__suggest', text: t('tree-suggest-mark') }));
+        nb.setAttribute('aria-label', (nb.getAttribute('aria-label') || '') + ' ' + t('tree-suggest-aria'));
+      });
+    });
+  }
+  // the coach box of a stuck skill's problem, before hint 1: the warm-up on the named slip (three questions on the
+  // mistake type from data/warmups.json, the prerequisite's kind of step), when there is one to offer
+  function msWarmOffered() {
+    var L = state.look;
+    return !!(attemptStuck() && L && L.key === problemKey() && !L.warmed && L.mistake && (WU[L.mistake] || WU.other || []).length);
+  }
+  function msWarmPress() {
+    var L = state.look;
+    if (!L || L.warmed) return;
+    warmStart(L);   // help that ends, as the automatic warm-up at tries.warm: not counted against done
+    renderFeedback();
+    pmLand('#warm-input');
+  }
+  function msWarmButton(actions) {
+    if (!msWarmOffered()) return;
+    actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'stuck-warm', onclick: msWarmPress }, t('stuck-warm')));
   }
 
   // ---- the tabs
@@ -20144,6 +20418,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       } : null
     });
     canvas.classList.toggle('is-review', tree.review || tree.tutor);
+    msMarkTree(canvas);   // the smaller steps of a stuck skill (item 4a)
     box.appendChild(canvas);
     // a skill that opened since the tree was last drawn: a short animation, no sound (none with reduced motion)
     if (progReady()) {
@@ -20254,8 +20529,13 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
         h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }), t('tree-note-' + v.status)));
       if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
-        stBox.appendChild(h('p', { text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need }) }));
+        // the owner's progress line (item 4a): on your own, mixed (varied), later in this visit (spaced); a note when the
+        // count is there but a condition is missing
+        stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
         if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
+        if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t('tree-need-varied') }));
+        if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
+        msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
       }
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing, en));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
@@ -20321,6 +20601,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     row('Solved with help', String(v.helped));
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
+    // mastery within a visit (item 4a): the varied and spaced solves, the tries, the full solutions, the guard
+    row('Mastery', 'varied ' + (v.varied || 0) + ' of ' + (v.needVaried || 0) + ', later in this visit ' + (v.spaced || 0) + ' of ' + (v.needSpaced || 0) + '; problems tried ' + (v.attempts || 0) +
+      ', full solutions since the last solve alone ' + (v.fulls || 0) + (v.stuck ? '; stuck (the path, the quest and the hints step aside; never a lockout)' : ''));
     if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {

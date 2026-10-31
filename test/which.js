@@ -65,6 +65,21 @@ ok(W.legalMoves('Solve −3(x − 4) + 2x = 10').join() === 'distribute', 'a min
 ok(W.legalMoves('Simplify 3x + 5x').length === 0 && W.recommendedMove('Simplify 3x + 5x') === null, 'a Simplify problem has no first move here');
 ok(W.legalMoves('Solve 4(x − 1) − 2(x + 3) = 0').join() === 'distribute', 'two groups: distribute only');
 
+// ---- moveTaken (Part 2, item 4a): the first move a student's first line took
+DATA.items.forEach((it) => {
+  it.bins.legal.forEach((bin) => ok(W.moveTaken(it.text, it.examples[bin]) === bin, `${it.id}: the ${bin} example "${it.examples[bin]}" is read as ${bin} (got ${W.moveTaken(it.text, it.examples[bin])})`));
+  ok(W.moveTaken(it.text.replace(/^Solve /, ''), it.examples[it.bins.recommended]) === it.bins.recommended, `${it.id}: the bare equation works too`);
+});
+ok(W.moveTaken('Solve 2(x + 3) = 14', 'x = 4') === 'both-sides' && W.moveTaken('Solve 2x = 8', 'x = 4') === 'both-sides' && W.moveTaken('Solve x + 4 > 11', 'x > 7') === 'both-sides', 'both sides changed (an inequality too): both sides');
+ok(W.moveTaken('Solve 2(x + 3) = 14', '2x + 3 = 14') === 'distribute', 'a slip while opening the parentheses is still the distribute move');
+ok(W.moveTaken('Solve 9 = 3x + 1 + 1x', '9 = 4x + 1') === 'combine', 'combining on the right side');
+ok(W.moveTaken('Simplify 3x + 5x', '8x') === 'combine' && W.moveTaken('Simplify 4 − (−9)', '4 + 9') === 'distribute', 'an expression has the one-side moves too (so a Simplify problem has a first move to compare)');
+ok(W.moveTaken('Simplify 3x + 5 − x + 2', '3x − x + 5 + 2') === 'other' && W.moveTaken('Factor x² + 5x + 6', '(x + 2)(x + 3)') === 'other' && W.moveTaken('Simplify 3/6', '1/2') === 'other', 'a reorder, a factored form, arithmetic: some other move');
+ok(W.moveTaken('Simplify 3x + 5x', '3x + 5x') === null && W.moveTaken('Evaluate 3x − 2 for x = 4', '3(4) − 2') === null, 'an unchanged line (a copy, the substitution itself): no move yet');
+ok(W.moveTaken('Solve 2(x + 3) = 14', '') === null && W.moveTaken('', 'x = 4') === null && W.moveTaken('nonsense', 'x = 2') === null && W.moveTaken('Solve 2x = 8', '%%%') === 'other', 'an empty line or a problem the engine can\'t read: null; a line it can\'t read is some other move');
+ok(W.moveTaken('Solve 2x + 3 = 11', '2x') === null, 'a line of another shape (one side for an equation): nothing to compare');
+ok(['distribute', 'combine', 'both-sides', 'other', null].includes(W.moveTaken('Solve 3(x − 2) + x = 10', '4x − 6 = 10')) && W.moveTaken('Solve 3(x − 2) + x = 10', '4x − 6 = 10') === 'distribute', 'parentheses opened and like terms combined in one line: distribute');
+
 // ---- the view and the effects never carry a line of work
 // the problem texts the section may show or keep: the sort items and the bank problems of the mixed pool (never a line of work)
 const ITEM_TEXTS = DATA.items.map((it) => squash(it.text)).concat(D.problems.map((p) => squash(p.text)));

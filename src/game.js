@@ -4,8 +4,9 @@
  *   meta = { xp, streak, streakDay ('YYYY-MM-DD' of the last day that counted), freezes, abilities: [ids and launches] }
  *  - weights(skills, opts): each Algebra I skill's share of the Regents (percent; they add up to 100), from the
  *    `regents` section of src/tree-config.js (a named NYSED source). regentsReady(weights, isDone) -> 0..100.
- *  - path(ids, weights, statusOf): the skills to work on next, best first: open ones before locked ones, the bigger
- *    Regents share first. The first is "next on your path".
+ *  - path(ids, weights, statusOf, isStuck): the skills to work on next, best first: open ones before locked ones, the
+ *    bigger Regents share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
+ *    The first is "next on your path".
  *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
  *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
  *    ever goes up: an unknown kind adds nothing, and nothing is taken away.
@@ -60,11 +61,12 @@
     for (var id in w) if (Object.prototype.hasOwnProperty.call(w, id) && isDone(id)) sum += w[id];
     return Math.min(100, Math.round(sum));
   }
-  function path(ids, w, statusOf) {
+  function path(ids, w, statusOf, isStuck) {
     var rank = { refresh: 0, working: 1, open: 1, locked: 3 };
     // every skill with a Regents weight, plus the ones open now even without one (the foundations, section 5): a student
-    // always has a next skill to work on
-    return ids.filter(function (id) { var s = statusOf(id); return (w[id] || s === 'open' || s === 'working') && rank.hasOwnProperty(s) && s !== 'refresh'; })
+    // always has a next skill to work on; a skill the wheel-spinning guard marked stuck (Part 2, item 4a) is left out
+    // while it is stuck (isStuck(id), optional), so the path, the quest and "next on your path" stop serving it
+    return ids.filter(function (id) { var s = statusOf(id); return (w[id] || s === 'open' || s === 'working') && rank.hasOwnProperty(s) && s !== 'refresh' && !(isStuck && isStuck(id)); })
       .sort(function (a, b) { return rank[statusOf(a)] - rank[statusOf(b)] || (w[b] || 0) - (w[a] || 0) || ids.indexOf(a) - ids.indexOf(b); });
   }
 

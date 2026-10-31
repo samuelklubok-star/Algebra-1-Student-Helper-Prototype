@@ -54,6 +54,17 @@ const firstLocked = p0.findIndex((id) => statusOf(st0)(id) === 'locked');
 ok(firstLocked > 0 && p0.slice(0, firstLocked).every((id) => statusOf(st0)(id) !== 'locked') && p0.slice(firstLocked).every((id) => statusOf(st0)(id) === 'locked'), 'open skills before locked ones');
 for (let i = 1; i < firstLocked; i++) ok((w[p0[i - 1]] || 0) >= (w[p0[i]] || 0), `bigger Regents share first (${p0[i - 1]}, ${p0[i]}); open foundations without a share come in map order`);
 ok(!p0.some((id) => !cat.byId[id].canFinish), 'no coming-soon skill on the path');
+// the wheel-spinning guard (Part 2, item 4a): a stuck skill is left out while it is stuck, the rest of the path as it was
+{
+  const stuck = new Set([p0[0]]);
+  const p1 = GM.path(cat.ids, w, statusOf(st0), (id) => stuck.has(id));
+  ok(p1.length === p0.length - 1 && p1[0] === p0[1] && p1.join() === p0.filter((id) => !stuck.has(id)).join(), `path(): the stuck skill is skipped and the next one is first (${p1[0]})`);
+  ok(GM.path(cat.ids, w, statusOf(st0), () => false).join() === p0.join() && GM.path(cat.ids, w, statusOf(st0)).join() === p0.join(), 'path(): nothing stuck, or no callback: as before');
+  const q = GM.quest(DAY, p1, null);
+  ok(q.skill === p0[1], 'the quest made from that path names the next skill');
+  stuck.clear();
+  ok(GM.path(cat.ids, w, statusOf(st0), (id) => stuck.has(id)).join() === p0.join(), 'no longer stuck: back on the path');
+}
 
 // ------------------------------------------------------------------ 3. XP and the streak
 const m0 = { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [] };

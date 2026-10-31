@@ -721,6 +721,19 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .tree-contrast__pics figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 /* ---------------------------------------------------------------- rewards (Part 2, item 5): the quiet line under the XP stat */
 .hud-xp-note { display: block; font-size: .8rem; line-height: 1.3; margin-top: .1rem; }
+/* ---------------------------------------------------------------- mastery within a visit (Part 2, item 4a): the smaller-step box and the marked nodes */
+.tree-status__note { font-size: .92rem; }
+.tree-stuck { margin-top: .6rem; padding: .6rem .8rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--sheet); }
+.tree-stuck h4 { margin: 0 0 .3rem; font-size: 1rem; }
+.tree-stuck p { margin: 0 0 .4rem; }
+.tree-stuck ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.tree-node--suggest { outline: 3px dashed var(--pen); outline-offset: 3px; }
+.tree-node__suggest { display: inline-block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid var(--pen); border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--pen); background: var(--pen-soft); }
+@media (forced-colors: active) {
+  .tree-stuck { border-color: CanvasText; }
+  .tree-node--suggest { outline: 3px dashed Highlight; }
+  .tree-node__suggest { border-color: Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
+}
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -5812,7 +5825,18 @@ html { scrollbar-gutter: stable; }
     'tree-note-locked': 'It opens when these skills are done:',
     'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
     'tree-unlocked-note': 'Your tutor opened this skill for today.',
-    'tree-progress': 'Solved with no hints: {n} of {need} problems.',
+    // mastery within a visit (Algebra 1 plan, Part 2, item 4a): the node panel's progress line, the two notes when the
+    // count is there but a condition is missing, the smaller-step box of a stuck skill and the marker on the skills it points to
+    'tree-progress': '{n} of {need} on your own · {m} mixed · {k} later in this visit',
+    'tree-need-varied': 'One more solve from the mixed set, or starting with a different first move, finishes this.',
+    'tree-need-spaced': 'One more solve later in this visit, after {others} other skills, finishes this.',
+    'stuck-title': 'A smaller step',
+    'stuck-both': 'Let’s try a smaller step first. {prereq} is one skill down your tree; {sibling} is a good one to mix in.',
+    'stuck-prereq': 'Let’s try a smaller step first. {prereq} is one skill down your tree.',
+    'stuck-sibling': 'Let’s try a smaller step first. {sibling} is a good one to mix in.',
+    'stuck-none': 'Let’s try a smaller step first. Any other open skill on your tree is a good place to go for a while.',
+    'stuck-warm': 'Try a smaller step first',
+    'tree-suggest-mark': 'Try this', 'tree-suggest-aria': 'A good next step.',
     'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
     'tree-practice': 'Practice this skill',
     'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
@@ -6613,7 +6637,16 @@ html { scrollbar-gutter: stable; }
     'tree-note-locked': 'Se abre cuando termines estas habilidades:',
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
     'tree-unlocked-note': 'Tu tutor abrió esta habilidad por hoy.',
-    'tree-progress': 'Resueltos sin pistas: {n} de {need} problemas.',
+    'tree-progress': '{n} de {need} por tu cuenta · {m} mixtos · {k} más tarde en esta visita',
+    'tree-need-varied': 'Una resolución más del grupo mixto, o que empiece con un primer paso distinto, la termina.',
+    'tree-need-spaced': 'Una resolución más tarde en esta visita, después de {others} habilidades distintas, la termina.',
+    'stuck-title': 'Un paso más pequeño',
+    'stuck-both': 'Probemos primero un paso más pequeño. {prereq} está un nivel abajo en tu árbol; {sibling} es buena para mezclar.',
+    'stuck-prereq': 'Probemos primero un paso más pequeño. {prereq} está un nivel abajo en tu árbol.',
+    'stuck-sibling': 'Probemos primero un paso más pequeño. {sibling} es buena para mezclar.',
+    'stuck-none': 'Probemos primero un paso más pequeño. Cualquier otra habilidad abierta de tu árbol es un buen lugar por un rato.',
+    'stuck-warm': 'Prueba primero un paso más pequeño',
+    'tree-suggest-mark': 'Prueba esta', 'tree-suggest-aria': 'Un buen paso siguiente.',
     'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
     'tree-practice': 'Practicar esta habilidad',
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
