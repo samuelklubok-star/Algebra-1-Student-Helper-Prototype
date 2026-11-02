@@ -874,10 +874,11 @@ Nothing new is stored or sent; no new skill; the save code is unchanged; no late
   away."), the bar under the tree says both amounts; the rocket's upgrades count a helped solve at
   `rocket.upgrades.helpedWeight` 0.5 through `meta.helped`, a per-visit count the save code does not carry (a loaded
   code's solves count fully). The streak is unchanged.
-- **Counts, before → after (main 98127d8 → the branch):** engine cases 611 (unchanged); progress checks 3,913 → 4,299;
+- **Review fixes (nine skeptics, three fix commits):** the mastery rule could not be met for 33 skills (no readable first move): every problem now has a first move (the student's, else the "What's next?" plan's), and a walk over the real bank finishes all 92 skills; arithmetic is never read as "distribute"; a retry after other skills counts as spaced; the guard counts since the last solve alone; "same thing to both sides" is legal whenever the engine accepts it (S8 too); the recheck list never takes skills from a save code; the balance's one-pan frame refuses a pan that got heavier; smaller fixes to the card, the move picker, the unlock rule and the docs.
+- **Counts, before → after (main 98127d8 → the branch):** engine cases 611 (unchanged); progress checks 3,913 → 5,490;
   check-up 284,244 → 215,665 (fewer per-answer spread checks under the one-level rule; 82.6% right with the cap);
-  game 807 → 833; which 0 → 686; visual hints 141,757 → 148,239; wording 10,869 → 11,301 over 3,767 strings; Spanish
-  1,872 → 1,942 translated; browser 739 → 873. Pool and bank unchanged.
+  game 807 → 833; which 0 → 747; visual hints 141,757 → 156,916; wording 10,869 → 11,301 over 3,767 strings; Spanish
+  1,872 → 1,942 translated; browser 739 → 901. Pool and bank unchanged.
 - **How it was built:** five draft agents in parallel worktrees (items 1, 2, 3b, 4, 5) with a structured report each,
   applied in order with `git apply --3way` (insert-insert conflicts at the four new `src/app.js` sections before
   "// ---- the tabs", the ends of the EN and ES string tables, the CSS tail and the browser test's tail, resolved by
