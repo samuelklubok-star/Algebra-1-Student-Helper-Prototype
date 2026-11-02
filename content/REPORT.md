@@ -135,7 +135,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `func-graph-abs-sqrt` (functions): A graph cannot be entered (proposed extension 6).
 - `func-piecewise-graph` (functions): A graph cannot be entered (proposed extension 6).
 - `linf-slope-graph` (linear-functions): A graph cannot be entered (proposed extension 6).
-- `linf-graph-slope-intercept` (linear-functions): A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
+- `linf-graph-slope-intercept` (linear-functions): A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1).
 - `linf-interpret` (linear-functions): The answer is a sentence in context (proposed extension 9).
 - `exp-graph` (exponential): A graph cannot be entered (proposed extension 6).
 - `exp-compare-growth` (exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
@@ -144,11 +144,11 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `stat-dot-plot-histogram` (statistics): A plot cannot be entered or read (proposed extension 13).
 - `stat-five-number-iqr` (statistics): The engine has no list input, no median and no quartiles (proposed extension 13).
 - `stat-box-plot` (statistics): A plot cannot be entered or read (proposed extension 13).
-- `stat-std-dev` (statistics): The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).
+- `stat-std-dev` (statistics): The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8).
 - `stat-compare-distributions` (statistics): The answer is a sentence in context (proposed extension 9).
-- `stat-scatter-association` (statistics): A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).
+- `stat-scatter-association` (statistics): A plot cannot be entered (proposed extension 13; one-word answers read since extension 7).
 - `stat-interpret-slope-intercept` (statistics): The answer is a sentence in context (proposed extension 9).
-- `stat-correlation-r` (statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
+- `stat-correlation-r` (statistics): The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7).
 - `stat-correlation-causation` (statistics): The answer is a judgment in words (proposed extension 9).
 
 31 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.

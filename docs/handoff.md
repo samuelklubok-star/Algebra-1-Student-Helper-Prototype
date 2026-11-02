@@ -891,16 +891,97 @@ the move picker, the balance frames, the stuck links), and the earlier Part B it
 (re-flagged lines shown quietly, "What's next?" level 1 marking the part on expressions, a worked step in the warm-up's
 "Show me how").
 
+## Algebra 1 plan, Part 3: the engine reads more, the tree opens 18 skills (November 2, 2026; branch `step-c-tree-read`)
+
+Seven engine extensions from `docs/content-report.md`, one commit each with its content (items 6 to 12), then a
+skeptic pass and review fixes. Every new problem kind is read by the math engine; nothing is graded by the AI.
+Nothing new is stored or sent; no new skill node; the save code is unchanged (version 1's skill list is frozen).
+
+- **Item 6, equations with more than one letter (extension 1, kind `literal`):** "Solve 3x + y = 12 for x", "Rewrite
+  A = lw for w", letter coefficients, two-letter inequalities as a story's hidden target.
+- **Item 7, expressions from words (extension 2, kind `words`):** a small grammar over fixed phrases ("five more than
+  twice a number"); a reversed "less than" is `less-than-order`.
+- **Item 8, one-word classifications (extension 7, kind `classify`):** rational or irrational, function or not,
+  linear / exponential / neither, the best center or spread; the word is judged from the numbers, then the "Why?" box
+  asks for the reason (radio buttons, both languages, never naming the answer). Only the right reason sends the solve
+  to the tree; a reason that does not fit first is help of the new kind `reason`. Worked examples for a one-word answer
+  are a balanced set chosen without the student's answer (see the owner decisions below).
+- **Item 9, rounding (extension 8):** "round to the nearest …" (and the Spanish forms) accepts an answer within half
+  of that place and reads ≈; `rounding-precision` names rounding too early or to the wrong place.
+- **Item 10, vertex form (extension 10, kinds `vertex-form` and `vertex-point`):** "Find the vertex of …" and "Rewrite
+  in vertex form"; new mistakes `vertex-sign` and `complete-square-half`.
+- **Item 11, exponential answers (extension 11, kind `expwrite`):** "Write an exponential function through …", explicit
+  and recursive geometric formulas; any correct form is accepted (judged by its values at the given points).
+- **Item 12, function notation (extension 12, kind `func`):** f(x) = … with evaluate, solve, write (shifts and
+  stretches), find-k and compare; a shift the wrong way is `shift-direction`.
+
+**The 18 skills opened** (catalog diff against Part 2's head, 10f62d4; none lost): `found-classify-rational`,
+`found-write-expression`, `num-accuracy`, `num-classify-sum-product`, `lin-formula-rearrange`, `lin-literal-coef`,
+`sys-create-ineq`, `func-is-function`, `func-transform-vertical`, `func-transform-horizontal`, `func-transform-stretch`,
+`exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `exp-write-points`, `seq-geom-write`, `quad-vertex-form-read`,
+`quad-vertex-form-convert`, `stat-shape-center`. Each has at least 9 pool problems (3 per level, 3 stories), 8 check-up
+items and 3 worked examples, every one verified by the engine.
+
+**Counts now** (printed by the tests): 110 skills can be finished, 31 coming soon, 5 open at the start; 1063 practice
+problems (64 hand-written, 999 generated), 880 check-up items. The check-up asks about 104 skills on the page (90 from
+the bank alone) and decides 80.9% of them right with its 17 questions on the simulated students (83% over Part 2's 79).
+
+**Still coming soon (31), and why** (the engine extension each waits for, `docs/content-report.md`):
+- a graph or a plot is the answer (extension 6, 16 skills): `found-plot-points`, `sys-graph-solve`, `sys-ineq-graph`,
+  `sys-ineq-system-graph`, `sys-intersect-solve`, `func-domain-range`, `func-intercepts-sign`, `func-increase-decrease`,
+  `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`, `linf-slope-graph`,
+  `linf-graph-slope-intercept` (two-letter equations read since extension 1, but its answer is the graph), `exp-graph`,
+  `quad-graph-features`;
+- a sentence in context is the answer (extension 9, 8 skills): `expr-interpret-context`, `func-interpret-notation`,
+  `func-domain-context`, `linf-interpret`, `quad-interpret-context`, `stat-compare-distributions`,
+  `stat-interpret-slope-intercept`, `stat-correlation-causation`; and `exp-compare-growth` (a graph or words: 6 and 9);
+- the data comes as a list or a plot (extension 13, 6 skills): `stat-dot-plot-histogram`, `stat-five-number-iqr`,
+  `stat-box-plot`, `stat-std-dev` (rounding reads since extension 8), `stat-scatter-association` and
+  `stat-correlation-r` (one-word answers read since extension 7).
+Part 4 (`step-d-tree-inputs`) brings extensions 13, 9 and 6.
+
+**Owner decisions to confirm:**
+- `num-accuracy` gains one prerequisite, `found-integer-mult-div` (it had none), so the check-up can decide it and it
+  sits on the tree above a foundation instead of as a root. This is the only change to the skill map besides
+  `engineSupport`, mistakes and notes.
+- `func-is-function` has no prerequisite that can be finished (its only one, `found-plot-points`, is still coming soon),
+  so it is open at the start beside the four foundations roots (5 open instead of 4) and heads "next on your path".
+  Once Part 4 opens `found-plot-points`, it locks behind that skill like any other.
+- Worked examples for a one-word answer are shown only as a balanced set (one ending on each answer word, chosen
+  without the student's answer; a set that can't be balanced shows none), since an example ending only on the other
+  word gives a two-word answer away by elimination. CLAUDE.md rule 2 says so.
+- The check-up's bars: item 8 had lowered them to 75% and 45%, with a reason that was not true (the plan had 5 bottoms,
+  skills with nothing under them, against 17 questions; the questions run out because the walk asks the skills that
+  split the most first, and a bottom splits least). They are back at 80% (share decided right with the cap of 17) and 50% (a student
+  who knows everything) on the page's plan, the one students get; the bank-only plan keeps a floor of 75% and 45%. The
+  cap stays 17 questions, about 10 minutes. On Part 4's staging content (ec12f49, more askable skills) the same code
+  decides 79.8% right, so Part 4 has to raise it (or the owner moves the bar or the cap).
+
+**Review fixes** (the skeptic pass over items 6 to 12):
+- A two-choice classify question is never a check-up or unlock-check question: a coin-flip "median" marked up to 7
+  skills done. The engine's kind decides (`guessKinds: ['classify']` in the `diagnostic` section of
+  `src/tree-config.js`; a multiple-choice kind added later joins the list). The 6 classify skills are learned and
+  finished by practice, where the "Why?" reason counts too; one of them one level under a skill answered right is
+  credited like a direct prerequisite, never walked through. A locked skill whose every question is a guess offers no
+  unlock check (5 of the 105 locked at the start). Tested by `test/diagnostic.js`, `test/unlock.js` and `test/e2e.js`.
+  `test/savecode.js` now measures a typical code after a check-up over 2,000 simulated check-ups (200 before, which
+  moved by two characters with the plan's size): 41 characters (40 before the fix), under its limit of 42.
+- The docs' counts (CLAUDE.md, README, the Copilot instructions) and the proposed-extensions list in
+  `docs/content-report.md` (extensions 1, 2, 7, 8, 10, 11 and 12 marked done with what each opened).
+- Not done here: the engine `VERSION` is still 0.13.0 after seven extensions (bump it once when the review fixes are
+  merged, with the README's results header), and this branch forks from 5f296bc, not 10f62d4, so merging it with
+  Part 2's head needs Part 2's last handoff commit (its counts and "Review fixes" bullet) kept beside this entry.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
-  - Rounded answers are marked wrong. This needs the owner's decision on how close counts as correct (for example, "to the nearest hundredth").
+  - Rounded answers: done in Algebra 1 plan Part 3, item 9 (a problem that says "round to the nearest …" accepts an answer within half of that place).
   - Smaller gaps found during 9a and 9b are listed under #11 in `docs/starter-issues.md`.
 - **#8 Mastery estimates by skill, with the AI tutor.** A per-visit, in-page estimate (nothing stored), shown in the teacher view and used to suggest the next problem. The owner deferred the AI tutor to later.
 - **#9 Skills for problems a student types.** Done in Step 10 (PR #25).
 - **#10 Real-work test set by skill.** Agreement numbers broken down per skill.
 - **#12 Spanish skill descriptions:** done in T6 (`data/skills-es.json`).
-- **#13 Practice problems for the 52 partial skills:** done for every skill the engine can read (part 2, section 5); the 49 it cannot are listed with the engine extension each needs in `docs/content-report.md`.
+- **#13 Practice problems for the 52 partial skills:** done for every skill the engine can read (part 2, section 5); the 31 it cannot yet (after Part 3) are listed with the engine extension each needs in `docs/content-report.md`.
 
 **Also waiting:**
 - The teacher's feedback on the app.

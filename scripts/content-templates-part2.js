@@ -27,7 +27,7 @@ const dropped = {
   'exp-graph': 'A graph cannot be entered (proposed extension 6).',
   'exp-compare-growth': 'The answer is a comparison in words or a graph (proposed extensions 6 and 9).',
   'linf-slope-graph': 'A graph cannot be entered (proposed extension 6).',
-  'linf-graph-slope-intercept': 'A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).',
+  'linf-graph-slope-intercept': 'A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1).',
   'linf-interpret': 'The answer is a sentence in context (proposed extension 9).',
   'func-interpret-notation': 'The answer is a sentence in context (proposed extension 9).',
   'func-domain-range': 'Graphs, tables and interval notation cannot be entered (proposed extension 6).',
@@ -41,11 +41,11 @@ const dropped = {
   'stat-dot-plot-histogram': 'A plot cannot be entered or read (proposed extension 13).',
   'stat-five-number-iqr': 'The engine has no list input, no median and no quartiles (proposed extension 13).',
   'stat-box-plot': 'A plot cannot be entered or read (proposed extension 13).',
-  'stat-std-dev': 'The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).',
+  'stat-std-dev': 'The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8).',
   'stat-compare-distributions': 'The answer is a sentence in context (proposed extension 9).',
-  'stat-scatter-association': 'A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).',
+  'stat-scatter-association': 'A plot cannot be entered (proposed extension 13; one-word answers read since extension 7).',
   'stat-interpret-slope-intercept': 'The answer is a sentence in context (proposed extension 9).',
-  'stat-correlation-r': 'The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).',
+  'stat-correlation-r': 'The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7).',
   'stat-correlation-causation': 'The answer is a judgment in words (proposed extension 9).'
 };
 const num = (x) => n(String(Math.round(x * 1000) / 1000));

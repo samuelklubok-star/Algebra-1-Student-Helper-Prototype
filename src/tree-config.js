@@ -83,7 +83,11 @@
     // them with the least under it, else the shallowest in the skill's unit, else the shallowest of all) is also right.
     // `confirm: false` brings back the older rule (one right answer credits everything under the skill, no probe); it is
     // kept for the before / after measurement in test/diagnostic.js and in case the owner wants it back.
-    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' } },
+    // guessKinds (Part 3 review): problem kinds a guess can answer, a choice between a few words ('classify': rational or
+    // irrational, a function or not, linear or exponential, mean or median). The check-up and the unlock check never ask
+    // one, so a coin flip never marks a skill done; such a skill is learned and finished by practice, where the "Why?"
+    // reason counts too. A multiple-choice kind added later joins this list.
+    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify'] },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions

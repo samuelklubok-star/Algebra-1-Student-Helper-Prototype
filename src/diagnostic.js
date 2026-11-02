@@ -3,9 +3,11 @@
  * student already knows as done. For a new student, and to rebuild a tree when a save code is lost.
  *  - plan(cat, problems, opts): the skills it can ask about and one question (a practice problem, no word problems)
  *    for each, plus each skill's skills under it and over it among them, its direct prerequisites among them (one level
- *    down, through coming-soon skills that have no question: P.direct; the coming-soon skills walked through: P.bridge)
- *    and its depth (the longest chain of askable skills under it). Only skills that can be finished now
- *    (src/progress.js) are asked about: a coming-soon skill has no question, and never blocks anyway.
+ *    down, through coming-soon skills that have no question: P.direct; the coming-soon skills walked through, and a
+ *    skill one level down that can be finished but has no fair question: P.bridge) and its depth (the longest chain of
+ *    askable skills under it). Only skills that can be finished now (src/progress.js) are asked about: a coming-soon
+ *    skill has no question, and never blocks anyway. A question a guess can answer (a kind in `guessKinds`, like a
+ *    two-word classification) is never asked (Part 3 review); guessable(text) says which those are.
  *  - init() -> an empty record; next(P, state) -> the skill to ask about next, or null when it's over;
  *    answer(P, state, id, knows) -> the next record (the one given is never changed); result(P, state).
  * The credit rule (Part 2, item 3b, the owner's decision 6; the `credit` part of src/tree-config.js's diagnostic): a
@@ -16,18 +18,19 @@
  * not yet, and the rest of the branch is asked about normally. "Not yet" marks the skill and everything over it as not
  * known yet, as before. With `credit.confirm` false the older rule returns: one right answer credits everything under
  * the skill. Each other question is the one that splits the undecided skills best (like guessing a number by halves).
- * With the rule of one level and a probe, deciding all 79 askable skills of the plain plan takes about 35 questions on
- * average for the simulated students (50 at most; 32 and 45 with the older rule, about 2.7 of them probes); it stops
- * after `maxQuestions` (17: about 83% of the askable skills decided right, 85% before) or when every askable skill is
- * decided, and a skill it didn't reach is simply not marked done (never marked done by a guess). Whether an answer is
+ * With the rule of one level and a probe, deciding every askable skill takes a few dozen questions for the simulated
+ * students (test/diagnostic.js prints the live numbers: at Part 2, 79 skills, about 35 on average, 50 at most); it stops
+ * after `maxQuestions` (17: at Part 3, about 81% of the page plan's 104 askable skills decided right; 83% of 79 at
+ * Part 2) or when every askable skill is decided, and a skill it didn't reach is simply not marked done (never marked
+ * done by a guess). Whether an answer is
  * right is the math engine's call: the page checks the typed answer with StepCheck.check and passes knows = true only
  * when the engine says the problem is finished.
  * Keeps skill ids and true / false only. No DOM, storage, clock or network. UMD (window.StepCheckDiagnostic). Plain ES5.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'));
-  else root.StepCheckDiagnostic = factory(root.StepCheckTreeConfig);
-}(typeof self !== 'undefined' ? self : this, function (CONFIG) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'), require('./engine.js'));
+  else root.StepCheckDiagnostic = factory(root.StepCheckTreeConfig, root.StepCheck);
+}(typeof self !== 'undefined' ? self : this, function (CONFIG, ENGINE) {
   'use strict';
 
   function isObj(x) { return x && typeof x === 'object' && !(x instanceof Array); }
@@ -42,12 +45,24 @@
   function has(list, x) { return list.indexOf(x) >= 0; }
   function own(obj, k) { return Object.prototype.hasOwnProperty.call(obj, k); }
   function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  // A question a guess can answer (Part 3 review): a problem kind in `guessKinds` (a choice between a few words, like
+  // "rational or irrational") is never a check-up or unlock-check question, since a coin flip would mark skills done.
+  // The kind is the math engine's (StepCheck.analyzeProblem); a kind added later opts in by joining the config list.
+  var kindMemo = {};   // problem text -> the engine's kind (the same text always reads the same way)
+  function kindOf(text) {
+    if (!own(kindMemo, text)) kindMemo[text] = ENGINE && ENGINE.analyzeProblem ? ENGINE.analyzeProblem(text).kind || '' : '';
+    return kindMemo[text];
+  }
+  function guessTest(kinds) {
+    return function (text) { return !!(kinds && kinds.length && text) && has(kinds, kindOf(text)); };
+  }
 
   function plan(cat, problems, opts) {
     var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), byProblem = {}, i, j;
     for (i = 0; i < (problems || []).length; i++) byProblem[problems[i].id] = problems[i];
     var P = { ids: [], item: {}, items: {}, under: {}, over: {}, all: {}, direct: {}, bridge: {}, depth: {}, unit: {},
       maxQuestions: R.maxQuestions, secondsEach: R.secondsEach, credit: merge({ levels: 1, confirm: true, probeUnit: 'foundations' }, R.credit || {}), used: {} };
+    var guess = guessTest(R.guessKinds);
     // the item pool (section 5, data/diagnostic-items.json): short final-answer questions per skill; opts.used names the
     // item keys asked earlier this visit, so a retake gets new ones; a skill with none left falls back to a practice problem
     var pool = {}, usedItems = (opts && opts.used) || {};
@@ -65,10 +80,10 @@
     var order = cat.ids.filter(function (id) { return cat.byId[id].canFinish; }).sort(function (a, b) { return P.all[b].length - P.all[a].length || (a < b ? -1 : 1); });
     for (i = 0; i < order.length; i++) {
       var c = cat.byId[order[i]], pick = null, list = pool[order[i]] || [];
-      for (j = 0; j < list.length && !pick; j++) if (!usedItems[list[j].key]) { pick = list[j].key; P.items[order[i]] = list[j]; }
+      for (j = 0; j < list.length && !pick; j++) if (!usedItems[list[j].key] && !guess(list[j].text)) { pick = list[j].key; P.items[order[i]] = list[j]; }
       for (j = 0; j < c.problems.length && !pick; j++) {
         var p = byProblem[c.problems[j]];
-        if (p && p.text && !p.story && !P.used[p.id]) pick = p.id;
+        if (p && p.text && !p.story && !P.used[p.id] && !guess(p.text)) pick = p.id;
       }
       if (!pick) continue;
       P.used[pick] = order[i];
@@ -82,14 +97,16 @@
     }
     for (i = 0; i < P.ids.length; i++) for (j = 0; j < P.under[P.ids[i]].length; j++) P.over[P.under[P.ids[i]][j]].push(P.ids[i]);
     // one level down: the nearest askable skills under each, walking through coming-soon skills that have no question
-    // (P.bridge: the ones walked through, credited with the skill over them, since a student who can do it knows them)
+    // (P.bridge: the ones walked through, credited with the skill over them, since a student who can do it knows them).
+    // A skill that can be finished but has no fair question here (only guessable or story questions) is one level down
+    // too: credited like a direct prerequisite, but never walked through, so nothing deeper is credited without a probe.
     for (i = 0; i < P.ids.length; i++) {
       var direct = [], bridge = [];
       (function walk(k) {
         var pr = (cat.byId[k] && cat.byId[k].prerequisites) || [];
         for (var m = 0; m < pr.length; m++) {
           if (P.item[pr[m]]) { if (!has(direct, pr[m])) direct.push(pr[m]); }
-          else if (!has(bridge, pr[m])) { bridge.push(pr[m]); walk(pr[m]); }
+          else if (!has(bridge, pr[m])) { bridge.push(pr[m]); if (!(cat.byId[pr[m]] && cat.byId[pr[m]].canFinish)) walk(pr[m]); }
         }
       }(P.ids[i]));
       P.direct[P.ids[i]] = direct;
@@ -217,5 +234,5 @@
       confirm: confirm, over: next(P, state) === null };
   }
 
-  return { plan: plan, init: init, next: next, answer: answer, stop: stop, result: result, config: CONFIG.diagnostic };
+  return { plan: plan, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result, config: CONFIG.diagnostic };
 }));

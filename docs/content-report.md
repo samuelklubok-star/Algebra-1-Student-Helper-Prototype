@@ -220,7 +220,7 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Graph absolute value and square root functions and show key features** (`func-graph-abs-sqrt`, functions): A graph cannot be entered (proposed extension 6).
 - **Graph a piecewise function, including a step function** (`func-piecewise-graph`, functions): A graph cannot be entered (proposed extension 6).
 - **Find the slope of a line from its graph** (`linf-slope-graph`, linear-functions): A graph cannot be entered (proposed extension 6).
-- **Graph a line from slope-intercept form** (`linf-graph-slope-intercept`, linear-functions): A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
+- **Graph a line from slope-intercept form** (`linf-graph-slope-intercept`, linear-functions): A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1).
 - **Interpret the slope and y-intercept of a linear function in context** (`linf-interpret`, linear-functions): The answer is a sentence in context (proposed extension 9).
 - **Graph an exponential function and identify its key features** (`exp-graph`, exponential): A graph cannot be entered (proposed extension 6).
 - **Show that exponential growth eventually exceeds linear and quadratic growth** (`exp-compare-growth`, exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
@@ -229,11 +229,11 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Make and read a dot plot or histogram** (`stat-dot-plot-histogram`, statistics): A plot cannot be entered or read (proposed extension 13).
 - **Find the five-number summary and interquartile range** (`stat-five-number-iqr`, statistics): The engine has no list input, no median and no quartiles (proposed extension 13).
 - **Make and read a box plot** (`stat-box-plot`, statistics): A plot cannot be entered or read (proposed extension 13).
-- **Find and interpret sample standard deviation with technology** (`stat-std-dev`, statistics): The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).
+- **Find and interpret sample standard deviation with technology** (`stat-std-dev`, statistics): The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8).
 - **Compare two data distributions in context** (`stat-compare-distributions`, statistics): The answer is a sentence in context (proposed extension 9).
-- **Make a scatter plot and describe the association** (`stat-scatter-association`, statistics): A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).
+- **Make a scatter plot and describe the association** (`stat-scatter-association`, statistics): A plot cannot be entered (proposed extension 13; one-word answers read since extension 7).
 - **Interpret the slope and intercept of a linear model in context** (`stat-interpret-slope-intercept`, statistics): The answer is a sentence in context (proposed extension 9).
-- **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
+- **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
 Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 261 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
@@ -266,7 +266,7 @@ Skills with no generated worked examples:
 - `exp-graph`: A graph cannot be entered (proposed extension 6).
 - `exp-compare-growth`: The answer is a comparison in words or a graph (proposed extensions 6 and 9).
 - `linf-slope-graph`: A graph cannot be entered (proposed extension 6).
-- `linf-graph-slope-intercept`: A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
+- `linf-graph-slope-intercept`: A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1).
 - `linf-interpret`: The answer is a sentence in context (proposed extension 9).
 - `func-interpret-notation`: The answer is a sentence in context (proposed extension 9).
 - `func-domain-range`: Graphs, tables and interval notation cannot be entered (proposed extension 6).
@@ -280,11 +280,11 @@ Skills with no generated worked examples:
 - `stat-dot-plot-histogram`: A plot cannot be entered or read (proposed extension 13).
 - `stat-five-number-iqr`: The engine has no list input, no median and no quartiles (proposed extension 13).
 - `stat-box-plot`: A plot cannot be entered or read (proposed extension 13).
-- `stat-std-dev`: The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).
+- `stat-std-dev`: The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8).
 - `stat-compare-distributions`: The answer is a sentence in context (proposed extension 9).
-- `stat-scatter-association`: A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).
+- `stat-scatter-association`: A plot cannot be entered (proposed extension 13; one-word answers read since extension 7).
 - `stat-interpret-slope-intercept`: The answer is a sentence in context (proposed extension 9).
-- `stat-correlation-r`: The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
+- `stat-correlation-r`: The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7).
 - `stat-correlation-causation`: The answer is a judgment in words (proposed extension 9).
 
 ## Where step checking works and where only the final answer can be judged
@@ -297,17 +297,17 @@ Skills with no generated worked examples:
 
 ## Proposed engine extensions (biggest gaps first)
 
-1. **Equations with two or more letters** (`lin-formula-rearrange`, `lin-literal-coef`, `sys-create-ineq`, `linf-graph-slope-intercept`): read "Solve 3x + y = 12 for x" and two-letter inequalities, check each line by substituting random values for the other letters (the same second check `test/examples.js` runs), and recognize "x = …" with the other letters as finished. Unblocks 4 skills, their check-up items and their examples on the page.
-2. **Expressions from words** (`found-write-expression`, part of `lin-create-equation`): a small grammar for "five more than twice a number", "the product of…", "… less than …" so a typed expression can be checked against the words, the way a story's equation is checked against its target now. Unblocks 1 skill and makes the setup step of every story checkable from the words.
+1. **Equations with two or more letters** (done in Part 3, item 6: the `literal` kind). Opened `lin-formula-rearrange`, `lin-literal-coef` and `sys-create-ineq`; `linf-graph-slope-intercept` stays coming soon, since its answer is a graph (extension 6).
+2. **Expressions from words** (done in Part 3, item 7: the `words` kind). Opened `found-write-expression`; the setup step of a story is still checked against its hidden target, not the words.
 3. **Compound inequalities, one side only**: name the slip when a step changes one part of a < x + b < c but not the others (`one-side-only` for three parts). Raises the naming rate for `lin-ineq-compound`.
 4. **Special cases**: name `special-case-mixup` when a true statement with no letter is followed by "no solution" (or a false one by "all real numbers" or an x value). Raises the naming rate for `lin-special-cases`.
 5. **Roots and powers**: name `extra-solution` for "±7" as the value of √49, and `exponent-rules` for 3⁴ written as 12 (base times exponent). Raises the naming rate for `found-powers`, `found-perfect-square-roots`, `expr-mult-monomials` and `expr-exp-rewrite`.
 6. **Points and graphs** (`found-plot-points`, `found-inequality-graph`, `quad-graph-features`, `sys-graph-solve`, `sys-ineq-graph`, `sys-ineq-system-graph`, `sys-intersect-solve`, `exp-graph`, `linf-slope-graph`, `func-domain-range`, `func-intercepts-sign`, `func-increase-decrease`, `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`, `func-is-function` as a graph): a typed point "(2, 3)", a list of points, or a description of a graph ("open circle at 3, shaded right", "a line through (0, 1) with slope 2") checked against the equation, plus a small picture the student plots on. The biggest gap in the functions unit: 11 skills.
-7. **Classifying** (`found-classify-rational`, `num-classify-sum-product`, `exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `stat-shape-center`, `stat-scatter-association`, `stat-correlation-r`, `func-is-function`): read a one-word typed answer ("rational", "exponential", "function", "positive") and judge it from the numbers, the table or the pairs given. Unblocks 8 skills.
-8. **Rounding** (`num-accuracy`, `stat-std-dev`, the Regents "nearest hundredth" form of `quad-formula-irrational`): a problem that says "round to the nearest hundredth" accepts an answer within half a hundredth, and ≈ reads. Unblocks 2 skills and the usual exam form of a third.
+7. **Classifying** (done in Part 3, item 8: the `classify` kind, with the "Why?" reason). Opened `found-classify-rational`, `num-classify-sum-product`, `exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `stat-shape-center` and `func-is-function`; `stat-scatter-association` and `stat-correlation-r` stay coming soon until the data comes as a list or a plot (extension 13). A one-word answer can be guessed, so the check-up and the unlock check never ask one.
+8. **Rounding** (done in Part 3, item 9: "round to the nearest …" and ≈). Opened `num-accuracy` and the Regents form of `quad-formula-irrational`; `stat-std-dev` stays coming soon, since its data is a list (extension 13).
 9. **Interpretations** (`expr-interpret-context`, `quad-interpret-context`, `linf-interpret`, `func-interpret-notation`, `func-domain-context`, `stat-compare-distributions`, `stat-interpret-slope-intercept`, `stat-correlation-causation`): short typed answers matched to a key of accepted phrasings per problem (the AI coach could grade these when it is on; built in, a key per problem). Unblocks 8 skills.
-10. **Vertex form** (`quad-vertex-form-read`, `quad-vertex-form-convert`): a "Write in vertex form" verb whose finished check is a(x − h)² + k, and a typed vertex "(3, 5)" read as an answer. Unblocks 2 skills.
-11. **Exponential expressions as answers** (`exp-write-points`, `seq-geom-write`): count a(b)^x as finished when the problem asks for the function, and read aₙ with a subscript. Unblocks 2 skills.
-12. **Function notation and transformations** (`func-transform-vertical`, `func-transform-horizontal`, `func-transform-stretch`, `func-evaluate` in f(x) form): read f(x) = … as a rule, f(3) as a value, and g(x) = f(x) + k as a shift; the effect on a graph then checks as a sentence key (9) or a picture (6). Unblocks 3 skills and the natural form of a fourth.
+10. **Vertex form** (done in Part 3, item 10: the `vertex-form` and `vertex-point` kinds). Opened `quad-vertex-form-read` and `quad-vertex-form-convert`.
+11. **Exponential expressions as answers** (done in Part 3, item 11: the `expwrite` kind). Opened `exp-write-points` and `seq-geom-write`.
+12. **Function notation and transformations** (done in Part 3, item 12: the `func` kind). Opened `func-transform-vertical`, `func-transform-horizontal` and `func-transform-stretch`, and `func-evaluate` reads f(x) form; the effect on a graph is still a sentence (9) or a picture (6).
 14. **Factored answer text**: a Factor problem whose answer is a common factor times a polynomial (16x + 12 → 4(4x + 3)), a cubic or a quadratic in form (x⁴ + 6x² + 5) shows the polynomial itself as its answer in the teacher view and to the leak guard; write the factored form instead. Tidies the teacher view for `expr-factor-gcf`, `expr-factor-completely` and `expr-factor-structure`.
 13. **Data lists** (`stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association`, `stat-correlation-r`, the median half of `stat-mean-median`): read a list of numbers as a problem, with median, quartiles, range, standard deviation and a plot drawn from it. Unblocks 6 skills and finishes a seventh.

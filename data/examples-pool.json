@@ -4562,7 +4562,7 @@
   },
   {
    "skill": "linf-graph-slope-intercept",
-   "reason": "A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6)."
+   "reason": "A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1)."
   },
   {
    "skill": "linf-interpret",
@@ -4618,7 +4618,7 @@
   },
   {
    "skill": "stat-std-dev",
-   "reason": "The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13)."
+   "reason": "The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8)."
   },
   {
    "skill": "stat-compare-distributions",
@@ -4626,7 +4626,7 @@
   },
   {
    "skill": "stat-scatter-association",
-   "reason": "A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13)."
+   "reason": "A plot cannot be entered (proposed extension 13; one-word answers read since extension 7)."
   },
   {
    "skill": "stat-interpret-slope-intercept",
@@ -4634,7 +4634,7 @@
   },
   {
    "skill": "stat-correlation-r",
-   "reason": "The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13)."
+   "reason": "The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7)."
   },
   {
    "skill": "stat-correlation-causation",

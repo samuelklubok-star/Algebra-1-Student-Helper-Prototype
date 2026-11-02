@@ -3751,6 +3751,8 @@
   // and the keys asked are kept in memory so a retake gets new ones. Nothing is stored.
   var UNL = window.StepCheckUnlock;
   function unlockReady() { return !!(progReady() && UNL); }
+  // whether a locked skill has a fair question for the check (never one a guess can answer: src/unlock.js, available)
+  function unlockOffered(id) { return !UNL.available || UNL.available(tree.cat, tree.prog, id, { items: diagItems(), used: tree.unlockUsed || {}, problems: D.problems }); }
   function unlockStart(id) {
     tree.unlockUsed = tree.unlockUsed || {};
     var plan = UNL.plan(tree.cat, tree.prog, id, { items: diagItems(), used: tree.unlockUsed, problems: D.problems });
@@ -4908,7 +4910,8 @@
       }
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing, en));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
-      if (unlockReady() && ((v.status === 'locked' && !v.unlocked) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
+      // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)
+      if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
       if (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked') {
         stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
       }

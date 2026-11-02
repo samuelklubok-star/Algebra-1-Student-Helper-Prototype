@@ -3490,6 +3490,9 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, {});
       await page.click('#view-tab-tree');
+      // a skill whose every question is a two-word classification (a guess could answer it) has no unlock check (Part 3 review)
+      await page.click('.tree-node[data-id="found-classify-rational"]');
+      ok('unlock check: a locked skill whose every question is a guess (rational or irrational) offers no check', (await statusOf(page, 'found-classify-rational')) === 'locked' && !(await page.$('#unl-offer')));
       await page.click('.tree-node[data-id="lin-distribute"]');
       ok('unlock check: a locked skill offers "Unlock with a quick check" under what it needs', (await statusOf(page, 'lin-distribute')) === 'locked' && !!(await page.$('#unl-offer')) &&
         (await text(page, '#tree-unlock-check')).includes('A few typed questions on this skill and the ones under it.'));
@@ -4128,8 +4131,10 @@ let browser;
         (await text(page, '#diag-count')) === 'Question 1 of up to 17');
       // answer everything right, by keyboard, until it ends
       let n = 0, sawVerdict = false;
+      const askedKinds = [];
       while (await page.$('#diag-answer') && n < 20) {
         const pid = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+        { const m = /^item:.*:(\d+)$/.exec(pid); askedKinds.push(ENG.analyzeProblem(m ? DITEMS.items[Number(m[1])].text : PDATA.problems.find((x) => x.id === pid).text).kind); }
         await page.fill('#diag-answer', finalOf(pid));
         await page.press('#diag-answer', 'Enter');
         const box = await text(page, '#tree-diag');
@@ -4138,6 +4143,7 @@ let browser;
       }
       const done = await text(page, '#tree-diag');
       ok('check-up: never more than 17 questions (15 before section 5\'s items), and it never says right or wrong', n <= 17 && !sawVerdict, n + ' ' + done);
+      ok('check-up: never a question a guess can answer (a two-word classification: Part 3 review)', askedKinds.length > 0 && !askedKinds.includes('classify'), askedKinds.join());
       const marked = await doneCount(page);
       ok('check-up: at the end it says how many skills are known, and they are done on the tree', done.includes('Check-up done') && /You already know \d+ skills\. They are marked done on your tree\./.test(done) &&
         marked >= 20 && await page.evaluate(() => document.activeElement.id === 'diag-done'), marked + ' ' + done);

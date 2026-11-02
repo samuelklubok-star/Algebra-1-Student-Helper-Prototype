@@ -152,7 +152,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   (English, memory only). (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
   "Which move comes first?", or a first move unlike the one of the last problem solved, any skill:
   `StepCheckWhich.firstMoveOf`, the student's move else the problem's own from the "What's next?" plan, so every bank
-  problem has one and all 92 finishable skills can be done by practice, which `test/progress.js` walks) and one that is
+  problem has one and all 110 finishable skills can be done by practice, which `test/progress.js` walks) and one that is
   *spaced* (after `spaced.others` problems of other skills since the skill's latest check of any of its problems); the
   node panel reads "{n} of {need} on your own · {m} mixed · {k} later in this visit". A new `attempt` event on a
   problem's first check feeds the wheel-spinning guard (`progress.stuck`: `attempts` problems tried, or
@@ -161,7 +161,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   (both marked on the tree), the coach box offers the warm-up first, and the teacher card flags it. A clean solve
   clears it. The save code and `snapshot()` are unchanged.
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
-  can be finished now and has a plain problem or a check-up item: 79), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
+  can be finished now and has a plain problem or a check-up item a guess can't answer: 104; the 6 classify skills, whose
+  every question is a two-word choice, are never asked: `guessKinds` in the config, `guessable()`), `next()` (the question
+  that splits the undecided skills best), `answer()` (right: it and
   its direct prerequisites known, then one easy probe question in that branch whose right answer credits the rest under
   it and whose miss leaves them to be asked; "not yet": it and everything over it not yet: Part 2, item 3b, the `credit`
   part of the config; `confirm: false` brings back the older whole-closure rule), `result()`. At most 17 questions, about 10
@@ -173,7 +175,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
   is right and at most `maxMisses` are missed; else `gap`, the prerequisite to practice; `covered`, the prerequisites
-  answered right). The numbers are the `unlock` section of `src/tree-config.js`. The page (`renderUnlockCheck` in
+  answered right). Never a question a guess can answer (the check-up's `guessKinds`); `available()` is false for a skill
+  whose every question is one, and the page offers no check there. The numbers are the `unlock` section of
+  `src/tree-config.js`. The page (`renderUnlockCheck` in
   `src/app.js`) checks each typed answer with `StepCheck.check`, sends `unlock-check` and `mark-done` to `src/progress.js`
   on a pass, and keeps the record in memory only. UMD (`window.StepCheckUnlock`), plain ES5. Tested by `test/unlock.js`
   and `test/e2e.js` (4p).
@@ -247,14 +251,15 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/tree.js` – the skill tree in Node (in `npm test`): every skill once, every line once and going up, no boxes
   touching, each inside its branch, keyboard reach from every skill, `draw()` with a stand-in DOM, branch names in
   both languages, ES5.
-- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (92 can be finished now,
-  49 coming soon, 4 open at the start; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
+- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (110 can be finished now,
+  31 coming soon, 5 open at the start; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5; Part 2 adds the
   hand-off card at every flag's threshold, the varied and spaced conditions, the wheel-spinning guard and `suggest()`.
 - `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
-  engine, 600 simulated students (no false credit; all decided with no cap; about 83% right with the cap of 17 under the
-  one-level credit rule, 85.5% under the older whole-closure rule; the test's own output carries the live numbers), the
-  credit rule's probes.
+  engine, never a question a guess can answer, 600 simulated students on the page's plan (with the check-up items) and on
+  the bank-only plan (no false credit; all decided with no cap; at least 80% right with the cap of 17 on the page's plan:
+  80.9% over 104 skills at Part 3, 83% over 79 at Part 2; the test's own output carries the live numbers), the credit
+  rule's probes.
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
