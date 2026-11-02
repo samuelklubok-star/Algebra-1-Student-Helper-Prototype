@@ -20,7 +20,7 @@
  *   classifyWords(skill, P)  the answer words of P's vocabulary the skill's examples end on (by meaning), sorted
  *   preferSkill(skills, problemSkill, prereqsOf)  the order to try: the problem's own skill first when the slip's home
  *                       skill (skills[0]) is a prerequisite of it, direct or through the map; else the order given
- *   esProblem(text)     the problem's words in Spanish (the verb and "for x =")
+ *   esProblem(text)     the problem's words in Spanish (the verb, "for x =" and a rounding phrase at the end)
  * UMD like src/engine.js: Node require / window.StepCheckExamples. Plain ES5, no DOM, clock, storage or network.
  */
 (function (root, factory) {
@@ -60,12 +60,22 @@
   function esProblem(text) {
     var out = String(text);
     for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
-    return out.replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
+    out = out.replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
       .replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');
+    // a rounding phrase at the end (extension 8), in the Spanish words the engine reads
+    for (var j = 0; j < ROUND_ES.length; j++) if (ROUND_ES[j][0].test(out)) return out.replace(ROUND_ES[j][0], ROUND_ES[j][1]);
+    return out;
   }
   // the problem as the example shows it in one language: an example that carries its Spanish words (problemEs, an
   // expression from words) shows them; any other gets its verb translated
   function problemIn(ex, lang) { return lang === 'es' ? (ex.problemEs || esProblem(ex.problem)) : ex.problem; }
+  var ROUND_ES = [
+    [/[.,]?\s*Round to the nearest whole number\.?\s*$/i, '. Redondea al entero más cercano.'],
+    [/[.,]?\s*Round to the nearest tenth\.?\s*$/i, '. Redondea a la décima.'],
+    [/[.,]?\s*Round to the nearest hundredth\.?\s*$/i, '. Redondea a la centésima.'],
+    [/[.,]?\s*Round to the nearest thousandth\.?\s*$/i, '. Redondea a la milésima.'],
+    [/\s+to 2 decimal places\.?\s*$/i, ' con dos decimales.']
+  ];
   // every word an example shows, in one language: the problem, the story, each line and each why
   function wordsOf(ex, lang) {
     var out = [problemIn(ex, lang)];

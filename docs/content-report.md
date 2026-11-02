@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 922 practice problems (412 stories), 816 check-up items and 306 worked examples (120 hand-written, 186 generated) over 102 skills; the engine named the planted mistake in 710 of 922 samples. 39 skills got nothing (listed below with the reason).
+**In all:** 931 practice problems (415 stories), 824 check-up items and 309 worked examples (120 hand-written, 189 generated) over 103 skills; the engine named the planted mistake in 719 of 931 samples. 38 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -39,7 +39,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Add and subtract square roots<br><sub>`num-add-sub-radicals`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 44% | combine-unlike (5), sign-slip (2), arithmetic (2) | every line is checked against the line before it; the final form is what the engine can judge |
 | Multiply and divide square roots<br><sub>`num-mult-div-radicals`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (8), distribute-partial (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Rationalize a denominator of the form a/√b<br><sub>`num-rationalize`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
-| Choose a sensible level of accuracy when reporting an answer<br><sub>`num-accuracy`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Choose a sensible level of accuracy when reporting an answer<br><sub>`num-accuracy`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | rounding-precision (8), arithmetic (1) | every step |
 | Classify a sum or product of rational and irrational numbers<br><sub>`num-classify-sum-product`</sub> | checkable | 3 / 3 / 5 | 3 | 8 | 3 | 100% | other (11) | every step |
 
 ## expressions (part 2)
@@ -205,7 +205,6 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 Skills with no verifiable problem (nothing shipped; the engine extension named would unblock each):
 
 - **Plot and read points on a number line and the coordinate plane** (`found-plot-points`, foundations): Plotting a point has no line the engine can check (proposed extension 6).
-- **Choose a sensible level of accuracy when reporting an answer** (`num-accuracy`, number): Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
 - **Interpret the parts of an expression in a real-world context** (`expr-interpret-context`, expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
 - **Solve a system of two linear equations by graphing** (`sys-graph-solve`, systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
 - **Graph a linear inequality in two variables** (`sys-ineq-graph`, systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
@@ -264,7 +263,6 @@ Candidates the generator made and threw away because a check failed: 20 (the tem
 
 Skills with no generated worked examples:
 
-- `num-accuracy`: Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
 - `expr-interpret-context`: The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
 - `quad-vertex-form-read`: Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10).
 - `quad-vertex-form-convert`: The engine marks the vertex form "keep going" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10).

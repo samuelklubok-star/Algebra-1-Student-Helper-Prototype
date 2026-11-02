@@ -100,6 +100,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `stat-regression-line` | statistics | 20 | 0 | 2 |
 | `found-classify-rational` | foundations | 19 | 0 | 1 |
 | `found-write-expression` | foundations | 20 | 0 | 1 |
+| `num-accuracy` | number | 20 | 0 | 0 |
 | `num-classify-sum-product` | number | 19 | 0 | 0 |
 | `lin-formula-rearrange` | linear-equations | 17 | 0 | 1 |
 | `lin-literal-coef` | linear-equations | 17 | 0 | 0 |
@@ -112,7 +113,6 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 ## Unverifiable: nothing shipped
 
 - `found-plot-points` (foundations): Plotting a point has no line the engine can check (proposed extension 6).
-- `num-accuracy` (number): Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
 - `expr-interpret-context` (expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
 - `sys-graph-solve` (systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
 - `sys-ineq-graph` (systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
@@ -151,7 +151,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `stat-correlation-r` (statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - `stat-correlation-causation` (statistics): The answer is a judgment in words (proposed extension 9).
 
-39 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
+38 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
 
 ## Mistake ids used
 
@@ -159,7 +159,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 
 - `add-across-fractions`: 9
 - `add-vs-multiply`: 34
-- `arithmetic`: 142
+- `arithmetic`: 143
 - `combine-unlike`: 19
 - `complete-square-unbalanced`: 4
 - `discriminant-sign`: 4
@@ -189,6 +189,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `order-of-operations`: 20
 - `other`: 40
 - `rate-start-swap`: 15
+- `rounding-precision`: 8
 - `setup-reversed-order`: 2
 - `setup-wrong-operation`: 13
 - `sign-slip`: 131
@@ -296,6 +297,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `stat-regression-line` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `found-classify-rational` | checkable | every step |
 | `found-write-expression` | checkable | every step |
+| `num-accuracy` | checkable | every step |
 | `num-classify-sum-product` | checkable | every step |
 | `lin-formula-rearrange` | checkable | every step |
 | `lin-literal-coef` | checkable | every step |
@@ -307,88 +309,90 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 
 ## A random sample of problems
 
-- **pool-found-powers-6** (found-powers, level 2): Simplify −4²
-  - solution: −16
-  - sample with `negative-square` at line 1: 16
-- **pool-quad-formula-irrational-2** (quad-formula-irrational, level 1): Solve x² + 3x − 3 = 0
-  - solution: x = (−3 ± √(3² − 4(1)(−3)))/(2(1)) → x = (−3 ± √21)/2
-  - sample with `neg-b-dropped` at line 1: x = (3 ± √(3² − 4(1)(−3)))/(2(1))
-- **pool-expr-square-binomial-2** (expr-square-binomial, level 1): Simplify (x + 6)²
-  - solution: (x + 6)(x + 6) → x² + 12x + 36
-  - sample with `square-binomial` at line 1: x² + 36
-- **pool-found-fraction-mult-div-3** (found-fraction-mult-div, level 1): Simplify (1/5) · (4/5)
-  - solution: 4/25
-  - sample with `arithmetic` at line 1: 1/2
-- **pool-lin-vars-both-sides-1** (lin-vars-both-sides, level 1): Plan A costs $20 plus $2 a month. Plan B costs $4 a month. Let m be the months. After how many months do they cost the same? [target: Solve 20 + 2m = 4m]
-  - solution: 20 + 2m = 4m → 20 = 2m → m = 10
-  - sample with `move-term-sign` at line 2: 20 + 2m = 4m → 20 = 6m → m = 10/3
-  - Spanish: El plan A cuesta $20 más $2 al mes. El plan B cuesta $4 al mes. Sea m los meses. ¿Después de cuántos meses cuestan lo mismo?
-- **pool-sys-linquad-solve-7** (sys-linquad-solve, level 3): Do y = x² and y = −5 meet? Set the two expressions for y equal and find every real x, or say there is none. [target: Solve x² = −5]
-  - solution: x² = −5 → no real solution
-  - sample with `sign-slip` at line 2: x² = −5 → x = ±√5
-  - Spanish: ¿Se cruzan y = x² y y = −5? Iguala las dos expresiones de y y halla cada x real, o di que no hay ninguno.
-- **pool-seq-arith-term-8** (seq-arith-term, level 3): Evaluate 7n + 8 for n = 19
-  - solution: 7(19) + 8 → 133 + 8 → 141
-  - sample with `sign-slip` at line 2: 7(19) + 8 → 133 − 8 → 125
-- **pool-num-unit-conversion-4** (num-unit-conversion, level 2): A rope is 650 centimeters long. There are 100 centimeters in a meter. How long is the rope in meters? [target: Simplify 650/100]
-  - solution: 650/100 → 6.5
-  - sample with `arithmetic` at line 2: 650/100 → 65000
-  - Spanish: Una cuerda mide 650 centímetros. Un metro tiene 100 centímetros. ¿Cuánto mide la cuerda en metros?
-- **pool-quad-factor-gcf-7** (quad-factor-gcf, level 3): A plan scaled by 4 gives 4x² − 12x + 8 = 0, where x is a length in feet. Find both values of x. [target: Solve 4x² − 12x + 8 = 0]
-  - solution: 4x² − 12x + 8 = 0 → x² − 3x + 2 = 0 → (x − 1)(x − 2) = 0 → x = 1 or x = 2
-  - sample with `divide-one-term` at line 2: 4x² − 12x + 8 = 0 → x² − 12x + 8 = 0
-  - Spanish: Un plano ampliado por 4 da 4x² − 12x + 8 = 0, donde x es una longitud en pies. Halla los dos valores de x.
-- **pool-linf-horizontal-vertical-7** (linf-horizontal-vertical, level 3): A gauge reads 35 at 2 minutes and 35 at 5 minutes. Find the rate of change: the change in the reading over the change in minutes. [target: Simplify (35 − 35)/(5 − 2)]
-  - solution: (35 − 35)/(5 − 2) → 0/3 → 0
-  - sample with `arithmetic` at line 2: (35 − 35)/(5 − 2) → 35/3
-  - Spanish: Un medidor marca 35 a los 2 minutos y 35 a los 5 minutos. Halla la tasa de cambio: el cambio en la lectura entre el cambio en minutos.
-- **pool-expr-mult-monomials-2** (expr-mult-monomials, level 1): Simplify (3x)(3x³)
-  - solution: 9x⁴
-  - sample with `exponent-rules` at line 1: 9x³
-- **pool-expr-mult-monomials-7** (expr-mult-monomials, level 3): A prism is 3x by 3x³ by x units. Write its volume as one term. [target: Simplify 3x · 3x³ · x]
-  - solution: 3x · 3x³ · x → 9x⁴ · x → 9x^5
-  - sample with `exponent-rules` at line 3: 3x · 3x³ · x → 9x⁴ · x → 9x⁴
-  - Spanish: Un prisma mide 3x por 3x³ por x unidades. Escribe su volumen como un solo término.
-- **pool-expr-poly-standard-form-4** (expr-poly-standard-form, level 2): A cost has two parts: 8x + 8 dollars and 2x² − 7x dollars, where x is a number. Write the total in standard form. [target: Simplify 8x + 8 + 2x² − 7x]
-  - solution: 8x + 8 + 2x² − 7x → 2x² + x + 8
-  - sample with `sign-slip` at line 2: 8x + 8 + 2x² − 7x → 2x² + 15x + 8
-  - Spanish: Un costo tiene dos partes: 8x + 8 dólares y 2x² − 7x dólares, donde x es un número. Escribe el total en forma estándar.
-- **pool-exp-evaluate-5** (exp-evaluate, level 2): Evaluate 60(1.5)^x for x = 3
-  - solution: 60(1.5)³ → 60(3.375) → 202.5
-  - sample with `add-vs-multiply` at line 2: 60(1.5)³ → 60(4.5) → 270
-- **pool-found-percent-change-1** (found-percent-change, level 1): A $80 jacket goes up 20% in price. What is the new price? [target: Simplify 80 · 1.2]
-  - solution: 80 · 1.2 → 96
-  - sample with `growth-factor-rate` at line 2: 80 · 1.2 → 16
-  - Spanish: Una chaqueta de $80 sube 20% de precio. ¿Cuál es el precio nuevo?
-- **pool-expr-mono-times-poly-4** (expr-mono-times-poly, level 2): A floor has 3x rows of tiles with 3x + 2 tiles in each row, where x is a number. Write the number of tiles with no parentheses. [target: Simplify 3x(3x + 2)]
-  - solution: 3x(3x + 2) → 9x² + 6x
-  - sample with `distribute-partial` at line 2: 3x(3x + 2) → 9x² + 2x
-  - Spanish: Un piso tiene 3x filas de losetas con 3x + 2 losetas en cada fila, donde x es un número. Escribe el número de losetas sin paréntesis.
-- **pool-quad-factor-a-not-1-6** (quad-factor-a-not-1, level 2): Solve 5x² + x − 4 = 0
-  - solution: (5x − 4)(x + 1) = 0 → x = 4/5 or x = −1
-  - sample with `zero-product` at line 2: (5x − 4)(x + 1) = 0 → x = −4/5 or x = 1
-- **pool-num-add-sub-radicals-7** (num-add-sub-radicals, level 3): Two square rugs have areas of 20 and 45 square feet. Side by side, how long are they together, in simplest radical form? [target: Simplify √20 + √45]
-  - solution: √20 + √45 → 2√5 + 3√5 → 5√5
-  - sample with `arithmetic` at line 2: √20 + √45 → √65
-  - Spanish: Dos tapetes cuadrados tienen áreas de 20 y 45 pies cuadrados. Uno junto al otro, ¿cuánto miden juntos, en su forma radical más simple?
-- **pool-sys-create-ineq-7** (sys-create-ineq, level 3): Mia has $70 saved. She earns $23 for each lawn she mows and $7 for each car she washes; let x be the lawns and y the cars. She wants more than $500 in all. Write an inequality for her goal. [target: Write an inequality: 23x + 7y + 70 > 500]
-  - solution: 23x + 7y + 70 > 500
-  - sample with `word-setup` at line 1: 23x + 7y > 500
-  - Spanish: Mia tiene $70 ahorrados. Gana $23 por cada césped que corta y $7 por cada auto que lava; sea x los céspedes y sea y los autos. Quiere tener más de $500 en total. Escribe una desigualdad para su meta.
-- **pool-num-classify-sum-product-9** (num-classify-sum-product, level 3): Classify √25 + 1 as rational or irrational
-  - solution: rational
-  - sample with `other` at line 1: irrational
-- **pool-exp-linear-or-exp-context-5** (exp-linear-or-exp-context, level 2): A monthly bus pass costs $33 this year. The price rises $1 each year. Is the change linear or exponential? [target: A monthly bus pass costs $33 this year. The price rises $1 each year. Is the change linear or exponential?]
-  - solution: linear
-  - sample with `add-vs-multiply` at line 1: exponential
-  - Spanish: Un pase mensual de autobús cuesta $33 este año. El precio sube $1 cada año. ¿El cambio es lineal o exponencial?
+- **pool-found-powers-7** (found-powers, level 3): A formula squares a temperature reading. The reading is −5. What is (−5)²? [target: Simplify (−5)²]
+  - solution: (−5)² → 25
+  - sample with `negative-square` at line 2: (−5)² → −25
+  - Spanish: Una fórmula eleva al cuadrado una lectura de temperatura. La lectura es −5. ¿Cuánto es (−5)²?
+- **pool-quad-formula-irrational-9** (quad-formula-irrational, level 3): Solve 2x² − 12x + 12 = 0
+  - solution: x = (12 ± √((−12)² − 4(2)(12)))/(2(2)) → x = (12 ± √48)/4 → x = (12 ± 4√3)/4 → x = 3 ± √3
+  - sample with `divide-one-term` at line 4: x = (12 ± √((−12)² − 4(2)(12)))/(2(2)) → x = (12 ± √48)/4 → x = (12 ± 4√3)/4 → x = 3 ± 4√3
+- **pool-expr-square-binomial-6** (expr-square-binomial, level 2): Simplify (x − 6)²
+  - solution: (x − 6)(x − 6) → x² − 12x + 36
+  - sample with `sign-slip` at line 2: (x − 6)(x − 6) → x² − 12x − 36
+- **pool-found-fraction-mult-div-4** (found-fraction-mult-div, level 2): A bowl holds 2 cups of soup. Each serving is 1/4 cup. How many servings are in the bowl? [target: Simplify 2 ÷ (1/4)]
+  - solution: 2 ÷ (1/4) → 2 · 4 → 8
+  - sample with `fraction-divide-flip` at line 2: 2 ÷ (1/4) → 1/2
+  - Spanish: Un tazón tiene 2 tazas de sopa. Cada porción es 1/4 de taza. ¿Cuántas porciones hay en el tazón?
+- **pool-lin-vars-both-sides-3** (lin-vars-both-sides, level 1): Solve 9x = 2x + 21
+  - solution: 7x = 21 → x = 3
+  - sample with `move-term-sign` at line 1: 11x = 21 → x = 21/11
+- **pool-func-evaluate-3** (func-evaluate, level 1): A table follows the rule f(x) = 5x + 5. Find the missing output f(5). [target: Evaluate 5x + 5 for x = 5]
+  - solution: 5(5) + 5 → 30
+  - sample with `order-of-operations` at line 2: 5(5) + 5 → 10(5) → 50
+  - Spanish: Una tabla sigue la regla f(x) = 5x + 5. Halla la salida que falta, f(5).
+- **pool-seq-arith-write-6** (seq-arith-write, level 2): In an arithmetic sequence a₁ = 8 and a₂ = 14. Write a formula for the nth term, starting from 8 + (n − 1)(6), and simplify it. [target: Simplify 8 + (n − 1)(6)]
+  - solution: 8 + (n − 1)(6) → 8 + 6n − 6 → 6n + 2
+  - sample with `rate-start-swap` at line 1: 6 + (n − 1)(8)
+  - Spanish: En una sucesión aritmética a₁ = 8 y a₂ = 14. Escribe una fórmula para el término n, empezando por 8 + (n − 1)(6), y simplifícala.
+- **pool-num-unit-conversion-7** (num-unit-conversion, level 3): A movie lasts 3 hours. An hour has 60 minutes and a minute has 60 seconds. How many seconds is that? [target: Simplify 3 · 60 · 60]
+  - solution: 3 · 60 · 60 → 180 · 60 → 10800
+  - sample with `arithmetic` at line 3: 3 · 60 · 60 → 180 · 60 → 240
+  - Spanish: Una película dura 3 horas. Una hora tiene 60 minutos y un minuto tiene 60 segundos. ¿Cuántos segundos son?
+- **pool-quad-factor-a-not-1-5** (quad-factor-a-not-1, level 2): Solve 3x² − 7x − 20 = 0
+  - solution: (3x + 5)(x − 4) = 0 → 3x = −5 or x = 4 → x = −5/3 or x = 4
+  - sample with `inverse-operation` at line 2: (3x + 5)(x − 4) = 0 → x = −5 or x = 4
+- **pool-linf-point-on-line-4** (linf-point-on-line, level 2): Is (−2, −6) on the line y = 4x + 2? Find y when x = −2, then compare it with −6. [target: Evaluate 4x + 2 for x = −2]
+  - solution: 4(−2) + 2 → −8 + 2 → −6
+  - sample with `sign-slip` at line 2: 4(−2) + 2 → 8 + 2 → 10
+  - Spanish: ¿Está (−2, −6) en la recta y = 4x + 2? Halla y cuando x = −2 y luego compáralo con −6.
+- **pool-expr-mult-monomials-6** (expr-mult-monomials, level 2): Simplify 4x⁴ · −5x
+  - solution: −20x^5
+  - sample with `sign-slip` at line 1: 20x^5
+- **pool-expr-power-monomial-1** (expr-power-monomial, level 1): A square has sides of 2x² centimeters, where x is a number. Write its area as one term. [target: Simplify (2x²)²]
+  - solution: (2x²)² → 4x⁴
+  - sample with `exponent-rules` at line 2: (2x²)² → 2x⁴
+  - Spanish: Un cuadrado tiene lados de 2x² centímetros, donde x es un número. Escribe su área como un solo término.
 - **pool-expr-poly-standard-form-7** (expr-poly-standard-form, level 3): A floor plan has areas of 4x + 7, 3x² and x² − 7 square feet. Write the total area in standard form. [target: Simplify 4x + 7 + 3x² + x² − 7]
   - solution: 4x + 7 + 3x² + x² − 7 → 4x² + 4x
   - sample with `sign-slip` at line 2: 4x + 7 + 3x² + x² − 7 → 4x² + 4x + 14
   - Spanish: Un plano tiene áreas de 4x + 7, 3x² y x² − 7 pies cuadrados. Escribe el área total en forma estándar.
-- **pool-expr-square-binomial-9** (expr-square-binomial, level 3): Simplify (3x − 4)²
-  - solution: (3x − 4)(3x − 4) → 9x² − 24x + 16
-  - sample with `exponent-rules` at line 2: (3x − 4)(3x − 4) → 3x² − 24x + 16
+- **pool-exp-write-context-2** (exp-write-context, level 1): A count starts at 3 and is multiplied by 4 every month. Let m be the number of months. Write an equation for when the count is 192, and solve it. [target: Solve 3(4)^m = 192]
+  - solution: 3(4)^m = 192 → 4^m = 64 → m = 3
+  - sample with `add-vs-multiply` at line 1: 3 + 4m = 192
+  - Spanish: Una cantidad empieza en 3 y se multiplica por 4 cada mes. Sea m el número de mess. Escribe una ecuación para cuando la cantidad es 192, y resuélvela.
+- **pool-found-percent-change-3** (found-percent-change, level 1): Simplify 40 · 1.2
+  - solution: 48
+  - sample with `growth-factor-rate` at line 1: 8
+- **pool-expr-mono-times-poly-8** (expr-mono-times-poly, level 3): Simplify 2x(x² + 3x − 6)
+  - solution: 2x³ + 6x² − 12x
+  - sample with `distribute-partial` at line 1: 2x³ + 6x² − 6x
+- **pool-quad-zeros-factors-4** (quad-zeros-factors, level 2): The parabola y = x² − 11x + 24 crosses the x-axis where y = 0. Find both x values. [target: Solve x² − 11x + 24 = 0]
+  - solution: x² − 11x + 24 = 0 → (x − 3)(x − 8) = 0 → x = 3 or x = 8
+  - sample with `factoring` at line 2: x² − 11x + 24 = 0 → (x + 3)(x + 8) = 0 → x = −3 or x = −8
+  - Spanish: La parábola y = x² − 11x + 24 cruza el eje x donde y = 0. Halla los dos valores de x.
+- **pool-num-mult-div-radicals-1** (num-mult-div-radicals, level 1): A rectangle is √2 inches wide and √8 inches long. Write its area in simplest radical form. [target: Simplify √2 · √8]
+  - solution: √2 · √8 → √16 → 4
+  - sample with `arithmetic` at line 2: √2 · √8 → √10
+  - Spanish: Un rectángulo mide √2 pulgadas de ancho y √8 pulgadas de largo. Escribe su área en su forma radical más simple.
+- **pool-sys-create-ineq-7** (sys-create-ineq, level 3): Mia has $70 saved. She earns $23 for each lawn she mows and $7 for each car she washes; let x be the lawns and y the cars. She wants more than $500 in all. Write an inequality for her goal. [target: Write an inequality: 23x + 7y + 70 > 500]
+  - solution: 23x + 7y + 70 > 500
+  - sample with `word-setup` at line 1: 23x + 7y > 500
+  - Spanish: Mia tiene $70 ahorrados. Gana $23 por cada césped que corta y $7 por cada auto que lava; sea x los céspedes y sea y los autos. Quiere tener más de $500 en total. Escribe una desigualdad para su meta.
+- **pool-num-classify-sum-product-8** (num-classify-sum-product, level 3): Classify √2 · √14
+  - solution: irrational
+  - sample with `other` at line 1: rational
+- **pool-exp-linear-or-exp-context-5** (exp-linear-or-exp-context, level 2): A monthly bus pass costs $33 this year. The price rises $1 each year. Is the change linear or exponential? [target: A monthly bus pass costs $33 this year. The price rises $1 each year. Is the change linear or exponential?]
+  - solution: linear
+  - sample with `add-vs-multiply` at line 1: exponential
+  - Spanish: Un pase mensual de autobús cuesta $33 este año. El precio sube $1 cada año. ¿El cambio es lineal o exponencial?
+- **pool-expr-add-sub-poly-1** (expr-add-sub-poly, level 1): One garden has an area of 3x² + x square meters and another 3x² + 6x + 9. Write their total area as one polynomial. [target: Simplify (3x² + x) + (3x² + 6x + 9)]
+  - solution: (3x² + x) + (3x² + 6x + 9) → 6x² + 7x + 9
+  - sample with `combine-unlike` at line 2: (3x² + x) + (3x² + 6x + 9) → 6x² + 16x
+  - Spanish: Un jardín tiene un área de 3x² + x metros cuadrados y otro de 3x² + 6x + 9. Escribe el área total como un solo polinomio.
+- **pool-expr-poly-product-4** (expr-poly-product, level 2): A tank is (x + 1) meters tall with a base area of x² − 4x + 3 square meters. Write its volume with no parentheses. [target: Simplify (x + 1)(x² − 4x + 3)]
+  - solution: (x + 1)(x² − 4x + 3) → x³ − 4x² + 3x + x² − 4x + 3 → x³ − 3x² − x + 3
+  - sample with `sign-slip` at line 3: (x + 1)(x² − 4x + 3) → x³ − 4x² + 3x + x² − 4x + 3 → x³ − 3x² + x + 3
+  - Spanish: Un tanque mide (x + 1) metros de alto con una base de x² − 4x + 3 metros cuadrados. Escribe su volumen sin paréntesis.
 - **pool-found-gcf-8** (found-gcf, level 3): Simplify 54/72
   - solution: 27/36 → 3/4
   - sample with `arithmetic` at line 2: 27/36 → 3/8
@@ -589,6 +593,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Cuál es la cantidad inicial? ¿Qué cambia cada vez?
   - En {n}, la cantidad inicial aparece una vez. La cantidad que cambia cada vez va con la letra.
+- `rounding-precision` (Rounded too early or to another place):
+  - Which place does the problem ask you to round to? Look at the digit just to the right of that place.
+  - In {n}, keep every digit until the last line. Then round once, to the place the problem asks for.
+  - undefined
+  - ¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.
+  - En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.
 - `setup-reversed-order` (Wrote a subtraction in reverse order):
   - When you subtract A from B, which one do you start with? Check the order in {n}.
   - “Subtract A from B” means B − A. In {n}, put the expression that comes after “from” first.
@@ -1261,3 +1271,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **found-write-expression**, harder: Write an expression for 5 times the sum of a number and 2
   - 5(n + 2) (write-equation: Turn the story into an equation or expression with a letter. / Convierte la historia en una ecuación o expresión con una letra.)
   - 5n + 10 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+- **num-accuracy**, easy: Simplify (12 + 4) ÷ 7. Round to the nearest tenth.
+  - 16 ÷ 7 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
+  - 2.3 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **num-accuracy**, typical: Simplify 2.75 · 8 ÷ 6. Round to the nearest hundredth.
+  - 22 ÷ 6 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 3.67 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **num-accuracy**, harder: Solve x^2 = 12. Round to the nearest hundredth.
+  - x = ±√12 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x ≈ ±3.46 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)

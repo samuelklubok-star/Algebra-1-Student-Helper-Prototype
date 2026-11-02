@@ -19768,6 +19768,207 @@
    "named": "distribute-partial"
   },
   {
+   "id": "pool-num-accuracy-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "title": "Cutting a board",
+   "titleEs": "Cortar una tabla",
+   "story": "A board is 2.2 m long. It is cut into 3 equal pieces. How long is each piece in meters, rounded to the nearest hundredth?",
+   "storyEs": "Una tabla mide 2.2 m de largo. Se corta en 3 partes iguales. ¿Cuánto mide cada parte en metros, redondeado a la centésima?",
+   "target": "Simplify 2.2 ÷ 3. Round to the nearest hundredth.",
+   "sample": [
+    "2.2 ÷ 3",
+    "0.74"
+   ],
+   "solution": [
+    "2.2 ÷ 3",
+    "0.73"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 1,
+   "named": "rounding-precision"
+  },
+  {
+   "id": "pool-num-accuracy-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "text": "Simplify (38 + 9) ÷ 6. Round to the nearest tenth.",
+   "sample": [
+    "47 ÷ 6",
+    "7.9"
+   ],
+   "solution": [
+    "47 ÷ 6",
+    "7.8"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 1,
+   "named": "rounding-precision"
+  },
+  {
+   "id": "pool-num-accuracy-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "text": "Simplify 5 · 43 ÷ 7. Round to the nearest whole number.",
+   "sample": [
+    "225 ÷ 7",
+    "32"
+   ],
+   "solution": [
+    "215 ÷ 7",
+    "31"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-num-accuracy-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "title": "Price of gas",
+   "titleEs": "Precio de la gasolina",
+   "story": "Priya pays $37.60 for 12 gallons of gas. What is the price of one gallon, rounded to the nearest cent?",
+   "storyEs": "Priya paga $37.60 por 12 galones de gasolina. ¿Cuál es el precio de un galón, redondeado al centavo más cercano?",
+   "target": "Simplify 37.60 ÷ 12. Round to the nearest hundredth.",
+   "sample": [
+    "37.60 ÷ 12",
+    "3.14"
+   ],
+   "solution": [
+    "37.60 ÷ 12",
+    "3.13"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 1,
+   "named": "rounding-precision"
+  },
+  {
+   "id": "pool-num-accuracy-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "text": "Solve 2.4x = 8. Round to the nearest hundredth.",
+   "sample": [
+    "x = 8 ÷ 2.4",
+    "x ≈ 3.34"
+   ],
+   "solution": [
+    "x = 8 ÷ 2.4",
+    "x ≈ 3.33"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 1,
+   "named": "rounding-precision"
+  },
+  {
+   "id": "pool-num-accuracy-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "text": "Simplify 2.5 · 6 ÷ 7. Round to the nearest hundredth.",
+   "sample": [
+    "0.36 · 6",
+    "2.16"
+   ],
+   "solution": [
+    "15 ÷ 7",
+    "2.14"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 0,
+   "named": "rounding-precision"
+  },
+  {
+   "id": "pool-num-accuracy-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "title": "A square patio",
+   "titleEs": "Un cuadrado",
+   "story": "A square patio has an area of 90 square meters. How long is one side in meters, to 2 decimal places?",
+   "storyEs": "Un patio cuadrado tiene un área de 90 metros cuadrados. ¿Cuánto mide un lado en metros, con dos decimales?",
+   "target": "Simplify √90 to 2 decimal places.",
+   "sample": [
+    "√90",
+    "9.48"
+   ],
+   "solution": [
+    "√90",
+    "9.49"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 1,
+   "named": "rounding-precision"
+  },
+  {
+   "id": "pool-num-accuracy-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "text": "Solve x^2 = 20. Round to the nearest hundredth.",
+   "sample": [
+    "x = ±4.5",
+    "x ≈ ±4.5"
+   ],
+   "solution": [
+    "x = ±√20",
+    "x ≈ ±4.47"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 0,
+   "named": "rounding-precision"
+  },
+  {
+   "id": "pool-num-accuracy-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-accuracy"
+   ],
+   "text": "Simplify (−1 + √(1 + 28)) ÷ 2. Round to the nearest hundredth.",
+   "sample": [
+    "(−1 + 5.39) ÷ 2",
+    "2.20"
+   ],
+   "solution": [
+    "(−1 + √29) ÷ 2",
+    "2.19"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 0,
+   "named": "rounding-precision"
+  },
+  {
    "id": "pool-num-classify-sum-product-1",
    "topic": "number",
    "level": 1,

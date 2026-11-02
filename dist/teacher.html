@@ -1342,6 +1342,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     { id: 'less-than-order', label: 'Wrote a “less than” subtraction in reverse order', skill: 'found-write-expression',
       question: 'In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?',
       nudge: 'Read the words again: “5 less than a number” means start with the number, then take 5 away. Check the order in {n}.' },
+    // rounding (extension 8, Part 3 item 9): a rounded last line off by about one in the last place or rounded to
+    // another place (the engine's reason 'rounding', tag rounding-place), or a decimal rounded on a line before the end
+    // (tag rounded-early). Home skill num-accuracy.
+    { id: 'rounding-precision', label: 'Rounded too early or to another place', skill: 'num-accuracy',
+      question: 'Which place does the problem ask you to round to? Look at the digit just to the right of that place.',
+      nudge: 'In {n}, keep every digit until the last line. Then round once, to the place the problem asks for.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -1400,7 +1406,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'slope-flipped': 'slope-flipped',
     'rate-ignores-x-step': 'rate-ignores-x-step',
     'variable-canceled-to-zero': 'variable-canceled-to-zero',
-    'less-than-order': 'less-than-order'
+    'less-than-order': 'less-than-order',
+    'rounding-place': 'rounding-precision',
+    'rounded-early': 'rounding-precision'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -1428,6 +1436,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     if (tags.indexOf('inverse-inside-side') >= 0) return 'inverse-inside-side';
     // expressions from words (Part 3, extension 2): a "less than" subtraction written in the order it is said
     if (tags.indexOf('less-than-order') >= 0) return 'less-than-order';
+    // rounding (extension 8): a rounded answer off in the last place, or a decimal rounded before the end
+    if (tags.indexOf('rounding-place') >= 0 || tags.indexOf('rounded-early') >= 0) return 'rounding-precision';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';

@@ -129,6 +129,16 @@
     return frag;
   }
   function problemNodes(text) {
+    // a rounding phrase (extension 8): "… Round to the nearest tenth." / "… to 2 decimal places." at the end, or the
+    // whole problem "Round 4.267 to the nearest tenth.", in the page's language; the math stays as written
+    var rplace = function (w) { return w ? t('round-to-' + w.toLowerCase().split(' ')[0]) : t('round-2dp'); };
+    var rwhole = /^\s*round\s+([^a-z]+?)\s+to the nearest (whole number|tenth|hundredth|thousandth)\s*\.?\s*$/i.exec(text || '');
+    if (rwhole) return h('span', null, h('span', { class: 'verb', text: t('round-verb') }), ' ', mathNodes(rwhole[1]), ' ', h('span', { class: 'verb', text: rplace(rwhole[2]) + '.' }));
+    var rend = /\s*(?:([.,])\s*round to the nearest (whole number|tenth|hundredth|thousandth)|\s(to 2 decimal places))\s*\.?\s*$/i.exec(text || '');
+    if (rend && rend.index > 0) {
+      return h('span', null, problemNodes(text.slice(0, rend.index)), (rend[1] || '') + ' ',
+        h('span', { class: 'verb', text: rend[3] ? rplace(null) + '.' : (rend[1] === ',' ? t('round-verb').toLowerCase() : t('round-verb')) + ' ' + rplace(rend[2]) + '.' }));
+    }
     // "Subtract A from B" (V5): the verb and "from" in the page's language, A and B as math
     var sub = /^\s*subtract\s+(.+?)\s+from\s+(.+?)\s*\.?\s*$/i.exec(text || '');
     if (sub) {
@@ -938,7 +948,7 @@
       var raw = r.lines[j].raw;
       if (!S.normalize(raw)) continue;
       var f = null;
-      try { f = S.follows(prev, raw); } catch (e2) { f = null; }
+      try { f = S.follows(prev, raw, r.problem); } catch (e2) { f = null; }   // the problem: a rounded last line keeps the value (extension 8)
       if (f === false) { try { state.after[j] = S.locate(r.problem, prev, raw, { fromPrev: true }); } catch (e3) { /* no mark */ } }
       prev = raw;
     }
@@ -1484,6 +1494,7 @@
       mistake_tags: (line.diag && line.diag.tags) || []
     };
     if (line.reason === 'false-arithmetic') notes.note = 'This line has no x and is a false statement: an arithmetic slip.';
+    if (line.reason === 'rounding' && P.round) notes.note = 'The problem asks to round to ' + P.round.words + '. This last line is close but not rounded to that place. Do not say the rounded answer.';
     if (f.correctSolution) notes.correct_solution_SECRET = f.correctSolution;
     if (f.lineSolution) notes.solution_of_wrong_line = f.lineSolution;
     if (f.previousSimplified) notes.previous_line_simplified_SECRET = f.previousSimplified;
@@ -1775,6 +1786,8 @@
       line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
       // the line follows from the one before, but it keeps a number that makes a denominator 0
       line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
+      // a rounded answer that isn't rounded to the problem's place (extension 8)
+      line.reason === 'rounding' ? t('why-rounding', { n: k + 1 }) :
         t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) })).replace(/\bde el\b/g, 'del');   // Spanish: "de el problema" reads "del problema"
   }
   // the verdict of the first wrong line: at tries.name tries (1: right away) it names the kind of slip and gives the

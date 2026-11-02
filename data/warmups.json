@@ -885,5 +885,27 @@
       "level": 3,
       "text": "Write an expression for 9 fewer than the product of 5 and a number"
     }
+  ],
+  "rounding-precision": [
+    {
+      "level": 1,
+      "text": "Round 4.267 to the nearest tenth.",
+      "answer": "4.3"
+    },
+    {
+      "level": 2,
+      "text": "Simplify 7 ÷ 3. Round to the nearest hundredth.",
+      "answer": "2.33"
+    },
+    {
+      "level": 3,
+      "text": "Solve 3x = 11. Round to the nearest tenth.",
+      "answer": "x ≈ 3.7"
+    },
+    {
+      "level": 3,
+      "text": "Solve x² = 10. Round to the nearest hundredth.",
+      "answer": "x ≈ 3.16 or x ≈ −3.16"
+    }
   ]
 }

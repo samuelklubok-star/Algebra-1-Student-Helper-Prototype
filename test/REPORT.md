@@ -3,17 +3,17 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 746
-  First wrong step found in the right place: 746/746 (100%)
-  Finished / unfinished state correct: 746/746 (100%)
-  Mistake type detected (where specified): 295/295 (100%)
-  Cases fully passing: 746/746 (100%)
-Answer-leak guard: 154/154; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 785
+  First wrong step found in the right place: 785/785 (100%)
+  Finished / unfinished state correct: 785/785 (100%)
+  Mistake type detected (where specified): 308/308 (100%)
+  Cases fully passing: 785/785 (100%)
+Answer-leak guard: 163/163; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 19/19
 Classify reasons (extension 7): 44 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 986/986 problems valid; samples with a detected mistake type: 866/986; planted mistake listed by its skills: 986/986
+Problem bank: 995/995 problems valid; samples with a detected mistake type: 875/995; planted mistake listed by its skills: 995/995
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5362/5362 pass (3976 read, 1386 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5407/5407 pass (4010 read, 1397 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -769,6 +769,45 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | CL45 | classify | guard: Evaluate 1/3 + 0.5 is still a number problem | none | none (complete) |  | pass |
 | CL46 | classify | guard: Solve is unchanged | none | none (complete) |  | pass |
 | CL47 | classify | guard: Simplify 2 · √9 is unchanged | line 1 | line 1 (wrong) |  | pass |
+| RD1 | rounding | the Regents form: both roots to the nearest hundredth, one line | none | none (complete) |  | pass |
+| RD2 | rounding | the roots in the other order, with = | none | none (complete) |  | pass |
+| RD3 | rounding | the formula filled in exactly, then the rounded roots | none | none (complete) |  | pass |
+| RD4 | rounding | the exact roots still pass on a rounded problem | none | none (complete) |  | pass |
+| RD5 | rounding | one root off by one in the last place (0.57 for 0.5616): reason rounding, named rounding-precision | line 2 | line 2 (wrong) | rounding-place | pass |
+| RD6 | rounding | rounded to the tenth when the hundredth is asked: reason rounding | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD7 | rounding | guard: a value far from a root is not a rounding slip (the exact verdict stays) | line 1 | line 1 (wrong) |  | pass |
+| RD8 | rounding | intermediate rounding still flagged: √17 written as 4.12 on a line before the end stays wrong, tag rounded-early | line 1 | line 1 (wrong) | rounded-early | pass |
+| RD9 | rounding | guard: only one rounded root of two is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RD10 | rounding | guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before) | line 1 | line 1 (wrong) |  | pass |
+| RD11 | rounding | guard: no rounding phrase, so ≈ stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RD12 | rounding | guard: no rounding phrase on a number-only problem: 0.83 for 2.5 ÷ 3 stays wrong | line 1 | line 1 (wrong) |  | pass |
+| RD13 | rounding | a number-only problem: the setup, then a bare rounded number | none | none (complete) |  | pass |
+| RD14 | rounding | a number-only problem: "2.5 ÷ 3 ≈ 0.83" on one line (≈ read, the left side is the exact value) | none | none (complete) |  | pass |
+| RD15 | rounding | within half a hundredth: 0.833 is kept to more places, still within | none | none (complete) |  | pass |
+| RD16 | rounding | just outside half a hundredth (0.825 for 0.8333): reason rounding | line 2 | line 2 (wrong) | rounding-place | pass |
+| RD17 | rounding | off by one in the last place (0.84): reason rounding | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD18 | rounding | the exact value 5/6 still passes on a rounded number-only problem | none | none (complete) |  | pass |
+| RD19 | rounding | a story with a numeric target: the setup line, then the rounded answer | none | none (complete) |  | pass |
+| RD20 | rounding | a linear equation: the exact line, then x ≈ to the hundredth | none | none (complete) |  | pass |
+| RD21 | rounding | intermediate rounding: x ≈ 62.15 on a line before the end is checked exactly | line 1 | line 1 (wrong) | rounded-early | pass |
+| RD22 | rounding | to the nearest tenth: within half a tenth (3.66 for 3.667) is accepted | none | none (complete) |  | pass |
+| RD23 | rounding | to the nearest tenth: 3.6 for 3.667 is outside half a tenth (cut off, not rounded) | line 2 | line 2 (wrong) | rounding-place | pass |
+| RD24 | rounding | to the nearest whole number | none | none (complete) |  | pass |
+| RD25 | rounding | to 2 decimal places | none | none (complete) |  | pass |
+| RD26 | rounding | x = ± a rounded number | none | none (complete) |  | pass |
+| RD27 | rounding | a square root to the nearest tenth | none | none (complete) |  | pass |
+| RD28 | rounding | a standard-deviation shape (extension 13 will give the target): s ≈ 3.61 after the exact steps | none | none (complete) |  | pass |
+| RD29 | rounding | "Round 62.1504 to the nearest hundredth": the rounded number is the answer | none | none (complete) |  | pass |
+| RD30 | rounding | "Round 62.1504 …": the number as given is not rounded yet (keep going) | none | none (incomplete) |  | pass |
+| RD31 | rounding | "Round 62.1504 …": 62.16 is off by one in the last place | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD32 | rounding | Spanish: "Redondea a la centésima", the roots joined with "o" | none | none (complete) |  | pass |
+| RD33 | rounding | Spanish: "con dos decimales" | none | none (complete) |  | pass |
+| RD34 | rounding | Spanish: "al entero más cercano" | none | none (complete) |  | pass |
+| RD35 | rounding | Spanish: "Redondea 62.1504 a la centésima más cercana" | none | none (complete) |  | pass |
+| RD36 | rounding | Spanish: off by one in the last place | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD37 | rounding | a story whose hidden equation is rounded: the answer alone is not the equation yet | none | none (need-equation) |  | pass |
+| RD38 | rounding | guard: an inequality with a rounding phrase stays exact (no list of numbers to round) | none | none (complete) |  | pass |
+| RD39 | rounding | the answer text holds the exact form and the rounded form (the leak guard protects both) | none | none (empty) |  | pass |
 
 ## Answer-leak guard
 
@@ -929,6 +968,15 @@ prime | yes | yes | pass |
 | GCL11 | Which one does 40 pull more, the mean or the median? | no | no | pass |
 | GCL12 | Usa la mediana. | yes | yes | pass |
 | GCL13 | The IQR is the better choice. | yes | yes | pass |
+| RDL1 | Is the answer about 0.56? | yes | yes | pass |
+| RDL2 | One root rounds to 3.56. | yes | yes | pass |
+| RDL3 | Keep every digit until the last line. Then round once, to the place the problem asks for. | no | no | pass |
+| RDL4 | Divide 2.5 by 3, then look at the digit after the hundredths place. | no | no | pass |
+| RDL5 | It comes out near 0.83. | yes | yes | pass |
+| RDL6 | Look at line 7 again. | no | no | pass |
+| RDL7 | So x is about 7. | yes | yes | pass |
+| RDL8 | ¿La respuesta es más o menos 0.56? | yes | yes | pass |
+| RDL9 | Is it 3.7? | yes | yes | pass |
 
 ## AI example verifier
 
@@ -1870,6 +1918,15 @@ prime | yes | yes | pass |
 | pool-found-write-expression-7 | Lunch for friends (story; equation Write an expression for 4 times the sum of a number s and 3) | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
 | pool-found-write-expression-8 | Write an expression for twice the sum of a number and 7 | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
 | pool-found-write-expression-9 | Write an expression for 5 times the difference of a number m and 3 | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
+| pool-num-accuracy-1 | Cutting a board (story; equation Simplify 2.2 ÷ 3. Round to the nearest hundredth.) | num-accuracy | line 2 | rounding-precision | yes | pass |
+| pool-num-accuracy-2 | Simplify (38 + 9) ÷ 6. Round to the nearest tenth. | num-accuracy | line 2 | rounding-precision | yes | pass |
+| pool-num-accuracy-3 | Simplify 5 · 43 ÷ 7. Round to the nearest whole number. | num-accuracy | line 1 | arithmetic | yes | pass |
+| pool-num-accuracy-4 | Price of gas (story; equation Simplify 37.60 ÷ 12. Round to the nearest hundredth.) | num-accuracy | line 2 | rounding-precision | yes | pass |
+| pool-num-accuracy-5 | Solve 2.4x = 8. Round to the nearest hundredth. | num-accuracy | line 2 | rounding-precision | yes | pass |
+| pool-num-accuracy-6 | Simplify 2.5 · 6 ÷ 7. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
+| pool-num-accuracy-7 | A square patio (story; equation Simplify √90 to 2 decimal places.) | num-accuracy | line 2 | rounding-precision | yes | pass |
+| pool-num-accuracy-8 | Solve x^2 = 20. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
+| pool-num-accuracy-9 | Simplify (−1 + √(1 + 28)) ÷ 2. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
 | pool-num-classify-sum-product-1 | Is 5.5 − 3.65 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
 | pool-num-classify-sum-product-2 | Is 1/2 + 3 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
 | pool-num-classify-sum-product-3 | Is 0.2 · 0.12 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
@@ -1947,7 +2004,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5362 lines from the practice problems and the real-work set (3976 read, 1386 refused: exponent 109, function 198, letter-in-denominator 32, letter-times-group 68, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:operator 25, unreadable:symbol 164, unreadable:syntax 17, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5407 lines from the practice problems and the real-work set (4010 read, 1397 refused: exponent 109, function 203, letter-in-denominator 32, letter-times-group 68, power-of-group 58, product-of-groups 296, several-parts 387, unreadable:operator 25, unreadable:symbol 164, unreadable:syntax 21, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

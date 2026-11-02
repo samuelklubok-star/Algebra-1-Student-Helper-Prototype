@@ -893,7 +893,13 @@
     'cl-r-balanced': 'The average, {m}, is close to the middle value, {md}, and no value is far from the rest.',
     'cl-r-max-outlier-wrong': 'The largest value, {v}, is far from the rest.',
     'cl-r-median-always': 'The middle value is always the best center.',
-    'cl-r-iqr-always': 'The spread of the middle half is always the best spread.'
+    'cl-r-iqr-always': 'The spread of the middle half is always the best spread.',
+    // rounding (extension 8, Part 3 item 9)
+    'mt-rounding-precision': 'rounding to the place the problem asks for',
+    'why-rounding': 'Line {n} is close, but it isn’t rounded to the place the problem asks for.',
+    // a rounding phrase in a problem's text, shown in the page's language (extension 8 content; problemNodes in src/app.js)
+    'round-verb': 'Round', 'round-to-whole': 'to the nearest whole number', 'round-to-tenth': 'to the nearest tenth',
+    'round-to-hundredth': 'to the nearest hundredth', 'round-to-thousandth': 'to the nearest thousandth', 'round-2dp': 'to 2 decimal places'
   };
 
   var es = {
@@ -1705,6 +1711,11 @@
     'cl-r-max-outlier-wrong': 'El valor más grande, {v}, está lejos del resto.',
     'cl-r-median-always': 'El valor del centro siempre es la mejor medida de centro.',
     'cl-r-iqr-always': 'La dispersión de la mitad central siempre es la mejor.',
+    // rounding (extension 8, Part 3 item 9)
+    'mt-rounding-precision': 'redondear al lugar que pide el problema',
+    'why-rounding': 'La línea {n} está cerca, pero no está redondeada al lugar que pide el problema.',
+    'round-verb': 'Redondea', 'round-to-whole': 'al entero más cercano', 'round-to-tenth': 'a la décima',
+    'round-to-hundredth': 'a la centésima', 'round-to-thousandth': 'a la milésima', 'round-2dp': 'con dos decimales',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -1805,6 +1816,8 @@
       'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, un lado perdió un término y el otro lado se quedó igual. Junta los términos semejantes de ese lado y deja el otro lado como está.'],
       // Part 3, extension 2
       'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'En “menos que” y “restado de”, el número que se dice primero es el que se quita. ¿Qué número se quita en {n}?', 'Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en {n}.'],
+      // rounding (extension 8, Part 3 item 9)
+      'rounding-precision': ['Redondeó muy pronto o a otro lugar', '¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.', 'En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.'],
       'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
       // slope from two points (A3, plan item 7)
       'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
@@ -1883,7 +1896,8 @@
       'cl-fin-function': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta: función o no es función.',
       'cl-fin-yesno': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta con una palabra: sí o no.',
       'cl-fin-center': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta con una palabra: media o mediana.',
-      'cl-fin-spread': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta: rango intercuartil o desviación estándar.'
+      'cl-fin-spread': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta: rango intercuartil o desviación estándar.',
+      'fin-round': 'Todos los pasos están bien hasta ahora. Ahora redondea la respuesta al lugar que pide el problema.'
     }
   };
 

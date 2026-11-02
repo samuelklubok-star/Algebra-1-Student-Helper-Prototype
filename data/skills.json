@@ -677,18 +677,17 @@
     ],
     "codeCheck": false,
     "studentDescription": "Round an answer to a place that fits the situation, like the nearest cent for money or the nearest tenth for a measurement.",
-    "prerequisites": [],
-    "commonMistakes": [],
+    "prerequisites": [
+      "found-integer-mult-div"
+    ],
+    "commonMistakes": [
+      "rounding-precision"
+    ],
     "moves": [
       "simplify-number"
     ],
-    "proposedMistakes": [
-      {
-        "id": "rounding-precision",
-        "label": "Rounded too early or to the wrong place"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": "Rounding to a stated or sensible place (AI-N.Q.3). Deciding whether an answer can happen at all, like 3.4 buses, is lin-interpret-solution. Rounding to a place value (grade 5) has no skill in this map."
   },
   {
@@ -1543,19 +1542,15 @@
       "divide-one-term",
       "inverse-operation",
       "arithmetic",
-      "one-side-only"
+      "one-side-only",
+      "rounding-precision"
     ],
     "moves": [
       "clear-fractions",
       "undo-add-sub",
       "undo-mult-div"
     ],
-    "proposedMistakes": [
-      {
-        "id": "rounding-precision",
-        "label": "Rounded too early or to the wrong place"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "Fractions and decimals are merged because the move is the same (multiply every term, or use the reciprocal). Could be split."
   },
@@ -3143,7 +3138,8 @@
       "num-accuracy"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "rounding-precision"
     ],
     "moves": [
       "substitute",
@@ -3157,10 +3153,6 @@
       {
         "id": "exponent-as-multiply",
         "label": "Multiplied the base by the exponent (3^2 = 6)"
-      },
-      {
-        "id": "rounding-precision",
-        "label": "Rounded too early or to the wrong place"
       }
     ],
     "engineSupport": "partial",
@@ -3920,7 +3912,8 @@
       "forgot-plus-minus",
       "negative-square",
       "discriminant-sign",
-      "neg-b-dropped"
+      "neg-b-dropped",
+      "rounding-precision"
     ],
     "moves": [
       "quadratic-formula",
@@ -3930,10 +3923,6 @@
       {
         "id": "unsimplified-radical",
         "label": "Left a square root that can still be simplified"
-      },
-      {
-        "id": "rounding-precision",
-        "label": "Rounded too early or to the wrong place"
       }
     ],
     "engineSupport": "partial",
@@ -4311,7 +4300,9 @@
       "stat-mean-median",
       "num-accuracy"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "rounding-precision"
+    ],
     "moves": [
       "compute-statistic",
       "interpret"
@@ -4324,10 +4315,6 @@
       {
         "id": "sd-as-size",
         "label": "Read a bigger standard deviation as bigger values, not more spread"
-      },
-      {
-        "id": "rounding-precision",
-        "label": "Rounded too early or to the wrong place"
       }
     ],
     "engineSupport": "not-yet",
@@ -4514,7 +4501,8 @@
     "commonMistakes": [
       "arithmetic",
       "rate-start-swap",
-      "word-setup"
+      "word-setup",
+      "rounding-precision"
     ],
     "moves": [
       "compute-statistic",
@@ -4524,10 +4512,6 @@
       {
         "id": "regression-lists-swapped",
         "label": "Put the x data and the y data in the wrong lists"
-      },
-      {
-        "id": "rounding-precision",
-        "label": "Rounded too early or to the wrong place"
       }
     ],
     "engineSupport": "partial",

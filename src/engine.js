@@ -1244,7 +1244,8 @@
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
     'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.',
     'problem-words': 'I can’t read these words yet. Try a phrase like “5 more than twice a number.”',
-    'problem-words-two-ways': 'These words can be read two ways. A comma can show which part goes together.'
+    'problem-words-two-ways': 'These words can be read two ways. A comma can show which part goes together.',
+    'fin-round': 'Every step is correct so far. Now round the answer to the place the problem asks for.'
   };
 
   function fillMessage(template, params) {
@@ -1301,6 +1302,7 @@
     var pML = readLiteral(raw); if (pML) return pML;
     var pWE = readWords(raw); if (pWE) return pWE;
     var pCl = readClassify(raw); if (pCl) return pCl;
+    var pRd = readRounded(raw); if (pRd) return pRd;
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var sub = subtractFrom(text0);
@@ -3628,6 +3630,7 @@
     if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
     if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
     if (P.kind === 'classify') return checkClassify(P, lineTexts || [], opts);
+    if (P.round) return checkRounded(P, lineTexts || [], opts);
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -4231,6 +4234,7 @@
     var t = looseText(text), v = P.variable;
     if (P.kind === 'literal') return literalLeak(t, P);
     if (P.kind === 'classify') return classifyLeak(t, P);
+    if (P.round) { var rdl = roundLeak(t, P); if (rdl) return rdl; }   // extension 8: the rounded answer too
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'statement') {
@@ -4489,7 +4493,8 @@
   // the line before it? true / false, or null when the two can't be compared (one can't be read, or they are
   // different kinds). The page uses it for the lines after the first flagged one: a line that continues an earlier
   // slip correctly isn't a new slip. Special lines ("no solution") compare against the line's own solutions.
-  function follows(prevText, lineText) {
+  function follows(prevText, lineText, P) {
+    if (P && P.round) return rdFollows(prevText, lineText, P);   // extension 8: a rounded last line keeps the value
     var A = parseLine(prevText), B = parseLine(lineText);
     if (A.error || B.error || A.kind === 'empty' || B.kind === 'empty' || A.kind === 'prime' || B.kind === 'prime') return null;
     try {
@@ -6133,6 +6138,289 @@
     return null;
   }
 
+  // ------------------------------------------------------- rounding (extension 8, Part 3 item 9)
+  // The owner's rule: "when a problem says 'round to the nearest …', accept answers within half of that place, and
+  // read '≈'. Otherwise answers stay exact." rounding(text) reads the phrase (English or Spanish) at the end of a
+  // problem ("Round to the nearest hundredth.", "to 2 decimal places", "redondea a la décima", "con dos decimales") or
+  // the whole problem "Round 62.1504 to the nearest hundredth" (then the answer must be rounded: `required`).
+  // readRounded() is the first reader of analyzeProblem(): it reads the problem without the phrase (any kind) and sets
+  // P.round. checkRounded() is the first branch of check(): it checks every line exactly, as today, with ≈ read as =,
+  // and only the last line may be a rounded answer (a bare number, "x = 0.56 or x = −3.56", "s ≈ 2.55"): within half
+  // of the place it is the answer; off by about one in the last place, or rounded to another place, it is flagged
+  // with the reason 'rounding' (tag rounding-place); a decimal rounded on a line before the end keeps its exact
+  // verdict and gets the tag rounded-early. The exact value is the engine's own: a number-only problem's value, the
+  // points of an equation's solution set, or P.roundTargets / P.value when another reader sets them (a data list's
+  // standard deviation, extension 13, rounds the same way).
+  var RD_PLACE_EN = '(thousandths?|hundredths?|tenths?|whole(?:\\s+numbers?)?|integers?|units?|ones?|tens?|hundreds?|thousands?|cents?|penny|dollars?|\\d*\\.?\\d+)(?![a-z0-9])';
+  var RD_DP_EN = '(one|two|three|four|1|2|3|4)\\s+decimal\\s+places?';
+  var RD_PLACE_ES = '(mil[eé]simas?|cent[eé]simas?|d[eé]cimas?|(?:n[uú]mero\\s+)?entero|unidad|decena|centena|millar|centavo|d[oó]lar|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
+  var RD_DP_ES = '(uno|una|un|dos|tres|cuatro|1|2|3|4)\\s+(?:lugares\\s+|cifras\\s+)?decimal(?:es)?';
+  var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:the\\s+nearest\\s+' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
+  var RD_TO_ES = '(?:(?:a\\s+la|al)\\s+' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
+  var RD_TAIL_EN = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:and\\s+)?(?:then\\s+)?(?:round(?:ed|ing)?|give|write|express)(?:\\s+(?:your|each|the|all|both|every|its)?\\s*(?:final\\s+)?(?:answers?|results?|values?|solutions?|roots?|it|them))?(?:\\s+(?:correct|rounded))?\\s+)?' + RD_TO_EN + '(?:\\s+if\\s+necessary)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
+  var RD_TAIL_ES = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:y\\s+)?(?:redonde(?:a|ar|ando|ado|ada|en|e)|da|escribe|expresa)(?:\\s+(?:tu|tus|cada|la|las|el|los|ambas|ambos|su|sus)?\\s*(?:respuestas?|resultados?|valores?|soluciones|soluci[oó]n|ra[ií]ces|ra[ií]z))?(?:\\s+redondead[oa]s?)?\\s+)?' + RD_TO_ES + '(?:\\s+si\\s+es\\s+necesario)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
+  var RD_WHOLE = new RegExp('^\\s*(round|redondea|redondear)\\s+(.+?)\\s+(?:' + RD_TO_EN + '|' + RD_TO_ES + ')\\s*[.!]?\\s*$', 'i');
+  var RD_COUNT = { one: 1, two: 2, three: 3, four: 4, uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4 };
+  var RD_WORD = {
+    thousandth: 0.001, hundredth: 0.01, tenth: 0.1, whole: 1, integer: 1, unit: 1, one: 1, ten: 10, hundred: 100, thousand: 1000,
+    cent: 0.01, penny: 0.01, dollar: 1,
+    'milésima': 0.001, milesima: 0.001, 'centésima': 0.01, centesima: 0.01, 'décima': 0.1, decima: 0.1, entero: 1, unidad: 1,
+    decena: 10, centena: 100, millar: 1000, centavo: 0.01, 'dólar': 1, dolar: 1
+  };
+  var RD_NAMES = { '0.001': ['the nearest thousandth', 'la milésima más cercana'], '0.01': ['the nearest hundredth', 'la centésima más cercana'],
+    '0.1': ['the nearest tenth', 'la décima más cercana'], '1': ['the nearest whole number', 'el entero más cercano'],
+    '10': ['the nearest ten', 'la decena más cercana'], '100': ['the nearest hundred', 'la centena más cercana'], '1000': ['the nearest thousand', 'el millar más cercano'] };
+
+  // the place a matched phrase names: [place word, decimal-place count] from the regex groups that matched
+  function rdPlace(word, count) {
+    if (count != null) { var c = RD_COUNT[String(count).toLowerCase()] || Number(count); return c >= 1 && c <= 4 ? Math.pow(10, -c) : null; }
+    var w = String(word).toLowerCase().replace(/^n[uú]mero\s+/, '').replace(/\s+numbers?$/, '');
+    if (/^\d*\.?\d+$/.test(w)) { var x = Number(w); return x > 0 && isFinite(x) ? x : null; }
+    if (RD_WORD[w] != null) return RD_WORD[w];
+    var s = w.replace(/s$/, '');
+    return RD_WORD[s] != null ? RD_WORD[s] : null;
+  }
+  // the first two non-empty groups after `from` of a match: the place word and the decimal-place count
+  function rdFromMatch(m, from) {
+    var g = [];
+    for (var i = from; i < m.length; i++) g.push(m[i]);
+    // EN: [place, dp]; ES: [place, dp] (the whole-problem form has both sets: EN then ES)
+    for (var k = 0; k + 1 < g.length; k += 2) {
+      if (g[k] != null) return rdPlace(g[k], null);
+      if (g[k + 1] != null) return rdPlace(null, g[k + 1]);
+    }
+    return null;
+  }
+  function rdDecimals(place) {
+    var s = String(place);
+    if (/e-/.test(s)) return Number(s.split('e-')[1]);
+    return s.indexOf('.') >= 0 ? s.split('.')[1].length : 0;
+  }
+  // a value written to the place: 0.5616 to 0.01 is "0.56", 47 to 10 is "50"
+  function rdForm(value, place) {
+    var d = rdDecimals(place), r = Math.round(value / place) * place;
+    var s = d > 0 ? r.toFixed(d) : String(Math.round(r));
+    return /^-0(?:\.0*)?$/.test(s) ? s.slice(1) : s;
+  }
+
+  // { place, words, wordsEs, base, required } or null. base: the problem without the phrase.
+  function rounding(problemText) {
+    var text = String(problemText == null ? '' : problemText).trim();
+    if (!text) return null;
+    var m = text.match(RD_WHOLE), place = null, base = null, required = false;
+    if (m) {
+      place = rdFromMatch(m, 3);
+      base = (/^redonde/i.test(m[1]) ? 'Simplifica ' : 'Simplify ') + m[2];
+      required = true;
+    } else {
+      var me = text.match(RD_TAIL_EN), ms = me ? null : text.match(RD_TAIL_ES);
+      var mm = me || ms;
+      if (!mm) return null;
+      // Spanish with no verb needs "más cercano" or "decimales" ("a la décima" alone is not enough)
+      if (ms && !/redonde|cercan|decimal/i.test(mm[0])) return null;
+      place = rdFromMatch(mm, 1);
+      base = text.slice(0, mm.index).trim();
+    }
+    if (!place || !base) return null;
+    var key = String(place), nm = RD_NAMES[key];
+    return { place: place, words: nm ? nm[0] : 'the nearest ' + key, wordsEs: nm ? nm[1] : key, base: base, required: required };
+  }
+
+  // the exact values a rounded answer is compared with (sorted), or null when there is no list of numbers
+  function roundTargets(P) {
+    if (!P || !P.ok) return null;
+    if (P.roundTargets && P.roundTargets.length) return P.roundTargets.slice().sort(function (a, b) { return a - b; });
+    if (typeof P.value === 'number' && isFinite(P.value)) return [P.value];
+    if (P.kind === 'expr' && P.numeric) {
+      var v = P.poly ? P.poly[0] || 0 : evalAt(P.expr, 0);
+      return isFinite(v) ? [v] : null;
+    }
+    if (P.kind === 'statement' && P.set && !P.set.all && !P.set.none && !P.set.allBut && P.set.points.length && !P.set.intervals.length) {
+      return P.set.points.slice().sort(function (a, b) { return a - b; });
+    }
+    return null;
+  }
+  function roundedText(P, E) {
+    var place = P.round.place;
+    if (P.kind === 'statement') return E.map(function (e) { return P.variable + ' ≈ ' + rdForm(e, place); }).join(' or ');
+    return rdForm(E[0], place);
+  }
+
+  function readRounded(raw) {
+    var RD = rounding(raw);
+    if (!RD) return null;
+    var P = analyzeProblem(RD.base);
+    if (!P.ok) return RD.required ? null : P;
+    if (RD.required && !(P.kind === 'expr' && P.numeric)) return null;
+    P.raw = String(raw).trim();
+    P.round = RD;
+    var E = roundTargets(P);
+    if (E) {
+      RD.answer = roundedText(P, E);
+      P.answerText = (P.answerText ? P.answerText + '; ' : '') + 'rounded: ' + RD.answer;
+    }
+    return P;
+  }
+
+  // ≈ (and ~=) read as = on a rounded problem
+  function rdReadable(t) { return String(t == null ? '' : t).replace(/~=|≈|≒/g, '='); }
+  var RD_NUM = /^([+-]?)\s*(±?)\s*(\d+(?:\.\d*)?|\.\d+)$/;
+  // the values of a final line written as rounded numbers: "0.83", "x = 0.56 or x = -3.56", "x = ±2.24", "s = 2.55",
+  // "2.5/3 = 0.83" (a number-only problem: the left side must be the exact value). null when it isn't that shape.
+  function rdLineValues(text, P, E) {
+    var t = normalize(rdReadable(text));
+    if (!t) return null;
+    var v = P.kind === 'statement' ? P.variable : null;
+    var sep = v === 'o' || v === 'y' ? /\s*(?:,|;|\bor\b|\band\b)\s*/ : /\s*(?:,|;|\bor\b|\band\b|\bo\b|\by\b)\s*/;
+    var pieces = t.split(sep).filter(function (p) { return p; });
+    if (!pieces.length || pieces.length > 4) return null;
+    var values = [], letter = null;
+    for (var i = 0; i < pieces.length; i++) {
+      var p = pieces[i], m, rhs = null;
+      if ((m = p.match(/^([a-z])\s*=\s*([^=]+)$/))) { if (letter && letter !== m[1]) return null; letter = m[1]; rhs = m[2]; }
+      else if ((m = p.match(/^([^=]+?)\s*=\s*([a-z])$/))) { if (letter && letter !== m[2]) return null; letter = m[2]; rhs = m[1]; }
+      else if ((m = p.match(/^([^=]+?)\s*=\s*([^=]+)$/))) {
+        // "2.5/3 = 0.83": only on a number-only problem, and only when the left side is the exact value
+        if (!(P.kind === 'expr' && P.numeric) || !E || E.length !== 1) return null;
+        var lx = parseExpr(m[1]);
+        if (lx.error || lx.vars.length || !near(evalAt(lx, 0), E[0], 1e-7)) return null;
+        rhs = m[2];
+      } else {
+        if (P.kind === 'statement' && !letter) return null;   // a solve's answer names its letter first
+        rhs = p;
+      }
+      if (P.kind === 'statement' && letter !== v) return null;
+      var nm = String(rhs).trim().match(RD_NUM);
+      if (!nm) return null;
+      var x = Number(nm[3]) * (nm[1] === '-' ? -1 : 1);
+      if (!isFinite(x)) return null;
+      if (nm[2]) values.push(x, -x); else values.push(x);
+    }
+    if (P.kind === 'expr' && values.length !== 1) return null;
+    return values.sort(function (a, b) { return a - b; });
+  }
+  // 'within' (each value within half the place of its exact value), 'rounding' (each looks rounded: off by about one
+  // in the last place, or rounded or cut off at a bigger place), or null
+  function rdVerdict(W, E, place) {
+    if (!W || !E || W.length !== E.length) return null;
+    var within = true, looks = true;
+    for (var i = 0; i < E.length; i++) {
+      var w = W[i], e = E[i], d = Math.abs(w - e), eps = 1e-9 * Math.max(1, Math.abs(e)) + place * 1e-9;
+      if (d > place / 2 + eps) within = false;
+      if (d <= 1.5 * place + eps) continue;
+      var close = false;
+      for (var k = 1; k <= 3 && !close; k++) {
+        var q = place * Math.pow(10, k), r1 = Math.round(e / q) * q, r2 = (e < 0 ? Math.ceil(e / q) : Math.floor(e / q)) * q;
+        if ((r1 !== 0 && Math.abs(w - r1) <= q * 1e-6) || (r2 !== 0 && Math.abs(w - r2) <= q * 1e-6)) close = true;
+      }
+      if (!close) looks = false;
+    }
+    return within ? 'within' : looks ? 'rounding' : null;
+  }
+  // a wrong line before the end that rounds a decimal early: its values are near the exact ones (within five of the
+  // place) and it has a decimal the problem doesn't
+  function rdEarly(P, text, E) {
+    var place = P.round.place, t = normalize(rdReadable(text)) || '';
+    var decs = t.match(/\d*\.\d+/g) || [], own = (normalize(P.round.base) || '').match(/\d*\.\d+/g) || [];
+    if (!decs.some(function (d) { return own.indexOf(d) < 0; })) return false;
+    var L = parseLine(t, P.kind === 'statement' ? P.variable : null), vals = null;
+    if (L.error) return false;
+    if (L.kind === 'statement' && P.kind === 'statement' && !L.special) {
+      var S = describeSet(L, P.variable);
+      if (!S.intervals.length) vals = S.points.slice().sort(function (a, b) { return a - b; });
+    } else if (L.kind === 'expr' && !L.vars.length) vals = [evalAt(L, 0)];
+    if (!vals || vals.length !== E.length) return false;
+    for (var i = 0; i < E.length; i++) if (!(Math.abs(vals[i] - E[i]) <= 5 * place)) return false;
+    return true;
+  }
+
+  function checkRounded(P, lineTexts, opts) {
+    var RD = P.round, word = !!(opts && opts.word);
+    var texts = lineTexts.map(rdReadable);
+    var R = check(RD.base, texts, opts);
+    if (!R.ok) return R;
+    R.problem = P;
+    R.lines.forEach(function (r, i) { r.raw = lineTexts[i]; });
+    var lastIdx = -1;
+    for (var i = 0; i < lineTexts.length; i++) if (normalize(lineTexts[i])) lastIdx = i;
+    var E = roundTargets(P);
+    if (!E || lastIdx < 0 || !R.lines) return R;
+    var clear = function (r) { delete r.reason; delete r.diag; delete r.message; delete r.messageKey; delete r.messageParams; delete r.note; };
+    if (R.firstWrong === lastIdx || R.firstUnreadable === lastIdx) {
+      var verdict = rdVerdict(rdLineValues(texts[lastIdx], P, E), E, RD.place);
+      var r = R.lines[lastIdx];
+      if (verdict) {
+        clear(r);
+        r.normalized = normalize(texts[lastIdx]);
+        r.prevIndex = R.lastOkIndex;
+        R.firstUnreadable = -1;
+        if (word && R.modelIndex < 0) { R.modelIndex = lastIdx; r.model = true; }
+      }
+      if (verdict === 'within') {
+        r.status = 'ok';
+        r.rounded = { place: RD.place };
+        r.note = 'rounded to ' + RD.words;
+        R.firstWrong = -1; R.lastOkIndex = lastIdx;
+        if (word && R.modelIndex === lastIdx && P.kind === 'statement') {
+          R.state = 'need-equation'; withMsg(R, 'need-equation', { v: P.variable });
+        } else { R.state = 'complete'; R.message = null; R.messageKey = null; R.messageParams = null; }
+        return R;
+      }
+      if (verdict === 'rounding') {
+        r.status = 'wrong'; r.reason = 'rounding';
+        r.diag = { tags: ['rounding-place'], facts: { place: RD.place } };
+        R.firstWrong = lastIdx; R.state = 'wrong'; R.message = null; R.messageKey = null; R.messageParams = null;
+        return R;
+      }
+    }
+    if (R.firstWrong >= 0) {
+      var w = R.lines[R.firstWrong];
+      if (w.diag && w.diag.tags && w.diag.tags.indexOf('rounded-early') < 0 && rdEarly(P, texts[R.firstWrong], E)) w.diag.tags.unshift('rounded-early');
+      return R;
+    }
+    // "Round 62.1504 to the nearest hundredth": the exact number is not the answer yet
+    if (RD.required && R.state === 'complete' && E.some(function (e) { return Math.abs(e / RD.place - Math.round(e / RD.place)) > 1e-7; })) {
+      R.state = 'incomplete'; withMsg(R, 'fin-round');
+    }
+    return R;
+  }
+
+  // follows() on a rounded problem (its third argument): ≈ reads as =, and a line of rounded numbers within half of
+  // the place of the line before's values keeps them
+  function rdFollows(prevText, lineText, P) {
+    var a = rdReadable(prevText), b = rdReadable(lineText), f = follows(a, b);
+    if (f === true) return true;
+    var A = parseLine(a, P.kind === 'statement' ? P.variable : null), vals = null;
+    if (A.error) return f;
+    if (A.kind === 'expr' && !A.vars.length) vals = [evalAt(A, 0)];
+    else if (A.kind === 'statement' && !A.special && P.kind === 'statement') {
+      var SA = describeSet(A, P.variable);
+      if (!SA.intervals.length && SA.points.length) vals = SA.points.slice().sort(function (x, y) { return x - y; });
+    }
+    if (!vals) return f;
+    return rdVerdict(rdLineValues(b, P, vals), vals, P.round.place) === 'within' ? true : f;
+  }
+
+  // the rounded answer in a hint: a decimal written anywhere (not one the problem writes), a whole number after
+  // "=", "≈", "about"
+  function roundLeak(t, P) {
+    var E = roundTargets(P);
+    if (!E) return null;
+    var own = (normalize(P.raw) || '').match(/\d*\.?\d+/g) || [];
+    for (var i = 0; i < E.length; i++) {
+      var f = rdForm(Math.abs(E[i]), P.round.place), forms = [f];
+      if (f.indexOf('.') >= 0) { var g = f.replace(/0+$/, '').replace(/\.$/, ''); if (forms.indexOf(g) < 0 && g !== '0') forms.push(g); }
+      for (var k = 0; k < forms.length; k++) {
+        var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
+        if (own.indexOf(forms[k]) >= 0) continue;
+        var re = forms[k].indexOf('.') >= 0 ? new RegExp('(?:^|[^0-9./a-z])' + e + tail) :
+          new RegExp('(?:=|≈|\\babout|\\baround|\\bapproximately|\\broughly|aproximadamente|cerca de|m[aá]s o menos|alrededor de)\\s*-?\\s*' + e + tail);
+        if (re.test(t)) return { value: E[i], form: forms[k] };
+      }
+    }
+    return null;
+  }
+
   return {
     version: VERSION,
     normalize: normalize,
@@ -6157,6 +6445,7 @@
     messages: MESSAGES,
     fillMessage: fillMessage,
     literalNext: literalNext,
+    rounding: rounding,
     _internal: { isPrimeZ: isPrimeZ, fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt, sideGap: sideGap, xTermsCancel: xTermsCancel }
   };
 }));

@@ -4039,13 +4039,68 @@
     "pool": true,
     "problemEs": "Escribe una expresión para 5 veces la suma de un número y 2"
    }
+  ],
+  "num-accuracy": [
+   {
+    "level": "easy",
+    "problem": "Simplify (12 + 4) ÷ 7. Round to the nearest tenth.",
+    "steps": [
+     {
+      "line": "16 ÷ 7",
+      "move": "add-signed",
+      "why": "Add or subtract numbers that may be negative.",
+      "whyEs": "Suma o resta números que pueden ser negativos."
+     },
+     {
+      "line": "2.3",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Simplify 2.75 · 8 ÷ 6. Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "22 ÷ 6",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
+     },
+     {
+      "line": "3.67",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Solve x^2 = 12. Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "x = ±√12",
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+     },
+     {
+      "line": "x ≈ ±3.46",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   }
   ]
  },
  "dropped": [
-  {
-   "skill": "num-accuracy",
-   "reason": "Rounding and \"about\" answers are what the skill is, and the engine compares values exactly (proposed extension 8)."
-  },
   {
    "skill": "expr-interpret-context",
    "reason": "The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9)."

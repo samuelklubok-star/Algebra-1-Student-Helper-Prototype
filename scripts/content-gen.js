@@ -149,6 +149,7 @@ function okText(c) {
 // a worked example from a candidate: the problem is the text (a story's hidden target, with no story), every solution
 // line a step with the template's move for it and the move's one-line why; verified by StepCheck.verifyExample in both
 // languages
+const ROUND_WHY = { en: 'Keep every digit until here, then round once to the place the problem asks for.', es: 'Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.' };
 function exampleFrom(c, tpl, level, skillId) {
   const problem = c.story ? c.target : c.text;
   // an expression from words (Part 3, extension 2) has no verb to translate: its template gives the Spanish words
@@ -165,7 +166,11 @@ function exampleFrom(c, tpl, level, skillId) {
   });
   const v = S.verifyExample(problem, lines);
   if (!v.ok) return null;
-  const es = fromWords ? c.textEs : problem.replace(VERBS_ES, (w) => ({ Solve: 'Resuelve', Simplify: 'Simplifica', Evaluate: 'Evalúa', Factor: 'Factoriza', Expand: 'Desarrolla', Combine: 'Combina', Distribute: 'Distribuye' })[w]).replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =');
+  // a problem with a rounding phrase (extension 8): the last step says why it rounds once, at the end, and the Spanish
+  // problem is src/examples.js's esProblem (it also puts the phrase in Spanish); no other problem changes
+  const rounded = !!S.rounding(problem);
+  if (rounded) { steps[steps.length - 1].why = ROUND_WHY.en; steps[steps.length - 1].whyEs = ROUND_WHY.es; }
+  const es = fromWords ? c.textEs : rounded ? X.esProblem(problem) : problem.replace(VERBS_ES, (w) => ({ Solve: 'Resuelve', Simplify: 'Simplifica', Evaluate: 'Evalúa', Factor: 'Factoriza', Expand: 'Desarrolla', Combine: 'Combina', Distribute: 'Distribuye' })[w]).replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =');
   if (!S.verifyExample(es, lines).ok) return null;
   const ex = { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
   if (fromWords) ex.problemEs = c.textEs;
