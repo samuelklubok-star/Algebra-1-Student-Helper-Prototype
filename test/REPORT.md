@@ -3,13 +3,13 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 989
-  First wrong step found in the right place: 989/989 (100%)
-  Finished / unfinished state correct: 989/989 (100%)
-  Mistake type detected (where specified): 362/362 (100%)
-  Cases fully passing: 989/989 (100%)
-Answer-leak guard: 231/231; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 38/38
+Step cases: 1009
+  First wrong step found in the right place: 1009/1009 (100%)
+  Finished / unfinished state correct: 1009/1009 (100%)
+  Mistake type detected (where specified): 368/368 (100%)
+  Cases fully passing: 1009/1009 (100%)
+Answer-leak guard: 244/244; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 42/42
 Classify reasons (extension 7): 72 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1063/1063 problems valid; samples with a detected mistake type: 943/1063; planted mistake listed by its skills: 1063/1063
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
@@ -971,6 +971,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | EXA35 | exponential | guard: a number-only power is still simplified to one number | none | none (complete) |  | pass |
 | EXA36 | exponential | guard: Simplify 6(3)^x keeps its old reading (not a problem that asks for a function) | none | none (incomplete) |  | pass |
 | EXA37 | exponential | guard: a growth equation from a story keeps its old reading | none | none (complete) |  | pass |
+| EXA38 | exponential | a side line written as a chain, b = 6/3 = 2, is read part by part (was refused as a mixed chain) | none | none (complete) |  | pass |
+| EXA39 | exponential | a function chain y = 3(2)^x = 3 · 2^x is finished | none | none (complete) |  | pass |
+| EXA40 | exponential | a chain whose last part is off is a wrong line, not a mixed chain | line 1 | line 1 (wrong) | add-vs-multiply, rate-start-swap | pass |
+| EXA41 | exponential | a recursive formula with its domain note "for n ≥ 2" is finished | none | none (complete) |  | pass |
+| EXA42 | exponential | the domain note after a comma (", n ≥ 2") is read too | none | none (complete) |  | pass |
+| EXA43 | exponential | a recursive rule written for the next term, a_(n + 1) = 2a_n, is finished | none | none (complete) |  | pass |
+| EXA44 | exponential | a_(n + 1) = a_n + 3 adds the difference: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| EXA45 | exponential | three points that fit one function are read (was refused) | none | none (complete) |  | pass |
+| EXA46 | exponential | two steps apart, the ratio 4 used with no root taken: ratio-not-root | line 1 | line 1 (wrong) | ratio-not-root | pass |
+| EXA47 | exponential | a story that counts "after t years" uses the letter t (was "use x") | none | none (complete) |  | pass |
 | FN01 | function | Find f(3): the value written as f(3) = 2(3) + 1, then f(3) = 7 | none | none (complete) |  | pass |
 | FN02 | function | Find f(3): just the value, as a one-line answer | none | none (complete) |  | pass |
 | FN03 | function | a number chain on one line, part by part | none | none (complete) |  | pass |
@@ -1007,6 +1017,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | FN34 | function | graph effect: a phrase outside the vocabulary is unreadable with its own message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | FN40 | function | a verb first, the rules after: "Simplifica g(x) para …" (the worked-example form) | none | none (complete) |  | pass |
 | FN41 | function | compare: the number first ("3 right") reads too, for f(x − 3) | none | none (complete) |  | pass |
+| FN42 | function | compare: the wrong axis ("horizontally stretched by 3" for 3f(x)) is a wrong line, shift-axis-swap (was accepted) | line 1 | line 1 (wrong) | shift-axis-swap | pass |
+| FN43 | function | compare: "vertical shift left 2" for f(x + 2) names the wrong axis | line 1 | line 1 (wrong) | shift-axis-swap | pass |
+| FN44 | function | compare: the right axis named is still right ("stretched vertically by a factor of 3") | none | none (complete) |  | pass |
+| FN45 | function | a first line equal to f(x + 2) for f(x − 2) with a negative x-coefficient is distribute-negative, not shift-direction | line 1 | line 1 (wrong) | distribute-negative | pass |
+| FN46 | function | a value that does not exist (f(0) for 1/x) is not read (was read with the answer "null") | none | n/a |  | pass |
+| FN47 | function | compare: for a line, "left 2" is the same graph as up 4 (f(x) = 2x) | none | none (complete) |  | pass |
+| FN48 | function | compare: "compressed by 2" names (1/2)f(x) too | none | none (complete) |  | pass |
+| FN49 | function | compare: a number written as a word ("left two") | none | none (complete) |  | pass |
+| FN50 | function | compare, Spanish, the question first and the rules after "si" | none | none (complete) |  | pass |
+| FN51 | function | compare: for x², "left 2" is not the same graph as up 4 | line 1 | line 1 (wrong) |  | pass |
 | FN35 | function | guard: a plain Solve is read as before | none | none (complete) |  | pass |
 | FN36 | function | guard: "Evaluate 2x + 1 for x = 3" is read as before | none | none (complete) |  | pass |
 | FN37 | function | guard: x(2x + 2) is a product, not a function | none | none (complete) |  | pass |
@@ -1238,6 +1258,17 @@ prime | yes | yes | pass |
 | EXA-L5 | a_n = 2·3^(n−1) | yes | yes | pass |
 | EXA-L6 | aₙ = 3aₙ₋₁ | yes | yes | pass |
 | EXA-L7 | Look at 12(3)^(n-1). | no | no | pass |
+| EXA-L8 | y = 3^x · 6 | yes | yes | pass |
+| EXA-L9 | y = 18(3)^(x-1) | yes | yes | pass |
+| EXA-L10 | b = 18/6 = 3 | yes | yes | pass |
+| EXA-L11 | f(x) = 9(6^x) | yes | yes | pass |
+| EXA-L12 | y = 80(.25)^x | yes | yes | pass |
+| EXA-L13 | a_n = (2/3)(3)^n | yes | yes | pass |
+| EXA-L14 | a_n = a_(n-1)·3 | yes | yes | pass |
+| EXA-L15 | a(n) = 3a(n-1) | yes | yes | pass |
+| EXA-L16 | aₙ = aₙ₋₁ · 3 | yes | yes | pass |
+| EXA-L17 | What do you multiply a_(n-1) by to get a_n? | no | no | pass |
+| EXA-L18 | Is it 6 + 12x? Check x = 2. | no | no | pass |
 | EXA-L8 | La respuesta es y = 6 · 3^x. | yes | yes | pass |
 | FNL1 | So f(3) = 7. | yes | yes | pass |
 | FNL2 | Put 3 in place of x, then multiply first. | no | no | pass |
@@ -1249,6 +1280,8 @@ prime | yes | yes | pass |
 | FNL8 | ¿Se mueve hacia la izquierda o hacia la derecha? | no | no | pass |
 | FNL9 | So k = 5. | yes | yes | pass |
 | FNL10 | Left or right? It is left 2. | yes | yes | pass |
+| FNL11 | So q(x) = 5 + 2x. | yes | yes | pass |
+| FNL12 | Start with g(x) = 2(x + 2) + 1. What comes next? | no | no | pass |
 
 ## AI example verifier
 
@@ -1292,6 +1325,10 @@ prime | yes | yes | pass |
 | VCL15 | classify: an example whose work line has false arithmetic does not check out | no | no (wrong-step) | pass |
 | VEW1 | an exponential function example with other numbers | yes | yes | pass |
 | VEW2 | guard: the same target as the student problem is rejected | no | no (same-answer) | pass |
+| VFN1 | function notation: the student’s own rule renamed (p, q) and finished in another order is the same answer | no | no (same-answer) | pass |
+| VFN2 | function notation: the student’s own value as its own example is refused | no | no (same-answer) | pass |
+| VFN3 | function notation: a graph phrase example with the same change is refused | no | no (same-answer) | pass |
+| VFN4 | function notation: an example with other numbers checks out | yes | yes | pass |
 
 ## Practice problems
 

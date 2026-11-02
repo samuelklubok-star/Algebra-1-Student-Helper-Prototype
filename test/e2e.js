@@ -5658,6 +5658,24 @@ let browser;
     await ctx.close();
   }
 
+  // Function notation (extension 12) on the Spanish page: the problem's words in Spanish (the rules and the math as
+  // written), and the graph phrase read in Spanish words
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await customProblem(page, 'f(x) = 4x − 8 and g(x) = f(x − 4). How does the graph of g compare to the graph of f?');
+    const shown = (await text(page, '#problem-line')).trim();
+    ok('function notation (Spanish): the problem is shown in Spanish', shown === 'f(x) = 4x − 8 y g(x) = f(x − 4). ¿Cómo se compara la gráfica de g con la de f?', shown);
+    await page.fill('#line-0', 'derecha 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    ok('function notation (Spanish): "derecha 4" finishes it', !!(await page.$('#feedback-body .verdict--ok')), await text(page, '#feedback-body'));
+    await customProblem(page, 'Simplify g(x) for f(x) = 3x − 9 and g(x) = f(x) + 2');
+    const shown2 = (await text(page, '#problem-line')).trim();
+    ok('function notation (Spanish): "Simplify g(x) for …" is shown whole in Spanish', shown2 === 'Simplifica g(x) para f(x) = 3x − 9 y g(x) = f(x) + 2', shown2);
+    ok('function notation (Spanish): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   const failed = results.filter((r) => !r.pass);
   results.forEach((r) => console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.detail ? '  -- ' + String(r.detail).slice(0, 400) : '')));

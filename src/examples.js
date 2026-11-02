@@ -23,6 +23,8 @@
  *   preferSkill(skills, problemSkill, prereqsOf)  the order to try: the problem's own skill first when the slip's home
  *                       skill (skills[0]) is a prerequisite of it, direct or through the map; else the order given
  *   esProblem(text)     the problem's words in Spanish (the verb, "for x =" and a rounding phrase at the end)
+ *   esFunc(text)        a problem in function notation in Spanish (extension 12: "and", "Write g(x)", "Simplify g(x)
+ *                       for", "If …, find k", the graph question), the rules and the math kept as written
  * UMD like src/engine.js: Node require / window.StepCheckExamples. Plain ES5, no DOM, clock, storage or network.
  */
 (function (root, factory) {
@@ -69,12 +71,34 @@
   ];
   function esProblem(text) {
     var out = String(text);
+    if (/^\s*Simplify\s+[fghpq]\s*\(\s*x\s*\)\s+for\s+/i.test(out)) return esFunc(out);
     for (var w = 0; w < WRITE_ES.length; w++) if (WRITE_ES[w][0].test(out)) return out.replace(WRITE_ES[w][0], WRITE_ES[w][1]);
     for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
     out = out.replace(/, and is it a maximum or a minimum\?$/i, ', y di si es un máximo o un mínimo').replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
       .replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');
     // a rounding phrase at the end (extension 8), in the Spanish words the engine reads
     for (var j = 0; j < ROUND_ES.length; j++) if (ROUND_ES[j][0].test(out)) return out.replace(ROUND_ES[j][0], ROUND_ES[j][1]);
+    return out;
+  }
+  // extension 12: a problem in function notation in Spanish, the rules and the math kept as written ("f(x) = 4x − 8 y
+  // g(x) = f(x) − 6. Escribe g(x).", "Simplifica g(x) para …", "¿Cómo se compara la gráfica de g con la de f?")
+  var FUNC_ES = [
+    [/^(?:Simplify|Simplifica)\s+([fghpq]\s*\(\s*x\s*\))\s+for\s+/i, 'Simplifica $1 para '],
+    [/^Evaluate\s+([fghpq]\s*\([^()]*\))\s+(?:for|if)\s+/i, 'Evalúa $1 para '],
+    [/^Find\s+([fghpq]\s*\([^()]*\))\s+(?:for|if)\s+/i, 'Halla $1 si '],
+    [/^Write\s+([fghpq]\s*\(\s*x\s*\))\s+(?:for|if)\s+/i, 'Escribe $1 si '],
+    [/\s+and\s+(?=[fghpq]\s*\()/gi, ' y '],
+    [/\.\s+Write\s+([fghpq]\s*\(\s*x\s*\))\s*\.?\s*$/i, '. Escribe $1.'],
+    [/\.\s+(?:Find|Evaluate)\s+([fghpq]\s*\([^()]*\))\s*\.?\s*$/i, '. Halla $1.'],
+    [/\.\s+Find x when\s+(.+?)\s*\.?\s*$/i, '. Halla x cuando $1.'],
+    [/\.\s+Solve\s+(.+?)\s*\.?\s*$/i, '. Resuelve $1.'],
+    [/\.\s+If\s+(.+?),\s*find\s+([a-z])\s*\.?\s*$/i, '. Si $1, halla $2.'],
+    [/\s*How does the graph of ([fghpq]) compare to the graph of ([fghpq])\s*\?\s*$/i, ' ¿Cómo se compara la gráfica de $1 con la de $2?'],
+    [/\s*How is the graph of ([fghpq]) related to the graph of ([fghpq])\s*\?\s*$/i, ' ¿Cómo se relaciona la gráfica de $1 con la de $2?']
+  ];
+  function esFunc(text) {
+    var out = String(text);
+    for (var i = 0; i < FUNC_ES.length; i++) out = out.replace(FUNC_ES[i][0], FUNC_ES[i][1]);
     return out;
   }
   // the problem as the example shows it in one language: an example that carries its Spanish words (problemEs, an
@@ -220,6 +244,7 @@
     dropped: dropped,
     lines: lines,
     esProblem: esProblem,
+    esFunc: esFunc,
     problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,

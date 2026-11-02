@@ -142,6 +142,9 @@
     // extension 11: "Write the exponential function through …" / "Write an explicit formula for the geometric sequence …"
     // shown in Spanish (src/examples.js translates the whole phrase); the text checked stays as it is
     if (lang === 'es' && EXM && EXM.esProblem && /^\s*Write (?:(?:the|an) exponential function|an explicit formula for the geometric|a recursive formula for the geometric)\b/i.test(text || '')) text = EXM.esProblem(text);
+    // extension 12: a problem in function notation ("f(x) = … and g(x) = f(x) − 6. Write g(x).", "Simplify g(x) for …",
+    // "How does the graph of g compare …?") in Spanish too; the text checked stays as it is
+    else if (lang === 'es' && EXM && EXM.esFunc && /^\s*(?:[fghpq]\s*\(\s*x\s*\)\s*=|(?:simplify|evaluate|find|write)\s+[fghpq]\s*\([^()]*\)\s+(?:for|if)\s+[fghpq]\s*\(\s*x\s*\)\s*=)/i.test(text || '')) text = EXM.esFunc(text);
     // "Subtract A from B" (V5): the verb and "from" in the page's language, A and B as math
     var sub = /^\s*subtract\s+(.+?)\s+from\s+(.+?)\s*\.?\s*$/i.exec(text || '');
     if (sub) {
@@ -1051,6 +1054,8 @@
     // the two word answers in the page's language
     if (ans && /^all real numbers$/i.test(ans)) return t('warm-ans-all');
     if (ans && /^no solutions?$/i.test(ans)) return t('warm-ans-none');
+    // a graph phrase (function notation, extension 12): "izquierda 4" on the Spanish page
+    if (ans && lang === 'es' && S.funcPhrase && S.funcPhrase(ans, 'es')) return S.funcPhrase(ans, 'es');
     return ans;
   }
   // skip: "Skip this one"; show: "Show me how" (after a miss); both show the answer and move on
@@ -1484,7 +1489,9 @@
       var c = S.check(r.problem.raw, pr.solution, checkOpts());
       if (!c.ok || c.state !== 'complete') return null;
     } catch (e) { return null; }
-    return { problem: r.problem.raw, steps: pr.solution.slice() };
+    // a graph phrase (function notation, extension 12) in the page's language: "left 7" is "izquierda 7"
+    var phrase = r.problem.kind === 'func' && r.problem.mode === 'compare' && S.funcPhrase;
+    return { problem: r.problem.raw, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || st; }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }

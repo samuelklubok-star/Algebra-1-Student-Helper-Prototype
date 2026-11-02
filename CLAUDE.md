@@ -52,7 +52,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   only). `check()`'s status and reason changed for no old case or
   practice problem; only tags and facts grew. V5 (0.12.0): `analyzeProblem` reads "Subtract A from B" / "Resta A de B"
   as the Simplify problem B − (A) (`P.subtractFrom`), and the tag `subtract-order` (mistake `setup-reversed-order`)
-  names a line equal to A − B; `forMistake` gives it no picture.
+  names a line equal to A − B; `forMistake` gives it no picture. Part 3 adds the kinds `expwrite` (an exponential
+  function or a geometric sequence's formula: `checkExpWrite`, `expWriteLeak`) and `func` (function notation: evaluate,
+  solve, write, find k, and the graph phrase "left 2": `checkFunc`, `funcLeak`, the tag `shift-direction`;
+  `funcPhrase(text, lang)` gives a graph phrase in English or Spanish words).
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`). The V5 like-terms pilot (expr-16 to expr-25) adds `pilot` (its number) and `likely`

@@ -1074,6 +1074,17 @@ module.exports = {
     { id: 'EXA35', group: 'exponential', note: 'guard: a number-only power is still simplified to one number', problem: 'Simplify 2(3)^2', lines: ['2(9)', '18'], expect: { firstWrong: -1, state: 'complete', answerText: '18' } },
     { id: 'EXA36', group: 'exponential', note: 'guard: Simplify 6(3)^x keeps its old reading (not a problem that asks for a function)', problem: 'Simplify 6(3)^x', lines: ['6(3)^x'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-simplify' } },
     { id: 'EXA37', group: 'exponential', note: 'guard: a growth equation from a story keeps its old reading', problem: 'Solve 100(2)^h = 3200', lines: ['2^h = 32', 'h = 5'], expect: { firstWrong: -1, state: 'complete', answerText: 'h = 5' } },
+    // review fixes (Part 3 skeptic pass, ext11): each failed before
+    { id: 'EXA38', group: 'exponential', note: 'a side line written as a chain, b = 6/3 = 2, is read part by part (was refused as a mixed chain)', problem: 'Write an exponential function through (0, 3) and (1, 6).', lines: ['b = 6/3 = 2', 'y = 3(2)^x'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'EXA39', group: 'exponential', note: 'a function chain y = 3(2)^x = 3 · 2^x is finished', problem: 'Write an exponential function through (0, 3) and (1, 6).', lines: ['y = 3(2)^x = 3·2^x'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'EXA40', group: 'exponential', note: 'a chain whose last part is off is a wrong line, not a mixed chain', problem: 'Write an exponential function through (0, 3) and (1, 6).', lines: ['b = 6/3 = 3'], expect: { firstWrong: 0, state: 'wrong', tags: ['rate-start-swap'] } },
+    { id: 'EXA41', group: 'exponential', note: 'a recursive formula with its domain note "for n ≥ 2" is finished', problem: 'Write a recursive formula for the geometric sequence 3, 6, 12, 24, ...', lines: ['a_1 = 3, a_n = 2a_(n-1) for n ≥ 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'EXA42', group: 'exponential', note: 'the domain note after a comma (", n ≥ 2") is read too', problem: 'Write a recursive formula for the geometric sequence 3, 6, 12, 24, ...', lines: ['a_1 = 3, a_n = 2a_(n-1), n ≥ 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'EXA43', group: 'exponential', note: 'a recursive rule written for the next term, a_(n + 1) = 2a_n, is finished', problem: 'Write a recursive formula for the geometric sequence 3, 6, 12, 24, ...', lines: ['a_(n+1) = 2a_n, a_1 = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'EXA44', group: 'exponential', note: 'a_(n + 1) = a_n + 3 adds the difference: add-vs-multiply', problem: 'Write a recursive formula for the geometric sequence 3, 6, 12, 24, ...', lines: ['a_(n+1) = a_n + 3'], expect: { firstWrong: 0, state: 'wrong', tags: ['add-vs-multiply'] } },
+    { id: 'EXA45', group: 'exponential', note: 'three points that fit one function are read (was refused)', problem: 'Write an exponential function through (0, 3), (1, 6) and (2, 12).', lines: ['y = 3(2)^x'], expect: { firstWrong: -1, state: 'complete', answerText: 'y = 3(2)^x' } },
+    { id: 'EXA46', group: 'exponential', note: 'two steps apart, the ratio 4 used with no root taken: ratio-not-root', problem: 'Write an exponential function through (0, 3) and (2, 12).', lines: ['y = 3(4)^x'], expect: { firstWrong: 0, state: 'wrong', tags: ['ratio-not-root'] } },
+    { id: 'EXA47', group: 'exponential', note: 'a story that counts "after t years" uses the letter t (was "use x")', problem: 'A town of 1,200 people grows by 3% each year. Write a function for the population after t years.', lines: ['P(t) = 1200(1.03)^t'], expect: { firstWrong: -1, state: 'complete', answerText: 'y = 1200(1.03)^t' } },
 
     // function notation (Algebra 1 plan, Part 3, item 12; extension 12): f(x) = … read as a rule. Each form failed
     // before (the problem was not read: "f" is a second letter); the guards at the end were read the same before.
@@ -1113,6 +1124,17 @@ module.exports = {
     { id: 'FN34', group: 'function', note: 'graph effect: a phrase outside the vocabulary is unreadable with its own message', problem: 'g(x) = 3f(x). How does the graph of g compare to the graph of f?', lines: ['it gets bigger'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-func-phrase' } },
     { id: 'FN40', group: 'function', note: 'a verb first, the rules after: "Simplifica g(x) para …" (the worked-example form)', problem: 'Simplifica g(x) para f(x) = 3x + 2 y g(x) = f(x) + 4', lines: ['g(x) = 3x + 2 + 4', 'g(x) = 3x + 6'], expect: { firstWrong: -1, state: 'complete', answerText: 'g(x) = 3x + 6' } },
     { id: 'FN41', group: 'function', note: 'compare: the number first ("3 right") reads too, for f(x − 3)', problem: 'g(x) = f(x − 3). How does the graph of g compare to the graph of f?', lines: ['3 right'], expect: { firstWrong: -1, state: 'complete', answerText: 'right 3' } },
+    // review fixes (Part 3 skeptic pass, ext12): each failed before
+    { id: 'FN42', group: 'function', note: 'compare: the wrong axis ("horizontally stretched by 3" for 3f(x)) is a wrong line, shift-axis-swap (was accepted)', problem: 'f(x) = x^2 and g(x) = 3f(x). How does the graph of g compare to the graph of f?', lines: ['horizontally stretched by 3'], expect: { firstWrong: 0, state: 'wrong', tags: ['shift-axis-swap'] } },
+    { id: 'FN43', group: 'function', note: 'compare: "vertical shift left 2" for f(x + 2) names the wrong axis', problem: 'f(x) = x^2 and g(x) = f(x + 2). How does the graph of g compare to the graph of f?', lines: ['vertical shift left 2'], expect: { firstWrong: 0, state: 'wrong', tags: ['shift-axis-swap'] } },
+    { id: 'FN44', group: 'function', note: 'compare: the right axis named is still right ("stretched vertically by a factor of 3")', problem: 'f(x) = x^2 and g(x) = 3f(x). How does the graph of g compare to the graph of f?', lines: ['stretched vertically by a factor of 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'FN45', group: 'function', note: 'a first line equal to f(x + 2) for f(x − 2) with a negative x-coefficient is distribute-negative, not shift-direction', problem: 'f(x) = 36 − 2x and g(x) = f(x − 2). Write g(x).', lines: ['g(x) = 36 − 2x − 4'], expect: { firstWrong: 0, state: 'wrong', tags: ['distribute-negative'], notTags: ['shift-direction'], mistake: 'distribute-negative' } },
+    { id: 'FN46', group: 'function', note: 'a value that does not exist (f(0) for 1/x) is not read (was read with the answer "null")', problem: 'f(x) = 1/x. Find f(0).', lines: ['f(0) = 1/0'], expect: { problemUnreadable: true } },
+    { id: 'FN47', group: 'function', note: 'compare: for a line, "left 2" is the same graph as up 4 (f(x) = 2x)', problem: 'f(x) = 2x and g(x) = f(x) + 4. How does the graph of g compare to the graph of f?', lines: ['left 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'FN48', group: 'function', note: 'compare: "compressed by 2" names (1/2)f(x) too', problem: 'f(x) = x^2 and g(x) = (1/2)f(x). How does the graph of g compare to the graph of f?', lines: ['compressed by 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'FN49', group: 'function', note: 'compare: a number written as a word ("left two")', problem: 'g(x) = f(x + 2). How does the graph of g compare to the graph of f?', lines: ['left two'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'FN50', group: 'function', note: 'compare, Spanish, the question first and the rules after "si"', problem: '¿Cómo se compara la gráfica de g con la de f si f(x) = x² y g(x) = f(x) + 3?', lines: ['arriba 3'], expect: { firstWrong: -1, state: 'complete', answerText: 'up 3' } },
+    { id: 'FN51', group: 'function', note: 'compare: for x², "left 2" is not the same graph as up 4', problem: 'f(x) = x^2 and g(x) = f(x) + 4. How does the graph of g compare to the graph of f?', lines: ['left 2'], expect: { firstWrong: 0, state: 'wrong' } },
     { id: 'FN35', group: 'function', note: 'guard: a plain Solve is read as before', problem: 'Solve 2x + 1 = 7', lines: ['2x = 6', 'x = 3'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 3' } },
     { id: 'FN36', group: 'function', note: 'guard: "Evaluate 2x + 1 for x = 3" is read as before', problem: 'Evaluate 2x + 1 for x = 3', lines: ['2(3) + 1', '7'], expect: { firstWrong: -1, state: 'complete', answerText: '7' } },
     { id: 'FN37', group: 'function', note: 'guard: x(2x + 2) is a product, not a function', problem: 'Simplify x(2x + 2)', lines: ['2x^2 + 2x'], expect: { firstWrong: -1, state: 'complete' } },
@@ -1613,6 +1635,18 @@ module.exports = {
     { id: 'EXA-L5', problem: 'Write an explicit formula for the geometric sequence 2, 6, 18, 54, …', text: 'a_n = 2·3^(n−1)', leak: true },
     { id: 'EXA-L6', problem: 'Write a recursive formula for the geometric sequence 2, 6, 18, 54, …', text: 'aₙ = 3aₙ₋₁', leak: true },
     { id: 'EXA-L7', problem: 'Write an explicit formula for the geometric sequence 2, 6, 18, 54, …', text: 'Look at 12(3)^(n-1).', leak: false },
+    // review fixes (Part 3 skeptic pass): the answer in another form the engine accepts as right
+    { id: 'EXA-L8', problem: 'Write the exponential function through (0, 6) and (1, 18)', text: 'y = 3^x · 6', leak: true },
+    { id: 'EXA-L9', problem: 'Write the exponential function through (0, 6) and (1, 18)', text: 'y = 18(3)^(x-1)', leak: true },
+    { id: 'EXA-L10', problem: 'Write the exponential function through (0, 6) and (1, 18)', text: 'b = 18/6 = 3', leak: true },
+    { id: 'EXA-L11', problem: 'Write an exponential function through (0, 9) and (1, 54)', text: 'f(x) = 9(6^x)', leak: true },
+    { id: 'EXA-L12', problem: 'Write an exponential function through (0, 80) and (1, 20)', text: 'y = 80(.25)^x', leak: true },
+    { id: 'EXA-L13', problem: 'Write an explicit formula for the geometric sequence 2, 6, 18, 54, …', text: 'a_n = (2/3)(3)^n', leak: true },
+    { id: 'EXA-L14', problem: 'Write a recursive formula for the geometric sequence 2, 6, 18, 54, …', text: 'a_n = a_(n-1)·3', leak: true },
+    { id: 'EXA-L15', problem: 'Write a recursive formula for the geometric sequence 2, 6, 18, 54, …', text: 'a(n) = 3a(n-1)', leak: true },
+    { id: 'EXA-L16', problem: 'Write a recursive formula for the geometric sequence 2, 6, 18, 54, …', text: 'aₙ = aₙ₋₁ · 3', leak: true },
+    { id: 'EXA-L17', problem: 'Write a recursive formula for the geometric sequence 2, 6, 18, 54, …', text: 'What do you multiply a_(n-1) by to get a_n?', leak: false },
+    { id: 'EXA-L18', problem: 'Write the exponential function through (0, 6) and (1, 18)', text: 'Is it 6 + 12x? Check x = 2.', leak: false },
     { id: 'EXA-L8', problem: 'Escribe la función exponencial que pasa por (0, 6) y (1, 18)', text: 'La respuesta es y = 6 · 3^x.', leak: true },
     // function notation (extension 12): the value, g(x)'s rule, k, and the graph phrase are protected; questions are not
     { id: 'FNL1', problem: 'f(x) = 2x + 1. Find f(3).', text: 'So f(3) = 7.', leak: true },
@@ -1624,7 +1658,9 @@ module.exports = {
     { id: 'FNL7', problem: 'g(x) = f(x + 2). ¿Cómo se compara la gráfica de g con la de f?', text: 'Se mueve a la izquierda.', leak: true },
     { id: 'FNL8', problem: 'g(x) = f(x + 2). ¿Cómo se compara la gráfica de g con la de f?', text: '¿Se mueve hacia la izquierda o hacia la derecha?', leak: false },
     { id: 'FNL9', problem: 'f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.', text: 'So k = 5.', leak: true },
-    { id: 'FNL10', problem: 'g(x) = f(x + 2). How does the graph of g compare to the graph of f?', text: 'Left or right? It is left 2.', leak: true }
+    { id: 'FNL10', problem: 'g(x) = f(x + 2). How does the graph of g compare to the graph of f?', text: 'Left or right? It is left 2.', leak: true },
+    { id: 'FNL11', problem: 'f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', text: 'So q(x) = 5 + 2x.', leak: true },
+    { id: 'FNL12', problem: 'f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', text: 'Start with g(x) = 2(x + 2) + 1. What comes next?', leak: false },
   ],
 
   examples: [
@@ -1668,6 +1704,10 @@ module.exports = {
     { id: 'VCL14', note: 'classify: the student’s own fraction and decimal reordered is the same item', student: 'Is 0.6 + 2/5 rational or irrational?', problem: 'Classify 2/5 + 0.6 as rational or irrational', steps: ['rational'], ok: false },
     { id: 'VCL15', note: 'classify: an example whose work line has false arithmetic does not check out', student: 'Is √50 rational or irrational?', problem: 'Is the table linear or exponential? x: 0, 1, 2, 3; y: 4, 7, 10, 13', steps: ['7 − 4 = 5, 10 − 7 = 9, 13 − 10 = 99', 'linear'], ok: false },
     { id: 'VEW1', note: 'an exponential function example with other numbers', student: 'Write the exponential function through (0, 6) and (1, 18)', problem: 'Write the exponential function through (0, 4) and (1, 20)', steps: ['b = 20/4', 'y = 4(5)^x'], ok: true },
-    { id: 'VEW2', note: 'guard: the same target as the student problem is rejected', student: 'Write the exponential function through (0, 6) and (1, 18)', problem: 'Write an exponential function for the table x: 0, 1; y: 6, 18', steps: ['y = 6(3)^x'], ok: false }
+    { id: 'VEW2', note: 'guard: the same target as the student problem is rejected', student: 'Write the exponential function through (0, 6) and (1, 18)', problem: 'Write an exponential function for the table x: 0, 1; y: 6, 18', steps: ['y = 6(3)^x'], ok: false },
+    { id: 'VFN1', note: 'function notation: the student’s own rule renamed (p, q) and finished in another order is the same answer', student: 'f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', problem: 'p(x) = 2x + 1 and q(x) = p(x + 2). Write q(x).', steps: ['q(x) = 2(x + 2) + 1', 'q(x) = 2x + 4 + 1', 'q(x) = 5 + 2x'], ok: false },
+    { id: 'VFN2', note: 'function notation: the student’s own value as its own example is refused', student: 'f(x) = 2x + 1. Find f(3).', problem: 'f(x) = 2x + 1. Find f(3).', steps: ['f(3) = 2(3) + 1', 'f(3) = 7'], ok: false },
+    { id: 'VFN3', note: 'function notation: a graph phrase example with the same change is refused', student: 'g(x) = f(x + 2). How does the graph of g compare to the graph of f?', problem: 'h(x) = p(x + 2). How is the graph of h related to the graph of p?', steps: ['left 2'], ok: false },
+    { id: 'VFN4', note: 'function notation: an example with other numbers checks out', student: 'f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', problem: 'f(x) = 3x − 4 and g(x) = f(x − 1). Write g(x).', steps: ['g(x) = 3(x − 1) − 4', 'g(x) = 3x − 3 − 4', 'g(x) = 3x − 7'], ok: true },
   ]
 };

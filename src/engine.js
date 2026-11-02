@@ -4396,28 +4396,39 @@
 
   // An AI-written example must be correct, finished, and not the student's own problem.
   function verifyExample(problemText, steps, studentP) {
-    if (studentP && studentP.kind === 'func') studentP = studentP.inner;   // function notation: the plain problem it stands for
+    var funcP = studentP && studentP.kind === 'func' ? studentP : null;
+    if (funcP) studentP = funcP.inner;   // function notation: the plain problem it stands for
     var r = check(problemText, steps || []);
     if (!r.ok) return { ok: false, reason: 'unreadable-problem' };
     if (r.firstWrong >= 0) return { ok: false, reason: 'wrong-step', index: r.firstWrong };
     if (r.firstUnreadable >= 0) return { ok: false, reason: 'unreadable-step', index: r.firstUnreadable };
     if (r.state !== 'complete') return { ok: false, reason: 'unfinished' };
-    if (studentP && studentP.ok && (studentP.kind === 'literal' || r.problem.kind === 'literal')) return r.problem.kind === studentP.kind && literalSame(r.problem, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+    // an example in function notation stands for its plain problem too, so it is compared the same way; a graph phrase
+    // (compare) is the same answer when it names the same change
+    var ep = r.problem;
+    if (ep.kind === 'func') {
+      if (ep.mode === 'compare') {
+        var fe = funcP && funcP.mode === 'compare' ? funcP.effect : null;
+        return fe && fe.dir === ep.effect.dir && near(fe.value, ep.effect.value, 1e-9) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+      }
+      ep = ep.inner;
+    }
+    if (studentP && studentP.ok && (studentP.kind === 'literal' || ep.kind === 'literal')) return ep.kind === studentP.kind && literalSame(ep, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
     // vertex form (Part 3, extension 10): the same vertex is the same answer
-    if (studentP && studentP.ok && r.problem.kind === studentP.kind && /^vertex-/.test(r.problem.kind)) return near(r.problem.h, studentP.h, 1e-9) && near(r.problem.k, studentP.k, 1e-9) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
-    if (studentP && studentP.ok && r.problem.kind === 'expwrite' && studentP.kind === 'expwrite') return expWriteSame(r.problem, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
-    if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'system') {
-      var A = r.problem.sys, B = studentP.sys;
+    if (studentP && studentP.ok && ep.kind === studentP.kind && /^vertex-/.test(ep.kind)) return near(ep.h, studentP.h, 1e-9) && near(ep.k, studentP.k, 1e-9) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+    if (studentP && studentP.ok && ep.kind === 'expwrite' && studentP.kind === 'expwrite') return expWriteSame(ep, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+    if (studentP && studentP.ok && ep.kind === studentP.kind && ep.kind === 'system') {
+      var A = ep.sys, B = studentP.sys;
       if (A.type === B.type && (A.type !== 'one' || (near(A.point[0], B.point[0], 1e-9) && near(A.point[1], B.point[1], 1e-9)))) return { ok: false, reason: 'same-answer' };
-    } else if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'words') {
+    } else if (studentP && studentP.ok && ep.kind === studentP.kind && ep.kind === 'words') {
       // two expressions from words: the same target in one letter is the same answer (a words problem has no stmt)
-      if (sameExpr(weInLetter(r.problem.target, r.problem.variable, 'n'), weInLetter(studentP.target, studentP.variable, 'n'))) return { ok: false, reason: 'same-answer' };
-    } else if (studentP && studentP.ok && r.problem.kind === studentP.kind) {
+      if (sameExpr(weInLetter(ep.target, ep.variable, 'n'), weInLetter(studentP.target, studentP.variable, 'n'))) return { ok: false, reason: 'same-answer' };
+    } else if (studentP && studentP.ok && ep.kind === studentP.kind) {
       // a one-word classification (extension 7): never the student's own item (the same number, list or table, after
       // normalizing), whatever its word; the word itself is no reason, because the page shows classify examples only as a
       // balanced set chosen without the student's answer (src/examples.js pick)
-      if (r.problem.kind === 'classify') return clItemKey(r.problem) === clItemKey(studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
-      var same = r.problem.kind === 'expr' ? sameExpr(r.problem.expr, studentP.expr) : sameSet(r.problem.stmt, studentP.stmt);
+      if (ep.kind === 'classify') return clItemKey(ep) === clItemKey(studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
+      var same = ep.kind === 'expr' ? sameExpr(ep.expr, studentP.expr) : sameSet(ep.stmt, studentP.stmt);
       if (same) return { ok: false, reason: 'same-answer' };
     }
     return { ok: true, result: r };
@@ -7272,7 +7283,7 @@
       while ((pm = pre.exec(low))) pts.push([ewNum(pm[1]), ewNum(pm[2])]);
       var tb = new RegExp('\\bx\\s*[:=|]\\s*((?:' + EW_NUM + '\\s*,?\\s*)+)[;.|]?\\s*(?:and\\s+|y\\s+)?\\by\\s*[:=|]\\s*((?:' + EW_NUM + '\\s*,?\\s*)+)').exec(low);
       var data = null, from = null, story = null;
-      if (pts.length === 2 && /\bexponen/.test(low)) { data = pts; from = 'points'; }
+      if (pts.length >= 2 && /\bexponen/.test(low)) { data = pts; from = 'points'; }   // more than two must all fit
       else if (!pts.length && tb && /\bexponen/.test(low)) {
         var xs = tb[1].trim().split(/\s*,\s*|\s+/).map(ewNum), ys = tb[2].trim().split(/\s*,\s*|\s+/).map(ewNum);
         if (xs.length !== ys.length || xs.length < 2) return null;
@@ -7332,7 +7343,9 @@
       if (!before) return null;
       var a = Number(before[before.length - 1]);
       if (!(a > 0)) return null;
-      var lv = /\b(?:let|sea)\s+([a-z])\s+(?:be|represent|stand|el|la|los|las|represente)\b/.exec(low);
+      var lv = /\b(?:let|sea)\s+([a-z])\s+(?:be|represent|stand|el|la|los|las|represente)\b/.exec(low) ||
+        // "after t years", "in n weeks", "después de t años": the letter the story counts time with
+        /\b(?:after|in|despu[eé]s\s+de|en)\s+([a-z])\s+(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|decades?|a[nñ]os?|meses|mes|semanas?|d[ií]as?|horas?|minutos?|segundos?|d[eé]cadas?)\b/.exec(low);
       return { a: a, b: b, rate: rate, v: lv ? lv[1] : null };
     }
     return null;
@@ -7444,15 +7457,26 @@
       if (T.rate) add('growth-factor-rate', function (x) { return a * Math.pow(T.rate, x); });
       add('division-reversed', function (x) { return a * Math.pow(1 / b, x); });
       if (x0 !== 0) add('start-not-at-zero', function (x) { return y0 * Math.pow(b, x); });
+      // two points more than one step apart: the ratio of the outputs used as the factor, with no root taken
+      // (ratio-not-root, no catalog entry yet): 3(4)^x for (0, 3) and (2, 12)
+      var gapQ = ewGapRatio(T);
+      if (gapQ !== null) add('ratio-not-root', function (x) { return a * Math.pow(gapQ, x); });
     }
     return tags;
   }
+  // the outputs' ratio across the first two given points when they are more than one step apart, else null
+  function ewGapRatio(T) {
+    if (T.seq || T.data.length < 2) return null;
+    var gap = Math.abs(T.data[1][0] - T.data[0][0]), q = T.data[1][0] > T.data[0][0] ? T.data[1][1] / T.data[0][1] : T.data[0][1] / T.data[1][1];
+    return gap > 1 && isFinite(q) && !near(q, T.b, 1e-12) ? q : null;
+  }
   // A recursive rule that adds the difference (aₙ = aₙ₋₁ + 4) or multiplies by it (aₙ = 4aₙ₋₁): add-vs-multiply; the
   // ratio upside down: division-reversed.
-  function ewRuleSlips(P, ex) {
+  // off: 1 for a rule written for the next term (a_(n + 1) from a_n), where the letter is one less
+  function ewRuleSlips(P, ex, off) {
     var T = P.ew, d = T.diff, tags = [];
     var rule = function (g) {
-      for (var n = 2; n <= 8; n++) { var sc = { q: ewValue(P, n - 1) }; sc[P.variable] = n; if (!near(ewEval(ex, sc), g(sc.q), 1e-9)) return false; }
+      for (var n = 2; n <= 8; n++) { var sc = { q: ewValue(P, n - 1) }; sc[P.variable] = n - (off || 0); if (!near(ewEval(ex, sc), g(sc.q), 1e-9)) return false; }
       return true;
     };
     if (d !== null && (rule(function (q) { return q + d; }) || (!near(d, T.b, 1e-12) && rule(function (q) { return q * d; })))) tags.push('add-vs-multiply');
@@ -7467,6 +7491,7 @@
       if (is(T.a)) tags.push('rate-start-swap');
       if (T.rate && is(T.rate)) tags.push('growth-factor-rate');
       if (is(1 / T.b)) tags.push('division-reversed');
+      if (is(ewGapRatio(T))) tags.push('ratio-not-root');
     } else if (part === 'a') {
       if (is(T.b)) tags.push('rate-start-swap');
       if (!T.seq && T.data.length && T.data[0][0] !== 0 && is(T.data[0][1])) tags.push('start-not-at-zero');
@@ -7489,7 +7514,21 @@
   // { unreadable: errorObject }.
   function ewPiece(P, s) {
     var v = P.variable, T = P.ew, sides = s.split('=');
-    if (sides.length > 2) return { unreadable: err('chain') };
+    // a chain (b = 6/3 = 2, y = 3(2)^x = 3 · 2^x): every later side is checked against the first, and the chain is
+    // what its last side is
+    if (sides.length > 2) {
+      var last = null, firstAny = false;
+      for (var c = 1; c < sides.length; c++) {
+        var link = ewPiece(P, sides[0] + '=' + sides[c]);
+        if (link.unreadable || !link.ok) return link;
+        if (link.first) firstAny = true;
+        last = link;
+      }
+      var chained = {};
+      for (var key in last) if (Object.prototype.hasOwnProperty.call(last, key)) chained[key] = last[key];
+      chained.first = firstAny;
+      return chained;
+    }
     var params = T.seq ? ['a', 'r'] : ['a', 'b'];
     var paramVal = function (k) { return T.seq ? (k === 'a' ? T.a : T.b) : (k === 'a' ? T.a : T.b); };
     var lhs = sides.length === 2 ? sides[0].trim() : null, rhs = (sides.length === 2 ? sides[1] : sides[0]).trim();
@@ -7498,10 +7537,17 @@
       (!T.seq && lhs === 'y') ||
       new RegExp('^[a-z]\\*?\\(' + v + '\\)$').test(lhs) ||
       (T.seq && (/^[a-z]_\(?n\)?$/.test(lhs) || /^[a-z]n$/.test(lhs)));
+    // a recursive rule written for the next term: a_(n + 1) = 2a_n
+    var isNext = lhs !== null && T.seq && /^[a-z]_\(\s*n\s*\+\s*1\s*\)$/.test(lhs);
     var at = lhs === null ? null : (/^[a-z]_\(?(-?\d+)\)?$/.exec(lhs) || /^[a-z]\s*\*?\s*\(\s*(-?\d+)\s*\)$/.exec(lhs) || (T.seq ? /^[a-z](\d+)$/.exec(lhs) : null));
-    if (lhs === null || isFnName) {
-      var body = rhs, rule = false;
-      if (T.seq && lhs !== null) {
+    if (lhs === null || isFnName || isNext) {
+      var body = rhs, rule = false, off = isNext ? 1 : 0;
+      if (isNext) {
+        var bn = body.replace(/(^|[^a-z])[a-z]_(?:\(\s*n\s*\)|n(?![a-z0-9_(]))/g, '$1(q)');
+        if (bn === body) return { unreadable: err('syntax') };
+        rule = true;
+        body = bn.replace(/(^|[^a-z])[a-z]_\(?\s*1\s*\)?(?![0-9])/g, '$1a');
+      } else if (T.seq && lhs !== null) {
         var b2 = body.replace(/(^|[^a-z])[a-z]_\(\s*n\s*-\s*1\s*\)/g, '$1(q)').replace(/(^|[^a-z])[a-z]_n\s*-\s*1(?![0-9.])/g, '$1(q)');
         if (b2 === body && T.recursive) b2 = body.replace(new RegExp('(^|[^a-z])' + P.fname + '\\s*\\*\\s*\\(\\s*n\\s*-\\s*1\\s*\\)', 'g'), '$1(q)');
         rule = b2 !== body;
@@ -7529,10 +7575,10 @@
       if (rule) {
         var okRule = true;
         for (var n = 2; n <= 8; n++) {
-          var sc2 = { q: ewValue(P, n - 1) }; sc2[v] = n;
+          var sc2 = { q: ewValue(P, n - 1) }; sc2[v] = n - off;
           if (!near(ewEval(ex, sc2), ewValue(P, n), 1e-9)) { okRule = false; break; }
         }
-        return { kind: 'rule', ok: okRule, form: okRule && ewRuleForm(ex.node), tags: okRule ? [] : ewRuleSlips(P, ex), facts: {} };
+        return { kind: 'rule', ok: okRule, form: okRule && ewRuleForm(ex.node), tags: okRule ? [] : ewRuleSlips(P, ex, off), facts: {} };
       }
       if (!ex.vars.length && lhs === null) {
         var val0 = ewEval(ex, {});
@@ -7574,6 +7620,11 @@
       if (!s) { r.status = 'empty'; continue; }
       nonEmpty++;
       r.normalized = s;
+      // a sequence's domain note (", n ≥ 2", "for n ≥ 2", "para n > 1") says where the rule starts: not checked
+      if (P.seq) {
+        var sd = s.replace(/(^|[^a-z_])\s*(?:[,;]\s*)?(?:(?:for|where|when|if|with|para|donde|cuando|si|con)\s+)?(?:(?:all|every|todo|toda|cada)\s+)?n\s*(?:>=|>)\s*-?\d+/g, '$1').trim();
+        if (sd) s = sd;
+      }
       var pieces = s.split(/\s*[;,]\s*|\s+(?:and|y)\s+/).filter(function (x) { return x; }), bad = null, wrong = null, done = false, kinds = [];
       for (var j = 0; j < pieces.length && !bad && !wrong; j++) {
         var pc = ewPiece(P, pieces[j]);
@@ -7639,6 +7690,40 @@
     }
     var named = valueLeak(looseText(t), T.seq ? 'r' : 'b', T.b);
     if (named) return { value: T.b, form: (T.seq ? 'r' : 'b') + ' = ' + named };
+    return ewValueLeak(t, P);
+  }
+  // The target in any form the engine accepts as right (3^x · 6, 18(3)^(x − 1), 9(6^x), 80(.25)^x, (2/3)(3)^n), a
+  // recursive rule in any order or notation (a_(n − 1) · 3, a(n) = 3a(n − 1), aₙ₋₁ · 3), or the factor at the end of a
+  // chain (b = 18/6 = 3): each piece of the text between "=" signs, commas or sentence ends, with the words taken out,
+  // is read as an expression in the problem's letter and compared with the target at every test point.
+  function ewValueLeak(t, P) {
+    var T = P.ew, v = P.variable, bs = numberForms(T.b);
+    var clauses = ewPrep(t).split(/[,;:?!\n]|\.(?!\d)/);
+    for (var i = 0; i < clauses.length; i++) {
+      var pieces = clauses[i].split('=');
+      for (var j = 0; j < pieces.length; j++) {
+        var raw = pieces[j].replace(/(^|[^a-záéíóúñü_])[a-záéíóúñü]{2,}(?=[^a-záéíóúñü_(]|$)/gi, '$1 ').trim();
+        if (!raw) continue;
+        // the factor named, then worked out on the same chain: b = 18/6 = 3
+        if (j >= 2 && bs.indexOf(raw) >= 0 && /(?:^|\s)[br]$/.test(pieces[0].trim())) return { value: T.b, form: pieces[0].trim() + ' = ' + raw };
+        if (T.seq) {
+          // a rule: the term before written a_(n − 1), a_n − 1, a*(n − 1) (from a(n − 1)) becomes q
+          var rb = raw.replace(/(^|[^a-z])[a-z](?:_\(\s*n\s*-\s*1\s*\)|_n\s*-\s*1(?![0-9.])|\*\(\s*n\s*-\s*1\s*\))/g, '$1(q)');
+          if (rb !== raw) {
+            var rx = ewExpr(rb, ['q', v]);
+            if (rx && !rx.bad) {
+              var okRule = true;
+              for (var n = 2; n <= 8 && okRule; n++) { var sc = { q: ewValue(P, n - 1) }; sc[v] = n; if (!near(ewEval(rx, sc), ewValue(P, n), 1e-9)) okRule = false; }
+              if (okRule) return { form: raw };
+            }
+            continue;
+          }
+        }
+        var ex = ewExpr(raw, [v]);
+        if (!ex || ex.bad || ex.vars.indexOf(v) < 0) continue;
+        if (ewSame(P, function (x) { var sc2 = {}; sc2[v] = x; return ewEval(ex, sc2); })) return { form: raw };
+      }
+    }
     return null;
   }
   // verifyExample: two of these problems are the same when their targets are
@@ -7769,8 +7854,16 @@
   };
   var FN_DIR_TEXT = { up: ['up', 'arriba'], down: ['down', 'abajo'], left: ['left', 'izquierda'], right: ['right', 'derecha'], stretch: ['stretched by', 'estirada por'], compress: ['compressed by', 'comprimida por'] };
   var FN_FILLER = ('it the graph of g h p q f is gets got was shifted shifts shift moved moves move translated translates translation slides slid goes went ' +
-    'by a an factor units unit vertically horizontally vertical horizontal se la el grafica de del mueve movida movido desplaza desplazada desplazado ' +
+    'by a an factor units unit se la el grafica de del mueve movida movido desplaza desplazada desplazado ' +
     'traslada trasladada trasladado unidades unidad por un una factor hacia verticalmente horizontalmente es esta queda fue to').split(' ');
+  // the axis a phrase names: "vertically" goes with up, down, stretched and compressed; "horizontally" with left and
+  // right. A phrase that names the other axis ("horizontally stretched by 3" for 3f(x)) is read, and judged as a
+  // different change (shift-axis-swap), never as the right one.
+  var FN_AXIS_WORDS = { v: ['vertically', 'vertical', 'verticalmente'], h: ['horizontally', 'horizontal', 'horizontalmente'] };
+  var FN_DIR_AXIS = { up: 'v', down: 'v', stretch: 'v', compress: 'v', left: 'h', right: 'h' };
+  // a number written as a word ("left two", "izquierda dos")
+  var FN_WORD_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
   function fnDirOf(word) {
     for (var d in FN_DIR_WORDS) if (Object.prototype.hasOwnProperty.call(FN_DIR_WORDS, d) && FN_DIR_WORDS[d].indexOf(word) >= 0) return d;
     return null;
@@ -7778,13 +7871,31 @@
   // one typed phrase → { dir, value } or null
   function fnPhrase(raw) {
     var t = fnPlain(raw).replace(/[¿?¡!,;:“”"']/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/(\d)\s*\/\s*(\d)/g, '$1/$2').replace(/g\s*\(\s*x\s*\)|f\s*\(\s*x\s*\)/g, ' ');
-    var words = t.split(/\s+/).filter(function (w) { return w && FN_FILLER.indexOf(w) < 0; });
-    if (words.length !== 2) return null;
+    var axis = null, axes = 0;
+    var words = t.split(/\s+/).filter(function (w) {
+      if (!w || FN_FILLER.indexOf(w) >= 0) return false;
+      for (var ax in FN_AXIS_WORDS) if (Object.prototype.hasOwnProperty.call(FN_AXIS_WORDS, ax) && FN_AXIS_WORDS[ax].indexOf(w) >= 0) { if (axis !== ax) axes++; axis = ax; return false; }
+      return true;
+    }).map(function (w) { return Object.prototype.hasOwnProperty.call(FN_WORD_NUM, w) ? String(FN_WORD_NUM[w]) : w; });
+    if (words.length !== 2 || axes > 1) return null;
     var d = fnDirOf(words[0]), n = words[1];
     if (!d) { d = fnDirOf(words[1]); n = words[0]; }
     if (!d || !new RegExp('^' + FN_NUM + '$').test(n)) return null;
     var v = fnNumber(n);
-    return v && v.value > 0 ? { dir: d, value: v.value } : null;
+    if (!v || !(v.value > 0)) return null;
+    // "compressed by 2" names the same change as "compressed by 1/2": a compression's factor is below 1
+    var out = { dir: d, value: d === 'compress' && v.value > 1 ? 1 / v.value : v.value };
+    if (axis && FN_DIR_AXIS[d] !== axis) out.axisSwap = true;
+    return out;
+  }
+  // a compare phrase's change as a rule from the base function's rule (for the same-graph test), or null
+  function fnEffectRule(e, base) {
+    var b = '(' + base + ')', c = '(' + fmtNum(e.value) + ')';
+    if (e.dir === 'up') return b + ' + ' + c;
+    if (e.dir === 'down') return b + ' - ' + c;
+    if (e.dir === 'stretch' || e.dir === 'compress') return c + ' * ' + b;
+    var shifted = e.dir === 'left' ? '(x + ' + c + ')' : '(x - ' + c + ')';
+    return b.replace(/x/g, shifted);
   }
   function fnEffectText(e, lang) { return FN_DIR_TEXT[e.dir][lang === 'es' ? 1 : 0] + ' ' + fmtNum(e.value); }
 
@@ -7797,7 +7908,7 @@
     /^(?:how does|how do|describe how) the graph of ([fghpq])(?:\s*\(\s*x\s*\))? (?:compare (?:to|with)|differ from|change from|relate to) (?:the graph of )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
     /^how is the graph of ([fghpq])(?:\s*\(\s*x\s*\))? (?:related to|different from) (?:the graph of )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
     /^describe the transformation (?:from|of) ([fghpq])(?:\s*\(\s*x\s*\))? (?:to|into) ([fghpq])(?:\s*\(\s*x\s*\))?$/i,
-    /^(?:c[oó]mo se compara|en qu[eé] se diferencia|c[oó]mo cambia) la gr[aá]fica de ([fghpq])(?:\s*\(\s*x\s*\))? (?:con|de) (?:la (?:gr[aá]fica )?de )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^(?:c[oó]mo se compara|c[oó]mo se relaciona|en qu[eé] se diferencia|c[oó]mo cambia) la gr[aá]fica de ([fghpq])(?:\s*\(\s*x\s*\))? (?:con|de) (?:la (?:gr[aá]fica )?de )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
     /^describe la transformaci[oó]n de ([fghpq])(?:\s*\(\s*x\s*\))? a ([fghpq])(?:\s*\(\s*x\s*\))?$/i
   ];
   var FN_DEF = /^([fghpq])\s*\(\s*x\s*\)\s*=\s*([^=<>]+)$/i;
@@ -7807,6 +7918,8 @@
     var t = String(raw).replace(/[¿¡]/g, ' ').trim();
     // "Evaluate f(3) for f(x) = 2x + 1", "Find f(−2) if f(x) = …", "Halla f(3) si f(x) = …": the question, then the rule
     t = t.replace(/^((?:find|evaluate|calculate|compute|what is|write|simplify|halla|encuentra|calcula|eval[uú]a|cu[aá]l es|escribe|simplifica)\s+[fghpq]\s*\([^()]*\))\s*,?\s*(?:for|if|when|given|where|para|si|cuando|dado que|donde)\s+(?=[fghpq]\s*\(\s*x\s*\)\s*=)/i, '$1. ');
+    // the graph question first, the rules after: "¿Cómo se compara la gráfica de g con la de f si f(x) = … y g(x) = …?"
+    t = t.replace(/^((?:how|describe|c[oó]mo|en qu[eé])\b[^?.]*?)\s+(?:if|when|where|given|si|cuando|donde|dado que)\s+(?=[fghpq]\s*\(\s*x\s*\)\s*=)/i, '$1. ');
     var parts = t.split(/\.(?=\s|$)|;|\?|:(?=\s)/), out = [];
     parts.forEach(function (p) {
       p.split(/,\s*(?=(?:and\s+|y\s+|then\s+|entonces\s+)?(?:find|halla|encuentra|write|escribe|evaluate|eval[uú]a|calcula|calculate|what|cu[aá]l|how|c[oó]mo|solve|resuelve|if|si|let|sea|describe|simplify|simplifica)\b)|\s+(?:and|y)\s+(?=[fghpq]\s*\()|,\s*(?=[fghpq]\s*\()/i)
@@ -7864,7 +7977,8 @@
         r0 = fnCall(ask.name, ask.arg.text, F, 0);
         inner = r0 === null ? inner : analyzeProblem('Simplify ' + r0);
       }
-      if (!inner.ok || inner.kind !== 'expr' || !inner.numeric) return null;
+      // a value that does not exist (f(0) for 1/x, f(−4) for √x) is not read: there is no answer to check against
+      if (!inner.ok || inner.kind !== 'expr' || !inner.numeric || !inner.answerText) return null;
       P.answerText = ask.name + '(' + ask.arg.text + ') = ' + inner.answerText;
       P.doneKey = 'done-func-value';
     } else if (ask.mode === 'solve') {
@@ -7906,6 +8020,7 @@
       if (!eff) return null;
       P.shape = sh; P.effect = eff;
       P.answerText = fnEffectText(eff, 'en');
+      P.answerTextEs = fnEffectText(eff, 'es');   // the page shows the phrase in Spanish ("izquierda 4")
       P.body = P.normalized = fnPlain(gdef.raw);
       P.verb = 'describe'; P.topic = 'function'; P.variable = null;
       P.doneKey = 'done-func-compare';
@@ -7972,14 +8087,18 @@
     (lines || []).forEach(function (t) { if (!P || !P.inner) return; var lp = fnLineParts(P, t); if (lp.parts) out = out.concat(lp.parts); });
     return out;
   }
-  // shift-direction: for g(x) = f(x ± c), a part equal to f(x ∓ c), written with the shift (x ∓ c) or as the first line
-  function fnShiftSlip(P, partText, first) {
+  // shift-direction: for g(x) = f(x ± c), a part equal to f(x ∓ c), written with the shift (x ∓ c) or as the first line.
+  // A first line that only matches by value is not tagged when the plain problem names the slip distribute-negative:
+  // for a rule like 36 − 2x, distributing −2 over (x − 2) with the sign slipped gives f(x + 2) too, and the student
+  // shifted the right way (the same line with the parentheses written first is named distribute-negative as well).
+  function fnShiftSlip(P, partText, first, innerTags) {
     var sh = P.shape;
     if (!sh || sh.kind !== 'horizontal' || !sh.k || P.mode !== 'write') return false;
     var wrong = fnCall(sh.from, 'x - (' + fmtNum(sh.k) + ')', P.funcs, 0);
     if (wrong === null || !fnSame(partText, wrong)) return false;
     var c = Math.abs(sh.k), shown = new RegExp('\\(\\s*x\\s*' + (sh.k > 0 ? '-' : '\\+') + '\\s*' + escRe(fmtNum(c)) + '\\s*\\)');
-    return first || shown.test(normalize(partText));
+    if (shown.test(normalize(partText))) return true;
+    return first && (innerTags || []).indexOf('distribute-negative') < 0;
   }
   var FN_PUBLIC_FACTS = ['previousSimplified', 'lineSimplified', 'substitution', 'lineSolution', 'correctSolution', 'excludedValues'];
 
@@ -8032,7 +8151,7 @@
           var facts = {}, bf = (bad.diag && bad.diag.facts) || {};
           FN_PUBLIC_FACTS.forEach(function (f) { if (f in bf) facts[f] = bf[f]; });
           var tags = ((bad.diag && bad.diag.tags) || []).slice();
-          if (fnShiftSlip(P, inner[bad.index], firstCounted && bad.index === pl.idx[0])) tags.unshift('shift-direction');
+          if (fnShiftSlip(P, inner[bad.index], firstCounted && bad.index === pl.idx[0], tags)) tags.unshift('shift-direction');
           r.diag = { tags: tags, facts: facts };
           firstWrong = i;
         } else firstUnreadable = i;
@@ -8055,6 +8174,14 @@
     };
   }
 
+  // another phrase for the same graph: when the problem gives f's rule, a change that makes the same g (for a line,
+  // "left 2" is the same graph as "up 4" for f(x) = 2x)
+  function fnSameGraph(P, got) {
+    var F = P.funcs, base = P.ask.base;
+    if (!F.defs[base]) return false;
+    var g = fnCall(P.ask.name, 'x', F, 0), b = fnCall(base, 'x', F, 0);
+    return g !== null && b !== null && fnSame(g, fnEffectRule(got, b));
+  }
   function checkFuncCompare(P, lineTexts) {
     var lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, want = P.effect;
     for (var i = 0; i < lineTexts.length; i++) {
@@ -8070,9 +8197,10 @@
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = fnEffectText(got, 'en');
-      if (got.dir === want.dir && near(got.value, want.value, 1e-9)) { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
+      if (!got.axisSwap && ((got.dir === want.dir && near(got.value, want.value, 1e-9)) || fnSameGraph(P, got))) { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
       var pair = got.dir + '/' + want.dir, tags = [];
-      if (near(got.value, want.value, 1e-9)) {
+      if (got.axisSwap) tags.push('shift-axis-swap');
+      else if (near(got.value, want.value, 1e-9)) {
         if (pair === 'left/right' || pair === 'right/left') tags.push('shift-direction');
         else if (pair === 'up/down' || pair === 'down/up') tags.push('sign');
       }
@@ -8093,6 +8221,16 @@
       if (P.mode === 'write') {
         var compact = looseText(text).replace(/\s+/g, '').replace(/\*/g, ''), ans = normalize(P.inner.answerText).replace(/\s+/g, '').replace(/\*/g, '');
         if (ans.length >= 2 && compact.indexOf(ans) >= 0) return { form: P.inner.answerText };
+        // the rule in another order ("q(x) = 5 + 2x" for 2x + 5): a piece of the text (between "=" signs, commas or
+        // sentence ends, the words taken out) that is a finished expression in x with the answer's value
+        var ansEx = parseExpr(normalize(P.inner.answerText)), segs = String(text).split(/=|[,;:?!\n]|\.(?!\d)/);
+        for (var sg = 0; !ansEx.error && sg < segs.length; sg++) {
+          var c = normalize(segs[sg].replace(/(^|[^a-záéíóúñü])[a-záéíóúñü]{2,}(?=[^a-záéíóúñü]|$)/gi, '$1 '));
+          if (!c) continue;
+          var ex = parseExpr(c);
+          if (ex.error || ex.vars.length !== 1 || ex.vars[0] !== 'x') continue;
+          if (sameExpr(ex, ansEx) && isSimplified(ex.node, 'x')) return { form: ex.text };
+        }
       }
       return null;
     }
@@ -8127,6 +8265,8 @@
     check: check,
     funcLine: funcLine,
     funcLines: funcLines,
+    // a graph phrase ("left 7", "shifted 2 units to the left") in one language's words ("izquierda 7"), or null
+    funcPhrase: function (text, lang) { var g = fnPhrase(text); return g ? fnEffectText(g, lang) : null; },
     describeSet: describeSet,
     sameSet: sameSet,
     sameExpr: sameExpr,

@@ -316,6 +316,32 @@ let clProblems = 0, clPicked = 0;
     'vertex form, h < 0: no example shows the student\'s own square (x + 4)²: ' + lines.join(' | '));
 }
 
+// ---------------------------------------------------------------------------- function notation in Spanish (extension 12)
+// every problem in function notation the page can show (bank and pool, check-up items, warm-ups, examples) has its
+// words in Spanish (esFunc, problemNodes on the Spanish page): no English word left, the math kept, and the engine
+// reads the Spanish text as the same problem; a graph phrase answer has its Spanish words (funcPhrase, answerTextEs)
+{
+  const W = require('../data/warmups.json'), I = require('../data/diagnostic-items.json').items, texts = new Set();
+  D.problems.forEach((p) => texts.add(p.text));
+  I.forEach((it) => texts.add(it.text));
+  Object.keys(W).forEach((k) => { if (Array.isArray(W[k])) W[k].forEach((it) => texts.add(it.text)); });
+  Object.keys(EX.skills).forEach((k) => EX.skills[k].forEach((ex) => texts.add(ex.problem)));
+  let fnCount = 0;
+  texts.forEach((t) => {
+    const P = S.analyzeProblem(t);
+    if (!P.ok || P.kind !== 'func') return;
+    fnCount++;
+    const es = X.esFunc(t), Q = S.analyzeProblem(es);
+    ok(!/\b(and|write|simplify|find|evaluate|solve|if|for|how|graph|compare|related)\b/i.test(es), `esFunc leaves no English word: "${t}" -> "${es}"`);
+    ok((es.match(/[0-9]+/g) || []).join(',') === (t.match(/[0-9]+/g) || []).join(','), `esFunc keeps the numbers: "${es}"`);
+    ok(Q.ok && Q.kind === 'func' && Q.answerText === P.answerText, `the engine reads the Spanish text as the same problem: "${es}"`);
+    if (P.mode === 'compare') ok(P.answerTextEs && S.funcPhrase(P.answerText, 'es') === P.answerTextEs && S.funcPhrase(P.answerTextEs, 'en') === P.answerText, `the graph phrase in Spanish: ${P.answerText} / ${P.answerTextEs}`);
+  });
+  ok(fnCount >= 40, `function notation problems found: ${fnCount}`);
+  ok(X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8') === 'Simplifica g(x) para f(x) = 2x − 9 y g(x) = f(x) − 8', 'esProblem gives "Simplify g(x) for …" whole in Spanish');
+  console.log(`  function notation in Spanish: ${fnCount} problems`);
+}
+
 // ---------------------------------------------------------------------------- strings and code
 Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
   ok(!!T.es[k], `${k} in Spanish`);
