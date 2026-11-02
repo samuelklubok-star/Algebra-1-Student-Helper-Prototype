@@ -19355,6 +19355,227 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-found-classify-rational-1",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "text": "Is √81 rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "text": "Classify −3.18",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "text": "Is √49 rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "title": "A square garden",
+   "titleEs": "Un jardín cuadrado",
+   "story": "A square garden has an area of 72 square feet, so each side is √72 feet long. Is √72 rational or irrational?",
+   "storyEs": "Un jardín cuadrado tiene un área de 72 pies cuadrados, así que cada lado mide √72 pies. ¿Es √72 racional o irracional?",
+   "target": "Is √72 rational or irrational?",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "text": "Is 1.717171... rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "text": "Is √15 rational or irrational?",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-7",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "text": "Is √(1/36) rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "text": "Is √324 rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "text": "Is 355/113 rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-10",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "title": "A square garden",
+   "titleEs": "Un jardín cuadrado",
+   "story": "A square garden has an area of 28 square feet, so each side is √28 feet long. Is √28 rational or irrational?",
+   "storyEs": "Un jardín cuadrado tiene un área de 28 pies cuadrados, así que cada lado mide √28 pies. ¿Es √28 racional o irracional?",
+   "target": "Is √28 rational or irrational?",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-found-classify-rational-11",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-classify-rational"
+   ],
+   "title": "A square poster",
+   "titleEs": "Un afiche cuadrado",
+   "story": "A square poster has an area of 50 square inches, so each side is √50 inches long. Is √50 rational or irrational?",
+   "storyEs": "Un afiche cuadrado tiene un área de 50 pulgadas cuadradas, así que cada lado mide √50 pulgadas. ¿Es √50 racional o irracional?",
+   "target": "Is √50 rational or irrational?",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
    "id": "pool-found-write-expression-1",
    "topic": "word",
    "level": 1,
@@ -19545,6 +19766,227 @@
    "mistake": "distribute-partial",
    "plant": 1,
    "named": "distribute-partial"
+  },
+  {
+   "id": "pool-num-classify-sum-product-1",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "text": "Is 5.5 − 3.65 rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "text": "Is 1/2 + 3 rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "text": "Is 0.2 · 0.12 rational or irrational?",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-4",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "text": "Classify √15 − 6 as rational or irrational",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "text": "Classify 5√3 as rational or irrational",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "text": "Classify 3/4 + √75 as rational or irrational",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "title": "A rectangle's area",
+   "titleEs": "El área de un rectángulo",
+   "story": "A rectangle is √3 meters wide and √6 meters long. Its area is √3 · √6 square meters. Is that area rational or irrational?",
+   "storyEs": "Un rectángulo mide √3 metros de ancho y √6 metros de largo. Su área es √3 · √6 metros cuadrados. ¿Esa área es racional o irracional?",
+   "target": "Is √3 · √6 rational or irrational?",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "text": "Classify √2 · √14",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "text": "Classify √25 + 1 as rational or irrational",
+   "sample": [
+    "irrational"
+   ],
+   "solution": [
+    "rational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-10",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "title": "A longer board",
+   "titleEs": "Una tabla más larga",
+   "story": "A board is √20 feet long. Ana glues on a piece 4 feet long, so it is now √20 + 4 feet long. Is that length rational or irrational?",
+   "storyEs": "Una tabla mide √20 pies de largo. Ana le pega un pedazo de 4 pies, así que ahora mide √20 + 4 pies. ¿Ese largo es racional o irracional?",
+   "target": "Is √20 + 4 rational or irrational?",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-num-classify-sum-product-11",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "num-classify-sum-product"
+   ],
+   "title": "A longer board",
+   "titleEs": "Una tabla más larga",
+   "story": "A board is √20 feet long. Ana glues on a piece 9 feet long, so it is now √20 + 9 feet long. Is that length rational or irrational?",
+   "storyEs": "Una tabla mide √20 pies de largo. Ana le pega un pedazo de 9 pies, así que ahora mide √20 + 9 pies. ¿Ese largo es racional o irracional?",
+   "target": "Is √20 + 9 rational or irrational?",
+   "sample": [
+    "rational"
+   ],
+   "solution": [
+    "irrational"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
   },
   {
    "id": "pool-lin-formula-rearrange-1",
@@ -20159,6 +20601,762 @@
    "mistake": "word-setup",
    "plant": 0,
    "named": "word-setup"
+  },
+  {
+   "id": "pool-func-is-function-1",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "text": "Is this relation a function? {(6, 18), (7, 18), (2, 13), (0, 9)}",
+   "sample": [
+    "not a function"
+   ],
+   "solution": [
+    "a function"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-is-function-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "text": "Does each input have just one output? {(7, 9), (2, 4), (9, 8), (2, 6)}",
+   "sample": [
+    "yes"
+   ],
+   "solution": [
+    "no"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-is-function-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "text": "Classify the relation {(12, 11), (11, 3), (7, 6), (4, 14)} as a function or not a function",
+   "sample": [
+    "not a function"
+   ],
+   "solution": [
+    "function"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-is-function-4",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "text": "Is this relation a function? x: 0, 3, 8, 10; y: 1, 1, 20, 9",
+   "sample": [
+    "not a function"
+   ],
+   "solution": [
+    "a function"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-is-function-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "text": "Does each input have just one output? x: 0, 2, 10, 11; y: 16, 4, 2, 2",
+   "sample": [
+    "no"
+   ],
+   "solution": [
+    "yes"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-is-function-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "text": "Classify the relation x: 1, 1, 2, 5, 9, 10; y: 15, 2, 11, 11, 8, 16 as a function or not a function",
+   "sample": [
+    "function"
+   ],
+   "solution": [
+    "not a function"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-is-function-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "title": "Locker list",
+   "titleEs": "Lista de casilleros",
+   "story": "The office lists pairs (locker number, student ID): (15, 315), (18, 320), (13, 316), (16, 318), (18, 306). Is this relation a function?",
+   "storyEs": "La oficina anota pares (número de casillero, número de estudiante): (15, 315), (18, 320), (13, 316), (16, 318), (18, 306). ¿Esta relación es una función?",
+   "target": "Is this relation a function? {(15, 315), (18, 320), (13, 316), (16, 318), (18, 306)}",
+   "sample": [
+    "a function"
+   ],
+   "solution": [
+    "not a function"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-is-function-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "title": "Locker list",
+   "titleEs": "Lista de casilleros",
+   "story": "The office lists pairs (locker number, student ID): (15, 320), (19, 306), (18, 308), (17, 320). Is this relation a function?",
+   "storyEs": "La oficina anota pares (número de casillero, número de estudiante): (15, 320), (19, 306), (18, 308), (17, 320). ¿Esta relación es una función?",
+   "target": "Is this relation a function? {(15, 320), (19, 306), (18, 308), (17, 320)}",
+   "sample": [
+    "not a function"
+   ],
+   "solution": [
+    "a function"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-is-function-9",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-is-function"
+   ],
+   "title": "Lap times",
+   "titleEs": "Tiempos por vuelta",
+   "story": "A coach writes pairs (runner number, seconds for one lap): (5, 60), (11, 67), (8, 55), (11, 58), (10, 58). Does each input have just one output?",
+   "storyEs": "Una entrenadora escribe pares (número de corredor, segundos en una vuelta): (5, 60), (11, 67), (8, 55), (11, 58), (10, 58). ¿Cada entrada tiene una sola salida?",
+   "target": "Does each input have just one output? {(5, 60), (11, 67), (8, 55), (11, 58), (10, 58)}",
+   "sample": [
+    "yes"
+   ],
+   "solution": [
+    "no"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "title": "A savings jar",
+   "titleEs": "Un frasco de ahorros",
+   "story": "Rosa counts the dollars in her jar each week. Weeks 0, 1, 2 and 3 show $3, $8, $13, $18. Is the pattern linear or exponential?",
+   "storyEs": "Rosa cuenta los dólares de su frasco cada semana. Las semanas 0, 1, 2 y 3 muestran $3, $8, $13, $18. ¿El patrón es lineal o exponencial?",
+   "target": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 3, 8, 13, 18",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-2",
+   "topic": "exponential",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 1, 10, 19, 28",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-3",
+   "topic": "exponential",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 6, 12, 24, 48",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "title": "A phone battery",
+   "titleEs": "La batería de un teléfono",
+   "story": "Kofi checks his phone battery every hour. At hours 0, 1, 2 and 3 it shows 96%, 48%, 24%, 12%. Is the pattern linear or exponential?",
+   "storyEs": "Kofi revisa la batería de su teléfono cada hora. En las horas 0, 1, 2 y 3 marca 96%, 48%, 24%, 12%. ¿El patrón es lineal o exponencial?",
+   "target": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 96, 48, 24, 12",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-5",
+   "topic": "exponential",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 34, 28, 22, 16",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-6",
+   "topic": "exponential",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 8, 4, 2, 1",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "title": "Counting cells",
+   "titleEs": "Contar células",
+   "story": "A lab counts the cells in a dish every 2 hours. At hours 0, 2, 4 and 6 there are 16, 23, 30, 37 cells. Is the pattern linear or exponential?",
+   "storyEs": "Un laboratorio cuenta las células de un plato cada 2 horas. En las horas 0, 2, 4 y 6 hay 16, 23, 30, 37 células. ¿El patrón es lineal o exponencial?",
+   "target": "Is the table linear or exponential? x: 0, 2, 4, 6; y: 16, 23, 30, 37",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-8",
+   "topic": "exponential",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "text": "Are the points linear or exponential? (4, 7), (9, 12), (14, 17), (19, 22)",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-table-9",
+   "topic": "exponential",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-table"
+   ],
+   "text": "Are the points linear or exponential? (3, 2), (5, 8), (7, 32), (9, 128)",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "Lilies on a pond",
+   "titleEs": "Lirios en un estanque",
+   "story": "A pond has 5 water lilies. The number of lilies doubles each week. Is the growth linear or exponential?",
+   "storyEs": "Un estanque tiene 5 lirios de agua. El número de lirios se duplica cada semana. ¿El crecimiento es lineal o exponencial?",
+   "target": "A pond has 5 water lilies. The number of lilies doubles each week. Is the growth linear or exponential?",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-2",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "Splitting cells",
+   "titleEs": "Células que se dividen",
+   "story": "A dish starts with 25 yeast cells. The number of cells doubles every hour. Is the growth linear or exponential?",
+   "storyEs": "Un plato empieza con 25 células de levadura. El número de células se duplica cada hora. ¿El crecimiento es lineal o exponencial?",
+   "target": "A dish starts with 25 yeast cells. The number of cells doubles every hour. Is the growth linear or exponential?",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-3",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "A growing puppy",
+   "titleEs": "Un cachorro que crece",
+   "story": "A puppy weighs 5 pounds. It gains 2 pounds each month. Is the growth linear or exponential?",
+   "storyEs": "Un cachorro pesa 5 libras. Gana 2 libras cada mes. ¿El crecimiento es lineal o exponencial?",
+   "target": "A puppy weighs 5 pounds. It gains 2 pounds each month. Is the growth linear or exponential?",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "A draining tank",
+   "titleEs": "Un tanque que se vacía",
+   "story": "A water tank holds 560 liters. It loses 25 liters each hour. Is the change linear or exponential?",
+   "storyEs": "Un tanque de agua tiene 560 litros. Pierde 25 litros cada hora. ¿El cambio es lineal o exponencial?",
+   "target": "A water tank holds 560 liters. It loses 25 liters each hour. Is the change linear or exponential?",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-5",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "A bus pass",
+   "titleEs": "Un pase de autobús",
+   "story": "A monthly bus pass costs $33 this year. The price rises $1 each year. Is the change linear or exponential?",
+   "storyEs": "Un pase mensual de autobús cuesta $33 este año. El precio sube $1 cada año. ¿El cambio es lineal o exponencial?",
+   "target": "A monthly bus pass costs $33 this year. The price rises $1 each year. Is the change linear or exponential?",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-6",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "A used car",
+   "titleEs": "Un carro usado",
+   "story": "A car costs $21000 new. It loses 10% of its value each year. Is the change linear or exponential?",
+   "storyEs": "Un carro cuesta $21000 nuevo. Pierde el 10% de su valor cada año. ¿El cambio es lineal o exponencial?",
+   "target": "A car costs $21000 new. It loses 10% of its value each year. Is the change linear or exponential?",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "A savings account",
+   "titleEs": "Una cuenta de ahorros",
+   "story": "Ana puts $600 in a bank account. The account earns 4% interest each year, and she adds nothing else. Is the growth linear or exponential?",
+   "storyEs": "Ana pone $600 en una cuenta de banco. La cuenta gana 4% de interés cada año, y ella no agrega nada más. ¿El crecimiento es lineal o exponencial?",
+   "target": "Ana puts $600 in a bank account. The account earns 4% interest each year, and she adds nothing else. Is the growth linear or exponential?",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "Medicine in the body",
+   "titleEs": "Medicina en el cuerpo",
+   "story": "A patient takes 200 mg of a medicine. Every 6 hours, half of what is left is gone. Is the change linear or exponential?",
+   "storyEs": "Un paciente toma 200 mg de una medicina. Cada 6 horas, se va la mitad de lo que queda. ¿El cambio es lineal o exponencial?",
+   "target": "A patient takes 200 mg of a medicine. Every 6 hours, half of what is left is gone. Is the change linear or exponential?",
+   "sample": [
+    "linear"
+   ],
+   "solution": [
+    "exponential"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-linear-or-exp-context-9",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-linear-or-exp-context"
+   ],
+   "title": "A taxi ride",
+   "titleEs": "Un viaje en taxi",
+   "story": "A taxi ride starts at $3. Then the taxi charges $3 for each mile. Is the cost of a ride linear or exponential?",
+   "storyEs": "Un viaje en taxi empieza en $3. Luego el taxi cobra $3 por cada milla. ¿El costo de un viaje es lineal o exponencial?",
+   "target": "A taxi ride starts at $3. Then the taxi charges $3 for each mile. Is the cost of a ride linear or exponential?",
+   "sample": [
+    "exponential"
+   ],
+   "solution": [
+    "linear"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-stat-shape-center-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "title": "Quiz scores",
+   "titleEs": "Notas de quiz",
+   "story": "Lena's quiz scores out of 10 are 2, 8, 7, 7, 9, 7. Which center describes them best, the mean or the median?",
+   "storyEs": "Las notas de Lena en sus quizzes, sobre 10, son 2, 8, 7, 7, 9, 7. ¿Qué centro las describe mejor, la media o la mediana?",
+   "target": "The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?",
+   "sample": [
+    "mean"
+   ],
+   "solution": [
+    "median"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-shape-center-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "text": "The data is 11, 60, 9, 10, 7, 11. Which center is best, the mean or the median?",
+   "sample": [
+    "mean"
+   ],
+   "solution": [
+    "median"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-shape-center-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "text": "The data is 19, 22, 24, 26, 29. Which center is best, the mean or the median?",
+   "sample": [
+    "median"
+   ],
+   "solution": [
+    "mean"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-shape-center-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "title": "Minutes to school",
+   "titleEs": "Minutos a la escuela",
+   "story": "Seven students time their trip to school. The minutes are 28, 28, 32, 36, 24, 32, 30. Which center describes the trips best, the mean or the median?",
+   "storyEs": "Siete estudiantes miden su viaje a la escuela. Los minutos son 28, 28, 32, 36, 24, 32, 30. ¿Qué centro describe mejor los viajes, la media o la mediana?",
+   "target": "The data is 28, 28, 32, 36, 24, 32, 30. Which center is best, the mean or the median?",
+   "sample": [
+    "median"
+   ],
+   "solution": [
+    "mean"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-shape-center-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "text": "Which measure of center fits the data 46, 48, 42, 53, 50, 54, 43 best, the mean or the median?",
+   "sample": [
+    "median"
+   ],
+   "solution": [
+    "mean"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-shape-center-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "text": "The data is 131, 41, 40, 46, 43, 40, 47, 40. Which center is best, the mean or the median?",
+   "sample": [
+    "mean"
+   ],
+   "solution": [
+    "median"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-shape-center-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "title": "Prices on one street",
+   "titleEs": "Precios en una calle",
+   "story": "Seven houses on a street sold this year. Their prices, in thousands of dollars, are 251, 253, 261, 265, 279, 247, 1070. Which center describes a typical price best, the mean or the median?",
+   "storyEs": "Siete casas de una calle se vendieron este año. Sus precios, en miles de dólares, son 251, 253, 261, 265, 279, 247, 1070. ¿Qué centro describe mejor un precio típico, la media o la mediana?",
+   "target": "The data is 251, 253, 261, 265, 279, 247, 1070. Which center is best, the mean or the median?",
+   "sample": [
+    "mean"
+   ],
+   "solution": [
+    "median"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-shape-center-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "text": "The data is 61, 71, 79, 53, 46, 86, 74, 58, 66. Which center is best, the mean or the median?",
+   "sample": [
+    "median"
+   ],
+   "solution": [
+    "mean"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-shape-center-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-shape-center"
+   ],
+   "text": "The data is 30, 30, 31, 31, 31, 32, 39, 42, 44, 46. Which center is best, the mean or the median?",
+   "sample": [
+    "mean"
+   ],
+   "solution": [
+    "median"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
   }
  ]
 }

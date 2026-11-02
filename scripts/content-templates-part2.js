@@ -14,7 +14,6 @@ const { M, n, ri, pick, nz, gcd, fr, tm, lin, dec, story, SUP } = H;
 const T = {};
 const dropped = {
   'num-accuracy': 'Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).',
-  'num-classify-sum-product': 'A classification (rational or irrational) has no line the engine can check (proposed extension 7).',
   'expr-interpret-context': 'The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).',
   'quad-vertex-form-read': 'Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10).',
   'quad-vertex-form-convert': 'The engine marks the vertex form "keep going" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10).',
@@ -25,8 +24,6 @@ const dropped = {
   'sys-ineq-graph': 'Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).',
   'sys-ineq-system-graph': 'A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).',
   'sys-intersect-solve': 'Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).',
-  'exp-linear-or-exp-table': 'The answer is a classification (proposed extension 7).',
-  'exp-linear-or-exp-context': 'The answer is a classification (proposed extension 7).',
   'exp-graph': 'A graph cannot be entered (proposed extension 6).',
   'exp-write-points': 'The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).',
   'exp-compare-growth': 'The answer is a comparison in words or a graph (proposed extensions 6 and 9).',
@@ -34,7 +31,6 @@ const dropped = {
   'linf-slope-graph': 'A graph cannot be entered (proposed extension 6).',
   'linf-graph-slope-intercept': 'A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).',
   'linf-interpret': 'The answer is a sentence in context (proposed extension 9).',
-  'func-is-function': 'A relation given as pairs, a table or a graph cannot be entered, and yes / no is not read (proposed extensions 6 and 7).',
   'func-interpret-notation': 'The answer is a sentence in context (proposed extension 9).',
   'func-domain-range': 'Graphs, tables and interval notation cannot be entered (proposed extension 6).',
   'func-domain-context': 'The answer is a set chosen from the story (proposed extension 9).',
@@ -51,7 +47,6 @@ const dropped = {
   'stat-five-number-iqr': 'The engine has no list input, no median and no quartiles (proposed extension 13).',
   'stat-box-plot': 'A plot cannot be entered or read (proposed extension 13).',
   'stat-std-dev': 'The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).',
-  'stat-shape-center': 'The answer is a choice in words (proposed extension 7).',
   'stat-compare-distributions': 'The answer is a sentence in context (proposed extension 9).',
   'stat-scatter-association': 'A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).',
   'stat-interpret-slope-intercept': 'The answer is a sentence in context (proposed extension 9).',

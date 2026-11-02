@@ -10,6 +10,9 @@
  *  - no example is a practice problem of the bank; the Spanish problem text reads for the engine;
  *  - pick() for every practice problem of every skill with examples: an example that is not that problem, passes the
  *    engine against it and the leak guard in both languages;
+ *  - classify problems (extension 7): a balanced set chosen without the student's answer (flipping the answer word never
+ *    changes it), covering every answer word the skill's examples use, never the student's own item, every step verified
+ *    in both languages; outside such a set the strict classify leak rule still holds;
  *  - the dropped list names the skills of the two units with no verifiable example; ES5.
  */
 'use strict';
@@ -96,7 +99,8 @@ Object.keys(EX.skills).forEach((skill) => {
       const esText = X.problemIn(ex, 'es'), es = S.verifyExample(esText, X.lines(ex));
       ok(es.ok, `${where}: the Spanish problem "${esText}" reads and finishes too (${es.reason})`);
       ok(esText !== ex.problem, `${where}: the Spanish problem text differs (the verb is translated, or the words are given in Spanish)`);
-      if (ex.problemEs) { const Pe = S.analyzeProblem(ex.problemEs), Pn = S.analyzeProblem(ex.problem); ok(Pe.ok && Pe.lang === 'es' && Pe.answerText === Pn.answerText, `${where}: its Spanish words "${ex.problemEs}" read as Spanish and build the same expression (${Pe.answerText} / ${Pn.answerText})`); }
+      // (a classify story carries its whole Spanish text; the reader gives a classify problem no lang, the same word is the check)
+      if (ex.problemEs) { const Pe = S.analyzeProblem(ex.problemEs), Pn = S.analyzeProblem(ex.problem); ok(Pe.ok && (Pe.lang === 'es' || (Pe.kind === 'classify' && Pn.kind === 'classify')) && Pe.answerText === Pn.answerText, `${where}: its Spanish words "${ex.problemEs}" read as Spanish and build the same expression (${Pe.answerText} / ${Pn.answerText})`); }
     }
     // the words of the example never hold the word "answer" in a way that gives one away: every line is a step the engine checked
   });
@@ -135,9 +139,11 @@ D.problems.forEach((p) => {
   pk.items.forEach((ex) => {
     const v = S.verifyExample(ex.problem, X.lines(ex), P);
     ok(v.ok, `${p.id}: "${ex.problem}" verifies against the student's problem (${v.reason})`);
-    ['en', 'es'].forEach((lang) => X.wordsOf(ex, lang).forEach((w) => { const lk = S.leakCheck(w, P, leak); ok(!lk, `${p.id} (${lang}): "${w}" gives away ${lk && (lk.form || lk.value)}`); }));
+    // a classify problem's balanced set may name an answer word (it is chosen without the answer: the classify section
+    // below); every other example passes the leak guard
+    if (P.kind !== 'classify') ['en', 'es'].forEach((lang) => X.wordsOf(ex, lang).forEach((w) => { const lk = S.leakCheck(w, P, leak); ok(!lk, `${p.id} (${lang}): "${w}" gives away ${lk && (lk.form || lk.value)}`); }));
   });
-  ok(pk.items[pk.at].level === 'typical' || !pk.items.some((e) => e.level === 'typical'), `${p.id}: the typical example comes first when it fits`);
+  if (P.kind !== 'classify') ok(pk.items[pk.at].level === 'typical' || !pk.items.some((e) => e.level === 'typical'), `${p.id}: the typical example comes first when it fits`);
   // the levels stay in order easy → harder
   const order = pk.items.map((e) => X.levels.indexOf(e.level));
   ok(order.every((v, i) => !i || v > order[i - 1]), `${p.id}: the fitting examples are in level order`);
@@ -145,6 +151,71 @@ D.problems.forEach((p) => {
 ok(noPick.filter((id) => !/^pool-/.test(id)).length === 0, `every hand-written practice problem with a skill that has examples gets one (not: ${noPick.join(', ')})`);
 ok(noPick.length <= 40, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.slice(0, 12).join(', ')})`);
 ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$|^sys-4$|^pool-sys-number-of-solutions-/.test(id)), `special-answer problems fall back to the template example (${special.join(', ')})`);
+
+// ---------------------------------------------------------------------------- classify problems: balanced sets
+// (extension 7) the examples of a one-word classification are chosen without the student's answer: flipping the answer
+// word never changes the set or the first one shown; the set covers every answer word of the vocabulary that the skill's
+// examples use; it never holds the student's own item (the same number, list or table); every step verifies in both
+// languages. An example alone (strict mode, no balanced set) still never names the right word.
+let clProblems = 0, clPicked = 0;
+{
+  const flip = (P, w) => { const Q = Object.assign({}, P, { answerText: w }); Q.classify = Object.assign({}, P.classify, { answer: w, meaning: w === 'yes' ? 'function' : w === 'no' ? 'not a function' : w }); return Q; };
+  const meanings = (P) => (P.classify.type === 'function' ? ['function', 'not a function'] : Object.keys(P.classify.vocab));
+  const sig = (pk) => (pk ? pk.skill + '#' + pk.at + '#' + pk.items.map((e) => e.problem).join('|') : 'none');
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, P = S.analyzeProblem(text);
+    if (!P.ok || P.kind !== 'classify') return;
+    clProblems++;
+    const skills = (p.skills || []).filter((id) => EX.skills[id]);
+    ok(skills.length > 0, `${p.id}: a classify problem whose skill has worked examples`);
+    const exclude = [text].concat(D.problems.filter((q) => (q.skills || []).some((id) => (p.skills || []).includes(id))).map((q) => q.target || q.text));
+    const leak = p.story ? { model: p.target } : undefined;
+    const pk = X.pick(skills, P, { exclude, leak, level: 'typical' });
+    ok(!!pk && pk.balanced === true, `${p.id}: a balanced set of examples (${pk ? pk.items.length : 0})`);
+    if (!pk) return;
+    clPicked++;
+    // the same whatever the answer would be: every word of the vocabulary as the answer, and the page's other levels
+    Object.keys(P.classify.vocab).forEach((w) => {
+      ok(sig(X.pick(skills, flip(P, w), { exclude, leak, level: 'typical' })) === sig(pk), `${p.id}: the set and the first one shown stay the same with "${w}" as the answer`);
+    });
+    ok(sig(X.pick(skills, P, { exclude, leak, level: 'easy' })) === sig(pk), `${p.id}: the level asked for does not choose the first one of a classify set`);
+    // covers every answer word of the student's vocabulary that the skill's examples use
+    const words = (list) => Array.from(new Set(list.map((ex) => { const Q = S.analyzeProblem(ex.problem); return Q.ok && Q.kind === 'classify' ? Q.classify.meaning : null; }).filter((w) => w && meanings(P).includes(w)))).sort();
+    const need = words(X.forSkill(pk.skill)), have = words(pk.items);
+    ok(need.join() === have.join() && need.join() === X.classifyWords(pk.skill, P).join(), `${p.id}: the set covers every word the skill's examples use (${have} of ${need})`);
+    ok(need.length !== 1, `${p.id}: never a set that ends on one word of its vocabulary only (${need})`);
+    const mine = S.classifyItem(P);
+    pk.items.forEach((ex) => {
+      const Q = S.analyzeProblem(ex.problem);
+      ok(Q.ok && S.classifyItem(Q) !== mine, `${p.id}: "${ex.problem}" is not the student's own item`);
+      ['en', 'es'].forEach((lang) => { const v = S.verifyExample(X.problemIn(ex, lang), X.lines(ex), P); ok(v.ok, `${p.id} (${lang}): "${X.problemIn(ex, lang)}" verifies against the student's problem (${v.reason})`); });
+    });
+  });
+  ok(clProblems > 0 && clPicked === clProblems, `every classify bank problem gets a balanced set (${clPicked} of ${clProblems})`);
+  // the student's own item in the set: refused, and a word left with no example leaves the set unbalanced: none
+  const P1 = S.analyzeProblem('Is √8 rational or irrational?'), pk1 = X.pick(['found-classify-rational'], P1, {});
+  ok(pk1 === null, `the student's own number as the skill's only "irrational" example: the set cannot be balanced, so none (${pk1 && pk1.items.length})`);
+  const P2 = S.analyzeProblem('Is √25 rational or irrational?'), pk2 = X.pick(['found-classify-rational'], P2, {});
+  ok(pk2 && pk2.items.length === 2 && pk2.items.every((e) => !/√25/.test(e.problem)), 'the student\'s own number is left out; the other two still cover both words');
+  ok(X.pick(['found-classify-rational'], flip(P2, 'irrational'), {}) && sig(X.pick(['found-classify-rational'], flip(P2, 'irrational'), {})) === sig(pk2), 'and the same with the answer flipped');
+  // strict mode (no balanced set): an example naming the right word is refused by the leak guard
+  const ex7 = X.forSkill('found-classify-rational').find((e) => /√25/.test(e.problem)), P7 = S.analyzeProblem('Is √49 rational or irrational?');
+  ok(!X.fits(ex7, P7, {}).ok && X.fits(ex7, P7, {}).reason === 'leak' && X.fits(ex7, P7, { balanced: true }).ok, 'outside a balanced set the strict classify leak rule still refuses an example naming the right word');
+  // the leak guard itself is unchanged for every hint: a sentence naming only the right word is a leak
+  ok(!!S.leakCheck('So √49 is rational.', P7) && !S.leakCheck('Is it rational or irrational?', P7), 'the strict classify leak rule still holds for hints');
+  // a spread question gets a balanced spread set; a center question gets the spread examples (another question)
+  const P3 = S.analyzeProblem('The data is 3, 5, 6, 7, 9, 60. Which spread is best, the IQR or the standard deviation?'), pk3 = X.pick(['stat-shape-center'], P3, {});
+  ok(pk3 && X.classifyWords('stat-shape-center', P3).join() === 'IQR,standard deviation' && sig(X.pick(['stat-shape-center'], flip(P3, 'standard deviation'), {})) === sig(pk3), 'a spread question: a balanced spread set, the same with the answer flipped');
+  const P4 = S.analyzeProblem('The data is 3, 5, 6, 7, 9, 60. Which center is best, the mean or the median?'), pk4 = X.pick(['stat-shape-center'], P4, {});
+  ok(pk4 && pk4.items.length === 3 && X.classifyWords('stat-shape-center', P4).length === 0, 'a center question: the three spread examples (another question, no center word)');
+  // a yes / no question about a relation: the function examples, by meaning
+  const P5 = S.analyzeProblem('Does each input have just one output? {(2, 1), (4, 3), (2, 8)}'), pk5 = X.pick(['func-is-function'], P5, {});
+  ok(pk5 && X.classifyWords('func-is-function', P5).join() === 'function,not a function' && sig(X.pick(['func-is-function'], flip(P5, 'yes'), {})) === sig(pk5), 'a yes / no question: the function examples cover both meanings, the same with the answer flipped');
+  // the context problems, after a named add-vs-multiply slip (home skill: the table skill): the table set covers both words
+  const P6 = S.analyzeProblem('A garden has 12 tomato plants. The number of plants triples each year. Is the growth linear or exponential?'), pk6 = X.pick(['exp-linear-or-exp-table'], P6, {});
+  ok(pk6 && X.classifyWords('exp-linear-or-exp-table', P6).join() === 'exponential,linear' && sig(X.pick(['exp-linear-or-exp-table'], flip(P6, 'linear'), {})) === sig(pk6), 'a story problem with the table skill\'s examples: linear and exponential both, the same with the answer flipped');
+  console.log(`  classify: ${clPicked} of ${clProblems} bank problems get a balanced set`);
+}
 
 // a problem that is itself an example: the other two still fit; a typed problem with no skill example: null
 {

@@ -158,6 +158,9 @@
     if (opts.lines) {
       try { var rr = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rr.ok && rr.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e9) { /* plan on */ }
     }
+    // a one-word classification (extension 7): the one move is to decide the type (the word itself is never shown)
+    // a classify story from the start marks nothing (its hidden target is the English story, the student reads the story)
+    if (P.kind === 'classify') return opts.word && fromText == null ? { ok: true, move: 'classify', focus: { start: 0, end: 0 }, text: '', kind: 'classify' } : { ok: true, move: 'classify', focus: whole(norm), text: norm, kind: 'classify' };
     // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
     if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
     // an equation in more than one letter (Part 3, extension 1): the engine names the move toward the target letter
@@ -276,7 +279,7 @@
   // Which picture shows the move on the line: the kinds src/pictures.js draws (tiles, termGroups, numberLine) and the
   // kinds src/visuals.js adds in section 3 (balance, area, tape, machine, ...). The page draws it; null means none.
   function visual(pl) {
-    if (!pl || !pl.ok) return null;
+    if (!pl || !pl.ok || pl.kind === 'classify') return null;   // a one-word classification has no picture of a move yet
     var line = pl.text, m = pl.move;
     // Algebra 1 plan, Part 2, item 4: on a plain equation, putting like terms together and undoing adding or
     // subtracting get the "same pan vs both pans" balance (src/visuals.js contrast); when it refuses (a minus, a
@@ -412,7 +415,7 @@
     return BUILD[pl.move];
   }
   function example(pl, P, seed, opts) {
-    if (!pl || !pl.ok || !BUILD[pl.move]) return null;
+    if (!pl || !pl.ok || !BUILD[pl.move] || pl.kind === 'classify') return null;   // the classify builder is for special solution sets
     var taken = numbersIn(P && P.raw), r = rng(String(seed) + '|' + pl.move + '|' + (P && P.raw)), build = builderFor(pl);
     for (var tries = 0; tries < 24; tries++) {
       var ex = build(r), nums = numbersIn(ex.problem), clash = false;

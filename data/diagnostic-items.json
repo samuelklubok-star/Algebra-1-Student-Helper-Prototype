@@ -4626,6 +4626,54 @@
    "level": 3
   },
   {
+   "skill": "found-classify-rational",
+   "text": "Is √64 rational or irrational?",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is −2.7 rational or irrational?",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Classify 0.222... as rational or irrational",
+   "answer": "rational",
+   "level": 2
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is √8 rational or irrational?",
+   "answer": "irrational",
+   "level": 2
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is √(9/16) rational or irrational?",
+   "answer": "rational",
+   "level": 3
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is √256 rational or irrational?",
+   "answer": "rational",
+   "level": 3
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is 3.1416 rational or irrational?",
+   "answer": "rational",
+   "level": 3
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Classify √49 as rational or irrational",
+   "answer": "rational",
+   "level": 1
+  },
+  {
    "skill": "found-write-expression",
    "text": "Write an expression for 3 less than a number",
    "answer": "n − 3",
@@ -4672,6 +4720,54 @@
    "text": "Write an expression for 20 less than a number",
    "answer": "n − 20",
    "level": 1
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Classify 1/3 + 0.2 as rational or irrational",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Classify 7 · 1/3",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Classify 6.2 · 9.14",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Classify 12 + √18 as rational or irrational",
+   "answer": "irrational",
+   "level": 2
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Is 7π rational or irrational?",
+   "answer": "irrational",
+   "level": 2
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Is 2√75 + 3/4 rational or irrational?",
+   "answer": "irrational",
+   "level": 2
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Is √6 · √30 rational or irrational?",
+   "answer": "irrational",
+   "level": 3
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Is √64 + 7 rational or irrational?",
+   "answer": "rational",
+   "level": 3
   },
   {
    "skill": "lin-formula-rearrange",
@@ -4832,6 +4928,214 @@
    "level": 2,
    "story": "On a quiz, each short question is worth 2 points and each long question is worth 10 points. Let x be the number of short questions and y the number of long questions answered right. A score of at least 85 points passes. Write an inequality for a passing score.",
    "storyEs": "En una prueba, cada pregunta corta vale 2 puntos y cada pregunta larga vale 10 puntos. Sea x el número de preguntas cortas y sea y el número de preguntas largas bien contestadas. Una nota de al menos 85 puntos aprueba. Escribe una desigualdad para una nota que aprueba."
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Is this relation a function? {(1, 8), (0, 3), (11, 20), (0, 7)}",
+   "answer": "not a function",
+   "level": 1
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Does each input have just one output? {(7, 14), (2, 3), (0, 7)}",
+   "answer": "yes",
+   "level": 1
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Classify the relation {(6, 13), (5, 5), (11, 12), (8, 6)} as a function or not a function",
+   "answer": "function",
+   "level": 1
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Is this relation a function? x: 1, 4, 8, 9; y: 5, 4, 11, 5",
+   "answer": "a function",
+   "level": 2
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Does each input have just one output? x: 0, 0, 5, 7, 10; y: 5, 13, 20, 3, 11",
+   "answer": "no",
+   "level": 2
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Classify the relation x: 1, 2, 5, 6, 10; y: 15, 9, 3, 15, 2 as a function or not a function",
+   "answer": "function",
+   "level": 2
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Is this relation a function? {(1, 18), (12, 17), (9, 8), (1, 20)}",
+   "answer": "not a function",
+   "level": 1
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Does each input have just one output? {(1, 7), (2, 1), (12, 3), (0, 8)}",
+   "answer": "yes",
+   "level": 1
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 1, 3, 5, 7",
+   "answer": "linear",
+   "level": 1
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 5, 10, 20, 40",
+   "answer": "exponential",
+   "level": 1
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Classify the table x: 3, 4, 5, 6; y: 7, 11, 15, 19",
+   "answer": "linear",
+   "level": 1
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 23, 20, 17, 14",
+   "answer": "linear",
+   "level": 2
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 16, 24, 36, 54",
+   "answer": "exponential",
+   "level": 2
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 2, 4, 6; y: 5, 10, 15, 20",
+   "answer": "linear",
+   "level": 2
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Are the points linear or exponential? (4, 1), (6, 3), (8, 5), (10, 7)",
+   "answer": "linear",
+   "level": 3
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Are the points linear or exponential? (2, 2), (3, 8), (4, 32), (5, 128)",
+   "answer": "exponential",
+   "level": 3
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A video has 40 views. The number of views triples every day. Is the growth linear or exponential?",
+   "answer": "exponential",
+   "level": 1,
+   "story": "A video has 40 views. The number of views triples every day. Is the growth linear or exponential?",
+   "storyEs": "Un video tiene 40 vistas. El número de vistas se triplica cada día. ¿El crecimiento es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A bean plant is 6 cm tall. It grows 3 cm each week. Is the growth linear or exponential?",
+   "answer": "linear",
+   "level": 1,
+   "story": "A bean plant is 6 cm tall. It grows 3 cm each week. Is the growth linear or exponential?",
+   "storyEs": "Una planta de frijol mide 6 cm. Crece 3 cm cada semana. ¿El crecimiento es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "Diego saves $16 each week from his job. Is the growth of his savings linear or exponential?",
+   "answer": "linear",
+   "level": 1,
+   "story": "Diego saves $16 each week from his job. Is the growth of his savings linear or exponential?",
+   "storyEs": "Diego ahorra $16 cada semana de su trabajo. ¿El crecimiento de sus ahorros es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A water tank holds 790 liters. It loses 25 liters each hour. Is the change linear or exponential?",
+   "answer": "linear",
+   "level": 2,
+   "story": "A water tank holds 790 liters. It loses 25 liters each hour. Is the change linear or exponential?",
+   "storyEs": "Un tanque de agua tiene 790 litros. Pierde 25 litros cada hora. ¿El cambio es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A car costs $27000 new. It loses 20% of its value each year. Is the change linear or exponential?",
+   "answer": "exponential",
+   "level": 2,
+   "story": "A car costs $27000 new. It loses 20% of its value each year. Is the change linear or exponential?",
+   "storyEs": "Un carro cuesta $27000 nuevo. Pierde el 20% de su valor cada año. ¿El cambio es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "Maya runs a mile in 9 minutes. Her time drops 6 seconds each week. Is the change linear or exponential?",
+   "answer": "linear",
+   "level": 2,
+   "story": "Maya runs a mile in 9 minutes. Her time drops 6 seconds each week. Is the change linear or exponential?",
+   "storyEs": "Maya corre una milla en 9 minutos. Su tiempo baja 6 segundos cada semana. ¿El cambio es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "An artist sells a painting for $700. Its value goes up 9% each year after that. Is the change in value linear or exponential?",
+   "answer": "exponential",
+   "level": 3,
+   "story": "An artist sells a painting for $700. Its value goes up 9% each year after that. Is the change in value linear or exponential?",
+   "storyEs": "Una artista vende una pintura en $700. Su valor sube 9% cada año después de eso. ¿El cambio de valor es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A taxi ride starts at $4. Then the taxi charges $2 for each mile. Is the cost of a ride linear or exponential?",
+   "answer": "linear",
+   "level": 3,
+   "story": "A taxi ride starts at $4. Then the taxi charges $2 for each mile. Is the cost of a ride linear or exponential?",
+   "storyEs": "Un viaje en taxi empieza en $4. Luego el taxi cobra $2 por cada milla. ¿El costo de un viaje es lineal o exponencial?"
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 9, 10, 9, 7, 6, 50. Which center is best, the mean or the median?",
+   "answer": "median",
+   "level": 1
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 16, 17, 20, 23, 24. Which center is best, the mean or the median?",
+   "answer": "mean",
+   "level": 1
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "Which center is better for the data 83, 13, 84, 84, 83, 84: the mean or the median?",
+   "answer": "median",
+   "level": 1
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "Which measure of center fits the data 34, 40, 36, 32, 33, 39, 38 best, the mean or the median?",
+   "answer": "mean",
+   "level": 2
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 29, 32, 86, 35, 27, 31, 31, 30. Which center is best, the mean or the median?",
+   "answer": "median",
+   "level": 2
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 70, 75, 68, 66, 63, 72, 65, 73. Which center is best, the mean or the median?",
+   "answer": "mean",
+   "level": 2
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 48, 70, 77, 52, 66, 37, 44, 62, 57. Which center is best, the mean or the median?",
+   "answer": "mean",
+   "level": 3
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 1, 1, 2, 2, 2, 3, 10, 13, 14, 19. Which center is best, the mean or the median?",
+   "answer": "median",
+   "level": 3
   }
  ]
 }

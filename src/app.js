@@ -1219,6 +1219,9 @@
   // no skill example fits, the template example of the next move (src/steps.js); when none, a kind note. A slip whose
   // home skill is a prerequisite of the problem's own skill gets the problem's skill's example first (a multi-step
   // example on a multi-step problem), for the button and the hint ladder's level 3 alike: src/examples.js preferSkill.
+  // A one-word classification (extension 7) gets a balanced set chosen without its answer (src/examples.js pick: every
+  // answer word the skill's examples use, the first shown by a hash of the problem's text); only that set may name an
+  // answer word, every other hint, reason and picture keeps the strict classify leak rule.
   function exampleSkills() {
     var out = [], seen = {};
     function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
@@ -1584,6 +1587,7 @@
       case 'unreadable-step': return 'step ' + (v.index + 1) + ' could not be read as math.';
       case 'unfinished': return 'the last step was not finished.';
       case 'same-answer': return 'it has the same answer as the student’s problem.';
+      case 'same-item': return 'it asks about the same item as the student’s problem.';
       default: return 'the example problem could not be read as math.';
     }
   }
@@ -1627,7 +1631,10 @@
     if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
     // the AI coach writes levels 1 to 3 only; the guided step (4) and the full solution (5) are always built in
-    var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine);
+    // a one-word classification never gets an AI example: one example alone could only end on the other word (the leak
+    // guard refuses the right one), which gives the answer away; the built-in balanced set does not (src/examples.js)
+    var classifyEx = level === 3 && state.result && state.result.ok && state.result.problem && state.result.problem.kind === 'classify';
+    var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine) && !classifyEx;
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
@@ -1760,6 +1767,7 @@
   // the engine's reason for the first wrong line, as one sentence
   function whyText(r, k) {
     var line = r.lines[k];
+    if (line.reason === 'classify') return engineText(line);   // a one-word classification: the engine's question about the numbers (extension 7)
     return (line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
       line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
@@ -1929,7 +1937,7 @@
         exploreFeedbackButton(body);
         break;
       case 'complete': {
-        var msg = r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
+        var msg = r.problem.kind === 'classify' ? t('done-classify') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
           r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)
@@ -1942,6 +1950,7 @@
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
+        clWhyBox(body, r);   // one-word classifications: "Why?" (extension 7)
         treeNoteBox(body);
         pmConfirm(body);
         // the why question after a problem done on one's own (V4), then the "own words" box. The picture helper has
@@ -3481,6 +3490,7 @@
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete') return;
+    if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (A.progressed) { if (A.stripInfo) state.strip = { key: problemKey(), skill: A.stripInfo.skill, clean: A.stripInfo.clean }; return; }   // solved again (after Clear): the same strip
     A.progressed = true;
     var help = A.help.slice();
@@ -4603,6 +4613,61 @@
   function msWarmButton(actions) {
     if (!msWarmOffered()) return;
     actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'stuck-warm', onclick: msWarmPress }, t('stuck-warm')));
+  }
+
+  // ---------------------------------------------------------------- one-word classifications: "Why?" (extension 7)
+  // A classify problem ("Is √50 rational or irrational?") is finished by one word the math engine judges. The engine
+  // also gives, as plain data, the right reason and one or two that do not fit (r.reasons: { key, params, right }, words
+  // in src/strings.js). After the word checks out, the "Why?" box asks for the reason (radio buttons, then "Check my
+  // reason", so arrowing through the choices is never a pick). Only the right reason sends the solve to the tree
+  // (progressCheck waits for it: clWaits); a reason that does not fit first is a help entry of kind 'reason' (in
+  // tree-config.js progress.done.help), so the solve counts as with help. Nothing is taken away and nothing is kept
+  // after the visit: the record lives on the attempt in memory.
+  function clWhyState() {
+    var A = state.attempt, k = problemKey(), fresh = function () { return { key: k, picked: null, wrong: false, tried: [], done: false, status: '' }; };
+    if (A && A.key === k) return A.clWhy || (A.clWhy = fresh());
+    return state.clWhyLoose && state.clWhyLoose.key === k ? state.clWhyLoose : (state.clWhyLoose = fresh());
+  }
+  function clWaits(r) {
+    return !!(r && r.ok && r.problem && r.problem.kind === 'classify' && r.state === 'complete' && r.reasons && r.reasons.length && !clWhyState().done);
+  }
+  function clWhyCheck() {
+    var r = state.result, W = clWhyState();
+    if (!r || !r.reasons || W.done) return;
+    if (W.picked == null) { W.status = t('cl-why-pick-first'); renderFeedback(); return; }
+    var pick = r.reasons[W.picked];
+    if (pick && pick.right) {
+      W.done = true;
+      W.status = W.wrong ? t('cl-why-yes-help') : t('cl-why-yes');
+      progressCheck(r, {});
+      renderFeedback(); renderSession(); renderTeacher();
+      return;
+    }
+    // a reason that does not fit: help, never a penalty; the student picks again
+    if (!W.wrong) { W.wrong = true; noteHelp('reason', true); }
+    if (W.tried.indexOf(W.picked) < 0) W.tried.push(W.picked);
+    W.picked = null;
+    W.status = t('cl-why-not');
+    renderFeedback();
+  }
+  function clWhyBox(body, r) {
+    if (!r || r.problem.kind !== 'classify' || !r.reasons || !r.reasons.length) return;
+    var W = clWhyState();
+    var fs = h('fieldset', { class: 'cl-why__choices' }, h('legend', { class: 'cl-why__legend', text: t('cl-why-legend') }),
+      h('p', { class: 'field-note', text: t('cl-why-note') }));
+    r.reasons.forEach(function (x, i) {
+      var id = 'cl-why-' + i, tried = W.tried.indexOf(i) >= 0, chosen = W.done && x.right;
+      var input = h('input', { type: 'radio', name: 'cl-why', id: id, value: String(i), 'data-fk': id, disabled: W.done ? true : null });
+      input.checked = W.picked === i || chosen;
+      input.addEventListener('change', function () { if (input.checked) W.picked = i; });
+      fs.appendChild(h('div', { class: 'cl-why__choice' + (tried ? ' is-tried' : '') + (chosen ? ' is-right' : '') }, input,
+        h('label', { for: id }, t(x.key, x.params), tried ? h('span', { class: 'cl-why__mark', text: ' ' + t('cl-why-tried') }) : null,
+          chosen ? h('span', { class: 'cl-why__mark', text: ' ' + t('cl-why-chosen') }) : null)));
+    });
+    var box = h('div', { class: 'cl-why' + (W.done ? ' is-done' : '') }, fs);
+    if (!W.done) box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'cl-why-check', onclick: clWhyCheck }, t('cl-why-check'))));
+    box.appendChild(h('p', { class: 'cl-why__status', role: 'status', 'data-fk': 'cl-why-status', tabindex: '-1', text: W.status }));
+    body.appendChild(box);
   }
 
   // ---- the tabs

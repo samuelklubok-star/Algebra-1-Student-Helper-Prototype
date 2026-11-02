@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 864 practice problems (388 stories), 768 check-up items and 288 worked examples (102 hand-written, 186 generated) over 96 skills; the engine named the planted mistake in 652 of 864 samples. 45 skills got nothing (listed below with the reason).
+**In all:** 922 practice problems (412 stories), 816 check-up items and 306 worked examples (120 hand-written, 186 generated) over 102 skills; the engine named the planted mistake in 710 of 922 samples. 39 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -27,7 +27,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Find a percent of a number or the whole from a part<br><sub>`found-percent-of`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | arithmetic (3), inverse-operation (6) | every line is checked against the line before it; the final form is what the engine can judge |
 | Apply a percent increase or decrease with a multiplier<br><sub>`found-percent-change`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 33% | growth-factor-rate (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Plot and read points on a number line and the coordinate plane<br><sub>`found-plot-points`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Classify a number as rational or irrational<br><sub>`found-classify-rational`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Classify a number as rational or irrational<br><sub>`found-classify-rational`</sub> | checkable | 3 / 5 / 3 | 3 | 8 | 3 | 100% | other (11) | every step |
 | Translate a verbal phrase into an algebraic expression<br><sub>`found-write-expression`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | less-than-order (6), distribute-partial (3) | every step |
 
 ## number (part 2)
@@ -40,7 +40,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Multiply and divide square roots<br><sub>`num-mult-div-radicals`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (8), distribute-partial (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Rationalize a denominator of the form a/√b<br><sub>`num-rationalize`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Choose a sensible level of accuracy when reporting an answer<br><sub>`num-accuracy`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Classify a sum or product of rational and irrational numbers<br><sub>`num-classify-sum-product`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Classify a sum or product of rational and irrational numbers<br><sub>`num-classify-sum-product`</sub> | checkable | 3 / 3 / 5 | 3 | 8 | 3 | 100% | other (11) | every step |
 
 ## expressions (part 2)
 
@@ -105,7 +105,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Evaluate a function at a given input from a rule, table, or graph<br><sub>`func-evaluate`</sub> | partial | 3 / 3 / 3 | 5 | 8 | 3 | 67% | order-of-operations (2), arithmetic (1), sign-slip (3), negative-square (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Calculate and interpret average rate of change over an interval<br><sub>`func-avg-rate`</sub> | partial | 3 / 3 / 3 | 5 | 8 | 3 | 78% | sign-slip (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Evaluate a piecewise function, including a step function<br><sub>`func-piecewise`</sub> | partial | 3 / 3 / 3 | 7 | 8 | 3 | 22% | inequality-endpoint (7), sign-slip (2) | every line is checked against the line before it; the final form is what the engine can judge |
-| Decide whether a relation is a function<br><sub>`func-is-function`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Decide whether a relation is a function<br><sub>`func-is-function`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | other (9) | every step |
 | Interpret a function notation statement in context<br><sub>`func-interpret-notation`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | State the domain and range from points, a table, or a graph<br><sub>`func-domain-range`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Choose an appropriate domain for a function in context<br><sub>`func-domain-context`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
@@ -141,8 +141,8 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Evaluate an exponential function or model for a given input<br><sub>`exp-evaluate`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 56% | add-vs-multiply (4), arithmetic (5) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write an exponential function from a description<br><sub>`exp-write-context`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 89% | add-vs-multiply (3), growth-factor-rate (3), rate-start-swap (1), word-setup (2) | every line is checked against the line before it; the final form is what the engine can judge |
 | Solve an exponential equation in context using a table or graph<br><sub>`exp-solve-table-graph`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 11% | word-setup (6), growth-factor-rate (3) | every line is checked against the line before it; the final form is what the engine can judge |
-| Decide whether a table shows a linear or an exponential function<br><sub>`exp-linear-or-exp-table`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Decide whether a situation is linear or exponential from its description<br><sub>`exp-linear-or-exp-context`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Decide whether a table shows a linear or an exponential function<br><sub>`exp-linear-or-exp-table`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | add-vs-multiply (9) | every step |
+| Decide whether a situation is linear or exponential from its description<br><sub>`exp-linear-or-exp-context`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | add-vs-multiply (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Graph an exponential function and identify its key features<br><sub>`exp-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Write an exponential function from a table, a graph, or two points<br><sub>`exp-write-points`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Show that exponential growth eventually exceeds linear and quadratic growth<br><sub>`exp-compare-growth`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
@@ -193,7 +193,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Find the five-number summary and interquartile range<br><sub>`stat-five-number-iqr`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Make and read a box plot<br><sub>`stat-box-plot`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Find and interpret sample standard deviation with technology<br><sub>`stat-std-dev`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Choose center and spread based on shape and outliers<br><sub>`stat-shape-center`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Choose center and spread based on shape and outliers<br><sub>`stat-shape-center`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | other (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Compare two data distributions in context<br><sub>`stat-compare-distributions`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Make a scatter plot and describe the association<br><sub>`stat-scatter-association`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Interpret the slope and intercept of a linear model in context<br><sub>`stat-interpret-slope-intercept`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
@@ -205,15 +205,12 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 Skills with no verifiable problem (nothing shipped; the engine extension named would unblock each):
 
 - **Plot and read points on a number line and the coordinate plane** (`found-plot-points`, foundations): Plotting a point has no line the engine can check (proposed extension 6).
-- **Classify a number as rational or irrational** (`found-classify-rational`, foundations): A classification has no step the engine can check (proposed extension 7).
 - **Choose a sensible level of accuracy when reporting an answer** (`num-accuracy`, number): Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
-- **Classify a sum or product of rational and irrational numbers** (`num-classify-sum-product`, number): A classification (rational or irrational) has no line the engine can check (proposed extension 7).
 - **Interpret the parts of an expression in a real-world context** (`expr-interpret-context`, expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
 - **Solve a system of two linear equations by graphing** (`sys-graph-solve`, systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
 - **Graph a linear inequality in two variables** (`sys-ineq-graph`, systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
 - **Graph a system of linear inequalities and identify its solution region** (`sys-ineq-system-graph`, systems): A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - **Solve f(x) = g(x) using the intersection of two graphs or a table** (`sys-intersect-solve`, systems): Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
-- **Decide whether a relation is a function** (`func-is-function`, functions): A relation given as pairs, a table or a graph cannot be entered, and yes / no is not read (proposed extensions 6 and 7).
 - **Interpret a function notation statement in context** (`func-interpret-notation`, functions): The answer is a sentence in context (proposed extension 9).
 - **State the domain and range from points, a table, or a graph** (`func-domain-range`, functions): Graphs, tables and interval notation cannot be entered (proposed extension 6).
 - **Choose an appropriate domain for a function in context** (`func-domain-context`, functions): The answer is a set chosen from the story (proposed extension 9).
@@ -229,8 +226,6 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Find the slope of a line from its graph** (`linf-slope-graph`, linear-functions): A graph cannot be entered (proposed extension 6).
 - **Graph a line from slope-intercept form** (`linf-graph-slope-intercept`, linear-functions): A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
 - **Interpret the slope and y-intercept of a linear function in context** (`linf-interpret`, linear-functions): The answer is a sentence in context (proposed extension 9).
-- **Decide whether a table shows a linear or an exponential function** (`exp-linear-or-exp-table`, exponential): The answer is a classification (proposed extension 7).
-- **Decide whether a situation is linear or exponential from its description** (`exp-linear-or-exp-context`, exponential): The answer is a classification (proposed extension 7).
 - **Graph an exponential function and identify its key features** (`exp-graph`, exponential): A graph cannot be entered (proposed extension 6).
 - **Write an exponential function from a table, a graph, or two points** (`exp-write-points`, exponential): The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).
 - **Show that exponential growth eventually exceeds linear and quadratic growth** (`exp-compare-growth`, exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
@@ -243,14 +238,13 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Find the five-number summary and interquartile range** (`stat-five-number-iqr`, statistics): The engine has no list input, no median and no quartiles (proposed extension 13).
 - **Make and read a box plot** (`stat-box-plot`, statistics): A plot cannot be entered or read (proposed extension 13).
 - **Find and interpret sample standard deviation with technology** (`stat-std-dev`, statistics): The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).
-- **Choose center and spread based on shape and outliers** (`stat-shape-center`, statistics): The answer is a choice in words (proposed extension 7).
 - **Compare two data distributions in context** (`stat-compare-distributions`, statistics): The answer is a sentence in context (proposed extension 9).
 - **Make a scatter plot and describe the association** (`stat-scatter-association`, statistics): A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).
 - **Interpret the slope and intercept of a linear model in context** (`stat-interpret-slope-intercept`, statistics): The answer is a sentence in context (proposed extension 9).
 - **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
-Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 258 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 259 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)
@@ -271,7 +265,6 @@ Candidates the generator made and threw away because a check failed: 20 (the tem
 Skills with no generated worked examples:
 
 - `num-accuracy`: Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
-- `num-classify-sum-product`: A classification (rational or irrational) has no line the engine can check (proposed extension 7).
 - `expr-interpret-context`: The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
 - `quad-vertex-form-read`: Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10).
 - `quad-vertex-form-convert`: The engine marks the vertex form "keep going" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10).
@@ -281,8 +274,6 @@ Skills with no generated worked examples:
 - `sys-ineq-graph`: Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
 - `sys-ineq-system-graph`: A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - `sys-intersect-solve`: Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
-- `exp-linear-or-exp-table`: The answer is a classification (proposed extension 7).
-- `exp-linear-or-exp-context`: The answer is a classification (proposed extension 7).
 - `exp-graph`: A graph cannot be entered (proposed extension 6).
 - `exp-write-points`: The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).
 - `exp-compare-growth`: The answer is a comparison in words or a graph (proposed extensions 6 and 9).
@@ -290,7 +281,6 @@ Skills with no generated worked examples:
 - `linf-slope-graph`: A graph cannot be entered (proposed extension 6).
 - `linf-graph-slope-intercept`: A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
 - `linf-interpret`: The answer is a sentence in context (proposed extension 9).
-- `func-is-function`: A relation given as pairs, a table or a graph cannot be entered, and yes / no is not read (proposed extensions 6 and 7).
 - `func-interpret-notation`: The answer is a sentence in context (proposed extension 9).
 - `func-domain-range`: Graphs, tables and interval notation cannot be entered (proposed extension 6).
 - `func-domain-context`: The answer is a set chosen from the story (proposed extension 9).
@@ -307,7 +297,6 @@ Skills with no generated worked examples:
 - `stat-five-number-iqr`: The engine has no list input, no median and no quartiles (proposed extension 13).
 - `stat-box-plot`: A plot cannot be entered or read (proposed extension 13).
 - `stat-std-dev`: The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13).
-- `stat-shape-center`: The answer is a choice in words (proposed extension 7).
 - `stat-compare-distributions`: The answer is a sentence in context (proposed extension 9).
 - `stat-scatter-association`: A plot cannot be entered, and the answer is a description (proposed extensions 7 and 13).
 - `stat-interpret-slope-intercept`: The answer is a sentence in context (proposed extension 9).

@@ -10,7 +10,14 @@
  *                       test/examples.js instead), it is not the student's problem or one of the problems in
  *                       opts.exclude (its practice set), and every word of it passes the answer-leak guard
  *   pick(skills, P, opts)  the first skill (in order) with examples that fit; { skill, items (the fitting ones, easy to
- *                       harder), at (the index of the preferred level, 'typical' unless opts.level) }, or null
+ *                       harder), at (the index of the preferred level, 'typical' unless opts.level) }, or null. For a
+ *                       one-word classification (P.kind 'classify', extension 7) the examples are chosen without the
+ *                       student's answer and come as a balanced set: every example of the skill that is not the student's
+ *                       own item (StepCheck.classifyItem) or in the practice set, which together must end on every answer
+ *                       word of the student's vocabulary that the skill's examples use (else that skill gives none), the
+ *                       first one shown chosen by a stable hash of the problem text; { ..., balanced: true }. Only such a
+ *                       set may name an answer word: every other check keeps the strict classify leak rule
+ *   classifyWords(skill, P)  the answer words of P's vocabulary the skill's examples end on (by meaning), sorted
  *   preferSkill(skills, problemSkill, prereqsOf)  the order to try: the problem's own skill first when the slip's home
  *                       skill (skills[0]) is a prerequisite of it, direct or through the map; else the order given
  *   esProblem(text)     the problem's words in Spanish (the verb and "for x =")
@@ -30,6 +37,10 @@
     // Part 3, extension 1: a statement to write from a story (sys-create-ineq's examples)
     [/^Write an inequality\b/i, 'Escribe una desigualdad'], [/^Write an equation\b/i, 'Escribe una ecuación']
   ];
+  // the classify examples (extension 7): the whole question is translated, the numbers kept
+  VERBS.push([/^Is the table linear or exponential\?/i, '¿La tabla es lineal o exponencial?'], [/^Are the points linear or exponential\?/i, '¿Los puntos muestran un patrón lineal o exponencial?'],
+    [/^The data is (.+?)\. Which spread is best, the IQR or the standard deviation\?$/i, 'Los datos son $1. ¿Qué dispersión es mejor, el rango intercuartil o la desviación estándar?']);
+  VERBS.push([/^Classify the relation\b/i, 'Clasifica la relación'], [/^Classify\b/i, 'Clasifica']);
 
   // the hand-written examples (data/examples.json) first, then the generated pool (data/examples-pool.json, part 2) for
   // the skills the hand-written file does not cover; a skill in both keeps the hand-written three
@@ -49,7 +60,8 @@
   function esProblem(text) {
     var out = String(text);
     for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
-    return out.replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');
+    return out.replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
+      .replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');
   }
   // the problem as the example shows it in one language: an example that carries its Spanish words (problemEs, an
   // expression from words) shows them; any other gets its verb translated
@@ -67,6 +79,8 @@
   //   P: the student's problem (StepCheck.analyzeProblem); opts.exclude: problem texts the example must not be (its
   //   practice set); opts.leak: the leak guard's options (a story's model); opts.lang: which words to guard ('en' or 'es';
   //   both when not given)
+  //   opts.balanced (pick() only, a classify problem): the example is offered as part of a balanced set, so the classify
+  //   leak rule (a sentence naming only the right word) is not applied to its words; the set carries no answer
   function fits(ex, P, opts) {
     opts = opts || {};
     if (!ex || !ex.problem || !ex.steps || !ex.steps.length) return { ok: false, reason: 'empty' };
@@ -81,7 +95,7 @@
     } else if (P && P.ok) {
       return { ok: false, reason: 'letters' };   // an example with letters only for a problem the engine reads the same way: none yet
     }
-    if (P && P.ok) {
+    if (P && P.ok && !(opts.balanced && P.kind === 'classify')) {
       var langs = opts.lang ? [opts.lang] : ['en', 'es'];
       for (var k = 0; k < langs.length; k++) {
         var ws = wordsOf(ex, langs[k]);
@@ -95,10 +109,49 @@
     return { ok: true };
   }
   function levelIndex(level) { var i = LEVELS.indexOf(level); return i < 0 ? 1 : i; }
+  // ---- classify problems (extension 7): balanced example sets
+  // the meaning an answer word stands for (a yes / no question about a relation means function / not a function)
+  function clMeanings(P) { return P.classify.type === 'function' ? ['function', 'not a function'] : Object.keys(P.classify.vocab || {}); }
+  function clMeaningOf(ex) {
+    if (!ex || !ex.problem || ex.check === 'second') return null;
+    var Q = null;
+    try { Q = S.analyzeProblem(ex.problem); } catch (e) { Q = null; }
+    return Q && Q.ok && Q.kind === 'classify' ? Q.classify.meaning : null;
+  }
+  function wordsUsed(exs, P) {
+    var want = clMeanings(P), seen = {};
+    exs.forEach(function (ex) { var w = clMeaningOf(ex); if (w && want.indexOf(w) >= 0) seen[w] = true; });
+    return Object.keys(seen).sort();
+  }
+  function classifyWords(skill, P) { return P && P.ok && P.kind === 'classify' ? wordsUsed(forSkill(skill), P) : []; }
+  // a stable number from the problem's text (never its answer): which example of a balanced set shows first
+  function textHash(text) {
+    var t = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim(), h = 5381;
+    for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+    return h >>> 0;
+  }
+  function pickClassify(list, P, opts) {
+    var o = {}, k;
+    for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    o.balanced = true;
+    for (var i = 0; i < list.length; i++) {
+      var all = forSkill(list[i]);
+      var items = all.filter(function (ex) { return fits(ex, P, o).ok; });
+      if (!items.length) continue;
+      // every answer word the skill's examples use (all of them, so a word whose only example was the student's own
+      // item leaves the set unbalanced) must still be covered by the examples offered
+      var need = wordsUsed(all, P), have = wordsUsed(items, P);
+      if (need.some(function (w) { return have.indexOf(w) < 0; })) continue;
+      items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
+      return { skill: list[i], items: items, at: textHash(P.raw) % items.length, balanced: true };
+    }
+    return null;
+  }
   // pick(skills, P, opts): the examples of the first skill (in order) that has any fitting this student
   function pick(skills, P, opts) {
     opts = opts || {};
     var list = (skills || []).slice(), i;
+    if (P && P.ok && P.kind === 'classify') return pickClassify(list, P, opts);
     for (i = 0; i < list.length; i++) {
       var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok; }).map(function (x) { return x.ex; });
       if (!items.length) continue;
@@ -146,6 +199,7 @@
     wordsOf: wordsOf,
     fits: fits,
     pick: pick,
+    classifyWords: classifyWords,
     preferSkill: preferSkill
   };
 }));

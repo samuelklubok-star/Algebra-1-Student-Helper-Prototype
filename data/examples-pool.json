@@ -4047,10 +4047,6 @@
    "reason": "Rounding and \"about\" answers are what the skill is, and the engine compares values exactly (proposed extension 8)."
   },
   {
-   "skill": "num-classify-sum-product",
-   "reason": "A classification (rational or irrational) has no line the engine can check (proposed extension 7)."
-  },
-  {
    "skill": "expr-interpret-context",
    "reason": "The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9)."
   },
@@ -4087,14 +4083,6 @@
    "reason": "Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6)."
   },
   {
-   "skill": "exp-linear-or-exp-table",
-   "reason": "The answer is a classification (proposed extension 7)."
-  },
-  {
-   "skill": "exp-linear-or-exp-context",
-   "reason": "The answer is a classification (proposed extension 7)."
-  },
-  {
    "skill": "exp-graph",
    "reason": "A graph cannot be entered (proposed extension 6)."
   },
@@ -4121,10 +4109,6 @@
   {
    "skill": "linf-interpret",
    "reason": "The answer is a sentence in context (proposed extension 9)."
-  },
-  {
-   "skill": "func-is-function",
-   "reason": "A relation given as pairs, a table or a graph cannot be entered, and yes / no is not read (proposed extensions 6 and 7)."
   },
   {
    "skill": "func-interpret-notation",
@@ -4189,10 +4173,6 @@
   {
    "skill": "stat-std-dev",
    "reason": "The standard deviation comes out rounded, and the engine compares values exactly (proposed extensions 8 and 13)."
-  },
-  {
-   "skill": "stat-shape-center",
-   "reason": "The answer is a choice in words (proposed extension 7)."
   },
   {
    "skill": "stat-compare-distributions",

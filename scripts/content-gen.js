@@ -269,14 +269,16 @@ unitSkills.forEach((skill) => {
   // the worked examples (section 4) for a skill the hand-written file does not cover: one per level, easy to harder
   if (!EX.skills[skill.id]) {
     const made = [];
-    for (let level = 1; level <= 3; level++) {
+    for (let level = 1; level <= 3 && !Tp.noExamples; level++) {   // a template set with its own reason for no examples draws none
       const tpls = Tp.filter((t) => t.level === level), plain = tpls.filter((t) => !t.word);
       const list = plain.length ? plain : tpls;
       tryTemplates(list, 1, (c, v, tpl) => { const ex = exampleFrom(c, tpl, level, skill.id); if (!ex) return false; made.push(ex); }, skill.id + ' (examples)', 30);
       if (made.length < level) tryTemplates(Tp.filter((t) => !t.word).length ? Tp.filter((t) => !t.word) : Tp, 1, (c, v, tpl) => { const ex = exampleFrom(c, tpl, level, skill.id); if (!ex) return false; made.push(ex); }, skill.id + ' (examples)', 30);
     }
     if (made.length === EXAMPLES) { examplesPool[skill.id] = made; row.examples = EXAMPLES; }
-    else examplesDropped.push({ skill: skill.id, reason: 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });
+    // (a skill whose hand-written file states why it has none keeps that reason: the page reads one reason per skill)
+    else if (!(EX.dropped || []).some((d) => d.skill === skill.id)) examplesDropped.push({ skill: skill.id, reason: 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });
+    else examplesDropped.push({ skill: skill.id, reason: Tp.noExamples || 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });   // noExamples: a template set's own reason (extension 7)
   } else row.examples = EX.skills[skill.id].length;
 });
 Object.keys(TEMPLATES.dropped).forEach((id) => { if (!EX.skills[id] && !(EX.dropped || []).some((d) => d.skill === id)) examplesDropped.push({ skill: id, reason: TEMPLATES.dropped[id] }); });

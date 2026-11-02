@@ -832,7 +832,11 @@
     'found-evaluate-expression', 'found-perfect-square-roots', 'found-powers', 'found-fraction-mult-div', 'found-fraction-add-sub',
     'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub', 'lin-formula-rearrange', 'lin-literal-coef',
     'sys-create-ineq',
-    'found-write-expression'];
+    'found-write-expression',
+    'found-classify-rational', 'num-classify-sum-product', 'func-is-function'];
+  // extension 7's classify skills with content (a typed story-only skill such as exp-linear-or-exp-context is not here:
+  // test/typed-skills.js reads the plain problems only)
+  typedSkillIds.push('exp-linear-or-exp-table', 'stat-shape-center');
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -840,7 +844,8 @@
     if (!P || !P.ok) return [];
     try {
       var ch = P.stmt && P.stmt.parts && P.stmt.parts[0];
-      if (P.kind === 'system') out = systemSkills(P);
+      if (P.kind === 'classify') out = (P.classify && P.classify.skills || []).slice();   // a one-word classification names its skill (extension 7)
+      else if (P.kind === 'system') out = systemSkills(P);
       // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
       else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);

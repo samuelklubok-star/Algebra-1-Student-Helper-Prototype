@@ -1,10 +1,33 @@
 {
- "_about": "Worked examples (small steps, part 1, section 4): three per skill (easy, typical, harder) for the foundations and linear-equations units. Every step is a line the engine checks (test/examples.js runs StepCheck.verifyExample on each example and the page never shows one that fails it or the leak guard against the student's problem); each step names its move (data/moves.json) and says why in plain words, English and Spanish. A story example carries the story and the equation it leads to. check: 'engine' (the engine finishes every step) or 'second' (letters the engine can't read yet: the test substitutes random numbers into every line and the original). Skills without an example here fall back to a template example by move (src/steps.js) on the page.",
+ "_about": "Worked examples (small steps, part 1, section 4): three per skill (easy, typical, harder) for the foundations and linear-equations units. Every step is a line the engine checks (test/examples.js runs StepCheck.verifyExample on each example and the page never shows one that fails it or the leak guard against the student's problem); each step names its move (data/moves.json) and says why in plain words, English and Spanish. A story example carries the story and the equation it leads to. check: 'engine' (the engine finishes every step) or 'second' (letters the engine can't read yet: the test substitutes random numbers into every line and the original). Skills without an example here fall back to a template example by move (src/steps.js) on the page. A one-word classification's examples (extension 7) end on every answer word between them and are shown as one balanced set chosen without the student's answer, never on the student's own item (src/examples.js pick).",
  "dropped": [
-  {"skill": "found-plot-points", "reason": "Plotting a point has no line the engine can check; an example would be a picture only."},
-  {"skill": "found-classify-rational", "reason": "A classification has no steps the engine can check."}
+  {"skill": "found-plot-points", "reason": "Plotting a point has no line the engine can check; an example would be a picture only."}
  ],
  "skills": {
+  "found-classify-rational": [
+   {"level": "easy", "problem": "Classify √25 as rational or irrational", "steps": [
+    {"line": "rational", "move": "classify", "why": "25 is 5 · 5, a perfect square, so √25 is exactly 5. Every whole number is a fraction, like 5/1.", "whyEs": "25 es 5 · 5, un cuadrado perfecto, así que √25 es exactamente 5. Todo número entero es una fracción, como 5/1."}]},
+   {"level": "typical", "problem": "Classify √8 as rational or irrational", "steps": [
+    {"line": "irrational", "move": "classify", "why": "8 is between the perfect squares 4 and 9, so √8 is not a whole number. Its decimal never ends and never repeats.", "whyEs": "8 está entre los cuadrados perfectos 4 y 9, así que √8 no es un número entero. Su decimal nunca termina ni se repite."}]},
+   {"level": "harder", "problem": "Classify √(9/25) as rational or irrational", "steps": [
+    {"line": "rational", "move": "classify", "why": "9/25 is (3/5) · (3/5), so √(9/25) is exactly 3/5. That is already a fraction of two whole numbers.", "whyEs": "9/25 es (3/5) · (3/5), así que √(9/25) es exactamente 3/5. Eso ya es una fracción de dos números enteros."}]}
+  ],
+  "num-classify-sum-product": [
+   {"level": "easy", "problem": "Classify 2/5 + 0.6 as rational or irrational", "steps": [
+    {"line": "rational", "move": "classify", "why": "2/5 + 0.6 is 0.4 + 0.6, which is 1. Adding fractions or decimals that stop gives a fraction again.", "whyEs": "2/5 + 0.6 es 0.4 + 0.6, que da 1. Sumar fracciones o decimales que terminan da otra fracción."}]},
+   {"level": "typical", "problem": "Classify 4 + √3 as rational or irrational", "steps": [
+    {"line": "irrational", "move": "classify", "why": "√3 has a decimal that never ends or repeats. Adding the whole number 4 keeps that endless decimal, so 4 + √3 can't be a fraction.", "whyEs": "√3 tiene un decimal que nunca termina ni se repite. Sumar el entero 4 deja ese decimal sin fin, así que 4 + √3 no puede ser una fracción."}]},
+   {"level": "harder", "problem": "Classify √5 · √45 as rational or irrational", "steps": [
+    {"line": "rational", "move": "classify", "why": "√5 · √45 is √225, and 225 is 15 · 15. So the product is exactly the whole number 15.", "whyEs": "√5 · √45 es √225, y 225 es 15 · 15. Así que el producto es exactamente el número entero 15."}]}
+  ],
+  "func-is-function": [
+   {"level": "easy", "problem": "Classify the relation {(1, 4), (2, 6), (3, 8)} as a function or not a function", "steps": [
+    {"line": "function", "move": "classify", "why": "The inputs 1, 2 and 3 each show up once. So each input has just one output.", "whyEs": "Las entradas 1, 2 y 3 aparecen una vez cada una. Así que cada entrada tiene una sola salida."}]},
+   {"level": "typical", "problem": "Classify the relation x: 1, 2, 2, 5; y: 3, 4, 7, 9 as a function or not a function", "steps": [
+    {"line": "not a function", "move": "classify", "why": "The input 2 shows up twice, once with 4 and once with 7. One input with two different outputs breaks the rule.", "whyEs": "La entrada 2 aparece dos veces, una con 4 y otra con 7. Una entrada con dos salidas distintas rompe la regla."}]},
+   {"level": "harder", "problem": "Classify the relation {(0, 5), (3, 5), (6, 5), (9, 5)} as a function or not a function", "steps": [
+    {"line": "function", "move": "classify", "why": "Every output is 5, but each input 0, 3, 6 and 9 shows up only once. A repeated output is fine; only a repeated input with a new output breaks the rule.", "whyEs": "Todas las salidas son 5, pero cada entrada 0, 3, 6 y 9 aparece una sola vez. Repetir una salida está bien; solo una entrada repetida con otra salida rompe la regla."}]}
+  ],
   "found-integer-add-sub": [
    {"level": "easy", "problem": "Simplify −7 + 3", "steps": [
     {"line": "−4", "move": "add-signed", "why": "Start at −7 and move 3 to the right. You land on −4.", "whyEs": "Empieza en −7 y muévete 3 a la derecha. Llegas a −4."}]},
@@ -309,6 +332,44 @@
    {"level": "harder", "problem": "Solve 50 − 3d ≥ 20", "story": "A tank holds 50 gallons and loses 3 gallons a day. For how many days (d) does it keep at least 20 gallons?", "storyEs": "Un tanque tiene 50 galones y pierde 3 galones al día. ¿Durante cuántos días (d) conserva al menos 20 galones?", "steps": [
     {"line": "−3d ≥ −30", "move": "undo-add-sub", "why": "\"At least 20\" means ≥ 20. Take 50 from both sides.", "whyEs": "\"Al menos 20\" quiere decir ≥ 20. Resta 50 en los dos lados."},
     {"line": "d ≤ 10", "move": "flip-inequality", "why": "Divide both sides by −3 and flip the sign: up to 10 days.", "whyEs": "Divide los dos lados entre −3 y voltea el signo: hasta 10 días."}]}
+  ],
+  "exp-linear-or-exp-table": [
+   {"level": "easy", "problem": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 4, 7, 10, 13", "steps": [
+    {"line": "7 − 4 = 3, 10 − 7 = 3, 13 − 10 = 3", "move": "read-table", "why": "Subtract each output from the next one. The change is 3 every time.", "whyEs": "Resta cada salida de la siguiente. El cambio es 3 cada vez."},
+    {"line": "linear", "move": "classify", "why": "The same amount is added at every step, so the pattern is linear.", "whyEs": "Se suma la misma cantidad en cada paso, así que el patrón es lineal."}]},
+   {"level": "typical", "problem": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 5, 15, 45, 135", "steps": [
+    {"line": "15 − 5 = 10, 45 − 15 = 30", "move": "read-table", "why": "The changes are 10 and then 30, so the same amount is not added each step.", "whyEs": "Los cambios son 10 y luego 30, así que no se suma la misma cantidad en cada paso."},
+    {"line": "15 ÷ 5 = 3, 45 ÷ 15 = 3, 135 ÷ 45 = 3", "move": "read-table", "why": "Divide each output by the one before. The factor is 3 every time.", "whyEs": "Divide cada salida entre la salida de antes. El factor es 3 cada vez."},
+    {"line": "exponential", "move": "classify", "why": "Each output is the one before times the same number, 3, so the pattern is exponential.", "whyEs": "Cada salida es la de antes por el mismo número, 3, así que el patrón es exponencial."}]},
+   {"level": "harder", "problem": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 2, 6, 18, 30", "steps": [
+    {"line": "6 ÷ 2 = 3, 18 ÷ 6 = 3, 30 ÷ 18 = 5/3", "move": "read-table", "why": "The first two steps multiply by 3, but the last one does not. Check every step, not just the first.", "whyEs": "Los dos primeros pasos multiplican por 3, pero el último no. Revisa cada paso, no solo el primero."},
+    {"line": "6 − 2 = 4, 18 − 6 = 12, 30 − 18 = 12", "move": "read-table", "why": "The changes are 4, 12 and 12, so the same amount is not added at every step.", "whyEs": "Los cambios son 4, 12 y 12, así que no se suma la misma cantidad en todos los pasos."},
+    {"line": "neither", "move": "classify", "why": "One step breaks each pattern, so neither one fits.", "whyEs": "Un paso rompe cada patrón, así que ninguno funciona."}]}
+  ],
+  "exp-linear-or-exp-context": [
+   {"level": "easy", "problem": "A library has 300 books. It adds 15 books each month. Is the growth linear or exponential?", "problemEs": "Una biblioteca tiene 300 libros. Agrega 15 libros cada mes. ¿El crecimiento es lineal o exponencial?", "steps": [
+    {"line": "300, 315, 330, 345", "move": "read-table", "why": "Write the number of books for the first few months. Each one is 15 more than the one before.", "whyEs": "Escribe el número de libros de los primeros meses. Cada uno tiene 15 más que el de antes."},
+    {"line": "linear", "move": "classify", "why": "The library adds the same 15 books every month. The same amount each time makes a linear pattern.", "whyEs": "La biblioteca agrega los mismos 15 libros cada mes. La misma cantidad cada vez da un patrón lineal."}]},
+   {"level": "typical", "problem": "A phone game has 2000 players. The number of players grows 10% each week. Is the growth linear or exponential?", "problemEs": "Un juego de celular tiene 2000 jugadores. El número de jugadores crece 10% cada semana. ¿El crecimiento es lineal o exponencial?", "steps": [
+    {"line": "2000 · 1.1 = 2200, 2200 · 1.1 = 2420", "move": "percent-decimal", "why": "Growing 10% means multiplying by 1.1 each week. The jumps get bigger: 200, then 220.", "whyEs": "Crecer 10% quiere decir multiplicar por 1.1 cada semana. Los saltos crecen: 200 y luego 220."},
+    {"line": "exponential", "move": "classify", "why": "The players are multiplied by the same factor, 1.1, every week. The same factor each time makes an exponential pattern.", "whyEs": "Los jugadores se multiplican por el mismo factor, 1.1, cada semana. El mismo factor cada vez da un patrón exponencial."}]},
+   {"level": "harder", "problem": "A candle is 30 cm tall when it is lit. Its height drops 2 cm every hour. Is the change linear or exponential?", "problemEs": "Una vela mide 30 cm cuando se enciende. Su altura baja 2 cm cada hora. ¿El cambio es lineal o exponencial?", "steps": [
+    {"line": "30, 28, 26, 24", "move": "read-table", "why": "Write the height after 0, 1, 2 and 3 hours. It goes down by 2 each time.", "whyEs": "Escribe la altura después de 0, 1, 2 y 3 horas. Baja 2 cada vez."},
+    {"line": "linear", "move": "classify", "why": "The same 2 cm comes off every hour. Going down by the same amount is linear too.", "whyEs": "Se quitan los mismos 2 cm cada hora. Bajar la misma cantidad también es lineal."}]}
+  ],
+  "stat-shape-center": [
+   {"level": "easy", "problem": "The data is 4, 6, 7, 8, 10. Which spread is best, the IQR or the standard deviation?", "steps": [
+    {"line": "4 and 10 are each 3 away from 7, and 6 and 8 are each 1 away", "move": "compare", "why": "The values sit evenly on both sides of the middle value, 7.", "whyEs": "Los valores quedan parejos a los dos lados del valor del centro, 7."},
+    {"line": "No value is far from the rest", "move": "compare", "why": "Nothing sits far out on one side, so the data is balanced.", "whyEs": "Ningún valor queda lejos de un lado, así que los datos están equilibrados."},
+    {"line": "standard deviation", "move": "classify", "why": "The standard deviation uses every value, and with balanced data that gives a fair picture of the spread.", "whyEs": "La desviación estándar usa todos los valores, y con datos equilibrados da una idea justa de la dispersión."}]},
+   {"level": "typical", "problem": "The data is 12, 14, 15, 15, 16, 18, 45. Which spread is best, the IQR or the standard deviation?", "steps": [
+    {"line": "Q1 = 14, Q3 = 18, Q3 − Q1 = 4", "move": "compare", "why": "Q1 is the middle of the lower half and Q3 the middle of the upper half.", "whyEs": "Q1 es el centro de la mitad de abajo y Q3 el centro de la mitad de arriba."},
+    {"line": "18 + 1.5 × 4 = 24, and 45 is more than 24", "move": "compare", "why": "A value more than 1.5 times Q3 − Q1 past Q3 is an outlier.", "whyEs": "Un valor que pasa de Q3 por más de 1.5 veces Q3 − Q1 es un valor atípico."},
+    {"line": "IQR", "move": "classify", "why": "The outlier 45 stretches the standard deviation. The IQR uses only the middle half, so 45 does not change it much.", "whyEs": "El valor atípico 45 estira la desviación estándar. El rango intercuartil usa solo la mitad central, así que 45 casi no lo cambia."}]},
+   {"level": "harder", "problem": "The data is 1, 1, 2, 2, 2, 3, 8, 12, 15, 18. Which spread is best, the IQR or the standard deviation?", "steps": [
+    {"line": "Q1 = 2, Q3 = 12, 12 + 1.5 × 10 = 27", "move": "compare", "why": "No value is past 27, so there is no outlier. Look at the shape instead.", "whyEs": "Ningún valor pasa de 27, así que no hay valor atípico. Mira la forma de los datos."},
+    {"line": "The total is 64, and 64 ÷ 10 = 6.4", "move": "compare", "why": "The fair share, 6.4, sits far above the middle value, 2.5. The data stretches out to the right.", "whyEs": "El reparto justo, 6.4, queda muy arriba del valor del centro, 2.5. Los datos se estiran a la derecha."},
+    {"line": "IQR", "move": "classify", "why": "Lopsided data pulls the standard deviation but not the IQR.", "whyEs": "Los datos cargados a un lado jalan la desviación estándar, pero no el rango intercuartil."}]}
   ],
   "lin-interpret-solution": [
    {"level": "easy", "problem": "Solve 8w = 56", "story": "Sam saves $8 a week. After how many weeks (w) does he have $56?", "storyEs": "Sam ahorra $8 por semana. ¿Después de cuántas semanas (w) tiene $56?", "steps": [

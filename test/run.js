@@ -60,7 +60,10 @@ for (const c of steps) {
   const lineKeyOk = e.lineMessageKey === undefined || unreadKey === e.lineMessageKey;
   const answerOk = e.answerText === undefined || r.problem.answerText === e.answerText;
   const finishOk = r.state === e.state && (e.messageKey === undefined || r.messageKey === e.messageKey);
-  const stateOk = finishOk && lineKeyOk && answerOk;
+  // optional (classify problems, extension 7): the key of the one right reason the result carries
+  const rightReasons = (r.reasons || []).filter((x) => x.right);
+  const reasonsOk = e.reasons === undefined || (rightReasons.length === 1 && rightReasons[0].key === e.reasons);
+  const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk;
   let tagsOk = true, tags = [];
   if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
   // optional: tags that must not be there, the reason on the first wrong line (or the first unreadable
@@ -94,6 +97,7 @@ for (const c of steps) {
       !finishOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
       !lineKeyOk ? `unreadable line message ${unreadKey} (expected ${e.lineMessageKey})` : '',
       !answerOk ? `answer text ${r.problem.answerText} (expected ${e.answerText})` : '',
+      !reasonsOk ? `right reason ${rightReasons.map((x) => x.key).join(', ') || 'none'} (expected ${e.reasons})` : '',
       e.tags && !e.tags.every((t) => tags.includes(t)) ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : '',
       !notTagsOk ? `tags [${tags.join(', ')}] (expected none of ${e.notTags.join(', ')})` : '',
       !reasonOk ? `reason ${reason} (expected ${e.reason})` : '',
@@ -103,6 +107,31 @@ for (const c of steps) {
       !solutionOk ? `wrong line's solution ${wrongSolution} (expected ${e.wrongSolution})` : ''
     ].filter(Boolean).join('; ')
   });
+}
+
+// Classify problems (extension 7): the "Why?" reasons are plain data, 2 or 3 of them with exactly one right, in the
+// same order on every check, each a key with English and Spanish words in src/strings.js; their words (filled in, both
+// languages) never hold the answer word and pass the answer-leak guard, so the reasons never give the word away.
+const STR = require('../src/strings.js');
+const plainWord = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const clFails = [];
+let clCount = 0;
+for (const x of rows) {
+  if (!x.r || x.r.problem.kind !== 'classify') continue;
+  clCount++;
+  const P = x.r.problem, list = x.r.reasons || [], again = S.check(x.c.problem, x.c.lines, x.c.opts).reasons || [];
+  if (list.length < 2 || list.length > 3 || list.filter((y) => y.right).length !== 1) clFails.push(`${x.c.id}: ${list.length} reasons, ${list.filter((y) => y.right).length} right`);
+  if (JSON.stringify(list) !== JSON.stringify(again)) clFails.push(`${x.c.id}: the reasons come in a different order on a second check`);
+  const words = [P.classify.answer, P.classify.answerEs].map(plainWord);
+  list.forEach((y) => ['en', 'es'].forEach((lg) => {
+    const tpl = STR[lg][y.key];
+    if (typeof tpl !== 'string') { clFails.push(`${x.c.id}: no ${lg} words for ${y.key}`); return; }
+    const text = S.fillMessage(tpl, y.params);
+    if (/\{\w+\}/.test(text)) clFails.push(`${x.c.id}: ${lg} ${y.key} leaves a hole: ${text}`);
+    const plain = ' ' + plainWord(text).replace(/[^a-z0-9ñ]+/g, ' ') + ' ';
+    words.forEach((w) => { if (plain.indexOf(' ' + w.replace(/[^a-z0-9ñ]+/g, ' ').trim() + ' ') >= 0) clFails.push(`${x.c.id}: ${lg} ${y.key} holds the answer word "${w}": ${text}`); });
+    if (S.leakCheck(text, P)) clFails.push(`${x.c.id}: ${lg} ${y.key} fails the leak guard: ${text}`);
+  }));
 }
 
 // Problem bank: every problem reads, every sample has a planted mistake, every solution finishes cleanly,
@@ -314,6 +343,7 @@ const summary = [
   `  Cases fully passing: ${allPass}/${n} (${pct(allPass, n)})`,
   `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}; picture facts (group, merged, picture) hold ids and written terms only: ${factLeaks.length ? factLeaks.length + ' problems' : 'all pass'}`,
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
+  `Classify reasons (extension 7): ${clCount} classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: ${clFails.length ? clFails.length + ' problems' : 'all pass'}`,
   `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}; planted mistake listed by its skills: ${bankRows.filter((x) => x.fits).length}/${bankRows.length}`,
   `Written terms (StepCheck.terms): hand cases ${termRows.filter((x) => x.pass).length}/${termRows.length}; generated expressions ${termGen.ok}/${termGen.n}; shapes that must be refused ${termRefuse.ok}/${termRefuse.n}`,
   `  Practice and real-work lines: ${termCorpus.n - termCorpus.fails.length}/${termCorpus.n} pass (${termCorpus.ok} read, ${termCorpus.refused} refused with a known reason, ${termCorpus.reasons.mismatch || 0} mismatches)`,
@@ -323,6 +353,7 @@ console.log(summary);
 rows.filter((x) => !x.pass).forEach((x) => console.log('FAIL', x.c.id, x.c.note, '->', x.why));
 leakRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL leak', x.g.id, x.g.text, 'found=', x.found));
 factLeaks.forEach((s) => console.log('FAIL picture facts', s));
+clFails.forEach((s) => console.log('FAIL classify reasons', s));
 exRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL example', x.v.id, JSON.stringify(x.res)));
 termRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL terms', x.c.id, JSON.stringify(x.c.input), '->', x.why));
 termGen.fails.concat(termRefuse.fails).slice(0, 20).forEach((f) => console.log('FAIL terms generated', f));
@@ -359,7 +390,7 @@ const opText = (op) => op.type + (op.a ? ' ' + op.a + ', ' + op.b : '') + (op.co
 for (const x of rewriteRows) md += `| ${x.c.id} | ${x.c.group} | ${esc(x.c.input.length > 40 ? x.c.input.slice(0, 37) + '...' : x.c.input)} | ${esc(opText(x.c.op).length > 40 ? opText(x.c.op).slice(0, 37) + '...' : opText(x.c.op))} | ${x.r.ok ? esc(x.r.text) : 'refused: ' + x.r.reason} | ${x.pass ? 'pass' : 'FAIL: ' + esc(x.why)} |\n`;
 fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
 
-const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
+const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || clFails.length > 0 || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
   termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0 ||
   rewriteRows.some((x) => !x.pass) || rewriteGen.fails.length > 0;
 process.exitCode = failed ? 1 : 0;

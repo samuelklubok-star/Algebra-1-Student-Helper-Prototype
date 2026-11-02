@@ -1300,6 +1300,7 @@
   function analyzeProblem(raw) {
     var pML = readLiteral(raw); if (pML) return pML;
     var pWE = readWords(raw); if (pWE) return pWE;
+    var pCl = readClassify(raw); if (pCl) return pCl;
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var sub = subtractFrom(text0);
@@ -3626,6 +3627,7 @@
     if (!P.ok) return { ok: false, problem: P };
     if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
     if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
+    if (P.kind === 'classify') return checkClassify(P, lineTexts || [], opts);
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -4228,6 +4230,7 @@
     if (opts && opts.model) { var ml = modelLeak(text, opts.model); if (ml) return ml; }
     var t = looseText(text), v = P.variable;
     if (P.kind === 'literal') return literalLeak(t, P);
+    if (P.kind === 'classify') return classifyLeak(t, P);
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'statement') {
@@ -4383,6 +4386,10 @@
       // two expressions from words: the same target in one letter is the same answer (a words problem has no stmt)
       if (sameExpr(weInLetter(r.problem.target, r.problem.variable, 'n'), weInLetter(studentP.target, studentP.variable, 'n'))) return { ok: false, reason: 'same-answer' };
     } else if (studentP && studentP.ok && r.problem.kind === studentP.kind) {
+      // a one-word classification (extension 7): never the student's own item (the same number, list or table, after
+      // normalizing), whatever its word; the word itself is no reason, because the page shows classify examples only as a
+      // balanced set chosen without the student's answer (src/examples.js pick)
+      if (r.problem.kind === 'classify') return clItemKey(r.problem) === clItemKey(studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
       var same = r.problem.kind === 'expr' ? sameExpr(r.problem.expr, studentP.expr) : sameSet(r.problem.stmt, studentP.stmt);
       if (same) return { ok: false, reason: 'same-answer' };
     }
@@ -5584,6 +5591,548 @@
     return null;
   }
 
+  // ------------------------------------------------- one-word classifications (Algebra 1 plan, Part 3, item 8; extension 7)
+  // A classify problem asks for one word or short phrase from a fixed vocabulary: rational / irrational (a number, or a
+  // sum or product of numbers), linear / exponential (a table, or a story that names a constant change or a constant
+  // factor), function / not a function (pairs or a table), mean / median and IQR / standard deviation (a data list).
+  // The engine judges from the numbers and the words of the problem alone (never an AI) and also gives, as plain data,
+  // the right reason and one or two wrong ones ({ key, params, right }, keys in src/strings.js) in a shuffled but
+  // deterministic order: the page asks "Why?" after the classification, so a lucky guess does not count as done.
+  // readClassify(raw) → the problem object or null (the text is not a classify problem); checkClassify(P, lines) → the
+  // same result shape check() returns. answerText is the right word in English (the leak guard protects it).
+  // The statistics thresholds (the 1.5 × IQR outlier rule, and how far the mean may sit from the median before the data
+  // counts as lopsided) live here because the engine depends on math.js alone, with no config file.
+  var CLASSIFY_STAT = { outlierIqr: 1.5, skewIqr: 0.2, skewRange: 0.08 };
+  // the engine's sentences for a classify problem (Spanish in src/strings.js, engine table)
+  MESSAGES['cl-why-rational'] = 'Look again at {x}. Can it be written as a fraction of two whole numbers, or does its decimal go on forever with no pattern?';
+  MESSAGES['cl-why-table'] = 'Look at how the outputs change from one step to the next. Is the same amount added each time, or are they multiplied by the same number?';
+  MESSAGES['cl-why-context'] = 'Read the story again. Does the amount change by the same number each time, or by the same factor or percent?';
+  MESSAGES['cl-why-function'] = 'Look at the inputs, the first number of each pair. Does any input show up with two different outputs?';
+  MESSAGES['cl-why-center'] = 'Look at the data again. Is there a value far from the rest, or is one side stretched out?';
+  MESSAGES['cl-why-spread'] = 'Look at the data again. Is there a value far from the rest, or is one side stretched out?';
+  MESSAGES['cl-fin-rational'] = 'Every line so far is fine. Now write your answer as one word: rational or irrational.';
+  MESSAGES['cl-fin-table'] = 'Every line so far is fine. Now write your answer as one word: linear, exponential, or neither.';
+  MESSAGES['cl-fin-context'] = 'Every line so far is fine. Now write your answer as one word: linear or exponential.';
+  MESSAGES['cl-fin-function'] = 'Every line so far is fine. Now write your answer: function or not a function.';
+  MESSAGES['cl-fin-yesno'] = 'Every line so far is fine. Now write your answer as one word: yes or no.';
+  MESSAGES['cl-fin-center'] = 'Every line so far is fine. Now write your answer as one word: mean or median.';
+  MESSAGES['cl-fin-spread'] = 'Every line so far is fine. Now write your answer: IQR or standard deviation.';
+  var CL_WORDS = {
+    rational: { rational: ['rational', 'racional'], irrational: ['irrational', 'irracional'] },
+    table: { linear: ['linear', 'lineal'], exponential: ['exponential', 'exponencial'], neither: ['neither', 'ninguno', 'ninguna', 'ni lineal ni exponencial', 'neither one'] },
+    context: { linear: ['linear', 'lineal'], exponential: ['exponential', 'exponencial'] },
+    'function': { 'function': ['function', 'a function', 'is a function', 'funcion', 'es funcion', 'es una funcion', 'una funcion', 'si es funcion', 'si es una funcion'],
+      'not a function': ['not a function', 'not function', 'isnt a function', 'is not a function', 'no es funcion', 'no es una funcion', 'no funcion', 'no una funcion'] },
+    yesno: { yes: ['yes', 'si', 'yes it is', 'si lo es'], no: ['no', 'no it is not', 'no it isnt', 'no lo es'] },
+    center: { mean: ['mean', 'the mean', 'media', 'la media', 'promedio', 'el promedio', 'average', 'the average'], median: ['median', 'the median', 'mediana', 'la mediana'] },
+    spread: { IQR: ['iqr', 'the iqr', 'interquartile range', 'the interquartile range', 'rango intercuartil', 'el rango intercuartil', 'rango intercuartilico', 'el rango intercuartilico', 'ric', 'el ric'],
+      'standard deviation': ['standard deviation', 'the standard deviation', 'sd', 'desviacion estandar', 'la desviacion estandar', 'desviacion tipica', 'la desviacion tipica'] }
+  };
+  // the words the leak guard watches: the full phrases only (yes / no count only when they stand alone or follow
+  // "the answer is", so a hint's "no input repeats" is not a leak)
+  var CL_ES_WORD = { rational: 'racional', irrational: 'irracional', linear: 'lineal', exponential: 'exponencial', neither: 'ninguno', 'function': 'función', 'not a function': 'no es función',
+    yes: 'sí', no: 'no', mean: 'media', median: 'mediana', IQR: 'rango intercuartil', 'standard deviation': 'desviación estándar' };
+  function clPlain(s) {
+    return String(s || '').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
+      .replace(/[’']/g, '').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function clGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function clFrac(n, d) { if (d < 0) { n = -n; d = -d; } var g = clGcd(n, d); return [n / g, d / g]; }
+  function clFracText(f) { return f[1] === 1 ? String(f[0]) : f[0] + '/' + f[1]; }
+  function clSquarefree(m) {   // m = k² · s with s squarefree: returns [k, s]
+    var k = 1, s = m, p = 2;
+    while (p * p <= s) { while (s % (p * p) === 0) { s /= p * p; k *= p; } p++; }
+    return [k, s];
+  }
+  // ---- a small exact number language for the rational question: terms c·√m·π^p with c a fraction, m squarefree
+  function clTerm(c, m, p) { return { c: c, m: m || 1, p: p || 0 }; }
+  function clMerge(terms) {
+    var out = [], i, j;
+    for (i = 0; i < terms.length; i++) {
+      for (j = 0; j < out.length; j++) if (out[j].m === terms[i].m && out[j].p === terms[i].p) break;
+      if (j < out.length) out[j] = clTerm(clFrac(out[j].c[0] * terms[i].c[1] + terms[i].c[0] * out[j].c[1], out[j].c[1] * terms[i].c[1]), out[j].m, out[j].p);
+      else out.push(terms[i]);
+    }
+    return out.filter(function (t) { return t.c[0] !== 0; });
+  }
+  function clMulTerm(a, b) {
+    var sq = clSquarefree(a.m * b.m);
+    return clTerm(clFrac(a.c[0] * b.c[0] * sq[0], a.c[1] * b.c[1]), sq[1], a.p + b.p);
+  }
+  function clMul(A, B) { var out = []; A.forEach(function (a) { B.forEach(function (b) { out.push(clMulTerm(a, b)); }); }); return clMerge(out); }
+  function clAdd(A, B) { return clMerge(A.concat(B)); }
+  function clNeg(A) { return A.map(function (t) { return clTerm([-t.c[0], t.c[1]], t.m, t.p); }); }
+  function clDiv(A, B) {
+    if (B.length !== 1) return null;
+    var b = B[0];
+    if (b.c[0] === 0) return null;
+    // 1 / (c√m π^p) = √m / (c m π^p)
+    var inv = clTerm(clFrac(b.c[1], b.c[0] * b.m), b.m, -b.p);
+    return clMul(A, [inv]);
+  }
+  function clSqrt(A) {
+    if (A.length === 0) return [];
+    if (A.length !== 1 || A[0].m !== 1 || A[0].p !== 0 || A[0].c[0] < 0) return null;
+    var n = A[0].c[0], d = A[0].c[1], sq = clSquarefree(n * d);   // √(n/d) = √(nd)/d
+    return [clTerm(clFrac(sq[0], d), sq[1], 0)];
+  }
+  function clPow(A, e) {
+    if (e < 0 || e > 8 || e !== Math.floor(e)) return null;
+    var out = [clTerm([1, 1], 1, 0)];
+    for (var i = 0; i < e; i++) out = clMul(out, A);
+    return out;
+  }
+  function clIsRational(A) { return A.every(function (t) { return t.m === 1 && t.p === 0; }); }
+  function clValueText(A) {
+    if (!A.length) return '0';
+    return A.map(function (t, i) {
+      var c = t.c, neg = c[0] < 0, ac = [Math.abs(c[0]), c[1]], body;
+      if (t.m === 1 && t.p === 0) body = clFracText(ac);
+      else {
+        var coef = ac[0] === 1 && ac[1] === 1 ? '' : (ac[1] === 1 ? String(ac[0]) : clFracText(ac));
+        body = coef + (t.m !== 1 ? '√' + t.m : '') + (t.p ? 'π' + (t.p !== 1 ? '^' + t.p : '') : '');
+      }
+      return (i === 0 ? (neg ? '−' : '') : (neg ? ' − ' : ' + ')) + body;
+    }).join('');
+  }
+  // a decimal written with a repeating block: 0.333..., 0.(3), 0.3̅, 0.16 repeating → [the fraction, the block]
+  function clRepeating(text) {
+    var m = /^(\d*)\.(\d*?)(?:\((\d+)\)|(\d+)(?:\.\.\.|…)|((?:\d[̄̅])+)|(\d+)\s*(?:repeating|repeated|periodico|periodica|peri[oó]dico))$/i.exec(text.trim());
+    if (!m) return null;
+    var whole = m[1] || '0', pre = m[2] || '', block;
+    if (m[3]) block = m[3];
+    else if (m[5]) block = m[5].replace(/[̄̅]/g, '');
+    else {
+      // 0.333... or 0.1666... : the shortest block that the digits end with at least twice
+      var digits = (m[4] || m[6]), found = null;
+      for (var L = 1; L * 2 <= digits.length && !found; L++) if (digits.slice(-L) === digits.slice(-2 * L, -L)) found = digits.slice(-L);
+      if (!found) return null;
+      var head = digits.slice(0, digits.length - 2 * found.length);
+      while (head.length >= found.length && head.slice(-found.length) === found) head = head.slice(0, head.length - found.length);
+      pre += head; block = found;
+    }
+    var p = pre.length, b = block.length;
+    var num = Number(whole + pre + block) - Number(whole + pre || '0'), den = (Math.pow(10, b) - 1) * Math.pow(10, p);
+    return { frac: clFrac(num, den), block: block, pre: pre, whole: whole };
+  }
+  function clTokens(text) {
+    var s = normalizeSymbols(String(text)).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
+    var out = [], i = 0, m;
+    while (i < s.length) {
+      var ch = s.charAt(i), rest = s.slice(i);
+      if (ch === ' ') { i++; continue; }
+      if ((m = /^\d*\.\d*(?:\(\d+\)|\d+(?:\.\.\.|…)|(?:\d[̄̅])+|\d+\s+(?:repeating|repeated|periodico|periodica|peri[oó]dico))/i.exec(rest))) {
+        var rep = clRepeating(m[0]);
+        if (!rep) return null;
+        out.push({ t: 'num', v: rep.frac, rep: rep, text: m[0] }); i += m[0].length; continue;
+      }
+      if ((m = /^\d+(?:\.\d+)?|^\.\d+/.exec(rest))) {
+        var txt = m[0], dec = txt.indexOf('.') >= 0 ? txt.split('.')[1].length : 0;
+        out.push({ t: 'num', v: clFrac(Math.round(Number(txt) * Math.pow(10, dec)), Math.pow(10, dec)), dec: dec, text: txt }); i += txt.length; continue;
+      }
+      if (ch === 'π') { out.push({ t: 'pi' }); i++; continue; }
+      if (ch === '√') { out.push({ t: 'sqrt' }); i++; continue; }
+      if ('()+-*/^'.indexOf(ch) >= 0) { out.push({ t: ch }); i++; continue; }
+      if (ch === '÷') { out.push({ t: '/' }); i++; continue; }
+      return null;
+    }
+    return out;
+  }
+  // a recursive-descent parse of the tokens into the exact value; null when the text is not a number expression
+  function clParse(tokens) {
+    var k = 0, bad = false;
+    function peek() { return tokens[k]; }
+    function take() { return tokens[k++]; }
+    function atom() {
+      var tk = take();
+      if (!tk) { bad = true; return []; }
+      if (tk.t === 'num') return [clTerm(tk.v, 1, 0)];
+      if (tk.t === 'pi') return [clTerm([1, 1], 1, 1)];
+      if (tk.t === 'sqrt') { var inner = unary(); var sq = inner && clSqrt(inner); if (!sq) bad = true; return sq || []; }
+      if (tk.t === '(') { var e = expr(); if (!peek() || take().t !== ')') bad = true; return e; }
+      if (tk.t === '-') { return clNeg(atom()); }
+      bad = true; return [];
+    }
+    function power() {
+      var base = atom();
+      if (peek() && peek().t === '^') {
+        take();
+        var ex = atom();
+        if (ex.length !== 1 || ex[0].m !== 1 || ex[0].p !== 0 || ex[0].c[1] !== 1) { bad = true; return []; }
+        var pw = clPow(base, ex[0].c[0]); if (!pw) bad = true; return pw || [];
+      }
+      return base;
+    }
+    function unary() { if (peek() && peek().t === '-') { take(); return clNeg(unary()); } return power(); }
+    function term() {
+      var v = unary();
+      while (peek()) {
+        var nx = peek();
+        if (nx.t === '*') { take(); v = clMul(v, unary()); }
+        else if (nx.t === '/') { take(); var dv = clDiv(v, unary()); if (!dv) { bad = true; return []; } v = dv; }
+        else if (nx.t === '(' || nx.t === 'sqrt' || nx.t === 'pi' || nx.t === 'num') v = clMul(v, unary());   // 2√9, 3π, 2(1/3)
+        else break;
+      }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      while (peek() && (peek().t === '+' || peek().t === '-')) { var op = take().t, w = term(); v = op === '+' ? clAdd(v, w) : clAdd(v, clNeg(w)); }
+      return v;
+    }
+    var out = expr();
+    if (bad || k !== tokens.length) return null;
+    return out;
+  }
+  // the rational question about one written number or a sum / product: the value, the kind of number and its reasons
+  function clRational(text) {
+    var tokens = clTokens(text);
+    if (!tokens || !tokens.length) return null;
+    var value;
+    try { value = clParse(tokens); } catch (e) { value = null; }
+    if (!value) return null;
+    var rational = clIsRational(value), x = text.trim(), right, wrong = [], shape = 'compound';
+    var nums = tokens.filter(function (t) { return t.t === 'num'; }), ops = tokens.filter(function (t) { return t.t !== 'num' && t.t !== '-' && t.t !== '(' && t.t !== ')'; });
+    var simple = tokens.filter(function (t) { return t.t !== '-' && t.t !== '(' && t.t !== ')'; });
+    if (simple.length === 1 && simple[0].t === 'num') shape = simple[0].rep ? 'repeating' : simple[0].dec ? 'decimal' : 'integer';
+    else if (simple.length === 1 && simple[0].t === 'pi') shape = 'pi';
+    else if (simple.length === 2 && simple[0].t === 'sqrt' && simple[1].t === 'num' && !simple[1].dec && !simple[1].rep) shape = 'root';
+    else if (simple.length === 3 && simple[0].t === 'num' && simple[1].t === '/' && simple[2].t === 'num' && !nums.some(function (t) { return t.dec || t.rep; })) shape = 'fraction';
+    var vtext = clValueText(value), frac = value.length === 1 && value[0].m === 1 && value[0].p === 0 ? value[0].c : null;
+    if (shape === 'integer') { right = { key: 'cl-r-integer', params: { x: x } }; wrong = [{ key: 'cl-r-no-fraction', params: { x: x } }, { key: 'cl-r-never-ends', params: { x: x } }]; }
+    else if (shape === 'fraction') { right = { key: 'cl-r-fraction', params: { x: x } }; wrong = [{ key: 'cl-r-never-ends', params: { x: x } }, { key: 'cl-r-no-fraction', params: { x: x } }]; }
+    else if (shape === 'decimal') { right = { key: 'cl-r-decimal-ends', params: { x: x, f: clFracText(frac) } }; wrong = [{ key: 'cl-r-never-ends', params: { x: x } }, { key: 'cl-r-no-fraction', params: { x: x } }]; }
+    else if (shape === 'repeating') { right = { key: 'cl-r-repeats', params: { x: x, f: clFracText(frac) } }; wrong = [{ key: 'cl-r-never-ends', params: { x: x } }, { key: 'cl-r-no-fraction', params: { x: x } }]; }
+    else if (shape === 'pi') { right = { key: 'cl-r-pi', params: {} }; wrong = [{ key: 'cl-r-pi-fraction', params: {} }, { key: 'cl-r-pi-ends', params: {} }]; }
+    else if (shape === 'root') {
+      var m = simple[1].v[0], sq = clSquarefree(m);
+      if (rational) { right = { key: 'cl-r-perfect-square', params: { m: m, k: sq[0] } }; wrong = [{ key: 'cl-r-root-never-ends', params: { m: m } }, { key: 'cl-r-all-roots', params: {} }]; }
+      else { right = { key: 'cl-r-not-perfect', params: { m: m } }; wrong = [{ key: 'cl-r-root-fraction', params: { m: m } }, { key: 'cl-r-root-whole', params: { m: m } }]; }
+    } else {
+      // a sum or product (num-classify-sum-product): the part that stays irrational, or the plain value it works out to
+      if (rational) { right = { key: 'cl-r-works-out', params: { x: x, v: vtext } }; wrong = [{ key: 'cl-r-has-root', params: {} }, { key: 'cl-r-part-never-ends', params: {} }]; }
+      else {
+        var irr = value.filter(function (t) { return t.m !== 1 || t.p !== 0; });
+        // the part that stays, without its number in front: √3 for 2√3 + 1, π for 3π
+        var bases = [];
+        irr.forEach(function (t) { var b = clValueText([clTerm([1, 1], t.m, t.p)]); if (bases.indexOf(b) < 0) bases.push(b); });
+        right = { key: 'cl-r-irrational-part', params: { x: x, i: bases.join(' + ') } };
+        wrong = [{ key: 'cl-r-whole-part', params: {} }, { key: 'cl-r-can-round', params: { x: x } }];
+      }
+    }
+    return { type: 'rational', vocab: CL_WORDS.rational, meaning: rational ? 'rational' : 'irrational', answer: rational ? 'rational' : 'irrational', right: right, wrong: wrong,
+      skills: [shape === 'compound' ? 'num-classify-sum-product' : 'found-classify-rational'], topic: 'number', data: { shape: shape, value: vtext } };
+  }
+  // ---- tables and pairs
+  var CL_TABLE_RE = /([a-z])\s*:\s*(-?\d+(?:\.\d+)?(?:\/\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?(?:\/\d+)?)+)\s*;\s*([a-z])\s*:\s*(-?\d+(?:\.\d+)?(?:\/\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?(?:\/\d+)?)+)/i;
+  var CL_PAIR_RE = /\(\s*(-?\d+(?:\.\d+)?(?:\/\d+)?)\s*,\s*(-?\d+(?:\.\d+)?(?:\/\d+)?)\s*\)/g;
+  function clNum(s) { var p = String(s).split('/'); return p.length === 2 ? Number(p[0]) / Number(p[1]) : Number(s); }
+  function clPairs(text) {
+    var m = CL_TABLE_RE.exec(text), pairs = [], i;
+    if (m) {
+      var xs = m[2].split(/\s*,\s*/).map(clNum), ys = m[4].split(/\s*,\s*/).map(clNum);
+      if (xs.length !== ys.length || xs.length < 2) return null;
+      for (i = 0; i < xs.length; i++) pairs.push([xs[i], ys[i]]);
+      return { pairs: pairs, form: 'table', start: m.index, end: m.index + m[0].length };
+    }
+    var re = new RegExp(CL_PAIR_RE.source, 'g'), first = -1, last = -1, pm;
+    while ((pm = re.exec(text))) { pairs.push([clNum(pm[1]), clNum(pm[2])]); if (first < 0) first = pm.index; last = pm.index + pm[0].length; }
+    if (pairs.length < 2) return null;
+    return { pairs: pairs, form: 'pairs', start: first, end: last };
+  }
+  function clTable(pairs) {
+    var n = pairs.length, i, dx = pairs[1][0] - pairs[0][0], equal = true, diffs = [], ratios = [];
+    for (i = 1; i < n; i++) {
+      if (!near(pairs[i][0] - pairs[i - 1][0], dx, 1e-9)) equal = false;
+      diffs.push(pairs[i][1] - pairs[i - 1][1]);
+      ratios.push(pairs[i - 1][1] === 0 ? NaN : pairs[i][1] / pairs[i - 1][1]);
+    }
+    if (!equal || near(dx, 0, 1e-12) || n < 3) return null;
+    var linear = diffs.every(function (d) { return near(d, diffs[0], 1e-9); });
+    var expo = !linear && ratios.every(function (q) { return isFinite(q) && near(q, ratios[0], 1e-9); }) && !near(ratios[0], 1, 1e-9) && ratios[0] > 0;
+    var y0 = pairs[0][1], y1 = pairs[1][1], d1 = diffs[0], k = ratios[0], right, wrong, answer;
+    var fy = function (v) { return fmtNum(v); };
+    if (linear) {
+      answer = 'linear';
+      right = { key: 'cl-r-same-amount', params: { d: fy(d1) } };
+      wrong = [{ key: 'cl-r-same-factor-wrong', params: {} }, { key: d1 >= 0 ? 'cl-r-bigger-multiplies' : 'cl-r-smaller-divides', params: {} }];
+    } else if (expo) {
+      answer = 'exponential';
+      right = { key: 'cl-r-same-factor', params: { k: fy(k) } };
+      wrong = [{ key: 'cl-r-same-amount-wrong', params: {} }, { key: 'cl-r-first-step', params: { a: fy(y0), b: fy(y1), d: fy(d1) } }];
+    } else {
+      answer = 'neither';
+      right = { key: 'cl-r-neither', params: {} };
+      wrong = [{ key: 'cl-r-same-amount-wrong', params: {} }, { key: 'cl-r-same-factor-wrong', params: {} }];
+    }
+    return { answer: answer, right: right, wrong: wrong, data: { diffs: diffs, ratios: ratios } };
+  }
+  // ---- a story with a constant change or a constant factor (exp-linear-or-exp-context)
+  var CL_CTX_EXP = /\b(doubles?|doubling|doubled|triples?|tripling|tripled|halves?|halving|halved|half of|loses half|half (?:its|of|the)|cut in half|quadruples?|multipl(?:y|ies|ied) by|times as (?:much|many|big|tall|large)|se duplica|se triplica|se reduce a la mitad|la mitad de|se multiplica por)\b|(\d+(?:[.,]\d+)?)\s*(%|percent|por ciento|porciento)/i;
+  var CL_CTX_LIN = /\b(grows?|increases?|rises?|goes up|climbs?|gains?|adds?|earns?|saves?|charges?|costs?|pays?|puts? in|decreases?|drops?|falls?|loses?|shrinks?|declines?|goes down|takes? out|spends?|crece|aumenta|sube|gana|ahorra|cobra|cuesta|paga|agrega|añade|baja|pierde|disminuye|gasta|saca|quita)\b[^.;]*?\$?\s*(\d+(?:[.,]\d+)?)(?!\s*(?:%|percent|por ciento))/i;
+  // the constant change is the number written next to "each week", "every year", "per day", "a month", "cada semana", ...
+  var CL_CTX_EACH = /\$?\s*(\d+(?:[.,]\d+)?)(?!\s*(?:%|percent|por ciento))(?:\s+[a-záéíóúñ$]+){0,3}?\s+(?:each|every|per|a|an|cada|por|al)\s+[a-záéíóúñ]+/i;
+  var CL_CTX_DOWN = /\b(decreas|drops?|falls?|loses?|shrinks?|declin|goes down|halv|half|less|smaller|baja|pierde|disminuye|reduce|menos|mitad|decay|depreciat)/i;
+  function clContext(story) {
+    var s = String(story).replace(/\s+/g, ' ').trim(), em = CL_CTX_EXP.exec(s), lm = CL_CTX_LIN.exec(s), eachM = CL_CTX_EACH.exec(s);
+    var right, wrong, answer, k = null, factorText;
+    if (em) {
+      var w = (em[1] || '').toLowerCase(), down = CL_CTX_DOWN.test(s);
+      if (em[2]) { var pct = Number(em[2].replace(',', '.')); k = down ? 1 - pct / 100 : 1 + pct / 100; factorText = String(Math.round(k * 10000) / 10000); }
+      else if (/doubl|duplica/.test(w)) { k = 2; factorText = '2'; }
+      else if (/tripl/.test(w)) { k = 3; factorText = '3'; }
+      else if (/quadrupl/.test(w)) { k = 4; factorText = '4'; }
+      else if (/half|halv|mitad/.test(w)) { k = 0.5; factorText = '1/2'; }
+      else { var tm = /\b(?:by|por)\s+(\d+(?:[.,]\d+)?)/i.exec(s.slice(em.index)); factorText = tm ? tm[1] : null; }
+      answer = 'exponential';
+      right = { key: factorText ? 'cl-r-ctx-factor' : 'cl-r-ctx-factor-plain', params: { k: factorText } };
+      wrong = [{ key: 'cl-r-ctx-add-wrong', params: {} }, em[2] ? { key: 'cl-r-ctx-percent-fixed', params: { p: em[2] } } : { key: 'cl-r-ctx-count-steps', params: {} }];
+    } else if (lm) {
+      answer = 'linear';
+      right = { key: 'cl-r-ctx-same', params: { d: eachM ? eachM[1] : lm[2] } };
+      wrong = [{ key: 'cl-r-ctx-mult-wrong', params: {} }, { key: CL_CTX_DOWN.test(s) ? 'cl-r-ctx-shrinks-divides' : 'cl-r-ctx-grows-multiplies', params: {} }];
+    } else return null;
+    return { answer: answer, right: right, wrong: wrong, data: { factor: k } };
+  }
+  // ---- a relation given as pairs or a table (func-is-function)
+  function clFunction(pairs) {
+    var byX = {}, order = [], i, dup = null, outSeen = {}, outDup = null, distinct = 0;
+    for (i = 0; i < pairs.length; i++) {
+      var kx = String(pairs[i][0]), ky = String(pairs[i][1]);
+      if (byX[kx] === undefined) { byX[kx] = ky; order.push(kx); }
+      else if (byX[kx] !== ky && !dup) dup = { x: fmtNum(pairs[i][0]), a: fmtNum(Number(byX[kx])), b: fmtNum(pairs[i][1]) };
+      if (outSeen[ky] && outSeen[ky] !== kx && !outDup) outDup = fmtNum(pairs[i][1]);
+      if (!outSeen[ky]) { outSeen[ky] = kx; distinct++; }
+    }
+    var right, wrong;
+    if (dup) {
+      right = { key: 'cl-r-input-twice', params: dup };
+      wrong = [{ key: 'cl-r-list-of-pairs', params: {} }, outDup ? { key: 'cl-r-output-twice-wrong', params: { y: outDup } } : { key: 'cl-r-rule-outputs', params: {} }];
+    } else {
+      right = { key: 'cl-r-inputs-once', params: {} };
+      wrong = [outDup ? { key: 'cl-r-output-twice-not', params: { y: outDup } } : { key: 'cl-r-rule-outputs', params: {} }, { key: 'cl-r-list-of-pairs', params: {} }];
+    }
+    return { isFunction: !dup, right: right, wrong: wrong, data: { repeated: dup } };
+  }
+  // ---- a data list: outliers by the 1.5 × IQR rule, a lopsided shape by how far the mean sits from the median
+  function clDataList(text) {
+    var re = /-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?){3,}/g, best = null, m;
+    while ((m = re.exec(text))) if (!best || m[0].length > best[0].length) best = m;
+    if (!best) return null;
+    return { values: best[0].split(/\s*,\s*/).map(Number), start: best.index, end: best.index + best[0].length };
+  }
+  function clMedianOf(a) { var n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
+  function clStats(values) {
+    var a = values.slice().sort(function (p, q) { return p - q; }), n = a.length, half = Math.floor(n / 2);
+    var med = clMedianOf(a), q1 = clMedianOf(a.slice(0, half)), q3 = clMedianOf(a.slice(n - half)), iqr = q3 - q1;
+    var mean = a.reduce(function (s, v) { return s + v; }, 0) / n, range = a[n - 1] - a[0];
+    var lo = q1 - CLASSIFY_STAT.outlierIqr * iqr, hi = q3 + CLASSIFY_STAT.outlierIqr * iqr;
+    var outliers = a.filter(function (v) { return v < lo - 1e-9 || v > hi + 1e-9; });
+    var gap = Math.abs(mean - med), skewed = iqr > 0 ? gap > CLASSIFY_STAT.skewIqr * iqr : (range > 0 && gap > CLASSIFY_STAT.skewRange * range);
+    return { sorted: a, mean: mean, median: med, q1: q1, q3: q3, iqr: iqr, range: range, outliers: outliers, skewed: skewed, min: a[0], max: a[n - 1] };
+  }
+  function clCenter(values, which) {
+    var st = clStats(values), robust = st.outliers.length > 0 || st.skewed, right, wrong;
+    var dec = function (v) { return String(Math.round(v * 100) / 100); };
+    var mean = dec(st.mean), med = dec(st.median), out = st.outliers.map(dec).join(', '), spread = which === 'spread';
+    if (st.outliers.length) {
+      right = { key: spread ? 'cl-r-outlier-spread' : 'cl-r-outlier', params: { v: out } };
+      wrong = [{ key: spread ? 'cl-r-sd-every-value' : 'cl-r-mean-every-value', params: {} }, { key: 'cl-r-balanced-wrong', params: {} }];
+    } else if (st.skewed) {
+      right = { key: 'cl-r-skewed', params: { m: mean, md: med } };
+      wrong = [{ key: spread ? 'cl-r-sd-every-value' : 'cl-r-mean-every-value', params: {} }, { key: 'cl-r-balanced-wrong', params: {} }];
+    } else {
+      right = { key: 'cl-r-balanced', params: { m: mean, md: med } };
+      wrong = [{ key: 'cl-r-max-outlier-wrong', params: { v: fmtNum(st.max) } }, { key: spread ? 'cl-r-iqr-always' : 'cl-r-median-always', params: {} }];
+    }
+    return { answer: spread ? (robust ? 'IQR' : 'standard deviation') : (robust ? 'median' : 'mean'), right: right, wrong: wrong,
+      data: { mean: st.mean, median: st.median, iqr: st.iqr, outliers: st.outliers, skewed: st.skewed } };
+  }
+  // ---- the reader
+  var CL_RAT_Q = /^(?:is|¿?\s*es)\s+(.+?)\s+(?:rational or irrational|irrational or rational|a rational or (?:an )?irrational number|racional o irracional|irracional o racional|un n[uú]mero racional o irracional)\s*\??\s*$/i;
+  var CL_RAT_C = /^(?:classify|clasifica|clasifique)\s+(?:the number\s+|el n[uú]mero\s+)?(.+?)\s+(?:as|como)\s+(?:rational or irrational|racional o irracional)\s*\.?\s*$/i;
+  var CL_RAT_S = /^(?:classify|clasifica|clasifique)\s+(?:the number\s+|el n[uú]mero\s+)?([^a-wyz]+?)\s*\.?\s*$/i;
+  var CL_LIN_EXP = /\b(?:linear or exponential|exponential or linear|lineal o exponencial|exponencial o lineal)\b/i;
+  var CL_TABLE_S = /^(?:classify|clasifica|clasifique)\s+(?:the table|this table|la tabla|esta tabla)\b/i;
+  var CL_CTX_S = /^(?:classify|clasifica|clasifique)\s+(?:the change|this change|the situation|el cambio|este cambio|la situaci[oó]n)\s*[:.]?\s*/i;
+  var CL_FUNC_Q = /^(?:is|does|¿?\s*es|¿?\s*(?:esta|la) relaci[oó]n es)\b[^?{(]*?\b(?:a function|function|una funci[oó]n|funci[oó]n)\b[^?{(]*\?/i;
+  var CL_FUNC_S = /^(?:classify|clasifica|clasifique)\s+(?:the relation|this relation|the set|la relaci[oó]n|esta relaci[oó]n|el conjunto)\b/i;
+  var CL_ONE_OUT = /^(?:does (?:each|every) input have (?:just|only|exactly)? ?one output|¿?\s*(?:cada|toda) entrada tiene (?:una sola|solo una|exactamente una) salida)\s*\?/i;
+  var CL_CENTER = /\b(?:mean or (?:the )?median|median or (?:the )?mean|which (?:measure of )?center|(?:best|better) center|media o (?:la )?mediana|mediana o (?:la )?media|qu[eé] (?:medida de )?centro)\b/i;
+  // the spread question names both choices, or asks which spread ("Find the standard deviation of ..." is not one)
+  var CL_SPREAD = /\b(?:(?:the )?(?:iqr|interquartile range) or (?:the )?standard deviation|(?:the )?standard deviation or (?:the )?(?:iqr|interquartile range)|which (?:measure of )?spread|(?:best|better) (?:measure of )?spread|(?:el )?rango intercuart[ií]l(?:ico)? o (?:la )?desviaci[oó]n (?:est[aá]ndar|t[ií]pica)|(?:la )?desviaci[oó]n (?:est[aá]ndar|t[ií]pica) o (?:el )?rango intercuart[ií]l(?:ico)?|qu[eé] (?:medida de )?dispersi[oó]n)\b/i;
+  function clSeed(text) { var hsh = 5381; for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0; return hsh >>> 0; }
+  function clShuffle(list, seed) {
+    var a = seed >>> 0, out = list.slice();
+    var rnd = function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
+    return out;
+  }
+  function clFinish(text0, body, c) {
+    var reasons = [{ key: c.right.key, params: c.right.params, right: true }].concat(c.wrong.map(function (w) { return { key: w.key, params: w.params, right: false }; }));
+    var P = { ok: true, raw: text0, body: body, kind: 'classify', verb: 'classify', topic: c.topic, variable: null, answerText: c.answer, normalized: normalize(body) };
+    P.classify = { type: c.type, vocab: c.vocab, answer: c.answer, answerEs: CL_ES_WORD[c.answer] || c.answer, meaning: c.meaning || c.answer, yesNo: !!c.yesNo, skills: c.skills, reasons: clShuffle(reasons, clSeed(clPlain(text0))), data: c.data || {} };
+    return P;
+  }
+  // the story of a linear-or-exponential question: every sentence but the one that asks it
+  function clStory(text) {
+    var parts = String(text).match(/[^.?!]+[.?!]*/g) || [];
+    return parts.filter(function (p) { return !CL_LIN_EXP.test(p); }).join(' ').replace(/\s+/g, ' ').replace(/^\s*[¿?]\s*/, '');
+  }
+  function readClassify(raw) {
+    var text0 = String(raw == null ? '' : raw).trim(), m, c, pairs, list;
+    if (!text0) return null;
+    // rational or irrational: a question, "classify … as …", or "classify <number>"
+    if ((m = CL_RAT_Q.exec(text0)) || (m = CL_RAT_C.exec(text0)) || (!CL_TABLE_S.test(text0) && !CL_CTX_S.test(text0) && !CL_FUNC_S.test(text0) && (m = CL_RAT_S.exec(text0)))) {
+      c = clRational(m[1]);
+      return c ? clFinish(text0, m[1].trim(), c) : null;
+    }
+    // linear or exponential: a table or pairs, else a story
+    if (CL_LIN_EXP.test(text0) || CL_TABLE_S.test(text0) || CL_CTX_S.test(text0)) {
+      pairs = CL_CTX_S.test(text0) ? null : clPairs(text0);
+      if (pairs) {
+        c = clTable(pairs.pairs);
+        if (!c) return null;
+        return clFinish(text0, text0.slice(pairs.start, pairs.end), { type: 'table', vocab: CL_WORDS.table, answer: c.answer, right: c.right, wrong: c.wrong, skills: ['exp-linear-or-exp-table'], topic: 'exponential', data: c.data });
+      }
+      var story = CL_CTX_S.test(text0) ? text0.replace(CL_CTX_S, '') : clStory(text0);
+      if (!story.trim()) return null;
+      c = clContext(story);
+      if (!c) return null;
+      return clFinish(text0, story.trim(), { type: 'context', vocab: CL_WORDS.context, answer: c.answer, right: c.right, wrong: c.wrong, skills: ['exp-linear-or-exp-context'], topic: 'exponential', data: c.data });
+    }
+    // a function? pairs or a table; a yes / no question, "does each input have one output?", or "classify the relation"
+    if (CL_FUNC_Q.test(text0) || CL_FUNC_S.test(text0) || CL_ONE_OUT.test(text0)) {
+      pairs = clPairs(text0);
+      if (!pairs) return null;
+      c = clFunction(pairs.pairs);
+      var yesNo = !CL_FUNC_S.test(text0), oneOut = CL_ONE_OUT.test(text0);
+      var vocab = oneOut ? CL_WORDS.yesno : CL_WORDS['function'], answer = oneOut ? (c.isFunction ? 'yes' : 'no') : (c.isFunction ? 'function' : 'not a function');
+      return clFinish(text0, text0.slice(pairs.start, pairs.end), { type: 'function', vocab: vocab, answer: answer, meaning: c.isFunction ? 'function' : 'not a function', yesNo: yesNo, right: c.right, wrong: c.wrong, skills: ['func-is-function'], topic: 'function', data: c.data });
+    }
+    // which center, which spread: a data list of at least four numbers
+    var spread = CL_SPREAD.test(text0), center = CL_CENTER.test(text0);
+    if (spread || center) {
+      list = clDataList(text0);
+      if (!list) return null;
+      var which = spread && !center ? 'spread' : center && !spread ? 'center' : (/\b(?:spread|dispersi[oó]n)\b/i.test(text0) ? 'spread' : 'center');
+      c = clCenter(list.values, which);
+      return clFinish(text0, text0.slice(list.start, list.end), { type: which, vocab: CL_WORDS[which], answer: c.answer, right: c.right, wrong: c.wrong, skills: ['stat-shape-center'], topic: 'statistics', data: c.data });
+    }
+    return null;
+  }
+  // the item a classify problem asks about, as one key (verifyExample: an example on the student's own item is refused):
+  // a number or a sum / product by its normalized text, a table or pairs by its points (a table and a pairs list of the
+  // same points are the same item, whatever the question), a data list by its sorted values, a story by its plain words
+  function clItemKey(P) {
+    if (!P || P.kind !== 'classify') return null;
+    var type = P.classify.type, pr, dl;
+    if (type === 'rational') return 'n:' + normalize(P.body).replace(/\s+/g, '');
+    if (type === 'table' || type === 'function') {
+      pr = clPairs(P.raw);
+      if (pr) return 'p:' + pr.pairs.map(function (q) { return fmtNum(q[0]) + ',' + fmtNum(q[1]); }).sort().join(';');
+    }
+    if (type === 'center' || type === 'spread') {
+      dl = clDataList(P.raw);
+      if (dl) return 'd:' + dl.values.slice().sort(function (a, b) { return a - b; }).join(',');
+    }
+    return 's:' + clPlain(P.body);
+  }
+  // the classification a line gives: a word of the vocabulary (yes / no too on a yes / no question), or null. The
+  // word may stand alone ("irrational", "La mediana"), close a short sentence ("√50 is irrational", "So it is not a
+  // function"), or open one with its reason ("Median, because 40 is far away"); yes / no open the line ("No, 1 repeats").
+  // A word right after "not" / "no" / "isn't" that is not itself a "not" phrase ("it is not rational") reads as nothing,
+  // and so does a line with two different words: such a line is work before the answer and is not judged.
+  var CL_FILLER = /^(?:the answer is|my answer is|answer|it is|its|it|this is|this|es|la respuesta es|respuesta|lo es|is|so)\s*:?\s*/;
+  var CL_NEG = /(?:^| )(?:not|no|isnt|nunca|never)(?: [a-z]+)?$/;
+  var CL_BECAUSE = /^(?:because|since|as|porque|ya que|pues)(?: |$)/;
+  function clWordOf(P, raw) {
+    var V = P.classify.vocab, t = clPlain(raw), t2 = t.replace(CL_FILLER, '').trim(), k, i, form, best = null;
+    var yn = P.classify.yesNo && V !== CL_WORDS.yesno;
+    var asKey = function (tb, key) { return tb === CL_WORDS.yesno && V !== CL_WORDS.yesno ? (key === 'yes' ? 'function' : 'not a function') : key; };
+    var tables = yn ? [V, CL_WORDS.yesno] : [V];
+    for (var ti = 0; ti < tables.length; ti++) {
+      var tb = tables[ti], isYn = tb === CL_WORDS.yesno;
+      for (k in tb) if (Object.prototype.hasOwnProperty.call(tb, k)) {
+        for (i = 0; i < tb[k].length; i++) {
+          form = tb[k][i];
+          var where = null;
+          if (t === form || t2 === form) where = 'all';
+          else if (isYn) { if (t.indexOf(form + ' ') === 0) where = 'start'; }
+          else if (t.length > form.length && t.slice(-form.length - 1) === ' ' + form) where = 'end';
+          else if (t2.indexOf(form + ' ') === 0 && CL_BECAUSE.test(t2.slice(form.length + 1))) where = 'start';
+          if (!where) continue;
+          var negated = where === 'end' && !/(?:^| )(?:not|no|isnt)(?: |$)/.test(form) && CL_NEG.test(t.slice(0, t.length - form.length - 1));
+          if (!best || form.length > best.form.length || (form.length === best.form.length && where === 'all')) best = { key: negated ? null : asKey(tb, k), form: form, where: where, yn: isYn };
+        }
+      }
+    }
+    if (!best || !best.key) return null;
+    // "No, it is not a function" / "Yes, it is a function": the rest of the line may say the same thing, never the other
+    if (best.yn && best.where === 'start') {
+      var rest = t.slice(best.form.length + 1).trim(), other = rest ? clWordOf({ classify: { vocab: V, yesNo: false } }, rest) : null;
+      if (other && other !== best.key) return null;
+    }
+    return best.key;
+  }
+  function checkClassify(P, lineTexts, opts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, answered = -1, lastOkIndex = -1, nonEmpty = 0, i;
+    for (i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (!String(lineTexts[i] || '').trim()) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (answered >= 0 || firstWrong >= 0) continue;
+      var w = clWordOf(P, lineTexts[i]);
+      if (!w) { r.status = 'side'; r.note = 'side calculation'; r.normalized = normalize(lineTexts[i]); continue; }   // work before the answer is not judged
+      r.normalized = clPlain(lineTexts[i]); r.simplified = w; r.prevIndex = -1;
+      if (w === P.classify.answer) { r.status = 'ok'; answered = i; lastOkIndex = i; }
+      else {
+        r.status = 'wrong'; r.reason = 'classify'; firstWrong = i;
+        withMsg(r, 'cl-why-' + P.classify.type, { x: P.body });
+        var tags = [];
+        if ((P.classify.type === 'table' || P.classify.type === 'context') && (w === 'linear' || w === 'exponential') && P.classify.answer !== 'neither') tags.push('add-vs-multiply');
+        r.diag = { tags: tags, facts: { correctSolution: P.answerText, given: w } };
+      }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (answered >= 0) state = 'complete';
+    else if (nonEmpty) { state = 'incomplete'; msg = withMsg({}, 'cl-fin-' + (P.classify.vocab === CL_WORDS.yesno ? 'yesno' : P.classify.type), {}); }
+    else state = 'empty';
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1,
+      reasons: P.classify.reasons.map(function (x) { return { key: x.key, params: x.params, right: x.right }; })
+    };
+  }
+  // the leak guard for a classify problem: a sentence that names the right word and no other option gives it away
+  // ("Is it rational or irrational?" names both and is fine; "So it is rational." is a leak). Yes / no count only when
+  // they stand alone or follow "the answer is".
+  function classifyLeak(t, P) {
+    var V = P.classify.vocab, right = P.classify.answer, names = {}, k, i, re;
+    for (k in V) if (Object.prototype.hasOwnProperty.call(V, k)) names[k] = [k.toLowerCase(), (CL_ES_WORD[k] || '').toLowerCase()].filter(Boolean);
+    if (P.classify.yesNo && V !== CL_WORDS.yesno) { names['function'] = names['function'].concat(['yes', 'sí', 'si']); names['not a function'] = names['not a function'].concat(['no']); }
+    var plain = clPlain(t.replace(/[.!?;]+/g, ' | ')), sentences = plain.split('|');
+    for (i = 0; i < sentences.length; i++) {
+      var s = ' ' + sentences[i].trim() + ' ', hit = {}, any = false, rest = s;
+      var keys = Object.keys(names).sort(function (a, b) { return names[b].join(' ').length - names[a].join(' ').length; });
+      keys.forEach(function (key) {
+        names[key].forEach(function (nm) {
+          var word = clPlain(nm);
+          if (word === 'yes' || word === 'si' || word === 'no') {
+            if (rest.trim() === word || new RegExp('(?:answer|respuesta) (?:is|es) ' + word + '(?: |$)').test(rest)) { hit[key] = true; any = true; }
+            return;
+          }
+          re = new RegExp('(?:^| )' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?= |$)');
+          if (re.test(rest)) { hit[key] = true; any = true; rest = rest.replace(re, ' '); }
+        });
+      });
+      if (hit[right] && Object.keys(hit).length === 1) return { form: right };
+    }
+    return null;
+  }
+
   return {
     version: VERSION,
     normalize: normalize,
@@ -5595,6 +6144,7 @@
     terms: writtenTerms,
     rewrite: rewrite,
     analyzeProblem: analyzeProblem,
+    classifyItem: clItemKey,
     check: check,
     describeSet: describeSet,
     sameSet: sameSet,

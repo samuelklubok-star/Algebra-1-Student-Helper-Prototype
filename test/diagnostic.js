@@ -36,11 +36,11 @@ const plan = G.plan(cat, D.problems);
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
 // ------------------------------------------------------------------ 1. the plan
-ok(plan.ids.length === 82, `82 skills to ask about (${plan.ids.length}; 52 before part 2, 37 before section 5's pool)`);
+ok(plan.ids.length === 87, `87 skills to ask about (${plan.ids.length}; 52 before part 2, 37 before section 5's pool)`);
 ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan.secondsEach <= 10 * 60, 'about 10 minutes at most');
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
 // part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1
-ok(notAsked.sort().join() === 'exp-solve-table-graph,exp-write-context,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-model,quad-create-equation,quad-zeros-factors,seq-arith-find-n,seq-arith-write,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
+ok(notAsked.sort().join() === 'exp-linear-or-exp-context,exp-solve-table-graph,exp-write-context,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-model,quad-create-equation,quad-zeros-factors,seq-arith-find-n,seq-arith-write,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
 const usedProblems = plan.ids.map((id) => plan.item[id]);
 ok(new Set(usedProblems).size === usedProblems.length, 'never the same problem for two skills');
 const finalAnswer = (p) => (S.analyzeProblem(p.text).kind === 'system' ? S.analyzeProblem(p.text).answerText : p.solution[p.solution.length - 1]);
@@ -97,14 +97,17 @@ ok(maxCapQ <= CFG.diagnostic.maxQuestions, `never more than ${CFG.diagnostic.max
 // with part 2's content the map has 79 askable skills in 29 separate tops; 17 questions decide about 83% of them with the credit
 // rule of one level and a probe (85.5% with the older whole-closure rule, 90% before part 2); a skill left undecided is never
 // marked done, it just stays open to practice
-ok(accCap / N >= 0.8, `with the cap, at least 80% decided right on average (${(accCap / N * 100).toFixed(1)}%)`);
+// Part 3 opens skills whose prerequisites are still coming soon (each is a new bottom of its own, one question each), so
+// the share 17 questions can reach drops a little as the askable set grows; the safety rules above and below stay exact
+ok(accCap / N >= 0.75, `with the cap, at least 75% decided right on average (${(accCap / N * 100).toFixed(1)}%)`);
 const everything = walk(new Set(plan.ids), 0);
 const tops = plan.ids.filter((id) => !plan.over[id].length).length;
 // 42 of 79 with the credit rule (about 53%; 60% was the line with the older whole-closure rule, which credited a whole branch per answer)
-ok(everything.res.known.filter((id) => plan.item[id]).length >= plan.ids.length * 0.5 && everything.st.asked.length <= CFG.diagnostic.maxQuestions,
+ok(everything.res.known.filter((id) => plan.item[id]).length >= plan.ids.length * 0.45 && everything.st.asked.length <= CFG.diagnostic.maxQuestions,
   `a student who knows everything: ${everything.res.known.filter((id) => plan.item[id]).length} of ${plan.ids.length} known in ${everything.st.asked.length} questions (${tops} skills have nothing over them)`);
 const nothing = walk(new Set(), 0);
-ok(nothing.res.known.length === 0 && nothing.res.notYet.length === plan.ids.length, `a student who knows nothing: nothing marked, all decided in ${nothing.st.asked.length} questions`);
+// (with more bottoms than questions, a few skills stay undecided: never marked, just open to practice)
+ok(nothing.res.known.length === 0 && nothing.st.asked.length <= CFG.diagnostic.maxQuestions && nothing.res.notYet.length >= plan.ids.length * 0.9, `a student who knows nothing: nothing marked, ${nothing.res.notYet.length} of ${plan.ids.length} decided in ${nothing.st.asked.length} questions`);
 const unsure = walk(new Set(plan.ids), 0, true);
 ok(unsure.res.known.length === 0, '"not sure" to everything: nothing marked');
 // result: a known skill, its direct askable prerequisites, and the coming-soon skills between them (Part 2, item 3b)

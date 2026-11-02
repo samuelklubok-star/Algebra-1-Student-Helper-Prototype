@@ -17,7 +17,9 @@ the student fixes it themselves. See `README.md` for the full picture and
    from `src/problems.js`. Hint levels 1–4 follow this rule. The one exception
    is level 5, the full worked solution of a bank problem: built-in only, shown
    only after every other level, and it counts as help (the solve never counts
-   toward "done").
+   toward "done"). A one-word classification (Part 3, extension 7) shows worked examples only as a balanced set chosen
+   without the student's answer (`src/examples.js` `pick`; a set that can't be balanced shows none); only such a set may
+   name an answer word, and `verifyExample` refuses a classify example only for the same item, never for its word.
 3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
    anywhere else.
 4. **No student personal data.** No accounts, tracking, per-student records, or

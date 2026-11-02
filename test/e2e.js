@@ -104,6 +104,38 @@ async function newPage(browser, opts) {
 }
 
 async function text(page, sel) { return (await page.textContent(sel)) || ''; }
+// A bank problem solved on the page the way a student does: its solution lines, then Check. A one-word classification
+// (extension 7) is solved only once its reason is picked too: the right reason is worked out here in Node with the engine
+// (the page never marks it before the pick) and put into words with src/strings.js the way src/app.js does, then the radio
+// with that label is picked and "Check my reason" pressed.
+async function solveOnPage(page, prob, lang) {
+  for (let i = 0; i < prob.solution.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
+  await page.click('#btn-check');
+  const ENG = require('../src/engine.js'), STR = require('../src/strings.js');
+  const r = ENG.check(prob.text, prob.solution);
+  if (!(r && r.ok && r.problem && r.problem.kind === 'classify' && r.reasons && r.reasons.length)) return;
+  const right = r.reasons.find((x) => x.right);
+  const table = STR[lang || 'en'] || STR.en;
+  const words = ENG.fillMessage(table[right.key] != null ? table[right.key] : STR.en[right.key], right.params);
+  await page.waitForSelector('input[name="cl-why"]');
+  const id = await page.$$eval('input[name="cl-why"]', (rs, w) => {
+    const hit = rs.find((x) => { const l = document.querySelector('label[for="' + x.id + '"]'); return l && l.textContent.trim() === w; });
+    return hit ? hit.id : null;
+  }, words);
+  if (!id) throw new Error('solveOnPage: no reason labeled "' + words + '" for ' + prob.id);
+  await page.check('#' + id);
+  await page.click('[data-fk="cl-why-check"]');
+  await page.waitForSelector('.cl-why.is-done');
+}
+// The skills "Next on your path" and the day's quest start from on a new visit, the way the page works them out
+// (gamePath in src/app.js: GM.path over the catalog, the Regents weights and each skill's status), with the skills in
+// `stuck` left out the way the wheel-spinning guard leaves them out.
+function pathOnNewVisit(stuck) {
+  const GMN = require('../src/game.js'), PGN = require('../src/progress.js'), PDN = require('../src/problems.js'), MAPN = require('../data/skills.json');
+  const cat = PGN.catalog(MAPN, PDN.problems, PDN.typedSkillIds || []), prog = PGN.init();
+  const d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  return GMN.path(cat.ids, GMN.weights(MAPN), (id) => PGN.status(cat, prog, id, today), (id) => (stuck || []).indexOf(id) >= 0);
+}
 // What the first n lines show next to them: the row's status class, the icon (its first path), the
 // screen-reader label and the short note. The icons are the check mark and the "!" of src/app.js.
 const ICON_CHECK = 'M4 12.5l5 5L20 6.5', ICON_LOOK = 'M12 5v9';
@@ -3734,7 +3766,7 @@ let browser;
           words: nodes.every((b) => b.querySelector('.tree-node__status svg') && b.querySelector('.tree-node__status').textContent.trim().length > 2 && b.getAttribute('aria-label').includes(b.querySelector('.tree-node__status').textContent.trim())) };
       });
       ok('tree progress: the sample the page opens with is not help: no skill is "working on it" at the start', await page.evaluate(() => !document.querySelector('.tree-node[data-status="working"]')));
-      ok('tree progress: a new visit starts with 4 skills open, 92 locked and 45 coming soon (part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning' && start.locked === 92 && start.soon === 45, JSON.stringify(start));
+      ok('tree progress: a new visit starts with 5 skills open, 97 locked and 39 coming soon (part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning,func-is-function' && start.locked === 97 && start.soon === 39, JSON.stringify(start));
       ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
         start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
       await page.click('.tree-node[data-id="lin-distribute"]');
@@ -4229,10 +4261,8 @@ let browser;
       // the path's first skill opens a story from the pool now (section 5), so match by the story too
       const prob = PDATA.problems.find((p) => p.story && pid.includes(p.story)) ||
         PDATA.problems.find((p) => p.text && pid.replace(/\s+/g, ' ').includes(p.text.replace(/^(Solve|Simplify|Factor)\s+/, '').trim()));
-      if (prob) {
-        for (let i = 0; i < prob.solution.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
-        await page.click('#btn-check');
-      }
+      // (a one-word classification, the path's first skill while its prerequisite is coming soon, also needs its reason)
+      if (prob) await solveOnPage(page, prob);
       const fb = await text(page, '#feedback-body');
       ok('game: a problem solved with no hints: XP and a new streak, said under "You solved it"', !!prob && fb.includes('+10 XP') && fb.includes('Streak started: 1 day.'), (prob ? prob.id : 'no problem') + ' ' + fb.slice(0, 400));
       await page.click('#view-tab-tree');
@@ -5443,10 +5473,10 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, {});
       const sent = [];
       page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
-      // the quest names the first skill on the path (an integer skill on a new visit)
+      // the quest names the first skill on the path (worked out as the page does: GM.path over a new visit's catalog)
       await page.click('#view-tab-tree');
-      const quest0 = await text(page, '#tree-quest'), next0 = await text(page, '.hud-next');
-      ok('guard: on a new visit the quest and "next on your path" name the integer skill', quest0.includes(NAME('found-integer-add-sub')) && next0.includes(NAME('found-integer-add-sub')), quest0 + ' | ' + next0);
+      const quest0 = await text(page, '#tree-quest'), next0 = await text(page, '.hud-next'), first0 = pathOnNewVisit([])[0];
+      ok('guard: on a new visit the quest and "next on your path" name the first skill on the path', !!first0 && first0 !== SK && quest0.includes(NAME(first0)) && next0.includes(NAME(first0)), first0 + ': ' + quest0 + ' | ' + next0);
       await unlockSkill(page, SK);
       await unlockSkill(page, 'lin-vars-both-sides');
       // eight typed problems of the skill, each checked once with a line that needs another look (the eighth marks it stuck)
@@ -5518,12 +5548,105 @@ let browser;
       ok('mastery, Spanish on a phone: the progress line in Spanish and the smaller-step message, one link (no prerequisite under a root skill), no sideways scroll',
         es.progress === '0 de 3 por tu cuenta · 0 mixtos · 0 más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. ' + ES_SKILLS['found-inequality-graph'].name + ' es buena para mezclar.' && es.stuck.links.length === 1 &&
         await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Prueba esta'), JSON.stringify(es));
-      // the quest named this skill on the first tree render (the first on the path); stuck, the quest moves to the next skill
-      const questEs = await text(page, '#tree-quest');
-      ok('mastery, Spanish: the quest that named the stuck skill moves to the next skill on the path', !questEs.includes(ES_SKILLS['found-integer-add-sub'].name) && questEs.includes(ES_SKILLS['found-inequality-graph'].name), questEs);
+      // stuck, the skill leaves the path: the quest names the first skill on the path without it (worked out as the page does)
+      const questEs = await text(page, '#tree-quest'), nextEs = pathOnNewVisit(['found-integer-add-sub'])[0];
+      ok('mastery, Spanish: the quest that named the stuck skill moves to the next skill on the path', pathOnNewVisit([]).indexOf('found-integer-add-sub') >= 0 && !!nextEs && nextEs !== 'found-integer-add-sub' &&
+        !questEs.includes(ES_SKILLS['found-integer-add-sub'].name) && questEs.includes(ES_SKILLS[nextEs].name), nextEs + ': ' + questEs);
       ok('mastery, Spanish: nothing stored, no page errors', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')) && errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
+  }
+
+  // One-word classifications (extension 7): a wrong word is flagged with the engine's question and no reasons; the
+  // right word opens "Why?" with radio buttons, all by keyboard; arrowing through the choices is never a pick; a reason
+  // that does not fit says so in words and is marked, then the right one closes the box; Spanish words; nothing stored
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (rq) => { if (!/fonts\.(googleapis|gstatic)\.com|artifact\.test|cdn\.jsdelivr/.test(rq.url())) sent.push(rq.method() + ' ' + rq.url()); });
+    await customProblem(page, 'Is √50 rational or irrational?');
+    await page.fill('#line-0', 'rational');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const flagged = await page.evaluate(() => ({ text: document.getElementById('feedback-body').textContent, radios: document.querySelectorAll('input[name="cl-why"]').length }));
+    ok('classify: a wrong word is flagged with the engine’s question about the number, and no reasons yet', /fraction of two whole numbers/.test(flagged.text) && flagged.radios === 0 && !/\birrational\b/.test(flagged.text.replace(/rational or irrational/g, '')), JSON.stringify(flagged));
+    await page.fill('#line-0', 'irrational');
+    await page.click('#btn-check');
+    await page.waitForSelector('input[name="cl-why"]');
+    const box = await page.evaluate(() => ({
+      verdict: document.querySelector('#feedback-body .verdict--ok') ? document.querySelector('#feedback-body .verdict--ok').textContent : '',
+      legend: (document.querySelector('.cl-why legend') || {}).textContent,
+      labels: Array.from(document.querySelectorAll('input[name="cl-why"]')).map((r) => { const l = document.querySelector('label[for="' + r.id + '"]'); return l ? l.textContent : ''; }),
+      checked: document.querySelectorAll('input[name="cl-why"]:checked').length
+    }));
+    const right = await page.evaluate(() => window.StepCheck.check('Is √50 rational or irrational?', ['irrational']).reasons.map((x) => x.right));
+    ok('classify: the right word opens "Why?" with 2–3 labeled radio buttons, none picked, and no reason holds the word', /pick the reason/.test(box.verdict) && box.legend === 'Why?' && box.labels.length >= 2 && box.labels.length <= 3 &&
+      box.labels.every((l) => l && !/\b(irrational|rational)\b/i.test(l)) && box.checked === 0 && right.filter(Boolean).length === 1, JSON.stringify(box));
+    // keyboard only: Tab into the group, arrows move the choice (no check happens), Tab to the button, Enter
+    const wrongIdx = right.indexOf(false), rightIdx = right.indexOf(true);
+    await page.focus('#cl-why-0');
+    await page.keyboard.press('Space');
+    for (let k = 0; k < wrongIdx; k++) await page.keyboard.press('ArrowDown');
+    const afterArrows = await page.evaluate(() => ({ status: document.querySelector('.cl-why__status').textContent, tried: document.querySelectorAll('.cl-why__choice.is-tried').length }));
+    ok('classify: arrowing through the reasons never checks one', afterArrows.status === '' && afterArrows.tried === 0, JSON.stringify(afterArrows));
+    await page.keyboard.press('Tab');
+    const onBtn = await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-fk'));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.cl-why__status:not(:empty)');
+    const missed = await page.evaluate(() => ({ status: document.querySelector('.cl-why__status').textContent, role: document.querySelector('.cl-why__status').getAttribute('role'),
+      tried: Array.from(document.querySelectorAll('.cl-why__choice.is-tried label')).map((l) => l.textContent), focus: document.activeElement && document.activeElement.getAttribute('data-fk') }));
+    ok('classify: a reason that does not fit says so in words (role=status), is marked "(not this one)", and focus stays on the button', onBtn === 'cl-why-check' && /Not quite/.test(missed.status) && missed.role === 'status' &&
+      missed.tried.length === 1 && /\(not this one\)/.test(missed.tried[0]) && missed.focus === 'cl-why-check', JSON.stringify(missed));
+    await page.focus('#cl-why-' + rightIdx);
+    await page.keyboard.press('Space');
+    await page.focus('[data-fk="cl-why-check"]');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.cl-why.is-done');
+    const done = await page.evaluate(() => ({ status: document.querySelector('.cl-why__status').textContent, chosen: Array.from(document.querySelectorAll('.cl-why__choice.is-right label')).map((l) => l.textContent),
+      disabled: Array.from(document.querySelectorAll('input[name="cl-why"]')).every((r) => r.disabled), button: !!document.querySelector('[data-fk="cl-why-check"]') }));
+    ok('classify: the right reason closes the box: said in words (a second look, kindly), marked, the choices locked', /Yes, that is the reason/.test(done.status) && /second look/.test(done.status) && done.chosen.length === 1 &&
+      /\(the reason\)/.test(done.chosen[0]) && done.disabled && !done.button, JSON.stringify(done));
+    // "See an example" (balanced sets): a classify problem's examples are chosen without its answer and end on both
+    // words; the first one shown and "Show an easier one" / "Show a harder one" by keyboard reach them all; never the
+    // student's own number; no AI example is asked for
+    await page.focus('#btn-example');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .exm .exm-steps');
+    const exNow = () => page.evaluate(() => {
+      const x = document.querySelector('#feedback-body .exm'), ls = x ? Array.from(x.querySelectorAll('.exm-steps .exm-line')).map((e) => e.textContent.trim()) : [];
+      return { last: ls[ls.length - 1] || '', problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : '', btns: x ? Array.from(x.querySelectorAll('button')).map((b) => b.getAttribute('data-fk')) : [],
+        focus: document.activeElement ? document.activeElement.getAttribute('data-fk') : null };
+    });
+    let exCur = await exNow();
+    const exSeen = [exCur];
+    while (exCur.btns.includes('exm-easier')) { await page.focus('[data-fk="exm-easier"]'); await page.keyboard.press('Enter'); exCur = await exNow(); exSeen.push(exCur); }
+    while (exCur.btns.includes('exm-harder')) { await page.focus('[data-fk="exm-harder"]'); await page.keyboard.press('Enter'); exCur = await exNow(); exSeen.push(exCur); }
+    const exWordsSeen = Array.from(new Set(exSeen.map((x) => x.last))).sort();
+    ok('classify: "See an example" by keyboard shows a balanced set: examples ending on both words (rational and irrational), never the student\'s own number, focus on the panel',
+      exWordsSeen.join('|') === 'irrational|rational' && exSeen.every((x) => !/√50|sqrt\(50\)/.test(x.problem)) && exCur.focus === 'exm-top', JSON.stringify(exSeen));
+    await page.focus('[data-fk="exm-close"]');
+    await page.keyboard.press('Enter');
+    // Spanish: the words, the engine's question, the reasons
+    const es = (await newPage(browser, { query: '?lang=es' }));
+    await customProblem(es.page, '¿Es √16 racional o irracional?');
+    await es.page.fill('#line-0', 'irracional');
+    await es.page.click('#btn-check');
+    await es.page.waitForSelector('#feedback-body .verdict');
+    const esWrong = await es.page.evaluate(() => document.getElementById('feedback-body').textContent);
+    await es.page.fill('#line-0', 'racional');
+    await es.page.click('#btn-check');
+    await es.page.waitForSelector('input[name="cl-why"]');
+    const esBox = await es.page.evaluate(() => ({ legend: document.querySelector('.cl-why legend').textContent, labels: Array.from(document.querySelectorAll('.cl-why label')).map((l) => l.textContent) }));
+    ok('classify (Spanish): the engine’s question in Spanish, then "¿Por qué?" with Spanish reasons that never hold the word', /fracción de dos números enteros/.test(esWrong) && esBox.legend === '¿Por qué?' &&
+      esBox.labels.some((l) => /cuadrado perfecto/.test(l)) && esBox.labels.every((l) => !/\b(racional|irracional)\b/i.test(l)), JSON.stringify({ esWrong: esWrong.slice(0, 200), esBox }));
+    ok('classify (Spanish): no page errors', es.errors.length === 0, es.errors.join(' | '));
+    await es.ctx.close();
+    // phone width: no sideways scroll with the box open
+    await page.setViewportSize({ width: 320, height: 700 });
+    ok('classify: the "Why?" box fits a 320 px phone with no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= 321));
+    ok('classify: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
+    ok('classify: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 
   await browser.close();

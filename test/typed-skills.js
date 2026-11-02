@@ -38,6 +38,8 @@ ok(typed.filter((p) => !p.pool).length === 56 && typed.length === 56 + D.pool.fi
 // step" problem is a two-step equation, a unit-rate problem is a division, a percent problem is a product with a
 // decimal. The shape reader gives the shape's skill; the pool's tag is the skill the problem is meant to practice.
 const FAMILY = {
+  // extension 7: the root of a fraction, √(1/36), has an operation inside, so the reader calls it a sum or product
+  'found-classify-rational': ['num-classify-sum-product'],
   'lin-justify-steps': ['found-one-step-equation', 'lin-two-step', 'lin-distribute', 'lin-vars-both-sides', 'lin-combine-first', 'lin-fractions-decimals'],
   'lin-interpret-solution': ['found-one-step-equation', 'lin-two-step', 'lin-distribute', 'lin-vars-both-sides', 'lin-ineq-flip', 'lin-ineq-two-step'],
   'found-unit-rate': ['found-fraction-mult-div', 'found-fraction-add-sub', 'found-integer-mult-div', 'found-gcf'],

@@ -299,7 +299,7 @@
         "label": "Called a repeating decimal like 0.333… irrational"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Moved to foundations from the number draft (it was num-classify-rational), because classifying a single number is grade 8 (NY-8.NS.1, NY-8.EE.2); the AI-N.RN.3 parent stem was dropped. The Algebra I standard on rational and irrational numbers (AI-N.RN.3b) is num-classify-sum-product, which builds on this."
   },
   {
@@ -857,7 +857,7 @@
         "label": "Called every square root irrational, even √16"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Usually multiple choice or a short explanation on the Regents."
   },
   {
@@ -2223,7 +2223,7 @@
         "label": "Checked for repeated outputs instead of repeated inputs"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -3059,7 +3059,7 @@
         "label": "Called any curve exponential"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "The linear half of AI-F.LE.1a is also tagged on linf-slope-points. This skill compares the two, including tables where neither pattern fits (like x²)."
   },
   {
@@ -3084,7 +3084,7 @@
       "classify"
     ],
     "proposedMistakes": [],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "AI-F.LE.1b is the linear side. It is tagged here because the skill is choosing between linear and exponential."
   },
   {
@@ -4364,7 +4364,7 @@
         "label": "Used the mean even though an outlier or skew pulls it away"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Three ideas are merged here to keep the unit small: naming the shape (symmetric, skewed left, skewed right), seeing that an outlier pulls the mean more than the median, and choosing mean/SD or median/IQR. Could split off 'Describe the shape of a distribution and how an outlier affects the mean and median' (proposed as stat-shape-outlier; not added because the Algebra I units are at their 120-skill cap). NY-7.SP.1 says 'determine if a data point is an outlier', but the 1.5 × IQR outlier test is not a separate skill. Teacher: decide whether to add it. Default: Keep the three ideas together in this one skill and add no new skill. When a problem asks whether a value is an outlier, students check it here with the 1.5 × IQR rule."
   },
   {

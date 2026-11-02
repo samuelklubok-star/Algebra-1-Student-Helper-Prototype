@@ -734,6 +734,20 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .tree-node__suggest { border-color: Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
 }
 
+/* one-word classifications (extension 7): the "Why?" box after the word checks out */
+.cl-why { margin: .8rem 0 0; padding: .7rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.cl-why__choices { border: 0; margin: 0; padding: 0; min-width: 0; }
+.cl-why__legend { font-weight: 700; padding: 0; }
+.cl-why__choice { display: flex; align-items: flex-start; gap: .5rem; margin: .35rem 0; }
+.cl-why__choice input { margin-top: .25rem; flex: none; }
+.cl-why__choice label { overflow-wrap: anywhere; }
+.cl-why__choice.is-tried label { color: var(--pen-soft); }
+.cl-why__choice.is-right label { font-weight: 700; }
+.cl-why__mark { font-style: italic; }
+.cl-why__status { margin: .4rem 0 0; }
+.cl-why__status:empty { display: none; }
+@media (forced-colors: active) { .cl-why { border-color: CanvasText; } }
+
 /* Teacher page (dist/teacher.html). Builds on the tokens and components in style.css. */
 
 /* One color for every chart mark (single series). Checked with the dataviz palette validator:
@@ -1665,7 +1679,11 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'found-evaluate-expression', 'found-perfect-square-roots', 'found-powers', 'found-fraction-mult-div', 'found-fraction-add-sub',
     'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub', 'lin-formula-rearrange', 'lin-literal-coef',
     'sys-create-ineq',
-    'found-write-expression'];
+    'found-write-expression',
+    'found-classify-rational', 'num-classify-sum-product', 'func-is-function'];
+  // extension 7's classify skills with content (a typed story-only skill such as exp-linear-or-exp-context is not here:
+  // test/typed-skills.js reads the plain problems only)
+  typedSkillIds.push('exp-linear-or-exp-table', 'stat-shape-center');
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -1673,7 +1691,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     if (!P || !P.ok) return [];
     try {
       var ch = P.stmt && P.stmt.parts && P.stmt.parts[0];
-      if (P.kind === 'system') out = systemSkills(P);
+      if (P.kind === 'classify') out = (P.classify && P.classify.skills || []).slice();   // a one-word classification names its skill (extension 7)
+      else if (P.kind === 'system') out = systemSkills(P);
       // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
       else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);

@@ -3,16 +3,17 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 698
-  First wrong step found in the right place: 698/698 (100%)
-  Finished / unfinished state correct: 698/698 (100%)
-  Mistake type detected (where specified): 285/285 (100%)
-  Cases fully passing: 698/698 (100%)
-Answer-leak guard: 141/141; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 17/17
-Problem bank: 928/928 problems valid; samples with a detected mistake type: 848/928; planted mistake listed by its skills: 928/928
+Step cases: 746
+  First wrong step found in the right place: 746/746 (100%)
+  Finished / unfinished state correct: 746/746 (100%)
+  Mistake type detected (where specified): 295/295 (100%)
+  Cases fully passing: 746/746 (100%)
+Answer-leak guard: 154/154; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 19/19
+Classify reasons (extension 7): 44 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
+Problem bank: 986/986 problems valid; samples with a detected mistake type: 866/986; planted mistake listed by its skills: 986/986
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5188/5188 pass (3970 read, 1218 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5362/5362 pass (3976 read, 1386 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -720,6 +721,54 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | WE42 | words | guard: Simplify problems unchanged | line 1 | line 1 (wrong) | distribute-partial | pass |
 | WE43 | words | guard: Subtract A from B keeps setup-reversed-order | line 1 | line 1 (wrong) | subtract-order, sign | pass |
 | WE44 | words | guard: Solve problems unchanged | none | none (complete) |  | pass |
+| CL01 | classify | rational: √50 is irrational (not a perfect square) | none | none (complete) |  | pass |
+| CL02 | classify | rational, in Spanish, a Spanish word (capital letter) | none | none (complete) |  | pass |
+| CL03 | classify | rational: every square root called irrational, even √16, is flagged with the kind reason sentence | line 1 | line 1 (wrong) |  | pass |
+| CL04 | classify | rational, in Spanish, the other word flagged | line 1 | line 1 (wrong) |  | pass |
+| CL05 | classify | a repeating decimal written with "..." is rational (1/3) | none | none (complete) |  | pass |
+| CL06 | classify | a repeating decimal written with parentheses, a Spanish word | none | none (complete) |  | pass |
+| CL07 | classify | a repeating decimal written with a bar over the digit | line 1 | line 1 (wrong) |  | pass |
+| CL08 | classify | π is irrational | line 1 | line 1 (wrong) |  | pass |
+| CL09 | classify | "Classify ... as rational or irrational": a decimal that stops | none | none (complete) |  | pass |
+| CL10 | classify | a sum: √2 + 3 stays irrational (num-classify-sum-product) | none | none (complete) |  | pass |
+| CL11 | classify | a product that works out to a whole number: 2 · √9 = 6 is rational | line 1 | line 1 (wrong) |  | pass |
+| CL12 | classify | a sum of a fraction and a decimal | none | none (complete) |  | pass |
+| CL13 | classify | a product of two square roots that is a whole number: √2 · √8 = 4 | none | none (complete) |  | pass |
+| CL14 | classify | work before the answer is not judged; the word on line 2 finishes it | none | none (complete) |  | pass |
+| CL15 | classify | work with no word yet: not finished, asks for the word | none | none (incomplete) |  | pass |
+| CL16 | classify | yes / no is not read on a question that is not yes / no | none | none (incomplete) |  | pass |
+| CL17 | classify | "not rational" is not read as "rational" | none | none (incomplete) |  | pass |
+| CL18 | classify | table: the outputs double each step, exponential | none | none (complete) |  | pass |
+| CL19 | classify | table: "linear" for a doubling table names add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| CL20 | classify | table in Spanish: the same amount added, lineal | none | none (complete) |  | pass |
+| CL21 | classify | table: neither pattern (squares) | none | none (complete) |  | pass |
+| CL22 | classify | table: "exponential" for a table with neither pattern is flagged with no add-vs-multiply tag | line 1 | line 1 (wrong) |  | pass |
+| CL23 | classify | story: the same amount each week is linear | none | none (complete) |  | pass |
+| CL24 | classify | story: doubling called linear names add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| CL25 | classify | story in Spanish: a percent each year is exponential | none | none (complete) |  | pass |
+| CL26 | classify | story: the amount added each month, not the joining fee, is the reason | none | none (complete) |  | pass |
+| CL27 | classify | function: an input with two outputs; "no" answers the yes / no question | none | none (complete) |  | pass |
+| CL28 | classify | function: "yes" flagged | line 1 | line 1 (wrong) |  | pass |
+| CL29 | classify | function: a sentence answer | none | none (complete) |  | pass |
+| CL30 | classify | function: "No, it is a function" says two things and is not read | none | none (incomplete) |  | pass |
+| CL31 | classify | function in Spanish: sí | none | none (complete) |  | pass |
+| CL32 | classify | function in Spanish: "no es función" flagged | line 1 | line 1 (wrong) |  | pass |
+| CL33 | classify | function from a table: a repeated output is fine | none | none (complete) |  | pass |
+| CL34 | classify | "Classify the relation" is not a yes / no question: "no" is not read | none | none (incomplete) |  | pass |
+| CL35 | classify | center: a lopsided list (40 far away) wants the median | none | none (complete) |  | pass |
+| CL36 | classify | center: the mean for a lopsided list is flagged | line 1 | line 1 (wrong) |  | pass |
+| CL37 | classify | center in Spanish: a balanced list wants la media | none | none (complete) |  | pass |
+| CL38 | classify | spread: an outlier by the 1.5 × IQR rule wants the IQR | none | none (complete) |  | pass |
+| CL39 | classify | spread in Spanish: rango intercuartil | none | none (complete) |  | pass |
+| CL40 | classify | spread: a balanced list wants the standard deviation (Spanish words) | none | none (complete) |  | pass |
+| CL41 | classify | spread: the IQR for a balanced list is flagged | line 1 | line 1 (wrong) |  | pass |
+| CL42 | classify | the work before the answer stays unjudged: "mean = 10.4" is not the word mean | none | none (complete) |  | pass |
+| CL43 | classify | a word, then its reason on the same line | none | none (complete) |  | pass |
+| CL48 | classify | spread asked in Spanish, naming both choices | none | none (complete) |  | pass |
+| CL44 | classify | guard: Simplify √50 is still a Simplify problem | none | none (complete) |  | pass |
+| CL45 | classify | guard: Evaluate 1/3 + 0.5 is still a number problem | none | none (complete) |  | pass |
+| CL46 | classify | guard: Solve is unchanged | none | none (complete) |  | pass |
+| CL47 | classify | guard: Simplify 2 · √9 is unchanged | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 
@@ -867,6 +916,19 @@ prime | yes | yes | pass |
 | GML10 | The inequality is 3y + 2x ≤ 30. | yes | yes | pass |
 | GML11 | What does “at most” tell you about the sign? | no | no | pass |
 | GML12 | So y ≤ (30 − 2x)/3. | yes | yes | pass |
+| GCL1 | So it is irrational. | yes | yes | pass |
+| GCL2 | Is √50 rational or irrational? Think about perfect squares. | no | no | pass |
+| GCL3 | Entonces es irracional. | yes | yes | pass |
+| GCL4 | Is 50 a perfect square? What does that tell you about √50? | no | no | pass |
+| GCL5 | The answer is exponential. | yes | yes | pass |
+| GCL6 | Is the change added or multiplied? Adding means linear, and multiplying means exponential. | no | no | pass |
+| GCL7 | The answer is no. | yes | yes | pass |
+| GCL8 | No input may have two outputs. Look at the first numbers. | no | no | pass |
+| GCL9 | It is not a function. | yes | yes | pass |
+| GCL10 | Use the median here. | yes | yes | pass |
+| GCL11 | Which one does 40 pull more, the mean or the median? | no | no | pass |
+| GCL12 | Usa la mediana. | yes | yes | pass |
+| GCL13 | The IQR is the better choice. | yes | yes | pass |
 
 ## AI example verifier
 
@@ -889,6 +951,8 @@ prime | yes | yes | pass |
 | VML4 | an example that stops before the letter is by itself is rejected | no | no (unfinished) | pass |
 | V12 | words example, different target: kept (a words problem has no statement to compare) | yes | yes | pass |
 | V13 | words example with the same target as the student problem, in another letter: same answer | no | no (same-answer) | pass |
+| VCL1 | classify: an example ending on the student’s word is rejected | no | no (same-answer) | pass |
+| VCL2 | classify: an example ending on the other word checks out | yes | yes | pass |
 
 ## Practice problems
 
@@ -1786,6 +1850,17 @@ prime | yes | yes | pass |
 | pool-stat-regression-line-7 | A falling regression line (story; equation Evaluate 40 − 1.5x for x = 4) | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-8 | Evaluate 50 − 1.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-9 | Evaluate 50 − 0.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-found-classify-rational-1 | Is √81 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-2 | Classify −3.18 | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-3 | Is √49 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-4 | A square garden (story; equation Is √72 rational or irrational?) | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-5 | Is 1.717171... rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-6 | Is √15 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-7 | Is √(1/36) rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-8 | Is √324 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-9 | Is 355/113 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-10 | A square garden (story; equation Is √28 rational or irrational?) | found-classify-rational | line 1 | other | yes | pass |
+| pool-found-classify-rational-11 | A square poster (story; equation Is √50 rational or irrational?) | found-classify-rational | line 1 | other | yes | pass |
 | pool-found-write-expression-1 | Sticker books (story; equation Write an expression for 5 fewer than a number s) | found-write-expression | line 1 | less-than-order | yes | pass |
 | pool-found-write-expression-2 | Write an expression for 15 less than a number | found-write-expression | line 1 | less-than-order | yes | pass |
 | pool-found-write-expression-3 | Write an expression for 3 subtracted from a number n | found-write-expression | line 1 | less-than-order | yes | pass |
@@ -1795,6 +1870,17 @@ prime | yes | yes | pass |
 | pool-found-write-expression-7 | Lunch for friends (story; equation Write an expression for 4 times the sum of a number s and 3) | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
 | pool-found-write-expression-8 | Write an expression for twice the sum of a number and 7 | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
 | pool-found-write-expression-9 | Write an expression for 5 times the difference of a number m and 3 | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
+| pool-num-classify-sum-product-1 | Is 5.5 − 3.65 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-2 | Is 1/2 + 3 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-3 | Is 0.2 · 0.12 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-4 | Classify √15 − 6 as rational or irrational | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-5 | Classify 5√3 as rational or irrational | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-6 | Classify 3/4 + √75 as rational or irrational | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-7 | A rectangle's area (story; equation Is √3 · √6 rational or irrational?) | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-8 | Classify √2 · √14 | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-9 | Classify √25 + 1 as rational or irrational | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-10 | A longer board (story; equation Is √20 + 4 rational or irrational?) | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-num-classify-sum-product-11 | A longer board (story; equation Is √20 + 9 rational or irrational?) | num-classify-sum-product | line 1 | other | yes | pass |
 | pool-lin-formula-rearrange-1 | A train trip (story; equation Solve d = rt for t) | lin-formula-rearrange | line 2 | inverse-operation | yes | pass |
 | pool-lin-formula-rearrange-2 | Solve 5x + y = 18 for x | lin-formula-rearrange | line 2 | divide-one-term | yes | pass |
 | pool-lin-formula-rearrange-3 | Solve 7x + y = 18 for y | lin-formula-rearrange | line 1 | move-term-sign | yes | pass |
@@ -1822,10 +1908,46 @@ prime | yes | yes | pass |
 | pool-sys-create-ineq-7 | A savings goal (story; equation Write an inequality: 23x + 7y + 70 > 500) | sys-create-ineq | line 1 | word-setup | yes | pass |
 | pool-sys-create-ineq-8 | Fruit by the pound (story; equation Write an inequality: 0.75x + 3.25y < 24) | sys-create-ineq | line 1 | inequality-words | yes | pass |
 | pool-sys-create-ineq-9 | An elevator load (story; equation Write an inequality: 50x + 70y + 140 ≤ 800) | sys-create-ineq | line 1 | word-setup | yes | pass |
+| pool-func-is-function-1 | Is this relation a function? {(6, 18), (7, 18), (2, 13), (0, 9)} | func-is-function | line 1 | other | yes | pass |
+| pool-func-is-function-2 | Does each input have just one output? {(7, 9), (2, 4), (9, 8), (2, 6)} | func-is-function | line 1 | other | yes | pass |
+| pool-func-is-function-3 | Classify the relation {(12, 11), (11, 3), (7, 6), (4, 14)} as a function or not a function | func-is-function | line 1 | other | yes | pass |
+| pool-func-is-function-4 | Is this relation a function? x: 0, 3, 8, 10; y: 1, 1, 20, 9 | func-is-function | line 1 | other | yes | pass |
+| pool-func-is-function-5 | Does each input have just one output? x: 0, 2, 10, 11; y: 16, 4, 2, 2 | func-is-function | line 1 | other | yes | pass |
+| pool-func-is-function-6 | Classify the relation x: 1, 1, 2, 5, 9, 10; y: 15, 2, 11, 11, 8, 16 as a function or not a function | func-is-function | line 1 | other | yes | pass |
+| pool-func-is-function-7 | Locker list (story; equation Is this relation a function? {(15, 315), (18, 320), (13, 316), (16, 318), (18, 306)}) | func-is-function | line 1 | other | yes | pass |
+| pool-func-is-function-8 | Locker list (story; equation Is this relation a function? {(15, 320), (19, 306), (18, 308), (17, 320)}) | func-is-function | line 1 | other | yes | pass |
+| pool-func-is-function-9 | Lap times (story; equation Does each input have just one output? {(5, 60), (11, 67), (8, 55), (11, 58), (10, 58)}) | func-is-function | line 1 | other | yes | pass |
+| pool-exp-linear-or-exp-table-1 | A savings jar (story; equation Is the table linear or exponential? x: 0, 1, 2, 3; y: 3, 8, 13, 18) | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-table-2 | Is the table linear or exponential? x: 0, 1, 2, 3; y: 1, 10, 19, 28 | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-table-3 | Is the table linear or exponential? x: 0, 1, 2, 3; y: 6, 12, 24, 48 | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-table-4 | A phone battery (story; equation Is the table linear or exponential? x: 0, 1, 2, 3; y: 96, 48, 24, 12) | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-table-5 | Is the table linear or exponential? x: 0, 1, 2, 3; y: 34, 28, 22, 16 | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-table-6 | Is the table linear or exponential? x: 0, 1, 2, 3; y: 8, 4, 2, 1 | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-table-7 | Counting cells (story; equation Is the table linear or exponential? x: 0, 2, 4, 6; y: 16, 23, 30, 37) | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-table-8 | Are the points linear or exponential? (4, 7), (9, 12), (14, 17), (19, 22) | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-table-9 | Are the points linear or exponential? (3, 2), (5, 8), (7, 32), (9, 128) | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-1 | Lilies on a pond (story; equation A pond has 5 water lilies. The number of lilies doubles each week. Is the growth linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-2 | Splitting cells (story; equation A dish starts with 25 yeast cells. The number of cells doubles every hour. Is the growth linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-3 | A growing puppy (story; equation A puppy weighs 5 pounds. It gains 2 pounds each month. Is the growth linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-4 | A draining tank (story; equation A water tank holds 560 liters. It loses 25 liters each hour. Is the change linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-5 | A bus pass (story; equation A monthly bus pass costs $33 this year. The price rises $1 each year. Is the change linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-6 | A used car (story; equation A car costs $21000 new. It loses 10% of its value each year. Is the change linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-7 | A savings account (story; equation Ana puts $600 in a bank account. The account earns 4% interest each year, and she adds nothing else. Is the growth linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-8 | Medicine in the body (story; equation A patient takes 200 mg of a medicine. Every 6 hours, half of what is left is gone. Is the change linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-linear-or-exp-context-9 | A taxi ride (story; equation A taxi ride starts at $3. Then the taxi charges $3 for each mile. Is the cost of a ride linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-stat-shape-center-1 | Quiz scores (story; equation The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?) | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-shape-center-2 | The data is 11, 60, 9, 10, 7, 11. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-shape-center-3 | The data is 19, 22, 24, 26, 29. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-shape-center-4 | Minutes to school (story; equation The data is 28, 28, 32, 36, 24, 32, 30. Which center is best, the mean or the median?) | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-shape-center-5 | Which measure of center fits the data 46, 48, 42, 53, 50, 54, 43 best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-shape-center-6 | The data is 131, 41, 40, 46, 43, 40, 47, 40. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-shape-center-7 | Prices on one street (story; equation The data is 251, 253, 261, 265, 279, 247, 1070. Which center is best, the mean or the median?) | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-shape-center-8 | The data is 61, 71, 79, 53, 46, 86, 74, 58, 66. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-shape-center-9 | The data is 30, 30, 31, 31, 31, 32, 39, 42, 44, 46. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5188 lines from the practice problems and the real-work set (3970 read, 1218 refused: exponent 109, function 182, letter-in-denominator 32, letter-times-group 68, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 54, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5362 lines from the practice problems and the real-work set (3976 read, 1386 refused: exponent 109, function 198, letter-in-denominator 32, letter-times-group 68, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:operator 25, unreadable:symbol 164, unreadable:syntax 17, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

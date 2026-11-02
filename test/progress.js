@@ -48,7 +48,7 @@ function finish(state, id, tag) {
 const can = cat.ids.filter((id) => cat.byId[id].canFinish), soon = cat.ids.filter((id) => !cat.byId[id].canFinish);
 ok(can.length + soon.length === skills.length && cat.ids.length === skills.length, 'every skill in the catalog');
 // section 5's generated pool gives every foundations and linear-equations skill the engine can check its problems
-ok(can.length === 96 && soon.length === 45, `96 skills can be finished now, 45 are coming soon (${can.length}, ${soon.length}; 56 and 85 before part 2)`);
+ok(can.length === 102 && soon.length === 39, `102 skills can be finished now, 39 are coming soon (${can.length}, ${soon.length}; 56 and 85 before part 2)`);
 can.forEach((id) => {
   const c = cat.byId[id], n = c.problems.length;
   ok(n >= CFG.progress.canFinish.problems || (n >= CFG.progress.canFinish.withTyped && D.typedSkillIds.includes(id)), `${id} can be finished: ${n} problems${c.typed ? ', typed problems reach it' : ''}`);
@@ -682,6 +682,17 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
     x = sv(x, B, 'm1', { mixed: true });
     ok(Object.keys(P.snapshot(cat, x)).sort().join() === 'done,fresh' && P.snapshot(cat, x).done.length === 0, 'the save code snapshot still carries done and fresh only');
   }
+}
+
+// ------------------------------------------------------------------ 4z. one-word classifications (extension 7)
+// a reason picked in the "Why?" box that does not fit, before the one that does, is help of kind 'reason': the solve
+// counts as with help, never as a penalty (the done rule's help list in src/tree-config.js)
+{
+  ok(P.config.done.help.indexOf('reason') >= 0, "the done rule counts kind 'reason' (a reason that did not fit first) as help");
+  let c = solve(P.init(), [ONE], 'cl-1', [{ kind: 'reason', asked: true }]);
+  ok(P.view(cat, c, ONE, DAY).clean === 0 && P.view(cat, c, ONE, DAY).helped === 1 && st(c, ONE) !== 'locked', 'a classification solved after a reason that did not fit is a solve with help (nothing taken away)');
+  c = solve(c, [ONE], 'cl-2');
+  ok(P.view(cat, c, ONE, DAY).clean === 1 && P.view(cat, c, ONE, DAY).helped === 1, 'the next one with the right reason first counts as solved alone');
 }
 
 // ------------------------------------------------------------------ 5. code
