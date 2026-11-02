@@ -253,6 +253,16 @@
     function keys(side) { return chipItems(side).map(function (c) { return c.key; }).sort().join('|'); }
     return { left: keys(A.sides[0]) !== keys(B.sides[0]), right: keys(A.sides[1]) !== keys(B.sides[1]) };
   }
+  // did the pan get lighter? Decided from the written terms only (never the solution): every kind's coefficient after is
+  // at most what it was before, at least one is smaller, and no new kind appeared. A pan with the same number of chips but
+  // a bigger value (x + 9 = 5 for x + 3 = 5) did not lose anything: no picture.
+  function panLighter(before, after) {
+    var sum = function (chips) { var o = {}; chips.forEach(function (c) { var k = c.power + '|' + c.variable; o[k] = (o[k] || 0) + (typeof c.coef === 'number' ? c.coef : 0); }); return o; };
+    var a = sum(before), b = sum(after), k, smaller = false;
+    for (k in b) if (Object.prototype.hasOwnProperty.call(b, k)) { if (!Object.prototype.hasOwnProperty.call(a, k) || b[k] > a[k] + 1e-9) return false; if (b[k] < a[k] - 1e-9) smaller = true; }
+    for (k in a) if (Object.prototype.hasOwnProperty.call(a, k) && !Object.prototype.hasOwnProperty.call(b, k)) smaller = true;
+    return smaller;
+  }
   function copyItems(sides) { return sides.map(function (s) { return s.map(function (c) { var o = {}; for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) o[k] = c[k]; return o; }); }); }
   function panText(sides, skipGone) {
     var lists = sides.map(function (s) { return s.filter(function (c) { return !(skipGone && c.gone); }).map(function (c) { return c.label; }); });
@@ -309,7 +319,7 @@
       // the pan that changed lost weight: it rises (tilt 1: the right pan hangs lower). A pan with more chips than
       // before didn't lose anything: no picture.
       var side = ch.left ? 0 : 1, tilt = ch.left ? 1 : -1;
-      if (A.sides[side].length > B.sides[side].length) return { why: 'gained' };
+      if (!panLighter(B.sides[side], A.sides[side])) return { why: 'gained' };
       return { sides: A.sides, tilt: tilt, text: panText(A.sides).concat([{ key: ch.left ? 'vz-contrast-up-left' : 'vz-contrast-up-right' }]) };
     }
     return { why: 'shape' };

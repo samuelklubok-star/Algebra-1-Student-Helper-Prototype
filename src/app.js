@@ -3796,7 +3796,7 @@
     var m = tree.meta;
     m.xp = Math.max(m.xp, sn.xp);
     m.freezes = Math.max(m.freezes, sn.freezes);
-    m.solved = Math.max(m.solved || 0, sn.solved || 0);
+    if ((sn.solved || 0) > (m.solved || 0)) { m.solved = sn.solved; m.helped = 0; }   // a loaded code's solves count fully for the rocket (Part 2, item 5)
     m.quests = Math.max(m.quests || 0, sn.quests || 0);
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
@@ -4497,7 +4497,7 @@
     if (!Pr || !Pr.ok) return;
     var line = Pr.body || Pr.raw, open = tree.contrastOpen === id;
     var box = h('div', { class: 'tree-contrast', 'data-skill': id });
-    box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-contrast-btn', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': 'tree-contrast-pics',
+    box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-contrast-btn', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'tree-contrast-pics' : null,
       onclick: function () { tree.contrastOpen = open ? null : id; renderTreeDetails(); var b = $('tree-contrast-btn'); if (b) b.focus(); } }, t(open ? 'vz-contrast-hide' : 'vz-contrast-tree')));
     el.appendChild(box);
     if (!open) return;
@@ -4857,7 +4857,7 @@
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
       row('Check-up', Object.prototype.hasOwnProperty.call(dl0.knows, n.id) ? (dl0.knows[n.id] ? 'answered: knew it' : 'answered: not yet') :
         Object.prototype.hasOwnProperty.call(dl0.decided, n.id) ? (dl0.decided[n.id] ? 'known from a harder answer' : 'not yet, from an easier answer') :
-        dl0.pending && dl0.pending[n.id] ? 'waits on one easy question in its branch (a harder answer was right)' : 'not asked');
+        dl0.pending && dl0.pending[n.id] ? (tree.diag && tree.diag.finished ? 'not reached: the check-up ended before the easy question in its branch (a harder answer was right)' : 'waits on one easy question in its branch (a harder answer was right)') : 'not asked');
     }
     if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
     var ulog = (tree.unlockLog || []).filter(function (x) { return x.id === n.id; });

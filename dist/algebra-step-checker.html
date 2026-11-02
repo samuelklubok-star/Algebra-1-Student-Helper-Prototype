@@ -12234,6 +12234,16 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     function keys(side) { return chipItems(side).map(function (c) { return c.key; }).sort().join('|'); }
     return { left: keys(A.sides[0]) !== keys(B.sides[0]), right: keys(A.sides[1]) !== keys(B.sides[1]) };
   }
+  // did the pan get lighter? Decided from the written terms only (never the solution): every kind's coefficient after is
+  // at most what it was before, at least one is smaller, and no new kind appeared. A pan with the same number of chips but
+  // a bigger value (x + 9 = 5 for x + 3 = 5) did not lose anything: no picture.
+  function panLighter(before, after) {
+    var sum = function (chips) { var o = {}; chips.forEach(function (c) { var k = c.power + '|' + c.variable; o[k] = (o[k] || 0) + (typeof c.coef === 'number' ? c.coef : 0); }); return o; };
+    var a = sum(before), b = sum(after), k, smaller = false;
+    for (k in b) if (Object.prototype.hasOwnProperty.call(b, k)) { if (!Object.prototype.hasOwnProperty.call(a, k) || b[k] > a[k] + 1e-9) return false; if (b[k] < a[k] - 1e-9) smaller = true; }
+    for (k in a) if (Object.prototype.hasOwnProperty.call(a, k) && !Object.prototype.hasOwnProperty.call(b, k)) smaller = true;
+    return smaller;
+  }
   function copyItems(sides) { return sides.map(function (s) { return s.map(function (c) { var o = {}; for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) o[k] = c[k]; return o; }); }); }
   function panText(sides, skipGone) {
     var lists = sides.map(function (s) { return s.filter(function (c) { return !(skipGone && c.gone); }).map(function (c) { return c.label; }); });
@@ -12290,7 +12300,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       // the pan that changed lost weight: it rises (tilt 1: the right pan hangs lower). A pan with more chips than
       // before didn't lose anything: no picture.
       var side = ch.left ? 0 : 1, tilt = ch.left ? 1 : -1;
-      if (A.sides[side].length > B.sides[side].length) return { why: 'gained' };
+      if (!panLighter(B.sides[side], A.sides[side])) return { why: 'gained' };
       return { sides: A.sides, tilt: tilt, text: panText(A.sides).concat([{ key: ch.left ? 'vz-contrast-up-left' : 'vz-contrast-up-right' }]) };
     }
     return { why: 'shape' };
@@ -19548,7 +19558,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     var m = tree.meta;
     m.xp = Math.max(m.xp, sn.xp);
     m.freezes = Math.max(m.freezes, sn.freezes);
-    m.solved = Math.max(m.solved || 0, sn.solved || 0);
+    if ((sn.solved || 0) > (m.solved || 0)) { m.solved = sn.solved; m.helped = 0; }   // a loaded code's solves count fully for the rocket (Part 2, item 5)
     m.quests = Math.max(m.quests || 0, sn.quests || 0);
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
@@ -20249,7 +20259,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     if (!Pr || !Pr.ok) return;
     var line = Pr.body || Pr.raw, open = tree.contrastOpen === id;
     var box = h('div', { class: 'tree-contrast', 'data-skill': id });
-    box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-contrast-btn', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': 'tree-contrast-pics',
+    box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-contrast-btn', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'tree-contrast-pics' : null,
       onclick: function () { tree.contrastOpen = open ? null : id; renderTreeDetails(); var b = $('tree-contrast-btn'); if (b) b.focus(); } }, t(open ? 'vz-contrast-hide' : 'vz-contrast-tree')));
     el.appendChild(box);
     if (!open) return;
@@ -20609,7 +20619,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
       row('Check-up', Object.prototype.hasOwnProperty.call(dl0.knows, n.id) ? (dl0.knows[n.id] ? 'answered: knew it' : 'answered: not yet') :
         Object.prototype.hasOwnProperty.call(dl0.decided, n.id) ? (dl0.decided[n.id] ? 'known from a harder answer' : 'not yet, from an easier answer') :
-        dl0.pending && dl0.pending[n.id] ? 'waits on one easy question in its branch (a harder answer was right)' : 'not asked');
+        dl0.pending && dl0.pending[n.id] ? (tree.diag && tree.diag.finished ? 'not reached: the check-up ended before the easy question in its branch (a harder answer was right)' : 'waits on one easy question in its branch (a harder answer was right)') : 'not asked');
     }
     if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
     var ulog = (tree.unlockLog || []).filter(function (x) { return x.id === n.id; });

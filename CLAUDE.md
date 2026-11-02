@@ -245,8 +245,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   hand-off card at every flag's threshold, the varied and spaced conditions, the wheel-spinning guard and `suggest()`.
 - `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
   engine, 600 simulated students (no false credit; all decided with no cap; about 83% right with the cap of 17 under the
-  one-level credit rule, 85.5% under the older whole-closure rule; `test/REPORT.md` and the test's own output carry the
-  live numbers), the credit rule's probes.
+  one-level credit rule, 85.5% under the older whole-closure rule; the test's own output carries the live numbers), the
+  credit rule's probes.
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks

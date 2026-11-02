@@ -186,7 +186,8 @@ D.problems.forEach((p) => {
     const vis = ST.visual(pl);
     planned++;
     if (!vis || !V.models.includes(vis.model)) continue;
-    const sc = V.scene({ model: vis.model, line: vis.line, focus: vis.focus, problem: P }, {});
+    let sc = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: P }, {});
+    if (!sc.ok && vis.fallback && V.models.includes(vis.fallback)) sc = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: P }, {});
     if (!sc.ok) continue;
     planPics++;
     const next = i < sol.length ? noSpace(sol[i]) : null, answers = P.answerText ? String(P.answerText).split(/\s+or\s+/).map(noSpace) : [];
@@ -296,7 +297,7 @@ ok(PC.visuals && PC.visuals.balance.maxChips > 0 && PC.visuals.tape.maxCopies > 
   // 2. refusals, each with a reason as data
   [[{ mode: 'same-pan', line: '6x − 5 = 4x + 7' }, 'negative'], [{ mode: 'both-pans', line: '2x + 10 = 4' }, 'solution'], [{ mode: 'same-pan', line: '3x + 5x + 4' }, 'shape'],
     [{ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '8x + 4 = 16' }, 'both-changed'], [{ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '3x + 5x + 4 = 20' }, 'no-change'],
-    [{ mode: 'one-pan', line: 'x + 3 = 5', after: 'x + 3 + 2 = 5' }, 'gained'], [{ mode: 'same-pan', line: '4x + 10 = 2x + 16' }, 'no-likes'], [{ mode: 'both-pans', line: '3x = 12' }, 'shape'],
+    [{ mode: 'one-pan', line: 'x + 3 = 5', after: 'x + 3 + 2 = 5' }, 'gained'], [{ mode: 'one-pan', line: 'x + 3 = 5', after: 'x + 9 = 5' }, 'gained'], [{ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '3x + 5x + 4 = 21' }, 'gained'], [{ mode: 'same-pan', line: '4x + 10 = 2x + 16' }, 'no-likes'], [{ mode: 'both-pans', line: '3x = 12' }, 'shape'],
     [{ mode: 'same-pan', line: '2(x + 1) + 3 = 9' }, 'shape'], [{ mode: 'same-pan', line: 'x + x = 0' }, 'negative'], [{ mode: 'same-pan', line: '2x + 3x = 5x' }, 'solution'], [{ mode: 'same-pan', line: 'x + 1 < 3 + x' }, 'shape'],
     [{ mode: 'sideways', line: '3x + 5x + 4 = 20' }, 'shape'], [{ mode: 'one-pan', line: '3x + 5x + 4 = 20' }, 'shape'], [{ mode: 'one-pan', line: '3x + 5x + 4 = 20', after: '2x − 4 = 20' }, 'negative'],
     [{ mode: 'same-pan', line: 'a + b + c + d + e + f + g + h + a = 1' }, 'shape'], [{ mode: 'same-pan', line: 'x + x + x + x + x + x + x + x + x = 18' }, 'too-many']].forEach(([vis, why]) => {
