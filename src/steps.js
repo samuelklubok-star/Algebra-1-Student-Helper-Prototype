@@ -150,6 +150,26 @@
     return { move: 'quadratic-formula', focus: whole(norm) };
   }
 
+  // vertex form (Part 3, extension 10). "Write … in vertex form": complete the square, then put the numbers together
+  // once the squared group is written (finished at a(x − h)² + k, which the check at the top of plan() sees). "Find
+  // the vertex": read it off vertex form ('interpret'), or complete the square first when the function is in another
+  // form; after an x = … line, put that x in ('substitute'). The line shown is the right side with the function's
+  // name ("y =", "f(x) =") taken off: never the vertex form or the point.
+  var VERTEX_HEAD = /^\s*(?:([a-z])\s*\*?\s*\(\s*[a-z]\s*\)|([a-z]))\s*=\s*/i;
+  function vertexPlan(P, fromText) {
+    var raw = S.normalize(fromText == null ? P.body : fromText), m = VERTEX_HEAD.exec(raw);
+    var text = m && (m[1] || m[2]).toLowerCase() !== P.variable ? raw.slice(m[0].length) : raw;
+    if (!text) return { ok: false, reason: 'unknown' };
+    var out = { ok: true, move: 'complete-square', focus: whole(text), flip: false, text: text, kind: 'statement', vertex: P.kind === 'vertex-form' ? 'form' : 'point' };
+    if (P.kind === 'vertex-point') {
+      if (fromText != null && new RegExp('^\\s*' + P.variable + '\\s*=\\s*[-+]?[\\d.\\/]+\\s*$').test(text)) out.move = 'substitute';
+      else if (fromText != null || P.written) out.move = 'interpret';
+      return out;
+    }
+    if (/\)\s*\^\s*2/.test(text)) out.move = 'simplify-number';
+    return out;
+  }
+
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
@@ -171,6 +191,7 @@
     }
     // expressions from words (Part 3, extension 2): the first move is to write the expression; the words are the line marked
     if (P.kind === 'words' && fromText == null) return { ok: true, move: 'write-equation', focus: whole(P.body), text: P.body, kind: 'word' };
+    if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexPlan(P, fromText);   // Part 3, extension 10
     if (P.kind === 'system') {
       if (fromText == null) {
         var iso = /(^|\band\b)\s*[a-z]\s*=|=\s*[a-z]\s*($|\band\b)/.test(P.normalized || norm);
@@ -406,12 +427,23 @@
     var b = pick([2, 3, 5], r), e = pick([2, 3, 4], r), c = Math.pow(b, e);
     return { problem: 'Solve ' + b + '^x = ' + c, steps: [b + '^x = ' + b + '^' + e, 'x = ' + e], point: { key: 'why-rewrite-power', params: { b: b, c: c, e: e } } };
   };
+  // vertex form (Part 3, extension 10): complete the square to write a function in vertex form, and read the vertex
+  // of a function written in vertex form (the point only; whether it is a maximum or a minimum is never shown)
+  BUILD['complete-square-vertex'] = function (r) {
+    var h = pick([1, 2, 3, 4, 5], r), c = pick([1, 3, 6, 7, 8, 10], r), hh = h * h, k = c - hh;
+    return { problem: 'Write y = x² + ' + (2 * h) + 'x + ' + c + ' in vertex form', steps: ['y = (x² + ' + (2 * h) + 'x + ' + hh + ') − ' + hh + ' + ' + c, 'y = (x + ' + h + ')² ' + (k < 0 ? '− ' + num(-k) : '+ ' + num(k))], point: { key: 'why-complete-vertex', params: { b: 2 * h, h: h, hh: hh } } };
+  };
+  BUILD.interpret = function (r) {
+    var h = pick([1, 3, 4, 5, 6, 7], r), k = pick([1, 3, 4, 6, 8, 9], r), sh = pick([1, -1], r), sk = pick([1, -1], r);
+    return { problem: 'Find the vertex of y = (x ' + (sh > 0 ? '− ' : '+ ') + h + ')² ' + (sk > 0 ? '+ ' : '− ') + k, steps: ['(' + lead(sh * h) + ', ' + lead(sk * k) + ')'], point: { key: 'why-vertex', params: {} } };
+  };
   BUILD['check-answer'] = BUILD['undo-add-sub'];
   // the builder for a plan: the system version of substitute when the plan is about a system, the power version of
   // rewrite-form when the plan is about an equation
   function builderFor(pl) {
     if (pl.move === 'substitute' && pl.kind === 'system') return BUILD['substitute-system'];
     if (pl.move === 'rewrite-form' && pl.kind !== 'expr') return BUILD['rewrite-form-power'];
+    if (pl.move === 'complete-square' && pl.vertex) return BUILD['complete-square-vertex'];
     return BUILD[pl.move];
   }
   function example(pl, P, seed, opts) {

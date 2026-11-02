@@ -3,17 +3,17 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 785
-  First wrong step found in the right place: 785/785 (100%)
-  Finished / unfinished state correct: 785/785 (100%)
-  Mistake type detected (where specified): 308/308 (100%)
-  Cases fully passing: 785/785 (100%)
-Answer-leak guard: 163/163; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 821
+  First wrong step found in the right place: 821/821 (100%)
+  Finished / unfinished state correct: 821/821 (100%)
+  Mistake type detected (where specified): 318/318 (100%)
+  Cases fully passing: 821/821 (100%)
+Answer-leak guard: 172/172; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 19/19
 Classify reasons (extension 7): 44 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 995/995 problems valid; samples with a detected mistake type: 875/995; planted mistake listed by its skills: 995/995
+Problem bank: 1013/1013 problems valid; samples with a detected mistake type: 893/1013; planted mistake listed by its skills: 1013/1013
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5407/5407 pass (4010 read, 1397 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5485/5485 pass (4027 read, 1458 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -808,6 +808,42 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD37 | rounding | a story whose hidden equation is rounded: the answer alone is not the equation yet | none | none (need-equation) |  | pass |
 | RD38 | rounding | guard: an inequality with a rounding phrase stays exact (no list of numbers to round) | none | none (complete) |  | pass |
 | RD39 | rounding | the answer text holds the exact form and the rounded form (the leak guard protects both) | none | none (empty) |  | pass |
+| VF1 | vertex | completing the square, finished at the vertex form | none | none (complete) |  | pass |
+| VF2 | vertex | the expanded form is equal but not finished | none | none (incomplete) |  | pass |
+| VF3 | vertex | one squared group but two numbers: not finished yet | none | none (incomplete) |  | pass |
+| VF4 | vertex | f(x) with a number in front, finished at 2(x + 2)² − 7 | none | none (complete) |  | pass |
+| VF5 | vertex | the both-sides way with y kept on the left | none | none (complete) |  | pass |
+| VF6 | vertex | Spanish problem | none | none (complete) |  | pass |
+| VF7 | vertex | "Complete the square to write …", the answer with no y = | none | none (complete) |  | pass |
+| VF8 | vertex | b used where half of b belongs: (x − 6)² | line 1 | line 1 (wrong) | complete-square-half | pass |
+| VF9 | vertex | b² added where (b/2)² belongs, in the middle form | line 1 | line 1 (wrong) | complete-square-half | pass |
+| VF10 | vertex | the square completed but nothing taken away | line 1 | line 1 (wrong) | complete-square-unbalanced | pass |
+| VF11 | vertex | h with its sign flipped is a sign slip, never factors solved with the sign flipped | line 1 | line 1 (wrong) | sign | pass |
+| VF12 | vertex | = 0 added: turned into an equation | line 1 | line 1 (wrong) | changed-type | pass |
+| VF13 | vertex | the vertex as a point | none | none (complete) |  | pass |
+| VF14 | vertex | "vertex (3, 5)" | none | none (complete) |  | pass |
+| VF15 | vertex | "(3,5)" with no space | none | none (complete) |  | pass |
+| VF16 | vertex | "x = 3, y = 5" on one line | none | none (complete) |  | pass |
+| VF17 | vertex | x and y on two lines | none | none (complete) |  | pass |
+| VF18 | vertex | x alone: keep going to the point | none | none (incomplete) |  | pass |
+| VF19 | vertex | the point read with the sign of h flipped | line 1 | line 1 (wrong) | vertex-sign | pass |
+| VF20 | vertex | k with its sign flipped is a sign slip | line 1 | line 1 (wrong) | sign | pass |
+| VF21 | vertex | x = −3 for (x − 3)² | line 1 | line 1 (wrong) | vertex-sign | pass |
+| VF22 | vertex | both parts on one line | none | none (complete) |  | pass |
+| VF23 | vertex | both parts on two lines | none | none (complete) |  | pass |
+| VF24 | vertex | the point alone when the word is asked too | none | none (incomplete) |  | pass |
+| VF25 | vertex | minimum for a parabola that opens down | line 2 | line 2 (wrong) |  | pass |
+| VF26 | vertex | the word alone | none | none (complete) |  | pass |
+| VF27 | vertex | Spanish problem and word | none | none (complete) |  | pass |
+| VF28 | vertex | standard form: x = −b/(2a) worked out, y not yet a plain number | none | none (incomplete) |  | pass |
+| VF29 | vertex | standard form, the point with a flipped sign: a sign slip (no vertex form to read) | line 1 | line 1 (wrong) | sign | pass |
+| VF30 | vertex | guard: solving the same quadratic is unchanged | none | none (complete) |  | pass |
+| VF31 | vertex | guard: Simplify still wants the parentheses multiplied out | none | none (incomplete) |  | pass |
+| VF32 | vertex | guard: Simplify finished at the expanded form | none | none (complete) |  | pass |
+| VF33 | vertex | guard: solving by completing the square is unchanged | none | none (complete) |  | pass |
+| VF34 | vertex | a negative number in front | none | none (complete) |  | pass |
+| VF35 | vertex | the square written as a product is not the vertex form yet | none | none (incomplete) |  | pass |
+| VF36 | vertex | a fraction vertex written as decimals | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -977,6 +1013,15 @@ prime | yes | yes | pass |
 | RDL7 | So x is about 7. | yes | yes | pass |
 | RDL8 | ¿La respuesta es más o menos 0.56? | yes | yes | pass |
 | RDL9 | Is it 3.7? | yes | yes | pass |
+| GVF1 | So y = (x − 3)² − 4. | yes | yes | pass |
+| GVF2 | The vertex is (3, −4). | yes | yes | pass |
+| GVF3 | To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x? | no | no | pass |
+| GVF4 | The vertex is (3, 5). | yes | yes | pass |
+| GVF5 | So x = 3. | yes | yes | pass |
+| GVF6 | What value of x makes the parentheses equal zero? | no | no | pass |
+| GVF7 | It is a maximum. | yes | yes | pass |
+| GVF8 | You found the vertex. Is it a maximum or a minimum? | no | no | pass |
+| GVF9 | El vértice es (3, 5). | yes | yes | pass |
 
 ## AI example verifier
 
@@ -1992,6 +2037,24 @@ prime | yes | yes | pass |
 | pool-exp-linear-or-exp-context-7 | A savings account (story; equation Ana puts $600 in a bank account. The account earns 4% interest each year, and she adds nothing else. Is the growth linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-context-8 | Medicine in the body (story; equation A patient takes 200 mg of a medicine. Every 6 hours, half of what is left is gone. Is the change linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-context-9 | A taxi ride (story; equation A taxi ride starts at $3. Then the taxi charges $3 for each mile. Is the cost of a ride linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-quad-vertex-form-read-1 | A rope bridge (story; equation Find the vertex of y = (x − 4)² + 6) | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
+| pool-quad-vertex-form-read-2 | Find the vertex of y = (x + 5)² + 8 | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
+| pool-quad-vertex-form-read-3 | What is the vertex of f(x) = (x − 5)² + 8? | quad-vertex-form-read | line 1 | sign-slip | yes | pass |
+| pool-quad-vertex-form-read-4 | Bake sale profit (story; equation Find the vertex of p(x) = −(x − 7)² + 60) | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
+| pool-quad-vertex-form-read-5 | Find the vertex of y = 3(x − 3)² + 11 | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
+| pool-quad-vertex-form-read-6 | What is the vertex of g(x) = −(x + 5)² − 7? | quad-vertex-form-read | line 1 | sign-slip | yes | pass |
+| pool-quad-vertex-form-read-7 | A thrown ball (story; equation Find the vertex of h(t) = −16(t − 3)² + 149, and is it a maximum or a minimum?) | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
+| pool-quad-vertex-form-read-8 | Find the vertex of y = 15 − 5(x − 5)² | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
+| pool-quad-vertex-form-read-9 | What is the vertex of f(x) = 3(x + 9)² − 13, and is it a maximum or a minimum? | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
+| pool-quad-vertex-form-convert-1 | Running a machine (story; equation Write m(x) = x² − 4x + 17 in vertex form) | quad-vertex-form-convert | line 1 | complete-square-unbalanced | yes | pass |
+| pool-quad-vertex-form-convert-2 | Rewrite in vertex form: y = x² − 4x + 12 | quad-vertex-form-convert | line 1 | complete-square-unbalanced | yes | pass |
+| pool-quad-vertex-form-convert-3 | Write y = x² − 10x + 28 in vertex form | quad-vertex-form-convert | line 1 | complete-square-half | yes | pass |
+| pool-quad-vertex-form-convert-4 | A dolphin dive (story; equation Write d(t) = t² − 4t + 2 in vertex form) | quad-vertex-form-convert | line 2 | sign-slip | yes | pass |
+| pool-quad-vertex-form-convert-5 | Rewrite in vertex form: y = x² + 14x + 42 | quad-vertex-form-convert | line 2 | sign-slip | yes | pass |
+| pool-quad-vertex-form-convert-6 | Write y = x² + 6x + 7 in vertex form | quad-vertex-form-convert | line 2 | sign-slip | yes | pass |
+| pool-quad-vertex-form-convert-7 | A ball from a roof (story; equation Write h(t) = −16t² + 32t + 13 in vertex form) | quad-vertex-form-convert | line 2 | complete-square-unbalanced | yes | pass |
+| pool-quad-vertex-form-convert-8 | Rewrite in vertex form: f(x) = 3x² − 12x + 4 | quad-vertex-form-convert | line 3 | complete-square-half | yes | pass |
+| pool-quad-vertex-form-convert-9 | Write y = −2x² − 12x − 1 in vertex form | quad-vertex-form-convert | line 3 | sign-slip | yes | pass |
 | pool-stat-shape-center-1 | Quiz scores (story; equation The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?) | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-2 | The data is 11, 60, 9, 10, 7, 11. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-3 | The data is 19, 22, 24, 26, 29. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
@@ -2004,7 +2067,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5407 lines from the practice problems and the real-work set (4010 read, 1397 refused: exponent 109, function 203, letter-in-denominator 32, letter-times-group 68, power-of-group 58, product-of-groups 296, several-parts 387, unreadable:operator 25, unreadable:symbol 164, unreadable:syntax 21, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5485 lines from the practice problems and the real-work set (4027 read, 1458 refused: exponent 109, function 203, letter-in-denominator 32, letter-times-group 68, power-of-group 72, product-of-groups 296, several-parts 387, two-letters-in-term 29, unreadable:operator 25, unreadable:symbol 164, unreadable:syntax 39, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

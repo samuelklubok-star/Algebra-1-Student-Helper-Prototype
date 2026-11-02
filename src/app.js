@@ -1954,6 +1954,8 @@
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
           r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)
+          // vertex form (Part 3, extension 10): finished at a(x − h)² + k, or the vertex (and the word) given
+          r.problem.kind === 'vertex-form' ? t('done-vertex-form') : r.problem.kind === 'vertex-point' ? t('done-vertex-point') :
           // An equation with no solution or every number as a solution ends without the letter by itself.
           // a problem with no letter to solve for (Part 3, extension 1: "Write an inequality: …"): the line is the answer
           r.problem.kind === 'literal' && !r.problem.target ? t('done-write') :

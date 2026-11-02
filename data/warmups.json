@@ -907,5 +907,37 @@
       "text": "Solve x² = 10. Round to the nearest hundredth.",
       "answer": "x ≈ 3.16 or x ≈ −3.16"
     }
+  ],
+  "vertex-sign": [
+    {
+      "level": 1,
+      "text": "Find the vertex of y = (x − 2)² + 7"
+    },
+    {
+      "level": 2,
+      "text": "Find the vertex of y = (x + 5)² − 3"
+    },
+    {
+      "level": 3,
+      "text": "Find the vertex of f(x) = 3(x − 4)² + 1"
+    },
+    {
+      "level": 3,
+      "text": "What is the vertex of y = −(x + 6)² + 2?"
+    }
+  ],
+  "complete-square-half": [
+    {
+      "level": 1,
+      "text": "Write y = x² + 2x + 4 in vertex form"
+    },
+    {
+      "level": 2,
+      "text": "Write y = x² − 8x + 10 in vertex form"
+    },
+    {
+      "level": 3,
+      "text": "Write y = 2x² + 12x + 5 in vertex form"
+    }
   ]
 }

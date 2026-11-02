@@ -163,6 +163,12 @@ const HAND = [
   ['Simplify √49', ['found-perfect-square-roots']],
   ['Evaluate 3x + 2 for x = 4', ['found-evaluate-expression']],
   ['Evalúa 2a² − a cuando a = −3', ['found-evaluate-expression']],
+  // vertex form (Part 3, extension 10): converting, reading vertex form, and the vertex from standard form
+  ['Write y = x² − 6x + 5 in vertex form', ['quad-vertex-form-convert']],
+  ['Escribe f(x) = 2x² + 8x + 1 en forma de vértice', ['quad-vertex-form-convert']],
+  ['Find the vertex of y = (x − 3)² + 5', ['quad-vertex-form-read']],
+  ['What is the vertex of f(x) = −2(x + 1)² − 4, and is it a maximum or a minimum?', ['quad-vertex-form-read']],
+  ['Find the vertex of y = x² − 4x + 7', ['quad-axis-vertex']],
   // not sure
   ['Solve x³ = 8', []],
   ['Solve 1/x = 2', []],

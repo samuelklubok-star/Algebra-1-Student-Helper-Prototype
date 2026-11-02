@@ -4098,20 +4098,118 @@
     ],
     "pool": true
    }
+  ],
+  "quad-vertex-form-read": [
+   {
+    "level": "easy",
+    "problem": "Find the vertex of y = (x − 1)² + 4",
+    "steps": [
+     {
+      "line": "(1, 4)",
+      "move": "interpret",
+      "why": "Explain what a number or a feature means in the situation.",
+      "whyEs": "Explica qué significa un número o una característica en la situación."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Find the vertex of y = 2(x − 3)² − 12",
+    "steps": [
+     {
+      "line": "(3, −12)",
+      "move": "interpret",
+      "why": "Explain what a number or a feature means in the situation.",
+      "whyEs": "Explica qué significa un número o una característica en la situación."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Find the vertex of y = 11 − 5(x − 2)²",
+    "steps": [
+     {
+      "line": "(2, 11)",
+      "move": "interpret",
+      "why": "Explain what a number or a feature means in the situation.",
+      "whyEs": "Explica qué significa un número o una característica en la situación."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-vertex-form-convert": [
+   {
+    "level": "easy",
+    "problem": "Rewrite in vertex form: y = x² − 8x + 19",
+    "steps": [
+     {
+      "line": "y = (x² − 8x + 16) − 16 + 19",
+      "move": "complete-square",
+      "why": "Add the number that makes a perfect square, on both sides.",
+      "whyEs": "Suma el número que forma un cuadrado perfecto, en los dos lados."
+     },
+     {
+      "line": "y = (x − 4)² + 3",
+      "move": "rewrite-form",
+      "why": "Write the same thing a different way, without changing its value.",
+      "whyEs": "Escribe lo mismo de otra manera, sin cambiar su valor."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Rewrite in vertex form: y = x² + 8x + 7",
+    "steps": [
+     {
+      "line": "y = (x² + 8x + 16) − 16 + 7",
+      "move": "complete-square",
+      "why": "Add the number that makes a perfect square, on both sides.",
+      "whyEs": "Suma el número que forma un cuadrado perfecto, en los dos lados."
+     },
+     {
+      "line": "y = (x + 4)² − 9",
+      "move": "rewrite-form",
+      "why": "Write the same thing a different way, without changing its value.",
+      "whyEs": "Escribe lo mismo de otra manera, sin cambiar su valor."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Rewrite in vertex form: f(x) = 2x² − 16x + 7",
+    "steps": [
+     {
+      "line": "f(x) = 2(x² − 8x) + 7",
+      "move": "rewrite-form",
+      "why": "Write the same thing a different way, without changing its value.",
+      "whyEs": "Escribe lo mismo de otra manera, sin cambiar su valor."
+     },
+     {
+      "line": "f(x) = 2(x² − 8x + 16) − 32 + 7",
+      "move": "complete-square",
+      "why": "Add the number that makes a perfect square, on both sides.",
+      "whyEs": "Suma el número que forma un cuadrado perfecto, en los dos lados."
+     },
+     {
+      "line": "f(x) = 2(x − 4)² − 25",
+      "move": "rewrite-form",
+      "why": "Write the same thing a different way, without changing its value.",
+      "whyEs": "Escribe lo mismo de otra manera, sin cambiar su valor."
+     }
+    ],
+    "pool": true
+   }
   ]
  },
  "dropped": [
   {
    "skill": "expr-interpret-context",
    "reason": "The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9)."
-  },
-  {
-   "skill": "quad-vertex-form-read",
-   "reason": "Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10)."
-  },
-  {
-   "skill": "quad-vertex-form-convert",
-   "reason": "The engine marks the vertex form \"keep going\" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10)."
   },
   {
    "skill": "quad-graph-features",

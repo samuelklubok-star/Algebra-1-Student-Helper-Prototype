@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 931 practice problems (415 stories), 824 check-up items and 309 worked examples (120 hand-written, 189 generated) over 103 skills; the engine named the planted mistake in 719 of 931 samples. 38 skills got nothing (listed below with the reason).
+**In all:** 949 practice problems (421 stories), 840 check-up items and 315 worked examples (120 hand-written, 195 generated) over 105 skills; the engine named the planted mistake in 737 of 949 samples. 36 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -176,8 +176,8 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Use the discriminant to find the number of real solutions<br><sub>`quad-discriminant`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | negative-square (3), discriminant-sign (3), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | sign-slip (3), arithmetic (3), negative-square (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write a quadratic equation or function for a real-world situation<br><sub>`quad-create-equation`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 78% | word-setup (6), move-term-sign (2), distribute-partial (1) | every line is checked against the line before it; the final form is what the engine can judge |
-| Read the vertex and whether it is a maximum or minimum from vertex form<br><sub>`quad-vertex-form-read`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Rewrite a quadratic function in vertex form by completing the square<br><sub>`quad-vertex-form-convert`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Read the vertex and whether it is a maximum or minimum from vertex form<br><sub>`quad-vertex-form-read`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | vertex-sign (7), sign-slip (2) | every step |
+| Rewrite a quadratic function in vertex form by completing the square<br><sub>`quad-vertex-form-convert`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | complete-square-unbalanced (3), complete-square-half (2), sign-slip (4) | every step |
 | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Interpret the vertex, zeros and y-intercept of a quadratic model in context<br><sub>`quad-interpret-context`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 
@@ -229,8 +229,6 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Write an exponential function from a table, a graph, or two points** (`exp-write-points`, exponential): The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).
 - **Show that exponential growth eventually exceeds linear and quadratic growth** (`exp-compare-growth`, exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
 - **Write an explicit formula for a geometric sequence** (`seq-geom-write`, sequences): The written formula a(r)^(n − 1) is never marked finished by the engine (proposed extension 11).
-- **Read the vertex and whether it is a maximum or minimum from vertex form** (`quad-vertex-form-read`, quadratics): Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10).
-- **Rewrite a quadratic function in vertex form by completing the square** (`quad-vertex-form-convert`, quadratics): The engine marks the vertex form "keep going" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10).
 - **Graph a quadratic function and label its key features** (`quad-graph-features`, quadratics): A graph cannot be entered or checked (proposed extension 6).
 - **Interpret the vertex, zeros and y-intercept of a quadratic model in context** (`quad-interpret-context`, quadratics): The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
 - **Make and read a dot plot or histogram** (`stat-dot-plot-histogram`, statistics): A plot cannot be entered or read (proposed extension 13).
@@ -243,7 +241,7 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
-Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 259 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 260 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)
@@ -264,8 +262,6 @@ Candidates the generator made and threw away because a check failed: 20 (the tem
 Skills with no generated worked examples:
 
 - `expr-interpret-context`: The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
-- `quad-vertex-form-read`: Reading the vertex from vertex form has no step; a point like (3, 5) is not read as an answer (proposed extension 10).
-- `quad-vertex-form-convert`: The engine marks the vertex form "keep going" (it wants the parentheses multiplied out), so a right answer is never finished (proposed extension 10).
 - `quad-graph-features`: A graph cannot be entered or checked (proposed extension 6).
 - `quad-interpret-context`: The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
 - `sys-graph-solve`: The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).

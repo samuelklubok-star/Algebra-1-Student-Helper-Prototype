@@ -21377,6 +21377,396 @@
    "named": "add-vs-multiply"
   },
   {
+   "id": "pool-quad-vertex-form-read-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "title": "A rope bridge",
+   "titleEs": "Un puente de cuerda",
+   "story": "A rope bridge sags between two cliffs. Its height above a stream is y = (x − 4)² + 6 feet, x feet from the left cliff. What is the vertex of this parabola?",
+   "storyEs": "Un puente de cuerda cuelga entre dos acantilados. Su altura sobre un arroyo es y = (x − 4)² + 6 pies, a x pies del acantilado izquierdo. ¿Cuál es el vértice de esta parábola?",
+   "target": "Find the vertex of y = (x − 4)² + 6",
+   "sample": [
+    "(−4, 6)"
+   ],
+   "solution": [
+    "(4, 6)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-vertex-form-read-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "text": "Find the vertex of y = (x + 5)² + 8",
+   "sample": [
+    "(5, 8)"
+   ],
+   "solution": [
+    "(−5, 8)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-vertex-form-read-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "text": "What is the vertex of f(x) = (x − 5)² + 8?",
+   "sample": [
+    "(5, −8)"
+   ],
+   "solution": [
+    "(5, 8)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-vertex-form-read-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "title": "Bake sale profit",
+   "titleEs": "Ganancia de la venta de pasteles",
+   "story": "A bake sale's profit is p(x) = −(x − 7)² + 60 dollars when each pie costs x dollars. What is the vertex of this parabola?",
+   "storyEs": "La ganancia de una venta de pasteles es p(x) = −(x − 7)² + 60 dólares cuando cada pastel cuesta x dólares. ¿Cuál es el vértice de esta parábola?",
+   "target": "Find the vertex of p(x) = −(x − 7)² + 60",
+   "sample": [
+    "(−7, 60)"
+   ],
+   "solution": [
+    "(7, 60)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-vertex-form-read-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "text": "Find the vertex of y = 3(x − 3)² + 11",
+   "sample": [
+    "(−3, 11)"
+   ],
+   "solution": [
+    "(3, 11)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-vertex-form-read-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "text": "What is the vertex of g(x) = −(x + 5)² − 7?",
+   "sample": [
+    "(−5, 7)"
+   ],
+   "solution": [
+    "(−5, −7)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-vertex-form-read-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "title": "A thrown ball",
+   "titleEs": "Una pelota lanzada",
+   "story": "A ball is thrown up from a roof. Its height after t seconds is h(t) = −16(t − 3)² + 149 feet. What is the vertex, and is it a maximum or a minimum?",
+   "storyEs": "Lanzan una pelota hacia arriba desde un techo. Su altura después de t segundos es h(t) = −16(t − 3)² + 149 pies. ¿Cuál es el vértice, y es un máximo o un mínimo?",
+   "target": "Find the vertex of h(t) = −16(t − 3)² + 149, and is it a maximum or a minimum?",
+   "sample": [
+    "(−3, 149), maximum"
+   ],
+   "solution": [
+    "(3, 149), maximum"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-vertex-form-read-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "text": "Find the vertex of y = 15 − 5(x − 5)²",
+   "sample": [
+    "(−5, 15)"
+   ],
+   "solution": [
+    "(5, 15)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-vertex-form-read-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-read"
+   ],
+   "text": "What is the vertex of f(x) = 3(x + 9)² − 13, and is it a maximum or a minimum?",
+   "sample": [
+    "(9, −13), minimum"
+   ],
+   "solution": [
+    "(−9, −13), minimum"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "title": "Running a machine",
+   "titleEs": "Hacer funcionar una máquina",
+   "story": "A machine costs m(x) = x² − 4x + 17 dollars an hour to run at speed x. Write m(x) in vertex form, so the lowest cost is easy to read.",
+   "storyEs": "Hacer funcionar una máquina a la velocidad x cuesta m(x) = x² − 4x + 17 dólares por hora. Escribe m(x) en forma de vértice, para leer fácilmente el costo más bajo.",
+   "target": "Write m(x) = x² − 4x + 17 in vertex form",
+   "sample": [
+    "m(x) = (x² − 4x + 4) + 17",
+    "m(x) = (x − 2)² + 17"
+   ],
+   "solution": [
+    "m(x) = (x² − 4x + 4) − 4 + 17",
+    "m(x) = (x − 2)² + 13"
+   ],
+   "mistake": "complete-square-unbalanced",
+   "plant": 0,
+   "named": "complete-square-unbalanced"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "text": "Rewrite in vertex form: y = x² − 4x + 12",
+   "sample": [
+    "y = (x² − 4x + 4) + 12",
+    "y = (x − 2)² + 12"
+   ],
+   "solution": [
+    "y = (x² − 4x + 4) − 4 + 12",
+    "y = (x − 2)² + 8"
+   ],
+   "mistake": "complete-square-unbalanced",
+   "plant": 0,
+   "named": "complete-square-unbalanced"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "text": "Write y = x² − 10x + 28 in vertex form",
+   "sample": [
+    "y = (x² − 10x + 100) + 28",
+    "y = (x − 10)² + 28"
+   ],
+   "solution": [
+    "y = (x² − 10x + 25) − 25 + 28",
+    "y = (x − 5)² + 3"
+   ],
+   "mistake": "complete-square-half",
+   "plant": 0,
+   "named": "complete-square-half"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "title": "A dolphin dive",
+   "titleEs": "El salto de un delfín",
+   "story": "A dolphin dives and comes back up. Its height above the water is d(t) = t² − 4t + 2 feet after t seconds. Write d(t) in vertex form.",
+   "storyEs": "Un delfín se sumerge y vuelve a subir. Su altura sobre el agua es d(t) = t² − 4t + 2 pies después de t segundos. Escribe d(t) en forma de vértice.",
+   "target": "Write d(t) = t² − 4t + 2 in vertex form",
+   "sample": [
+    "d(t) = (t² − 4t + 4) − 4 + 2",
+    "d(t) = (t − 2)² − 6"
+   ],
+   "solution": [
+    "d(t) = (t² − 4t + 4) − 4 + 2",
+    "d(t) = (t − 2)² − 2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "text": "Rewrite in vertex form: y = x² + 14x + 42",
+   "sample": [
+    "y = (x² + 14x + 49) − 49 + 42",
+    "y = (x − 7)² − 7"
+   ],
+   "solution": [
+    "y = (x² + 14x + 49) − 49 + 42",
+    "y = (x + 7)² − 7"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "text": "Write y = x² + 6x + 7 in vertex form",
+   "sample": [
+    "y = (x² + 6x + 9) − 9 + 7",
+    "y = (x + 3)² − 16"
+   ],
+   "solution": [
+    "y = (x² + 6x + 9) − 9 + 7",
+    "y = (x + 3)² − 2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "title": "A ball from a roof",
+   "titleEs": "Una pelota desde un techo",
+   "story": "A ball is thrown up from a roof. Its height after t seconds is h(t) = −16t² + 32t + 13 feet. Write h(t) in vertex form to find its highest point.",
+   "storyEs": "Lanzan una pelota hacia arriba desde un techo. Su altura después de t segundos es h(t) = −16t² + 32t + 13 pies. Escribe h(t) en forma de vértice para hallar su punto más alto.",
+   "target": "Write h(t) = −16t² + 32t + 13 in vertex form",
+   "sample": [
+    "h(t) = −16(t² − 2t) + 13",
+    "h(t) = −16(t² − 2t + 1) + 13",
+    "h(t) = −16(t − 1)² + 13"
+   ],
+   "solution": [
+    "h(t) = −16(t² − 2t) + 13",
+    "h(t) = −16(t² − 2t + 1) + 16 + 13",
+    "h(t) = −16(t − 1)² + 29"
+   ],
+   "mistake": "complete-square-unbalanced",
+   "plant": 1,
+   "named": "complete-square-unbalanced"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "text": "Rewrite in vertex form: f(x) = 3x² − 12x + 4",
+   "sample": [
+    "f(x) = 3(x² − 4x) + 4",
+    "f(x) = 3(x² − 4x + 16) − 48 + 4",
+    "f(x) = 3(x − 4)² − 44"
+   ],
+   "solution": [
+    "f(x) = 3(x² − 4x) + 4",
+    "f(x) = 3(x² − 4x + 4) − 12 + 4",
+    "f(x) = 3(x − 2)² − 8"
+   ],
+   "mistake": "complete-square-half",
+   "plant": 2,
+   "named": "complete-square-half"
+  },
+  {
+   "id": "pool-quad-vertex-form-convert-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-vertex-form-convert"
+   ],
+   "text": "Write y = −2x² − 12x − 1 in vertex form",
+   "sample": [
+    "y = −2(x² + 6x) − 1",
+    "y = −2(x² + 6x + 9) + 18 − 1",
+    "y = −2(x − 3)² + 17"
+   ],
+   "solution": [
+    "y = −2(x² + 6x) − 1",
+    "y = −2(x² + 6x + 9) + 18 − 1",
+    "y = −2(x + 3)² + 17"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
    "id": "pool-stat-shape-center-1",
    "topic": "word",
    "level": 1,

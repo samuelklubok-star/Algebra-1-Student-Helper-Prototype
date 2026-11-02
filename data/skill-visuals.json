@@ -732,10 +732,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-vertex-form-read": {
-   "visuals": [
-    "parabola"
-   ],
-   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "visuals": [],
+   "reason": "A parabola sketch of a function in vertex form puts the vertex on the grid, and the vertex is the answer (Part 3, extension 10).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-vertex-form-convert": {
    "visuals": [

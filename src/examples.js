@@ -35,7 +35,8 @@
     [/^Solve\b/i, 'Resuelve'], [/^Simplify\b/i, 'Simplifica'], [/^Evaluate\b/i, 'Evalúa'], [/^Factor\b/i, 'Factoriza'],
     [/^Expand\b/i, 'Desarrolla'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye'],
     // Part 3, extension 1: a statement to write from a story (sys-create-ineq's examples)
-    [/^Write an inequality\b/i, 'Escribe una desigualdad'], [/^Write an equation\b/i, 'Escribe una ecuación']
+    [/^Write an inequality\b/i, 'Escribe una desigualdad'], [/^Write an equation\b/i, 'Escribe una ecuación'],
+    [/^Find the vertex of\b/i, 'Halla el vértice de'], [/^Rewrite in vertex form:/i, 'Escribe en forma de vértice:']   // vertex form (Part 3, extension 10)
   ];
   // the classify examples (extension 7): the whole question is translated, the numbers kept
   VERBS.push([/^Is the table linear or exponential\?/i, '¿La tabla es lineal o exponencial?'], [/^Are the points linear or exponential\?/i, '¿Los puntos muestran un patrón lineal o exponencial?'],
@@ -60,7 +61,7 @@
   function esProblem(text) {
     var out = String(text);
     for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
-    out = out.replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
+    out = out.replace(/, and is it a maximum or a minimum\?$/i, ', y di si es un máximo o un mínimo').replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
       .replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');
     // a rounding phrase at the end (extension 8), in the Spanish words the engine reads
     for (var j = 0; j < ROUND_ES.length; j++) if (ROUND_ES[j][0].test(out)) return out.replace(ROUND_ES[j][0], ROUND_ES[j][1]);

@@ -5138,6 +5138,102 @@
    "storyEs": "Un viaje en taxi empieza en $4. Luego el taxi cobra $2 por cada milla. ¿El costo de un viaje es lineal o exponencial?"
   },
   {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of y = (x + 1)² + 9",
+   "answer": "(−1, 9)",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "What is the vertex of f(x) = (x − 5)² + 4?",
+   "answer": "(5, 4)",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of y = (x − 1)² + 5",
+   "answer": "(1, 5)",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of y = 4(x − 8)² − 4",
+   "answer": "(8, −4)",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "What is the vertex of g(x) = −(x + 9)² − 4?",
+   "answer": "(−9, −4)",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of f(x) = 4(x + 7)²",
+   "answer": "(−7, 0)",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of y = 10 − 5(x + 1)²",
+   "answer": "(−1, 10)",
+   "level": 3
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "What is the vertex of f(x) = 4(x + 5)² + 3, and is it a maximum or a minimum?",
+   "answer": "(−5, 3), minimum",
+   "level": 3
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Rewrite in vertex form: y = x² − 6x + 15",
+   "answer": "y = (x − 3)² + 6",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Write y = x² − 10x + 32 in vertex form",
+   "answer": "y = (x − 5)² + 7",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Complete the square to write f(x) = x² − 6x + 13 in vertex form",
+   "answer": "f(x) = (x − 3)² + 4",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Rewrite in vertex form: y = x² + 2x + 6",
+   "answer": "y = (x + 1)² + 5",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Write f(x) = x² − 14x + 45 in vertex form",
+   "answer": "f(x) = (x − 7)² − 4",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Complete the square to write y = x² + 6x − 4 in vertex form",
+   "answer": "y = (x + 3)² − 13",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Rewrite in vertex form: f(x) = 3x² + 18x + 5",
+   "answer": "f(x) = 3(x + 3)² − 22",
+   "level": 3
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Write y = −3x² + 24x + 6 in vertex form",
+   "answer": "y = −3(x − 4)² + 54",
+   "level": 3
+  },
+  {
    "skill": "stat-shape-center",
    "text": "The data is 9, 10, 9, 7, 6, 50. Which center is best, the mean or the median?",
    "answer": "median",

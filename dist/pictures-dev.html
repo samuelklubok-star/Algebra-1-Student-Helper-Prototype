@@ -2291,7 +2291,11 @@ html { scrollbar-gutter: stable; }
     'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.',
     'problem-words': 'I can’t read these words yet. Try a phrase like “5 more than twice a number.”',
     'problem-words-two-ways': 'These words can be read two ways. A comma can show which part goes together.',
-    'fin-round': 'Every step is correct so far. Now round the answer to the place the problem asks for.'
+    'fin-round': 'Every step is correct so far. Now round the answer to the place the problem asks for.',
+    // vertex form (Part 3, extension 10)
+    'fin-vertex-form': 'Every step is correct so far. Keep going until it is one squared group and one number, like a(x − h)² + k.',
+    'fin-vertex-point': 'Every step is correct so far. Now write the vertex as a point, like (x, y).',
+    'fin-vertex-extreme': 'You found the vertex. Is it a maximum or a minimum?'
   };
 
   function fillMessage(template, params) {
@@ -2349,6 +2353,7 @@ html { scrollbar-gutter: stable; }
     var pWE = readWords(raw); if (pWE) return pWE;
     var pCl = readClassify(raw); if (pCl) return pCl;
     var pRd = readRounded(raw); if (pRd) return pRd;
+    var pVF = readVertex(raw); if (pVF) return pVF;
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var sub = subtractFrom(text0);
@@ -4677,6 +4682,7 @@ html { scrollbar-gutter: stable; }
     if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
     if (P.kind === 'classify') return checkClassify(P, lineTexts || [], opts);
     if (P.round) return checkRounded(P, lineTexts || [], opts);
+    if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -5283,6 +5289,7 @@ html { scrollbar-gutter: stable; }
     if (P.round) { var rdl = roundLeak(t, P); if (rdl) return rdl; }   // extension 8: the rounded answer too
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'words') return wordsLeak(t, P);
+    if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexLeak(t, P);
     if (P.kind === 'statement') {
       // An answer of "no solution" or "all real numbers" leaks as words, not as a value.
       var st = P.set || {};
@@ -5429,6 +5436,8 @@ html { scrollbar-gutter: stable; }
     if (r.firstUnreadable >= 0) return { ok: false, reason: 'unreadable-step', index: r.firstUnreadable };
     if (r.state !== 'complete') return { ok: false, reason: 'unfinished' };
     if (studentP && studentP.ok && (studentP.kind === 'literal' || r.problem.kind === 'literal')) return r.problem.kind === studentP.kind && literalSame(r.problem, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+    // vertex form (Part 3, extension 10): the same vertex is the same answer
+    if (studentP && studentP.ok && r.problem.kind === studentP.kind && /^vertex-/.test(r.problem.kind)) return near(r.problem.h, studentP.h, 1e-9) && near(r.problem.k, studentP.k, 1e-9) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
     if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'system') {
       var A = r.problem.sys, B = studentP.sys;
       if (A.type === B.type && (A.type !== 'one' || (near(A.point[0], B.point[0], 1e-9) && near(A.point[1], B.point[1], 1e-9)))) return { ok: false, reason: 'same-answer' };
@@ -7467,6 +7476,390 @@ html { scrollbar-gutter: stable; }
     return null;
   }
 
+  // ------------------------------------------------- vertex form (Algebra 1 plan, Part 3, extension 10)
+  // Two problem kinds, read before every other one (readVertex at the top of analyzeProblem, checkVertex at the
+  // top of check):
+  //  'vertex-form': "Write y = x² − 6x + 5 in vertex form" (also "Rewrite in vertex form: f(x) = …", "Complete the
+  //    square to write … in vertex form", "Escribe … en forma de vértice"). The head ("y =", "f(x) =") is taken off
+  //    the problem and off every line the same way; a line is then an expression checked for equivalence with the
+  //    problem (any intermediate form, y = (x² − 6x + 9) − 9 + 5 included), a chain of equal expressions, a
+  //    two-sided equation in x and y (y + 4 = (x − 3)², the "both sides" way), or a number-only side line. Finished
+  //    exactly at a(x − h)² + k, by shape: one squared group (x ± number)² with a number in front or not, plus at most
+  //    one plain number; the expanded form is "keep going".
+  //  'vertex-point': "Find the vertex of y = (x − 3)² + 5" / "What is the vertex of f(x) = −2(x + 1)² − 4, and is it a
+  //    maximum or a minimum?" / "Is the vertex of … a maximum or a minimum?" / "Halla el vértice de …". A typed point
+  //    "(3, 5)", "vertex (3, 5)", "x = 3, y = 5" or "h = 3, k = 5" is the answer, checked exactly; "maximum" /
+  //    "minimum" ("máximo" / "mínimo") is the other part when asked; both parts on one line ("(−1, −4), maximum")
+  //    or on two. Working lines x = … / y = … with a number expression, lines equivalent to the function and true
+  //    number lines are accepted on the way. The body may be in any form (standard form too: the vertex is computed).
+  // Tags: 'vertex-sign' (a point with h's sign flipped, read off a body written in vertex form), 'sign' (k's sign, or
+  // h's when the body is not in vertex form), 'complete-square-half' (b or b² used where half of b belongs),
+  // 'complete-square-unbalanced' (the square completed but nothing taken away), plus the expression slips the
+  // shape diagnosis already names. answerText holds the vertex form (with its head) or the point and the word.
+
+  var VF_HEAD = /^\s*(?:([a-z])\s*\(\s*([a-z])\s*\)|([a-z]))\s*=\s*(?!=)/i;
+  var VF_WRAP = /^\s*(?:the\s+)?(?:quadratic\s+)?(?:function|equation|expression|parabola|funci[oó]n|ecuaci[oó]n|expresi[oó]n|par[aá]bola)\s+/i;
+  var VF_FORM = [
+    /^\s*(?:re)?write\s+(.+?)\s+in\s+vertex\s+form\s*[.?!]?\s*$/i,
+    /^\s*(?:re)?write\s+in\s+vertex\s+form\s*[:.,]?\s*(.+?)\s*[.?!]?\s*$/i,
+    /^\s*(?:complete\s+the\s+square\s+to\s+(?:re)?write|put|express|convert|change)\s+(.+?)\s+(?:in|into|to)\s+vertex\s+form\s*[.?!]?\s*$/i,
+    /^\s*(?:re)?escribe\s+(.+?)\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[.?!]?\s*$/i,
+    /^\s*(?:re)?escribe\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[:.,]?\s*(.+?)\s*[.?!]?\s*$/i,
+    /^\s*completa\s+el\s+cuadrado\s+para\s+(?:re)?escribir\s+(.+?)\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[.?!]?\s*$/i
+  ];
+  var VP_TAIL_EN = '(?:\\s*[,.;]?\\s*(?:and\\s+)?(?:is\\s+it|(?:say|tell|state|decide|determine)\\s+(?:whether|if)\\s+it\\s+is|whether\\s+it\\s+is)\\s+a\\s+maximum\\s+or\\s+(?:a\\s+)?minimum)?';
+  var VP_TAIL_ES = '(?:\\s*[,.;]?\\s*(?:y\\s+)?(?:di|indica|decide|determina)\\s+si\\s+es\\s+(?:un\\s+)?m[aá]ximo\\s+o\\s+(?:un\\s+)?m[ií]nimo)?';
+  var VP_FORM = [
+    new RegExp('^\\s*(?:find|give|state|identify|name|write|what\\s+is|what’s|what\'s)\\s+the\\s+vertex\\s+of\\s+(.+?)' + VP_TAIL_EN + '\\s*[.?!]?\\s*$', 'i'),
+    /^\s*(?:find|give|state|identify|what\s+is)\s+the\s+vertex(?:\s+and\s+(?:say\s+|tell\s+)?(?:whether|if)\s+it\s+is\s+a\s+maximum\s+or\s+(?:a\s+)?minimum)?\s*(?:of|for|:)\s*(.+?)\s*[.?!]?\s*$/i,
+    /^\s*is\s+the\s+vertex\s+of\s+(.+?)\s+a\s+maximum\s+or\s+(?:a\s+)?minimum\s*[.?!]?\s*$/i,
+    new RegExp('^\\s*¿?\\s*(?:halla|encuentra|da|escribe|identifica|cu[aá]l\\s+es)\\s+el\\s+v[eé]rtice\\s+de\\s+(.+?)' + VP_TAIL_ES + '\\s*[.?!]?\\s*$', 'i'),
+    /^\s*¿?\s*el\s+v[eé]rtice\s+de\s+(.+?)\s+¿?es\s+(?:un\s+)?m[aá]ximo\s+o\s+(?:un\s+)?m[ií]nimo\s*[.?!]?\s*$/i
+  ];
+  var VP_WORD = '(maximum|minimum|max|min|m[aá]ximo|m[ií]nimo)';
+  var VP_NUM = '([-+]?\\d+(?:\\.\\d+)?(?:\\/\\d+)?)';
+
+  // The body of a vertex problem: an optional head ("y =", "f(x) =") and a quadratic in one letter, or null.
+  function vfBody(text) {
+    var s = String(text || '').trim().replace(VF_WRAP, ''), head = null, m = VF_HEAD.exec(s);
+    if (m) {
+      head = { text: m[0].replace(/\s*=\s*$/, '').replace(/\s+/g, '').toLowerCase(), letter: (m[1] || m[3]).toLowerCase(), arg: m[2] ? m[2].toLowerCase() : null, fn: !!m[1] };
+      s = s.slice(m[0].length);
+    }
+    var L = parseLine(s);
+    if (L.error || L.kind !== 'expr' || L.vars.length !== 1) return null;
+    var v = L.vars[0];
+    if (head && head.fn && head.arg !== v) return null;
+    if (head && !head.fn && head.letter === v) return null;
+    var poly = exprPoly(L);
+    if (!poly || poly.length !== 3 || near(poly[2], 0, 1e-12)) return null;
+    return { head: head, expr: L, poly: poly, v: v, rest: s.trim() };
+  }
+  // a(x − h)² + k as text, in the engine's answer style (x^2 - 6x + 5)
+  function vfText(a, h, k, v) {
+    var inside = near(h, 0, 1e-12) ? v : v + (h < 0 ? ' + ' + fmtNum(-h) : ' - ' + fmtNum(h));
+    var sq = near(h, 0, 1e-12) ? v + '^2' : '(' + inside + ')^2';
+    var lead = near(a, 1, 1e-12) ? '' : near(a, -1, 1e-12) ? '-' : fmtNum(a);
+    var tail = near(k, 0, 1e-12) ? '' : k < 0 ? ' - ' + fmtNum(-k) : ' + ' + fmtNum(k);
+    return lead + sq + tail;
+  }
+  function vfPointText(h, k) { return '(' + fmtNum(h) + ', ' + fmtNum(k) + ')'; }
+  // the stand-in letter for the function's value in a student's two-sided line (y, or w when the problem's letter is y)
+  function vfY(P) { return P.head && !P.head.fn ? P.head.letter : (P.variable === 'y' ? 'w' : 'y'); }
+
+  // The shape a(x − h)² + k: { a, h, k } when node is one squared group (x ± c)², x² or (x)², with a number in front or
+  // a minus or nothing, plus at most one plain number; null otherwise ((x − 3)² − 9 + 5 has two numbers: not yet).
+  function vfParse(node, v) {
+    var terms = [], parts = [];
+    (function walk(n, sign) {
+      while (n.isParenthesisNode && !(n.content.isOperatorNode && n.content.fn === 'pow')) n = n.content;
+      if (n.isOperatorNode && n.fn === 'add' && n.args.length === 2) { walk(n.args[0], sign); walk(n.args[1], sign); return; }
+      if (n.isOperatorNode && n.fn === 'subtract' && n.args.length === 2) { walk(n.args[0], sign); walk(n.args[1], -sign); return; }
+      if (n.isOperatorNode && n.fn === 'unaryMinus') { walk(n.args[0], -sign); return; }
+      if (n.isOperatorNode && n.fn === 'unaryPlus') { walk(n.args[0], sign); return; }
+      parts.push({ node: n, sign: sign });
+    }(node, 1));
+    var sq = null, k = 0, kCount = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], n = p.node, a = p.sign, inner = null;
+      if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
+        var c = constValue(n.args[0]), rest = n.args[1];
+        if (c === null) { c = constValue(n.args[1]); rest = n.args[0]; }
+        if (c === null || !isSimpleNumber(strip(n.args[0].toString() === rest.toString() ? n.args[1] : n.args[0]))) { inner = null; }
+        else { a = a * c; inner = rest; }
+        if (inner === null) { if (hasLetter(n)) return null; k += p.sign * (constValue(n) === null ? NaN : constValue(n)); kCount++; continue; }
+      } else inner = n;
+      if (!hasLetter(inner)) {
+        var cv = constValue(inner);
+        if (cv === null || !isSimpleNumber(strip(inner))) return null;
+        k += p.sign * cv; kCount++; continue;
+      }
+      inner = strip(inner);
+      if (!(inner.isOperatorNode && inner.fn === 'pow' && intOf(inner.args[1]) === 2)) return null;
+      var base = strip(inner.args[0]), h = null;
+      if (base.isSymbolNode && base.name === v) h = 0;
+      else if (base.isOperatorNode && (base.fn === 'add' || base.fn === 'subtract') && base.args.length === 2) {
+        var L0 = strip(base.args[0]), R0 = strip(base.args[1]);
+        if (!(L0.isSymbolNode && L0.name === v)) return null;
+        var cr = constValue(R0);
+        if (cr === null || !isSimpleNumber(R0)) return null;
+        h = base.fn === 'add' ? -cr : cr;
+      } else return null;
+      if (sq) return null;
+      sq = { a: a, h: h };
+    }
+    if (!sq || kCount > 1 || !isFinite(k) || near(sq.a, 0, 1e-12)) return null;
+    return { a: sq.a, h: sq.h, k: k };
+  }
+
+  function readVertex(raw) {
+    var text0 = String(raw == null ? '' : raw).trim(), i, m, B;
+    if (!text0) return null;
+    for (i = 0; i < VF_FORM.length; i++) {
+      m = VF_FORM[i].exec(text0);
+      if (!m) continue;
+      B = vfBody(m[1]);
+      if (!B) return null;
+      var c = B.poly[0], b = B.poly[1], a = B.poly[2], h = cleanNum(-b / (2 * a)), k = cleanNum(c - b * b / (4 * a));
+      var vf = vfText(a, h, k, B.v);
+      return { ok: true, raw: text0, body: m[1].trim(), kind: 'vertex-form', verb: 'vertex-form', topic: 'quadratic', variable: B.v, head: B.head, expr: B.expr, poly: B.poly,
+        a: a, h: h, k: k, vertexText: vfPointText(h, k), formText: vf, answerText: (B.head ? B.head.text + ' = ' : '') + vf, normalized: normalize(B.rest) };
+    }
+    for (i = 0; i < VP_FORM.length; i++) {
+      m = VP_FORM[i].exec(text0);
+      if (!m) continue;
+      B = vfBody(m[1]);
+      if (!B) return null;
+      var c2 = B.poly[0], b2 = B.poly[1], a2 = B.poly[2], h2 = cleanNum(-b2 / (2 * a2)), k2 = cleanNum(c2 - b2 * b2 / (4 * a2));
+      var asks = { point: !/^\s*(?:is\s+the\s+vertex|¿?\s*el\s+v[eé]rtice\s+de)/i.test(text0), extreme: /maximum|m[aá]ximo/i.test(text0) };
+      var written = null;
+      try { written = vfParse(B.expr.node, B.v); } catch (e) { written = null; }
+      var word = a2 > 0 ? 'minimum' : 'maximum', pt = vfPointText(h2, k2);
+      return { ok: true, raw: text0, body: m[1].trim(), kind: 'vertex-point', verb: 'vertex', topic: 'quadratic', variable: B.v, head: B.head, expr: B.expr, poly: B.poly,
+        a: a2, h: h2, k: k2, asks: asks, written: written, vertexText: pt, extremeWord: word,
+        answerText: asks.point ? (asks.extreme ? pt + ', ' + word : pt) : word, normalized: normalize(B.rest) };
+    }
+    return null;
+  }
+
+  // a line's text with the problem's head taken off ("y = …", "f(x) = …"); a two-letter line keeps the function's
+  // letter (f(x) + 4 = … becomes y + 4 = …)
+  function vfStrip(raw, P) {
+    var s = String(raw == null ? '' : raw), y = vfY(P), fnRe = P.head && P.head.fn ? new RegExp(P.head.letter + '\\s*\\(\\s*' + P.variable + '\\s*\\)', 'ig') : null;
+    if (fnRe) s = s.replace(fnRe, y);
+    var m = new RegExp('^\\s*' + y + '\\s*=\\s*(?!=)', 'i').exec(s);
+    if (m && !/^\s*[-+]?\s*[\d(]*\s*$/.test(s.slice(m[0].length))) return { text: s.slice(m[0].length), head: true };
+    return { text: s, head: false };
+  }
+  // the stand-in Simplify problem the shape diagnosis reads an expression slip against
+  function vfExprProblem(P) {
+    return { ok: true, raw: 'Simplify ' + P.normalized, body: P.normalized, kind: 'expr', verb: 'simplify', topic: 'expression', variable: P.variable, expr: P.expr, poly: P.poly, normalized: P.normalized, answerText: polyToString(P.poly, P.variable) };
+  }
+  // L − R is a nonzero multiple of y − E(x): the same relation as the problem, written with the function's letter on
+  // either side (y + 4 = (x − 3)², y − 5 = x² − 6x)
+  function vfSameRelation(sides, P, y) {
+    var v = P.variable, pts = [[0.5, 1.25], [1.5, -2.5], [-1.25, 3.5], [2.75, 0.5], [-3.5, -1.5], [4.25, 2.25], [0.75, -0.25]], ratio = null;
+    for (var i = 0; i < pts.length; i++) {
+      var F = evalAt2(sides[0], [v, y], pts[i]) - evalAt2(sides[1], [v, y], pts[i]), G = pts[i][1] - evalAt(P.expr, pts[i][0]);
+      if (!isFinite(F) || !isFinite(G)) return false;
+      if (near(G, 0, 1e-9)) { if (!near(F, 0, 1e-7)) return false; continue; }
+      var q = F / G;
+      if (ratio === null) ratio = q; else if (!near(q, ratio, 1e-7)) return false;
+    }
+    return ratio !== null && !near(ratio, 0, 1e-9);
+  }
+  // the completing-the-square slips a wrong line in the shape a'(x − h')² + k' shows
+  function vfSlipTags(P, W) {
+    var f = null;
+    try { f = W && W.kind === 'expr' ? vfParse(W.node, P.variable) : null; } catch (e) { f = null; }
+    if (!f) {
+      // not in vertex form yet: the line is the function plus a number, the square's number added and never taken
+      // away ((x² − 6x + 9) + 5), or b² added where (b/2)² belongs ((x² − 6x + 36) + 5)
+      var pw = null;
+      try { pw = W && W.kind === 'expr' ? exprPoly(W) : null; } catch (e2) { pw = null; }
+      if (!pw || pw.length > 3 || near(P.h, 0, 1e-9) || !near(pw[1] || 0, P.poly[1], 1e-9) || !near(pw[2] || 0, P.poly[2], 1e-9)) return [];
+      var d = pw[0] - P.poly[0];
+      if (near(d, P.a * P.h * P.h, 1e-9)) return ['complete-square-unbalanced'];
+      if (near(d, 4 * P.a * P.h * P.h, 1e-9)) return ['complete-square-half'];
+      return [];
+    }
+    var c = P.poly[0], a = P.a, h = P.h, tags = [];
+    if (near(f.a, a, 1e-9) && !near(h, 0, 1e-9)) {
+      if (near(f.h, 2 * h, 1e-9)) tags.push('complete-square-half');
+      else if (near(f.h, h, 1e-9) && (near(f.k, c - a * h, 1e-9) || near(f.k, c + a * h, 1e-9) || near(f.k, c - a * 4 * h * h, 1e-9))) tags.push('complete-square-half');
+      else if (near(f.h, h, 1e-9) && near(f.k, c, 1e-9) && !near(P.k, c, 1e-9)) tags.push('complete-square-unbalanced');
+      else if (near(f.h, -h, 1e-9) && near(f.k, P.k, 1e-9)) tags.push('sign');
+    }
+    return tags;
+  }
+  function vfResult(P, lines, firstWrong, firstUnreadable, lastOkIndex, state, msg) {
+    return { ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1 };
+  }
+
+  // One line of a vertex problem that is algebra about the function: the head taken off, then an expression (or a
+  // chain of equal ones) checked against the problem, a two-sided line in x and y, or a number-only side line.
+  // Returns { status, as, reason, diag, note } like the judges of check(), or null when the line is none of these.
+  function vfJudgeAlgebra(P, raw, lastExpr, r) {
+    var st = vfStrip(raw, P), norm = normalize(st.text), y = vfY(P), v = P.variable;
+    r.normalized = norm;
+    var L = parseLine(norm);
+    if (L.kind === 'empty') return { status: 'empty' };
+    if (L.error) { var u = { status: 'unreadable', reason: L.error }; unreadableMsg(u, L); return u; }
+    if (!L.vars.length) {
+      if (L.kind === 'statement' && !L.special && !stmtTruth(L, 0)) return { status: 'wrong', reason: 'false-arithmetic', as: L, diag: { tags: [], facts: {} } };
+      return { status: 'side', note: 'side calculation' };
+    }
+    if (L.special) return { status: 'wrong', reason: 'changed-type', as: L, diag: { tags: ['changed-type'], facts: {} } };
+    var two = !st.head && L.kind === 'statement' && L.parts.length === 1 && L.parts[0].sides.length === 2 && isEquationOnly(L) && L.vars.indexOf(y) >= 0;
+    if (two) {
+      if (L.vars.length !== 2 || L.vars.indexOf(v) < 0) { var u2 = { status: 'unreadable', reason: 'many-vars' }; unreadableMsg(u2, err('many-vars', { expected: v })); return u2; }
+      return vfSameRelation(L.parts[0].sides, P, y) ? { status: 'ok', as: null } : { status: 'wrong', reason: 'not-equivalent', as: L, diag: { tags: [], facts: {} } };
+    }
+    var bad = varProblem(L, v);
+    if (bad) { var u3 = { status: 'unreadable', reason: bad.error }; unreadableMsg(u3, bad); return u3; }
+    var PX = vfExprProblem(P), j = judgeExprLine(PX, L);
+    if (j.status === 'wrong') {
+      // an equation in x alone ((x − 3)² − 4 = 0, x = 3): the function was turned into an equation to solve
+      if (L.kind === 'statement') return { status: 'wrong', reason: 'changed-type', as: L, diag: { tags: ['changed-type'], facts: {} } };
+      var W = j.as, d = { tags: [], facts: {} };
+      try { d = diagnose(PX, lastExpr || P.expr, W); } catch (e) { d = { tags: [], facts: {} }; }
+      vfSlipTags(P, W).forEach(function (t) { if (d.tags.indexOf(t) < 0) d.tags.unshift(t); });
+      return { status: 'wrong', reason: j.reason, as: W, diag: d };
+    }
+    return { status: 'ok', as: j.as };
+  }
+
+  function checkVertexForm(P, lineTexts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastExpr = null, lastAs = null, nonEmpty = 0, v = P.variable;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var j = vfJudgeAlgebra(P, lineTexts[i], lastExpr, r);
+      if (j.status === 'empty') { r.status = 'empty'; continue; }
+      nonEmpty++;
+      r.status = j.status;
+      if (j.note) r.note = j.note;
+      if (j.reason) r.reason = j.reason;
+      if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
+      if (j.as && j.as.kind === 'expr') { var pc = exprPoly(j.as); if (pc) r.simplified = polyToString(pc, v); }
+      if (j.status === 'ok') { r.prevIndex = lastOkIndex; lastOkIndex = i; lastAs = j.as; if (j.as) lastExpr = j.as; }
+      else if (j.status === 'wrong') { r.prevIndex = lastOkIndex; r.diag = j.diag; firstWrong = i; stopped = true; }
+      else if (j.status === 'unreadable') { firstUnreadable = i; stopped = true; }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else {
+      var done = null;
+      try { done = lastAs && lastAs.kind === 'expr' ? vfParse(lastAs.node, v) : null; } catch (e) { done = null; }
+      if (done) state = 'complete'; else { state = 'incomplete'; msg = withMsg({}, 'fin-vertex-form'); }
+    }
+    return vfResult(P, lines, firstWrong, firstUnreadable, lastOkIndex, state, msg);
+  }
+
+  // a number written as a point's coordinate: an integer, a decimal or a fraction
+  function vpNum(t) {
+    var m = /^([-+]?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(String(t).replace(/\s+/g, ''));
+    if (!m) return NaN;
+    var val = Number(m[2]) / (m[3] ? Number(m[3]) : 1);
+    return m[1] === '-' ? -val : val;
+  }
+  function vpWord(w) { return /^(?:max|maximum|m[aá]ximo)$/i.test(w || '') ? 'maximum' : /^(?:min|minimum|m[ií]nimo)$/i.test(w || '') ? 'minimum' : null; }
+  // the point and the word a line carries: { x, y } and/or { word }, or null when the line is neither
+  function vpRead(raw, P) {
+    var s = normalize(String(raw == null ? '' : raw).replace(/^\s*(?:the\s+|el\s+)?(?:vertex|v[eé]rtice)\s*(?:is|es|:|=|is\s+at|est[aá]\s+en)?\s*/i, '')).replace(/^\((.*)\)$/, function (m0, inner) { return /[=<>]/.test(inner) ? m0 : m0; });
+    if (!s) return null;
+    var lead = '(?:(?:it\\s+is|it\'s|it’s|is|es|and\\s+it\\s+is|y\\s+es|and|y)\\s+)?(?:a|an|un|una|the|el)?\\s*';
+    var mw = new RegExp('^' + lead + VP_WORD + '(?:\\s+(?:point|value|punto|valor))?$', 'i').exec(s);
+    if (mw) return { word: vpWord(mw[1]) };
+    var mp = new RegExp('^\\(?\\s*' + VP_NUM + '\\s*,\\s*' + VP_NUM + '\\s*\\)?(?:\\s*[,;.]?\\s*' + lead + VP_WORD + '(?:\\s+(?:point|value|punto|valor))?)?$', 'i').exec(s);
+    if (mp) return { x: vpNum(mp[1]), y: vpNum(mp[2]), word: mp[3] ? vpWord(mp[3]) : null };
+    var y = vfY(P), v = P.variable;
+    var mx = new RegExp('^([a-z])\\s*=\\s*' + VP_NUM + '\\s*(?:,|;|and|y)\\s*([a-z])\\s*=\\s*' + VP_NUM + '$', 'i').exec(s);
+    if (mx) {
+      var l1 = mx[1].toLowerCase(), l2 = mx[3].toLowerCase(), n1 = vpNum(mx[2]), n2 = vpNum(mx[4]);
+      if ((l1 === v || l1 === 'h') && (l2 === y || l2 === 'k')) return { x: n1, y: n2, word: null };
+      if ((l2 === v || l2 === 'h') && (l1 === y || l1 === 'k')) return { x: n2, y: n1, word: null };
+    }
+    return null;
+  }
+  function vpPointTags(P, x, y) {
+    var h = P.h, k = P.k, tags = [];
+    if (near(x, -h, 1e-9) && !near(h, 0, 1e-9)) tags.push(P.written ? 'vertex-sign' : 'sign');
+    else if (near(x, h, 1e-9) && near(y, -k, 1e-9) && !near(k, 0, 1e-9)) tags.push('sign');
+    return tags;
+  }
+
+  function checkVertexPoint(P, lineTexts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastExpr = null, nonEmpty = 0, v = P.variable, y = vfY(P);
+    var gotPoint = false, gotWord = false, gotX = false, gotY = false;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var raw = lineTexts[i], norm0 = normalize(raw);
+      if (!norm0) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      var pr = null;
+      try { pr = vpRead(raw, P); } catch (e) { pr = null; }
+      var j;
+      if (pr) {
+        r.normalized = norm0;
+        var okPt = pr.x !== undefined ? near(pr.x, P.h, 1e-9) && near(pr.y, P.k, 1e-9) : true;
+        var okWd = pr.word ? pr.word === P.extremeWord : true;
+        if (pr.x !== undefined && !okPt) j = { status: 'wrong', reason: 'vertex-point', diag: { tags: vpPointTags(P, pr.x, pr.y), facts: { linePoint: vfPointText(pr.x, pr.y) } } };
+        else if (!okWd) j = { status: 'wrong', reason: 'vertex-extreme', diag: { tags: [], facts: {} } };
+        else { j = { status: 'ok' }; if (pr.x !== undefined) gotPoint = true; if (pr.word) gotWord = true; }
+      } else {
+        // x = …, y = … (h = …, k = …) with a number expression: one coordinate at a time
+        var st = vfStrip(raw, P), L1 = parseLine(norm0), coord = null;
+        if (!L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1)) {
+          var s0 = L1.parts[0].sides[0], s1 = L1.parts[0].sides[1];
+          if (s0.node.isSymbolNode && !s1.vars.length) coord = { letter: s0.node.name, val: evalAt(s1, 0), plain: isSimpleNumber(s1.node) };
+          else if (s1.node.isSymbolNode && !s0.vars.length) coord = { letter: s1.node.name, val: evalAt(s0, 0), plain: isSimpleNumber(s0.node) };
+        }
+        if (coord && (coord.letter === v || coord.letter === 'h') && !(st.head && !P.head)) {
+          r.normalized = norm0;
+          if (near(coord.val, P.h, 1e-9)) { j = { status: 'ok' }; if (coord.plain) gotX = true; }
+          else j = { status: 'wrong', reason: 'vertex-x', diag: { tags: vpPointTags(P, coord.val, P.k), facts: {} } };
+        } else if (coord && (coord.letter === y || coord.letter === 'k')) {
+          r.normalized = norm0;
+          if (near(coord.val, P.k, 1e-9)) { j = { status: 'ok' }; if (coord.plain) gotY = true; }
+          else j = { status: 'wrong', reason: 'vertex-y', diag: { tags: near(coord.val, -P.k, 1e-9) && !near(P.k, 0, 1e-9) ? ['sign'] : [], facts: {} } };
+        } else {
+          j = vfJudgeAlgebra(P, raw, lastExpr, r);
+          if (j.status === 'ok' && j.as) lastExpr = j.as;
+          if (j.as && j.as.kind === 'expr') { var pc = exprPoly(j.as); if (pc) r.simplified = polyToString(pc, v); }
+        }
+      }
+      r.status = j.status;
+      if (j.note) r.note = j.note;
+      if (j.reason) r.reason = j.reason;
+      if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
+      if (j.status === 'ok') { r.prevIndex = lastOkIndex; lastOkIndex = i; }
+      else if (j.status === 'wrong') { r.prevIndex = lastOkIndex; r.diag = j.diag; firstWrong = i; stopped = true; }
+      else if (j.status === 'unreadable') { firstUnreadable = i; stopped = true; }
+    }
+    var state, msg = null, havePoint = gotPoint || (gotX && gotY);
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else if ((P.asks.point ? havePoint : true) && (P.asks.extreme ? gotWord : true)) state = 'complete';
+    else { state = 'incomplete'; msg = withMsg({}, P.asks.point && !havePoint ? 'fin-vertex-point' : 'fin-vertex-extreme'); }
+    return vfResult(P, lines, firstWrong, firstUnreadable, lastOkIndex, state, msg);
+  }
+
+  function checkVertex(P, lineTexts) {
+    return P.kind === 'vertex-form' ? checkVertexForm(P, lineTexts) : checkVertexPoint(P, lineTexts);
+  }
+
+  // What gives a vertex problem's answer away: the vertex form (with or without the number in front or the number
+  // at the end, ^2 or ²), the point (h, k), "x = h" / "h = …" / "y = k" / "k = …", and, when the problem asks, the
+  // right word alone ("maximum or minimum" may be asked).
+  function vertexLeak(t, P) {
+    var compact = t.replace(/\s+/g, '').replace(/\*/g, ''), v = P.variable, y = vfY(P), i, k2;
+    var hs = numberForms(P.h), ks = numberForms(P.k);
+    for (i = 0; i < hs.length; i++) for (k2 = 0; k2 < ks.length; k2++) {
+      if (compact.indexOf('(' + hs[i] + ',' + ks[k2] + ')') >= 0) return { form: '(' + hs[i] + ', ' + ks[k2] + ')' };
+    }
+    var letters = [[v, P.h], ['h', P.h], [y, P.k], ['k', P.k]];
+    for (i = 0; i < letters.length; i++) { var f = valueLeak(t, letters[i][0], letters[i][1]); if (f) return { value: letters[i][1], form: letters[i][0] + ' = ' + f }; }
+    if (P.kind === 'vertex-form' && !near(P.h, 0, 1e-9)) {
+      var inside = v + (P.h < 0 ? '+' : '-'), forms = [];
+      for (i = 0; i < hs.length; i++) forms.push('(' + inside + hs[i] + ')^2', '(' + inside + hs[i] + ')²');
+      for (i = 0; i < forms.length; i++) if (compact.indexOf(forms[i]) >= 0) return { form: forms[i] };
+    }
+    if (P.kind === 'vertex-point' && P.asks.extreme) {
+      var right = P.extremeWord === 'maximum' ? /\b(?:maximum|m[aá]ximo)\b/ : /\b(?:minimum|m[ií]nimo)\b/, other = P.extremeWord === 'maximum' ? /\b(?:minimum|m[ií]nimo)\b/ : /\b(?:maximum|m[aá]ximo)\b/;
+      var mr = right.exec(t);
+      if (mr && !other.test(t)) return { form: mr[0] };
+    }
+    return null;
+  }
+
   return {
     version: VERSION,
     normalize: normalize,
@@ -8399,7 +8792,12 @@ html { scrollbar-gutter: stable; }
     'why-rounding': 'Line {n} is close, but it isn’t rounded to the place the problem asks for.',
     // a rounding phrase in a problem's text, shown in the page's language (extension 8 content; problemNodes in src/app.js)
     'round-verb': 'Round', 'round-to-whole': 'to the nearest whole number', 'round-to-tenth': 'to the nearest tenth',
-    'round-to-hundredth': 'to the nearest hundredth', 'round-to-thousandth': 'to the nearest thousandth', 'round-2dp': 'to 2 decimal places'
+    'round-to-hundredth': 'to the nearest hundredth', 'round-to-thousandth': 'to the nearest thousandth', 'round-2dp': 'to 2 decimal places',
+    // vertex form (Part 3, extension 10)
+    'mt-vertex-sign': 'the sign inside the parentheses', 'mt-complete-square-half': 'half of the number in front of x',
+    'why-complete-vertex': 'Half of {b} is {h}, and {h} squared is {hh}: add it and take it away, so the value stays the same.',
+    'why-vertex': 'In (x − h)² + k, the parentheses are 0 when x is h, so the vertex is (h, k).',
+    'done-vertex-form': 'It’s in vertex form, and every step is correct.', 'done-vertex-point': 'Every step is correct, and your answer is complete.'
   };
 
   var es = {
@@ -9216,6 +9614,11 @@ html { scrollbar-gutter: stable; }
     'why-rounding': 'La línea {n} está cerca, pero no está redondeada al lugar que pide el problema.',
     'round-verb': 'Redondea', 'round-to-whole': 'al entero más cercano', 'round-to-tenth': 'a la décima',
     'round-to-hundredth': 'a la centésima', 'round-to-thousandth': 'a la milésima', 'round-2dp': 'con dos decimales',
+    // vertex form (Part 3, extension 10)
+    'mt-vertex-sign': 'el signo dentro del paréntesis', 'mt-complete-square-half': 'la mitad del número que va con x',
+    'why-complete-vertex': 'La mitad de {b} es {h}, y {h} al cuadrado es {hh}: súmalo y réstalo, así el valor no cambia.',
+    'why-vertex': 'En (x − h)² + k, el paréntesis es 0 cuando x es h, así que el vértice es (h, k).',
+    'done-vertex-form': 'Está en forma de vértice, y todos los pasos están bien.', 'done-vertex-point': 'Todos los pasos están bien, y tu respuesta está completa.',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -9318,6 +9721,9 @@ html { scrollbar-gutter: stable; }
       'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'En “menos que” y “restado de”, el número que se dice primero es el que se quita. ¿Qué número se quita en {n}?', 'Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en {n}.'],
       // rounding (extension 8, Part 3 item 9)
       'rounding-precision': ['Redondeó muy pronto o a otro lugar', '¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.', 'En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.'],
+      // vertex form (Part 3, extension 10)
+      'vertex-sign': ['Leyó el vértice con el signo de h al revés', '¿Qué valor de x hace que el paréntesis sea cero?', 'En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.'],
+      'complete-square-half': ['Usó b en vez de la mitad de b al completar el cuadrado', 'Para que x² + bx sea un cuadrado perfecto, sumas el cuadrado de la mitad de b. ¿Cuál es la mitad del número que va con x?', 'En {n}, mira el número dentro del paréntesis. Al elevar (x + d) al cuadrado, el término del medio es 2d por x, así que d es la mitad de ese número.'],
       'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
       // slope from two points (A3, plan item 7)
       'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
@@ -9397,7 +9803,11 @@ html { scrollbar-gutter: stable; }
       'cl-fin-yesno': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta con una palabra: sí o no.',
       'cl-fin-center': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta con una palabra: media o mediana.',
       'cl-fin-spread': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta: rango intercuartil o desviación estándar.',
-      'fin-round': 'Todos los pasos están bien hasta ahora. Ahora redondea la respuesta al lugar que pide el problema.'
+      'fin-round': 'Todos los pasos están bien hasta ahora. Ahora redondea la respuesta al lugar que pide el problema.',
+      // vertex form (Part 3, extension 10)
+      'fin-vertex-form': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede un grupo al cuadrado y un número, como a(x − h)² + k.',
+      'fin-vertex-point': 'Todos los pasos están bien hasta ahora. Ahora escribe el vértice como un punto, como (x, y).',
+      'fin-vertex-extreme': 'Encontraste el vértice. ¿Es un máximo o un mínimo?'
     }
   };
 

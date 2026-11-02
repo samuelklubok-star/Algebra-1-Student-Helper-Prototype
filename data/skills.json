@@ -4002,22 +4002,19 @@
       "func-transform-stretch"
     ],
     "commonMistakes": [
-      "sign-slip"
+      "sign-slip",
+      "vertex-sign"
     ],
     "moves": [
       "interpret"
     ],
     "proposedMistakes": [
       {
-        "id": "horizontal-shift-direction",
-        "label": "Used the wrong sign for a left-right shift or for h"
-      },
-      {
         "id": "parabola-direction",
         "label": "Mixed up whether the parabola opens up or down (minimum vs. maximum)"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Overlaps with the functions unit’s transformation skills (AI-F.BF.3a: f(x) + k, k·f(x) and f(x + k)). Teacher: keep this as a quadratic-specific skill, or merge it into those. Default: Keep it as its own quadratics skill. It builds on the transformation skills, which stay its prerequisites."
   },
   {
@@ -4039,14 +4036,15 @@
       "sign-slip",
       "arithmetic",
       "square-binomial",
-      "complete-square-unbalanced"
+      "complete-square-unbalanced",
+      "complete-square-half"
     ],
     "moves": [
       "complete-square",
       "rewrite-form"
     ],
     "proposedMistakes": [],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": "The AI-A.REI.4a limits (a = 1, even b after any GCF) are written for equations. Teacher: confirm whether a ≠ 1 (like h(t) = −16t² + 64t + 5) is expected here. Default: Only a = 1 with an even b, the same limits NY sets for completing the square (AI-A.REI.4a). For a ≠ 1, like h(t) = −16t² + 64t + 5, students find the vertex with x = −b/(2a) instead."
   },
   {

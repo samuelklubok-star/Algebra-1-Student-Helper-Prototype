@@ -501,6 +501,14 @@
     { id: 'rounding-precision', label: 'Rounded too early or to another place', skill: 'num-accuracy',
       question: 'Which place does the problem ask you to round to? Look at the digit just to the right of that place.',
       nudge: 'In {n}, keep every digit until the last line. Then round once, to the place the problem asks for.' },
+    // vertex form (Part 3, extension 10): the vertex of a(x − h)² + k read as (−h, k), and b (or b²) used where half
+    // of b belongs when completing the square (the engine's tags vertex-sign and complete-square-half)
+    { id: 'vertex-sign', label: 'Read the vertex with the sign of h flipped', skill: 'quad-vertex-form-read',
+      question: 'What value of x makes the parentheses equal zero?',
+      nudge: 'In {n}, check the sign of each number in the point. Compare it with the function in {p}.' },
+    { id: 'complete-square-half', label: 'Used b instead of half of b when completing the square', skill: 'quad-vertex-form-convert',
+      question: 'To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x?',
+      nudge: 'In {n}, look at the number inside the parentheses. Squaring (x + d) gives a middle term of 2d times x, so d is half of that number.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -561,7 +569,9 @@
     'variable-canceled-to-zero': 'variable-canceled-to-zero',
     'less-than-order': 'less-than-order',
     'rounding-place': 'rounding-precision',
-    'rounded-early': 'rounding-precision'
+    'rounded-early': 'rounding-precision',
+    'vertex-sign': 'vertex-sign',
+    'complete-square-half': 'complete-square-half'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -597,6 +607,11 @@
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (line.reason === 'model-mismatch') return 'word-setup';
+    // vertex form (Part 3, extension 10): a point read with h's sign flipped, and b used where half of b belongs; a
+    // sign slip there is a sign slip, not factors solved with the sign flipped (there are no factors)
+    if (tags.indexOf('vertex-sign') >= 0) return 'vertex-sign';
+    if (tags.indexOf('complete-square-half') >= 0) return 'complete-square-half';
+    if ((P.kind === 'vertex-form' || P.kind === 'vertex-point') && tags.indexOf('sign') >= 0) return 'sign-slip';
     // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
     if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
@@ -843,7 +858,8 @@
     'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub', 'lin-formula-rearrange', 'lin-literal-coef',
     'sys-create-ineq',
     'found-write-expression',
-    'found-classify-rational', 'num-classify-sum-product', 'func-is-function'];
+    'found-classify-rational', 'num-classify-sum-product', 'func-is-function',
+    'quad-vertex-form-convert', 'quad-vertex-form-read', 'quad-axis-vertex'];   // Part 3, extension 10
   // extension 7's classify skills with content (a typed story-only skill such as exp-linear-or-exp-context is not here:
   // test/typed-skills.js reads the plain problems only)
   typedSkillIds.push('exp-linear-or-exp-table', 'stat-shape-center');
@@ -858,6 +874,7 @@
       else if (P.kind === 'system') out = systemSkills(P);
       // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
       else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
+      else if (P.kind === 'vertex-form' || P.kind === 'vertex-point') out = P.kind === 'vertex-form' ? ['quad-vertex-form-convert'] : P.written ? ['quad-vertex-form-read'] : ['quad-axis-vertex'];   // Part 3, extension 10
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
       else if (P.kind === 'words') out = ['found-write-expression'];
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);
