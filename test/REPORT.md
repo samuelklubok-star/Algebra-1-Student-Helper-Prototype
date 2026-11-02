@@ -3,12 +3,12 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 954
-  First wrong step found in the right place: 954/954 (100%)
-  Finished / unfinished state correct: 954/954 (100%)
-  Mistake type detected (where specified): 348/348 (100%)
-  Cases fully passing: 954/954 (100%)
-Answer-leak guard: 220/220; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 989
+  First wrong step found in the right place: 989/989 (100%)
+  Finished / unfinished state correct: 989/989 (100%)
+  Mistake type detected (where specified): 362/362 (100%)
+  Cases fully passing: 989/989 (100%)
+Answer-leak guard: 231/231; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 38/38
 Classify reasons (extension 7): 72 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1063/1063 problems valid; samples with a detected mistake type: 943/1063; planted mistake listed by its skills: 1063/1063
@@ -863,6 +863,30 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD37 | rounding | a story whose hidden equation is rounded: the answer alone is not the equation yet | none | none (need-equation) |  | pass |
 | RD38 | rounding | guard: an inequality with a rounding phrase stays exact (no list of numbers to round) | none | none (complete) |  | pass |
 | RD39 | rounding | the answer text holds the exact form and the rounded form (the leak guard protects both) | none | none (empty) |  | pass |
+| RD40 | rounding | "Solve for x: … Round …" is read (the rounding reader runs before the literal one) | none | none (complete) |  | pass |
+| RD41 | rounding | the Regents formula form "Solve for x: … Express the answer to the nearest hundredth." | none | none (complete) |  | pass |
+| RD42 | rounding | "Solve for x to the nearest tenth: …" (the phrase before the equation) | none | none (complete) |  | pass |
+| RD43 | rounding | "Solve … algebraically for x, to the nearest hundredth." | none | none (complete) |  | pass |
+| RD44 | rounding | Spanish "redondea al centésimo más cercano" (masculine place word) | none | none (complete) |  | pass |
+| RD45 | rounding | the calculator value, then the rounded answer: both lines accepted | none | none (complete) |  | pass |
+| RD46 | rounding | the formula, the calculator values, then the rounded roots | none | none (complete) |  | pass |
+| RD47 | rounding | the rounded answer copied down a second time | none | none (complete) |  | pass |
+| RD48 | rounding | guard: a value rounded too far before the end (3.3 for a hundredth) keeps rounded-early | line 1 | line 1 (wrong) | rounded-early | pass |
+| RD49 | rounding | the calculator value, then a last line off in the last place: reason rounding on the last line | line 2 | line 2 (wrong) | rounding-place | pass |
+| RD50 | rounding | "Round 2/3 to the nearest hundredth": 0.666 is cut off, not rounded | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD51 | rounding | "Round 62.1504 to the nearest tenth": 62.15 is not rounded to the tenth | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD52 | rounding | "Round 45 to the nearest ten": a 5 rounds up, so 40 is not it | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD53 | rounding | "Round 45 to the nearest ten": 50 | none | none (complete) |  | pass |
+| RD54 | rounding | "Round sqrt(20) to the nearest tenth": 4.47 has one place too many | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD55 | rounding | a money answer with a dollar sign | none | none (complete) |  | pass |
+| RD56 | rounding | a function value rounded: f(10) = 671.96 after the exact line | none | none (complete) |  | pass |
+| RD57 | rounding | a function value with ≈, to the nearest dollar | none | none (complete) |  | pass |
+| RD58 | rounding | a function value off in the last place | line 1 | line 1 (wrong) | rounding-place | pass |
+| RD59 | rounding | Spanish function value rounded | none | none (complete) |  | pass |
+| RD60 | rounding | solve f(x) = 9, rounded | none | none (complete) |  | pass |
+| RD61 | rounding | a vertex problem that asks to round is refused (exact answers here) | none | n/a |  | pass |
+| RD62 | rounding | an exponential function that asks to round is refused | none | n/a |  | pass |
+| RD63 | rounding | vertex form with a rounding phrase is refused | none | n/a |  | pass |
 | VF1 | vertex | completing the square, finished at the vertex form | none | none (complete) |  | pass |
 | VF2 | vertex | the expanded form is equal but not finished | none | none (incomplete) |  | pass |
 | VF3 | vertex | one squared group but two numbers: not finished yet | none | none (incomplete) |  | pass |
@@ -899,6 +923,17 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | VF34 | vertex | a negative number in front | none | none (complete) |  | pass |
 | VF35 | vertex | the square written as a product is not the vertex form yet | none | none (incomplete) |  | pass |
 | VF36 | vertex | a fraction vertex written as decimals | none | none (complete) |  | pass |
+| VF37 | vertex | the parentheses set to zero, then x, then the point | none | none (complete) |  | pass |
+| VF38 | vertex | the parentheses set to zero with the sign flipped: vertex-sign | line 1 | line 1 (wrong) | vertex-sign | pass |
+| VF39 | vertex | guard: the whole function set to zero still changes the problem | line 1 | line 1 (wrong) | changed-type | pass |
+| VF40 | vertex | f(3) worked out on a function-head problem | none | none (complete) |  | pass |
+| VF41 | vertex | f(3) with the sign of k flipped | line 2 | line 2 (wrong) | sign | pass |
+| VF42 | vertex | half of b used rightly but h taken away where h² belongs: not complete-square-half | line 1 | line 1 (wrong) | complete-square-take-away | pass |
+| VF43 | vertex | a ≠ 1: h² taken away where a·h² belongs (middle form) | line 2 | line 2 (wrong) | complete-square-take-away | pass |
+| VF44 | vertex | a ≠ 1: h² taken away where a·h² belongs (vertex form) | line 1 | line 1 (wrong) | complete-square-take-away | pass |
+| VF45 | vertex | negative a: −(x − 2)² − 3 for −x² + 4x + 1 (the sign of a·h²) | line 1 | line 1 (wrong) | complete-square-take-away | pass |
+| VF46 | vertex | a two-sentence question: "What is the vertex …? Is it a maximum or a minimum?" | none | none (complete) |  | pass |
+| VF47 | vertex | Spanish two-sentence question | none | none (complete) |  | pass |
 | EXA1 | exponential | the function written as y = a(b)^x is finished | none | none (complete) |  | pass |
 | EXA2 | exponential | f(x) = 6 · 3^x is finished too | none | none (complete) |  | pass |
 | EXA3 | exponential | the bare expression 6(3)^x is a one-line final answer | none | none (complete) |  | pass |
@@ -1176,6 +1211,13 @@ prime | yes | yes | pass |
 | RDL7 | So x is about 7. | yes | yes | pass |
 | RDL8 | ¿La respuesta es más o menos 0.56? | yes | yes | pass |
 | RDL9 | Is it 3.7? | yes | yes | pass |
+| RDL10 | x is 7. | yes | yes | pass |
+| RDL11 | It rounds to 31. | yes | yes | pass |
+| RDL12 | Redondea a 31. | yes | yes | pass |
+| RDL13 | It rounds to .73 | yes | yes | pass |
+| RDL14 | Your answer should be about 2.7. | yes | yes | pass |
+| RDL15 | So f(10) is 671.96. | yes | yes | pass |
+| RDL16 | Divide both sides by 3. Then look at the digit after the ones place. | no | no | pass |
 | GVF1 | So y = (x − 3)² − 4. | yes | yes | pass |
 | GVF2 | The vertex is (3, −4). | yes | yes | pass |
 | GVF3 | To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x? | no | no | pass |
@@ -1185,6 +1227,10 @@ prime | yes | yes | pass |
 | GVF7 | It is a maximum. | yes | yes | pass |
 | GVF8 | You found the vertex. Is it a maximum or a minimum? | no | no | pass |
 | GVF9 | El vértice es (3, 5). | yes | yes | pass |
+| GVF10 | It is (x + 3)^2 - 2. | yes | yes | pass |
+| GVF11 | It is −2(x + 3)² + 17. | yes | yes | pass |
+| GVF12 | y = (x + 4)² − 13 | yes | yes | pass |
+| GVF13 | Half of 6 is 3. What is 3 squared? | no | no | pass |
 | EXA-L1 | So y = 6(3)^x. | yes | yes | pass |
 | EXA-L2 | Divide 18 by 6. What do you get? | no | no | pass |
 | EXA-L3 | b = 3 | yes | yes | pass |

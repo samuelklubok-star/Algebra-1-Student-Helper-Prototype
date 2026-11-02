@@ -957,6 +957,33 @@ module.exports = {
     { id: 'RD37', group: 'rounding', note: 'a story whose hidden equation is rounded: the answer alone is not the equation yet', problem: 'Solve 1.609x = 100. Round to the nearest hundredth.', opts: { word: true }, lines: ['x ≈ 62.15'], expect: { firstWrong: -1, state: 'need-equation' } },
     { id: 'RD38', group: 'rounding', note: 'guard: an inequality with a rounding phrase stays exact (no list of numbers to round)', problem: 'Solve 2x + 1 > 6. Round to the nearest tenth.', lines: ['x > 2.5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RD39', group: 'rounding', note: 'the answer text holds the exact form and the rounded form (the leak guard protects both)', problem: 'Solve x² + 3x − 2 = 0. Round to the nearest hundredth.', lines: [], expect: { firstWrong: -1, state: 'empty', answerText: 'x = (-3 ± sqrt(17))/2 (about x = -3.562 or x = 0.562); rounded: x ≈ -3.56 or x ≈ 0.56' } },
+    // Part 3 review fixes (rounding): readRounded is the first reader, so "Solve for x: …" with a rounding phrase is
+    // read; a calculator value and then the rounded answer is the usual way; "Round X to …" wants X rounded to the place;
+    // a function value rounds too; a vertex or exponential-function problem asking to round is refused (exact answers)
+    { id: 'RD40', group: 'rounding', note: '"Solve for x: … Round …" is read (the rounding reader runs before the literal one)', problem: 'Solve for x: 7x = 30. Round to the nearest tenth.', lines: ['x = 30/7', 'x ≈ 4.3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD41', group: 'rounding', note: 'the Regents formula form "Solve for x: … Express the answer to the nearest hundredth."', problem: 'Solve for x: x^2 - 4x + 1 = 0. Express the answer to the nearest hundredth.', lines: ['x = (4 ± √12)/2', 'x ≈ 3.73 or x ≈ 0.27'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD42', group: 'rounding', note: '"Solve for x to the nearest tenth: …" (the phrase before the equation)', problem: 'Solve for x to the nearest tenth: x^2 + x - 5 = 0', lines: ['x ≈ 1.8 or x ≈ −2.8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD43', group: 'rounding', note: '"Solve … algebraically for x, to the nearest hundredth."', problem: 'Solve x^2 + x - 5 = 0 algebraically for x, to the nearest hundredth.', lines: ['x ≈ 1.79 or x ≈ −2.79'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD44', group: 'rounding', note: 'Spanish "redondea al centésimo más cercano" (masculine place word)', problem: 'Resuelve x^2 + 4x - 3 = 0 y redondea al centésimo más cercano.', lines: ['x ≈ 0.65 o x ≈ −4.65'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD45', group: 'rounding', note: 'the calculator value, then the rounded answer: both lines accepted', problem: 'Round sqrt(20) to the nearest tenth.', lines: ['4.472', '4.5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD46', group: 'rounding', note: 'the formula, the calculator values, then the rounded roots', problem: 'Solve x^2 + 4x - 3 = 0. Round to the nearest hundredth.', lines: ['x = (-4 ± sqrt(28))/2', 'x = 0.6458 or x = -4.6458', 'x = 0.65 or x = -4.65'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD47', group: 'rounding', note: 'the rounded answer copied down a second time', problem: 'Solve 3x = 10. Round to the nearest hundredth.', lines: ['x = 3.33', 'x = 3.33'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD48', group: 'rounding', note: 'guard: a value rounded too far before the end (3.3 for a hundredth) keeps rounded-early', problem: 'Solve 3x = 10. Round to the nearest hundredth.', lines: ['x = 3.3', 'x = 3.33'], expect: { firstWrong: 0, state: 'wrong', tags: ['rounded-early'], mistake: 'rounding-precision' } },
+    { id: 'RD49', group: 'rounding', note: 'the calculator value, then a last line off in the last place: reason rounding on the last line', problem: 'Round sqrt(20) to the nearest tenth.', lines: ['4.472', '4.4'], expect: { firstWrong: 1, state: 'wrong', reason: 'rounding', mistake: 'rounding-precision' } },
+    { id: 'RD50', group: 'rounding', note: '"Round 2/3 to the nearest hundredth": 0.666 is cut off, not rounded', problem: 'Round 2/3 to the nearest hundredth.', lines: ['0.666'], expect: { firstWrong: 0, state: 'wrong', reason: 'rounding', mistake: 'rounding-precision' } },
+    { id: 'RD51', group: 'rounding', note: '"Round 62.1504 to the nearest tenth": 62.15 is not rounded to the tenth', problem: 'Round 62.1504 to the nearest tenth.', lines: ['62.15'], expect: { firstWrong: 0, state: 'wrong', reason: 'rounding' } },
+    { id: 'RD52', group: 'rounding', note: '"Round 45 to the nearest ten": a 5 rounds up, so 40 is not it', problem: 'Round 45 to the nearest ten.', lines: ['40'], expect: { firstWrong: 0, state: 'wrong', reason: 'rounding' } },
+    { id: 'RD53', group: 'rounding', note: '"Round 45 to the nearest ten": 50', problem: 'Round 45 to the nearest ten.', lines: ['50'], expect: { firstWrong: -1, state: 'complete', answerText: '45; rounded: 50' } },
+    { id: 'RD54', group: 'rounding', note: '"Round sqrt(20) to the nearest tenth": 4.47 has one place too many', problem: 'Round sqrt(20) to the nearest tenth.', lines: ['4.47'], expect: { firstWrong: 0, state: 'wrong', reason: 'rounding' } },
+    { id: 'RD55', group: 'rounding', note: 'a money answer with a dollar sign', problem: 'Simplify 37.60 ÷ 12. Round to the nearest hundredth.', opts: { word: true }, lines: ['37.60 ÷ 12', '$3.13'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD56', group: 'rounding', note: 'a function value rounded: f(10) = 671.96 after the exact line', problem: 'If f(x) = 500(1.03)^x, find f(10). Round to the nearest hundredth.', lines: ['f(10) = 500(1.03)^10', 'f(10) = 671.96'], expect: { firstWrong: -1, state: 'complete', answerText: 'f(10) = 671.958; rounded: f(10) ≈ 671.96' } },
+    { id: 'RD57', group: 'rounding', note: 'a function value with ≈, to the nearest dollar', problem: 'If f(x) = 500(1.03)^x, find f(10). Round to the nearest dollar.', lines: ['f(10) ≈ 672'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD58', group: 'rounding', note: 'a function value off in the last place', problem: 'If f(x) = 500(1.03)^x, find f(10). Round to the nearest hundredth.', lines: ['f(10) = 671.97'], expect: { firstWrong: 0, state: 'wrong', reason: 'rounding' } },
+    { id: 'RD59', group: 'rounding', note: 'Spanish function value rounded', problem: 'Si f(x) = 500(1.03)^x, halla f(10). Redondea a la centésima más cercana.', lines: ['671.96'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD60', group: 'rounding', note: 'solve f(x) = 9, rounded', problem: 'If f(x) = 3x + 2, find x when f(x) = 9. Round to the nearest tenth.', lines: ['3x = 7', 'x ≈ 2.3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RD61', group: 'rounding', note: 'a vertex problem that asks to round is refused (exact answers here)', problem: 'Find the vertex of y = 2x^2 - 5x + 1. Round to the nearest hundredth.', lines: ['(1.25, -2.13)'], expect: { refused: 'problem-round-kind' } },
+    { id: 'RD62', group: 'rounding', note: 'an exponential function that asks to round is refused', problem: 'Write the exponential function through (0, 3) and (1, 4). Round to the nearest hundredth.', lines: ['y = 3(1.33)^x'], expect: { refused: 'problem-round-kind' } },
+    { id: 'RD63', group: 'rounding', note: 'vertex form with a rounding phrase is refused', problem: 'Write y = x^2 - 6x + 5 in vertex form. Round to the nearest tenth.', lines: ['y = (x - 3)^2 - 4'], expect: { refused: 'problem-round-kind' } },
     // Part 3, extension 10: vertex form. "Write … in vertex form" is finished exactly at a(x − h)² + k (by shape, not
     // by value); "Find the vertex of …" reads a typed point, and "maximum" / "minimum" when asked.
     { id: 'VF1', group: 'vertex', note: 'completing the square, finished at the vertex form', problem: 'Write y = x² − 6x + 5 in vertex form', lines: ['y = (x² − 6x + 9) − 9 + 5', 'y = (x − 3)² − 4'], expect: { firstWrong: -1, state: 'complete', answerText: 'y = (x - 3)^2 - 4' } },
@@ -995,6 +1022,19 @@ module.exports = {
     { id: 'VF34', group: 'vertex', note: 'a negative number in front', problem: 'Write y = −x² + 4x + 1 in vertex form', lines: ['y = −(x² − 4x) + 1', 'y = −(x² − 4x + 4) + 4 + 1', 'y = −(x − 2)² + 5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'VF35', group: 'vertex', note: 'the square written as a product is not the vertex form yet', problem: 'Write y = x² − 6x + 5 in vertex form', lines: ['y = (x − 3)(x − 3) − 4'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-vertex-form' } },
     { id: 'VF36', group: 'vertex', note: 'a fraction vertex written as decimals', problem: 'What is the vertex of y = (x − 1/2)² + 3/4?', lines: ['(0.5, 0.75)'], expect: { firstWrong: -1, state: 'complete' } },
+    // Part 3 review fixes (vertex): the half-of-b hint's own move ("x − 3 = 0") and f(3) are working lines; the
+    // number taken away after completing the square is named; two-sentence questions are read
+    { id: 'VF37', group: 'vertex', note: 'the parentheses set to zero, then x, then the point', problem: 'Find the vertex of y = (x + 2)^2 - 1', lines: ['x + 2 = 0', 'x = -2', '(-2, -1)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'VF38', group: 'vertex', note: 'the parentheses set to zero with the sign flipped: vertex-sign', problem: 'Find the vertex of y = (x + 2)^2 - 1', lines: ['x - 2 = 0'], expect: { firstWrong: 0, state: 'wrong', reason: 'vertex-x', tags: ['vertex-sign'], mistake: 'vertex-sign' } },
+    { id: 'VF39', group: 'vertex', note: 'guard: the whole function set to zero still changes the problem', problem: 'Find the vertex of y = (x + 2)^2 - 1', lines: ['(x + 2)^2 - 1 = 0'], expect: { firstWrong: 0, state: 'wrong', reason: 'changed-type' } },
+    { id: 'VF40', group: 'vertex', note: 'f(3) worked out on a function-head problem', problem: 'Find the vertex of f(x) = x^2 - 6x + 5', lines: ['x = 3', 'f(3) = 9 - 18 + 5', 'f(3) = -4', '(3, -4)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'VF41', group: 'vertex', note: 'f(3) with the sign of k flipped', problem: 'Find the vertex of f(x) = x^2 - 6x + 5', lines: ['x = 3', 'f(3) = 4'], expect: { firstWrong: 1, state: 'wrong', reason: 'vertex-y', tags: ['sign'] } },
+    { id: 'VF42', group: 'vertex', note: 'half of b used rightly but h taken away where h² belongs: not complete-square-half', problem: 'Write y = x^2 - 6x + 5 in vertex form', lines: ['y = (x - 3)^2 + 2'], expect: { firstWrong: 0, state: 'wrong', tags: ['complete-square-take-away'], notTags: ['complete-square-half'], mistake: 'complete-square-take-away' } },
+    { id: 'VF43', group: 'vertex', note: 'a ≠ 1: h² taken away where a·h² belongs (middle form)', problem: 'Write y = 2x^2 + 12x + 5 in vertex form', lines: ['y = 2(x^2 + 6x) + 5', 'y = 2(x^2 + 6x + 9) - 9 + 5'], expect: { firstWrong: 1, state: 'wrong', tags: ['complete-square-take-away'], mistake: 'complete-square-take-away' } },
+    { id: 'VF44', group: 'vertex', note: 'a ≠ 1: h² taken away where a·h² belongs (vertex form)', problem: 'Write y = 2x^2 + 12x + 5 in vertex form', lines: ['y = 2(x + 3)^2 - 4'], expect: { firstWrong: 0, state: 'wrong', tags: ['complete-square-take-away'], mistake: 'complete-square-take-away' } },
+    { id: 'VF45', group: 'vertex', note: 'negative a: −(x − 2)² − 3 for −x² + 4x + 1 (the sign of a·h²)', problem: 'Write y = -x^2 + 4x + 1 in vertex form', lines: ['y = -(x - 2)^2 - 3'], expect: { firstWrong: 0, state: 'wrong', tags: ['complete-square-take-away'], mistake: 'complete-square-take-away' } },
+    { id: 'VF46', group: 'vertex', note: 'a two-sentence question: "What is the vertex …? Is it a maximum or a minimum?"', problem: 'What is the vertex of f(x) = -2(x + 1)^2 - 4? Is it a maximum or a minimum?', lines: ['(-1, -4)', 'maximum'], expect: { firstWrong: -1, state: 'complete', answerText: '(-1, -4), maximum' } },
+    { id: 'VF47', group: 'vertex', note: 'Spanish two-sentence question', problem: '¿Cuál es el vértice de f(x) = -2(x + 1)^2 - 4? Di si es un máximo o un mínimo.', lines: ['(-1, -4), máximo'], expect: { firstWrong: -1, state: 'complete' } },
     // Part 3, extension 11: an exponential function (from two points, a table or a story) or a geometric sequence's
     // formula as the answer; finished at a number times a power (a recursive formula: the first term and the rule)
     { id: 'EXA1', group: 'exponential', note: 'the function written as y = a(b)^x is finished', problem: 'Write the exponential function through (0, 6) and (1, 18)', lines: ['y = 6(3)^x'], expect: { firstWrong: -1, state: 'complete', answerText: 'y = 6(3)^x' } },
@@ -1541,6 +1581,15 @@ module.exports = {
     { id: 'RDL7', problem: 'Solve 3x = 20. Round to the nearest whole number.', text: 'So x is about 7.', leak: true },
     { id: 'RDL8', problem: 'Resuelve x² + 3x − 2 = 0. Redondea a la centésima.', text: '¿La respuesta es más o menos 0.56?', leak: true },
     { id: 'RDL9', problem: 'Solve 3x = 11. Round to the nearest tenth.', text: 'Is it 3.7?', leak: true },
+    // Part 3 review fixes: a whole-number rounded answer after any word ("x is 7", "It rounds to 31", "Redondea a 31"),
+    // a leading-dot decimal, and a function problem's rounded value are caught too
+    { id: 'RDL10', problem: 'Solve 3x = 20. Round to the nearest whole number.', text: 'x is 7.', leak: true },
+    { id: 'RDL11', problem: 'Simplify 5 · 43 ÷ 7. Round to the nearest whole number.', text: 'It rounds to 31.', leak: true },
+    { id: 'RDL12', problem: 'Simplifica 5 · 43 ÷ 7. Redondea al entero más cercano.', text: 'Redondea a 31.', leak: true },
+    { id: 'RDL13', problem: 'Simplify 2.2 ÷ 3. Round to the nearest hundredth.', text: 'It rounds to .73', leak: true },
+    { id: 'RDL14', problem: 'If f(x) = 3x^2 - 2, find f(1.25). Round to the nearest tenth.', text: 'Your answer should be about 2.7.', leak: true },
+    { id: 'RDL15', problem: 'If f(x) = 500(1.03)^x, find f(10). Round to the nearest hundredth.', text: 'So f(10) is 671.96.', leak: true },
+    { id: 'RDL16', problem: 'Solve 3x = 20. Round to the nearest whole number.', text: 'Divide both sides by 3. Then look at the digit after the ones place.', leak: false },
     // Part 3, extension 10: the vertex form and the vertex point are protected; the built-in hints are not flagged
     { id: 'GVF1', problem: 'Write y = x² − 6x + 5 in vertex form', text: 'So y = (x − 3)² − 4.', leak: true },
     { id: 'GVF2', problem: 'Write y = x² − 6x + 5 in vertex form', text: 'The vertex is (3, −4).', leak: true },
@@ -1551,6 +1600,11 @@ module.exports = {
     { id: 'GVF7', problem: 'What is the vertex of f(x) = −2(x + 1)² − 4, and is it a maximum or a minimum?', text: 'It is a maximum.', leak: true },
     { id: 'GVF8', problem: 'What is the vertex of f(x) = −2(x + 1)² − 4, and is it a maximum or a minimum?', text: 'You found the vertex. Is it a maximum or a minimum?', leak: false },
     { id: 'GVF9', problem: 'Halla el vértice de y = (x − 3)² + 5', text: 'El vértice es (3, 5).', leak: true },
+    // Part 3 review fixes: h < 0 (every x² + bx + c with b > 0): the squared group is written (x + 3)², never "x+-3"
+    { id: 'GVF10', problem: 'Write y = x^2 + 6x + 7 in vertex form', text: 'It is (x + 3)^2 - 2.', leak: true },
+    { id: 'GVF11', problem: 'Write y = −2x² − 12x − 1 in vertex form', text: 'It is −2(x + 3)² + 17.', leak: true },
+    { id: 'GVF12', problem: 'Rewrite in vertex form: y = x² + 8x + 3', text: 'y = (x + 4)² − 13', leak: true },
+    { id: 'GVF13', problem: 'Write y = x^2 + 6x + 7 in vertex form', text: 'Half of 6 is 3. What is 3 squared?', leak: false },
     // Part 3, extension 11: the target function or formula written out, or the factor named, gives the answer away
     { id: 'EXA-L1', problem: 'Write the exponential function through (0, 6) and (1, 18)', text: 'So y = 6(3)^x.', leak: true },
     { id: 'EXA-L2', problem: 'Write the exponential function through (0, 6) and (1, 18)', text: 'Divide 18 by 6. What do you get?', leak: false },

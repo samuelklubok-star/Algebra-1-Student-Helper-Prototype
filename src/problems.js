@@ -509,6 +509,11 @@
     { id: 'complete-square-half', label: 'Used b instead of half of b when completing the square', skill: 'quad-vertex-form-convert',
       question: 'To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x?',
       nudge: 'In {n}, look at the number inside the parentheses. Squaring (x + d) gives a middle term of 2d times x, so d is half of that number.' },
+    // half of b used rightly, but the number taken away after completing the square is h instead of h², or h²
+    // instead of a·h² when a number is in front (the engine's tag complete-square-take-away)
+    { id: 'complete-square-take-away', label: 'Took away a different amount than was added when completing the square', skill: 'quad-vertex-form-convert',
+      question: 'You added a number inside the parentheses to make a perfect square. How much did that really add to the function?',
+      nudge: 'In {n}, check the number you took away. It should undo exactly what you added inside the parentheses.' },
     // function notation (Algebra 1 plan, Part 3, item 12): g(x) = f(x + 2) written as f(x − 2), or "right 2" for it
     { id: 'shift-direction', label: 'Shifted the graph the opposite way for f(x + k)', skill: 'func-transform-horizontal',
       question: 'For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?',
@@ -576,6 +581,7 @@
     'rounded-early': 'rounding-precision',
     'vertex-sign': 'vertex-sign',
     'complete-square-half': 'complete-square-half',
+    'complete-square-take-away': 'complete-square-take-away',
     'shift-direction': 'shift-direction'
   };
 
@@ -616,6 +622,7 @@
     // sign slip there is a sign slip, not factors solved with the sign flipped (there are no factors)
     if (tags.indexOf('vertex-sign') >= 0) return 'vertex-sign';
     if (tags.indexOf('complete-square-half') >= 0) return 'complete-square-half';
+    if (tags.indexOf('complete-square-take-away') >= 0) return 'complete-square-take-away';
     if ((P.kind === 'vertex-form' || P.kind === 'vertex-point') && tags.indexOf('sign') >= 0) return 'sign-slip';
     // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
     if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';

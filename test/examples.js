@@ -306,6 +306,16 @@ let clProblems = 0, clPicked = 0;
   console.log(`  preferSkill: ${changed} practice samples get their own skill's example instead of the slip's home skill's, ${kept} keep it, ${noHome} have no home skill`);
 }
 
+// ---------------------------------------------------------------------------- vertex form with h < 0 (Part 3 review)
+// The student's own completed square is never shown: x² + 8x + 3 must not get an example whose square is (x + 4)²
+// (the leak guard once built "(x+-4)^2" for h < 0 and let the pool example y = x² + 8x + 7 through).
+{
+  const P = S.analyzeProblem('Rewrite in vertex form: y = x² + 8x + 3'), got = X.pick(['quad-vertex-form-convert'], P);
+  const lines = got && got.items ? [].concat.apply([], got.items.map((e) => [e.problem].concat(e.steps.map((st) => st.line)))) : [];
+  ok(lines.length > 0 && lines.every((l) => String(l).replace(/\s+/g, '').indexOf('(x+4)²') < 0 && String(l).replace(/\s+/g, '').indexOf('x²+8x+16') < 0),
+    'vertex form, h < 0: no example shows the student\'s own square (x + 4)²: ' + lines.join(' | '));
+}
+
 // ---------------------------------------------------------------------------- strings and code
 Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
   ok(!!T.es[k], `${k} in Spanish`);

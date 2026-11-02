@@ -2292,6 +2292,7 @@ html { scrollbar-gutter: stable; }
     'problem-words': 'I can’t read these words yet. Try a phrase like “5 more than twice a number.”',
     'problem-words-two-ways': 'These words can be read two ways. A comma can show which part goes together.',
     'fin-round': 'Every step is correct so far. Now round the answer to the place the problem asks for.',
+    'problem-round-kind': 'This kind of problem has an exact answer here. Try it without the rounding words.',
     // vertex form (Part 3, extension 10)
     'fin-vertex-form': 'Every step is correct so far. Keep going until it is one squared group and one number, like a(x − h)² + k.',
     'fin-vertex-point': 'Every step is correct so far. Now write the vertex as a point, like (x, y).',
@@ -2349,10 +2350,15 @@ html { scrollbar-gutter: stable; }
   }
 
   function analyzeProblem(raw) {
+    // "Solve … algebraically (for x)": the word names no method the checker needs (any valid steps are accepted), and
+    // read as letters it would turn the problem into one with many letters
+    if (raw != null && /\balgebraic(?:ally|amente)\b/i.test(String(raw))) raw = String(raw).replace(/\s*,?\s*\balgebraic(?:ally|amente)\b/ig, '');
+    // the rounding reader comes first: it takes the phrase off and reads the rest with every reader below ("Solve for
+    // x: 7x = 30. Round …" would otherwise reach readLiteral with the phrase still on)
+    var pRd = readRounded(raw); if (pRd) return pRd;
     var pML = readLiteral(raw); if (pML) return pML;
     var pWE = readWords(raw); if (pWE) return pWE;
     var pCl = readClassify(raw); if (pCl) return pCl;
-    var pRd = readRounded(raw); if (pRd) return pRd;
     var pVF = readVertex(raw); if (pVF) return pVF;
     var pEW = readExpWrite(raw); if (pEW) return pEW;
     var pFn = readFunc(raw); if (pFn) return pFn;
@@ -5286,12 +5292,12 @@ html { scrollbar-gutter: stable; }
   // opts.model: the hidden equation of a word problem, which a hint must not give away either.
   function leakCheck(text, P, opts) {
     if (!text || !P || !P.ok) return null;
+    if (P.round) { var rdf = roundLeak(looseText(text), P); if (rdf) return rdf; }   // extension 8: the rounded answer (a function problem's too)
     if (P.kind === 'func') return funcLeak(text, P, opts);
     if (opts && opts.model) { var ml = modelLeak(text, opts.model); if (ml) return ml; }
     var t = looseText(text), v = P.variable;
     if (P.kind === 'literal') return literalLeak(t, P);
     if (P.kind === 'classify') return classifyLeak(t, P);
-    if (P.round) { var rdl = roundLeak(t, P); if (rdl) return rdl; }   // extension 8: the rounded answer too
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexLeak(t, P);
@@ -7466,28 +7472,36 @@ html { scrollbar-gutter: stable; }
   // read '≈'. Otherwise answers stay exact." rounding(text) reads the phrase (English or Spanish) at the end of a
   // problem ("Round to the nearest hundredth.", "to 2 decimal places", "redondea a la décima", "con dos decimales") or
   // the whole problem "Round 62.1504 to the nearest hundredth" (then the answer must be rounded: `required`).
-  // readRounded() is the first reader of analyzeProblem(): it reads the problem without the phrase (any kind) and sets
-  // P.round. checkRounded() is the first branch of check(): it checks every line exactly, as today, with ≈ read as =,
-  // and only the last line may be a rounded answer (a bare number, "x = 0.56 or x = −3.56", "s ≈ 2.55"): within half
-  // of the place it is the answer; off by about one in the last place, or rounded to another place, it is flagged
-  // with the reason 'rounding' (tag rounding-place); a decimal rounded on a line before the end keeps its exact
-  // verdict and gets the tag rounded-early. The exact value is the engine's own: a number-only problem's value, the
+  // readRounded() is the first reader of analyzeProblem(): it reads the problem without the phrase with every other
+  // reader and sets P.round (a vertex, vertex-form or exponential-function problem, or a function problem with no
+  // number to round, is refused with 'problem-round-kind': its answer is exact here). check() sends a literal, words
+  // or classify problem to its own checker first (the phrase changes nothing there), then any other problem with
+  // P.round to checkRounded(): it checks every line exactly, as today, with ≈ read as =, and the lines at the end may
+  // be rounded values (a bare number, "x = 0.56 or x = −3.56", "s ≈ 2.55", "f(10) ≈ 671.96"): the calculator's value
+  // and then the rounded answer, each within half of the place, is accepted, and the last one is the answer
+  // ("Round 62.1504 …" wants it rounded to that place exactly); off by about one in the last place, or rounded to
+  // another place, the last line is flagged with the reason 'rounding' (tag rounding-place); a decimal rounded on a
+  // line before the end, when an exact line or a value outside half the place follows, keeps its exact verdict and
+  // gets the tag rounded-early. The exact value is the engine's own: a number-only problem's value, the
   // points of an equation's solution set, or P.roundTargets / P.value when another reader sets them (a data list's
   // standard deviation, extension 13, rounds the same way).
   var RD_PLACE_EN = '(thousandths?|hundredths?|tenths?|whole(?:\\s+numbers?)?|integers?|units?|ones?|tens?|hundreds?|thousands?|cents?|penny|dollars?|\\d*\\.?\\d+)(?![a-z0-9])';
   var RD_DP_EN = '(one|two|three|four|1|2|3|4)\\s+decimal\\s+places?';
-  var RD_PLACE_ES = '(mil[eé]simas?|cent[eé]simas?|d[eé]cimas?|(?:n[uú]mero\\s+)?entero|unidad|decena|centena|millar|centavo|d[oó]lar|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
+  var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?entero|unidad|decena|centena|millar|centavo|d[oó]lar|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
   var RD_DP_ES = '(uno|una|un|dos|tres|cuatro|1|2|3|4)\\s+(?:lugares\\s+|cifras\\s+)?decimal(?:es)?';
   var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:the\\s+nearest\\s+' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
   var RD_TO_ES = '(?:(?:a\\s+la|al)\\s+' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
   var RD_TAIL_EN = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:and\\s+)?(?:then\\s+)?(?:round(?:ed|ing)?|give|write|express)(?:\\s+(?:your|each|the|all|both|every|its)?\\s*(?:final\\s+)?(?:answers?|results?|values?|solutions?|roots?|it|them))?(?:\\s+(?:correct|rounded))?\\s+)?' + RD_TO_EN + '(?:\\s+if\\s+necessary)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
   var RD_TAIL_ES = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:y\\s+)?(?:redonde(?:a|ar|ando|ado|ada|en|e)|da|escribe|expresa)(?:\\s+(?:tu|tus|cada|la|las|el|los|ambas|ambos|su|sus)?\\s*(?:respuestas?|resultados?|valores?|soluciones|soluci[oó]n|ra[ií]ces|ra[ií]z))?(?:\\s+redondead[oa]s?)?\\s+)?' + RD_TO_ES + '(?:\\s+si\\s+es\\s+necesario)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
   var RD_WHOLE = new RegExp('^\\s*(round|redondea|redondear)\\s+(.+?)\\s+(?:' + RD_TO_EN + '|' + RD_TO_ES + ')\\s*[.!]?\\s*$', 'i');
+  // the phrase before the equation: "Solve for x to the nearest tenth: x² + x − 5 = 0"
+  var RD_LEAD = new RegExp('^\\s*(solve|resuelve)(\\s+(?:for|para)\\s+[a-z])?\\s*,?\\s+(?:' + RD_TO_EN + '|' + RD_TO_ES + ')\\s*[:,]\\s*(.+?)\\s*\\.?\\s*$', 'i');
   var RD_COUNT = { one: 1, two: 2, three: 3, four: 4, uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4 };
   var RD_WORD = {
     thousandth: 0.001, hundredth: 0.01, tenth: 0.1, whole: 1, integer: 1, unit: 1, one: 1, ten: 10, hundred: 100, thousand: 1000,
     cent: 0.01, penny: 0.01, dollar: 1,
     'milésima': 0.001, milesima: 0.001, 'centésima': 0.01, centesima: 0.01, 'décima': 0.1, decima: 0.1, entero: 1, unidad: 1,
+    'milésimo': 0.001, milesimo: 0.001, 'centésimo': 0.01, centesimo: 0.01, 'décimo': 0.1, decimo: 0.1,
     decena: 10, centena: 100, millar: 1000, centavo: 0.01, 'dólar': 1, dolar: 1
   };
   var RD_NAMES = { '0.001': ['the nearest thousandth', 'la milésima más cercana'], '0.01': ['the nearest hundredth', 'la centésima más cercana'],
@@ -7519,9 +7533,15 @@ html { scrollbar-gutter: stable; }
     if (/e-/.test(s)) return Number(s.split('e-')[1]);
     return s.indexOf('.') >= 0 ? s.split('.')[1].length : 0;
   }
+  // a value rounded to the place, a 5 rounding away from zero (45 to 10 is 50, −45 is −50); the tiny nudge keeps a
+  // decimal like 2.675 (stored as 2.67499…) rounding up as written
+  function rdRound(value, place) {
+    var q = Math.round(Math.abs(value) / place + 1e-9) * place;
+    return value < 0 ? -q : q;
+  }
   // a value written to the place: 0.5616 to 0.01 is "0.56", 47 to 10 is "50"
   function rdForm(value, place) {
-    var d = rdDecimals(place), r = Math.round(value / place) * place;
+    var d = rdDecimals(place), r = rdRound(value, place);
     var s = d > 0 ? r.toFixed(d) : String(Math.round(r));
     return /^-0(?:\.0*)?$/.test(s) ? s.slice(1) : s;
   }
@@ -7530,11 +7550,15 @@ html { scrollbar-gutter: stable; }
   function rounding(problemText) {
     var text = String(problemText == null ? '' : problemText).trim();
     if (!text) return null;
-    var m = text.match(RD_WHOLE), place = null, base = null, required = false;
+    var m = text.match(RD_WHOLE), place = null, base = null, required = false, ml = m ? null : text.match(RD_LEAD);
     if (m) {
       place = rdFromMatch(m, 3);
       base = (/^redonde/i.test(m[1]) ? 'Simplifica ' : 'Simplify ') + m[2];
       required = true;
+    } else if (ml) {
+      // groups: verb, "for x", EN place / count, ES place / count, the equation
+      place = rdFromMatch(ml.slice(0, 7), 3);
+      base = ml[1] + ' ' + ml[7] + (ml[2] || '');
     } else {
       var me = text.match(RD_TAIL_EN), ms = me ? null : text.match(RD_TAIL_ES);
       var mm = me || ms;
@@ -7550,8 +7574,15 @@ html { scrollbar-gutter: stable; }
   }
 
   // the exact values a rounded answer is compared with (sorted), or null when there is no list of numbers
+  // the problem a rounded line is read against: a function problem's plain inner problem (find f(10): the number;
+  // solve f(x) = 9 or find k: the equation), else the problem itself; null for a function problem with nothing to round
+  function rdTarget(P) {
+    if (!P || P.kind !== 'func') return P;
+    return P.inner && (P.mode === 'evaluate' || P.mode === 'solve' || P.mode === 'findk') ? P.inner : null;
+  }
   function roundTargets(P) {
     if (!P || !P.ok) return null;
+    if (P.kind === 'func') { var T = rdTarget(P); return T ? roundTargets(T) : null; }
     if (P.roundTargets && P.roundTargets.length) return P.roundTargets.slice().sort(function (a, b) { return a - b; });
     if (typeof P.value === 'number' && isFinite(P.value)) return [P.value];
     if (P.kind === 'expr' && P.numeric) {
@@ -7564,8 +7595,9 @@ html { scrollbar-gutter: stable; }
     return null;
   }
   function roundedText(P, E) {
-    var place = P.round.place;
-    if (P.kind === 'statement') return E.map(function (e) { return P.variable + ' ≈ ' + rdForm(e, place); }).join(' or ');
+    var place = P.round.place, T = rdTarget(P);
+    if (P.kind === 'func' && P.mode === 'evaluate') return P.ask.name + '(' + P.ask.arg.text + ') ≈ ' + rdForm(E[0], place);
+    if (T.kind === 'statement') return E.map(function (e) { return T.variable + ' ≈ ' + rdForm(e, place); }).join(' or ');
     return rdForm(E[0], place);
   }
 
@@ -7575,6 +7607,11 @@ html { scrollbar-gutter: stable; }
     var P = analyzeProblem(RD.base);
     if (!P.ok) return RD.required ? null : P;
     if (RD.required && !(P.kind === 'expr' && P.numeric)) return null;
+    // a vertex, vertex form, exponential function or a function problem with no number to round: exact answers only
+    // here, so the problem is refused rather than read with a rounding no line could meet
+    if (P.kind === 'vertex-form' || P.kind === 'vertex-point' || P.kind === 'expwrite' || (P.kind === 'func' && !roundTargets(P))) {
+      return withMsg({ ok: false, error: 'round-kind' }, 'problem-round-kind');
+    }
     P.raw = String(raw).trim();
     P.round = RD;
     var E = roundTargets(P);
@@ -7586,11 +7623,21 @@ html { scrollbar-gutter: stable; }
   }
 
   // ≈ (and ~=) read as = on a rounded problem
-  function rdReadable(t) { return String(t == null ? '' : t).replace(/~=|≈|≒/g, '='); }
+  function rdReadable(t) { return String(t == null ? '' : t).replace(/~=|≈|≒/g, '=').replace(/\$\s*(?=\d|\.\d)/g, ''); }
   var RD_NUM = /^([+-]?)\s*(±?)\s*(\d+(?:\.\d*)?|\.\d+)$/;
   // the values of a final line written as rounded numbers: "0.83", "x = 0.56 or x = -3.56", "x = ±2.24", "s = 2.55",
   // "2.5/3 = 0.83" (a number-only problem: the left side must be the exact value). null when it isn't that shape.
   function rdLineValues(text, P, E) {
+    if (P.kind === 'func') {
+      // "f(10) = 671.96" / "671.96" for find f(10); "x = 3.67" for solve f(x) = 9
+      var T = rdTarget(P), s0 = rdReadable(text);
+      if (!T) return null;
+      if (P.mode === 'evaluate') {
+        var hm = new RegExp('^\\s*' + P.ask.name + '\\s*\\(\\s*([^()]+?)\\s*\\)\\s*=(?!=)\\s*', 'i').exec(s0);
+        if (hm) { var an = fnNumber(hm[1]); if (!an || !near(an.value, P.ask.arg.value, 1e-9)) return null; s0 = s0.slice(hm[0].length); }
+      }
+      return rdLineValues(s0, T, E);
+    }
     var t = normalize(rdReadable(text));
     if (!t) return null;
     var v = P.kind === 'statement' ? P.variable : null;
@@ -7646,10 +7693,10 @@ html { scrollbar-gutter: stable; }
     var place = P.round.place, t = normalize(rdReadable(text)) || '';
     var decs = t.match(/\d*\.\d+/g) || [], own = (normalize(P.round.base) || '').match(/\d*\.\d+/g) || [];
     if (!decs.some(function (d) { return own.indexOf(d) < 0; })) return false;
-    var L = parseLine(t, P.kind === 'statement' ? P.variable : null), vals = null;
+    var T = rdTarget(P) || P, L = parseLine(t, T.kind === 'statement' ? T.variable : null), vals = null;
     if (L.error) return false;
-    if (L.kind === 'statement' && P.kind === 'statement' && !L.special) {
-      var S = describeSet(L, P.variable);
+    if (L.kind === 'statement' && T.kind === 'statement' && !L.special) {
+      var S = describeSet(L, T.variable);
       if (!S.intervals.length) vals = S.points.slice().sort(function (a, b) { return a - b; });
     } else if (L.kind === 'expr' && !L.vars.length) vals = [evalAt(L, 0)];
     if (!vals || vals.length !== E.length) return false;
@@ -7657,42 +7704,57 @@ html { scrollbar-gutter: stable; }
     return true;
   }
 
+  // each value is its exact value rounded to the place ("Round 62.1504 to the nearest tenth" wants 62.2: 62.15 is
+  // within half a tenth but not rounded to the tenth)
+  function rdExact(W, E, place) {
+    if (!W || !E || W.length !== E.length) return false;
+    for (var i = 0; i < E.length; i++) if (Math.abs(W[i] - rdRound(E[i], place)) > place * 1e-6) return false;
+    return true;
+  }
+
   function checkRounded(P, lineTexts, opts) {
-    var RD = P.round, word = !!(opts && opts.word);
+    var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P;
     var texts = lineTexts.map(rdReadable);
     var R = check(RD.base, texts, opts);
     if (!R.ok) return R;
     R.problem = P;
     R.lines.forEach(function (r, i) { r.raw = lineTexts[i]; });
     var lastIdx = -1;
-    for (var i = 0; i < lineTexts.length; i++) if (normalize(lineTexts[i])) lastIdx = i;
+    for (var i = 0; i < lineTexts.length; i++) if (normalize(texts[i])) lastIdx = i;
     var E = roundTargets(P);
     if (!E || lastIdx < 0 || !R.lines) return R;
     var clear = function (r) { delete r.reason; delete r.diag; delete r.message; delete r.messageKey; delete r.messageParams; delete r.note; };
-    if (R.firstWrong === lastIdx || R.firstUnreadable === lastIdx) {
-      var verdict = rdVerdict(rdLineValues(texts[lastIdx], P, E), E, RD.place);
-      var r = R.lines[lastIdx];
-      if (verdict) {
-        clear(r);
-        r.normalized = normalize(texts[lastIdx]);
-        r.prevIndex = R.lastOkIndex;
+    var stop = R.firstWrong >= 0 ? R.firstWrong : R.firstUnreadable;
+    if (stop >= 0) {
+      // from the line the exact check stopped at to the end: rounded values ("4.472", then "4.5"), each within half of
+      // the place; the last one is the answer (rounded to the place exactly on "Round 62.1504 …"), or off by about one
+      // in the last place (reason 'rounding'). Anything else there keeps the exact verdict.
+      var verdicts = [], chain = true, j;
+      for (j = stop; j <= lastIdx && chain; j++) {
+        if (!normalize(texts[j])) { verdicts[j] = null; continue; }
+        var W = rdLineValues(texts[j], P, E), vd = rdVerdict(W, E, RD.place);
+        if (vd === 'within' && RD.required && j === lastIdx && !rdExact(W, E, RD.place)) vd = 'rounding';
+        if (vd === 'within' || (vd === 'rounding' && j === lastIdx)) verdicts[j] = vd; else chain = false;
+      }
+      if (chain) {
+        var prev = R.lastOkIndex;
+        if (word && R.modelIndex < 0) { R.modelIndex = stop; R.lines[stop].model = true; }
+        for (j = stop; j <= lastIdx; j++) {
+          var r = R.lines[j];
+          clear(r);
+          if (!normalize(texts[j])) { r.status = 'empty'; continue; }
+          r.normalized = normalize(texts[j]);
+          r.prevIndex = prev;
+          if (verdicts[j] === 'within') { r.status = 'ok'; r.rounded = { place: RD.place }; r.note = 'rounded to ' + RD.words; prev = j; }
+          else { r.status = 'wrong'; r.reason = 'rounding'; r.diag = { tags: ['rounding-place'], facts: { place: RD.place } }; }
+        }
         R.firstUnreadable = -1;
-        if (word && R.modelIndex < 0) { R.modelIndex = lastIdx; r.model = true; }
-      }
-      if (verdict === 'within') {
-        r.status = 'ok';
-        r.rounded = { place: RD.place };
-        r.note = 'rounded to ' + RD.words;
-        R.firstWrong = -1; R.lastOkIndex = lastIdx;
-        if (word && R.modelIndex === lastIdx && P.kind === 'statement') {
-          R.state = 'need-equation'; withMsg(R, 'need-equation', { v: P.variable });
-        } else { R.state = 'complete'; R.message = null; R.messageKey = null; R.messageParams = null; }
-        return R;
-      }
-      if (verdict === 'rounding') {
-        r.status = 'wrong'; r.reason = 'rounding';
-        r.diag = { tags: ['rounding-place'], facts: { place: RD.place } };
-        R.firstWrong = lastIdx; R.state = 'wrong'; R.message = null; R.messageKey = null; R.messageParams = null;
+        R.message = null; R.messageKey = null; R.messageParams = null;
+        if (verdicts[lastIdx] === 'within') {
+          R.firstWrong = -1; R.lastOkIndex = lastIdx;
+          if (word && R.modelIndex === stop && T.kind === 'statement') { R.state = 'need-equation'; withMsg(R, 'need-equation', { v: T.variable }); }
+          else R.state = 'complete';
+        } else { R.firstWrong = lastIdx; R.lastOkIndex = prev; R.state = 'wrong'; }
         return R;
       }
     }
@@ -7724,8 +7786,8 @@ html { scrollbar-gutter: stable; }
     return rdVerdict(rdLineValues(b, P, vals), vals, P.round.place) === 'within' ? true : f;
   }
 
-  // the rounded answer in a hint: a decimal written anywhere (not one the problem writes), a whole number after
-  // "=", "≈", "about"
+  // the rounded answer in a hint: a decimal written anywhere (also as ".73"; not one the problem writes), a whole
+  // number after "=", "≈", "about", "is", "rounds to", "es", "redondea a" and the like
   function roundLeak(t, P) {
     var E = roundTargets(P);
     if (!E) return null;
@@ -7733,11 +7795,12 @@ html { scrollbar-gutter: stable; }
     for (var i = 0; i < E.length; i++) {
       var f = rdForm(Math.abs(E[i]), P.round.place), forms = [f];
       if (f.indexOf('.') >= 0) { var g = f.replace(/0+$/, '').replace(/\.$/, ''); if (forms.indexOf(g) < 0 && g !== '0') forms.push(g); }
+      for (var z = forms.length - 1; z >= 0; z--) if (/^0\.\d/.test(forms[z]) && forms.indexOf(forms[z].slice(1)) < 0) forms.push(forms[z].slice(1));
       for (var k = 0; k < forms.length; k++) {
         var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
         if (own.indexOf(forms[k]) >= 0) continue;
         var re = forms[k].indexOf('.') >= 0 ? new RegExp('(?:^|[^0-9./a-z])' + e + tail) :
-          new RegExp('(?:=|≈|\\babout|\\baround|\\bapproximately|\\broughly|aproximadamente|cerca de|m[aá]s o menos|alrededor de)\\s*-?\\s*' + e + tail);
+          new RegExp('(?:=|≈|\\b(?:about|around|approximately|roughly|nearly|close to|near|is|are|be|was|equals?|gives?|gets?|makes?|to|aproximadamente|cerca de|m[aá]s o menos|alrededor de|es|son|sea|da|igual a|a))\\s*-?\\s*' + e + tail);
         if (re.test(t)) return { value: E[i], form: forms[k] };
       }
     }
@@ -7745,8 +7808,8 @@ html { scrollbar-gutter: stable; }
   }
 
   // ------------------------------------------------- vertex form (Algebra 1 plan, Part 3, extension 10)
-  // Two problem kinds, read before every other one (readVertex at the top of analyzeProblem, checkVertex at the
-  // top of check):
+  // Two problem kinds, read before the generic ones (readVertex in analyzeProblem after the rounding, literal, words
+  // and classify readers; checkVertex in check() before the generic checker):
   //  'vertex-form': "Write y = x² − 6x + 5 in vertex form" (also "Rewrite in vertex form: f(x) = …", "Complete the
   //    square to write … in vertex form", "Escribe … en forma de vértice"). The head ("y =", "f(x) =") is taken off
   //    the problem and off every line the same way; a line is then an expression checked for equivalence with the
@@ -7762,7 +7825,8 @@ html { scrollbar-gutter: stable; }
   //    number lines are accepted on the way. The body may be in any form (standard form too: the vertex is computed).
   // Tags: 'vertex-sign' (a point with h's sign flipped, read off a body written in vertex form), 'sign' (k's sign, or
   // h's when the body is not in vertex form), 'complete-square-half' (b or b² used where half of b belongs),
-  // 'complete-square-unbalanced' (the square completed but nothing taken away), plus the expression slips the
+  // 'complete-square-unbalanced' (the square completed but nothing taken away), 'complete-square-take-away' (half of b
+  // used rightly but the number taken away is h instead of h², or h² instead of a·h² when a ≠ 1), plus the expression slips the
   // shape diagnosis already names. answerText holds the vertex form (with its head) or the point and the word.
 
   var VF_HEAD = /^\s*(?:([a-z])\s*\(\s*([a-z])\s*\)|([a-z]))\s*=\s*(?!=)/i;
@@ -7775,8 +7839,8 @@ html { scrollbar-gutter: stable; }
     /^\s*(?:re)?escribe\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[:.,]?\s*(.+?)\s*[.?!]?\s*$/i,
     /^\s*completa\s+el\s+cuadrado\s+para\s+(?:re)?escribir\s+(.+?)\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[.?!]?\s*$/i
   ];
-  var VP_TAIL_EN = '(?:\\s*[,.;]?\\s*(?:and\\s+)?(?:is\\s+it|(?:say|tell|state|decide|determine)\\s+(?:whether|if)\\s+it\\s+is|whether\\s+it\\s+is)\\s+a\\s+maximum\\s+or\\s+(?:a\\s+)?minimum)?';
-  var VP_TAIL_ES = '(?:\\s*[,.;]?\\s*(?:y\\s+)?(?:di|indica|decide|determina)\\s+si\\s+es\\s+(?:un\\s+)?m[aá]ximo\\s+o\\s+(?:un\\s+)?m[ií]nimo)?';
+  var VP_TAIL_EN = '(?:\\s*[,.;?]?\\s*(?:and\\s+)?(?:is\\s+it|(?:say|tell|state|decide|determine)\\s+(?:whether|if)\\s+it\\s+is|whether\\s+it\\s+is)\\s+a\\s+maximum\\s+or\\s+(?:a\\s+)?minimum)?';
+  var VP_TAIL_ES = '(?:\\s*[,.;?]?\\s*(?:y\\s+)?(?:(?:di|indica|decide|determina)\\s+si\\s+es|¿?\\s*es)\\s+(?:un\\s+)?m[aá]ximo\\s+o\\s+(?:un\\s+)?m[ií]nimo)?';
   var VP_FORM = [
     new RegExp('^\\s*(?:find|give|state|identify|name|write|what\\s+is|what’s|what\'s)\\s+the\\s+vertex\\s+of\\s+(.+?)' + VP_TAIL_EN + '\\s*[.?!]?\\s*$', 'i'),
     /^\s*(?:find|give|state|identify|what\s+is)\s+the\s+vertex(?:\s+and\s+(?:say\s+|tell\s+)?(?:whether|if)\s+it\s+is\s+a\s+maximum\s+or\s+(?:a\s+)?minimum)?\s*(?:of|for|:)\s*(.+?)\s*[.?!]?\s*$/i,
@@ -7929,12 +7993,19 @@ html { scrollbar-gutter: stable; }
       var d = pw[0] - P.poly[0];
       if (near(d, P.a * P.h * P.h, 1e-9)) return ['complete-square-unbalanced'];
       if (near(d, 4 * P.a * P.h * P.h, 1e-9)) return ['complete-square-half'];
+      // the square's number taken away without the number in front (2(x² + 6x + 9) − 9 + 5), or h taken away where h²
+      // belongs ((x² − 6x + 9) − 3 + 5)
+      if ((!near(P.a, 1, 1e-9) && near(d, P.a * P.h * P.h - P.h * P.h, 1e-9)) || near(d, P.a * P.h * P.h - P.a * P.h, 1e-9) ||
+          near(d, P.a * P.h * P.h + P.a * P.h, 1e-9)) return ['complete-square-take-away'];
       return [];
     }
     var c = P.poly[0], a = P.a, h = P.h, tags = [];
     if (near(f.a, a, 1e-9) && !near(h, 0, 1e-9)) {
       if (near(f.h, 2 * h, 1e-9)) tags.push('complete-square-half');
-      else if (near(f.h, h, 1e-9) && (near(f.k, c - a * h, 1e-9) || near(f.k, c + a * h, 1e-9) || near(f.k, c - a * 4 * h * h, 1e-9))) tags.push('complete-square-half');
+      else if (near(f.h, h, 1e-9) && near(f.k, c - a * 4 * h * h, 1e-9)) tags.push('complete-square-half');
+      // half of b used rightly, but the number taken away is h (not h²), or h² without the number in front (a ≠ 1,
+      // the sign slip of a negative a among them: −(x − 2)² − 3 for −x² + 4x + 1)
+      else if (near(f.h, h, 1e-9) && (near(f.k, c - a * h, 1e-9) || near(f.k, c + a * h, 1e-9) || (!near(a, 1, 1e-9) && near(f.k, c - h * h, 1e-9)))) tags.push('complete-square-take-away');
       else if (near(f.h, h, 1e-9) && near(f.k, c, 1e-9) && !near(P.k, c, 1e-9)) tags.push('complete-square-unbalanced');
       else if (near(f.h, -h, 1e-9) && near(f.k, P.k, 1e-9)) tags.push('sign');
     }
@@ -8041,6 +8112,20 @@ html { scrollbar-gutter: stable; }
     return tags;
   }
 
+  // "f(3) = 9 − 18 + 5" on a problem with a function head: { arg, val, plain } when the line is the function's
+  // name at a number equal to a number expression, else null
+  function vpCall(raw, P) {
+    if (!P.head || !P.head.fn) return null;
+    var m = new RegExp('^\\s*' + P.head.letter + '\\s*\\(\\s*([^()]+?)\\s*\\)\\s*=(?!=)\\s*(.+?)\\s*$', 'i').exec(String(raw == null ? '' : raw));
+    if (!m) return null;
+    var a = fnNumber(m[1]);
+    if (!a) return null;
+    var rhs = parseExpr(normalize(m[2]));
+    if (rhs.error || rhs.vars.length) return null;
+    var val = evalAt(rhs, 0);
+    return isFinite(val) ? { arg: a.value, val: val, plain: isSimpleNumber(rhs.node) } : null;
+  }
+
   function checkVertexPoint(P, lineTexts) {
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastExpr = null, nonEmpty = 0, v = P.variable, y = vfY(P);
     var gotPoint = false, gotWord = false, gotX = false, gotY = false;
@@ -8063,13 +8148,35 @@ html { scrollbar-gutter: stable; }
         else { j = { status: 'ok' }; if (pr.x !== undefined) gotPoint = true; if (pr.word) gotWord = true; }
       } else {
         // x = …, y = … (h = …, k = …) with a number expression: one coordinate at a time
-        var st = vfStrip(raw, P), L1 = parseLine(norm0), coord = null;
+        var st = vfStrip(raw, P), L1 = parseLine(norm0), coord = null, lin = null, call = vpCall(raw, P);
         if (!L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1)) {
           var s0 = L1.parts[0].sides[0], s1 = L1.parts[0].sides[1];
           if (s0.node.isSymbolNode && !s1.vars.length) coord = { letter: s0.node.name, val: evalAt(s1, 0), plain: isSimpleNumber(s1.node) };
           else if (s1.node.isSymbolNode && !s0.vars.length) coord = { letter: s1.node.name, val: evalAt(s0, 0), plain: isSimpleNumber(s0.node) };
         }
-        if (coord && (coord.letter === v || coord.letter === 'h') && !(st.head && !P.head)) {
+        // an equation in x alone of the first degree ("x − 3 = 0": the x that makes the parentheses zero) names x
+        if (!coord && !L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1) &&
+            L1.vars.length === 1 && L1.vars[0] === v && !(st.head && !P.head)) {
+          var pa = exprPoly(L1.parts[0].sides[0]), pb = exprPoly(L1.parts[0].sides[1]);
+          if (pa && pb) {
+            var d0 = (pa[0] || 0) - (pb[0] || 0), d1 = (pa[1] || 0) - (pb[1] || 0), hi = false;
+            for (var q = 2; q < Math.max(pa.length, pb.length); q++) if (!near((pa[q] || 0) - (pb[q] || 0), 0, 1e-9)) hi = true;
+            if (!hi && !near(d1, 0, 1e-12)) lin = cleanNum(-d0 / d1);
+          }
+        }
+        if (call) {
+          // f(3) = 9 − 18 + 5: the function's value at a number (at h it is the vertex's y)
+          r.normalized = norm0;
+          if (near(call.arg, P.h, 1e-9)) {
+            if (near(call.val, P.k, 1e-9)) { j = { status: 'ok' }; if (call.plain) gotY = true; }
+            else j = { status: 'wrong', reason: 'vertex-y', diag: { tags: near(call.val, -P.k, 1e-9) && !near(P.k, 0, 1e-9) ? ['sign'] : [], facts: {} } };
+          } else if (near(call.val, evalAt(P.expr, call.arg), 1e-9)) j = { status: 'ok' };
+          else j = { status: 'wrong', reason: 'false-arithmetic', diag: { tags: [], facts: {} } };
+        } else if (lin !== null) {
+          r.normalized = norm0;
+          if (near(lin, P.h, 1e-9)) j = { status: 'ok' };
+          else j = { status: 'wrong', reason: 'vertex-x', diag: { tags: vpPointTags(P, lin, P.k), facts: {} } };
+        } else if (coord && (coord.letter === v || coord.letter === 'h') && !(st.head && !P.head)) {
           r.normalized = norm0;
           if (near(coord.val, P.h, 1e-9)) { j = { status: 'ok' }; if (coord.plain) gotX = true; }
           else j = { status: 'wrong', reason: 'vertex-x', diag: { tags: vpPointTags(P, coord.val, P.k), facts: {} } };
@@ -8116,8 +8223,9 @@ html { scrollbar-gutter: stable; }
     var letters = [[v, P.h], ['h', P.h], [y, P.k], ['k', P.k]];
     for (i = 0; i < letters.length; i++) { var f = valueLeak(t, letters[i][0], letters[i][1]); if (f) return { value: letters[i][1], form: letters[i][0] + ' = ' + f }; }
     if (P.kind === 'vertex-form' && !near(P.h, 0, 1e-9)) {
-      var inside = v + (P.h < 0 ? '+' : '-'), forms = [];
-      for (i = 0; i < hs.length; i++) forms.push('(' + inside + hs[i] + ')^2', '(' + inside + hs[i] + ')²');
+      // the number inside the parentheses is |h|: (x + 3)² for h = −3 (numberForms(h) would give "x+-3")
+      var inside = v + (P.h < 0 ? '+' : '-'), forms = [], ah = numberForms(Math.abs(P.h));
+      for (i = 0; i < ah.length; i++) forms.push('(' + inside + ah[i] + ')^2', '(' + inside + ah[i] + ')²');
       for (i = 0; i < forms.length; i++) if (compact.indexOf(forms[i]) >= 0) return { form: forms[i] };
     }
     if (P.kind === 'vertex-point' && P.asks.extreme) {
@@ -9987,6 +10095,7 @@ html { scrollbar-gutter: stable; }
     'round-to-hundredth': 'to the nearest hundredth', 'round-to-thousandth': 'to the nearest thousandth', 'round-2dp': 'to 2 decimal places',
     // vertex form (Part 3, extension 10)
     'mt-vertex-sign': 'the sign inside the parentheses', 'mt-complete-square-half': 'half of the number in front of x',
+    'mt-complete-square-take-away': 'the number you took away',
     'why-complete-vertex': 'Half of {b} is {h}, and {h} squared is {hh}: add it and take it away, so the value stays the same.',
     'why-vertex': 'In (x − h)² + k, the parentheses are 0 when x is h, so the vertex is (h, k).',
     'done-vertex-form': 'It’s in vertex form, and every step is correct.', 'done-vertex-point': 'Every step is correct, and your answer is complete.',
@@ -10817,6 +10926,7 @@ html { scrollbar-gutter: stable; }
     'round-to-hundredth': 'a la centésima', 'round-to-thousandth': 'a la milésima', 'round-2dp': 'con dos decimales',
     // vertex form (Part 3, extension 10)
     'mt-vertex-sign': 'el signo dentro del paréntesis', 'mt-complete-square-half': 'la mitad del número que va con x',
+    'mt-complete-square-take-away': 'el número que restaste',
     'why-complete-vertex': 'La mitad de {b} es {h}, y {h} al cuadrado es {hh}: súmalo y réstalo, así el valor no cambia.',
     'why-vertex': 'En (x − h)² + k, el paréntesis es 0 cuando x es h, así que el vértice es (h, k).',
     'done-vertex-form': 'Está en forma de vértice, y todos los pasos están bien.', 'done-vertex-point': 'Todos los pasos están bien, y tu respuesta está completa.',
@@ -10932,6 +11042,7 @@ html { scrollbar-gutter: stable; }
       'rounding-precision': ['Redondeó muy pronto o a otro lugar', '¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.', 'En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.'],
       // vertex form (Part 3, extension 10)
       'vertex-sign': ['Leyó el vértice con el signo de h al revés', '¿Qué valor de x hace que el paréntesis sea cero?', 'En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.'],
+      'complete-square-take-away': ['Restó una cantidad distinta de la que sumó al completar el cuadrado', 'Sumaste un número dentro del paréntesis para formar un cuadrado perfecto. ¿Cuánto le sumó eso de verdad a la función?', 'En {n}, revisa el número que restaste. Debe deshacer justo lo que sumaste dentro del paréntesis.'],
       'complete-square-half': ['Usó b en vez de la mitad de b al completar el cuadrado', 'Para que x² + bx sea un cuadrado perfecto, sumas el cuadrado de la mitad de b. ¿Cuál es la mitad del número que va con x?', 'En {n}, mira el número dentro del paréntesis. Al elevar (x + d) al cuadrado, el término del medio es 2d por x, así que d es la mitad de ese número.'],
       'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
       // slope from two points (A3, plan item 7)
@@ -11016,6 +11127,7 @@ html { scrollbar-gutter: stable; }
       'cl-fin-center': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta con una palabra: media o mediana.',
       'cl-fin-spread': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta: rango intercuartil o desviación estándar.',
       'fin-round': 'Todos los pasos están bien hasta ahora. Ahora redondea la respuesta al lugar que pide el problema.',
+      'problem-round-kind': 'Aquí este tipo de problema tiene una respuesta exacta. Escríbelo sin las palabras de redondear.',
       // vertex form (Part 3, extension 10)
       'fin-vertex-form': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede un grupo al cuadrado y un número, como a(x − h)² + k.',
       'fin-vertex-point': 'Todos los pasos están bien hasta ahora. Ahora escribe el vértice como un punto, como (x, y).',

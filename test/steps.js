@@ -241,6 +241,20 @@ ok(CFG.next.levels === 4 && CFG.next.menuSize >= 3 && CFG.next.idleSeconds > 0 &
   ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), `${f}: no DOM, storage, network or clock`);
 });
 
+// vertex form with h < 0 (Part 3 review): the template example never shows the student's own square, (x + 1)² for
+// x² + 2x + 5 (it did in 33 of 200 seeds while the leak guard missed h < 0)
+{
+  const P = S.analyzeProblem('Write y = x^2 + 2x + 5 in vertex form'), pl = ST.plan(P, 'y = x^2 + 2x + 5');
+  let shown = 0, own = 0;
+  for (let seed = 0; seed < 200; seed++) {
+    const ex = ST.example(pl, P, seed);
+    if (!ex) continue;
+    shown++;
+    if ([ex.problem].concat(ex.steps).some((l) => String(l).replace(/\s+/g, '').indexOf('(x+1)²') >= 0)) own++;
+  }
+  ok(shown > 0 && own === 0, `vertex form, h < 0: ${own} of ${shown} template examples show the student's own square (x + 1)²`);
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
 console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

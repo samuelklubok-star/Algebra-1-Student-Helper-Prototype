@@ -940,6 +940,20 @@
       "text": "Write y = 2x² + 12x + 5 in vertex form"
     }
   ],
+  "complete-square-take-away": [
+    {
+      "level": 1,
+      "text": "Write y = x² − 4x + 7 in vertex form"
+    },
+    {
+      "level": 2,
+      "text": "Write y = 2x² + 8x + 3 in vertex form"
+    },
+    {
+      "level": 3,
+      "text": "Write y = −x² + 6x − 2 in vertex form"
+    }
+  ],
   "shift-direction": [
     {
       "level": 1,

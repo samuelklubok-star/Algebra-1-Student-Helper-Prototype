@@ -902,6 +902,7 @@
     'round-to-hundredth': 'to the nearest hundredth', 'round-to-thousandth': 'to the nearest thousandth', 'round-2dp': 'to 2 decimal places',
     // vertex form (Part 3, extension 10)
     'mt-vertex-sign': 'the sign inside the parentheses', 'mt-complete-square-half': 'half of the number in front of x',
+    'mt-complete-square-take-away': 'the number you took away',
     'why-complete-vertex': 'Half of {b} is {h}, and {h} squared is {hh}: add it and take it away, so the value stays the same.',
     'why-vertex': 'In (x − h)² + k, the parentheses are 0 when x is h, so the vertex is (h, k).',
     'done-vertex-form': 'It’s in vertex form, and every step is correct.', 'done-vertex-point': 'Every step is correct, and your answer is complete.',
@@ -1732,6 +1733,7 @@
     'round-to-hundredth': 'a la centésima', 'round-to-thousandth': 'a la milésima', 'round-2dp': 'con dos decimales',
     // vertex form (Part 3, extension 10)
     'mt-vertex-sign': 'el signo dentro del paréntesis', 'mt-complete-square-half': 'la mitad del número que va con x',
+    'mt-complete-square-take-away': 'el número que restaste',
     'why-complete-vertex': 'La mitad de {b} es {h}, y {h} al cuadrado es {hh}: súmalo y réstalo, así el valor no cambia.',
     'why-vertex': 'En (x − h)² + k, el paréntesis es 0 cuando x es h, así que el vértice es (h, k).',
     'done-vertex-form': 'Está en forma de vértice, y todos los pasos están bien.', 'done-vertex-point': 'Todos los pasos están bien, y tu respuesta está completa.',
@@ -1847,6 +1849,7 @@
       'rounding-precision': ['Redondeó muy pronto o a otro lugar', '¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.', 'En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.'],
       // vertex form (Part 3, extension 10)
       'vertex-sign': ['Leyó el vértice con el signo de h al revés', '¿Qué valor de x hace que el paréntesis sea cero?', 'En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.'],
+      'complete-square-take-away': ['Restó una cantidad distinta de la que sumó al completar el cuadrado', 'Sumaste un número dentro del paréntesis para formar un cuadrado perfecto. ¿Cuánto le sumó eso de verdad a la función?', 'En {n}, revisa el número que restaste. Debe deshacer justo lo que sumaste dentro del paréntesis.'],
       'complete-square-half': ['Usó b en vez de la mitad de b al completar el cuadrado', 'Para que x² + bx sea un cuadrado perfecto, sumas el cuadrado de la mitad de b. ¿Cuál es la mitad del número que va con x?', 'En {n}, mira el número dentro del paréntesis. Al elevar (x + d) al cuadrado, el término del medio es 2d por x, así que d es la mitad de ese número.'],
       'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
       // slope from two points (A3, plan item 7)
@@ -1931,6 +1934,7 @@
       'cl-fin-center': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta con una palabra: media o mediana.',
       'cl-fin-spread': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta: rango intercuartil o desviación estándar.',
       'fin-round': 'Todos los pasos están bien hasta ahora. Ahora redondea la respuesta al lugar que pide el problema.',
+      'problem-round-kind': 'Aquí este tipo de problema tiene una respuesta exacta. Escríbelo sin las palabras de redondear.',
       // vertex form (Part 3, extension 10)
       'fin-vertex-form': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede un grupo al cuadrado y un número, como a(x − h)² + k.',
       'fin-vertex-point': 'Todos los pasos están bien hasta ahora. Ahora escribe el vértice como un punto, como (x, y).',
