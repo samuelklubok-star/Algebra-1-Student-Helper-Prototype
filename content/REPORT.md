@@ -104,11 +104,11 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `found-plot-points` (foundations): Plotting a point has no line the engine can check (proposed extension 6).
 - `found-classify-rational` (foundations): A classification has no step the engine can check (proposed extension 7).
 - `found-write-expression` (foundations): Turning words into an expression cannot be checked against the words yet (proposed extension 2).
-- `lin-formula-rearrange` (linear-equations): The engine reads one letter: "Solve 3x + y = 12 for x" is refused (proposed extension 1).
-- `lin-literal-coef` (linear-equations): Letter coefficients need two or more letters, which the engine does not read yet (proposed extension 1).
 - `num-accuracy` (number): Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
 - `num-classify-sum-product` (number): A classification (rational or irrational) has no line the engine can check (proposed extension 7).
 - `expr-interpret-context` (expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
+- `lin-formula-rearrange` (linear-equations): The engine reads one letter: "Solve 3x + y = 12 for x" is refused (proposed extension 1).
+- `lin-literal-coef` (linear-equations): Letter coefficients need two or more letters, which the engine does not read yet (proposed extension 1).
 - `sys-graph-solve` (systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
 - `sys-create-ineq` (systems): An inequality in two letters is refused (proposed extension 1).
 - `sys-ineq-graph` (systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).

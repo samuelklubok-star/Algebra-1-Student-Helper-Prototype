@@ -45,8 +45,15 @@ const body = (s) => String(s || '').replace(/^\s*[A-Za-zÁÉÍÓÚáéíóúñ]+
 const moveById = {};
 MOVES.forEach((m) => { moveById[m.id] = m; });
 // part 1's units first, in their old order, so their problems keep the same random draws (and the same text) as before
+// The 49 skills that were "coming soon" when Parts 3 and 4 began (the Algebra 1 plan's fill-the-tree round). They are
+// drawn LAST, each from its own random stream seeded by its id, so templates added for them never shift a draw of the
+// skills before them: every problem, item and example generated before stays byte for byte the same.
+const FILL = ["found-plot-points", "found-classify-rational", "found-write-expression", "num-accuracy", "num-classify-sum-product", "expr-interpret-context", "lin-formula-rearrange", "lin-literal-coef", "sys-graph-solve", "sys-create-ineq", "sys-ineq-graph", "sys-ineq-system-graph", "sys-intersect-solve", "func-is-function", "func-interpret-notation", "func-domain-range", "func-domain-context", "func-intercepts-sign", "func-increase-decrease", "func-graph-story", "func-compare", "func-graph-abs-sqrt", "func-piecewise-graph", "func-transform-vertical", "func-transform-horizontal", "func-transform-stretch", "linf-slope-graph", "linf-graph-slope-intercept", "linf-interpret", "exp-linear-or-exp-table", "exp-linear-or-exp-context", "exp-graph", "exp-write-points", "exp-compare-growth", "seq-geom-write", "quad-vertex-form-read", "quad-vertex-form-convert", "quad-graph-features", "quad-interpret-context", "stat-dot-plot-histogram", "stat-five-number-iqr", "stat-box-plot", "stat-std-dev", "stat-shape-center", "stat-compare-distributions", "stat-scatter-association", "stat-interpret-slope-intercept", "stat-correlation-r", "stat-correlation-causation"];
 const unitSkills = SKILLS.filter((s) => PART1.includes(s.unit)).sort((a, b) => PART1.indexOf(a.unit) - PART1.indexOf(b.unit))
-  .concat(SKILLS.filter((s) => !PART1.includes(s.unit)).sort((a, b) => UNIT_ORDER.indexOf(a.unit) - UNIT_ORDER.indexOf(b.unit)));
+  .concat(SKILLS.filter((s) => !PART1.includes(s.unit)).sort((a, b) => UNIT_ORDER.indexOf(a.unit) - UNIT_ORDER.indexOf(b.unit)))
+  .filter((s) => !FILL.includes(s.id))
+  .concat(SKILLS.filter((s) => FILL.includes(s.id)).sort((a, b) => UNIT_ORDER.indexOf(a.unit) - UNIT_ORDER.indexOf(b.unit)));
+const seedOf = (id) => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619) >>> 0; return (SEED + h) >>> 0; };
 const VERBS_ES = /^(Solve|Simplify|Evaluate|Factor|Expand|Combine|Distribute)\b/;   // the verbs src/examples.js translates
 // the mistake ids a problem of these skills may be tagged with: the skills' own common mistakes and those of every skill
 // under them (the bank rule test/run.js checks); a candidate the engine names outside that set is dropped
@@ -174,7 +181,8 @@ Object.values(EX.skills).forEach((list) => list.forEach((ex) => seen.add(norm(bo
 // with a warm-up's text is drawn again (part 1's pool is frozen as drawn; none of its problems is a warm-up)
 const warm = new Set();
 Object.keys(WARMUPS).filter((k) => k.charAt(0) !== '_').forEach((k) => WARMUPS[k].forEach((w) => warm.add(norm(body(w.check || w.text)))));
-const rng = mulberry(SEED);
+const sharedRng = mulberry(SEED);
+let rng = sharedRng;   // a FILL skill swaps in its own stream (see FILL above)
 const pool = [], items = [], report = [], dropped = [], examplesPool = {}, examplesDropped = [];
 let dupes = 0, impossibleCount = 0;   // impossibleCount: stories dropped for a negative length, time or count
 const byMove = {};
@@ -213,6 +221,7 @@ function tryTemplates(list, want, accept, label, maxTries) {
 }
 
 unitSkills.forEach((skill) => {
+  rng = FILL.includes(skill.id) ? mulberry(seedOf(skill.id)) : sharedRng;
   const Tp = TEMPLATES[skill.id];
   const row = { id: skill.id, name: skill.name, unit: skill.unit, support: skill.engineSupport, levels: [0, 0, 0], words: 0, items: 0, examples: 0, caught: 0, named: 0, total: 0, mistakes: {}, existing: D.base.filter((p) => (p.skills || []).includes(skill.id)).length };
   report.push(row);
