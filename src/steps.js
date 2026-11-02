@@ -181,6 +181,10 @@
     // a one-word classification (extension 7): the one move is to decide the type (the word itself is never shown)
     // a classify story from the start marks nothing (its hidden target is the English story, the student reads the story)
     if (P.kind === 'classify') return opts.word && fromText == null ? { ok: true, move: 'classify', focus: { start: 0, end: 0 }, text: '', kind: 'classify' } : { ok: true, move: 'classify', focus: whole(norm), text: norm, kind: 'classify' };
+    // extension 11: a story asking for the function starts like any story (its hidden text stays hidden); its example
+    // is still the kind's own (builderFor: ew)
+    if (P.kind === 'expwrite' && opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word', ew: true, seq: !!P.seq };
+    if (P.kind === 'expwrite') return expWritePlan(P, fromText);
     // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
     if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
     // an equation in more than one letter (Part 3, extension 1): the engine names the move toward the target letter
@@ -264,13 +268,24 @@
     return { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
   }
 
+  // Part 3, extension 11 (StepCheck kind 'expwrite'): writing an exponential function or a geometric sequence's
+  // formula. The move is to write the function from the given numbers (the problem's numbers are the part marked);
+  // once a function line is right but not yet a number times a power, to rewrite it (that line is marked).
+  function expWritePlan(P, fromText) {
+    var norm = fromText == null ? S.normalize(P.body || '') : S.normalize(fromText);
+    if (!norm) return { ok: false, reason: 'unknown' };
+    var fnLine = fromText != null && /=/.test(norm) && new RegExp('[a-z]\\*?\\(' + P.variable + '\\)\\s*=|^y\\s*=|_\\(?n\\)?\\s*=').test(norm);
+    return { ok: true, move: fnLine ? 'rewrite-form' : 'write-equation', focus: whole(norm), text: norm, kind: 'expwrite', seq: !!P.seq };
+  }
+
   // ------------------------------------------------------------- the menu (level 2)
   var FAMILIES = {
     statement: ['distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div', 'clear-fractions', 'flip-inequality', 'classify', 'square-root', 'factor', 'zero-product', 'quadratic-formula', 'complete-square', 'simplify-number'],
     expr: ['distribute', 'combine-like-terms', 'simplify-number', 'factor', 'exponent-rule', 'power', 'multiply-signed', 'add-signed'],
     factor: ['factor', 'distribute', 'combine-like-terms', 'exponent-rule'],
     word: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'distribute'],
-    system: ['substitute', 'add-equations', 'undo-add-sub', 'undo-mult-div']
+    system: ['substitute', 'add-equations', 'undo-add-sub', 'undo-mult-div'],
+    expwrite: ['write-equation', 'read-table', 'rewrite-form', 'undo-mult-div', 'substitute']
   };
   // the plain choices near each move (asked first, before the rest of the family)
   var NEAR = {
@@ -289,7 +304,7 @@
     size = size || 4;
     if (!pl || !pl.ok) return [];
     // substituting into an expression (an Evaluate problem): the other choices are the arithmetic that comes after it
-    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = pl.move === 'substitute' && pl.kind === 'expr' ? ['multiply-signed', 'power', 'add-signed'] : NEAR[pl.move] || [], out = [pl.move];
+    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = pl.move === 'substitute' && pl.kind === 'expr' ? ['multiply-signed', 'power', 'add-signed'] : pl.kind === 'expwrite' || pl.ew ? [] : NEAR[pl.move] || [], out = [pl.move];
     near.concat(fam).forEach(function (m) { if (out.length < size && out.indexOf(m) < 0 && (m !== 'flip-inequality' || pl.kind === 'statement')) out.push(m); });
     var r = rng(String(seed) + '|' + pl.text + '|' + pl.move);
     for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
@@ -301,6 +316,7 @@
   // kinds src/visuals.js adds in section 3 (balance, area, tape, machine, ...). The page draws it; null means none.
   function visual(pl) {
     if (!pl || !pl.ok || pl.kind === 'classify') return null;   // a one-word classification has no picture of a move yet
+    if (!pl || !pl.ok || pl.kind === 'expwrite' || pl.ew) return null;
     var line = pl.text, m = pl.move;
     // Algebra 1 plan, Part 2, item 4: on a plain equation, putting like terms together and undoing adding or
     // subtracting get the "same pan vs both pans" balance (src/visuals.js contrast); when it refuses (a minus, a
@@ -438,9 +454,20 @@
     return { problem: 'Find the vertex of y = (x ' + (sh > 0 ? '− ' : '+ ') + h + ')² ' + (sk > 0 ? '+ ' : '− ') + k, steps: ['(' + lead(sh * h) + ', ' + lead(sk * k) + ')'], point: { key: 'why-vertex', params: {} } };
   };
   BUILD['check-answer'] = BUILD['undo-add-sub'];
+  // Part 3, extension 11: an exponential function from two points, and a geometric sequence's explicit formula (the
+  // StepCheck kind 'expwrite'); used for that kind's plans only (builderFor)
+  BUILD['exp-write'] = function (r) {
+    var a = pick([3, 4, 5, 10], r), b = pick([2, 3, 4, 5], r);
+    return { problem: 'Write the exponential function through (0, ' + a + ') and (1, ' + (a * b) + ')', steps: ['b = ' + (a * b) + '/' + a, 'y = ' + a + '(' + b + ')^x'], point: { key: 'why-exp-write', params: { a: a, ab: a * b, b: b } } };
+  };
+  BUILD['exp-write-seq'] = function (r) {
+    var a = pick([3, 4, 5, 10], r), q = pick([2, 3, 4, 5], r);
+    return { problem: 'Write an explicit formula for the geometric sequence ' + [a, a * q, a * q * q, a * q * q * q].join(', ') + ', …', steps: ['r = ' + (a * q) + '/' + a, 'a_n = ' + a + '(' + q + ')^(n - 1)'], point: { key: 'why-seq-write', params: { a: a, q: q } } };
+  };
   // the builder for a plan: the system version of substitute when the plan is about a system, the power version of
   // rewrite-form when the plan is about an equation
   function builderFor(pl) {
+    if (pl.kind === 'expwrite' || pl.ew) return pl.seq ? BUILD['exp-write-seq'] : BUILD['exp-write'];
     if (pl.move === 'substitute' && pl.kind === 'system') return BUILD['substitute-system'];
     if (pl.move === 'rewrite-form' && pl.kind !== 'expr') return BUILD['rewrite-form-power'];
     if (pl.move === 'complete-square' && pl.vertex) return BUILD['complete-square-vertex'];
@@ -458,7 +485,9 @@
       if (!v.ok) continue;
       // nothing in it may give the student's answer away (a shared root, say): the answer-leak guard on every line
       var leaks = false;
-      try { leaks = P && P.ok && [ex.problem].concat(ex.steps).some(function (w) { return !!S.leakCheck(w, P, opts && opts.leak); }); } catch (e2) { leaks = false; }
+      // (extension 11: the sequence example's point sentence says "r = {q}", so that ratio goes through the guard too)
+      var said = (pl.kind === 'expwrite' || pl.ew) && ex.point && ex.point.params && ex.point.params.q != null ? ['r = ' + ex.point.params.q] : [];
+      try { leaks = P && P.ok && [ex.problem].concat(ex.steps, said).some(function (w) { return !!S.leakCheck(w, P, opts && opts.leak); }); } catch (e2) { leaks = false; }
       if (leaks) continue;
       return { problem: ex.problem, story: ex.story || null, steps: ex.steps, point: ex.point, move: pl.move };
     }

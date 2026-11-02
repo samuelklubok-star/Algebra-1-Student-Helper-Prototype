@@ -108,6 +108,8 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `func-is-function` | functions | 17 | 0 | 0 |
 | `exp-linear-or-exp-table` | exponential | 17 | 0 | 0 |
 | `exp-linear-or-exp-context` | exponential | 17 | 0 | 0 |
+| `exp-write-points` | exponential | 22 | 0 | 0 |
+| `seq-geom-write` | sequences | 20 | 0 | 1 |
 | `quad-vertex-form-read` | quadratics | 20 | 0 | 0 |
 | `quad-vertex-form-convert` | quadratics | 20 | 2 | 1 |
 | `stat-shape-center` | statistics | 17 | 0 | 0 |
@@ -136,9 +138,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `linf-graph-slope-intercept` (linear-functions): A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
 - `linf-interpret` (linear-functions): The answer is a sentence in context (proposed extension 9).
 - `exp-graph` (exponential): A graph cannot be entered (proposed extension 6).
-- `exp-write-points` (exponential): The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).
 - `exp-compare-growth` (exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
-- `seq-geom-write` (sequences): The written formula a(r)^(n − 1) is never marked finished by the engine (proposed extension 11).
 - `quad-graph-features` (quadratics): A graph cannot be entered or checked (proposed extension 6).
 - `quad-interpret-context` (quadratics): The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
 - `stat-dot-plot-histogram` (statistics): A plot cannot be entered or read (proposed extension 13).
@@ -151,15 +151,15 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `stat-correlation-r` (statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - `stat-correlation-causation` (statistics): The answer is a judgment in words (proposed extension 9).
 
-36 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
+34 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
 
 ## Mistake ids used
 
 No new mistake id was added in part 2: every planted mistake is a catalog id from part 1 or earlier. Planted, by id:
 
 - `add-across-fractions`: 9
-- `add-vs-multiply`: 34
-- `arithmetic`: 143
+- `add-vs-multiply`: 46
+- `arithmetic`: 144
 - `combine-unlike`: 19
 - `complete-square-half`: 2
 - `complete-square-unbalanced`: 7
@@ -175,7 +175,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `forgot-plus-minus`: 12
 - `fraction-clearing`: 1
 - `fraction-divide-flip`: 9
-- `growth-factor-rate`: 20
+- `growth-factor-rate`: 21
 - `inequality-endpoint`: 21
 - `inequality-flip`: 11
 - `inequality-words`: 10
@@ -189,7 +189,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `one-side-only`: 8
 - `order-of-operations`: 20
 - `other`: 40
-- `rate-start-swap`: 15
+- `rate-start-swap`: 21
 - `rounding-precision`: 8
 - `setup-reversed-order`: 2
 - `setup-wrong-operation`: 13
@@ -307,96 +307,94 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `func-is-function` | checkable | every step |
 | `exp-linear-or-exp-table` | checkable | every step |
 | `exp-linear-or-exp-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `exp-write-points` | checkable | every step |
+| `seq-geom-write` | checkable | every step |
 | `quad-vertex-form-read` | checkable | every step |
 | `quad-vertex-form-convert` | checkable | every step |
 | `stat-shape-center` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 
 ## A random sample of problems
 
-- **pool-found-powers-8** (found-powers, level 3): Simplify (−2)³
-  - solution: −8
-  - sample with `sign-slip` at line 1: 8
-- **pool-quad-axis-vertex-6** (quad-axis-vertex, level 2): Simplify −(−4)/(2 · 4)
-  - solution: 4/8 → 1/2
-  - sample with `arithmetic` at line 1: 4/4 → 1
-- **pool-expr-poly-product-4** (expr-poly-product, level 2): A tank is (x + 1) meters tall with a base area of x² − 4x + 3 square meters. Write its volume with no parentheses. [target: Simplify (x + 1)(x² − 4x + 3)]
-  - solution: (x + 1)(x² − 4x + 3) → x³ − 4x² + 3x + x² − 4x + 3 → x³ − 3x² − x + 3
-  - sample with `sign-slip` at line 3: (x + 1)(x² − 4x + 3) → x³ − 4x² + 3x + x² − 4x + 3 → x³ − 3x² + x + 3
-  - Spanish: Un tanque mide (x + 1) metros de alto con una base de x² − 4x + 3 metros cuadrados. Escribe su volumen sin paréntesis.
-- **pool-found-fraction-mult-div-4** (found-fraction-mult-div, level 2): A bowl holds 2 cups of soup. Each serving is 1/4 cup. How many servings are in the bowl? [target: Simplify 2 ÷ (1/4)]
-  - solution: 2 ÷ (1/4) → 2 · 4 → 8
-  - sample with `fraction-divide-flip` at line 2: 2 ÷ (1/4) → 1/2
-  - Spanish: Un tazón tiene 2 tazas de sopa. Cada porción es 1/4 de taza. ¿Cuántas porciones hay en el tazón?
-- **pool-lin-vars-both-sides-7** (lin-vars-both-sides, lin-distribute, level 3): Lia is a years old. In 3 years her uncle will be 2 times as old as she will be then, and he will also be a + 3 + 13. How old is Lia now? [target: Solve 2(a + 3) = a + 3 + 13]
-  - solution: 2(a + 3) = a + 3 + 13 → 2a + 6 = a + 16 → a + 6 = 16 → a = 10 → a = 10
-  - sample with `distribute-partial` at line 2: 2(a + 3) = a + 3 + 13 → 2a + 3 = a + 16
-  - Spanish: Lia tiene a años. En 3 años su tío tendrá 2 veces la edad que ella tendrá entonces, y también tendrá a + 3 + 13. ¿Cuántos años tiene Lia ahora?
-- **pool-func-avg-rate-4** (func-avg-rate, level 2): A function has g(1) = 30 and g(5) = 10. Find the average rate of change from x = 1 to x = 5: the change in g over the change in x. [target: Simplify (10 − 30)/(5 − 1)]
-  - solution: (10 − 30)/(5 − 1) → −20/4 → −5
-  - sample with `sign-slip` at line 2: (10 − 30)/(5 − 1) → 20/4 → 5
-  - Spanish: Una función tiene g(1) = 30 y g(5) = 10. Halla la tasa de cambio promedio de x = 1 a x = 5: el cambio en g entre el cambio en x.
-- **pool-seq-arith-find-n-9** (seq-arith-find-n, level 3): One cup is 6 cm tall and each added cup adds 2 cm, so n cups are 6 + 2(n − 1) cm tall. How many cups make a stack 24 cm tall? Write an equation and solve for n. [target: Solve 6 + 2(n − 1) = 24]
-  - solution: 6 + 2(n − 1) = 24 → 6 + 2n − 2 = 24 → 2n + 4 = 24 → 2n = 20 → n = 10
-  - sample with `move-term-sign` at line 4: 6 + 2(n − 1) = 24 → 6 + 2n − 2 = 24 → 2n + 4 = 24 → 2n = 28
-  - Spanish: Un vaso mide 6 cm y cada vaso agregado suma 2 cm, así que n vasos miden 6 + 2(n − 1) cm. ¿Cuántos vasos hacen una pila de 24 cm? Escribe una ecuación y despeja n.
-- **pool-num-simplify-sqrt-3** (num-simplify-sqrt, level 1): Simplify √32
-  - solution: √(16 · 2) → 4√2
-  - sample with `arithmetic` at line 2: √(16 · 2) → 16√2
-- **pool-quad-sqrt-solve-1** (quad-sqrt-solve, level 1): A square tile has an area of 100 square inches, so x² = 100 for its side x. Find every value of x that solves it. Then decide which value makes sense: a length can’t be negative. [target: Solve x² = 100]
-  - solution: x² = 100 → x = ±10
-  - sample with `forgot-plus-minus` at line 2: x² = 100 → x = 10
-  - Spanish: Una loseta cuadrada tiene un área de 100 pulgadas cuadradas, así que x² = 100 para su lado x. Halla todos los valores de x que la resuelven. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.
-- **pool-linf-graph-intercepts-5** (linf-graph-intercepts, level 2): Find the x-intercept of 5x − 4y = 20: put y = 0 and solve for x. [target: Solve 5x − 4(0) = 20]
-  - solution: 5x − 4(0) = 20 → 5x = 20 → x = 4
-  - sample with `arithmetic` at line 2: 5x − 4(0) = 20 → 5x = 24
-  - Spanish: Halla la intersección con el eje x de 5x − 4y = 20: pon y = 0 y despeja x.
-- **pool-expr-power-monomial-4** (expr-power-monomial, level 2): A cube has edges of 3x inches, where x is a number. Write its volume as one term. [target: Simplify (3x)³]
-  - solution: (3x)³ → 27x³
-  - sample with `exponent-rules` at line 2: (3x)³ → 27x⁴
-  - Spanish: Un cubo tiene aristas de 3x pulgadas, donde x es un número. Escribe su volumen como un solo término.
-- **pool-expr-power-monomial-8** (expr-power-monomial, level 3): Simplify (−2x²)³
-  - solution: −8x^6
-  - sample with `sign-slip` at line 1: 8x^6
-- **pool-expr-add-sub-poly-4** (expr-add-sub-poly, level 2): A shop's income is 5x² + 7x + 3 dollars and its costs are 6x + 7 dollars, where x is a number. Write the profit, income minus costs, as one polynomial. [target: Simplify (5x² + 7x + 3) − (6x + 7)]
-  - solution: (5x² + 7x + 3) − (6x + 7) → 5x² + 7x + 3 − 6x − 7 → 5x² + x − 4
-  - sample with `distribute-negative` at line 2: (5x² + 7x + 3) − (6x + 7) → 5x² + 7x + 3 − 6x + 7 → 5x² + x + 10
-  - Spanish: Los ingresos de una tienda son 5x² + 7x + 3 dólares y sus costos son 6x + 7 dólares, donde x es un número. Escribe la ganancia, ingresos menos costos, como un solo polinomio.
-- **pool-exp-solve-table-graph-4** (exp-solve-table-graph, level 2): A population is modeled by y = 2800(1.5)^t, where t is the number of years. When is it 6300? Write the equation and solve it. [target: Solve 2800(1.5)^t = 6300]
-  - solution: 2800(1.5)^t = 6300 → 1.5^t = 2.25 → t = 2
-  - sample with `growth-factor-rate` at line 1: 2800(0.5)^t = 6300
-  - Spanish: Una población sigue y = 2800(1.5)^t, donde t es el número de años. ¿Cuándo es 6300? Escribe la ecuación y resuélvela.
-- **pool-found-percent-change-6** (found-percent-change, level 2): Simplify 50 · 0.7
-  - solution: 35
-  - sample with `growth-factor-rate` at line 1: 15
-- **pool-expr-binomial-product-6** (expr-binomial-product, level 2): Simplify (x + 6)(x − 3)
-  - solution: x² − 3x + 6x − 18 → x² + 3x − 18
-  - sample with `sign-slip` at line 2: x² − 3x + 6x − 18 → x² − 3x − 18
-- **pool-quad-sqrt-solve-8** (quad-sqrt-solve, level 3): Solve x² = 48
-  - solution: x = ±√48 → x = ±4√3
-  - sample with `arithmetic` at line 2: x = ±√48 → x = ±16√3
-- **pool-num-mult-div-radicals-7** (num-mult-div-radicals, level 3): A garden has 3 rows, each √3 meters wide and √27 meters long. Write its total area in simplest form. [target: Simplify 3 · √3 · √27]
-  - solution: 3 · √3 · √27 → 3√81 → 27
-  - sample with `arithmetic` at line 2: 3 · √3 · √27 → 3√30
-  - Spanish: Un jardín tiene 3 filas, cada una de √3 metros de ancho y √27 metros de largo. Escribe su área total en su forma más simple.
-- **pool-exp-linear-or-exp-table-6** (exp-linear-or-exp-table, level 2): Is the table linear or exponential? x: 0, 1, 2, 3; y: 8, 4, 2, 1
-  - solution: exponential
-  - sample with `add-vs-multiply` at line 1: linear
-- **pool-lin-literal-coef-5** (lin-literal-coef, level 2): Solve s(x + 3) = m for x
-  - solution: sx + 3s = m → sx = m − 3s → x = (m − 3s)/s
-  - sample with `distribute-partial` at line 1: sx + 3 = m
+- **pool-found-powers-9** (found-powers, level 3): Simplify 7² − 2²
+  - solution: 49 − 4 → 45
+  - sample with `arithmetic` at line 1: 14 − 4 → 10
+- **pool-stat-mean-median-4** (stat-mean-median, level 2): A team scored 5, 1, 13, 9, 12 goals in five games. Find the mean number of goals. [target: Simplify (5 + 1 + 13 + 9 + 12)/5]
+  - solution: (5 + 1 + 13 + 9 + 12)/5 → 40/5 → 8
+  - sample with `arithmetic` at line 2: (5 + 1 + 13 + 9 + 12)/5 → 40/4
+  - Spanish: Un equipo anotó 5, 1, 13, 9, 12 goles en cinco partidos. Halla la media de goles.
+- **pool-expr-factor-gcf-4** (expr-factor-gcf, level 2): A rectangle has an area of 2x² + 4x, where x is a number. Write the area as its greatest common factor times what is left. [target: Factor 2x² + 4x]
+  - solution: 2x² + 4x → 2x(x + 2)
+  - sample with `factoring` at line 2: 2x² + 4x → 2x(x + 4)
+  - Spanish: Un rectángulo tiene un área de 2x² + 4x, donde x es un número. Escribe el área como su máximo factor común por lo que queda.
+- **pool-found-fraction-mult-div-5** (found-fraction-mult-div, level 2): Simplify (3/2) ÷ (4/3)
+  - solution: (3/2) · (3/4) → 9/8
+  - sample with `fraction-divide-flip` at line 1: 2
+- **pool-lin-fractions-decimals-2** (lin-fractions-decimals, level 1): Solve x/6 + 9 = 15
+  - solution: x/6 = 6 → x = 36
+  - sample with `inverse-operation` at line 2: x/6 = 6 → x = 1
+- **pool-func-piecewise-6** (func-piecewise, level 2): Evaluate 3x − 2 for x = 2
+  - solution: 3(2) − 2 → 4
+  - sample with `sign-slip` at line 2: 3(2) − 2 → 8
+- **pool-quad-zero-product-5** (quad-zero-product, level 2): Solve (5x − 4)(x + 1) = 0
+  - solution: 5x − 4 = 0 or x + 1 = 0 → 5x = 4 or x = −1 → x = 4/5 or x = −1
+  - sample with `inverse-operation` at line 2: 5x − 4 = 0 or x + 1 = 0 → x = 4 or x = −1
+- **pool-num-simplify-sqrt-9** (num-simplify-sqrt, level 3): Simplify 3√32
+  - solution: 3 · 4√2 → 12√2
+  - sample with `arithmetic` at line 2: 3 · 4√2 → 7√2
+- **pool-quad-sqrt-binomial-7** (quad-sqrt-binomial, level 3): A number puzzle gives (x + 4)² = 7. Find every value of x that solves it, in simplest radical form. [target: Solve (x + 4)² = 7]
+  - solution: (x + 4)² = 7 → x + 4 = ±√7 → x = −4 ± √7
+  - sample with `forgot-plus-minus` at line 2: (x + 4)² = 7 → x + 4 = √7 → x = −4 + √7
+  - Spanish: Un acertijo de números da (x + 4)² = 7. Halla todos los valores de x que la resuelven, en su forma radical más simple.
+- **pool-linf-write-equation-8** (linf-write-equation, level 3): A line passes through (2, 7) and (5, 10). Each point gives an equation in y = mx + b. Find m and b. [target: Solve the system: 7 = 2m + b and 10 = 5m + b]
+  - solution: 3 = 3m → m = 1 → 7 = 2 + b → b = 5
+  - sample with `move-term-sign` at line 4: 3 = 3m → m = 1 → 7 = 2 + b → b = 9
+  - Spanish: Una recta pasa por (2, 7) y (5, 10). Cada punto da una ecuación en y = mx + b. Halla m y b.
+- **pool-expr-divide-monomials-2** (expr-divide-monomials, level 1): Simplify (4x^5) ÷ (2x²)
+  - solution: 2x³
+  - sample with `exponent-rules` at line 1: 2x^5
+- **pool-expr-divide-monomials-7** (expr-divide-monomials, level 3): 9x⁴ marbles are packed into boxes that hold 3x⁴ each, where x is a number. Write the number of boxes as simply as you can. [target: Simplify 9x⁴ ÷ 3x⁴]
+  - solution: 9x⁴ ÷ 3x⁴ → 3
+  - sample with `exponent-rules` at line 2: 9x⁴ ÷ 3x⁴ → 3x
+  - Spanish: 9x⁴ canicas se guardan en cajas de 3x⁴ cada una, donde x es un número. Escribe el número de cajas lo más simple que puedas.
+- **pool-expr-mult-monomials-3** (expr-mult-monomials, level 1): Simplify (4x)(4x³)
+  - solution: 16x⁴
+  - sample with `exponent-rules` at line 1: 16x³
+- **pool-seq-identify-type-8** (seq-identify-type, level 3): Simplify 40/80
+  - solution: 1/2
+  - sample with `add-vs-multiply` at line 1: −40
+- **pool-found-percent-change-9** (found-percent-change, level 3): Simplify 200 · 1.1 · 1.1
+  - solution: 220 · 1.1 → 242
+  - sample with `arithmetic` at line 2: 220 · 1.1 → 240
+- **pool-expr-square-binomial-6** (expr-square-binomial, level 2): Simplify (x − 6)²
+  - solution: (x − 6)(x − 6) → x² − 12x + 36
+  - sample with `sign-slip` at line 2: (x − 6)(x − 6) → x² − 12x − 36
+- **pool-quad-complete-square-6** (quad-complete-square, level 2): Solve x² + 8x − 48 = 0
+  - solution: x² + 8x = 48 → x² + 8x + 16 = 64 → (x + 4)² = 64 → x + 4 = ±8 → x = 4 or x = −12
+  - sample with `move-term-sign` at line 1: x² + 8x = −48
+- **pool-num-rationalize-5** (num-rationalize, level 2): Simplify 1/√5
+  - solution: 1√5/5
+  - sample with `arithmetic` at line 1: 1√5/25
+- **pool-exp-write-points-7** (exp-write-points, level 3): A leaking tank holds 640 gallons of water. The amount of water is cut in half every day. Let d be the number of days. Write a function W(d). [target: An amount of 640 is cut in half every day. Let d be the number of days. Write a function W(d).]
+  - solution: W(d) = 640(1/2)^d
+  - sample with `add-vs-multiply` at line 1: W(d) = 640 − 320d
+  - Spanish: Un tanque con una fuga tiene 640 galones de agua. La cantidad de agua se reduce a la mitad cada día. Sea d el número de días. Escribe una función W(d).
+- **pool-func-is-function-5** (func-is-function, level 2): Does each input have just one output? x: 0, 2, 10, 11; y: 16, 4, 2, 2
+  - solution: yes
+  - sample with `other` at line 1: no
 - **pool-quad-vertex-form-convert-4** (quad-vertex-form-convert, level 2): A dolphin dives and comes back up. Its height above the water is d(t) = t² − 4t + 2 feet after t seconds. Write d(t) in vertex form. [target: Write d(t) = t² − 4t + 2 in vertex form]
   - solution: d(t) = (t² − 4t + 4) − 4 + 2 → d(t) = (t − 2)² − 2
   - sample with `sign-slip` at line 2: d(t) = (t² − 4t + 4) − 4 + 2 → d(t) = (t − 2)² − 6
   - Spanish: Un delfín se sumerge y vuelve a subir. Su altura sobre el agua es d(t) = t² − 4t + 2 pies después de t segundos. Escribe d(t) en forma de vértice.
-- **pool-expr-add-sub-poly-8** (expr-add-sub-poly, level 3): Subtract 2x² + 5x − 3 from 5x² + 6x
-  - solution: 5x² + 6x − (2x² + 5x − 3) → 3x² + x + 3
-  - sample with `setup-reversed-order` at line 1: 2x² + 5x − 3 − (5x² + 6x) → −3x² − x − 3
-- **pool-expr-factor-gcf-3** (expr-factor-gcf, level 1): Factor 4x + 2
-  - solution: 2(2x + 1)
-  - sample with `factoring` at line 1: 2(2x + 2)
-- **pool-found-gcf-9** (found-gcf, level 3): Simplify 24/120
-  - solution: 8/40 → 1/5
-  - sample with `arithmetic` at line 2: 8/40 → 1/15
+- **pool-expr-mult-monomials-6** (expr-mult-monomials, level 2): Simplify 4x⁴ · −5x
+  - solution: −20x^5
+  - sample with `sign-slip` at line 1: 20x^5
+- **pool-expr-factor-trinomial-3** (expr-factor-trinomial, level 1): Factor x² + 13x + 40
+  - solution: (x + 5)(x + 8)
+  - sample with `factoring` at line 1: (x + 13)(x + 1)
+- **pool-found-fraction-add-sub-1** (found-fraction-add-sub, level 1): Sam eats 2/8 of a pizza and later 2/8 of the same pizza. What fraction did he eat, in simplest form? [target: Simplify 2/8 + 2/8]
+  - solution: 2/8 + 2/8 → 4/8 → 1/2
+  - sample with `add-across-fractions` at line 2: 2/8 + 2/8 → 4/16
+  - Spanish: Sam come 2/8 de una pizza y luego 2/8 de la misma pizza. ¿Qué fracción comió, en su forma más simple?
 
 ## Every hint text
 
@@ -1293,6 +1291,24 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **num-accuracy**, harder: Solve x^2 = 12. Round to the nearest hundredth.
   - x = ±√12 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
   - x ≈ ±3.46 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **exp-write-points**, easy: Write an exponential function through (0, 8) and (1, 16)
+  - b = 16/8 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - f(x) = 8(2)^x (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **exp-write-points**, typical: Write an exponential function for the table x: 0, 1, 2, 3; y: 11, 22, 44, 88
+  - b = 22/11 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - y = 11(2)^x (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **exp-write-points**, harder: Write an exponential function for the table x: 0, 1, 2, 3; y: 162, 54, 18, 6
+  - b = 54/162 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - y = 162(1/3)^x (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **seq-geom-write**, easy: Write an explicit formula for the geometric sequence 6, 30, 150, 750, …
+  - r = 30/6 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - a_n = 6(5)^(n − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **seq-geom-write**, typical: Write an explicit formula for the geometric sequence 7, −14, 28, −56, …
+  - r = −14/7 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - a_n = 7(−2)^(n − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **seq-geom-write**, harder: Write a recursive formula for the geometric sequence 5, 10, 20, 40, …
+  - r = 10/5 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - a_1 = 5, a_n = 2a_(n − 1) (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
 - **quad-vertex-form-read**, easy: Find the vertex of y = (x − 1)² + 4
   - (1, 4) (interpret: Explain what a number or a feature means in the situation. / Explica qué significa un número o una característica en la situación.)
 - **quad-vertex-form-read**, typical: Find the vertex of y = 2(x − 3)² − 12

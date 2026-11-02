@@ -1308,6 +1308,7 @@
     var pCl = readClassify(raw); if (pCl) return pCl;
     var pRd = readRounded(raw); if (pRd) return pRd;
     var pVF = readVertex(raw); if (pVF) return pVF;
+    var pEW = readExpWrite(raw); if (pEW) return pEW;
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var sub = subtractFrom(text0);
@@ -3637,6 +3638,7 @@
     if (P.kind === 'classify') return checkClassify(P, lineTexts || [], opts);
     if (P.round) return checkRounded(P, lineTexts || [], opts);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
+    if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -4244,6 +4246,7 @@
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexLeak(t, P);
+    if (P.kind === 'expwrite') return expWriteLeak(t, P);
     if (P.kind === 'statement') {
       // An answer of "no solution" or "all real numbers" leaks as words, not as a value.
       var st = P.set || {};
@@ -4392,6 +4395,7 @@
     if (studentP && studentP.ok && (studentP.kind === 'literal' || r.problem.kind === 'literal')) return r.problem.kind === studentP.kind && literalSame(r.problem, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
     // vertex form (Part 3, extension 10): the same vertex is the same answer
     if (studentP && studentP.ok && r.problem.kind === studentP.kind && /^vertex-/.test(r.problem.kind)) return near(r.problem.h, studentP.h, 1e-9) && near(r.problem.k, studentP.k, 1e-9) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+    if (studentP && studentP.ok && r.problem.kind === 'expwrite' && studentP.kind === 'expwrite') return expWriteSame(r.problem, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
     if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'system') {
       var A = r.problem.sys, B = studentP.sys;
       if (A.type === B.type && (A.type !== 'one' || (near(A.point[0], B.point[0], 1e-9) && near(A.point[1], B.point[1], 1e-9)))) return { ok: false, reason: 'same-answer' };
@@ -6812,6 +6816,462 @@
       if (mr && !other.test(t)) return { form: mr[0] };
     }
     return null;
+  }
+
+
+  // ------------------------------------------------- exponential functions and geometric sequences as answers
+  // Part 3, extension 11 (skills exp-write-points and seq-geom-write). A problem that asks for an exponential
+  // function from two points, a table or a short story ("Write the exponential function through (0, 6) and (1, 18)",
+  // "Write an exponential function for the table x: 0, 1, 2; y: 5, 10, 20", "A population of 500 doubles every year.
+  // Write a function P(t).") or for a geometric sequence's formula ("Write an explicit formula for the geometric
+  // sequence 2, 6, 18, 54, …", "Write a recursive formula …"), in English or Spanish, is its own kind, 'expwrite'.
+  // The engine works out the target a(b)^x (or a₁·r^(n − 1)) exactly from the given numbers and refuses the problem
+  // when b would not be a rational number (two points two steps apart whose ratio is not a perfect square, say).
+  // Each line is checked by value: a function line ("y = 6(3)^x", "f(x) = 6 · 3^x", "P(t) = 500(2)^t", "a_n = 2(3)^(n − 1)",
+  // "aₙ", "a(n)", "an") must equal the target at several integer and fractional inputs (n = 1 to 8 for a sequence);
+  // a recursive rule (aₙ = 3aₙ₋₁) must make each term from the one before; a line about the parts ("b = 18/6",
+  // "a = 6", "r = 3", "a₁ = 2", "f(2) = 54", "6b = 18") is a step that is right when the target's numbers make it true;
+  // a line of numbers only ("18/6 = 3") is arithmetic. Finished at a number times a power with the letter alone in the
+  // exponent (a(b)^x, a · b^x; n − 1 or n ± a whole number for a sequence); a recursive formula is finished with the
+  // first term and the rule. check() hands these problems to checkExpWrite(); no other problem changes.
+  MESSAGES['fin-exp-form'] = 'Every step is correct so far. Write the function as one number times a power, like a(b)^{v}.';
+  MESSAGES['fin-seq-form'] = 'Every step is correct so far. Write the formula as the first term times a power, like a(r)^(n − 1).';
+  MESSAGES['fin-seq-recursive'] = 'Every step is correct so far. A recursive formula needs the first term and the rule that makes each term from the one before.';
+
+  var EW_NUM = '[-−]?\\d+(?:\\.\\d+)?(?:\\/\\d+)?';
+  var EW_POINTS = [-2, -1, 0, 1, 2, 3, 0.5, 1.5, -0.5, 2.5];
+  var EW_TERMS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  function ewNum(s) {
+    var t = String(s).replace(/−/g, '-').trim(), k = t.indexOf('/');
+    return k >= 0 ? Number(t.slice(0, k)) / Number(t.slice(k + 1)) : Number(t);
+  }
+  // A number for the answer text: whole, a short decimal (1.05, 0.5), else a fraction (1/3).
+  function ewStr(n) {
+    if (near(n, Math.round(n), 1e-12)) return String(Math.round(n));
+    var d4 = Math.round(n * 10000);
+    if (near(n * 10000, d4, 1e-9)) return String(d4 / 10000);
+    return fmtNum(n);
+  }
+  // The exact k-th root of a rational number (q > 0), or null when it is not rational.
+  function ewRoot(q, k) {
+    if (!(q > 0) || k < 1) return null;
+    if (k === 1) return q;
+    var den = denomOf(q);
+    if (!den) return null;
+    var num = Math.round(q * den);
+    var iroot = function (m) {
+      var g = Math.round(Math.pow(m, 1 / k));
+      for (var c = Math.max(1, g - 1); c <= g + 1; c++) if (Math.pow(c, k) === m) return c;
+      return null;
+    };
+    var rn = iroot(num), rd = iroot(den);
+    return rn && rd ? rn / rd : null;
+  }
+  // The target function's value: a·b^x, or for a sequence a₁·r^(n − 1).
+  function ewValue(P, x) { var T = P.ew; return T.seq ? T.a * Math.pow(T.b, x - 1) : T.a * Math.pow(T.b, x); }
+  function ewPoints(P) { return P.ew.seq ? EW_TERMS : EW_POINTS; }
+
+  // Reads the problem; null when it is not one of these.
+  function readExpWrite(raw) {
+    var text = String(raw == null ? '' : raw).trim();
+    if (!text) return null;
+    var low = text.toLowerCase().replace(/[−‒–—]/g, '-');
+    while (/(\d),(\d{3})(?!\d)/.test(low)) low = low.replace(/(\d),(\d{3})(?!\d)/, '$1$2');
+    var T = null, v = 'x', name = 'y';
+    var fnm = /\b([a-z])\s*\(\s*([a-z])\s*\)/.exec(low), shown = /\b([A-Za-z])\s*\(\s*[a-z]\s*\)/.exec(text);
+    // a geometric sequence's formula
+    if (/\bgeom[eé]tric[oa]?\b/.test(low) && /\b(?:formula|f[oó]rmula|rule|regla)\b/.test(low)) {
+      var ls = new RegExp('(?:sequence|sucesi[oó]n|secuencia|progresi[oó]n)\\b[^0-9-]*((?:' + EW_NUM + '\\s*,\\s*)+' + EW_NUM + ')').exec(low);
+      if (!ls) return null;
+      var terms = ls[1].split(',').map(ewNum);
+      if (terms.length < 3 || terms.some(function (t) { return !isFinite(t); }) || near(terms[0], 0, 1e-12)) return null;
+      var r = terms[1] / terms[0];
+      if (near(r, 0, 1e-12) || near(r, 1, 1e-12)) return null;
+      for (var i = 1; i < terms.length; i++) if (!near(terms[i], terms[i - 1] * r, 1e-9)) return null;
+      var recursive = /\b(?:recursive|recursiva|recursivo|recurrente)\b/.test(low);
+      T = { seq: true, recursive: recursive, a: terms[0], b: r, from: 'sequence', data: terms.map(function (t, k) { return [k + 1, t]; }) };
+      v = 'n'; name = 'a';
+    } else if (/\bexponen/.test(low) || /\b(?:write|escribe|escriba)\b/.test(low)) {
+      if (!/\b(?:write|escribe|escriba|find|halla|encuentra|determine|determina)\b/.test(low)) return null;
+      if (!/\b(?:function|funci[oó]n|formula|f[oó]rmula|equation|ecuaci[oó]n|model|modelo)\b/.test(low)) return null;
+      if (/[=<>≤≥]/.test(low.replace(/\b[a-z]\s*[:=]/g, ''))) return null;
+      var pts = [], pm, pre = new RegExp('\\(\\s*(' + EW_NUM + ')\\s*[,;]\\s*(' + EW_NUM + ')\\s*\\)', 'g');
+      while ((pm = pre.exec(low))) pts.push([ewNum(pm[1]), ewNum(pm[2])]);
+      var tb = new RegExp('\\bx\\s*[:=|]\\s*((?:' + EW_NUM + '\\s*,?\\s*)+)[;.|]?\\s*(?:and\\s+|y\\s+)?\\by\\s*[:=|]\\s*((?:' + EW_NUM + '\\s*,?\\s*)+)').exec(low);
+      var data = null, from = null, story = null;
+      if (pts.length === 2 && /\bexponen/.test(low)) { data = pts; from = 'points'; }
+      else if (!pts.length && tb && /\bexponen/.test(low)) {
+        var xs = tb[1].trim().split(/\s*,\s*|\s+/).map(ewNum), ys = tb[2].trim().split(/\s*,\s*|\s+/).map(ewNum);
+        if (xs.length !== ys.length || xs.length < 2) return null;
+        data = xs.map(function (x, k) { return [x, ys[k]]; });
+        from = 'table';
+      } else if (!pts.length && !tb) {
+        story = ewStory(low);
+        if (!story) return null;
+        from = 'story';
+      } else return null;
+      if (data) {
+        if (data.some(function (p) { return !isFinite(p[0]) || !isFinite(p[1]) || !Number.isInteger(p[0]) || near(p[1], 0, 1e-12); })) return null;
+        var p0 = data[0], p1 = data[1], d = p1[0] - p0[0];
+        if (!d) return null;
+        var q = p1[1] / p0[1], b = ewRoot(d > 0 ? q : 1 / q, Math.abs(d));
+        if (b === null || near(b, 1, 1e-12)) return null;
+        var a = p0[1] / Math.pow(b, p0[0]);
+        if (!isFinite(a) || near(a, 0, 1e-12)) return null;
+        for (var k = 2; k < data.length; k++) if (!near(a * Math.pow(b, data[k][0]), data[k][1], 1e-9)) return null;
+        T = { seq: false, a: a, b: b, from: from, data: data };
+      } else {
+        T = { seq: false, a: story.a, b: story.b, rate: story.rate, from: 'story', data: [[0, story.a], [1, story.a * story.b], [2, story.a * story.b * story.b]] };
+        if (story.v) v = story.v;
+      }
+      if (fnm) { name = fnm[1]; v = fnm[2]; }
+    } else return null;
+    if (v === 'a' || v === 'b' || v === 'r' || v === 'e') return null;
+    var coef = near(T.a, 1, 1e-12) ? '' : near(T.a, -1, 1e-12) ? '-' : ewStr(T.a);
+    var answer;
+    if (T.seq) answer = T.recursive ? name + '_1 = ' + ewStr(T.a) + ', ' + name + '_n = ' + ewStr(T.b) + name + '_(n - 1)' : name + '_n = ' + coef + '(' + ewStr(T.b) + ')^(n - 1)';
+    else answer = (name === 'y' ? 'y' : (shown ? shown[1] : name) + '(' + v + ')') + ' = ' + coef + '(' + ewStr(T.b) + ')^' + v;
+    T.diff = T.data.length >= 2 ? (T.data[1][1] - T.data[0][1]) / (T.data[1][0] - T.data[0][0]) : null;
+    var body = text.replace(/^\s*\S+\s*/, '');
+    return {
+      ok: true, raw: text, body: body, normalized: normalize(body), kind: 'expwrite', verb: 'write', topic: 'exponential',
+      variable: v, fname: name, seq: !!T.seq, recursive: !!T.recursive, ew: T, answerText: answer,
+      skills: T.seq ? ['seq-geom-write'] : (T.from === 'story' ? ['exp-write-context'] : ['exp-write-points'])
+    };
+  }
+
+  // "A population of 500 doubles every year." / "Una población de 500 se duplica cada año." / "grows by 5% each year":
+  // the start (the last number before the change) and the factor; null when the story has neither.
+  function ewStory(low) {
+    var num = '(\\d+(?:\\.\\d+)?)';
+    var rules = [
+      [/\bdoubles\b|\bse\s+duplica\b/, 2], [/\btriples\b|\bse\s+triplica\b/, 3], [/\bquadruples\b|\bse\s+cuadruplica\b/, 4],
+      [/\b(?:halves|is\s+halved|is\s+cut\s+in\s+half)\b|\bse\s+reduce\s+a\s+la\s+mitad\b/, 0.5],
+      [new RegExp('\\b(?:grows|increases|rises|goes\\s+up|crece|aumenta|sube)\\s+(?:by\\s+|en\\s+un\\s+|en\\s+|un\\s+)?' + num + '\\s*%'), 1],
+      [new RegExp('\\b(?:decreases|decays|shrinks|drops|falls|loses|goes\\s+down|disminuye|decrece|baja|pierde)\\s+(?:by\\s+|en\\s+un\\s+|en\\s+|un\\s+)?' + num + '\\s*%'), -1]
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      var m = rules[i][0].exec(low);
+      if (!m) continue;
+      var b = rules[i][1], rate = null;
+      if (b === 1 || b === -1) { rate = Number(m[1]) / 100; if (!(rate > 0 && rate < (b === 1 ? 10 : 1))) return null; b = Math.round((1 + b * rate) * 1e6) / 1e6; }
+      var before = low.slice(0, m.index).match(/\d+(?:\.\d+)?/g);
+      if (!before) return null;
+      var a = Number(before[before.length - 1]);
+      if (!(a > 0)) return null;
+      var lv = /\b(?:let|sea)\s+([a-z])\s+(?:be|represent|stand|el|la|los|las|represente)\b/.exec(low);
+      return { a: a, b: b, rate: rate, v: lv ? lv[1] : null };
+    }
+    return null;
+  }
+
+  // The work on a line, before it is split: subscripts (aₙ, a₁, aₙ₋₁) as a_(n), a_(1), a_(n-1), then the
+  // engine's normal form.
+  var EW_SUB = { 'ₙ': 'n', '₋': '-', '₊': '+', '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+  function ewPrep(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[ₙ₋₊₀-₉]+/g, function (run) {
+      var out = '';
+      for (var i = 0; i < run.length; i++) out += EW_SUB[run.charAt(i)] || '';
+      return '_(' + out + ')';
+    });
+    return normalize(s);
+  }
+  // A piece of a line as an expression in the letters named; null when it can't be read or has another letter.
+  function ewExpr(text, allowed) {
+    var ex = parseExpr(text);
+    if (ex.error) return null;
+    for (var i = 0; i < ex.vars.length; i++) if (allowed.indexOf(ex.vars[i]) < 0) return { bad: ex.vars[i] };
+    return ex;
+  }
+  function ewEval(ex, scope) {
+    var r;
+    try { r = ex.compiled.evaluate(scope); } catch (e) { return NaN; }
+    if (typeof r === 'number') return r;
+    if (r && typeof r.re === 'number') return Math.abs(r.im) < 1e-12 ? r.re : NaN;
+    return NaN;
+  }
+  // Is f(x) the target function at every test input?
+  function ewSame(P, f) {
+    var xs = ewPoints(P);
+    for (var i = 0; i < xs.length; i++) {
+      var want = ewValue(P, xs[i]), got = f(xs[i]);
+      if (!isFinite(got) || !near(got, want, 1e-9)) return false;
+    }
+    return true;
+  }
+  function ewMatches(P, g, f) {
+    var xs = ewPoints(P);
+    for (var i = 0; i < xs.length; i++) {
+      var want = g(xs[i]), got = f(xs[i]);
+      if (!isFinite(want)) continue;
+      if (!isFinite(got) || !near(got, want, 1e-9)) return false;
+    }
+    return true;
+  }
+  // Finished form: one number (or none) times one power of a plain number, the letter alone in the exponent (for a
+  // sequence also n minus or plus a whole number).
+  function ewFactors(n, out) {
+    n = strip(n);
+    if (n.isOperatorNode && n.fn === 'multiply') n.args.forEach(function (a) { ewFactors(a, out); });
+    else out.push(n);
+    return out;
+  }
+  function ewFinishedForm(node, P) {
+    var n = strip(node);
+    if (n.isOperatorNode && n.fn === 'unaryMinus') n = strip(n.args[0]);
+    var fs = ewFactors(n, []), pows = 0, nums = 0;
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i];
+      if (f.isOperatorNode && f.fn === 'pow') {
+        var base = strip(f.args[0]), ex = strip(f.args[1]);
+        if (!isSimpleNumber(base)) return false;
+        var okEx = ex.isSymbolNode && ex.name === P.variable;
+        if (!okEx && P.seq && ex.isOperatorNode && (ex.fn === 'subtract' || ex.fn === 'add')) {
+          var l = strip(ex.args[0]);
+          okEx = l.isSymbolNode && l.name === P.variable && intOf(ex.args[1]) !== null;
+        }
+        if (!okEx) return false;
+        pows++;
+      } else if (isSimpleNumber(f)) nums++;
+      else return false;
+    }
+    return pows === 1 && nums <= 1;
+  }
+  // A recursive rule's right side in finished form: the term before (q), times one number or none.
+  function ewRuleForm(node) {
+    var n = strip(node);
+    if (n.isOperatorNode && n.fn === 'unaryMinus') n = strip(n.args[0]);
+    var fs = ewFactors(n, []), qs = 0, nums = 0;
+    for (var i = 0; i < fs.length; i++) {
+      if (fs[i].isSymbolNode && fs[i].name === 'q') qs++;
+      else if (isSimpleNumber(fs[i])) nums++;
+      else return false;
+    }
+    return qs === 1 && nums <= 1;
+  }
+
+  // The slips a wrong function line matches (tags): the difference used as the factor, or a line that adds the
+  // change (add-vs-multiply), the start and the factor swapped (rate-start-swap), the percent rate as the factor
+  // (growth-factor-rate); and, with no catalog entry yet, the ratio upside down (division-reversed), a start that is
+  // not at x = 0 (start-not-at-zero) and n for n − 1 (n-not-n-minus-1).
+  function ewSlips(P, f) {
+    var T = P.ew, tags = [], d = T.diff, a = T.a, b = T.b, x0 = T.data.length ? T.data[0][0] : 0, y0 = T.data.length ? T.data[0][1] : a;
+    var add = function (tag, g) { if (tags.indexOf(tag) < 0 && ewMatches(P, g, f)) tags.push(tag); };
+    if (T.seq) {
+      if (d !== null && !near(d, b, 1e-12)) add('add-vs-multiply', function (n) { return a * Math.pow(d, n - 1); });
+      if (d !== null) add('add-vs-multiply', function (n) { return a + (n - 1) * d; });
+      if (!near(a, b, 1e-12)) add('rate-start-swap', function (n) { return b * Math.pow(a, n - 1); });
+      add('n-not-n-minus-1', function (n) { return a * Math.pow(b, n); });
+      add('division-reversed', function (n) { return a * Math.pow(1 / b, n - 1); });
+    } else {
+      if (d !== null && d > 0 && !near(d, b, 1e-12)) add('add-vs-multiply', function (x) { return a * Math.pow(d, x); });
+      if (d !== null) add('add-vs-multiply', function (x) { return y0 + d * (x - x0); });
+      if (T.from === 'story') add('add-vs-multiply', function (x) { return a + b * x; });
+      if (!near(a, b, 1e-12) && a > 0) add('rate-start-swap', function (x) { return b * Math.pow(a, x); });
+      if (T.rate) add('growth-factor-rate', function (x) { return a * Math.pow(T.rate, x); });
+      add('division-reversed', function (x) { return a * Math.pow(1 / b, x); });
+      if (x0 !== 0) add('start-not-at-zero', function (x) { return y0 * Math.pow(b, x); });
+    }
+    return tags;
+  }
+  // A recursive rule that adds the difference (aₙ = aₙ₋₁ + 4) or multiplies by it (aₙ = 4aₙ₋₁): add-vs-multiply; the
+  // ratio upside down: division-reversed.
+  function ewRuleSlips(P, ex) {
+    var T = P.ew, d = T.diff, tags = [];
+    var rule = function (g) {
+      for (var n = 2; n <= 8; n++) { var sc = { q: ewValue(P, n - 1) }; sc[P.variable] = n; if (!near(ewEval(ex, sc), g(sc.q), 1e-9)) return false; }
+      return true;
+    };
+    if (d !== null && (rule(function (q) { return q + d; }) || (!near(d, T.b, 1e-12) && rule(function (q) { return q * d; })))) tags.push('add-vs-multiply');
+    if (rule(function (q) { return q / T.b; })) tags.push('division-reversed');
+    return tags;
+  }
+  // The same for a line that names one part (b = 12, r = 1/3, a = 3).
+  function ewPartSlips(P, part, val) {
+    var T = P.ew, tags = [], is = function (x) { return x !== null && isFinite(x) && near(val, x, 1e-9); };
+    if (part === 'b') {
+      if (is(T.diff) && !is(T.b)) tags.push('add-vs-multiply');
+      if (is(T.a)) tags.push('rate-start-swap');
+      if (T.rate && is(T.rate)) tags.push('growth-factor-rate');
+      if (is(1 / T.b)) tags.push('division-reversed');
+    } else if (part === 'a') {
+      if (is(T.b)) tags.push('rate-start-swap');
+      if (!T.seq && T.data.length && T.data[0][0] !== 0 && is(T.data[0][1])) tags.push('start-not-at-zero');
+    }
+    return tags;
+  }
+  // facts for a wrong function line: the first given input where it misses ({ value, previous: the given output,
+  // line: the line's output }), so a hint can point at a number already in the problem
+  function ewFacts(P, f) {
+    var T = P.ew;
+    for (var i = 0; i < T.data.length; i++) {
+      var got = f(T.data[i][0]);
+      if (!isFinite(got) || !near(got, T.data[i][1], 1e-9)) return { substitution: { value: T.data[i][0], previous: T.data[i][1], line: isFinite(got) ? got : null } };
+    }
+    return {};
+  }
+
+  // One piece of a line (lines may hold two, split by a comma, a semicolon or "and" / "y"): what it is and whether it
+  // fits the target. { kind: 'fn' | 'rule' | 'part' | 'number' | 'template', ok, form, tags, facts } or
+  // { unreadable: errorObject }.
+  function ewPiece(P, s) {
+    var v = P.variable, T = P.ew, sides = s.split('=');
+    if (sides.length > 2) return { unreadable: err('chain') };
+    var params = T.seq ? ['a', 'r'] : ['a', 'b'];
+    var paramVal = function (k) { return T.seq ? (k === 'a' ? T.a : T.b) : (k === 'a' ? T.a : T.b); };
+    var lhs = sides.length === 2 ? sides[0].trim() : null, rhs = (sides.length === 2 ? sides[1] : sides[0]).trim();
+    if (!rhs || (lhs !== null && !lhs)) return { unreadable: err('empty-side') };
+    var isFnName = lhs === null ? false :
+      (!T.seq && lhs === 'y') ||
+      new RegExp('^[a-z]\\*?\\(' + v + '\\)$').test(lhs) ||
+      (T.seq && (/^[a-z]_\(?n\)?$/.test(lhs) || /^[a-z]n$/.test(lhs)));
+    var at = lhs === null ? null : (/^[a-z]_\(?(-?\d+)\)?$/.exec(lhs) || /^[a-z]\s*\*?\s*\(\s*(-?\d+)\s*\)$/.exec(lhs) || (T.seq ? /^[a-z](\d+)$/.exec(lhs) : null));
+    if (lhs === null || isFnName) {
+      var body = rhs, rule = false;
+      if (T.seq && lhs !== null) {
+        var b2 = body.replace(/(^|[^a-z])[a-z]_\(\s*n\s*-\s*1\s*\)/g, '$1(q)').replace(/(^|[^a-z])[a-z]_n\s*-\s*1(?![0-9.])/g, '$1(q)');
+        if (b2 === body && T.recursive) b2 = body.replace(new RegExp('(^|[^a-z])' + P.fname + '\\s*\\*\\s*\\(\\s*n\\s*-\\s*1\\s*\\)', 'g'), '$1(q)');
+        rule = b2 !== body;
+        // the first term written by name in a general form (a_n = a_1 · r^(n − 1)) is the letter a
+        body = b2.replace(/(^|[^a-z])[a-z]_\(?\s*1\s*\)?(?![0-9])/g, '$1a');
+      }
+      if (/_/.test(body)) return { unreadable: err('syntax') };
+      var ex = ewExpr(body, rule ? [v, 'q'] : [v]);
+      if (!ex) return { unreadable: err('syntax') };
+      if (ex.bad) {
+        // the general form y = a(b)^x, a·b^x: a step, right when it is a·b^x for every a, b and x
+        var tex = ewExpr(body, [v].concat(params));
+        if (lhs !== null && tex && !tex.bad && tex.vars.indexOf(v) >= 0 && tex.vars.length === 3) {
+          var tries = [[1.3, 2.1, 0.7], [2.5, 0.6, 1.9], [-1.2, 3.1, 2.3]], fits = true;
+          tries.forEach(function (t) {
+            var sc = {}; sc[params[0]] = t[0]; sc[params[1]] = t[1]; sc[v] = T.seq ? t[2] + 1 : t[2];
+            var want = t[0] * Math.pow(t[1], T.seq ? t[2] : t[2]);
+            if (!near(ewEval(tex, sc), want, 1e-9)) fits = false;
+          });
+          if (fits) return { kind: 'template', ok: true };
+        }
+        if (params.indexOf(ex.bad) < 0 && ex.bad !== 'q') return { unreadable: err('variable', { expected: v }) };
+        return { unreadable: err('many-vars', { expected: v }) };
+      }
+      if (rule) {
+        var okRule = true;
+        for (var n = 2; n <= 8; n++) {
+          var sc2 = { q: ewValue(P, n - 1) }; sc2[v] = n;
+          if (!near(ewEval(ex, sc2), ewValue(P, n), 1e-9)) { okRule = false; break; }
+        }
+        return { kind: 'rule', ok: okRule, form: okRule && ewRuleForm(ex.node), tags: okRule ? [] : ewRuleSlips(P, ex), facts: {} };
+      }
+      if (!ex.vars.length && lhs === null) {
+        var val0 = ewEval(ex, {});
+        return isFinite(val0) ? { kind: 'number', ok: true } : { unreadable: err('syntax') };
+      }
+      var f = function (x) { var sc3 = {}; sc3[v] = x; return ewEval(ex, sc3); };
+      if (!ex.vars.length) return { kind: 'fn', ok: false, form: false, tags: [], facts: ewFacts(P, f) };
+      var okFn = ewSame(P, f);
+      return { kind: 'fn', ok: okFn, form: okFn && ewFinishedForm(ex.node, P), tags: okFn ? [] : ewSlips(P, f), facts: okFn ? {} : ewFacts(P, f) };
+    }
+    // a value: f(2) = 54, a_4 = 54, a_1 = 2, a1 = 2
+    if (at) {
+      var exv = ewExpr(rhs, []);
+      if (!exv || exv.bad) return { unreadable: err('syntax') };
+      var k = Number(at[1]), got = ewEval(exv, {}), want = ewValue(P, k);
+      var okv = isFinite(got) && near(got, want, 1e-9);
+      return { kind: 'part', first: T.seq && k === 1 && okv, ok: okv, tags: !okv && T.seq && k === 1 ? ewPartSlips(P, 'a', got) : [] };
+    }
+    // b = 18/6, r = 3, a = 6; 6b = 18; 18 = a·b^1; 18/6 = 3
+    var L = ewExpr(lhs, params), R = ewExpr(rhs, params);
+    if (!L || !R) return { unreadable: err('syntax') };
+    if (L.bad || R.bad) return { unreadable: err('variable', { expected: v }) };
+    var scope = {}; params.forEach(function (p) { scope[p] = paramVal(p); });
+    var lv = ewEval(L, scope), rv = ewEval(R, scope), okp = isFinite(lv) && isFinite(rv) && near(lv, rv, 1e-9);
+    if (!L.vars.length && !R.vars.length) return { kind: 'number', ok: okp, arithmetic: true };
+    var tags = [];
+    if (!okp && /^[a-z]$/.test(lhs) && !R.vars.length) tags = ewPartSlips(P, T.seq && lhs === 'r' ? 'b' : lhs, rv);
+    return { kind: 'part', first: T.seq && lhs === 'a' && okp && !R.vars.length, ok: okp, tags: tags };
+  }
+
+  function checkExpWrite(P, lineTexts, opts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0;
+    var haveRule = false, haveFirst = false, lastDone = false, lastKind = null;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var s = ewPrep(lineTexts[i]);
+      if (!s) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      r.normalized = s;
+      var pieces = s.split(/\s*[;,]\s*|\s+(?:and|y)\s+/).filter(function (x) { return x; }), bad = null, wrong = null, done = false, kinds = [];
+      for (var j = 0; j < pieces.length && !bad && !wrong; j++) {
+        var pc = ewPiece(P, pieces[j]);
+        if (pc.unreadable) { bad = pc.unreadable; break; }
+        kinds.push(pc);
+        if (!pc.ok) wrong = pc;
+      }
+      if (bad) { r.status = 'unreadable'; r.reason = bad.error; unreadableMsg(r, bad); firstUnreadable = i; stopped = true; continue; }
+      r.prevIndex = lastOkIndex;
+      if (wrong) {
+        r.status = 'wrong';
+        r.reason = wrong.arithmetic ? 'false-arithmetic' : 'not-equivalent';
+        r.diag = { tags: wrong.tags || [], facts: wrong.facts || {} };
+        firstWrong = i; stopped = true; continue;
+      }
+      r.status = 'ok';
+      kinds.forEach(function (k) {
+        if (k.kind === 'rule' && k.form) haveRule = true;
+        if (k.first) haveFirst = true;
+        if (k.kind === 'fn' && k.form) done = true;
+      });
+      if (kinds.length && kinds.every(function (k) { return k.kind === 'part' || k.kind === 'number'; })) r.note = 'side calculation';
+      lastDone = P.recursive ? kinds.some(function (k) { return (k.kind === 'rule' && k.form) || k.first; }) && haveRule && haveFirst : done;
+      lastKind = kinds.some(function (k) { return k.kind === 'fn'; }) ? 'fn' : kinds.some(function (k) { return k.kind === 'rule'; }) ? 'rule' : 'part';
+      lastOkIndex = i;
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else if (lastDone) state = 'complete';
+    else {
+      state = 'incomplete';
+      msg = P.recursive ? withMsg({}, 'fin-seq-recursive') : P.seq ? withMsg({}, 'fin-seq-form') : withMsg({}, 'fin-exp-form', { v: P.variable });
+    }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
+      lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1
+    };
+  }
+
+  // The leak guard for these problems: the target written out (6(3)^x, 6 · 3^x, 6*(3)^x, with a fraction or a
+  // decimal, the sequence's (n − 1) exponent), a recursive rule (3a_(n − 1)), or the factor named (b = 3, r = 3).
+  function ewTight(t) {
+    return ewPrep(t).replace(/\s+/g, '').replace(/\*/g, '·').replace(/\(([0-9.\/]+)\)/g, '·$1').replace(/^·|([^0-9.)a-z])·/g, '$1').replace(/··+/g, '·');
+  }
+  function expWriteLeak(t, P) {
+    var T = P.ew, v = P.variable, tight = ewTight(t), forms = [];
+    var as = numberForms(T.a).concat(near(T.a, 1, 1e-12) ? [''] : []), bs = numberForms(T.b);
+    var exps = T.seq ? ['^(n-1)', '^(-1+n)'] : ['^' + v, '^(' + v + ')'];
+    as.forEach(function (a) { bs.forEach(function (b) { exps.forEach(function (e) { forms.push((a ? a + '·' : '') + b + e); }); }); });
+    for (var i = 0; i < forms.length; i++) {
+      var k = tight.indexOf(forms[i]);
+      while (k >= 0) {
+        var before = k > 0 ? tight.charAt(k - 1) : '';
+        if (!/[0-9.\/]/.test(before) && !(forms[i].charAt(0) !== '-' && before === '-')) return { form: forms[i] };
+        k = tight.indexOf(forms[i], k + 1);
+      }
+    }
+    if (T.seq) {
+      for (var j = 0; j < bs.length; j++) if (new RegExp('(?:^|[^0-9./])' + escRe(bs[j]) + '·?[a-z]_\\(n-1\\)').test(tight)) return { form: bs[j] + P.fname + '_(n-1)' };
+    }
+    var named = valueLeak(looseText(t), T.seq ? 'r' : 'b', T.b);
+    if (named) return { value: T.b, form: (T.seq ? 'r' : 'b') + ' = ' + named };
+    return null;
+  }
+  // verifyExample: two of these problems are the same when their targets are
+  function expWriteSame(A, B) {
+    return A.ew.seq === B.ew.seq && !!A.recursive === !!B.recursive && near(A.ew.a, B.ew.a, 1e-9) && near(A.ew.b, B.ew.b, 1e-9);
   }
 
   return {

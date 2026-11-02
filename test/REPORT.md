@@ -3,17 +3,17 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 821
-  First wrong step found in the right place: 821/821 (100%)
-  Finished / unfinished state correct: 821/821 (100%)
-  Mistake type detected (where specified): 318/318 (100%)
-  Cases fully passing: 821/821 (100%)
-Answer-leak guard: 172/172; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 19/19
+Step cases: 858
+  First wrong step found in the right place: 858/858 (100%)
+  Finished / unfinished state correct: 858/858 (100%)
+  Mistake type detected (where specified): 329/329 (100%)
+  Cases fully passing: 858/858 (100%)
+Answer-leak guard: 180/180; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 21/21
 Classify reasons (extension 7): 44 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1013/1013 problems valid; samples with a detected mistake type: 893/1013; planted mistake listed by its skills: 1013/1013
+Problem bank: 1033/1033 problems valid; samples with a detected mistake type: 913/1033; planted mistake listed by its skills: 1033/1033
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5485/5485 pass (4027 read, 1458 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5585/5585 pass (4070 read, 1515 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -844,6 +844,43 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | VF34 | vertex | a negative number in front | none | none (complete) |  | pass |
 | VF35 | vertex | the square written as a product is not the vertex form yet | none | none (incomplete) |  | pass |
 | VF36 | vertex | a fraction vertex written as decimals | none | none (complete) |  | pass |
+| EXA1 | exponential | the function written as y = a(b)^x is finished | none | none (complete) |  | pass |
+| EXA2 | exponential | f(x) = 6 · 3^x is finished too | none | none (complete) |  | pass |
+| EXA3 | exponential | the bare expression 6(3)^x is a one-line final answer | none | none (complete) |  | pass |
+| EXA4 | exponential | side lines for b and a, then the function | none | none (complete) |  | pass |
+| EXA5 | exponential | b = 3 alone is right but not finished | none | none (incomplete) |  | pass |
+| EXA6 | exponential | an equivalent function that is not a(b)^x yet is right, not finished | none | none (incomplete) |  | pass |
+| EXA7 | exponential | the difference 12 used as the factor: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| EXA8 | exponential | the start and the factor swapped: rate-start-swap | line 1 | line 1 (wrong) | rate-start-swap | pass |
+| EXA9 | exponential | a straight line through the points: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| EXA10 | exponential | b named as the difference: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| EXA11 | exponential | a false division on the side is arithmetic | line 1 | line 1 (wrong) |  | pass |
+| EXA12 | exponential | a table: finished at y = 5(2)^x | none | none (complete) |  | pass |
+| EXA13 | exponential | points two steps apart: 3b^2 = 12 and b = 2 are right steps | none | none (complete) |  | pass |
+| EXA14 | exponential | a story with the letter it names | none | none (complete) |  | pass |
+| EXA15 | exponential | a percent story: the rate used as the factor | line 1 | line 1 (wrong) | growth-factor-rate | pass |
+| EXA16 | spanish | the doubling story in Spanish | none | none (complete) |  | pass |
+| EXA17 | spanish | two points in Spanish | none | none (complete) |  | pass |
+| EXA18 | exponential | a geometric sequence, a_n written with an underscore | none | none (complete) |  | pass |
+| EXA19 | exponential | aₙ with a subscript and a dot for times | none | none (complete) |  | pass |
+| EXA20 | exponential | a(n) as the name | none | none (complete) |  | pass |
+| EXA21 | exponential | an as the name | none | none (complete) |  | pass |
+| EXA22 | exponential | r on the side, then the formula | none | none (complete) |  | pass |
+| EXA23 | exponential | n for n − 1: not the sequence (no catalog entry yet) | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
+| EXA24 | exponential | the difference 4 as the ratio: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| EXA25 | exponential | an arithmetic formula for a geometric sequence: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| EXA26 | exponential | first term and ratio swapped: rate-start-swap | line 1 | line 1 (wrong) | rate-start-swap | pass |
+| EXA27 | exponential | a recursive rule when the explicit formula is asked: right, not finished | none | none (incomplete) |  | pass |
+| EXA28 | exponential | a recursive formula on one line | none | none (complete) |  | pass |
+| EXA29 | exponential | a recursive formula with subscripts on two lines | none | none (complete) |  | pass |
+| EXA30 | exponential | the rule without the first term is not finished | none | none (incomplete) |  | pass |
+| EXA31 | exponential | the explicit formula when a recursive one is asked: right, not finished | none | none (incomplete) |  | pass |
+| EXA32 | exponential | a recursive rule that adds the difference: add-vs-multiply | line 2 | line 2 (wrong) | add-vs-multiply | pass |
+| EXA33 | exponential | another letter than the problem's | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| EXA34 | exponential | guard: an exponential equation is still solved as before | none | none (complete) |  | pass |
+| EXA35 | exponential | guard: a number-only power is still simplified to one number | none | none (complete) |  | pass |
+| EXA36 | exponential | guard: Simplify 6(3)^x keeps its old reading (not a problem that asks for a function) | none | none (incomplete) |  | pass |
+| EXA37 | exponential | guard: a growth equation from a story keeps its old reading | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -1022,6 +1059,14 @@ prime | yes | yes | pass |
 | GVF7 | It is a maximum. | yes | yes | pass |
 | GVF8 | You found the vertex. Is it a maximum or a minimum? | no | no | pass |
 | GVF9 | El vértice es (3, 5). | yes | yes | pass |
+| EXA-L1 | So y = 6(3)^x. | yes | yes | pass |
+| EXA-L2 | Divide 18 by 6. What do you get? | no | no | pass |
+| EXA-L3 | b = 3 | yes | yes | pass |
+| EXA-L4 | Is it 36(3)^x? | no | no | pass |
+| EXA-L5 | a_n = 2·3^(n−1) | yes | yes | pass |
+| EXA-L6 | aₙ = 3aₙ₋₁ | yes | yes | pass |
+| EXA-L7 | Look at 12(3)^(n-1). | no | no | pass |
+| EXA-L8 | La respuesta es y = 6 · 3^x. | yes | yes | pass |
 
 ## AI example verifier
 
@@ -1046,6 +1091,8 @@ prime | yes | yes | pass |
 | V13 | words example with the same target as the student problem, in another letter: same answer | no | no (same-answer) | pass |
 | VCL1 | classify: an example ending on the student’s word is rejected | no | no (same-answer) | pass |
 | VCL2 | classify: an example ending on the other word checks out | yes | yes | pass |
+| V12 | an exponential function example with other numbers | yes | yes | pass |
+| V13 | guard: the same target as the student problem is rejected | no | no (same-answer) | pass |
 
 ## Practice problems
 
@@ -2037,6 +2084,26 @@ prime | yes | yes | pass |
 | pool-exp-linear-or-exp-context-7 | A savings account (story; equation Ana puts $600 in a bank account. The account earns 4% interest each year, and she adds nothing else. Is the growth linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-context-8 | Medicine in the body (story; equation A patient takes 200 mg of a medicine. Every 6 hours, half of what is left is gone. Is the change linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-context-9 | A taxi ride (story; equation A taxi ride starts at $3. Then the taxi charges $3 for each mile. Is the cost of a ride linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-write-points-1 | Write the exponential function through (0, 7) and (1, 42) | exp-write-points | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-write-points-2 | Write an exponential function through (0, 9) and (1, 54) | exp-write-points | line 2 | rate-start-swap | yes | pass |
+| pool-exp-write-points-3 | Write the exponential function through (0, 6) and (1, 3) | exp-write-points | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-write-points-4 | Write an exponential function for the table x: 0, 1, 2, 3; y: 12, 48, 192, 768 | exp-write-points | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-write-points-5 | Write an exponential function for the table x: 0, 1, 2, 3; y: 3, 12, 48, 192 | exp-write-points | line 1 | arithmetic | yes | pass |
+| pool-exp-write-points-6 | Write an exponential function through (0, 7) and (2, 252) | exp-write-points | line 3 | rate-start-swap | yes | pass |
+| pool-exp-write-points-7 | Water in a tank (story; equation An amount of 640 is cut in half every day. Let d be the number of days. Write a function W(d).) | exp-write-points | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-write-points-8 | Write an exponential function for the table x: 0, 1, 2, 3; y: 375, 75, 15, 3 | exp-write-points | line 2 | rate-start-swap | yes | pass |
+| pool-exp-write-points-9 | Write an exponential function through (0, 200) and (2, 8) | exp-write-points | line 3 | add-vs-multiply | yes | pass |
+| pool-exp-write-points-10 | Bacteria in a dish (story; equation An amount of 4 triples every hour. Let h be the number of hours. Write a function B(h).) | exp-write-points | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-write-points-11 | A garden club (story; equation A count of 600 grows by 4% every month. Let t be the number of months. Write a function M(t).) | exp-write-points | line 2 | growth-factor-rate | yes | pass |
+| pool-seq-geom-write-1 | New app users (story; equation Write an explicit formula for the geometric sequence 4, 12, 36, 108, …) | seq-geom-write | line 2 | rate-start-swap | yes | pass |
+| pool-seq-geom-write-2 | Write an explicit formula for the geometric sequence 3, 9, 27, 81, … | seq-geom-write | line 2 | add-vs-multiply | yes | pass |
+| pool-seq-geom-write-3 | Write an explicit formula for the geometric sequence 10, 50, 250, … | seq-geom-write | line 2 | add-vs-multiply | yes | pass |
+| pool-seq-geom-write-4 | A bouncing ball (story; equation Write an explicit formula for the geometric sequence 56, 28, 14, 7, …) | seq-geom-write | line 2 | add-vs-multiply | yes | pass |
+| pool-seq-geom-write-5 | Write an explicit formula for the geometric sequence 8, −32, 128, −512, … | seq-geom-write | line 2 | add-vs-multiply | yes | pass |
+| pool-seq-geom-write-6 | Write an explicit formula for the geometric sequence 24, 12, 6, 3, … | seq-geom-write | line 2 | rate-start-swap | yes | pass |
+| pool-seq-geom-write-7 | A tournament (story; equation Write a recursive formula for the geometric sequence 64, 32, 16, 8, …) | seq-geom-write | line 2 | add-vs-multiply | yes | pass |
+| pool-seq-geom-write-8 | Write a recursive formula for the geometric sequence 10, 20, 40, 80, … | seq-geom-write | line 2 | add-vs-multiply | yes | pass |
+| pool-seq-geom-write-9 | Write a recursive formula for the geometric sequence 12, 48, 192, 768, … | seq-geom-write | line 2 | rate-start-swap | yes | pass |
 | pool-quad-vertex-form-read-1 | A rope bridge (story; equation Find the vertex of y = (x − 4)² + 6) | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
 | pool-quad-vertex-form-read-2 | Find the vertex of y = (x + 5)² + 8 | quad-vertex-form-read | line 1 | vertex-sign | yes | pass |
 | pool-quad-vertex-form-read-3 | What is the vertex of f(x) = (x − 5)² + 8? | quad-vertex-form-read | line 1 | sign-slip | yes | pass |
@@ -2067,7 +2134,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5485 lines from the practice problems and the real-work set (4027 read, 1458 refused: exponent 109, function 203, letter-in-denominator 32, letter-times-group 68, power-of-group 72, product-of-groups 296, several-parts 387, two-letters-in-term 29, unreadable:operator 25, unreadable:symbol 164, unreadable:syntax 39, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5585 lines from the practice problems and the real-work set (4070 read, 1515 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 68, power-of-group 72, product-of-groups 296, several-parts 387, two-letters-in-term 37, unreadable:operator 31, unreadable:symbol 191, unreadable:syntax 44, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

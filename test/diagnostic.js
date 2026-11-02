@@ -36,7 +36,7 @@ const plan = G.plan(cat, D.problems);
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
 // ------------------------------------------------------------------ 1. the plan
-ok(plan.ids.length === 90, `90 skills to ask about (${plan.ids.length}; 52 before part 2, 37 before section 5's pool)`);
+ok(plan.ids.length === 92, `92 skills to ask about (${plan.ids.length}; 52 before part 2, 37 before section 5's pool)`);
 ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan.secondsEach <= 10 * 60, 'about 10 minutes at most');
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
 // part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1
@@ -122,7 +122,13 @@ const expectKnown = new Set([KNOWN, ...plan.direct[KNOWN], ...plan.bridge[KNOWN]
 plan.direct[KNOWN].forEach((d) => plan.bridge[d].forEach((b) => expectKnown.add(b)));
 ok(r1.known.length === expectKnown.size && [...expectKnown].every((x) => r1.known.includes(x)), `a right answer on ${KNOWN} marks it, its ${plan.direct[KNOWN].length} direct prerequisites and the ${plan.bridge[KNOWN].length} coming-soon skills between (${allUnder.size} under it in all)`);
 ok(r1.known.some((x) => !cat.byId[x].canFinish), 'coming-soon skills between a known skill and its direct prerequisites are marked known too');
-ok(plan.bridge[KNOWN].every((x) => !cat.byId[x].canFinish && allUnder.has(x)), `the bridge skills of ${KNOWN} are coming-soon skills under it`);
+// a bridge is a skill under it with no question in the plan: in this plan (bank problems only) a story-only skill has none
+// either; on the page the plan also draws from the check-up items, and there every bridge is a coming-soon skill
+ok(plan.bridge[KNOWN].every((x) => !plan.item[x] && allUnder.has(x)), `the bridge skills of ${KNOWN} have no question in the plan and sit under it`);
+{
+  const planI = G.plan(cat, D.problems, { items: require('../data/diagnostic-items.json').items });
+  ok(planI.ids.every((id) => planI.bridge[id].every((x) => !cat.byId[x].canFinish)), 'with the check-up items (the page\'s plan), every bridge skill is a coming-soon skill');
+}
 const stopped = G.stop(one);
 ok(G.next(plan, stopped) === null && G.result(plan, stopped).known.length === r1.known.length, 'stop: no more questions, what was found stays');
 ok(G.answer(plan, one, 'no-such-skill', true).asked.length === 1 && G.answer(plan, one, KNOWN, false).asked.length === 1 && G.answer(plan, one, plan.direct[KNOWN][0], false).asked.length === 1, 'unknown or decided skills are ignored');

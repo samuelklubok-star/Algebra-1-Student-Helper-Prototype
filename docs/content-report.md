@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 949 practice problems (421 stories), 840 check-up items and 315 worked examples (120 hand-written, 195 generated) over 105 skills; the engine named the planted mistake in 737 of 949 samples. 36 skills got nothing (listed below with the reason).
+**In all:** 969 practice problems (427 stories), 856 check-up items and 321 worked examples (120 hand-written, 201 generated) over 107 skills; the engine named the planted mistake in 757 of 969 samples. 34 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -144,7 +144,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Decide whether a table shows a linear or an exponential function<br><sub>`exp-linear-or-exp-table`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | add-vs-multiply (9) | every step |
 | Decide whether a situation is linear or exponential from its description<br><sub>`exp-linear-or-exp-context`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | add-vs-multiply (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Graph an exponential function and identify its key features<br><sub>`exp-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Write an exponential function from a table, a graph, or two points<br><sub>`exp-write-points`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Write an exponential function from a table, a graph, or two points<br><sub>`exp-write-points`</sub> | checkable | 3 / 3 / 5 | 3 | 8 | 3 | 100% | add-vs-multiply (6), rate-start-swap (3), arithmetic (1), growth-factor-rate (1) | every step |
 | Show that exponential growth eventually exceeds linear and quadratic growth<br><sub>`exp-compare-growth`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 
 ## sequences (part 2)
@@ -156,7 +156,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Write an explicit formula for an arithmetic sequence<br><sub>`seq-arith-write`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 78% | word-setup (3), distribute-negative (2), rate-start-swap (1), distribute-partial (2), combine-unlike (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find the term number of a given value in an arithmetic sequence<br><sub>`seq-arith-find-n`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 67% | word-setup (2), inverse-operation (1), distribute-partial (3), sign-slip (2), move-term-sign (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find a term of a geometric sequence from its explicit formula<br><sub>`seq-geom-term`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 56% | arithmetic (3), add-vs-multiply (3), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
-| Write an explicit formula for a geometric sequence<br><sub>`seq-geom-write`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Write an explicit formula for a geometric sequence<br><sub>`seq-geom-write`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | rate-start-swap (3), add-vs-multiply (6) | every step |
 
 ## quadratics (part 2)
 
@@ -226,9 +226,7 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Graph a line from slope-intercept form** (`linf-graph-slope-intercept`, linear-functions): A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
 - **Interpret the slope and y-intercept of a linear function in context** (`linf-interpret`, linear-functions): The answer is a sentence in context (proposed extension 9).
 - **Graph an exponential function and identify its key features** (`exp-graph`, exponential): A graph cannot be entered (proposed extension 6).
-- **Write an exponential function from a table, a graph, or two points** (`exp-write-points`, exponential): The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).
 - **Show that exponential growth eventually exceeds linear and quadratic growth** (`exp-compare-growth`, exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
-- **Write an explicit formula for a geometric sequence** (`seq-geom-write`, sequences): The written formula a(r)^(n − 1) is never marked finished by the engine (proposed extension 11).
 - **Graph a quadratic function and label its key features** (`quad-graph-features`, quadratics): A graph cannot be entered or checked (proposed extension 6).
 - **Interpret the vertex, zeros and y-intercept of a quadratic model in context** (`quad-interpret-context`, quadratics): The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
 - **Make and read a dot plot or histogram** (`stat-dot-plot-histogram`, statistics): A plot cannot be entered or read (proposed extension 13).
@@ -241,7 +239,7 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
-Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 260 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 261 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)
@@ -269,9 +267,7 @@ Skills with no generated worked examples:
 - `sys-ineq-system-graph`: A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - `sys-intersect-solve`: Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
 - `exp-graph`: A graph cannot be entered (proposed extension 6).
-- `exp-write-points`: The engine never marks an exponential expression like 6(3)^x as finished, so the written function is never accepted (proposed extension 11).
 - `exp-compare-growth`: The answer is a comparison in words or a graph (proposed extensions 6 and 9).
-- `seq-geom-write`: The written formula a(r)^(n − 1) is never marked finished by the engine (proposed extension 11).
 - `linf-slope-graph`: A graph cannot be entered (proposed extension 6).
 - `linf-graph-slope-intercept`: A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
 - `linf-interpret`: The answer is a sentence in context (proposed extension 9).

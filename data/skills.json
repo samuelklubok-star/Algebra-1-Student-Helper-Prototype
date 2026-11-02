@@ -3246,7 +3246,8 @@
     "commonMistakes": [
       "arithmetic",
       "rate-start-swap",
-      "add-vs-multiply"
+      "add-vs-multiply",
+      "growth-factor-rate"
     ],
     "moves": [
       "substitute",
@@ -3262,7 +3263,7 @@
         "label": "Used a value not at x = 0 as the starting value"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Reading the points from a graph is folded into this skill (AI-F.LE.2 parts i and iii). Split it into two skills if teachers want."
   },
   {
@@ -3560,7 +3561,7 @@
         "label": "Used n instead of n − 1 in the formula"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Overlaps with exp-write-points, since a geometric sequence is an exponential function on the whole numbers. Kept separate because the notation (a_1, r, n − 1) is different."
   },
   {

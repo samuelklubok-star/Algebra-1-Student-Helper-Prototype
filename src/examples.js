@@ -58,8 +58,16 @@
   function skillsWithExamples() { return Object.keys(data().skills); }
   function dropped() { return (data().dropped || []).slice(); }
   function lines(ex) { return (ex.steps || []).map(function (st) { return st.line; }); }
+  // extension 11: "Write ..." problems (an exponential function, a geometric sequence's formula), the whole phrase
+  var WRITE_ES = [
+    [/^Write (?:the|an) exponential function through (\(.+?\)) and (\(.+?\))$/i, 'Escribe la función exponencial que pasa por $1 y $2'],
+    [/^Write an exponential function for the table\b/i, 'Escribe una función exponencial para la tabla'],
+    [/^Write an explicit formula for the geometric sequence\b/i, 'Escribe una fórmula explícita para la sucesión geométrica'],
+    [/^Write a recursive formula for the geometric sequence\b/i, 'Escribe una fórmula recursiva para la sucesión geométrica']
+  ];
   function esProblem(text) {
     var out = String(text);
+    for (var w = 0; w < WRITE_ES.length; w++) if (WRITE_ES[w][0].test(out)) return out.replace(WRITE_ES[w][0], WRITE_ES[w][1]);
     for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
     out = out.replace(/, and is it a maximum or a minimum\?$/i, ', y di si es un máximo o un mínimo').replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
       .replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');

@@ -169,6 +169,11 @@ const HAND = [
   ['Find the vertex of y = (x − 3)² + 5', ['quad-vertex-form-read']],
   ['What is the vertex of f(x) = −2(x + 1)² − 4, and is it a maximum or a minimum?', ['quad-vertex-form-read']],
   ['Find the vertex of y = x² − 4x + 7', ['quad-axis-vertex']],
+  // extension 11: an exponential function or a geometric sequence's formula as the answer
+  ['Write the exponential function through (0, 6) and (1, 18)', ['exp-write-points']],
+  ['Escribe una función exponencial para la tabla x: 0, 1, 2; y: 5, 10, 20', ['exp-write-points']],
+  ['Write a recursive formula for the geometric sequence 2, 6, 18, 54, …', ['seq-geom-write']],
+  ['A population of 500 doubles every year. Write a function P(t).', ['exp-write-context']],
   // not sure
   ['Solve x³ = 8', []],
   ['Solve 1/x = 2', []],

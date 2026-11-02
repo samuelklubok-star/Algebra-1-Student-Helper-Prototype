@@ -139,6 +139,9 @@
       return h('span', null, problemNodes(text.slice(0, rend.index)), (rend[1] || '') + ' ',
         h('span', { class: 'verb', text: rend[3] ? rplace(null) + '.' : (rend[1] === ',' ? t('round-verb').toLowerCase() : t('round-verb')) + ' ' + rplace(rend[2]) + '.' }));
     }
+    // extension 11: "Write the exponential function through …" / "Write an explicit formula for the geometric sequence …"
+    // shown in Spanish (src/examples.js translates the whole phrase); the text checked stays as it is
+    if (lang === 'es' && EXM && EXM.esProblem && /^\s*Write (?:(?:the|an) exponential function|an explicit formula for the geometric|a recursive formula for the geometric)\b/i.test(text || '')) text = EXM.esProblem(text);
     // "Subtract A from B" (V5): the verb and "from" in the page's language, A and B as math
     var sub = /^\s*subtract\s+(.+?)\s+from\s+(.+?)\s*\.?\s*$/i.exec(text || '');
     if (sub) {
@@ -1956,6 +1959,7 @@
           r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)
           // vertex form (Part 3, extension 10): finished at a(x − h)² + k, or the vertex (and the word) given
           r.problem.kind === 'vertex-form' ? t('done-vertex-form') : r.problem.kind === 'vertex-point' ? t('done-vertex-point') :
+          r.problem.kind === 'expwrite' ? t('done-exp-write') :   // an exponential function or a sequence's formula (extension 11)
           // An equation with no solution or every number as a solution ends without the letter by itself.
           // a problem with no letter to solve for (Part 3, extension 1: "Write an inequality: …"): the line is the answer
           r.problem.kind === 'literal' && !r.problem.target ? t('done-write') :

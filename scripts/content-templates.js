@@ -1237,7 +1237,8 @@ module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, 
   require('./content-templates-part3-ext2.js'),
   require('./content-templates-part3-ext7.js'),
   require('./content-templates-part3-ext7b.js'),
-  require('./content-templates-part3-ext10.js')].forEach((part) => {
+  require('./content-templates-part3-ext10.js'),
+  require('./content-templates-part3-ext11.js')].forEach((part) => {
   Object.keys(part.T || {}).forEach((id) => { T[id] = part.T[id]; });
   Object.keys(part.dropped || {}).forEach((id) => { dropped[id] = part.dropped[id]; });
 });

@@ -904,7 +904,11 @@
     'mt-vertex-sign': 'the sign inside the parentheses', 'mt-complete-square-half': 'half of the number in front of x',
     'why-complete-vertex': 'Half of {b} is {h}, and {h} squared is {hh}: add it and take it away, so the value stays the same.',
     'why-vertex': 'In (x − h)² + k, the parentheses are 0 when x is h, so the vertex is (h, k).',
-    'done-vertex-form': 'It’s in vertex form, and every step is correct.', 'done-vertex-point': 'Every step is correct, and your answer is complete.'
+    'done-vertex-form': 'It’s in vertex form, and every step is correct.', 'done-vertex-point': 'Every step is correct, and your answer is complete.',
+    // Part 3, extension 11: writing an exponential function or a geometric sequence's formula
+    'why-exp-write': 'Divide {ab} by {a} to find the factor b. The value at x = 0 is the number in front.',
+    'why-seq-write': 'Each term is {q} times the one before, so r = {q}. The first term, {a}, goes in front.',
+    'done-exp-write': 'Every step is correct, and the formula is finished. You wrote it.'
   };
 
   var es = {
@@ -1726,6 +1730,9 @@
     'why-complete-vertex': 'La mitad de {b} es {h}, y {h} al cuadrado es {hh}: súmalo y réstalo, así el valor no cambia.',
     'why-vertex': 'En (x − h)² + k, el paréntesis es 0 cuando x es h, así que el vértice es (h, k).',
     'done-vertex-form': 'Está en forma de vértice, y todos los pasos están bien.', 'done-vertex-point': 'Todos los pasos están bien, y tu respuesta está completa.',
+    'why-exp-write': 'Divide {ab} entre {a} para hallar el factor b. El valor en x = 0 es el número de adelante.',
+    'why-seq-write': 'Cada término es {q} veces el anterior, así que r = {q}. El primer término, {a}, va adelante.',
+    'done-exp-write': 'Todos los pasos están bien, y la fórmula está terminada. ¡La escribiste!',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -1914,7 +1921,10 @@
       // vertex form (Part 3, extension 10)
       'fin-vertex-form': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede un grupo al cuadrado y un número, como a(x − h)² + k.',
       'fin-vertex-point': 'Todos los pasos están bien hasta ahora. Ahora escribe el vértice como un punto, como (x, y).',
-      'fin-vertex-extreme': 'Encontraste el vértice. ¿Es un máximo o un mínimo?'
+      'fin-vertex-extreme': 'Encontraste el vértice. ¿Es un máximo o un mínimo?',
+      'fin-exp-form': 'Todos los pasos están bien hasta ahora. Escribe la función como un número por una potencia, como a(b)^{v}.',
+      'fin-seq-form': 'Todos los pasos están bien hasta ahora. Escribe la fórmula como el primer término por una potencia, como a(r)^(n − 1).',
+      'fin-seq-recursive': 'Todos los pasos están bien hasta ahora. Una fórmula recursiva necesita el primer término y la regla que da cada término a partir del anterior.'
     }
   };
 

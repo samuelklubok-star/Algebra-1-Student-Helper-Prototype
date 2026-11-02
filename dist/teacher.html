@@ -1706,7 +1706,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'sys-create-ineq',
     'found-write-expression',
     'found-classify-rational', 'num-classify-sum-product', 'func-is-function',
-    'quad-vertex-form-convert', 'quad-vertex-form-read', 'quad-axis-vertex'];   // Part 3, extension 10
+    'quad-vertex-form-convert', 'quad-vertex-form-read', 'quad-axis-vertex',
+    'exp-write-points', 'seq-geom-write', 'exp-write-context'];   // Part 3, extensions 10 and 11
   // extension 7's classify skills with content (a typed story-only skill such as exp-linear-or-exp-context is not here:
   // test/typed-skills.js reads the plain problems only)
   typedSkillIds.push('exp-linear-or-exp-table', 'stat-shape-center');
@@ -1722,6 +1723,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
       else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
       else if (P.kind === 'vertex-form' || P.kind === 'vertex-point') out = P.kind === 'vertex-form' ? ['quad-vertex-form-convert'] : P.written ? ['quad-vertex-form-read'] : ['quad-axis-vertex'];   // Part 3, extension 10
+      else if (P.kind === 'expwrite') out = (P.skills || []).slice();   // extension 11: the engine names the skill
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
       else if (P.kind === 'words') out = ['found-write-expression'];
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);

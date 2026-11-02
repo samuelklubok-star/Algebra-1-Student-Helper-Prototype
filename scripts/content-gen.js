@@ -56,6 +56,9 @@ const unitSkills = SKILLS.filter((s) => PART1.includes(s.unit)).sort((a, b) => P
 const seedOf = (id) => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619) >>> 0; return (SEED + h) >>> 0; };
 const WORDS_EN = /^Write an expression for\b/;   // an expression from words: the example carries its Spanish text (problemEs)
 const VERBS_ES = /^(Solve|Simplify|Evaluate|Factor|Expand|Combine|Distribute|Find the vertex of)\b|^Rewrite in vertex form:/;   // the verbs src/examples.js translates (vertex form: Part 3, extension 10)
+// extension 11's "Write ..." problems (an exponential function, a geometric sequence's formula): src/examples.js
+// translates the whole phrase (esProblem), so they can be worked examples too
+const WRITE_ES = /^Write (the exponential function through|an exponential function (through|for the table)|an explicit formula for the geometric sequence|a recursive formula for the geometric sequence)\b/;
 // the mistake ids a problem of these skills may be tagged with: the skills' own common mistakes and those of every skill
 // under them (the bank rule test/run.js checks); a candidate the engine names outside that set is dropped
 const skillById = {};
@@ -155,7 +158,7 @@ function exampleFrom(c, tpl, level, skillId) {
   // an expression from words (Part 3, extension 2) has no verb to translate: its template gives the Spanish words
   // (textEs), kept on the example as problemEs; its first line is the writing move itself
   const fromWords = !c.story && !!c.textEs && WORDS_EN.test(problem);
-  if (!VERBS_ES.test(problem) && !fromWords) return null;
+  if (!VERBS_ES.test(problem) && !WRITE_ES.test(problem) && !fromWords) return null;
   let lines = c.solution.slice();
   if (lines.length > 1 && norm(lines[0]) === norm(body(problem))) lines = lines.slice(1);   // a story's setup line is the problem itself
   const moves = (tpl.moves || []).filter((m) => moveById[m] && (fromWords || m !== 'write-equation'));
@@ -170,7 +173,7 @@ function exampleFrom(c, tpl, level, skillId) {
   // problem is src/examples.js's esProblem (it also puts the phrase in Spanish); no other problem changes
   const rounded = !!S.rounding(problem);
   if (rounded) { steps[steps.length - 1].why = ROUND_WHY.en; steps[steps.length - 1].whyEs = ROUND_WHY.es; }
-  const es = fromWords ? c.textEs : rounded ? X.esProblem(problem) : problem.replace(VERBS_ES, (w) => ({ Solve: 'Resuelve', Simplify: 'Simplifica', Evaluate: 'Evalúa', Factor: 'Factoriza', Expand: 'Desarrolla', Combine: 'Combina', Distribute: 'Distribuye', 'Find the vertex of': 'Halla el vértice de', 'Rewrite in vertex form:': 'Escribe en forma de vértice:' })[w]).replace(/, and is it a maximum or a minimum\?$/, ', y di si es un máximo o un mínimo').replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =');
+  const es = fromWords ? c.textEs : (rounded || WRITE_ES.test(problem)) ? X.esProblem(problem) : problem.replace(VERBS_ES, (w) => ({ Solve: 'Resuelve', Simplify: 'Simplifica', Evaluate: 'Evalúa', Factor: 'Factoriza', Expand: 'Desarrolla', Combine: 'Combina', Distribute: 'Distribuye', 'Find the vertex of': 'Halla el vértice de', 'Rewrite in vertex form:': 'Escribe en forma de vértice:' })[w]).replace(/, and is it a maximum or a minimum\?$/, ', y di si es un máximo o un mínimo').replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =');
   if (!S.verifyExample(es, lines).ok) return null;
   const ex = { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
   if (fromWords) ex.problemEs = c.textEs;
