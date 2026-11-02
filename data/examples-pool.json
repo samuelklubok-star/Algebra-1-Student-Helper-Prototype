@@ -3989,6 +3989,56 @@
     ],
     "pool": true
    }
+  ],
+  "found-write-expression": [
+   {
+    "level": "easy",
+    "problem": "Write an expression for 11 less than a number",
+    "steps": [
+     {
+      "line": "n − 11",
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
+     }
+    ],
+    "pool": true,
+    "problemEs": "Escribe una expresión para 11 menos que un número"
+   },
+   {
+    "level": "typical",
+    "problem": "Write an expression for 13 less than 5 times a number",
+    "steps": [
+     {
+      "line": "5n − 13",
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
+     }
+    ],
+    "pool": true,
+    "problemEs": "Escribe una expresión para 13 menos que 5 veces un número"
+   },
+   {
+    "level": "harder",
+    "problem": "Write an expression for 5 times the sum of a number and 2",
+    "steps": [
+     {
+      "line": "5(n + 2)",
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
+     },
+     {
+      "line": "5n + 10",
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     }
+    ],
+    "pool": true,
+    "problemEs": "Escribe una expresión para 5 veces la suma de un número y 2"
+   }
   ]
  },
  "dropped": [

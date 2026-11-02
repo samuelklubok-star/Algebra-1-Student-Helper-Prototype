@@ -200,6 +200,9 @@ ok([...quoted].every((id) => D.typedSkillIds.includes(id)), `typedSkillIds lists
 function spanish(text) {
   const sub = /^Subtract (.+) from (.+)$/.exec(text);
   if (sub) return `Resta ${sub[1]} de ${sub[2]}`;
+  // an expression from words is all words: its "and" belongs to the phrase ("the sum of a number and 7"), so it has no
+  // verb-only Spanish here (its Spanish words are read by test/cases.js and test/examples.js)
+  if (/^Write an expression for /.test(text)) return text;
   return text
     .replace(/^Solve the system:/, 'Resuelve el sistema:')
     .replace(/^Solve /, 'Resuelve ')

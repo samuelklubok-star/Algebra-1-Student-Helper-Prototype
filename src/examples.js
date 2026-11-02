@@ -51,9 +51,12 @@
     for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
     return out.replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');
   }
+  // the problem as the example shows it in one language: an example that carries its Spanish words (problemEs, an
+  // expression from words) shows them; any other gets its verb translated
+  function problemIn(ex, lang) { return lang === 'es' ? (ex.problemEs || esProblem(ex.problem)) : ex.problem; }
   // every word an example shows, in one language: the problem, the story, each line and each why
   function wordsOf(ex, lang) {
-    var out = [lang === 'es' ? esProblem(ex.problem) : ex.problem];
+    var out = [problemIn(ex, lang)];
     if (ex.story) out.push(lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
     (ex.steps || []).forEach(function (st) { out.push(st.line); out.push(lang === 'es' && st.whyEs ? st.whyEs : st.why); });
     return out;
@@ -139,6 +142,7 @@
     dropped: dropped,
     lines: lines,
     esProblem: esProblem,
+    problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,
     pick: pick,

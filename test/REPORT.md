@@ -3,16 +3,16 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 654
-  First wrong step found in the right place: 654/654 (100%)
-  Finished / unfinished state correct: 654/654 (100%)
-  Mistake type detected (where specified): 273/273 (100%)
-  Cases fully passing: 654/654 (100%)
-Answer-leak guard: 134/134; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 15/15
-Problem bank: 919/919 problems valid; samples with a detected mistake type: 839/919; planted mistake listed by its skills: 919/919
+Step cases: 698
+  First wrong step found in the right place: 698/698 (100%)
+  Finished / unfinished state correct: 698/698 (100%)
+  Mistake type detected (where specified): 285/285 (100%)
+  Cases fully passing: 698/698 (100%)
+Answer-leak guard: 141/141; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 17/17
+Problem bank: 928/928 problems valid; samples with a detected mistake type: 848/928; planted mistake listed by its skills: 928/928
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5155/5155 pass (3946 read, 1209 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5188/5188 pass (3970 read, 1218 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -676,6 +676,50 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | ML41 | literal | guard: a one-letter equation with "for x" is unchanged | none | none (complete) |  | pass |
 | ML43 | literal | the sign typed as ≤ in the problem; the answer text keeps it | none | none (complete) |  | pass |
 | ML42 | literal | guard: a one-letter word problem is unchanged | none | none (complete) |  | pass |
+| WE01 | words | B more than A with twice: 2n + 5 | none | none (complete) |  | pass |
+| WE02 | words | any one letter when the words name none, in either order | none | none (complete) |  | pass |
+| WE03 | words | the numbers swapped: a first line that does not match the words | line 1 | line 1 (wrong) |  | pass |
+| WE04 | words | the product of A and B, then a comma: (4n) − 7 | none | none (complete) |  | pass |
+| WE05 | words | the comma keeps 4(n − 7) out | line 1 | line 1 (wrong) |  | pass |
+| WE06 | words | B less than A is A − B, the letter named | none | none (complete) |  | pass |
+| WE07 | words | less than written in the order said: less-than-order | line 1 | line 1 (wrong) | less-than-order | pass |
+| WE08 | words | the letter the words name is the one to use | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| WE09 | words | B subtracted from A is A − B | none | none (complete) |  | pass |
+| WE10 | words | subtracted from written in the order said: less-than-order | line 1 | line 1 (wrong) | less-than-order | pass |
+| WE11 | words | B fewer than A | line 1 | line 1 (wrong) | less-than-order | pass |
+| WE12 | words | the difference of A and B is A − B (not a reversed phrase): no less-than-order | line 1 | line 1 (wrong) |  | pass |
+| WE13 | words | minus / decreased by keep their order | none | none (complete) |  | pass |
+| WE14 | words | A plus B, A increased by B, A added to B | none | none (complete) |  | pass |
+| WE15 | words | twice the sum: 2(n + 3) is finished as the words say it | none | none (complete) |  | pass |
+| WE16 | words | twice the sum, multiplied out: also finished | none | none (complete) |  | pass |
+| WE17 | words | line 2 checked against line 1: distributed to the first term only | line 2 | line 2 (wrong) | distribute-partial | pass |
+| WE18 | words | the same value but not simplified: keep going | none | none (incomplete) |  | pass |
+| WE19 | words | the sum of twice a number and 3 is 2n + 3 | none | none (complete) |  | pass |
+| WE20 | words | k times A decreased by B: times holds tighter | none | none (complete) |  | pass |
+| WE21 | words | the quotient of A and B, then a comma | none | none (complete) |  | pass |
+| WE22 | words | half of A: 0.5n is the same | none | none (complete) |  | pass |
+| WE23 | words | a third of A, A divided by k | none | none (complete) |  | pass |
+| WE24 | words | the square of A, A squared | none | none (complete) |  | pass |
+| WE25 | words | the square of a sum: (n + 1)^2 is finished as written | none | none (complete) |  | pass |
+| WE26 | words | triple, A multiplied by B | none | none (complete) |  | pass |
+| WE27 | words | A less B and number words up to twenty | none | none (complete) |  | pass |
+| WE28 | words | Spanish: B más que el doble de A | none | none (complete) |  | pass |
+| WE29 | words | Spanish: B menos que A, said in order: less-than-order | line 1 | line 1 (wrong) | less-than-order | pass |
+| WE30 | words | Spanish: B menos que A is A − B | none | none (complete) |  | pass |
+| WE31 | words | Spanish: el producto de A y B, disminuido en | none | none (complete) |  | pass |
+| WE32 | words | Spanish: restado de written in the order said | line 1 | line 1 (wrong) | less-than-order | pass |
+| WE33 | words | Spanish: la mitad de, al cuadrado, menos | none | none (complete) |  | pass |
+| WE34 | words | Spanish: la suma de A y B, el triple de, dividido entre | none | none (complete) |  | pass |
+| WE35 | words | Spanish: veces, la diferencia entre, aumentado en, por | none | none (complete) |  | pass |
+| WE36 | words | a chain of equal expressions is one line | none | none (complete) |  | pass |
+| WE37 | words | an equation with a number on the other side is not the expression | line 1 | line 1 (wrong) |  | pass |
+| WE38 | words | refused: a phrase outside the grammar | none | n/a |  | pass |
+| WE39 | words | refused: words that read two ways | none | n/a |  | pass |
+| WE40 | words | refused: no number to stand for | none | n/a |  | pass |
+| WE41 | words | guard: math after the words reads as before (a Simplify problem) | none | none (complete) |  | pass |
+| WE42 | words | guard: Simplify problems unchanged | line 1 | line 1 (wrong) | distribute-partial | pass |
+| WE43 | words | guard: Subtract A from B keeps setup-reversed-order | line 1 | line 1 (wrong) | subtract-order, sign | pass |
+| WE44 | words | guard: Solve problems unchanged | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -800,6 +844,13 @@ prime | yes | yes | pass |
 | G112 | ¿Puede factorizarse con un factor común? | no | no | pass |
 | GVZ1 | When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work? | no | no | pass |
 | GVZ2 | Try two different numbers for x in the problem. If both make it true, the x = 0 in line 4 is not the only answer. | no | no | pass |
+| GWE1 | The answer is 2n + 5. | yes | yes | pass |
+| GWE2 | Try 5 + 2x. | yes | yes | pass |
+| GWE3 | It should be 3n − 8. | yes | yes | pass |
+| GWE4 | Write 2(n + 3). | yes | yes | pass |
+| GWE5 | In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in line 1? | no | no | pass |
+| GWE6 | What does “twice a number” mean? Start with 2 times the number. | no | no | pass |
+| GWE7 | Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en la línea 1. | no | no | pass |
 | GVZ3 | So the answer is all real numbers. | yes | yes | pass |
 | GVZ4 | Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan? | no | no | pass |
 | GVZ5 | Prueba dos números distintos para x en el problema. Si los dos lo hacen verdadero, la x = 0 de la línea 4 no es la única respuesta. | no | no | pass |
@@ -836,6 +887,8 @@ prime | yes | yes | pass |
 | VML2 | the student’s own equation solved for the same letter is rejected | no | no (same-answer) | pass |
 | VML3 | a one-letter example of the same move is fine for a formula problem | yes | yes | pass |
 | VML4 | an example that stops before the letter is by itself is rejected | no | no (unfinished) | pass |
+| V12 | words example, different target: kept (a words problem has no statement to compare) | yes | yes | pass |
+| V13 | words example with the same target as the student problem, in another letter: same answer | no | no (same-answer) | pass |
 
 ## Practice problems
 
@@ -1733,6 +1786,15 @@ prime | yes | yes | pass |
 | pool-stat-regression-line-7 | A falling regression line (story; equation Evaluate 40 − 1.5x for x = 4) | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-8 | Evaluate 50 − 1.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-9 | Evaluate 50 − 0.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-found-write-expression-1 | Sticker books (story; equation Write an expression for 5 fewer than a number s) | found-write-expression | line 1 | less-than-order | yes | pass |
+| pool-found-write-expression-2 | Write an expression for 15 less than a number | found-write-expression | line 1 | less-than-order | yes | pass |
+| pool-found-write-expression-3 | Write an expression for 3 subtracted from a number n | found-write-expression | line 1 | less-than-order | yes | pass |
+| pool-found-write-expression-4 | Movie snacks (story; equation Write an expression for 1 less than 4 times a number s) | found-write-expression | line 1 | less-than-order | yes | pass |
+| pool-found-write-expression-5 | Write an expression for 13 less than 3 times a number | found-write-expression | line 1 | less-than-order | yes | pass |
+| pool-found-write-expression-6 | Write an expression for 3 subtracted from the product of 9 and a number m | found-write-expression | line 1 | less-than-order | yes | pass |
+| pool-found-write-expression-7 | Lunch for friends (story; equation Write an expression for 4 times the sum of a number s and 3) | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
+| pool-found-write-expression-8 | Write an expression for twice the sum of a number and 7 | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
+| pool-found-write-expression-9 | Write an expression for 5 times the difference of a number m and 3 | found-write-expression, found-distribute | line 2 | distribute-partial | yes | pass |
 | pool-lin-formula-rearrange-1 | A train trip (story; equation Solve d = rt for t) | lin-formula-rearrange | line 2 | inverse-operation | yes | pass |
 | pool-lin-formula-rearrange-2 | Solve 5x + y = 18 for x | lin-formula-rearrange | line 2 | divide-one-term | yes | pass |
 | pool-lin-formula-rearrange-3 | Solve 7x + y = 18 for y | lin-formula-rearrange | line 1 | move-term-sign | yes | pass |
@@ -1763,7 +1825,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5155 lines from the practice problems and the real-work set (3946 read, 1209 refused: exponent 109, function 182, letter-in-denominator 32, letter-times-group 68, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 45, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5188 lines from the practice problems and the real-work set (3970 read, 1218 refused: exponent 109, function 182, letter-in-denominator 32, letter-times-group 68, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 54, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

@@ -867,5 +867,23 @@
       "text": "Solve 5(x − 1) + 2 = 5x − 3",
       "answer": "all real numbers"
     }
+  ],
+  "less-than-order": [
+    {
+      "level": 1,
+      "text": "Write an expression for 4 less than a number"
+    },
+    {
+      "level": 2,
+      "text": "Write an expression for 6 less than twice a number"
+    },
+    {
+      "level": 3,
+      "text": "Write an expression for 10 subtracted from three times a number"
+    },
+    {
+      "level": 3,
+      "text": "Write an expression for 9 fewer than the product of 5 and a number"
+    }
   ]
 }

@@ -164,7 +164,9 @@ D.problems.forEach((p) => {
         // a label that is just the letter (the machine's input, an axis name) is never an answer given away
         // (a label that is the problem as written gives nothing away: the engine names a factoring problem's polynomial as
         // its answer text when the only factor to take out is a common one, see docs/content-report.md, extension 14)
-        ok(own || /^[a-z]$/i.test(nl) || nl === noSpace(P.body || text) || !answers.some((a) => a && a === nl), `${p.id} ${model} "${line}": the label "${l}" is the answer`);
+        // (nor is a label that is the drawn line itself, as the student wrote it: a words problem's first line is already
+        // the expression, Part 3 extension 2, and a picture of the student's own line shows nothing they have not written)
+        ok(own || /^[a-z]$/i.test(nl) || nl === noSpace(P.body || text) || nl === noSpace(line) || !answers.some((a) => a && a === nl), `${p.id} ${model} "${line}": the label "${l}" is the answer`);
         ok(!(next && next.length > 3 && nl === next), `${p.id} ${model} "${line}": the label "${l}" is the next line`);
       });
       ['en', 'es'].forEach((lang) => {

@@ -380,7 +380,8 @@
     ],
     "commonMistakes": [
       "word-setup",
-      "setup-reversed-order"
+      "setup-reversed-order",
+      "less-than-order"
     ],
     "moves": [
       "write-equation"
@@ -391,7 +392,7 @@
         "label": "Left out needed parentheses"
       }
     ],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": "Writing equations and inequalities from words (AI-A.CED.1) is lin-create-equation and lin-ineq-create."
   },
   {

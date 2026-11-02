@@ -29,7 +29,6 @@ const T = {};
 const dropped = {
   'found-plot-points': 'Plotting a point has no line the engine can check (proposed extension 6).',
   'found-classify-rational': 'A classification has no step the engine can check (proposed extension 7).',
-  'found-write-expression': 'Turning words into an expression cannot be checked against the words yet (proposed extension 2).',
   'lin-formula-rearrange': 'The engine reads one letter: "Solve 3x + y = 12 for x" is refused (proposed extension 1).',
   'lin-literal-coef': 'Letter coefficients need two or more letters, which the engine does not read yet (proposed extension 1).'
 };
@@ -1235,7 +1234,8 @@ module.exports = T;
 module.exports.dropped = dropped;
 module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP, plural };
 // part 2 (the other units): scripts/content-templates-part2*.js reuse the helpers above, so they load after the exports
-[require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js')].forEach((part) => {
+[require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js'),
+  require('./content-templates-part3-ext2.js')].forEach((part) => {
   Object.keys(part.T || {}).forEach((id) => { T[id] = part.T[id]; });
   Object.keys(part.dropped || {}).forEach((id) => { dropped[id] = part.dropped[id]; });
 });

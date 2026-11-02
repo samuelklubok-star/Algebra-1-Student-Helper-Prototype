@@ -490,6 +490,11 @@
     { id: 'variable-canceled-to-zero', label: 'Wrote x = 0 when the x terms canceled', skill: 'lin-special-cases',
       question: 'When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work?',
       nudge: 'Try two different numbers for the letter in the problem. If both make it true, the 0 in {n} is not the only answer.' },
+    // Part 3, extension 2 (expressions from words): "8 less than three times a number" written 8 − 3n, or "7 subtracted
+    // from a number" written 7 − n; the engine's tag less-than-order. Kept ahead of 'other', which stays the last entry.
+    { id: 'less-than-order', label: 'Wrote a “less than” subtraction in reverse order', skill: 'found-write-expression',
+      question: 'In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?',
+      nudge: 'Read the words again: “5 less than a number” means start with the number, then take 5 away. Check the order in {n}.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -547,7 +552,8 @@
     'inverse-inside-side': 'inverse-inside-side',
     'slope-flipped': 'slope-flipped',
     'rate-ignores-x-step': 'rate-ignores-x-step',
-    'variable-canceled-to-zero': 'variable-canceled-to-zero'
+    'variable-canceled-to-zero': 'variable-canceled-to-zero',
+    'less-than-order': 'less-than-order'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -573,6 +579,8 @@
     // forgot-coefficient, which can rebuild the same line, and ahead of the false number line it can lead to
     // (4x + 4x + 2 = 18 as 2 = 18)
     if (tags.indexOf('inverse-inside-side') >= 0) return 'inverse-inside-side';
+    // expressions from words (Part 3, extension 2): a "less than" subtraction written in the order it is said
+    if (tags.indexOf('less-than-order') >= 0) return 'less-than-order';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';
@@ -823,7 +831,8 @@
     'quad-formula-irrational', 'exp-solve-table-graph', 'sys-number-of-solutions', 'sys-substitution', 'sys-elimination',
     'found-evaluate-expression', 'found-perfect-square-roots', 'found-powers', 'found-fraction-mult-div', 'found-fraction-add-sub',
     'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub', 'lin-formula-rearrange', 'lin-literal-coef',
-    'sys-create-ineq'];
+    'sys-create-ineq',
+    'found-write-expression'];
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -835,6 +844,7 @@
       // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
       else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
+      else if (P.kind === 'words') out = ['found-write-expression'];
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);
       else if (P.topic === 'inequality' && ch) out = inequalitySkills(P, ch);
       else if (P.topic === 'quadratic' && ch) out = quadraticSkills(P, ch, text);

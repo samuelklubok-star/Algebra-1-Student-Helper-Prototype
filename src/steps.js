@@ -166,6 +166,8 @@
       if (!lp || !lp.ok) return { ok: false, reason: lp && lp.finished ? 'finished' : 'unknown' };
       return { ok: true, move: lp.move, focus: lp.focus, flip: !!lp.flip, text: norm, kind: 'statement' };
     }
+    // expressions from words (Part 3, extension 2): the first move is to write the expression; the words are the line marked
+    if (P.kind === 'words' && fromText == null) return { ok: true, move: 'write-equation', focus: whole(P.body), text: P.body, kind: 'word' };
     if (P.kind === 'system') {
       if (fromText == null) {
         var iso = /(^|\band\b)\s*[a-z]\s*=|=\s*[a-z]\s*($|\band\b)/.test(P.normalized || norm);
@@ -216,7 +218,7 @@
       if (/^\s*[a-z]\s*$/.test(rest) || /^\s*[a-z]\s*=/.test(norm)) return { ok: false, reason: 'finished' };
       return { ok: true, move: isPow ? 'rewrite-form' : 'read-table', focus: whole(norm), text: norm, kind: 'statement' };
     }
-    if (P.kind === 'expr') {
+    if (P.kind === 'expr' || P.kind === 'words') {
       if (P.verb === 'factor') {
         var done = false;
         try { done = S.check(P.raw, [norm]).state === 'complete'; } catch (e0) { done = false; }
@@ -235,7 +237,7 @@
       try { var r = S.check(P.raw, [norm], opts.word ? { word: true } : undefined); fin = r.ok && r.state === 'complete'; } catch (e1) { fin = false; }
       return { ok: false, reason: fin ? 'finished' : 'unknown' };
     }
-    return { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
+    return { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
   }
 
   // ------------------------------------------------------------- the menu (level 2)

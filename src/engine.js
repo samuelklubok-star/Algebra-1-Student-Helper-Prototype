@@ -1242,7 +1242,9 @@
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
     'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
-    'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.'
+    'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.',
+    'problem-words': 'I can’t read these words yet. Try a phrase like “5 more than twice a number.”',
+    'problem-words-two-ways': 'These words can be read two ways. A comma can show which part goes together.'
   };
 
   function fillMessage(template, params) {
@@ -1297,6 +1299,7 @@
 
   function analyzeProblem(raw) {
     var pML = readLiteral(raw); if (pML) return pML;
+    var pWE = readWords(raw); if (pWE) return pWE;
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var sub = subtractFrom(text0);
@@ -3622,6 +3625,7 @@
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
     if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
+    if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -4225,6 +4229,7 @@
     var t = looseText(text), v = P.variable;
     if (P.kind === 'literal') return literalLeak(t, P);
     if (P.kind === 'system') return systemLeak(t, P);
+    if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'statement') {
       // An answer of "no solution" or "all real numbers" leaks as words, not as a value.
       var st = P.set || {};
@@ -4374,6 +4379,9 @@
     if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'system') {
       var A = r.problem.sys, B = studentP.sys;
       if (A.type === B.type && (A.type !== 'one' || (near(A.point[0], B.point[0], 1e-9) && near(A.point[1], B.point[1], 1e-9)))) return { ok: false, reason: 'same-answer' };
+    } else if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'words') {
+      // two expressions from words: the same target in one letter is the same answer (a words problem has no stmt)
+      if (sameExpr(weInLetter(r.problem.target, r.problem.variable, 'n'), weInLetter(studentP.target, studentP.variable, 'n'))) return { ok: false, reason: 'same-answer' };
     } else if (studentP && studentP.ok && r.problem.kind === studentP.kind) {
       var same = r.problem.kind === 'expr' ? sameExpr(r.problem.expr, studentP.expr) : sameSet(r.problem.stmt, studentP.stmt);
       if (same) return { ok: false, reason: 'same-answer' };
@@ -5241,6 +5249,340 @@
   MESSAGES['fin-literal-isolate'] = 'Every step is correct so far. Keep going until {v} is by itself on one side.';
   MESSAGES['fin-literal-both'] = 'Every step is correct so far. {v} is still on both sides: bring the {v} terms to one side.';
   MESSAGES['fin-literal-zero'] = 'Every step is correct so far. Can you write it without dividing by a letter that could be 0?';
+
+
+  // ------------------------------------------------- expressions from words (Algebra 1 plan, Part 3, extension 2)
+  // "Write an expression for five more than twice a number", "Translate: 8 less than three times a number n",
+  // "Escribe una expresión para cinco más que el doble de un número". readWords() reads the phrase with a small
+  // grammar over a fixed list of phrases and builds the target expression; checkWords() checks line 1 against the
+  // target and every later line against the line before (the same value), and calls the work finished when the last
+  // line is simplified the way the engine judges an expression (isSimplified) or is written in the same shape as the
+  // words (2(n + 3) for "twice the sum of a number and 3"). The problem's body stays the words, never the target, so
+  // nothing that shows the problem shows the answer. "B less than A", "B fewer than A", "B subtracted from A" (and
+  // "B menos que A", "B restado de A") are A − B: the line written B − A is tagged less-than-order.
+
+  var WE_PREFIX = [
+    /^\s*(?:write|give)\s+(?:an?|the)\s+(?:algebraic\s+)?expression(?:\s+(?:for|that\s+(?:represents|means|shows)|to\s+represent|of))?\s*[:,]?\s*/i,
+    /^\s*translate(?:\s+(?:into|to|as)\s+(?:an?\s+)?(?:algebraic\s+)?expression)?\s*[:,]?\s*/i,
+    /^\s*escrib[ea]\s+una\s+expresi[oó]n(?:\s+algebraica)?(?:\s+(?:para|que\s+(?:represente|muestre)|de))?\s*[:,]?\s*/i,
+    /^\s*traduce(?:\s+(?:a|como)\s+una\s+expresi[oó]n(?:\s+algebraica)?)?\s*[:,]?\s*/i
+  ];
+  var WE_NUMBERS = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+    thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+    cero: 0, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12,
+    trece: 13, catorce: 14, quince: 15, 'dieciséis': 16, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20
+  };
+  // infix phrases: op (add, sub, mul, div), swap (the right words are the first operand: "B more than A" is A + B),
+  // rev (a "less than" subtraction, read in the opposite order to how it is said)
+  var WE_INFIX = [
+    { w: 'more than', op: 'add', swap: true }, { w: 'less than', op: 'sub', swap: true, rev: true }, { w: 'fewer than', op: 'sub', swap: true, rev: true },
+    { w: 'subtracted from', op: 'sub', swap: true, rev: true }, { w: 'added to', op: 'add', swap: true },
+    { w: 'plus', op: 'add' }, { w: 'minus', op: 'sub' }, { w: 'increased by', op: 'add' }, { w: 'decreased by', op: 'sub' },
+    { w: 'reduced by', op: 'sub' }, { w: 'less', op: 'sub', notBefore: 'than' },
+    { w: 'times', op: 'mul' }, { w: 'multiplied by', op: 'mul' }, { w: 'divided by', op: 'div' },
+    { w: 'más que', op: 'add', swap: true }, { w: 'menos que', op: 'sub', swap: true, rev: true }, { w: 'restado de', op: 'sub', swap: true, rev: true },
+    { w: 'sumado a', op: 'add', swap: true }, { w: 'más', op: 'add', notBefore: 'que' }, { w: 'menos', op: 'sub', notBefore: 'que' },
+    { w: 'aumentado en', op: 'add' }, { w: 'aumentado por', op: 'add' }, { w: 'disminuido en', op: 'sub' }, { w: 'disminuido por', op: 'sub' },
+    { w: 'veces', op: 'mul' }, { w: 'por', op: 'mul' }, { w: 'multiplicado por', op: 'mul' }, { w: 'dividido entre', op: 'div' }, { w: 'dividido por', op: 'div' }
+  ];
+  // "the sum of A and B" and the others: the words before A, the op, and the word between A and B
+  var WE_PAIR = [
+    { re: /^(?:the\s+)?sum\s+of\s+/, op: 'add', and: ' and ' }, { re: /^(?:the\s+)?difference\s+(?:of|between)\s+/, op: 'sub', and: ' and ' },
+    { re: /^(?:the\s+)?product\s+of\s+/, op: 'mul', and: ' and ' }, { re: /^(?:the\s+)?quotient\s+of\s+/, op: 'div', and: ' and ' },
+    { re: /^(?:la\s+)?suma\s+de\s+/, op: 'add', and: ' y ' }, { re: /^(?:la\s+)?diferencia\s+(?:de|entre)\s+/, op: 'sub', and: ' y ' },
+    { re: /^(?:el\s+)?producto\s+de\s+/, op: 'mul', and: ' y ' }, { re: /^(?:el\s+)?cociente\s+de\s+/, op: 'div', and: ' y ' }
+  ];
+  // "twice A" and the others: the words before A and what is done to A
+  var WE_UNARY = [
+    { re: /^(?:twice|double)\s+/, k: 2 }, { re: /^(?:triple|thrice)\s+/, k: 3 },
+    { re: /^(?:one\s+)?half\s+(?:of\s+)?/, d: 2 }, { re: /^(?:a|one)\s+third\s+of\s+/, d: 3 }, { re: /^(?:a|one)\s+(?:quarter|fourth)\s+of\s+/, d: 4 },
+    { re: /^(?:the\s+)?square\s+of\s+/, sq: true },
+    { re: /^(?:el\s+)?doble\s+de\s+/, k: 2 }, { re: /^(?:el\s+)?triple\s+de\s+/, k: 3 },
+    { re: /^(?:la\s+)?mitad\s+de\s+/, d: 2 }, { re: /^(?:un\s+tercio|la\s+tercera\s+parte)\s+de\s+/, d: 3 },
+    { re: /^(?:un\s+cuarto|la\s+cuarta\s+parte)\s+de\s+/, d: 4 }, { re: /^(?:el\s+)?cuadrado\s+de\s+/, sq: true }
+  ];
+  // a letter standing alone may name the number; never a, e, i, o, u or y (articles, "and", constants)
+  var WE_LETTER = /^[b-df-hj-np-tv-xz]$/;
+
+  function weNode(t, a, b, extra) { var n = { t: t, a: a, b: b }; if (extra) for (var k in extra) n[k] = extra[k]; return n; }
+  function weAtom(s) {
+    if (/^\d+(?:\.\d+)?$/.test(s)) return { t: 'num', v: Number(s) };
+    if (Object.prototype.hasOwnProperty.call(WE_NUMBERS, s)) return { t: 'num', v: WE_NUMBERS[s] };
+    var m = /^(?:(?:a|the|un|el)\s+(?:number|n[uú]mero))(?:\s+([a-z]))?$/.exec(s);
+    if (m) return m[1] && !WE_LETTER.test(m[1]) ? null : { t: 'var', l: m[1] || null };
+    if (WE_LETTER.test(s)) return { t: 'var', l: s };
+    return null;
+  }
+  // every reading of s: [{ n: node, cls }] where cls says how tightly the words hold together: 'atom', 'group' (a
+  // "the sum of", "twice" or "squared" phrase), 'mul' or 'add' (two parts joined by a word, no comma), 'comma' (joined
+  // after a comma: the loosest). The rules that keep one reading: a part to the right of a joining word has no comma
+  // and is not an 'add' phrase; the parts of 'times' and 'divided by' are not 'add' phrases; "twice", "half of", "the
+  // square of" take an 'atom' or 'group'; "squared" takes an 'atom' (or everything before a comma).
+  function weParse(s, memo, depth) {
+    s = s.replace(/^\s+|\s+$/g, '');
+    if (!s || depth > 40) return [];
+    if (Object.prototype.hasOwnProperty.call(memo, s)) return memo[s];
+    memo[s] = [];
+    var out = [], i, k;
+    var push = function (n, cls) { out.push({ n: n, cls: cls }); };
+    var atom = weAtom(s);
+    if (atom) push(atom, 'atom');
+    var noComma = s.indexOf(',') < 0;
+    // squared
+    var sq = /^(.*?)\s*(,)?\s+(?:squared|al\s+cuadrado)$/.exec(s);
+    if (sq) weParse(sq[1], memo, depth + 1).forEach(function (r) { if (sq[2] || r.cls === 'atom') push(weNode('pow', r.n, null), sq[2] ? 'comma' : 'group'); });
+    if (noComma) {
+      for (k = 0; k < WE_UNARY.length; k++) {
+        var um = WE_UNARY[k].re.exec(s);
+        if (!um) continue;
+        var U = WE_UNARY[k];
+        weParse(s.slice(um[0].length), memo, depth + 1).forEach(function (r) {
+          if (r.cls !== 'atom' && r.cls !== 'group') return;
+          push(U.sq ? weNode('pow', r.n, null) : U.k ? weNode('mul', { t: 'num', v: U.k }, r.n) : weNode('div', r.n, { t: 'num', v: U.d }), 'group');
+        });
+      }
+      for (k = 0; k < WE_PAIR.length; k++) {
+        var pm = WE_PAIR[k].re.exec(s);
+        if (!pm) continue;
+        var rest = s.slice(pm[0].length), W = WE_PAIR[k], at = rest.indexOf(W.and);
+        while (at > 0) {
+          var A = weParse(rest.slice(0, at), memo, depth + 1), B = weParse(rest.slice(at + W.and.length), memo, depth + 1);
+          A.forEach(function (ra) { B.forEach(function (rb) { push(weNode(W.op, ra.n, rb.n), 'group'); }); });
+          at = rest.indexOf(W.and, at + 1);
+        }
+      }
+    }
+    for (k = 0; k < WE_INFIX.length; k++) {
+      var F = WE_INFIX[k], kw = ' ' + F.w + ' ';
+      i = s.indexOf(kw);
+      while (i > 0) {
+        var left = s.slice(0, i), right = s.slice(i + kw.length), comma = /,\s*$/.test(left);
+        var nb = F.notBefore && right.indexOf(F.notBefore + ' ') === 0;
+        if (comma) left = left.replace(/\s*,\s*$/, '');
+        if (!nb && right.indexOf(',') < 0 && left) {
+          var Ls = weParse(left, memo, depth + 1), Rs = weParse(right, memo, depth + 1), mult = F.op === 'mul' || F.op === 'div';
+          Ls.forEach(function (rl) {
+            if (!comma && (rl.cls === 'comma' || (mult && rl.cls === 'add'))) return;
+            if (F.swap && rl.cls === 'add') return;   // "B more than A": B is one part
+            Rs.forEach(function (rr) {
+              if (rr.cls === 'comma' || rr.cls === 'add' || (mult && !comma && rr.cls === 'mul')) return;
+              var first = F.swap ? rr.n : rl.n, second = F.swap ? rl.n : rr.n;
+              push(weNode(F.op, first, second, F.rev ? { rev: true } : null), comma ? 'comma' : (mult ? 'mul' : 'add'));
+            });
+          });
+        }
+        i = s.indexOf(kw, i + 1);
+      }
+    }
+    memo[s] = out;
+    return out;
+  }
+  // the node as a fully grouped math.js text (for checking), and as a student would write it (the answer text)
+  function weMath(n, v) {
+    switch (n.t) {
+      case 'num': return '(' + String(n.v) + ')';
+      case 'var': return v;
+      case 'pow': return '(' + weMath(n.a, v) + ')^2';
+      default: return '(' + weMath(n.a, v) + ({ add: '+', sub: '-', mul: '*', div: '/' })[n.t] + weMath(n.b, v) + ')';
+    }
+  }
+  function wePretty(n, v) {
+    var sum = function (x) { return x.t === 'add' || x.t === 'sub'; };
+    var simple = function (x) { return x.t === 'num' || x.t === 'var'; };
+    var wrap = function (x, cond) { var s = wePretty(x, v); return cond ? '(' + s + ')' : s; };
+    switch (n.t) {
+      case 'num': return String(n.v);
+      case 'var': return v;
+      case 'add': return wePretty(n.a, v) + ' + ' + wePretty(n.b, v);
+      case 'sub': return wePretty(n.a, v) + ' - ' + wrap(n.b, sum(n.b));
+      case 'pow': return wrap(n.a, !simple(n.a)) + '^2';
+      case 'div': return wrap(n.a, !simple(n.a)) + '/' + wrap(n.b, !simple(n.b));
+      case 'mul':
+        var a = n.a, b = n.b;
+        if (b.t === 'num' && a.t !== 'num') { a = n.b; b = n.a; }   // the number first: 4n, not n·4
+        if (a.t === 'num' && b.t !== 'num') return String(a.v) + wrap(b, b.t !== 'var' && !(b.t === 'pow' && b.a.t === 'var'));
+        return wrap(a, !simple(a)) + ' * ' + wrap(b, !simple(b));
+    }
+    return '';
+  }
+  // the target with one "less than" subtraction (or all of them) written in the order it is said: B − A
+  function weReversed(n) {
+    var out = [];
+    var walk = function (x, rebuild) {
+      if (!x || x.t === 'num' || x.t === 'var') return;
+      if (x.t === 'sub' && x.rev) out.push(rebuild(weNode('sub', x.b, x.a)));
+      walk(x.a, function (y) { return rebuild(weNode(x.t, y, x.b, x.rev ? { rev: true } : null)); });
+      if (x.b) walk(x.b, function (y) { return rebuild(weNode(x.t, x.a, y, x.rev ? { rev: true } : null)); });
+    };
+    walk(n, function (y) { return y; });
+    if (out.length > 1) {
+      var all = function (x) { if (!x || x.t === 'num' || x.t === 'var') return x; var a = all(x.a), b = x.b ? all(x.b) : null; return x.t === 'sub' && x.rev ? weNode('sub', b, a) : weNode(x.t, a, b); };
+      out.push(all(n));
+    }
+    return out;
+  }
+  function weLetters(n, out) {
+    if (!n) return out;
+    if (n.t === 'var' && n.l && out.indexOf(n.l) < 0) out.push(n.l);
+    weLetters(n.a, out); weLetters(n.b, out);
+    return out;
+  }
+  function weHasVar(n) { return !!n && (n.t === 'var' || weHasVar(n.a) || weHasVar(n.b)); }
+
+  // The problem object for a words problem, or null when the text is not one (it then reads as before). A text with
+  // the words "Write an expression" whose phrase the grammar can't read is refused with a kind message; one whose
+  // rest is already math ("Write the expression 3x + 2x") is left to the ordinary reader.
+  function readWords(raw) {
+    var text0 = String(raw == null ? '' : raw).trim(), phrase = null, es = false;
+    for (var k = 0; k < WE_PREFIX.length; k++) {
+      var m = WE_PREFIX[k].exec(text0);
+      if (m && m[0].length < text0.length) { phrase = text0.slice(m[0].length); es = k >= 2; break; }
+    }
+    if (phrase == null) return null;
+    var L0 = parseLine(phrase);
+    if (!L0.error && L0.kind !== 'empty') return null;
+    var s = phrase.toLowerCase().replace(/[“”"«»]/g, '').replace(/[’]/g, "'").replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ')
+      .replace(/[.?!;:]+\s*$/, '').trim();
+    var refuse = function (key) { return withMsg({ ok: false, error: 'words' }, key); };
+    if (!s || s.length > 200) return refuse('problem-words');
+    var reads = [];
+    try { reads = weParse(s, {}, 0); } catch (e) { reads = []; }
+    reads = reads.filter(function (r) { return weHasVar(r.n); });
+    if (!reads.length) return refuse('problem-words');
+    var letters = [];
+    reads.forEach(function (r) { weLetters(r.n, letters); });
+    if (letters.length > 1) return refuse('problem-words');
+    var v = letters[0] || 'n';
+    // readings that give different expressions: the words can be read two ways
+    var first = parseLine(weMath(reads[0].n, v));
+    if (first.error || first.kind !== 'expr') return refuse('problem-words');
+    for (var i = 1; i < reads.length; i++) {
+      var Li = parseLine(weMath(reads[i].n, v));
+      if (Li.error || !sameExpr(first, Li)) return refuse('problem-words-two-ways');
+    }
+    var tree = reads[0].n, pretty = wePretty(tree, v), Lp = parseLine(pretty);
+    var answer = !Lp.error && Lp.kind === 'expr' && sameExpr(first, Lp) ? pretty : first.normalized;
+    var P = { ok: true, raw: text0, body: phrase.trim(), normalized: s, kind: 'words', verb: 'write', topic: 'expression', variable: v, answerText: answer };
+    P.target = first;
+    P.poly = exprPoly(first);
+    P.anyLetter = !letters.length;   // "a number" with no letter: any one letter will do
+    P.lang = es ? 'es' : 'en';
+    P.tree = tree;
+    P.reversed = weReversed(tree).map(function (n) { return parseLine(weMath(n, v)); }).filter(function (L) { return !L.error && L.kind === 'expr' && !sameExpr(first, L); });
+    return P;
+  }
+
+  // the line as an expression in the problem's letter (a line in another single letter, when the problem names none)
+  function weInLetter(L, from, to) {
+    if (from === to) return L;
+    var node = L.node.transform(function (n) { return n.isSymbolNode && n.name === from ? new math.SymbolNode(to) : n; });
+    var e = nodeExpr(node, to); e.normalized = L.normalized;
+    return e;
+  }
+  // the shape of an expression up to the order of terms and factors: 2(n + 3), (3 + n)·2 and 2·(n + 3) are one shape
+  function weShape(n) {
+    n = strip(n);
+    if (n.isConstantNode) return fmtNum(n.value);
+    if (n.isSymbolNode) return n.name;
+    if (n.isOperatorNode) {
+      if (n.fn === 'add' || n.fn === 'subtract') {
+        var terms = [];
+        var flat = function (x, sign) {
+          x = strip(x);
+          if (x.isOperatorNode && (x.fn === 'add' || x.fn === 'subtract') && x.args.length === 2) { flat(x.args[0], sign); flat(x.args[1], x.fn === 'subtract' ? -sign : sign); }
+          else if (x.isOperatorNode && x.fn === 'unaryMinus') flat(x.args[0], -sign);
+          else terms.push((sign < 0 ? '-' : '+') + weShape(x));
+        };
+        flat(n, 1);
+        return 'S[' + terms.sort().join(',') + ']';
+      }
+      if (n.fn === 'multiply') {
+        var fs = [];
+        var flatM = function (x) { x = strip(x); if (x.isOperatorNode && x.fn === 'multiply') x.args.forEach(flatM); else fs.push(weShape(x)); };
+        flatM(n);
+        return 'M[' + fs.sort().join(',') + ']';
+      }
+      if (n.fn === 'unaryMinus') return '-' + weShape(n.args[0]);
+      if (n.fn === 'divide') return 'D[' + weShape(n.args[0]) + '/' + weShape(n.args[1]) + ']';
+      if (n.fn === 'pow') return 'P[' + weShape(n.args[0]) + '^' + weShape(n.args[1]) + ']';
+    }
+    return n.toString();
+  }
+
+  function checkWords(P, lineTexts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOk = null, lastOkIndex = -1, letter = P.anyLetter ? null : P.variable;
+    var Pe = { ok: true, kind: 'expr', verb: 'simplify', topic: 'expression', variable: P.variable, expr: P.target, poly: P.poly, body: P.target.normalized, normalized: P.target.normalized };
+    var nonEmpty = 0;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var L = parseLine(lineTexts[i]);
+      if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (!L.error && hasNeq(L)) L = err('neq');
+      if (!L.error && letter == null && (L.vars || []).length === 1) letter = L.vars[0];
+      if (!L.error) { var bad = varProblem(L, letter || P.variable); if (bad) L = bad; }
+      if (L.error) { r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L); firstUnreadable = i; stopped = true; continue; }
+      r.normalized = L.normalized;
+      // an expression, or a chain of equal expressions (2(n + 3) = 2n + 6): every side has the target's value
+      var as = null, ok = false;
+      if (L.kind === 'expr') { as = weInLetter(L, letter || P.variable, P.variable); ok = sameExpr(P.target, as); }
+      else if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
+        var sides = L.parts[0].sides; ok = true;
+        for (var s = 0; s < sides.length && ok; s++) { as = weInLetter(sides[s], letter || P.variable, P.variable); ok = sameExpr(P.target, as); }
+      }
+      if (!as) { r.status = 'wrong'; r.reason = 'changed-type'; r.prevIndex = lastOkIndex; r.diag = { tags: ['changed-type'], facts: {} }; firstWrong = i; stopped = true; continue; }
+      var pc = exprPoly(as);
+      if (pc) r.simplified = polyToString(pc, P.variable);
+      r.prevIndex = lastOkIndex;
+      if (ok) { r.status = 'ok'; lastOk = as; lastOkIndex = i; continue; }
+      r.status = 'wrong';
+      firstWrong = i; stopped = true;
+      if (lastOk) {
+        // a later line: the same value as the line before is the rule, and the expression slips are named as usual
+        r.reason = 'not-equivalent';
+        try { r.diag = diagnose(Pe, lastOk, as); } catch (e) { r.diag = { tags: [], facts: {} }; }
+      } else {
+        // the first line is the student's reading of the words: only a slip that comes from the words is named
+        r.reason = 'words-mismatch';
+        var tags = P.reversed.some(function (Lr) { return sameExpr(Lr, as); }) ? ['less-than-order'] : [];
+        r.diag = { tags: tags, facts: {} };
+      }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else if (isSimplified(lastOk.node, P.variable) || weShape(lastOk.node) === weShape(P.target.node)) state = 'complete';
+    else { state = 'incomplete'; msg = withMsg({}, 'fin-simplify'); }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
+      lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1
+    };
+  }
+  // the leak guard for a words problem: the answer as written, in the order written or with its two parts swapped,
+  // and its simplified form, with no letter or digit just before or after
+  function wordsLeak(t, P) {
+    var tight = function (x) { return normalize(x).toLowerCase().replace(/\*/g, '').replace(/\s*([-+\/^()=<>])\s*/g, '$1').replace(/(\d)\s+(?=[a-z(])/g, '$1').replace(/\s+/g, ' ').trim(); };
+    var c = tight(t), forms = [tight(P.answerText)];
+    if (P.poly) forms.push(tight(polyToString(P.poly, P.variable)));
+    var A = null;
+    try { A = strip(math.parse(normalize(P.answerText))); } catch (e) { A = null; }
+    if (A && A.isOperatorNode && A.fn === 'add' && A.args.length === 2) forms.push(tight(A.args[1].toString() + '+' + A.args[0].toString()));
+    if (A && A.isOperatorNode && A.fn === 'subtract' && A.args.length === 2) forms.push(tight('-' + A.args[1].toString() + '+' + A.args[0].toString()));
+    for (var i = 0; i < forms.length; i++) {
+      var f = forms[i];
+      if (f.length < 2) continue;
+      // "a number" with no letter named: the student's own letter counts too (2x + 5 for 2n + 5)
+      var body = P.anyLetter ? escRe(f).split(P.variable).join('[a-z]') : escRe(f);
+      var re = new RegExp('(?:^|[^0-9a-z.])' + body + '(?![0-9a-z])');
+      if (re.test(c)) return { form: f };
+    }
+    return null;
+  }
 
   return {
     version: VERSION,

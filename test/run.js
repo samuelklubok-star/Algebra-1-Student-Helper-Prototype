@@ -17,7 +17,9 @@ const factLeaks = [];
 function checkPictureFacts(where, r) {
   if (!r.ok || r.firstWrong < 0) return;
   const line = r.lines[r.firstWrong], f = (line.diag && line.diag.facts) || {};
-  const banned = [f.previousSimplified, r.problem.answerText].filter(Boolean).map((s) => S.normalize(s));
+  // (a words problem's answer, like 2(n + 3), may be the student's own line before: that one is written, not given)
+  const written = r.problem.kind === 'words' ? r.lines.filter((l) => l.status === 'ok').map((l) => S.normalize(l.raw)) : [];
+  const banned = [f.previousSimplified, r.problem.answerText].filter(Boolean).map((s) => S.normalize(s)).filter((s) => written.indexOf(s) < 0);
   const strings = [];
   const walk = (v) => { if (typeof v === 'string') strings.push(v); else if (v && typeof v === 'object') Object.keys(v).forEach((k) => walk(v[k])); };
   PICTURE_FACTS.forEach((k) => walk(f[k]));
@@ -35,6 +37,14 @@ function checkPictureFacts(where, r) {
 
 for (const c of steps) {
   const r = S.check(c.problem, c.lines, c.opts);
+  // expect.problemError: the problem itself is refused with this message (words outside the grammar of Part 3,
+  // extension 2); counted in every total like any other case
+  if (c.expect.problemError !== undefined) {
+    const pass = !r.ok && r.problem.messageKey === c.expect.problemError;
+    if (pass) { locationPass++; statePass++; allPass++; }
+    rows.push({ c, pass, tags: [], why: pass ? '' : `problem ${r.ok ? 'read' : 'refused with ' + r.problem.messageKey} (expected it refused with ${c.expect.problemError})` });
+    continue;
+  }
   // expect.refused: the problem must not be read, with this message key (a guard that a shape stays refused)
   if (c.expect.refused !== undefined || !r.ok) {
     const pass = !r.ok && r.problem.messageKey === c.expect.refused;

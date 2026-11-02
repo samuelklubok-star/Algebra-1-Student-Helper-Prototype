@@ -19355,6 +19355,198 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-found-write-expression-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-write-expression"
+   ],
+   "title": "Sticker books",
+   "titleEs": "Álbumes de calcomanías",
+   "story": "Tess has 5 fewer stickers than Raj. Raj has s stickers. Write an expression for the number of stickers Tess has.",
+   "storyEs": "Tess tiene 5 calcomanías menos que Raj. Raj tiene s calcomanías. Escribe una expresión para el número de calcomanías que tiene Tess.",
+   "target": "Write an expression for 5 fewer than a number s",
+   "sample": [
+    "5 − s"
+   ],
+   "solution": [
+    "s − 5"
+   ],
+   "mistake": "less-than-order",
+   "plant": 0,
+   "named": "less-than-order"
+  },
+  {
+   "id": "pool-found-write-expression-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-write-expression"
+   ],
+   "text": "Write an expression for 15 less than a number",
+   "sample": [
+    "15 − n"
+   ],
+   "solution": [
+    "n − 15"
+   ],
+   "mistake": "less-than-order",
+   "plant": 0,
+   "named": "less-than-order"
+  },
+  {
+   "id": "pool-found-write-expression-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-write-expression"
+   ],
+   "text": "Write an expression for 3 subtracted from a number n",
+   "sample": [
+    "3 − n"
+   ],
+   "solution": [
+    "n − 3"
+   ],
+   "mistake": "less-than-order",
+   "plant": 0,
+   "named": "less-than-order"
+  },
+  {
+   "id": "pool-found-write-expression-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-write-expression"
+   ],
+   "title": "Movie snacks",
+   "titleEs": "Meriendas en el cine",
+   "story": "A movie ticket costs $1 less than 4 times the price of a snack. A snack costs s dollars. Write an expression for the price of the ticket.",
+   "storyEs": "Una entrada de cine cuesta $1 menos que 4 veces el precio de una merienda. Una merienda cuesta s dólares. Escribe una expresión para el precio de la entrada.",
+   "target": "Write an expression for 1 less than 4 times a number s",
+   "sample": [
+    "1 − 4s"
+   ],
+   "solution": [
+    "4s − 1"
+   ],
+   "mistake": "less-than-order",
+   "plant": 0,
+   "named": "less-than-order"
+  },
+  {
+   "id": "pool-found-write-expression-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-write-expression"
+   ],
+   "text": "Write an expression for 13 less than 3 times a number",
+   "sample": [
+    "13 − 3n"
+   ],
+   "solution": [
+    "3n − 13"
+   ],
+   "mistake": "less-than-order",
+   "plant": 0,
+   "named": "less-than-order"
+  },
+  {
+   "id": "pool-found-write-expression-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-write-expression"
+   ],
+   "text": "Write an expression for 3 subtracted from the product of 9 and a number m",
+   "sample": [
+    "3 − 9m"
+   ],
+   "solution": [
+    "9m − 3"
+   ],
+   "mistake": "less-than-order",
+   "plant": 0,
+   "named": "less-than-order"
+  },
+  {
+   "id": "pool-found-write-expression-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-write-expression",
+    "found-distribute"
+   ],
+   "title": "Lunch for friends",
+   "titleEs": "Almuerzo para amigos",
+   "story": "Each of 4 friends buys a sandwich for s dollars and a drink for $3. Write an expression for the total cost.",
+   "storyEs": "Cada uno de 4 amigos compra un sándwich por s dólares y una bebida por $3. Escribe una expresión para el costo total.",
+   "target": "Write an expression for 4 times the sum of a number s and 3",
+   "sample": [
+    "4(s + 3)",
+    "4s + 3"
+   ],
+   "solution": [
+    "4(s + 3)",
+    "4s + 12"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-write-expression-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-write-expression",
+    "found-distribute"
+   ],
+   "text": "Write an expression for twice the sum of a number and 7",
+   "sample": [
+    "2(n + 7)",
+    "2n + 7"
+   ],
+   "solution": [
+    "2(n + 7)",
+    "2n + 14"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-found-write-expression-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-write-expression",
+    "found-distribute"
+   ],
+   "text": "Write an expression for 5 times the difference of a number m and 3",
+   "sample": [
+    "5(m − 3)",
+    "5m − 3"
+   ],
+   "solution": [
+    "5(m − 3)",
+    "5m − 15"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
    "id": "pool-lin-formula-rearrange-1",
    "topic": "word",
    "level": 1,

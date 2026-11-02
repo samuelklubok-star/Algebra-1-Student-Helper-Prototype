@@ -1286,7 +1286,7 @@
     var card = h('div', { class: 'example exm-card' });
     var story = ex.story && typeof ex.story === 'object' ? t(ex.story.key, ex.story.params) : (lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
     if (story) card.appendChild(h('p', { class: 'story' }, h('span', { class: 'ex-tag', text: t('exm-story-tag') }), ' ' + story));
-    card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.esProblem(ex.problem) : ex.problem)));
+    card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.problemIn(ex, 'es') : ex.problem)));
     if (opts.skill && V && VMAP[opts.skill] && !opts.noPicture) {
       try {
         var models = VMAP[opts.skill].visuals || [], Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, svg = null;
@@ -1763,6 +1763,7 @@
     return (line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
       line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
+      line.reason === 'words-mismatch' ? t('why-words', { n: k + 1 }) :   // expressions from words (Part 3, extension 2)
       line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
       // the line follows from the one before, but it keeps a number that makes a denominator 0
       line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
@@ -1931,6 +1932,7 @@
         var msg = r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
+          r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)
           // An equation with no solution or every number as a solution ends without the letter by itself.
           // a problem with no letter to solve for (Part 3, extension 1: "Write an inequality: …"): the line is the answer
           r.problem.kind === 'literal' && !r.problem.target ? t('done-write') :

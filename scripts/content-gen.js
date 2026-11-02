@@ -55,6 +55,7 @@ const unitSkills = SKILLS.filter((s) => PART1.includes(s.unit)).sort((a, b) => P
   .concat(SKILLS.filter((s) => FILL.includes(s.id)).sort((a, b) => UNIT_ORDER.indexOf(a.unit) - UNIT_ORDER.indexOf(b.unit)));
 const seedOf = (id) => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619) >>> 0; return (SEED + h) >>> 0; };
 const VERBS_ES = /^(Solve|Simplify|Evaluate|Factor|Expand|Combine|Distribute)\b/;   // the verbs src/examples.js translates
+const WORDS_EN = /^Write an expression for\b/;   // an expression from words: the example carries its Spanish text (problemEs)
 // the mistake ids a problem of these skills may be tagged with: the skills' own common mistakes and those of every skill
 // under them (the bank rule test/run.js checks); a candidate the engine names outside that set is dropped
 const skillById = {};
@@ -150,10 +151,13 @@ function okText(c) {
 // languages
 function exampleFrom(c, tpl, level, skillId) {
   const problem = c.story ? c.target : c.text;
-  if (!VERBS_ES.test(problem)) return null;
+  // an expression from words (Part 3, extension 2) has no verb to translate: its template gives the Spanish words
+  // (textEs), kept on the example as problemEs; its first line is the writing move itself
+  const fromWords = !c.story && !!c.textEs && WORDS_EN.test(problem);
+  if (!VERBS_ES.test(problem) && !fromWords) return null;
   let lines = c.solution.slice();
   if (lines.length > 1 && norm(lines[0]) === norm(body(problem))) lines = lines.slice(1);   // a story's setup line is the problem itself
-  const moves = (tpl.moves || []).filter((m) => moveById[m] && m !== 'write-equation');
+  const moves = (tpl.moves || []).filter((m) => moveById[m] && (fromWords || m !== 'write-equation'));
   if (!moves.length) return null;
   const steps = lines.map((line, i) => {
     const m = moves.length === lines.length ? moves[i] : moves[Math.min(i, moves.length - 1)];
@@ -161,9 +165,10 @@ function exampleFrom(c, tpl, level, skillId) {
   });
   const v = S.verifyExample(problem, lines);
   if (!v.ok) return null;
-  const es = problem.replace(VERBS_ES, (w) => ({ Solve: 'Resuelve', Simplify: 'Simplifica', Evaluate: 'Evalúa', Factor: 'Factoriza', Expand: 'Desarrolla', Combine: 'Combina', Distribute: 'Distribuye' })[w]).replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =');
+  const es = fromWords ? c.textEs : problem.replace(VERBS_ES, (w) => ({ Solve: 'Resuelve', Simplify: 'Simplifica', Evaluate: 'Evalúa', Factor: 'Factoriza', Expand: 'Desarrolla', Combine: 'Combina', Distribute: 'Distribuye' })[w]).replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =');
   if (!S.verifyExample(es, lines).ok) return null;
   const ex = { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
+  if (fromWords) ex.problemEs = c.textEs;
   // it fits every hand-written practice problem of its skill (shares no number with its answer), so "See an example"
   // always has one for them
   for (const p of D.base.filter((q) => (q.skills || []).includes(skillId))) {

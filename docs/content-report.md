@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 855 practice problems (385 stories), 760 check-up items and 285 worked examples (102 hand-written, 183 generated) over 95 skills; the engine named the planted mistake in 643 of 855 samples. 46 skills got nothing (listed below with the reason).
+**In all:** 864 practice problems (388 stories), 768 check-up items and 288 worked examples (102 hand-written, 186 generated) over 96 skills; the engine named the planted mistake in 652 of 864 samples. 45 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -28,7 +28,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Apply a percent increase or decrease with a multiplier<br><sub>`found-percent-change`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 33% | growth-factor-rate (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Plot and read points on a number line and the coordinate plane<br><sub>`found-plot-points`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Classify a number as rational or irrational<br><sub>`found-classify-rational`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Translate a verbal phrase into an algebraic expression<br><sub>`found-write-expression`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Translate a verbal phrase into an algebraic expression<br><sub>`found-write-expression`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | less-than-order (6), distribute-partial (3) | every step |
 
 ## number (part 2)
 
@@ -206,7 +206,6 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 
 - **Plot and read points on a number line and the coordinate plane** (`found-plot-points`, foundations): Plotting a point has no line the engine can check (proposed extension 6).
 - **Classify a number as rational or irrational** (`found-classify-rational`, foundations): A classification has no step the engine can check (proposed extension 7).
-- **Translate a verbal phrase into an algebraic expression** (`found-write-expression`, foundations): Turning words into an expression cannot be checked against the words yet (proposed extension 2).
 - **Choose a sensible level of accuracy when reporting an answer** (`num-accuracy`, number): Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
 - **Classify a sum or product of rational and irrational numbers** (`num-classify-sum-product`, number): A classification (rational or irrational) has no line the engine can check (proposed extension 7).
 - **Interpret the parts of an expression in a real-world context** (`expr-interpret-context`, expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
@@ -251,7 +250,7 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
-Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 257 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 258 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)

@@ -2,8 +2,7 @@
  "_about": "Worked examples (small steps, part 1, section 4): three per skill (easy, typical, harder) for the foundations and linear-equations units. Every step is a line the engine checks (test/examples.js runs StepCheck.verifyExample on each example and the page never shows one that fails it or the leak guard against the student's problem); each step names its move (data/moves.json) and says why in plain words, English and Spanish. A story example carries the story and the equation it leads to. check: 'engine' (the engine finishes every step) or 'second' (letters the engine can't read yet: the test substitutes random numbers into every line and the original). Skills without an example here fall back to a template example by move (src/steps.js) on the page.",
  "dropped": [
   {"skill": "found-plot-points", "reason": "Plotting a point has no line the engine can check; an example would be a picture only."},
-  {"skill": "found-classify-rational", "reason": "A classification has no steps the engine can check."},
-  {"skill": "found-write-expression", "reason": "Turning words into an expression has no step the engine can check against the words."}
+  {"skill": "found-classify-rational", "reason": "A classification has no steps the engine can check."}
  ],
  "skills": {
   "found-integer-add-sub": [

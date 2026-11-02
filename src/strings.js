@@ -824,7 +824,11 @@
     'game-xp-help': 'Solved with help: +{n} XP. Help is never taken away.',
     'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
     // Part 3, extension 1: a problem with no letter to solve for ("Write an inequality: …", a story's hidden target)
-    'done-write': 'Every step is correct, and your line says what the problem asks. You wrote it.'
+    'done-write': 'Every step is correct, and your line says what the problem asks. You wrote it.',
+    // Part 3, extension 2: expressions from words
+    'mt-less-than-order': 'the order in “less than”',
+    'why-words': 'Line {n} doesn’t match the words yet.',
+    'done-words': 'It matches the words, and every step is correct.'
   };
 
   var es = {
@@ -1567,6 +1571,10 @@
     'vz-contrast-hide': 'Ocultar el dibujo de la balanza',
     'vz-contrast-for': 'Para {line}:',
     'done-write': 'Todos los pasos están bien, y tu línea dice lo que pide el problema. ¡La escribiste!',
+    // Part 3, extension 2: expressions from words
+    'mt-less-than-order': 'el orden en “menos que”',
+    'why-words': 'La línea {n} todavía no coincide con las palabras.',
+    'done-words': 'Coincide con las palabras, y todos los pasos están bien.',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -1665,6 +1673,8 @@
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar ¿por qué?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
       // Algebra 1 plan, item 1
       'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, un lado perdió un término y el otro lado se quedó igual. Junta los términos semejantes de ese lado y deja el otro lado como está.'],
+      // Part 3, extension 2
+      'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'En “menos que” y “restado de”, el número que se dice primero es el que se quita. ¿Qué número se quita en {n}?', 'Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en {n}.'],
       'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
       // slope from two points (A3, plan item 7)
       'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
@@ -1728,7 +1738,9 @@
       'problem-literal-ineq-letter': 'Para despejar {v} en esta desigualdad, lo que multiplica a {v} tiene que ser un número, no una letra.',
       'fin-literal-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola en un lado.',
       'fin-literal-both': 'Todos los pasos están bien hasta ahora. {v} sigue en los dos lados: pasa los términos con {v} a un solo lado.',
-      'fin-literal-zero': 'Todos los pasos están bien hasta ahora. ¿Puedes escribirlo sin dividir entre una letra que podría ser 0?'
+      'fin-literal-zero': 'Todos los pasos están bien hasta ahora. ¿Puedes escribirlo sin dividir entre una letra que podría ser 0?',
+      'problem-words': 'Todavía no puedo leer estas palabras. Prueba una frase como “5 más que el doble de un número.”',
+      'problem-words-two-ways': 'Estas palabras se pueden leer de dos maneras. Una coma puede mostrar qué parte va junta.'
     }
   };
 

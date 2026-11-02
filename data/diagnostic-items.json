@@ -4626,6 +4626,54 @@
    "level": 3
   },
   {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 3 less than a number",
+   "answer": "n − 3",
+   "level": 1
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 3 subtracted from a number t",
+   "answer": "t − 3",
+   "level": 1
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 5 fewer than a number t",
+   "answer": "t − 5",
+   "level": 1
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 3 subtracted from the product of 6 and a number n",
+   "answer": "6n − 3",
+   "level": 2
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 7 fewer than half of a number",
+   "answer": "n/2 − 7",
+   "level": 2
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 3 times the difference of a number m and 2",
+   "answer": "3m − 6",
+   "level": 3
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 6 less than the quotient of a number and 7",
+   "answer": "n/7 − 6",
+   "level": 3
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 20 less than a number",
+   "answer": "n − 20",
+   "level": 1
+  },
+  {
    "skill": "lin-formula-rearrange",
    "text": "Solve 5x + y = 10 for x",
    "answer": "x = (10 − y)/5",

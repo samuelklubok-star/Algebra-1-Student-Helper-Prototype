@@ -22,7 +22,7 @@ const X = require('../src/examples.js');
 const EXH = require('../data/examples.json');
 const EXP = require('../data/examples-pool.json');
 // every example: the hand-written ones, then the generated ones (part 2) for the skills they do not cover
-const EX = { skills: Object.assign({}, EXP.skills, EXH.skills), dropped: EXH.dropped.concat(EXP.dropped.filter((d) => !EXH.skills[d.skill] && !EXP.skills[d.skill])) };
+const EX = { skills: Object.assign({}, EXP.skills, EXH.skills), dropped: EXH.dropped.concat(EXP.dropped.filter((d) => !EXH.skills[d.skill] && !EXP.skills[d.skill] && !EXH.dropped.some((h) => h.skill === d.skill))) };   // a skill both files drop is listed once, as src/examples.js lists it
 const MOVES = require('../data/moves.json');
 const SKILLS = require('../data/skills.json');
 const math = require('mathjs');
@@ -93,9 +93,10 @@ Object.keys(EX.skills).forEach((skill) => {
       const v = S.verifyExample(ex.problem, X.lines(ex));
       ok(v.ok, `${where}: the engine finishes every step (${v.reason}${v.index != null ? ' at step ' + (v.index + 1) : ''})`);
       if (v.ok) engineChecked++;
-      const es = S.verifyExample(X.esProblem(ex.problem), X.lines(ex));
-      ok(es.ok, `${where}: the Spanish problem "${X.esProblem(ex.problem)}" reads and finishes too (${es.reason})`);
-      ok(X.esProblem(ex.problem) !== ex.problem, `${where}: the Spanish problem text differs (the verb is translated)`);
+      const esText = X.problemIn(ex, 'es'), es = S.verifyExample(esText, X.lines(ex));
+      ok(es.ok, `${where}: the Spanish problem "${esText}" reads and finishes too (${es.reason})`);
+      ok(esText !== ex.problem, `${where}: the Spanish problem text differs (the verb is translated, or the words are given in Spanish)`);
+      if (ex.problemEs) { const Pe = S.analyzeProblem(ex.problemEs), Pn = S.analyzeProblem(ex.problem); ok(Pe.ok && Pe.lang === 'es' && Pe.answerText === Pn.answerText, `${where}: its Spanish words "${ex.problemEs}" read as Spanish and build the same expression (${Pe.answerText} / ${Pn.answerText})`); }
     }
     // the words of the example never hold the word "answer" in a way that gives one away: every line is a step the engine checked
   });
