@@ -51,7 +51,7 @@
     // the item pool (section 5, data/diagnostic-items.json): short final-answer questions per skill; opts.used names the
     // item keys asked earlier this visit, so a retake gets new ones; a skill with none left falls back to a practice problem
     var pool = {}, usedItems = (opts && opts.used) || {};
-    ((opts && opts.items) || []).forEach(function (it, k) { if (!it || !it.skill || !it.text) return; (pool[it.skill] = pool[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, story: it.story || null, storyEs: it.storyEs || null, level: it.level || 2 }); });
+    ((opts && opts.items) || []).forEach(function (it, k) { if (!it || !it.skill || !it.text) return; (pool[it.skill] = pool[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, textEs: it.textEs || null, story: it.story || null, storyEs: it.storyEs || null, level: it.level || 2 }); });
     // every skill's skills under it (direct or not), over the whole map
     function down(id, seen) {
       var c = cat.byId[id];

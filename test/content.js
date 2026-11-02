@@ -162,6 +162,28 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   ok(G.plan(cat, D.problems).ids.length <= plan1.ids.length, 'with items the plan asks at least as many skills (the story-only ones join in)');
 }
 
+// ---------------------------------------------------------------- a problem that is words carries its Spanish
+// (Part 3, extension 2) "Write an expression for 15 less than a number": the words are the problem, so a pool problem
+// or check-up item keeps its template's textEs, which the Spanish page shows; the engine reads it to the same expression
+{
+  let words = 0;
+  POOL.problems.filter((p) => !p.story).concat(ITEMS.items.filter((it) => !it.story)).forEach((p) => {
+    if (!/^\s*Write an expression for\b/i.test(p.text || '')) { ok(p.textEs === undefined, `${p.id || p.skill + ' item "' + p.text + '"'}: textEs only on a problem that is words`); return; }
+    words++;
+    const where = p.id || `${p.skill} item "${p.text}"`;
+    if (!ok(typeof p.textEs === 'string' && /^Escribe una expresión para /.test(p.textEs), `${where}: carries its Spanish words (textEs)`)) return;
+    const A = S.analyzeProblem(p.text), B = S.analyzeProblem(p.textEs);
+    ok(A.ok && B.ok && B.lang === 'es' && A.answerText === B.answerText, `${where}: "${p.textEs}" reads as Spanish to the same expression (${A.answerText} / ${B.answerText})`);
+  });
+  ok(words >= 10, `problems that are words: ${words}`);
+}
+// one stated reason per skill with no examples (the page reads one): a skill the hand-written file drops keeps that
+// reason, and the generated list never names a skill twice
+{
+  const named = EXH.dropped.concat(EXP.dropped).map((d) => d.skill);
+  ok(new Set(named).size === named.length, `one reason per skill with no examples (${named.filter((s, i) => named.indexOf(s) !== i).join(', ') || 'none twice'})`);
+}
+
 // ---------------------------------------------------------------- deterministic, documented
 {
   const files = ['data/problems-pool.json', 'data/diagnostic-items.json', 'data/examples-pool.json', 'docs/content-report.md', 'content/REPORT.md'];

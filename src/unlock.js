@@ -60,12 +60,12 @@
       targetQuestions: R.targetQuestions, maxMisses: R.maxMisses };
     // the questions of each skill in the chain: fresh items first, then practice problems, then the used items again
     var items = {};
-    (opts.items || []).forEach(function (it, k) { if (!it || !it.skill || !it.text) return; (items[it.skill] = items[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, story: it.story || null, storyEs: it.storyEs || null }); });
+    (opts.items || []).forEach(function (it, k) { if (!it || !it.skill || !it.text) return; (items[it.skill] = items[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, textEs: it.textEs || null, story: it.story || null, storyEs: it.storyEs || null }); });
     for (i = 0; i < P.chain.length; i++) {
       var sk = P.chain[i], list = (items[sk] || []).filter(function (x) { return !used[x.key]; }), c = cat.byId[sk];
       for (j = 0; j < c.problems.length; j++) {
         var p = byProblem[c.problems[j]];
-        if (p && p.text && !p.story && !used['problem:' + p.id]) list.push({ key: 'problem:' + p.id, text: p.text, story: null, storyEs: null });
+        if (p && p.text && !p.story && !used['problem:' + p.id]) list.push({ key: 'problem:' + p.id, text: p.text, textEs: p.textEs || null, story: null, storyEs: null });
       }
       if (!list.length) list = (items[sk] || []).slice();
       P.pool[sk] = list;
@@ -107,7 +107,7 @@
     var list = P.pool[id] || [], k = count(state, id);
     if (!list.length) return null;
     var q = list[Math.min(k, list.length - 1)];
-    return { key: q.key, text: q.text, story: q.story, storyEs: q.storyEs };
+    return { key: q.key, text: q.text, textEs: q.textEs || null, story: q.story, storyEs: q.storyEs };
   }
   function answer(P, state, id, right) {
     var nx = copy(state || init());

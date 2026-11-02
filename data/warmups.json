@@ -552,21 +552,25 @@
     {
       "level": 1,
       "story": "A box has 4 pens. Lee buys p more packs with 10 pens each and then has 34 pens. Write an equation for p.",
+      "storyEs": "Una caja tiene 4 bolígrafos. Lee compra p paquetes más de 10 bolígrafos cada uno y luego tiene 34 bolígrafos. Escribe una ecuación para p.",
       "check": "4 + 10p = 34"
     },
     {
       "level": 2,
       "story": "A pool has 500 gallons. A hose adds 20 gallons a minute. After m minutes it holds 800 gallons. Write an equation for m.",
+      "storyEs": "Una piscina tiene 500 galones. Una manguera añade 20 galones por minuto. Después de m minutos tiene 800 galones. Escribe una ecuación para m.",
       "check": "500 + 20m = 800"
     },
     {
       "level": 3,
       "story": "A ride costs $3 to start plus $2 for each mile, d. The total was $17. Write an equation for d.",
+      "storyEs": "Un viaje cuesta $3 al empezar más $2 por cada milla, d. El total fue $17. Escribe una ecuación para d.",
       "check": "3 + 2d = 17"
     },
     {
       "level": 3,
       "story": "Sam has $90 and spends $6 a day. After d days, $36 is left. Write an equation for d.",
+      "storyEs": "Sam tiene $90 y gasta $6 al día. Después de d días le quedan $36. Escribe una ecuación para d.",
       "check": "90 − 6d = 36"
     }
   ],
@@ -574,21 +578,25 @@
     {
       "level": 1,
       "story": "A jar starts with 12 marbles. Jo adds 5 marbles each day for d days and ends with 42. Write an equation for d.",
+      "storyEs": "Un frasco empieza con 12 canicas. Jo añade 5 canicas cada día durante d días y termina con 42. Escribe una ecuación para d.",
       "check": "12 + 5d = 42"
     },
     {
       "level": 2,
       "story": "A plant is 8 cm tall and grows 3 cm a week. After w weeks it is 29 cm. Write an equation for w.",
+      "storyEs": "Una planta mide 8 cm y crece 3 cm por semana. Después de w semanas mide 29 cm. Escribe una ecuación para w.",
       "check": "8 + 3w = 29"
     },
     {
       "level": 3,
       "story": "A taxi charges $4 to start and $1.50 per mile, m. A trip cost $19. Write an equation for m.",
+      "storyEs": "Un taxi cobra $4 al empezar y $1.50 por milla, m. Un viaje costó $19. Escribe una ecuación para m.",
       "check": "4 + 1.5m = 19"
     },
     {
       "level": 3,
       "story": "A gym costs $25 to join plus $15 a month, n. Rae has paid $115 in all. Write an equation for n.",
+      "storyEs": "Un gimnasio cuesta $25 de inscripción más $15 al mes, n. Rae ha pagado $115 en total. Escribe una ecuación para n.",
       "check": "25 + 15n = 115"
     }
   ],
@@ -596,21 +604,25 @@
     {
       "level": 1,
       "story": "A colony of 50 cells doubles every hour. Let h be the hours. Write an equation for when there are 400 cells.",
+      "storyEs": "Una colonia de 50 células se duplica cada hora. Sea h el número de horas. Escribe una ecuación para cuando haya 400 células.",
       "check": "50(2)^h = 400"
     },
     {
       "level": 2,
       "story": "A library adds 40 books a month to its 900 books. Let m be the months. Write an equation for when it has 1,100 books.",
+      "storyEs": "Una biblioteca añade 40 libros al mes a sus 900 libros. Sea m el número de meses. Escribe una ecuación para cuando tenga 1,100 libros.",
       "check": "900 + 40m = 1100"
     },
     {
       "level": 3,
       "story": "A car worth $12,000 loses half its value each year, y. Write an equation for when it is worth $1,500.",
+      "storyEs": "Un carro que vale $12,000 pierde la mitad de su valor cada año, y. Escribe una ecuación para cuando valga $1,500.",
       "check": "12000(0.5)^y = 1500"
     },
     {
       "level": 3,
       "story": "A savings jar has $30 and gets $8 every week, w. Write an equation for when it holds $86.",
+      "storyEs": "Un frasco de ahorros tiene $30 y recibe $8 cada semana, w. Escribe una ecuación para cuando tenga $86.",
       "check": "30 + 8w = 86"
     }
   ],
@@ -618,21 +630,25 @@
     {
       "level": 1,
       "story": "A tank has 300 liters and leaks 12 liters an hour, h. Write an equation for when 120 liters are left.",
+      "storyEs": "Un tanque tiene 300 litros y pierde 12 litros por hora, h. Escribe una ecuación para cuando queden 120 litros.",
       "check": "300 − 12h = 120"
     },
     {
       "level": 2,
       "story": "A phone battery is at 80% and gains 5% each minute, m, while charging. Write an equation for when it reaches 100%.",
+      "storyEs": "La batería de un teléfono está al 80% y sube 5% cada minuto, m, mientras se carga. Escribe una ecuación para cuando llegue al 100%.",
       "check": "80 + 5m = 100"
     },
     {
       "level": 3,
       "story": "A hiker is at 2,400 feet and climbs down 150 feet an hour, h. Write an equation for when the hiker is at 1,500 feet.",
+      "storyEs": "Una excursionista está a 2,400 pies y baja 150 pies por hora, h. Escribe una ecuación para cuando esté a 1,500 pies.",
       "check": "2400 − 150h = 1500"
     },
     {
       "level": 3,
       "story": "A store had 64 jackets and sells 7 a day, d. Write an equation for when 15 are left.",
+      "storyEs": "Una tienda tenía 64 chaquetas y vende 7 al día, d. Escribe una ecuación para cuando queden 15.",
       "check": "64 − 7d = 15"
     }
   ],
@@ -640,21 +656,25 @@
     {
       "level": 1,
       "story": "A town of 5,000 people grows 2% a year, t. Write an equation for when it has 6,000 people.",
+      "storyEs": "Un pueblo de 5,000 personas crece 2% al año, t. Escribe una ecuación para cuando tenga 6,000 personas.",
       "check": "5000(1.02)^t = 6000"
     },
     {
       "level": 2,
       "story": "A car worth $20,000 loses 15% of its value each year, y. Write an equation for when it is worth $10,000.",
+      "storyEs": "Un carro que vale $20,000 pierde el 15% de su valor cada año, y. Escribe una ecuación para cuando valga $10,000.",
       "check": "20000(0.85)^y = 10000"
     },
     {
       "level": 3,
       "story": "An account with $800 earns 4% interest a year, t. Write an equation for when it holds $1,000.",
+      "storyEs": "Una cuenta con $800 gana 4% de interés al año, t. Escribe una ecuación para cuando tenga $1,000.",
       "check": "800(1.04)^t = 1000"
     },
     {
       "level": 3,
       "story": "A forest of 3,000 trees shrinks 6% a year, t. Write an equation for when 2,000 trees are left.",
+      "storyEs": "Un bosque de 3,000 árboles se reduce 6% al año, t. Escribe una ecuación para cuando queden 2,000 árboles.",
       "check": "3000(0.94)^t = 2000"
     }
   ],
@@ -662,21 +682,25 @@
     {
       "level": 1,
       "story": "Tickets cost $8 each, t. Ana can spend at most $50. Write an inequality for t.",
+      "storyEs": "Cada boleto cuesta $8, t. Ana puede gastar como máximo $50. Escribe una desigualdad para t.",
       "check": "8t ≤ 50"
     },
     {
       "level": 2,
       "story": "A club has $60 and raises $5 per car wash, c. It needs at least $200. Write an inequality for c.",
+      "storyEs": "Un club tiene $60 y gana $5 por cada carro que lava, c. Necesita al menos $200. Escribe una desigualdad para c.",
       "check": "60 + 5c ≥ 200"
     },
     {
       "level": 3,
       "story": "A plan costs $15 a month plus $2 per gigabyte, g. Kai can spend no more than $35. Write an inequality for g.",
+      "storyEs": "Un plan cuesta $15 al mes más $2 por gigabyte, g. Kai no puede gastar más de $35. Escribe una desigualdad para g.",
       "check": "15 + 2g ≤ 35"
     },
     {
       "level": 3,
       "story": "A truck can carry 1,200 pounds. Each box weighs 45 pounds, b, and the driver weighs 165 pounds. Write an inequality for b.",
+      "storyEs": "Un camión puede cargar 1,200 libras. Cada caja pesa 45 libras, b, y el conductor pesa 165 libras. Escribe una desigualdad para b.",
       "check": "45b + 165 ≤ 1200"
     }
   ],
@@ -871,19 +895,23 @@
   "less-than-order": [
     {
       "level": 1,
-      "text": "Write an expression for 4 less than a number"
+      "text": "Write an expression for 4 less than a number",
+      "textEs": "Escribe una expresión para 4 menos que un número"
     },
     {
       "level": 2,
-      "text": "Write an expression for 6 less than twice a number"
+      "text": "Write an expression for 6 less than twice a number",
+      "textEs": "Escribe una expresión para 6 menos que el doble de un número"
     },
     {
       "level": 3,
-      "text": "Write an expression for 10 subtracted from three times a number"
+      "text": "Write an expression for 10 subtracted from three times a number",
+      "textEs": "Escribe una expresión para 10 restado de tres veces un número"
     },
     {
       "level": 3,
-      "text": "Write an expression for 9 fewer than the product of 5 and a number"
+      "text": "Write an expression for 9 fewer than the product of 5 and a number",
+      "textEs": "Escribe una expresión para 9 menos que el producto de 5 y un número"
     }
   ],
   "rounding-precision": [

@@ -1735,6 +1735,33 @@ let browser;
     await ctx.close();
   }
 
+  // Spanish (?lang=es): the problem forms of Part 3 are shown in Spanish (the text checked stays as typed): a classify
+  // question, function notation, "… for x", and a practice problem that is words (its own Spanish, textEs)
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    const shown = [];
+    for (const [typed, want] of [
+      ['Is √50 rational or irrational?', '¿Es √50 racional o irracional?'],
+      ['f(x) = 5x + 5 and g(x) = f(x - 4). Write g(x).', 'f(x) = 5x + 5 y g(x) = f(x − 4). Escribe g(x).'],
+      ['Solve 5x + y = 18 for x', 'Resuelve 5x + y = 18 para x'],
+      ['Find the vertex of y = (x - 3)^2 + 4', 'Halla el vértice de y = (x − 3)2 + 4']
+    ]) {
+      await customProblem(page, typed);
+      const got = await text(page, '#problem-line');
+      shown.push(got);
+      ok(`es: "${typed}" is shown in Spanish`, got === want, got);
+    }
+    await page.click('#tab-expression');
+    await page.click('#more-practice');
+    const btn = await page.$eval('.problem-btn[data-id="pool-found-write-expression-2"]', (b) => b.textContent);
+    ok('es: a practice problem that is words is listed in its Spanish words', btn === 'Escribe una expresión para 15 menos que un número', btn);
+    await page.click('.problem-btn[data-id="pool-found-write-expression-2"]');
+    ok('es: … and shown in Spanish on the problem line', (await text(page, '#problem-line')) === 'Escribe una expresión para 15 menos que un número', await text(page, '#problem-line'));
+    ok('es: no English words left in the Spanish problem forms', !shown.concat(btn).some((s) => /\b(for|and|Write|Find|Is|Solve)\b/.test(s)), shown.join(' | '));
+    ok('es: no page errors (Part 3 forms)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // Phone: no sideways scrolling and tap targets of at least 24 px, measured, at each stage of the flow
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 }, scale: 2 });

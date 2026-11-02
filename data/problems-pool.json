@@ -19607,6 +19607,7 @@
     "found-write-expression"
    ],
    "text": "Write an expression for 15 less than a number",
+   "textEs": "Escribe una expresión para 15 menos que un número",
    "sample": [
     "15 − n"
    ],
@@ -19626,6 +19627,7 @@
     "found-write-expression"
    ],
    "text": "Write an expression for 3 subtracted from a number n",
+   "textEs": "Escribe una expresión para 3 restado de un número n",
    "sample": [
     "3 − n"
    ],
@@ -19668,6 +19670,7 @@
     "found-write-expression"
    ],
    "text": "Write an expression for 13 less than 3 times a number",
+   "textEs": "Escribe una expresión para 13 menos que 3 veces un número",
    "sample": [
     "13 − 3n"
    ],
@@ -19687,6 +19690,7 @@
     "found-write-expression"
    ],
    "text": "Write an expression for 3 subtracted from the product of 9 and a number m",
+   "textEs": "Escribe una expresión para 3 menos que el producto de 9 y un número m",
    "sample": [
     "3 − 9m"
    ],
@@ -19733,6 +19737,7 @@
     "found-distribute"
    ],
    "text": "Write an expression for twice the sum of a number and 7",
+   "textEs": "Escribe una expresión para el doble de la suma de un número y 7",
    "sample": [
     "2(n + 7)",
     "2n + 7"
@@ -19755,6 +19760,7 @@
     "found-distribute"
    ],
    "text": "Write an expression for 5 times the difference of a number m and 3",
+   "textEs": "Escribe una expresión para 5 veces la diferencia de un número m y 3",
    "sample": [
     "5(m − 3)",
     "5m − 3"

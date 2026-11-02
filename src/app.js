@@ -128,7 +128,10 @@
     flush();
     return frag;
   }
-  function problemNodes(text) {
+  function problemNodes(text, textEs) {
+    // a problem that is words (an expression from words, Part 3 extension 2) carries its own Spanish (textEs): the
+    // Spanish page shows it; the text checked stays as it is
+    if (lang === 'es' && textEs) return h('span', null, mathNodes(textEs));
     // a rounding phrase (extension 8): "… Round to the nearest tenth." / "… to 2 decimal places." at the end, or the
     // whole problem "Round 4.267 to the nearest tenth.", in the page's language; the math stays as written
     var rplace = function (w) { return w ? t('round-to-' + w.toLowerCase().split(' ')[0]) : t('round-2dp'); };
@@ -151,7 +154,16 @@
       return h('span', null, h('span', { class: 'verb', text: t('verb-subtract') }), ' ', mathNodes(sub[1]),
         h('span', { class: 'verb', text: t('subtract-from') }), mathNodes(sub[2]));
     }
-    var m = /^\s*(solve|simplify|factor|expand|multiply|combine like terms(?:\s+in)?)\b(?:\s+for\s+[a-z]\s*:)?\s*:?\s*/i.exec(text || '');
+    var verbs = /^\s*(solve|simplify|factor|expand|multiply|combine like terms(?:\s+in)?)\b(?:\s+for\s+[a-z]\s*:)?\s*:?\s*/i;
+    var m = verbs.exec(text || '');
+    // every other problem form in Spanish, the whole sentence (src/examples.js esProblem: Evaluate, the questions of
+    // Part 3 such as "Is √50 rational or irrational?", "Find the vertex of …", "Rewrite P = 2w + 2l for w", function
+    // notation, "Write the exponential function …"), and a verb problem with words after it ("… for x", "Simplify g(x)
+    // for f(x) = … and g(x) = …"); the text checked stays as it is
+    if (lang === 'es' && text && EXM && EXM.esProblem && (!m || (!/^the system:/i.test(text.slice(m[0].length)) && /\s(?:for|and)\s/i.test(text.slice(m[0].length))))) {
+      text = EXM.esProblem(text);
+      m = verbs.exec(text);
+    }
     var span = h('span');
     if (m) {
       var rest = text.slice(m[0].length);
@@ -523,7 +535,7 @@
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
-      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text)));
+      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs)));
     });
     body.appendChild(list);
     if (poolHere.length) {
@@ -537,7 +549,7 @@
     var el = clear($('problem-line'));
     var text = problemText(), wp = wordProblem();
     if (wp) el.appendChild(h('span', { class: 'story', text: problemWords(wp).story }));
-    else if (text) el.appendChild(problemNodes(text));
+    else if (text) { var pr = practice(state.problemId); el.appendChild(problemNodes(text, pr && pr.text === text ? pr.textEs : null)); }   // a practice problem's own Spanish words
     else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -1112,7 +1124,7 @@
       return;
     }
     var q = h('div', { class: 'warm-q' }, h('span', { class: 'hint-tag', text: t('warm-q', { i: Wm.at + 1, n: n }) }));
-    q.appendChild(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: item.story }) : problemNodes(item.text)));
+    q.appendChild(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: lang === 'es' && item.storyEs ? item.storyEs : item.story }) : problemNodes(item.text, item.textEs)));
     var input = h('input', { type: 'text', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('warm-input-aria', { i: Wm.at + 1 }), placeholder: t('warm-placeholder') });
     input.value = Wm.answer;
@@ -1491,7 +1503,7 @@
     } catch (e) { return null; }
     // a graph phrase (function notation, extension 12) in the page's language: "left 7" is "izquierda 7"
     var phrase = r.problem.kind === 'func' && r.problem.mode === 'compare' && S.funcPhrase;
-    return { problem: r.problem.raw, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || st; }) };
+    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || st; }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }
@@ -1702,7 +1714,7 @@
       var sl = h('ol');
       item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(st))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
-      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem)), sl, h('p', null, t('solution-after'))));
+      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
       node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
       return node;
     }
@@ -3651,9 +3663,9 @@
   // the question's text and story: an item of the pool, or a practice problem
   function diagQuestion(plan, id) {
     var it = plan.items && plan.items[id];
-    if (it) return { id: plan.item[id], text: it.text, story: lang === 'es' && it.storyEs ? it.storyEs : it.story || null };
+    if (it) return { id: plan.item[id], text: it.text, textEs: it.textEs || null, story: lang === 'es' && it.storyEs ? it.storyEs : it.story || null };
     var p = practice(plan.item[id]);
-    return p ? { id: p.id, text: p.text, story: null } : null;
+    return p ? { id: p.id, text: p.text, textEs: p.textEs || null, story: null } : null;
   }
   function diagNext() {
     var G = tree.diag;
@@ -3717,7 +3729,7 @@
     var p = diagQuestion(plan, G.current), n = G.state.asked.length + 1;
     el.appendChild(h('p', { class: 'diag-count', id: 'diag-count', text: t('diag-q', { n: n, max: plan.maxQuestions }) }));
     if (p.story) el.appendChild(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }));
-    el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text)));
+    el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)));
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: t('diag-placeholder') });
@@ -3748,7 +3760,7 @@
   function unlockQuestion() {
     var U = tree.unlock, q = U && U.current ? UNL.question(U.plan, U.state, U.current) : null;
     if (!q) return null;
-    return { key: q.key, text: q.text, story: lang === 'es' && q.storyEs ? q.storyEs : q.story || null };
+    return { key: q.key, text: q.text, textEs: q.textEs || null, story: lang === 'es' && q.storyEs ? q.storyEs : q.story || null };
   }
   function unlockNext() {
     var U = tree.unlock;
@@ -3814,7 +3826,7 @@
     box.appendChild(h('p', { class: 'diag-count', id: 'unl-count', text: t('unl-q', { n: k, max: U.plan.maxQuestions }) }));
     box.appendChild(h('p', { class: 'field-note', id: 'unl-on', text: t('unl-on', { skill: skillName(U.current) }) }));
     if (q.story) box.appendChild(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }));
-    box.appendChild(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text)));
+    box.appendChild(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)));
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
     var input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: t('diag-placeholder') });

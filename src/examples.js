@@ -37,7 +37,7 @@
   var LEVELS = ['easy', 'typical', 'harder'];
   var VERBS = [
     [/^Solve\b/i, 'Resuelve'], [/^Simplify\b/i, 'Simplifica'], [/^Evaluate\b/i, 'Evalúa'], [/^Factor\b/i, 'Factoriza'],
-    [/^Expand\b/i, 'Desarrolla'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye'],
+    [/^Expand\b/i, 'Desarrolla'], [/^Combine like terms in\b/i, 'Combina los términos semejantes en'], [/^Combine like terms\b/i, 'Combina los términos semejantes'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye'],
     // Part 3, extension 1: a statement to write from a story (sys-create-ineq's examples)
     [/^Write an inequality\b/i, 'Escribe una desigualdad'], [/^Write an equation\b/i, 'Escribe una ecuación'],
     [/^Find the vertex of\b/i, 'Halla el vértice de'], [/^Rewrite in vertex form:/i, 'Escribe en forma de vértice:']   // vertex form (Part 3, extension 10)
@@ -45,7 +45,7 @@
   // the classify examples (extension 7): the whole question is translated, the numbers kept
   VERBS.push([/^Is the table linear or exponential\?/i, '¿La tabla es lineal o exponencial?'], [/^Are the points linear or exponential\?/i, '¿Los puntos muestran un patrón lineal o exponencial?'],
     [/^The data is (.+?)\. Which spread is best, the IQR or the standard deviation\?$/i, 'Los datos son $1. ¿Qué dispersión es mejor, el rango intercuartil o la desviación estándar?']);
-  VERBS.push([/^Classify the relation\b/i, 'Clasifica la relación'], [/^Classify\b/i, 'Clasifica']);
+  VERBS.push([/^Classify the relation\b/i, 'Clasifica la relación'], [/^Classify the table\b/i, 'Clasifica la tabla'], [/^Classify\b/i, 'Clasifica']);
 
   // the hand-written examples (data/examples.json) first, then the generated pool (data/examples-pool.json, part 2) for
   // the skills the hand-written file does not cover; a skill in both keeps the hand-written three
@@ -69,20 +69,38 @@
     [/^Write an explicit formula for the geometric sequence\b/i, 'Escribe una fórmula explícita para la sucesión geométrica'],
     [/^Write a recursive formula for the geometric sequence\b/i, 'Escribe una fórmula recursiva para la sucesión geométrica']
   ];
-  function esProblem(text) {
-    var out = String(text);
-    if (/^\s*Simplify\s+[fghpq]\s*\(\s*x\s*\)\s+for\s+/i.test(out)) return esFunc(out);
-    for (var w = 0; w < WRITE_ES.length; w++) if (WRITE_ES[w][0].test(out)) return out.replace(WRITE_ES[w][0], WRITE_ES[w][1]);
-    for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
-    out = out.replace(/, and is it a maximum or a minimum\?$/i, ', y di si es un máximo o un mínimo').replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
-      .replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1');
-    // a rounding phrase at the end (extension 8), in the Spanish words the engine reads
-    for (var j = 0; j < ROUND_ES.length; j++) if (ROUND_ES[j][0].test(out)) return out.replace(ROUND_ES[j][0], ROUND_ES[j][1]);
-    return out;
-  }
+  // the questions of Part 3 (classify, vertex, literal, function notation), the whole sentence, in the Spanish words
+  // the engine reads the same way (test/examples.js checks every problem of the pool, the check-up and the warm-ups)
+  var WHOLE_ES = [
+    [/^Is (.+?) rational or irrational\?$/i, '¿Es $1 racional o irracional?'],
+    [/^Is this relation a function\?/i, '¿Esta relación es una función?'],
+    [/^Does each input have just one output\?/i, '¿Cada entrada tiene una sola salida?'],
+    [/^The data is (.+?)\. Which center is best, the mean or the median\?$/i, 'Los datos son $1. ¿Qué centro es mejor, la media o la mediana?'],
+    [/^Which center is better for the data (.+?): the mean or the median\?$/i, '¿Qué centro es mejor para los datos $1: la media o la mediana?'],
+    [/^Which measure of center fits the data (.+?) best, the mean or the median\?$/i, '¿Qué medida de centro describe mejor los datos $1, la media o la mediana?'],
+    [/^What is the vertex of (.+?), and is it a maximum or a minimum\?$/i, 'Halla el vértice de $1, y di si es un máximo o un mínimo'],
+    [/^What is the vertex of (.+?)\?$/i, '¿Cuál es el vértice de $1?'],
+    [/^Complete the square to write (.+?) in vertex form$/i, 'Completa el cuadrado para escribir $1 en forma de vértice'],
+    [/^Write (.+?) in vertex form$/i, 'Escribe $1 en forma de vértice'],
+    [/^Rewrite (.+?) for ([a-z])$/i, 'Despeja $2 en $1'],
+    [/^Solve the system:\s*(.+?)\s+and\s+(.+)$/i, 'Resuelve el sistema: $1, $2'], [/^Subtract (.+?) from (.+)$/i, 'Resta $1 de $2'],
+    [/^Round (.+?) to the nearest whole number\s*\.?$/i, 'Redondea $1 al entero más cercano.'], [/^Round (.+?) to the nearest tenth\s*\.?$/i, 'Redondea $1 a la décima.'],
+    [/^Round (.+?) to the nearest hundredth\s*\.?$/i, 'Redondea $1 a la centésima.'], [/^Round (.+?) to the nearest thousandth\s*\.?$/i, 'Redondea $1 a la milésima.']
+  ];
+  // a problem in function notation (extension 12): "f(x) = … and g(x) = …. Write g(x).", "… If g(x) = … and g(1) = 20,
+  // find k.", "… How does the graph of g compare to the graph of f?"; the rules stay as written
+  var FUNC_ES = [
+    [/\s+and\s+(?=[fghpq]\s*\()/gi, ' y '],
+    [/\bfor\s+(?=[fghpq]\s*\(\s*x\s*\)\s*=)/gi, 'para '],
+    [/\.\s+Write ([fghpq])\s*\(\s*x\s*\)\s*\.$/i, '. Escribe $1(x).'],
+    [/\.\s+If\s+/i, '. Si '],
+    [/,\s+find ([a-z])\s*\.$/i, ', halla $1.'],
+    [/\.\s+Find ([fghpq])\s*\(([^()]+)\)\s*\.$/i, '. Halla $1($2).'],
+    [/\.\s+How (?:does|is) the graph of ([fghpq]) (?:compare to|related to) the graph of ([fghpq])\?$/i, '. ¿Cómo se compara la gráfica de $1 con la gráfica de $2?']
+  ];
   // extension 12: a problem in function notation in Spanish, the rules and the math kept as written ("f(x) = 4x − 8 y
   // g(x) = f(x) − 6. Escribe g(x).", "Simplifica g(x) para …", "¿Cómo se compara la gráfica de g con la de f?")
-  var FUNC_ES = [
+  var FUNC_EX_ES = [
     [/^(?:Simplify|Simplifica)\s+([fghpq]\s*\(\s*x\s*\))\s+for\s+/i, 'Simplifica $1 para '],
     [/^Evaluate\s+([fghpq]\s*\([^()]*\))\s+(?:for|if)\s+/i, 'Evalúa $1 para '],
     [/^Find\s+([fghpq]\s*\([^()]*\))\s+(?:for|if)\s+/i, 'Halla $1 si '],
@@ -98,8 +116,23 @@
   ];
   function esFunc(text) {
     var out = String(text);
-    for (var i = 0; i < FUNC_ES.length; i++) out = out.replace(FUNC_ES[i][0], FUNC_ES[i][1]);
+    for (var i = 0; i < FUNC_EX_ES.length; i++) out = out.replace(FUNC_EX_ES[i][0], FUNC_EX_ES[i][1]);
     return out;
+  }
+  function esProblem(text) {
+    var out = String(text), tail = '', i;
+    // a rounding phrase at the end (extension 8), in the Spanish words the engine reads; taken off first, so the
+    // problem before it is read on its own ("… for x. Round …" ends in "for x")
+    for (i = 0; i < ROUND_ES.length; i++) if (ROUND_ES[i][0].test(out)) { tail = ROUND_ES[i][1]; out = out.replace(ROUND_ES[i][0], ''); break; }
+    if (/^\s*Simplify\s+[fghpq]\s*\(\s*x\s*\)\s+for\s+/i.test(out)) return esFunc(out) + tail;   // extension 12 worked examples
+    for (i = 0; i < WRITE_ES.length; i++) if (WRITE_ES[i][0].test(out)) return out.replace(WRITE_ES[i][0], WRITE_ES[i][1]) + tail;
+    for (i = 0; i < WHOLE_ES.length; i++) if (WHOLE_ES[i][0].test(out)) return out.replace(WHOLE_ES[i][0], WHOLE_ES[i][1]) + tail;
+    if (/[fghpq]\s*\(\s*x\s*\)\s*=/i.test(out)) for (i = 0; i < FUNC_ES.length; i++) out = out.replace(FUNC_ES[i][0], FUNC_ES[i][1]);
+    for (i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(out)) { out = out.replace(VERBS[i][0], VERBS[i][1]); break; }
+    out = out.replace(/, and is it a maximum or a minimum\?$/i, ', y di si es un máximo o un mínimo').replace(/\s+as a function or not a function\s*$/i, ' como función o no función').replace(/\s+as rational or irrational\s*$/i, ' como racional o irracional')
+      .replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =').replace(/\bwhen\s+([a-z])\s*=/i, 'cuando $1 =').replace(/\bfor\s+([a-z])\s*$/i, 'para $1')
+      .replace(/\s+by completing the square\s*$/i, ' completando el cuadrado');
+    return out + tail;
   }
   // the problem as the example shows it in one language: an example that carries its Spanish words (problemEs, an
   // expression from words) shows them; any other gets its verb translated

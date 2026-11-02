@@ -246,7 +246,7 @@ unitSkills.forEach((skill) => {
     const ids = [skill.id].concat(tpl.also || []);
     if (v.named && v.named !== 'other' && D.mistakeById(v.named) && !allowedMistakes(ids).has(v.named)) { dropped.push({ skill: skill.id, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the engine names ' + v.named + ', which the skill does not list' }); return false; }
     const p = { id: 'pool-' + skill.id + '-' + (mine.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: ids };
-    if (c.story) { p.title = c.title; p.titleEs = c.titleEs; p.story = c.story; p.storyEs = c.storyEs; p.target = c.target; } else p.text = c.text;
+    if (c.story) { p.title = c.title; p.titleEs = c.titleEs; p.story = c.story; p.storyEs = c.storyEs; p.target = c.target; } else { p.text = c.text; if (c.textEs) p.textEs = c.textEs; }   // textEs: a problem that is words (an expression from words) in Spanish, shown on the Spanish page
     p.sample = c.sample; p.solution = c.solution; p.mistake = c.mistake; p.plant = v.plant; p.named = v.named;
     mine.push(p); pool.push(p);
     row.levels[tpl.level - 1]++; row.total++; if (c.story) row.words++;
@@ -273,6 +273,7 @@ unitSkills.forEach((skill) => {
     // a system's final answer is both values (the engine's answer text), not its last line
     const it = { skill: skill.id, text: c.story ? c.target : c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level };
     if (c.story) { it.story = c.story.replace(SENSE_EN, ''); it.storyEs = c.storyEs.replace(SENSE_ES, ''); }
+    else if (c.textEs) it.textEs = c.textEs;   // the words in Spanish, for the Spanish page (the text checked stays English)
     items.push(it);
     row.items++;
   }, skill.id + ' (items)');
@@ -287,8 +288,8 @@ unitSkills.forEach((skill) => {
     }
     if (made.length === EXAMPLES) { examplesPool[skill.id] = made; row.examples = EXAMPLES; }
     // (a skill whose hand-written file states why it has none keeps that reason: the page reads one reason per skill)
-    else if (!(EX.dropped || []).some((d) => d.skill === skill.id)) examplesDropped.push({ skill: skill.id, reason: 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });
-    else examplesDropped.push({ skill: skill.id, reason: Tp.noExamples || 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });   // noExamples: a template set's own reason (extension 7)
+    // noExamples: a template set's own reason (extension 7), else how many the templates gave
+    else if (!(EX.dropped || []).some((d) => d.skill === skill.id)) examplesDropped.push({ skill: skill.id, reason: Tp.noExamples || 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });
   } else row.examples = EX.skills[skill.id].length;
 });
 Object.keys(TEMPLATES.dropped).forEach((id) => { if (!EX.skills[id] && !(EX.dropped || []).some((d) => d.skill === id)) examplesDropped.push({ skill: id, reason: TEMPLATES.dropped[id] }); });

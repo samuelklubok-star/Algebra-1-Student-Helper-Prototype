@@ -342,6 +342,48 @@ let clProblems = 0, clPicked = 0;
   console.log(`  function notation in Spanish: ${fnCount} problems`);
 }
 
+// ---------------------------------------------------------------------------- the Spanish page's problem text
+// The page shows every problem form in Spanish through esProblem (src/app.js problemNodes; a problem that is words
+// carries its own textEs): every non-story problem of the bank and the pool, every check-up item, every warm-up, every
+// worked example and the "What's next?" template examples of every bank problem. The Spanish has no English word left
+// and the engine reads it the same way (same kind, same answer).
+{
+  const NX = require('../src/steps.js');
+  const WU = require('../data/warmups.json');
+  const ITEMS = require('../data/diagnostic-items.json').items;
+  const EN_WORDS = /\b(for|and|the|is|are|of|what|which|write|find|rewrite|classify|does|each|data|how|graph|if|in|to|round|nearest|solve|simplify|factor|evaluate|when|as|or|vertex|form|an|by|completing|square|system|combine|like|terms|expression|number|less|than|fewer|subtracted|subtract|from|table|relation|function|rational|irrational|linear|exponential|mean|median|center|best|better|input|output|compare|related|explicit|recursive|formula|sequence|through|decimal|places|tenth|hundredth|thousandth|whole|expand|multiply|distribute|maximum|minimum|it|times|twice|sum|difference|product|quotient|half)\b/i;
+  const all = [];
+  D.problems.forEach((p) => { if (!p.story && p.text) all.push([`problem ${p.id}`, p.text, p.textEs]); });
+  ITEMS.forEach((it, i) => { if (!it.story) all.push([`check-up item ${it.skill} #${i}`, it.text, it.textEs]); });
+  Object.keys(WU).filter((k) => Array.isArray(WU[k])).forEach((k) => WU[k].forEach((it, i) => { if (!it.story) all.push([`warm-up ${k} #${i + 1}`, it.text, it.textEs]); }));
+  Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => { if (ex.check !== 'second') all.push([`example ${id} #${i + 1}`, ex.problem, X.problemIn(ex, 'es')]); }));
+  let templ = 0;
+  D.problems.forEach((p) => {
+    if (p.story || !p.text) return;
+    const P = S.analyzeProblem(p.text);
+    if (!P.ok) return;
+    let pl = null, ex = null;
+    try { pl = NX.plan(P, p.text, {}); ex = NX.example(pl, P, 7); } catch (e) { ex = null; }
+    if (ex && !ex.story) { all.push([`"What's next?" example for ${p.id} (${pl.move})`, ex.problem, null]); templ++; }
+  });
+  let shown = 0;
+  all.forEach(([where, en, given]) => {
+    const es = given || X.esProblem(en);
+    shown++;
+    // single letters are math (a, y, x), and a function's name with its input is math too
+    const words = es.replace(/\b[a-zA-Z]\b/g, ' ').replace(/[a-z]_?[a-z]?\s*\(/gi, ' (');
+    ok(!EN_WORDS.test(words), `${where}: the Spanish page shows "${es}" for "${en}" (an English word is left: ${(EN_WORDS.exec(words) || [])[0]})`);
+    const A = S.analyzeProblem(en), B = S.analyzeProblem(es);
+    ok(A.ok === B.ok && (!A.ok || (A.kind === B.kind && String(A.answerText) === String(B.answerText))), `${where}: "${es}" reads as "${en}" does (${A.kind} ${A.answerText} / ${B.ok ? B.kind + ' ' + B.answerText : B.messageKey})`);
+  });
+  // the hand cases of the Part 3 review: "for" and "and" in function notation, and "for x" before a rounding phrase
+  ok(X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8') === 'Simplifica g(x) para f(x) = 2x − 9 y g(x) = f(x) − 8', `function notation in Spanish: "${X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8')}"`);
+  ok(X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.') === 'Resuelve x^2 = 20 para x. Redondea a la décima.', `"for x" before a rounding phrase: "${X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.')}"`);
+  ok(X.esProblem('Write the exponential function through (0, 3) and (1, 4). Round to the nearest hundredth.') === 'Escribe la función exponencial que pasa por (0, 3) y (1, 4). Redondea a la centésima.', 'a "Write …" problem with a rounding phrase in Spanish');
+  ok(templ >= 50, `"What's next?" template examples looked at: ${templ}`);
+  console.log(`  Spanish page: ${shown} problem texts (${templ} "What's next?" template examples) shown in Spanish and read the same`);
+}
+
 // ---------------------------------------------------------------------------- strings and code
 Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
   ok(!!T.es[k], `${k} in Spanish`);

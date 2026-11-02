@@ -6,8 +6,9 @@
  *  - never "wrong", "incorrect" or "failed" (nor the Spanish equivalents);
  *  - a line is named by its number ("line 2", "line {n}"), never as "that line" or "the previous line";
  * over: every key in src/strings.js (both languages), the mistake catalog's hints (English in src/problems.js, Spanish in
- * src/strings.js), the word-problem stories of the bank and the generated pool, the worked examples' whys and stories,
- * the warm-up questions, and the English engine messages. Keys that belong to the teacher or tutor view (English only)
+ * src/strings.js), the word-problem stories of the bank and the generated pool, the worked examples' whys and stories
+ * (hand-written and generated), the check-up items' stories, the warm-up questions and stories in both languages, and the
+ * engine messages. Keys that belong to the teacher or tutor view (English only)
  * are not student-facing and are skipped by prefix.
  */
 'use strict';
@@ -16,6 +17,8 @@ const D = require('../src/problems.js');
 const S = require('../src/engine.js');
 const EX = require('../data/examples.json');
 const WU = require('../data/warmups.json');
+const EXP = require('../data/examples-pool.json');
+const ITEMS = require('../data/diagnostic-items.json').items;
 
 let checks = 0;
 const fails = [];
@@ -42,7 +45,7 @@ let strings = 0;
 function check(where, text, lang) {
   if (typeof text !== 'string' || !text.trim()) return;
   strings++;
-  const n = sentences(text), limit = LONGER[where.replace(/^(en|es):/, '')] ? 3 : /^(story|example .* story|warm-up .* story)/.test(where) ? 4 : 2;
+  const n = sentences(text), limit = LONGER[where.replace(/^(en|es):/, '')] ? 3 : /^(story|example .* story|warm-up .* story|check-up .* story)/.test(where) ? 4 : 2;
   ok(n <= limit, `${where}: ${n} sentences (at most ${limit}): "${text}"`);
   ok(!BANNED.test(text), `${where}: a banned word: "${text}"`);
   ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
@@ -70,7 +73,24 @@ Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => {
   if (ex.story) { check('example ' + id + ' ' + i + ' story', ex.story, 'en'); check('example ' + id + ' ' + i + ' story es', ex.storyEs, 'es'); }
   ex.steps.forEach((st, j) => { check('example ' + id + ' ' + i + ' why ' + j, st.why, 'en'); check('example ' + id + ' ' + i + ' why es ' + j, st.whyEs, 'es'); if (st.lineEs) check('example ' + id + ' ' + i + ' line es ' + j, st.lineEs, 'es'); });
 }));
-Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).forEach((mid) => WU[mid].forEach((it, i) => { check('warm-up ' + mid + ' ' + i, it.text, 'en'); if (it.story) check('warm-up ' + mid + ' ' + i + ' story', it.story, 'en'); }));
+Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).forEach((mid) => WU[mid].forEach((it, i) => {
+  check('warm-up ' + mid + ' ' + i, it.text, 'en'); if (it.story) check('warm-up ' + mid + ' ' + i + ' story', it.story, 'en');
+  // the Spanish page shows a story's storyEs and a question's textEs (Part 3 review: the warm-ups in Spanish too)
+  if (it.story) ok(!!it.storyEs, `warm-up ${mid} ${i}: the story has its Spanish`);
+  check('warm-up ' + mid + ' ' + i + ' story es', it.storyEs, 'es'); check('warm-up ' + mid + ' ' + i + ' es', it.textEs, 'es');
+}));
+// the generated worked examples (data/examples-pool.json): stories and whys in both languages
+Object.keys(EXP.skills).forEach((id) => EXP.skills[id].forEach((ex, i) => {
+  if (ex.story) { check('example pool ' + id + ' ' + i + ' story', ex.story, 'en'); ok(!!ex.storyEs, `example pool ${id} ${i}: the story has its Spanish`); check('example pool ' + id + ' ' + i + ' story es', ex.storyEs, 'es'); }
+  ex.steps.forEach((st, j) => { check('example pool ' + id + ' ' + i + ' why ' + j, st.why, 'en'); check('example pool ' + id + ' ' + i + ' why es ' + j, st.whyEs, 'es'); });
+}));
+// the check-up items (data/diagnostic-items.json): stories in both languages, and the Spanish words of a problem that is words
+ITEMS.forEach((it, i) => {
+  const w = 'check-up item ' + it.skill + ' ' + i;
+  if (it.story) { check(w + ' story', it.story, 'en'); ok(!!it.storyEs, `check-up item ${it.skill} ${i}: the story has its Spanish`); check(w + ' story es', it.storyEs, 'es'); }
+  check('check-up item ' + it.skill + ' ' + i + ' es', it.textEs, 'es');
+});
+D.pool.forEach((p) => { if (p.textEs) check('pool ' + p.id + ' es', p.textEs, 'es'); });
 Object.keys(S.messages).forEach((k) => { check('engine ' + k, S.messages[k], 'en'); check('engine es ' + k, T.es.engine[k], 'es'); });
 // the moves' names and one-line descriptions (the generated examples of part 2 use the description as each step's why)
 require('../data/moves.json').forEach((m) => { check('move ' + m.id, m.name, 'en'); check('move ' + m.id + ' es', m.es, 'es'); check('move ' + m.id + ' why', m.description, 'en'); check('move ' + m.id + ' why es', m.descriptionEs, 'es'); });
