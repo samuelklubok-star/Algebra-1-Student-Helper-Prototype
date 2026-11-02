@@ -65,7 +65,9 @@ for (const c of steps) {
   const finishOk = r.state === e.state && (e.messageKey === undefined || r.messageKey === e.messageKey);
   // optional (classify problems, extension 7): the key of the one right reason the result carries
   const rightReasons = (r.reasons || []).filter((x) => x.right);
-  const reasonsOk = e.reasons === undefined || (rightReasons.length === 1 && rightReasons[0].key === e.reasons);
+  const reasonsOk = (e.reasons === undefined || (rightReasons.length === 1 && rightReasons[0].key === e.reasons)) &&
+    // optional: the right reason's numbers (the words the student must pick never state a false number)
+    (e.reasonParams === undefined || (rightReasons.length === 1 && Object.keys(e.reasonParams).every((k) => String(rightReasons[0].params[k]) === String(e.reasonParams[k]))));
   const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk;
   let tagsOk = true, tags = [];
   if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
@@ -100,7 +102,7 @@ for (const c of steps) {
       !finishOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
       !lineKeyOk ? `unreadable line message ${unreadKey} (expected ${e.lineMessageKey})` : '',
       !answerOk ? `answer text ${r.problem.answerText} (expected ${e.answerText})` : '',
-      !reasonsOk ? `right reason ${rightReasons.map((x) => x.key).join(', ') || 'none'} (expected ${e.reasons})` : '',
+      !reasonsOk ? `right reason ${rightReasons.map((x) => x.key + ' ' + JSON.stringify(x.params)).join(', ') || 'none'} (expected ${e.reasons}${e.reasonParams ? ' ' + JSON.stringify(e.reasonParams) : ''})` : '',
       e.tags && !e.tags.every((t) => tags.includes(t)) ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : '',
       !notTagsOk ? `tags [${tags.join(', ')}] (expected none of ${e.notTags.join(', ')})` : '',
       !reasonOk ? `reason ${reason} (expected ${e.reason})` : '',
@@ -136,6 +138,9 @@ for (const x of rows) {
     if (S.leakCheck(text, P)) clFails.push(`${x.c.id}: ${lg} ${y.key} fails the leak guard: ${text}`);
   }));
 }
+
+// src/engine.js stays ES5: the classify shuffle's 32-bit multiply is written out, never Math.imul (ES2015)
+if (/Math\.imul\s*\(/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'engine.js'), 'utf8'))) clFails.push('src/engine.js calls Math.imul (ES2015); the engine stays ES5');
 
 // Problem bank: every problem reads, every sample has a planted mistake, every solution finishes cleanly,
 // and the planted mistake is one the problem's skills, or the skills under them, list in data/skills.json

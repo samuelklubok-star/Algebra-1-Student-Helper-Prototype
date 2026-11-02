@@ -68,7 +68,7 @@ D.problems.filter((p) => p.story).forEach((p) => {
 });
 Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => {
   if (ex.story) { check('example ' + id + ' ' + i + ' story', ex.story, 'en'); check('example ' + id + ' ' + i + ' story es', ex.storyEs, 'es'); }
-  ex.steps.forEach((st, j) => { check('example ' + id + ' ' + i + ' why ' + j, st.why, 'en'); check('example ' + id + ' ' + i + ' why es ' + j, st.whyEs, 'es'); });
+  ex.steps.forEach((st, j) => { check('example ' + id + ' ' + i + ' why ' + j, st.why, 'en'); check('example ' + id + ' ' + i + ' why es ' + j, st.whyEs, 'es'); if (st.lineEs) check('example ' + id + ' ' + i + ' line es ' + j, st.lineEs, 'es'); });
 }));
 Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).forEach((mid) => WU[mid].forEach((it, i) => { check('warm-up ' + mid + ' ' + i, it.text, 'en'); if (it.story) check('warm-up ' + mid + ' ' + i + ' story', it.story, 'en'); }));
 Object.keys(S.messages).forEach((k) => { check('engine ' + k, S.messages[k], 'en'); check('engine es ' + k, T.es.engine[k], 'es'); });

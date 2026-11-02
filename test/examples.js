@@ -214,6 +214,36 @@ let clProblems = 0, clPicked = 0;
   // the context problems, after a named add-vs-multiply slip (home skill: the table skill): the table set covers both words
   const P6 = S.analyzeProblem('A garden has 12 tomato plants. The number of plants triples each year. Is the growth linear or exponential?'), pk6 = X.pick(['exp-linear-or-exp-table'], P6, {});
   ok(pk6 && X.classifyWords('exp-linear-or-exp-table', P6).join() === 'exponential,linear' && sig(X.pick(['exp-linear-or-exp-table'], flip(P6, 'linear'), {})) === sig(pk6), 'a story problem with the table skill\'s examples: linear and exponential both, the same with the answer flipped');
+  // every balanced set covers every answer word the skill's examples end on, of any question they ask: a center
+  // question whose data is the standard deviation example's data gets no set (the rest would end on IQR only)
+  const anyWords = (list) => Array.from(new Set(list.map((ex) => { const Q = S.analyzeProblem(ex.problem); return Q.ok && Q.kind === 'classify' ? Q.classify.meaning : null; }).filter(Boolean))).sort().join();
+  const P8 = S.analyzeProblem('The data is 4, 6, 7, 8, 10. Which center is best, the mean or the median?'), pk8 = X.pick(['stat-shape-center'], P8, {});
+  ok(pk8 === null, `a center question on the data of the skill's only "standard deviation" example: the set would end on IQR only, so none (${pk8 && pk8.items.map((e) => e.problem).join(' | ')})`);
+  ok(pk4 && anyWords(pk4.items) === anyWords(X.forSkill('stat-shape-center')), 'a center question\'s spread set ends on both spread words');
+  D.problems.forEach((p) => {
+    const P = S.analyzeProblem(p.target || p.text);
+    if (!P.ok || P.kind !== 'classify') return;
+    const pk = X.pick((p.skills || []).filter((id) => EX.skills[id]), P, {});
+    if (pk) ok(anyWords(pk.items) === anyWords(X.forSkill(pk.skill)), `${p.id}: the set ends on every word the skill's examples use, of any question (${anyWords(pk.items)})`);
+  });
+  // the student's own item reordered or respelled is still the student's own item (by value): left out of the set
+  const P9 = S.analyzeProblem('Is √3 + 4 rational or irrational?'), pk9 = X.pick(['num-classify-sum-product'], P9, {});
+  ok(!pk9 || pk9.items.every((e) => !/4 \+ √3/.test(e.problem)), `the student's "√3 + 4" never sees the example "4 + √3" (${pk9 && pk9.items.map((e) => e.problem).join(' | ')})`);
+  const P10 = S.analyzeProblem('Is sqrt 8 rational or irrational?'), pk10 = X.pick(['found-classify-rational'], P10, {});
+  ok(pk10 === null, `"sqrt 8" is the √8 example's own number: the set cannot be balanced, so none (${pk10 && pk10.items.map((e) => e.problem).join(' | ')})`);
+  // a line in words has its Spanish (lineEs): the engine reads it as the same word, so the Spanish example checks out too
+  Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => {
+    const P = S.analyzeProblem(ex.problem);
+    ex.steps.forEach((st, j) => {
+      const words = String(st.line).replace(/\b(?:Q[13]|sqrt|pi)\b/g, '').match(/[A-Za-z]{2,}/g) || [];
+      if (P.ok && P.kind === 'classify' && words.length) ok(!!st.lineEs, `${id} ${i}: step ${j + 1} "${st.line}" has its Spanish (lineEs)`);
+    });
+    if (ex.steps.some((st) => st.lineEs) && ex.check !== 'second') {
+      const v = S.verifyExample(ex.problem, ex.steps.map((st) => st.lineEs || st.line), null);
+      ok(v.ok, `${id} ${i}: the Spanish lines (${ex.steps.map((st) => st.lineEs || st.line).join(' / ')}) check out as the English ones do (${v.reason})`);
+      ok(X.wordsOf(ex, 'es').every((w) => !/\b(?:rational|irrational|linear|exponential|neither|function|IQR|standard deviation)\b/.test(w)), `${id} ${i}: no English answer word among the Spanish words`);
+    }
+  }));
   console.log(`  classify: ${clPicked} of ${clProblems} bank problems get a balanced set`);
 }
 

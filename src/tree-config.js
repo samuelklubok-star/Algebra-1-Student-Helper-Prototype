@@ -37,9 +37,10 @@
         problems: 3,
         // what counts as help: the hints, the example (hint-3), the guided step (hint-4) and the full solution (hint-5),
         // a picture card and its flip, the explore panel, a line the pictures wrote, sample work, a worked (Watch) or
-        // half-done (Finish) problem. A line the checker flagged that the student fixed alone is not help. 'reason': on a
-        // one-word classification (extension 7), a reason picked in the "Why?" box that does not fit, before the one that does.
-        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial', 'reason'],
+        // half-done (Finish) problem. A line the checker flagged that the student fixed alone is not help, and neither is a
+        // reason picked in the "Why?" box of a one-word classification (extension 7) that does not fit before the one that
+        // does: the student finds the right reason alone.
+        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
         autoHelpCounts: false,
         // a solved problem counts for every skill it lists ('all'), or only its main skill ('main')

@@ -3,7 +3,8 @@
  *
  * The examples live in data/examples.json (on the page as window.StepCheckExamplesData) and, for the skills it does not
  * cover, the generated data/examples-pool.json (window.StepCheckExamplesPool, part 2): three per skill (easy,
- * typical, harder), every step a line with its move (data/moves.json) and a short why in English and Spanish, a story
+ * typical, harder), every step a line with its move (data/moves.json) and a short why in English and Spanish (a line in
+ * words, "irrational" or "No value is far from the rest", has its Spanish as lineEs; the engine checks line), a story
  * for the word ones. This module picks the example to show for a student's problem and skills:
  *   fits(ex, P, opts)   the example checks out for this student: the engine finishes its steps (StepCheck.verifyExample;
  *                       an example marked check: 'second' has letters the engine can't read and is checked by
@@ -14,7 +15,8 @@
  *                       one-word classification (P.kind 'classify', extension 7) the examples are chosen without the
  *                       student's answer and come as a balanced set: every example of the skill that is not the student's
  *                       own item (StepCheck.classifyItem) or in the practice set, which together must end on every answer
- *                       word of the student's vocabulary that the skill's examples use (else that skill gives none), the
+ *                       word the skill's examples use, of the student's vocabulary or of the question the examples ask
+ *                       (else that skill gives none), the
  *                       first one shown chosen by a stable hash of the problem text; { ..., balanced: true }. Only such a
  *                       set may name an answer word: every other check keeps the strict classify leak rule
  *   classifyWords(skill, P)  the answer words of P's vocabulary the skill's examples end on (by meaning), sorted
@@ -89,7 +91,7 @@
   function wordsOf(ex, lang) {
     var out = [problemIn(ex, lang)];
     if (ex.story) out.push(lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
-    (ex.steps || []).forEach(function (st) { out.push(st.line); out.push(lang === 'es' && st.whyEs ? st.whyEs : st.why); });
+    (ex.steps || []).forEach(function (st) { out.push(lang === 'es' && st.lineEs ? st.lineEs : st.line); out.push(lang === 'es' && st.whyEs ? st.whyEs : st.why); });
     return out;
   }
   function norm(s) { try { return S.normalize(String(s || '')).replace(/\s+/g, ''); } catch (e) { return String(s || '').replace(/\s+/g, ''); } }
@@ -138,8 +140,8 @@
     return Q && Q.ok && Q.kind === 'classify' ? Q.classify.meaning : null;
   }
   function wordsUsed(exs, P) {
-    var want = clMeanings(P), seen = {};
-    exs.forEach(function (ex) { var w = clMeaningOf(ex); if (w && want.indexOf(w) >= 0) seen[w] = true; });
+    var want = P ? clMeanings(P) : null, seen = {};
+    exs.forEach(function (ex) { var w = clMeaningOf(ex); if (w && (!want || want.indexOf(w) >= 0)) seen[w] = true; });
     return Object.keys(seen).sort();
   }
   function classifyWords(skill, P) { return P && P.ok && P.kind === 'classify' ? wordsUsed(forSkill(skill), P) : []; }
@@ -161,6 +163,10 @@
       // item leaves the set unbalanced) must still be covered by the examples offered
       var need = wordsUsed(all, P), have = wordsUsed(items, P);
       if (need.some(function (w) { return have.indexOf(w) < 0; })) continue;
+      // and so must every answer word of any question the examples ask (a center question shown the spread examples:
+      // a set that ends on IQR only, because the standard deviation example was the student's own data, is no set)
+      var needAll = wordsUsed(all, null), haveAll = wordsUsed(items, null);
+      if (needAll.some(function (w) { return haveAll.indexOf(w) < 0; })) continue;
       items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
       return { skill: list[i], items: items, at: textHash(P.raw) % items.length, balanced: true };
     }

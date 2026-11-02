@@ -5603,9 +5603,12 @@ let browser;
     await page.keyboard.press('Enter');
     await page.waitForSelector('.cl-why.is-done');
     const done = await page.evaluate(() => ({ status: document.querySelector('.cl-why__status').textContent, chosen: Array.from(document.querySelectorAll('.cl-why__choice.is-right label')).map((l) => l.textContent),
-      disabled: Array.from(document.querySelectorAll('input[name="cl-why"]')).every((r) => r.disabled), button: !!document.querySelector('[data-fk="cl-why-check"]') }));
+      disabled: Array.from(document.querySelectorAll('input[name="cl-why"]')).every((r) => r.disabled), button: !!document.querySelector('[data-fk="cl-why-check"]'),
+      focus: document.activeElement && document.activeElement.getAttribute('data-fk'), text: document.getElementById('feedback-body').textContent }));
     ok('classify: the right reason closes the box: said in words (a second look, kindly), marked, the choices locked', /Yes, that is the reason/.test(done.status) && /second look/.test(done.status) && done.chosen.length === 1 &&
       /\(the reason\)/.test(done.chosen[0]) && done.disabled && !done.button, JSON.stringify(done));
+    ok('classify: with the button gone, keyboard focus lands on the words that say the reason fits (not the page body)', done.focus === 'cl-why-status', JSON.stringify({ focus: done.focus }));
+    ok('classify: a reason that did not fit, then the right one picked alone, is not help: the solve is not "with help"', !/with help/i.test(done.text), done.text.slice(0, 400));
     // "See an example" (balanced sets): a classify problem's examples are chosen without its answer and end on both
     // words; the first one shown and "Show an easier one" / "Show a harder one" by keyboard reach them all; never the
     // student's own number; no AI example is asked for
@@ -5639,6 +5642,12 @@ let browser;
     const esBox = await es.page.evaluate(() => ({ legend: document.querySelector('.cl-why legend').textContent, labels: Array.from(document.querySelectorAll('.cl-why label')).map((l) => l.textContent) }));
     ok('classify (Spanish): the engine’s question in Spanish, then "¿Por qué?" with Spanish reasons that never hold the word', /fracción de dos números enteros/.test(esWrong) && esBox.legend === '¿Por qué?' &&
       esBox.labels.some((l) => /cuadrado perfecto/.test(l)) && esBox.labels.every((l) => !/\b(racional|irracional)\b/i.test(l)), JSON.stringify({ esWrong: esWrong.slice(0, 200), esBox }));
+    // the example's answer line in Spanish too (lineEs), never the English word
+    await es.page.focus('#btn-example');
+    await es.page.keyboard.press('Enter');
+    await es.page.waitForSelector('#feedback-body .exm .exm-steps');
+    const esEx = await es.page.evaluate(() => Array.from(document.querySelectorAll('#feedback-body .exm .exm-line')).map((e) => e.textContent.trim()));
+    ok('classify (Spanish): the example\'s word line shows in Spanish (racional / irracional), never in English', esEx.length > 0 && /^(racional|irracional)$/.test(esEx[esEx.length - 1]) && esEx.every((l) => !/\b(rational|irrational)\b/.test(l)), JSON.stringify(esEx));
     ok('classify (Spanish): no page errors', es.errors.length === 0, es.errors.join(' | '));
     await es.ctx.close();
     // phone width: no sideways scroll with the box open

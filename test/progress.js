@@ -685,14 +685,15 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
 }
 
 // ------------------------------------------------------------------ 4z. one-word classifications (extension 7)
-// a reason picked in the "Why?" box that does not fit, before the one that does, is help of kind 'reason': the solve
-// counts as with help, never as a penalty (the done rule's help list in src/tree-config.js)
+// a reason picked in the "Why?" box that does not fit, before the one that does, is not help: like a flagged line the
+// student fixes alone, the student finds the right reason alone (the done rule's help list in src/tree-config.js has no
+// such kind, and the page sends no help event for it); only real help (a hint) makes a classification a solve with help
 {
-  ok(P.config.done.help.indexOf('reason') >= 0, "the done rule counts kind 'reason' (a reason that did not fit first) as help");
+  ok(P.config.done.help.indexOf('reason') < 0, "the done rule does not count a reason that did not fit first as help (no kind 'reason')");
   let c = solve(P.init(), [ONE], 'cl-1', [{ kind: 'reason', asked: true }]);
-  ok(P.view(cat, c, ONE, DAY).clean === 0 && P.view(cat, c, ONE, DAY).helped === 1 && st(c, ONE) !== 'locked', 'a classification solved after a reason that did not fit is a solve with help (nothing taken away)');
-  c = solve(c, [ONE], 'cl-2');
-  ok(P.view(cat, c, ONE, DAY).clean === 1 && P.view(cat, c, ONE, DAY).helped === 1, 'the next one with the right reason first counts as solved alone');
+  ok(P.view(cat, c, ONE, DAY).clean === 1 && P.view(cat, c, ONE, DAY).helped === 0, 'a classification solved after a reason that did not fit still counts as solved alone, even if an old page logged it');
+  c = solve(c, [ONE], 'cl-2', [{ kind: 'hint-1', asked: true }]);
+  ok(P.view(cat, c, ONE, DAY).clean === 1 && P.view(cat, c, ONE, DAY).helped === 1 && st(c, ONE) !== 'locked', 'one solved after a hint is a solve with help (nothing taken away)');
 }
 
 // ------------------------------------------------------------------ 5. code

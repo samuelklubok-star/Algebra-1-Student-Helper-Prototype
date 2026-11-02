@@ -1325,7 +1325,7 @@
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
       if (typeof st === 'string') { li.appendChild(mathNodes(st)); ol.appendChild(li); return; }
-      li.appendChild(h('div', { class: 'exm-line' }, mathNodes(st.line)));
+      li.appendChild(h('div', { class: 'exm-line' }, mathNodes(lang === 'es' && st.lineEs ? st.lineEs : st.line)));
       li.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(st.move)));
       li.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(lang === 'es' && st.whyEs ? st.whyEs : st.why, true)));
       ol.appendChild(li);
@@ -4641,9 +4641,10 @@
   // also gives, as plain data, the right reason and one or two that do not fit (r.reasons: { key, params, right }, words
   // in src/strings.js). After the word checks out, the "Why?" box asks for the reason (radio buttons, then "Check my
   // reason", so arrowing through the choices is never a pick). Only the right reason sends the solve to the tree
-  // (progressCheck waits for it: clWaits); a reason that does not fit first is a help entry of kind 'reason' (in
-  // tree-config.js progress.done.help), so the solve counts as with help. Nothing is taken away and nothing is kept
-  // after the visit: the record lives on the attempt in memory.
+  // (progressCheck waits for it: clWaits). A reason that does not fit first is not help: like a flagged line the student
+  // fixes alone, the student found the right one alone, so the solve still counts as solved alone (only real help, a
+  // hint, an example or a picture, makes it a solve with help). Nothing is taken away and nothing is kept after the
+  // visit: the record lives on the attempt in memory.
   function clWhyState() {
     var A = state.attempt, k = problemKey(), fresh = function () { return { key: k, picked: null, wrong: false, tried: [], done: false, status: '' }; };
     if (A && A.key === k) return A.clWhy || (A.clWhy = fresh());
@@ -4662,10 +4663,12 @@
       W.status = W.wrong ? t('cl-why-yes-help') : t('cl-why-yes');
       progressCheck(r, {});
       renderFeedback(); renderSession(); renderTeacher();
+      pmLand('[data-fk="cl-why-status"]');   // the button the student was on is gone: focus lands on the words saying so
       return;
     }
-    // a reason that does not fit: help, never a penalty; the student picks again
-    if (!W.wrong) { W.wrong = true; noteHelp('reason', true); }
+    // a reason that does not fit: never help and never a penalty (like a flagged word the student fixes alone, it is
+    // the student's own second look); the student picks again
+    W.wrong = true;
     if (W.tried.indexOf(W.picked) < 0) W.tried.push(W.picked);
     W.picked = null;
     W.status = t('cl-why-not');

@@ -3,14 +3,14 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 923
-  First wrong step found in the right place: 923/923 (100%)
-  Finished / unfinished state correct: 923/923 (100%)
-  Mistake type detected (where specified): 343/343 (100%)
-  Cases fully passing: 923/923 (100%)
-Answer-leak guard: 201/201; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 34/34
-Classify reasons (extension 7): 44 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
+Step cases: 954
+  First wrong step found in the right place: 954/954 (100%)
+  Finished / unfinished state correct: 954/954 (100%)
+  Mistake type detected (where specified): 348/348 (100%)
+  Cases fully passing: 954/954 (100%)
+Answer-leak guard: 220/220; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 38/38
+Classify reasons (extension 7): 72 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1063/1063 problems valid; samples with a detected mistake type: 943/1063; planted mistake listed by its skills: 1063/1063
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 5758/5758 pass (4117 read, 1641 refused with a known reason, 0 mismatches)
@@ -766,7 +766,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | CL19 | classify | table: "linear" for a doubling table names add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | CL20 | classify | table in Spanish: the same amount added, lineal | none | none (complete) |  | pass |
 | CL21 | classify | table: neither pattern (squares) | none | none (complete) |  | pass |
-| CL22 | classify | table: "exponential" for a table with neither pattern is flagged with no add-vs-multiply tag | line 1 | line 1 (wrong) |  | pass |
+| CL22 | classify | table: "exponential" for a table with neither pattern is flagged and named add-vs-multiply too: the name depends on the word written, never on the answer (else naming it would tell "neither" from the other word) | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | CL23 | classify | story: the same amount each week is linear | none | none (complete) |  | pass |
 | CL24 | classify | story: doubling called linear names add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | CL25 | classify | story in Spanish: a percent each year is exponential | none | none (complete) |  | pass |
@@ -789,6 +789,37 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | CL42 | classify | the work before the answer stays unjudged: "mean = 10.4" is not the word mean | none | none (complete) |  | pass |
 | CL43 | classify | a word, then its reason on the same line | none | none (complete) |  | pass |
 | CL48 | classify | spread asked in Spanish, naming both choices | none | none (complete) |  | pass |
+| CL49 | classify | "Which is greater, the mean or the median?" compares two values: not read as "which center fits" (was: a correct "mean" flagged) | none | n/a |  | pass |
+| CL50 | classify | "Is the standard deviation or the IQR larger?" is a comparison too: not read | none | n/a |  | pass |
+| CL51 | classify | a data list with the − sign (U+2212): the negatives stay negative (was: read as 1, 0, 1, 2 and median flagged) | none | none (complete) |  | pass |
+| CL52 | classify | a table with the − sign (U+2212) is read (was: not a classify problem) | none | none (complete) |  | pass |
+| CL53 | classify | story: "by a factor of 1.05" is exponential, factor 1.05 (was: linear, "the same amount, 05") | none | none (complete) |  | pass |
+| CL54 | classify | story: "grows by a factor of 3" is exponential | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| CL55 | classify | story: a decimal is not a sentence end, the same amount is 0.5 (was: 5) | none | none (complete) |  | pass |
+| CL56 | classify | story: 2.5% each year is the factor 1.025 (was: 1.05) | none | none (complete) |  | pass |
+| CL57 | classify | story: each bounce 80% as high is the factor 0.8 (was: 0.2, "dropped" read as a drop of 80%) | none | none (complete) |  | pass |
+| CL58 | classify | story: reaches 60% of the height before is the factor 0.6 (was: 0.4) | none | none (complete) |  | pass |
+| CL59 | classify | story: "less than 10,000 people" is not the change; grows 4% is the factor 1.04 (was: 0.96) | none | none (complete) |  | pass |
+| CL60 | classify | story: loses 15% of its value is still a decrease, the factor 0.85 | none | none (complete) |  | pass |
+| CL61 | classify | story in Spanish: pierde el 15% de su valor, the factor 0.85 | none | none (complete) |  | pass |
+| CL62 | classify | "neither linear nor exponential" answers neither (was: flagged) | none | none (complete) |  | pass |
+| CL63 | classify | "it's not linear or exponential" answers neither (was: flagged) | none | none (complete) |  | pass |
+| CL64 | classify | "the median is better than the mean" chooses the median (was: read as mean and flagged) | none | none (complete) |  | pass |
+| CL65 | classify | guard: "the mean is better than the median" chooses the mean, flagged | line 1 | line 1 (wrong) |  | pass |
+| CL66 | classify | "La mediana es mejor que la media" chooses la mediana | none | none (complete) |  | pass |
+| CL67 | classify | "It can't be rational" is a negation like "not rational": not read, never flagged (was: flagged as rational) | none | none (incomplete) |  | pass |
+| CL68 | classify | √0 · √2 is 0, rational (was: √0 read as 1, irrational) | none | none (complete) |  | pass |
+| CL69 | classify | √0 is the whole number 0 (was: "the whole number 1") | none | none (complete) |  | pass |
+| CL70 | classify | a false number statement in the work is flagged as in every other problem (was: side, solved alone) | line 1 | line 1 (wrong) |  | pass |
+| CL71 | classify | false differences in a table's work line are flagged | line 1 | line 1 (wrong) |  | pass |
+| CL72 | classify | guard: true differences in a work line stay side work | none | none (complete) |  | pass |
+| CL73 | classify | guard: an approximate value with ≈ or "..." in the work is not judged | none | none (complete) |  | pass |
+| CL74 | classify | "linear" for a table with neither pattern is named add-vs-multiply, as it is for an exponential table | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| CL75 | classify | "Is the relation {(...)} a function?" with the set before the question words is read (was: not read) | none | none (complete) |  | pass |
+| CL76 | classify | "Which measure of central tendency is best?" is read | none | none (complete) |  | pass |
+| CL77 | classify | "an irrational number" answers irrational (was: side) | none | none (complete) |  | pass |
+| CL78 | classify | 0.12112111... is the textbook pattern that never repeats: not read as a repeating decimal (was: rational, 109009/900000) | none | n/a |  | pass |
+| CL79 | classify | guard: 0.1666... still repeats (rational) | none | none (complete) |  | pass |
 | CL44 | classify | guard: Simplify √50 is still a Simplify problem | none | none (complete) |  | pass |
 | CL45 | classify | guard: Evaluate 1/3 + 0.5 is still a number problem | none | none (complete) |  | pass |
 | CL46 | classify | guard: Solve is unchanged | none | none (complete) |  | pass |
@@ -1117,6 +1148,25 @@ prime | yes | yes | pass |
 | GCL11 | Which one does 40 pull more, the mean or the median? | no | no | pass |
 | GCL12 | Usa la mediana. | yes | yes | pass |
 | GCL13 | The IQR is the better choice. | yes | yes | pass |
+| GCL14 | It is not rational. | yes | yes | pass |
+| GCL15 | No es racional. | yes | yes | pass |
+| GCL16 | Es ninguna. | yes | yes | pass |
+| GCL17 | Ni lineal ni exponencial. | yes | yes | pass |
+| GCL18 | It is not linear and it is not exponential. | yes | yes | pass |
+| GCL19 | No es una función. | yes | yes | pass |
+| GCL20 | No, it does not. | yes | yes | pass |
+| GCL21 | Use the average. | yes | yes | pass |
+| GCL22 | Usa el promedio. | yes | yes | pass |
+| GCL23 | Use the interquartile range. | yes | yes | pass |
+| GCL24 | Usa el RIC. | yes | yes | pass |
+| GCL25 | Use the SD. | yes | yes | pass |
+| GCL26 | The table grows exponentially. | yes | yes | pass |
+| GCL27 | It is not linear if the same amount is not added each step. | no | no | pass |
+| GCL28 | Is it linear, exponential, or neither? Check the steps. | no | no | pass |
+| GCL29 | No input shows up twice? Check each first number. | no | no | pass |
+| GCL31 | Yes, that’s the move. Try it on your next line. | no | no | pass |
+| GCL32 | Sí, es una. | yes | yes | pass |
+| GCL30 | There is no value far away? Look again at 40. | no | no | pass |
 | RDL1 | Is the answer about 0.56? | yes | yes | pass |
 | RDL2 | One root rounds to 3.56. | yes | yes | pass |
 | RDL3 | Keep every digit until the last line. Then round once, to the place the problem asks for. | no | no | pass |
@@ -1190,6 +1240,10 @@ prime | yes | yes | pass |
 | VCL9 | classify: a spread example on the student’s own data list is refused | no | no (same-item) | pass |
 | VCL10 | classify: a center example on other data with the student’s word checks out | yes | yes | pass |
 | VCL11 | classify: a story example with the student’s word checks out | yes | yes | pass |
+| VCL12 | classify: the student’s own sum reordered is the same item (by value, not text) | no | no (same-item) | pass |
+| VCL13 | classify: the student’s own root respelled ("sqrt 8") is the same item | no | no (same-item) | pass |
+| VCL14 | classify: the student’s own fraction and decimal reordered is the same item | no | no (same-item) | pass |
+| VCL15 | classify: an example whose work line has false arithmetic does not check out | no | no (wrong-step) | pass |
 | VEW1 | an exponential function example with other numbers | yes | yes | pass |
 | VEW2 | guard: the same target as the student problem is rejected | no | no (same-answer) | pass |
 
