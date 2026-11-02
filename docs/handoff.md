@@ -905,7 +905,8 @@ Nothing new is stored or sent; no new skill node; the save code is unchanged (ve
 - **Item 8, one-word classifications (extension 7, kind `classify`):** rational or irrational, function or not,
   linear / exponential / neither, the best center or spread; the word is judged from the numbers, then the "Why?" box
   asks for the reason (radio buttons, both languages, never naming the answer). Only the right reason sends the solve
-  to the tree; a reason that does not fit first is help of the new kind `reason`. Worked examples for a one-word answer
+  to the tree; a reason that does not fit, then the right one picked alone, is not help (like a flagged line fixed
+  alone), so the solve still counts as alone. Worked examples for a one-word answer
   are a balanced set chosen without the student's answer (see the owner decisions below).
 - **Item 9, rounding (extension 8):** "round to the nearest …" (and the Spanish forms) accepts an answer within half
   of that place and reads ≈; `rounding-precision` names rounding too early or to the wrong place.
@@ -970,8 +971,8 @@ Part 4 (`step-d-tree-inputs`) brings extensions 13, 9 and 6.
 - The docs' counts (CLAUDE.md, README, the Copilot instructions) and the proposed-extensions list in
   `docs/content-report.md` (extensions 1, 2, 7, 8, 10, 11 and 12 marked done with what each opened).
 - Not done here: the engine `VERSION` is still 0.13.0 after seven extensions (bump it once when the review fixes are
-  merged, with the README's results header), and this branch forks from 5f296bc, not 10f62d4, so merging it with
-  Part 2's head needs Part 2's last handoff commit (its counts and "Review fixes" bullet) kept beside this entry.
+  merged, with the README's results header). The branch forked from 5f296bc; Part 2's head (10f62d4) is merged in, so
+  the PR sits on #39 with Part 3's changes only.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
