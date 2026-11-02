@@ -160,6 +160,12 @@
     }
     // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
     if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
+    // an equation in more than one letter (Part 3, extension 1): the engine names the move toward the target letter
+    if (P.kind === 'literal') {
+      var lp = S.literalNext ? S.literalNext(P, fromText) : null;
+      if (!lp || !lp.ok) return { ok: false, reason: lp && lp.finished ? 'finished' : 'unknown' };
+      return { ok: true, move: lp.move, focus: lp.focus, flip: !!lp.flip, text: norm, kind: 'statement' };
+    }
     if (P.kind === 'system') {
       if (fromText == null) {
         var iso = /(^|\band\b)\s*[a-z]\s*=|=\s*[a-z]\s*($|\band\b)/.test(P.normalized || norm);

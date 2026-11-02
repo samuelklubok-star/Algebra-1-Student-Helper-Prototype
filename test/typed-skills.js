@@ -92,6 +92,12 @@ const HAND = [
   ['Solve −x ≥ 4', ['lin-ineq-flip']],
   ['Solve x/2 < 3', ['lin-ineq-two-step', 'lin-fractions-decimals']],
   ['Solve 2x − 3 ≥ 5 or 2x − 3 ≤ −5', ['lin-ineq-compound']],
+  // more than one letter (Part 3, extension 1): a formula, letter coefficients, an inequality to write from a story
+  ['Solve 3x + y = 12 for x', ['lin-formula-rearrange']],
+  ['Rewrite A = lw for w', ['lin-formula-rearrange']],
+  ['Solve ax + b = c for x', ['lin-literal-coef']],
+  ['Write an inequality: 2x + 3y ≤ 30', ['sys-create-ineq']],
+  ['Write an equation: 5x + 3y = 40', []],
   // simplify
   ['Simplify 3(x + 2)', ['found-distribute']],
   ['Simplify −(x − 4)', ['found-distribute-negative']],

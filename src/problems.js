@@ -822,7 +822,8 @@
     'quad-sqrt-solve', 'quad-factor-rearrange', 'quad-factor-gcf', 'quad-factor-solve', 'quad-formula-rational',
     'quad-formula-irrational', 'exp-solve-table-graph', 'sys-number-of-solutions', 'sys-substitution', 'sys-elimination',
     'found-evaluate-expression', 'found-perfect-square-roots', 'found-powers', 'found-fraction-mult-div', 'found-fraction-add-sub',
-    'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub'];
+    'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub', 'lin-formula-rearrange', 'lin-literal-coef',
+    'sys-create-ineq'];
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -831,6 +832,8 @@
     try {
       var ch = P.stmt && P.stmt.parts && P.stmt.parts[0];
       if (P.kind === 'system') out = systemSkills(P);
+      // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
+      else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);
       else if (P.topic === 'inequality' && ch) out = inequalitySkills(P, ch);

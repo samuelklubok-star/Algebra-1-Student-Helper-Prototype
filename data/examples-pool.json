@@ -4025,10 +4025,6 @@
    "reason": "The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6)."
   },
   {
-   "skill": "sys-create-ineq",
-   "reason": "An inequality in two letters is refused (proposed extension 1)."
-  },
-  {
    "skill": "sys-ineq-graph",
    "reason": "Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6)."
   },

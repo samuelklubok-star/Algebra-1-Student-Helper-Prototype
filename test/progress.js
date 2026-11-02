@@ -48,7 +48,7 @@ function finish(state, id, tag) {
 const can = cat.ids.filter((id) => cat.byId[id].canFinish), soon = cat.ids.filter((id) => !cat.byId[id].canFinish);
 ok(can.length + soon.length === skills.length && cat.ids.length === skills.length, 'every skill in the catalog');
 // section 5's generated pool gives every foundations and linear-equations skill the engine can check its problems
-ok(can.length === 92 && soon.length === 49, `92 skills can be finished now, 49 are coming soon (${can.length}, ${soon.length}; 56 and 85 before part 2)`);
+ok(can.length === 95 && soon.length === 46, `95 skills can be finished now, 46 are coming soon (${can.length}, ${soon.length}; 56 and 85 before part 2)`);
 can.forEach((id) => {
   const c = cat.byId[id], n = c.problems.length;
   ok(n >= CFG.progress.canFinish.problems || (n >= CFG.progress.canFinish.withTyped && D.typedSkillIds.includes(id)), `${id} can be finished: ${n} problems${c.typed ? ', typed problems reach it' : ''}`);
@@ -224,7 +224,7 @@ let all = s0;
   }
 }
 const notDone = can.filter((id) => st(all, id) !== 'done');
-ok(notDone.length === 0 && walk.order.length === 92, `real rule, real bank problems: every skill that can be finished gets done by practice (${walk.order.length} of ${can.length}; never done: ${notDone.join(', ')})`);
+ok(notDone.length === 0 && walk.order.length === can.length, `real rule, real bank problems: every skill that can be finished gets done by practice (${walk.order.length} of ${can.length}; never done: ${notDone.join(', ')})`);
 ok(can.every((id) => !all.skills[id] || all.skills[id].source === 'practice'), 'each one by practice (no check-up, code or tutor)');
 ok(can.every((id) => { const r = all.skills[id]; return r && r.clean.length >= 3 && r.explained && r.varied >= 1 && r.spaced >= 1; }), 'each one met the whole rule: three clean solves, explained, one varied, one spaced');
 ok(soon.every((id) => st(all, id) === 'soon'), 'coming-soon skills stay coming soon');

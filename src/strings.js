@@ -822,7 +822,9 @@
     // says what a solve earns; {n}, {alone}, {help} come from the `game.xp` section of src/tree-config.js
     'game-xp-alone': 'Solved on your own: +{n} XP.',
     'game-xp-help': 'Solved with help: +{n} XP. Help is never taken away.',
-    'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.'
+    'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
+    // Part 3, extension 1: a problem with no letter to solve for ("Write an inequality: …", a story's hidden target)
+    'done-write': 'Every step is correct, and your line says what the problem asks. You wrote it.'
   };
 
   var es = {
@@ -1564,6 +1566,7 @@
     'vz-contrast-tree': 'Ver el dibujo de la balanza',
     'vz-contrast-hide': 'Ocultar el dibujo de la balanza',
     'vz-contrast-for': 'Para {line}:',
+    'done-write': 'Todos los pasos están bien, y tu línea dice lo que pide el problema. ¡La escribiste!',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -1718,7 +1721,14 @@
       'need-equation': 'Primero escribe una ecuación que coincida con la historia, usando la letra {v}. Luego resuélvela.',
       'sys-special-what': 'Todos los pasos están bien. ¿Qué te dice esa última línea sobre las soluciones?',
       'sys-found-one': 'Encontraste {got}. Ahora úsala para encontrar {other}.',
-      'sys-keep-going': 'Todos los pasos están bien hasta ahora. Sigue hasta que sepas {a} y {b}.'
+      'sys-keep-going': 'Todos los pasos están bien hasta ahora. Sigue hasta que sepas {a} y {b}.',
+      // Part 3, extension 1: equations with more than one letter
+      'problem-literal-nonlinear': 'Este prototipo despeja {v} cuando {v} no está al cuadrado ni multiplicada por sí misma, como en 3x + y = 12.',
+      'problem-literal-degenerate': 'No puedo despejar {v} aquí: {v} se cancela.',
+      'problem-literal-ineq-letter': 'Para despejar {v} en esta desigualdad, lo que multiplica a {v} tiene que ser un número, no una letra.',
+      'fin-literal-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola en un lado.',
+      'fin-literal-both': 'Todos los pasos están bien hasta ahora. {v} sigue en los dos lados: pasa los términos con {v} a un solo lado.',
+      'fin-literal-zero': 'Todos los pasos están bien hasta ahora. ¿Puedes escribirlo sin dividir entre una letra que podría ser 0?'
     }
   };
 

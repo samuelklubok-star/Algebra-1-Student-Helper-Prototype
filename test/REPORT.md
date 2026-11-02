@@ -1,18 +1,18 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-10-31.
+Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 611
-  First wrong step found in the right place: 611/611 (100%)
-  Finished / unfinished state correct: 611/611 (100%)
-  Mistake type detected (where specified): 262/262 (100%)
-  Cases fully passing: 611/611 (100%)
-Answer-leak guard: 122/122; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 11/11
-Problem bank: 892/892 problems valid; samples with a detected mistake type: 812/892; planted mistake listed by its skills: 892/892
+Step cases: 654
+  First wrong step found in the right place: 654/654 (100%)
+  Finished / unfinished state correct: 654/654 (100%)
+  Mistake type detected (where specified): 273/273 (100%)
+  Cases fully passing: 654/654 (100%)
+Answer-leak guard: 134/134; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 15/15
+Problem bank: 919/919 problems valid; samples with a detected mistake type: 839/919; planted mistake listed by its skills: 919/919
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5033/5033 pass (3886 read, 1147 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5155/5155 pass (3946 read, 1209 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -633,6 +633,49 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | SL13 | numeric | the change in y on top, the bottom wrong (9 instead of 9 − 5): arithmetic, not the flip, although 6/9 = 4/6 by chance | line 1 | line 1 (wrong) |  | pass |
 | SL14 | numeric | the change in y on top over a wrong bottom (8/16 = 4/8 by chance): arithmetic | line 1 | line 1 (wrong) |  | pass |
 | SL15 | numeric | a change in x of 1 with the flip written: slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
+| ML01 | literal | "Solve 3x + y = 12 for x": each line checked by putting numbers in for y; x by itself is finished | none | none (complete) |  | pass |
+| ML02 | literal | "Solve for x: …" with y moved across without its sign changing | line 1 | line 1 (wrong) | move-term-sign | pass |
+| ML03 | literal | "Rewrite A = lw for w": letters next to each other are a product; w = A/l is finished | none | none (complete) |  | pass |
+| ML04 | literal | A = lw solved by subtracting l instead of dividing: inverse-operation | line 1 | line 1 (wrong) | inverse-operation | pass |
+| ML05 | literal | Spanish "Resuelve … para x", another finished form (4 − y/3) | none | none (complete) |  | pass |
+| ML06 | literal | Spanish "Despeja x en …" | none | none (complete) |  | pass |
+| ML07 | literal | only one term of the other side divided by 3 (x = 12 − y/3) | line 2 | line 2 (wrong) | divide-one-term | pass |
+| ML08 | literal | every term but one divided (x = 4 − y) | line 2 | line 2 (wrong) | divide-one-term | pass |
+| ML09 | literal | divided the x term and the right side by 6 but not 2y | line 1 | line 1 (wrong) | divide-one-term | pass |
+| ML10 | literal | letter coefficients: "Solve ax + b = c for x" | none | none (complete) |  | pass |
+| ML11 | literal | letter coefficients: b moved without its sign changing | line 1 | line 1 (wrong) | move-term-sign | pass |
+| ML12 | literal | letter coefficients on both sides: factor out x, then divide | none | none (complete) |  | pass |
+| ML13 | literal | x still on both sides is not finished | none | none (incomplete) |  | pass |
+| ML14 | literal | x by itself but divided by 3y, which can be 0 when the problem still has an answer: not finished | none | none (incomplete) |  | pass |
+| ML15 | literal | dividing by the letter in front of x (a) is the expected last move: finished | none | none (complete) |  | pass |
+| ML16 | literal | unfinished: keep going until the letter is by itself | none | none (incomplete) |  | pass |
+| ML17 | literal | perimeter: 2l divided by 2 but P not (w = P − l) | line 2 | line 2 (wrong) | divide-one-term | pass |
+| ML18 | literal | a letter the problem does not have is unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| ML19 | literal | side calculations (a true number line, one side alone) are not steps | none | none (complete) |  | pass |
+| ML20 | literal | a two-letter inequality solved for y (no flip: 3 is positive) | none | none (complete) |  | pass |
+| ML21 | literal | dividing by −2 without turning the sign around | line 2 | line 2 (wrong) |  | pass |
+| ML22 | literal | dividing by −2 and turning the sign around | none | none (complete) |  | pass |
+| ML23 | literal | "Write an inequality": any line that says the same is the answer | none | none (complete) |  | pass |
+| ML24 | literal | "Write an inequality" written with < instead of ≤: at least / at most mixed up | line 1 | line 1 (wrong) | inequality-words | pass |
+| ML25 | literal | a sys-create-ineq story: the student's inequality is checked against the hidden target | line 1 | line 1 (wrong) | inequality-words | pass |
+| ML26 | literal | a story: the two quantities swapped is a setup slip | line 1 | line 1 (wrong) |  | pass |
+| ML27 | literal | a bare two-letter equation with y alone (y = 2x + 1) is read as solved for y | none | none (complete) |  | pass |
+| ML28 | literal | "Graph y = 2x + 1" reads as the same line (Part 4 draws it) | none | none (incomplete) |  | pass |
+| ML29 | literal | point-slope to slope-intercept for y | none | none (complete) |  | pass |
+| ML30 | literal | point-slope: 2 reached only the x in the parentheses | line 1 | line 1 (wrong) | distribute-partial | pass |
+| ML31 | literal | a fraction in front: (1/2)bh solved for h | none | none (complete) |  | pass |
+| ML32 | literal | the answer alone on one line (a check-up item's final answer) | none | none (complete) |  | pass |
+| ML33 | literal | guard: a squared target letter is refused with its own reason | none | n/a |  | pass |
+| ML34 | literal | guard: an inequality with a letter in front of the target is refused (its sign decides the direction) | none | n/a |  | pass |
+| ML35 | literal | guard: "Solve" with two letters and no letter named stays refused | none | n/a |  | pass |
+| ML36 | literal | guard: an expression with two letters is still refused for Solve | none | n/a |  | pass |
+| ML37 | literal | guard: an expression with two letters is still refused for Simplify | none | n/a |  | pass |
+| ML38 | literal | guard: a bare two-letter equation with no letter alone stays refused | none | n/a |  | pass |
+| ML39 | literal | guard: a system of two equations still goes to the system checker | none | none (complete) |  | pass |
+| ML40 | literal | guard: a bare system (two equations, y alone in one) is still a system | none | none (complete) |  | pass |
+| ML41 | literal | guard: a one-letter equation with "for x" is unchanged | none | none (complete) |  | pass |
+| ML43 | literal | the sign typed as ≤ in the problem; the answer text keeps it | none | none (complete) |  | pass |
+| ML42 | literal | guard: a one-letter word problem is unchanged | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -761,6 +804,18 @@ prime | yes | yes | pass |
 | GVZ4 | Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan? | no | no | pass |
 | GVZ5 | Prueba dos números distintos para x en el problema. Si los dos lo hacen verdadero, la x = 0 de la línea 4 no es la única respuesta. | no | no | pass |
 | GVZ6 | La respuesta es todos los números reales. | yes | yes | pass |
+| GML1 | So x = (12 − y)/3. | yes | yes | pass |
+| GML2 | You should get x = 4 − y/3 at the end. | yes | yes | pass |
+| GML3 | x is 12/3 − y/3 | yes | yes | pass |
+| GML4 | Look at line 2: was every term on the right divided by 3? | no | no | pass |
+| GML5 | In line 2 you wrote x = 12 − y/3. Did the 12 get divided by 3 too? | no | no | pass |
+| GML6 | Then w = A ÷ l. | yes | yes | pass |
+| GML7 | What can you do to both sides to undo times l? | no | no | pass |
+| GML8 | Entonces x es igual a (c − b)/a. | yes | yes | pass |
+| GML9 | First take b away from both sides of line 1. | no | no | pass |
+| GML10 | The inequality is 3y + 2x ≤ 30. | yes | yes | pass |
+| GML11 | What does “at most” tell you about the sign? | no | no | pass |
+| GML12 | So y ≤ (30 − 2x)/3. | yes | yes | pass |
 
 ## AI example verifier
 
@@ -777,6 +832,10 @@ prime | yes | yes | pass |
 | V09 | formula example simplified | yes | yes | pass |
 | V10 | a "prime" example for a student problem that factors | yes | yes | pass |
 | V11 | guard: the student’s own prime problem as the example is rejected (G111: the page’s leak check blocks a "prime" example for any prime student problem) | no | no (same-answer) | pass |
+| VML1 | a formula example with other letters and numbers | yes | yes | pass |
+| VML2 | the student’s own equation solved for the same letter is rejected | no | no (same-answer) | pass |
+| VML3 | a one-letter example of the same move is fine for a formula problem | yes | yes | pass |
+| VML4 | an example that stops before the letter is by itself is rejected | no | no (unfinished) | pass |
 
 ## Practice problems
 
@@ -1674,10 +1733,37 @@ prime | yes | yes | pass |
 | pool-stat-regression-line-7 | A falling regression line (story; equation Evaluate 40 − 1.5x for x = 4) | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-8 | Evaluate 50 − 1.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-9 | Evaluate 50 − 0.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-lin-formula-rearrange-1 | A train trip (story; equation Solve d = rt for t) | lin-formula-rearrange | line 2 | inverse-operation | yes | pass |
+| pool-lin-formula-rearrange-2 | Solve 5x + y = 18 for x | lin-formula-rearrange | line 2 | divide-one-term | yes | pass |
+| pool-lin-formula-rearrange-3 | Solve 7x + y = 18 for y | lin-formula-rearrange | line 1 | move-term-sign | yes | pass |
+| pool-lin-formula-rearrange-4 | A taxi ride (story; equation Solve C = 9 + 5m for m) | lin-formula-rearrange | line 3 | divide-one-term | yes | pass |
+| pool-lin-formula-rearrange-5 | Rewrite V = lwh for h | lin-formula-rearrange | line 1 | inverse-operation | yes | pass |
+| pool-lin-formula-rearrange-6 | Rewrite P = 2w + 2l for w | lin-formula-rearrange | line 2 | divide-one-term | yes | pass |
+| pool-lin-formula-rearrange-7 | Two test scores (story; equation Solve A = (s + t)/2 for t) | lin-formula-rearrange | line 3 | move-term-sign | yes | pass |
+| pool-lin-formula-rearrange-8 | Rewrite V = (1/3)Bh for h | lin-formula-rearrange | line 2 | inverse-operation | yes | pass |
+| pool-lin-formula-rearrange-9 | Rewrite y = b + mx for m | lin-formula-rearrange | line 2 | divide-one-term | yes | pass |
+| pool-lin-literal-coef-1 | Rows of chairs (story; equation Solve cx = s for x) | lin-literal-coef | line 2 | inverse-operation | yes | pass |
+| pool-lin-literal-coef-2 | Solve 4dx = s for x | lin-literal-coef | line 1 | inverse-operation | yes | pass |
+| pool-lin-literal-coef-3 | Solve bx + d = s for x | lin-literal-coef | line 2 | divide-one-term | yes | pass |
+| pool-lin-literal-coef-4 | A streaming plan (story; equation Solve px + k = t for x) | lin-literal-coef | line 2 | move-term-sign | yes | pass |
+| pool-lin-literal-coef-5 | Solve s(x + 3) = m for x | lin-literal-coef | line 1 | distribute-partial | yes | pass |
+| pool-lin-literal-coef-6 | Solve x/d + 6 = p for x | lin-literal-coef | line 2 | divide-one-term | yes | pass |
+| pool-lin-literal-coef-7 | Two printers (story; equation Solve mx + nx = t for x) | lin-literal-coef | line 3 | inverse-operation | yes | pass |
+| pool-lin-literal-coef-8 | Solve mx + 4 = bx + 15 for x | lin-literal-coef | line 1 | move-term-sign | yes | pass |
+| pool-lin-literal-coef-9 | Solve 3(cx + 2) − 2cx = 11 + 2c for x | lin-literal-coef | line 4 | divide-one-term | yes | pass |
+| pool-sys-create-ineq-1 | A movie budget (story; equation Write an inequality: 14x + 3y ≤ 80) | sys-create-ineq | line 1 | inequality-words | yes | pass |
+| pool-sys-create-ineq-2 | School supplies (story; equation Write an inequality: 3x + 8y ≤ 17) | sys-create-ineq | line 1 | word-setup | yes | pass |
+| pool-sys-create-ineq-3 | Plants for a garden (story; equation Write an inequality: 6x + 4y ≤ 35) | sys-create-ineq | line 1 | word-setup | yes | pass |
+| pool-sys-create-ineq-4 | Two jobs (story; equation Write an inequality: 14x + 10y ≥ 330) | sys-create-ineq | line 1 | inequality-words | yes | pass |
+| pool-sys-create-ineq-5 | A passing score (story; equation Write an inequality: 4x + 10y ≥ 40) | sys-create-ineq | line 1 | inequality-words | yes | pass |
+| pool-sys-create-ineq-6 | A field trip (story; equation Write an inequality: 31x + 10y ≥ 150) | sys-create-ineq | line 1 | inequality-words | yes | pass |
+| pool-sys-create-ineq-7 | A savings goal (story; equation Write an inequality: 23x + 7y + 70 > 500) | sys-create-ineq | line 1 | word-setup | yes | pass |
+| pool-sys-create-ineq-8 | Fruit by the pound (story; equation Write an inequality: 0.75x + 3.25y < 24) | sys-create-ineq | line 1 | inequality-words | yes | pass |
+| pool-sys-create-ineq-9 | An elevator load (story; equation Write an inequality: 50x + 70y + 140 ≤ 800) | sys-create-ineq | line 1 | word-setup | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5033 lines from the practice problems and the real-work set (3886 read, 1147 refused: exponent 109, function 182, letter-in-denominator 16, letter-times-group 63, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 4, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5155 lines from the practice problems and the real-work set (3946 read, 1209 refused: exponent 109, function 182, letter-in-denominator 32, letter-times-group 68, power-of-group 58, product-of-groups 296, several-parts 385, unreadable:symbol 45, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

@@ -19353,6 +19353,620 @@
    "mistake": "order-of-operations",
    "plant": 1,
    "named": "arithmetic"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "title": "A train trip",
+   "titleEs": "Un viaje en tren",
+   "story": "A train moves at r miles per hour for t hours and covers d miles, so d = rt. Solve the formula for t to find the time of a trip.",
+   "storyEs": "Un tren va a r millas por hora durante t horas y recorre d millas, así que d = rt. Despeja t en la fórmula para hallar el tiempo de un viaje.",
+   "target": "Solve d = rt for t",
+   "sample": [
+    "d = rt",
+    "t = d − r"
+   ],
+   "solution": [
+    "d = rt",
+    "t = d/r"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "text": "Solve 5x + y = 18 for x",
+   "sample": [
+    "5x = 18 − y",
+    "x = 18 − y/5"
+   ],
+   "solution": [
+    "5x = 18 − y",
+    "x = (18 − y)/5"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 1,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "text": "Solve 7x + y = 18 for y",
+   "sample": [
+    "y = 18 + 7x"
+   ],
+   "solution": [
+    "y = 18 − 7x"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "title": "A taxi ride",
+   "titleEs": "Un viaje en taxi",
+   "story": "A taxi ride costs $9 plus $5 for each mile, so the cost is C = 9 + 5m dollars for m miles. Solve the formula for m to find the miles from the cost.",
+   "storyEs": "Un viaje en taxi cuesta $9 más $5 por cada milla, así que el costo es C = 9 + 5m dólares por m millas. Despeja m en la fórmula para hallar las millas a partir del costo.",
+   "target": "Solve C = 9 + 5m for m",
+   "sample": [
+    "C = 9 + 5m",
+    "C − 9 = 5m",
+    "m = C − 9/5"
+   ],
+   "solution": [
+    "C = 9 + 5m",
+    "C − 9 = 5m",
+    "m = (C − 9)/5"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 2,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "text": "Rewrite V = lwh for h",
+   "sample": [
+    "h = V − lw"
+   ],
+   "solution": [
+    "h = V/(lw)"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "text": "Rewrite P = 2w + 2l for w",
+   "sample": [
+    "P − 2l = 2w",
+    "w = P − l"
+   ],
+   "solution": [
+    "P − 2l = 2w",
+    "w = (P − 2l)/2"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 1,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "title": "Two test scores",
+   "titleEs": "Dos notas de exámenes",
+   "story": "Your average on two tests is A = (s + t)/2, where s and t are the scores. Solve the formula for t to find the score you need on the second test.",
+   "storyEs": "Tu promedio en dos exámenes es A = (s + t)/2, donde s y t son las notas. Despeja t en la fórmula para hallar la nota que necesitas en el segundo examen.",
+   "target": "Solve A = (s + t)/2 for t",
+   "sample": [
+    "A = (s + t)/2",
+    "2A = s + t",
+    "t = 2A + s"
+   ],
+   "solution": [
+    "A = (s + t)/2",
+    "2A = s + t",
+    "t = 2A − s"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 2,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "text": "Rewrite V = (1/3)Bh for h",
+   "sample": [
+    "3V = Bh",
+    "h = 3V − B"
+   ],
+   "solution": [
+    "3V = Bh",
+    "h = 3V/B"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-formula-rearrange-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-formula-rearrange"
+   ],
+   "text": "Rewrite y = b + mx for m",
+   "sample": [
+    "y − b = mx",
+    "m = y − b/x"
+   ],
+   "solution": [
+    "y − b = mx",
+    "m = (y − b)/x"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 1,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-lin-literal-coef-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "title": "Rows of chairs",
+   "titleEs": "Filas de sillas",
+   "story": "Each row has c chairs, and x rows have s chairs in all, so cx = s. Solve for x to find the number of rows.",
+   "storyEs": "Cada fila tiene c sillas, y x filas tienen s sillas en total, así que cx = s. Despeja x para hallar el número de filas.",
+   "target": "Solve cx = s for x",
+   "sample": [
+    "cx = s",
+    "x = s − c"
+   ],
+   "solution": [
+    "cx = s",
+    "x = s/c"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 1,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-literal-coef-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "text": "Solve 4dx = s for x",
+   "sample": [
+    "x = s − 4d"
+   ],
+   "solution": [
+    "x = s/(4d)"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 0,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-literal-coef-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "text": "Solve bx + d = s for x",
+   "sample": [
+    "bx = s − d",
+    "x = s − d/b"
+   ],
+   "solution": [
+    "bx = s − d",
+    "x = (s − d)/b"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 1,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-lin-literal-coef-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "title": "A streaming plan",
+   "titleEs": "Un plan de video",
+   "story": "A video plan costs k dollars to start and p dollars a month. After x months Ben has paid t dollars, so px + k = t. Solve for x to find the number of months.",
+   "storyEs": "Un plan de video cuesta k dólares al empezar y p dólares al mes. Después de x meses Ben ha pagado t dólares, así que px + k = t. Despeja x para hallar el número de meses.",
+   "target": "Solve px + k = t for x",
+   "sample": [
+    "px + k = t",
+    "px = t + k"
+   ],
+   "solution": [
+    "px + k = t",
+    "px = t − k",
+    "x = (t − k)/p"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 1,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-literal-coef-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "text": "Solve s(x + 3) = m for x",
+   "sample": [
+    "sx + 3 = m"
+   ],
+   "solution": [
+    "sx + 3s = m",
+    "sx = m − 3s",
+    "x = (m − 3s)/s"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 0,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-lin-literal-coef-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "text": "Solve x/d + 6 = p for x",
+   "sample": [
+    "x/d = p − 6",
+    "x = dp − 6"
+   ],
+   "solution": [
+    "x/d = p − 6",
+    "x = d(p − 6)"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 1,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-lin-literal-coef-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "title": "Two printers",
+   "titleEs": "Dos impresoras",
+   "story": "One printer makes m pages a minute and another makes n pages a minute. Together they print t pages in x minutes, so mx + nx = t. Solve for x to find the time.",
+   "storyEs": "Una impresora hace m páginas por minuto y otra hace n páginas por minuto. Juntas imprimen t páginas en x minutos, así que mx + nx = t. Despeja x para hallar el tiempo.",
+   "target": "Solve mx + nx = t for x",
+   "sample": [
+    "mx + nx = t",
+    "x(m + n) = t",
+    "x = t − (m + n)"
+   ],
+   "solution": [
+    "mx + nx = t",
+    "x(m + n) = t",
+    "x = t/(m + n)"
+   ],
+   "mistake": "inverse-operation",
+   "plant": 2,
+   "named": "inverse-operation"
+  },
+  {
+   "id": "pool-lin-literal-coef-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "text": "Solve mx + 4 = bx + 15 for x",
+   "sample": [
+    "mx + bx = 11"
+   ],
+   "solution": [
+    "mx − bx = 11",
+    "x(m − b) = 11",
+    "x = 11/(m − b)"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 0,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-lin-literal-coef-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "lin-literal-coef"
+   ],
+   "text": "Solve 3(cx + 2) − 2cx = 11 + 2c for x",
+   "sample": [
+    "3cx + 6 − 2cx = 11 + 2c",
+    "cx + 6 = 11 + 2c",
+    "cx = 5 + 2c",
+    "x = 5 + 2"
+   ],
+   "solution": [
+    "3cx + 6 − 2cx = 11 + 2c",
+    "cx + 6 = 11 + 2c",
+    "cx = 5 + 2c",
+    "x = (5 + 2c)/c"
+   ],
+   "mistake": "divide-one-term",
+   "plant": 3,
+   "named": "divide-one-term"
+  },
+  {
+   "id": "pool-sys-create-ineq-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "A movie budget",
+   "titleEs": "Presupuesto para el cine",
+   "story": "Movie tickets cost $14 each and snacks cost $3 each. Let x be the number of tickets and y the number of snacks. Ana can spend at most $80. Write an inequality for what she can buy.",
+   "storyEs": "Las entradas al cine cuestan $14 cada una y las botanas cuestan $3 cada una. Sea x el número de entradas y sea y el número de botanas. Ana puede gastar como máximo $80. Escribe una desigualdad para lo que puede comprar.",
+   "target": "Write an inequality: 14x + 3y ≤ 80",
+   "sample": [
+    "14x + 3y ≥ 80"
+   ],
+   "solution": [
+    "14x + 3y ≤ 80"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-sys-create-ineq-2",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "School supplies",
+   "titleEs": "Útiles escolares",
+   "story": "Pens cost $3 each and notebooks cost $8 each. Let x be the number of pens and y the number of notebooks. Leo has $17 and cannot spend more than that. Write an inequality for what he can buy.",
+   "storyEs": "Los bolígrafos cuestan $3 cada uno y los cuadernos cuestan $8 cada uno. Sea x el número de bolígrafos y sea y el número de cuadernos. Leo tiene $17 y no puede gastar más. Escribe una desigualdad para lo que puede comprar.",
+   "target": "Write an inequality: 3x + 8y ≤ 17",
+   "sample": [
+    "8x + 3y ≤ 17"
+   ],
+   "solution": [
+    "3x + 8y ≤ 17"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-sys-create-ineq-3",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "Plants for a garden",
+   "titleEs": "Plantas para un huerto",
+   "story": "Tomato plants cost $6 each and pepper plants cost $4 each. Let x be the number of tomato plants and y the number of pepper plants. The class can spend no more than $35. Write an inequality for the plants they can buy.",
+   "storyEs": "Las plantas de tomate cuestan $6 cada una y las de pimiento cuestan $4 cada una. Sea x el número de plantas de tomate y sea y el número de plantas de pimiento. La clase puede gastar como máximo $35. Escribe una desigualdad para las plantas que pueden comprar.",
+   "target": "Write an inequality: 6x + 4y ≤ 35",
+   "sample": [
+    "4x + 6y ≤ 35"
+   ],
+   "solution": [
+    "6x + 4y ≤ 35"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-sys-create-ineq-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "Two jobs",
+   "titleEs": "Dos trabajos",
+   "story": "Sam earns $14 an hour walking dogs and $10 an hour tutoring. Let x be the hours he walks dogs and y the hours he tutors. He wants to earn at least $330 this month. Write an inequality for his goal.",
+   "storyEs": "Sam gana $14 por hora paseando perros y $10 por hora dando clases. Sea x las horas que pasea perros y sea y las horas que da clases. Quiere ganar al menos $330 este mes. Escribe una desigualdad para su meta.",
+   "target": "Write an inequality: 14x + 10y ≥ 330",
+   "sample": [
+    "14x + 10y > 330"
+   ],
+   "solution": [
+    "14x + 10y ≥ 330"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-sys-create-ineq-5",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "A passing score",
+   "titleEs": "Una nota para aprobar",
+   "story": "On a quiz, each short question is worth 4 points and each long question is worth 10 points. Let x be the number of short questions and y the number of long questions answered right. A score of at least 40 points passes. Write an inequality for a passing score.",
+   "storyEs": "En una prueba, cada pregunta corta vale 4 puntos y cada pregunta larga vale 10 puntos. Sea x el número de preguntas cortas y sea y el número de preguntas largas bien contestadas. Una nota de al menos 40 puntos aprueba. Escribe una desigualdad para una nota que aprueba.",
+   "target": "Write an inequality: 4x + 10y ≥ 40",
+   "sample": [
+    "4x + 10y > 40"
+   ],
+   "solution": [
+    "4x + 10y ≥ 40"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-sys-create-ineq-6",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "A field trip",
+   "titleEs": "Una excursión",
+   "story": "A bus holds 31 students and a van holds 10 students. Let x be the number of buses and y the number of vans. The school needs seats for at least 150 students. Write an inequality for the seats.",
+   "storyEs": "Un autobús lleva 31 estudiantes y una camioneta lleva 10 estudiantes. Sea x el número de autobuses y sea y el número de camionetas. La escuela necesita asientos para al menos 150 estudiantes. Escribe una desigualdad para los asientos.",
+   "target": "Write an inequality: 31x + 10y ≥ 150",
+   "sample": [
+    "31x + 10y ≤ 150"
+   ],
+   "solution": [
+    "31x + 10y ≥ 150"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-sys-create-ineq-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "A savings goal",
+   "titleEs": "Una meta de ahorro",
+   "story": "Mia has $70 saved. She earns $23 for each lawn she mows and $7 for each car she washes; let x be the lawns and y the cars. She wants more than $500 in all. Write an inequality for her goal.",
+   "storyEs": "Mia tiene $70 ahorrados. Gana $23 por cada césped que corta y $7 por cada auto que lava; sea x los céspedes y sea y los autos. Quiere tener más de $500 en total. Escribe una desigualdad para su meta.",
+   "target": "Write an inequality: 23x + 7y + 70 > 500",
+   "sample": [
+    "23x + 7y > 500"
+   ],
+   "solution": [
+    "23x + 7y + 70 > 500"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-sys-create-ineq-8",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "Fruit by the pound",
+   "titleEs": "Fruta por libra",
+   "story": "Apples cost $0.75 a pound and pears cost $3.25 a pound. Let x be the pounds of apples and y the pounds of pears. Kai wants to spend less than $24. Write an inequality for what he can buy.",
+   "storyEs": "Las manzanas cuestan $0.75 la libra y las peras cuestan $3.25 la libra. Sea x las libras de manzanas y sea y las libras de peras. Kai quiere gastar menos de $24. Escribe una desigualdad para lo que puede comprar.",
+   "target": "Write an inequality: 0.75x + 3.25y < 24",
+   "sample": [
+    "0.75x + 3.25y > 24"
+   ],
+   "solution": [
+    "0.75x + 3.25y < 24"
+   ],
+   "mistake": "inequality-words",
+   "plant": 0,
+   "named": "inequality-words"
+  },
+  {
+   "id": "pool-sys-create-ineq-9",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-create-ineq"
+   ],
+   "title": "An elevator load",
+   "titleEs": "La carga de un ascensor",
+   "story": "A freight elevator can carry at most 800 pounds. A worker who weighs 140 pounds rides with boxes of 50 pounds and crates of 70 pounds. Let x be the number of boxes and y the number of crates. Write an inequality for a safe load.",
+   "storyEs": "Un ascensor de carga puede llevar como máximo 800 libras. Un trabajador que pesa 140 libras sube con cajas de 50 libras y cajones de 70 libras. Sea x el número de cajas y sea y el número de cajones. Escribe una desigualdad para una carga segura.",
+   "target": "Write an inequality: 50x + 70y + 140 ≤ 800",
+   "sample": [
+    "50x + 70y ≤ 800"
+   ],
+   "solution": [
+    "50x + 70y + 140 ≤ 800"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
   }
  ]
 }

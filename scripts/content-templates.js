@@ -1239,3 +1239,4 @@ module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, 
   Object.keys(part.T || {}).forEach((id) => { T[id] = part.T[id]; });
   Object.keys(part.dropped || {}).forEach((id) => { dropped[id] = part.dropped[id]; });
 });
+[require('./content-templates-part3-ext1.js')].forEach((part) => { Object.keys(part.T || {}).forEach((id) => { T[id] = (Object.prototype.hasOwnProperty.call(T, id) ? T[id] : []).concat(part.T[id]); delete dropped[id]; }); Object.keys(part.dropped || {}).forEach((id) => { dropped[id] = part.dropped[id]; }); });   // part 3, extension 1 (equations with more than one letter)

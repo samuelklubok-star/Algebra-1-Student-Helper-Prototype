@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 828 practice problems (370 stories), 736 check-up items and 276 worked examples (99 hand-written, 183 generated) over 92 skills; the engine named the planted mistake in 616 of 828 samples. 49 skills got nothing (listed below with the reason).
+**In all:** 855 practice problems (385 stories), 760 check-up items and 285 worked examples (102 hand-written, 183 generated) over 95 skills; the engine named the planted mistake in 643 of 855 samples. 46 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -80,8 +80,8 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Write a one-variable linear inequality for a real-world situation<br><sub>`lin-ineq-create`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 100% | inequality-words (5), rate-start-swap (2), move-term-sign (1), inverse-operation (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Interpret the solution of an equation or inequality in context<br><sub>`lin-interpret-solution`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | inverse-operation (3), move-term-sign (2), inequality-flip (1), sign-slip (2), distribute-partial (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Solve a compound inequality (and / or) [enrichment]<br><sub>`lin-ineq-compound`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 11% | one-side-only (5), inequality-endpoint (1), inequality-flip (3) | every step |
-| Rewrite a formula or a two-variable equation to solve for a given variable<br><sub>`lin-formula-rearrange`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Solve a linear equation whose coefficients are letters<br><sub>`lin-literal-coef`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Rewrite a formula or a two-variable equation to solve for a given variable<br><sub>`lin-formula-rearrange`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | inverse-operation (3), divide-one-term (4), move-term-sign (2) | every step |
+| Solve a linear equation whose coefficients are letters<br><sub>`lin-literal-coef`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | inverse-operation (3), divide-one-term (3), move-term-sign (2), distribute-partial (1) | every step |
 
 ## systems (part 2)
 
@@ -93,7 +93,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Write a system of linear equations for a real-world situation<br><sub>`sys-create`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 0% | setup-wrong-operation (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Solve a linear-quadratic system algebraically<br><sub>`sys-linquad-solve`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | move-term-sign (3), zero-product (3), sign-slip (2), lost-solution (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Solve a system of two linear equations by graphing<br><sub>`sys-graph-solve`</sub> | partial | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Write a linear inequality or a system of linear inequalities in two variables for a real-world situation<br><sub>`sys-create-ineq`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Write a linear inequality or a system of linear inequalities in two variables for a real-world situation<br><sub>`sys-create-ineq`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | inequality-words (5), word-setup (4) | every line is checked against the line before it; the final form is what the engine can judge |
 | Graph a linear inequality in two variables<br><sub>`sys-ineq-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Graph a system of linear inequalities and identify its solution region<br><sub>`sys-ineq-system-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Solve f(x) = g(x) using the intersection of two graphs or a table<br><sub>`sys-intersect-solve`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
@@ -210,10 +210,7 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Choose a sensible level of accuracy when reporting an answer** (`num-accuracy`, number): Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
 - **Classify a sum or product of rational and irrational numbers** (`num-classify-sum-product`, number): A classification (rational or irrational) has no line the engine can check (proposed extension 7).
 - **Interpret the parts of an expression in a real-world context** (`expr-interpret-context`, expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
-- **Rewrite a formula or a two-variable equation to solve for a given variable** (`lin-formula-rearrange`, linear-equations): The engine reads one letter: "Solve 3x + y = 12 for x" is refused (proposed extension 1).
-- **Solve a linear equation whose coefficients are letters** (`lin-literal-coef`, linear-equations): Letter coefficients need two or more letters, which the engine does not read yet (proposed extension 1).
 - **Solve a system of two linear equations by graphing** (`sys-graph-solve`, systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
-- **Write a linear inequality or a system of linear inequalities in two variables for a real-world situation** (`sys-create-ineq`, systems): An inequality in two letters is refused (proposed extension 1).
 - **Graph a linear inequality in two variables** (`sys-ineq-graph`, systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
 - **Graph a system of linear inequalities and identify its solution region** (`sys-ineq-system-graph`, systems): A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - **Solve f(x) = g(x) using the intersection of two graphs or a table** (`sys-intersect-solve`, systems): Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
@@ -254,7 +251,7 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
-Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 256 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 257 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)
@@ -282,7 +279,6 @@ Skills with no generated worked examples:
 - `quad-graph-features`: A graph cannot be entered or checked (proposed extension 6).
 - `quad-interpret-context`: The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
 - `sys-graph-solve`: The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
-- `sys-create-ineq`: An inequality in two letters is refused (proposed extension 1).
 - `sys-ineq-graph`: Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
 - `sys-ineq-system-graph`: A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - `sys-intersect-solve`: Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).

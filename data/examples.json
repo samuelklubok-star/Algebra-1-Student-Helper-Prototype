@@ -322,22 +322,22 @@
     {"line": "h ≤ 6", "move": "flip-inequality", "why": "Divide by −15 and flip. h ≤ 6 means any time up to 6 hours; hours can't be negative, so 0 to 6.", "whyEs": "Divide entre −15 y voltea. h ≤ 6 quiere decir cualquier tiempo hasta 6 horas; las horas no son negativas, así que de 0 a 6."}]}
   ],
   "lin-formula-rearrange": [
-   {"level": "easy", "check": "second", "problem": "Solve y = x + 5 for x", "steps": [
+   {"level": "easy", "check": "engine", "problem": "Solve y = x + 5 for x", "steps": [
     {"line": "x = y − 5", "move": "undo-add-sub", "why": "Take 5 from both sides, the same as with numbers. x is alone.", "whyEs": "Resta 5 en los dos lados, igual que con números. La x queda sola."}]},
-   {"level": "typical", "check": "second", "problem": "Solve 3x + y = 12 for x", "steps": [
+   {"level": "typical", "check": "engine", "problem": "Solve 3x + y = 12 for x", "steps": [
     {"line": "3x = 12 − y", "move": "undo-add-sub", "why": "Take y from both sides. Treat y like a number you don't know yet.", "whyEs": "Resta y en los dos lados. Trata a la y como un número que todavía no conoces."},
     {"line": "x = (12 − y)/3", "move": "undo-mult-div", "why": "Divide both sides by 3. The whole right side is divided.", "whyEs": "Divide los dos lados entre 3. Todo el lado derecho se divide."}]},
-   {"level": "harder", "check": "second", "problem": "Solve A = (1/2)bh for h", "steps": [
+   {"level": "harder", "check": "engine", "problem": "Solve A = (1/2)bh for h", "steps": [
     {"line": "2A = bh", "move": "undo-mult-div", "why": "Multiply both sides by 2 to clear the fraction.", "whyEs": "Multiplica los dos lados por 2 para quitar la fracción."},
     {"line": "h = 2A/b", "move": "undo-mult-div", "why": "Divide both sides by b. h is alone.", "whyEs": "Divide los dos lados entre b. La h queda sola."}]}
   ],
   "lin-literal-coef": [
-   {"level": "easy", "check": "second", "problem": "Solve ax = b for x", "steps": [
+   {"level": "easy", "check": "engine", "problem": "Solve ax = b for x", "steps": [
     {"line": "x = b/a", "move": "undo-mult-div", "why": "x is multiplied by a, so divide both sides by a (a is not 0).", "whyEs": "La x está multiplicada por a, así que divide los dos lados entre a (a no es 0)."}]},
-   {"level": "typical", "check": "second", "problem": "Solve ax + c = d for x", "steps": [
+   {"level": "typical", "check": "engine", "problem": "Solve ax + c = d for x", "steps": [
     {"line": "ax = d − c", "move": "undo-add-sub", "why": "Take c from both sides, just as you would take a number.", "whyEs": "Resta c en los dos lados, igual que restarías un número."},
     {"line": "x = (d − c)/a", "move": "undo-mult-div", "why": "Divide both sides by a.", "whyEs": "Divide los dos lados entre a."}]},
-   {"level": "harder", "check": "second", "problem": "Solve ax = bx + c for x", "steps": [
+   {"level": "harder", "check": "engine", "problem": "Solve ax = bx + c for x", "steps": [
     {"line": "ax − bx = c", "move": "undo-add-sub", "why": "Take bx from both sides, so every x term is on the left.", "whyEs": "Resta bx en los dos lados, para que todos los términos con x queden a la izquierda."},
     {"line": "x(a − b) = c", "move": "factor", "why": "Both terms have x: take it out as a common factor.", "whyEs": "Los dos términos tienen x: sácala como factor común."},
     {"line": "x = c/(a − b)", "move": "undo-mult-div", "why": "Divide both sides by (a − b).", "whyEs": "Divide los dos lados entre (a − b)."}]}
@@ -352,6 +352,23 @@
     {"line": "−10 ≤ −2x < 6", "move": "undo-add-sub", "why": "Take 4 from all three parts.", "whyEs": "Resta 4 en las tres partes."},
     {"line": "5 ≥ x > −3", "move": "flip-inequality", "why": "Divide every part by −2 and flip both signs.", "whyEs": "Divide cada parte entre −2 y voltea los dos signos."},
     {"line": "−3 < x ≤ 5", "move": "rewrite-form", "why": "Write it from small to large: x is more than −3 and at most 5.", "whyEs": "Escríbelo de menor a mayor: x es más que −3 y como mucho 5."}]}
+  ],
+  "sys-create-ineq": [
+   {"level": "easy", "check": "engine", "problem": "Write an inequality: 3r + 2g ≤ 24",
+    "story": "Rides at a fair cost $3 and games cost $2 (r rides and g games). Lena can spend at most $24.",
+    "storyEs": "En una feria, cada juego mecánico cuesta $3 y cada juego de premios $2 (r juegos mecánicos y g juegos de premios). Lena puede gastar como máximo $24.",
+    "steps": [
+      {"line": "3r + 2g ≤ 24", "move": "write-equation", "why": "The cost is 3r + 2g. \"At most $24\" means 24 or less, so use ≤.", "whyEs": "El costo es 3r + 2g. \"Como máximo $24\" quiere decir 24 o menos, así que usa ≤."}]},
+   {"level": "typical", "check": "engine", "problem": "Write an inequality: 2m + 9p ≥ 180",
+    "story": "A baker sells muffins for $2 and pies for $9 (m muffins and p pies). She wants to take in at least $180.",
+    "storyEs": "Una panadera vende panecillos a $2 y pasteles a $9 (m panecillos y p pasteles). Quiere ganar al menos $180.",
+    "steps": [
+      {"line": "2m + 9p ≥ 180", "move": "write-equation", "why": "Each muffin brings $2 and each pie $9, so the money is 2m + 9p. \"At least $180\" means 180 or more, so use ≥.", "whyEs": "Cada panecillo da $2 y cada pastel $9, así que el dinero es 2m + 9p. \"Al menos $180\" quiere decir 180 o más, así que usa ≥."}]},
+   {"level": "harder", "check": "engine", "problem": "Write an inequality: 6d + 15k + 40 > 200",
+    "story": "Omar has $40 and earns $6 for each dog he walks and $15 for each yard he rakes (d dogs and k yards). He wants more than $200 in all.",
+    "storyEs": "Omar tiene $40 y gana $6 por cada perro que pasea y $15 por cada jardín que rastrilla (d perros y k jardines). Quiere tener más de $200 en total.",
+    "steps": [
+      {"line": "6d + 15k + 40 > 200", "move": "write-equation", "why": "The $40 he has stands alone, and each job adds its pay: 6d + 15k + 40. \"More than $200\" leaves out 200 itself, so use >.", "whyEs": "Los $40 que tiene van solos, y cada trabajo suma su pago: 6d + 15k + 40. \"Más de $200\" deja fuera el 200, así que usa >."}]}
   ]
  }
 }

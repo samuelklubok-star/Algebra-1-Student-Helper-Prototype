@@ -150,7 +150,11 @@ ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$|^sys-4$|^pool-sys-nu
   const P = S.analyzeProblem('Solve 2x + 3 = 11'), pk = X.pick(['lin-two-step'], P, {});
   ok(pk && pk.items.length === 2 && pk.items.every((e) => e.problem !== 'Solve 2x + 3 = 11'), 'the student\'s own problem is never the example; the other two levels fit');
   ok(X.pick(['linf-slope-graph'], P, {}) === null && X.pick([], P, {}) === null, 'no examples for a skill (one of the dropped ones): null');
-  ok(X.fits(X.forSkill('lin-formula-rearrange')[0], P, {}).ok === false, 'a letters example never shows for a problem the engine reads');
+  // Part 3, extension 1: the formula examples are finished by the engine now (no second check), so they can show; never
+  // as the student's own formula problem, nor as the same problem with its terms reordered
+  const PL = S.analyzeProblem('Solve 3x + y = 12 for x'), PL2 = S.analyzeProblem('Solve y + 3x = 12 for x');
+  ok(X.forSkill('lin-formula-rearrange').every((e) => e.check !== 'second') && X.fits(X.forSkill('lin-formula-rearrange')[0], P, {}).ok, 'a formula example is finished by the engine and fits a one-letter problem');
+  ok(X.fits(X.forSkill('lin-formula-rearrange')[1], PL, {}).ok === false && X.fits(X.forSkill('lin-formula-rearrange')[1], PL2, {}).ok === false, 'a formula example is never the student\'s own formula problem (same text, or the same equation reordered)');
   ok(X.dropped().length === EX.dropped.length && X.skillsWithExamples().length === Object.keys(EX.skills).length, 'the module reads the hand-written data and the generated pool');
 }
 

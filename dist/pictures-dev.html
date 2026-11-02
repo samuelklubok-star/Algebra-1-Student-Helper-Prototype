@@ -2328,6 +2328,7 @@ html { scrollbar-gutter: stable; }
   }
 
   function analyzeProblem(raw) {
+    var pML = readLiteral(raw); if (pML) return pML;
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var sub = subtractFrom(text0);
@@ -4652,6 +4653,7 @@ html { scrollbar-gutter: stable; }
     var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
+    if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -5253,6 +5255,7 @@ html { scrollbar-gutter: stable; }
     if (!text || !P || !P.ok) return null;
     if (opts && opts.model) { var ml = modelLeak(text, opts.model); if (ml) return ml; }
     var t = looseText(text), v = P.variable;
+    if (P.kind === 'literal') return literalLeak(t, P);
     if (P.kind === 'system') return systemLeak(t, P);
     if (P.kind === 'statement') {
       // An answer of "no solution" or "all real numbers" leaks as words, not as a value.
@@ -5399,6 +5402,7 @@ html { scrollbar-gutter: stable; }
     if (r.firstWrong >= 0) return { ok: false, reason: 'wrong-step', index: r.firstWrong };
     if (r.firstUnreadable >= 0) return { ok: false, reason: 'unreadable-step', index: r.firstUnreadable };
     if (r.state !== 'complete') return { ok: false, reason: 'unfinished' };
+    if (studentP && studentP.ok && (studentP.kind === 'literal' || r.problem.kind === 'literal')) return r.problem.kind === studentP.kind && literalSame(r.problem, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
     if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'system') {
       var A = r.problem.sys, B = studentP.sys;
       if (A.type === B.type && (A.type !== 'one' || (near(A.point[0], B.point[0], 1e-9) && near(A.point[1], B.point[1], 1e-9)))) return { ok: false, reason: 'same-answer' };
@@ -5533,6 +5537,7 @@ html { scrollbar-gutter: stable; }
   function locate(P, prevText, lineText, opts) {
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
+    if (P.kind === 'literal') return whole;
     // what the line must agree with: the problem, or (opts.fromPrev: a line after the first flagged one) the line
     // before it, so a line that continues an earlier slip is judged against that slip, not the problem
     var ref = { kind: P.kind, expr: P.expr, stmt: P.stmt, set: P.set, holes: P.holes };
@@ -5733,6 +5738,542 @@ html { scrollbar-gutter: stable; }
     return null;
   }
 
+  // ------------------------------------------------- equations with more than one letter (Algebra 1 plan, Part 3, extension 1)
+  // Read: "Solve 3x + y = 12 for x", "Solve for x: 3x + y = 12", "Rewrite A = lw for w", "Solve ax + b = c for x", the
+  // Spanish "Resuelve 3x + y = 12 para x" / "Despeja x en 3x + y = 12", "Write an inequality: 2x + 3y ≤ 30" (the hidden
+  // target of a story: no letter to solve for, any line that says the same is the answer), and a bare two-letter
+  // equation with one letter alone on a side (y = 2x + 1, also "Graph y = 2x + 1"), read as solved for that letter.
+  // A problem object of kind 'literal':
+  //   target   the letter to solve for (null for "Write an inequality / an equation: …")
+  //   letters  every letter; others: the letters that stand for numbers; variable: the target (or the first letter)
+  //   stmt     the statement as written (letters next to each other are a product: lw is l·w)
+  //   draws    the values for the other letters every line is checked with (seeded by the problem, so the same
+  //            problem always gets the same draws)
+  //   answerText  the solved form ("x = (12 − y)/3", "w = a/l") or, with no target, the statement itself
+  //   line     for y = mx + b with numbers (Part 4's grid): { y, x, slope, intercept }
+  // Every line is checked by substitution: for each draw the line before and the written line become one-letter
+  // statements in the target, and they must have the same solutions (sameSet) at every draw. Slips are named by the
+  // one-letter detectors (mistakeRules) on the substituted lines, kept only when every draw names them. "x = <the other
+  // letters>" is finished; a line with the target on both sides is not, and neither is one that divides by an
+  // expression that can be 0 while the problem still has an answer (x = 12/y − 1/3 for xy + … : the case y = 0 is lost).
+  var ML_VALUES = [2, 3, 5, 7, -2, -3, 4, -4, 6, -5, 9, -7, 0.5, 1.5, -0.5, 8, 11, -6, 10, -9];
+  var ML_DRAWS = 5, ML_TRIES = 40;
+  var ML_VERBS = '(?:solve|resuelve|resolver|rewrite|reescribe|reescribir|despeja|despejar|isolate|a[ií]sla|aislar)';
+  var ML_FOR_FIRST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:for|para)\\s+([a-z])\\s*[:,.]?\\s+(.+?)\\s*\\.?\\s*$', 'i');
+  var ML_DESPEJA = /^\s*(?:despeja|despejar|isolate|a[ií]sla|aislar)\s+(?:la\s+|the\s+)?([a-z])\s*(?:\ben\b|\bde\b|\bin\b|\bfrom\b|:|,)\s*(.+?)\s*\.?\s*$/i;
+  var ML_FOR_LAST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:the\\s+(?:formula|equation)\\s+|la\\s+(?:f[oó]rmula|ecuaci[oó]n)\\s+)?(.+?)\\s*,?\\s+(?:for|para)\\s+([a-z])(?:\\s+in\\s+terms\\s+of\\s+[a-z ,]+?|\\s+en\\s+t[eé]rminos\\s+de\\s+[a-z ,]+?)?\\s*\\.?\\s*$', 'i');
+  var ML_WRITE = /^\s*(?:write|escribe|escribir)\s+(?:an?|una|the|la)\s+(?:linear\s+)?(inequality|desigualdad|inecuaci[oó]n|equation|ecuaci[oó]n)(?:\s+lineal)?\s*[:,]\s*(.+?)\s*\.?\s*$/i;
+  var ML_GRAPH = /^\s*(?:graph|grafica|graficar|sketch|plot)\s+(.+?)\s*\.?\s*$/i;
+
+  // letters next to each other are a product (lw, bh, 2ab): a * between them, except inside sqrt(, abs(, pi and the
+  // words "and" / "or" that join two statements
+  function mlJoin(s) {
+    return s.replace(/sqrt\(/g, '§(').replace(/abs\(/g, '¤(').replace(/(^|[^a-z])pi(?![a-z])/g, '$1¶')
+      .replace(/\s(and|or)\s/g, function (m, w) { return w === 'and' ? ' ‹ ' : ' › '; })
+      .replace(/([a-z])(?=[a-z])/g, '$1*').replace(/§\(/g, 'sqrt(').replace(/¤\(/g, 'abs(').replace(/¶/g, 'pi')
+      .replace(/ ‹ /g, ' and ').replace(/ › /g, ' or ');
+  }
+  // a seeded generator (plain ES5): the same problem text always gets the same draws
+  function mlRng(seed) {
+    var x = 7;
+    for (var i = 0; i < seed.length; i++) x = (x * 31 + seed.charCodeAt(i)) % 2147483647;
+    return function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  }
+  function mlListText(names) {
+    if (names.length <= 1) return names.join('');
+    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+  // a node with the named letters replaced by numbers
+  function mlNodeAt(node, names, vals) {
+    return node.transform(function (n) {
+      if (!n.isSymbolNode) return n;
+      var k = names.indexOf(n.name);
+      return k < 0 ? n : new math.ParenthesisNode(new math.ConstantNode(vals[k]));
+    });
+  }
+  // the statement with the other letters replaced by a draw's numbers: a one-letter (or number-only) statement
+  function mlSubst(L, names, vals, dv) {
+    if (!L || L.special) return L;
+    var parts = [];
+    for (var p = 0; p < L.parts.length; p++) {
+      var ch = L.parts[p], bits = [];
+      for (var s = 0; s < ch.sides.length; s++) {
+        bits.push('(' + mlNodeAt(ch.sides[s].node, names, vals).toString() + ')');
+        if (s < ch.ops.length) bits.push(ch.ops[s]);
+      }
+      parts.push(bits.join(' '));
+    }
+    var out = parseNormalized(normalize(parts.join(L.conn === 'and' ? ' and ' : ' or ')), dv);
+    return out.error ? null : out;
+  }
+  // every side of a substituted statement has a value (no division by 0 at this draw)
+  function mlDefined(S1) {
+    if (!S1 || S1.special) return !!S1;
+    for (var p = 0; p < S1.parts.length; p++) {
+      for (var s = 0; s < S1.parts[p].sides.length; s++) {
+        var sd = S1.parts[p].sides[s];
+        if (!isFinite(evalAt(sd, 0.731)) && !isFinite(evalAt(sd, -1.913))) return false;
+      }
+    }
+    return true;
+  }
+  // the degree of a one-letter equation or inequality (1 for a line, 0 when the letter cancelled); null when it isn't a polynomial
+  function mlDegree(S1) {
+    if (!S1 || S1.special || S1.parts.length !== 1 || S1.parts[0].ops.length !== 1) return null;
+    var ch = S1.parts[0], ex = parseExpr('(' + ch.sides[0].node.toString() + ') - (' + ch.sides[1].node.toString() + ')');
+    if (ex.error) return null;
+    var pc = exprPoly(ex);
+    return pc ? pc.length - 1 : null;
+  }
+  function mlParseLine(raw, P) {
+    var s = normalize(raw);
+    if (!s) return { kind: 'empty' };
+    var r = parseNormalized(s, P.variable);
+    if (!r.error && r.special) { r.normalized = s; return r; }
+    var joined = mlJoin(s);
+    if (joined !== s || r.error) { var r2 = parseNormalized(joined, P.variable); if (!r2.error || r.error) r = r2; }
+    if (!r.error) r.normalized = joined;
+    return r;
+  }
+  function mlPretty(text) {
+    return String(text).replace(/\s*\*\s*/g, '*').replace(/(\d|\))\*(?=[a-z(])/g, '$1').replace(/([a-z])\*(?=[a-z(])/g, '$1')
+      .replace(/\*/g, ' · ').replace(/\s*\/\s*/g, '/').replace(/(^|[(\s])-(?=[\da-z(])/g, '$1−').replace(/\s-\s/g, ' − ')
+      .replace(/\s*\^\s*/g, '^').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\s+/g, ' ').trim();
+  }
+  function mlSimplify(text) {
+    try { return math.simplify(text).toString(); } catch (e) { return null; }
+  }
+  // multiplied out and collected when that keeps whole numbers (3(1 + y) − 3y is 3), else simplified as it is
+  function mlClean(text) {
+    try { var r = math.rationalize(text).toString(); if (!/\d\.\d|e-/.test(r)) return mlSimplify(r) || r; } catch (e) { /* not a rational expression */ }
+    return mlSimplify(text);
+  }
+  // the rational form with whole numbers only, or null
+  function mlRational(text) {
+    try { var r = math.rationalize(text).toString(); return /\d\.\d|e-/.test(r) ? null : (mlSimplify(r) || r); } catch (e) { return null; }
+  }
+  function mlIsSum(text) { var ex = parseExpr(text); return !ex.error && isSum(ex.node); }
+  // a denominator needs parentheses unless it is one letter or one number (v/(lw), c/(a + b), 12/3)
+  function mlNeedsParens(text) { var ex = parseExpr(text); if (ex.error) return true; var n = strip(ex.node); return !(n.isSymbolNode || (n.isConstantNode && n.value >= 0)); }
+  // a numerator with a group left (2(x + 1) + 3) is multiplied out when that gives whole numbers (2x + 5)
+  function mlExpand(text) {
+    if (text === null || !/\(/.test(text)) return text;
+    try { var r = math.rationalize(text).toString(); return /\d\.\d/.test(r) ? text : (mlSimplify(r) || r); } catch (e) { return text; }
+  }
+  // the coefficient of v and the rest, for a statement that is linear in v: f = (left) − (right) = coef·v + rest
+  function mlLinear(L, v) {
+    var ch = L.parts[0];
+    var f = '(' + ch.sides[0].node.toString() + ') - (' + ch.sides[1].node.toString() + ')';
+    var ex = parseExpr(f);
+    if (ex.error) return null;
+    var at = function (val) { return mlNodeAt(ex.node, [v], [val]).toString(); };
+    var rest0 = at(0), coef0 = '(' + at(1) + ') - (' + at(0) + ')', rest = null, coef = null, scale = 1;
+    // fractions in front ((1/2)bh, x/2): both sides times the smallest whole number that clears them, as a student would
+    for (var D = 1; D <= 12 && rest === null; D++) {
+      var rr = mlRational(D === 1 ? rest0 : D + ' * (' + rest0 + ')'), cc = mlRational(D === 1 ? coef0 : D + ' * (' + coef0 + ')');
+      if (rr !== null && cc !== null) { rest = rr; coef = cc; scale = D; }
+    }
+    if (rest === null) { rest = mlClean(rest0); coef = mlClean(coef0); }
+    if (rest === null || coef === null) return null;
+    // linear in v: f(2) − f(0) = 2·coef at every draw of the other letters (checked by value)
+    var check = parseExpr(scale + ' * ((' + at(2) + ') - (' + at(0) + ')) - 2 * (' + coef + ')');
+    if (check.error) return null;
+    var others = check.vars, pts = [[1.37, -2.11, 3.73, 0.59], [-0.83, 2.29, -4.17, 1.61]];
+    for (var q = 0; q < pts.length; q++) {
+      var scope = {};
+      for (var i = 0; i < others.length; i++) scope[others[i]] = pts[q][i % 4] + i * 0.113;
+      var val;
+      try { val = check.compiled.evaluate(scope); } catch (e) { return null; }
+      if (typeof val !== 'number' || !near(val, 0, 1e-7 * Math.max(1, Math.abs(val)))) return null;
+    }
+    return { coef: coef, rest: rest };
+  }
+  // the solved form v (op) <expression in the other letters>; null when v isn't linear, or the coefficient of v has a
+  // letter in an inequality (its sign would decide the direction)
+  function mlSolved(L, v) {
+    var op = L.parts[0].ops[0], lin = mlLinear(L, v);
+    if (!lin) return null;
+    var cex = parseExpr(lin.coef);
+    if (cex.error) return null;
+    var c = null;
+    if (!cex.vars.length) { c = evalAt(cex, 0); if (!isFinite(c) || near(c, 0, 1e-12)) return null; }
+    else if (op !== '=') return null;
+    var num = mlExpand(mlSimplify('-(' + lin.rest + ')')), coefText = lin.coef;
+    if (num === null) return null;
+    // a letter coefficient written with a minus in front (−l from A = lw): both signs change, so w = a/l
+    if (c === null && /^-/.test(coefText)) { coefText = mlSimplify('-(' + coefText + ')'); num = mlSimplify('-(' + num + ')'); if (coefText === null || num === null) return null; }
+    var expr;
+    if (c !== null && near(c, 1, 1e-12)) expr = num;
+    else if (c !== null && near(c, -1, 1e-12)) expr = mlSimplify('-(' + num + ')');
+    else {
+      var cText = c !== null ? fmtNum(c) : coefText;
+      if (c !== null && c < 0) { num = mlSimplify('-(' + num + ')'); cText = fmtNum(-c); }
+      var numP = mlIsSum(num) ? '(' + num + ')' : num, frac = /^(\d+)\/(\d+)$/.exec(cText);
+      // a fraction in front (2/3 or 1/2): times its flip, x = 3(4 − y)/2, x = 2(4 − y)
+      if (frac) expr = frac[2] + (mlIsSum(num) ? numP : ' * ' + num) + (frac[1] === '1' ? '' : ' / ' + frac[1]);
+      else expr = numP + ' / ' + (mlNeedsParens(cText) ? '(' + cText + ')' : cText);
+    }
+    // a letter in the bottom of the coefficient (x/y = 3): x = 3y, not 3/(1/y)
+    if (c === null && /\//.test(coefText)) { var one = mlRational('(' + num + ') / (' + coefText + ')'); if (one !== null) expr = one; }
+    if (expr === null) return null;
+    var flipped = { '<': '>', '<=': '>=', '>': '<', '>=': '<=', '=': '=' };
+    var opOut = c !== null && c < 0 ? flipped[op] : op;
+    var sign = { '<': ' < ', '<=': ' ≤ ', '>': ' > ', '>=': ' ≥ ', '=': ' = ' }[opOut];
+    return { op: opOut, expr: expr, num: num, coef: c !== null ? fmtNum(Math.abs(c)) : coefText, coefIsLetter: c === null, text: v + sign + mlPretty(expr) };
+  }
+  function mlDraws(L, v, names, seed) {
+    var rnd = mlRng(seed), draws = [], nonlinear = false;
+    for (var t = 0; t < ML_TRIES && draws.length < ML_DRAWS; t++) {
+      var vals = [], used = {};
+      for (var i = 0; i < names.length; i++) {
+        var val, guard = 0;
+        do { val = ML_VALUES[Math.floor(rnd() * ML_VALUES.length)]; guard++; } while (used[val] && guard < 20);
+        used[val] = true; vals.push(val);
+      }
+      var S1 = mlSubst(L, names, vals, v);
+      if (!S1 || S1.special || !mlDefined(S1)) continue;
+      var deg = mlDegree(S1);
+      if (deg === null) continue;
+      if (deg >= 2) { nonlinear = true; continue; }
+      if (deg === 0) continue;
+      draws.push({ names: names, vals: vals });
+    }
+    return { draws: draws, nonlinear: nonlinear };
+  }
+  // the letter alone on one side, with no copy of it on the other side, or null
+  function mlIsolatedIn(L) {
+    var ch = L.parts[0];
+    for (var k = 0; k < 2; k++) {
+      var n = strip(ch.sides[k].node);
+      if (n.isSymbolNode && /^[a-z]$/.test(n.name) && ch.sides[1 - k].vars.indexOf(n.name) < 0) return { name: n.name, side: k };
+    }
+    return null;
+  }
+  function readLiteral(raw) {
+    var text0 = String(raw == null ? '' : raw).trim();
+    if (!text0) return null;
+    var m, target = null, body = null, write = false, graph = false;
+    if ((m = ML_FOR_FIRST.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
+    else if ((m = ML_DESPEJA.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
+    else if ((m = ML_FOR_LAST.exec(text0))) { target = m[2].toLowerCase(); body = m[1]; }
+    else if ((m = ML_WRITE.exec(text0))) { body = m[2]; write = true; }
+    else if ((m = ML_GRAPH.exec(text0))) { body = m[1]; graph = true; }
+    else if (!/^[a-záéíóúñ]{2,}/i.test(text0)) body = text0;   // no verb: a bare equation
+    else return null;
+    var s = body ? normalize(body) : '';
+    if (!s || !HAS_COMP.test(s) || SPECIAL_NONE.test(s) || SPECIAL_ALL.test(s)) return null;
+    var joined = mlJoin(s), L = parseNormalized(joined);
+    if (L.error || L.kind !== 'statement' || L.special || hasNeq(L) || L.parts.length !== 1 || L.parts[0].ops.length !== 1) return null;
+    if (L.vars.length < 2) return null;
+    var letters = L.vars.slice().sort(), op = L.parts[0].ops[0], iso = mlIsolatedIn(L);
+    if (target && letters.indexOf(target) < 0) return null;
+    if (!target && !write) {
+      // a bare equation (or "Graph y = 2x + 1"): the letter alone on one side is the one it is solved for
+      if (!iso || op !== '=') return null;
+      target = iso.name;
+    }
+    L.normalized = joined;
+    var v = target || letters[0], others = letters.filter(function (x) { return x !== v; });
+    var dr = mlDraws(L, v, others, joined + '|' + v);
+    var refuse = function (key) { return withMsg({ ok: false, error: key.replace('problem-', '') }, key, { v: v }); };
+    if (dr.nonlinear && target) return refuse('problem-literal-nonlinear');
+    if (dr.draws.length < 2) return target ? refuse('problem-literal-degenerate') : null;
+    var solved = target ? mlSolved(L, target) : null;
+    if (target && !solved) return refuse(op === '=' ? 'problem-literal-nonlinear' : 'problem-literal-ineq-letter');
+    var P = {
+      ok: true, raw: text0, body: body.trim(), normalized: joined, kind: 'literal', verb: write ? 'write' : 'solve',
+      topic: 'literal', variable: v, target: target, letters: letters, others: others, stmt: L, draws: dr.draws,
+      inequality: op !== '=', graph: graph, answerText: solved ? solved.text : mlPretty(joined)
+    };
+    if (solved) P.solved = solved;
+    // y = mx + b with numbers: its slope and intercept, for Part 4's grid
+    if (target && iso && iso.name === target && op === '=' && others.length === 1) {
+      var ex = parseExpr(L.parts[0].sides[1 - iso.side].node.toString());
+      if (!ex.error) {
+        var pc = fitPoly(function (x) { return evalAt(ex, x); }, 1);
+        if (pc && pc.length <= 2) P.line = { y: target, x: others[0], slope: pc.length === 2 ? pc[1] : 0, intercept: pc[0] || 0 };
+      }
+    }
+    return P;
+  }
+  // the draws at which both statements have a value everywhere (a draw that makes a denominator 0 is skipped)
+  function mlPairs(P, prev, W) {
+    var out = [];
+    for (var d = 0; d < P.draws.length; d++) {
+      var dr = P.draws[d], A = mlSubst(prev, dr.names, dr.vals, P.variable), B = mlSubst(W, dr.names, dr.vals, P.variable);
+      if (!A || !B) return null;
+      if (!mlDefined(A) || !mlDefined(B)) continue;
+      out.push({ A: A, B: B });
+    }
+    return out.length >= 2 ? out : null;
+  }
+  // "divided only one term" on the other side (3x = 12 − y written as x = 12 − y/3, or as x = 4 − y): the line before
+  // is the target times something equal to a sum, and the line is the target alone equal to that sum with one term
+  // divided, or every term but one; an equation only. A slip the substituted lines can't show (there the sum is one number).
+  function mlDividePart(P, prev, W) {
+    if (prev.special || W.special || prev.parts.length !== 1 || W.parts.length !== 1 || prev.parts[0].ops[0] !== '=' || W.parts[0].ops[0] !== '=') return false;
+    var v = P.target, wi = mlIsolatedIn(W);
+    if (!v || !wi || wi.name !== v) return false;
+    var ch = prev.parts[0];
+    for (var s = 0; s < 2; s++) {
+      if (ch.sides[s].vars.indexOf(v) < 0 || ch.sides[1 - s].vars.indexOf(v) >= 0 || signedTerms(ch.sides[s].node).length !== 1) continue;
+      var k = '(' + mlNodeAt(ch.sides[s].node, [v], [1]).toString() + ')', terms = signedTerms(ch.sides[1 - s].node);
+      if (terms.length < 2) continue;
+      for (var i = 0; i < terms.length; i++) {
+        for (var one = 0; one < 2; one++) {
+          var text = v + ' = ' + terms.map(function (u, j) { return (j === i) === !one ? '(' + signedStr(u) + ')/' + k : signedStr(u); }).join(' + ');
+          var C = parseNormalized(normalize(text));
+          if (!C.error && C.kind === 'statement' && mlAgree(P, C, W) === 'ok') return true;
+        }
+      }
+    }
+    return false;
+  }
+  function mlSignSwap(P, W) {
+    var ch = P.stmt.parts[0], op = ch.ops[0], a = '(' + ch.sides[0].node.toString() + ')', b = '(' + ch.sides[1].node.toString() + ')';
+    var flip = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' }, strict = { '<': '<=', '<=': '<', '>': '>=', '>=': '>' };
+    return [flip[op], strict[op], flip[strict[op]]].some(function (o) {
+      var C = parseNormalized(a + ' ' + o + ' ' + b);
+      return !C.error && C.kind === 'statement' && mlAgree(P, C, W) === 'ok';
+    });
+  }
+  // tags the one-letter detectors give on the substituted lines, kept only when every draw names them
+  function mlTags(P, prev, W) {
+    var dp = false;
+    try { dp = mlDividePart(P, prev, W); } catch (e0) { dp = false; }
+    if (dp) return ['divide-one-term'];
+    var pairs = mlPairs(P, prev, W), tags = null;
+    if (!pairs) return [];
+    for (var d = 0; d < pairs.length; d++) {
+      var got = [];
+      if (pairs[d].A.special || pairs[d].B.special) return [];
+      try { got = mistakeRules({ kind: 'statement' }, pairs[d].A, pairs[d].B); } catch (e) { got = []; }
+      tags = tags === null ? got : tags.filter(function (t) { return got.indexOf(t) >= 0; });
+      if (!tags.length) return [];
+    }
+    return tags || [];
+  }
+  // does W say the same as prev at every draw? 'ok' | 'wrong' | 'side' (a true line with no letter in it)
+  function mlAgree(P, prev, W) {
+    if (!W.special && W.vars.length === 0) {
+      var allTrue = false;
+      try { allTrue = stmtTruth(W, 0) === true; } catch (e0) { allTrue = false; }
+      if (allTrue) return 'side';
+    }
+    var pairs = mlPairs(P, prev, W);
+    if (!pairs) return 'wrong';
+    for (var d = 0; d < pairs.length; d++) {
+      var same;
+      try { same = sameSet(pairs[d].A, pairs[d].B); } catch (e) { same = false; }
+      if (!same) return 'wrong';
+    }
+    return 'ok';
+  }
+  // the problem's coefficient of the target at a point of the other letters (0: the problem has no single answer there)
+  function mlCoefAt(P, names, vals) {
+    var lin = mlLinear(P.stmt, P.target);
+    if (!lin) return NaN;
+    var ex = parseExpr(lin.coef);
+    if (ex.error) return NaN;
+    var scope = {};
+    for (var i = 0; i < names.length; i++) scope[names[i]] = vals[i];
+    try { var r = ex.compiled.evaluate(scope); return typeof r === 'number' ? r : NaN; } catch (e) { return NaN; }
+  }
+  // the solved line divides by something that can be 0 (a denominator with a letter in it) where the problem still has
+  // one answer: then that case is lost (x = 12/y − 1/3 from 3xy + y = 12y... at y = 0)
+  function mlLosesCase(P, node) {
+    var dens = [];
+    node.traverse(function (n) { if (n.isOperatorNode && n.fn === 'divide') dens.push(n.args[1]); });
+    for (var i = 0; i < dens.length; i++) {
+      var dex = parseExpr(dens[i].toString());
+      if (dex.error || !dex.vars.length) continue;
+      for (var k = 0; k < dex.vars.length; k++) {
+        var u = dex.vars[k], base = P.draws[0], names = base.names.slice(), vals = base.vals.slice(), at = names.indexOf(u);
+        if (at < 0) continue;
+        // the value of u that makes this denominator 0 (it is linear in u at the draw's other values), checked by value
+        var dAt = function (x) { vals[at] = x; var sc = {}; for (var j = 0; j < names.length; j++) sc[names[j]] = vals[j]; try { return dex.compiled.evaluate(sc); } catch (e) { return NaN; } };
+        var d0 = dAt(0), d1 = dAt(1);
+        if (!isFinite(d0) || !isFinite(d1) || near(d0, d1, 1e-12)) continue;
+        var root = -d0 / (d1 - d0);
+        if (!near(dAt(root), 0, 1e-9)) continue;
+        vals[at] = root;
+        var c = mlCoefAt(P, names, vals);
+        if (isFinite(c) && !near(c, 0, 1e-9)) return true;
+      }
+    }
+    return false;
+  }
+  function mlFinished(P, last) {
+    if (last.special || !P.target) return { done: true };
+    var v = P.target;
+    if (last.parts.length !== 1 || last.parts[0].ops.length !== 1) return withMsg({ done: false }, 'fin-literal-isolate', { v: v });
+    var ch = last.parts[0], iso = mlIsolatedIn(last);
+    if (iso && iso.name === v) {
+      return mlLosesCase(P, ch.sides[1 - iso.side].node) ? withMsg({ done: false }, 'fin-literal-zero', { v: v }) : { done: true };
+    }
+    if (ch.sides[0].vars.indexOf(v) >= 0 && ch.sides[1].vars.indexOf(v) >= 0) return withMsg({ done: false }, 'fin-literal-both', { v: v });
+    if (last.vars.indexOf(v) < 0) return withMsg({ done: false }, 'fin-keep-going');
+    return withMsg({ done: false }, 'fin-literal-isolate', { v: v });
+  }
+  function checkLiteral(P, lineTexts, opts) {
+    var word = !!(opts && opts.word);
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
+    var lastOk = P.stmt, lastOkIndex = -1, modelIndex = -1, nonEmpty = 0;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var L = mlParseLine(lineTexts[i], P);
+      if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (!L.error) {
+        var extra = (L.vars || []).filter(function (x) { return P.letters.indexOf(x) < 0; });
+        if (extra.length) L = err('variable', { expected: mlListText(P.letters) });
+        else if (hasNeq(L)) L = err('neq');
+      }
+      if (L.error) {
+        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
+        firstUnreadable = i; stopped = true; continue;
+      }
+      r.normalized = L.normalized;
+      // an expression is a side calculation (one side worked on its own), as in one-letter work
+      if (L.kind === 'expr') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      var verdict = mlAgree(P, lastOk, L);
+      if (verdict === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (word && modelIndex < 0) { modelIndex = i; r.model = true; }
+      r.prevIndex = lastOkIndex;
+      if (verdict === 'ok') {
+        r.status = 'ok';
+        lastOk = L; lastOkIndex = i;
+      } else {
+        r.status = 'wrong';
+        r.reason = !L.special && L.vars.length === 0 ? 'false-arithmetic' : (r.model ? 'model-mismatch' : 'changes-solutions');
+        r.diag = { tags: L.special ? [] : mlTags(P, lastOk, L), facts: { correctSolution: P.answerText } };
+        // a statement to write (no letter to solve for) with the inequality sign turned around or its "or equal" changed:
+        // "at least" and "at most" mixed up, as in a one-letter story (wordRules)
+        if (!P.target && lastOkIndex < 0 && P.inequality && !L.special) { try { if (mlSignSwap(P, L)) r.diag.tags.unshift('inequality-words'); } catch (eW) { /* best effort */ } }
+        firstWrong = i; stopped = true;
+      }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else {
+      var fin = mlFinished(P, lastOk);
+      state = fin.done ? 'complete' : 'incomplete';
+      if (fin.message) msg = fin;
+    }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
+      lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
+    };
+  }
+  // the leak guard (t: looseText of the hint): the solved form in any tight spelling ((12 − y)/3, 12/3 − y/3, 4 − y/3,
+  // −(y − 12)/3, and "x = 12 − y" when the coefficient is 1); with no target, the statement and its sides (modelLeak)
+  function literalLeak(t, P) {
+    if (!P.target) return modelLeak(t, P.body);
+    var tight = function (x) { return normalize(String(x)).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var sv = P.solved, forms = [];
+    var add = function (x) { if (x == null) return; var f = tight(x); if (f.length >= 3 && forms.indexOf(f) < 0) forms.push(f); };
+    add(sv.expr); add(mlPretty(sv.expr)); add(mlSimplify(sv.expr));
+    if (sv.coef !== '1') {
+      add('(' + sv.num + ')/(' + sv.coef + ')'); add('-(' + mlSimplify('-(' + sv.num + ')') + ')/(' + sv.coef + ')');
+      var terms = parseExpr(sv.num);
+      if (!terms.error) {
+        var split = signedTerms(terms.node);
+        add(split.map(function (u, k) { return (u.sign < 0 ? '-' : (k ? '+' : '')) + u.node.toString() + '/' + sv.coef; }).join(''));
+        // each term divided and simplified: 4 − y/3
+        var each = split.map(function (u, k) { var q = mlSimplify('(' + u.node.toString() + ') / (' + sv.coef + ')'); return q === null ? null : (u.sign < 0 ? '-' : (k ? '+' : '')) + (mlIsSum(q) ? '(' + q + ')' : q); });
+        if (each.every(function (q) { return q !== null; })) add(each.join(''));
+      }
+      if (!sv.coefIsLetter) add(mlSimplify('(' + sv.num + ')/' + sv.coef));
+    }
+    var compact = tight(t);
+    if (mlSaysAnswer(t, P)) return { form: P.target + ' = …' };
+    for (var i = 0; i < forms.length; i++) {
+      // the whole solved side, or "x =" with it (a coefficient-1 answer like 12 − y is a leak only after "x =")
+      if (sv.coef === '1' && !/\//.test(forms[i])) { if (compact.indexOf(P.target + '=' + forms[i]) >= 0 || compact.indexOf(forms[i] + '=' + P.target) >= 0) return { form: forms[i] }; continue; }
+      if (compact.indexOf(forms[i]) >= 0) return { form: forms[i] };
+    }
+    return null;
+  }
+  // a hint that writes "x = <something worth the answer>" (or "<…> = x"), in any spelling: checked by value at the draws
+  function mlSaysAnswer(t, P) {
+    var v = P.target, s = normalize(String(t)).replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=');
+    var re = new RegExp('(?:^|[^a-z])' + v + '(?:\\s*(?:<=|>=|=|<|>)\\s*|\\s+(?:is|equals|is equal to|es|vale|es igual a)\\s+)([^=<>,;:?!]+)|([^=<>,;:?!]+?)\\s*(?:<=|>=|=|<|>)\\s*' + v + '(?![a-z])', 'g');
+    var m, sol = parseExpr(mlJoin(normalize(P.solved.expr)));
+    if (sol.error) return false;
+    while ((m = re.exec(s))) {
+      var piece = (m[1] || m[2] || '').replace(/\.\s*$/, '').trim(), words = piece.split(/\s+/);
+      // keep the math at the near end: "so x = 4 − y/3 is" → "4 − y/3", "then 4 − y/3 = x" → "4 − y/3"
+      while (words.length && /^[a-záéíóúñ]{2,}$/.test(m[1] ? words[words.length - 1] : words[0]) && !/^(?:sqrt|abs|pi)$/.test(m[1] ? words[words.length - 1] : words[0])) { if (m[1]) words.pop(); else words.shift(); }
+      var ex = parseExpr(mlJoin(words.join(' ')));
+      if (ex.error || ex.vars.indexOf(v) >= 0 || ex.vars.some(function (x) { return P.others.indexOf(x) < 0; })) continue;
+      var same = true, tried = 0;
+      for (var d = 0; d < P.draws.length && same; d++) {
+        var sc = {}, dr = P.draws[d];
+        for (var k = 0; k < dr.names.length; k++) sc[dr.names[k]] = dr.vals[k];
+        var a, b;
+        try { a = sol.compiled.evaluate(sc); b = ex.compiled.evaluate(sc); } catch (e) { same = false; break; }
+        if (typeof a !== 'number' || typeof b !== 'number' || !isFinite(a)) continue;
+        tried++;
+        if (!near(a, b, 1e-9 * Math.max(1, Math.abs(a)))) same = false;
+      }
+      if (same && tried >= 2) return true;
+    }
+    return false;
+  }
+  // the same problem solved for the same letter (verifyExample: an example must not be the student's own answer)
+  function literalSame(A, B) {
+    if (A.letters.join() !== B.letters.join() || A.target !== B.target) return false;
+    return mlAgree(A, A.stmt, B.stmt) === 'ok';
+  }
+  // the next move from a line, for "What's next?" (src/steps.js): { ok: true, move, focus, flip } or { ok: false, finished }
+  function literalNext(P, text) {
+    var norm = normalize(text == null ? P.body : text), L = mlParseLine(norm, P);
+    if (L.error || L.kind !== 'statement') return { ok: false, finished: false };
+    if (L.special || !P.target || mlFinished(P, L).done) return { ok: false, finished: true };
+    if (L.parts.length !== 1 || L.parts[0].ops.length !== 1) return { ok: false, finished: false };
+    var v = P.target, ch = L.parts[0], op = ch.ops[0], m = COMP_SPLIT.exec(norm);
+    if (!m) return { ok: false, finished: false };
+    var trim = function (a, b) { while (a < b && norm.charAt(a) === ' ') a++; while (b > a && norm.charAt(b - 1) === ' ') b--; return { start: a, end: b }; };
+    var spans = [trim(0, m.index), trim(m.index + m[0].length, norm.length)];
+    var hasV = function (n) { var f = false; n.traverse(function (k) { if (k.isSymbolNode && k.name === v) f = true; }); return f; };
+    var sideTerms = [0, 1].map(function (k) { return signedTerms(ch.sides[k].node); });
+    var vOn = sideTerms.map(function (ts) { return ts.filter(function (u) { return hasV(u.node); }); });
+    var oOn = sideTerms.map(function (ts) { return ts.filter(function (u) { return !hasV(u.node); }); });
+    // parentheses around a sum with something in front, on a side with the target: distribute
+    var g = /\(([^()]*[+\-][^()]*)\)/.exec(norm);
+    if (g) {
+      var gs = g.index, ge = gs + g[0].length, inner = parseExpr(g[1]), before = norm.slice(0, gs).replace(/\s+$/, ''), after = norm.slice(ge).replace(/^\s+/, '');
+      var multiplied = /[\da-z)*]$/.test(before) || /^[\da-z(*]/.test(after);
+      if (!inner.error && multiplied && inner.vars.indexOf(v) >= 0) return { ok: true, move: 'distribute', focus: { start: gs, end: ge } };
+    }
+    if (!vOn[0].length && !vOn[1].length) return { ok: false, finished: false };
+    if (vOn[0].length && vOn[1].length) return { ok: true, move: 'undo-add-sub', focus: spans[vOn[0].length <= vOn[1].length ? 0 : 1] };
+    var s = vOn[0].length ? 0 : 1;
+    if (vOn[s].length >= 2) {
+      var numeric = vOn[s].every(function (u) { var ex = parseExpr(u.node.toString()); return !ex.error && ex.vars.length === 1; });
+      return { ok: true, move: numeric ? 'combine-like-terms' : 'factor', focus: spans[s] };
+    }
+    if (oOn[s].length) return { ok: true, move: 'undo-add-sub', focus: spans[s] };
+    // the target times a number or letters: undo it (a negative number flips an inequality)
+    var flip = false;
+    if (op !== '=') {
+      var one = parseExpr(mlNodeAt(ch.sides[s].node, [v], [1]).toString());
+      if (!one.error && !one.vars.length) { var kv = evalAt(one, 0); flip = isFinite(kv) && kv < 0; }
+    }
+    return { ok: true, move: flip ? 'flip-inequality' : 'undo-mult-div', focus: spans[s], flip: flip };
+  }
+  MESSAGES['problem-literal-nonlinear'] = 'This prototype solves for {v} when {v} is not squared or multiplied by itself, like 3x + y = 12.';
+  MESSAGES['problem-literal-degenerate'] = 'I can’t solve this for {v}: {v} cancels out.';
+  MESSAGES['problem-literal-ineq-letter'] = 'To solve this inequality for {v}, the number in front of {v} needs to be a number, not a letter.';
+  MESSAGES['fin-literal-isolate'] = 'Every step is correct so far. Keep going until {v} is by itself on one side.';
+  MESSAGES['fin-literal-both'] = 'Every step is correct so far. {v} is still on both sides: bring the {v} terms to one side.';
+  MESSAGES['fin-literal-zero'] = 'Every step is correct so far. Can you write it without dividing by a letter that could be 0?';
+
   return {
     version: VERSION,
     normalize: normalize,
@@ -5755,6 +6296,7 @@ html { scrollbar-gutter: stable; }
     errorMessage: errorMessage,
     messages: MESSAGES,
     fillMessage: fillMessage,
+    literalNext: literalNext,
     _internal: { isPrimeZ: isPrimeZ, fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt, sideGap: sideGap, xTermsCancel: xTermsCancel }
   };
 }));
@@ -6585,7 +7127,9 @@ html { scrollbar-gutter: stable; }
     // says what a solve earns; {n}, {alone}, {help} come from the `game.xp` section of src/tree-config.js
     'game-xp-alone': 'Solved on your own: +{n} XP.',
     'game-xp-help': 'Solved with help: +{n} XP. Help is never taken away.',
-    'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.'
+    'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
+    // Part 3, extension 1: a problem with no letter to solve for ("Write an inequality: …", a story's hidden target)
+    'done-write': 'Every step is correct, and your line says what the problem asks. You wrote it.'
   };
 
   var es = {
@@ -7327,6 +7871,7 @@ html { scrollbar-gutter: stable; }
     'vz-contrast-tree': 'Ver el dibujo de la balanza',
     'vz-contrast-hide': 'Ocultar el dibujo de la balanza',
     'vz-contrast-for': 'Para {line}:',
+    'done-write': 'Todos los pasos están bien, y tu línea dice lo que pide el problema. ¡La escribiste!',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -7481,7 +8026,14 @@ html { scrollbar-gutter: stable; }
       'need-equation': 'Primero escribe una ecuación que coincida con la historia, usando la letra {v}. Luego resuélvela.',
       'sys-special-what': 'Todos los pasos están bien. ¿Qué te dice esa última línea sobre las soluciones?',
       'sys-found-one': 'Encontraste {got}. Ahora úsala para encontrar {other}.',
-      'sys-keep-going': 'Todos los pasos están bien hasta ahora. Sigue hasta que sepas {a} y {b}.'
+      'sys-keep-going': 'Todos los pasos están bien hasta ahora. Sigue hasta que sepas {a} y {b}.',
+      // Part 3, extension 1: equations with more than one letter
+      'problem-literal-nonlinear': 'Este prototipo despeja {v} cuando {v} no está al cuadrado ni multiplicada por sí misma, como en 3x + y = 12.',
+      'problem-literal-degenerate': 'No puedo despejar {v} aquí: {v} se cancela.',
+      'problem-literal-ineq-letter': 'Para despejar {v} en esta desigualdad, lo que multiplica a {v} tiene que ser un número, no una letra.',
+      'fin-literal-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola en un lado.',
+      'fin-literal-both': 'Todos los pasos están bien hasta ahora. {v} sigue en los dos lados: pasa los términos con {v} a un solo lado.',
+      'fin-literal-zero': 'Todos los pasos están bien hasta ahora. ¿Puedes escribirlo sin dividir entre una letra que podría ser 0?'
     }
   };
 

@@ -26,7 +26,9 @@
   var LEVELS = ['easy', 'typical', 'harder'];
   var VERBS = [
     [/^Solve\b/i, 'Resuelve'], [/^Simplify\b/i, 'Simplifica'], [/^Evaluate\b/i, 'Evalúa'], [/^Factor\b/i, 'Factoriza'],
-    [/^Expand\b/i, 'Desarrolla'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye']
+    [/^Expand\b/i, 'Desarrolla'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye'],
+    // Part 3, extension 1: a statement to write from a story (sys-create-ineq's examples)
+    [/^Write an inequality\b/i, 'Escribe una desigualdad'], [/^Write an equation\b/i, 'Escribe una ecuación']
   ];
 
   // the hand-written examples (data/examples.json) first, then the generated pool (data/examples-pool.json, part 2) for

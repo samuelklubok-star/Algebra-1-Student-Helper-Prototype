@@ -35,8 +35,11 @@ function checkPictureFacts(where, r) {
 
 for (const c of steps) {
   const r = S.check(c.problem, c.lines, c.opts);
-  if (!r.ok) {
-    rows.push({ c, pass: false, why: 'problem not read: ' + r.problem.message });
+  // expect.refused: the problem must not be read, with this message key (a guard that a shape stays refused)
+  if (c.expect.refused !== undefined || !r.ok) {
+    const pass = !r.ok && r.problem.messageKey === c.expect.refused;
+    if (pass) { locationPass++; statePass++; allPass++; }
+    rows.push({ c, r: r.ok ? r : undefined, pass, tags: [], why: pass ? '' : (r.ok ? 'problem read as ' + r.problem.kind + ' (expected refused: ' + c.expect.refused + ')' : 'problem not read: ' + r.problem.message + (c.expect.refused ? ' (expected ' + c.expect.refused + ', got ' + r.problem.messageKey + ')' : '')) });
     continue;
   }
   checkPictureFacts('step ' + c.id, r);

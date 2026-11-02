@@ -348,10 +348,9 @@
    "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
   },
   "lin-literal-coef": {
-   "visuals": [
-    "balance"
-   ],
-   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+   "visuals": [],
+   "reason": "A letter times x (ax, bx) has no size to put on a balance pan, so the balance refuses these lines.",
+   "instead": "Color-coding of the x terms and the letter in front of x plus a worked example (section 4)."
   },
   "lin-ineq-compound": {
    "visuals": [],

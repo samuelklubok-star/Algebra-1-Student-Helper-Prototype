@@ -98,6 +98,9 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `stat-two-way-table` | statistics | 20 | 0 | 3 |
 | `stat-conditional-association` | statistics | 20 | 0 | 0 |
 | `stat-regression-line` | statistics | 20 | 0 | 2 |
+| `lin-formula-rearrange` | linear-equations | 17 | 0 | 1 |
+| `lin-literal-coef` | linear-equations | 17 | 0 | 0 |
+| `sys-create-ineq` | systems | 17 | 0 | 0 |
 
 ## Unverifiable: nothing shipped
 
@@ -107,10 +110,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `num-accuracy` (number): Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).
 - `num-classify-sum-product` (number): A classification (rational or irrational) has no line the engine can check (proposed extension 7).
 - `expr-interpret-context` (expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
-- `lin-formula-rearrange` (linear-equations): The engine reads one letter: "Solve 3x + y = 12 for x" is refused (proposed extension 1).
-- `lin-literal-coef` (linear-equations): Letter coefficients need two or more letters, which the engine does not read yet (proposed extension 1).
 - `sys-graph-solve` (systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
-- `sys-create-ineq` (systems): An inequality in two letters is refused (proposed extension 1).
 - `sys-ineq-graph` (systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
 - `sys-ineq-system-graph` (systems): A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - `sys-intersect-solve` (systems): Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
@@ -151,7 +151,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `stat-correlation-r` (statistics): The engine has no correlation function, and the answer is a judgment in words (proposed extensions 7 and 13).
 - `stat-correlation-causation` (statistics): The answer is a judgment in words (proposed extension 9).
 
-49 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
+46 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
 
 ## Mistake ids used
 
@@ -164,8 +164,8 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `complete-square-unbalanced`: 4
 - `discriminant-sign`: 4
 - `distribute-negative`: 25
-- `distribute-partial`: 42
-- `divide-one-term`: 10
+- `distribute-partial`: 43
+- `divide-one-term`: 17
 - `dropped-variable`: 3
 - `elimination-alignment`: 1
 - `exponent-rules`: 37
@@ -177,11 +177,11 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `growth-factor-rate`: 20
 - `inequality-endpoint`: 21
 - `inequality-flip`: 11
-- `inequality-words`: 5
-- `inverse-operation`: 38
+- `inequality-words`: 10
+- `inverse-operation`: 44
 - `like-terms-exponent`: 6
 - `lost-solution`: 13
-- `move-term-sign`: 61
+- `move-term-sign`: 65
 - `neg-b-dropped`: 8
 - `negative-square`: 13
 - `one-side-only`: 8
@@ -193,7 +193,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `special-case-mixup`: 17
 - `square-binomial`: 6
 - `substituted-same-equation`: 2
-- `word-setup`: 23
+- `word-setup`: 27
 - `zero-product`: 21
 
 ## Step-checking coverage
@@ -292,90 +292,97 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `stat-two-way-table` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-conditional-association` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-regression-line` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `lin-formula-rearrange` | checkable | every step |
+| `lin-literal-coef` | checkable | every step |
+| `sys-create-ineq` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 
 ## A random sample of problems
 
-- **pool-found-fraction-mult-div-9** (found-fraction-mult-div, level 3): Simplify (4/3) ÷ 5
-  - solution: (4/3) · (1/5) → 4/15
-  - sample with `fraction-divide-flip` at line 1: 20/3
-- **pool-quad-factor-solve-6** (quad-factor-solve, level 2): Solve x² − 13x + 42 = 0
-  - solution: (x − 6)(x − 7) = 0 → x = 6 or x = 7
-  - sample with `factoring` at line 1: (x + 6)(x + 7) = 0 → x = −6 or x = −7
-- **pool-expr-mult-monomials-7** (expr-mult-monomials, level 3): A prism is 3x by 3x³ by x units. Write its volume as one term. [target: Simplify 3x · 3x³ · x]
-  - solution: 3x · 3x³ · x → 9x⁴ · x → 9x^5
-  - sample with `exponent-rules` at line 3: 3x · 3x³ · x → 9x⁴ · x → 9x⁴
-  - Spanish: Un prisma mide 3x por 3x³ por x unidades. Escribe su volumen como un solo término.
-- **pool-found-fraction-add-sub-7** (found-fraction-add-sub, level 3): Mia has 2/5 yard of ribbon and uses 1/3 yard. How much ribbon is left? [target: Simplify 2/5 − 1/3]
-  - solution: 2/5 − 1/3 → 6/15 − 5/15 → 1/15
-  - sample with `add-across-fractions` at line 2: 2/5 − 1/3 → 1/2
-  - Spanish: Mia tiene 2/5 de yarda de cinta y usa 1/3 de yarda. ¿Cuánta cinta le queda?
-- **pool-lin-two-step-9** (lin-two-step, level 3): Solve 7x + 6 = −36
-  - solution: 7x = −42 → x = −6
-  - sample with `move-term-sign` at line 1: 7x = −30 → x = −30/7
-- **pool-expr-exp-rewrite-1** (expr-exp-rewrite, level 1): A number of cells doubles 3 times, then 1 more times. Write 2³ · 2^1 as one power, then as a number. [target: Simplify 2³ · 2^1]
-  - solution: 2³ · 2^1 → 2⁴ → 16
-  - sample with `exponent-rules` at line 2: 2³ · 2^1 → 2³ → 8
-  - Spanish: Una cantidad de células se duplica 3 veces y luego 1 veces más. Escribe 2³ · 2^1 como una sola potencia y luego como número.
-- **pool-linf-write-equation-6** (linf-write-equation, level 2): A line through (1, 4) with slope 5 is y = 5(x − 1) + 4. Multiply out and simplify to get y = mx + b. [target: Simplify 5(x − 1) + 4]
-  - solution: 5(x − 1) + 4 → 5x − 5 + 4 → 5x − 1
-  - sample with `distribute-partial` at line 2: 5(x − 1) + 4 → 5x − 1 + 4
-  - Spanish: Una recta por (1, 4) con pendiente 5 es y = 5(x − 1) + 4. Desarrolla y simplifica para obtener y = mx + b.
-- **pool-lin-ineq-create-2** (lin-ineq-create, level 1): Tickets cost $9 each. Let t be the number of tickets. Sam can spend at most $36. Write and solve an inequality for t. [target: Solve 9t ≤ 36]
-  - solution: 9t ≤ 36 → t ≤ 4
-  - sample with `inequality-words` at line 1: 9t < 36 → t < 4
-  - Spanish: Las entradas cuestan $9 cada una. Sea t el número de entradas. Sam puede gastar como mucho $36. Escribe y resuelve una desigualdad para t.
-- **pool-seq-identify-type-8** (seq-identify-type, level 3): Simplify 40/80
-  - solution: 1/2
-  - sample with `add-vs-multiply` at line 1: −40
-- **pool-sys-create-5** (sys-create, level 2): A rectangle's length l is 1 more than its width w, and its perimeter is 10. Write two equations and find l and w. [target: Solve the system: l = w + 1 and 2l + 2w = 10]
-  - solution: l = w + 1 → 2l + 2w = 10 → 2(w + 1) + 2w = 10 → 4w + 2 = 10 → 4w = 8 → w = 2 → l = 3
-  - sample with `setup-wrong-operation` at line 2: l = w + 1 → l + w = 10
-  - Spanish: El largo l de un rectángulo es 1 más que su ancho w, y su perímetro es 10. Escribe dos ecuaciones y halla l y w.
-- **pool-num-mult-div-radicals-3** (num-mult-div-radicals, level 1): Simplify √2 · √6
-  - solution: √12 → 2√3
-  - sample with `arithmetic` at line 1: √8
-- **pool-num-mult-div-radicals-7** (num-mult-div-radicals, level 3): A garden has 3 rows, each √3 meters wide and √27 meters long. Write its total area in simplest form. [target: Simplify 3 · √3 · √27]
-  - solution: 3 · √3 · √27 → 3√81 → 27
-  - sample with `arithmetic` at line 2: 3 · √3 · √27 → 3√30
-  - Spanish: Un jardín tiene 3 filas, cada una de √3 metros de ancho y √27 metros de largo. Escribe su área total en su forma más simple.
-- **pool-num-simplify-sqrt-6** (num-simplify-sqrt, level 2): Simplify √125
-  - solution: 5√5
-  - sample with `arithmetic` at line 1: 5√25
-- **pool-linf-slope-points-7** (linf-slope-points, level 3): A line passes through (−3, −5) and (1, 0). Find its slope: the change in y over the change in x. [target: Simplify (0 − (−5))/(1 − (−3))]
-  - solution: (0 − (−5))/(1 − (−3)) → 5/4
-  - sample with `sign-slip` at line 2: (0 − (−5))/(1 − (−3)) → 15/4
-  - Spanish: Una recta pasa por (−3, −5) y (1, 0). Halla su pendiente: el cambio en y entre el cambio en x.
-- **pool-found-unit-rate-3** (found-unit-rate, level 1): Simplify 160/4
-  - solution: 40
-  - sample with `arithmetic` at line 1: 640
-- **pool-expr-add-sub-poly-2** (expr-add-sub-poly, level 1): Simplify (2x² − x − 2) + (4x² − 3x + 5)
-  - solution: 6x² − 4x + 3
-  - sample with `combine-unlike` at line 1: 6x² − x
-- **pool-seq-arith-term-6** (seq-arith-term, level 2): Evaluate 80 + (n − 1)(−5) for n = 6
-  - solution: 80 + (6 − 1)(−5) → 80 + 5(−5) → 80 − 25 → 55
-  - sample with `sign-slip` at line 3: 80 + (6 − 1)(−5) → 80 + 5(−5) → 80 + 25 → 105
-- **pool-lin-ineq-compound-3** (lin-ineq-compound, level 1): Solve 0 < x + 3 < 8
-  - solution: −3 < x < 5
-  - sample with `one-side-only` at line 1: −3 < x < 8
-- **pool-stat-mean-median-2** (stat-mean-median, level 1): Simplify (61 + 85 + 91 + 71)/4
-  - solution: 308/4 → 77
-  - sample with `arithmetic` at line 1: 308/3
-- **pool-quad-discriminant-4** (quad-discriminant, level 2): For x² + 7x − 1 = 0, find the discriminant b² − 4ac. Then say how many real solutions the equation has. [target: Simplify (7)² − 4(1)(−1)]
-  - solution: (7)² − 4(1)(−1) → 49 + 4 → 53
-  - sample with `discriminant-sign` at line 2: (7)² − 4(1)(−1) → 49 − 4 → 45
-  - Spanish: Para x² + 7x − 1 = 0, halla el discriminante b² − 4ac. Luego di cuántas soluciones reales tiene la ecuación.
-- **pool-stat-conditional-association-6** (stat-conditional-association, level 2): Simplify 15/40
-  - solution: 3/8
-  - sample with `arithmetic` at line 1: 3/16
-- **pool-num-simplify-sqrt-9** (num-simplify-sqrt, level 3): Simplify 3√32
-  - solution: 3 · 4√2 → 12√2
-  - sample with `arithmetic` at line 2: 3 · 4√2 → 7√2
-- **pool-expr-power-monomial-5** (expr-power-monomial, level 2): Simplify (3x²)³
-  - solution: 27x^6
-  - sample with `exponent-rules` at line 1: 27x^5
-- **pool-found-gcf-5** (found-gcf, level 2): Simplify 18/24
-  - solution: 6/8 → 3/4
-  - sample with `arithmetic` at line 2: 6/8 → 3/8
+- **pool-found-powers-2** (found-powers, level 1): Simplify 5³
+  - solution: 125
+  - sample with `arithmetic` at line 1: 15
+- **pool-quad-factor-a-not-1-1** (quad-factor-a-not-1, level 1): A poster's size leads to 2x² − 7x − 4 = 0, where x is a length in inches. Find both values of x. Then decide which value makes sense: a length can’t be negative. [target: Solve 2x² − 7x − 4 = 0]
+  - solution: 2x² − 7x − 4 = 0 → (2x + 1)(x − 4) = 0 → x = −1/2 or x = 4
+  - sample with `factoring` at line 2: 2x² − 7x − 4 = 0 → (x + 1)(x − 4) = 0 → x = −1 or x = 4
+  - Spanish: El tamaño de un cartel lleva a 2x² − 7x − 4 = 0, donde x es una longitud en pulgadas. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.
+- **pool-expr-divide-monomials-1** (expr-divide-monomials, level 1): A hall has 18x⁴ seats in 3x² equal rows, where x is a number. Write the number of seats per row as one term. [target: Simplify 18x⁴ ÷ 3x²]
+  - solution: 18x⁴ ÷ 3x² → 6x²
+  - sample with `exponent-rules` at line 2: 18x⁴ ÷ 3x² → 6x^6
+  - Spanish: Una sala tiene 18x⁴ asientos en 3x² filas iguales, donde x es un número. Escribe el número de asientos por fila como un solo término.
+- **pool-found-fraction-add-sub-9** (found-fraction-add-sub, level 3): Simplify 2/5 − 1/4
+  - solution: 8/20 − 5/20 → 3/20
+  - sample with `add-across-fractions` at line 1: 1
+- **pool-lin-combine-first-6** (lin-combine-first, level 2): Solve 9 = 3x + 1 + 1x
+  - solution: 9 = 4x + 1 → 8 = 4x → x = 2
+  - sample with `combine-unlike` at line 1: 9 = 5x → x = 9/5
+- **pool-sys-substitution-7** (sys-substitution, level 3): Plan A costs c = 30 + 4g dollars for g gigabytes and plan B costs c = 14 + 6g. For how many gigabytes g do they cost the same, and what is that cost c? [target: Solve the system: c = 30 + 4g and c = 14 + 6g]
+  - solution: 30 + 4g = 14 + 6g → 30 = 14 + 2g → 16 = 2g → g = 8 → c = 62
+  - sample with `substituted-same-equation` at line 1: 30 + 4g = 30 + 4g
+  - Spanish: El plan A cuesta c = 30 + 4g dólares por g gigabytes y el plan B cuesta c = 14 + 6g. ¿Para cuántos gigabytes g cuestan lo mismo, y cuál es ese costo c?
+- **pool-exp-interpret-params-7** (exp-interpret-params, level 3): A model is y = 600(1.1)^t. Find y when t = 0 to see what the number 600 means. [target: Simplify 600(1.1)^0]
+  - solution: 600(1.1)^0 → 600(1) → 600
+  - sample with `arithmetic` at line 2: 600(1.1)^0 → 600(0) → 0
+  - Spanish: Un modelo es y = 600(1.1)^t. Halla y cuando t = 0 para ver qué significa el número 600.
+- **pool-lin-interpret-solution-2** (lin-interpret-solution, level 1): Sam saves $9 a week. Let w be the weeks. After how many weeks does he have $81? Say what your answer means in the story. [target: Solve 9w = 81]
+  - solution: 9w = 81 → w = 9
+  - sample with `inverse-operation` at line 2: 9w = 81 → w = 72
+  - Spanish: Sam ahorra $9 por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $81? Di qué significa tu respuesta en la historia.
+- **pool-seq-arith-find-n-1** (seq-arith-find-n, level 1): A sequence has a₁ = 6 and common difference 5, so the nth term is 6 + 5(n − 1). Which term equals 56? Write an equation and solve for n. [target: Solve 6 + 5(n − 1) = 56]
+  - solution: 6 + 5(n − 1) = 56 → 5(n − 1) = 50 → n − 1 = 10 → n = 11
+  - sample with `word-setup` at line 1: 6 + 5n = 56
+  - Spanish: Una sucesión tiene a₁ = 6 y diferencia común 5, así que el término n es 6 + 5(n − 1). ¿Qué término es igual a 56? Escribe una ecuación y despeja n.
+- **pool-func-evaluate-3** (func-evaluate, level 1): A table follows the rule f(x) = 5x + 5. Find the missing output f(5). [target: Evaluate 5x + 5 for x = 5]
+  - solution: 5(5) + 5 → 30
+  - sample with `order-of-operations` at line 2: 5(5) + 5 → 10(5) → 50
+  - Spanish: Una tabla sigue la regla f(x) = 5x + 5. Halla la salida que falta, f(5).
+- **pool-num-rationalize-4** (num-rationalize, level 2): A formula gives a speed of 1/√3 meters per second. Write it with no root in the denominator. [target: Simplify 1/√3]
+  - solution: 1/√3 → 1√3/3
+  - sample with `arithmetic` at line 2: 1/√3 → 1√3/9
+  - Spanish: Una fórmula da una velocidad de 1/√3 metros por segundo. Escríbela sin raíz en el denominador.
+- **pool-num-rationalize-9** (num-rationalize, level 3): Simplify √2/√3
+  - solution: √6/3
+  - sample with `arithmetic` at line 1: √6/9
+- **pool-num-add-sub-radicals-7** (num-add-sub-radicals, level 3): Two square rugs have areas of 20 and 45 square feet. Side by side, how long are they together, in simplest radical form? [target: Simplify √20 + √45]
+  - solution: √20 + √45 → 2√5 + 3√5 → 5√5
+  - sample with `arithmetic` at line 2: √20 + √45 → √65
+  - Spanish: Dos tapetes cuadrados tienen áreas de 20 y 45 pies cuadrados. Uno junto al otro, ¿cuánto miden juntos, en su forma radical más simple?
+- **pool-linf-point-on-line-6** (linf-point-on-line, level 2): Evaluate 4x + 9 for x = −5
+  - solution: 4(−5) + 9 → −20 + 9 → −11
+  - sample with `sign-slip` at line 2: 4(−5) + 9 → 20 + 9 → 29
+- **pool-found-unit-rate-8** (found-unit-rate, level 3): Simplify (4/3) ÷ (1/2)
+  - solution: (4/3) · 2 → 8/3
+  - sample with `fraction-divide-flip` at line 1: 2/3
+- **pool-expr-mult-monomials-4** (expr-mult-monomials, level 2): A screen has 5x³ rows with x² pixels in each row. Write the number of pixels as one term. [target: Simplify 5x³ · x²]
+  - solution: 5x³ · x² → 5x^5
+  - sample with `exponent-rules` at line 2: 5x³ · x² → 5x^6
+  - Spanish: Una pantalla tiene 5x³ filas con x² píxeles en cada fila. Escribe el número de píxeles como un solo término.
+- **pool-seq-arith-find-n-8** (seq-arith-find-n, level 3): A sequence has a₁ = 90 and common difference −4, so the nth term is 90 − 4(n − 1). Which term equals 46? Write an equation and solve for n. [target: Solve 90 − 4(n − 1) = 46]
+  - solution: 90 − 4(n − 1) = 46 → −4(n − 1) = −44 → n − 1 = 11 → n = 12
+  - sample with `sign-slip` at line 3: 90 − 4(n − 1) = 46 → −4(n − 1) = −44 → n − 1 = −11 → n = −10
+  - Spanish: Una sucesión tiene a₁ = 90 y diferencia común −4, así que el término n es 90 − 4(n − 1). ¿Qué término es igual a 46? Escribe una ecuación y despeja n.
+- **pool-num-unit-conversion-3** (num-unit-conversion, level 1): Simplify 5 · 12
+  - solution: 60
+  - sample with `arithmetic` at line 1: 17
+- **pool-stat-regression-line-1** (stat-regression-line, level 1): A regression line for a data set is y = 2.5x + 10. Predict y when x = 2. [target: Evaluate 2.5x + 10 for x = 2]
+  - solution: 2.5(2) + 10 → 5 + 10 → 15
+  - sample with `rate-start-swap` at line 1: 10(2) + 2.5 → 20 + 2.5 → 22.5
+  - Spanish: Una recta de regresión para unos datos es y = 2.5x + 10. Predice y cuando x = 2.
+- **pool-stat-mean-median-3** (stat-mean-median, level 1): Simplify (67 + 83 + 100 + 62)/4
+  - solution: 312/4 → 78
+  - sample with `arithmetic` at line 1: 312/3
+- **pool-lin-literal-coef-6** (lin-literal-coef, level 2): Solve x/d + 6 = p for x
+  - solution: x/d = p − 6 → x = d(p − 6)
+  - sample with `divide-one-term` at line 2: x/d = p − 6 → x = dp − 6
+- **pool-num-mult-div-radicals-1** (num-mult-div-radicals, level 1): A rectangle is √2 inches wide and √8 inches long. Write its area in simplest radical form. [target: Simplify √2 · √8]
+  - solution: √2 · √8 → √16 → 4
+  - sample with `arithmetic` at line 2: √2 · √8 → √10
+  - Spanish: Un rectángulo mide √2 pulgadas de ancho y √8 pulgadas de largo. Escribe su área en su forma radical más simple.
+- **pool-expr-divide-monomials-8** (expr-divide-monomials, level 3): Simplify (8x⁴) ÷ (4x⁴)
+  - solution: 2
+  - sample with `exponent-rules` at line 1: 2x
+- **pool-found-gcf-6** (found-gcf, level 2): Simplify 6/24
+  - solution: 2/8 → 1/4
+  - sample with `arithmetic` at line 2: 2/8 → 1/8
 
 ## Every hint text
 

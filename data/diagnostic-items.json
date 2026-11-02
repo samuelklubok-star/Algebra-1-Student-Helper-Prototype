@@ -4624,6 +4624,166 @@
    "text": "Evaluate 40 − 1.5x for x = 12",
    "answer": "22",
    "level": 3
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Solve 5x + y = 10 for x",
+   "answer": "x = (10 − y)/5",
+   "level": 1
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Solve 3x + y = 17 for y",
+   "answer": "y = 17 − 3x",
+   "level": 1
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Solve 2y = x + 11 for y",
+   "answer": "y = (x + 11)/2",
+   "level": 1
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Rewrite A = lw for l",
+   "answer": "l = A/w",
+   "level": 2
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Rewrite A = (1/2)bh for b",
+   "answer": "b = 2A/h",
+   "level": 3
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Rewrite y = mx + b for m",
+   "answer": "m = (y − b)/x",
+   "level": 3
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Rewrite P = 2(l + w) for l",
+   "answer": "l = P/2 − w",
+   "level": 3
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Solve 2x + y = 29 for x",
+   "answer": "x = (29 − y)/2",
+   "level": 1
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve 2px = s for x",
+   "answer": "x = s/(2p)",
+   "level": 1
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve sx + r = k for x",
+   "answer": "x = (k − r)/s",
+   "level": 1
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve bx − 5 = n for x",
+   "answer": "x = (n + 5)/b",
+   "level": 1
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve b(x − 9) = r for x",
+   "answer": "x = (r + 9b)/b",
+   "level": 2
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve x/k + 9 = c for x",
+   "answer": "x = k(c − 9)",
+   "level": 2
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve 6qx + t = m for x",
+   "answer": "x = (m − t)/(6q)",
+   "level": 2
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve cx + 2 = dx + 13 for x",
+   "answer": "x = 11/(c − d)",
+   "level": 3
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve 3(qx + 4) − 2qx = 15 + 4q for x",
+   "answer": "x = (3 + 4q)/q",
+   "level": 3
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 3x + 4y ≤ 17",
+   "answer": "3x + 4y ≤ 17",
+   "level": 1,
+   "story": "Pens cost $3 each and notebooks cost $4 each. Let x be the number of pens and y the number of notebooks. Leo has $17 and cannot spend more than that. Write an inequality for what he can buy.",
+   "storyEs": "Los bolígrafos cuestan $3 cada uno y los cuadernos cuestan $4 cada uno. Sea x el número de bolígrafos y sea y el número de cuadernos. Leo tiene $17 y no puede gastar más. Escribe una desigualdad para lo que puede comprar."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 4x + 9y ≥ 45",
+   "answer": "4x + 9y ≥ 45",
+   "level": 2,
+   "story": "On a quiz, each short question is worth 4 points and each long question is worth 9 points. Let x be the number of short questions and y the number of long questions answered right. A score of at least 45 points passes. Write an inequality for a passing score.",
+   "storyEs": "En una prueba, cada pregunta corta vale 4 puntos y cada pregunta larga vale 9 puntos. Sea x el número de preguntas cortas y sea y el número de preguntas largas bien contestadas. Una nota de al menos 45 puntos aprueba. Escribe una desigualdad para una nota que aprueba."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 47x + 14y ≥ 340",
+   "answer": "47x + 14y ≥ 340",
+   "level": 2,
+   "story": "A bus holds 47 students and a van holds 14 students. Let x be the number of buses and y the number of vans. The school needs seats for at least 340 students. Write an inequality for the seats.",
+   "storyEs": "Un autobús lleva 47 estudiantes y una camioneta lleva 14 estudiantes. Sea x el número de autobuses y sea y el número de camionetas. La escuela necesita asientos para al menos 340 estudiantes. Escribe una desigualdad para los asientos."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 1.25x + 2.5y < 15",
+   "answer": "1.25x + 2.5y < 15",
+   "level": 3,
+   "story": "Apples cost $1.25 a pound and pears cost $2.50 a pound. Let x be the pounds of apples and y the pounds of pears. Kai wants to spend less than $15. Write an inequality for what he can buy.",
+   "storyEs": "Las manzanas cuestan $1.25 la libra y las peras cuestan $2.50 la libra. Sea x las libras de manzanas y sea y las libras de peras. Kai quiere gastar menos de $15. Escribe una desigualdad para lo que puede comprar."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 35x + 80y + 210 ≤ 1200",
+   "answer": "35x + 80y + 210 ≤ 1200",
+   "level": 3,
+   "story": "A freight elevator can carry at most 1200 pounds. A worker who weighs 210 pounds rides with boxes of 35 pounds and crates of 80 pounds. Let x be the number of boxes and y the number of crates. Write an inequality for a safe load.",
+   "storyEs": "Un ascensor de carga puede llevar como máximo 1200 libras. Un trabajador que pesa 210 libras sube con cajas de 35 libras y cajones de 80 libras. Sea x el número de cajas y sea y el número de cajones. Escribe una desigualdad para una carga segura."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 4x + 6y ≤ 35",
+   "answer": "4x + 6y ≤ 35",
+   "level": 1,
+   "story": "Pens cost $4 each and notebooks cost $6 each. Let x be the number of pens and y the number of notebooks. Leo has $35 and cannot spend more than that. Write an inequality for what he can buy.",
+   "storyEs": "Los bolígrafos cuestan $4 cada uno y los cuadernos cuestan $6 cada uno. Sea x el número de bolígrafos y sea y el número de cuadernos. Leo tiene $35 y no puede gastar más. Escribe una desigualdad para lo que puede comprar."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 3x + 8y ≤ 70",
+   "answer": "3x + 8y ≤ 70",
+   "level": 1,
+   "story": "Tomato plants cost $3 each and pepper plants cost $8 each. Let x be the number of tomato plants and y the number of pepper plants. The class can spend no more than $70. Write an inequality for the plants they can buy.",
+   "storyEs": "Las plantas de tomate cuestan $3 cada una y las de pimiento cuestan $8 cada una. Sea x el número de plantas de tomate y sea y el número de plantas de pimiento. La clase puede gastar como máximo $70. Escribe una desigualdad para las plantas que pueden comprar."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 2x + 10y ≥ 85",
+   "answer": "2x + 10y ≥ 85",
+   "level": 2,
+   "story": "On a quiz, each short question is worth 2 points and each long question is worth 10 points. Let x be the number of short questions and y the number of long questions answered right. A score of at least 85 points passes. Write an inequality for a passing score.",
+   "storyEs": "En una prueba, cada pregunta corta vale 2 puntos y cada pregunta larga vale 10 puntos. Sea x el número de preguntas cortas y sea y el número de preguntas largas bien contestadas. Una nota de al menos 85 puntos aprueba. Escribe una desigualdad para una nota que aprueba."
   }
  ]
 }

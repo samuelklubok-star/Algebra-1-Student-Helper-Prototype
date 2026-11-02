@@ -1790,7 +1790,8 @@
       "move-term-sign",
       "inverse-operation",
       "sign-slip",
-      "one-side-only"
+      "one-side-only",
+      "distribute-partial"
     ],
     "moves": [
       "undo-add-sub",
@@ -1802,7 +1803,7 @@
         "label": "Divided in the wrong order"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Merges the drafted linear-functions skill for rewriting standard form (2x + 3y = 12) as y = mx + b, since both are AI-A.CED.4 and use the same moves. Keep to linear rearranging (d = rt, P = 2l + 2w, A = ½bh, 2x + 3y = 12). Regents formulas that need a square root (V = πr²h for r) depend on quad-sqrt-solve."
   },
   {
@@ -1824,7 +1825,8 @@
       "divide-one-term",
       "move-term-sign",
       "distribute-partial",
-      "combine-unlike"
+      "combine-unlike",
+      "inverse-operation"
     ],
     "moves": [
       "undo-add-sub",
@@ -1837,7 +1839,7 @@
         "label": "Left the letter being solved for on both sides"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Includes the Regents style 4(ax + 3) − 3ax = 25 + 3a and cases where x must be factored out (ax + bx = c). Split off the factoring case if it is too big for one session."
   },
   {
@@ -2050,7 +2052,8 @@
     ],
     "commonMistakes": [
       "inequality-endpoint",
-      "inequality-words"
+      "inequality-words",
+      "word-setup"
     ],
     "moves": [
       "write-equation"
@@ -2061,7 +2064,7 @@
         "label": "Mixed up the two unknowns (like number of items and cost)"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Split from sys-create. Also the only home for a single two-variable inequality from context (AI-A.CED.2: “create … linear inequalities in two variables”). Building the model only; graphing is sys-ineq-graph and sys-ineq-system-graph."
   },
   {

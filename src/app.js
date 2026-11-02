@@ -1932,6 +1932,8 @@
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
           // An equation with no solution or every number as a solution ends without the letter by itself.
+          // a problem with no letter to solve for (Part 3, extension 1: "Write an inequality: …"): the line is the answer
+          r.problem.kind === 'literal' && !r.problem.target ? t('done-write') :
           r.problem.answerText === 'no solution' ? t('done-none') :
           r.problem.answerText === 'all real numbers' ? t('done-all') :
           // every number except a few excluded values (x ≠ 2)
