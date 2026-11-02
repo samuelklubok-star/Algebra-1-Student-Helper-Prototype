@@ -33,7 +33,7 @@ ok(DATA.items.length === 10 && DATA.items.map((it) => it.id).join() === 'S1,S2,S
 ok(DATA.bins.join() === 'distribute,combine,both-sides' && W.bins.join() === DATA.bins.join(), 'data: the three bins, in the module too');
 const TABLE = {
   S1: ['combine', 'combine,both-sides', 2], S2: ['both-sides', 'both-sides', 3], S3: ['distribute', 'distribute,both-sides', 4], S4: ['combine', 'combine,both-sides', 4],
-  S5: ['both-sides', 'both-sides', 6], S6: ['combine', 'combine,both-sides', 3], S7: ['both-sides', 'both-sides', 5], S8: ['distribute', 'distribute', 4],
+  S5: ['both-sides', 'both-sides', 6], S6: ['combine', 'combine,both-sides', 3], S7: ['both-sides', 'both-sides', 5], S8: ['distribute', 'distribute,both-sides', 4],
   S9: ['both-sides', 'both-sides', 5], S10: ['combine', 'combine,both-sides', 4]
 };
 const EXAMPLES = [], SOLUTIONS = [];
@@ -61,9 +61,11 @@ DATA.items.forEach((it) => {
 });
 // a few other shapes
 ok(W.legalMoves('Solve 2x = 8').join() === 'both-sides' && W.recommendedMove('Solve 2x = 8') === 'both-sides', 'one letter term alone: both sides (divide)');
-ok(W.legalMoves('Solve −3(x − 4) + 2x = 10').join() === 'distribute', 'a minus number in front of parentheses: distribute only');
+ok(W.legalMoves('Solve −3(x − 4) + 2x = 10').join() === 'distribute,both-sides', 'a minus number in front of parentheses, a letter term beside it: distribute, or take the 2x off both sides');
 ok(W.legalMoves('Simplify 3x + 5x').length === 0 && W.recommendedMove('Simplify 3x + 5x') === null, 'a Simplify problem has no first move here');
-ok(W.legalMoves('Solve 4(x − 1) − 2(x + 3) = 0').join() === 'distribute', 'two groups: distribute only');
+ok(W.legalMoves('Solve 4(x − 1) − 2(x + 3) = 0').join() === 'distribute,both-sides', 'two groups: distribute, or move one whole group to the other side');
+ok(W.legalMoves('Solve x = 5').length === 0 && W.legalMoves('Solve 5 = x').length === 0 && W.recommendedMove('Solve x = 5') === null, 'a solved equation: no first move, not even both sides');
+ok(W.legalMoves('Solve −x = 4').join() === 'both-sides' && W.legalMoves('Solve x/2 = 3').join() === 'both-sides', 'one letter piece with a number to undo (−1, a half): both sides');
 
 // ---- moveTaken (Part 2, item 4a): the first move a student's first line took
 DATA.items.forEach((it) => {
@@ -141,6 +143,51 @@ const ts = W.teacherSummary(st);
 ok(ts.picked === 10 && ts.works === 9 && ts.recommended === 9 && ts.sort.length === 10 && ts.sort[1].verdict === 'none' && ts.mixed.length === 0, 'teacher summary: the counts and the per-item rows');
 ok(!JSON.stringify(ts).includes('Solve'), 'teacher summary: no problem text');
 
+// ---- "same thing to both sides" against the engine (review fix g): over every bank Solve problem of the three skills,
+// try each both-sides first line (take each free term or whole group off a side that keeps another piece, writing its
+// opposite on the other side; divide both sides by the number of a side that is one piece with the letter). legalMoves
+// says both-sides exactly when the engine accepts one of them.
+function bothSidesLines(text) {
+  const A = S.analyzeProblem(text), Tm = S.terms(A.ok ? A.body : text);
+  if (!Tm || !Tm.ok || Tm.sides.length !== 2) return [];
+  const N = Tm.normalized, out = [];
+  const sideText = (k) => N.slice(Tm.sides[k].start, Tm.sides[k].end).trim();
+  const isLetter = (t) => !!t.variable && t.power >= 1;
+  [0, 1].forEach((k) => {
+    const sd = Tm.sides[k], other = sideText(1 - k);
+    const pcs = sd.terms.filter((t) => !t.group).map((t) => ({ start: t.start, end: t.end, factor: t.value, letter: isLetter(t) }))
+      .concat(sd.groups.filter((g) => !g.parent).map((g) => ({ start: g.start, end: g.end, factor: g.factor, letter: sd.terms.some((t) => isLetter(t) && t.start >= g.start && t.end <= g.end) })));
+    if (pcs.length >= 2) {
+      pcs.forEach((pc) => {
+        const piece = N.slice(pc.start, pc.end).trim().replace(/^\+\s*/, '');
+        let rest = (N.slice(sd.start, pc.start) + N.slice(pc.end, sd.end)).trim().replace(/^\+\s*/, '');
+        const line = k === 0 ? rest + ' = ' + other + ' - (' + piece + ')' : other + ' - (' + piece + ') = ' + rest;
+        out.push(line);
+      });
+    } else if (pcs.length === 1 && pcs[0].letter && pcs[0].factor.n !== pcs[0].factor.d) {
+      const f = '(' + pcs[0].factor.n + '/' + pcs[0].factor.d + ')';
+      out.push('(' + sideText(0) + ')/' + f + ' = (' + sideText(1) + ')/' + f);
+    }
+  });
+  return out;
+}
+const BANK = D.problems.filter((p) => !p.story && p.skills && CFG.which.mixedSkills.indexOf(p.skills[0]) >= 0 && /^Solve /.test(p.text) && !/[<>≤≥]/.test(p.text));
+let bothLegal = 0, bothAccepted = 0;
+BANK.forEach((p) => {
+  const accepted = bothSidesLines(p.text).filter((line) => { const r = S.check(p.text, [line]); return r.ok && r.lines[0].status === 'ok'; });
+  const legal = W.legalMoves(p.text).indexOf('both-sides') >= 0;
+  if (legal) bothLegal++;
+  if (accepted.length) bothAccepted++;
+  if (!legal) ok(accepted.length === 0, `${p.id} "${p.text}": both sides is not legal, so the engine takes no both-sides first line (it took "${accepted[0]}")`);
+  else ok(accepted.length > 0, `${p.id} "${p.text}": both sides is legal and the engine takes a both-sides first line`);
+});
+ok(BANK.length >= 20, `the engine proof ran over ${BANK.length} bank problems (both sides legal on ${bothLegal}, an accepted both-sides line on ${bothAccepted})`);
+[['Solve 7 − 2(x + 4) = −5', '−2(x + 4) = −12'], ['Solve −3(x − 4) + 2x = 10', '−3(x − 4) = 10 − 2x'], ['Solve 3(x − 2) + x = 10', '3(x − 2) = 10 − x'], ['Solve 2(x + 3) = 4(x − 1)', 'x + 3 = 2(x − 1)']].forEach(([prob, line]) => {
+  const r = S.check(prob, [line]);
+  ok(r.ok && r.lines[0].status === 'ok' && W.legalMoves(prob).indexOf('both-sides') >= 0, `the review's cases: "${line}" is ok on "${prob}", and both sides is legal there`);
+});
+['Solve x = 5', 'Solve 5 = x'].forEach((prob) => ok(bothSidesLines(prob).length === 0 && W.legalMoves(prob).indexOf('both-sides') < 0, `${prob}: nothing to move, no both-sides line, not legal`));
+
 // ---- the unlock rule
 const rec = (clean, helped, done) => ({ clean, helped, flagged: 0, help: {}, explained: false, done, doneOn: null, freshOn: null, source: null, unlocked: false, stale: false });
 const prog = (a, b) => ({ skills: Object.assign({}, a ? { 'lin-combine-first': a } : {}, b ? { 'lin-vars-both-sides': b } : {}) });
@@ -150,6 +197,27 @@ ok(W.unlocked(prog(null, null), null) === false && W.unlocked({ skills: {} }, nu
 ok(W.unlocked(prog(rec(['lin-9'], [], false), null), null) === false, 'unlock: one skill solved, the other not: closed');
 ok(W.unlocked(prog(rec([], [], false), rec(['x'], [], false)), null) === false, 'unlock: a record with no solve on one skill: closed');
 ok(W.unlocked(prog(rec(['lin-9'], [], false), null), null, { config: { which: { unlockAfter: ['lin-combine-first'] } } }) === true, 'unlock: the skills come from the config');
+// (review fix i) a solve reached through the level-5 full solution never opens it; the record keeps those keys in fullKeys
+const withFull = (clean, helped, fullKeys) => Object.assign(rec(clean, helped, false), { fullKeys });
+ok(W.unlocked(prog(withFull([], ['lin-9'], ['lin-9']), rec(['lin-2'], [], false)), null) === false, 'unlock: a helped solve after the full solution does not count');
+ok(W.unlocked(prog(withFull([], ['lin-9', 'pool-x'], ['lin-9']), rec(['lin-2'], [], false)), null) === true, 'unlock: another helped solve with no full solution counts');
+ok(W.unlocked(prog(withFull(['lin-9'], ['lin-9'], ['lin-9']), withFull([], ['lin-2'], [])), null) === true, 'unlock: the same problem solved again alone counts');
+ok(W.unlocked(prog(Object.assign(withFull([], ['lin-9'], ['lin-9']), { done: true }), rec(['lin-2'], [], false)), null) === true, 'unlock: a done skill counts whatever its solves');
+{
+  // through src/progress.js: two hint-5 solves keep it closed, then a hinted solve without hint 5 opens it
+  const P = require('../src/progress.js');
+  const skillsMap = require('../data/skills.json');
+  const cat = P.catalog(skillsMap.skills || skillsMap, D.problems, D.typedSkillIds);
+  let pr = P.init();
+  const full = [{ kind: 'hint-4', asked: true }, { kind: 'hint-5', asked: true }];
+  pr = P.step(cat, pr, { type: 'solved', key: 'lin-9', skills: ['lin-combine-first'], help: full, today: '2026-11-02' });
+  pr = P.step(cat, pr, { type: 'solved', key: 'lin-2', skills: ['lin-vars-both-sides'], help: full, today: '2026-11-02' });
+  ok(W.unlocked(pr, cat) === false, 'unlock, with the real record: two solves copied from the full solution keep it closed');
+  pr = P.step(cat, pr, { type: 'solved', key: 'lin-10', skills: ['lin-vars-both-sides'], help: [{ kind: 'hint-2', asked: true }], today: '2026-11-02' });
+  ok(W.unlocked(pr, cat) === false, 'unlock, with the real record: one skill still has only the full-solution solve');
+  pr = P.step(cat, pr, { type: 'solved', key: 'pool-lin-combine-first-2', skills: ['lin-combine-first'], help: [], today: '2026-11-02' });
+  ok(W.unlocked(pr, cat) === true, 'unlock, with the real record: a solve of each skill without the full solution opens it');
+}
 
 // ---- the mixed set
 const SK = CFG.which.mixedSkills;
@@ -169,11 +237,20 @@ const avoid = st.pool.slice(0, 15).map((p) => p.id);
 const drawn = W.drawMixed(st.pool, 3, avoid);
 ok(drawn.length >= 1 && drawn.every((p) => avoid.indexOf(p.id) < 0), 'a problem solved this visit is never drawn');
 ok(W.drawMixed(st.pool, 3, st.pool.map((p) => p.id)).length === 0, 'nothing left to draw: an empty set');
+// (review fix l) every mixed problem already solved this visit: the start says so (finished with none), not the closing line
+const empty = W.step(st, { type: 'start', avoid: st.pool.map((p) => p.id) });
+ok(empty.effects.length === 1 && empty.effects[0].type === 'finished' && empty.effects[0].none === true && W.view(empty.state).none === true && W.view(empty.state).finished && W.view(empty.state).mixed === null,
+  'an empty draw: the finished effect carries none, and the view says none');
+ok(T.en['wm-mixed-none'] === 'Every mixed equation is already solved this visit. Nice work.' && T.es['wm-mixed-none'] === 'Ya resolviste todas las ecuaciones mixtas de esta visita. Buen trabajo.', 'wm-mixed-none: the words in both languages');
+ok(W.view(W.step(st, { type: 'start', avoid: [] }).state).none === false, 'a draw with problems: none is false');
 
 // the mixed phase: pick before line 1 (any legal bin accepted), solved, next, finished, back to the sort
 let m = W.step(st, { type: 'start', avoid: ['lin-1'] });
 ok(m.state.phase === 'mixed' && m.effects[0].type === 'setProblem' && m.effects[0].count === CFG.which.mixedItems && m.effects[0].index === 0, 'start: the first mixed problem');
 ok(m.effects[0].skills.length >= 1 && !m.effects[0].text.includes('2(x + 3) = 14'), 'start: skills on the problem, lin-1 avoided');
+// (review fix j) the problem's bank id rides on the effect: the page keys the record by it, so the same equation solved in
+// the mixed set and from the bank is one problem, never two
+ok(m.effects[0].id === m.state.mixed.set[0].id && D.problems.some((q) => q.id === m.effects[0].id && q.text === m.effects[0].text), 'start: the setProblem effect carries the bank id of its equation');
 noLeak(m.effects, 'start effects');
 let mv = W.view(m.state);
 ok(mv.mixed && mv.mixed.awaiting && mv.mixed.pick === null && mv.mixed.index === 0 && mv.mixed.text === m.effects[0].text, 'view: the move is awaited before line 1');
@@ -230,7 +307,7 @@ KEYS.forEach((k) => {
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'which.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 ok(!/=>|\blet\b|\bconst\b|`/.test(src), 'src/which.js is plain ES5');
 ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)|setTimeout/.test(src), 'src/which.js: no DOM, storage, network or clock');
-ok(/which:\s*\{/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'steps-config.js'), 'utf8')) && CFG.which.sortItems === 10 && CFG.which.mixedItems === 4 && CFG.which.mixedMin === 2 && CFG.which.passSort === 9 &&
+ok(/which:\s*\{/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'steps-config.js'), 'utf8')) && CFG.which.sortItems === 10 && CFG.which.mixedItems === 4 && !('mixedMin' in CFG.which) && CFG.which.passSort === 9 &&
   CFG.which.unlockAfter.join() === 'lin-combine-first,lin-vars-both-sides' && CFG.which.mixedSkills.join() === 'lin-combine-first,lin-vars-both-sides,lin-distribute' && CFG.which.askMoveBeforeLine1 === true, 'the config holds the numbers');
 
 fails.forEach((f) => console.log('FAIL which: ' + f));

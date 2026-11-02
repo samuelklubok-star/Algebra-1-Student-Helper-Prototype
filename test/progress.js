@@ -202,7 +202,7 @@ const dump = JSON.stringify(sx);
 ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the record holds no problem text or work');
 const recKeys = new Set();
 Object.values(sx.skills).forEach((r) => Object.keys(r).forEach((k) => recKeys.add(k)));
-ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,unlockedBy,done,stale,varied,spaced,attempts,fulls,stuck'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
+ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,unlockedBy,done,stale,varied,spaced,attempts,fulls,stuck,fullKeys'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
 ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every((e) => Object.keys(e).sort().join() === 'key,skills'), 'the record keeps the skills, the last first move and the problems tried (keys and skill ids), nothing else');
 
 // ------------------------------------------------------------------ 4b. a stumble (small steps, section 1e)
@@ -291,7 +291,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
   d = send(d, { type: 'restore', id: 'found-integer-mult-div', doneOn: '2026-10-01', freshOn: '2026-10-01' });
   d = send(d, { type: 'mark-done', id: 'found-distribute', source: 'diagnostic' });
   H = ho(d, {});
-  ok(H.recheck.sort().join() === ['found-distribute', FOUND].sort().join(), `recheck lists the skills done today only, however they were done (${H.recheck})`);
+  ok(H.recheck.sort().join() === ['found-distribute', FOUND].sort().join(), `recheck lists the skills done today only, by practice or the check-up (${H.recheck})`);
   ok(ho(d, {}, { today: '2026-10-27' }).recheck.length === 0, 'another day: nothing to recheck');
   ok(ho(d, {}, { today: null }).recheck.length === 0, 'no date: nothing to recheck');
   // rows are sorted: flagged nodes first
@@ -306,6 +306,43 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
     typeof row.suggest === 'string' && Object.values(HC.moves).includes(row.suggest) && row.mistakes.every((m) => Object.keys(m).sort().join() === 'alone,id,n' && typeof m.n === 'number')), 'each row: these keys only, flags from the fixed set, a move from the table');
   ok(JSON.stringify(stuckState.skills[LIN].help) === '{}' && JSON.stringify(ho(stuckState, {})) === JSON.stringify(ho(stuckState, {})), 'handoff() is pure and changes nothing');
   ok(typeof P.handoff === 'function' && P.handoffConfig === CFG.handoff, 'exported beside tutor(), with its config');
+  // (review fix a) recheck: done today by practice, the check-up or the unlock check only; never a skill restored from a
+  // save code, even a code made today (its 'this week' skills decode to the code's day), never one the tutor marked done
+  ok(HC.recheckSources.join() === 'practice,diagnostic,unlock-check', 'the recheck sources live in the handoff config');
+  let rc = finish(P.init(), FOUND);
+  rc = send(rc, { type: 'restore', id: 'found-integer-mult-div', doneOn: DAY, freshOn: DAY });
+  rc = send(rc, { type: 'restore', id: 'found-distribute', today: DAY });
+  rc = send(rc, { type: 'mark-done', id: 'found-order-of-operations', source: 'unlock-check' });
+  rc = send(rc, { type: 'mark-done', id: 'found-powers', source: 'diagnostic' });
+  rc = send(rc, { type: 'mark-done', id: 'found-fraction-add-sub' });
+  ok(rc.skills['found-integer-mult-div'].done && rc.skills['found-integer-mult-div'].doneOn === DAY && rc.skills['found-integer-mult-div'].source === 'code', 'a code restored today: done, dated today, source code');
+  H = ho(rc, {});
+  ok(H.recheck.sort().join() === [FOUND, 'found-order-of-operations', 'found-powers'].sort().join(), `recheck: practice, the unlock check and the check-up today; not the two restored from a code dated today, not the tutor's mark (${H.recheck})`);
+  ok(ho(rc, {}, { config: { recheckSources: ['practice'] } }).recheck.join() === FOUND, 'config: the recheck sources');
+  // (review fix c) a node reached only by a stumble (the slip's home skill, never tried) gets no row; its mistake shows on
+  // the node worked on, and a row prints its flagged lines
+  let sb = send(P.init(), { type: 'attempt', key: 'p', skills: [LIN] });
+  sb = send(sb, { type: 'flagged', key: 'p', skills: [LIN] });
+  sb = send(sb, { type: 'stumble', id: 'found-distribute-negative' });
+  sb = send(sb, { type: 'stumble', id: 'found-distribute-negative' });
+  ok(sb.skills['found-distribute-negative'] && sb.skills['found-distribute-negative'].flagged === 2, 'the stumbles are in the record (for the tree\'s "working on it")');
+  H = ho(sb, { cameUp: { [LIN]: { 'distribute-negative': { n: 2, alone: 0, home: 'found-distribute-negative' } } } });
+  ok(H.rows.length === 1 && H.rows[0].id === LIN && H.rows[0].flagged === 1 && H.rows[0].mistakes[0].id === 'distribute-negative', `a stumble-only node has no row; the slip is on the node worked on (${JSON.stringify(H.rows.map((x) => x.id))})`);
+  ok(rowOf(ho(send(P.init(), { type: 'stumble', id: LIN }), {}), LIN) === undefined, 'a stumble alone is not a touch');
+  ok(rowOf(ho(send(P.init(), { type: 'flagged', key: 'f', skills: [LIN] }), {}), LIN).flagged === 1, 'a flagged line on a problem tried is a touch, with its count');
+  // (review fix f) a problem solved with help and later solved alone counts once, as alone, in the totals and the row
+  let tw = solve(P.init(), [LIN], 'p', [{ kind: 'hint-2', asked: true }]);
+  tw = solve(tw, [LIN], 'p');
+  tw = solve(tw, [LIN], 'q', [{ kind: 'hint-2', asked: true }]);
+  H = ho(tw, {});
+  ok(H.totals.alone === 1 && H.totals.helped === 1 && rowOf(H, LIN).alone === 1 && rowOf(H, LIN).helped === 1, `a key in both lists counts as alone only (p alone, q with help) (${JSON.stringify(H.totals)} ${JSON.stringify(rowOf(H, LIN))})`);
+  const tw2 = solve(solve(solve(P.init(), [LIN], 'p', [{ kind: 'hint-2', asked: true }]), ['found-distribute'], 'p'), [LIN], 'z');
+  ok(ho(tw2, {}).totals.alone === 2 && ho(tw2, {}).totals.helped === 0, 'the same key alone on another skill: alone in the totals, never both');
+  // (review fix i, for "Which move comes first?") the problems solved after the level-5 full solution: fullKeys, a new field
+  let fk = solve(P.init(), [LIN], 'f1', [{ kind: 'hint-4', asked: true }, { kind: 'hint-5', asked: true }]);
+  fk = solve(fk, [LIN], 'f2', [{ kind: 'hint-2', asked: true }]);
+  ok(JSON.stringify(fk.skills[LIN].fullKeys) === '["f1"]' && fk.skills[LIN].helped.join() === 'f1,f2', 'fullKeys: the key solved after hint 5, the helped list unchanged');
+  ok(!('fullKeys' in solve(P.init(), [LIN], 'c').skills[LIN]), 'no full solution: no fullKeys field');
 }
 
 // ------------------------------------------------------------------ 4d. mastery within a visit (Algebra 1 plan, Part 2, item 4a), with the real config

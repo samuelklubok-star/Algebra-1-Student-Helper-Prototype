@@ -12,8 +12,10 @@
  * API
  *   legalMoves(text) -> the bins allowed as a first move, from StepCheck.terms: 'distribute' when a group in
  *       parentheses has a number (or a minus) in front; 'combine' when one side has two terms of the same kind outside
- *       any parentheses; 'both-sides' when there is something to undo (a letter term on both sides, a letter term next
- *       to a number on one side, one letter term alone against numbers, or one whole side a multiplied group)
+ *       any parentheses; 'both-sides' whenever the engine takes a both-sides first line: a side has a free term or a
+ *       whole group beside anything else (take it off both sides), or a side that is one piece with the letter has a
+ *       number to undo (divide or multiply both sides); never on a solved equation (x = number) or one with nothing to
+ *       move. test/which.js proves it against the engine over the bank.
  *   recommendedMove(text) -> the bin of StepCheckSteps.plan's move (distribute → distribute, combine-like-terms →
  *       combine, undo-* → both-sides), always one of legalMoves (the first legal bin when the plan names another move)
  *   moveTaken(problemText, line1) -> the first move a student's first line took: 'distribute' | 'combine' |
@@ -24,7 +26,8 @@
  *   step(state, event) -> { state, effects }   pure: the state passed in is never changed
  *   view(state) -> what the section shows now; teacherSummary(state) -> English rows for the tutor view
  *   unlocked(prog, cat, { config }) -> whether the section is open: for every skill in unlockAfter, one solve this visit
- *       (clean or with help) or the skill done, in the progress record (src/progress.js)
+ *       (clean or with help, never one reached through the level-5 full solution: the record's fullKeys) or the skill
+ *       done, in the progress record (src/progress.js)
  *   drawMixed(pool, seed, avoid, { config }) -> the mixed set for a seed (deterministic, no repeats, never a key in avoid)
  *
  * Events: { type: 'pick', item, bin } and { type: 'reason', item, choice: 'rewrite' | 'takes' } in the sort (picks can
@@ -32,8 +35,10 @@
  *   the first move picked before line 1; { type: 'solved', clean } the sheet finished; { type: 'next' } the next problem;
  *   { type: 'sort' } back to the sort.
  * Effects: { type: 'feedback', item, bin, verdict: 'recommended' | 'legal' | 'none', say: [{ key, params }] },
- *   { type: 'reasonFeedback', item, right, say }, { type: 'setProblem', text, skills, index, count, legal, recommended },
- *   { type: 'open' } (the sheet opens after the pick), { type: 'finished' } (after the last mixed problem),
+ *   { type: 'reasonFeedback', item, right, say }, { type: 'setProblem', id, text, skills, index, count, legal, recommended }
+ *   (id: the bank id, which the page uses as the problem's progress key, so one equation never counts twice),
+ *   { type: 'open' } (the sheet opens after the pick), { type: 'finished', none } (after the last mixed problem; none:
+ *   true when the draw was empty because every mixed problem was already solved this visit),
  *   { type: 'focus', target }.
  * The record keeps item ids, bins, practice ids and counts: never a line of work. The examples of data/which-move.json
  * are for test/which.js only and never reach the view.
@@ -104,15 +109,25 @@
       return false;
     });
     if (combinable) out.push('combine');
-    var lettersL = free(L).filter(isLetter), lettersR = free(R).filter(isLetter);
-    var numbersOnly = function (sd) { return !sd.groups.length && sd.terms.every(function (t) { return !isLetter(t); }); };
-    var oneGroup = function (sd) { return sd.groups.length === 1 && multiplied(sd.groups[0]) && sd.terms.every(function (t) { return t.group === sd.groups[0].id; }); };
-    var both = (lettersL.length && lettersR.length) ||
-      [L, R].some(function (sd) { var f = free(sd); return f.some(isLetter) && f.some(function (t) { return !isLetter(t); }); }) ||
-      (lettersL.length === 1 && L.terms.length === 1 && numbersOnly(R)) || (lettersR.length === 1 && R.terms.length === 1 && numbersOnly(L)) ||
-      (oneGroup(L) && numbersOnly(R)) || (oneGroup(R) && numbersOnly(L));
+    // the same thing to both sides: something can be taken off a side that keeps another piece (a free term or a whole
+    // group beside anything else), or a side that is one piece with the letter has a number to undo (divide or multiply);
+    // never on a solved equation (x = number) or one with nothing to move
+    var both = [L, R].some(function (sd) {
+      var its = pieces(sd);
+      return its.length >= 2 || (its.length === 1 && its[0].letter && its[0].factor.n !== its[0].factor.d);
+    });
     if (both) out.push('both-sides');
     return out;
+  }
+  // a side's top-level pieces: each free term and each outermost group, with its number in front and whether it holds a letter
+  function pieces(sd) {
+    var out = free(sd).map(function (t) { return { term: t, start: t.start, end: t.end, factor: t.value, letter: isLetter(t) }; });
+    sd.groups.forEach(function (g) {
+      if (g.parent) return;
+      out.push({ group: g, start: g.start, end: g.end, factor: g.factor,
+        letter: sd.terms.some(function (t) { return isLetter(t) && t.start >= g.start && t.end <= g.end; }) });
+    });
+    return out.sort(function (a, b) { return a.start - b.start; });
   }
   function recommendedMove(text) {
     var legal = legalMoves(text);
@@ -222,7 +237,7 @@
   }
   function problemEffect(M) {
     var p = M.set[M.index];
-    return { type: 'setProblem', text: p.text, skills: p.skills.slice(), index: M.index, count: M.set.length, legal: p.legal.slice(), recommended: p.recommended };
+    return { type: 'setProblem', id: p.id, text: p.text, skills: p.skills.slice(), index: M.index, count: M.set.length, legal: p.legal.slice(), recommended: p.recommended };
   }
   function step(state, ev) {
     var next = clone(state || init()), fx = [], opts = { config: next.config }, cfg = configOf(next.config);
@@ -247,8 +262,8 @@
       var avoid = (ev.avoid || []).concat(next.log.filter(function (e) { return e.type === 'solved'; }).map(function (e) { return e.id; }));
       var set = drawMixed(next.pool, next.seed + (next.mixed ? next.mixed.round : 0) * 7919, avoid, opts);
       next.phase = 'mixed';
-      next.mixed = { set: set, index: 0, picks: [], results: [], round: (next.mixed ? next.mixed.round : 0) + 1 };
-      if (set.length) fx.push(problemEffect(next.mixed)); else fx.push({ type: 'finished' });
+      next.mixed = { set: set, index: 0, picks: [], results: [], round: (next.mixed ? next.mixed.round : 0) + 1, none: !set.length };
+      if (set.length) fx.push(problemEffect(next.mixed)); else fx.push({ type: 'finished', none: true });   // every mixed problem already solved this visit
     } else if (ev.type === 'move') {
       var cur = current(next);
       if (!cur || !has(BINS, ev.bin) || next.mixed.picks[next.mixed.index] != null) return { state: next, effects: fx };
@@ -296,7 +311,7 @@
     }
     return { phase: state.phase, bins: BINS.slice(), items: rows, picked: picked, works: works, total: rows.length, ready: rows.length > 0 && picked === rows.length,
       passSort: typeof cfg.passSort === 'number' ? cfg.passSort : 9, belowPass: works < (typeof cfg.passSort === 'number' ? cfg.passSort : 9),
-      mixed: mixed, finished: !!(state.phase === 'mixed' && M && M.index >= M.set.length), count: M ? M.set.length : 0 };
+      mixed: mixed, finished: !!(state.phase === 'mixed' && M && M.index >= M.set.length), none: !!(state.phase === 'mixed' && M && M.none), count: M ? M.set.length : 0 };
   }
   // English rows for the tutor view: picks per item (legal / recommended), reasons right, the mixed picks. Nothing else.
   function teacherSummary(state) {
@@ -313,6 +328,8 @@
   }
 
   // -------------------------------------------------------------- the unlock rule
+  // a solve counts unless it was reached through the level-5 full solution (the record's fullKeys, src/progress.js):
+  // copying a worked solution is not a solve the student made (CLAUDE.md rule 2)
   function unlocked(prog, cat, opts) {
     var cfg = configOf(opts && opts.config), ids = isArray(cfg.unlockAfter) ? cfg.unlockAfter : [];
     if (!prog || !prog.skills) return false;
@@ -320,7 +337,9 @@
       var r = prog.skills[ids[i]];
       if (!r) return false;
       if (r.done) continue;
-      if ((r.clean || []).length + (r.helped || []).length < 1) return false;
+      var full = isArray(r.fullKeys) ? r.fullKeys : [];
+      var own = (r.clean || []).length + (r.helped || []).filter(function (key) { return !has(full, key); }).length;   // a clean solve had no help at all
+      if (own < 1) return false;
     }
     return ids.length > 0;
   }

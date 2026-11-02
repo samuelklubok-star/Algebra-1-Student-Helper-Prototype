@@ -181,10 +181,14 @@
     }
     if (ev.type === 'solved') {
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
+      var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
       var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null;
       for (i = 0; i < ids.length; i++) {
         var r = fill(rec(next, ids[i])), key = evKey;
         if (!key) continue;
+        // fullKeys: the problems solved after the level-5 full solution (only made when one comes up): "Which move comes
+        // first?" never opens on such a solve (src/which.js unlocked)
+        if (full) { if (!(r.fullKeys instanceof Array)) r.fullKeys = []; if (!has(r.fullKeys, key)) r.fullKeys.push(key); }
         if (helped) { if (!has(r.helped, key)) r.helped.push(key); }
         else if (!has(r.clean, key)) {
           r.clean.push(key);
@@ -309,14 +313,17 @@
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code }. Flags: 'stuck' (the record's stuck mark, set by the
   //   mastery work of item 3, read defensively), 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'prerequisite-gap'.
-  //   recheck: the skills done today (doneOn === today), for the teacher's paper check another day (the app keeps nothing
-  //   between visits). totals: distinct problems finished alone and with help. Thresholds and the move table: the
+  //   recheck: the skills done today (doneOn === today) by practice, the check-up or the unlock check (handoff.recheckSources;
+  //   never a skill restored from a save code), for the teacher's paper check another day (the app keeps nothing between
+  //   visits). totals: distinct problems finished alone and with help (a problem in both counts once, as alone; the rows
+  //   too). A node reached only by a stumble (never tried) has no row. Thresholds and the move table: the
   //   `handoff` section of src/tree-config.js (opts.config overrides merge into it). No names, text, work or clock values.
   function handoffRules(opts) { return merge(CONFIG.handoff, (opts && opts.config) || {}); }
   function handoff(cat, state, extra, opts) {
     var H = handoffRules(opts), today = (opts && opts.today) || (extra && extra.today) || null, X = extra || {};
     var cameUp = X.cameUp || {}, warm = X.warmups || [], rapid = X.rapid || {}, units = X.units || {};
     var rows = [], recheck = [], aloneKeys = [], helpedKeys = [], i, k;
+    var sources = H.recheckSources instanceof Array ? H.recheckSources : ['practice', 'diagnostic', 'unlock-check'];
     state = state || init();
     function flagsFor(id, r, mistakes) {
       var flags = [], j;
@@ -356,19 +363,24 @@
         for (k = 1; k <= H.rungs; k++) if (r.help['hint-' + k]) { deepest = k; if (k === H.rungs) fulls = r.help['hint-' + k]; }
         for (k = 0; k < r.clean.length; k++) if (!has(aloneKeys, r.clean[k])) aloneKeys.push(r.clean[k]);
         for (k = 0; k < r.helped.length; k++) if (!has(helpedKeys, r.helped[k])) helpedKeys.push(r.helped[k]);
-        if (r.done && today && r.doneOn === today) recheck.push(id);
+        if (r.done && today && r.doneOn === today && has(sources, r.source)) recheck.push(id);
       }
-      var touched = !!(r && (r.clean.length || r.helped.length || r.flagged || helpN || r.stuck === true)) || mistakes.length > 0 || (rapid[id] || 0) > 0;
+      // a problem solved with help and later solved alone counts once, as alone (the better outcome, never a penalty)
+      var helpedOnly = r ? r.helped.filter(function (key) { return !has(r.clean, key); }) : [];
+      // worked on this visit: a problem tried, solved or helped on it, or a spot that came up on it. A node reached only
+      // through a stumble (a slip's home skill, never worked on) gets no row: its mistake shows on the node worked on.
+      var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true));
+      var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0;
       if (!touched) continue;
       var flags = flagsFor(id, r, mistakes);
-      rows.push({ id: id, alone: r ? r.clean.length : 0, helped: r ? r.helped.length : 0, flagged: r ? r.flagged : 0,
+      rows.push({ id: id, alone: r ? r.clean.length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
         mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
         deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes) });
     }
     // the rows a teacher should see first: flagged nodes, then the most help and mistakes
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
-    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.length } };
+    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length } };
   }
 
   // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.

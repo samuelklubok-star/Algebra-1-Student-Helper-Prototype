@@ -49,7 +49,7 @@ const MOCK = `
     else if (input.includes('explained one step')) kind = 'explain';
     else if (input.includes('why two terms go together')) kind = 'why';
     calls.push({ kind, task: opts.task, modelTier: opts.modelTier, images: !!opts.images, input });
-    await wait(400);
+    await wait(window.__aiDelay || 400);   // a test can make the coach slow (the rapid-hints clock check)
     if (opts.signal && opts.signal.aborted) throw { code: 'cancelled', message: 'stopped' };
     if (window.__failNext) { window.__failNext = false; throw { code: 'rate_limited', message: 'slow down' }; }
     switch (kind) {
@@ -4674,7 +4674,7 @@ let browser;
       await customProblem(page, 'Solve −4(x − 2) = 12');
       await typeLines(page, ['−4x − 8 = 12']);
       const msg = await page.evaluate(() => { const m = document.querySelector('#session .ho-flag'); return m ? { text: m.textContent, lang: m.closest('[lang]').getAttribute('lang') } : null; });
-      ok('hand-off: the same slip three times on one node: the student\'s message, in the page\'s language, under the summary', msg && msg.text === 'The same kind of step has been hard three times now. Your teacher can show this one with real objects, so it’s a good time to ask.' && msg.lang === 'en', JSON.stringify(msg));
+      ok('hand-off: the same slip three times on one node: the student\'s message (the count from the config, no promise of real objects), in the page\'s language, under the summary', msg && msg.text === 'The same kind of step has been hard 3 times now. Your teacher can show it another way, so it’s a good time to ask.' && msg.lang === 'en', JSON.stringify(msg));
       // (the card opened before the tab switch is still open: it survives tab switches within the visit)
       ok('hand-off: the open card survives the tab switch', !!(await page.$('#ho-card')));
       if (!(await page.$('#ho-card'))) await page.click('#ho-show');
@@ -4683,6 +4683,9 @@ let browser;
       ok('hand-off: lin-distribute: the slip three times, deepest hint 4 of 5, flags same-mistake, rapid-hints and the gap, the mistake\'s own move first', !!r3 &&
         r3.text.includes('came up: ' + PDATA.mistakeById('distribute-negative').label + ' (3; fixed alone 0)') && r3.text.includes('deepest hint 4 of 5') && r3.flags === 'same-mistake rapid-hints prerequisite-gap' &&
         r3.text.includes('flag: the same mistake 3 times, rapid hint clicks, a prerequisite gap (a foundation skill)') && r3.text.includes('try: draw the area model together, then watch one problem'), JSON.stringify(r3));
+      // (review fix c) the slip's home skill, never worked on, gets no row of its own; the row worked on prints its flagged lines
+      ok('hand-off: no row for the slip\'s home skill (found-distribute-negative, reached only by a stumble); the row worked on says "lines flagged n"', c && !c.rows.some((r) => r.skill === 'found-distribute-negative') &&
+        /lines flagged [1-9]\d*/.test(r3 ? r3.text : '') && c.rows.every((r) => !/alone 0, with help 0; no hints asked/.test(r.text) || /lines flagged|came up/.test(r.text)), JSON.stringify(c && c.rows.map((r) => r.skill + ': ' + r.text.slice(0, 120))));
       await page.click('#ho-close');
       // the tutor view: the same card and the node marker
       await page.click('#view-tab-tree');
@@ -4723,6 +4726,86 @@ let browser;
     }
   }
 
+  // ------------------------------------------------ P2-1, review fixes: a code never pads the recheck list; an open card follows the tree tab;
+  // rapid hints measured from the moment the hint landed (a slow AI coach on a fake clock)
+  {
+    const PDATA = require('../src/problems.js');
+    const SCODE = require('../src/savecode.js');
+    const DITEMS = require('../data/diagnostic-items.json');
+    const ENG = require('../src/engine.js');
+    const finalOf = (pid) => { const m = /^item:.*:(\d+)$/.exec(pid); if (m) return DITEMS.items[Number(m[1])].answer; const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
+    const NAME = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]$/, '');
+    const recheckOf = (page, sel) => page.evaluate((x) => { const e = document.querySelector(x + ' .ho-recheck'); return e ? e.textContent : null; }, sel);
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#btn-clear');
+      const sol = PDATA.problems.find((p) => p.id === 'lin-1').solution;
+      for (let i = 0; i < sol.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, sol[i]); }
+      await page.click('#btn-check');
+      await page.click('#ho-show');
+      ok('hand-off fixes: the card is open, nothing to recheck yet', (await recheckOf(page, '#ho-card')) === 'Recheck on paper another day: none yet.');
+      // (a) a save code made today, holding two skills finished earlier this week: done on the tree, never on the recheck list
+      await page.click('#view-tab-tree');
+      const d = new Date(), dayStr = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      await page.fill('#save-input', SCODE.encode({ day: dayStr, done: ['found-integer-add-sub', 'found-integer-mult-div'], fresh: { 'found-integer-add-sub': dayStr, 'found-integer-mult-div': dayStr } }));
+      await page.click('#save-load');
+      ok('hand-off fixes (a): the code\'s skills are done on the tree', (await page.$eval('.tree-node[data-id="found-integer-add-sub"]', (b) => b.dataset.status)) === 'done');
+      await page.check('#tree-tutor');
+      ok('hand-off fixes (a): the tutor card does not list skills loaded from a code made today', (await recheckOf(page, '#ho-card-tutor')) === 'Recheck on paper another day: none yet.', await recheckOf(page, '#ho-card-tutor'));
+      await page.click('#view-tab-practice');
+      ok('hand-off fixes (a, b): the open session card agrees after the code load', (await recheckOf(page, '#ho-card')) === 'Recheck on paper another day: none yet.', await recheckOf(page, '#ho-card'));
+      // (b) the check-up marks skills done from the tree tab: the open session card follows, and matches the tutor card
+      await page.click('#view-tab-tree');
+      await page.click('#diag-start');
+      let n = 0;
+      while (await page.$('#diag-answer') && n < 20) {
+        const pid = await page.$eval('#diag-problem', (e) => e.dataset.problem);
+        await page.fill('#diag-answer', finalOf(pid));
+        await page.press('#diag-answer', 'Enter');
+        n++;
+      }
+      const tutorLine = await recheckOf(page, '#ho-card-tutor');
+      await page.click('#view-tab-practice');
+      const sessionLine = await recheckOf(page, '#ho-card');
+      ok('hand-off fixes (b): after the check-up the open session card lists the skills it marked done, the same as the tutor card', !!sessionLine && sessionLine !== 'Recheck on paper another day: none yet.' && sessionLine === tutorLine &&
+        !sessionLine.includes(NAME('found-integer-add-sub')) && !sessionLine.includes(NAME('found-integer-mult-div')), sessionLine + ' | ' + tutorLine);
+      const cards = await page.evaluate(() => [document.getElementById('ho-card'), document.getElementById('ho-card-tutor')].map((c) => c ? Array.from(c.querySelectorAll('.ho-rows li')).map((li) => li.textContent).join('|') + c.querySelector('.ho-totals').textContent : null));
+      ok('hand-off fixes (b): the session card and the tutor card agree row for row', cards[0] !== null && (cards[1] === null || cards[0] === cards[1]), JSON.stringify(cards).slice(0, 300));
+      ok('hand-off fixes: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // (d) the rapid-hints interval starts when the hint is on screen: a coach that takes 6 s per hint and a student who asks
+    // for the next one the moment it lands is "rapid"; the same student waiting 5.5 s after each one lands is not
+    for (const waitAfter of [0, 5500]) {
+      const { page, ctx, errors } = await newPage(browser, { mock: true, clock: true });
+      await page.clock.runFor(1000);
+      await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+      await page.evaluate(() => { window.__aiDelay = 6000; });
+      await page.click('#tab-linear');
+      await page.click('.problem-btn[data-id="lin-3"]');
+      const sample = PDATA.problems.find((p) => p.id === 'lin-3').sample;
+      for (let i = 0; i < sample.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, sample[i]); }
+      await page.click('#btn-check');
+      const ask = async (sel, landed, wait) => {
+        await page.click(sel);
+        await page.clock.runFor(wait);
+        await page.waitForSelector(landed);
+        if (waitAfter) await page.clock.runFor(waitAfter);
+      };
+      await ask('[data-fk="pm-hint"], [data-fk="look-hint"]', '[data-fk="hint-1"]', 6500);
+      await ask('[data-fk="still-stuck"]', '[data-fk="hint-2"]', 6500);
+      await ask('[data-fk="show-example"]', '[data-fk="hint-3"]', 13000);
+      await ask('[data-fk="guide-step"]', '[data-fk="hint-4"]', 100);
+      await page.click('#view-tab-tree');
+      await page.check('#tree-tutor');
+      const row = await page.evaluate(() => { const li = document.querySelector('#ho-card-tutor .ho-rows li[data-skill="lin-distribute"]'); return li ? { flags: li.dataset.flags, text: li.textContent } : null; });
+      if (!waitAfter) ok('hand-off fixes (d): a slow coach (6 s a hint) and a student who asks the moment each hint lands: rapid-hints', !!row && row.flags.split(' ').includes('rapid-hints') && row.text.includes('deepest hint 4 of 5'), JSON.stringify(row));
+      else ok('hand-off fixes (d): the same student waiting 5.5 s after each hint lands: no rapid-hints flag', !!row && !row.flags.split(' ').includes('rapid-hints') && row.text.includes('deepest hint 4 of 5'), JSON.stringify(row));
+      ok('hand-off fixes (d): no page errors (' + waitAfter + ' ms)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   // ------------------------------------------------ P2-2. "Which move comes first?" (Algebra 1 plan, part 2, item 2)
   // The topic tab is locked at the start and shows the rule; one solve of lin-combine-first and one of lin-vars-both-sides
   // open it; the sort by keyboard only (feedback words, the ✓/○ status beside each equation, the reason); mixed practice
@@ -4750,7 +4833,7 @@ let browser;
     }
     // the bank problem on the sheet (a mixed problem is one of the bank's, never a line of work)
     const onSheet = async (page) => { const txt = (await text(page, '#problem-line')).replace(/\s/g, ''); return PDATA.problems.find((p) => p.text && p.text.replace(/\s/g, '') === txt) || null; };
-    const RULE = 'Solve one problem of ' + NAME('lin-combine-first') + ' and one of ' + NAME('lin-vars-both-sides') + ', then this opens.';
+    const RULE = 'Solve one problem of ' + NAME('lin-combine-first') + ' and one of ' + NAME('lin-vars-both-sides') + ', or finish both skills, and this opens.';
     {
       const { page, ctx, errors } = await newPage(browser, {});
       const sent = [];
@@ -4825,7 +4908,7 @@ let browser;
       // below the pass line: one kind line, the button stays
       await page.focus('#wm-S5-both-sides'); await page.keyboard.press('ArrowLeft');
       await page.waitForFunction(() => document.getElementById('which-ready-look'));
-      ok('which, 8 of 10: the look-again line, the button never blocked', (await text(page, '#which-ready-look')) === 'If you like, take another look at the equations marked ○ before you go on.' && (await text(page, '#which-ready')) === 'Ready: 8 of 10 picks were a first move that works.' && !!(await page.$('#which-mixed')));
+      ok('which, 8 of 10: the look-again line, the button never blocked', (await text(page, '#which-ready-look')) === 'If you like, take another look at the equations marked “not a first move here” before you go on.' && (await text(page, '#which-ready')) === 'Ready: 8 of 10 picks were a first move that works.' && !!(await page.$('#which-mixed')));
       await page.focus('#wm-S5-combine'); await page.keyboard.press('ArrowRight');
       await page.waitForFunction(() => !document.getElementById('which-ready-look'));
       // mixed practice: the sheet with the move picker over it, the lines and buttons disabled until the pick
@@ -4853,7 +4936,7 @@ let browser;
       await typeLines(page, p1.solution);
       const st = await page.evaluate(() => ({ strip: (document.querySelector('#tree-strip .tree-strip__text') || {}).textContent || '', done: document.querySelector('.verdict--ok') !== null, next: !!document.getElementById('which-next') }));
       ok('which, mixed solved: "You solved it", the strip says solved on your own (the pick counted no help)', st.done && st.strip.startsWith(NAME(p1.skills[0]) + ': ') && /solved on your own|done!/.test(st.strip) && !/help/.test(st.strip) && st.next, JSON.stringify(st));
-      // the record: the mixed solve counted on the skill with the mixed flag's key, not the bank id (the bank problem stays for "Practice this skill")
+      // the record: the mixed solve counted on the skill under the problem's bank id (review fix j), so "Practice this skill" skips it
       await page.click('#which-next');
       await page.waitForSelector('#which-pick:not([hidden])');
       const p2 = await onSheet(page);
@@ -4884,7 +4967,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
       ok('which, Spanish: the tab', (await text(page, '#tab-which')) === '¿Qué paso va primero?');
       await page.click('#tab-which');
-      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Resuelve un problema de ' + ES_SKILLS['lin-combine-first'].name + ' y uno de ' + ES_SKILLS['lin-vars-both-sides'].name + ', y esto se abre.', await text(page, '#which-locked p'));
+      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Resuelve un problema de ' + ES_SKILLS['lin-combine-first'].name + ' y uno de ' + ES_SKILLS['lin-vars-both-sides'].name + ', o termina las dos habilidades, y esto se abre.', await text(page, '#which-locked p'));
       await unlockWhich(page);
       await page.click('#tab-which');
       await page.click('label[for="wm-S2-combine"]');
@@ -4895,6 +4978,78 @@ let browser;
         es.labels.join('|') === 'Distribuir primero|Juntar términos semejantes primero, en un lado|Lo mismo en los dos lados primero' && es.fb === 'Aquí no hay dos términos de la misma clase en un lado. ¿Qué paso cambia los dos lados de la misma manera?' &&
         es.st === '○aquí no es un primer paso' && es.q === '¿Este paso solo reescribe un lado, o quita algo nuevo en los dos lados?' && es.lang === 'es', JSON.stringify(es));
       ok('which, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // (review fix h) while the move picker waits: the math keys are off and write nothing, Tab from the picker skips the
+    // closed sheet's keys and row ×, and the quiet "What's next?" offer waits (a fake clock); after the pick all come back
+    {
+      const { page, ctx, errors } = await newPage(browser, { clock: true });
+      await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+      await unlockWhich(page);
+      await page.click('#tab-which');
+      for (const it of WDATA.items) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
+      await page.click('#which-mixed');
+      await page.waitForSelector('#which-pick:not([hidden])');
+      const keys0 = await page.evaluate(() => ({ keys: document.querySelectorAll('#keys button').length, off: Array.from(document.querySelectorAll('#keys button')).every((b) => b.disabled),
+        del: Array.from(document.querySelectorAll('#lines .row-del')).every((b) => b.disabled), line: document.getElementById('line-0').disabled }));
+      ok('which, picker waiting: every math key and each row × is off, line 1 too', keys0.keys > 0 && keys0.off && keys0.del && keys0.line, JSON.stringify(keys0));
+      await page.evaluate(() => { const k = document.querySelector('#keys button.key--first') || document.querySelector('#keys button.key'); k.click(); k.click(); });
+      ok('which, picker waiting: a math key writes nothing into line 1', (await page.$eval('#line-0', (e) => e.value)) === '');
+      await page.focus('#which-pick button[data-bin="both-sides"]');
+      const seen = [];
+      for (let i = 0; i < 6; i++) {
+        await page.keyboard.press('Tab');
+        seen.push(await page.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.className || a.tagName) + (a.closest('#keys') ? '@keys' : '') + (a.classList.contains('row-del') ? '@row' : '') : ''; }));
+      }
+      ok('which, picker waiting: Tab from the last move button never lands on a math key or a row ×', seen.every((x) => !/@keys|@row/.test(x)), seen.join(' | '));
+      await page.clock.runFor(46000);
+      const offer0 = await page.evaluate(() => ({ hidden: document.getElementById('next-offer').hidden, next: document.getElementById('btn-next').disabled }));
+      ok('which, picker waiting: 46 s later no "What’s next?" offer (that button is off)', offer0.hidden && offer0.next, JSON.stringify(offer0));
+      await page.click('#which-pick button[data-bin="both-sides"]');
+      await page.waitForFunction(() => !document.getElementById('line-0').disabled);
+      const keys1 = await page.evaluate(() => ({ off: Array.from(document.querySelectorAll('#keys button')).some((b) => b.disabled), del: Array.from(document.querySelectorAll('#lines .row-del')).some((b) => b.disabled) }));
+      ok('which, after the pick: the keys and the row × are back', !keys1.off && !keys1.del, JSON.stringify(keys1));
+      await page.evaluate(() => { document.getElementById('line-0').focus(); document.querySelector('#keys button.key').click(); });
+      ok('which, after the pick: a math key writes into line 1', (await page.$eval('#line-0', (e) => e.value)).length > 0);
+      await page.fill('#line-0', '');
+      await page.clock.runFor(46000);
+      const offer1 = await page.evaluate(() => ({ hidden: document.getElementById('next-offer').hidden, text: document.getElementById('next-offer').textContent, next: document.getElementById('btn-next').disabled }));
+      ok('which, after the pick: the quiet offer comes back after 45 s, with "What’s next?" on', !offer1.hidden && offer1.text === 'If you’re stuck, press “What’s next?” for one small step.' && !offer1.next, JSON.stringify(offer1));
+      ok('which, picker clock: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // (review fix l) every mixed equation already solved this visit: the page says so instead of the closing line
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await unlockWhich(page);
+      await page.click('#tab-which');
+      for (const it of WDATA.items) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
+      // solve every mixed equation through the mixed set itself, round after round (each round never draws one solved before)
+      let rounds = 0, solvedN = 0;
+      while (rounds < 12) {
+        rounds++;
+        await page.click('#which-mixed');
+        await page.waitForSelector('#which-pick:not([hidden]), #which-closing');
+        if (await page.$('#which-closing')) break;
+        while (await page.$('#which-pick:not([hidden]) button[data-bin]')) {
+          await page.click('#which-pick button[data-bin="both-sides"]');
+          const p = await onSheet(page);
+          for (let i = 0; i < p.solution.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i]); }
+          await page.click('#btn-check');
+          solvedN++;
+          await page.click('#which-next');
+          await page.waitForSelector('#which-pick:not([hidden]) button[data-bin], #which-closing');
+        }
+        if (rounds === 1) {
+          const closing = await text(page, '#which-closing');
+          ok('which, a full round: the closing line as before', closing === 'You picked a first move for every equation and solved them. Nice work.', closing);
+        }
+        await page.click('#which-back');
+      }
+      ok('which, an empty draw: every mixed equation solved over ' + rounds + ' rounds (' + solvedN + ' problems)', solvedN >= 15 && rounds < 12, rounds + ' ' + solvedN);
+      const none = await page.evaluate(() => ({ text: document.getElementById('which-closing').textContent, none: document.getElementById('which-closing').getAttribute('data-none'), focus: document.activeElement.id, status: document.getElementById('path-status').textContent.trim() }));
+      ok('which, an empty draw: "Every mixed equation is already solved this visit. Nice work." with focus there', none.text === 'Every mixed equation is already solved this visit. Nice work.' && none.none === 'true' && none.focus === 'which-closing', JSON.stringify(none));
+      ok('which, an empty draw: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
     // 320 px: no sideways scroll, locked and open, the sort and the picker

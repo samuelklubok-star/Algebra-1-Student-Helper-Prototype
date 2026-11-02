@@ -26,10 +26,11 @@
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
     // "Which move comes first?" (Algebra 1 plan, part 2, item 2; src/which.js): the sort takes the first `sortItems` of
     // data/which-move.json; below `passSort` picks that work, one kind line suggests another look (never a block); the
-    // mixed set is `mixedMin` to `mixedItems` bank problems drawn across `mixedSkills`, the first move picked before
-    // line 1 when `askMoveBeforeLine1` is true; the section opens after one solve (clean or with help) of each skill in
-    // `unlockAfter` this visit, or when both are done.
-    which: { sortItems: 10, mixedItems: 4, mixedMin: 2, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
+    // mixed set is up to `mixedItems` bank problems drawn across `mixedSkills` (fewer when the visit already solved the
+    // rest), the first move picked before line 1 when `askMoveBeforeLine1` is true; the section opens after one solve
+    // (clean or with help, never one reached through the full solution) of each skill in `unlockAfter` this visit, or
+    // when both are done.
+    which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
       mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true }
   };
 }));
