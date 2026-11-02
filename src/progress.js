@@ -8,7 +8,7 @@
  *                                                                        a problem finished (every line checks out); mixed: true
  *                                                                        from the mixed set of "Which move comes first?";
  *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
- *                                                                        (src/which.js moveTaken), for the varied rule
+ *                                                                        (src/which.js firstMoveOf), for the varied rule
  *      { type: 'attempt', key, skills }                                  the first check of a problem (the spacing rule, the guard)
  *      { type: 'flagged', key, skills }                                  a check flagged a line
  *      { type: 'help', key, skills, kind, asked }                        some help came up
@@ -21,11 +21,12 @@
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
  *    The done rule (Algebra 1 plan, Part 2, item 4a): `problems` different problems solved with no help, one step
- *    explained, and of those solves at least `varied.need` varied (from the mixed set, or a first move unlike the
- *    problem solved just before it) and at least `spaced.need` spaced (after `spaced.others` or more problems of other
- *    skills since the last try of this skill); one solve may be both. The wheel-spinning guard marks a skill `stuck`
- *    (never a status, never a lockout) after `stuck.attempts` tries with no clean solve or `stuck.fullSolutions` full
- *    solutions; a clean solve clears it. suggest(cat, state, id) -> { prereq, sibling } for a stuck skill: the nearest
+ *    explained, and of those solves at least `varied.need` varied (from the mixed set, or a first move unlike the first
+ *    move of the problem solved just before it, any skill, both known) and at least `spaced.need` spaced (after
+ *    `spaced.others` or more problems of other skills since the last try of this skill: its latest check of any of its
+ *    problems before this sitting); one solve may be both. The wheel-spinning guard marks a skill `stuck` (never a
+ *    status, never a lockout) after `stuck.attempts` problems tried since its last clean solve, or `stuck.fullSolutions`
+ *    problems whose full solution was shown since then; a clean solve clears it. suggest(cat, state, id) -> { prereq, sibling } for a stuck skill: the nearest
  *    prerequisite not done and one other open skill of the same unit.
  *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
  *  - view(cat, state, id, today): the status plus what the page shows (problems solved with no help, the need, the
@@ -79,19 +80,21 @@
     return cat;
   }
 
-  // lastMove: the first move of the last problem solved with a known first move (any skill); recent: the problems tried
-  // this visit in order, each { key, skills } (ids only), for the spacing rule (Part 2, item 4a)
+  // lastMove: the first move of the last problem solved (any skill, helped or clean; null when it had none); recent: the
+  // tries this visit in order, each { key, skills } (ids only), one entry per sitting (the checks of one problem in a
+  // row), for the spacing rule (Part 2, item 4a)
   function init() { return { skills: {}, lastMove: null, recent: [] }; }
   function rec(state, id) {
     return state.skills[id] || (state.skills[id] = { clean: [], helped: [], flagged: 0, help: {}, explained: false, done: false, doneOn: null, freshOn: null, source: null, unlocked: false, stale: false,
-      varied: 0, spaced: 0, attempts: [], fulls: 0, stuck: false });
+      varied: 0, spaced: 0, attempts: [], fulls: [], stuck: false });
   }
-  // older records (before item 4a) get the new fields when they are read
+  // older records (before item 4a) get the new fields when they are read. attempts: the problems tried since the last
+  // clean solve; fulls: the problems whose full solution (hint 5) was asked since then (keys, once each)
   function fill(r) {
     if (typeof r.varied !== 'number') r.varied = 0;
     if (typeof r.spaced !== 'number') r.spaced = 0;
     if (!(r.attempts instanceof Array)) r.attempts = [];
-    if (typeof r.fulls !== 'number') r.fulls = 0;
+    if (!(r.fulls instanceof Array)) r.fulls = [];
     if (typeof r.stuck !== 'boolean') r.stuck = false;
     return r;
   }
@@ -124,30 +127,31 @@
     return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained) &&
       r.varied >= needOf(R.done.varied) && r.spaced >= needOf(R.done.spaced);
   }
-  // The problems tried this visit, in order (ids only): one entry per key, where it was first tried. noteTried adds an
-  // entry for the attempt, flagged and solved events; spacedCount says how many problems of other skills came between
-  // the last earlier try of `id` and this one (-1 when this is the first try of the skill).
+  // The tries this visit, in order (ids only): the attempt, flagged and solved events of one problem in a row are one
+  // sitting, one entry; a problem checked again after other problems is a new entry at the end, so "the last try of
+  // the skill" is its latest check of any of its problems. spacedCount says how many problems came between the last
+  // earlier try of `id` and this sitting (-1 when this is the first try of the skill).
   function noteTried(state, key, ids) {
     if (!key) return;
     if (!(state.recent instanceof Array)) state.recent = [];
-    for (var i = 0; i < state.recent.length; i++) if (state.recent[i].key === key) return;
+    var last = state.recent[state.recent.length - 1];
+    if (last && last.key === key) return;
     state.recent.push({ key: key, skills: ids.slice() });
   }
   function spacedCount(state, key, id) {
-    var list = state.recent || [], at = -1, i;
-    for (i = 0; i < list.length; i++) if (list[i].key === key) { at = i; break; }
-    if (at < 0) return -1;
+    var list = state.recent || [], at = list.length - 1, i;
+    if (at < 0 || list[at].key !== key) return -1;
     for (i = at - 1; i >= 0; i--) if (has(list[i].skills, id)) return at - i - 1;
     return -1;
   }
-  // the wheel-spinning guard: `attempts` problems tried with no clean solve, or `fullSolutions` full solutions since
-  // the last clean solve; a clean solve clears it (and nothing else does); never on a done skill
+  // the wheel-spinning guard: `attempts` problems tried, or `fullSolutions` problems with a full solution, since the last
+  // clean solve (both lists start again there); a clean solve clears it (and nothing else does); never on a done skill
   function guard(R, r) {
     fill(r);
     if (r.done) { r.stuck = false; return; }
     var G = R.stuck || {};
-    var byTries = typeof G.attempts === 'number' && r.attempts.length >= G.attempts && r.clean.length === 0;
-    var byFulls = typeof G.fullSolutions === 'number' && r.fulls >= G.fullSolutions;
+    var byTries = typeof G.attempts === 'number' && r.attempts.length >= G.attempts;
+    var byFulls = typeof G.fullSolutions === 'number' && r.fulls.length >= G.fullSolutions;
     if (byTries || byFulls) r.stuck = true;
   }
   function countsAsHelp(R, h) {
@@ -182,7 +186,7 @@
     if (ev.type === 'solved') {
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
       var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
-      var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null;
+      var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null, last = next.lastMove || null;
       for (i = 0; i < ids.length; i++) {
         var r = fill(rec(next, ids[i])), key = evKey;
         if (!key) continue;
@@ -192,22 +196,23 @@
         if (helped) { if (!has(r.helped, key)) r.helped.push(key); }
         else if (!has(r.clean, key)) {
           r.clean.push(key);
-          // varied: from the mixed set, or a first move unlike the problem solved just before (any skill);
-          // spaced: `others` or more problems of other skills since the last try of this skill
-          if (ev.mixed === true || (move && next.lastMove && move !== next.lastMove)) r.varied++;
+          // varied: from the mixed set, or a first move unlike the one of the problem solved just before (any skill;
+          // both known); spaced: `others` or more problems of other skills since the last try of this skill
+          if (ev.mixed === true || (move && last && move !== last)) r.varied++;
           var others = R.done.spaced && typeof R.done.spaced.others === 'number' ? R.done.spaced.others : 0;
           if (spacedCount(next, key, ids[i]) >= others) r.spaced++;
         }
-        if (!helped) { r.stuck = false; r.fulls = 0; }                 // a clean solve clears the guard
+        if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }   // a clean solve clears the guard and starts its counts again
         if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
         if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
       }
-      if (move) next.lastMove = move;
+      next.lastMove = move;   // the problem before the next one, whatever it was (a problem with no first move too)
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
     } else if (ev.type === 'help') {
       if (countsAsHelp(R, ev)) for (i = 0; i < ids.length; i++) { var hr = rec(next, ids[i]); hr.help[ev.kind] = (hr.help[ev.kind] || 0) + 1; }
-      if (ev.kind === 'hint-5' && ev.asked) for (i = 0; i < ids.length; i++) fill(rec(next, ids[i])).fulls++;
+      // a full solution counts once per problem (pressing it again on the same problem is the same problem)
+      if (ev.kind === 'hint-5' && ev.asked && evKey) for (i = 0; i < ids.length; i++) { var fr = fill(rec(next, ids[i])); if (!has(fr.fulls, evKey)) fr.fulls.push(evKey); }
     } else if (ev.type === 'explained') {
       var words = typeof ev.words === 'number' ? ev.words : 0;
       if (words >= R.done.explanation.minWords) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
@@ -253,9 +258,9 @@
     return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: R.done.problems, explained: r.explained,
       needExplanation: !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
       helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
-      // mastery within a visit (item 4a): the varied and spaced solves against their need, the tries, the full
-      // solutions since the last clean solve, and the guard
-      varied: r.varied, spaced: r.spaced, needVaried: needOf(R.done.varied), needSpaced: needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls, stuck: r.stuck === true };
+      // mastery within a visit (item 4a): the varied and spaced solves against their need, the problems tried and the
+      // problems with a full solution since the last clean solve, and the guard
+      varied: r.varied, spaced: r.spaced, needVaried: needOf(R.done.varied), needSpaced: needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true };
   }
   // For a stuck skill (item 4a): the nearest prerequisite not done (its direct prerequisites first, then theirs, the
   // ones that can be finished now), and one other open skill of the same unit to mix in (the most clean solves first,

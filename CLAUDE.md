@@ -145,11 +145,13 @@ the student fixes it themselves. See `README.md` for the full picture and
   from the `handoff` table of `src/tree-config.js`; `recheck`, the skills done today, for the teacher's paper check
   another day); the page shows it behind "Show your teacher" in the session summary and always in the tutor view
   (English, memory only). (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
-  "Which move comes first?", or a first move unlike the problem solved just before: `StepCheckWhich.moveTaken`) and
-  one that is *spaced* (after `spaced.others` problems of other skills since the last try of the skill); the node
-  panel reads "{n} of {need} on your own · {m} mixed · {k} later in this visit". A new `attempt` event on a problem's
-  first check feeds the wheel-spinning guard (`progress.stuck`: `attempts` tries with no clean solve, or
-  `fullSolutions` hint-5s since the last one): a stuck skill is never a status or a lockout; the path, the quest and
+  "Which move comes first?", or a first move unlike the one of the last problem solved, any skill:
+  `StepCheckWhich.firstMoveOf`, the student's move else the problem's own from the "What's next?" plan, so every bank
+  problem has one and all 92 finishable skills can be done by practice, which `test/progress.js` walks) and one that is
+  *spaced* (after `spaced.others` problems of other skills since the skill's latest check of any of its problems); the
+  node panel reads "{n} of {need} on your own · {m} mixed · {k} later in this visit". A new `attempt` event on a
+  problem's first check feeds the wheel-spinning guard (`progress.stuck`: `attempts` problems tried, or
+  `fullSolutions` problems with hint 5, since the last clean solve): a stuck skill is never a status or a lockout; the path, the quest and
   "next on your path" skip it (`GM.path`'s `isStuck`), the node panel offers `suggest()`'s prerequisite and sibling
   (both marked on the tree), the coach box offers the warm-up first, and the teacher card flags it. A clean solve
   clears it. The save code and `snapshot()` are unchanged.
@@ -200,7 +202,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   accepted, the recommended one marked, a two-option reason) and the mixed set (2 to 4 bank equations across the
   three skills, drawn from the visit's seed; the student picks the move before line 1, which is never help; the
   solved event carries `mixed: true` and `firstMove`), `unlocked(prog, cat)` (one solve of each of `unlockAfter` this
-  visit, or both done), `moveTaken(problemText, line1)` for the mastery rule, `view()` and `teacherSummary()`.
+  visit, or both done), `moveTaken(problemText, line, prevLine)` and `firstMoveOf(problemText, lines, {word})` for the
+  mastery rule, `view()` and `teacherSummary()`.
   Numbers: the `which` section of `src/steps-config.js`. UMD (`window.StepCheckWhich`), plain ES5. Tested by
   `test/which.js` and `test/e2e.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
@@ -252,7 +255,7 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
   and freeze days, abilities, the rocket (helped solves at half weight), bosses (original, finished by the engine), the
   quest, the XP kinds (never zero, never taken away), ES5. `test/which.js` – "Which move comes first?" in Node (in
-  `npm test`): S1–S10 verified by the engine, the bins, the state machine, the unlock rule, mixed sets, `moveTaken`.
+  `npm test`): S1–S10 verified by the engine, the bins, the state machine, the unlock rule, mixed sets, `moveTaken`, `firstMoveOf`.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for

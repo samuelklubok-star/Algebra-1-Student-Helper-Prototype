@@ -18,8 +18,10 @@
  *       move. test/which.js proves it against the engine over the bank.
  *   recommendedMove(text) -> the bin of StepCheckSteps.plan's move (distribute → distribute, combine-like-terms →
  *       combine, undo-* → both-sides), always one of legalMoves (the first legal bin when the plan names another move)
- *   moveTaken(problemText, line1) -> the first move a student's first line took: 'distribute' | 'combine' |
- *       'both-sides' | 'other' | null (Part 2, item 4a: the varied rule of src/progress.js; see the function)
+ *   moveTaken(problemText, line, prevLine) -> the move one line took against the line before it (the problem when
+ *       there is none): 'distribute' | 'combine' | 'both-sides' | 'other' | null (Part 2, item 4a; see the function)
+ *   firstMoveOf(problemText, lines, { word }) -> a problem's first move for the varied rule of src/progress.js: the
+ *       student's (moveTaken) when it is a bin, else the problem's own (StepCheckSteps.plan); null when neither
  *   items({ config }) -> the sort items (id, text, legal, recommended; never the examples or the solution)
  *   init({ seed, config, problems }) -> a new record for this visit; problems: the bank, from which the mixed pool is
  *       the non-story Solve problems whose main skill is one of config.which.mixedSkills
@@ -139,20 +141,21 @@
     }
     return bin && has(legal, bin) ? bin : legal[0];
   }
-  // The first move a student took (Algebra 1 plan, Part 2, item 4a, the varied rule): the problem's own line against
-  // the student's first line, both read with StepCheck.terms, as data only.
+  // The move one line took (Algebra 1 plan, Part 2, item 4a, the varied rule): the line against the line before it
+  // (prevLine; the problem's own line when there is none), both read with StepCheck.terms, as data only.
   //   'both-sides'  an equation or inequality whose two sides both changed (the same thing done to both, or a term gone
   //                 from each side)
-  //   'distribute'  one side changed and a group in parentheses was opened there (fewer parentheses than before)
+  //   'distribute'  a group in parentheses with a number other than 1 or −1 in front (or under it), holding two or more
+  //                 terms, was opened on a line with a letter (before and after): the line has fewer parentheses on that
+  //                 side (both sides opened is 'distribute' too)
   //   'combine'     one side changed with fewer terms of a kind that had two or more like terms, the other side the same
-  //   'other'       the line changed in some other way (a reorder, arithmetic, a factored form, a line the engine can't
-  //                 read): a first move all the same, unlike the three above, so a Factor or Evaluate problem still has a
-  //                 first move to compare with the problem before it
+  //   'other'       the line changed in some other way (a reorder, arithmetic on a line with no letter such as an
+  //                 Evaluate problem or a numeric line, a factored form, a line the engine can't read)
   //   null          nothing to compare: the problem can't be read, the line is empty or unchanged, or the shapes differ
-  function moveTaken(problemText, line1) {
-    var text = String(problemText || ''), line = String(line1 || '').trim();
+  function moveTaken(problemText, line1, prevLine) {
+    var text = String(problemText || ''), line = String(line1 || '').trim(), prev = String(prevLine == null ? '' : prevLine).trim();
     if (!text || !line) return null;
-    var body = bodyOf(text), P0 = S.terms(body), L1 = S.terms(line);
+    var body = prev || bodyOf(text), P0 = S.terms(body), L1 = S.terms(line);
     if (!P0 || !P0.ok) return null;
     var squash = function (s) { return String(s || '').replace(/\s+/g, ''); };
     if (!L1 || !L1.ok) return squash(S.normalize(line)) === squash(S.normalize(body)) ? null : 'other';
@@ -161,14 +164,54 @@
     var changed = [], n = P0.sides.length, i;
     for (i = 0; i < n; i++) changed.push(sideText(P0, i) !== sideText(L1, i));
     if (!changed.some(function (c) { return c; })) return null;
-    if (n === 2 && changed[0] && changed[1]) return 'both-sides';
-    var k = changed[0] ? 0 : 1, before = P0.sides[k], after = L1.sides[k];
+    // a line with no letter (arithmetic, an Evaluate problem after its substitution, a numeric line): some other move
+    var lettered = function (T) { return T.sides.some(function (sd) { return sd.terms.some(isLetter); }); };
+    if (!lettered(P0)) return 'other';
     var parens = function (sd) { return sd.groups.filter(function (g) { return g.paren; }).length; };
-    if (before.groups.some(multiplied) && parens(after) < parens(before)) return 'distribute';
+    var spread = function (g) { return !!g.paren && g.multiplier.n !== g.multiplier.d && (g.termIds || []).length >= 2; };
+    var opened = function (j) { return changed[j] && lettered(L1) && P0.sides[j].groups.some(spread) && parens(L1.sides[j]) < parens(P0.sides[j]); };
+    if (n === 2 && changed[0] && changed[1]) return opened(0) && opened(1) ? 'distribute' : 'both-sides';
+    var k = changed[0] ? 0 : 1, before = P0.sides[k], after = L1.sides[k];
+    if (opened(k)) return 'distribute';
     var count = function (sd) { var by = {}, ts = free(sd); for (var j = 0; j < ts.length; j++) by[ts[j].like] = (by[ts[j].like] || 0) + 1; return by; };
     var was = count(before), now = count(after);
     for (var like in was) if (Object.prototype.hasOwnProperty.call(was, like) && was[like] >= 2 && (now[like] || 0) < was[like]) return 'combine';
     return 'other';
+  }
+  // The problem's own first move: StepCheckSteps.plan's move from the problem as given (it has one for every bank
+  // problem), in the move words of the varied rule: the three bins where they apply (MOVE_BIN), else the plan's own move
+  // id ('substitute', 'factor', 'zero-product', 'square-root', 'simplify-number', 'write-equation', ...); null when the
+  // plan has none.
+  function planMove(problemText, opts) {
+    if (!ST || typeof ST.plan !== 'function') return null;
+    var A = S.analyzeProblem(String(problemText || ''));
+    if (!A.ok) return null;
+    var pl = null;
+    try { pl = ST.plan(A, null, { word: !!(opts && opts.word) }); } catch (e) { pl = null; }
+    return pl && pl.ok && pl.move ? MOVE_BIN[pl.move] || pl.move : null;
+  }
+  // The first move of a problem for the varied rule (the page and test/progress.js both call this): the move the
+  // student's first changed line took (against the problem, or the copy of it before; an unchanged copy is skipped),
+  // when it is one of the three bins; else the problem's own first move (planMove) when that
+  // names a move outside the bins (a Factor problem's 'factor', an Evaluate problem's 'substitute'); else the student's
+  // 'other'; else the plan's bin; null when neither exists. A story problem's first move is writing the equation (the
+  // plan's 'write-equation'): its first line is not a copy but the student's own equation.
+  function firstMoveOf(problemText, lines, opts) {
+    var text = String(problemText || ''), plan = planMove(text, opts);
+    if (opts && opts.word) return plan;
+    var list = isArray(lines) ? lines : [], prev = null, taken = null, flat = function (x) { return String(S.normalize(x) || '').replace(/\s+/g, ''); };
+    for (var i = 0; i < list.length; i++) {
+      var line = String(list[i] == null ? '' : list[i]).trim();
+      if (!line) continue;
+      // an unchanged copy (a copy-down line, the problem written out) is skipped; the first changed line is the move
+      // (null when it can't be read against the line before: then the plan's move)
+      try { if (flat(line) === flat(prev || bodyOf(text))) { prev = line; continue; } } catch (e0) { /* read it below */ }
+      try { taken = moveTaken(text, line, prev); } catch (e) { taken = null; }
+      break;
+    }
+    if (taken && has(BINS, taken)) return taken;
+    if (plan && !has(BINS, plan)) return plan;
+    return taken || plan || null;
   }
 
   // -------------------------------------------------------------- the sort items (from the data, hand-verified)
@@ -344,6 +387,6 @@
     return ids.length > 0;
   }
 
-  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
+  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, planMove: planMove, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
     unlocked: unlocked, drawMixed: drawMixed, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
 }));

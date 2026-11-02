@@ -160,19 +160,80 @@ const T = P.tutor(cat, send(send(solve(s0, [TWO], 'p', [{ kind: 'hint-3', asked:
 ok(T.gaps.map((g) => g.id).sort().join() === [ONE, TWO].sort().join() && T.unlocked.join() === LOCKED && T.done.length === 0, `tutor: gaps by help needed, unlocks (${JSON.stringify(T)})`);
 
 // ------------------------------------------------------------------ 4. a student who finishes everything, in order
-let all = s0, order = [], guard = 0;
-while (guard++ < 500) {
-  const next = cat.ids.find((id) => st(all, id) === 'open');
-  if (!next) break;
-  all = finish(all, next, 'all-' + next);
-  order.push(next);
+// With the real config (the owner's whole rule: three clean solves, an explanation, one varied and one spaced solve)
+// and the real bank problems (StepCheckData.problems): each problem's first move is computed from its solution exactly
+// as the page does (StepCheckWhich.firstMoveOf), and the student goes round the open skills one problem at a time,
+// with a problem of a done skill (or another open one) in between when the next solve would not be spaced or would
+// start with the same first move as the problem before it. Every skill that can be finished must get done this way.
+const W = require('../src/which.js');
+const probById = Object.fromEntries(D.problems.map((p) => [p.id, p]));
+const moveMemo = {};
+const moveOf = (pid) => {
+  if (!(pid in moveMemo)) { const p = probById[pid]; moveMemo[pid] = W.firstMoveOf(p.target || p.text, p.solution, { word: !!p.story }); }
+  return moveMemo[pid];
+};
+const real = (state, ev) => P.step(cat, state, Object.assign({ today: DAY }, ev));   // no override: the real config
+const walk = { solves: 0, fillers: 0, order: [] };
+let all = s0;
+{
+  const solvedKeys = new Set(), explained = new Set();
+  const doneIds = () => can.filter((id) => st(all, id) === 'done');
+  const sinceLastTry = (id) => { const r = all.recent; let n = 0; for (let i = r.length - 1; i >= 0; i--) { if (r[i].skills.includes(id)) return n; n++; } return Infinity; };
+  const solveP = (pid) => {
+    const p = probById[pid];
+    all = real(all, { type: 'attempt', key: pid, skills: p.skills });
+    all = real(all, { type: 'solved', key: pid, skills: p.skills, help: [], firstMove: moveOf(pid) });
+    solvedKeys.add(pid); walk.solves++;
+  };
+  // a problem in between: never one of the target skill; a done skill's first (review), else an open skill's; a first
+  // move unlike `avoid` (the move the target problem will start with), and unlike the move just before when it can
+  const filler = (target, avoid) => {
+    const done = new Set(doneIds());
+    const okP = (p) => !p.skills.includes(target) && moveOf(p.id) && moveOf(p.id) !== avoid;
+    const review = D.problems.filter((p) => okP(p) && p.skills.every((k) => done.has(k) || !cat.byId[k] || !cat.byId[k].canFinish));
+    const pick = review.find((p) => moveOf(p.id) !== all.lastMove) || review[0] ||
+      D.problems.find((p) => okP(p) && !solvedKeys.has(p.id) && p.skills.every((k) => !cat.byId[k] || ['open', 'working', 'done', 'soon'].includes(st(all, k))));
+    return pick ? pick.id : null;
+  };
+  let guardN = 0;
+  while (guardN++ < 2000) {
+    const todo = can.filter((id) => ['open', 'working'].includes(st(all, id)));
+    if (!todo.length) break;
+    let progress = false;
+    for (const id of todo) {
+      if (st(all, id) === 'done') continue;
+      const v = P.view(cat, all, id, DAY);
+      const left = cat.byId[id].problems.filter((pid) => !solvedKeys.has(pid) && moveOf(pid));
+      if (!left.length) continue;
+      // the next problem of the skill: one whose first move differs from the move just before when one does
+      const pid = (v.varied < v.needVaried && left.find((x) => moveOf(x) !== all.lastMove)) || left[0];
+      // spaced: enough problems of other skills since the last try; varied: the problem before starts differently
+      let n = 0;
+      while ((v.spaced < v.needSpaced && sinceLastTry(id) < CFG.progress.done.spaced.others && sinceLastTry(id) !== Infinity) ||
+        (v.varied < v.needVaried && all.lastMove === moveOf(pid))) {
+        const f = filler(id, moveOf(pid));
+        if (!f || n++ > 4) break;
+        solveP(f); walk.fillers++;
+      }
+      solveP(pid);
+      if (!explained.has(id)) { all = real(all, { type: 'explained', skills: [id], words: 6 }); explained.add(id); }
+      progress = true;
+    }
+    can.filter((id) => st(all, id) === 'done' && !walk.order.includes(id)).forEach((id) => walk.order.push(id));
+    if (!progress) break;
+  }
 }
-ok(order.length === 92 && can.every((id) => st(all, id) === 'done'), `every skill that can be finished gets done, each when it opens (${order.length}; 56 before part 2)`);
+const notDone = can.filter((id) => st(all, id) !== 'done');
+ok(notDone.length === 0 && walk.order.length === 92, `real rule, real bank problems: every skill that can be finished gets done by practice (${walk.order.length} of ${can.length}; never done: ${notDone.join(', ')})`);
+ok(can.every((id) => !all.skills[id] || all.skills[id].source === 'practice'), 'each one by practice (no check-up, code or tutor)');
+ok(can.every((id) => { const r = all.skills[id]; return r && r.clean.length >= 3 && r.explained && r.varied >= 1 && r.spaced >= 1; }), 'each one met the whole rule: three clean solves, explained, one varied, one spaced');
 ok(soon.every((id) => st(all, id) === 'soon'), 'coming-soon skills stay coming soon');
+const order = walk.order;
 order.forEach((id, i) => {
-  const before = order.slice(0, i);
-  cat.byId[id].prerequisites.forEach((p) => ok(!cat.byId[p].canFinish ? true : before.includes(p), `${id} was done only after ${p}`));
+  const before = order.slice(0, i + 1);
+  cat.byId[id].prerequisites.forEach((p) => ok(!cat.byId[p].canFinish ? true : before.includes(p) && order.indexOf(p) <= i, `${id} was done only after ${p}`));
 });
+console.log(`Reachability walk (real rule, real bank problems): ${walk.order.length} of ${can.length} skills done in ${walk.solves} problems solved (${walk.fillers} of them in between, for spacing or a different first move)`);
 // random events never break the rules
 let seed = 7;
 const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -381,6 +442,22 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
   f = sv(f, A, 'f5', { firstMove: 'both-sides' });
   ok(vw(f, A).varied === 1 && vw(f, A).clean === 3, 'the same problem solved again counts nothing more');
   ok(vw(sv(P.init(), A, 'n1', { firstMove: '' }), A).varied === 0 && sv(P.init(), A, 'n1', { firstMove: '' }).lastMove === null, 'an empty first move is no move');
+  // "the problem before" is the last problem solved, whatever its skill or first move (fix a)
+  {
+    let q = sv(P.init(), B, 'a', { firstMove: 'other' });
+    q = sv(q, 'quad-zero-product', 'q', { firstMove: 'zero-product' });
+    q = sv(q, B, 'b', { firstMove: 'other' });
+    ok(vw(q, B).varied === 1 && q.lastMove === 'other', 'a solve after a problem of another kind (zero-product) is varied: the problem before is the last one solved');
+    let u = sv(P.init(), B, 'a', { firstMove: 'factor' });
+    u = sv(u, Cc, 'q', { firstMove: null });
+    ok(u.lastMove === null, 'a solved problem with no first move clears the last move (it is still the problem before)');
+    u = sv(u, B, 'b', { firstMove: 'other' });
+    ok(vw(u, B).varied === 0, 'so the next solve is not compared with the one before that: not varied (both must be known)');
+    let hp = sv(P.init(), B, 'a', { firstMove: 'combine' });
+    hp = sv(hp, Cc, 'h', { firstMove: 'substitute' }, [{ kind: 'hint-3', asked: true }]);
+    hp = sv(hp, B, 'b', { firstMove: 'combine' });
+    ok(vw(hp, B).varied === 1 && hp.lastMove === 'combine', 'a helped solve of any skill is the problem before too');
+  }
   // spaced: 0, 1, 2 problems of other skills between the last try of the skill and this one
   const spacedAfter = (others) => {
     let x = at(P.init(), A, 'first');
@@ -391,15 +468,32 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
   ok(spacedAfter([]) === 0 && spacedAfter([B]) === 0 && spacedAfter([B, Cc]) === 1 && spacedAfter([B, B]) === 1 && spacedAfter([B, Cc, B]) === 1, 'spaced after 2 or more problems of other skills (0, 1 between: no; 2, 3: yes)');
   ok(vw(sv(at(at(P.init(), B, 'o1'), Cc, 'o2'), A, 'only'), A).spaced === 0, 'the first try of a skill is never spaced, however many problems came before');
   {
-    // the try counts from the problem's first check: an attempt, then two others, then the solve of the same key
+    // one sitting (the checks of one problem in a row) is one try: an attempt, a flagged check and the solve
+    let y = at(P.init(), A, 'p1');
+    y = sv(y, A, 'p1');
+    y = at(y, B, 'o1'); y = at(y, Cc, 'o2');
+    y = at(y, A, 'p2'); y = go(y, { type: 'flagged', key: 'p2', skills: [A] }); y = sv(y, A, 'p2');
+    ok(vw(y, A).spaced === 1 && y.recent.map((e) => e.key).join() === 'p1,o1,o2,p2', `one sitting is one try, counted from its first check (${y.recent.map((e) => e.key).join()})`);
+    // a problem checked again after other problems is a new try at the end: "the last try of the skill" is its latest
+    // check of any of its problems (fix c)
     let x = at(P.init(), A, 'p1');
     x = sv(x, A, 'p1');
     x = at(x, B, 'o1'); x = at(x, Cc, 'o2');
-    x = at(x, A, 'p2'); x = at(x, B, 'o3'); x = at(x, Cc, 'o4');
+    x = at(x, A, 'p2'); x = at(x, B, 'o3');
     x = sv(x, A, 'p2');
-    ok(vw(x, A).spaced === 1 && x.recent.map((e) => e.key).join() === 'p1,o1,o2,p2,o3,o4', `a problem keeps the place of its first check (${x.recent.map((e) => e.key).join()})`);
-    x = sv(x, A, 'p2');
+    ok(vw(x, A).spaced === 0 && x.recent.map((e) => e.key).join() === 'p1,o1,o2,p2,o3,p2', `p2 tried, one other problem, p2 solved: one problem since the last try, not spaced (${x.recent.map((e) => e.key).join()})`);
+    x = at(x, Cc, 'o4'); x = at(x, B, 'o5');
+    x = sv(x, A, 'p3');
+    ok(vw(x, A).spaced === 1, 'then two other problems and a solve: spaced');
+    x = sv(x, A, 'p3');
     ok(vw(x, A).spaced === 1, 'solving it again adds nothing');
+    // the review's flow: lin-1 flagged, three problems of other skills, back to lin-1 and solved clean: spaced
+    const LT = 'lin-two-step';
+    let sk = go(go(P.init(), { type: 'attempt', key: 'lin-1', skills: [LT] }), { type: 'flagged', key: 'lin-1', skills: [LT] });
+    sk = sv(sk, 'found-gcf', 'a'); sk = sv(sk, 'found-powers', 'b'); sk = sv(sk, 'found-integer-add-sub', 'c');
+    sk = go(sk, { type: 'attempt', key: 'lin-1', skills: [LT] });
+    sk = sv(sk, LT, 'lin-1');
+    ok(vw(sk, LT).spaced === 1 && vw(sk, LT).clean === 1, `the same problem retried after three problems of other skills: spaced (${vw(sk, LT).spaced}; recent ${sk.recent.map((e) => e.key).join()})`);
     const fl = go(go(P.init(), { type: 'flagged', key: 'q1', skills: [A] }), { type: 'flagged', key: 'q1', skills: [A] });
     ok(fl.recent.length === 1 && fl.skills[A].attempts.join() === 'q1', 'a flagged check is a try too, once per problem');
   }
@@ -444,7 +538,22 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
     x = sv(x, A, 't10');
     ok(x.skills[A].stuck === false && vw(x, A).stuck === false, 'a clean solve clears it');
     x = at(x, A, 't11'); x = at(x, A, 't12');
-    ok(x.skills[A].stuck === false, 'and more tries after a clean solve never set it again');
+    ok(x.skills[A].stuck === false && vw(x, A).attempts === 2, `two more tries after a clean solve: not stuck, the count started again (${vw(x, A).attempts})`);
+    // fix h: the tries count since the last clean solve, not only while the skill has none ("8 attempts without an
+    // independent solve"): one clean solve, then 7 tries is not stuck and 8 is
+    let h = sv(P.init(), A, 'c1');
+    for (let i = 1; i <= G.attempts - 1; i++) h = at(h, A, 'u' + i);
+    ok(h.skills[A].stuck === false && vw(h, A).attempts === G.attempts - 1, `one clean solve, then ${G.attempts - 1} tries: not stuck`);
+    h = at(h, A, 'u' + G.attempts);
+    ok(h.skills[A].stuck === true && vw(h, A).clean === 1, `one clean solve, then ${G.attempts} tries with no solve alone: stuck`);
+    h = sv(h, A, 'u3');
+    ok(h.skills[A].stuck === false && vw(h, A).attempts === 0, 'a clean solve of one of them clears it and the count');
+    let hh = sv(P.init(), A, 'c1');
+    for (let i = 1; i <= G.attempts - 1; i++) hh = at(hh, A, 'w' + i);
+    hh = sv(hh, A, 'w1', {}, [{ kind: 'hint-2', asked: true }]);
+    ok(hh.skills[A].stuck === false && vw(hh, A).attempts === G.attempts - 1, 'a helped solve of a problem already tried adds no try');
+    hh = sv(hh, A, 'w8', {}, [{ kind: 'hint-2', asked: true }]);
+    ok(hh.skills[A].stuck === true, 'a helped solve of a new problem is the eighth try: stuck');
     // the same 8 tries on another skill counted by the same problems: each skill its own count
     let two = P.init();
     for (let i = 1; i <= G.attempts; i++) two = go(two, { type: 'attempt', key: 'k' + i, skills: [A, B] });
@@ -461,6 +570,12 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
   // the wheel-spinning guard: 2 full solutions
   {
     const full = (x, key) => go(x, { type: 'help', key, skills: [A], kind: 'hint-5', asked: true });
+    // fix d: the guard counts problems, not presses: the full solution twice on the same problem is one problem
+    let same = full(full(P.init(), 'h1'), 'h1');
+    ok(same.skills[A].stuck === false && vw(same, A).fulls === 1 && vw(same, A).attempts === 0, `the full solution shown twice on one problem: one problem, not stuck (${vw(same, A).fulls})`);
+    same = full(same, 'h1');
+    ok(same.skills[A].stuck === false, 'three presses on one problem: still one problem');
+    ok(go(P.init(), { type: 'help', key: '', skills: [A], kind: 'hint-5', asked: true }).skills[A].fulls.length === 0, 'a full solution with no problem key counts nothing');
     let x = full(P.init(), 'h1');
     ok(x.skills[A].stuck === false && vw(x, A).fulls === 1, 'one full solution: not stuck');
     x = full(x, 'h2');
@@ -550,7 +665,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
             sawStuck++;
             const copy = JSON.parse(JSON.stringify(sx)); copy.skills[k].stuck = false;
             ok(P.status(cat, copy, k, DAY) === v.status && v.status !== 'done' && v.status !== 'refresh', `fuzz 4d: stuck never changes ${k}'s status (${v.status})`);
-            ok(rec.clean.length === 0 || rec.fulls >= G.fullSolutions, `fuzz 4d: ${k} stuck only by the guard`);
+            ok(rec.attempts.length >= G.attempts || rec.fulls.length >= G.fullSolutions, `fuzz 4d: ${k} stuck only by the guard (since its last clean solve)`);
           }
         });
       }

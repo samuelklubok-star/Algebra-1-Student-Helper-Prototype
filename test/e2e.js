@@ -5372,33 +5372,42 @@ let browser;
       await unlockSkill(page, SK);
       const p0 = await openNode(page, SK);
       ok('mastery: an open skill starts at "0 of 3 on your own · 0 mixed · 0 later in this visit" with no note yet', p0.progress === '0 of 3 on your own · 0 mixed · 0 later in this visit' && p0.notes.length === 0 && !p0.stuck, JSON.stringify(p0));
-      const solved = [];
-      for (let i = 0; i < 3; i++) {
-        await practiceFromTree(page, SK);
-        const q = await shownOf(page, SK);
-        solved.push(q && q.id);
-        await typeLines(page, q.solution);
+      // three typed problems of the skill (each starts by combining like terms, so no solve has a first move unlike the
+      // problem before it; the tree's own first problem is a story, which starts with writing the equation), solved alone
+      // in a row (so none is later in this visit)
+      async function solveTyped(page, problem, lines) {
+        await page.click('#view-tab-practice');
+        await page.click('#tab-custom');
+        await page.fill('#custom-problem', problem);
+        await page.click('#topic-body .custom-row button');
+        await typeLines(page, lines);
       }
+      const LCF = [['Solve 3x + 2x = 40', ['5x = 40', 'x = 8']], ['Solve 4x + 3x = 21', ['7x = 21', 'x = 3']], ['Solve 2x + 5x = 14', ['7x = 14', 'x = 2']], ['Solve 6x + 2x = 32', ['8x = 32', 'x = 4']]];
+      for (let i = 0; i < 3; i++) await solveTyped(page, LCF[i][0], LCF[i][1]);
       await page.fill('#explain-text', 'I put the x terms together first');
       await page.click('[data-fk="explain-done"]');
       const strip3 = await text(page, '#tree-strip .tree-strip__text');
-      ok('mastery: the strip after the third solve alone says "3 of 3 solved on your own", never "done!"', strip3 === NAME(SK) + ': 3 of 3 solved on your own.' && new Set(solved).size === 3, strip3 + ' ' + solved.join());
+      ok('mastery: the strip after the third solve alone says "3 of 3 solved on your own", never "done!"', strip3 === NAME(SK) + ': 3 of 3 solved on your own.', strip3);
       const p3 = await openNode(page, SK);
-      ok('mastery: three solves alone in a row and the explained step: "3 of 3 on your own · 0 mixed · 0 later in this visit", not done, with both notes',
+      ok('mastery: three solves alone in a row with the same first move and the explained step: "3 of 3 on your own · 0 mixed · 0 later in this visit", not done, with both notes (the mixed set named: the skill is in it)',
         p3.progress === '3 of 3 on your own · 0 mixed · 0 later in this visit' && p3.status !== 'done' && p3.explained && !p3.stays &&
-        p3.notes.join('|') === 'varied: One more solve from the mixed set, or starting with a different first move, finishes this.|spaced: One more solve later in this visit, after 2 other skills, finishes this.', JSON.stringify(p3));
+        p3.notes.join('|') === 'varied: One more solve from the mixed set, or starting with a different first move, finishes this.|spaced: One more solve later in this visit, after 2 problems of other skills, finishes this.', JSON.stringify(p3));
       // two problems of another skill (the same first move, so only the spacing changes), then a fourth: "1 later in this visit"
-      for (let i = 0; i < 2; i++) {
-        await practiceFromTree(page, 'found-term-meaning');
-        const q = await shownOf(page, 'found-term-meaning');
-        await typeLines(page, q.solution);
-      }
-      await practiceFromTree(page, SK);
-      const q4 = await shownOf(page, SK);
-      await typeLines(page, q4.solution);
+      await unlockSkill(page, 'found-combine-like-terms');
+      await solveTyped(page, 'Simplify 3y + 5y', ['8y']);
+      await solveTyped(page, 'Simplify 2a + 7a', ['9a']);
+      await solveTyped(page, LCF[3][0], LCF[3][1]);
       const p4 = await openNode(page, SK);
       ok('mastery: a fourth solve after two problems of another skill: "1 later in this visit", still not done, one note left',
         p4.progress === '3 of 3 on your own · 0 mixed · 1 later in this visit' && p4.status !== 'done' && p4.notes.length === 1 && /^varied:/.test(p4.notes[0]), JSON.stringify(p4));
+      // a skill the mixed set does not draw from: the varied note names only the first move (fix f)
+      await solveTyped(page, 'Simplify 4n + 2n + 1', ['6n + 1']);
+      await page.fill('#explain-text', 'I added the n terms');
+      await page.click('[data-fk="explain-done"]');
+      const pF = await openNode(page, 'found-combine-like-terms');
+      ok('mastery: a skill outside the mixed set: "3 of 3 · 0 mixed · 0 later", the varied note names only a different first move, and the spaced note',
+        pF.progress === '3 of 3 on your own · 0 mixed · 0 later in this visit' && pF.status !== 'done' &&
+        pF.notes.join('|') === 'varied: One more solve that starts with a different first move than the problem before finishes this.|spaced: One more solve later in this visit, after 2 problems of other skills, finishes this.', JSON.stringify(pF));
       // a mixed-practice solve (item 2's flow): the section opens after one solve of each of its two skills
       await page.click('#view-tab-practice');
       await page.click('#tab-linear');
@@ -5424,7 +5433,7 @@ let browser;
       ok('mastery: the node panel: done, "This skill stays done."', pM.status === 'done' && pM.stays && !pM.stuck, JSON.stringify(pM));
       const tutM = await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-details').textContent; document.getElementById('tree-tutor').click(); return t.slice(t.indexOf('Mastery'), t.indexOf('Mastery') + 160); });
       // (the mixed solve is spaced too when other mixed problems came before it: 1 or 2 of 1)
-      ok('mastery: the tutor view counts varied and later-in-this-visit solves', /^Mastery\s*varied 1 of 1, later in this visit [12] of 1; problems tried 5, full solutions since the last solve alone 0/.test(tutM), tutM);
+      ok('mastery: the tutor view counts varied and later-in-this-visit solves', /^Mastery\s*varied 1 of 1, later in this visit [12] of 1; problems tried since the last solve alone 0, problems with the full solution since then 0/.test(tutM), tutM);
       ok('mastery: nothing sent, nothing stored but the teacher toggle', sent.length === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
       ok('mastery: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
@@ -5480,6 +5489,24 @@ let browser;
       ok('guard: the warm-up opens with focus on its answer box', warm.box && warm.focus === 'warm-input', JSON.stringify(warm));
       ok('guard: nothing sent, nothing stored but the teacher toggle', sent.length === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
       ok('guard: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // fix e: a problem whose stuck skill is not its main one (expr-1: distributing, then combining like terms) still gets the
+    // stuck behaviour in the coach box: the warm-up offered before hint 1
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await unlockSkill(page, 'found-combine-like-terms');
+      const FCLT = ['Simplify 3y + 5y', 'Simplify 2a + 7a', 'Simplify 4n + 6n', 'Simplify 5b + 2b', 'Simplify 6k + 3k', 'Simplify 2m + 8m', 'Simplify 7c + 4c', 'Simplify 3w + 9w'];
+      for (const t0 of FCLT) await tryTyped(page, t0, '100y');
+      const pS = await openNode(page, 'found-combine-like-terms');
+      ok('guard, second skill: eight typed tries mark "Combine like terms" stuck', !!pS.stuck, JSON.stringify(pS));
+      await page.click('#view-tab-practice');
+      await page.click('#tab-expression');
+      await page.click('.problem-btn[data-id="expr-1"]');
+      await typeLines(page, probM('expr-1').sample.slice(0, 1));
+      const coach2 = await page.evaluate(() => Array.from(document.querySelectorAll('#feedback-body .coach-actions button')).map((b) => b.getAttribute('data-fk')));
+      ok('guard, second skill: on expr-1 (main skill "Distribute", "Combine like terms" second) the coach box leads with "Try a smaller step first"', coach2[0] === 'stuck-warm' && coach2.includes('pm-hint'), JSON.stringify(coach2));
+      ok('guard, second skill: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
     // Spanish at 390 px: the progress line, the notes and the smaller step, no sideways scroll

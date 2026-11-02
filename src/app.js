@@ -4532,27 +4532,21 @@
   // The owner's done rule lives in src/progress.js (its numbers in the progress section of src/tree-config.js): three
   // problems on your own, one step explained, at least one solve varied (the mixed set, or a first move unlike the
   // problem before) and at least one spaced (after two problems of other skills since the last try of the skill). This
-  // section feeds it (the first move of every solved problem, from src/which.js moveTaken; the attempt event on a
-  // problem's first check) and shows it on the tree: the node panel's progress line and notes, and the wheel-spinning
-  // guard's effects when a skill is stuck (never a lockout: the skill still opens from the tree): the path, the quest and
+  // section feeds it (the first move of every solved problem, from src/which.js firstMoveOf: the student's move, else
+  // the problem's own from the "What's next?" plan; the attempt event on a problem's first check) and shows it on the
+  // tree: the node panel's progress line and notes, and the wheel-spinning guard's effects when a skill is stuck (never a lockout: the skill still opens from the tree): the path, the quest and
   // "next on your path" skip it (gamePath, gameQuest), the node panel points one skill down the tree and to a sibling to
   // mix in (PG.suggest), those two nodes carry an outline and a text marker on the tree, the coach box on the skill's
   // problems leads with a picture and offers the warm-up before hint 1, and the teacher card picks the flag up by itself
   // (hoCard). Memory only: nothing new is stored or sent.
   function isStuckId(id) { var r = progReady() && tree.prog.skills[id]; return !!(r && r.stuck === true); }
-  function attemptStuck() { var sk = attemptSkills(); return sk.length > 0 && isStuckId(sk[0]); }
-  // the first move of the sheet (item 2's mixed pick wins when it is there): the first non-empty line with a move against
-  // the problem; an unchanged copy of the problem (a copy-down line, an Evaluate substitution) is skipped
+  // any skill of the problem stuck (the guard counts the tries on every skill a problem credits)
+  function attemptStuck() { return attemptSkills().some(isStuckId); }
+  // the first move of the sheet (item 2's mixed pick wins when it is there): src/which.js firstMoveOf, the same pure
+  // helper test/progress.js walks the bank with (the student's move line by line, else the problem's own first move)
   function msFirstMove() {
-    if (!WM || typeof WM.moveTaken !== 'function') return null;
-    var text = problemText(), lines = state.lines || [], i;
-    for (i = 0; i < lines.length; i++) {
-      if (!String(lines[i] || '').trim()) continue;
-      var m = null;
-      try { m = WM.moveTaken(text, lines[i]); } catch (e) { m = null; }
-      if (m) return m;
-    }
-    return null;
+    if (!WM || typeof WM.firstMoveOf !== 'function') return null;
+    try { return WM.firstMoveOf(problemText(), (state.lines || []).slice(), { word: !!wordProblem() }) || null; } catch (e) { return null; }
   }
   function msSolvedEvent(ev) {
     if (!ev.firstMove) { var m = msFirstMove(); if (m) ev.firstMove = m; }
@@ -4794,7 +4788,9 @@
         // count is there but a condition is missing
         stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
         if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
-        if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t('tree-need-varied') }));
+        // the varied note names the mixed set only for the skills it draws from (steps-config which.mixedSkills)
+        var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
+        if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t(mixedHere ? 'tree-need-varied' : 'tree-need-varied-move') }));
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
       }
@@ -4863,8 +4859,8 @@
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
     // mastery within a visit (item 4a): the varied and spaced solves, the tries, the full solutions, the guard
-    row('Mastery', 'varied ' + (v.varied || 0) + ' of ' + (v.needVaried || 0) + ', later in this visit ' + (v.spaced || 0) + ' of ' + (v.needSpaced || 0) + '; problems tried ' + (v.attempts || 0) +
-      ', full solutions since the last solve alone ' + (v.fulls || 0) + (v.stuck ? '; stuck (the path, the quest and the hints step aside; never a lockout)' : ''));
+    row('Mastery', 'varied ' + (v.varied || 0) + ' of ' + (v.needVaried || 0) + ', later in this visit ' + (v.spaced || 0) + ' of ' + (v.needSpaced || 0) + '; problems tried since the last solve alone ' + (v.attempts || 0) +
+      ', problems with the full solution since then ' + (v.fulls || 0) + (v.stuck ? '; stuck (the path, the quest and the hints step aside; never a lockout)' : ''));
     if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {

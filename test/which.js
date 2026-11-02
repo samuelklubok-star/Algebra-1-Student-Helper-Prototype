@@ -75,12 +75,41 @@ DATA.items.forEach((it) => {
 ok(W.moveTaken('Solve 2(x + 3) = 14', 'x = 4') === 'both-sides' && W.moveTaken('Solve 2x = 8', 'x = 4') === 'both-sides' && W.moveTaken('Solve x + 4 > 11', 'x > 7') === 'both-sides', 'both sides changed (an inequality too): both sides');
 ok(W.moveTaken('Solve 2(x + 3) = 14', '2x + 3 = 14') === 'distribute', 'a slip while opening the parentheses is still the distribute move');
 ok(W.moveTaken('Solve 9 = 3x + 1 + 1x', '9 = 4x + 1') === 'combine', 'combining on the right side');
-ok(W.moveTaken('Simplify 3x + 5x', '8x') === 'combine' && W.moveTaken('Simplify 4 − (−9)', '4 + 9') === 'distribute', 'an expression has the one-side moves too (so a Simplify problem has a first move to compare)');
+ok(W.moveTaken('Simplify 3x + 5x', '8x') === 'combine' && W.moveTaken('Simplify 2(x + 5) + 1', '2x + 10 + 1') === 'distribute', 'an expression has the one-side moves too (so a Simplify problem has a first move to compare)');
+ok(W.moveTaken('Simplify 4 − (−9)', '4 + 9') === 'other', 'a numeric line (no letter) is some other move, never distribute');
 ok(W.moveTaken('Simplify 3x + 5 − x + 2', '3x − x + 5 + 2') === 'other' && W.moveTaken('Factor x² + 5x + 6', '(x + 2)(x + 3)') === 'other' && W.moveTaken('Simplify 3/6', '1/2') === 'other', 'a reorder, a factored form, arithmetic: some other move');
 ok(W.moveTaken('Simplify 3x + 5x', '3x + 5x') === null && W.moveTaken('Evaluate 3x − 2 for x = 4', '3(4) − 2') === null, 'an unchanged line (a copy, the substitution itself): no move yet');
 ok(W.moveTaken('Solve 2(x + 3) = 14', '') === null && W.moveTaken('', 'x = 4') === null && W.moveTaken('nonsense', 'x = 2') === null && W.moveTaken('Solve 2x = 8', '%%%') === 'other', 'an empty line or a problem the engine can\'t read: null; a line it can\'t read is some other move');
 ok(W.moveTaken('Solve 2x + 3 = 11', '2x') === null, 'a line of another shape (one side for an equation): nothing to compare');
 ok(['distribute', 'combine', 'both-sides', 'other', null].includes(W.moveTaken('Solve 3(x − 2) + x = 10', '4x − 6 = 10')) && W.moveTaken('Solve 3(x − 2) + x = 10', '4x − 6 = 10') === 'distribute', 'parentheses opened and like terms combined in one line: distribute');
+// the review's examples (fix b): distribute only when a group with a number other than ±1 in front is opened on a line
+// with a letter; a later line is read against the line before it
+ok(W.moveTaken('Simplify (61 + 85 + 91 + 71)/4', '308/4') === 'other', `a sum over 4 added up (no letter) is not distribute (${W.moveTaken('Simplify (61 + 85 + 91 + 71)/4', '308/4')})`);
+ok(W.moveTaken('Simplify (−5)² − 4(3)(−1)', '25 + 12') === 'other', `"(−5)² − 4(3)(−1)" → "25 + 12" is arithmetic, not distribute (${W.moveTaken('Simplify (−5)² − 4(3)(−1)', '25 + 12')})`);
+ok(W.moveTaken('Solve −3(x − 4) + 2x = 10', '−3x + 12 + 2x = 10') === 'distribute', 'lin-3: "−3x + 12 + 2x = 10" opens the group: distribute');
+ok(W.moveTaken('Solve −3(x − 4) + 2x = 10', '−x + 12 = 10', '−3x + 12 + 2x = 10') === 'combine', `lin-3: the next line "−x + 12 = 10" against the line before it: combine (${W.moveTaken('Solve −3(x − 4) + 2x = 10', '−x + 12 = 10', '−3x + 12 + 2x = 10')})`);
+ok(W.moveTaken('Evaluate 1.5x + 12 for x = 6', '9 + 12', '1.5(6) + 12') === 'other' && W.moveTaken('Evaluate 1.5x + 12 for x = 6', '1.5(6) + 12') !== 'distribute', 'an Evaluate substitution and its arithmetic: never distribute');
+ok(W.moveTaken('Solve 3(2) + x = 10', '6 + x = 10') === 'other', 'a number times one number in parentheses is arithmetic, not distribute');
+ok(W.moveTaken('Solve −(x − 4) = 3', '−x + 4 = 3') !== 'distribute', 'a group with −1 in front opened (the frame) is not counted as distribute');
+ok(W.moveTaken('Solve 2(x + 3) = 4(x − 1)', '2x + 6 = 4x − 4') === 'distribute', 'groups opened on both sides: distribute, not both sides');
+ok(W.moveTaken('Solve 2x + 3 = 11', '2x = 8', '2x = 8') === null && W.moveTaken('Solve 2x + 3 = 11', 'x = 4', '2x = 8') === 'both-sides', 'against the line before: unchanged is no move, and a later move is its own');
+// firstMoveOf (fix a): the student's bin, else the problem's own first move from StepCheckSteps.plan
+{
+  const fm = (t, lines, o) => W.firstMoveOf(t, lines, o);
+  ok(fm('Solve −3(x − 4) + 2x = 10', ['−3x + 12 + 2x = 10', '−x + 12 = 10', 'x = 2']) === 'distribute', 'firstMoveOf: the first line\'s bin');
+  ok(fm('Solve 2x + 3 = 11', ['2x + 3 = 11', '2x = 8', 'x = 4']) === 'both-sides', 'firstMoveOf: a copy-down line is skipped');
+  ok(fm('Evaluate 1.5x + 12 for x = 6', ['1.5(6) + 12', '9 + 12', '21']) === 'substitute', 'firstMoveOf: an Evaluate problem starts with substitute (the plan), not "other"');
+  ok(fm('Factor x² + 5x + 6', ['(x + 2)(x + 3)']) === 'factor', 'firstMoveOf: a Factor problem: factor');
+  ok(fm('Simplify (61 + 85 + 91 + 71)/4', ['308/4', '77']) === 'simplify-number', 'firstMoveOf: numeric work: the plan\'s simplify-number');
+  ok(fm('25 + 8w = 89', ['25 + 8w = 89', '8w = 64', 'w = 8'], { word: true }) === 'write-equation', 'firstMoveOf: a story starts by writing the equation');
+  ok(fm('Solve 2x + 3 = 11', []) === 'both-sides' && fm('', []) === null && fm('nonsense words', ['x = 2']) === null, 'firstMoveOf: no lines: the plan\'s move; nothing readable: null');
+  // every bank problem has a first move, from its solution, as the page computes it
+  const none = D.problems.filter((p) => !fm(p.target || p.text, p.solution, { word: !!p.story })).map((p) => p.id);
+  ok(none.length === 0, `firstMoveOf: every bank problem has a first move (${none.length} without: ${none.slice(0, 8).join(', ')})`);
+  const moves = {};
+  D.problems.forEach((p) => { const m = fm(p.target || p.text, p.solution, { word: !!p.story }); moves[m] = (moves[m] || 0) + 1; });
+  console.log('first moves of the bank\'s solutions: ' + Object.keys(moves).sort().map((k) => k + ' ' + moves[k]).join(', '));
+}
 
 // ---- the view and the effects never carry a line of work
 // the problem texts the section may show or keep: the sort items and the bank problems of the mixed pool (never a line of work)
