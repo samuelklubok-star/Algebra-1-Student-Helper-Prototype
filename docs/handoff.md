@@ -892,7 +892,7 @@ the move picker, the balance frames, the stuck links), and the earlier Part B it
 (re-flagged lines shown quietly, "What's next?" level 1 marking the part on expressions, a worked step in the warm-up's
 "Show me how").
 
-## Algebra 1 plan, Part 3: the engine reads more, the tree opens 18 skills (November 2, 2026; branch `step-c-tree-read`)
+## Algebra 1 plan, Part 3: the engine reads more, the tree opens 18 skills (November 2, 2026; branch `step-c-tree-read`, PR #40, sits on #39)
 
 Seven engine extensions from `docs/content-report.md`, one commit each with its content (items 6 to 12), then a
 skeptic pass and review fixes. Every new problem kind is read by the math engine; nothing is graded by the AI.
