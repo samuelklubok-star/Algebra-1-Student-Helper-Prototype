@@ -100,6 +100,8 @@ const HAND = [
   ['Solve 3x + y = 12 for x', ['lin-formula-rearrange']],
   ['Rewrite A = lw for w', ['lin-formula-rearrange']],
   ['Solve ax + b = c for x', ['lin-literal-coef']],
+  // a formula solved for a letter other than x (the bank's story pool-lin-formula-rearrange-1 is this skill too)
+  ['Solve d = rt for t', ['lin-formula-rearrange']],
   ['Write an inequality: 2x + 3y ≤ 30', ['sys-create-ineq']],
   ['Write an equation: 5x + 3y = 40', []],
   // simplify

@@ -1911,6 +1911,7 @@
       'problem-literal-nonlinear': 'Este prototipo despeja {v} cuando {v} no está al cuadrado ni multiplicada por sí misma, como en 3x + y = 12.',
       'problem-literal-degenerate': 'No puedo despejar {v} aquí: {v} se cancela.',
       'problem-literal-ineq-letter': 'Para despejar {v} en esta desigualdad, lo que multiplica a {v} tiene que ser un número, no una letra.',
+      'problem-literal-case': 'Este prototipo lee {u} y {l} como la misma letra. Prueba el problema con otra letra para una de ellas.',
       'fin-literal-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola en un lado.',
       'fin-literal-both': 'Todos los pasos están bien hasta ahora. {v} sigue en los dos lados: pasa los términos con {v} a un solo lado.',
       'fin-literal-zero': 'Todos los pasos están bien hasta ahora. ¿Puedes escribirlo sin dividir entre una letra que podría ser 0?',

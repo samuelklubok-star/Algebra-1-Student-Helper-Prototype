@@ -5834,15 +5834,17 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   var ML_VERBS = '(?:solve|resuelve|resolver|rewrite|reescribe|reescribir|despeja|despejar|isolate|a[ií]sla|aislar)';
   var ML_FOR_FIRST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:for|para)\\s+([a-z])\\s*[:,.]?\\s+(.+?)\\s*\\.?\\s*$', 'i');
   var ML_DESPEJA = /^\s*(?:despeja|despejar|isolate|a[ií]sla|aislar)\s+(?:la\s+|the\s+)?([a-z])\s*(?:\ben\b|\bde\b|\bin\b|\bfrom\b|:|,)\s*(.+?)\s*\.?\s*$/i;
-  var ML_FOR_LAST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:the\\s+(?:formula|equation)\\s+|la\\s+(?:f[oó]rmula|ecuaci[oó]n)\\s+)?(.+?)\\s*,?\\s+(?:for|para)\\s+([a-z])(?:\\s+in\\s+terms\\s+of\\s+[a-z ,]+?|\\s+en\\s+t[eé]rminos\\s+de\\s+[a-z ,]+?)?\\s*\\.?\\s*$', 'i');
+  var ML_FOR_LAST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:the\\s+(?:formula|equation)\\s+|la\\s+(?:f[oó]rmula|ecuaci[oó]n)\\s+)?(.+?)\\s*,?\\s+(?:for|para(?:\\s+(?:despejar|resolver))?)\\s+([a-z])(?:\\s+in\\s+terms\\s+of\\s+[a-z ,]+?|\\s+en\\s+t[eé]rminos\\s+de\\s+[a-z ,]+?)?\\s*\\.?\\s*$', 'i');
   var ML_WRITE = /^\s*(?:write|escribe|escribir)\s+(?:an?|una|the|la)\s+(?:linear\s+)?(inequality|desigualdad|inecuaci[oó]n|equation|ecuaci[oó]n)(?:\s+lineal)?\s*[:,]\s*(.+?)\s*\.?\s*$/i;
   var ML_GRAPH = /^\s*(?:graph|grafica|graficar|sketch|plot)\s+(.+?)\s*\.?\s*$/i;
 
   // letters next to each other are a product (lw, bh, 2ab): a * between them, except inside sqrt(, abs(, pi and the
-  // words "and" / "or" that join two statements
+  // words "and" / "or" that join two statements. A product right after "/" stays in the bottom (V/lw is V/(lw), as
+  // s/2p is s/(2p)), unless a power or a group follows it.
   function mlJoin(s) {
     return s.replace(/sqrt\(/g, '§(').replace(/abs\(/g, '¤(').replace(/(^|[^a-z])pi(?![a-z])/g, '$1¶')
       .replace(/\s(and|or)\s/g, function (m, w) { return w === 'and' ? ' ‹ ' : ' › '; })
+      .replace(/\/\s*(\d+(?:\.\d+)?)?([a-z]{2,})(?![a-z(^\d.])/g, '/($1$2)')
       .replace(/([a-z])(?=[a-z])/g, '$1*').replace(/§\(/g, 'sqrt(').replace(/¤\(/g, 'abs(').replace(/¶/g, 'pi')
       .replace(/ ‹ /g, ' and ').replace(/ › /g, ' or ');
   }
@@ -5994,15 +5996,19 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     var sign = { '<': ' < ', '<=': ' ≤ ', '>': ' > ', '>=': ' ≥ ', '=': ' = ' }[opOut];
     return { op: opOut, expr: expr, num: num, coef: c !== null ? fmtNum(Math.abs(c)) : coefText, coefIsLetter: c === null, text: v + sign + mlPretty(expr) };
   }
+  // the draws: distinct values within a draw, a value a letter already had in an earlier draw avoided (so no draw
+  // repeats and each letter takes several values), and a negative value for each letter in the last draws when it has
+  // had none yet (so a line true only for positive values, like 17 − 3|x|, is caught)
   function mlDraws(L, v, names, seed) {
-    var rnd = mlRng(seed), draws = [], nonlinear = false;
+    var rnd = mlRng(seed), draws = [], nonlinear = false, had = names.map(function () { return {}; }), keys = {};
     for (var t = 0; t < ML_TRIES && draws.length < ML_DRAWS; t++) {
       var vals = [], used = {};
       for (var i = 0; i < names.length; i++) {
-        var val, guard = 0;
-        do { val = ML_VALUES[Math.floor(rnd() * ML_VALUES.length)]; guard++; } while (used[val] && guard < 20);
+        var val, guard = 0, needNeg = draws.length >= ML_DRAWS - 2 && !had[i].neg;
+        do { val = ML_VALUES[Math.floor(rnd() * ML_VALUES.length)]; guard++; } while ((used[val] || (guard < 20 && had[i][val]) || (guard < 30 && needNeg && val > 0)) && guard < 40);
         used[val] = true; vals.push(val);
       }
+      if (keys[vals.join()]) continue;
       var S1 = mlSubst(L, names, vals, v);
       if (!S1 || S1.special || !mlDefined(S1)) continue;
       var deg = mlDegree(S1);
@@ -6010,6 +6016,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       if (deg >= 2) { nonlinear = true; continue; }
       if (deg === 0) continue;
       draws.push({ names: names, vals: vals });
+      keys[vals.join()] = true;
+      for (var h = 0; h < vals.length; h++) { had[h][vals[h]] = true; if (vals[h] < 0) had[h].neg = true; }
     }
     return { draws: draws, nonlinear: nonlinear };
   }
@@ -6019,6 +6027,33 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     for (var k = 0; k < 2; k++) {
       var n = strip(ch.sides[k].node);
       if (n.isSymbolNode && /^[a-z]$/.test(n.name) && ch.sides[1 - k].vars.indexOf(n.name) < 0) return { name: n.name, side: k };
+    }
+    return null;
+  }
+  // the words of the instruction around the equation ("in", "when", "given", "using", "the area formula", "to solve",
+  // the Spanish "en", "cuando", "la fórmula del área"): a word of two or more letters followed by a space and more of
+  // the problem at the start, or after the math at the end, is the instruction, never letters multiplied together
+  // (sqrt, abs and pi are math). "in terms of y:" before the equation goes too.
+  var ML_MATH_WORD = /^(?:sqrt|abs|pi)$/i;
+  var ML_LEAD_WORD = /^(?:in|when|given|using|if|where|with|en|cuando|si|dado|dada|usando|donde|con)$/i;
+  function mlInstructionTrim(body) {
+    var s = String(body).replace(/^\s*(?:in\s+terms\s+of|en\s+t[eé]rminos\s+de)\s+[a-z](?:\s*(?:,|and|y)\s*[a-z])*\s*[:,]\s*/i, '');
+    var m;
+    // before a minus sign only a known instruction word goes ("when −2x + 3y = 6"; "bx − 5 = n" is math)
+    while ((m = /^\s*([a-záéíóúñ]{2,})\s+(?=[a-záéíóúñ0-9(]|([-−]))/i.exec(s)) && !ML_MATH_WORD.test(m[1]) && (!m[2] || ML_LEAD_WORD.test(m[1]))) s = s.slice(m[0].length);
+    while ((m = /([a-záéíóúñ0-9)])\s+([a-záéíóúñ]{2,})\s*$/i.exec(s)) && !ML_MATH_WORD.test(m[2])) s = s.slice(0, m.index + 1);
+    return s.replace(/^\s*[:,]\s*/, '').trim();
+  }
+  // a letter written both as a capital and as a small letter (A and a in A = (1/2)h(a + b)): the engine reads letters
+  // without case, so the two would become one; such a formula is refused with a reason, never guessed
+  function mlCaseClash(body) {
+    var s = String(body).replace(/sqrt|abs|pi/gi, ' '), seen = {};
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (!/[a-z]/i.test(ch)) continue;
+      var lo = ch.toLowerCase();
+      if (seen[lo] && seen[lo] !== ch) return { u: lo.toUpperCase(), l: lo };
+      seen[lo] = ch;
     }
     return null;
   }
@@ -6033,11 +6068,16 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     else if ((m = ML_GRAPH.exec(text0))) { body = m[1]; graph = true; }
     else if (!/^[a-záéíóúñ]{2,}/i.test(text0)) body = text0;   // no verb: a bare equation
     else return null;
+    if (body && (target || write || graph)) body = mlInstructionTrim(body);
     var s = body ? normalize(body) : '';
     if (!s || !HAS_COMP.test(s) || SPECIAL_NONE.test(s) || SPECIAL_ALL.test(s)) return null;
+    // words still left between the letters ("Solve for w in a rectangle: A = lw"): not read, so never guessed
+    if (/[a-z]\s+[a-z\d(]/.test(s.replace(/\s(?:and|or)\s/g, ' + '))) return null;
     var joined = mlJoin(s), L = parseNormalized(joined);
     if (L.error || L.kind !== 'statement' || L.special || hasNeq(L) || L.parts.length !== 1 || L.parts[0].ops.length !== 1) return null;
     if (L.vars.length < 2) return null;
+    var clash = mlCaseClash(body);
+    if (clash) return withMsg({ ok: false, error: 'literal-case' }, 'problem-literal-case', clash);
     var letters = L.vars.slice().sort(), op = L.parts[0].ops[0], iso = mlIsolatedIn(L);
     if (target && letters.indexOf(target) < 0) return null;
     if (!target && !write) {
@@ -6088,9 +6128,14 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     var v = P.target, wi = mlIsolatedIn(W);
     if (!v || !wi || wi.name !== v) return false;
     var ch = prev.parts[0];
+    var hasV = function (n) { var f = false; n.traverse(function (q) { if (q.isSymbolNode && q.name === v) f = true; }); return f; };
     for (var s = 0; s < 2; s++) {
-      if (ch.sides[s].vars.indexOf(v) < 0 || ch.sides[1 - s].vars.indexOf(v) >= 0 || signedTerms(ch.sides[s].node).length !== 1) continue;
-      var k = '(' + mlNodeAt(ch.sides[s].node, [v], [1]).toString() + ')', terms = signedTerms(ch.sides[1 - s].node);
+      if (ch.sides[s].vars.indexOf(v) < 0 || ch.sides[1 - s].vars.indexOf(v) >= 0) continue;
+      // the target's term with other terms beside it (3x + y = 12 written as x = 12 − y/3): those terms moved across first
+      var own = signedTerms(ch.sides[s].node), vt = own.filter(function (u) { return hasV(u.node); });
+      if (vt.length !== 1) continue;
+      var k = '(' + (vt[0].sign < 0 ? '-' : '') + '(' + mlNodeAt(vt[0].node, [v], [1]).toString() + '))', terms = signedTerms(ch.sides[1 - s].node);
+      own.forEach(function (u) { if (u !== vt[0]) terms.push({ sign: -u.sign, node: u.node }); });
       if (terms.length < 2) continue;
       for (var i = 0; i < terms.length; i++) {
         for (var one = 0; one < 2; one++) {
@@ -6246,7 +6291,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   // the leak guard (t: looseText of the hint): the solved form in any tight spelling ((12 − y)/3, 12/3 − y/3, 4 − y/3,
   // −(y − 12)/3, and "x = 12 − y" when the coefficient is 1); with no target, the statement and its sides (modelLeak)
   function literalLeak(t, P) {
-    if (!P.target) return modelLeak(t, P.body);
+    if (!P.target) return modelLeak(t, P.body) || mlRunsLeak(t, P);
     var tight = function (x) { return normalize(String(x)).replace(/\s+/g, '').replace(/\*/g, ''); };
     var sv = P.solved, forms = [];
     var add = function (x) { if (x == null) return; var f = tight(x); if (f.length >= 3 && forms.indexOf(f) < 0) forms.push(f); };
@@ -6269,6 +6314,59 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       // the whole solved side, or "x =" with it (a coefficient-1 answer like 12 − y is a leak only after "x =")
       if (sv.coef === '1' && !/\//.test(forms[i])) { if (compact.indexOf(P.target + '=' + forms[i]) >= 0 || compact.indexOf(forms[i] + '=' + P.target) >= 0) return { form: forms[i] }; continue; }
       if (compact.indexOf(forms[i]) >= 0) return { form: forms[i] };
+    }
+    return sv.coef === '1' ? null : mlRunsLeak(t, P);
+  }
+  // the math runs of a hint: its pieces between words (a word: letters that are not all letters of the problem) and
+  // punctuation, as written
+  function mlMathRuns(t, P) {
+    var s = normalize(String(t)).replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>='), out = [];
+    s.split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+      var run = [];
+      var flush = function () { if (run.length) out.push(run.join(' ')); run = []; };
+      chunk.split(/\s+/).forEach(function (tok) {
+        if (!tok) return;
+        var word = /^[a-záéíóúñ]+$/.test(tok) && !ML_MATH_WORD.test(tok) && tok.split('').some(function (c) { return P.letters.indexOf(c) < 0; });
+        if (word) flush(); else run.push(tok);
+      });
+      flush();
+    });
+    return out;
+  }
+  // the answer by value in any order or spelling: with a target, a piece worth the solved side at every draw
+  // ("It is −y/3 + 4."); with none (a statement to write), a statement that says the same as the hidden one
+  // ("y ≤ (30 − 2x)/3" for 2x + 3y ≤ 30)
+  function mlRunsLeak(t, P) {
+    var runs = mlMathRuns(t, P), sol = P.target ? parseExpr(mlJoin(normalize(P.solved.expr))) : null;
+    if (sol && sol.error) return null;
+    for (var i = 0; i < runs.length; i++) {
+      var run = runs[i];
+      if (!P.target) {
+        if (!/[<>=]/.test(run)) continue;
+        var C = parseNormalized(mlJoin(run));
+        if (C.error || C.kind !== 'statement' || C.special || C.parts.length !== 1 || C.parts[0].ops.length !== 1 || !C.vars.length) continue;
+        if (C.vars.some(function (x) { return P.letters.indexOf(x) < 0; })) continue;
+        var ag = 'wrong';
+        try { ag = mlAgree(P, P.stmt, C); } catch (e) { ag = 'wrong'; }
+        if (ag === 'ok') return { form: run };
+        continue;
+      }
+      var pieces = run.split(/<=|>=|=|<|>/);
+      for (var j = 0; j < pieces.length; j++) {
+        var ex = parseExpr(mlJoin(pieces[j].trim()));
+        if (ex.error || !ex.vars.length || ex.vars.some(function (x) { return P.others.indexOf(x) < 0; })) continue;
+        var same = true, tried = 0;
+        for (var d = 0; d < P.draws.length && same; d++) {
+          var sc = {}, dr = P.draws[d];
+          for (var k = 0; k < dr.names.length; k++) sc[dr.names[k]] = dr.vals[k];
+          var a, b;
+          try { a = sol.compiled.evaluate(sc); b = ex.compiled.evaluate(sc); } catch (e2) { same = false; break; }
+          if (typeof a !== 'number' || typeof b !== 'number' || !isFinite(a)) continue;
+          tried++;
+          if (!near(a, b, 1e-9 * Math.max(1, Math.abs(a)))) same = false;
+        }
+        if (same && tried >= 2) return { form: pieces[j].trim() };
+      }
     }
     return null;
   }
@@ -6299,9 +6397,35 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     return false;
   }
   // the same problem solved for the same letter (verifyExample: an example must not be the student's own answer)
+  // after renaming letters too, as for words problems: 3x + z = 12 for x is 3x + y = 12 for x, and B = lw for w is
+  // A = lw for w (the target to the target, the other letters in every order)
   function literalSame(A, B) {
-    if (A.letters.join() !== B.letters.join() || A.target !== B.target) return false;
-    return mlAgree(A, A.stmt, B.stmt) === 'ok';
+    if (A.letters.length !== B.letters.length || !A.target !== !B.target) return false;
+    var from = B.target ? [B.target].concat(B.others) : B.letters.slice(), to = A.target ? [A.target] : [], free = A.target ? A.others.slice() : A.letters.slice();
+    var tryMap = function (picked, rest) {
+      if (!rest.length) {
+        var R = mlRename(B.stmt, from, picked);
+        return !!R && mlAgree(A, A.stmt, R) === 'ok';
+      }
+      for (var i = 0; i < rest.length; i++) if (tryMap(picked.concat([rest[i]]), rest.slice(0, i).concat(rest.slice(i + 1)))) return true;
+      return false;
+    };
+    return tryMap(to, free);
+  }
+  // a statement with its letters renamed (names[i] becomes to[i]), or null
+  function mlRename(L, names, to) {
+    if (!L || L.special || L.parts.length !== 1) return null;
+    var ch = L.parts[0], bits = [];
+    for (var s = 0; s < ch.sides.length; s++) {
+      bits.push('(' + ch.sides[s].node.transform(function (n) {
+        if (!n.isSymbolNode) return n;
+        var k = names.indexOf(n.name);
+        return k < 0 ? n : new math.SymbolNode(to[k]);
+      }).toString() + ')');
+      if (s < ch.ops.length) bits.push(ch.ops[s]);
+    }
+    var out = parseNormalized(normalize(bits.join(' ')));
+    return out.error ? null : out;
   }
   // the next move from a line, for "What's next?" (src/steps.js): { ok: true, move, focus, flip } or { ok: false, finished }
   function literalNext(P, text) {
@@ -6343,6 +6467,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   MESSAGES['problem-literal-nonlinear'] = 'This prototype solves for {v} when {v} is not squared or multiplied by itself, like 3x + y = 12.';
   MESSAGES['problem-literal-degenerate'] = 'I can’t solve this for {v}: {v} cancels out.';
   MESSAGES['problem-literal-ineq-letter'] = 'To solve this inequality for {v}, the number in front of {v} needs to be a number, not a letter.';
+  MESSAGES['problem-literal-case'] = 'This prototype reads {u} and {l} as the same letter. Try the problem with a different letter for one of them.';
   MESSAGES['fin-literal-isolate'] = 'Every step is correct so far. Keep going until {v} is by itself on one side.';
   MESSAGES['fin-literal-both'] = 'Every step is correct so far. {v} is still on both sides: bring the {v} terms to one side.';
   MESSAGES['fin-literal-zero'] = 'Every step is correct so far. Can you write it without dividing by a letter that could be 0?';
@@ -6663,7 +6788,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   // the leak guard for a words problem: the answer as written, in the order written or with its two parts swapped,
   // and its simplified form, with no letter or digit just before or after
   function wordsLeak(t, P) {
-    var tight = function (x) { return normalize(x).toLowerCase().replace(/\*/g, '').replace(/\s*([-+\/^()=<>])\s*/g, '$1').replace(/(\d)\s+(?=[a-z(])/g, '$1').replace(/\s+/g, ' ').trim(); };
+    // a minus right after a word ("It should be −8 + 3n") keeps its space, so the swapped form −8 + 3n is still found
+    var tight = function (x) { return normalize(x).toLowerCase().replace(/\*/g, '').replace(/([a-záéíóúñ]{2})\s+-(?=[\d(a-z])/g, '$1 \u0001').replace(/\s*([-+\/^()=<>])\s*/g, '$1').replace(/(\d)\s+(?=[a-z(])/g, '$1').replace(/\s+/g, ' ').replace(/\u0001/g, '-').trim(); };
     var c = tight(t), forms = [tight(P.answerText)];
     if (P.poly) forms.push(tight(polyToString(P.poly, P.variable)));
     var A = null;
@@ -6677,6 +6803,24 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       var body = P.anyLetter ? escRe(f).split(P.variable).join('[a-z]') : escRe(f);
       var re = new RegExp('(?:^|[^0-9a-z.])' + body + '(?![0-9a-z])');
       if (re.test(c)) return { form: f };
+    }
+    // any other spelling worth the answer (0.5n − 6 for n/2 − 6, 2(3 + n), n·2 + 5): each math run between words and
+    // punctuation, in the problem's letter (or any one letter when the words name none), compared by value
+    var runs = [];
+    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+      var run = [];
+      chunk.split(/\s+/).forEach(function (tok) {
+        var word = /^[a-záéíóúñ]+$/.test(tok) && (tok.length > 1 || (!P.anyLetter && tok !== P.variable));
+        if (word || !tok) { if (run.length) runs.push(run.join(' ')); run = []; } else run.push(tok);
+      });
+      if (run.length) runs.push(run.join(' '));
+    });
+    for (var j = 0; j < runs.length; j++) {
+      var ex = parseExpr(runs[j]);
+      if (ex.error || ex.vars.length !== 1 || (!P.anyLetter && ex.vars[0] !== P.variable)) continue;
+      var as = weInLetter(ex, ex.vars[0], P.variable), same = false;
+      try { same = sameExpr(P.target, as); } catch (e2) { same = false; }
+      if (same) return { form: runs[j] };
     }
     return null;
   }
@@ -9728,7 +9872,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       if (P.kind === 'classify') out = (P.classify && P.classify.skills || []).slice();   // a one-word classification names its skill (extension 7)
       else if (P.kind === 'system') out = systemSkills(P);
       // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
-      else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
+      else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && P.target === 'x' && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
       else if (P.kind === 'vertex-form' || P.kind === 'vertex-point') out = P.kind === 'vertex-form' ? ['quad-vertex-form-convert'] : P.written ? ['quad-vertex-form-read'] : ['quad-axis-vertex'];   // Part 3, extension 10
       else if (P.kind === 'expwrite') out = (P.skills || []).slice();   // extension 11: the engine names the skill
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
@@ -11669,6 +11813,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       'problem-literal-nonlinear': 'Este prototipo despeja {v} cuando {v} no está al cuadrado ni multiplicada por sí misma, como en 3x + y = 12.',
       'problem-literal-degenerate': 'No puedo despejar {v} aquí: {v} se cancela.',
       'problem-literal-ineq-letter': 'Para despejar {v} en esta desigualdad, lo que multiplica a {v} tiene que ser un número, no una letra.',
+      'problem-literal-case': 'Este prototipo lee {u} y {l} como la misma letra. Prueba el problema con otra letra para una de ellas.',
       'fin-literal-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola en un lado.',
       'fin-literal-both': 'Todos los pasos están bien hasta ahora. {v} sigue en los dos lados: pasa los términos con {v} a un solo lado.',
       'fin-literal-zero': 'Todos los pasos están bien hasta ahora. ¿Puedes escribirlo sin dividir entre una letra que podría ser 0?',

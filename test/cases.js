@@ -752,6 +752,35 @@ module.exports = {
     { id: 'ML43', group: 'literal', note: 'the sign typed as ≤ in the problem; the answer text keeps it', problem: 'Write an inequality: 2x + 3y ≤ 30', opts: { word: true }, lines: ['2x + 3y ≤ 30'], expect: { firstWrong: -1, state: 'complete', answerText: '2x + 3y ≤ 30' } },
     { id: 'ML42', group: 'literal', note: 'guard: a one-letter word problem is unchanged', problem: 'w(w + 4) = 60', opts: { word: true }, lines: ['w^2 + 4w = 60', 'w^2 + 4w - 60 = 0', '(w + 10)(w - 6) = 0', 'w = -10 or w = 6'], expect: { firstWrong: -1, state: 'complete' } },
 
+    // the words of the instruction around the equation are read as the instruction, never as letters (P3 review)
+    { id: 'ML44', group: 'literal', note: '"Solve for w in A = lw": "in" is a word, not i·n; w = A/l is finished', problem: 'Solve for w in A = lw', lines: ['w = A/l'], expect: { firstWrong: -1, state: 'complete', answerText: 'w = a/l' } },
+    { id: 'ML45', group: 'literal', note: '"in" is not a letter of the problem: a line with i and n in it is unreadable, never finished', problem: 'Solve for w in A = lw', lines: ['w = inA/l'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
+    { id: 'ML46', group: 'literal', note: '"when" before the equation', problem: 'Solve for t when d = rt', lines: ['t = d/r'], expect: { firstWrong: -1, state: 'complete', answerText: 't = d/r' } },
+    { id: 'ML47', group: 'literal', note: '"given" before the equation', problem: 'Solve for t given d = rt', lines: ['t = d/r'], expect: { firstWrong: -1, state: 'complete', answerText: 't = d/r' } },
+    { id: 'ML48', group: 'literal', note: '"using" before the equation', problem: 'Solve for w using A = lw', lines: ['w = A/l'], expect: { firstWrong: -1, state: 'complete', answerText: 'w = a/l' } },
+    { id: 'ML49', group: 'literal', note: '"to solve for w" after the equation', problem: 'Rewrite A = lw to solve for w', lines: ['w = A/l'], expect: { firstWrong: -1, state: 'complete', answerText: 'w = a/l' } },
+    { id: 'ML50', group: 'literal', note: '"the area formula" before the equation', problem: 'Rewrite the area formula A = lw for w', lines: ['w = A/l'], expect: { firstWrong: -1, state: 'complete', answerText: 'w = a/l' } },
+    { id: 'ML51', group: 'literal', note: 'Spanish "en" before the equation', problem: 'Resuelve para t en d = rt', lines: ['t = d/r'], expect: { firstWrong: -1, state: 'complete', answerText: 't = d/r' } },
+    { id: 'ML52', group: 'literal', note: '"Solve for x in 3x + y = 12" reads as the formula, not as a squared x', problem: 'Solve for x in 3x + y = 12', lines: ['3x = 12 - y', 'x = (12 - y)/3'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = (12 − y)/3' } },
+    { id: 'ML53', group: 'literal', note: 'a minus right after "when" (a known instruction word)', problem: 'Solve for x when -2x + 3y = 6', lines: ['-2x = 6 - 3y', 'x = (3y - 6)/2'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = (3y − 6)/2' } },
+    { id: 'ML54', group: 'literal', note: 'Spanish "para despejar w" after the equation', problem: 'Reescribe A = lw para despejar w', lines: ['w = A/l'], expect: { firstWrong: -1, state: 'complete', answerText: 'w = a/l' } },
+    { id: 'ML66', group: 'literal', note: 'Spanish "la fórmula del área" before the equation', problem: 'Resuelve la fórmula del área A = bh para h', lines: ['h = A/b'], expect: { firstWrong: -1, state: 'complete', answerText: 'h = a/b' } },
+    { id: 'ML67', group: 'literal', note: '"if" before the equation', problem: 'Solve for x if 3x + y = 12', lines: ['x = (12 - y)/3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'ML55', group: 'literal', note: 'guard: words left between the letters are refused, never guessed', problem: 'Solve for w in a rectangle: A = lw', lines: ['w = A/l'], expect: { refused: 'problem-unreadable' } },
+    { id: 'ML56', group: 'literal', note: 'guard: a product of letters before a minus is math, not a word (bx − 5)', problem: 'Solve bx − 5 = n for x', lines: ['x = (n + 5)/b'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = (n + 5)/b' } },
+    // capital and small letters are not folded together when the formula uses both (P3 review)
+    { id: 'ML57', group: 'literal', note: 'A and a in one formula (the trapezoid) are refused with a reason, never read as one letter', problem: 'Rewrite A = (1/2)h(a + b) for b', lines: ['b = 2A/h - A'], expect: { refused: 'problem-literal-case' } },
+    { id: 'ML58', group: 'literal', note: 'guard: a capital alone still reads as its small letter', problem: 'Rewrite V = (1/3)Bh for h', lines: ['h = 3V/B'], expect: { firstWrong: -1, state: 'complete' } },
+    // a product after "/" stays in the bottom, as number-letter forms do (P3 review)
+    { id: 'ML59', group: 'literal', note: 'V/lw is V/(lw): finished', problem: 'Rewrite V = lwh for h', lines: ['h = V/lw'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'ML60', group: 'literal', note: 's/pq is s/(pq): finished', problem: 'Solve pqx = s for x', lines: ['x = s/pq'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'ML61', group: 'literal', note: 'guard: (V/l)w written with parentheses is still not h', problem: 'Rewrite V = lwh for h', lines: ['h = (V/l)w'], expect: { firstWrong: 0, state: 'wrong' } },
+    // the draws: no draw repeats, and each letter takes a negative value (P3 review)
+    { id: 'ML62', group: 'literal', note: 'a line true only for positive x (17 − 3|x|) is caught', problem: 'Solve 3x + y = 17 for y', lines: ['y = 17 - 3abs(x)'], expect: { firstWrong: 0, state: 'wrong' } },
+    // divide-one-term straight from the problem (P3 review note)
+    { id: 'ML63', group: 'literal', note: 'x = 12 − y/3 written straight from 3x + y = 12: divide-one-term', problem: 'Solve 3x + y = 12 for x', lines: ['x = 12 - y/3'], expect: { firstWrong: 0, state: 'wrong', tags: ['divide-one-term'], notTags: ['one-side-only'] } },
+    { id: 'ML64', group: 'literal', note: 'x = y − b/m straight from y = mx + b: divide-one-term', problem: 'Rewrite y = mx + b for x', lines: ['x = y - b/m'], expect: { firstWrong: 0, state: 'wrong', tags: ['divide-one-term'], notTags: ['one-side-only'] } },
+    { id: 'ML65', group: 'literal', note: 'w = P − 2l/2 straight from P = 2l + 2w: divide-one-term', problem: 'Rewrite P = 2l + 2w for w', lines: ['w = P - 2l/2'], expect: { firstWrong: 0, state: 'wrong', tags: ['divide-one-term'] } },
     // ---------------------------------------------------------------- expressions from words (Part 3, extension 2)
     // "Write an expression for …" / "Translate: …" / "Escribe una expresión para …": the words build the target; line 1
     // must have its value, each later line the value of the line before; a "less than" / "subtracted from" subtraction
@@ -1403,6 +1432,13 @@ module.exports = {
     { id: 'GWE4', problem: 'Write an expression for twice the sum of a number and 3', text: 'Write 2(n + 3).', leak: true },
     { id: 'GWE5', problem: 'Translate: 8 less than three times a number n', text: 'In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in line 1?', leak: false },
     { id: 'GWE6', problem: 'Write an expression for five more than twice a number', text: 'What does “twice a number” mean? Start with 2 times the number.', leak: false },
+    // P3 review: the swapped form after a word, and other spellings check() finishes
+    { id: 'GWE8', problem: 'Translate: 8 less than three times a number n', text: 'It should be -8 + 3n.', leak: true },
+    { id: 'GWE9', problem: 'Escribe una expresión para ocho menos que tres veces un número', text: 'Es −8 + 3n.', leak: true },
+    { id: 'GWE10', problem: 'Write an expression for half of a number, minus 6', text: 'It is 0.5n − 6.', leak: true },
+    { id: 'GWE11', problem: 'Write an expression for twice the sum of a number and 3', text: 'Try 2(3 + n).', leak: true },
+    { id: 'GWE12', problem: 'Write an expression for five more than twice a number', text: 'Write n·2 + 5.', leak: true },
+    { id: 'GWE13', problem: 'Write an expression for five more than twice a number', text: 'Line 1 says 5n + 2. Read the words again: which number is doubled?', leak: false },
     { id: 'GWE7', problem: 'Escribe una expresión para ocho menos que tres veces un número', text: 'Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en la línea 1.', leak: false },
     { id: 'GVZ3', problem: 'Solve 5(x − 2) + 3x = 2(4x − 7) + 4', text: 'So the answer is all real numbers.', leak: true },
     { id: 'GVZ4', problem: 'Resuelve 5(x − 2) + 3x = 2(4x − 7) + 4', text: 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', leak: false },
@@ -1421,6 +1457,12 @@ module.exports = {
     { id: 'GML10', problem: 'Write an inequality: 2x + 3y <= 30', text: 'The inequality is 3y + 2x ≤ 30.', leak: true },
     { id: 'GML11', problem: 'Write an inequality: 2x + 3y <= 30', text: 'What does “at most” tell you about the sign?', leak: false },
     { id: 'GML12', problem: 'Solve 2x + 3y <= 30 for y', text: 'So y ≤ (30 − 2x)/3.', leak: true },
+    // P3 review: with no target, a solved form says the same as the hidden statement; with one, a reordered answer
+    { id: 'GML13', problem: 'Write an inequality: 2x + 3y <= 30', text: 'So y ≤ (30 − 2x)/3.', leak: true },
+    { id: 'GML14', problem: 'Solve 3x + y = 12 for x', text: 'It is -y/3 + 4.', leak: true },
+    { id: 'GML15', problem: 'Resuelve 3x + y = 12 para x', text: 'Es −y/3 + 4.', leak: true },
+    { id: 'GML16', problem: 'Solve 3x + y = 12 for x', text: 'Divide 12 − y by 3. What do you get?', leak: false },
+    { id: 'GML17', problem: 'Write an inequality: 2x + 3y <= 30', text: 'Which sign means at most: < or ≤?', leak: false },
     // one-word classifications (extension 7): a sentence that names the right word and no other choice gives it away
     { id: 'GCL1', problem: 'Is √50 rational or irrational?', text: 'So it is irrational.', leak: true },
     { id: 'GCL2', problem: 'Is √50 rational or irrational?', text: 'Is √50 rational or irrational? Think about perfect squares.', leak: false },
@@ -1494,6 +1536,10 @@ module.exports = {
     { id: 'VML2', note: 'the student’s own equation solved for the same letter is rejected', student: 'Solve 3x + y = 12 for x', problem: 'Solve y + 3x = 12 for x', steps: ['3x = 12 - y', 'x = (12 - y)/3'], ok: false },
     { id: 'VML3', note: 'a one-letter example of the same move is fine for a formula problem', student: 'Rewrite A = lw for w', problem: 'Solve 4x = 20', steps: ['x = 5'], ok: true },
     { id: 'VML4', note: 'an example that stops before the letter is by itself is rejected', student: 'Solve ax + b = c for x', problem: 'Solve px + q = r for x', steps: ['px = r - q'], ok: false },
+    { id: 'VML5', note: 'the student’s own formula with one other letter renamed is the same answer (P3 review)', student: 'Solve 3x + y = 12 for x', problem: 'Solve 3x + z = 12 for x', steps: ['3x = 12 - z', 'x = (12 - z)/3'], ok: false },
+    { id: 'VML6', note: 'the student’s own formula with its target renamed too is the same answer', student: 'Solve 3x + y = 12 for x', problem: 'Solve 3w + z = 12 for w', steps: ['3w = 12 - z', 'w = (12 - z)/3'], ok: false },
+    { id: 'VML7', note: 'A = lw renamed to B = lw is the same answer', student: 'Rewrite A = lw for w', problem: 'Rewrite B = lw for w', steps: ['w = B/l'], ok: false },
+    { id: 'VML8', note: 'guard: another formula with more letters is still a fine example', student: 'Rewrite A = lw for w', problem: 'Rewrite V = lwh for h', steps: ['h = V/(lw)'], ok: true },
     { id: 'V12', note: 'words example, different target: kept (a words problem has no statement to compare)', student: 'Write an expression for 5 less than a number', problem: 'Write an expression for 3 times the sum of a number and 4', steps: ['3(n + 4)', '3n + 12'], ok: true },
     { id: 'V13', note: 'words example with the same target as the student problem, in another letter: same answer', student: 'Write an expression for 5 less than a number', problem: 'Write an expression for 5 subtracted from a number t', steps: ['t − 5'], ok: false },
     // one-word classifications (extension 7): an example with the student's own word is the same answer

@@ -880,7 +880,7 @@
       if (P.kind === 'classify') out = (P.classify && P.classify.skills || []).slice();   // a one-word classification names its skill (extension 7)
       else if (P.kind === 'system') out = systemSkills(P);
       // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
-      else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
+      else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && P.target === 'x' && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
       else if (P.kind === 'vertex-form' || P.kind === 'vertex-point') out = P.kind === 'vertex-form' ? ['quad-vertex-form-convert'] : P.written ? ['quad-vertex-form-read'] : ['quad-axis-vertex'];   // Part 3, extension 10
       else if (P.kind === 'expwrite') out = (P.skills || []).slice();   // extension 11: the engine names the skill
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);

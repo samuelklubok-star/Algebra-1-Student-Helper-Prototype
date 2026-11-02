@@ -3,13 +3,13 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 899
-  First wrong step found in the right place: 899/899 (100%)
-  Finished / unfinished state correct: 899/899 (100%)
-  Mistake type detected (where specified): 340/340 (100%)
-  Cases fully passing: 899/899 (100%)
-Answer-leak guard: 190/190; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 21/21
+Step cases: 923
+  First wrong step found in the right place: 923/923 (100%)
+  Finished / unfinished state correct: 923/923 (100%)
+  Mistake type detected (where specified): 343/343 (100%)
+  Cases fully passing: 923/923 (100%)
+Answer-leak guard: 201/201; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 34/34
 Classify reasons (extension 7): 44 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1063/1063 problems valid; samples with a detected mistake type: 943/1063; planted mistake listed by its skills: 1063/1063
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
@@ -677,6 +677,30 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | ML41 | literal | guard: a one-letter equation with "for x" is unchanged | none | none (complete) |  | pass |
 | ML43 | literal | the sign typed as ≤ in the problem; the answer text keeps it | none | none (complete) |  | pass |
 | ML42 | literal | guard: a one-letter word problem is unchanged | none | none (complete) |  | pass |
+| ML44 | literal | "Solve for w in A = lw": "in" is a word, not i·n; w = A/l is finished | none | none (complete) |  | pass |
+| ML45 | literal | "in" is not a letter of the problem: a line with i and n in it is unreadable, never finished | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| ML46 | literal | "when" before the equation | none | none (complete) |  | pass |
+| ML47 | literal | "given" before the equation | none | none (complete) |  | pass |
+| ML48 | literal | "using" before the equation | none | none (complete) |  | pass |
+| ML49 | literal | "to solve for w" after the equation | none | none (complete) |  | pass |
+| ML50 | literal | "the area formula" before the equation | none | none (complete) |  | pass |
+| ML51 | literal | Spanish "en" before the equation | none | none (complete) |  | pass |
+| ML52 | literal | "Solve for x in 3x + y = 12" reads as the formula, not as a squared x | none | none (complete) |  | pass |
+| ML53 | literal | a minus right after "when" (a known instruction word) | none | none (complete) |  | pass |
+| ML54 | literal | Spanish "para despejar w" after the equation | none | none (complete) |  | pass |
+| ML66 | literal | Spanish "la fórmula del área" before the equation | none | none (complete) |  | pass |
+| ML67 | literal | "if" before the equation | none | none (complete) |  | pass |
+| ML55 | literal | guard: words left between the letters are refused, never guessed | none | n/a |  | pass |
+| ML56 | literal | guard: a product of letters before a minus is math, not a word (bx − 5) | none | none (complete) |  | pass |
+| ML57 | literal | A and a in one formula (the trapezoid) are refused with a reason, never read as one letter | none | n/a |  | pass |
+| ML58 | literal | guard: a capital alone still reads as its small letter | none | none (complete) |  | pass |
+| ML59 | literal | V/lw is V/(lw): finished | none | none (complete) |  | pass |
+| ML60 | literal | s/pq is s/(pq): finished | none | none (complete) |  | pass |
+| ML61 | literal | guard: (V/l)w written with parentheses is still not h | line 1 | line 1 (wrong) |  | pass |
+| ML62 | literal | a line true only for positive x (17 − 3\|x\|) is caught | line 1 | line 1 (wrong) |  | pass |
+| ML63 | literal | x = 12 − y/3 written straight from 3x + y = 12: divide-one-term | line 1 | line 1 (wrong) | divide-one-term | pass |
+| ML64 | literal | x = y − b/m straight from y = mx + b: divide-one-term | line 1 | line 1 (wrong) | divide-one-term | pass |
+| ML65 | literal | w = P − 2l/2 straight from P = 2l + 2w: divide-one-term | line 1 | line 1 (wrong) | divide-one-term | pass |
 | WE01 | words | B more than A with twice: 2n + 5 | none | none (complete) |  | pass |
 | WE02 | words | any one letter when the words name none, in either order | none | none (complete) |  | pass |
 | WE03 | words | the numbers swapped: a first line that does not match the words | line 1 | line 1 (wrong) |  | pass |
@@ -1052,6 +1076,12 @@ prime | yes | yes | pass |
 | GWE4 | Write 2(n + 3). | yes | yes | pass |
 | GWE5 | In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in line 1? | no | no | pass |
 | GWE6 | What does “twice a number” mean? Start with 2 times the number. | no | no | pass |
+| GWE8 | It should be -8 + 3n. | yes | yes | pass |
+| GWE9 | Es −8 + 3n. | yes | yes | pass |
+| GWE10 | It is 0.5n − 6. | yes | yes | pass |
+| GWE11 | Try 2(3 + n). | yes | yes | pass |
+| GWE12 | Write n·2 + 5. | yes | yes | pass |
+| GWE13 | Line 1 says 5n + 2. Read the words again: which number is doubled? | no | no | pass |
 | GWE7 | Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en la línea 1. | no | no | pass |
 | GVZ3 | So the answer is all real numbers. | yes | yes | pass |
 | GVZ4 | Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan? | no | no | pass |
@@ -1069,6 +1099,11 @@ prime | yes | yes | pass |
 | GML10 | The inequality is 3y + 2x ≤ 30. | yes | yes | pass |
 | GML11 | What does “at most” tell you about the sign? | no | no | pass |
 | GML12 | So y ≤ (30 − 2x)/3. | yes | yes | pass |
+| GML13 | So y ≤ (30 − 2x)/3. | yes | yes | pass |
+| GML14 | It is -y/3 + 4. | yes | yes | pass |
+| GML15 | Es −y/3 + 4. | yes | yes | pass |
+| GML16 | Divide 12 − y by 3. What do you get? | no | no | pass |
+| GML17 | Which sign means at most: < or ≤? | no | no | pass |
 | GCL1 | So it is irrational. | yes | yes | pass |
 | GCL2 | Is √50 rational or irrational? Think about perfect squares. | no | no | pass |
 | GCL3 | Entonces es irracional. | yes | yes | pass |
@@ -1138,12 +1173,25 @@ prime | yes | yes | pass |
 | VML2 | the student’s own equation solved for the same letter is rejected | no | no (same-answer) | pass |
 | VML3 | a one-letter example of the same move is fine for a formula problem | yes | yes | pass |
 | VML4 | an example that stops before the letter is by itself is rejected | no | no (unfinished) | pass |
+| VML5 | the student’s own formula with one other letter renamed is the same answer (P3 review) | no | no (same-answer) | pass |
+| VML6 | the student’s own formula with its target renamed too is the same answer | no | no (same-answer) | pass |
+| VML7 | A = lw renamed to B = lw is the same answer | no | no (same-answer) | pass |
+| VML8 | guard: another formula with more letters is still a fine example | yes | yes | pass |
 | V12 | words example, different target: kept (a words problem has no statement to compare) | yes | yes | pass |
 | V13 | words example with the same target as the student problem, in another letter: same answer | no | no (same-answer) | pass |
-| VCL1 | classify: an example ending on the student’s word is rejected | no | no (same-answer) | pass |
+| VCL1 | classify: an example ending on the student’s word checks out (balanced sets: the word is no reason) | yes | yes | pass |
 | VCL2 | classify: an example ending on the other word checks out | yes | yes | pass |
-| V12 | an exponential function example with other numbers | yes | yes | pass |
-| V13 | guard: the same target as the student problem is rejected | no | no (same-answer) | pass |
+| VCL3 | classify: the student’s own number as the example is refused | no | no (same-item) | pass |
+| VCL4 | classify: the same number written with sqrt is the same item | no | no (same-item) | pass |
+| VCL5 | classify: a table example with the student’s word checks out | yes | yes | pass |
+| VCL6 | classify: the student’s own points as pairs are the same item as the table | no | no (same-item) | pass |
+| VCL7 | classify: a relation example with the student’s answer checks out | yes | yes | pass |
+| VCL8 | classify: the student’s own relation in another question is refused | no | no (same-item) | pass |
+| VCL9 | classify: a spread example on the student’s own data list is refused | no | no (same-item) | pass |
+| VCL10 | classify: a center example on other data with the student’s word checks out | yes | yes | pass |
+| VCL11 | classify: a story example with the student’s word checks out | yes | yes | pass |
+| VEW1 | an exponential function example with other numbers | yes | yes | pass |
+| VEW2 | guard: the same target as the student problem is rejected | no | no (same-answer) | pass |
 
 ## Practice problems
 
