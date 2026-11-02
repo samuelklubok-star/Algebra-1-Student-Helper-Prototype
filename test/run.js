@@ -45,6 +45,8 @@ for (const c of steps) {
     rows.push({ c, pass, tags: [], why: pass ? '' : `problem ${r.ok ? 'read' : 'refused with ' + r.problem.messageKey} (expected it refused with ${c.expect.problemError})` });
     continue;
   }
+  // expect.problemUnreadable: a guard that a problem stays unread (function notation in a story, extension 12)
+  if (c.expect.problemUnreadable && !r.ok) { rows.push({ c, pass: true, why: '' }); allPass++; locationPass++; statePass++; continue; }
   // expect.refused: the problem must not be read, with this message key (a guard that a shape stays refused)
   if (c.expect.refused !== undefined || !r.ok) {
     const pass = !r.ok && r.problem.messageKey === c.expect.refused;
@@ -52,6 +54,7 @@ for (const c of steps) {
     rows.push({ c, r: r.ok ? r : undefined, pass, tags: [], why: pass ? '' : (r.ok ? 'problem read as ' + r.problem.kind + ' (expected refused: ' + c.expect.refused + ')' : 'problem not read: ' + r.problem.message + (c.expect.refused ? ' (expected ' + c.expect.refused + ', got ' + r.problem.messageKey + ')' : '')) });
     continue;
   }
+  if (c.expect.problemUnreadable) { rows.push({ c, pass: false, why: 'problem read, expected not read' }); continue; }
   checkPictureFacts('step ' + c.id, r);
   const e = c.expect;
   const locOk = r.firstWrong === e.firstWrong && (e.firstUnreadable === undefined || r.firstUnreadable === e.firstUnreadable);

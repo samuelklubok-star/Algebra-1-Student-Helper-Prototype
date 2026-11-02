@@ -509,6 +509,10 @@
     { id: 'complete-square-half', label: 'Used b instead of half of b when completing the square', skill: 'quad-vertex-form-convert',
       question: 'To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x?',
       nudge: 'In {n}, look at the number inside the parentheses. Squaring (x + d) gives a middle term of 2d times x, so d is half of that number.' },
+    // function notation (Algebra 1 plan, Part 3, item 12): g(x) = f(x + 2) written as f(x − 2), or "right 2" for it
+    { id: 'shift-direction', label: 'Shifted the graph the opposite way for f(x + k)', skill: 'func-transform-horizontal',
+      question: 'For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?',
+      nudge: 'In {n}, check the sign that goes with k. Put x + k in for x just as it is written, then look again.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -571,7 +575,8 @@
     'rounding-place': 'rounding-precision',
     'rounded-early': 'rounding-precision',
     'vertex-sign': 'vertex-sign',
-    'complete-square-half': 'complete-square-half'
+    'complete-square-half': 'complete-square-half',
+    'shift-direction': 'shift-direction'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -860,7 +865,8 @@
     'found-write-expression',
     'found-classify-rational', 'num-classify-sum-product', 'func-is-function',
     'quad-vertex-form-convert', 'quad-vertex-form-read', 'quad-axis-vertex',
-    'exp-write-points', 'seq-geom-write', 'exp-write-context'];   // Part 3, extensions 10 and 11
+    'exp-write-points', 'seq-geom-write', 'exp-write-context',
+    'func-transform-vertical', 'func-transform-horizontal', 'func-transform-stretch'];   // Part 3: extensions 1, 2, 7, 10, 11 and 12
   // extension 7's classify skills with content (a typed story-only skill such as exp-linear-or-exp-context is not here:
   // test/typed-skills.js reads the plain problems only)
   typedSkillIds.push('exp-linear-or-exp-table', 'stat-shape-center');
@@ -879,6 +885,7 @@
       else if (P.kind === 'expwrite') out = (P.skills || []).slice();   // extension 11: the engine names the skill
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
       else if (P.kind === 'words') out = ['found-write-expression'];
+      else if (P.kind === 'func') out = P.mode === 'evaluate' ? ['func-evaluate'] : P.shape && /^(vertical|horizontal|stretch)$/.test(P.shape.kind) ? ['func-transform-' + P.shape.kind] : [];
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);
       else if (P.topic === 'inequality' && ch) out = inequalitySkills(P, ch);
       else if (P.topic === 'quadratic' && ch) out = quadraticSkills(P, ch, text);

@@ -36,7 +36,7 @@ const plan = G.plan(cat, D.problems);
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
 // ------------------------------------------------------------------ 1. the plan
-ok(plan.ids.length === 92, `92 skills to ask about (${plan.ids.length}; 52 before part 2, 37 before section 5's pool)`);
+ok(plan.ids.length === 95, `95 skills to ask about (${plan.ids.length}; 52 before part 2, 37 before section 5's pool)`);
 ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan.secondsEach <= 10 * 60, 'about 10 minutes at most');
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
 // part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1

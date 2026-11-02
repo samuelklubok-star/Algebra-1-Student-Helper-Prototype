@@ -1954,6 +1954,8 @@
         break;
       case 'complete': {
         var msg = r.problem.kind === 'classify' ? t('done-classify') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
+          // function notation (Algebra 1 plan, Part 3, item 12): a value, a new rule or a graph phrase has its own words
+          r.problem.kind === 'func' && r.problem.doneKey ? t(r.problem.doneKey) :
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
           r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)

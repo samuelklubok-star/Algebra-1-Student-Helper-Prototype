@@ -42,6 +42,9 @@ D.problems.forEach((p) => {
     const pl = ST.plan(P, from, { word, lines });
     plans++;
     const engineDone = S.check(text, lines, word ? { word: true } : undefined).state === 'complete';
+    // a graph phrase (function notation, "How does the graph of g compare to the graph of f?") has no move to plan, by
+    // design (the hand case below): no plan is the right answer there, before and after the phrase
+    if (P.kind === 'func' && P.mode === 'compare') { ok(!pl.ok, `${where}: a graph-phrase problem plans nothing`); continue; }
     if (!pl.ok) {
       ok(pl.reason === 'finished' && engineDone, `${where}: no plan (${pl.reason}); the engine says ${engineDone ? 'finished' : 'not finished'}`);
       if (pl.reason === 'finished') finished++;
@@ -134,7 +137,17 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ['Solve x² − 5x − 14 = 0', 'x = (5 ± √81)/2', 'simplify-number', '(5 ± sqrt(81))/2', 'statement'],
   ['Solve x² − 5x − 14 = 0', 'x = (5 ± 9)/2', 'simplify-number', '(5 ± 9)/2', 'statement'],
   ['Solve x² − 5x − 14 = 0', null, 'factor', 'x^2 - 5x - 14', 'statement'],
-  ['Solve x² + 3x − 1 = 0', null, 'quadratic-formula', 'x^2 + 3x - 1', 'statement']
+  ['Solve x² + 3x − 1 = 0', null, 'quadratic-formula', 'x^2 + 3x - 1', 'statement'],
+  // function notation (extension 12): the plan of the plain problem the rule stands for, from the line with the names
+  // resolved ("f(3) = 2(3) + 1" plans from 2(3) + 1); finished at the value, the simplified rule or k alone
+  ['f(x) = 3x + 2. Find f(4).', null, 'substitute', 'x', 'expr', '3x + 2'],
+  ['f(x) = 3x + 2. Find f(4).', 'f(4) = 3(4) + 2', 'multiply-signed', '3(4)', 'expr'],
+  ['f(x) = 3x + 2. Find f(4).', 'f(4) = 14', null, null, null],
+  ['f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', null, 'distribute', '2(x + 2)', 'expr'],
+  ['f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', 'g(x) = 2x + 4 + 1', 'combine-like-terms', '+ 4 + 1', 'expr'],
+  ['f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', 'g(x) = 2x + 5', null, null, null],
+  ['f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.', '6 = 1 + k', 'undo-add-sub', '1', 'statement'],
+  ['f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.', 'k = 5', null, null, null]
 ].forEach(([text, from, move, part, kind, shown]) => {
   const P = S.analyzeProblem(text), pl = ST.plan(P, from, {}), where = `hand case ${text} from ${from || 'the problem'}`;
   if (move === null) {
@@ -163,6 +176,17 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ok(ex3 && /^Simplify 1\/\d+ \+ \d+\/\d+$/.test(ex3.problem) && ex3.point.key === 'why-rewrite-fraction' && S.verifyExample(ex3.problem, ex3.steps, P3).ok, `the rewrite-form example for two fractions (${ex3 && ex3.problem})`);
   const P4 = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), ex4 = ST.example(ST.plan(P4, null, {}), P4, 3);
   ok(ex4 && /^Evaluate /.test(ex4.problem) && ex4.point.key === 'why-substitute', `the Evaluate substitution example stays an Evaluate problem (${ex4 && ex4.problem})`);
+}
+// function notation (extension 12): a graph phrase has no move to plan, and no line of any kind crashes the planner
+{
+  const Pc = S.analyzeProblem('g(x) = f(x + 2). How does the graph of g compare to the graph of f?');
+  ok(Pc.ok && Pc.kind === 'func' && !ST.plan(Pc, null, {}).ok && !ST.plan(Pc, 'left 2', {}).ok, 'a graph-phrase problem plans nothing (ok: false)');
+  const Pw = S.analyzeProblem('f(x) = 2x + 1 and g(x) = 3f(x). Write g(x).');
+  ['g(x) =', 'h(3) = 2', 'g(x) = f(x) + ', '3(2x + 1)', 'left 2', ''].forEach((from) => {
+    let pl = null, threw = false;
+    try { pl = ST.plan(Pw, from, { lines: [from] }); } catch (e) { threw = true; }
+    ok(!threw && pl && typeof pl.ok === 'boolean', `a function problem plans from "${from}" without a crash`);
+  });
 }
 ok(T.en['nx-wrong'] === 'That’s not the move this hint has in mind. Try another one.' && T.es['nx-wrong'] === 'Ese no es el movimiento que esta pista tiene en mente. Prueba otro.', 'the softer nx-wrong wording in both languages');
 

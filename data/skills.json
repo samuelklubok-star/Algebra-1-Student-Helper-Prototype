@@ -2627,7 +2627,10 @@
     "prerequisites": [
       "func-graph-abs-sqrt"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "sign-slip",
+      "arithmetic"
+    ],
     "moves": [
       "graph",
       "compare"
@@ -2638,7 +2641,7 @@
         "label": "Moved the graph along the wrong axis"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Covers AI-F.BF.3a parts i–iii for f(x) + k (identify the effect, find k from graphs, write the new function, like g(x) = f(x) − 3). k·f(x) is func-transform-stretch."
   },
   {
@@ -2654,22 +2657,21 @@
     "prerequisites": [
       "func-transform-vertical"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "shift-direction",
+      "distribute-partial"
+    ],
     "moves": [
       "graph",
       "compare"
     ],
     "proposedMistakes": [
       {
-        "id": "horizontal-shift-direction",
-        "label": "Used the wrong sign for a left-right shift or for h"
-      },
-      {
         "id": "shift-axis-swap",
         "label": "Moved the graph along the wrong axis"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Includes AI-F.BF.3a parts ii and iii: find k from two graphs and write the new function, like g(x) = f(x + 2)."
   },
   {
@@ -2685,7 +2687,10 @@
     "prerequisites": [
       "func-transform-vertical"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "distribute-partial",
+      "sign-slip"
+    ],
     "moves": [
       "graph",
       "compare"
@@ -2700,7 +2705,7 @@
         "label": "Missed that a negative k flips the graph over the x-axis"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Split from func-transform-vertical. Includes AI-F.BF.3a parts ii and iii (find k from two graphs, write the new function). f(kx) is Algebra II (AII-F.BF.3b)."
   },
   {

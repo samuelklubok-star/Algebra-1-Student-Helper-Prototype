@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 969 practice problems (427 stories), 856 check-up items and 321 worked examples (120 hand-written, 201 generated) over 107 skills; the engine named the planted mistake in 757 of 969 samples. 34 skills got nothing (listed below with the reason).
+**In all:** 999 practice problems (436 stories), 880 check-up items and 330 worked examples (120 hand-written, 210 generated) over 110 skills; the engine named the planted mistake in 787 of 999 samples. 31 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -115,9 +115,9 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Compare properties of two functions shown in different ways<br><sub>`func-compare`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Graph absolute value and square root functions and show key features<br><sub>`func-graph-abs-sqrt`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 | Graph a piecewise function, including a step function<br><sub>`func-piecewise-graph`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Describe the effect of f(x) + k on a graph and find k<br><sub>`func-transform-vertical`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Describe the effect of f(x + k) on a graph<br><sub>`func-transform-horizontal`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Describe the effect of k·f(x) on a graph<br><sub>`func-transform-stretch`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Describe the effect of f(x) + k on a graph and find k<br><sub>`func-transform-vertical`</sub> | partial | 4 / 3 / 3 | 3 | 8 | 3 | 100% | sign-slip (8), arithmetic (2) | every line is checked against the line before it; the final form is what the engine can judge |
+| Describe the effect of f(x + k) on a graph<br><sub>`func-transform-horizontal`</sub> | partial | 4 / 3 / 3 | 3 | 8 | 3 | 100% | distribute-partial (6), shift-direction (4) | every line is checked against the line before it; the final form is what the engine can judge |
+| Describe the effect of k·f(x) on a graph<br><sub>`func-transform-stretch`</sub> | partial | 4 / 3 / 3 | 3 | 8 | 3 | 100% | distribute-partial (9), sign-slip (1) | every line is checked against the line before it; the final form is what the engine can judge |
 
 ## linear-functions (part 2)
 
@@ -219,9 +219,6 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Compare properties of two functions shown in different ways** (`func-compare`, functions): Two functions shown in different ways cannot be entered together (proposed extension 6).
 - **Graph absolute value and square root functions and show key features** (`func-graph-abs-sqrt`, functions): A graph cannot be entered (proposed extension 6).
 - **Graph a piecewise function, including a step function** (`func-piecewise-graph`, functions): A graph cannot be entered (proposed extension 6).
-- **Describe the effect of f(x) + k on a graph and find k** (`func-transform-vertical`, functions): f(x) + k is refused as two letters; the effect on a graph is a sentence (proposed extensions 6 and 12).
-- **Describe the effect of f(x + k) on a graph** (`func-transform-horizontal`, functions): f(x + k) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12).
-- **Describe the effect of k·f(x) on a graph** (`func-transform-stretch`, functions): k·f(x) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12).
 - **Find the slope of a line from its graph** (`linf-slope-graph`, linear-functions): A graph cannot be entered (proposed extension 6).
 - **Graph a line from slope-intercept form** (`linf-graph-slope-intercept`, linear-functions): A graph cannot be entered, and y = 2x + 1 has two letters (proposed extensions 1 and 6).
 - **Interpret the slope and y-intercept of a linear function in context** (`linf-interpret`, linear-functions): The answer is a sentence in context (proposed extension 9).
@@ -280,9 +277,6 @@ Skills with no generated worked examples:
 - `func-compare`: Two functions shown in different ways cannot be entered together (proposed extension 6).
 - `func-graph-abs-sqrt`: A graph cannot be entered (proposed extension 6).
 - `func-piecewise-graph`: A graph cannot be entered (proposed extension 6).
-- `func-transform-vertical`: f(x) + k is refused as two letters; the effect on a graph is a sentence (proposed extensions 6 and 12).
-- `func-transform-horizontal`: f(x + k) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12).
-- `func-transform-stretch`: k·f(x) is refused; the effect on a graph is a sentence (proposed extensions 6 and 12).
 - `stat-dot-plot-histogram`: A plot cannot be entered or read (proposed extension 13).
 - `stat-five-number-iqr`: The engine has no list input, no median and no quartiles (proposed extension 13).
 - `stat-box-plot`: A plot cannot be entered or read (proposed extension 13).

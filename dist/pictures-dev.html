@@ -2355,6 +2355,7 @@ html { scrollbar-gutter: stable; }
     var pRd = readRounded(raw); if (pRd) return pRd;
     var pVF = readVertex(raw); if (pVF) return pVF;
     var pEW = readExpWrite(raw); if (pEW) return pEW;
+    var pFn = readFunc(raw); if (pFn) return pFn;
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var sub = subtractFrom(text0);
@@ -4685,6 +4686,7 @@ html { scrollbar-gutter: stable; }
     if (P.round) return checkRounded(P, lineTexts || [], opts);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
     if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
+    if (P.kind === 'func') return checkFunc(P, lineTexts || [], opts);
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -5284,6 +5286,7 @@ html { scrollbar-gutter: stable; }
   // opts.model: the hidden equation of a word problem, which a hint must not give away either.
   function leakCheck(text, P, opts) {
     if (!text || !P || !P.ok) return null;
+    if (P.kind === 'func') return funcLeak(text, P, opts);
     if (opts && opts.model) { var ml = modelLeak(text, opts.model); if (ml) return ml; }
     var t = looseText(text), v = P.variable;
     if (P.kind === 'literal') return literalLeak(t, P);
@@ -5433,6 +5436,7 @@ html { scrollbar-gutter: stable; }
 
   // An AI-written example must be correct, finished, and not the student's own problem.
   function verifyExample(problemText, steps, studentP) {
+    if (studentP && studentP.kind === 'func') studentP = studentP.inner;   // function notation: the plain problem it stands for
     var r = check(problemText, steps || []);
     if (!r.ok) return { ok: false, reason: 'unreadable-problem' };
     if (r.firstWrong >= 0) return { ok: false, reason: 'wrong-step', index: r.firstWrong };
@@ -5585,6 +5589,7 @@ html { scrollbar-gutter: stable; }
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
     if (P.kind === 'literal') return whole;
+    if (P.kind === 'func') return whole;   // function notation: the whole line (its parts are checked resolved)
     // what the line must agree with: the problem, or (opts.fromPrev: a line after the first flagged one) the line
     // before it, so a line that continues an earlier slip is judged against that slip, not the problem
     var ref = { kind: P.kind, expr: P.expr, stmt: P.stmt, set: P.set, holes: P.holes };
@@ -8320,6 +8325,472 @@ html { scrollbar-gutter: stable; }
     return A.ew.seq === B.ew.seq && !!A.recursive === !!B.recursive && near(A.ew.a, B.ew.a, 1e-9) && near(A.ew.b, B.ew.b, 1e-9);
   }
 
+  // ------------------------------------------------- function notation (Algebra 1 plan, Part 3, item 12; extension 12)
+  // A problem that defines one or more functions by a rule in x (f(x) = 2x + 1, g(x) = f(x + 2)) and asks one thing:
+  //   evaluate  "f(x) = 2x + 1. Find f(3)." / "Evaluate f(3) for f(x) = 2x + 1" / "Halla f(3)": a number chain;
+  //   solve     "f(x) = x² − 4. Find x when f(x) = 5" / "Solve f(x) = 5": an equation in x;
+  //   write     "f(x) = 2x + 1 and g(x) = f(x) + 3. Write g(x)." / "Escribe g(x)": an expression in x;
+  //   findk     "f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.": an equation in k;
+  //   compare   "g(x) = f(x + 2). How does the graph of g compare to the graph of f?": one short phrase from a fixed
+  //             vocabulary ("left 2", "up 3", "stretched by 3", "compressed by 1/2"; Spanish "izquierda 2", "arriba 3",
+  //             "estirada por 3", "comprimida por 1/2"), decided by the engine from k's sign and the form.
+  // Function names are f, g, h, p and q, the input letter is x. Every clause of the text must be read (a rule, a given
+  // value like g(0) = 6, and exactly one question); anything else (a story that only mentions f(x)) is not this kind and
+  // the old reading stands. The first four kinds stand for a plain problem the engine already checks (P.inner, from
+  // P.innerRaw): each line has the function names resolved (f(3) → (2(3) + 1), a given value g(0) → 6), a leading
+  // "f(3) =" or "g(x) =" of the asked function is dropped and a chain "g(x) = A = B" is checked part by part, so every
+  // part is judged against the part before exactly like a line of the plain problem. A line that only restates a rule
+  // of the problem, or a true number line with a function in it (f(0) = 1) in a solve, write or find-k problem, is a
+  // side line; a false one (f(0) = 2 when f(0) is 1) is a false number line. A g(x) = f(x ± c) written the other way
+  // round (2(x − 2) + 1 for f(x + 2)) is tagged shift-direction; so is "right 2" for f(x + 2) in a compare problem.
+  var FN_NAMES = 'fghpq';
+  var FN_NUM = '-?\\d+(?:\\.\\d+)?(?:/\\d+)?';
+  MESSAGES['err-func-phrase'] = 'Write how the graph changes, like “up 3”, “left 2” or “stretched by 2”.';
+  function fnPlain(s) {
+    return normalizeSymbols(String(s || '')).toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
+      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/\s+/g, ' ').trim();
+  }
+  function fnNumber(text) {
+    var ex = parseExpr(normalize(String(text || '')));
+    if (ex.error || ex.vars.length) return null;
+    var v = evalAt(ex, 0);
+    return isFinite(v) ? { value: v, text: ex.text } : null;
+  }
+  // the matching ")" for the "(" at s[j], or -1
+  function fnClose(s, j) {
+    var d = 0;
+    for (var k = j; k < s.length; k++) {
+      if (s.charAt(k) === '(') d++;
+      else if (s.charAt(k) === ')') { d--; if (d === 0) return k; }
+    }
+    return -1;
+  }
+  // text with every call of a known function replaced by its rule (or by a given value), in parentheses; null when a
+  // rule calls itself round in a circle
+  function fnResolve(text, F, depth) {
+    if ((depth || 0) > 8) return null;
+    var s = String(text), out = '', i = 0;
+    while (i < s.length) {
+      var ch = s.charAt(i).toLowerCase();
+      if (FN_NAMES.indexOf(ch) >= 0 && (F.defs[ch] || F.points[ch]) && (i === 0 || !/[a-z]/i.test(s.charAt(i - 1)))) {
+        var j = i + 1;
+        while (j < s.length && s.charAt(j) === ' ') j++;
+        var k = s.charAt(j) === '(' ? fnClose(s, j) : -1;
+        if (k > j) {
+          var rep = fnCall(ch, s.slice(j + 1, k), F, (depth || 0) + 1);
+          if (rep === null) return null;
+          out += '(' + rep + ')'; i = k + 1; continue;
+        }
+      }
+      out += s.charAt(i); i++;
+    }
+    return out;
+  }
+  function fnCall(name, argRaw, F, depth) {
+    var arg = fnResolve(argRaw, F, depth);
+    if (arg === null) return null;
+    var an = fnNumber(arg), pts = F.points[name] || [];
+    if (an) for (var p = 0; p < pts.length; p++) if (near(pts[p].at, an.value, 1e-12)) return pts[p].text;
+    if (!F.defs[name]) return null;
+    var body = fnResolve(F.defs[name].raw, F, depth);
+    if (body === null) return null;
+    var a = normalize(arg);
+    return normalize(body).replace(/x/g, a === 'x' ? 'x' : '(' + a + ')');
+  }
+  // two texts are the same rule: equal at a few points for every letter in them
+  function fnSame(a, b) {
+    var A = parseExpr(normalize(a)), B = parseExpr(normalize(b));
+    if (A.error || B.error) return false;
+    var vars = unionVars([A, B]), pts = [0.37, 1.73, -2.19];
+    for (var t = 0; t < pts.length; t++) {
+      var sc = {};
+      for (var q = 0; q < vars.length; q++) sc[vars[q]] = pts[t] + q * 0.61;
+      var u, w;
+      try { u = A.compiled.evaluate(sc); w = B.compiled.evaluate(sc); } catch (e) { return false; }
+      if (typeof u !== 'number' || typeof w !== 'number' || !isFinite(u) || !isFinite(w) || !near(u, w, 1e-9 * Math.max(1, Math.abs(u)))) return false;
+    }
+    return true;
+  }
+  // the shape of a rule written from another function: f(x) + c, c + f(x), f(x + c), c·f(x), f(c·x), −f(x)
+  function fnShape(body, F) {
+    var t = fnPlain(body).replace(/\s+/g, '').replace(/\*/g, ''), m;
+    var N = '(' + FN_NUM + '|\\(' + FN_NUM + '\\))', base = null;
+    var num = function (s) { var v = fnNumber(s); return v ? v.value : null; };
+    for (var i = 0; i < FN_NAMES.length; i++) {
+      var f = FN_NAMES.charAt(i);
+      if (!F.defs[f] && !F.points[f] && !F.named[f]) continue;
+      if ((m = new RegExp('^' + f + '\\(x\\)([+-])' + N + '$').exec(t))) return { from: f, kind: 'vertical', k: (m[1] === '-' ? -1 : 1) * num(m[2]) };
+      if ((m = new RegExp('^' + N + '\\+' + f + '\\(x\\)$').exec(t))) return { from: f, kind: 'vertical', k: num(m[1]) };
+      if ((m = new RegExp('^' + f + '\\(x([+-])' + N + '\\)$').exec(t))) return { from: f, kind: 'horizontal', k: (m[1] === '-' ? -1 : 1) * num(m[2]) };
+      if ((m = new RegExp('^' + N + f + '\\(x\\)$').exec(t))) return { from: f, kind: 'stretch', k: num(m[1]) };
+      if ((m = new RegExp('^' + f + '\\(x\\)/' + N + '$').exec(t))) return { from: f, kind: 'stretch', k: 1 / num(m[1]) };
+      if ((m = new RegExp('^' + f + '\\(' + N + 'x\\)$').exec(t))) return { from: f, kind: 'stretch', k: num(m[1]), inside: true };
+      if (new RegExp('^-' + f + '\\(x\\)$').test(t)) return { from: f, kind: 'stretch', k: -1 };
+      if (new RegExp('[^a-z]?' + f + '\\(').test(t)) base = f;
+    }
+    return base ? { from: base, kind: 'other', k: null } : null;
+  }
+  // the short graph phrase for a shape, as data: { dir: 'up'|'down'|'left'|'right'|'stretch'|'compress', value }
+  function fnEffect(sh) {
+    if (!sh || sh.k === null || !isFinite(sh.k) || sh.k === 0) return null;
+    if (sh.kind === 'vertical') return { dir: sh.k > 0 ? 'up' : 'down', value: Math.abs(sh.k) };
+    if (sh.kind === 'horizontal') return { dir: sh.k > 0 ? 'left' : 'right', value: Math.abs(sh.k) };
+    if (sh.kind === 'stretch' && !sh.inside && sh.k > 0 && sh.k !== 1) return { dir: sh.k > 1 ? 'stretch' : 'compress', value: sh.k };
+    return null;
+  }
+  var FN_DIR_WORDS = {
+    up: ['up', 'upward', 'upwards', 'arriba', 'sube', 'subio', 'subida', 'subido'],
+    down: ['down', 'downward', 'downwards', 'abajo', 'baja', 'bajo', 'bajada', 'bajado'],
+    left: ['left', 'izquierda'],
+    right: ['right', 'derecha'],
+    stretch: ['stretched', 'stretch', 'stretches', 'estirada', 'estirado', 'estira', 'alargada', 'alargado', 'alarga'],
+    compress: ['compressed', 'compress', 'compresses', 'shrunk', 'shrinks', 'shrink', 'squished', 'squish', 'squishes', 'aplastada', 'aplastado', 'comprimida', 'comprimido', 'comprime', 'encogida', 'encogido', 'encoge']
+  };
+  var FN_DIR_TEXT = { up: ['up', 'arriba'], down: ['down', 'abajo'], left: ['left', 'izquierda'], right: ['right', 'derecha'], stretch: ['stretched by', 'estirada por'], compress: ['compressed by', 'comprimida por'] };
+  var FN_FILLER = ('it the graph of g h p q f is gets got was shifted shifts shift moved moves move translated translates translation slides slid goes went ' +
+    'by a an factor units unit vertically horizontally vertical horizontal se la el grafica de del mueve movida movido desplaza desplazada desplazado ' +
+    'traslada trasladada trasladado unidades unidad por un una factor hacia verticalmente horizontalmente es esta queda fue to').split(' ');
+  function fnDirOf(word) {
+    for (var d in FN_DIR_WORDS) if (Object.prototype.hasOwnProperty.call(FN_DIR_WORDS, d) && FN_DIR_WORDS[d].indexOf(word) >= 0) return d;
+    return null;
+  }
+  // one typed phrase → { dir, value } or null
+  function fnPhrase(raw) {
+    var t = fnPlain(raw).replace(/[¿?¡!,;:“”"']/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/(\d)\s*\/\s*(\d)/g, '$1/$2').replace(/g\s*\(\s*x\s*\)|f\s*\(\s*x\s*\)/g, ' ');
+    var words = t.split(/\s+/).filter(function (w) { return w && FN_FILLER.indexOf(w) < 0; });
+    if (words.length !== 2) return null;
+    var d = fnDirOf(words[0]), n = words[1];
+    if (!d) { d = fnDirOf(words[1]); n = words[0]; }
+    if (!d || !new RegExp('^' + FN_NUM + '$').test(n)) return null;
+    var v = fnNumber(n);
+    return v && v.value > 0 ? { dir: d, value: v.value } : null;
+  }
+  function fnEffectText(e, lang) { return FN_DIR_TEXT[e.dir][lang === 'es' ? 1 : 0] + ' ' + fmtNum(e.value); }
+
+  // the clauses of the problem text
+  var FN_ASK_EVAL = /^(?:find|evaluate|calculate|compute|what is|halla|encuentra|calcula|eval[uú]a|cu[aá]l es)\s+(?:the value of\s+|el valor de\s+)?([fghpq])\s*\(\s*([^()]+?)\s*\)$/i;
+  var FN_ASK_SOLVE = /^(?:(?:find|halla|encuentra|solve for|resuelve para)\s+x\s+(?:when|if|so that|such that|for which|cuando|si|para que|tal que)|solve|resuelve|for what value of x is|para qu[eé] valor de x es)\s+([fghpq])\s*\(\s*x\s*\)\s*=\s*([^=<>]+)$/i;
+  var FN_ASK_WRITE = /^(?:write|find|simplify|escribe|halla|encuentra|simplifica)\s+(?:the (?:rule|equation|function) for\s+|la (?:regla|ecuaci[oó]n|funci[oó]n) (?:de|para)\s+)?([fghpq])\s*\(\s*x\s*\)(?:\s+(?:in simplest form|in standard form|as a rule|en su forma m[aá]s simple|en forma est[aá]ndar|como una regla))?$/i;
+  var FN_ASK_K = /^(?:find|halla|encuentra|what is|cu[aá]l es|solve for|resuelve para)\s+(?:the value of\s+|el valor de\s+)?([a-eijklmnorstuvwz])$/i;
+  var FN_ASK_CMP = [
+    /^(?:how does|how do|describe how) the graph of ([fghpq])(?:\s*\(\s*x\s*\))? (?:compare (?:to|with)|differ from|change from|relate to) (?:the graph of )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^how is the graph of ([fghpq])(?:\s*\(\s*x\s*\))? (?:related to|different from) (?:the graph of )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^describe the transformation (?:from|of) ([fghpq])(?:\s*\(\s*x\s*\))? (?:to|into) ([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^(?:c[oó]mo se compara|en qu[eé] se diferencia|c[oó]mo cambia) la gr[aá]fica de ([fghpq])(?:\s*\(\s*x\s*\))? (?:con|de) (?:la (?:gr[aá]fica )?de )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^describe la transformaci[oó]n de ([fghpq])(?:\s*\(\s*x\s*\))? a ([fghpq])(?:\s*\(\s*x\s*\))?$/i
+  ];
+  var FN_DEF = /^([fghpq])\s*\(\s*x\s*\)\s*=\s*([^=<>]+)$/i;
+  var FN_POINT = /^([fghpq])\s*\(\s*([^()a-z]+?)\s*\)\s*=\s*([^=<>a-z]+)$/i;
+  var FN_LEAD = /^(?:and|y|then|entonces|also|tambi[eé]n|if|si|let|sea|given|dado que|dada|dado|suppose|supon que|where|donde)\s+/i;
+  function fnClauses(raw) {
+    var t = String(raw).replace(/[¿¡]/g, ' ').trim();
+    // "Evaluate f(3) for f(x) = 2x + 1", "Find f(−2) if f(x) = …", "Halla f(3) si f(x) = …": the question, then the rule
+    t = t.replace(/^((?:find|evaluate|calculate|compute|what is|write|simplify|halla|encuentra|calcula|eval[uú]a|cu[aá]l es|escribe|simplifica)\s+[fghpq]\s*\([^()]*\))\s*,?\s*(?:for|if|when|given|where|para|si|cuando|dado que|donde)\s+(?=[fghpq]\s*\(\s*x\s*\)\s*=)/i, '$1. ');
+    var parts = t.split(/\.(?=\s|$)|;|\?|:(?=\s)/), out = [];
+    parts.forEach(function (p) {
+      p.split(/,\s*(?=(?:and\s+|y\s+|then\s+|entonces\s+)?(?:find|halla|encuentra|write|escribe|evaluate|eval[uú]a|calcula|calculate|what|cu[aá]l|how|c[oó]mo|solve|resuelve|if|si|let|sea|describe|simplify|simplifica)\b)|\s+(?:and|y)\s+(?=[fghpq]\s*\()|,\s*(?=[fghpq]\s*\()/i)
+        .forEach(function (c) {
+          c = c.trim();
+          for (var g = 0; g < 3 && FN_LEAD.test(c); g++) c = c.replace(FN_LEAD, '').trim();
+          if (c) out.push(c);
+        });
+    });
+    return out;
+  }
+
+  function readFunc(raw) {
+    var text0 = String(raw == null ? '' : raw).trim();
+    if (!/[fghpq]\s*\(\s*x\s*\)/i.test(text0)) return null;
+    var clauses = fnClauses(text0), F = { defs: {}, points: {}, named: {} }, ask = null, i, m;
+    for (i = 0; i < clauses.length; i++) {
+      var c = clauses[i], hit = null;
+      if ((m = FN_DEF.exec(c))) {
+        var nm = m[1].toLowerCase();
+        if (F.defs[nm]) return null;
+        F.defs[nm] = { raw: m[2].trim() }; continue;
+      }
+      if ((m = FN_POINT.exec(c))) {
+        var at = fnNumber(m[2]), val = fnNumber(m[3]);
+        if (!at || !val) return null;
+        var pn = m[1].toLowerCase();
+        (F.points[pn] = F.points[pn] || []).push({ at: at.value, text: val.text, value: val.value, atText: at.text });
+        continue;
+      }
+      if ((m = FN_ASK_EVAL.exec(c)) && fnNumber(m[2])) hit = { mode: 'evaluate', name: m[1].toLowerCase(), arg: fnNumber(m[2]) };
+      else if ((m = FN_ASK_SOLVE.exec(c)) && fnNumber(m[2])) hit = { mode: 'solve', name: m[1].toLowerCase(), value: fnNumber(m[2]) };
+      else if ((m = FN_ASK_WRITE.exec(c))) hit = { mode: 'write', name: m[1].toLowerCase() };
+      else if ((m = FN_ASK_K.exec(c))) hit = { mode: 'findk', letter: m[1].toLowerCase() };
+      else {
+        for (var q = 0; q < FN_ASK_CMP.length && !hit; q++) if ((m = FN_ASK_CMP[q].exec(c))) hit = { mode: 'compare', name: m[1].toLowerCase(), base: m[2].toLowerCase() };
+      }
+      if (!hit || ask) return null;
+      ask = hit;
+    }
+    if (!ask) return null;
+    var names = Object.keys(F.defs);
+    if (!names.length) return null;
+    names.forEach(function (n) { F.named[n] = true; });
+    if (ask.base) F.named[ask.base] = true;
+    var P = { ok: true, kind: 'func', mode: ask.mode, raw: text0, funcs: F, ask: ask, variable: 'x', inner: null, innerRaw: null };
+    var r0, inner, gdef;
+    if (ask.mode === 'evaluate') {
+      if (!F.defs[ask.name]) return null;
+      var fb = fnResolve(F.defs[ask.name].raw, F, 0);
+      if (fb === null || parseExpr(normalize(fb)).error) return null;
+      var bodyN = normalize(fb);
+      inner = analyzeProblem('Evaluate ' + bodyN + ' for x = ' + ask.arg.text);
+      if (!inner.ok || inner.kind !== 'expr') {
+        r0 = fnCall(ask.name, ask.arg.text, F, 0);
+        inner = r0 === null ? inner : analyzeProblem('Simplify ' + r0);
+      }
+      if (!inner.ok || inner.kind !== 'expr' || !inner.numeric) return null;
+      P.answerText = ask.name + '(' + ask.arg.text + ') = ' + inner.answerText;
+      P.doneKey = 'done-func-value';
+    } else if (ask.mode === 'solve') {
+      if (!F.defs[ask.name]) return null;
+      r0 = fnCall(ask.name, 'x', F, 0);
+      if (r0 === null) return null;
+      inner = analyzeProblem('Solve ' + unwrapParens(r0) + ' = ' + ask.value.text);
+      if (!inner.ok || inner.kind !== 'statement' || inner.variable !== 'x') return null;
+      P.answerText = inner.answerText;
+    } else if (ask.mode === 'write') {
+      gdef = F.defs[ask.name];
+      if (!gdef || !fnShape(gdef.raw, F)) return null;   // the rule must be written from another function
+      r0 = fnCall(ask.name, 'x', F, 0);
+      if (r0 === null) return null;
+      inner = analyzeProblem('Simplify ' + unwrapParens(r0));
+      if (!inner.ok || inner.kind !== 'expr' || inner.variable !== 'x' || inner.numeric || !inner.answerText) return null;
+      P.shape = fnShape(gdef.raw, F);
+      P.answerText = ask.name + '(x) = ' + inner.answerText;
+      P.doneKey = 'done-func-rule';
+    } else if (ask.mode === 'findk') {
+      // the function whose rule has the letter, and one given value of it
+      var withK = names.filter(function (n) { return new RegExp('(^|[^a-z])' + ask.letter + '(?![a-z])', 'i').test(fnPlain(F.defs[n].raw).replace(/sqrt/g, '')); });
+      if (withK.length !== 1 || !(F.points[withK[0]] || []).length) return null;
+      var gk = withK[0], pt = F.points[gk][0];
+      gdef = F.defs[gk];
+      var Fnp = { defs: F.defs, points: {}, named: F.named };   // the rule itself, not the given value
+      Object.keys(F.points).forEach(function (n) { if (n !== gk) Fnp.points[n] = F.points[n]; });
+      r0 = fnCall(gk, pt.atText, Fnp, 0);
+      if (r0 === null) return null;
+      inner = analyzeProblem('Solve ' + unwrapParens(r0) + ' = ' + pt.text);
+      if (!inner.ok || inner.kind !== 'statement' || inner.variable !== ask.letter) return null;
+      P.variable = ask.letter;
+      P.shape = fnShape(gdef.raw, F);
+      P.answerText = inner.answerText;
+    } else {
+      gdef = F.defs[ask.name];
+      if (!gdef || ask.name === ask.base) return null;
+      var sh = fnShape(gdef.raw, F), eff = sh && sh.from === ask.base ? fnEffect(sh) : null;
+      if (!eff) return null;
+      P.shape = sh; P.effect = eff;
+      P.answerText = fnEffectText(eff, 'en');
+      P.body = P.normalized = fnPlain(gdef.raw);
+      P.verb = 'describe'; P.topic = 'function'; P.variable = null;
+      P.doneKey = 'done-func-compare';
+      return P;
+    }
+    P.inner = inner; P.innerRaw = inner.raw;
+    P.body = inner.body; P.normalized = inner.normalized;
+    P.verb = inner.verb; P.topic = inner.topic;
+    if (inner.numeric) P.numeric = true;
+    if (inner.set) P.set = inner.set;
+    if (inner.exact) P.exact = inner.exact;
+    if (inner.nonPoly) P.nonPoly = true;
+    return P;
+  }
+
+  // one written line → what the plain problem gets: { side: true } | { parts: [texts] } | { falseNumber: true }
+  function fnLineParts(P, raw) {
+    var F = P.funcs, ask = P.ask, t = String(raw == null ? '' : raw).trim();
+    var hasCall = new RegExp('(^|[^a-z])[' + FN_NAMES + ']\\s*\\(', 'i').test(t);
+    // a rule of the problem copied out (f(x) = 2x + 1): a side line
+    var md = FN_DEF.exec(t);
+    if (md) {
+      var nm = md[1].toLowerCase(), asked = ask.mode === 'write' && nm === ask.name;
+      if (F.defs[nm] && !asked) {
+        var a = fnResolve(F.defs[nm].raw, F, 0), b = fnResolve(md[2], F, 0);
+        if (a !== null && b !== null && fnSame(a, b)) return { side: true };
+      }
+    }
+    if (ask.mode === 'evaluate' || ask.mode === 'write') {
+      var pieces = t.split('='), out = [];
+      if (pieces.length > 1 && !/[<>≤≥]/.test(t)) {
+        var lead = /^\s*([a-z])\s*\(\s*([^()]*)\s*\)\s*$/i.exec(pieces[0]);
+        if (lead && lead[1].toLowerCase() === ask.name) {
+          var same = ask.mode === 'write' ? /^\s*x\s*$/i.test(lead[2]) : (function () { var v = fnNumber(lead[2]); return !!v && near(v.value, ask.arg.value, 1e-12); })();
+          if (same) pieces = pieces.slice(1);
+        }
+        for (var i = 0; i < pieces.length; i++) {
+          if (!pieces[i].trim()) return { parts: [t] };   // "f(3) =": the engine names the empty side
+          var r = fnResolve(pieces[i], F, 0);
+          out.push(r === null ? pieces[i] : r);
+        }
+        return { parts: out };
+      }
+      var r1 = fnResolve(t, F, 0);
+      return { parts: [r1 === null ? t : r1] };
+    }
+    // solve and find k: one statement, with a given value (g(0) = 6) used as that number
+    var rs = fnResolve(t, F, 0);
+    if (rs === null) rs = t;
+    if (hasCall) {
+      var L = parseLine(rs);
+      if (!L.error && L.kind === 'statement' && !L.special && L.vars.length === 0 && L.parts.length === 1) return stmtTruth(L, 0) ? { side: true } : { falseNumber: true };
+    }
+    return { parts: [rs] };
+  }
+  // the resolved text of the last part of a line (for "What's next?"), or null
+  function funcLine(P, raw) {
+    if (!P || P.kind !== 'func' || !P.inner) return null;
+    var lp = fnLineParts(P, raw);
+    return lp.parts && lp.parts.length ? normalize(lp.parts[lp.parts.length - 1]) : null;
+  }
+  function funcLines(P, lines) {
+    var out = [];
+    (lines || []).forEach(function (t) { if (!P || !P.inner) return; var lp = fnLineParts(P, t); if (lp.parts) out = out.concat(lp.parts); });
+    return out;
+  }
+  // shift-direction: for g(x) = f(x ± c), a part equal to f(x ∓ c), written with the shift (x ∓ c) or as the first line
+  function fnShiftSlip(P, partText, first) {
+    var sh = P.shape;
+    if (!sh || sh.kind !== 'horizontal' || !sh.k || P.mode !== 'write') return false;
+    var wrong = fnCall(sh.from, 'x - (' + fmtNum(sh.k) + ')', P.funcs, 0);
+    if (wrong === null || !fnSame(partText, wrong)) return false;
+    var c = Math.abs(sh.k), shown = new RegExp('\\(\\s*x\\s*' + (sh.k > 0 ? '-' : '\\+') + '\\s*' + escRe(fmtNum(c)) + '\\s*\\)');
+    return first || shown.test(normalize(partText));
+  }
+  var FN_PUBLIC_FACTS = ['previousSimplified', 'lineSimplified', 'substitution', 'lineSolution', 'correctSolution', 'excludedValues'];
+
+  function checkFunc(P, lineTexts, opts) {
+    if (P.mode === 'compare') return checkFuncCompare(P, lineTexts);
+    var plan = [], inner = [], owner = [], stop = -1, nonEmpty = 0;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var raw = lineTexts[i];
+      if (!normalize(raw)) { plan.push({ empty: true }); continue; }
+      nonEmpty++;
+      if (stop >= 0) { plan.push({ after: true }); continue; }
+      var lp = fnLineParts(P, raw);
+      if (lp.parts) {
+        var idx = [];
+        lp.parts.forEach(function (p) { idx.push(inner.length); inner.push(p); owner.push(i); });
+        plan.push({ idx: idx, parts: lp.parts });
+      } else {
+        plan.push(lp);
+        if (lp.falseNumber) stop = i;
+      }
+    }
+    var R = inner.length ? check(P.innerRaw, inner, opts) : null;
+    var lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, firstCounted = true;
+    for (i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' }, pl = plan[i];
+      lines.push(r);
+      if (pl.empty) { r.status = 'empty'; continue; }
+      r.normalized = normalize(lineTexts[i]);
+      if (stopped) continue;
+      if (pl.side) { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (pl.falseNumber) {
+        r.status = 'wrong'; r.reason = 'false-arithmetic'; r.prevIndex = lastOkIndex;
+        r.diag = { tags: [], facts: {} };
+        firstWrong = i; stopped = true; continue;
+      }
+      var bad = null, last = null;
+      for (var k = 0; k < pl.idx.length; k++) {
+        var sl = R.lines[pl.idx[k]];
+        if (sl.status === 'wrong' || sl.status === 'unreadable') { bad = sl; break; }
+        if (sl.status === 'ok') last = sl;
+        else if (sl.status === 'unchecked') break;
+      }
+      if (bad) {
+        r.status = bad.status; r.reason = bad.reason;
+        if (bad.message) { r.message = bad.message; r.messageKey = bad.messageKey; r.messageParams = bad.messageParams; }
+        if (bad.solution) r.solution = bad.solution;
+        if (bad.simplified) r.simplified = bad.simplified;
+        if (bad.status === 'wrong') {
+          r.prevIndex = lastOkIndex;
+          var facts = {}, bf = (bad.diag && bad.diag.facts) || {};
+          FN_PUBLIC_FACTS.forEach(function (f) { if (f in bf) facts[f] = bf[f]; });
+          var tags = ((bad.diag && bad.diag.tags) || []).slice();
+          if (fnShiftSlip(P, inner[bad.index], firstCounted && bad.index === pl.idx[0])) tags.unshift('shift-direction');
+          r.diag = { tags: tags, facts: facts };
+          firstWrong = i;
+        } else firstUnreadable = i;
+        stopped = true; continue;
+      }
+      if (last && last.index === pl.idx[pl.idx.length - 1]) {
+        r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; firstCounted = false;
+        if (last.solution) r.solution = last.solution;
+        if (last.simplified) r.simplified = last.simplified;
+      }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else { state = R.state; if (R.message) msg = { message: R.message, messageKey: R.messageKey, messageParams: R.messageParams }; }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1
+    };
+  }
+
+  function checkFuncCompare(P, lineTexts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, want = P.effect;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (!normalize(lineTexts[i])) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      r.normalized = fnPlain(lineTexts[i]);
+      if (stopped) continue;
+      var got = fnPhrase(lineTexts[i]);
+      if (!got) {
+        r.status = 'unreadable'; r.reason = 'func-phrase'; withMsg(r, 'err-func-phrase');
+        firstUnreadable = i; stopped = true; continue;
+      }
+      r.normalized = fnEffectText(got, 'en');
+      if (got.dir === want.dir && near(got.value, want.value, 1e-9)) { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
+      var pair = got.dir + '/' + want.dir, tags = [];
+      if (near(got.value, want.value, 1e-9)) {
+        if (pair === 'left/right' || pair === 'right/left') tags.push('shift-direction');
+        else if (pair === 'up/down' || pair === 'down/up') tags.push('sign');
+      }
+      r.status = 'wrong'; r.reason = 'not-equivalent'; r.prevIndex = lastOkIndex;
+      r.diag = { tags: tags, facts: {} };
+      firstWrong = i; stopped = true;
+    }
+    var state = firstWrong >= 0 ? 'wrong' : firstUnreadable >= 0 ? 'unreadable' : lastOkIndex >= 0 ? 'complete' : (nonEmpty ? 'no-steps' : 'empty');
+    return { ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state, message: null, messageKey: null, messageParams: null, modelIndex: -1 };
+  }
+
+  // the leak guard for a function problem: the plain problem's answer (the value, the solutions, g(x)'s simplified
+  // rule), and for a compare problem the direction word said without its opposite, or next to the number
+  function funcLeak(text, P, opts) {
+    if (P.inner) {
+      var li = leakCheck(text, P.inner, opts);
+      if (li) return li;
+      if (P.mode === 'write') {
+        var compact = looseText(text).replace(/\s+/g, '').replace(/\*/g, ''), ans = normalize(P.inner.answerText).replace(/\s+/g, '').replace(/\*/g, '');
+        if (ans.length >= 2 && compact.indexOf(ans) >= 0) return { form: P.inner.answerText };
+      }
+      return null;
+    }
+    if (!P.effect) return null;
+    var t = ' ' + fnPlain(text).replace(/[^a-z0-9./\s-]/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ') + ' ';
+    var own = FN_DIR_WORDS[P.effect.dir], opp = { up: 'down', down: 'up', left: 'right', right: 'left', stretch: 'compress', compress: 'stretch' }[P.effect.dir];
+    var has = function (list) { for (var w = 0; w < list.length; w++) if (t.indexOf(' ' + list[w] + ' ') >= 0) return list[w]; return null; };
+    var said = has(own);
+    if (!said) return null;
+    if (!has(FN_DIR_WORDS[opp])) return { form: said };
+    var vf = numberForms(P.effect.value);
+    for (var f = 0; f < vf.length; f++) {
+      var near1 = new RegExp('(?:^|\\s)' + escRe(said) + '(?:\\s+(?:by|por|a|factor|of|de|un|unidades|units?))*\\s+' + escRe(vf[f]) + '(?![0-9])');
+      var near2 = new RegExp('(?:^|\\s)' + escRe(vf[f]) + '(?:\\s+(?:units?|unidades?|hacia|to the|a la))*\\s+' + escRe(said) + '(?:\\s|$)');
+      if (near1.test(t) || near2.test(t)) return { form: said + ' ' + vf[f] };
+    }
+    return null;
+  }
+
   return {
     version: VERSION,
     normalize: normalize,
@@ -8333,6 +8804,8 @@ html { scrollbar-gutter: stable; }
     analyzeProblem: analyzeProblem,
     classifyItem: clItemKey,
     check: check,
+    funcLine: funcLine,
+    funcLines: funcLines,
     describeSet: describeSet,
     sameSet: sameSet,
     sameExpr: sameExpr,
@@ -9261,7 +9734,12 @@ html { scrollbar-gutter: stable; }
     // Part 3, extension 11: writing an exponential function or a geometric sequence's formula
     'why-exp-write': 'Divide {ab} by {a} to find the factor b. The value at x = 0 is the number in front.',
     'why-seq-write': 'Each term is {q} times the one before, so r = {q}. The first term, {a}, goes in front.',
-    'done-exp-write': 'Every step is correct, and the formula is finished. You wrote it.'
+    'done-exp-write': 'Every step is correct, and the formula is finished. You wrote it.',
+    // function notation (Algebra 1 plan, Part 3, item 12): the finished message of a value, a new rule, a graph phrase
+    'done-func-value': 'You found the value, and every step is correct.',
+    'done-func-rule': 'The new rule is fully simplified, and every step is correct.',
+    'done-func-compare': 'Yes, that is how the graph changes.',
+    'mt-shift-direction': 'the direction of a shift inside f( )'
   };
 
   var es = {
@@ -10086,6 +10564,11 @@ html { scrollbar-gutter: stable; }
     'why-exp-write': 'Divide {ab} entre {a} para hallar el factor b. El valor en x = 0 es el número de adelante.',
     'why-seq-write': 'Cada término es {q} veces el anterior, así que r = {q}. El primer término, {a}, va adelante.',
     'done-exp-write': 'Todos los pasos están bien, y la fórmula está terminada. ¡La escribiste!',
+    // function notation (Algebra 1 plan, Part 3, item 12)
+    'done-func-value': 'Encontraste el valor, y todos los pasos están bien.',
+    'done-func-rule': 'La nueva regla está simplificada del todo, y todos los pasos están bien.',
+    'done-func-compare': 'Sí, así cambia la gráfica.',
+    'mt-shift-direction': 'la dirección de un desplazamiento dentro de f( )',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -10196,7 +10679,9 @@ html { scrollbar-gutter: stable; }
       'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
       'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?'],
       // plan item 8 (A4)
-      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.']
+      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.'],
+      // function notation (Algebra 1 plan, Part 3, item 12)
+      'shift-direction': ['Movió la gráfica hacia el lado contrario en f(x + k)', 'En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?', 'En {n}, revisa el signo que va con k. Pon x + k en lugar de x tal como está escrito y vuelve a mirar.']
     },
 
     problems: {
@@ -10277,7 +10762,8 @@ html { scrollbar-gutter: stable; }
       'fin-vertex-extreme': 'Encontraste el vértice. ¿Es un máximo o un mínimo?',
       'fin-exp-form': 'Todos los pasos están bien hasta ahora. Escribe la función como un número por una potencia, como a(b)^{v}.',
       'fin-seq-form': 'Todos los pasos están bien hasta ahora. Escribe la fórmula como el primer término por una potencia, como a(r)^(n − 1).',
-      'fin-seq-recursive': 'Todos los pasos están bien hasta ahora. Una fórmula recursiva necesita el primer término y la regla que da cada término a partir del anterior.'
+      'fin-seq-recursive': 'Todos los pasos están bien hasta ahora. Una fórmula recursiva necesita el primer término y la regla que da cada término a partir del anterior.',
+      'err-func-phrase': 'Escribe cómo cambia la gráfica, como “arriba 3”, “izquierda 2” o “estirada por 2”.'
     }
   };
 

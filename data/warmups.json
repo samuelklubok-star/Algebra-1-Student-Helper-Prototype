@@ -939,5 +939,23 @@
       "level": 3,
       "text": "Write y = 2x² + 12x + 5 in vertex form"
     }
+  ],
+  "shift-direction": [
+    {
+      "level": 1,
+      "text": "f(x) = 3x + 2 and g(x) = f(x + 1). Write g(x)."
+    },
+    {
+      "level": 2,
+      "text": "g(x) = f(x − 4). How does the graph of g compare to the graph of f?"
+    },
+    {
+      "level": 3,
+      "text": "f(x) = 2x − 5 and g(x) = f(x − 3). Write g(x)."
+    },
+    {
+      "level": 3,
+      "text": "f(x) = x² + 1 and g(x) = f(x + 2). Write g(x)."
+    }
   ]
 }

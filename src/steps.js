@@ -173,6 +173,15 @@
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
+    // function notation (Algebra 1 plan, Part 3, item 12): the plan of the plain problem the rule stands for, from the
+    // line with the function names resolved; a graph phrase (compare) has no move to plan
+    if (P.kind === 'func') {
+      if (!P.inner) return { ok: false, reason: 'unknown' };
+      if (opts.lines) { try { var rf = S.check(P.raw, opts.lines); if (rf.ok && rf.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e10) { /* plan on */ } }
+      var ft = fromText == null ? null : S.funcLine(P, fromText);
+      if (fromText != null && !ft) return { ok: false, reason: 'unknown' };
+      return plan(P.inner, ft, { word: opts.word });
+    }
     var norm = S.normalize(fromText == null ? P.body : fromText);
     // the whole work so far (opts.lines): finished means there is no next move
     if (opts.lines) {

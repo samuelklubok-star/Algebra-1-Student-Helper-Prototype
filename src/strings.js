@@ -908,7 +908,12 @@
     // Part 3, extension 11: writing an exponential function or a geometric sequence's formula
     'why-exp-write': 'Divide {ab} by {a} to find the factor b. The value at x = 0 is the number in front.',
     'why-seq-write': 'Each term is {q} times the one before, so r = {q}. The first term, {a}, goes in front.',
-    'done-exp-write': 'Every step is correct, and the formula is finished. You wrote it.'
+    'done-exp-write': 'Every step is correct, and the formula is finished. You wrote it.',
+    // function notation (Algebra 1 plan, Part 3, item 12): the finished message of a value, a new rule, a graph phrase
+    'done-func-value': 'You found the value, and every step is correct.',
+    'done-func-rule': 'The new rule is fully simplified, and every step is correct.',
+    'done-func-compare': 'Yes, that is how the graph changes.',
+    'mt-shift-direction': 'the direction of a shift inside f( )'
   };
 
   var es = {
@@ -1733,6 +1738,11 @@
     'why-exp-write': 'Divide {ab} entre {a} para hallar el factor b. El valor en x = 0 es el número de adelante.',
     'why-seq-write': 'Cada término es {q} veces el anterior, así que r = {q}. El primer término, {a}, va adelante.',
     'done-exp-write': 'Todos los pasos están bien, y la fórmula está terminada. ¡La escribiste!',
+    // function notation (Algebra 1 plan, Part 3, item 12)
+    'done-func-value': 'Encontraste el valor, y todos los pasos están bien.',
+    'done-func-rule': 'La nueva regla está simplificada del todo, y todos los pasos están bien.',
+    'done-func-compare': 'Sí, así cambia la gráfica.',
+    'mt-shift-direction': 'la dirección de un desplazamiento dentro de f( )',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -1843,7 +1853,9 @@
       'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
       'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?'],
       // plan item 8 (A4)
-      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.']
+      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.'],
+      // function notation (Algebra 1 plan, Part 3, item 12)
+      'shift-direction': ['Movió la gráfica hacia el lado contrario en f(x + k)', 'En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?', 'En {n}, revisa el signo que va con k. Pon x + k en lugar de x tal como está escrito y vuelve a mirar.']
     },
 
     problems: {
@@ -1924,7 +1936,8 @@
       'fin-vertex-extreme': 'Encontraste el vértice. ¿Es un máximo o un mínimo?',
       'fin-exp-form': 'Todos los pasos están bien hasta ahora. Escribe la función como un número por una potencia, como a(b)^{v}.',
       'fin-seq-form': 'Todos los pasos están bien hasta ahora. Escribe la fórmula como el primer término por una potencia, como a(r)^(n − 1).',
-      'fin-seq-recursive': 'Todos los pasos están bien hasta ahora. Una fórmula recursiva necesita el primer término y la regla que da cada término a partir del anterior.'
+      'fin-seq-recursive': 'Todos los pasos están bien hasta ahora. Una fórmula recursiva necesita el primer término y la regla que da cada término a partir del anterior.',
+      'err-func-phrase': 'Escribe cómo cambia la gráfica, como “arriba 3”, “izquierda 2” o “estirada por 2”.'
     }
   };
 

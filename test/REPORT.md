@@ -3,17 +3,17 @@
 Engine version 0.13.0, run 2026-11-02.
 
 ```
-Step cases: 858
-  First wrong step found in the right place: 858/858 (100%)
-  Finished / unfinished state correct: 858/858 (100%)
-  Mistake type detected (where specified): 329/329 (100%)
-  Cases fully passing: 858/858 (100%)
-Answer-leak guard: 180/180; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 899
+  First wrong step found in the right place: 899/899 (100%)
+  Finished / unfinished state correct: 899/899 (100%)
+  Mistake type detected (where specified): 340/340 (100%)
+  Cases fully passing: 899/899 (100%)
+Answer-leak guard: 190/190; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 21/21
 Classify reasons (extension 7): 44 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1033/1033 problems valid; samples with a detected mistake type: 913/1033; planted mistake listed by its skills: 1033/1033
+Problem bank: 1063/1063 problems valid; samples with a detected mistake type: 943/1063; planted mistake listed by its skills: 1063/1063
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5585/5585 pass (4070 read, 1515 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 5758/5758 pass (4117 read, 1641 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -881,6 +881,47 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | EXA35 | exponential | guard: a number-only power is still simplified to one number | none | none (complete) |  | pass |
 | EXA36 | exponential | guard: Simplify 6(3)^x keeps its old reading (not a problem that asks for a function) | none | none (incomplete) |  | pass |
 | EXA37 | exponential | guard: a growth equation from a story keeps its old reading | none | none (complete) |  | pass |
+| FN01 | function | Find f(3): the value written as f(3) = 2(3) + 1, then f(3) = 7 | none | none (complete) |  | pass |
+| FN02 | function | Find f(3): just the value, as a one-line answer | none | none (complete) |  | pass |
+| FN03 | function | a number chain on one line, part by part | none | none (complete) |  | pass |
+| FN04 | function | stopped before one number: keep going | none | none (incomplete) |  | pass |
+| FN05 | function | an arithmetic slip in the value: arithmetic | line 2 | line 2 (wrong) |  | pass |
+| FN06 | function | a sign slip while putting the number in: sign-slip | line 1 | line 1 (wrong) | sign | pass |
+| FN07 | function | a slip inside a chain is flagged on its line | line 1 | line 1 (wrong) |  | pass |
+| FN08 | function | func-evaluate in its natural form: "Evaluate f(3) for f(x) = …" | none | none (complete) |  | pass |
+| FN09 | function | "If f(x) = …, find f(−2)": squaring the negative wrong is named | line 2 | line 2 (wrong) | sign, negative-square | pass |
+| FN10 | function | Spanish: "Halla f(3)" | none | none (complete) |  | pass |
+| FN11 | function | Find x when f(x) = 5: a Solve problem; f(x) = 5 as a line is the equation | none | none (complete) |  | pass |
+| FN12 | function | Find x when f(x) = 5: the term moved without its sign | line 2 | line 2 (wrong) | move-term-sign | pass |
+| FN13 | function | vertical: g(x) = f(x) + 3 finished at g(x) = 2x + 4 | none | none (complete) |  | pass |
+| FN14 | function | vertical, down: g(x) = f(x) − 5 in one line | none | none (complete) |  | pass |
+| FN15 | function | vertical: not combined yet, keep going | none | none (incomplete) |  | pass |
+| FN16 | function | horizontal: g(x) = f(x + 2) → 2(x + 2) + 1 → 2x + 5, lines checked as expressions in x | none | none (complete) |  | pass |
+| FN17 | function | horizontal shift written the other way (2(x − 2) + 1 for f(x + 2)): shift-direction | line 1 | line 1 (wrong) | shift-direction | pass |
+| FN18 | function | shift-direction for f(x − 3) written as f(x + 3), as the first line | line 1 | line 1 (wrong) | shift-direction | pass |
+| FN19 | function | horizontal: the 2 multiplied only x: distribute-partial, not shift-direction | line 2 | line 2 (wrong) | distribute-partial | pass |
+| FN20 | function | stretch: g(x) = 3f(x) with the 3 on only part of the rule: distribute-partial | line 2 | line 2 (wrong) | distribute-partial | pass |
+| FN21 | function | stretch: g(x) = f(2x) finished at 4x + 1 | none | none (complete) |  | pass |
+| FN22 | function | Spanish "Escribe g(x)", the letters h and p, and a restated rule as a side line | none | none (complete) |  | pass |
+| FN23 | function | find k: g(0) = f(0) + k with g(0) = 6, a Solve in k | none | none (complete) |  | pass |
+| FN24 | function | find k: f(0) = 1 worked out on the side, then the answer | none | none (complete) |  | pass |
+| FN25 | function | find k: a false value on the side (f(0) = 2) is a false number line: arithmetic | line 1 | line 1 (wrong) |  | pass |
+| FN26 | function | graph effect, English: "up 3" for f(x) + 3 | none | none (complete) |  | pass |
+| FN27 | function | graph effect: "down 3" for f(x) + 3 is a sign slip | line 1 | line 1 (wrong) | sign | pass |
+| FN28 | function | graph effect: "right 2" for f(x + 2) is shift-direction | line 1 | line 1 (wrong) | shift-direction | pass |
+| FN29 | function | graph effect in a sentence: "shifted 2 units to the left" | none | none (complete) |  | pass |
+| FN30 | function | graph effect, Spanish question and answer: "se mueve 4 unidades hacia abajo" | none | none (complete) |  | pass |
+| FN31 | function | graph effect, Spanish: "izquierda 1" for f(x + 1) | none | none (complete) |  | pass |
+| FN32 | function | graph effect: "stretched by 3" for 3f(x) | none | none (complete) |  | pass |
+| FN33 | function | graph effect, Spanish: "comprimida por 1/2" for (1/2)f(x) | none | none (complete) |  | pass |
+| FN34 | function | graph effect: a phrase outside the vocabulary is unreadable with its own message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| FN40 | function | a verb first, the rules after: "Simplifica g(x) para …" (the worked-example form) | none | none (complete) |  | pass |
+| FN41 | function | compare: the number first ("3 right") reads too, for f(x − 3) | none | none (complete) |  | pass |
+| FN35 | function | guard: a plain Solve is read as before | none | none (complete) |  | pass |
+| FN36 | function | guard: "Evaluate 2x + 1 for x = 3" is read as before | none | none (complete) |  | pass |
+| FN37 | function | guard: x(2x + 2) is a product, not a function | none | none (complete) |  | pass |
+| FN38 | function | guard: a story that only mentions f(x) is not read as function notation (still not read) | none | n/a |  | pass |
+| FN39 | function | guard: Solve p(p − 5) = 0 stays a product in p | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -1067,6 +1108,16 @@ prime | yes | yes | pass |
 | EXA-L6 | aₙ = 3aₙ₋₁ | yes | yes | pass |
 | EXA-L7 | Look at 12(3)^(n-1). | no | no | pass |
 | EXA-L8 | La respuesta es y = 6 · 3^x. | yes | yes | pass |
+| FNL1 | So f(3) = 7. | yes | yes | pass |
+| FNL2 | Put 3 in place of x, then multiply first. | no | no | pass |
+| FNL3 | The rule is g(x) = 2x + 4. | yes | yes | pass |
+| FNL4 | Put the rule for f in place of f(x), then add 3. | no | no | pass |
+| FNL5 | It moves 2 to the left. | yes | yes | pass |
+| FNL6 | Does the graph move left or right? | no | no | pass |
+| FNL7 | Se mueve a la izquierda. | yes | yes | pass |
+| FNL8 | ¿Se mueve hacia la izquierda o hacia la derecha? | no | no | pass |
+| FNL9 | So k = 5. | yes | yes | pass |
+| FNL10 | Left or right? It is left 2. | yes | yes | pass |
 
 ## AI example verifier
 
@@ -2066,6 +2117,36 @@ prime | yes | yes | pass |
 | pool-func-is-function-7 | Locker list (story; equation Is this relation a function? {(15, 315), (18, 320), (13, 316), (16, 318), (18, 306)}) | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-8 | Locker list (story; equation Is this relation a function? {(15, 320), (19, 306), (18, 308), (17, 320)}) | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-9 | Lap times (story; equation Does each input have just one output? {(5, 60), (11, 67), (8, 55), (11, 58), (10, 58)}) | func-is-function | line 1 | other | yes | pass |
+| pool-func-transform-vertical-1 | Two plants (story; equation f(x) = 3x + 5 and g(x) = f(x) + 7. Write g(x).) | func-transform-vertical | line 2 | sign-slip | yes | pass |
+| pool-func-transform-vertical-2 | f(x) = 4x − 8 and g(x) = f(x) − 6. Write g(x). | func-transform-vertical | line 2 | sign-slip | yes | pass |
+| pool-func-transform-vertical-3 | Simplify g(x) for f(x) = 3x − 9 and g(x) = f(x) + 2 | func-transform-vertical | line 2 | sign-slip | yes | pass |
+| pool-func-transform-vertical-4 | Simplify g(x) for f(x) = x² + 2x + 9 and g(x) = f(x) − 3 | func-transform-vertical | line 2 | sign-slip | yes | pass |
+| pool-func-transform-vertical-5 | f(x) = −4x − 6 and g(x) = f(x) − 9. Write g(x). | func-transform-vertical | line 2 | sign-slip | yes | pass |
+| pool-func-transform-vertical-6 | g(x) = f(x) + 9. How does the graph of g compare to the graph of f? | func-transform-vertical | line 1 | sign-slip | yes | pass |
+| pool-func-transform-vertical-7 | A night fare (story; equation f(x) = 3x + 3. If g(x) = f(x) + k and g(8) = 29, find k.) | func-transform-vertical | line 1 | arithmetic | yes | pass |
+| pool-func-transform-vertical-8 | f(x) = 5x + 6. If g(x) = f(x) + k and g(1) = 20, find k. | func-transform-vertical | line 1 | arithmetic | yes | pass |
+| pool-func-transform-vertical-9 | Simplify g(x) for f(x) = 2x² − x − 9 and g(x) = f(x) − 2 | func-transform-vertical | line 2 | sign-slip | yes | pass |
+| pool-func-transform-vertical-10 | Two plants (story; equation f(x) = 4x + 9 and g(x) = f(x) + 2. Write g(x).) | func-transform-vertical | line 2 | sign-slip | yes | pass |
+| pool-func-transform-horizontal-1 | Two candles (story; equation f(x) = 36 − 2x and g(x) = f(x − 2). Write g(x).) | func-transform-horizontal | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-horizontal-2 | f(x) = 5x + 5 and g(x) = f(x − 4). Write g(x). | func-transform-horizontal | line 1 | shift-direction | yes | pass |
+| pool-func-transform-horizontal-3 | Simplify g(x) for f(x) = 3x − 6 and g(x) = f(x − 4) | func-transform-horizontal | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-horizontal-4 | Simplify g(x) for f(x) = x² − 8 and g(x) = f(x + 2) | func-transform-horizontal | line 1 | shift-direction | yes | pass |
+| pool-func-transform-horizontal-5 | f(x) = −2x − 6 and g(x) = f(x − 1). Write g(x). | func-transform-horizontal | line 1 | shift-direction | yes | pass |
+| pool-func-transform-horizontal-6 | g(x) = f(x + 7). How is the graph of g related to the graph of f? | func-transform-horizontal | line 1 | shift-direction | yes | pass |
+| pool-func-transform-horizontal-7 | An early start (story; equation f(x) = 5x + 15 and g(x) = f(x + 3). Write g(x).) | func-transform-horizontal | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-horizontal-8 | Simplify g(x) for f(x) = x² + 3x − 9 and g(x) = f(x − 4) | func-transform-horizontal | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-horizontal-9 | f(x) = 3x + 5. If g(x) = f(x − k) and g(4) = 11, find k. | func-transform-horizontal | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-horizontal-10 | Two candles (story; equation f(x) = 24 − 3x and g(x) = f(x − 3). Write g(x).) | func-transform-horizontal | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-1 | A family plan (story; equation f(x) = 12x + 15 and g(x) = 3f(x). Write g(x).) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-2 | Simplify g(x) for f(x) = 4x + 7 and g(x) = 3f(x) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-3 | f(x) = 4x − 1 and g(x) = 6f(x). Write g(x). | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-4 | Simplify g(x) for f(x) = x² + 6x − 9 and g(x) = 4f(x) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-5 | Simplify g(x) for f(x) = 12x − 6 and g(x) = (1/3)f(x) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-6 | f(x) = 2x − 4 and g(x) = 2f(x) + 7. Write g(x). | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-7 | A smaller tank (story; equation f(x) = 4x + 40 and g(x) = (1/2)f(x). Write g(x).) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-8 | Simplify g(x) for f(x) = x² − 4x + 6 and g(x) = f(3x) | func-transform-stretch | line 2 | sign-slip | yes | pass |
+| pool-func-transform-stretch-9 | Simplify g(x) for f(x) = 2x² + 6x + 8 and g(x) = (1/2)f(x) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-func-transform-stretch-10 | A family plan (story; equation f(x) = 5x + 25 and g(x) = 2f(x). Write g(x).) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
 | pool-exp-linear-or-exp-table-1 | A savings jar (story; equation Is the table linear or exponential? x: 0, 1, 2, 3; y: 3, 8, 13, 18) | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-table-2 | Is the table linear or exponential? x: 0, 1, 2, 3; y: 1, 10, 19, 28 | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-table-3 | Is the table linear or exponential? x: 0, 1, 2, 3; y: 6, 12, 24, 48 | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
@@ -2134,7 +2215,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5585 lines from the practice problems and the real-work set (4070 read, 1515 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 68, power-of-group 72, product-of-groups 296, several-parts 387, two-letters-in-term 37, unreadable:operator 31, unreadable:symbol 191, unreadable:syntax 44, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5758 lines from the practice problems and the real-work set (4117 read, 1641 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 296, several-parts 387, two-letters-in-term 156, unreadable:operator 31, unreadable:symbol 195, unreadable:syntax 44, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

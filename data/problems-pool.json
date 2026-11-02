@@ -20987,6 +20987,695 @@
    "named": "other"
   },
   {
+   "id": "pool-func-transform-vertical-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "title": "Two plants",
+   "titleEs": "Dos plantas",
+   "story": "A plant is f(x) = 3x + 5 cm tall after x weeks. A second plant is always 7 cm taller, so its height is g(x) = f(x) + 7. Write g(x).",
+   "storyEs": "Una planta mide f(x) = 3x + 5 cm después de x semanas. Una segunda planta siempre mide 7 cm más, así que su altura es g(x) = f(x) + 7. Escribe g(x).",
+   "target": "f(x) = 3x + 5 and g(x) = f(x) + 7. Write g(x).",
+   "sample": [
+    "g(x) = 3x + 5 + 7",
+    "g(x) = 3x − 2"
+   ],
+   "solution": [
+    "g(x) = 3x + 5 + 7",
+    "g(x) = 3x + 12"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-vertical-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "text": "f(x) = 4x − 8 and g(x) = f(x) − 6. Write g(x).",
+   "sample": [
+    "g(x) = 4x − 8 − 6",
+    "g(x) = 4x − 2"
+   ],
+   "solution": [
+    "g(x) = 4x − 8 − 6",
+    "g(x) = 4x − 14"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-vertical-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "text": "Simplify g(x) for f(x) = 3x − 9 and g(x) = f(x) + 2",
+   "sample": [
+    "g(x) = 3x − 9 + 2",
+    "g(x) = 3x − 11"
+   ],
+   "solution": [
+    "g(x) = 3x − 9 + 2",
+    "g(x) = 3x − 7"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-vertical-4",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "text": "Simplify g(x) for f(x) = x² + 2x + 9 and g(x) = f(x) − 3",
+   "sample": [
+    "g(x) = x² + 2x + 9 − 3",
+    "g(x) = x² + 2x + 12"
+   ],
+   "solution": [
+    "g(x) = x² + 2x + 9 − 3",
+    "g(x) = x² + 2x + 6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-vertical-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "text": "f(x) = −4x − 6 and g(x) = f(x) − 9. Write g(x).",
+   "sample": [
+    "g(x) = −4x − 6 − 9",
+    "g(x) = −4x + 3"
+   ],
+   "solution": [
+    "g(x) = −4x − 6 − 9",
+    "g(x) = −4x − 15"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-vertical-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "text": "g(x) = f(x) + 9. How does the graph of g compare to the graph of f?",
+   "sample": [
+    "down 9"
+   ],
+   "solution": [
+    "up 9"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-vertical-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "title": "A night fare",
+   "titleEs": "Una tarifa de noche",
+   "story": "A taxi ride of x miles costs f(x) = 3x + 3 dollars. At night the ride costs k dollars more, so g(x) = f(x) + k. A 8-mile ride at night costs $29. What is k?",
+   "storyEs": "Un viaje en taxi de x millas cuesta f(x) = 3x + 3 dólares. De noche el viaje cuesta k dólares más, así que g(x) = f(x) + k. Un viaje de 8 millas de noche cuesta $29. ¿Cuánto vale k?",
+   "target": "f(x) = 3x + 3. If g(x) = f(x) + k and g(8) = 29, find k.",
+   "sample": [
+    "f(8) = 28",
+    "29 = 28 + k",
+    "k = 1"
+   ],
+   "solution": [
+    "29 = 3(8) + 3 + k",
+    "29 = 27 + k",
+    "k = 2"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-transform-vertical-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "text": "f(x) = 5x + 6. If g(x) = f(x) + k and g(1) = 20, find k.",
+   "sample": [
+    "f(1) = 12",
+    "20 = 12 + k",
+    "k = 8"
+   ],
+   "solution": [
+    "20 = 5(1) + 6 + k",
+    "20 = 11 + k",
+    "k = 9"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-transform-vertical-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "text": "Simplify g(x) for f(x) = 2x² − x − 9 and g(x) = f(x) − 2",
+   "sample": [
+    "g(x) = 2x² − x − 9 − 2",
+    "g(x) = 2x² − x − 7"
+   ],
+   "solution": [
+    "g(x) = 2x² − x − 9 − 2",
+    "g(x) = 2x² − x − 11"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-vertical-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-vertical"
+   ],
+   "title": "Two plants",
+   "titleEs": "Dos plantas",
+   "story": "A plant is f(x) = 4x + 9 cm tall after x weeks. A second plant is always 2 cm taller, so its height is g(x) = f(x) + 2. Write g(x).",
+   "storyEs": "Una planta mide f(x) = 4x + 9 cm después de x semanas. Una segunda planta siempre mide 2 cm más, así que su altura es g(x) = f(x) + 2. Escribe g(x).",
+   "target": "f(x) = 4x + 9 and g(x) = f(x) + 2. Write g(x).",
+   "sample": [
+    "g(x) = 4x + 9 + 2",
+    "g(x) = 4x + 7"
+   ],
+   "solution": [
+    "g(x) = 4x + 9 + 2",
+    "g(x) = 4x + 11"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-horizontal-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "title": "Two candles",
+   "titleEs": "Dos velas",
+   "story": "A candle is f(x) = 36 − 2x cm tall x hours after it is lit. A second candle just like it is lit 2 hours later, so its height is g(x) = f(x − 2). Write g(x).",
+   "storyEs": "Una vela mide f(x) = 36 − 2x cm x horas después de encenderla. Una segunda vela igual se enciende 2 horas más tarde, así que su altura es g(x) = f(x − 2). Escribe g(x).",
+   "target": "f(x) = 36 − 2x and g(x) = f(x − 2). Write g(x).",
+   "sample": [
+    "g(x) = 36 − 2(x − 2)",
+    "g(x) = 36 − 2x − 2",
+    "g(x) = 34 − 2x"
+   ],
+   "solution": [
+    "g(x) = 36 − 2(x − 2)",
+    "g(x) = 36 − 2x + 4",
+    "g(x) = 40 − 2x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-horizontal-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "text": "f(x) = 5x + 5 and g(x) = f(x − 4). Write g(x).",
+   "sample": [
+    "g(x) = 5(x + 4) + 5",
+    "g(x) = 5x + 20 + 5",
+    "g(x) = 5x + 25"
+   ],
+   "solution": [
+    "g(x) = 5(x − 4) + 5",
+    "g(x) = 5x − 20 + 5",
+    "g(x) = 5x − 15"
+   ],
+   "mistake": "shift-direction",
+   "plant": 0,
+   "named": "shift-direction"
+  },
+  {
+   "id": "pool-func-transform-horizontal-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "text": "Simplify g(x) for f(x) = 3x − 6 and g(x) = f(x − 4)",
+   "sample": [
+    "g(x) = 3(x − 4) − 6",
+    "g(x) = 3x − 4 − 6",
+    "g(x) = 3x − 10"
+   ],
+   "solution": [
+    "g(x) = 3(x − 4) − 6",
+    "g(x) = 3x − 12 − 6",
+    "g(x) = 3x − 18"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-horizontal-4",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "text": "Simplify g(x) for f(x) = x² − 8 and g(x) = f(x + 2)",
+   "sample": [
+    "g(x) = (x − 2)² − 8",
+    "g(x) = x² − 4x + 4 − 8",
+    "g(x) = x² − 4x − 4"
+   ],
+   "solution": [
+    "g(x) = (x + 2)² − 8",
+    "g(x) = x² + 4x + 4 − 8",
+    "g(x) = x² + 4x − 4"
+   ],
+   "mistake": "shift-direction",
+   "plant": 0,
+   "named": "shift-direction"
+  },
+  {
+   "id": "pool-func-transform-horizontal-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "text": "f(x) = −2x − 6 and g(x) = f(x − 1). Write g(x).",
+   "sample": [
+    "g(x) = −2(x + 1) − 6",
+    "g(x) = −2x − 2 − 6",
+    "g(x) = −2x − 8"
+   ],
+   "solution": [
+    "g(x) = −2(x − 1) − 6",
+    "g(x) = −2x + 2 − 6",
+    "g(x) = −2x − 4"
+   ],
+   "mistake": "shift-direction",
+   "plant": 0,
+   "named": "shift-direction"
+  },
+  {
+   "id": "pool-func-transform-horizontal-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "text": "g(x) = f(x + 7). How is the graph of g related to the graph of f?",
+   "sample": [
+    "right 7"
+   ],
+   "solution": [
+    "left 7"
+   ],
+   "mistake": "shift-direction",
+   "plant": 0,
+   "named": "shift-direction"
+  },
+  {
+   "id": "pool-func-transform-horizontal-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "title": "An early start",
+   "titleEs": "Un comienzo temprano",
+   "story": "A tank holds f(x) = 5x + 15 liters of water x minutes after a pump starts. A second tank just like it started filling 3 minutes earlier, so it holds g(x) = f(x + 3). Write g(x).",
+   "storyEs": "Un tanque tiene f(x) = 5x + 15 litros de agua x minutos después de que arranca una bomba. Un segundo tanque igual empezó a llenarse 3 minutos antes, así que tiene g(x) = f(x + 3). Escribe g(x).",
+   "target": "f(x) = 5x + 15 and g(x) = f(x + 3). Write g(x).",
+   "sample": [
+    "g(x) = 5(x + 3) + 15",
+    "g(x) = 5x + 3 + 15",
+    "g(x) = 5x + 18"
+   ],
+   "solution": [
+    "g(x) = 5(x + 3) + 15",
+    "g(x) = 5x + 15 + 15",
+    "g(x) = 5x + 30"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-horizontal-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "text": "Simplify g(x) for f(x) = x² + 3x − 9 and g(x) = f(x − 4)",
+   "sample": [
+    "g(x) = (x − 4)² + 3(x − 4) − 9",
+    "g(x) = x² − 8x + 16 + 3x − 4 − 9",
+    "g(x) = x² − 5x + 3"
+   ],
+   "solution": [
+    "g(x) = (x − 4)² + 3(x − 4) − 9",
+    "g(x) = x² − 8x + 16 + 3x − 12 − 9",
+    "g(x) = x² − 5x − 5"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-horizontal-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "text": "f(x) = 3x + 5. If g(x) = f(x − k) and g(4) = 11, find k.",
+   "sample": [
+    "11 = 3(4 − k) + 5",
+    "11 = 12 − k + 5",
+    "11 = 17 − k",
+    "k = 6"
+   ],
+   "solution": [
+    "11 = 3(4 − k) + 5",
+    "11 = 12 − 3k + 5",
+    "11 = 17 − 3k",
+    "3k = 6",
+    "k = 2"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-horizontal-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-horizontal"
+   ],
+   "title": "Two candles",
+   "titleEs": "Dos velas",
+   "story": "A candle is f(x) = 24 − 3x cm tall x hours after it is lit. A second candle just like it is lit 3 hours later, so its height is g(x) = f(x − 3). Write g(x).",
+   "storyEs": "Una vela mide f(x) = 24 − 3x cm x horas después de encenderla. Una segunda vela igual se enciende 3 horas más tarde, así que su altura es g(x) = f(x − 3). Escribe g(x).",
+   "target": "f(x) = 24 − 3x and g(x) = f(x − 3). Write g(x).",
+   "sample": [
+    "g(x) = 24 − 3(x − 3)",
+    "g(x) = 24 − 3x − 3",
+    "g(x) = 21 − 3x"
+   ],
+   "solution": [
+    "g(x) = 24 − 3(x − 3)",
+    "g(x) = 24 − 3x + 9",
+    "g(x) = 33 − 3x"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "title": "A family plan",
+   "titleEs": "Un plan familiar",
+   "story": "A phone plan costs f(x) = 12x + 15 dollars for x months. A family plan always costs three times as much, so g(x) = 3f(x). Write g(x).",
+   "storyEs": "Un plan de teléfono cuesta f(x) = 12x + 15 dólares por x meses. Un plan familiar siempre cuesta el triple, así que g(x) = 3f(x). Escribe g(x).",
+   "target": "f(x) = 12x + 15 and g(x) = 3f(x). Write g(x).",
+   "sample": [
+    "g(x) = 3(12x + 15)",
+    "g(x) = 36x + 15"
+   ],
+   "solution": [
+    "g(x) = 3(12x + 15)",
+    "g(x) = 36x + 45"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "text": "Simplify g(x) for f(x) = 4x + 7 and g(x) = 3f(x)",
+   "sample": [
+    "g(x) = 3(4x + 7)",
+    "g(x) = 12x + 7"
+   ],
+   "solution": [
+    "g(x) = 3(4x + 7)",
+    "g(x) = 12x + 21"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "text": "f(x) = 4x − 1 and g(x) = 6f(x). Write g(x).",
+   "sample": [
+    "g(x) = 6(4x − 1)",
+    "g(x) = 24x − 1"
+   ],
+   "solution": [
+    "g(x) = 6(4x − 1)",
+    "g(x) = 24x − 6"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-4",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "text": "Simplify g(x) for f(x) = x² + 6x − 9 and g(x) = 4f(x)",
+   "sample": [
+    "g(x) = 4(x² + 6x − 9)",
+    "g(x) = 4x² + 6x − 9"
+   ],
+   "solution": [
+    "g(x) = 4(x² + 6x − 9)",
+    "g(x) = 4x² + 24x − 36"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "text": "Simplify g(x) for f(x) = 12x − 6 and g(x) = (1/3)f(x)",
+   "sample": [
+    "g(x) = (1/3)(12x − 6)",
+    "g(x) = 4x − 6"
+   ],
+   "solution": [
+    "g(x) = (1/3)(12x − 6)",
+    "g(x) = 4x − 2"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "text": "f(x) = 2x − 4 and g(x) = 2f(x) + 7. Write g(x).",
+   "sample": [
+    "g(x) = 2(2x − 4) + 7",
+    "g(x) = 4x − 4 + 7",
+    "g(x) = 4x + 3"
+   ],
+   "solution": [
+    "g(x) = 2(2x − 4) + 7",
+    "g(x) = 4x − 8 + 7",
+    "g(x) = 4x − 1"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "title": "A smaller tank",
+   "titleEs": "Un tanque más pequeño",
+   "story": "A big tank holds f(x) = 4x + 40 liters of water after x minutes. A small tank always holds half as much, so g(x) = (1/2)f(x). Write g(x).",
+   "storyEs": "Un tanque grande tiene f(x) = 4x + 40 litros de agua después de x minutos. Un tanque pequeño siempre tiene la mitad, así que g(x) = (1/2)f(x). Escribe g(x).",
+   "target": "f(x) = 4x + 40 and g(x) = (1/2)f(x). Write g(x).",
+   "sample": [
+    "g(x) = (1/2)(4x + 40)",
+    "g(x) = 2x + 40"
+   ],
+   "solution": [
+    "g(x) = (1/2)(4x + 40)",
+    "g(x) = 2x + 20"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "text": "Simplify g(x) for f(x) = x² − 4x + 6 and g(x) = f(3x)",
+   "sample": [
+    "g(x) = (3x)² − 4(3x) + 6",
+    "g(x) = 9x² + 12x + 6"
+   ],
+   "solution": [
+    "g(x) = (3x)² − 4(3x) + 6",
+    "g(x) = 9x² − 12x + 6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-transform-stretch-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "text": "Simplify g(x) for f(x) = 2x² + 6x + 8 and g(x) = (1/2)f(x)",
+   "sample": [
+    "g(x) = (1/2)(2x² + 6x + 8)",
+    "g(x) = x² + 6x + 8"
+   ],
+   "solution": [
+    "g(x) = (1/2)(2x² + 6x + 8)",
+    "g(x) = x² + 3x + 4"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
+   "id": "pool-func-transform-stretch-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-transform-stretch"
+   ],
+   "title": "A family plan",
+   "titleEs": "Un plan familiar",
+   "story": "A phone plan costs f(x) = 5x + 25 dollars for x months. A family plan always costs twice as much, so g(x) = 2f(x). Write g(x).",
+   "storyEs": "Un plan de teléfono cuesta f(x) = 5x + 25 dólares por x meses. Un plan familiar siempre cuesta el doble, así que g(x) = 2f(x). Escribe g(x).",
+   "target": "f(x) = 5x + 25 and g(x) = 2f(x). Write g(x).",
+   "sample": [
+    "g(x) = 2(5x + 25)",
+    "g(x) = 10x + 25"
+   ],
+   "solution": [
+    "g(x) = 2(5x + 25)",
+    "g(x) = 10x + 50"
+   ],
+   "mistake": "distribute-partial",
+   "plant": 1,
+   "named": "distribute-partial"
+  },
+  {
    "id": "pool-exp-linear-or-exp-table-1",
    "topic": "word",
    "level": 1,

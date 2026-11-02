@@ -235,7 +235,9 @@ function tryTemplates(list, want, accept, label, maxTries) {
 
 unitSkills.forEach((skill) => {
   rng = FILL.includes(skill.id) ? mulberry(seedOf(skill.id)) : sharedRng;
-  const Tp = TEMPLATES[skill.id];
+  // a template marked itemOnly is a check-up item only, never a practice problem or a worked example (no template
+  // before the fill round has the flag, so every earlier skill draws exactly as before)
+  const TpAll = TEMPLATES[skill.id], Tp = TpAll && TpAll.filter((t) => !t.itemOnly);
   const row = { id: skill.id, name: skill.name, unit: skill.unit, support: skill.engineSupport, levels: [0, 0, 0], words: 0, items: 0, examples: 0, caught: 0, named: 0, total: 0, mistakes: {}, existing: D.base.filter((p) => (p.skills || []).includes(skill.id)).length };
   report.push(row);
   if (!Tp) { row.reason = TEMPLATES.dropped[skill.id] || 'no templates'; return; }
@@ -266,7 +268,7 @@ unitSkills.forEach((skill) => {
   if (row.words < WORDS && wordTpls.length) tryTemplates(wordTpls, WORDS - row.words, accept, skill.id);
   // the check-up items: final-answer questions, new texts; from the non-story templates, or the stories for a skill
   // that is all stories (the check-up then shows the story and takes the final answer)
-  const itemTpls = Tp.filter((t) => !t.word).length ? Tp.filter((t) => !t.word) : Tp;
+  const itemTpls = TpAll.filter((t) => !t.word).length ? TpAll.filter((t) => !t.word) : TpAll;
   tryTemplates(itemTpls, ITEMS, (c, v, tpl) => {
     // a system's final answer is both values (the engine's answer text), not its last line
     const it = { skill: skill.id, text: c.story ? c.target : c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level };
