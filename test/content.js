@@ -254,6 +254,16 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   ok(/## Counts per skill/.test(r2) && /## Unverifiable/.test(r2) && /## Step-checking coverage/.test(r2) && /## A random sample/.test(r2) && /## Every hint text/.test(r2) && /## Every generated example text/.test(r2), 'content/REPORT.md has the counts, the unverifiable list, the coverage table, the sample and every hint and example text');
   ok(/## Proposed engine extensions/.test(after) && /## Dropped/.test(after), 'the report lists what was dropped and the engine extensions');
 }
+// Part 4 review: a pick-one question (a meaning question, a graph to choose) is never drawn twice with its choices in
+// another order: no two bank problems, and no check-up item and bank problem, ask the same question with the same choices
+// (src/examples.js choiceKey; the generator draws such a copy again)
+{
+  const X = require('../src/examples.js'), seenQ = {};
+  let dupes = [], qs = 0;
+  D.problems.forEach((p) => { const q = X.choiceKey(p.target || p.text); if (!q) return; qs++; if (seenQ[q]) dupes.push(seenQ[q] + ' = ' + p.id); seenQ[q] = p.id; });
+  ITEMS.items.forEach((it, i) => { const q = X.choiceKey(it.text); if (!q) return; qs++; if (seenQ[q]) dupes.push(seenQ[q] + ' = item ' + i); seenQ[q] = 'item ' + i; });
+  ok(qs >= 150 && dupes.length === 0, `no pick-one question twice with its choices reordered (${qs} questions; ${dupes.slice(0, 6).join(', ')})`);
+}
 
 fails.slice(0, 40).forEach((f) => console.log('FAIL content: ' + f));
 console.log(`Content: ${POOL.problems.length} pool problems and ${ITEMS.items.length} check-up items over ${complete} skills; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

@@ -4,13 +4,15 @@
  *    its built-in practice problems (main skill first) and whether it can be finished now. A skill that can't is
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
- *      { type: 'solved', key, skills, help: [{ kind, asked }], today, mixed, firstMove, interpret }
+ *      { type: 'solved', key, skills, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess }
  *                                                                        a problem finished (every line checks out); mixed: true
  *                                                                        from the mixed set of "Which move comes first?";
  *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
  *                                                                        (src/which.js firstMoveOf), for the varied rule
  *                                                                        interpret: { firstTry, words } on a meaning question
  *                                                                        (Part 4, item 14): its skill counts it only when both
+ *                                                                        guess: { firstTry } on a problem a guess can answer
+ *                                                                        (Part 4 review, `guess`): counts only when firstTry
  *      { type: 'attempt', key, skills }                                  the first check of a problem (the spacing rule, the guard)
  *      { type: 'flagged', key, skills }                                  a check flagged a line
  *      { type: 'help', key, skills, kind, asked }                        some help came up
@@ -192,7 +194,10 @@
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
       var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
       var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null, last = next.lastMove || null;
-      for (i = 0; i < ids.length; i++) {
+      // a problem a guess can answer (Part 4 review): only a solve whose first check that picked was right counts; a later
+      // right answer counts toward nothing (not clean, not help, the guard and the counts untouched), for every skill
+      var guessOff = !!(R.guess && R.guess.firstTry !== false && ev.guess && ev.guess.firstTry !== true);
+      for (i = 0; i < ids.length && !guessOff; i++) {
         var r = fill(rec(next, ids[i])), key = evKey;
         if (!key) continue;
         // a meaning question (Part 4, item 14): only a first pick that was the key, with the student's own words after

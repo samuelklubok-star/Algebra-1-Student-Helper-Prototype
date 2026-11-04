@@ -242,6 +242,11 @@ function dataExampleFrom(c, tpl, level, skillId, problem) {
 const seen = new Set();
 D.base.forEach((p) => { seen.add(norm(body(p.target || p.text))); });
 Object.values(EX.skills).forEach((list) => list.forEach((ex) => seen.add(norm(body(ex.problem)))));
+// a pick-one question is also seen by its question and the set of its choices (Part 4 review fix): a candidate that is
+// an earlier question with its choices in another order is drawn again (src/examples.js choiceKey)
+const seenQ = new Set();
+D.base.forEach((p) => { const q = X.choiceKey(p.target || p.text); if (q) seenQ.add(q); });
+Object.values(EX.skills).forEach((list) => list.forEach((ex) => { const q = X.choiceKey(ex.problem); if (q) seenQ.add(q); }));
 // the warm-up questions (section 1) are never practice problems (test/warmups.js keeps them apart): a part-2 candidate
 // with a warm-up's text is drawn again (part 1's pool is frozen as drawn; none of its problems is a warm-up)
 const warm = new Set();
@@ -266,14 +271,15 @@ function tryTemplates(list, want, accept, label, maxTries) {
       try { c = tpl.make(rng); } catch (e) { c = null; }
       if (!c) continue;
       c.template = tpl.name;
-      const key = norm(body(c.story ? c.target : c.text)), strict = !PART1.includes((skillById[skillId] || {}).unit);
-      if (seen.has(key) || (strict && warm.has(key))) { dupes++; counts.regenerated++; continue; }
+      const key = norm(body(c.story ? c.target : c.text)), strict = !PART1.includes((skillById[skillId] || {}).unit), qkey = X.choiceKey(c.story ? c.target : c.text);
+      if (seen.has(key) || (qkey && seenQ.has(qkey)) || (strict && warm.has(key))) { dupes++; counts.regenerated++; continue; }
       if (!okText(c)) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the story is too long or has no Spanish' }); counts.dropped++; continue; }
       const v = verify(c, strict);
       if (!v.ok) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: v.why }); counts.dropped++; continue; }
       const impossible = strict ? impossibleValue(c, v.P) : null;   // part 1's pool is frozen as drawn (no such story in it)
       if (impossible) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: impossible }); counts.dropped++; impossibleCount++; continue; }
       seen.add(key);
+      if (qkey) seenQ.add(qkey);
       if (accept(c, v, tpl) === false) { counts.dropped++; continue; }
       counts.kept++;
       got++; any = true;

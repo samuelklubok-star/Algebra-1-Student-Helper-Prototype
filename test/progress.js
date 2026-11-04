@@ -270,6 +270,29 @@ order.forEach((id, i) => {
   const other = P.step(cat, P.init(), { type: 'solved', key: 'o1', skills: ['found-integer-add-sub'], help: [], today: DAY, interpret: { firstTry: false, words: false } });
   ok(P.view(cat, other, 'found-integer-add-sub', DAY).clean === 1, 'another skill counts its solves as before');
 }
+// ------------------------------------------------------------------ 4f. guessable problems (Part 4 review)
+// A problem a guess can answer (an association alone, a graph picked by its letter, a two-word classification, a meaning
+// question) counts toward done only when its first check that picked was right (the page sends guess: { firstTry }); a
+// later right answer counts toward nothing (not clean, not help, the guard untouched), on every skill it names
+{
+  const G = CFG.progress.guess, sk = 'found-integer-add-sub';
+  ok(G && G.firstTry === true, 'progress.guess.firstTry in src/tree-config.js is on');
+  const solve = (state, key, guess, opts) => P.step(cat, state, { type: 'solved', key, skills: [sk], help: [], today: DAY, guess }, opts);
+  let g = solve(P.init(), 'g1', { firstTry: false });
+  let gv = P.view(cat, g, sk, DAY);
+  ok(gv.clean === 0 && gv.helped === 0 && Object.keys(gv.help).length === 0, 'a guessable problem right only on a later try counts toward nothing and is never help');
+  g = P.step(cat, P.step(cat, P.init(), { type: 'attempt', key: 'g2', skills: [sk] }), { type: 'solved', key: 'g2', skills: [sk], help: [], today: DAY, guess: { firstTry: false } });
+  ok(fill0(g.skills[sk]).attempts.length === 1, 'a later right answer leaves the guard\'s count of tries as it was (it clears nothing)');
+  ok(P.view(cat, solve(P.init(), 'g3', { firstTry: true }), sk, DAY).clean === 1, 'right on the first check: it counts');
+  ok(P.view(cat, solve(P.init(), 'g4', {}), sk, DAY).clean === 0, 'a guess record with no firstTry counts nothing');
+  ok(P.view(cat, solve(P.init(), 'g5', undefined), sk, DAY).clean === 1, 'a problem that is not guessable (no guess record) counts as before');
+  ok(P.view(cat, solve(P.init(), 'g6', { firstTry: false }, { config: { guess: { firstTry: false } } }), sk, DAY).clean === 1, 'progress.guess.firstTry: false turns the rule off');
+  // three guessed solves on three problems never finish a skill
+  let three = P.init();
+  ['h1', 'h2', 'h3'].forEach((k) => { three = solve(three, k, { firstTry: false }); three = P.step(cat, three, { type: 'explained', skills: [sk], words: 8, today: DAY }); });
+  ok(st(three, sk) !== 'done' && P.view(cat, three, sk, DAY).clean === 0, 'flipping the answer on three problems never finishes the skill');
+}
+function fill0(r) { return Object.assign({ attempts: [] }, r || {}); }
 console.log(`Reachability walk (real rule, real bank problems): ${walk.order.length} of ${can.length} skills done in ${walk.solves} problems solved (${walk.fillers} of them in between, for spacing or a different first move)`);
 // random events never break the rules
 let seed = 7;

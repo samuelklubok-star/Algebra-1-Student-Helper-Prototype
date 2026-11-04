@@ -179,7 +179,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Read the vertex and whether it is a maximum or minimum from vertex form<br><sub>`quad-vertex-form-read`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | vertex-sign (7), sign-slip (2) | every step |
 | Rewrite a quadratic function in vertex form by completing the square<br><sub>`quad-vertex-form-convert`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | complete-square-unbalanced (3), complete-square-half (2), sign-slip (4) | every step |
 | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 89% | vertex-sign (4), intercept-axis-swap (3), coordinates-swapped (1), sign-slip (1) | every step |
-| Interpret the vertex, zeros and y-intercept of a quadratic model in context<br><sub>`quad-interpret-context`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | input-output-swap (4), intercept-axis-swap (3), non-viable-answer (2) | every line is checked against the line before it; the final form is what the engine can judge |
+| Interpret the vertex, zeros and y-intercept of a quadratic model in context<br><sub>`quad-interpret-context`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | input-output-swap (3), intercept-axis-swap (4), non-viable-answer (2) | every line is checked against the line before it; the final form is what the engine can judge |
 
 ## statistics (part 2)
 
@@ -202,7 +202,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 ## Dropped
 
-Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 279 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 286 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)

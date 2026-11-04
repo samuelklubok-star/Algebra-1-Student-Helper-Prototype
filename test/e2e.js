@@ -5758,7 +5758,7 @@ let browser;
     await page.waitForSelector('#feedback-body .verdict');
     const fb1 = await page.evaluate(() => ({ text: document.getElementById('feedback-body').textContent, box: !!document.getElementById('in-words'), wrong: !!document.querySelector('.row.is-wrong') }));
     const keyWords = R1.interpret.keyText.en;
-    ok('meaning question: a pick that is not the key is flagged on line 1 with a short nudge, never the key\'s words, and no words box yet', fb1.wrong && !fb1.box && /link/.test(fb1.text) && !fb1.text.includes(keyWords) &&
+    ok('meaning question: a pick that is not the key is flagged on line 1 with a short nudge (no named slip, which could name the key\'s meaning), never the key\'s words, and no words box yet', fb1.wrong && !fb1.box && /change together/.test(fb1.text) && !/slip with/.test(fb1.text) && !fb1.text.includes(keyWords) &&
       !ENG.leakCheck(fb1.text.replace(/Line 1[^.]*\./, ''), R1), fb1.text.slice(0, 300));
     // two letters are no answer
     await page.fill('#line-0', 'A or ' + key1);
@@ -5786,9 +5786,31 @@ let browser;
     const tv = await text(page, '#teacher');
     ok('meaning question: the teacher view shows the key, the picks in order and "their words", with no markup', tv.includes('Their words') && tv.includes(MINE) && tv.includes(P1.sample[0] + ', then ' + key1) && !MARKUP.test(tv), tv.slice(0, 600));
     await page.uncheck('#teacher-toggle');
+    // Part 4 review: a hint asked while the saved words are on the page: the prompt to the coach holds neither the markup
+    // nor the student's words (the check at the end of this block is then about real prompts)
+    await page.fill('#line-0', P1.sample[0]);
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    await askHint(page);
+    const hintCalls = await page.evaluate((mine) => { const c = (window.__calls || []).filter((x) => x.kind === 'hint1' || x.kind === 'hint2'); return { n: c.length, clean: c.every((x) => !/\[\s*(?:key|tag|skill)\b/i.test(x.input) && x.input.indexOf(mine) < 0) }; }, MINE);
+    ok('meaning question: a hint asked after the words are saved reaches the coach with neither the markup nor the student\'s words', hintCalls.n > 0 && hintCalls.clean, JSON.stringify(hintCalls));
     // the node panel: a second pick counts toward nothing
     const n0 = await nodePanel(page, 'stat-correlation-causation');
     ok('meaning question: the node panel counts first-try-right solves with their words (0 of 2 after a second pick) and says why', n0.interpret === 'true' && /0 of 2/.test(n0.count) && /lucky guess/.test(n0.text), JSON.stringify(n0));
+    // Part 4 review: a first pick that missed stays missed after leaving the problem and coming back (memory only)
+    const P4 = byIdP('pool-stat-correlation-causation-5'), I4 = ENG.analyzeProblem(P4.text).interpret, miss4 = I4.letters.find((L) => L !== I4.key);
+    await openPool(page, P4.id);
+    await page.fill('#line-0', miss4);
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    await openPool(page, 'pool-stat-correlation-causation-8');
+    await openPool(page, P4.id);
+    await page.fill('#line-0', I4.key);
+    await page.click('#btn-check');
+    await writeWords(page, 'Things that are linked do not always cause each other');
+    const back4 = await text(page, '.in-words__status');
+    const n0b = await nodePanel(page, 'stat-correlation-causation');
+    ok('meaning question: a first pick that missed still counts toward nothing after leaving the problem and coming back', /more than one pick/.test(back4) && !/first try/.test(back4) && /0 of 2/.test(n0b.count), JSON.stringify({ back4, n0b }));
     // two more, right on the first pick: the skill is done
     for (const id of ['pool-stat-correlation-causation-3', 'pool-stat-correlation-causation-6']) {
       const Pk = byIdP(id), kk = ENG.analyzeProblem(Pk.text).interpret;
@@ -5809,7 +5831,7 @@ let browser;
     const ex = await page.evaluate(() => ({ problem: document.querySelector('#feedback-body .exm .ex-problem').textContent, opts: document.querySelectorAll('#feedback-body .exm .ex-problem .in-opt').length, lines: Array.from(document.querySelectorAll('#feedback-body .exm .exm-line')).map((e) => e.textContent.trim()) }));
     const R9 = ENG.analyzeProblem(byIdP('pool-stat-correlation-causation-9').text);
     ok('meaning question: "See an example" shows another question with its choices and the chosen one, no markup, never the student\'s question', ex.opts >= 3 && ex.lines.length >= 1 && !MARKUP.test(ex.problem) && !ex.problem.includes(R9.interpret.stem.en), JSON.stringify(ex));
-    ok('meaning question: no AI example was asked for, and no prompt to the coach held the markup or the student\'s words', await page.evaluate((mine) => (window.__calls || []).every((c) => c.kind !== 'example' && !/\[\s*key\b/i.test(c.input) && c.input.indexOf(mine) < 0), MINE));
+    ok('meaning question: no AI example was asked for, and no prompt to the coach held the markup or the student\'s words', await page.evaluate((mine) => (window.__calls || []).length > 0 && (window.__calls || []).every((c) => c.kind !== 'example' && !/\[\s*key\b/i.test(c.input) && c.input.indexOf(mine) < 0), MINE));
     // a phone, dark: no sideways scroll with the choices and the box
     await page.setViewportSize({ width: 320, height: 700 });
     await page.click('#view-tab-practice').catch(() => {});
@@ -5833,6 +5855,57 @@ let browser;
     ok('meaning question (Spanish): the key\'s Spanish words finish it and the words box is in Spanish', (await text(es.page, 'label[for="in-words"]')) === 'Lo que significa, con tus palabras', await text(es.page, '#feedback-body'));
     ok('meaning question (Spanish, dark, forced colors): no page errors', es.errors.length === 0, es.errors.join(' | '));
     await es.ctx.close();
+  }
+
+  // Guessable problems (Part 4 review): an association alone and a graph picked by its letter count toward done only when
+  // the first check that picked was right; a later right answer is kind ("right on a later try") but counts toward
+  // nothing, also after leaving the problem and coming back; a fresh problem right on the first check counts
+  {
+    const PD = require('../src/problems.js');
+    const byIdP = (id) => PD.problems.find((p) => p.id === id);
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (rq) => { if (!/fonts\.(googleapis|gstatic)\.com|artifact\.test|cdn\.jsdelivr/.test(rq.url())) sent.push(rq.method() + ' ' + rq.url()); });
+    const openBank = async (id) => {
+      const pr = byIdP(id);
+      await page.click('#view-tab-practice').catch(() => {});
+      await page.click('#tab-' + pr.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+    };
+    const check = async (line) => { await page.fill('#line-0', line); await page.click('#btn-check'); await page.waitForSelector('#feedback-body .verdict'); };
+    const countOf = async (skill) => {
+      await page.click('#view-tab-tree');
+      await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), skill);
+      await page.click('.tree-node[data-id="' + skill + '"]');
+      return page.evaluate(() => { const p = document.querySelector('#tree-details .tree-status__progress'); return p ? p.textContent : ''; });
+    };
+    const stripText = () => page.evaluate(() => { const el = document.querySelector('#tree-strip .tree-strip__text'); return el ? el.textContent : ''; });
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    for (const sk of ['stat-scatter-association', 'func-graph-story']) {
+      await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), sk);
+      await page.click('.tree-node[data-id="' + sk + '"]');
+      if (await page.$('#tree-unlock')) await page.click('#tree-unlock');
+    }
+    await page.uncheck('#tree-tutor');
+    for (const [skill, missId, okId] of [['stat-scatter-association', 'pool-stat-scatter-association-2', 'pool-stat-scatter-association-3'], ['func-graph-story', 'pool-func-graph-story-2', 'pool-func-graph-story-5']]) {
+      const before = await countOf(skill), Pm = byIdP(missId), Po = byIdP(okId);
+      await openBank(missId);
+      await check(Pm.sample[0]);   // the first check picks the other answer
+      await openBank(okId);        // leave, then come back: the first pick still missed
+      await openBank(missId);
+      await check(Pm.solution[0]);
+      const strip1 = await stripText(), mid = await countOf(skill);
+      ok('guessable (' + skill + '): right on a later try (after leaving and coming back) is kind and counts toward nothing', !!(await page.$('#feedback-body .verdict--ok')) && /right on a later try/.test(strip1) && mid === before, JSON.stringify({ strip1, before, mid }));
+      await openBank(okId);
+      await check(Po.solution[0]);
+      const strip2 = await stripText(), after = await countOf(skill);
+      ok('guessable (' + skill + '): a problem right on its first check counts', /1 of/.test(strip2) && after !== before && /1 of/.test(after), JSON.stringify({ strip2, after }));
+    }
+    ok('guessable: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
+    ok('guessable: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 
   // Function notation (extension 12) on the Spanish page: the problem's words in Spanish (the rules and the math as

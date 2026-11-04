@@ -4636,42 +4636,42 @@
   "func-domain-context": [
    {
     "level": "easy",
-    "problem": "A theater sells tickets for $2 each, and it has 60 seats. Let R(n) = 2n be the money from n tickets. What is a sensible domain? (A) all the numbers from 0 to 60 (B) the whole numbers from −60 to 60 (C) the whole numbers from 0 to 120 (D) the whole numbers from 0 to 60 [es] Un teatro vende boletos a $2 cada uno, y tiene 60 asientos. Sea R(n) = 2n el dinero por n boletos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 60 (B) los números enteros de −60 a 60 (C) los números enteros de 0 a 120 (D) los números enteros de 0 a 60 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap]",
+    "problem": "A school orders T-shirts for a club of 40 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 15.5 shirts (B) n = 20 shirts (C) n = 83 shirts (D) n = −20 shirts [es] Una escuela pide camisetas para un club de 40 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 15.5 camisetas (B) n = 20 camisetas (C) n = 83 camisetas (D) n = −20 camisetas [key B] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]",
     "steps": [
      {
-      "line": "the whole numbers from 0 to 60",
-      "lineEs": "los números enteros de 0 a 60",
+      "line": "n = 20 shirts",
+      "lineEs": "n = 20 camisetas",
       "move": "interpret",
-      "why": "You can only sell whole tickets, from none up to 60.",
-      "whyEs": "Solo se pueden vender boletos enteros, desde ninguno hasta 60."
+      "why": "A count of shirts is a whole number from 0 to 40.",
+      "whyEs": "Un número de camisetas es un número entero de 0 a 40."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "A ball is in the air for 7 seconds. Let h(t) be its height after t seconds. What is a sensible domain? (A) all the numbers greater than 7 (B) only the whole numbers from 1 to 7 (C) all the numbers from 0 to 7 (D) all the numbers from −7 to 7 [es] Una pelota está en el aire durante 7 segundos. Sea h(t) su altura después de t segundos. ¿Cuál es un dominio razonable? (A) todos los números mayores que 7 (B) solo los números enteros de 1 a 7 (C) todos los números de 0 a 7 (D) todos los números de −7 a 7 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag D non-viable-answer]",
+    "problem": "A candle burns for 10 hours. Let h(t) be its height after t hours. What is a sensible domain? (A) only the whole numbers from 1 to 10 (B) all the numbers from 0 to 10 (C) all the numbers greater than 10 (D) all the numbers from −10 to 10 [es] Una vela se quema durante 10 horas. Sea h(t) su altura después de t horas. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 10 (B) todos los números de 0 a 10 (C) todos los números mayores que 10 (D) todos los números de −10 a 10 [key B] [skill func-domain-context] [tag C non-viable-answer] [tag D non-viable-answer]",
     "steps": [
      {
-      "line": "all the numbers from 0 to 7",
-      "lineEs": "todos los números de 0 a 7",
+      "line": "all the numbers from 0 to 10",
+      "lineEs": "todos los números de 0 a 10",
       "move": "interpret",
-      "why": "Time starts at 0 and can be any amount up to 7, even part of a unit.",
-      "whyEs": "El tiempo empieza en 0 y puede ser cualquier cantidad hasta 7, aun una parte de una unidad."
+      "why": "Time starts at 0 and can be any amount up to 10, even part of a unit.",
+      "whyEs": "El tiempo empieza en 0 y puede ser cualquier cantidad hasta 10, aun una parte de una unidad."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "A movie lasts 6 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 6 (B) all the numbers greater than 6 (C) only the whole numbers from 1 to 6 (D) all the numbers from −6 to 6 [es] Una película dura 6 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 6 (B) todos los números mayores que 6 (C) solo los números enteros de 1 a 6 (D) todos los números de −6 a 6 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer]",
+    "problem": "A school orders T-shirts for a club of 90 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 180 shirts (B) n = 50 shirts (C) n = −50 shirts (D) n = 6.5 shirts [es] Una escuela pide camisetas para un club de 90 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 180 camisetas (B) n = 50 camisetas (C) n = −50 camisetas (D) n = 6.5 camisetas [key B] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]",
     "steps": [
      {
-      "line": "all the numbers from 0 to 6",
-      "lineEs": "todos los números de 0 a 6",
+      "line": "n = 50 shirts",
+      "lineEs": "n = 50 camisetas",
       "move": "interpret",
-      "why": "Time starts at 0 and can be any amount up to 6, even part of a unit.",
-      "whyEs": "El tiempo empieza en 0 y puede ser cualquier cantidad hasta 6, aun una parte de una unidad."
+      "why": "A count of shirts is a whole number from 0 to 90.",
+      "whyEs": "Un número de camisetas es un número entero de 0 a 90."
      }
     ],
     "pool": true
@@ -4815,7 +4815,7 @@
   "func-graph-story": [
    {
     "level": "easy",
-    "problem": "Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (0, 5) and (3, 6). C: the line through (5, 0) and (6, 3).",
+    "problem": "Which graph shows y = 4x + 6? A: the line through (0, 6) and (1, 10). B: the line through (6, 0) and (7, 4). C: the line through (0, 6) and (4, 7).",
     "steps": [
      {
       "line": "A",
@@ -4828,26 +4828,47 @@
    },
    {
     "level": "typical",
-    "problem": "Which graph shows y = 20 − 5x for 0 ≤ x ≤ 4? A: the segment from (0, 20) to (3, 0), with closed dots at both ends. B: the segment from (0, 20) to (4, 0), with closed dots at both ends. C: the segment from (0, 0) to (4, 20), with closed dots at both ends.",
+    "problem": "Sketch f(x) = 3x for 0 ≤ x ≤ 3 and f(x) = 9 for 3 < x ≤ 5.",
     "steps": [
      {
-      "line": "B",
-      "move": "graph",
-      "why": "Draw the graph, or read what it shows.",
-      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+      "line": "closed dot at (0, 0)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (0, 0)"
+     },
+     {
+      "line": "closed dot at (3, 9)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (3, 9)"
+     },
+     {
+      "line": "closed dot at (0, 0); closed dot at (3, 9); closed dot at (5, 9); (4, 9)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (0, 0); punto cerrado en (3, 9); punto cerrado en (5, 9); (4, 9)"
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Which graph shows y = −4x + 5? A: the line through (0, 5) and (1, 1). B: the line through (0, 5) and (−4, 6). C: the line through (5, 0) and (6, −4).",
+    "problem": "Sketch y = 40 − 6x for 0 ≤ x ≤ 5.",
     "steps": [
      {
-      "line": "A",
-      "move": "graph",
-      "why": "Draw the graph, or read what it shows.",
-      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+      "line": "(0, 40)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, 40), (5, 10)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
      }
     ],
     "pool": true
@@ -5925,42 +5946,42 @@
   "quad-interpret-context": [
    {
     "level": "easy",
-    "problem": "A ball's height is h(t) = −16t² + 64t + 12 feet after t seconds. Its vertex is (2, 76). What does the vertex mean? (A) the ball starts out 76 feet above the ground (B) the ball is highest, 2 feet, after 76 seconds (C) the ball is highest, 76 feet, after 2 seconds (D) the ball hits the ground after 2 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 12 pies después de t segundos. Su vértice es (2, 76). ¿Qué significa el vértice? (A) la pelota empieza a 76 pies sobre el suelo (B) la pelota está más alta, a 2 pies, a los 76 segundos (C) la pelota está más alta, a 76 pies, a los 2 segundos (D) la pelota cae al suelo a los 2 segundos [key C] [skill quad-interpret-context] [tag B input-output-swap] [tag D intercept-axis-swap]",
+    "problem": "A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 feet, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pies, a los 20 segundos (B) la pelota cae al suelo a los 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, a los 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
     "steps": [
      {
-      "line": "the ball is highest, 76 feet, after 2 seconds",
-      "lineEs": "la pelota está más alta, a 76 pies, a los 2 segundos",
+      "line": "the ball is highest, 20 feet, after 1 second",
+      "lineEs": "la pelota está más alta, a 20 pies, a los 1 segundo",
       "move": "interpret",
-      "why": "The vertex is the top of the path: at t = 2, the height is 76 feet.",
-      "whyEs": "El vértice es la parte más alta del camino: en t = 2, la altura es 76 pies."
+      "why": "The vertex is the top of the path: at t = 1, the height is 20 feet.",
+      "whyEs": "El vértice es la parte más alta del camino: en t = 1, la altura es 20 pies."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock starts 2 feet above the ground (B) the rock is highest after 2 seconds (C) the rock rises 2 feet each second (D) the rock lands on the ground after 2 seconds [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca empieza a 2 pies sobre el suelo (B) la roca está más alta a los 2 segundos (C) la roca sube 2 pies cada segundo (D) la roca cae al suelo a los 2 segundos [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]",
+    "problem": "A rock is thrown from the ground, and h(t) = −48t(t − 4) is its height in feet after t seconds. What does the zero t = 4 mean? (A) the rock rises 4 feet each second (B) the rock is highest after 4 seconds (C) the rock starts 4 feet above the ground (D) the rock lands on the ground after 4 seconds [es] Se lanza una roca desde el suelo, y h(t) = −48t(t − 4) es su altura en pies después de t segundos. ¿Qué significa el cero t = 4? (A) la roca sube 4 pies cada segundo (B) la roca está más alta a los 4 segundos (C) la roca empieza a 4 pies sobre el suelo (D) la roca cae al suelo a los 4 segundos [key D] [skill quad-interpret-context] [tag C intercept-axis-swap]",
     "steps": [
      {
-      "line": "the rock lands on the ground after 2 seconds",
-      "lineEs": "la roca cae al suelo a los 2 segundos",
+      "line": "the rock lands on the ground after 4 seconds",
+      "lineEs": "la roca cae al suelo a los 4 segundos",
       "move": "interpret",
-      "why": "At a zero, the height is 0, so the rock is on the ground at t = 2.",
-      "whyEs": "En un cero, la altura es 0, por eso la roca está en el suelo en t = 2."
+      "why": "At a zero, the height is 0, so the rock is on the ground at t = 4.",
+      "whyEs": "En un cero, la altura es 0, por eso la roca está en el suelo en t = 4."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "A model for a ball's height has zeros t = −2 and t = 8, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 6 seconds after the throw (B) at −2 and at 8 seconds (C) at −2 seconds after the throw (D) at 8 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 8, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 6 segundos del lanzamiento (B) a los −2 y a los 8 segundos (C) a los −2 segundos del lanzamiento (D) a los 8 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag B non-viable-answer] [tag C non-viable-answer]",
+    "problem": "A model for a ball's height has zeros t = −1 and t = 7, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 6 seconds after the throw (B) at −1 seconds after the throw (C) at −1 and at 7 seconds (D) at 7 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −1 y t = 7, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 6 segundos del lanzamiento (B) a los −1 segundos del lanzamiento (C) a los −1 y a los 7 segundos (D) a los 7 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag B non-viable-answer] [tag C non-viable-answer]",
     "steps": [
      {
-      "line": "at 8 seconds after the throw",
-      "lineEs": "a los 8 segundos del lanzamiento",
+      "line": "at 7 seconds after the throw",
+      "lineEs": "a los 7 segundos del lanzamiento",
       "move": "interpret",
-      "why": "A time after the throw can't be negative, so only t = 8 fits the story.",
-      "whyEs": "Un tiempo después del lanzamiento no puede ser negativo, por eso solo t = 8 encaja con la historia."
+      "why": "A time after the throw can't be negative, so only t = 7 fits the story.",
+      "whyEs": "Un tiempo después del lanzamiento no puede ser negativo, por eso solo t = 7 encaja con la historia."
      }
     ],
     "pool": true
@@ -6423,35 +6444,35 @@
   "stat-correlation-causation": [
    {
     "level": "easy",
-    "problem": "A study finds a positive link between swimsuits sold and lemonade sold. Which statement is best? (A) the two are linked, but that does not show a cause (B) having more lemonade sold causes more swimsuits sold (C) having more swimsuits sold causes more lemonade sold (D) the two amounts have no link at all [es] Un estudio encuentra una relación positiva entre los trajes de baño vendidos y la limonada vendida. ¿Qué afirmación es la mejor? (A) los dos están relacionados, pero eso no muestra una causa (B) si hay más limonada vendida, eso causa más trajes de baño vendidos (C) si hay más trajes de baño vendidos, eso causa más limonada vendida (D) las dos cantidades no tienen ninguna relación [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
+    "problem": "A study finds a positive link between shoe size and reading level in children. Which statement is best? (A) the two are linked, but that does not show a cause (B) having higher reading levels causes bigger shoe sizes (C) having bigger shoe sizes causes higher reading levels (D) the two amounts have no link at all [es] Un estudio encuentra una relación positiva entre la talla de zapato y el nivel de lectura en los niños. ¿Qué afirmación es la mejor? (A) los dos están relacionados, pero eso no muestra una causa (B) si hay niveles de lectura más altos, eso causa tallas de zapato más grandes (C) si hay tallas de zapato más grandes, eso causa niveles de lectura más altos (D) las dos cantidades no tienen ninguna relación [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
     "steps": [
      {
       "line": "the two are linked, but that does not show a cause",
       "lineEs": "los dos están relacionados, pero eso no muestra una causa",
       "move": "interpret",
-      "why": "Both could go up because of something else, like summer heat.",
-      "whyEs": "Los dos podrían subir por otra cosa, como el calor del verano."
+      "why": "Both could go up because of something else, like getting older.",
+      "whyEs": "Los dos podrían subir por otra cosa, como crecer en edad."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "For many towns, ice cream sales and sunburns have a correlation of r = 0.84. Does this show that one causes the other? (A) Yes, r is close to 1, so one causes the other (B) No, a value of r must be exactly 1 to show it (C) Yes, they go up together, so one causes the other (D) No, a strong link alone can’t show a cause [es] En muchos pueblos, las ventas de helado y las quemaduras de sol tienen una correlación de r = 0.84. ¿Muestra esto que uno causa el otro? (A) Sí, r está cerca de 1, por eso uno causa el otro (B) No, el valor de r tiene que ser exactamente 1 para mostrarlo (C) Sí, suben juntos, por eso uno causa el otro (D) No, una relación fuerte sola no puede mostrar una causa [key D] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause]",
+    "problem": "For many towns, firefighters at a fire and damage from the fire have a correlation of r = 0.93. Does this show that one causes the other? (A) No, a strong link alone can’t show a cause (B) Yes, they go up together, so one causes the other (C) Yes, r is close to 1, so one causes the other (D) No, a value of r must be exactly 1 to show it [es] En muchos pueblos, los bomberos en un incendio y el daño del incendio tienen una correlación de r = 0.93. ¿Muestra esto que uno causa el otro? (A) No, una relación fuerte sola no puede mostrar una causa (B) Sí, suben juntos, por eso uno causa el otro (C) Sí, r está cerca de 1, por eso uno causa el otro (D) No, el valor de r tiene que ser exactamente 1 para mostrarlo [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
     "steps": [
      {
       "line": "No, a strong link alone can’t show a cause",
       "lineEs": "No, una relación fuerte sola no puede mostrar una causa",
       "move": "interpret",
-      "why": "Even a strong r only shows a link. Something else, like hot, sunny weather, could drive both.",
-      "whyEs": "Aun una r fuerte solo muestra una relación. Otra cosa, como el clima caluroso y soleado, podría mover a los dos."
+      "why": "Even a strong r only shows a link. Something else, like the size of the fire, could drive both.",
+      "whyEs": "Aun una r fuerte solo muestra una relación. Otra cosa, como el tamaño del incendio, podría mover a los dos."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "A school wants to know if a new plant food makes tomatoes grow bigger. Which plan could show a cause? (A) an experiment with two groups chosen at random (B) a survey that finds a strong link between the two (C) a scatter plot of past data with r close to 1 (D) asking a few students what they think about it [es] Una escuela quiere saber si un nuevo abono hace crecer más los tomates. ¿Qué plan podría mostrar una causa? (A) un experimento con dos grupos elegidos al azar (B) una encuesta que encuentra una relación fuerte entre los dos (C) un diagrama de dispersión de datos pasados con r cerca de 1 (D) preguntar a unos pocos estudiantes qué opinan [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
+    "problem": "A school wants to know if a morning snack helps students focus. Which plan could show a cause? (A) an experiment with two groups chosen at random (B) a survey that finds a strong link between the two (C) asking a few students what they think about it (D) a scatter plot of past data with r close to 1 [es] Una escuela quiere saber si una merienda en la mañana ayuda a concentrarse. ¿Qué plan podría mostrar una causa? (A) un experimento con dos grupos elegidos al azar (B) una encuesta que encuentra una relación fuerte entre los dos (C) preguntar a unos pocos estudiantes qué opinan (D) un diagrama de dispersión de datos pasados con r cerca de 1 [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag D correlation-as-cause]",
     "steps": [
      {
       "line": "an experiment with two groups chosen at random",

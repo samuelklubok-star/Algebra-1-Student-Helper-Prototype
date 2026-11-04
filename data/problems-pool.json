@@ -27158,16 +27158,16 @@
    "skills": [
     "quad-interpret-context"
    ],
-   "text": "A ball's height is h(t) = −16t² + 96t + 5 feet after t seconds. Its vertex is (3, 149). What does the vertex mean? (A) the ball is highest, 3 feet, after 149 seconds (B) the ball hits the ground after 3 seconds (C) the ball starts out 149 feet above the ground (D) the ball is highest, 149 feet, after 3 seconds [es] La altura de una pelota es h(t) = −16t² + 96t + 5 pies después de t segundos. Su vértice es (3, 149). ¿Qué significa el vértice? (A) la pelota está más alta, a 3 pies, a los 149 segundos (B) la pelota cae al suelo a los 3 segundos (C) la pelota empieza a 149 pies sobre el suelo (D) la pelota está más alta, a 149 pies, a los 3 segundos [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
+   "text": "A rock is thrown from the ground, and h(t) = −32t(t − 5) is its height in feet after t seconds. What does the zero t = 5 mean? (A) the rock starts 5 feet above the ground (B) the rock is highest after 5 seconds (C) the rock rises 5 feet each second (D) the rock lands on the ground after 5 seconds [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 5) es su altura en pies después de t segundos. ¿Qué significa el cero t = 5? (A) la roca empieza a 5 pies sobre el suelo (B) la roca está más alta a los 5 segundos (C) la roca sube 5 pies cada segundo (D) la roca cae al suelo a los 5 segundos [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]",
    "sample": [
     "A"
    ],
    "solution": [
     "D"
    ],
-   "mistake": "input-output-swap",
+   "mistake": "intercept-axis-swap",
    "plant": 0,
-   "named": "input-output-swap"
+   "named": "intercept-axis-swap"
   },
   {
    "id": "pool-quad-interpret-context-7",
@@ -27179,14 +27179,14 @@
    ],
    "title": "A model rocket",
    "titleEs": "Un cohete de juguete",
-   "story": "Eli launches a model rocket. A model of its height has zeros at t = −2 and t = 6 seconds. When does the rocket land?",
-   "storyEs": "Eli lanza un cohete de juguete. Un modelo de su altura tiene ceros en t = −2 y t = 6 segundos. ¿Cuándo aterriza el cohete?",
-   "target": "When does the rocket land? (A) at −2 seconds after the launch (B) at −2 and at 6 seconds (C) at 8 seconds after the launch (D) at 6 seconds after the launch [es] ¿Cuándo aterriza el cohete? (A) a los −2 segundos del lanzamiento (B) a los −2 y a los 6 segundos (C) a los 8 segundos del lanzamiento (D) a los 6 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag A non-viable-answer] [tag B non-viable-answer]",
+   "story": "Eli launches a model rocket. A model of its height has zeros at t = −2 and t = 5 seconds. When does the rocket land?",
+   "storyEs": "Eli lanza un cohete de juguete. Un modelo de su altura tiene ceros en t = −2 y t = 5 segundos. ¿Cuándo aterriza el cohete?",
+   "target": "When does the rocket land? (A) at 5 seconds after the launch (B) at −2 and at 5 seconds (C) at 7 seconds after the launch (D) at −2 seconds after the launch [es] ¿Cuándo aterriza el cohete? (A) a los 5 segundos del lanzamiento (B) a los −2 y a los 5 segundos (C) a los 7 segundos del lanzamiento (D) a los −2 segundos del lanzamiento [key A] [skill quad-interpret-context] [tag B non-viable-answer] [tag D non-viable-answer]",
    "sample": [
-    "A"
+    "D"
    ],
    "solution": [
-    "D"
+    "A"
    ],
    "mistake": "non-viable-answer",
    "plant": 0,
@@ -27200,12 +27200,12 @@
    "skills": [
     "quad-interpret-context"
    ],
-   "text": "A model for a ball's height has zeros t = −2 and t = 4, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 4 seconds after the throw (B) at −2 and at 4 seconds (C) at 2 seconds after the throw (D) at −2 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 4, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 4 segundos del lanzamiento (B) a los −2 y a los 4 segundos (C) a los 2 segundos del lanzamiento (D) a los −2 segundos del lanzamiento [key A] [skill quad-interpret-context] [tag B non-viable-answer] [tag D non-viable-answer]",
+   "text": "A model for a ball's height has zeros t = −2 and t = 5, with t in seconds after it is thrown. When does the ball hit the ground? (A) at −2 and at 5 seconds (B) at −2 seconds after the throw (C) at 3 seconds after the throw (D) at 5 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 5, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los −2 y a los 5 segundos (B) a los −2 segundos del lanzamiento (C) a los 3 segundos del lanzamiento (D) a los 5 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag A non-viable-answer] [tag B non-viable-answer]",
    "sample": [
-    "D"
+    "B"
    ],
    "solution": [
-    "A"
+    "D"
    ],
    "mistake": "non-viable-answer",
    "plant": 0,
@@ -27219,12 +27219,12 @@
    "skills": [
     "quad-interpret-context"
    ],
-   "text": "A rock is thrown from the ground, and h(t) = −32t(t − 3) is its height in feet after t seconds. What does the zero t = 3 mean? (A) the rock is highest after 3 seconds (B) the rock starts 3 feet above the ground (C) the rock rises 3 feet each second (D) the rock lands on the ground after 3 seconds [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 3) es su altura en pies después de t segundos. ¿Qué significa el cero t = 3? (A) la roca está más alta a los 3 segundos (B) la roca empieza a 3 pies sobre el suelo (C) la roca sube 3 pies cada segundo (D) la roca cae al suelo a los 3 segundos [key D] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "text": "A rock is thrown from the ground, and h(t) = −32t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock is highest after 2 seconds (B) the rock rises 2 feet each second (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca está más alta a los 2 segundos (B) la roca sube 2 pies cada segundo (C) la roca cae al suelo a los 2 segundos (D) la roca empieza a 2 pies sobre el suelo [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]",
    "sample": [
-    "B"
+    "D"
    ],
    "solution": [
-    "D"
+    "C"
    ],
    "mistake": "intercept-axis-swap",
    "plant": 0,

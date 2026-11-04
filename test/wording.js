@@ -113,6 +113,47 @@ D.pool.forEach((p) => { if (p.textEs) check('pool ' + p.id + ' es', p.textEs, 'e
 Object.keys(S.messages).forEach((k) => { check('engine ' + k, S.messages[k], 'en'); check('engine es ' + k, T.es.engine[k], 'es'); });
 // the moves' names and one-line descriptions (the generated examples of part 2 use the description as each step's why)
 require('../data/moves.json').forEach((m) => { check('move ' + m.id, m.name, 'en'); check('move ' + m.id + ' es', m.es, 'es'); check('move ' + m.id + ' why', m.description, 'en'); check('move ' + m.id + ' why es', m.descriptionEs, 'es'); });
+// Part 4 review: every built-in hint a meaning question can show (the catalog question and nudge of each tagged choice's
+// mistake, filled as the page fills it, and the engine's nudge for each choice, the plain one too) passes the leak guard
+// and names no word that only its key's choice has (in that language; small words and numbers aside), in English and
+// Spanish: a nudge never states the rule the key states ("Only an experiment can show that")
+let meaningHints = 0;
+{
+  const SMALL = new Set('the a an of to in on for and or is are it its each per that this with at by as be from than how what when which there they their has have was were el la los las un una unos unas de del al en por para y o es son que cada con se su sus lo como hay mas muy line linea choice opcion other these those then otra otro otras otros eso esa ese esto esta este'.split(' '));
+  const words = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim().split(' ').filter((w) => w && !SMALL.has(w) && !/^\d+$/.test(w));
+  const seenQ = new Set();
+  const texts = D.problems.map((p) => p.target || p.text).concat(ITEMS.map((it) => it.text))
+    .concat(Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).reduce((a, mid) => a.concat(WU[mid].map((it) => it.text)), []));
+  texts.forEach((text) => {
+    let P = null;
+    try { P = text ? S.analyzeProblem(text) : null; } catch (e) { P = null; }
+    if (!P || !P.ok || P.kind !== 'interpret' || seenQ.has(text)) return;
+    seenQ.add(text);
+    const I = P.interpret, k = 'ABCD'.indexOf(I.key);
+    ['en', 'es'].forEach((lg) => {
+      const others = new Set(words(I.stem[lg]));
+      I.options.forEach((o, j) => { if (j !== k) words(o[lg]).forEach((w) => others.add(w)); });
+      const only = words(I.options[k][lg]).filter((w) => !others.has(w));
+      const label = (T[lg]['in-line'] || '').replace('{n}', '1');
+      const hints = [['engine in-nudge', lg === 'es' ? T.es.engine['in-nudge'] : S.messages['in-nudge']]];
+      I.options.forEach((o) => {
+        if (!o.tag) return;
+        const m = D.mistakeById(o.tag), es = T.es.mistakes[o.tag] || [];
+        hints.push(['engine in-nudge-' + o.tag, lg === 'es' ? T.es.engine['in-nudge-' + o.tag] : S.messages['in-nudge-' + o.tag]]);
+        if (m && m.id !== 'other') { hints.push([o.tag + ' question', lg === 'es' ? es[1] : m.question]); hints.push([o.tag + ' nudge', lg === 'es' ? es[2] : m.nudge]); }
+      });
+      hints.forEach(([what, h0]) => {
+        if (!h0) return;
+        const h = h0.replace(/\{n\}/g, label);
+        meaningHints++;
+        const lk = S.leakCheck(h, P), named = words(h).filter((w) => only.includes(w));
+        ok(!lk, `${what} (${lg}) gives away the key of "${I.stem.en.slice(0, 50)}…": "${h}"`);
+        ok(!named.length, `${what} (${lg}) names "${named.join(', ')}", a word only the key of "${I.stem.en.slice(0, 50)}…" has: "${h}"`);
+      });
+    });
+  });
+  ok(seenQ.size >= 150 && meaningHints >= 1500, `the built-in hints of every meaning question go through the leak guard (${seenQ.size} questions, ${meaningHints} hints)`);
+}
 
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);

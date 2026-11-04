@@ -150,8 +150,35 @@ D.problems.forEach((p) => {
   const order = pk.items.map((e) => X.levels.indexOf(e.level));
   ok(order.every((v, i) => !i || v > order[i - 1]), `${p.id}: the fitting examples are in level order`);
 });
+// Part 4 review fix: a pick-one question (a meaning question, a graph to choose) is compared by its question and the
+// SET of its choices: no example is a bank problem with its choices in another order (it would show that problem's
+// key), and fits() refuses such a copy of the student's problem or of its practice set
+{
+  const bankQ = {};
+  D.problems.forEach((p) => { const q = X.choiceKey(p.target || p.text); if (q) (bankQ[q] = bankQ[q] || []).push(p.id); });
+  let choiceEx = 0;
+  Object.keys(EX.skills).forEach((sk) => EX.skills[sk].forEach((ex) => {
+    const q = X.choiceKey(ex.problem);
+    if (!q) return;
+    choiceEx++;
+    ok(!bankQ[q], `${sk} example "${ex.problem.slice(0, 60)}…" is not a bank problem with its choices reordered (${(bankQ[q] || []).join(', ')})`);
+  }));
+  ok(choiceEx >= 20 && Object.keys(bankQ).length >= 80, `choice questions compared by their set of choices: ${choiceEx} examples against ${Object.keys(bankQ).length} bank questions`);
+  const rock = 'A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock rises 2 feet each second (B) the rock is highest after 2 seconds (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]';
+  const rock2 = 'A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock starts 2 feet above the ground (B) the rock is highest after 2 seconds (C) the rock rises 2 feet each second (D) the rock lands on the ground after 2 seconds [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]';
+  const exR = { level: 'typical', problem: rock2, steps: [{ line: 'the rock lands on the ground after 2 seconds', move: 'interpret', why: 'x', whyEs: 'x' }] };
+  const other = S.analyzeProblem('In C = 8h + 25, C is the cost in dollars to rent a kayak for h hours. What does 25 mean? (A) the cost for each hour (B) the number of hours (C) the fee paid once to rent [key C]');
+  ok(X.choiceKey(rock) === X.choiceKey(rock2) && X.fits(exR, S.analyzeProblem(rock), {}).ok === false, 'fits: the student\'s own meaning question with its choices reordered is refused');
+  ok(X.fits(exR, other, { exclude: [rock] }).reason === 'in-practice-set', 'fits: a practice-set question with its choices reordered is refused');
+  const g1 = 'Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (5, 0) and (6, 3). C: the line through (0, 5) and (3, 6).';
+  const g2 = 'Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (0, 5) and (3, 6). C: the line through (5, 0) and (6, 3).';
+  ok(X.choiceKey(g1) === X.choiceKey(g2) && X.choiceKey(g1) !== X.choiceKey(g1.replace('3x + 5', '3x + 4')) && X.choiceKey('Solve 2x + 3 = 7') === null, 'choiceKey: a graph to choose with its choices reordered is the same question; another question or no choices is not');
+}
 ok(noPick.filter((id) => !/^pool-/.test(id)).length === 0, `every hand-written practice problem with a skill that has examples gets one (not: ${noPick.join(', ')})`);
-ok(noPick.length <= 40, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.slice(0, 12).join(', ')})`);
+// 41 since the Part 4 review fix: the generator no longer draws a question twice with its choices reordered, so the pool's
+// old pool-quad-interpret-context-6 (pool-quad-interpret-context-2 reordered) is a new rock question, and like -5 and -9
+// every example of its skill holds its key's words (the leak guard refuses them); 40 before
+ok(noPick.length <= 41, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.slice(0, 12).join(', ')})`);
 ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$|^sys-4$|^pool-sys-number-of-solutions-/.test(id)), `special-answer problems fall back to the template example (${special.join(', ')})`);
 
 // ---------------------------------------------------------------------------- classify problems: balanced sets

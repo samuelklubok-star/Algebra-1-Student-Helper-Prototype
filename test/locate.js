@@ -176,6 +176,9 @@ ok(S.follows('2x + 6 = 14', '2x = 8') === true && S.follows('2x + 6 = 14', '2x =
 ok(S.follows('3x − 4 + 2x', '5x − 4') === true && S.follows('3x − 4 + 2x', '5x + 4') === false, 'follows: an expression step after an earlier slip, right and wrong');
 ok(S.follows('3x − 4 + 2x', '5x − 4 = 0') === null || S.follows('3x − 4 + 2x', '5x − 4 = 0') === false, 'follows: an expression and an equation are not compared as equal');
 ok(S.follows('no solution', 'x = 2') === null && S.follows('', 'x = 2') === null && S.follows('x = 2', 'banana') === null, 'follows: nothing to compare gives null');
+// Part 4 review fix: a meaning question's lines are each their own pick (like data lists and graphs), never "following"
+{ const PI = S.analyzeProblem('A taxi ride costs 13m + 32 dollars for m miles. What does 32 mean? (A) the total cost after one mile (B) the charge paid once to start the ride (C) the number of miles of the ride (D) the cost for each mile of the ride [key B] [tag D rate-start-swap]');
+  ok(PI.kind === 'interpret' && S.follows('A', 'D', PI) === null && S.follows('D', 'B', PI) === null && S.follows('B', 'B', PI) === null, 'follows: two picks of a meaning question are not compared'); }
 // a line judged against the line before (fromPrev): the 2 in "2x = 10" after the slip "2x + 3 = 14"
 const Pf = S.analyzeProblem('Solve 2(x + 3) = 14'), Lf = S.locate(Pf, '2x + 3 = 14', '2x = 10', { fromPrev: true });
 ok(Lf.level === 'number' && marked(Lf) === '10', `fromPrev: "2x = 10" after "2x + 3 = 14" marks ${Lf.level} "${marked(Lf)}"`);

@@ -429,6 +429,7 @@
     customLike: null,      // "Practice this skill" with no built-in problem left: a problem of the same shape to type (T2)
     treeNote: null,        // under "You solved it": the skill tree's line (T2)
     strip: null,           // the "On your tree" strip after a finished problem (Tree, part 1): the node it counted toward
+    guessFirst: {},        // guessable problems (Part 4 review): { problem key: 'right' | 'missed' }, the first check that picked, this visit only
     lines: [''],
     result: null,
     stale: false,
@@ -977,8 +978,8 @@
     }
     var student = !opts.auto && !opts.byModel;
     var sameSpot = state.look && state.look.key === key && state.look.lineIndex === k;
-    if (!sameSpot) state.look = { key: key, lineIndex: k, raw: line.raw, tries: 0, mistake: mid, warmed: false, skill: D.skillOfMistake(mid) };
-    else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = D.skillOfMistake(mid); }   // a slip the engine can't name keeps the earlier name
+    if (!sameSpot) state.look = { key: key, lineIndex: k, raw: line.raw, tries: 0, mistake: mid, warmed: false, skill: lookSkill(r, mid) };
+    else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = lookSkill(r, mid); }   // a slip the engine can't name keeps the earlier name
     if (student && (state.edited || !sameSpot)) state.look.tries++;
     var L = state.look;
     if (student) {
@@ -987,6 +988,12 @@
       cameUpLog(L);
       if (L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
     }
+  }
+  // the skill a slip is about: the mistake's home skill; on a meaning question (Part 4 review) the question's own skill (a
+  // tag like input-output-swap has its home in another skill, func-domain-range, which the question does not practice)
+  function lookSkill(r, mid) {
+    if (inIs(r)) return r.problem.interpret.skill || attemptSkills()[0] || D.skillOfMistake(mid);
+    return D.skillOfMistake(mid);
   }
   // the student asks for a hint on a line that is only marked so far: the coach box opens with the hint ladder
   function lookAskHint() {
@@ -1443,7 +1450,9 @@
   // ---------------------------------------------------------------- hints
   function fillMistake(text, r) {
     var line = r.lines[r.firstWrong];
-    var out = text.replace(/\{n\}/g, lineLabel(r.firstWrong)).replace(/\{p\}/g, lineLabel(line.prevIndex));
+    // a meaning question (Part 4 review): its line is a pick, so a hint names "the choice in line 2"
+    var nLabel = inIs(r) ? t('in-line', { n: r.firstWrong + 1 }) : lineLabel(r.firstWrong);
+    var out = text.replace(/\{n\}/g, nLabel).replace(/\{p\}/g, lineLabel(line.prevIndex));
     return cap(out);
   }
 
@@ -1482,7 +1491,8 @@
       return { level: 5, kind: 'solution', source: 'built-in', text: t('solution-none') };
     }
     // a worked example of the slip's home skill (section 4), when one fits this problem; else the words as before
-    var pk = exampleFor([state.look && state.look.skill, D.skillOfMistake(m.id)].filter(function (x) { return x; }).concat(attemptSkills()));
+    // (a meaning question, Part 4 review: its own skill first, never the tag's home skill's worked example)
+    var pk = exampleFor((inIs(r) ? [r.problem.interpret.skill] : [state.look && state.look.skill, D.skillOfMistake(m.id)]).filter(function (x) { return x; }).concat(attemptSkills()));
     if (pk) {
       var ex3 = pk.items[pk.at];
       exampleLog(pk.skill);
@@ -1830,6 +1840,9 @@
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
       var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
+      // a meaning question (Part 4 review): the engine's nudge alone; a named slip ("the starting amount") can name the
+      // key's meaning
+      if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why);
       return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'));
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
@@ -3542,6 +3555,7 @@
   // A check of the sheet: a flagged line marks "working on it"; a finished problem counts once, with its help
   function progressCheck(r, opts) {
     var A = state.attempt, skills = attemptSkills();
+    guessNoteCheck(r, opts);   // a problem a guess can answer: was the first check that picked right? (Part 4 review)
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
@@ -3550,21 +3564,23 @@
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
-    if (A.progressed) { if (A.stripInfo) state.strip = { key: problemKey(), skill: A.stripInfo.skill, clean: A.stripInfo.clean }; return; }   // solved again (after Clear): the same strip
+    if (A.progressed) { if (A.stripInfo) state.strip = { key: problemKey(), skill: A.stripInfo.skill, clean: A.stripInfo.clean, guess: A.stripInfo.guess }; return; }   // solved again (after Clear): the same strip
     A.progressed = true;
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
     if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
+    if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };   // a problem a guess can answer (Part 4 review)
     var changes = progSend(msSolvedEvent(whichSolvedEvent(solvedEv)));   // item 4a: the first move taken, when item 2 did not set it
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
-    state.strip = { key: problemKey(), skill: main, clean: clean };   // the "On your tree" strip (Tree, part 1)
-    A.stripInfo = { skill: main, clean: clean };
+    var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
+    state.strip = { key: problemKey(), skill: main, clean: clean, guess: guessed };   // the "On your tree" strip (Tree, part 1)
+    A.stripInfo = { skill: main, clean: clean, guess: guessed };
   }
   // The "On your tree" strip (Tree, part 1): after a Check that finished a problem, one line near the feedback box with
   // the node the solve counted toward and what changed (the progress record's clean count against the done rule's
@@ -3577,6 +3593,7 @@
     var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
     if (!v) return '';
     if (!Sp.clean) return t('strip-help', { skill: name });   // help first: a helped solve never reads as done
+    if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
     return t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
@@ -4776,6 +4793,33 @@
     el.hidden = false;
   }
 
+  // ---------------------------------------------------------------- guessable problems (Part 4 review)
+  // A problem a guess can answer (StepCheckDiagnostic.guessable's kinds: the `diagnostic.guessKinds` of
+  // src/tree-config.js: a two-word classification, an association alone, a meaning question, a graph to pick by its letter
+  // or a function's name) counts toward done only when the student's first check of it that picked something was right
+  // (src/progress.js, `progress.guess`). A later right answer is fine and kind: it counts toward nothing and is never help.
+  // The first check is kept per problem key for this visit (state.guessFirst, memory only, never stored or sent), so
+  // leaving the problem and coming back does not wipe a first pick that missed. The untouched sample on the sheet is not
+  // the student's pick.
+  function guessKinds() {
+    var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.diagnostic;
+    return (C && C.guessKinds) || (DG && DG.config && DG.config.guessKinds) || [];
+  }
+  function guessIs(r) {
+    if (!(r && r.ok && r.problem)) return false;
+    var kinds = guessKinds();
+    return kinds.indexOf(r.problem.guessAs || '') >= 0 || kinds.indexOf(r.problem.kind || '') >= 0;
+  }
+  function guessNoteCheck(r, opts) {
+    if (!guessIs(r) || (opts && opts.byModel) || inSampleOnSheet()) return;
+    var k = problemKey();
+    if (Object.prototype.hasOwnProperty.call(state.guessFirst, k)) return;   // the first check that picked is kept
+    if (r.firstWrong >= 0) state.guessFirst[k] = 'missed';
+    else if (r.state === 'complete') state.guessFirst[k] = 'right';
+  }
+  function guessMissed() { return state.guessFirst[problemKey()] === 'missed'; }
+  function guessFirstRight() { return state.guessFirst[problemKey()] === 'right'; }
+
   // ---------------------------------------------------------------- meaning questions (Algebra 1 plan, Part 4, item 14; extension 9)
   // A meaning question ("In C = 12n + 30, what does 30 mean?") is answered by one of 3 or 4 written choices. The problem
   // text carries the choices in both languages and its own key in markup the page never shows: inProblemNodes draws the
@@ -4833,11 +4877,11 @@
     var W = inState(), pick = r.interpret && r.interpret.picked;
     if (!pick || inSampleOnSheet()) return;
     if (W.picks[W.picks.length - 1] !== pick) W.picks.push(pick);
-    if (r.firstWrong >= 0) W.missed = true;
+    W.missed = guessMissed();   // the visit's record (Part 4 review): a first pick that missed stays missed after leaving
   }
   // progressCheck waits for the words before the solve goes to the tree
   function inWaits(r) { return inIs(r) && r.state === 'complete' && !inState().saved; }
-  function inSolvedFields(r) { var W = inState(); return inIs(r) ? { firstTry: !W.missed, words: !!W.saved } : null; }
+  function inSolvedFields(r) { var W = inState(); return inIs(r) ? { firstTry: guessFirstRight(), words: !!W.saved } : null; }
   function inSave() {
     var r = state.result, W = inState();
     if (!inIs(r) || r.state !== 'complete' || W.saved) return;
@@ -4859,7 +4903,7 @@
       h('p', { class: 'field-note', id: 'in-words-note', text: t('in-words-note') }), ta);
     if (!W.saved) box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'in-words-save', onclick: inSave }, t('in-words-save'))));
     var note = W.error || W.status;
-    if (W.saved) note = W.status + ' ' + t(W.missed ? 'in-not-first' : 'in-first');
+    if (W.saved) note = W.status + ' ' + t(guessFirstRight() ? 'in-first' : 'in-not-first');
     box.appendChild(h('p', { class: 'in-words__status', role: 'status', 'data-fk': 'in-words-status', tabindex: '-1', text: note }));
     body.appendChild(box);
   }
@@ -4869,7 +4913,7 @@
     if (!inIs(r)) return;
     var W = inState(), I = r.problem.interpret;
     row('Key (hidden from the student)', '(' + I.key + ') ' + I.keyText.en);
-    row('Picks', W.picks.length ? W.picks.join(', then ') + (W.missed ? ' (not right on the first pick: counts toward nothing)' : ' (right on the first pick)') : 'none yet');
+    row('Picks', W.picks.length ? W.picks.join(', then ') + (guessMissed() ? ' (not right on the first pick this visit: counts toward nothing)' : guessFirstRight() ? ' (right on the first pick)' : '') : (guessMissed() ? 'none since coming back (the first pick this visit was not right)' : 'none yet'));
     row('Their words', W.saved ? W.words.trim() : (W.words.trim() ? W.words.trim() + ' (not saved yet)' : 'not written yet'));
   }
   // the question as plain English words with its choices and no key (what the AI coach may read)

@@ -22,6 +22,8 @@
  *   classifyWords(skill, P)  the answer words of P's vocabulary the skill's examples end on (by meaning), sorted
  *   preferSkill(skills, problemSkill, prereqsOf)  the order to try: the problem's own skill first when the slip's home
  *                       skill (skills[0]) is a prerequisite of it, direct or through the map; else the order given
+ *   choiceKey(text)     a pick-one-of-3-or-4 question as its question plus the set of its choices (a reordered copy is the
+ *                       same key; fits() compares by it too), or null
  *   esProblem(text)     the problem's words in Spanish (the verb, "for x =" and a rounding phrase at the end)
  *                       (a meaning question, extension 9 of Part 4: its own Spanish part, markup kept, StepCheck.interpretText)
  *   esFunc(text)        a problem in function notation in Spanish (extension 12: "and", "Write g(x)", "Simplify g(x)
@@ -255,6 +257,32 @@
   }
   function norm(s) { try { return S.normalize(String(s || '')).replace(/\s+/g, ''); } catch (e) { return String(s || '').replace(/\s+/g, ''); } }
   function body(text) { return String(text || '').replace(/^\s*[A-Za-zÁÉÍÓÚáéíóúñ]+\s*/, ''); }
+  // choiceKey(text): a question answered by picking one of 3 or 4 lettered choices, as one key: its question and the SET
+  // of its choices (Part 4 review fix: the same question with its choices in another order is the same question, so a
+  // reordered copy of a practice problem is never shown as its example). A meaning question (extension 9) is
+  // StepCheck.interpretItem; any other "A: … B: … C: …" or "(A) … (B) … (C) …" list (a graph to choose, extension 6) is
+  // read from its words. null for a problem with no such list.
+  var CHOICE_MEMO = {};
+  function choicePlain(x) { return String(x || '').toLowerCase().replace(/[\s.;,:]+$/, '').replace(/\s+/g, ' ').trim(); }
+  function choiceKey(text) {
+    text = String(text || '');
+    if (Object.prototype.hasOwnProperty.call(CHOICE_MEMO, text)) return CHOICE_MEMO[text];
+    var out = null, P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (P && P.ok && P.kind === 'interpret' && S.interpretItem) out = S.interpretItem(P);
+    else {
+      var re = /(^|\s)\(?([A-D])[):]\s+/g, marks = [], m, i;
+      while ((m = re.exec(text))) marks.push({ letter: m[2], at: m.index + m[1].length, end: re.lastIndex });
+      var inOrder = marks.length >= 3 && marks.length <= 4 && marks.every(function (x, k) { return x.letter === 'ABCD'.charAt(k); });
+      if (inOrder) {
+        var opts = [];
+        for (i = 0; i < marks.length; i++) opts.push(choicePlain(text.slice(marks[i].end, i + 1 < marks.length ? marks[i + 1].at : text.length)));
+        out = 'c:' + choicePlain(text.slice(0, marks[0].at)) + ' | ' + opts.sort().join(' | ');
+      }
+    }
+    CHOICE_MEMO[text] = out;
+    return out;
+  }
   // fits(ex, P, opts): { ok } or { ok: false, reason }
   //   P: the student's problem (StepCheck.analyzeProblem); opts.exclude: problem texts the example must not be (its
   //   practice set); opts.leak: the leak guard's options (a story's model); opts.lang: which words to guard ('en' or 'es';
@@ -264,10 +292,10 @@
   function fits(ex, P, opts) {
     opts = opts || {};
     if (!ex || !ex.problem || !ex.steps || !ex.steps.length) return { ok: false, reason: 'empty' };
-    var mine = norm(body(ex.problem)), i;
-    if (P && P.ok && mine === norm(P.body || body(P.raw))) return { ok: false, reason: 'same-problem' };
+    var mine = norm(body(ex.problem)), mineQ = choiceKey(ex.problem), i;
+    if (P && P.ok && (mine === norm(P.body || body(P.raw)) || (mineQ && mineQ === choiceKey(P.raw)))) return { ok: false, reason: 'same-problem' };
     var ex2 = opts.exclude || [];
-    for (i = 0; i < ex2.length; i++) if (norm(body(ex2[i])) === mine) return { ok: false, reason: 'in-practice-set' };
+    for (i = 0; i < ex2.length; i++) if (norm(body(ex2[i])) === mine || (mineQ && mineQ === choiceKey(ex2[i]))) return { ok: false, reason: 'in-practice-set' };
     if (ex.check !== 'second') {
       var v;
       try { v = S.verifyExample(ex.problem, lines(ex), P && P.ok ? P : null); } catch (e) { v = { ok: false, reason: 'error' }; }
@@ -409,6 +437,7 @@
     problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,
+    choiceKey: choiceKey,
     pick: pick,
     classifyWords: classifyWords,
     preferSkill: preferSkill

@@ -75,6 +75,12 @@
       // key, each with no help and with the meaning written in the student's own words after it (the page sends the solve
       // when the words are saved). A pick that is not right the first time counts toward nothing and is never help; the
       // same problem twice counts once. The words are kept in memory only and never graded.
+      // Guessable problems (Part 4 review): a problem a guess can answer (a kind in `diagnostic.guessKinds` below: a two-word
+      // classification, an association alone, a meaning question, a graph picked by its letter or a function's name)
+      // counts toward done only when the student's first check of it this visit that picked something was right (the page
+      // sends guess: { firstTry }, keeping the first check per problem in memory for the visit). A later right answer is
+      // fine and kind, but counts toward nothing and is never help. `firstTry: false` turns this rule off.
+      guess: { firstTry: true },
       interpret: {
         skills: ['expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
           'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth'],

@@ -5569,12 +5569,6 @@
   },
   {
    "skill": "func-graph-story",
-   "text": "Which graph shows y = 15 − 3x for 0 ≤ x ≤ 5? A: the segment from (0, 15) to (4, 0), with closed dots at both ends. B: the segment from (0, 0) to (5, 15), with closed dots at both ends. C: the segment from (0, 15) to (5, 0), with closed dots at both ends.",
-   "answer": "C",
-   "level": 2
-  },
-  {
-   "skill": "func-graph-story",
    "text": "Sketch f(x) = 2x for 0 ≤ x ≤ 4 and f(x) = 8 for 4 < x ≤ 6.",
    "answer": "closed dot at (0, 0); closed dot at (4, 8); closed dot at (6, 8); (5, 8)",
    "level": 2
@@ -5607,6 +5601,12 @@
    "skill": "func-graph-story",
    "text": "Which graph shows y = 12 − 3x for 0 ≤ x ≤ 4? A: the segment from (0, 12) to (4, 0), with closed dots at both ends. B: the segment from (0, 0) to (4, 12), with closed dots at both ends. C: the segment from (0, 12) to (3, 0), with closed dots at both ends.",
    "answer": "A",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch f(x) = 3x for 0 ≤ x ≤ 4 and f(x) = 12 for 4 < x ≤ 7.",
+   "answer": "closed dot at (0, 0); closed dot at (4, 12); closed dot at (7, 12); (5, 12)",
    "level": 2
   },
   {
@@ -6491,50 +6491,50 @@
   },
   {
    "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 32t + 6 feet after t seconds. Its vertex is (1, 22). What does the vertex mean? (A) the ball hits the ground after 1 second (B) the ball starts out 22 feet above the ground (C) the ball is highest, 22 feet, after 1 second (D) the ball is highest, 1 feet, after 22 seconds [es] La altura de una pelota es h(t) = −16t² + 32t + 6 pies después de t segundos. Su vértice es (1, 22). ¿Qué significa el vértice? (A) la pelota cae al suelo a los 1 segundo (B) la pelota empieza a 22 pies sobre el suelo (C) la pelota está más alta, a 22 pies, a los 1 segundo (D) la pelota está más alta, a 1 pies, a los 22 segundos [key C] [skill quad-interpret-context] [tag A intercept-axis-swap] [tag D input-output-swap]",
-   "answer": "C",
-   "level": 1
-  },
-  {
-   "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 64t + 13 feet after t seconds. What does the y-intercept, 13, mean? (A) the ball is 13 feet high after 1 second (B) the ball starts 13 feet above the ground (C) the ball lands on the ground after 13 seconds (D) the ball goes 13 feet high at the most [es] La altura de una pelota es h(t) = −16t² + 64t + 13 pies después de t segundos. ¿Qué significa el intercepto en y, 13? (A) la pelota está a 13 pies después de 1 segundo (B) la pelota empieza a 13 pies sobre el suelo (C) la pelota cae al suelo a los 13 segundos (D) la pelota sube 13 pies como máximo [key B] [skill quad-interpret-context] [tag C intercept-axis-swap]",
+   "text": "A ball's height is h(t) = −16t² + 96t + 11 feet after t seconds. Its vertex is (3, 155). What does the vertex mean? (A) the ball starts out 155 feet above the ground (B) the ball is highest, 155 feet, after 3 seconds (C) the ball is highest, 3 feet, after 155 seconds (D) the ball hits the ground after 3 seconds [es] La altura de una pelota es h(t) = −16t² + 96t + 11 pies después de t segundos. Su vértice es (3, 155). ¿Qué significa el vértice? (A) la pelota empieza a 155 pies sobre el suelo (B) la pelota está más alta, a 155 pies, a los 3 segundos (C) la pelota está más alta, a 3 pies, a los 155 segundos (D) la pelota cae al suelo a los 3 segundos [key B] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap]",
    "answer": "B",
    "level": 1
   },
   {
    "skill": "quad-interpret-context",
-   "text": "A rock is thrown from the ground, and h(t) = −16t(t − 4) is its height in feet after t seconds. What does the zero t = 4 mean? (A) the rock rises 4 feet each second (B) the rock is highest after 4 seconds (C) the rock lands on the ground after 4 seconds (D) the rock starts 4 feet above the ground [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 4) es su altura en pies después de t segundos. ¿Qué significa el cero t = 4? (A) la roca sube 4 pies cada segundo (B) la roca está más alta a los 4 segundos (C) la roca cae al suelo a los 4 segundos (D) la roca empieza a 4 pies sobre el suelo [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]",
-   "answer": "C",
-   "level": 2
-  },
-  {
-   "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 96t + 5 feet after t seconds. Its vertex is (3, 149). What does the vertex mean? (A) the ball starts out 149 feet above the ground (B) the ball is highest, 3 feet, after 149 seconds (C) the ball is highest, 149 feet, after 3 seconds (D) the ball hits the ground after 3 seconds [es] La altura de una pelota es h(t) = −16t² + 96t + 5 pies después de t segundos. Su vértice es (3, 149). ¿Qué significa el vértice? (A) la pelota empieza a 149 pies sobre el suelo (B) la pelota está más alta, a 3 pies, a los 149 segundos (C) la pelota está más alta, a 149 pies, a los 3 segundos (D) la pelota cae al suelo a los 3 segundos [key C] [skill quad-interpret-context] [tag B input-output-swap] [tag D intercept-axis-swap]",
-   "answer": "C",
-   "level": 2
-  },
-  {
-   "skill": "quad-interpret-context",
-   "text": "A model for a ball's height has zeros t = −2 and t = 5, with t in seconds after it is thrown. When does the ball hit the ground? (A) at −2 and at 5 seconds (B) at −2 seconds after the throw (C) at 5 seconds after the throw (D) at 3 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 5, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los −2 y a los 5 segundos (B) a los −2 segundos del lanzamiento (C) a los 5 segundos del lanzamiento (D) a los 3 segundos del lanzamiento [key C] [skill quad-interpret-context] [tag A non-viable-answer] [tag B non-viable-answer]",
-   "answer": "C",
-   "level": 3
-  },
-  {
-   "skill": "quad-interpret-context",
-   "text": "A rock is thrown from the ground, and h(t) = −32t(t − 4) is its height in feet after t seconds. What does the zero t = 4 mean? (A) the rock is highest after 4 seconds (B) the rock lands on the ground after 4 seconds (C) the rock starts 4 feet above the ground (D) the rock rises 4 feet each second [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 4) es su altura en pies después de t segundos. ¿Qué significa el cero t = 4? (A) la roca está más alta a los 4 segundos (B) la roca cae al suelo a los 4 segundos (C) la roca empieza a 4 pies sobre el suelo (D) la roca sube 4 pies cada segundo [key B] [skill quad-interpret-context] [tag C intercept-axis-swap]",
-   "answer": "B",
-   "level": 3
-  },
-  {
-   "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 128t + 4 feet after t seconds. Its vertex is (4, 260). What does the vertex mean? (A) the ball starts out 260 feet above the ground (B) the ball is highest, 4 feet, after 260 seconds (C) the ball is highest, 260 feet, after 4 seconds (D) the ball hits the ground after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 128t + 4 pies después de t segundos. Su vértice es (4, 260). ¿Qué significa el vértice? (A) la pelota empieza a 260 pies sobre el suelo (B) la pelota está más alta, a 4 pies, a los 260 segundos (C) la pelota está más alta, a 260 pies, a los 4 segundos (D) la pelota cae al suelo a los 4 segundos [key C] [skill quad-interpret-context] [tag B input-output-swap] [tag D intercept-axis-swap]",
+   "text": "A ball's height is h(t) = −16t² + 64t + 4 feet after t seconds. What does the y-intercept, 4, mean? (A) the ball is 4 feet high after 1 second (B) the ball goes 4 feet high at the most (C) the ball starts 4 feet above the ground (D) the ball lands on the ground after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 4 pies después de t segundos. ¿Qué significa el intercepto en y, 4? (A) la pelota está a 4 pies después de 1 segundo (B) la pelota sube 4 pies como máximo (C) la pelota empieza a 4 pies sobre el suelo (D) la pelota cae al suelo a los 4 segundos [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]",
    "answer": "C",
    "level": 1
   },
   {
    "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 96t + 9 feet after t seconds. What does the y-intercept, 9, mean? (A) the ball lands on the ground after 9 seconds (B) the ball goes 9 feet high at the most (C) the ball is 9 feet high after 1 second (D) the ball starts 9 feet above the ground [es] La altura de una pelota es h(t) = −16t² + 96t + 9 pies después de t segundos. ¿Qué significa el intercepto en y, 9? (A) la pelota cae al suelo a los 9 segundos (B) la pelota sube 9 pies como máximo (C) la pelota está a 9 pies después de 1 segundo (D) la pelota empieza a 9 pies sobre el suelo [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]",
+   "text": "A rock is thrown from the ground, and h(t) = −16t(t − 5) is its height in feet after t seconds. What does the zero t = 5 mean? (A) the rock rises 5 feet each second (B) the rock starts 5 feet above the ground (C) the rock lands on the ground after 5 seconds (D) the rock is highest after 5 seconds [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 5) es su altura en pies después de t segundos. ¿Qué significa el cero t = 5? (A) la roca sube 5 pies cada segundo (B) la roca empieza a 5 pies sobre el suelo (C) la roca cae al suelo a los 5 segundos (D) la roca está más alta a los 5 segundos [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "answer": "C",
+   "level": 2
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A ball's height is h(t) = −16t² + 64t + 6 feet after t seconds. Its vertex is (2, 70). What does the vertex mean? (A) the ball hits the ground after 2 seconds (B) the ball is highest, 2 feet, after 70 seconds (C) the ball is highest, 70 feet, after 2 seconds (D) the ball starts out 70 feet above the ground [es] La altura de una pelota es h(t) = −16t² + 64t + 6 pies después de t segundos. Su vértice es (2, 70). ¿Qué significa el vértice? (A) la pelota cae al suelo a los 2 segundos (B) la pelota está más alta, a 2 pies, a los 70 segundos (C) la pelota está más alta, a 70 pies, a los 2 segundos (D) la pelota empieza a 70 pies sobre el suelo [key C] [skill quad-interpret-context] [tag A intercept-axis-swap] [tag B input-output-swap]",
+   "answer": "C",
+   "level": 2
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A model for a ball's height has zeros t = −2 and t = 6, with t in seconds after it is thrown. When does the ball hit the ground? (A) at −2 and at 6 seconds (B) at 6 seconds after the throw (C) at −2 seconds after the throw (D) at 4 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 6, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los −2 y a los 6 segundos (B) a los 6 segundos del lanzamiento (C) a los −2 segundos del lanzamiento (D) a los 4 segundos del lanzamiento [key B] [skill quad-interpret-context] [tag A non-viable-answer] [tag C non-viable-answer]",
+   "answer": "B",
+   "level": 3
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A rock is thrown from the ground, and h(t) = −16t(t − 6) is its height in feet after t seconds. What does the zero t = 6 mean? (A) the rock rises 6 feet each second (B) the rock starts 6 feet above the ground (C) the rock lands on the ground after 6 seconds (D) the rock is highest after 6 seconds [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 6) es su altura en pies después de t segundos. ¿Qué significa el cero t = 6? (A) la roca sube 6 pies cada segundo (B) la roca empieza a 6 pies sobre el suelo (C) la roca cae al suelo a los 6 segundos (D) la roca está más alta a los 6 segundos [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A ball's height is h(t) = −16t² + 128t + 7 feet after t seconds. Its vertex is (4, 263). What does the vertex mean? (A) the ball is highest, 4 feet, after 263 seconds (B) the ball hits the ground after 4 seconds (C) the ball starts out 263 feet above the ground (D) the ball is highest, 263 feet, after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 128t + 7 pies después de t segundos. Su vértice es (4, 263). ¿Qué significa el vértice? (A) la pelota está más alta, a 4 pies, a los 263 segundos (B) la pelota cae al suelo a los 4 segundos (C) la pelota empieza a 263 pies sobre el suelo (D) la pelota está más alta, a 263 pies, a los 4 segundos [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
    "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A ball's height is h(t) = −16t² + 64t + 15 feet after t seconds. What does the y-intercept, 15, mean? (A) the ball is 15 feet high after 1 second (B) the ball lands on the ground after 15 seconds (C) the ball starts 15 feet above the ground (D) the ball goes 15 feet high at the most [es] La altura de una pelota es h(t) = −16t² + 64t + 15 pies después de t segundos. ¿Qué significa el intercepto en y, 15? (A) la pelota está a 15 pies después de 1 segundo (B) la pelota cae al suelo a los 15 segundos (C) la pelota empieza a 15 pies sobre el suelo (D) la pelota sube 15 pies como máximo [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "answer": "C",
    "level": 1
   },
   {
@@ -6995,27 +6995,27 @@
   },
   {
    "skill": "stat-correlation-causation",
-   "text": "A school wants to know if music in class helps students finish work faster. Which plan could show a cause? (A) a scatter plot of past data with r close to 1 (B) a survey that finds a strong link between the two (C) an experiment with two groups chosen at random (D) asking a few students what they think about it [es] Una escuela quiere saber si la música en clase ayuda a terminar el trabajo más rápido. ¿Qué plan podría mostrar una causa? (A) un diagrama de dispersión de datos pasados con r cerca de 1 (B) una encuesta que encuentra una relación fuerte entre los dos (C) un experimento con dos grupos elegidos al azar (D) preguntar a unos pocos estudiantes qué opinan [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause]",
-   "answer": "C",
-   "level": 3
-  },
-  {
-   "skill": "stat-correlation-causation",
    "text": "For many towns, umbrellas sold and car crashes have a correlation of r = 0.83. Does this show that one causes the other? (A) Yes, they go up together, so one causes the other (B) No, a value of r must be exactly 1 to show it (C) Yes, r is close to 1, so one causes the other (D) No, a strong link alone can’t show a cause [es] En muchos pueblos, los paraguas vendidos y los choques de carros tienen una correlación de r = 0.83. ¿Muestra esto que uno causa el otro? (A) Sí, suben juntos, por eso uno causa el otro (B) No, el valor de r tiene que ser exactamente 1 para mostrarlo (C) Sí, r está cerca de 1, por eso uno causa el otro (D) No, una relación fuerte sola no puede mostrar una causa [key D] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause]",
    "answer": "D",
    "level": 3
   },
   {
    "skill": "stat-correlation-causation",
-   "text": "A study finds a positive link between umbrellas sold and car crashes. Which statement is best? (A) having more car crashes causes more umbrellas sold (B) having more umbrellas sold causes more car crashes (C) the two are linked, but that does not show a cause (D) the two amounts have no link at all [es] Un estudio encuentra una relación positiva entre los paraguas vendidos y los choques de carros. ¿Qué afirmación es la mejor? (A) si hay más choques de carros, eso causa más paraguas vendidos (B) si hay más paraguas vendidos, eso causa más choques de carros (C) los dos están relacionados, pero eso no muestra una causa (D) las dos cantidades no tienen ninguna relación [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause]",
-   "answer": "C",
-   "level": 1
+   "text": "For many towns, swimsuits sold and lemonade sold have a correlation of r = 0.9. Does this show that one causes the other? (A) No, a strong link alone can’t show a cause (B) Yes, they go up together, so one causes the other (C) Yes, r is close to 1, so one causes the other (D) No, a value of r must be exactly 1 to show it [es] En muchos pueblos, los trajes de baño vendidos y la limonada vendida tienen una correlación de r = 0.9. ¿Muestra esto que uno causa el otro? (A) No, una relación fuerte sola no puede mostrar una causa (B) Sí, suben juntos, por eso uno causa el otro (C) Sí, r está cerca de 1, por eso uno causa el otro (D) No, el valor de r tiene que ser exactamente 1 para mostrarlo [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
+   "answer": "A",
+   "level": 2
   },
   {
    "skill": "stat-correlation-causation",
-   "text": "A study finds a strong positive link between hot chocolate sales and flu cases. Which statement is best? (A) having more hot chocolate sales causes more flu cases (B) the two are linked, but that does not show a cause (C) having more flu cases causes more hot chocolate sales (D) the two amounts have no link at all [es] Un estudio encuentra una relación positiva fuerte entre las ventas de chocolate caliente y los casos de gripe. ¿Qué afirmación es la mejor? (A) si hay más ventas de chocolate caliente, eso causa más casos de gripe (B) los dos están relacionados, pero eso no muestra una causa (C) si hay más casos de gripe, eso causa más ventas de chocolate caliente (D) las dos cantidades no tienen ninguna relación [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause]",
-   "answer": "B",
-   "level": 1
+   "text": "A school wants to know if a new plant food makes tomatoes grow bigger. Which plan could show a cause? (A) an experiment with two groups chosen at random (B) a survey that finds a strong link between the two (C) a scatter plot of past data with r close to 1 (D) asking a few students what they think about it [es] Una escuela quiere saber si un nuevo abono hace crecer más los tomates. ¿Qué plan podría mostrar una causa? (A) un experimento con dos grupos elegidos al azar (B) una encuesta que encuentra una relación fuerte entre los dos (C) un diagrama de dispersión de datos pasados con r cerca de 1 (D) preguntar a unos pocos estudiantes qué opinan [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
+   "answer": "A",
+   "level": 3
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "For many towns, swimsuits sold and lemonade sold have a correlation of r = 0.82. Does this show that one causes the other? (A) No, a strong link alone can’t show a cause (B) Yes, they go up together, so one causes the other (C) No, a value of r must be exactly 1 to show it (D) Yes, r is close to 1, so one causes the other [es] En muchos pueblos, los trajes de baño vendidos y la limonada vendida tienen una correlación de r = 0.82. ¿Muestra esto que uno causa el otro? (A) No, una relación fuerte sola no puede mostrar una causa (B) Sí, suben juntos, por eso uno causa el otro (C) No, el valor de r tiene que ser exactamente 1 para mostrarlo (D) Sí, r está cerca de 1, por eso uno causa el otro [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag D correlation-as-cause]",
+   "answer": "A",
+   "level": 3
   }
  ]
 }

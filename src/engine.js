@@ -4548,6 +4548,7 @@
   function follows(prevText, lineText, P) {
     if (P && P.kind === 'data') return null;   // data lists (extension 13): each line is its own claim about the data
     if (P && P.kind === 'graph') return null;   // graphs (extension 6): each line is its own claim about the graph
+    if (P && P.kind === 'interpret') return null;   // meaning questions (extension 9): each line is its own pick
     if (P && P.round) return rdFollows(prevText, lineText, P);   // extension 8: a rounded last line keeps the value
     var A = parseLine(prevText), B = parseLine(lineText);
     if (A.error || B.error || A.kind === 'empty' || B.kind === 'empty' || A.kind === 'prime' || B.kind === 'prime') return null;
@@ -6464,9 +6465,10 @@
   // A text with only one language is "<stem> (A) …" (English) or "[es] <stem> (A) …" (Spanish; src/examples.js esProblem).
   // The engine judges the choice from that key alone (never an AI). A line is a choice when it gives one letter ("B",
   // "(b)", "B because …", "the answer is B", "opción B") or the words of one option in English or Spanish (the whole
-  // option, or every word only that option has); two letters ("A or B"), "not B", or the words of two options are no
-  // answer. A pick that is not the key is flagged with a short nudge chosen by that option's tag (a mistake id), never
-  // the key's words or letter (interpretLeak checks every nudge). answerText is the key's letter, "(B)", the same in
+  // option, or every word only that option has; a minus sign in front of a number counts, "−28" is not "28"); two letters
+  // ("A or B"), "not B", or the words of two options are no answer, but one letter beside a refused one ("B, not D") is
+  // that letter. A pick that is not the key is flagged with a short nudge chosen by that option's tag (a mistake id), never
+  // the key's words or letter (interpretLeak checks every nudge, and a capital key letter standing alone, "Try B."). answerText is the key's letter, "(B)", the same in
   // both languages. The page asks for the meaning in the student's own words after the right pick and keeps them in
   // memory only; the engine never reads or grades them.
   //   readInterpret(raw) → P or null; checkInterpret(P, lines) → the result shape of check(); interpretLeak(text, P);
@@ -6481,8 +6483,8 @@
   MESSAGES['in-nudge-intercept-axis-swap'] = 'Think about where each point sits on the graph. Is it where the graph meets the x-axis or the y-axis?';
   MESSAGES['in-nudge-mixed-measures'] = 'Compare the same kind of number for both groups. Which numbers tell the middle, and which tell how spread out the data is?';
   MESSAGES['in-nudge-center-only'] = 'A full comparison talks about the middle and the spread. Does that choice say something about both?';
-  MESSAGES['in-nudge-correlation-as-cause'] = 'Two things can go up together without one making the other happen. What else could explain the link?';
-  MESSAGES['in-nudge-early-values-only'] = 'Look past the first few values. What happens to each amount as the inputs keep growing?';
+  MESSAGES['in-nudge-correlation-as-cause'] = 'What else could make both of these change together? Read each choice again with that in mind.';
+  MESSAGES['in-nudge-early-values-only'] = 'Look past the first few values. What happens to each one as the inputs keep growing?';
   var IN_MARK = /\[\s*(key|skill|tag)\s+([^\[\]]*?)\s*\]/gi;
   var IN_ES = /\s*\[\s*es\s*\]\s*/i;
   var IN_OPT = /(^|\s)\(([A-D])\)\s+/g;
@@ -6492,12 +6494,19 @@
     el: 1, la: 1, los: 1, las: 1, un: 1, una: 1, unos: 1, unas: 1, de: 1, del: 1, al: 1, en: 1, por: 1, para: 1, y: 1, o: 1, es: 1, son: 1, que: 1, cada: 1,
     con: 1, se: 1, su: 1, sus: 1, lo: 1, como: 1, hay: 1, mas: 1, muy: 1 };
   // the words a student may put before or after a letter ("the answer is B", "B because …", "opción B")
-  var IN_CUE = { answer: 1, option: 1, choice: 1, letter: 1, pick: 1, picked: 1, choose: 1, chose: 1, is: 1, opcion: 1, respuesta: 1, letra: 1, elijo: 1, escojo: 1, elegi: 1, es: 1, la: 1, el: 1, my: 1, mi: 1 };
+  // (review fix: also the words that come before a pick of A, "I think a", "I'd go with a", "probably a", "creo que a")
+  var IN_CUE = { answer: 1, option: 1, choice: 1, letter: 1, pick: 1, picked: 1, choose: 1, chose: 1, is: 1, opcion: 1, respuesta: 1, letra: 1, elijo: 1, escojo: 1, elegi: 1, es: 1, la: 1, el: 1, my: 1, mi: 1,
+    think: 1, say: 1, guess: 1, 'with': 1, go: 1, probably: 1, maybe: 1, its: 1, que: 1, digo: 1, creo: 1, quizas: 1 };
+  // the words that may come right after a pick of A ("A I think", "a is right", "a creo")
+  var IN_A_NEXT = { i: 1, think: 1, is: 1, es: 1, creo: 1, yo: 1, probably: 1, maybe: 1, fits: 1 };
   var IN_BECAUSE = { because: 1, since: 1, cause: 1, bc: 1, porque: 1, pues: 1, ya: 1 };
   var IN_JOIN = { or: 1, o: 1, u: 1, and: 1, y: 1, e: 1 };   // "A or B", "A y C": a letter beside another
   var IN_NOT = { not: 1, no: 1, isnt: 1, nor: 1, ni: 1, never: 1, nunca: 1 };
+  // the plain words of a text: lower case, no accents, no punctuation; a minus sign in front of a number is kept as the
+  // word "neg" (review fix: "n = −28 shirts" and "n = 28 shirts" are two different choices), never a minus between two
+  // terms ("t − 2", "x-2")
   function inPlain(s) {
-    return String(s || '').toLowerCase().replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e').replace(/[íìïî]/g, 'i').replace(/[óòöô]/g, 'o').replace(/[úùüû]/g, 'u')
+    return String(s || '').toLowerCase().replace(/(^|[^a-z0-9)\]])[\u2212\u2013-](?=\d)/g, '$1 neg ').replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e').replace(/[íìïî]/g, 'i').replace(/[óòöô]/g, 'o').replace(/[úùüû]/g, 'u')
       .replace(/[’']/g, '').replace(/[^a-z0-9ñ]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function inSplit(part) {
@@ -6554,8 +6563,9 @@
         ws.forEach(function (o, j) { if (j !== k) others = others.concat(o); });
         var d = inDistinct(w, others.concat(stemW));
         if (!d.length) d = inDistinct(w, others);
-        // numbers alone ("Farm 1" against "Farm 2") are no words of their own: then only the whole choice counts
-        dist[lg].push(d.every(function (x) { return /^\d+$/.test(x); }) ? [] : d);
+        // numbers alone ("Farm 1" against "Farm 2", "−28" against "28") are no words of their own: then only the whole
+        // choice counts
+        dist[lg].push(d.every(function (x) { return /^\d+$/.test(x) || x === 'neg'; }) ? [] : d);
       });
     });
     var body = (A || B).stem + ' ' + options.map(function (o) { return '(' + o.letter + ') ' + (A ? o.en : o.es); }).join(' ');
@@ -6587,22 +6597,25 @@
         });
       });
     }
-    var tokens = tp.trim().split(' '), letters = {}, nLetters = 0, negated = false, i;
+    // a letter after "not" ("not B", "ni A ni B", "not A or B") is refused, not picked: one plain letter beside refused
+    // ones is the pick ("B, not D"); refused letters alone are no answer (review fix)
+    var tokens = tp.trim().split(' '), letters = {}, nLetters = 0, negated = false, negAt = {}, refused = {}, i;
     for (i = 0; i < tokens.length; i++) {
       var tok = tokens[i], L = null, prev = tokens[i - 1], prev2 = tokens[i - 2], next = tokens[i + 1];
       if (/^optx[a-d]$/.test(tok)) L = tok.charAt(4).toUpperCase();
       else if (/^[b-d]$/.test(tok)) L = tok.toUpperCase();
       else if (tok === 'a') {
         var endish = next === undefined || next === '#' || !!IN_BECAUSE[next], isL = function (x) { return /^(?:optx[a-d]|[a-d])$/.test(x || ''); }, joined = (!!IN_JOIN[next] && isL(tokens[i + 2])) || (!!IN_JOIN[prev] && isL(prev2)) || isL(next);
-        if (tokens.length === 1 || joined || (endish && (i === 0 || !!IN_CUE[prev] || (prev === 'is' && !!IN_CUE[prev2])))) L = 'A';
+        if (tokens.length === 1 || joined || ((endish || !!IN_A_NEXT[next]) && (i === 0 || !!IN_CUE[prev] || (prev === 'is' && !!IN_CUE[prev2])))) L = 'A';
       }
       if (!L || I.letters.indexOf(L) < 0) continue;
-      if (prev && IN_NOT[prev]) negated = true;
+      if ((prev && IN_NOT[prev]) || (prev && IN_JOIN[prev] && negAt[i - 2])) { negated = true; negAt[i] = true; refused[L] = true; continue; }
       if (!letters[L]) nLetters++;
       letters[L] = true;
     }
-    if (negated) return null;
+    if (!nLetters && negated) return null;
     var lk = Object.keys(letters), wk = Object.keys(words);
+    if (lk.some(function (x) { return refused[x]; })) return null;   // "B, not B": no answer
     if (nLetters > 1) return { many: true };
     if (nLetters === 1) return wk.length && (wk.length > 1 || wk[0] !== lk[0]) ? { many: true } : { letter: lk[0] };
     if (nWords > 1) return { many: true };
@@ -6659,14 +6672,43 @@
       if (new RegExp('^\\s*[¿¡]?\\s*\\(?\\s*' + key + '\\s*\\)?\\s*$', 'i').test(s)) return { form: key };
       if (new RegExp('\\(\\s*' + key + '\\s*\\)', 'i').test(s) || new RegExp('(?:^|\\s)' + key + '\\)', 'i').test(s) || cue.test(s)) return { form: key };
       if (new RegExp('(?:^|\\s)(?:is|es)\\s+(?:la\\s+)?' + key + '(?![A-Za-z0-9])').test(s)) return { form: key };
+      if (inLetterAlone(s, key, P)) return { form: key };
     }
     return null;
+  }
+  // a capital key letter standing alone in a sentence names it (review fix): "Try B.", "B fits best.", "Go with D!",
+  // "Is it D?", "Mira la B.", "La D es la buena." (and "la b" / "el b" in Spanish for B, C and D). A capital A as the
+  // first word of a sentence followed by a word is the article ("A fee is paid …"). Never a letter in math: before
+  // "=" or "(", after a number or "°" (a unit). When the problem's own words use the letter alone (a name like
+  // "In C = 12n + 30" or "Class B"), only where it reads as a pick: after try, with, pick, it, la, el, …
+  var IN_PICKY = /(?:^|[^a-záéíóúñ])(?:try|with|pick|picked|choose|chose|it|its|is|go|guess|say|la|el|mira|elige|escoge|prueba|toma|es)\s*$/i;
+  function inLetterUsed(P, key) {
+    var I = P.interpret, re = new RegExp('(^|[^A-Za-z])' + key + '(?![A-Za-z0-9])'), all = [I.stem.en, I.stem.es];
+    I.options.forEach(function (o) { all.push(o.en, o.es); });
+    return all.some(function (x) { return re.test(String(x || '')); });
+  }
+  function inLetterAlone(s, key, P) {
+    if (key !== 'A' && new RegExp('(?:^|[^a-záéíóúñ])(?:la|el)\\s+' + key.toLowerCase() + '(?![a-z0-9])').test(s)) return true;
+    var re = new RegExp('(^|[^A-Za-z0-9])' + key + '(?![A-Za-z0-9])', 'g'), m, used = inLetterUsed(P, key);
+    while ((m = re.exec(s))) {
+      var at = m.index + m[1].length, before = s.slice(0, at), after = s.slice(at + 1);
+      if (/^\s*[=(]/.test(after) || /(?:\d\s*|°\s*)$/.test(before)) continue;   // math or a unit
+      var first = /^[\s¿¡"“'(]*$/.test(before);
+      if (key === 'A' && first && /^\s+[A-Za-záéíóúñ]/.test(after)) continue;   // the article
+      // a lone letter before a lone small letter is a fragment, not a pick (a text with the student's own pieces taken
+      // out, as src/visuals.js leakTexts gives it: "Cada casilla" with its a's gone is "C d  c sill")
+      if (/^\s+[a-záéíóúñ](?![A-Za-záéíóúñ0-9])/.test(after)) continue;
+      if (used && !IN_PICKY.test(before) && !(first && /^\s*[.!?]*\s*$/.test(after))) continue;
+      return true;
+    }
+    return false;
   }
   // the question a problem asks, as one key: its stem and options in English (else Spanish), plain
   function inItemKey(P) {
     if (!P || P.kind !== 'interpret') return null;
+    // the options as a set (review fix): the same question with its choices in another order is the same item
     var I = P.interpret, lg = P.lang === 'es' ? 'es' : 'en';
-    return 'q:' + inPlain(I.stem[lg] + ' ' + I.options.map(function (o) { return o[lg]; }).join(' '));
+    return 'q:' + inPlain(I.stem[lg]) + ' | ' + I.options.map(function (o) { return inPlain(o[lg]); }).sort().join(' | ');
   }
   // the problem in one language, with its markup (key, skill, tags): what src/examples.js shows on the Spanish page
   function interpretText(raw, lang) {

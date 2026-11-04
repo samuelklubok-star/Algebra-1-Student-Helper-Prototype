@@ -114,10 +114,10 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `func-is-function` | functions | 17 | 0 | 0 |
 | `func-interpret-notation` | functions | 20 | 0 | 0 |
 | `func-domain-range` | functions | 20 | 0 | 0 |
-| `func-domain-context` | functions | 20 | 2 | 1 |
+| `func-domain-context` | functions | 20 | 0 | 1 |
 | `func-intercepts-sign` | functions | 20 | 0 | 0 |
 | `func-increase-decrease` | functions | 20 | 16 | 1 |
-| `func-graph-story` | functions | 20 | 0 | 0 |
+| `func-graph-story` | functions | 20 | 0 | 2 |
 | `func-compare` | functions | 20 | 0 | 0 |
 | `func-graph-abs-sqrt` | functions | 20 | 0 | 0 |
 | `func-piecewise-graph` | functions | 20 | 0 | 1 |
@@ -136,7 +136,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `quad-vertex-form-read` | quadratics | 20 | 0 | 0 |
 | `quad-vertex-form-convert` | quadratics | 20 | 2 | 1 |
 | `quad-graph-features` | quadratics | 20 | 0 | 0 |
-| `quad-interpret-context` | quadratics | 20 | 0 | 0 |
+| `quad-interpret-context` | quadratics | 20 | 0 | 1 |
 | `stat-dot-plot-histogram` | statistics | 20 | 0 | 0 |
 | `stat-five-number-iqr` | statistics | 20 | 0 | 0 |
 | `stat-box-plot` | statistics | 20 | 0 | 0 |
@@ -146,7 +146,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `stat-scatter-association` | statistics | 20 | 0 | 0 |
 | `stat-interpret-slope-intercept` | statistics | 20 | 0 | 0 |
 | `stat-correlation-r` | statistics | 20 | 0 | 0 |
-| `stat-correlation-causation` | statistics | 20 | 0 | 0 |
+| `stat-correlation-causation` | statistics | 20 | 0 | 4 |
 
 ## Unverifiable: nothing shipped
 
@@ -188,8 +188,8 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `inequality-endpoint`: 37
 - `inequality-flip`: 13
 - `inequality-words`: 10
-- `input-output-swap`: 29
-- `intercept-axis-swap`: 11
+- `input-output-swap`: 28
+- `intercept-axis-swap`: 12
 - `interval-uses-y`: 5
 - `inverse-operation`: 44
 - `iqr-vs-range`: 4
@@ -433,9 +433,9 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
   - solution: median
   - sample with `other` at line 1: mean
   - Spanish: Las notas de Lena en sus quizzes, sobre 10, son 2, 8, 7, 7, 9, 7. ¿Qué centro las describe mejor, la media o la mediana?
-- **pool-quad-interpret-context-8** (quad-interpret-context, level 3): A model for a ball's height has zeros t = −2 and t = 4, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 4 seconds after the throw (B) at −2 and at 4 seconds (C) at 2 seconds after the throw (D) at −2 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 4, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 4 segundos del lanzamiento (B) a los −2 y a los 4 segundos (C) a los 2 segundos del lanzamiento (D) a los −2 segundos del lanzamiento [key A] [skill quad-interpret-context] [tag B non-viable-answer] [tag D non-viable-answer]
-  - solution: A
-  - sample with `non-viable-answer` at line 1: D
+- **pool-quad-interpret-context-8** (quad-interpret-context, level 3): A model for a ball's height has zeros t = −2 and t = 5, with t in seconds after it is thrown. When does the ball hit the ground? (A) at −2 and at 5 seconds (B) at −2 seconds after the throw (C) at 3 seconds after the throw (D) at 5 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 5, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los −2 y a los 5 segundos (B) a los −2 segundos del lanzamiento (C) a los 3 segundos del lanzamiento (D) a los 5 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag A non-viable-answer] [tag B non-viable-answer]
+  - solution: D
+  - sample with `non-viable-answer` at line 1: B
 - **pool-stat-interpret-slope-intercept-8** (stat-interpret-slope-intercept, level 3): A line of best fit for hours studied, x, and test score, y, is y = 4.4x + 55. What does 4.4 mean? (A) each extra hour of study goes with about 55 more points (B) a student who studies 0 hours scores about 4.4 points (C) each extra hour of study goes with about 4.4 more points (D) a typical student studies about 4.4 hours for the test [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 4.4x + 55. ¿Qué significa 4.4? (A) cada hora más de estudio va con unos 55 puntos más (B) un estudiante que estudia 0 horas saca unos 4.4 puntos (C) cada hora más de estudio va con unos 4.4 puntos más (D) un estudiante típico estudia unas 4.4 horas para el examen [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]
   - solution: C
   - sample with `rate-start-swap` at line 1: B
@@ -485,10 +485,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.
 - `center-only` (Compared only the centers and left out the spread):
   - What does the question ask you to compare besides the middle?
-  - In {n}, look for a choice that talks about the middle and the spread. One of them is not enough here.
+  - In {n}, check if it says something about both the middle and the spread. One of them is not enough here.
   - undefined
   - ¿Qué pide comparar la pregunta además del centro?
-  - En {n}, busca una opción que hable del centro y de la dispersión. Uno solo no basta aquí.
+  - En {n}, revisa si dice algo del centro y de la dispersión. Uno solo no basta aquí.
 - `combine-unlike` (Combined unlike terms):
   - Are the terms you combined in {n} the same kind? Which terms are like terms?
   - In {n}, only terms with the same variable part (like 3x and 2x) can be combined.
@@ -521,10 +521,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.
 - `correlation-as-cause` (Said one thing causes the other just because they are linked):
   - Could something else make both of these go up together?
-  - In {n}, a link between two things is not proof that one makes the other happen. Only an experiment can show that.
+  - In {n}, think about what else could make both things change together. Then read each choice again.
   - undefined
-  - ¿Podría otra cosa hacer que las dos suban juntas?
-  - En {n}, una relación entre dos cosas no prueba que una cause la otra. Solo un experimento puede mostrarlo.
+  - ¿Podría otra cosa hacer que ambas suban juntas?
+  - En {n}, piensa en qué más podría hacer que ambas cosas cambien juntas. Luego lee de nuevo cada opción.
 - `discriminant-sign` (Sign slip in b² − 4ac):
   - What are a, b, and c here, signs included? What is −4 times a times c?
   - In {n}, work out b² − 4ac slowly. Watch the sign of 4ac when a or c is negative.
@@ -556,11 +556,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?
   - En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.
 - `early-values-only` (Decided which grows faster from only the first few values):
-  - What happens to each amount if you keep going past the first few values?
-  - In {n}, look at bigger inputs too. Which amount is ahead when the inputs get large?
+  - What happens to each one if you keep going past the first few values?
+  - In {n}, look at bigger inputs too. Which one is ahead when the inputs get large?
   - undefined
-  - ¿Qué pasa con cada cantidad si sigues más allá de los primeros valores?
-  - En {n}, mira también entradas más grandes. ¿Qué cantidad va adelante cuando las entradas son grandes?
+  - ¿Qué sucede con cada una si sigues más allá de los primeros valores?
+  - En {n}, mira también entradas más grandes. ¿Cuál va adelante cuando las entradas son grandes?
 - `elimination-alignment` (Added or subtracted equations without lining up like terms):
   - When you add two equations, which terms can be combined with each other?
   - In {n}, line up x with x, y with y, and numbers with numbers before you add or subtract.
@@ -640,11 +640,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - ¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?
   - En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.
 - `input-output-swap` (Mixed up the input (x) and the output (y or f(x))):
-  - Which values are inputs (x), and which are outputs (y or f(x))?
-  - In {n}, check which values you used. Inputs are x-values, like the domain, and outputs are y-values or f(x), like the range.
+  - Which values go in, and which values come out?
+  - In {n}, check which values go in and which come out. The input is the value you put in, and the output is the value you get back.
   - undefined
-  - ¿Qué valores son entradas (x) y cuáles son salidas (y o f(x))?
-  - En {n}, revisa qué valores usaste. Las entradas son valores de x, como el dominio, y las salidas son valores de y o f(x), como el rango.
+  - ¿Qué valores entran y qué valores salen?
+  - En {n}, revisa qué valores entran y cuáles salen. La entrada es el valor que pones, y la salida es el valor que obtienes.
 - `intercept-axis-swap` (Mixed up the x-intercept and the y-intercept):
   - At an x-intercept, what is the y-value? At the y-intercept, what is the x-value?
   - In {n}, check which axis the point is on. At the y-intercept x is 0, and at an x-intercept the output is 0.
@@ -760,11 +760,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - La fuerza depende de qué tan cerca está r de 1 o de −1. ¿Qué tan cerca está esta r de −1?
   - En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.
 - `rate-start-swap` (Mixed up the starting amount and the amount that changes):
-  - What is the starting amount? What changes each time?
-  - In {n}, the starting amount appears once. The amount that changes each time goes with the letter.
+  - Which number goes with the letter, and which number stands alone?
+  - In {n}, check which number goes with the letter that changes. Does the other number change the total again and again?
   - undefined
-  - ¿Cuál es la cantidad inicial? ¿Qué cambia cada vez?
-  - En {n}, la cantidad inicial aparece una vez. La cantidad que cambia cada vez va con la letra.
+  - ¿Qué número va con la letra y cuál va solo?
+  - En {n}, revisa qué número va con la letra que cambia. ¿El otro número cambia el total muchas veces?
 - `rounding-precision` (Rounded too early or to another place):
   - Which place does the problem ask you to round to? Look at the digit just to the right of that place.
   - In {n}, keep every digit until the last line. Then round once, to the place the problem asks for.
@@ -1554,12 +1554,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - domain: all real numbers (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - range: y ≤ −5 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - domain: all real numbers; range: y ≤ −5 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **func-domain-context**, easy: A theater sells tickets for $2 each, and it has 60 seats. Let R(n) = 2n be the money from n tickets. What is a sensible domain? (A) all the numbers from 0 to 60 (B) the whole numbers from −60 to 60 (C) the whole numbers from 0 to 120 (D) the whole numbers from 0 to 60 [es] Un teatro vende boletos a $2 cada uno, y tiene 60 asientos. Sea R(n) = 2n el dinero por n boletos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 60 (B) los números enteros de −60 a 60 (C) los números enteros de 0 a 120 (D) los números enteros de 0 a 60 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap]
-  - the whole numbers from 0 to 60 (interpret: You can only sell whole tickets, from none up to 60. / Solo se pueden vender boletos enteros, desde ninguno hasta 60.)
-- **func-domain-context**, typical: A ball is in the air for 7 seconds. Let h(t) be its height after t seconds. What is a sensible domain? (A) all the numbers greater than 7 (B) only the whole numbers from 1 to 7 (C) all the numbers from 0 to 7 (D) all the numbers from −7 to 7 [es] Una pelota está en el aire durante 7 segundos. Sea h(t) su altura después de t segundos. ¿Cuál es un dominio razonable? (A) todos los números mayores que 7 (B) solo los números enteros de 1 a 7 (C) todos los números de 0 a 7 (D) todos los números de −7 a 7 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag D non-viable-answer]
-  - all the numbers from 0 to 7 (interpret: Time starts at 0 and can be any amount up to 7, even part of a unit. / El tiempo empieza en 0 y puede ser cualquier cantidad hasta 7, aun una parte de una unidad.)
-- **func-domain-context**, harder: A movie lasts 6 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 6 (B) all the numbers greater than 6 (C) only the whole numbers from 1 to 6 (D) all the numbers from −6 to 6 [es] Una película dura 6 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 6 (B) todos los números mayores que 6 (C) solo los números enteros de 1 a 6 (D) todos los números de −6 a 6 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer]
-  - all the numbers from 0 to 6 (interpret: Time starts at 0 and can be any amount up to 6, even part of a unit. / El tiempo empieza en 0 y puede ser cualquier cantidad hasta 6, aun una parte de una unidad.)
+- **func-domain-context**, easy: A school orders T-shirts for a club of 40 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 15.5 shirts (B) n = 20 shirts (C) n = 83 shirts (D) n = −20 shirts [es] Una escuela pide camisetas para un club de 40 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 15.5 camisetas (B) n = 20 camisetas (C) n = 83 camisetas (D) n = −20 camisetas [key B] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]
+  - n = 20 shirts (interpret: A count of shirts is a whole number from 0 to 40. / Un número de camisetas es un número entero de 0 a 40.)
+- **func-domain-context**, typical: A candle burns for 10 hours. Let h(t) be its height after t hours. What is a sensible domain? (A) only the whole numbers from 1 to 10 (B) all the numbers from 0 to 10 (C) all the numbers greater than 10 (D) all the numbers from −10 to 10 [es] Una vela se quema durante 10 horas. Sea h(t) su altura después de t horas. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 10 (B) todos los números de 0 a 10 (C) todos los números mayores que 10 (D) todos los números de −10 a 10 [key B] [skill func-domain-context] [tag C non-viable-answer] [tag D non-viable-answer]
+  - all the numbers from 0 to 10 (interpret: Time starts at 0 and can be any amount up to 10, even part of a unit. / El tiempo empieza en 0 y puede ser cualquier cantidad hasta 10, aun una parte de una unidad.)
+- **func-domain-context**, harder: A school orders T-shirts for a club of 90 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 180 shirts (B) n = 50 shirts (C) n = −50 shirts (D) n = 6.5 shirts [es] Una escuela pide camisetas para un club de 90 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 180 camisetas (B) n = 50 camisetas (C) n = −50 camisetas (D) n = 6.5 camisetas [key B] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]
+  - n = 50 shirts (interpret: A count of shirts is a whole number from 0 to 90. / Un número de camisetas es un número entero de 0 a 90.)
 - **func-intercepts-sign**, easy: The graph of f is the line y = 2x + 10. Find the x-intercept and the y-intercept.
   - x-intercept: (−5, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - y-intercept: (0, 10) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
@@ -1579,12 +1579,15 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **func-increase-decrease**, harder: The graph of f is the parabola y = 2(x + 4)² + 1. Where is f increasing, and what is its minimum?
   - increasing: x > −4 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - increasing: x > −4; minimum: (−4, 1) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **func-graph-story**, easy: Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (0, 5) and (3, 6). C: the line through (5, 0) and (6, 3).
+- **func-graph-story**, easy: Which graph shows y = 4x + 6? A: the line through (0, 6) and (1, 10). B: the line through (6, 0) and (7, 4). C: the line through (0, 6) and (4, 7).
   - A (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **func-graph-story**, typical: Which graph shows y = 20 − 5x for 0 ≤ x ≤ 4? A: the segment from (0, 20) to (3, 0), with closed dots at both ends. B: the segment from (0, 20) to (4, 0), with closed dots at both ends. C: the segment from (0, 0) to (4, 20), with closed dots at both ends.
-  - B (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **func-graph-story**, harder: Which graph shows y = −4x + 5? A: the line through (0, 5) and (1, 1). B: the line through (0, 5) and (−4, 6). C: the line through (5, 0) and (6, −4).
-  - A (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-graph-story**, typical: Sketch f(x) = 3x for 0 ≤ x ≤ 3 and f(x) = 9 for 3 < x ≤ 5.
+  - closed dot at (0, 0) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - closed dot at (3, 9) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - closed dot at (0, 0); closed dot at (3, 9); closed dot at (5, 9); (4, 9) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+- **func-graph-story**, harder: Sketch y = 40 − 6x for 0 ≤ x ≤ 5.
+  - (0, 40) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (0, 40), (5, 10) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
 - **func-compare**, easy: f(x) = x + 4, and the table shows g: x: 0, 1, 2; g(x): 2, 6, 10. Which function has the greater y-intercept?
   - f(0) = 4 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
   - g(0) = 2 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
@@ -1745,12 +1748,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - vertex (2, −4) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - y-intercept (0, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - vertex (2, −4); y-intercept (0, 0); (4, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **quad-interpret-context**, easy: A ball's height is h(t) = −16t² + 64t + 12 feet after t seconds. Its vertex is (2, 76). What does the vertex mean? (A) the ball starts out 76 feet above the ground (B) the ball is highest, 2 feet, after 76 seconds (C) the ball is highest, 76 feet, after 2 seconds (D) the ball hits the ground after 2 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 12 pies después de t segundos. Su vértice es (2, 76). ¿Qué significa el vértice? (A) la pelota empieza a 76 pies sobre el suelo (B) la pelota está más alta, a 2 pies, a los 76 segundos (C) la pelota está más alta, a 76 pies, a los 2 segundos (D) la pelota cae al suelo a los 2 segundos [key C] [skill quad-interpret-context] [tag B input-output-swap] [tag D intercept-axis-swap]
-  - the ball is highest, 76 feet, after 2 seconds (interpret: The vertex is the top of the path: at t = 2, the height is 76 feet. / El vértice es la parte más alta del camino: en t = 2, la altura es 76 pies.)
-- **quad-interpret-context**, typical: A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock starts 2 feet above the ground (B) the rock is highest after 2 seconds (C) the rock rises 2 feet each second (D) the rock lands on the ground after 2 seconds [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca empieza a 2 pies sobre el suelo (B) la roca está más alta a los 2 segundos (C) la roca sube 2 pies cada segundo (D) la roca cae al suelo a los 2 segundos [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]
-  - the rock lands on the ground after 2 seconds (interpret: At a zero, the height is 0, so the rock is on the ground at t = 2. / En un cero, la altura es 0, por eso la roca está en el suelo en t = 2.)
-- **quad-interpret-context**, harder: A model for a ball's height has zeros t = −2 and t = 8, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 6 seconds after the throw (B) at −2 and at 8 seconds (C) at −2 seconds after the throw (D) at 8 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 8, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 6 segundos del lanzamiento (B) a los −2 y a los 8 segundos (C) a los −2 segundos del lanzamiento (D) a los 8 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag B non-viable-answer] [tag C non-viable-answer]
-  - at 8 seconds after the throw (interpret: A time after the throw can't be negative, so only t = 8 fits the story. / Un tiempo después del lanzamiento no puede ser negativo, por eso solo t = 8 encaja con la historia.)
+- **quad-interpret-context**, easy: A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 feet, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pies, a los 20 segundos (B) la pelota cae al suelo a los 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, a los 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]
+  - the ball is highest, 20 feet, after 1 second (interpret: The vertex is the top of the path: at t = 1, the height is 20 feet. / El vértice es la parte más alta del camino: en t = 1, la altura es 20 pies.)
+- **quad-interpret-context**, typical: A rock is thrown from the ground, and h(t) = −48t(t − 4) is its height in feet after t seconds. What does the zero t = 4 mean? (A) the rock rises 4 feet each second (B) the rock is highest after 4 seconds (C) the rock starts 4 feet above the ground (D) the rock lands on the ground after 4 seconds [es] Se lanza una roca desde el suelo, y h(t) = −48t(t − 4) es su altura en pies después de t segundos. ¿Qué significa el cero t = 4? (A) la roca sube 4 pies cada segundo (B) la roca está más alta a los 4 segundos (C) la roca empieza a 4 pies sobre el suelo (D) la roca cae al suelo a los 4 segundos [key D] [skill quad-interpret-context] [tag C intercept-axis-swap]
+  - the rock lands on the ground after 4 seconds (interpret: At a zero, the height is 0, so the rock is on the ground at t = 4. / En un cero, la altura es 0, por eso la roca está en el suelo en t = 4.)
+- **quad-interpret-context**, harder: A model for a ball's height has zeros t = −1 and t = 7, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 6 seconds after the throw (B) at −1 seconds after the throw (C) at −1 and at 7 seconds (D) at 7 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −1 y t = 7, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 6 segundos del lanzamiento (B) a los −1 segundos del lanzamiento (C) a los −1 y a los 7 segundos (D) a los 7 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag B non-viable-answer] [tag C non-viable-answer]
+  - at 7 seconds after the throw (interpret: A time after the throw can't be negative, so only t = 7 fits the story. / Un tiempo después del lanzamiento no puede ser negativo, por eso solo t = 7 encaja con la historia.)
 - **stat-dot-plot-histogram**, easy: Make a dot plot of 8, 5, 9, 7, 7, 7, 7, 8. Find the mode.
   - 5, 7, 7, 7, 7, 8, 8, 9 (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
   - mode = 7 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
@@ -1819,9 +1822,9 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - r ≈ -0.91, strong negative association (compute-statistic: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **stat-correlation-r**, harder: Find the correlation coefficient r for (1, 6), (2, 1), (3, 13), (4, 13), (5, 15), (6, 17), (7, 9), (8, 21). Round to the nearest hundredth.
   - r ≈ 0.73 (compute-statistic: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
-- **stat-correlation-causation**, easy: A study finds a positive link between swimsuits sold and lemonade sold. Which statement is best? (A) the two are linked, but that does not show a cause (B) having more lemonade sold causes more swimsuits sold (C) having more swimsuits sold causes more lemonade sold (D) the two amounts have no link at all [es] Un estudio encuentra una relación positiva entre los trajes de baño vendidos y la limonada vendida. ¿Qué afirmación es la mejor? (A) los dos están relacionados, pero eso no muestra una causa (B) si hay más limonada vendida, eso causa más trajes de baño vendidos (C) si hay más trajes de baño vendidos, eso causa más limonada vendida (D) las dos cantidades no tienen ninguna relación [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]
-  - the two are linked, but that does not show a cause (interpret: Both could go up because of something else, like summer heat. / Los dos podrían subir por otra cosa, como el calor del verano.)
-- **stat-correlation-causation**, typical: For many towns, ice cream sales and sunburns have a correlation of r = 0.84. Does this show that one causes the other? (A) Yes, r is close to 1, so one causes the other (B) No, a value of r must be exactly 1 to show it (C) Yes, they go up together, so one causes the other (D) No, a strong link alone can’t show a cause [es] En muchos pueblos, las ventas de helado y las quemaduras de sol tienen una correlación de r = 0.84. ¿Muestra esto que uno causa el otro? (A) Sí, r está cerca de 1, por eso uno causa el otro (B) No, el valor de r tiene que ser exactamente 1 para mostrarlo (C) Sí, suben juntos, por eso uno causa el otro (D) No, una relación fuerte sola no puede mostrar una causa [key D] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause]
-  - No, a strong link alone can’t show a cause (interpret: Even a strong r only shows a link. Something else, like hot, sunny weather, could drive both. / Aun una r fuerte solo muestra una relación. Otra cosa, como el clima caluroso y soleado, podría mover a los dos.)
-- **stat-correlation-causation**, harder: A school wants to know if a new plant food makes tomatoes grow bigger. Which plan could show a cause? (A) an experiment with two groups chosen at random (B) a survey that finds a strong link between the two (C) a scatter plot of past data with r close to 1 (D) asking a few students what they think about it [es] Una escuela quiere saber si un nuevo abono hace crecer más los tomates. ¿Qué plan podría mostrar una causa? (A) un experimento con dos grupos elegidos al azar (B) una encuesta que encuentra una relación fuerte entre los dos (C) un diagrama de dispersión de datos pasados con r cerca de 1 (D) preguntar a unos pocos estudiantes qué opinan [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]
+- **stat-correlation-causation**, easy: A study finds a positive link between shoe size and reading level in children. Which statement is best? (A) the two are linked, but that does not show a cause (B) having higher reading levels causes bigger shoe sizes (C) having bigger shoe sizes causes higher reading levels (D) the two amounts have no link at all [es] Un estudio encuentra una relación positiva entre la talla de zapato y el nivel de lectura en los niños. ¿Qué afirmación es la mejor? (A) los dos están relacionados, pero eso no muestra una causa (B) si hay niveles de lectura más altos, eso causa tallas de zapato más grandes (C) si hay tallas de zapato más grandes, eso causa niveles de lectura más altos (D) las dos cantidades no tienen ninguna relación [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]
+  - the two are linked, but that does not show a cause (interpret: Both could go up because of something else, like getting older. / Los dos podrían subir por otra cosa, como crecer en edad.)
+- **stat-correlation-causation**, typical: For many towns, firefighters at a fire and damage from the fire have a correlation of r = 0.93. Does this show that one causes the other? (A) No, a strong link alone can’t show a cause (B) Yes, they go up together, so one causes the other (C) Yes, r is close to 1, so one causes the other (D) No, a value of r must be exactly 1 to show it [es] En muchos pueblos, los bomberos en un incendio y el daño del incendio tienen una correlación de r = 0.93. ¿Muestra esto que uno causa el otro? (A) No, una relación fuerte sola no puede mostrar una causa (B) Sí, suben juntos, por eso uno causa el otro (C) Sí, r está cerca de 1, por eso uno causa el otro (D) No, el valor de r tiene que ser exactamente 1 para mostrarlo [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]
+  - No, a strong link alone can’t show a cause (interpret: Even a strong r only shows a link. Something else, like the size of the fire, could drive both. / Aun una r fuerte solo muestra una relación. Otra cosa, como el tamaño del incendio, podría mover a los dos.)
+- **stat-correlation-causation**, harder: A school wants to know if a morning snack helps students focus. Which plan could show a cause? (A) an experiment with two groups chosen at random (B) a survey that finds a strong link between the two (C) asking a few students what they think about it (D) a scatter plot of past data with r close to 1 [es] Una escuela quiere saber si una merienda en la mañana ayuda a concentrarse. ¿Qué plan podría mostrar una causa? (A) un experimento con dos grupos elegidos al azar (B) una encuesta que encuentra una relación fuerte entre los dos (C) preguntar a unos pocos estudiantes qué opinan (D) un diagrama de dispersión de datos pasados con r cerca de 1 [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag D correlation-as-cause]
   - an experiment with two groups chosen at random (interpret: Only a random experiment keeps other causes the same in both groups. / Solo un experimento al azar mantiene las otras causas iguales en los dos grupos.)

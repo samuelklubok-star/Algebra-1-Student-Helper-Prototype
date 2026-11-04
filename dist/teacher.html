@@ -1310,8 +1310,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       question: 'What is the starting amount, and what changes each time?',
       nudge: 'Is the change added or multiplied? Check that {n} uses each number from the story in the right place.' },
     { id: 'rate-start-swap', label: 'Mixed up the starting amount and the amount that changes', skill: 'lin-create-equation',
-      question: 'What is the starting amount? What changes each time?',
-      nudge: 'In {n}, the starting amount appears once. The amount that changes each time goes with the letter.' },
+      question: 'Which number goes with the letter, and which number stands alone?',
+      nudge: 'In {n}, check which number goes with the letter that changes. Does the other number change the total again and again?' },
     { id: 'add-vs-multiply', label: 'Added the change when it should be multiplied, or the reverse', skill: 'exp-linear-or-exp-table',
       question: 'Is the change added or multiplied each time?',
       nudge: 'In {n}, the same amount each time means add. Doubling or a percent each time means multiply.' },
@@ -1421,8 +1421,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by choosing one
     // option; each option that is not the key carries the slip it stands for (the engine's tag is that id)
     { id: 'input-output-swap', label: 'Mixed up the input (x) and the output (y or f(x))', skill: 'func-domain-range',
-      question: 'Which values are inputs (x), and which are outputs (y or f(x))?',
-      nudge: 'In {n}, check which values you used. Inputs are x-values, like the domain, and outputs are y-values or f(x), like the range.' },
+      question: 'Which values go in, and which values come out?',
+      nudge: 'In {n}, check which values go in and which come out. The input is the value you put in, and the output is the value you get back.' },
     { id: 'non-viable-answer', label: 'Gave an answer that can’t happen in the story', skill: 'func-domain-context',
       question: 'Could that value really happen in the story?',
       nudge: 'In {n}, think about what the numbers stand for. A time can’t be negative, and you can’t buy half a ticket.' },
@@ -1434,13 +1434,13 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       nudge: 'In {n}, compare a center with a center and a spread with a spread. Look again at which numbers go together.' },
     { id: 'center-only', label: 'Compared only the centers and left out the spread', skill: 'stat-compare-distributions',
       question: 'What does the question ask you to compare besides the middle?',
-      nudge: 'In {n}, look for a choice that talks about the middle and the spread. One of them is not enough here.' },
+      nudge: 'In {n}, check if it says something about both the middle and the spread. One of them is not enough here.' },
     { id: 'correlation-as-cause', label: 'Said one thing causes the other just because they are linked', skill: 'stat-correlation-causation',
       question: 'Could something else make both of these go up together?',
-      nudge: 'In {n}, a link between two things is not proof that one makes the other happen. Only an experiment can show that.' },
+      nudge: 'In {n}, think about what else could make both things change together. Then read each choice again.' },
     { id: 'early-values-only', label: 'Decided which grows faster from only the first few values', skill: 'exp-compare-growth',
-      question: 'What happens to each amount if you keep going past the first few values?',
-      nudge: 'In {n}, look at bigger inputs too. Which amount is ahead when the inputs get large?' },
+      question: 'What happens to each one if you keep going past the first few values?',
+      nudge: 'In {n}, look at bigger inputs too. Which one is ahead when the inputs get large?' },
     // graphs (extension 6, Part 4): a point with x and y swapped, a boundary line of the other kind, the other side
     // shaded, the two intercepts mixed up, an interval written with y-values, inputs and outputs mixed up, and a compare
     // answer that follows another feature
