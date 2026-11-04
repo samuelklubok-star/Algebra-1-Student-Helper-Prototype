@@ -37,15 +37,31 @@
         problems: 3,
         // what counts as help: the hints, the example (hint-3), the guided step (hint-4) and the full solution (hint-5),
         // a picture card and its flip, the explore panel, a line the pictures wrote, sample work, a worked (Watch) or
-        // half-done (Finish) problem. A line the checker flagged that the student fixed alone is not help.
+        // half-done (Finish) problem. A line the checker flagged that the student fixed alone is not help, and neither is a
+        // reason picked in the "Why?" box of a one-word classification (extension 7) that does not fit before the one that
+        // does: the student finds the right reason alone.
         help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
         autoHelpCounts: false,
         // a solved problem counts for every skill it lists ('all'), or only its main skill ('main')
         credit: 'all',
         // the explanation: one step explained after a problem of the skill was solved, at least minWords words
-        explanation: { need: true, minWords: 3 }
+        explanation: { need: true, minWords: 3 },
+        // Mastery within a visit (Algebra 1 plan, Part 2, item 4a, the owner's decision): of the clean solves, at least
+        // `varied.need` must be varied (the problem came from the mixed set of "Which move comes first?", or its first
+        // move differs from the first move of the problem solved just before it, any skill) and at least `spaced.need`
+        // must be spaced (the solve came after `spaced.others` or more problems of other skills since the student's
+        // last try of this skill). One solve may count for both. 0 and 0 bring back the plain rule.
+        varied: { need: 1 },
+        spaced: { need: 1, others: 2 }
       },
+      // The wheel-spinning guard (item 4a): a skill not done yet is `stuck` after `attempts` problems tried (checked at
+      // least once) with no solve with no help, or after `fullSolutions` full solutions (hint 5) since its last clean
+      // solve. Stuck is not a status and never a lockout: the skill stays open and can still be practiced from the
+      // tree; the path, the quest and "next on your path" stop serving it, the node panel points one skill down the
+      // tree and to a sibling to mix in, the coach box leads with a picture and the warm-up, and the teacher card
+      // carries the flag. A clean solve clears it; nothing else does within the visit.
+      stuck: { attempts: 8, fullSolutions: 2 },
       // A skill can be finished now when it has `problems` built-in practice problems, or `withTyped` of them and
       // typed problems reach it (StepCheckData.typedSkillIds). Any other skill is "coming soon": it never blocks the
       // skills after it (they need only what is under it), until practice for it exists.
@@ -53,7 +69,23 @@
       // "Working on it": a skill not done yet with a flagged check or some help this visit
       working: { flagged: 1, help: 1 },
       // A done skill glows "ready for a refresh" this many days after it was done or last solved with no help
-      refresh: { days: 14 }
+      refresh: { days: 14 },
+      // Meaning questions (Algebra 1 plan, Part 4, item 14; extension 9): a choice among 3 or 4 written options can be
+      // guessed, so these skills have their own done rule: `firstTryRight` different problems whose first pick was the
+      // key, each with no help and with the meaning written in the student's own words after it (the page sends the solve
+      // when the words are saved). A pick that is not right the first time counts toward nothing and is never help; the
+      // same problem twice counts once. The words are kept in memory only and never graded.
+      // Guessable problems (Part 4 review): a problem a guess can answer (a kind in `diagnostic.guessKinds` below: a two-word
+      // classification, an association alone, a meaning question, a graph picked by its letter or a function's name)
+      // counts toward done only when the student's first check of it this visit that picked something was right (the page
+      // sends guess: { firstTry }, keeping the first check per problem in memory for the visit). A later right answer is
+      // fine and kind, but counts toward nothing and is never help. `firstTry: false` turns this rule off.
+      guess: { firstTry: true },
+      interpret: {
+        skills: ['expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
+          'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth'],
+        firstTryRight: 2
+      }
     },
 
     // The check-up (T3, src/diagnostic.js): at most maxQuestions questions, about secondsEach seconds each
@@ -61,7 +93,22 @@
     // get 93% of them decided right, and a skill it doesn't reach just isn't marked done.
     // section 5: with the generated pool 52 skills can be asked about, so the cap rose from 15 to 17 (about 10 minutes at
     // 35 s each; the item pool keeps questions short)
-    diagnostic: { maxQuestions: 17, secondsEach: 35 },
+    // Part 2, item 3b (the owner's decision 6): a right answer credits the skill and only the skills `credit.levels` below it
+    // (1 = its direct prerequisites among the skills it can ask about, through coming-soon skills that have no question);
+    // deeper skills in that branch are credited only after one easy question there (the probe: a `probeUnit` skill among
+    // them with the least under it, else the shallowest in the skill's unit, else the shallowest of all) is also right.
+    // `confirm: false` brings back the older rule (one right answer credits everything under the skill, no probe); it is
+    // kept for the before / after measurement in test/diagnostic.js and in case the owner wants it back.
+    // guessKinds (Part 3 review): problem kinds a guess can answer, a choice between a few words ('classify': rational or
+    // irrational, a function or not, linear or exponential, mean or median). The check-up and the unlock check never ask
+    // one, so a coin flip never marks a skill done; such a skill is learned and finished by practice, where the "Why?"
+    // reason counts too. A multiple-choice kind added later joins this list. 'data-association' (Part 4, item 13): a
+    // data problem that asks only the direction (and strength) of an association (the engine's guessAs). 'interpret'
+    // (Part 4, item 14), a choice among 3 or 4 written options (a guess is right 25 to 33% of the time), is finished by
+    // practice under its own done rule. 'graph-choose' and 'graph-compare' (Part 4, item 15a, extension 6): a graph
+    // problem that picks a letter (A, B, C) or a function's name (f or g), the engine's guessAs; a compare problem whose
+    // answer is a number is not one.
+    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'] },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions
@@ -73,8 +120,10 @@
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
       // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
-      // a problem solved, a skill done, the daily quest, a launch (a branch's boss problem solved with no help)
-      xp: { attempt: 2, fixed: 10, solved: 10, skillDone: 100, quest: 50, launch: 200 },
+      // a problem solved with no help (solvedAlone) or with help (solvedWithHelp: smaller, never zero; Algebra 1 plan,
+      // Part 2, item 5), a skill done, the daily quest, a launch (a branch's boss problem solved with no help).
+      // Nothing is ever taken away: no kind is zero or negative, and no hint costs XP.
+      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200 },
       // A streak counts days with at least one problem solved. A freeze day covers one missed day; one is earned at
       // every `freezeEvery` days of streak, `maxFreezes` at most.
       streak: { freezeEvery: 7, maxFreezes: 3 },
@@ -104,8 +153,10 @@
       rocket: {
         // a new part for every skill done, in this order; after the last one, every further done skill adds a star
         parts: ['pad', 'engine', 'lower-body', 'fins', 'middle-body', 'window', 'upper-body', 'nose', 'booster-left', 'booster-right', 'antenna', 'flag'],
-        // a small upgrade every `every` problems solved (any problem, with or without help), in this order
-        upgrades: { every: 2, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
+        // a small upgrade every `every` problems solved, in this order. A solve with no help counts as one problem; a
+        // solve with help counts `helpedWeight` of one (Part 2, item 5; never zero). The save code carries one count of
+        // problems solved, so after a code is loaded its solves count fully: only this visit's helped solves are weighted.
+        upgrades: { every: 2, helpedWeight: 0.5, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
         // the engine trail: one flame for every `perDays` days of streak, `max` flames at most
         trail: { perDays: 2, max: 4 },
         // a decoration for every daily quest finished, in this order
@@ -127,6 +178,35 @@
         { branch: 'exponential', problem: 'Solve 3 · 2^x = 96', problems: ['Solve 3 · 2^x = 96', 'Solve 5(3)^x = 405'] },
         { branch: 'quadratics', problem: 'Solve 2x² + 3x − 20 = 0', problems: ['Solve 2x² + 3x − 20 = 0', 'Solve x² − 6x + 2 = 0'] }
       ]
+    },
+
+    // The teacher hand-off card (Algebra 1 plan, Part 2, item 1; src/progress.js handoff()): one row per tree node
+    // touched this visit, computed from memory only and never stored or sent. Each flag's threshold lives here.
+    handoff: {
+      rungs: 5,                                   // the hint ladder's rungs: "deepest hint r of 5"
+      sameMistake: { times: 3 },                  // 'same-mistake': one mistake id came up this many times on one node
+      rapidHints: { seconds: 5, times: 3 },       // 'rapid-hints': a hint rung asked less than `seconds` after the one before it landed, `times` times
+      prerequisiteGap: { unit: 'foundations' },   // 'prerequisite-gap': a mistake whose home skill is in this unit, on a node of another unit
+      // "Recheck on paper another day": the skills done today by these sources only (never 'code', a skill restored from a
+      // save code, whatever day the code carries; never 'tutor', a skill the tutor marked done)
+      recheckSources: ['practice', 'diagnostic', 'unlock-check'],
+      // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
+      // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
+      order: ['stuck', 'same-mistake', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
+      moves: {
+        stuck: 'prerequisite-first',
+        'inverse-inside-side': 'balance-objects',
+        'sign-slip': 'number-line',
+        'arithmetic': 'number-line',
+        'move-term-sign': 'balance-objects',
+        'distribute-partial': 'area-model',
+        'distribute-negative': 'area-model',
+        'same-mistake': 'redo-aloud',
+        'rapid-hints': 'sit-one-line',
+        'prerequisite-gap': 'warm-up-prereq',
+        'warm-up-not-cleared': 'retry-warm-up',
+        default: 'watch-one-problem'
+      }
     }
   };
 }));

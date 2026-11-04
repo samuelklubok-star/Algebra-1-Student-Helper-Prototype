@@ -5,7 +5,9 @@
  *  - plan(cat, state, id, opts): the chain (the target, then its prerequisites that are not done, nearest first), one
  *    pool of questions per skill (check-up items from opts.items, skipping the keys in opts.used so a retake gets new
  *    ones; a skill with none left falls back to its practice problems in opts.problems), and the numbers from the
- *    `unlock` section of src/tree-config.js (opts.config overrides them).
+ *    `unlock` section of src/tree-config.js (opts.config overrides them). A question a guess can answer (a kind in the
+ *    check-up's `guessKinds`, like a two-word classification) is never in a pool; P.ready is false when the target has
+ *    no question left, and available(cat, state, id, opts) says whether the page may offer the check at all.
  *  - init() -> an empty record; next(P, state) -> the skill to ask about next, or null when the check is over;
  *    question(P, state, id) -> the question for it (a key, the text, a story); answer(P, state, id, right) -> the next
  *    record (the one given is never changed); result(P, state) -> { passed, gap, covered, asked, misses }.
@@ -17,9 +19,9 @@
  * or network. UMD (window.StepCheckUnlock). Plain ES5.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'), require('./progress.js'));
-  else root.StepCheckUnlock = factory(root.StepCheckTreeConfig, root.StepCheckProgress);
-}(typeof self !== 'undefined' ? self : this, function (CONFIG, PG) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'), require('./progress.js'), require('./diagnostic.js'));
+  else root.StepCheckUnlock = factory(root.StepCheckTreeConfig, root.StepCheckProgress, root.StepCheckDiagnostic);
+}(typeof self !== 'undefined' ? self : this, function (CONFIG, PG, DG) {
   'use strict';
 
   function isObj(x) { return x && typeof x === 'object' && !(x instanceof Array); }
@@ -55,21 +57,30 @@
   function plan(cat, state, id, opts) {
     opts = opts || {};
     var R = merge(CONFIG.unlock, opts.config || {}), used = opts.used || {}, byProblem = {}, i, j;
+    // a question a guess can answer (a `guessKinds` kind, the check-up's list unless opts.config names one) is never asked:
+    // a coin flip must not open a skill (src/diagnostic.js, guessable)
+    var kinds = R.guessKinds || (CONFIG.diagnostic && CONFIG.diagnostic.guessKinds) || [];
+    function fair(text) { return !(DG && DG.guessable && DG.guessable(text, kinds)); }
     for (i = 0; i < (opts.problems || []).length; i++) byProblem[opts.problems[i].id] = opts.problems[i];
     var P = { target: id, chain: chainOf(cat, state || PG.init(), id, R.maxQuestions), pool: {}, minQuestions: R.minQuestions, maxQuestions: R.maxQuestions,
       targetQuestions: R.targetQuestions, maxMisses: R.maxMisses };
     // the questions of each skill in the chain: fresh items first, then practice problems, then the used items again
     var items = {};
-    (opts.items || []).forEach(function (it, k) { if (!it || !it.skill || !it.text) return; (items[it.skill] = items[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, story: it.story || null, storyEs: it.storyEs || null }); });
+    (opts.items || []).forEach(function (it, k) { if (!it || !it.skill || !it.text || !has(P.chain, it.skill) || !fair(it.text)) return; (items[it.skill] = items[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, textEs: it.textEs || null, story: it.story || null, storyEs: it.storyEs || null }); });
     for (i = 0; i < P.chain.length; i++) {
       var sk = P.chain[i], list = (items[sk] || []).filter(function (x) { return !used[x.key]; }), c = cat.byId[sk];
       for (j = 0; j < c.problems.length; j++) {
         var p = byProblem[c.problems[j]];
-        if (p && p.text && !p.story && !used['problem:' + p.id]) list.push({ key: 'problem:' + p.id, text: p.text, story: null, storyEs: null });
+        if (p && p.text && !p.story && !used['problem:' + p.id] && fair(p.text)) list.push({ key: 'problem:' + p.id, text: p.text, textEs: p.textEs || null, story: null, storyEs: null });
       }
       if (!list.length) list = (items[sk] || []).slice();
       P.pool[sk] = list;
     }
+    // a prerequisite with no fair question is left out of the chain: never asked, never covered
+    P.chain = P.chain.filter(function (sk, k) { return !k || P.pool[sk].length > 0; });
+    // the check can run only when the target has a fair question (a skill whose every question is a guess has none:
+    // the page offers no unlock check for it, and practice or the tutor opens it)
+    P.ready = P.pool[id] ? P.pool[id].length > 0 : false;
     return P;
   }
 
@@ -107,7 +118,7 @@
     var list = P.pool[id] || [], k = count(state, id);
     if (!list.length) return null;
     var q = list[Math.min(k, list.length - 1)];
-    return { key: q.key, text: q.text, story: q.story, storyEs: q.storyEs };
+    return { key: q.key, text: q.text, textEs: q.textEs || null, story: q.story, storyEs: q.storyEs };
   }
   function answer(P, state, id, right) {
     var nx = copy(state || init());
@@ -136,5 +147,8 @@
     return { passed: passed, gap: passed ? null : gapOf(P, state), covered: covered, asked: state.asked.slice(), misses: m, over: state.over || next(P, state) === null };
   }
 
-  return { plan: plan, init: init, next: next, question: question, answer: answer, stop: stop, result: result, chainOf: chainOf, config: CONFIG.unlock };
+  // whether a locked skill can be unlocked by a check (opts as for plan)
+  function available(cat, state, id, opts) { return !!cat.byId[id] && plan(cat, state, id, opts).ready; }
+
+  return { plan: plan, available: available, init: init, next: next, question: question, answer: answer, stop: stop, result: result, chainOf: chainOf, config: CONFIG.unlock };
 }));

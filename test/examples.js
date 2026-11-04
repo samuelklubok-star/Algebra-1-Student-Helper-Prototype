@@ -10,6 +10,9 @@
  *  - no example is a practice problem of the bank; the Spanish problem text reads for the engine;
  *  - pick() for every practice problem of every skill with examples: an example that is not that problem, passes the
  *    engine against it and the leak guard in both languages;
+ *  - classify problems (extension 7): a balanced set chosen without the student's answer (flipping the answer word never
+ *    changes it), covering every answer word the skill's examples use, never the student's own item, every step verified
+ *    in both languages; outside such a set the strict classify leak rule still holds;
  *  - the dropped list names the skills of the two units with no verifiable example; ES5.
  */
 'use strict';
@@ -22,7 +25,7 @@ const X = require('../src/examples.js');
 const EXH = require('../data/examples.json');
 const EXP = require('../data/examples-pool.json');
 // every example: the hand-written ones, then the generated ones (part 2) for the skills they do not cover
-const EX = { skills: Object.assign({}, EXP.skills, EXH.skills), dropped: EXH.dropped.concat(EXP.dropped.filter((d) => !EXH.skills[d.skill] && !EXP.skills[d.skill])) };
+const EX = { skills: Object.assign({}, EXP.skills, EXH.skills), dropped: EXH.dropped.concat(EXP.dropped.filter((d) => !EXH.skills[d.skill] && !EXP.skills[d.skill] && !EXH.dropped.some((h) => h.skill === d.skill))) };   // a skill both files drop is listed once, as src/examples.js lists it
 const MOVES = require('../data/moves.json');
 const SKILLS = require('../data/skills.json');
 const math = require('mathjs');
@@ -93,9 +96,13 @@ Object.keys(EX.skills).forEach((skill) => {
       const v = S.verifyExample(ex.problem, X.lines(ex));
       ok(v.ok, `${where}: the engine finishes every step (${v.reason}${v.index != null ? ' at step ' + (v.index + 1) : ''})`);
       if (v.ok) engineChecked++;
-      const es = S.verifyExample(X.esProblem(ex.problem), X.lines(ex));
-      ok(es.ok, `${where}: the Spanish problem "${X.esProblem(ex.problem)}" reads and finishes too (${es.reason})`);
-      ok(X.esProblem(ex.problem) !== ex.problem, `${where}: the Spanish problem text differs (the verb is translated)`);
+      // (a meaning question, Part 4 item 14: its Spanish text holds the Spanish choices, so its lines are the Spanish words)
+      const esLines = S.analyzeProblem(ex.problem).kind === 'interpret' ? ex.steps.map((st) => st.lineEs || st.line) : X.lines(ex);
+      const esText = X.problemIn(ex, 'es'), es = S.verifyExample(esText, esLines);
+      ok(es.ok, `${where}: the Spanish problem "${esText}" reads and finishes too (${es.reason})`);
+      ok(esText !== ex.problem, `${where}: the Spanish problem text differs (the verb is translated, or the words are given in Spanish)`);
+      // (a classify story carries its whole Spanish text; the reader gives a classify problem no lang, the same word is the check)
+      if (ex.problemEs) { const Pe = S.analyzeProblem(ex.problemEs), Pn = S.analyzeProblem(ex.problem); ok(Pe.ok && (Pe.lang === 'es' || (Pe.kind === 'classify' && Pn.kind === 'classify')) && Pe.answerText === Pn.answerText, `${where}: its Spanish words "${ex.problemEs}" read as Spanish and build the same expression (${Pe.answerText} / ${Pn.answerText})`); }
     }
     // the words of the example never hold the word "answer" in a way that gives one away: every line is a step the engine checked
   });
@@ -134,23 +141,153 @@ D.problems.forEach((p) => {
   pk.items.forEach((ex) => {
     const v = S.verifyExample(ex.problem, X.lines(ex), P);
     ok(v.ok, `${p.id}: "${ex.problem}" verifies against the student's problem (${v.reason})`);
-    ['en', 'es'].forEach((lang) => X.wordsOf(ex, lang).forEach((w) => { const lk = S.leakCheck(w, P, leak); ok(!lk, `${p.id} (${lang}): "${w}" gives away ${lk && (lk.form || lk.value)}`); }));
+    // a classify problem's balanced set may name an answer word (it is chosen without the answer: the classify section
+    // below); every other example passes the leak guard
+    if (P.kind !== 'classify' && !(P.kind === 'data' && P.guessAs && pk.balanced)) ['en', 'es'].forEach((lang) => X.wordsOf(ex, lang).forEach((w) => { const lk = S.leakCheck(w, P, leak); ok(!lk, `${p.id} (${lang}): "${w}" gives away ${lk && (lk.form || lk.value)}`); }));
   });
-  ok(pk.items[pk.at].level === 'typical' || !pk.items.some((e) => e.level === 'typical'), `${p.id}: the typical example comes first when it fits`);
+  if (P.kind !== 'classify' && !(P.kind === 'data' && P.guessAs)) ok(pk.items[pk.at].level === 'typical' || !pk.items.some((e) => e.level === 'typical'), `${p.id}: the typical example comes first when it fits`);
   // the levels stay in order easy → harder
   const order = pk.items.map((e) => X.levels.indexOf(e.level));
   ok(order.every((v, i) => !i || v > order[i - 1]), `${p.id}: the fitting examples are in level order`);
 });
+// Part 4 review fix: a pick-one question (a meaning question, a graph to choose) is compared by its question and the
+// SET of its choices: no example is a bank problem with its choices in another order (it would show that problem's
+// key), and fits() refuses such a copy of the student's problem or of its practice set
+{
+  const bankQ = {};
+  D.problems.forEach((p) => { const q = X.choiceKey(p.target || p.text); if (q) (bankQ[q] = bankQ[q] || []).push(p.id); });
+  let choiceEx = 0;
+  Object.keys(EX.skills).forEach((sk) => EX.skills[sk].forEach((ex) => {
+    const q = X.choiceKey(ex.problem);
+    if (!q) return;
+    choiceEx++;
+    ok(!bankQ[q], `${sk} example "${ex.problem.slice(0, 60)}…" is not a bank problem with its choices reordered (${(bankQ[q] || []).join(', ')})`);
+  }));
+  ok(choiceEx >= 20 && Object.keys(bankQ).length >= 80, `choice questions compared by their set of choices: ${choiceEx} examples against ${Object.keys(bankQ).length} bank questions`);
+  const rock = 'A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock rises 2 feet each second (B) the rock is highest after 2 seconds (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]';
+  const rock2 = 'A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock starts 2 feet above the ground (B) the rock is highest after 2 seconds (C) the rock rises 2 feet each second (D) the rock lands on the ground after 2 seconds [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]';
+  const exR = { level: 'typical', problem: rock2, steps: [{ line: 'the rock lands on the ground after 2 seconds', move: 'interpret', why: 'x', whyEs: 'x' }] };
+  const other = S.analyzeProblem('In C = 8h + 25, C is the cost in dollars to rent a kayak for h hours. What does 25 mean? (A) the cost for each hour (B) the number of hours (C) the fee paid once to rent [key C]');
+  ok(X.choiceKey(rock) === X.choiceKey(rock2) && X.fits(exR, S.analyzeProblem(rock), {}).ok === false, 'fits: the student\'s own meaning question with its choices reordered is refused');
+  ok(X.fits(exR, other, { exclude: [rock] }).reason === 'in-practice-set', 'fits: a practice-set question with its choices reordered is refused');
+  const g1 = 'Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (5, 0) and (6, 3). C: the line through (0, 5) and (3, 6).';
+  const g2 = 'Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (0, 5) and (3, 6). C: the line through (5, 0) and (6, 3).';
+  ok(X.choiceKey(g1) === X.choiceKey(g2) && X.choiceKey(g1) !== X.choiceKey(g1.replace('3x + 5', '3x + 4')) && X.choiceKey('Solve 2x + 3 = 7') === null, 'choiceKey: a graph to choose with its choices reordered is the same question; another question or no choices is not');
+}
 ok(noPick.filter((id) => !/^pool-/.test(id)).length === 0, `every hand-written practice problem with a skill that has examples gets one (not: ${noPick.join(', ')})`);
-ok(noPick.length <= 40, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.slice(0, 12).join(', ')})`);
+// 41 since the Part 4 review fix: the generator no longer draws a question twice with its choices reordered, so the pool's
+// old pool-quad-interpret-context-6 (pool-quad-interpret-context-2 reordered) is a new rock question, and like -5 and -9
+// every example of its skill holds its key's words (the leak guard refuses them); 40 before
+ok(noPick.length <= 41, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.slice(0, 12).join(', ')})`);
 ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$|^sys-4$|^pool-sys-number-of-solutions-/.test(id)), `special-answer problems fall back to the template example (${special.join(', ')})`);
+
+// ---------------------------------------------------------------------------- classify problems: balanced sets
+// (extension 7) the examples of a one-word classification are chosen without the student's answer: flipping the answer
+// word never changes the set or the first one shown; the set covers every answer word of the vocabulary that the skill's
+// examples use; it never holds the student's own item (the same number, list or table); every step verifies in both
+// languages. An example alone (strict mode, no balanced set) still never names the right word.
+let clProblems = 0, clPicked = 0;
+{
+  const flip = (P, w) => { const Q = Object.assign({}, P, { answerText: w }); Q.classify = Object.assign({}, P.classify, { answer: w, meaning: w === 'yes' ? 'function' : w === 'no' ? 'not a function' : w }); return Q; };
+  const meanings = (P) => (P.classify.type === 'function' ? ['function', 'not a function'] : Object.keys(P.classify.vocab));
+  const sig = (pk) => (pk ? pk.skill + '#' + pk.at + '#' + pk.items.map((e) => e.problem).join('|') : 'none');
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, P = S.analyzeProblem(text);
+    if (!P.ok || P.kind !== 'classify') return;
+    clProblems++;
+    const skills = (p.skills || []).filter((id) => EX.skills[id]);
+    ok(skills.length > 0, `${p.id}: a classify problem whose skill has worked examples`);
+    const exclude = [text].concat(D.problems.filter((q) => (q.skills || []).some((id) => (p.skills || []).includes(id))).map((q) => q.target || q.text));
+    const leak = p.story ? { model: p.target } : undefined;
+    const pk = X.pick(skills, P, { exclude, leak, level: 'typical' });
+    ok(!!pk && pk.balanced === true, `${p.id}: a balanced set of examples (${pk ? pk.items.length : 0})`);
+    if (!pk) return;
+    clPicked++;
+    // the same whatever the answer would be: every word of the vocabulary as the answer, and the page's other levels
+    Object.keys(P.classify.vocab).forEach((w) => {
+      ok(sig(X.pick(skills, flip(P, w), { exclude, leak, level: 'typical' })) === sig(pk), `${p.id}: the set and the first one shown stay the same with "${w}" as the answer`);
+    });
+    ok(sig(X.pick(skills, P, { exclude, leak, level: 'easy' })) === sig(pk), `${p.id}: the level asked for does not choose the first one of a classify set`);
+    // covers every answer word of the student's vocabulary that the skill's examples use
+    const words = (list) => Array.from(new Set(list.map((ex) => { const Q = S.analyzeProblem(ex.problem); return Q.ok && Q.kind === 'classify' ? Q.classify.meaning : null; }).filter((w) => w && meanings(P).includes(w)))).sort();
+    const need = words(X.forSkill(pk.skill)), have = words(pk.items);
+    ok(need.join() === have.join() && need.join() === X.classifyWords(pk.skill, P).join(), `${p.id}: the set covers every word the skill's examples use (${have} of ${need})`);
+    ok(need.length !== 1, `${p.id}: never a set that ends on one word of its vocabulary only (${need})`);
+    const mine = S.classifyItem(P);
+    pk.items.forEach((ex) => {
+      const Q = S.analyzeProblem(ex.problem);
+      ok(Q.ok && S.classifyItem(Q) !== mine, `${p.id}: "${ex.problem}" is not the student's own item`);
+      ['en', 'es'].forEach((lang) => { const v = S.verifyExample(X.problemIn(ex, lang), X.lines(ex), P); ok(v.ok, `${p.id} (${lang}): "${X.problemIn(ex, lang)}" verifies against the student's problem (${v.reason})`); });
+    });
+  });
+  ok(clProblems > 0 && clPicked === clProblems, `every classify bank problem gets a balanced set (${clPicked} of ${clProblems})`);
+  // the student's own item in the set: refused, and a word left with no example leaves the set unbalanced: none
+  const P1 = S.analyzeProblem('Is √8 rational or irrational?'), pk1 = X.pick(['found-classify-rational'], P1, {});
+  ok(pk1 === null, `the student's own number as the skill's only "irrational" example: the set cannot be balanced, so none (${pk1 && pk1.items.length})`);
+  const P2 = S.analyzeProblem('Is √25 rational or irrational?'), pk2 = X.pick(['found-classify-rational'], P2, {});
+  ok(pk2 && pk2.items.length === 2 && pk2.items.every((e) => !/√25/.test(e.problem)), 'the student\'s own number is left out; the other two still cover both words');
+  ok(X.pick(['found-classify-rational'], flip(P2, 'irrational'), {}) && sig(X.pick(['found-classify-rational'], flip(P2, 'irrational'), {})) === sig(pk2), 'and the same with the answer flipped');
+  // strict mode (no balanced set): an example naming the right word is refused by the leak guard
+  const ex7 = X.forSkill('found-classify-rational').find((e) => /√25/.test(e.problem)), P7 = S.analyzeProblem('Is √49 rational or irrational?');
+  ok(!X.fits(ex7, P7, {}).ok && X.fits(ex7, P7, {}).reason === 'leak' && X.fits(ex7, P7, { balanced: true }).ok, 'outside a balanced set the strict classify leak rule still refuses an example naming the right word');
+  // the leak guard itself is unchanged for every hint: a sentence naming only the right word is a leak
+  ok(!!S.leakCheck('So √49 is rational.', P7) && !S.leakCheck('Is it rational or irrational?', P7), 'the strict classify leak rule still holds for hints');
+  // a spread question gets a balanced spread set; a center question gets the spread examples (another question)
+  const P3 = S.analyzeProblem('The data is 3, 5, 6, 7, 9, 60. Which spread is best, the IQR or the standard deviation?'), pk3 = X.pick(['stat-shape-center'], P3, {});
+  ok(pk3 && X.classifyWords('stat-shape-center', P3).join() === 'IQR,standard deviation' && sig(X.pick(['stat-shape-center'], flip(P3, 'standard deviation'), {})) === sig(pk3), 'a spread question: a balanced spread set, the same with the answer flipped');
+  const P4 = S.analyzeProblem('The data is 3, 5, 6, 7, 9, 60. Which center is best, the mean or the median?'), pk4 = X.pick(['stat-shape-center'], P4, {});
+  ok(pk4 && pk4.items.length === 3 && X.classifyWords('stat-shape-center', P4).length === 0, 'a center question: the three spread examples (another question, no center word)');
+  // a yes / no question about a relation: the function examples, by meaning
+  const P5 = S.analyzeProblem('Does each input have just one output? {(2, 1), (4, 3), (2, 8)}'), pk5 = X.pick(['func-is-function'], P5, {});
+  ok(pk5 && X.classifyWords('func-is-function', P5).join() === 'function,not a function' && sig(X.pick(['func-is-function'], flip(P5, 'yes'), {})) === sig(pk5), 'a yes / no question: the function examples cover both meanings, the same with the answer flipped');
+  // the context problems, after a named add-vs-multiply slip (home skill: the table skill): the table set covers both words
+  const P6 = S.analyzeProblem('A garden has 12 tomato plants. The number of plants triples each year. Is the growth linear or exponential?'), pk6 = X.pick(['exp-linear-or-exp-table'], P6, {});
+  ok(pk6 && X.classifyWords('exp-linear-or-exp-table', P6).join() === 'exponential,linear' && sig(X.pick(['exp-linear-or-exp-table'], flip(P6, 'linear'), {})) === sig(pk6), 'a story problem with the table skill\'s examples: linear and exponential both, the same with the answer flipped');
+  // every balanced set covers every answer word the skill's examples end on, of any question they ask: a center
+  // question whose data is the standard deviation example's data gets no set (the rest would end on IQR only)
+  const anyWords = (list) => Array.from(new Set(list.map((ex) => { const Q = S.analyzeProblem(ex.problem); return Q.ok && Q.kind === 'classify' ? Q.classify.meaning : null; }).filter(Boolean))).sort().join();
+  const P8 = S.analyzeProblem('The data is 4, 6, 7, 8, 10. Which center is best, the mean or the median?'), pk8 = X.pick(['stat-shape-center'], P8, {});
+  ok(pk8 === null, `a center question on the data of the skill's only "standard deviation" example: the set would end on IQR only, so none (${pk8 && pk8.items.map((e) => e.problem).join(' | ')})`);
+  ok(pk4 && anyWords(pk4.items) === anyWords(X.forSkill('stat-shape-center')), 'a center question\'s spread set ends on both spread words');
+  D.problems.forEach((p) => {
+    const P = S.analyzeProblem(p.target || p.text);
+    if (!P.ok || P.kind !== 'classify') return;
+    const pk = X.pick((p.skills || []).filter((id) => EX.skills[id]), P, {});
+    if (pk) ok(anyWords(pk.items) === anyWords(X.forSkill(pk.skill)), `${p.id}: the set ends on every word the skill's examples use, of any question (${anyWords(pk.items)})`);
+  });
+  // the student's own item reordered or respelled is still the student's own item (by value): left out of the set
+  const P9 = S.analyzeProblem('Is √3 + 4 rational or irrational?'), pk9 = X.pick(['num-classify-sum-product'], P9, {});
+  ok(!pk9 || pk9.items.every((e) => !/4 \+ √3/.test(e.problem)), `the student's "√3 + 4" never sees the example "4 + √3" (${pk9 && pk9.items.map((e) => e.problem).join(' | ')})`);
+  const P10 = S.analyzeProblem('Is sqrt 8 rational or irrational?'), pk10 = X.pick(['found-classify-rational'], P10, {});
+  ok(pk10 === null, `"sqrt 8" is the √8 example's own number: the set cannot be balanced, so none (${pk10 && pk10.items.map((e) => e.problem).join(' | ')})`);
+  // a line in words has its Spanish (lineEs): the engine reads it as the same word, so the Spanish example checks out too
+  Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => {
+    const P = S.analyzeProblem(ex.problem);
+    ex.steps.forEach((st, j) => {
+      const words = String(st.line).replace(/\b(?:Q[13]|sqrt|pi)\b/g, '').match(/[A-Za-z]{2,}/g) || [];
+      if (P.ok && P.kind === 'classify' && words.length) ok(!!st.lineEs, `${id} ${i}: step ${j + 1} "${st.line}" has its Spanish (lineEs)`);
+    });
+    if (ex.steps.some((st) => st.lineEs) && ex.check !== 'second') {
+      const v = S.verifyExample(ex.problem, ex.steps.map((st) => st.lineEs || st.line), null);
+      ok(v.ok, `${id} ${i}: the Spanish lines (${ex.steps.map((st) => st.lineEs || st.line).join(' / ')}) check out as the English ones do (${v.reason})`);
+      ok(X.wordsOf(ex, 'es').every((w) => !/\b(?:rational|irrational|linear|exponential|neither|function|IQR|standard deviation)\b/.test(w)), `${id} ${i}: no English answer word among the Spanish words`);
+    }
+  }));
+  console.log(`  classify: ${clPicked} of ${clProblems} bank problems get a balanced set`);
+}
 
 // a problem that is itself an example: the other two still fit; a typed problem with no skill example: null
 {
   const P = S.analyzeProblem('Solve 2x + 3 = 11'), pk = X.pick(['lin-two-step'], P, {});
   ok(pk && pk.items.length === 2 && pk.items.every((e) => e.problem !== 'Solve 2x + 3 = 11'), 'the student\'s own problem is never the example; the other two levels fit');
-  ok(X.pick(['linf-slope-graph'], P, {}) === null && X.pick([], P, {}) === null, 'no examples for a skill (one of the dropped ones): null');
-  ok(X.fits(X.forSkill('lin-formula-rearrange')[0], P, {}).ok === false, 'a letters example never shows for a problem the engine reads');
+  // a skill still dropped (Part 4 opened linf-slope-graph, the one named here before), when any is left
+  const stillDropped = EX.dropped.length ? EX.dropped[0].skill : null;
+  ok((!stillDropped || X.pick([stillDropped], P, {}) === null) && X.pick([], P, {}) === null, `no examples for a skill (one of the dropped ones, ${stillDropped}): null`);
+  // Part 3, extension 1: the formula examples are finished by the engine now (no second check), so they can show; never
+  // as the student's own formula problem, nor as the same problem with its terms reordered
+  const PL = S.analyzeProblem('Solve 3x + y = 12 for x'), PL2 = S.analyzeProblem('Solve y + 3x = 12 for x');
+  ok(X.forSkill('lin-formula-rearrange').every((e) => e.check !== 'second') && X.fits(X.forSkill('lin-formula-rearrange')[0], P, {}).ok, 'a formula example is finished by the engine and fits a one-letter problem');
+  ok(X.fits(X.forSkill('lin-formula-rearrange')[1], PL, {}).ok === false && X.fits(X.forSkill('lin-formula-rearrange')[1], PL2, {}).ok === false, 'a formula example is never the student\'s own formula problem (same text, or the same equation reordered)');
   ok(X.dropped().length === EX.dropped.length && X.skillsWithExamples().length === Object.keys(EX.skills).length, 'the module reads the hand-written data and the generated pool');
 }
 
@@ -198,6 +335,94 @@ ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$|^sys-4$|^pool-sys-nu
     if ((b && b.skill) !== (a && a.skill)) changed++; else kept++;
   });
   console.log(`  preferSkill: ${changed} practice samples get their own skill's example instead of the slip's home skill's, ${kept} keep it, ${noHome} have no home skill`);
+}
+
+// ---------------------------------------------------------------------------- vertex form with h < 0 (Part 3 review)
+// The student's own completed square is never shown: x² + 8x + 3 must not get an example whose square is (x + 4)²
+// (the leak guard once built "(x+-4)^2" for h < 0 and let the pool example y = x² + 8x + 7 through).
+{
+  const P = S.analyzeProblem('Rewrite in vertex form: y = x² + 8x + 3'), got = X.pick(['quad-vertex-form-convert'], P);
+  const lines = got && got.items ? [].concat.apply([], got.items.map((e) => [e.problem].concat(e.steps.map((st) => st.line)))) : [];
+  ok(lines.length > 0 && lines.every((l) => String(l).replace(/\s+/g, '').indexOf('(x+4)²') < 0 && String(l).replace(/\s+/g, '').indexOf('x²+8x+16') < 0),
+    'vertex form, h < 0: no example shows the student\'s own square (x + 4)²: ' + lines.join(' | '));
+}
+
+// ---------------------------------------------------------------------------- function notation in Spanish (extension 12)
+// every problem in function notation the page can show (bank and pool, check-up items, warm-ups, examples) has its
+// words in Spanish (esFunc, problemNodes on the Spanish page): no English word left, the math kept, and the engine
+// reads the Spanish text as the same problem; a graph phrase answer has its Spanish words (funcPhrase, answerTextEs)
+{
+  const W = require('../data/warmups.json'), I = require('../data/diagnostic-items.json').items, texts = new Set();
+  D.problems.forEach((p) => texts.add(p.text));
+  I.forEach((it) => texts.add(it.text));
+  Object.keys(W).forEach((k) => { if (Array.isArray(W[k])) W[k].forEach((it) => texts.add(it.text)); });
+  Object.keys(EX.skills).forEach((k) => EX.skills[k].forEach((ex) => texts.add(ex.problem)));
+  let fnCount = 0;
+  texts.forEach((t) => {
+    const P = S.analyzeProblem(t);
+    if (!P.ok || P.kind !== 'func') return;
+    fnCount++;
+    const es = X.esFunc(t), Q = S.analyzeProblem(es);
+    ok(!/\b(and|write|simplify|find|evaluate|solve|if|for|how|graph|compare|related)\b/i.test(es), `esFunc leaves no English word: "${t}" -> "${es}"`);
+    ok((es.match(/[0-9]+/g) || []).join(',') === (t.match(/[0-9]+/g) || []).join(','), `esFunc keeps the numbers: "${es}"`);
+    ok(Q.ok && Q.kind === 'func' && Q.answerText === P.answerText, `the engine reads the Spanish text as the same problem: "${es}"`);
+    if (P.mode === 'compare') ok(P.answerTextEs && S.funcPhrase(P.answerText, 'es') === P.answerTextEs && S.funcPhrase(P.answerTextEs, 'en') === P.answerText, `the graph phrase in Spanish: ${P.answerText} / ${P.answerTextEs}`);
+  });
+  ok(fnCount >= 40, `function notation problems found: ${fnCount}`);
+  ok(X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8') === 'Simplifica g(x) para f(x) = 2x − 9 y g(x) = f(x) − 8', 'esProblem gives "Simplify g(x) for …" whole in Spanish');
+  console.log(`  function notation in Spanish: ${fnCount} problems`);
+}
+
+// ---------------------------------------------------------------------------- the Spanish page's problem text
+// The page shows every problem form in Spanish through esProblem (src/app.js problemNodes; a problem that is words
+// carries its own textEs): every non-story problem of the bank and the pool, every check-up item, every warm-up, every
+// worked example and the "What's next?" template examples of every bank problem. The Spanish has no English word left
+// and the engine reads it the same way (same kind, same answer).
+{
+  const NX = require('../src/steps.js');
+  const WU = require('../data/warmups.json');
+  const ITEMS = require('../data/diagnostic-items.json').items;
+  const EN_WORDS = /\b(for|and|the|is|are|of|what|which|write|find|rewrite|classify|does|each|data|how|graph|if|in|to|round|nearest|solve|simplify|factor|evaluate|when|as|or|vertex|form|an|by|completing|square|system|combine|like|terms|expression|number|less|than|fewer|subtracted|subtract|from|table|relation|function|rational|irrational|linear|exponential|mean|median|center|best|better|input|output|compare|related|explicit|recursive|formula|sequence|through|decimal|places|tenth|hundredth|thousandth|whole|expand|multiply|distribute|maximum|minimum|it|times|twice|sum|difference|product|quotient|half)\b/i;
+  const EN_WORD = new RegExp('^' + EN_WORDS.source.replace(/^\\b/, '').replace(/\\b$/, '') + '$', 'i');
+  const all = [];
+  D.problems.forEach((p) => { if (!p.story && p.text) all.push([`problem ${p.id}`, p.text, p.textEs]); });
+  ITEMS.forEach((it, i) => { if (!it.story) all.push([`check-up item ${it.skill} #${i}`, it.text, it.textEs]); });
+  Object.keys(WU).filter((k) => Array.isArray(WU[k])).forEach((k) => WU[k].forEach((it, i) => { if (!it.story) all.push([`warm-up ${k} #${i + 1}`, it.text, it.textEs]); }));
+  Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => { if (ex.check !== 'second') all.push([`example ${id} #${i + 1}`, ex.problem, X.problemIn(ex, 'es')]); }));
+  let templ = 0;
+  D.problems.forEach((p) => {
+    if (p.story || !p.text) return;
+    const P = S.analyzeProblem(p.text);
+    if (!P.ok) return;
+    let pl = null, ex = null;
+    try { pl = NX.plan(P, p.text, {}); ex = NX.example(pl, P, 7); } catch (e) { ex = null; }
+    if (ex && !ex.story) { all.push([`"What's next?" example for ${p.id} (${pl.move})`, ex.problem, null]); templ++; }
+  });
+  let shown = 0;
+  all.forEach(([where, en, given]) => {
+    const es = given || X.esProblem(en);
+    shown++;
+    // single letters are math (a, y, x), and a function's name with its input is math too; a meaning question's markup
+    // (Part 4, item 14: "[key B] [skill …] [tag C …]") never reaches the page, so it is not words the page shows, and
+    // neither are its choice letters "(A)" … "(D)"
+    // (the function names first, so a single letter taken out never joins a word to the next "(")
+    const words = es.replace(/\[[^\]]*\]/g, ' ').replace(/(^|\s)\([A-D]\)(?=\s)/g, ' ').replace(/[a-z]_?[a-z]?\s*\(/gi, ' (').replace(/\b[a-zA-Z]\b/g, ' ');
+    // whole words only, a Spanish letter with an accent counting as a letter ("días" is one word, not "d" and "as")
+    const enLeft = words.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/).find((w) => w && EN_WORD.test(w));
+    ok(!enLeft, `${where}: the Spanish page shows "${es}" for "${en}" (an English word is left: ${enLeft})`);
+    const A = S.analyzeProblem(en), B = S.analyzeProblem(es);
+    ok(A.ok === B.ok && (!A.ok || (A.kind === B.kind && String(A.answerText) === String(B.answerText))), `${where}: "${es}" reads as "${en}" does (${A.kind} ${A.answerText} / ${B.ok ? B.kind + ' ' + B.answerText : B.messageKey})`);
+  });
+  // the hand cases of the Part 3 review: "for" and "and" in function notation, and "for x" before a rounding phrase
+  ok(X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8') === 'Simplifica g(x) para f(x) = 2x − 9 y g(x) = f(x) − 8', `function notation in Spanish: "${X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8')}"`);
+  ok(X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.') === 'Resuelve x^2 = 20 para x. Redondea a la décima.', `"for x" before a rounding phrase: "${X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.')}"`);
+  ok(X.esProblem('Write the exponential function through (0, 3) and (1, 4). Round to the nearest hundredth.') === 'Escribe la función exponencial que pasa por (0, 3) y (1, 4). Redondea a la centésima.', 'a "Write …" problem with a rounding phrase in Spanish');
+  // a line's one x-intercept is singular in Spanish, a parabola's are plural (Part 4 review)
+  const xi1 = X.esProblem('The graph of f is the line y = 2x − 8. Find the x-intercept.'), xi2 = X.esProblem('The graph of f is the parabola y = x^2 − 4. Find the x-intercepts.');
+  ok(/ Halla el intercepto con el eje x\.$/.test(xi1) && !/interceptos/.test(xi1), `one x-intercept in Spanish is singular: "${xi1}"`);
+  ok(/ Halla los interceptos con el eje x\.$/.test(xi2), `two x-intercepts in Spanish are plural: "${xi2}"`);
+  ok(templ >= 50, `"What's next?" template examples looked at: ${templ}`);
+  console.log(`  Spanish page: ${shown} problem texts (${templ} "What's next?" template examples) shown in Spanish and read the same`);
 }
 
 // ---------------------------------------------------------------------------- strings and code

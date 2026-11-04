@@ -17,7 +17,9 @@ the student fixes it themselves. See `README.md` for the full picture and
    from `src/problems.js`. Hint levels 1–4 follow this rule. The one exception
    is level 5, the full worked solution of a bank problem: built-in only, shown
    only after every other level, and it counts as help (the solve never counts
-   toward "done").
+   toward "done"). A one-word classification (Part 3, extension 7) shows worked examples only as a balanced set chosen
+   without the student's answer (`src/examples.js` `pick`; a set that can't be balanced shows none); only such a set may
+   name an answer word, and `verifyExample` refuses a classify example only for the same item, never for its word.
 3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
    anywhere else.
 4. **No student personal data.** No accounts, tracking, per-student records, or
@@ -50,7 +52,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   only). `check()`'s status and reason changed for no old case or
   practice problem; only tags and facts grew. V5 (0.12.0): `analyzeProblem` reads "Subtract A from B" / "Resta A de B"
   as the Simplify problem B − (A) (`P.subtractFrom`), and the tag `subtract-order` (mistake `setup-reversed-order`)
-  names a line equal to A − B; `forMistake` gives it no picture.
+  names a line equal to A − B; `forMistake` gives it no picture. Part 3 adds the kinds `expwrite` (an exponential
+  function or a geometric sequence's formula: `checkExpWrite`, `expWriteLeak`) and `func` (function notation: evaluate,
+  solve, write, find k, and the graph phrase "left 2": `checkFunc`, `funcLeak`, the tag `shift-direction`;
+  `funcPhrase(text, lang)` gives a graph phrase in English or Spanish words).
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`). The V5 like-terms pilot (expr-16 to expr-25) adds `pilot` (its number) and `likely`
@@ -119,7 +124,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   level. Tested by `test/fading.js`.
 - `src/clicked.js` – the "did it click" record of one visit (V4) for the teacher view: `inScope()`, `step()`,
   `whyDue()`, `summary()`. Keeps a practice id or "custom" / "path" and a hash, never problem text or work; the
-  later-day check is always "not yet". Thresholds: the `clicked` section. UMD (`window.StepCheckClicked`), plain
+  later-day check is the teacher's, on paper, from the hand-off card's "Recheck on paper another day" list (the app
+  never remembers students between visits). Thresholds: the `clicked` section. UMD (`window.StepCheckClicked`), plain
   ES5. Tested by `test/clicked.js`.
 - `src/tree.js`, `src/tree-config.js` – the skill tree (T1), the page's second tab ("Practice" / "Skill tree"):
   `layout(skills)` (plain data: the foundations a band of roots at the bottom, one branch per unit, every skill at
@@ -138,9 +144,30 @@ the student fixes it themselves. See `README.md` for the full picture and
   the Practice tab (`noteHelp`, `progressCheck`, the explanation; the sample the page opens with is not help) and opens
   a skill's problems from the tree ("Practice this skill"; none left: "Your own" with an example). The tutor view
   (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
+  Algebra 1 plan, Part 2: (item 1) a pure `handoff(cat, state, extra, {today, config})` beside `tutor()` gives the
+  teacher hand-off card as data (one row per node touched this visit: solved alone, with help, the mistakes that
+  came up and how many were fixed alone, the deepest hint rung, full solutions, flags and one suggested teacher move
+  from the `handoff` table of `src/tree-config.js`; `recheck`, the skills done today, for the teacher's paper check
+  another day); the page shows it behind "Show your teacher" in the session summary and always in the tutor view
+  (English, memory only). (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
+  "Which move comes first?", or a first move unlike the one of the last problem solved, any skill:
+  `StepCheckWhich.firstMoveOf`, the student's move else the problem's own from the "What's next?" plan, so every bank
+  problem has one and all 141 skills can be done by practice, which `test/progress.js` walks) and one that is
+  *spaced* (after `spaced.others` problems of other skills since the skill's latest check of any of its problems); the
+  node panel reads "{n} of {need} on your own · {m} mixed · {k} later in this visit". A new `attempt` event on a
+  problem's first check feeds the wheel-spinning guard (`progress.stuck`: `attempts` problems tried, or
+  `fullSolutions` problems with hint 5, since the last clean solve): a stuck skill is never a status or a lockout; the path, the quest and
+  "next on your path" skip it (`GM.path`'s `isStuck`), the node panel offers `suggest()`'s prerequisite and sibling
+  (both marked on the tree), the coach box offers the warm-up first, and the teacher card flags it. A clean solve
+  clears it. The save code and `snapshot()` are unchanged.
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
-  can be finished now and has a plain problem or a check-up item: 79), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
-  everything under it known; "not yet": it and everything over it not yet), `result()`. At most 17 questions, about 10
+  can be finished now and has a plain problem or a check-up item a guess can't answer: 125 of the 141; a question a guess can answer is never asked: `guessKinds` in
+  the config (the classify kind, an association asked alone, a meaning question, a graph pick by letter or by f or g)
+  and `guessable()`, which reads the engine's `guessAs`), `next()` (the question
+  that splits the undecided skills best), `answer()` (right: it and
+  its direct prerequisites known, then one easy probe question in that branch whose right answer credits the rest under
+  it and whose miss leaves them to be asked; "not yet": it and everything over it not yet: Part 2, item 3b, the `credit`
+  part of the config; `confirm: false` brings back the older whole-closure rule), `result()`. At most 17 questions, about 10
   minutes (the `diagnostic` section of `src/tree-config.js`); a skill it doesn't reach is never marked done. The page
   checks the typed final answer with `StepCheck.check` (finished = knows), never shows a verdict, and marks the known
   skills done with source 'diagnostic'. Ids and true / false only; memory only. UMD (`window.StepCheckDiagnostic`),
@@ -149,7 +176,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
   is right and at most `maxMisses` are missed; else `gap`, the prerequisite to practice; `covered`, the prerequisites
-  answered right). The numbers are the `unlock` section of `src/tree-config.js`. The page (`renderUnlockCheck` in
+  answered right). Never a question a guess can answer (the check-up's `guessKinds`); `available()` is false for a skill
+  whose every question is one, and the page offers no check there. The numbers are the `unlock` section of
+  `src/tree-config.js`. The page (`renderUnlockCheck` in
   `src/app.js`) checks each typed answer with `StepCheck.check`, sends `unlock-check` and `mark-done` to `src/progress.js`
   on a pass, and keeps the record in memory only. UMD (`window.StepCheckUnlock`), plain ES5. Tested by `test/unlock.js`
   and `test/e2e.js` (4p).
@@ -171,6 +200,22 @@ the student fixes it themselves. See `README.md` for the full picture and
   small upgrade, the next part, the next trip); the page draws it as SVG (`rocketSvg`, `rocketMap` in `src/app.js`,
   `role="img"` with the words as its label, no motion under reduced motion). Every number and every list of ids is the
   `game.rocket` section of `src/tree-config.js`. UMD (`window.StepCheckGame`), plain ES5. Tested by `test/game.js`.
+  Algebra 1 plan, Part 2, item 5: XP kinds `solvedAlone` (10) and `solvedWithHelp` (4), never zero and nothing ever
+  taken away; the line under "You solved it" says which, the bar under the tree says both amounts; the rocket's
+  upgrades count a helped solve at `upgrades.helpedWeight` (0.5) through `meta.helped`, a per-visit count the save
+  code does not carry (a loaded code's solves count fully). `path(ids, w, statusOf, isStuck)` skips stuck skills.
+- `src/which.js`, `data/which-move.json` – "Which move comes first?" (Algebra 1 plan, Part 2, item 2), its own topic
+  on the Practice tab and a box on the node panels of `lin-combine-first`, `lin-vars-both-sides` and `lin-distribute`:
+  `legalMoves(text)` / `recommendedMove(text)` over three bins (distribute, combine on one side, the same thing to
+  both sides), the ten sort items S1–S10 (each with the bins it allows, its solution and one example first line per
+  bin that the test checks and the page never shows), a pure `step(state, event)` for the sort (any legal pick
+  accepted, the recommended one marked, a two-option reason) and the mixed set (2 to 4 bank equations across the
+  three skills, drawn from the visit's seed; the student picks the move before line 1, which is never help; the
+  solved event carries `mixed: true` and `firstMove`), `unlocked(prog, cat)` (one solve of each of `unlockAfter` this
+  visit, or both done), `moveTaken(problemText, line, prevLine)` and `firstMoveOf(problemText, lines, {word})` for the
+  mastery rule, `view()` and `teacherSummary()`.
+  Numbers: the `which` section of `src/steps-config.js`. UMD (`window.StepCheckWhich`), plain ES5. Tested by
+  `test/which.js` and `test/e2e.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -207,16 +252,22 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/tree.js` – the skill tree in Node (in `npm test`): every skill once, every line once and going up, no boxes
   touching, each inside its branch, keyboard reach from every skill, `draw()` with a stand-in DOM, branch names in
   both languages, ES5.
-- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (92 can be finished now,
-  49 coming soon, 4 open at the start; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
-  refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5.
+- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (all 141 can be finished
+  now since Part 4, none coming soon, 4 open at the start; coming soon is tested on a trimmed catalog; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
+  refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5; Part 2 adds the
+  hand-off card at every flag's threshold, the varied and spaced conditions, the wheel-spinning guard and `suggest()`.
 - `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
-  engine, 600 simulated students (no false credit; all decided with no cap; about 85% right with the cap of 17; `test/REPORT.md`
-  and the test's own output carry the live numbers).
+  engine, never a question a guess can answer, 600 simulated students on the page's plan (with the check-up items) and on
+  the bank-only plan (no false credit; all decided with no cap; at least 80% right with the cap of 17 on the page's plan:
+  81.3% over 125 skills at Part 4, 80.9% over 104 at Part 3, 83% over 79 at Part 2; a student who knows everything
+  gets at least 40% of the page's plan known since Part 4, 50% before; the test's own output carries the live numbers), the credit
+  rule's probes.
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
-  and freeze days, abilities, the rocket, bosses (original, finished by the engine), the quest, ES5.
+  and freeze days, abilities, the rocket (helped solves at half weight), bosses (original, finished by the engine), the
+  quest, the XP kinds (never zero, never taken away), ES5. `test/which.js` – "Which move comes first?" in Node (in
+  `npm test`): S1–S10 verified by the engine, the bins, the state machine, the unlock rule, mixed sets, `moveTaken`, `firstMoveOf`.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -281,6 +332,16 @@ the student fixes it themselves. See `README.md` for the full picture and
   "What's next?" level 3 (`nextPicture`) and in the named-slip coach box when no V3 card fits (`vzAttach`, drawn from the
   line before the flagged line). UMD (`window.StepCheckVisuals`), plain ES5. Tested by `test/visuals.js` (each renderer
   with a negative, a coefficient of 1 and x², the bank through the picture leak tests in both languages, the map).
+  Algebra 1 plan, Part 2, item 4: the `contrast` scene, the "same pan vs both pans" balance in two still frames
+  (before, and after one move: same pan, the like terms slide together inside one ring with no total written and the
+  beam stays level; both pans, the same chip leaves each pan, level; one pan only, the student's own line, the beam
+  tips and the pan that lost a term goes up, decided from the written terms alone). Positive quantities and a positive
+  solution only, else a refusal with a reason and the page falls back. Shown in the coach box for
+  `inverse-inside-side` (`visuals.byMistake`; by itself `contrast.autoShowPerVisit` times a visit, then behind "Show
+  me the balance"), under the node panels of `lin-combine-first` and `lin-vars-both-sides` for the config examples,
+  and at "What's next?" level 3 for `combine-like-terms` and `undo-add-sub` on plain equations (`steps.visual()`
+  gives `{model: 'contrast', mode, fallback: 'balance'}`). Its limits are `visuals.contrast` in
+  `src/pictures-config.js`.
 - `src/examples.js`, `data/examples.json` – worked examples (small steps, part 1, section 4): three per skill (easy,
   typical, harder) for the foundations and linear-equations units, every step a line with its move and a short why in
   English and Spanish, a story for the word ones; `pick(skills, P, opts)` gives the examples that fit a student's problem
@@ -294,6 +355,19 @@ the student fixes it themselves. See `README.md` for the full picture and
   letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
   numbers instead and never shown for a problem the engine reads. `dropped` lists the skills with no verifiable example.
   UMD (`window.StepCheckExamples`), plain ES5. Tested by `test/examples.js` and `test/e2e.js` (4n).
+- Algebra 1 plan, Part 4 (three more problem kinds in `src/engine.js`, every verdict by exact computation): `data`
+  (extension 13: a list or (x, y) pairs; mean, median, mode, range, quartiles by the TI-84 rule, IQR, the five-number
+  summary, sample or population standard deviation, r and the association; `StepCheck.dataStats`, `dataPhrase`; its
+  numbers are the `data` section of `src/steps-config.js`, which the engine reads through a lazy getter; the plots are
+  `StepCheckVisuals.dataScene`: a box plot or histogram that would show the asked value waits until the work checks
+  out, a scatter plot never shows a fit line or r), `interpret` (extension 9: a meaning question with 3 or 4 written
+  choices; the problem text carries its key in markup the page never shows; after the right pick the student writes
+  the meaning in their own words, kept on the page only, never graded or sent; done rule `progress.interpret`) and
+  `graph` (extension 6: plot, line, number line, inequality, crossing, curve, read, compare, choose and move problems;
+  `StepCheck.graphPhrase`; the `graph` section of `src/steps-config.js`). The grid on the page (`StepCheckVisuals.grid*`,
+  the `grid` section of `src/pictures-config.js`, the "4q grid" checks in `test/e2e.js`) writes the student's own line
+  by keyboard or mouse; its window and square size come only from what the problem states, never from the answer. A
+  solve of a guessable problem (`guessKinds`) counts toward done only when the first check of it this visit was right.
 - `scripts/content-gen.js`, `scripts/content-templates.js`, `scripts/content-templates-part2*.js` – the content pipeline
   (small steps, section 5; the rules are `docs/content-prompts.md`): templates per skill and level for every unit (part 1:
   foundations and linear equations; part 2: the rest, where a skill the engine reads only as arithmetic is a story with a

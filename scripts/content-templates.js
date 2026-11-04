@@ -28,8 +28,6 @@ const plural = (k, one, many) => (k === 1 ? one : many);
 const T = {};
 const dropped = {
   'found-plot-points': 'Plotting a point has no line the engine can check (proposed extension 6).',
-  'found-classify-rational': 'A classification has no step the engine can check (proposed extension 7).',
-  'found-write-expression': 'Turning words into an expression cannot be checked against the words yet (proposed extension 2).',
   'lin-formula-rearrange': 'The engine reads one letter: "Solve 3x + y = 12 for x" is refused (proposed extension 1).',
   'lin-literal-coef': 'Letter coefficients need two or more letters, which the engine does not read yet (proposed extension 1).'
 };
@@ -1235,7 +1233,18 @@ module.exports = T;
 module.exports.dropped = dropped;
 module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP, plural };
 // part 2 (the other units): scripts/content-templates-part2*.js reuse the helpers above, so they load after the exports
-[require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js')].forEach((part) => {
+[require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js'),
+  require('./content-templates-part3-ext2.js'),
+  require('./content-templates-part3-ext7.js'),
+  require('./content-templates-part3-ext7b.js'),
+  require('./content-templates-part3-ext10.js'),
+  require('./content-templates-part3-ext11.js'),
+  require('./content-templates-part3-ext12.js')].forEach((part) => {
   Object.keys(part.T || {}).forEach((id) => { T[id] = part.T[id]; });
   Object.keys(part.dropped || {}).forEach((id) => { dropped[id] = part.dropped[id]; });
 });
+[require('./content-templates-part3-ext1.js')].forEach((part) => { Object.keys(part.T || {}).forEach((id) => { T[id] = (Object.prototype.hasOwnProperty.call(T, id) ? T[id] : []).concat(part.T[id]); delete dropped[id]; }); Object.keys(part.dropped || {}).forEach((id) => { dropped[id] = part.dropped[id]; }); });   // part 3, extension 1 (equations with more than one letter)
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part3-ext8.js'));   // part 3, extension 8 (rounding)
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext13.js'));   // part 4, extension 13 (data lists)
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext9.js'));   // part 4, item 14 (extension 9: meaning questions)
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext6.js'));   // Part 4, item 15a, extension 6 (graphs)

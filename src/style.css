@@ -645,3 +645,117 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 /* section 1 in forced colors: the mark keeps a visible outline */
 @media (forced-colors: active) { .look-mark { outline: 2px solid Highlight; outline-offset: 1px; } .row.is-after { outline: 1px dotted CanvasText; } }
+
+/* the teacher hand-off card (Algebra 1 plan, Part 2, item 1): under the session summary and in the tutor view's summary */
+.ho-flag { flex: 1 1 100%; margin: .2rem 0 0; color: var(--ink); }
+.ho-show { flex: 0 0 auto; }
+.ho-card { flex: 1 1 100%; margin-top: .4rem; border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; color: var(--ink); font-size: .92rem; display: flex; flex-direction: column; gap: .4rem; }
+.ho-card h3, .ho-card__title { font-size: 1rem; margin: 0; }
+.ho-card p { margin: 0; }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.ho-rows li { display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: baseline; }
+.ho-rows .tree-go { width: auto; }
+.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
+#ho-close { align-self: flex-start; }
+@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left-color: Highlight; } }
+/* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
+   sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
+.which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }
+.which-intro, .which-note { margin: 0; color: var(--ink-2); }
+.which-locked { display: flex; flex-direction: column; gap: .5rem; padding: .75rem .9rem; border: 2px dashed var(--rule); border-radius: var(--radius); }
+.which-locked p { margin: 0; }
+.which-locked ul, .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.which-items { display: flex; flex-direction: column; gap: .6rem; }
+.which-item { margin: 0; padding: .6rem .8rem .7rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); min-width: 0; }
+.which-item legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: 0 .3rem; font-size: 1.1rem; font-weight: 700; }
+.which-item__st { display: inline-flex; align-items: center; gap: .3rem; font-size: .85rem; font-weight: 700; color: var(--ink-3); }
+.which-item__st.is-works { color: var(--ok); }
+.which-item__st .which-ico { display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; border: 2px solid currentColor; border-radius: 50%; font-size: .8rem; line-height: 1; }
+.which-choices { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+.which-choice { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .3rem .8rem; border: 1px solid var(--rule); border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .95rem; }
+.which-choice:has(input:checked) { border: 2px solid var(--pen); background: var(--pen-soft); }
+.which-choice:has(input:focus-visible) { outline: 3px solid var(--pen); outline-offset: 2px; }
+.which-choice input { margin: 0; width: 1rem; height: 1rem; accent-color: var(--pen); }
+.which-fb { margin: .5rem 0 0; padding: .45rem .7rem; border-left: 4px solid var(--pen); background: var(--pen-soft); border-radius: 6px; }
+.which-fb.is-not { border-left-color: var(--mark); background: var(--mark-soft); }
+.which-reason { margin-top: .5rem; display: flex; flex-direction: column; gap: .35rem; }
+.which-reason__q { margin: 0; font-weight: 600; }
+.which-ready { margin: 0; font-weight: 700; }
+.which-mixed { display: flex; flex-direction: column; gap: .5rem; }
+.which-mixed h3 { margin: 0; font-size: 1.1rem; }
+.which-pick { display: flex; flex-direction: column; gap: .5rem; margin: .5rem 0 .9rem; padding: .75rem .9rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--pen-soft); }
+.which-pick h4 { margin: 0; font-size: 1rem; }
+.which-pick p { margin: 0; }
+.which-pick .which-choices { margin-top: 0; }
+.which-pick .btn { min-height: 44px; }
+.sheet.is-waiting .line-input { opacity: .55; }
+.tree-which { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--pen-soft); }
+.tree-which h4 { margin: 0 0 .3rem; }
+.tree-which p { margin: 0 0 .5rem; }
+@media (forced-colors: active) {
+  .which-choice:has(input:checked) { border: 2px solid Highlight; }
+  .which-fb { border-left-color: CanvasText; }
+  .which-pick, .which-item, .tree-which { border-color: CanvasText; }
+  .which-item__st .which-ico { border-color: CanvasText; }
+}
+/* Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance in the coach box and under a tree node */
+.ct-pics { display: block; }
+.ct-pics .vz--contrast { max-width: 100%; height: auto; }
+.ct .pm-caption p { margin: 0 0 .35rem; }
+.ct .pm-caption p:last-child { margin-bottom: 0; }
+figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
+.tree-contrast { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+.tree-contrast__pics { display: flex; flex-direction: column; gap: .8rem; width: 100%; min-width: 0; }
+.tree-contrast__pics figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+/* ---------------------------------------------------------------- rewards (Part 2, item 5): the quiet line under the XP stat */
+.hud-xp-note { display: block; font-size: .8rem; line-height: 1.3; margin-top: .1rem; }
+/* ---------------------------------------------------------------- mastery within a visit (Part 2, item 4a): the smaller-step box and the marked nodes */
+.tree-status__note { font-size: .92rem; }
+.tree-stuck { margin-top: .6rem; padding: .6rem .8rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--sheet); }
+.tree-stuck h4 { margin: 0 0 .3rem; font-size: 1rem; }
+.tree-stuck p { margin: 0 0 .4rem; }
+.tree-stuck ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.tree-node--suggest { outline: 3px dashed var(--pen); outline-offset: 3px; }
+.tree-node__suggest { display: inline-block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid var(--pen); border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--pen); background: var(--pen-soft); }
+@media (forced-colors: active) {
+  .tree-stuck { border-color: CanvasText; }
+  .tree-node--suggest { outline: 3px dashed Highlight; }
+  .tree-node__suggest { border-color: Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
+}
+
+/* one-word classifications (extension 7): the "Why?" box after the word checks out */
+.cl-why { margin: .8rem 0 0; padding: .7rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.cl-why__choices { border: 0; margin: 0; padding: 0; min-width: 0; }
+.cl-why__legend { font-weight: 700; padding: 0; }
+.cl-why__choice { display: flex; align-items: flex-start; gap: .5rem; margin: .35rem 0; }
+.cl-why__choice input { margin-top: .25rem; flex: none; }
+.cl-why__choice label { overflow-wrap: anywhere; }
+.cl-why__choice.is-tried label { color: var(--pen-soft); }
+.cl-why__choice.is-right label { font-weight: 700; }
+.cl-why__mark { font-style: italic; }
+.cl-why__status { margin: .4rem 0 0; }
+.cl-why__status:empty { display: none; }
+@media (forced-colors: active) { .cl-why { border-color: CanvasText; } }
+
+/* data plots (Part 4, item 13): the plot a data problem names, under the problem; never wider than the page */
+.data-plot { margin: 6px 0 12px; }
+.data-plot__fig { margin: 0; }
+.data-plot__cap { font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+.data-plot svg { display: block; max-width: 100%; height: auto; }
+.data-plot__later { margin: 4px 0 0; }
+
+/* meaning questions (Part 4, item 14; extension 9): the question, its choices, and the "own words" box after the right pick */
+.in-q { display: block; overflow-wrap: anywhere; }
+.in-q__stem { display: block; }
+.in-opts { display: block; margin: .45rem 0 0; }
+.in-opt { display: block; margin: .25rem 0; padding-left: 2.1em; text-indent: -2.1em; overflow-wrap: anywhere; }
+.in-opt__letter { display: inline-block; min-width: 1.9em; text-indent: 0; font-weight: 700; }
+.problem-btn .in-q { font-weight: inherit; }
+.in-words { margin: .8rem 0 0; padding: .7rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.in-words__label { display: block; font-weight: 700; }
+.in-words__text { display: block; width: 100%; box-sizing: border-box; min-height: 4.2em; margin: .35rem 0 0; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; resize: vertical; }
+.in-words.is-saved .in-words__text { color: var(--ink-2); }
+.in-words__status { margin: .4rem 0 0; }
+.in-words__status:empty { display: none; }
+@media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }

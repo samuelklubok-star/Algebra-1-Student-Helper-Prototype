@@ -162,7 +162,7 @@ D.problems.forEach((p) => {
   if (!P.ok || P.kind === 'system') return;
   const sol = p.solution || [];
   for (let i = 1; i < sol.length; i++) {
-    const f = S.follows(sol[i - 1], sol[i]);
+    const f = S.follows(sol[i - 1], sol[i], P);   // with the problem: a rounded last line (extension 8) keeps the value
     if (f === null) continue;   // a special line or a side calculation: not compared
     steps++;
     ok(f === true, `${p.id}: solution line ${i + 1} follows from line ${i}`);
@@ -170,9 +170,15 @@ D.problems.forEach((p) => {
 });
 ok(steps > 80, `follows: ${steps} solution steps compared`);
 ok(S.follows('2x + 6 = 14', '2x = 8') === true && S.follows('2x + 6 = 14', '2x = 14') === false, 'follows: an equation step, right and wrong');
+// extension 8: on a rounded problem a last line rounded to the place keeps the value; one off in the last place does not
+{ const RP = S.analyzeProblem('Solve x² + 3x − 2 = 0. Round to the nearest hundredth.');
+  ok(S.follows('x = (−3 ± √17)/2', 'x ≈ 0.56 or x ≈ −3.56', RP) === true && S.follows('x = (−3 ± √17)/2', 'x ≈ 0.57 or x ≈ −3.56', RP) === false && S.follows('x = (−3 ± √17)/2', 'x = 0.56 or x = −3.56') === false, 'follows: a rounded last line, with and without the rounded problem'); }
 ok(S.follows('3x − 4 + 2x', '5x − 4') === true && S.follows('3x − 4 + 2x', '5x + 4') === false, 'follows: an expression step after an earlier slip, right and wrong');
 ok(S.follows('3x − 4 + 2x', '5x − 4 = 0') === null || S.follows('3x − 4 + 2x', '5x − 4 = 0') === false, 'follows: an expression and an equation are not compared as equal');
 ok(S.follows('no solution', 'x = 2') === null && S.follows('', 'x = 2') === null && S.follows('x = 2', 'banana') === null, 'follows: nothing to compare gives null');
+// Part 4 review fix: a meaning question's lines are each their own pick (like data lists and graphs), never "following"
+{ const PI = S.analyzeProblem('A taxi ride costs 13m + 32 dollars for m miles. What does 32 mean? (A) the total cost after one mile (B) the charge paid once to start the ride (C) the number of miles of the ride (D) the cost for each mile of the ride [key B] [tag D rate-start-swap]');
+  ok(PI.kind === 'interpret' && S.follows('A', 'D', PI) === null && S.follows('D', 'B', PI) === null && S.follows('B', 'B', PI) === null, 'follows: two picks of a meaning question are not compared'); }
 // a line judged against the line before (fromPrev): the 2 in "2x = 10" after the slip "2x + 3 = 14"
 const Pf = S.analyzeProblem('Solve 2(x + 3) = 14'), Lf = S.locate(Pf, '2x + 3 = 14', '2x = 10', { fromPrev: true });
 ok(Lf.level === 'number' && marked(Lf) === '10', `fromPrev: "2x = 10" after "2x + 3 = 14" marks ${Lf.level} "${marked(Lf)}"`);

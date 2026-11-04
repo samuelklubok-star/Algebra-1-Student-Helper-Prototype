@@ -3,9 +3,10 @@
  * The page tells it what happens (a like-terms problem started, each kind of help, each check, a finish, the why
  * question, a quick check), and summary() answers with English rows for the in-page teacher view. It clicked this
  * visit when all three parts hold: `need` different problems finished without help, of at least
- * varied.distinctShapes kinds; the why question right on the first try; and the later-day check, which is always
- * "not yet" (it needs the app to remember students between visits, a privacy decision the owner hasn't made). The
- * thresholds are the clicked section of src/pictures-config.js.
+ * varied.distinctShapes kinds; the why question right on the first try; and the later-day check, which the app never
+ * does (it does not remember students between visits): the teacher does it on paper, from the hand-off card's "Recheck
+ * on paper another day" list (Algebra 1 plan, Part 2, item 1). The thresholds are the clicked section of
+ * src/pictures-config.js.
  * What it keeps: the practice problem's id or the word "custom" (typed) or "path" (made by the practice tab), the
  * kind of problem, skill ids, kinds of help and counts. Never the problem text a student typed or any line of work: a
  * typed problem is told apart from the others by a number made from it (a hash), never by its text. Nothing is
@@ -204,7 +205,7 @@
     return {
       status: status, parts: parts, part1: part1, part2: part2, withoutHelp: sigs.length, shapes: shapes,
       why: 'Why terms go together: ' + whyWords(st) + '. Picking a reason shows recognizing it, not explaining it in their own words.',
-      laterDay: 'Later-day check: not yet (needs the app to remember students between visits; that is the owner’s privacy decision).',
+      laterDay: 'Later-day check: the teacher’s, on paper, from the hand-off card’s "Recheck on paper another day" list (the app does not remember students between visits).',
       rows: rows, bySkill: bySkill,
       notes: ['Outside the practice tab, a line that needs another look brings hint 1 by itself, so only a clean finish counts as without help there.',
         'Kept in this page only; nothing here is stored or sent.']

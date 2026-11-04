@@ -104,7 +104,9 @@ ok(new Set(C.lists[1]).size === C.lists[1].length, 'no skill twice in version 1'
 const newCode = C.encode({ day: DAY, done: [] }).replace(/-/g, '');
 const cat = P.catalog(skills, D.problems, D.typedSkillIds), plan = G.plan(cat, D.problems);
 const lens = [];
-for (let i = 0; i < 200; i++) {
+// 2000 simulated check-ups (200 before Part 3's review), so the median doesn't move by a character with the plan's size
+const NCODES = 2000;
+for (let i = 0; i < NCODES; i++) {
   const lvl = rnd();
   let st = G.init();
   plan.ids.forEach((id) => { st = G.answer(plan, st, id, (plan.under[id].length + rnd() * 5) / 14 < lvl * 1.25); });
@@ -113,7 +115,7 @@ for (let i = 0; i < 200; i++) {
 lens.sort((a, b) => a - b);
 const worst = C.encode({ day: DAY, done: ids.filter((_, i) => i % 2), fresh: Object.fromEntries(ids.map((id, i) => [id, minus(i % 3 * 7)])), xp: 1048575, streak: 1023, freezes: 7, abilities: C.abilities }).replace(/-/g, '').length;
 ok(newCode.length <= 20, `a new student's code: ${newCode.length} characters`);
-ok(lens[100] <= 42 && worst <= 82, `after a check-up: ${lens[100]} characters typically (${lens[0]} to ${lens[199]}); the longest possible: ${worst} (the rocket's counts add up to 9)`);
+ok(lens[NCODES / 2] <= 42 && worst <= 82, `after a check-up: ${lens[NCODES / 2]} characters typically (${lens[0]} to ${lens[NCODES - 1]}); the longest possible: ${worst} (the rocket's counts add up to 9)`);
 const keys = Object.keys(C.decode(one).snapshot).sort().join();
 ok(keys === 'abilities,day,done,freezes,fresh,quests,solved,streak,version,xp', `a decoded code holds only these fields (${keys})`);
 
@@ -136,5 +138,5 @@ ok(!/=>|\blet\b|\bconst\b|`/.test(src), 'savecode.js is plain ES5');
 ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), 'savecode.js: no DOM, storage, network or clock');
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL savecode: ' + f));
-console.log(`Save code: 500 round trips, ${subs} typos and ${swaps} swaps all caught; a new student's code ${newCode.length} characters, after a check-up ${lens[100]}, at most ${worst}; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Save code: 500 round trips, ${subs} typos and ${swaps} swaps all caught; a new student's code ${newCode.length} characters, after a check-up ${lens[NCODES / 2]}, at most ${worst}; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

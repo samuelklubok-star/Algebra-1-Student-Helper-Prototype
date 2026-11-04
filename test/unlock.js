@@ -38,8 +38,24 @@ const fresh = PG.init();
 const locked = cat.ids.filter((id) => PG.status(cat, fresh, id, today) === 'locked');
 ok(locked.length >= 40, `${locked.length} skills are locked at the start`);
 let readable = 0, questions = 0;
+// a question a guess can answer (a `guessKinds` kind: a two-word classification) is never asked (Part 3 review: a coin
+// flip opened the skill); a skill whose every question is one gets no unlock check at all
+const guessOnly = cat.ids.filter((id) => cat.byId[id].canFinish && ITEMS.some((it) => it.skill === id) &&
+  ITEMS.filter((it) => it.skill === id).every((it) => { const Pi = S.analyzeProblem(it.text); return CFG.diagnostic.guessKinds.includes(Pi.guessAs || Pi.kind); }));   // (the engine's guessAs: an association alone, a graph pick)
+ok(guessOnly.sort().join() === 'exp-compare-growth,exp-linear-or-exp-context,exp-linear-or-exp-table,expr-interpret-context,found-classify-rational,func-domain-context,func-interpret-notation,func-is-function,linf-interpret,num-classify-sum-product,quad-interpret-context,stat-compare-distributions,stat-correlation-causation,stat-interpret-slope-intercept,stat-scatter-association,stat-shape-center', `skills whose every check-up item is a guess: the classify skills and, since Part 4, the association skill (item 13) and the meaning-question skills (item 14) (${guessOnly})`);
+// Part 4: 137 locked at the start (105 before), of which 16 offer no unlock check (5 before): every question of
+// a meaning-question skill is a choice among 3 or 4 options, so a guess could open it
+ok(locked.length === 137 && locked.length - locked.filter((id) => U.available(cat, fresh, id, opts)).length === 16, `137 locked skills, 16 with only guessable questions (${locked.length}, ${locked.length - locked.filter((id) => U.available(cat, fresh, id, opts)).length}; 105 and 5 before Part 4)`);
+const checkable = locked.filter((id) => U.available(cat, fresh, id, opts));
 locked.forEach((id) => {
   const P = U.plan(cat, fresh, id, opts);
+  Object.keys(P.pool).forEach((sk) => P.pool[sk].forEach((q) => ok(!CFG.diagnostic.guessKinds.includes(S.analyzeProblem(q.text).guessAs || S.analyzeProblem(q.text).kind), `${id} / ${sk}: never a question a guess can answer ("${q.text}")`)));
+  ok(P.chain.every((sk) => !guessOnly.includes(sk) || sk === id), `${id}: no guess-only prerequisite in the chain (${P.chain.join(' > ')})`);
+  if (guessOnly.includes(id)) {
+    ok(!P.ready && !U.available(cat, fresh, id, opts) && U.next(P, U.init()) === null && !U.result(P, U.init()).passed, `${id}: every question is a guess, so no unlock check is offered and none can pass`);
+    return;
+  }
+  ok(P.ready && U.available(cat, fresh, id, opts), `${id}: a fair question for the target, so the check is offered`);
   ok(P.chain[0] === id && P.chain.length >= 2 && P.chain.length <= P.maxQuestions, `${id}: the chain starts with the target and has a prerequisite (${P.chain.join(' > ')})`);
   const under = (x, seen) => { seen = seen || new Set(); cat.byId[x].prerequisites.forEach((q) => { if (!seen.has(q)) { seen.add(q); under(q, seen); } }); return seen; };
   const below = under(id);
@@ -148,7 +164,7 @@ function run(P, knows) {
   const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   let passes = 0, fails2 = 0, wrongPass = 0, wrongFail = 0, gaps = 0;
   for (let k = 0; k < 400; k++) {
-    const id = locked[Math.floor(rnd() * locked.length)];
+    const id = checkable[Math.floor(rnd() * checkable.length)];
     const P = U.plan(cat, fresh, id, opts);
     const knowsTarget = rnd() < 0.5;
     const knows = P.chain.filter((x, i) => i === 0 ? knowsTarget : rnd() < 0.8);
@@ -175,5 +191,5 @@ function run(P, knows) {
 }
 
 fails.slice(0, 40).forEach((f) => console.log('FAIL unlock: ' + f));
-console.log(`Unlock check: ${locked.length} locked skills planned, 400 simulated students; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Unlock check: ${locked.length} locked skills planned (${checkable.length} offer the check; ${locked.length - checkable.length} have only guessable questions), 400 simulated students; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

@@ -150,16 +150,82 @@
     return { move: 'quadratic-formula', focus: whole(norm) };
   }
 
+  // vertex form (Part 3, extension 10). "Write … in vertex form": complete the square, then put the numbers together
+  // once the squared group is written (finished at a(x − h)² + k, which the check at the top of plan() sees). "Find
+  // the vertex": read it off vertex form ('interpret'), or complete the square first when the function is in another
+  // form; after an x = … line, put that x in ('substitute'). The line shown is the right side with the function's
+  // name ("y =", "f(x) =") taken off: never the vertex form or the point.
+  var VERTEX_HEAD = /^\s*(?:([a-z])\s*\*?\s*\(\s*[a-z]\s*\)|([a-z]))\s*=\s*/i;
+  function vertexPlan(P, fromText) {
+    var raw = S.normalize(fromText == null ? P.body : fromText), m = VERTEX_HEAD.exec(raw);
+    var text = m && (m[1] || m[2]).toLowerCase() !== P.variable ? raw.slice(m[0].length) : raw;
+    if (!text) return { ok: false, reason: 'unknown' };
+    var out = { ok: true, move: 'complete-square', focus: whole(text), flip: false, text: text, kind: 'statement', vertex: P.kind === 'vertex-form' ? 'form' : 'point' };
+    if (P.kind === 'vertex-point') {
+      if (fromText != null && new RegExp('^\\s*' + P.variable + '\\s*=\\s*[-+]?[\\d.\\/]+\\s*$').test(text)) out.move = 'substitute';
+      else if (fromText != null || P.written) out.move = 'interpret';
+      return out;
+    }
+    if (/\)\s*\^\s*2/.test(text)) out.move = 'simplify-number';
+    return out;
+  }
+
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
+    // function notation (Algebra 1 plan, Part 3, item 12): the plan of the plain problem the rule stands for, from the
+    // line with the function names resolved; a graph phrase (compare) has no move to plan
+    // graphs (Part 4, item 15a; extension 6): the move a graph problem asks for: plot a point, draw or read the graph,
+    // read a table, compare two functions. Nothing on the line is marked (the answer is a point or a picture, never the
+    // next line); finished when the engine says the work is complete
+    if (P.kind === 'graph') {
+      if (opts.lines) { try { var rg = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rg.ok && rg.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e11) { /* plan on */ } }
+      var gm = P.graph.mode;
+      var gmove = gm === 'plot' || (gm === 'move' && P.graph.targets) ? 'plot' : gm === 'compare' ? 'compare' : gm === 'cross' && P.graph.table ? 'read-table' : 'graph';
+      // a story from the start marks nothing (its hidden target is not the text the student reads); otherwise the whole line
+      var gt = opts.word && fromText == null ? '' : S.normalize(fromText == null ? (P.body || P.raw) : fromText);
+      return { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+    }
+    if (P.kind === 'func') {
+      if (!P.inner) return { ok: false, reason: 'unknown' };
+      if (opts.lines) { try { var rf = S.check(P.raw, opts.lines); if (rf.ok && rf.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e10) { /* plan on */ } }
+      var ft = fromText == null ? null : S.funcLine(P, fromText);
+      if (fromText != null && !ft) return { ok: false, reason: 'unknown' };
+      return plan(P.inner, ft, { word: opts.word });
+    }
     var norm = S.normalize(fromText == null ? P.body : fromText);
     // the whole work so far (opts.lines): finished means there is no next move
     if (opts.lines) {
       try { var rr = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rr.ok && rr.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e9) { /* plan on */ }
     }
+    // a one-word classification (extension 7): the one move is to decide the type (the word itself is never shown)
+    // a classify story from the start marks nothing (its hidden target is the English story, the student reads the story)
+    // a data list (Part 4, item 13): the move is to work out the statistic, or, for an association alone, to decide its
+    // direction (the word is never shown); a story from the start marks nothing (its hidden target is the data problem)
+    if (P.kind === 'data') {
+      var dAssoc = P.data.asks.length === 1 && P.data.asks[0] === 'association', dMove = dAssoc ? 'classify' : 'compute-statistic';
+      var dOut = { ok: true, move: dMove, focus: opts.word && fromText == null ? { start: 0, end: 0 } : whole(norm), text: opts.word && fromText == null ? '' : norm, kind: 'data', stat: P.data.asks[0], dataLine: P.data.values ? P.data.values.join(', ') : null };
+      return dOut;
+    }
+    if (P.kind === 'classify') return opts.word && fromText == null ? { ok: true, move: 'classify', focus: { start: 0, end: 0 }, text: '', kind: 'classify' } : { ok: true, move: 'classify', focus: whole(norm), text: norm, kind: 'classify' };
+    // a meaning question (extension 9, Part 4): the one move is to say what the part means in the story; nothing of the
+    // question is marked (the choices are words, and the letter picked is the whole answer)
+    if (P.kind === 'interpret') return { ok: true, move: 'interpret', focus: { start: 0, end: 0 }, text: '', kind: 'interpret' };
+    // extension 11: a story asking for the function starts like any story (its hidden text stays hidden); its example
+    // is still the kind's own (builderFor: ew)
+    if (P.kind === 'expwrite' && opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word', ew: true, seq: !!P.seq };
+    if (P.kind === 'expwrite') return expWritePlan(P, fromText);
     // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
     if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
+    // an equation in more than one letter (Part 3, extension 1): the engine names the move toward the target letter
+    if (P.kind === 'literal') {
+      var lp = S.literalNext ? S.literalNext(P, fromText) : null;
+      if (!lp || !lp.ok) return { ok: false, reason: lp && lp.finished ? 'finished' : 'unknown' };
+      return { ok: true, move: lp.move, focus: lp.focus, flip: !!lp.flip, text: norm, kind: 'statement' };
+    }
+    // expressions from words (Part 3, extension 2): the first move is to write the expression; the words are the line marked
+    if (P.kind === 'words' && fromText == null) return { ok: true, move: 'write-equation', focus: whole(P.body), text: P.body, kind: 'word' };
+    if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexPlan(P, fromText);   // Part 3, extension 10
     if (P.kind === 'system') {
       if (fromText == null) {
         var iso = /(^|\band\b)\s*[a-z]\s*=|=\s*[a-z]\s*($|\band\b)/.test(P.normalized || norm);
@@ -210,7 +276,7 @@
       if (/^\s*[a-z]\s*$/.test(rest) || /^\s*[a-z]\s*=/.test(norm)) return { ok: false, reason: 'finished' };
       return { ok: true, move: isPow ? 'rewrite-form' : 'read-table', focus: whole(norm), text: norm, kind: 'statement' };
     }
-    if (P.kind === 'expr') {
+    if (P.kind === 'expr' || P.kind === 'words') {
       if (P.verb === 'factor') {
         var done = false;
         try { done = S.check(P.raw, [norm]).state === 'complete'; } catch (e0) { done = false; }
@@ -229,7 +295,17 @@
       try { var r = S.check(P.raw, [norm], opts.word ? { word: true } : undefined); fin = r.ok && r.state === 'complete'; } catch (e1) { fin = false; }
       return { ok: false, reason: fin ? 'finished' : 'unknown' };
     }
-    return { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
+    return { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
+  }
+
+  // Part 3, extension 11 (StepCheck kind 'expwrite'): writing an exponential function or a geometric sequence's
+  // formula. The move is to write the function from the given numbers (the problem's numbers are the part marked);
+  // once a function line is right but not yet a number times a power, to rewrite it (that line is marked).
+  function expWritePlan(P, fromText) {
+    var norm = fromText == null ? S.normalize(P.body || '') : S.normalize(fromText);
+    if (!norm) return { ok: false, reason: 'unknown' };
+    var fnLine = fromText != null && /=/.test(norm) && new RegExp('[a-z]\\*?\\(' + P.variable + '\\)\\s*=|^y\\s*=|_\\(?n\\)?\\s*=').test(norm);
+    return { ok: true, move: fnLine ? 'rewrite-form' : 'write-equation', focus: whole(norm), text: norm, kind: 'expwrite', seq: !!P.seq };
   }
 
   // ------------------------------------------------------------- the menu (level 2)
@@ -238,7 +314,11 @@
     expr: ['distribute', 'combine-like-terms', 'simplify-number', 'factor', 'exponent-rule', 'power', 'multiply-signed', 'add-signed'],
     factor: ['factor', 'distribute', 'combine-like-terms', 'exponent-rule'],
     word: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'distribute'],
-    system: ['substitute', 'add-equations', 'undo-add-sub', 'undo-mult-div']
+    system: ['substitute', 'add-equations', 'undo-add-sub', 'undo-mult-div'],
+    expwrite: ['write-equation', 'read-table', 'rewrite-form', 'undo-mult-div', 'substitute'],
+    data: ['compute-statistic', 'plot', 'read-table', 'simplify-number', 'classify'],   // data lists (Part 4, item 13)
+    interpret: ['interpret', 'compare', 'read-table', 'classify', 'substitute'],   // extension 9 (Part 4)
+    graph: ['graph', 'plot', 'read-table', 'compare', 'substitute']   // graphs (extension 6)
   };
   // the plain choices near each move (asked first, before the rest of the family)
   var NEAR = {
@@ -251,13 +331,16 @@
     'simplify-number': ['combine-like-terms', 'distribute', 'add-signed'], power: ['multiply-signed', 'add-signed', 'simplify-number'],
     'multiply-signed': ['add-signed', 'power', 'simplify-number'], 'add-signed': ['multiply-signed', 'power', 'simplify-number'],
     'exponent-rule': ['distribute', 'combine-like-terms', 'power'], 'write-equation': ['undo-add-sub', 'undo-mult-div', 'distribute'],
-    substitute: ['add-equations', 'undo-add-sub', 'undo-mult-div'], 'add-equations': ['substitute', 'undo-add-sub', 'undo-mult-div']
+    substitute: ['add-equations', 'undo-add-sub', 'undo-mult-div'], 'add-equations': ['substitute', 'undo-add-sub', 'undo-mult-div'],
+    interpret: ['compare', 'read-table', 'classify'],   // extension 9 (Part 4)
+    // graphs (extension 6)
+    plot: ['graph', 'read-table', 'substitute'], graph: ['plot', 'read-table', 'compare'], 'read-table': ['graph', 'plot', 'compare'], compare: ['graph', 'read-table', 'plot']
   };
   function menu(pl, seed, size) {
     size = size || 4;
     if (!pl || !pl.ok) return [];
     // substituting into an expression (an Evaluate problem): the other choices are the arithmetic that comes after it
-    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = pl.move === 'substitute' && pl.kind === 'expr' ? ['multiply-signed', 'power', 'add-signed'] : NEAR[pl.move] || [], out = [pl.move];
+    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = pl.move === 'substitute' && pl.kind === 'expr' ? ['multiply-signed', 'power', 'add-signed'] : pl.kind === 'expwrite' || pl.ew || pl.kind === 'data' ? [] : NEAR[pl.move] || [], out = [pl.move];
     near.concat(fam).forEach(function (m) { if (out.length < size && out.indexOf(m) < 0 && (m !== 'flip-inequality' || pl.kind === 'statement')) out.push(m); });
     var r = rng(String(seed) + '|' + pl.text + '|' + pl.move);
     for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
@@ -268,10 +351,18 @@
   // Which picture shows the move on the line: the kinds src/pictures.js draws (tiles, termGroups, numberLine) and the
   // kinds src/visuals.js adds in section 3 (balance, area, tape, machine, ...). The page draws it; null means none.
   function visual(pl) {
-    if (!pl || !pl.ok) return null;
+    if (!pl || !pl.ok || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph') return null;   // a one-word classification (Part 4) or a graph (the page's grid is its picture) has no picture of a move yet
+    // a data list (Part 4, item 13): the dot plot of the data, nothing marked (pairs have no picture of a move here)
+    if (pl.kind === 'data') return pl.dataLine && pl.move === 'compute-statistic' ? { model: 'dataPlot', line: pl.dataLine, focus: pl.focus } : null;
+    if (!pl || !pl.ok || pl.kind === 'expwrite' || pl.ew) return null;
     var line = pl.text, m = pl.move;
+    // Algebra 1 plan, Part 2, item 4: on a plain equation, putting like terms together and undoing adding or
+    // subtracting get the "same pan vs both pans" balance (src/visuals.js contrast); when it refuses (a minus, a
+    // solution that isn't positive, no like terms) the page draws `fallback` instead
+    var eqn = pl.kind === 'statement' && /=/.test(line) && !/[<>≤≥]/.test(line) && !/\bor\b|\band\b/.test(line);
     if (m === 'distribute') return { model: 'area', line: line, focus: pl.focus };
-    if (m === 'combine-like-terms') return { model: 'termGroups', line: line, focus: pl.focus };
+    if (m === 'combine-like-terms') return eqn ? { model: 'contrast', mode: 'same-pan', fallback: 'balance', line: line, focus: pl.focus } : { model: 'termGroups', line: line, focus: pl.focus };
+    if (m === 'undo-add-sub' && eqn) return { model: 'contrast', mode: 'both-pans', fallback: 'balance', line: line, focus: pl.focus, flip: !!pl.flip };
     if (m === 'undo-add-sub' || m === 'undo-mult-div' || m === 'flip-inequality' || m === 'clear-fractions' || m === 'classify') return { model: 'balance', line: line, focus: pl.focus, flip: !!pl.flip };
     if (m === 'add-signed' || m === 'multiply-signed') return { model: 'numberLine', line: line, focus: pl.focus };
     if (m === 'factor' || m === 'zero-product') return { model: 'area', line: line, focus: pl.focus };
@@ -390,16 +481,74 @@
     var b = pick([2, 3, 5], r), e = pick([2, 3, 4], r), c = Math.pow(b, e);
     return { problem: 'Solve ' + b + '^x = ' + c, steps: [b + '^x = ' + b + '^' + e, 'x = ' + e], point: { key: 'why-rewrite-power', params: { b: b, c: c, e: e } } };
   };
+  // vertex form (Part 3, extension 10): complete the square to write a function in vertex form, and read the vertex
+  // of a function written in vertex form (the point only; whether it is a maximum or a minimum is never shown)
+  BUILD['complete-square-vertex'] = function (r) {
+    var h = pick([1, 2, 3, 4, 5], r), c = pick([1, 3, 6, 7, 8, 10], r), hh = h * h, k = c - hh;
+    return { problem: 'Write y = x² + ' + (2 * h) + 'x + ' + c + ' in vertex form', steps: ['y = (x² + ' + (2 * h) + 'x + ' + hh + ') − ' + hh + ' + ' + c, 'y = (x + ' + h + ')² ' + (k < 0 ? '− ' + num(-k) : '+ ' + num(k))], point: { key: 'why-complete-vertex', params: { b: 2 * h, h: h, hh: hh } } };
+  };
+  BUILD.interpret = function (r) {
+    var h = pick([1, 3, 4, 5, 6, 7], r), k = pick([1, 3, 4, 6, 8, 9], r), sh = pick([1, -1], r), sk = pick([1, -1], r);
+    return { problem: 'Find the vertex of y = (x ' + (sh > 0 ? '− ' : '+ ') + h + ')² ' + (sk > 0 ? '+ ' : '− ') + k, steps: ['(' + lead(sh * h) + ', ' + lead(sk * k) + ')'], point: { key: 'why-vertex', params: {} } };
+  };
   BUILD['check-answer'] = BUILD['undo-add-sub'];
+  // ---- data lists (Part 4, item 13): a worked example of the same statistic on other numbers, each line one the engine
+  // checks (the ordered list, a labeled value, a calculation); used for a data problem's plan only (builderFor)
+  function dataExample(stat, r) {
+    var ri = function (a, b) { return a + Math.floor(r() * (b - a + 1)); }, i, n = /^(?:q1|q3|iqr|min|max)$/.test(stat) ? 7 : stat === 'mean' ? 4 : 5;
+    var vals = [];
+    for (i = 0; i < n; i++) vals.push(ri(2, 24));
+    if (stat === 'mode') { vals[3] = vals[1]; vals[4] = vals[1]; }
+    var srt = vals.slice().sort(function (a, b) { return a - b; }), L = vals.join(', '), half = Math.floor(n / 2);
+    var med = function (a) { var k = a.length; return k % 2 ? a[(k - 1) / 2] : (a[k / 2 - 1] + a[k / 2]) / 2; };
+    var sum = vals.reduce(function (a, b) { return a + b; }, 0), mean = sum / n, pt = { key: 'why-data-stat', params: {} }, f = S.fmtNum;
+    var lower = srt.slice(0, half), upper = srt.slice(n - half), q1 = med(lower), q3 = med(upper);
+    if (stat === 'mean') return { problem: 'Find the mean of ' + L + '.', steps: [vals.join(' + ') + ' = ' + sum, sum + '/' + n + ' = ' + String(mean)], point: pt };
+    if (stat === 'median') return { problem: 'Find the median of ' + L + '.', steps: [srt.join(', '), 'median = ' + f(med(srt))], point: pt };
+    if (stat === 'mode') return { problem: 'Find the mode of ' + L + '.', steps: [srt.join(', '), 'mode = ' + vals[1]], point: pt };
+    if (stat === 'range') return { problem: 'Find the range of ' + L + '.', steps: [srt.join(', '), 'range = ' + srt[n - 1] + ' − ' + srt[0] + ' = ' + (srt[n - 1] - srt[0])], point: pt };
+    if (stat === 'q1' || stat === 'min') return { problem: 'Find the first quartile of ' + L + '.', steps: [srt.join(', '), 'lower half: ' + lower.join(', '), 'Q1 = ' + f(q1)], point: pt };
+    if (stat === 'q3' || stat === 'max') return { problem: 'Find the third quartile of ' + L + '.', steps: [srt.join(', '), 'upper half: ' + upper.join(', '), 'Q3 = ' + f(q3)], point: pt };
+    if (stat === 'iqr') return { problem: 'Find the interquartile range of ' + L + '.', steps: [srt.join(', '), 'Q1 = ' + f(q1) + ', Q3 = ' + f(q3), 'IQR = ' + f(q3) + ' − ' + f(q1) + ' = ' + f(q3 - q1)], point: pt };
+    if (stat === 's' || stat === 'sd' || stat === 'sigma') {
+      var ss = vals.reduce(function (a, v) { return a + (v - mean) * (v - mean); }, 0), pop = stat === 'sigma', sd = Math.sqrt(ss / (pop ? n : n - 1));
+      return { problem: 'Find the ' + (pop ? 'population' : 'sample') + ' standard deviation of ' + L + '. Round to the nearest tenth.', steps: ['mean = ' + f(mean), (pop ? 'σ' : 's') + ' ≈ ' + (Math.round(sd * 10) / 10).toFixed(1)], point: pt };
+    }
+    if (stat === 'count') { var c = srt[2]; return { problem: 'Make a dot plot of ' + L + '. How many values are greater than ' + c + '?', steps: [srt.join(', '), String(srt.filter(function (v) { return v > c; }).length)], point: pt }; }
+    if (stat === 'r') {
+      var xs = [1, 2, 3, 4, 5], k = ri(2, 4), ys = xs.map(function (x) { return k * x + ri(-2, 2); }), pr = xs.map(function (x, j) { return '(' + x + ', ' + ys[j] + ')'; }).join(', ');
+      var my = ys.reduce(function (a, b) { return a + b; }, 0) / 5, sxy = 0, syy = 0;
+      xs.forEach(function (x, j) { sxy += (x - 3) * (ys[j] - my); syy += (ys[j] - my) * (ys[j] - my); });
+      var rv = sxy / Math.sqrt(10 * syy);
+      return { problem: 'Find the correlation coefficient r for ' + pr + '. Round to the nearest hundredth.', steps: ['r ≈ ' + (Math.round(rv * 100) / 100).toFixed(2)], point: pt };
+    }
+    return { problem: '', steps: [], point: pt };
+  }
+  // Part 3, extension 11: an exponential function from two points, and a geometric sequence's explicit formula (the
+  // StepCheck kind 'expwrite'); used for that kind's plans only (builderFor)
+  BUILD['exp-write'] = function (r) {
+    var a = pick([3, 4, 5, 10], r), b = pick([2, 3, 4, 5], r);
+    return { problem: 'Write the exponential function through (0, ' + a + ') and (1, ' + (a * b) + ')', steps: ['b = ' + (a * b) + '/' + a, 'y = ' + a + '(' + b + ')^x'], point: { key: 'why-exp-write', params: { a: a, ab: a * b, b: b } } };
+  };
+  BUILD['exp-write-seq'] = function (r) {
+    var a = pick([3, 4, 5, 10], r), q = pick([2, 3, 4, 5], r);
+    return { problem: 'Write an explicit formula for the geometric sequence ' + [a, a * q, a * q * q, a * q * q * q].join(', ') + ', …', steps: ['r = ' + (a * q) + '/' + a, 'a_n = ' + a + '(' + q + ')^(n - 1)'], point: { key: 'why-seq-write', params: { a: a, q: q } } };
+  };
   // the builder for a plan: the system version of substitute when the plan is about a system, the power version of
   // rewrite-form when the plan is about an equation
   function builderFor(pl) {
+    if (pl.kind === 'data') return function (r) { return dataExample(pl.stat, r); };   // Part 4, item 13
+    if (pl.kind === 'expwrite' || pl.ew) return pl.seq ? BUILD['exp-write-seq'] : BUILD['exp-write'];
     if (pl.move === 'substitute' && pl.kind === 'system') return BUILD['substitute-system'];
     if (pl.move === 'rewrite-form' && pl.kind !== 'expr') return BUILD['rewrite-form-power'];
+    if (pl.move === 'complete-square' && pl.vertex) return BUILD['complete-square-vertex'];
     return BUILD[pl.move];
   }
   function example(pl, P, seed, opts) {
-    if (!pl || !pl.ok || !BUILD[pl.move]) return null;
+    if (!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph') return null;   // the classify builder is for special solution sets
+    // a data list's association alone is a one-word answer: no example of the move (one ending on one word would give
+    // the other away), like a classification
+    if (pl.kind === 'data' && pl.move !== 'compute-statistic') return null;
     var taken = numbersIn(P && P.raw), r = rng(String(seed) + '|' + pl.move + '|' + (P && P.raw)), build = builderFor(pl);
     for (var tries = 0; tries < 24; tries++) {
       var ex = build(r), nums = numbersIn(ex.problem), clash = false;
@@ -410,7 +559,9 @@
       if (!v.ok) continue;
       // nothing in it may give the student's answer away (a shared root, say): the answer-leak guard on every line
       var leaks = false;
-      try { leaks = P && P.ok && [ex.problem].concat(ex.steps).some(function (w) { return !!S.leakCheck(w, P, opts && opts.leak); }); } catch (e2) { leaks = false; }
+      // (extension 11: the sequence example's point sentence says "r = {q}", so that ratio goes through the guard too)
+      var said = (pl.kind === 'expwrite' || pl.ew) && ex.point && ex.point.params && ex.point.params.q != null ? ['r = ' + ex.point.params.q] : [];
+      try { leaks = P && P.ok && [ex.problem].concat(ex.steps, said).some(function (w) { return !!S.leakCheck(w, P, opts && opts.leak); }); } catch (e2) { leaks = false; }
       if (leaks) continue;
       return { problem: ex.problem, story: ex.story || null, steps: ex.steps, point: ex.point, move: pl.move };
     }

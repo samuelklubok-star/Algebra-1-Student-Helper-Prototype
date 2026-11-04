@@ -5,11 +5,18 @@
  *  - the plan: which skills it asks about (those that can be finished now and have a non-word problem), one problem
  *    each, never the same problem twice; the engine accepts each problem's own final answer as finished;
  *  - the walk: never asks about a decided skill, never more than maxQuestions, answer() never changes the record it
- *    is given; a right answer decides everything under it, "not yet" everything over it;
- *  - 600 simulated students (what they know is closed downward): no skill is ever marked known that the student
- *    doesn't know; with no cap every askable skill is decided right in at most 50 questions; with the config's cap
- *    (17) at least 80% are decided right on average (about 85% over part 2's 79 skills; a skill left undecided is
- *    never marked done); a student who knows everything, or nothing, or says "not sure" to everything;
+ *    is given; a right answer decides it and its direct prerequisites (Part 2, item 3b: the owner's decision 6),
+ *    "not yet" everything over it;
+ *  - never a question a guess can answer (Part 3 review): a `guessKinds` kind (a two-word classification) is never
+ *    asked, so a coin flip can't mark a skill done; a kind added later opts in through the config list;
+ *  - 600 simulated students (what they know is closed downward) on the page's plan (with the check-up items) and on
+ *    the bank-only plan: no skill is ever marked known that the student doesn't know; with no cap every askable skill
+ *    is decided right; with the config's cap (17) at least 80% are decided right on average on the page's plan (the
+ *    output prints the live numbers; a skill left undecided is never marked done); a student who knows everything, or
+ *    nothing, or says "not sure" to everything;
+ *  - the credit rule (section 5 below): one level down, then one easy probe in the branch; a right probe credits the
+ *    rest under the root, a missed probe leaves it undecided; never two levels down without a probe; with
+ *    credit.confirm false the older whole-closure rule returns;
  *  - with src/progress.js: the known skills become done ('diagnostic') and the skills over them open;
  *  - ES5, no DOM, storage, network or clock.
  */
@@ -28,14 +35,21 @@ const fails = [];
 function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
 const cat = P.catalog(skills, D.problems, D.typedSkillIds);
 const plan = G.plan(cat, D.problems);
+const ITEMS = require('../data/diagnostic-items.json').items;
+const planI = G.plan(cat, D.problems, { items: ITEMS });   // the page's plan: the check-up items first
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
 // ------------------------------------------------------------------ 1. the plan
-ok(plan.ids.length === 79, `79 skills to ask about (${plan.ids.length}; 52 before part 2, 37 before section 5's pool)`);
+ok(plan.ids.length === 111, `111 skills to ask about from the bank (${plan.ids.length}; 90 before Part 4's data lists and graphs, 95 before the guessable classify questions left, 52 before part 2, 37 before section 5's pool)`);
+ok(planI.ids.length === 125, `125 skills to ask about on the page, with the check-up items (${planI.ids.length}; 104 before Part 4's data lists and graphs, 110 before the guessable classify questions left)`);
 ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan.secondsEach <= 10 * 60, 'about 10 minutes at most');
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
-// part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1
-ok(notAsked.sort().join() === 'exp-solve-table-graph,exp-write-context,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-model,quad-create-equation,quad-zeros-factors,seq-arith-find-n,seq-arith-write,sys-create,sys-linquad-solve', `skills that can be finished but have no non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
+// part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1, and the
+// Part 3 classify skills (every question is a choice between two words, so a guess could answer it) are never asked
+// (and since Part 4, item 14, the meaning-question skills: a choice among 3 or 4 options)
+ok(notAsked.sort().join() === 'exp-compare-growth,exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,expr-interpret-context,found-classify-rational,func-domain-context,func-interpret-notation,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-interpret,linf-model,num-classify-sum-product,quad-create-equation,quad-interpret-context,quad-zeros-factors,seq-arith-find-n,seq-arith-write,stat-compare-distributions,stat-correlation-causation,stat-interpret-slope-intercept,stat-scatter-association,stat-shape-center,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
+const GUESS_ONLY = ['exp-compare-growth', 'exp-linear-or-exp-context', 'exp-linear-or-exp-table', 'expr-interpret-context', 'found-classify-rational', 'func-domain-context', 'func-interpret-notation', 'func-is-function', 'linf-interpret', 'num-classify-sum-product', 'quad-interpret-context', 'stat-compare-distributions', 'stat-correlation-causation', 'stat-interpret-slope-intercept', 'stat-scatter-association', 'stat-shape-center'];   // the classify skills (Part 3), an association question alone (Part 4, item 13) and the meaning-question skills (Part 4, item 14)
+ok(cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id]).sort().join() === GUESS_ONLY.join(), `on the page, the skills not asked are the ones whose every question is a guess (${cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id])})`);
 const usedProblems = plan.ids.map((id) => plan.item[id]);
 ok(new Set(usedProblems).size === usedProblems.length, 'never the same problem for two skills');
 const finalAnswer = (p) => (S.analyzeProblem(p.text).kind === 'system' ? S.analyzeProblem(p.text).answerText : p.solution[p.solution.length - 1]);
@@ -50,66 +64,156 @@ plan.ids.forEach((id) => {
 });
 ok(S.check(byId[plan.item['found-combine-like-terms']].text, ['x = 99']).state !== 'complete', 'an answer that isn\'t it is not finished');
 
+// ------------------------------------------------------------------ 1b. never a question a guess can answer (Part 3 review)
+// "Classify 1/3 + 0.2 as rational or irrational" is a coin flip: one guessed word used to mark up to 7 skills done
+{
+  const questionText = (P, id) => (P.items[id] ? P.items[id].text : byId[P.item[id]].text);
+  ok(CFG.diagnostic.guessKinds.includes('classify'), 'config: classify questions are on the guess list');
+  ok(CFG.diagnostic.guessKinds.includes('interpret'), 'config: meaning questions (3 or 4 options, Part 4 item 14) are on the guess list');
+  ok(G.guessable(ITEMS.find((it) => it.skill === 'linf-interpret').text) && ITEMS.filter((it) => /interpret|causation|compare-growth|domain-context|compare-distributions/.test(it.skill) && !/^(exp-interpret-params|lin-interpret-solution)$/.test(it.skill)).every((it) => G.guessable(it.text)), 'guessable(): every check-up item of the 9 meaning-question skills is a guess');
+  [plan, planI].forEach((P, k) => P.ids.forEach((id) => ok(!CFG.diagnostic.guessKinds.includes(S.analyzeProblem(questionText(P, id)).kind), `${k ? 'page' : 'bank'} plan: ${id} is asked with a question a guess can't answer`)));
+  // the skeptic's case: a guessed "median" can never be typed into the check-up for stat-shape-center
+  ok(!planI.item['stat-shape-center'] && G.result(planI, G.answer(planI, G.init(), 'stat-shape-center', true)).known.length === 0, 'a guessed word for stat-shape-center credits nothing (it is never asked)');
+  // whatever the student answers, a guess-only skill is only ever credited as a skill one level under a skill they did right
+  const st = G.answer(planI, G.init(), 'exp-interpret-params', true);
+  ok(GUESS_ONLY.every((g) => planI.ids.every((id) => !planI.bridge[id].includes(g) || cat.byId[id].prerequisites.includes(g) || planI.bridge[id].some((b) => !cat.byId[b].canFinish && cat.byId[b].prerequisites.includes(g)))), 'a guess-only skill is credited only one level under a skill answered right (through coming-soon skills), never walked through');
+  const rI = G.result(planI, st).known;
+  ok(rI.includes('exp-linear-or-exp-context') && !rI.includes('exp-linear-or-exp-table'), `exp-interpret-params right: exp-linear-or-exp-context (one level down) is known, exp-linear-or-exp-table (two levels down) is not without a probe (${rI})`);
+  ok(G.guessable('Classify 1/3 + 0.2 as rational or irrational.') && !G.guessable('Solve: 2x + 3 = 11'), 'guessable(): the engine\'s kind decides, from the config list');
+  // the list is the switch: an empty list asks classify questions again, and a kind added later (here 'expr') opts out the same way
+  const planOpen = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: [] } });
+  ok(planOpen.ids.length === 141 && GUESS_ONLY.every((g) => planOpen.item[g]), `guessKinds []: the classify, association, meaning-question and graph-guess skills are asked again (${planOpen.ids.length}; 110 before Part 4)`);
+// Part 4, item 15a (extension 6): a graph problem that picks a letter or a function's name is a guess (the engine's
+// guessAs, 'graph-choose' / 'graph-compare' in guessKinds); a compare problem whose answer is a number is not, nor is a
+// graph to draw; the plans never ask a guessable one
+{
+  const choose = 'Which graph shows y = 3x + 2? A: the line through (0, 2) and (1, 5). B: the line through (0, 2) and (3, 3). C: the line through (2, 0) and (0, 3).';
+  const pick = 'f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): 5, 7, 9. Which function has the greater y-intercept?';
+  const value = 'f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): 5, 7, 9. How much greater is the y-intercept of g than the y-intercept of f?';
+  ok(G.guessable(choose) && G.guessable(pick) && !G.guessable(value) && !G.guessable('Graph y = 2x + 1.'), 'graph choose and compare-by-name problems are guesses; a compare by a number and a graph to draw are not');
+  ok(CFG.diagnostic.guessKinds.includes('graph-choose') && CFG.diagnostic.guessKinds.includes('graph-compare'), 'the guess list in src/tree-config.js names the graph kinds');
+  const asked = [planI, plan].flatMap((pl) => pl.ids.map((id) => (pl.items[id] && pl.items[id].text) || (byId[pl.item[id]] || {}).text).filter(Boolean));
+  ok(asked.every((t) => !G.guessable(t)), 'no check-up question is a graph guess');
+  const graphItems = ITEMS.filter((it) => S.analyzeProblem(it.text).kind === 'graph');
+  ok(graphItems.some((it) => G.guessable(it.text)) && graphItems.some((it) => !G.guessable(it.text)), `graph check-up items: ${graphItems.filter((it) => G.guessable(it.text)).length} guesses, ${graphItems.filter((it) => !G.guessable(it.text)).length} to work out`);
+}
+  const planNoExpr = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: ['classify', 'expr'] } });
+  ok(planNoExpr.ids.every((id) => !['classify', 'expr'].includes(S.analyzeProblem(questionText(planNoExpr, id)).kind)) && planNoExpr.ids.length < planI.ids.length, `a kind added to guessKinds is never asked either (${planNoExpr.ids.length} skills)`);
+}
+
 // ------------------------------------------------------------------ 2. the walk
-function walk(knows, cap, sayNotSure) {
-  const p = cap ? Object.assign({}, plan, { maxQuestions: cap }) : plan;
-  let st = G.init(), q, guard = 0;
-  while ((q = G.next(p, st)) !== null && guard++ < 200) {
-    ok(!Object.prototype.hasOwnProperty.call(st.decided, q), `never asks about a decided skill (${q})`);
-    const before = JSON.stringify(st);
-    const nx = G.answer(p, st, q, sayNotSure ? false : knows.has(q));
-    ok(JSON.stringify(st) === before, 'answer() never changes the record it is given');
-    (knows.has(q) && !sayNotSure ? plan.under[q] : plan.over[q]).forEach((x) => ok(Object.prototype.hasOwnProperty.call(nx.decided, x), `answer on ${q} decides ${x}`));
-    st = nx;
+// run on the page's plan (with the check-up items: what students get) and on the bank-only plan (the fallback when the
+// item pool is missing); bars: the share decided right with the cap, and a know-everything student's share known
+function simulate(plan, name, bars) {
+  function walk(knows, cap, sayNotSure) {
+    const p = cap ? Object.assign({}, plan, { maxQuestions: cap }) : plan;
+    let st = G.init(), q, guard = 0;
+    while ((q = G.next(p, st)) !== null && guard++ < 200) {
+      ok(!Object.prototype.hasOwnProperty.call(st.decided, q), `${name}: never asks about a decided skill (${q})`);
+      const before = JSON.stringify(st);
+      const nx = G.answer(p, st, q, sayNotSure ? false : knows.has(q));
+      ok(JSON.stringify(st) === before, `${name}: answer() never changes the record it is given`);
+      // a right answer decides at least its direct prerequisites (a right probe decides the whole branch), "not yet" everything over it
+      (knows.has(q) && !sayNotSure ? plan.direct[q] : plan.over[q]).forEach((x) => ok(Object.prototype.hasOwnProperty.call(nx.decided, x), `${name}: answer on ${q} decides ${x}`));
+      st = nx;
+    }
+    return { st, res: G.result(p, st) };
   }
-  return { st, res: G.result(p, st) };
+  let seed = 11;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  function student() {
+    const lvl = rnd(), knows = new Set();
+    plan.ids.forEach((id) => { if ((plan.under[id].length + rnd() * 5) / 14 < lvl * 1.25) knows.add(id); });
+    plan.ids.forEach((id) => { if (knows.has(id)) plan.under[id].forEach((u) => knows.add(u)); });
+    return knows;
+  }
+  let falseCredit = 0, maxFull = 0, accCap = 0, maxCapQ = 0;
+  const N = 600;
+  for (let i = 0; i < N; i++) {
+    const knows = student();
+    const full = walk(knows, 99);
+    maxFull = Math.max(maxFull, full.st.asked.length);
+    ok(plan.ids.every((id) => (full.res.known.includes(id)) === knows.has(id)), `${name}: student ${i}: with no cap, every askable skill decided right`);
+    const capped = walk(knows, 0);
+    maxCapQ = Math.max(maxCapQ, capped.st.asked.length);
+    plan.ids.forEach((id) => { if (capped.res.known.includes(id) && !knows.has(id)) falseCredit++; });
+    accCap += plan.ids.filter((id) => capped.res.known.includes(id) === knows.has(id)).length / plan.ids.length;
+  }
+  ok(falseCredit === 0, `${name}: no skill marked known that the student doesn't know (${falseCredit})`);
+  // the most with no cap grows with the askable skills (50 for part 2's 79 with the credit rule of one level and a
+  // probe, 45 with the older whole-closure rule), so the bound is a share of them
+  ok(maxFull <= Math.ceil(plan.ids.length * 0.7), `${name}: with no cap, every askable skill is decided in at most ${Math.ceil(plan.ids.length * 0.7)} questions (${maxFull})`);
+  ok(maxCapQ <= CFG.diagnostic.maxQuestions, `${name}: never more than ${CFG.diagnostic.maxQuestions} questions (${maxCapQ})`);
+  // 17 questions decided about 83% of part 2's 79 askable skills (85.5% with the older whole-closure rule, 90% before
+  // part 2); a skill left undecided is never marked done, it just stays open to practice
+  ok(accCap / N >= bars.acc, `${name}: with the cap, at least ${bars.acc * 100}% decided right on average (${(accCap / N * 100).toFixed(1)}%)`);
+  const everything = walk(new Set(plan.ids), 0);
+  const tops = plan.ids.filter((id) => !plan.over[id].length).length;
+  // 42 of 79 with the credit rule at part 2 (about 53%; 60% was the line with the older whole-closure rule, which
+  // credited a whole branch per answer)
+  const evKnown = everything.res.known.filter((id) => plan.item[id]).length;
+  ok(evKnown >= plan.ids.length * bars.everything && everything.st.asked.length <= CFG.diagnostic.maxQuestions,
+    `${name}: a student who knows everything: ${evKnown} of ${plan.ids.length} known in ${everything.st.asked.length} questions (at least ${bars.everything * 100}%; ${tops} skills have nothing over them)`);
+  const nothing = walk(new Set(), 0);
+  // the plan has few bottoms (skills with nothing under them: 4 on the page's plan), but next() asks the question that
+  // splits the undecided skills best, and a bottom splits least (a right answer on it decides nothing more), so 17
+  // "not yet" answers can run out before a bottom is asked: it stays undecided, never marked, just open to practice
+  ok(nothing.res.known.length === 0 && nothing.st.asked.length <= CFG.diagnostic.maxQuestions && nothing.res.notYet.length >= plan.ids.length * 0.9, `${name}: a student who knows nothing: nothing marked, ${nothing.res.notYet.length} of ${plan.ids.length} decided in ${nothing.st.asked.length} questions (undecided: ${nothing.res.undecided.join(', ') || 'none'})`);
+  const unsure = walk(new Set(plan.ids), 0, true);
+  ok(unsure.res.known.length === 0, `${name}: "not sure" to everything: nothing marked`);
+  console.log(`  ${name}: ${plan.ids.length} skills, ${(accCap / N * 100).toFixed(1)}% decided right with the cap, know-everything ${evKnown} of ${plan.ids.length}, know-nothing ${nothing.res.notYet.length} decided`);
+  return { maxFull, acc: accCap / N, evKnown, n: plan.ids.length };
 }
-let seed = 11;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-function student() {
-  const lvl = rnd(), knows = new Set();
-  plan.ids.forEach((id) => { if ((plan.under[id].length + rnd() * 5) / 14 < lvl * 1.25) knows.add(id); });
-  plan.ids.forEach((id) => { if (knows.has(id)) plan.under[id].forEach((u) => knows.add(u)); });
-  return knows;
-}
-let falseCredit = 0, maxFull = 0, accCap = 0, maxCapQ = 0;
-const N = 600;
-for (let i = 0; i < N; i++) {
-  const knows = student();
-  const full = walk(knows, 99);
-  maxFull = Math.max(maxFull, full.st.asked.length);
-  ok(plan.ids.every((id) => (full.res.known.includes(id)) === knows.has(id)), `student ${i}: with no cap, every askable skill decided right`);
-  const capped = walk(knows, 0);
-  maxCapQ = Math.max(maxCapQ, capped.st.asked.length);
-  plan.ids.forEach((id) => { if (capped.res.known.includes(id) && !knows.has(id)) falseCredit++; });
-  accCap += plan.ids.filter((id) => capped.res.known.includes(id) === knows.has(id)).length / plan.ids.length;
-}
-ok(falseCredit === 0, `no skill marked known that the student doesn't know (${falseCredit})`);
-ok(maxFull <= 50, `with no cap, every askable skill is decided in at most 50 questions (${maxFull}; 30 before part 2's 79 skills)`);
-ok(maxCapQ <= CFG.diagnostic.maxQuestions, `never more than ${CFG.diagnostic.maxQuestions} questions (${maxCapQ})`);
-// with part 2's content the map has 79 askable skills in 29 separate tops; 17 questions decide about 85% of them (90% before
-// part 2); a skill left undecided is never marked done, it just stays open to practice
-ok(accCap / N >= 0.8, `with the cap, at least 80% decided right on average (${(accCap / N * 100).toFixed(1)}%)`);
-const everything = walk(new Set(plan.ids), 0);
-const tops = plan.ids.filter((id) => !plan.over[id].length).length;
-ok(everything.res.known.filter((id) => plan.item[id]).length >= plan.ids.length * 0.6 && everything.st.asked.length <= CFG.diagnostic.maxQuestions,
-  `a student who knows everything: ${everything.res.known.filter((id) => plan.item[id]).length} of ${plan.ids.length} known in ${everything.st.asked.length} questions (${tops} skills have nothing over them)`);
-const nothing = walk(new Set(), 0);
-ok(nothing.res.known.length === 0 && nothing.res.notYet.length === plan.ids.length, `a student who knows nothing: nothing marked, all decided in ${nothing.st.asked.length} questions`);
-const unsure = walk(new Set(plan.ids), 0, true);
-ok(unsure.res.known.length === 0, '"not sure" to everything: nothing marked');
-// result: everything under a known skill on the whole map, coming-soon skills too
-// a skill with a coming-soon skill under it (with section 5's pool every skill under lin-distribute can be finished)
+// the page's plan: the bars of part 2 (80% decided right with the cap, half known for a know-everything student), with
+// the know-everything bar at 40% since Part 4 (an owner decision): with all 141 skills open, 36 of the 125 asked have
+// nothing over them, and each needs its own question, so half known would take about 28 questions (16 minutes); the
+// cap stays at 17 questions, about 10 minutes, and the share decided right stays at 80%
+const simPage = simulate(planI, 'page plan', { acc: 0.8, everything: 0.4 });
+// the bank-only plan (no item pool) has fewer skills to ask about; it keeps a floor of 75% and 45%
+const simBank = simulate(plan, 'bank plan', { acc: 0.75, everything: 0.45 });
+// result: a known skill, its direct askable prerequisites, and the coming-soon skills between them (Part 2, item 3b)
+// a skill with a coming-soon skill between it and its direct prerequisites
 const underOf = (id) => { const u = new Set(); (function down(k) { (cat.byId[k].prerequisites || []).forEach((p) => { if (!u.has(p)) { u.add(p); down(p); } }); }(id)); return u; };
-const KNOWN = plan.ids.find((id) => [...underOf(id)].some((x) => !cat.byId[x].canFinish)) || 'lin-distribute';
+const KNOWN = plan.ids.find((id) => plan.bridge[id].length && plan.direct[id].length) || 'lin-distribute';
 const one = G.answer(plan, G.init(), KNOWN, true);
 const r1 = G.result(plan, one);
 const allUnder = underOf(KNOWN);
-ok(r1.known.length === allUnder.size + 1 && [...allUnder].every((x) => r1.known.includes(x)), `a right answer on ${KNOWN} marks it and all ${allUnder.size} skills under it`);
-ok(r1.known.some((x) => !cat.byId[x].canFinish), 'coming-soon skills under a known one are marked known too');
+const expectKnown = new Set([KNOWN, ...plan.direct[KNOWN], ...plan.bridge[KNOWN]]);
+plan.direct[KNOWN].forEach((d) => plan.bridge[d].forEach((b) => expectKnown.add(b)));
+ok(r1.known.length === expectKnown.size && [...expectKnown].every((x) => r1.known.includes(x)), `a right answer on ${KNOWN} marks it, its ${plan.direct[KNOWN].length} direct prerequisites and the ${plan.bridge[KNOWN].length} coming-soon skills between (${allUnder.size} under it in all)`);
+// on a skill whose bridge holds a skill still coming soon: since Part 4 none is coming soon in the real catalog, so this
+// runs on a catalog built without the problems of found-plot-points and lin-distribute (as in test/progress.js, 1b),
+// where both are coming soon and sit between skills the check-up asks and their prerequisites
+{
+  const SOON_IDS = ['found-plot-points', 'lin-distribute'], probS = D.problems.filter((p) => !p.skills.some((k) => SOON_IDS.includes(k)));
+  const catS = P.catalog(skills, probS, D.typedSkillIds), planS = G.plan(catS, probS), planSI = G.plan(catS, probS, { items: ITEMS.filter((it) => !SOON_IDS.includes(it.skill)) });
+  ok(SOON_IDS.every((id) => !catS.byId[id].canFinish && !planS.item[id] && !planSI.item[id]), 'trimmed catalog: found-plot-points and lin-distribute are coming soon and never asked');
+  const KSOON = planS.ids.find((id) => planS.bridge[id].some((b) => !catS.byId[b].canFinish) && planS.direct[id].length);
+  ok(!!KSOON, `trimmed catalog: a skill the check-up asks has a coming-soon skill between it and its direct prerequisites (${KSOON})`);
+  if (KSOON) {
+    const rS = G.result(planS, G.answer(planS, G.init(), KSOON, true));
+    const soonBetween = planS.bridge[KSOON].filter((b) => !catS.byId[b].canFinish);
+    ok(soonBetween.length > 0 && soonBetween.every((b) => rS.known.includes(b)) && planS.direct[KSOON].every((d) => rS.known.includes(d)), `coming-soon skills between a known skill (${KSOON}) and its direct prerequisites are marked known too (${soonBetween.join(', ')})`);
+  }
+  // the page's plan on it: every bridge skill is a coming-soon skill or a guess-only skill, and some are coming soon
+  ok(planSI.ids.every((id) => planSI.bridge[id].every((x) => !catS.byId[x].canFinish || GUESS_ONLY.includes(x))) && planSI.ids.some((id) => planSI.bridge[id].some((x) => !catS.byId[x].canFinish)),
+    'trimmed catalog, with the check-up items: every bridge skill is coming soon or guess-only, and some are coming soon');
+  // a direct prerequisite is reached through a coming-soon skill: lin-distribute's own prerequisites count as direct for
+  // the skills over it
+  const overLD = planS.ids.filter((id) => catS.byId[id].prerequisites.includes('lin-distribute'));
+  ok(overLD.length > 0 && overLD.every((id) => catS.byId['lin-distribute'].prerequisites.filter((q) => planS.item[q]).every((q) => planS.direct[id].includes(q))), `trimmed catalog: the skills over lin-distribute (${overLD.join(', ')}) take its askable prerequisites as direct ones`);
+}
+// a bridge is a skill under it with no question in the plan: in this plan (bank problems only) a story-only skill has none
+// either; on the page the plan also draws from the check-up items, and there every bridge is a coming-soon skill
+ok(plan.bridge[KNOWN].every((x) => !plan.item[x] && allUnder.has(x)), `the bridge skills of ${KNOWN} have no question in the plan and sit under it`);
+{
+  const planI = G.plan(cat, D.problems, { items: require('../data/diagnostic-items.json').items });
+  // (or a guess-only skill one level down, credited like a direct prerequisite but never walked through)
+  ok(planI.ids.every((id) => planI.bridge[id].every((x) => !cat.byId[x].canFinish || GUESS_ONLY.includes(x))), 'with the check-up items (the page\'s plan), every bridge skill is a coming-soon skill or a guess-only skill');
+}
 const stopped = G.stop(one);
 ok(G.next(plan, stopped) === null && G.result(plan, stopped).known.length === r1.known.length, 'stop: no more questions, what was found stays');
-ok(G.answer(plan, one, 'no-such-skill', true).asked.length === 1 && G.answer(plan, one, 'lin-distribute', false).asked.length === 1, 'unknown or decided skills are ignored');
+ok(G.answer(plan, one, 'no-such-skill', true).asked.length === 1 && G.answer(plan, one, KNOWN, false).asked.length === 1 && G.answer(plan, one, plan.direct[KNOWN][0], false).asked.length === 1, 'unknown or decided skills are ignored');
 
 // ------------------------------------------------------------------ 3. with the progress record
 let prog = P.init();
@@ -126,6 +230,73 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'diagnostic.js'), 
 ok(!/=>|\blet\b|\bconst\b|`/.test(src), 'diagnostic.js is plain ES5');
 ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date/.test(src), 'diagnostic.js: no DOM, storage, network or clock');
 
+// ------------------------------------------------------------------ 5. the credit rule (Part 2, item 3b: the owner's decision 6)
+// "a right answer credits the skill and only skills one level below; deeper skills only after one easy question in
+// that branch is also right"
+const dec = (st, id) => Object.prototype.hasOwnProperty.call(st.decided, id);
+ok(CFG.diagnostic.credit && CFG.diagnostic.credit.levels === 1 && CFG.diagnostic.credit.confirm === true && plan.credit.levels === 1 && plan.credit.confirm === true, 'config: credit one level down, with a confirm question');
+plan.ids.forEach((id) => {
+  // (a skill the map lists directly is one level down even when another direct prerequisite also needs it)
+  const listed = new Set(); (function walk(k) { (cat.byId[k].prerequisites || []).forEach((p) => { if (plan.item[p]) listed.add(p); else if (!cat.byId[p].canFinish) walk(p); }); }(id));
+  ok(plan.direct[id].every((d) => plan.under[id].includes(d)) && plan.direct[id].length === listed.size && [...listed].every((d) => plan.direct[id].includes(d)), `${id}: its direct prerequisites are the askable skills the map lists under it, through coming-soon skills`);
+  ok(plan.depth[id] === (plan.direct[id].length ? 1 + Math.max(...plan.direct[id].map((d) => plan.depth[d])) : 0), `${id}: depth is the longest chain of askable skills under it`);
+  ok(plan.bridge[id].every((b) => !plan.item[b] && plan.all[id].includes(b)), `${id}: bridge skills have no question and sit under it`);
+});
+const deepRoots = plan.ids.filter((id) => plan.under[id].length > plan.direct[id].length);
+ok(deepRoots.length > 30, `${deepRoots.length} askable skills have skills more than one level under them`);
+let probeOk = true, noTwoLevels = true, pendingOk = true;
+deepRoots.forEach((root) => {
+  const st = G.answer(plan, G.init(), root, true);
+  const deep = plan.under[root].filter((x) => !plan.direct[root].includes(x));
+  // only the skill and its direct prerequisites decided
+  if (!(st.decided[root] === true && plan.direct[root].every((d) => st.decided[d] === true) && deep.every((x) => !dec(st, x)))) noTwoLevels = false;
+  // the next question is the probe in that branch: the easiest deep skill (foundations first, then the root's unit)
+  const q = G.next(plan, st);
+  const byEase = (a, b) => plan.depth[a] - plan.depth[b] || (a < b ? -1 : 1);
+  const found = deep.filter((x) => plan.unit[x] === 'foundations').sort(byEase), same = deep.filter((x) => plan.unit[x] === plan.unit[root]).sort(byEase);
+  const expectProbe = (found.length ? found : same.length ? same : deep.slice().sort(byEase))[0];
+  if (!(st.confirm.length === 1 && st.confirm[0].root === root && st.confirm[0].probe === expectProbe && q === expectProbe)) probeOk = false;
+  if (!(deep.every((x) => st.pending[x] === root) && G.result(plan, st).confirm.length === 1 && G.result(plan, st).confirm[0].probe === expectProbe)) pendingOk = false;
+  // result() never credits a skill two levels down without a probe
+  const r = G.result(plan, st);
+  if (deep.some((x) => r.known.includes(x))) noTwoLevels = false;
+  // a right probe credits the rest under the root
+  const yes = G.answer(plan, st, q, true);
+  ok(plan.under[root].every((x) => yes.decided[x] === true) && yes.confirm.length === 0 && Object.keys(yes.pending).length === 0, `${root}: a right probe (${q}) credits everything under the root`);
+  ok(G.result(plan, yes).known.filter((x) => plan.item[x]).length === plan.under[root].length + 1, `${root}: result() after a right probe marks the root and all ${plan.under[root].length} under it`);
+  // a missed probe: it and what is over it (not already known) not yet; the other deep skills stay undecided; no probe pending
+  const no = G.answer(plan, st, q, false);
+  const overNotKnown = plan.over[q].filter((x) => !dec(st, x));
+  ok(no.decided[q] === false && overNotKnown.every((x) => no.decided[x] === false) && no.decided[root] === true && plan.direct[root].every((d) => no.decided[d] === true), `${root}: a missed probe (${q}) is not yet, with what is over it that was not already known`);
+  ok(deep.filter((x) => x !== q && !overNotKnown.includes(x)).every((x) => !dec(no, x)) && no.confirm.length === 0 && Object.keys(no.pending).length === 0, `${root}: after a missed probe the other deep skills stay undecided and nothing is pending`);
+  const q2 = G.next(plan, no);
+  ok(q2 === null || !dec(no, q2), `${root}: after a missed probe the walk goes on normally (${q2})`);
+});
+ok(probeOk, 'a right answer queues one confirm question: the easiest deep skill in that branch (foundations first, then the same unit), served next');
+ok(noTwoLevels, 'a right answer decides the skill and its direct prerequisites only; result() never credits a skill two levels down without a probe');
+ok(pendingOk, 'the deep skills wait as pending under their root; result().confirm lists the probe');
+// a decided skill is never credited as pending, and the student's "not yet" on a probe never undoes a known skill
+const deepest = deepRoots.slice().sort((a, b) => plan.depth[b] - plan.depth[a])[0];
+const s1 = G.answer(plan, G.init(), deepest, true), p1 = G.next(plan, s1), s2 = G.answer(plan, s1, p1, false);
+ok(s2.decided[deepest] === true && plan.direct[deepest].every((d) => s2.decided[d] === true), `${deepest}: a missed probe never takes back the root or its direct prerequisites`);
+// an older record without confirm / pending still works
+const old = G.answer(plan, { asked: [], knows: {}, decided: {}, stopped: false }, deepest, true);
+ok(old.asked.length === 1 && old.confirm.length === 1 && G.next(plan, old) === old.confirm[0].probe, 'a record without confirm / pending (an older shape) is taken as empty');
+// with credit.confirm false the older rule returns: one right answer credits the whole closure, no probe
+const planOld = G.plan(cat, D.problems, { config: { credit: { confirm: false } } });
+const o1 = G.answer(planOld, G.init(), deepest, true);
+ok(planOld.ids.length === plan.ids.length && planOld.under[deepest].every((x) => o1.decided[x] === true) && o1.confirm.length === 0, `confirm off: a right answer on ${deepest} decides all ${planOld.under[deepest].length} skills under it, no probe`);
+const ro = G.result(planOld, o1);
+ok(ro.known.length === underOf(deepest).size + 1 && [...underOf(deepest)].every((x) => ro.known.includes(x)) && ro.confirm.length === 0, 'confirm off: result() marks the whole closure, coming-soon skills too');
+let oldQ = 0, stO = G.init(), qq;
+while ((qq = G.next(planOld, stO)) !== null && oldQ++ < 200) { ok(!(stO.confirm || []).some((c) => c.probe === qq), 'confirm off: no probe is ever served'); stO = G.answer(planOld, stO, qq, true); }
+ok(G.result(planOld, stO).known.filter((x) => planOld.item[x]).length >= planOld.ids.length * 0.6, `confirm off: a student who knows everything has ${G.result(planOld, stO).known.filter((x) => planOld.item[x]).length} of ${planOld.ids.length} known in ${stO.asked.length} questions (the older line of 60%)`);
+// credit two levels down: a right answer decides the direct prerequisites and theirs
+const plan2 = G.plan(cat, D.problems, { config: { credit: { levels: 2 } } });
+const t2 = G.answer(plan2, G.init(), deepest, true);
+const twoDown = new Set(plan2.direct[deepest]); plan2.direct[deepest].forEach((d) => plan2.direct[d].forEach((e) => twoDown.add(e)));
+ok([...twoDown].every((x) => t2.decided[x] === true) && plan2.under[deepest].filter((x) => !twoDown.has(x)).every((x) => !dec(t2, x)), `credit.levels 2: a right answer on ${deepest} decides ${twoDown.size} skills, two levels down`);
+
 fails.slice(0, 40).forEach((f) => console.log('FAIL diagnostic: ' + f));
-console.log(`Check-up: ${plan.ids.length} skills to ask about, ${N} simulated students (no false credit, all decided in ≤ ${maxFull} questions, ${(accCap / N * 100).toFixed(1)}% right with the cap of ${CFG.diagnostic.maxQuestions}); ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Check-up: ${planI.ids.length} skills to ask about on the page (${plan.ids.length} from the bank alone), 600 simulated students (no false credit, all decided in ≤ ${simPage.maxFull} questions, ${(simPage.acc * 100).toFixed(1)}% right with the cap of ${CFG.diagnostic.maxQuestions}; bank alone ${(simBank.acc * 100).toFixed(1)}%); ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

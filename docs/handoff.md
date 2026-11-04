@@ -249,6 +249,7 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
   - **What it does, in plain words:** a "New here? Start with a quick check-up" card at the top of the Skill tree tab. About 10 minutes, at most 15 questions. Each question is a practice problem: the student works it on paper and types only the final answer; the math engine checks it, and the page never shows right or wrong. A right answer marks that skill and everything under it known; "Not sure yet" or another answer rules out the skills over it. At the end the known skills are marked done on the tree (the tutor view shows each skill's check-up answer). It can be taken again; it only adds done skills.
   - **How it stays short:** it only asks about the 37 skills that can be finished now and have a non-word problem (coming-soon skills never block, and are marked done when a skill over them is known). Each question is the one that splits the undecided skills best, like guessing a number by halves. With no cap all 37 are decided in at most 20 questions; with the cap of 15, simulated students get 93% decided right, and a skill it doesn't reach is simply not marked done, never a false "done".
   - **Choices made (owner to review):** 15 questions × 40 seconds (config `diagnostic`); final answers only (systems as "x = 2, y = 5"); an answer that's a step on the way gets one "type your final answer" note; no verdict shown; known skills marked done skip the 3-problem rule (that's the point of the check-up); coming-soon skills under a known skill are marked done too.
+  - **Later change:** Part 2 (item 3b) changed the credit rule: a right answer now credits the skill and its direct prerequisites only (one level), plus one easy probe question in that branch whose right answer credits the rest under it (`credit` in the `diagnostic` config; `confirm: false` brings back the whole-closure rule described above).
 - **T4: the save code** (merged as PR #29 on October 27, 2026). A short code shown in the tree tab ("Write this code down or take a photo of it"), with "Copy code" and "Have a save code? Type it here". It holds the format version, the day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each one is by week; nothing else (`docs/privacy/privacy-review.md`). Crockford base32 in groups of 4 with 2 check characters: every single typo and swap is caught. 19 characters for a new student, about 40 after a check-up, at most 72. Version 1's skill list is frozen; a new map adds version 2. Loading merges (never removes). The format was built as proposed in the PR; the owner can change it in review.
 - **Owner, October 26:** presenting at 3:45 pm; T4–T6 are built back to back, each on top of the one before.
 - **T5: the game layer** (merged as PR #30 on October 27, 2026). The bar over the tree (since the owner's review of October 28, 2026, under it: the check-up and the tree come first on the tab, then the bar, the quest and missions, the save code and the toolbox, in the markup too so the keyboard order matches; XP, streak, freeze days, Regents ready, the rocket, next on the path), the daily quest, missions (5 original boss problems; a launch when solved with no hints), the toolbox (8 abilities), nicknames for the 39 skills that can be finished (proposed), XP under "You solved it", a short unlock animation. Regents weights: NYSED's Educator Guide to the Regents Examination in Algebra I (Next Generation, October 2023): Number & Quantity 4–10%, Algebra 48–61%, Functions 24–32%, Statistics & Probability 7–15%, the middle of each range, split over each category's Algebra I skills. The ranges were read from search results quoting the guide (the network here couldn't open nysed.gov): **owner to confirm against the guide.**
@@ -744,7 +745,7 @@ page") describe the items in detail; this is the map.
   lines shown as "check this after you fix line 1", B5 level-1 marks the part on expression problems and "Show me how"
   shows a worked step for one-move warm-up items.
 
-## Algebra 1 plan, Part 1: accurate feedback, landing on the right node (October 30, 2026; branch `step-a-feedback-tree`)
+## Algebra 1 plan, Part 1: accurate feedback, landing on the right node (October 30, 2026; merged as PR #38 from `step-a-feedback-tree`)
 
 The owner's October 29 brief builds `docs/ALGEBRA1_IMPLEMENTATION_PLAN.md` (merged as PR #37) in two parts with six
 decisions: the skill tree is the spine of the app (every feature feeds it; no new skill nodes, the save code's skill
@@ -808,27 +809,280 @@ Part 1 is this branch, one commit per item, `npm run check` green before each la
   stays the last catalog entry because `mistakeById` falls back to it), `npm run check` after each, then a skeptic
   workflow over the whole branch; its findings and the fixes are in the PR.
 
-**Next (Part 2, branch `step-b-tree-practice`, after Part 1 merges):** the teacher hand-off card by node (with
-"Recheck on paper another day" for the skills finished today, and `clicked.laterDay`'s summary reworded to say the
-teacher does that check); "Which move comes first?" (S1–S10 plus mixed equations, the unlock rule, links from
-`lin-combine-first`, `lin-vars-both-sides` and `lin-distribute`); mastery within a visit with the mixed-set and
-spacing conditions, the wheel-spinning guard and the check-up credit one level down (report the question counts on the
-same 600 students); the same-pan / both-pans balance; the rewards reweighting (`solvedAlone: 10`, `solvedWithHelp: 4`,
-helped solves at weight 0.5 for the rocket). **Still to do after that:** content for the 49 "coming soon" skills (the
-engine extensions in `docs/content-report.md`), a screen-reader check (VoiceOver, NVDA) of the new controls, and the
-earlier Part B items not in the October 29 brief (re-flagged lines shown quietly, "What's next?" level 1 marking the
-part on expressions, a worked step in the warm-up's "Show me how").
+**Part 2 followed on branch `step-b-tree-practice` (the next section).**
+
+## Algebra 1 plan, Part 2: the tree as the spine (October 31, 2026; branch `step-b-tree-practice`)
+
+The five Part 2 items of the owner's October 29 brief, one commit each (item 3 in two commits, the check-up credit
+first and the mastery rule second), `npm run check` green after each (browser checks 764, 799, 808, 827, 849, then 873).
+Nothing new is stored or sent; no new skill; the save code is unchanged; no later-day check in the app.
+
+- **Item 1, the teacher hand-off card by tree node:** a pure `handoff(cat, state, extra, {today, config})` in
+  `src/progress.js` beside `tutor()` (one row per node touched this visit: solved alone, with help, the mistakes that
+  came up and how many were fixed alone, the deepest hint rung, full solutions, flags and one suggested teacher move;
+  `recheck`, the skills done today) with every threshold, the flag order and the move table in the `handoff` section of
+  `src/tree-config.js` (same mistake 3 times, a warm-up that did not clear it, 3 hint rungs under 5 s apart, a
+  foundation-skill slip on a later node, stuck). The page: "Show your teacher" in the session summary once a problem is
+  finished (an English region with Close; focus to the heading and back), the same card always at the end of the Tutor
+  view, "⚑" markers and "Flags" / "Try" rows on the nodes in the tutor view, one kind student message when a node
+  carries the same-mistake flag. `clicked.laterDay` now says the later-day check is the teacher's, on paper, from the
+  card's recheck list. Rapid hints are counted from in-memory intervals only; the card holds ids, counts and codes.
+- **Item 2, "Which move comes first?":** `src/which.js` (pure, ES5) and `data/which-move.json` (S1–S10 from the research
+  note, each with its bins, solution and one example first line per legal bin, which `test/which.js` checks and
+  `build.js` strips from the page). Its own topic on the Practice tab, before "Like terms practice" (an older browser
+  check wants the path tab last): locked until one solve of `lin-combine-first` and one of `lin-vars-both-sides` this
+  visit (clean or with help) or both done, with the rule and two tree links while locked; then the ten fieldsets with
+  three radio buttons each (keyboard, ✓/○ with words), any legal pick accepted and the recommended one marked, the
+  two-option reason, "Ready: n of 10", and mixed practice: 2 to 4 non-word bank equations across the three skills from
+  the visit's seed, a move picker over the sheet before line 1 (never help), "Next problem", a closing line. The node
+  panels of the three skills carry the box ("Try it", or the rule while locked); the tutor view gets the counts. The
+  solved event of a mixed problem carries `mixed: true` and `firstMove` for item 3. Both-sides legality follows the
+  research table strictly (S8 is distribute only), so on a bank problem like `4(x − 3) = x + 12` subtracting x is
+  told "not a first move here" and the sheet still opens: worth an owner look.
+- **Item 3, first half, the check-up's credit (decision 6):** `src/diagnostic.js` credits a right answer to the skill
+  and its direct askable prerequisites only, then serves one easy probe in that branch (a foundations skill first); a
+  right probe credits the rest under the root, a miss marks the probe and what is over it (never a known skill) not
+  yet and leaves the deep skills to be asked. `diagnostic.credit: { levels: 1, confirm: true, probeUnit: 'foundations' }`
+  (`confirm: false` brings the old whole-closure rule back; the test proves both). On the same 600 simulated students:
+  no false credit before and after; questions with no cap 32.5 → 35.2 (most 45 → 50); decided right with the cap of 17:
+  85.5% → 82.6% (2.7 probe questions per visit); on students with gaps under skills they know, false credit per student
+  with the cap 1.52 → 1.01 (10% gaps) and 2.96 → 1.67 (20% gaps). The full table is in the PR. The owner may want
+  `maxQuestions` 19 to buy the coverage back (a config change only).
+- **Item 3, second half, mastery within a visit (4a):** `progress.done.varied: { need: 1 }` (a clean solve from the
+  mixed set, or whose first move differs from the problem solved just before: `StepCheckWhich.moveTaken(problem,
+  line1)` over the written terms, with 'other' for a change that is none of the three bins so expression skills can
+  be done too) and `progress.done.spaced: { need: 1, others: 2 }` (a clean solve after two or more problems of other
+  skills since the last try of the skill; a new `attempt` event on a problem's first check keeps the order). The node
+  panel: "{n} of {need} on your own · {m} mixed · {k} later in this visit" with a note for the missing condition. The
+  wheel-spinning guard `progress.stuck: { attempts: 8, fullSolutions: 2 }`: never a status or a lockout; the path, the
+  quest and "next on your path" skip a stuck skill (`GM.path`'s `isStuck`), the node panel says "Let's try a smaller
+  step first" with `suggest()`'s prerequisite and one sibling (both marked "Try this" on the tree), the coach box
+  offers "Try a smaller step first" (the warm-up) before "I'd like a hint" and shows the balance at once, the teacher
+  card flags it; a clean solve clears it. Done never goes back; the refresh, the check-up and the save code are
+  unchanged. Worth knowing: a student who practices one skill from a cold start with the same first move every time
+  needs the mixed set or one problem of another kind in between; the node note says so.
+- **Item 4, the same-pan / both-pans balance:** the `contrast` scene in `src/visuals.js` (two still frames: before, and
+  after one move; same pan keeps the beam level with the like terms in one ring and no total, both pans level with the
+  same chip gone from each, one pan only tips with the pan that lost a term up, decided from the written terms alone;
+  positive quantities and a positive solution only, else a refusal). In the coach box for `inverse-inside-side`
+  (`visuals.byMistake`, by itself `contrast.autoShowPerVisit` = 2 times, then "Show me the balance"), under the node
+  panels of `lin-combine-first` and `lin-vars-both-sides` for the config examples, and at "What's next?" level 3 for
+  combine-like-terms and undo-add-sub on plain equations with the plain balance as the fallback. Leak tests in
+  English and Spanish over every word, label and DOM text; reduced motion, forced colors, 390 px.
+- **Item 5, rewards:** `game.xp.solvedAlone: 10`, `solvedWithHelp: 4` (never zero, nothing ever taken away), the line
+  under "You solved it" says which ("Solved on your own: +10 XP." / "Solved with help: +4 XP. Help is never taken
+  away."), the bar under the tree says both amounts; the rocket's upgrades count a helped solve at
+  `rocket.upgrades.helpedWeight` 0.5 through `meta.helped`, a per-visit count the save code does not carry (a loaded
+  code's solves count fully). The streak is unchanged.
+- **Review fixes (nine skeptics, three fix commits):** the mastery rule could not be met for 33 skills (no readable first move): every problem now has a first move (the student's, else the "What's next?" plan's), and a walk over the real bank finishes all 92 skills; arithmetic is never read as "distribute"; a retry after other skills counts as spaced; the guard counts since the last solve alone; "same thing to both sides" is legal whenever the engine accepts it (S8 too); the recheck list never takes skills from a save code; the balance's one-pan frame refuses a pan that got heavier; smaller fixes to the card, the move picker, the unlock rule and the docs.
+- **Counts, before → after (main 98127d8 → the branch):** engine cases 611 (unchanged); progress checks 3,913 → 5,490;
+  check-up 284,244 → 215,665 (fewer per-answer spread checks under the one-level rule; 82.6% right with the cap);
+  game 807 → 833; which 0 → 747; visual hints 141,757 → 156,916; wording 10,869 → 11,301 over 3,767 strings; Spanish
+  1,872 → 1,942 translated; browser 739 → 901. Pool and bank unchanged.
+- **How it was built:** five draft agents in parallel worktrees (items 1, 2, 3b, 4, 5) with a structured report each,
+  applied in order with `git apply --3way` (insert-insert conflicts at the four new `src/app.js` sections before
+  "// ---- the tabs", the ends of the EN and ES string tables, the CSS tail and the browser test's tail, resolved by
+  keeping both sides and the closing brace or comma), `npm run check` on each commit in its own worktree, then the
+  mastery half of item 3 drafted on the integrated branch (its contracts: `mixed` / `firstMove` on the solved event
+  from item 2, `state.skills[id].stuck` read by item 1's `handoff()`), then a skeptic workflow over the whole branch.
+
+**Still to do after Part 2:** content for the 49 "coming soon" skills (the engine extensions in
+`docs/content-report.md`), a screen-reader check (VoiceOver, NVDA) of the new controls (the teacher card, the sort,
+the move picker, the balance frames, the stuck links), and the earlier Part B items not in the October 29 brief
+(re-flagged lines shown quietly, "What's next?" level 1 marking the part on expressions, a worked step in the warm-up's
+"Show me how").
+
+## Algebra 1 plan, Part 3: the engine reads more, the tree opens 18 skills (November 2, 2026; branch `step-c-tree-read`, PR #40, sits on #39)
+
+Seven engine extensions from `docs/content-report.md`, one commit each with its content (items 6 to 12), then a
+skeptic pass and review fixes. Every new problem kind is read by the math engine; nothing is graded by the AI.
+Nothing new is stored or sent; no new skill node; the save code is unchanged (version 1's skill list is frozen).
+
+- **Item 6, equations with more than one letter (extension 1, kind `literal`):** "Solve 3x + y = 12 for x", "Rewrite
+  A = lw for w", letter coefficients, two-letter inequalities as a story's hidden target.
+- **Item 7, expressions from words (extension 2, kind `words`):** a small grammar over fixed phrases ("five more than
+  twice a number"); a reversed "less than" is `less-than-order`.
+- **Item 8, one-word classifications (extension 7, kind `classify`):** rational or irrational, function or not,
+  linear / exponential / neither, the best center or spread; the word is judged from the numbers, then the "Why?" box
+  asks for the reason (radio buttons, both languages, never naming the answer). Only the right reason sends the solve
+  to the tree; a reason that does not fit, then the right one picked alone, is not help (like a flagged line fixed
+  alone), so the solve still counts as alone. Worked examples for a one-word answer
+  are a balanced set chosen without the student's answer (see the owner decisions below).
+- **Item 9, rounding (extension 8):** "round to the nearest …" (and the Spanish forms) accepts an answer within half
+  of that place and reads ≈; `rounding-precision` names rounding too early or to the wrong place.
+- **Item 10, vertex form (extension 10, kinds `vertex-form` and `vertex-point`):** "Find the vertex of …" and "Rewrite
+  in vertex form"; new mistakes `vertex-sign` and `complete-square-half`.
+- **Item 11, exponential answers (extension 11, kind `expwrite`):** "Write an exponential function through …", explicit
+  and recursive geometric formulas; any correct form is accepted (judged by its values at the given points).
+- **Item 12, function notation (extension 12, kind `func`):** f(x) = … with evaluate, solve, write (shifts and
+  stretches), find-k and compare; a shift the wrong way is `shift-direction`.
+
+**The 18 skills opened** (catalog diff against Part 2's head, 10f62d4; none lost): `found-classify-rational`,
+`found-write-expression`, `num-accuracy`, `num-classify-sum-product`, `lin-formula-rearrange`, `lin-literal-coef`,
+`sys-create-ineq`, `func-is-function`, `func-transform-vertical`, `func-transform-horizontal`, `func-transform-stretch`,
+`exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `exp-write-points`, `seq-geom-write`, `quad-vertex-form-read`,
+`quad-vertex-form-convert`, `stat-shape-center`. Each has at least 9 pool problems (3 per level, 3 stories), 8 check-up
+items and 3 worked examples, every one verified by the engine.
+
+**Counts now** (printed by the tests): 110 skills can be finished, 31 coming soon, 5 open at the start; 1063 practice
+problems (64 hand-written, 999 generated), 880 check-up items. The check-up asks about 104 skills on the page (90 from
+the bank alone) and decides 80.9% of them right with its 17 questions on the simulated students (83% over Part 2's 79).
+
+**Still coming soon (31), and why** (the engine extension each waits for, `docs/content-report.md`):
+- a graph or a plot is the answer (extension 6, 16 skills): `found-plot-points`, `sys-graph-solve`, `sys-ineq-graph`,
+  `sys-ineq-system-graph`, `sys-intersect-solve`, `func-domain-range`, `func-intercepts-sign`, `func-increase-decrease`,
+  `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`, `linf-slope-graph`,
+  `linf-graph-slope-intercept` (two-letter equations read since extension 1, but its answer is the graph), `exp-graph`,
+  `quad-graph-features`;
+- a sentence in context is the answer (extension 9, 8 skills): `expr-interpret-context`, `func-interpret-notation`,
+  `func-domain-context`, `linf-interpret`, `quad-interpret-context`, `stat-compare-distributions`,
+  `stat-interpret-slope-intercept`, `stat-correlation-causation`; and `exp-compare-growth` (a graph or words: 6 and 9);
+- the data comes as a list or a plot (extension 13, 6 skills): `stat-dot-plot-histogram`, `stat-five-number-iqr`,
+  `stat-box-plot`, `stat-std-dev` (rounding reads since extension 8), `stat-scatter-association` and
+  `stat-correlation-r` (one-word answers read since extension 7).
+Part 4 (`step-d-tree-inputs`, PR #41) brings extensions 13, 9 and 6: all 31 opened (below).
+
+**Owner decisions to confirm:**
+- `num-accuracy` gains one prerequisite, `found-integer-mult-div` (it had none), so the check-up can decide it and it
+  sits on the tree above a foundation instead of as a root. This is the only change to the skill map besides
+  `engineSupport`, mistakes and notes.
+- `func-is-function` has no prerequisite that can be finished (its only one, `found-plot-points`, is still coming soon),
+  so it is open at the start beside the four foundations roots (5 open instead of 4) and heads "next on your path".
+  Once Part 4 opens `found-plot-points`, it locks behind that skill like any other.
+- Worked examples for a one-word answer are shown only as a balanced set (one ending on each answer word, chosen
+  without the student's answer; a set that can't be balanced shows none), since an example ending only on the other
+  word gives a two-word answer away by elimination. CLAUDE.md rule 2 says so.
+- The check-up's bars: item 8 had lowered them to 75% and 45%, with a reason that was not true (the plan had 5 bottoms,
+  skills with nothing under them, against 17 questions; the questions run out because the walk asks the skills that
+  split the most first, and a bottom splits least). They are back at 80% (share decided right with the cap of 17) and 50% (a student
+  who knows everything) on the page's plan, the one students get; the bank-only plan keeps a floor of 75% and 45%. The
+  cap stays 17 questions, about 10 minutes. On Part 4's staging content (ec12f49, more askable skills) the same code
+  decides 79.8% right, so Part 4 has to raise it (or the owner moves the bar or the cap).
+
+**Review fixes** (the skeptic pass over items 6 to 12):
+- A two-choice classify question is never a check-up or unlock-check question: a coin-flip "median" marked up to 7
+  skills done. The engine's kind decides (`guessKinds: ['classify']` in the `diagnostic` section of
+  `src/tree-config.js`; a multiple-choice kind added later joins the list). The 6 classify skills are learned and
+  finished by practice, where the "Why?" reason counts too; one of them one level under a skill answered right is
+  credited like a direct prerequisite, never walked through. A locked skill whose every question is a guess offers no
+  unlock check (5 of the 105 locked at the start). Tested by `test/diagnostic.js`, `test/unlock.js` and `test/e2e.js`.
+  `test/savecode.js` now measures a typical code after a check-up over 2,000 simulated check-ups (200 before, which
+  moved by two characters with the plan's size): 41 characters (40 before the fix), under its limit of 42.
+- The docs' counts (CLAUDE.md, README, the Copilot instructions) and the proposed-extensions list in
+  `docs/content-report.md` (extensions 1, 2, 7, 8, 10, 11 and 12 marked done with what each opened).
+- Not done here: the engine `VERSION` is still 0.13.0 after seven extensions (bump it once when the review fixes are
+  merged, with the README's results header). The branch forked from 5f296bc; Part 2's head (10f62d4) is merged in, so
+  the PR sits on #39 with Part 3's changes only.
+
+## Algebra 1 plan, Part 4: data lists, meaning questions and the grid open the last 31 skills (November 4, 2026; branch `step-d-tree-inputs`, PR #41, sits on #40 and #39)
+
+Three engine extensions from `docs/content-report.md`, one commit each with its content (items 13, 14, 15a and 15b),
+then a skeptic pass and five review-fix commits. Every new kind is read by the math engine; nothing is graded by the
+AI. Nothing new is stored or sent; no new skill node; the save code is unchanged. The first build of this part was
+lost to a container restart before it was pushed; it was rebuilt from the Part 3 head, and every commit is now pushed
+as soon as it passes.
+
+- **Item 13, data lists (extension 13, kind `data`):** a list or (x, y) pairs; mean, median, mode, range, quartiles
+  (TI-84 rule: the median left out of both halves), IQR, the five-number summary, sample or population standard
+  deviation, r, and the association's direction and strength. The page draws the plot the problem names: a dot plot or
+  scatter plot at once (never a fit line or r), a box plot or histogram only once the work checks out (a dot plot
+  stands in until then). Nine new mistakes (`median-unsorted`, `mean-median-mixup`, `quartile-include-median`,
+  `iqr-vs-range`, `population-sd`, `association-sign`, `r-sign-strength`, `freq-vs-value`, `histogram-bin-edge`).
+- **Item 14, written explanations (extension 9, kind `interpret`):** a meaning question with 3 or 4 written choices in
+  English and Spanish; the problem text carries its key in markup the page never shows. After the right pick the
+  student writes what it means in their own words: kept on the page only, never graded, never sent to the AI coach.
+  A wrong pick gets a nudge from the option's mistake tag, checked by the leak guard.
+- **Item 15a, the grid's engine (extension 6, kind `graph`):** plot points, graph a line, a number line, an
+  inequality or a system of inequalities, find where graphs cross, sketch a curve by its key points (vertex, zeros,
+  y-intercept, a piecewise graph's ends), read a graph (domain, range, intercepts, where it goes up or down), compare
+  two functions, choose a graph, describe or plot a move. Seven new mistakes (`coordinates-swapped`,
+  `boundary-dashed-solid`, `shaded-wrong-side`, `interval-uses-y`, `compare-wrong-feature`, and `intercept-axis-swap`
+  and `input-output-swap`, which the meaning questions share).
+- **Item 15b, the grid on the page:** a grid or number line under the sheet for graph problems. Arrow keys move
+  (Shift for half a square, Page Up and Down for five), Enter or Space places a point, Escape goes back; toggles for
+  open or closed dots, dashed or solid lines and the side to shade; "Write this line" puts the student's own line on
+  the sheet, checked by the engine like a typed one (not help). Read, compare and choose problems show the graph the
+  problem gives.
+
+**The 31 skills opened** (catalog diff against Part 3's head, 9933605; none lost): data lists (6)
+`stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association`,
+`stat-correlation-r`; meaning questions (9) `expr-interpret-context`, `func-interpret-notation`, `func-domain-context`,
+`linf-interpret`, `quad-interpret-context`, `stat-compare-distributions`, `stat-interpret-slope-intercept`,
+`stat-correlation-causation`, `exp-compare-growth`; the grid (16) `found-plot-points`, `sys-graph-solve`,
+`sys-ineq-graph`, `sys-ineq-system-graph`, `sys-intersect-solve`, `func-domain-range`, `func-intercepts-sign`,
+`func-increase-decrease`, `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`,
+`linf-slope-graph`, `linf-graph-slope-intercept`, `exp-graph`, `quad-graph-features`. Each has at least 9 pool
+problems (3 per level, 3 stories), 8 check-up items and 3 worked examples, every one verified by the engine.
+
+**Counts now** (printed by the tests): all 141 skills can be finished, none coming soon, 4 open at the start; 1342
+practice problems (64 hand-written, 1278 generated), 1128 check-up items, 423 worked examples. The check-up asks about
+125 skills on the page (111 from the bank alone) and decides 81.3% of them right with its 17 questions.
+
+**Nothing is left coming soon.** What remains is listed under "Not done here" below.
+
+**Owner decisions to confirm:**
+- The check-up's know-everything bar on the page plan is 40% (it was 50%); the cap stays 17 questions at 35 seconds,
+  about 10 minutes, and the share decided right stays at 80% (81.3% now). With every skill open, 36 of the 125 skills
+  asked have nothing over them and each needs its own question, so half known would take about 28 questions (16
+  minutes). One number in `test/diagnostic.js` if you'd rather raise the cap instead.
+- The start of the tree: 4 skills open (`found-gcf`, `found-integer-add-sub`, `found-plot-points`, `found-term-meaning`).
+  `func-is-function`, `found-inequality-graph`, `stat-dot-plot-histogram` and `stat-scatter-association` lock behind
+  `found-plot-points`, and `stat-correlation-causation` behind `stat-scatter-association`.
+- Guessable questions: an association asked alone, a meaning question and a graph pick (a letter, or f or g) join the
+  classify kind in `guessKinds`. The check-up and the unlock check never ask them, and in practice such a solve counts
+  toward done only when the first check of that problem this visit was right (a later right answer is kind but counts
+  toward nothing, and is never help). Meaning-question skills need 2 first-try-right solves with the student's own
+  words (`progress.interpret`). `stat-scatter-association`, whose items all ask the association alone, has no unlock
+  check (16 of the 137 locked skills have none).
+- Data: "standard deviation" with no "sample" or "population" accepts either (`data.sdUnspecified: 'either'`); with no
+  rounding phrase a standard deviation or r is accepted as a decimal correct to its places with at least 2 places;
+  strength from r: at least 0.8 strong, 0.5 moderate, 0.2 weak. In a histogram, intervals that share an edge count a
+  value on the edge in the upper one (the last one closed), the same rule the drawn histogram uses. Word problems that
+  ask for a missing value, a new value or "each value doubled" are refused, not guessed at.
+  `stat-mean-median` is now checkable as a data list, but its practice is still the mean stories.
+- Graphs: two points finish "Graph y = …" (copying the equation does not); an interval where a graph goes up or down
+  may include its ends or not (`graph.monotoneEnds: 'either'`); an exponential's asymptote is checked when written,
+  not required; the key points each curve needs are `graph.curve` in `src/steps-config.js`; "Solve the system by
+  graphing" is still read as a system of equations (algebra steps accepted).
+- The grid's window and square size come only from what the problem states (given points, the table, a domain's
+  ends, the y-intercept of "y = mx + b", how far the given graph reaches), never from a crossing, a vertex, a zero or a
+  landing point; every grid takes half squares, so a half in the answer changes nothing the student sees or hears.
+- The engine now reads the plain-data config `src/steps-config.js` through a lazy getter (CLAUDE.md said it depends
+  only on math.js). `dist/teacher.html` and `dist/pictures-dev.html` don't load it; neither checks problems.
+
+**Review fixes** (the skeptic pass over items 13 to 15b, six lenses, 34 findings; all fixed but the notes below):
+1. Data lists: a true calculation ending at the wrong statistic is flagged with its slip; rounding is half-up and an
+   unrounded value is fine but not finished; the histogram edge rule above; misread word problems refused; "Q1" and
+   "Q3" in a problem read; the leak guard catches the direction said in other words; common labeled lines read.
+2. Meaning questions: options that differ only by a minus sign are told apart; the first-pick rule survives leaving
+   the problem and coming back; the guessable-solve rule above; the correlation-as-cause hint no longer names the key;
+   a lone key letter in an AI hint is a leak; more single picks read ("I think a", "B, not C"); a worked example is
+   never a bank question with its choices shuffled; the coach-prompt check is no longer vacuous.
+3. The graph engine: the algebra toward a crossing, a vertex or the zeros is checked, not flagged; compare mode takes a
+   line about the other function as a fact, not the pick; graph problems that ask to round use the rounding rule; the
+   engine's own full answer always finishes (exact irrational zeros, the piecewise joint); "Graph the equation …",
+   "Plot (2, 3).", systems joined by "and" read; the leak guard catches the vertex and zeros as "x = a".
+4. The grid's window and squares never give the answer away (above); a test removes the answer's values from every
+   grid problem and checks the grid is the same.
+5. Spanish answers for data and graph warm-ups and level-5 solutions (`StepCheck.dataPhrase`, `graphPhrase`); one
+   x-intercept is "el intercepto"; the coming-soon tests run on a trimmed catalog now that none is coming soon.
+
+**Not done here:**
+- The engine `VERSION` is still 0.13.0 after ten more extensions (bump it once Parts 3 and 4 are merged, with the
+  README's results header).
+- The data and graph readers refuse some phrasings rather than guess (a missing value, "mean absolute deviation", a
+  compound number line); those problems get a kind "I can't read this" message.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
-  - Rounded answers are marked wrong. This needs the owner's decision on how close counts as correct (for example, "to the nearest hundredth").
+  - Rounded answers: done in Algebra 1 plan Part 3, item 9 (a problem that says "round to the nearest …" accepts an answer within half of that place).
   - Smaller gaps found during 9a and 9b are listed under #11 in `docs/starter-issues.md`.
 - **#8 Mastery estimates by skill, with the AI tutor.** A per-visit, in-page estimate (nothing stored), shown in the teacher view and used to suggest the next problem. The owner deferred the AI tutor to later.
 - **#9 Skills for problems a student types.** Done in Step 10 (PR #25).
 - **#10 Real-work test set by skill.** Agreement numbers broken down per skill.
 - **#12 Spanish skill descriptions:** done in T6 (`data/skills-es.json`).
-- **#13 Practice problems for the 52 partial skills:** done for every skill the engine can read (part 2, section 5); the 49 it cannot are listed with the engine extension each needs in `docs/content-report.md`.
+- **#13 Practice problems for the 52 partial skills:** done for every skill the engine can read (part 2, section 5); since Part 4 every one of the 141 skills has practice problems, check-up items and worked examples.
 
 **Also waiting:**
 - The teacher's feedback on the app.

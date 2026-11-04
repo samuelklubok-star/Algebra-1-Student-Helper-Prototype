@@ -4,7 +4,16 @@
  *    its built-in practice problems (main skill first) and whether it can be finished now. A skill that can't is
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
- *      { type: 'solved', key, skills, help: [{ kind, asked }], today }   a problem finished (every line checks out)
+ *      { type: 'solved', key, skills, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess }
+ *                                                                        a problem finished (every line checks out); mixed: true
+ *                                                                        from the mixed set of "Which move comes first?";
+ *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
+ *                                                                        (src/which.js firstMoveOf), for the varied rule
+ *                                                                        interpret: { firstTry, words } on a meaning question
+ *                                                                        (Part 4, item 14): its skill counts it only when both
+ *                                                                        guess: { firstTry } on a problem a guess can answer
+ *                                                                        (Part 4 review, `guess`): counts only when firstTry
+ *      { type: 'attempt', key, skills }                                  the first check of a problem (the spacing rule, the guard)
  *      { type: 'flagged', key, skills }                                  a check flagged a line
  *      { type: 'help', key, skills, kind, asked }                        some help came up
  *      { type: 'explained', skills, words, today }                       a step explained in the student's own words
@@ -15,10 +24,19 @@
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
+ *    The done rule (Algebra 1 plan, Part 2, item 4a): `problems` different problems solved with no help, one step
+ *    explained, and of those solves at least `varied.need` varied (from the mixed set, or a first move unlike the first
+ *    move of the problem solved just before it, any skill, both known) and at least `spaced.need` spaced (after
+ *    `spaced.others` or more problems of other skills since the last try of this skill: its latest check of any of its
+ *    problems before this sitting); one solve may be both. The wheel-spinning guard marks a skill `stuck` (never a
+ *    status, never a lockout) after `stuck.attempts` problems tried since its last clean solve, or `stuck.fullSolutions`
+ *    problems whose full solution was shown since then; a clean solve clears it. suggest(cat, state, id) -> { prereq, sibling } for a stuck skill: the nearest
+ *    prerequisite not done and one other open skill of the same unit.
  *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
  *  - view(cat, state, id, today): the status plus what the page shows (problems solved with no help, the need, the
- *    explanation, the skills still to do under a locked one, the help used).
+ *    explanation, the skills still to do under a locked one, the help used, the varied and spaced counts, stuck).
  *  - tutor(cat, state, today): gaps (skills not done where help was needed or lines were flagged) and unlocks.
+ *  - handoff(cat, state, extra, { today, config }): the teacher hand-off card by tree node (Part 2, item 1), plain data.
  * Keeps skill ids, problem keys (a practice id or a hash of a typed problem), counts and dates only: never problem
  * text, work or explanations. No DOM, storage, clock or network: the page passes today's date ('2026-10-26').
  * The rules: the `progress` section of src/tree-config.js. UMD (window.StepCheckProgress). Plain ES5.
@@ -51,7 +69,7 @@
     var R = rules(opts), cat = { ids: [], byId: {} }, i;
     for (i = 0; i < skills.length; i++) {
       cat.ids.push(skills[i].id);
-      cat.byId[skills[i].id] = { id: skills[i].id, prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [] };
+      cat.byId[skills[i].id] = { id: skills[i].id, unit: skills[i].unit || '', prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [] };
     }
     for (i = 0; i < (problems || []).length; i++) {
       var p = problems[i], sk = p.skills || [];
@@ -66,9 +84,23 @@
     return cat;
   }
 
-  function init() { return { skills: {} }; }
+  // lastMove: the first move of the last problem solved (any skill, helped or clean; null when it had none); recent: the
+  // tries this visit in order, each { key, skills } (ids only), one entry per sitting (the checks of one problem in a
+  // row), for the spacing rule (Part 2, item 4a)
+  function init() { return { skills: {}, lastMove: null, recent: [] }; }
   function rec(state, id) {
-    return state.skills[id] || (state.skills[id] = { clean: [], helped: [], flagged: 0, help: {}, explained: false, done: false, doneOn: null, freshOn: null, source: null, unlocked: false, stale: false });
+    return state.skills[id] || (state.skills[id] = { clean: [], helped: [], flagged: 0, help: {}, explained: false, done: false, doneOn: null, freshOn: null, source: null, unlocked: false, stale: false,
+      varied: 0, spaced: 0, attempts: [], fulls: [], stuck: false });
+  }
+  // older records (before item 4a) get the new fields when they are read. attempts: the problems tried since the last
+  // clean solve; fulls: the problems whose full solution (hint 5) was asked since then (keys, once each)
+  function fill(r) {
+    if (typeof r.varied !== 'number') r.varied = 0;
+    if (typeof r.spaced !== 'number') r.spaced = 0;
+    if (!(r.attempts instanceof Array)) r.attempts = [];
+    if (!(r.fulls instanceof Array)) r.fulls = [];
+    if (typeof r.stuck !== 'boolean') r.stuck = false;
+    return r;
   }
 
   // A prerequisite is met when it is done, or when it is coming soon and everything under it is met.
@@ -93,8 +125,41 @@
     var r = state.skills[id];
     return !!(r && r.unlocked) || missing(cat, state, id).length === 0;
   }
-  function meetsRule(R, r) {
-    return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained);
+  function needOf(part) { return part && typeof part.need === 'number' ? part.need : 0; }
+  // a meaning-question skill (Part 4, item 14): its own done rule, `interpret.firstTryRight` first-try-right solves
+  function interpretSkill(R, id) { return !!(R.interpret && R.interpret.skills instanceof Array && has(R.interpret.skills, id)); }
+  function meetsRule(R, r, id) {
+    fill(r);
+    if (interpretSkill(R, id)) return r.clean.length >= R.interpret.firstTryRight;
+    return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained) &&
+      r.varied >= needOf(R.done.varied) && r.spaced >= needOf(R.done.spaced);
+  }
+  // The tries this visit, in order (ids only): the attempt, flagged and solved events of one problem in a row are one
+  // sitting, one entry; a problem checked again after other problems is a new entry at the end, so "the last try of
+  // the skill" is its latest check of any of its problems. spacedCount says how many problems came between the last
+  // earlier try of `id` and this sitting (-1 when this is the first try of the skill).
+  function noteTried(state, key, ids) {
+    if (!key) return;
+    if (!(state.recent instanceof Array)) state.recent = [];
+    var last = state.recent[state.recent.length - 1];
+    if (last && last.key === key) return;
+    state.recent.push({ key: key, skills: ids.slice() });
+  }
+  function spacedCount(state, key, id) {
+    var list = state.recent || [], at = list.length - 1, i;
+    if (at < 0 || list[at].key !== key) return -1;
+    for (i = at - 1; i >= 0; i--) if (has(list[i].skills, id)) return at - i - 1;
+    return -1;
+  }
+  // the wheel-spinning guard: `attempts` problems tried, or `fullSolutions` problems with a full solution, since the last
+  // clean solve (both lists start again there); a clean solve clears it (and nothing else does); never on a done skill
+  function guard(R, r) {
+    fill(r);
+    if (r.done) { r.stuck = false; return; }
+    var G = R.stuck || {};
+    var byTries = typeof G.attempts === 'number' && r.attempts.length >= G.attempts;
+    var byFulls = typeof G.fullSolutions === 'number' && r.fulls.length >= G.fullSolutions;
+    if (byTries || byFulls) r.stuck = true;
   }
   function countsAsHelp(R, h) {
     return has(R.done.help, h.kind) && (h.asked || R.done.autoHelpCounts);
@@ -109,7 +174,7 @@
       changed = false;
       for (var i = 0; i < cat.ids.length; i++) {
         var id = cat.ids[i], r = state.skills[id];
-        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, r) || !isOpen(cat, state, id)) continue;
+        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, r, id) || !isOpen(cat, state, id)) continue;
         r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
         changed = true;
       }
@@ -119,21 +184,48 @@
   function step(cat, state, ev, opts) {
     var R = rules(opts), next = copy(state || init()), i;
     if (!ev || !ev.type) return next;
-    var ids = credited(R, cat, ev.skills);
+    var ids = credited(R, cat, ev.skills), evKey = String(ev.key || '');
+    // the problems tried, in order, and each skill's attempts (item 4a: the spacing rule and the guard)
+    if ((ev.type === 'attempt' || ev.type === 'flagged' || ev.type === 'solved') && evKey) {
+      noteTried(next, evKey, ids);
+      for (i = 0; i < ids.length; i++) { var ar = fill(rec(next, ids[i])); if (!has(ar.attempts, evKey)) ar.attempts.push(evKey); }
+    }
     if (ev.type === 'solved') {
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
-      for (i = 0; i < ids.length; i++) {
-        var r = rec(next, ids[i]), key = String(ev.key || '');
+      var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
+      var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null, last = next.lastMove || null;
+      // a problem a guess can answer (Part 4 review): only a solve whose first check that picked was right counts; a later
+      // right answer counts toward nothing (not clean, not help, the guard and the counts untouched), for every skill
+      var guessOff = !!(R.guess && R.guess.firstTry !== false && ev.guess && ev.guess.firstTry !== true);
+      for (i = 0; i < ids.length && !guessOff; i++) {
+        var r = fill(rec(next, ids[i])), key = evKey;
         if (!key) continue;
+        // a meaning question (Part 4, item 14): only a first pick that was the key, with the student's own words after
+        // it, counts; any other solve counts toward nothing (not clean, not help, the guard and the counts untouched)
+        if (interpretSkill(R, ids[i]) && !(ev.interpret && ev.interpret.firstTry === true && ev.interpret.words === true)) continue;
+        // fullKeys: the problems solved after the level-5 full solution (only made when one comes up): "Which move comes
+        // first?" never opens on such a solve (src/which.js unlocked)
+        if (full) { if (!(r.fullKeys instanceof Array)) r.fullKeys = []; if (!has(r.fullKeys, key)) r.fullKeys.push(key); }
         if (helped) { if (!has(r.helped, key)) r.helped.push(key); }
-        else if (!has(r.clean, key)) r.clean.push(key);
+        else if (!has(r.clean, key)) {
+          r.clean.push(key);
+          // varied: from the mixed set, or a first move unlike the one of the problem solved just before (any skill;
+          // both known); spaced: `others` or more problems of other skills since the last try of this skill
+          if (ev.mixed === true || (move && last && move !== last)) r.varied++;
+          var others = R.done.spaced && typeof R.done.spaced.others === 'number' ? R.done.spaced.others : 0;
+          if (spacedCount(next, key, ids[i]) >= others) r.spaced++;
+        }
+        if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }   // a clean solve clears the guard and starts its counts again
         if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
         if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
       }
+      next.lastMove = move;   // the problem before the next one, whatever it was (a problem with no first move too)
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
     } else if (ev.type === 'help') {
       if (countsAsHelp(R, ev)) for (i = 0; i < ids.length; i++) { var hr = rec(next, ids[i]); hr.help[ev.kind] = (hr.help[ev.kind] || 0) + 1; }
+      // a full solution counts once per problem (pressing it again on the same problem is the same problem)
+      if (ev.kind === 'hint-5' && ev.asked && evKey) for (i = 0; i < ids.length; i++) { var fr = fill(rec(next, ids[i])); if (!has(fr.fulls, evKey)) fr.fulls.push(evKey); }
     } else if (ev.type === 'explained') {
       var words = typeof ev.words === 'number' ? ev.words : 0;
       if (words >= R.done.explanation.minWords) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
@@ -158,6 +250,8 @@
       if (sm.done) sm.stale = true; else if (!ev.flagged) sm.flagged++;   // ev.flagged: this check's flagged event already counted it
     }
     settle(R, cat, next, ev.today);
+    for (i = 0; i < ids.length; i++) guard(R, rec(next, ids[i]));
+    if (ev.id && next.skills[ev.id]) guard(R, next.skills[ev.id]);
     return next;
   }
 
@@ -172,11 +266,47 @@
     return 'open';
   }
   function view(cat, state, id, today, opts) {
-    var R = rules(opts), r = state.skills[id] || rec(init(), id), c = cat.byId[id];
+    var R = rules(opts), r = fill(copy(state.skills[id] || rec(init(), id))), c = cat.byId[id];
     if (!c) return null;
-    return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: R.done.problems, explained: r.explained,
-      needExplanation: !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
-      helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish };
+    var inSk = interpretSkill(R, id);   // a meaning-question skill (Part 4, item 14): first-try-right solves with the student's words
+    return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
+      interpret: inSk, needExplanation: !inSk && !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
+      helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
+      // mastery within a visit (item 4a): the varied and spaced solves against their need, the problems tried and the
+      // problems with a full solution since the last clean solve, and the guard
+      varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true };
+  }
+  // For a stuck skill (item 4a): the nearest prerequisite not done (its direct prerequisites first, then theirs, the
+  // ones that can be finished now), and one other open skill of the same unit to mix in (the most clean solves first,
+  // then map order). Either is null when there is none.
+  function suggest(cat, state, id, opts) {
+    var c = cat.byId[id], out = { prereq: null, sibling: null };
+    if (!c) return out;
+    state = state || init();
+    var level = c.prerequisites.slice(), seen = {}, i, j;
+    seen[id] = true;
+    while (level.length && !out.prereq) {
+      var deeper = [];
+      for (i = 0; i < level.length && !out.prereq; i++) {
+        var p = level[i], pr = state.skills[p];
+        if (seen[p] || !cat.byId[p]) continue;
+        seen[p] = true;
+        if (!(pr && pr.done) && cat.byId[p].canFinish) out.prereq = p;
+        for (j = 0; j < cat.byId[p].prerequisites.length; j++) deeper.push(cat.byId[p].prerequisites[j]);
+      }
+      level = deeper;
+    }
+    var best = null, bestClean = -1;
+    for (i = 0; i < cat.ids.length; i++) {
+      var o = cat.ids[i], os = cat.byId[o];
+      if (o === id || o === out.prereq || os.unit !== c.unit || (state.skills[o] && state.skills[o].stuck === true)) continue;
+      var st = status(cat, state, o, null, opts);
+      if (st !== 'open' && st !== 'working') continue;
+      var n = state.skills[o] ? state.skills[o].clean.length : 0;
+      if (n > bestClean) { best = o; bestClean = n; }
+    }
+    out.sibling = best;
+    return out;
   }
   function tutor(cat, state, today, opts) {
     var gaps = [], unlocked = [], done = [];
@@ -191,6 +321,87 @@
     return { gaps: gaps, unlocked: unlocked, done: done };
   }
 
+  // The teacher hand-off card (Algebra 1 plan, Part 2, item 1): one row per node touched this visit, as plain data.
+  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals }
+  //   extra (what the page keeps outside the record, ids and counts only):
+  //     cameUp:  { nodeId: { mistakeId: { n, alone, home } } }   mistakes that came up while working on the node (home: the
+  //              mistake's home skill when it differs from the node)
+  //     warmups: [{ skill, mistake, cleared }]                   warm-ups run and whether the spot was fixed after
+  //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
+  //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
+  //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
+  //   fulls (full solutions shown), flags: [codes], suggest: code }. Flags: 'stuck' (the record's stuck mark, set by the
+  //   mastery work of item 3, read defensively), 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'prerequisite-gap'.
+  //   recheck: the skills done today (doneOn === today) by practice, the check-up or the unlock check (handoff.recheckSources;
+  //   never a skill restored from a save code), for the teacher's paper check another day (the app keeps nothing between
+  //   visits). totals: distinct problems finished alone and with help (a problem in both counts once, as alone; the rows
+  //   too). A node reached only by a stumble (never tried) has no row. Thresholds and the move table: the
+  //   `handoff` section of src/tree-config.js (opts.config overrides merge into it). No names, text, work or clock values.
+  function handoffRules(opts) { return merge(CONFIG.handoff, (opts && opts.config) || {}); }
+  function handoff(cat, state, extra, opts) {
+    var H = handoffRules(opts), today = (opts && opts.today) || (extra && extra.today) || null, X = extra || {};
+    var cameUp = X.cameUp || {}, warm = X.warmups || [], rapid = X.rapid || {}, units = X.units || {};
+    var rows = [], recheck = [], aloneKeys = [], helpedKeys = [], i, k;
+    var sources = H.recheckSources instanceof Array ? H.recheckSources : ['practice', 'diagnostic', 'unlock-check'];
+    state = state || init();
+    function flagsFor(id, r, mistakes) {
+      var flags = [], j;
+      if (r && r.stuck === true) flags.push('stuck');
+      for (j = 0; j < mistakes.length; j++) if (mistakes[j].n >= H.sameMistake.times) { flags.push('same-mistake'); break; }
+      for (j = 0; j < warm.length; j++) if (warm[j] && warm[j].skill === id && !warm[j].cleared) { flags.push('warm-up-not-cleared'); break; }
+      if ((rapid[id] || 0) >= H.rapidHints.times) flags.push('rapid-hints');
+      if (units[id] && units[id] !== H.prerequisiteGap.unit) {
+        for (j = 0; j < mistakes.length; j++) {
+          var home = mistakes[j].home || id;
+          if (home !== id && units[home] === H.prerequisiteGap.unit) { flags.push('prerequisite-gap'); break; }
+        }
+      }
+      return flags;
+    }
+    function suggestFor(flags, mistakes) {
+      var M = H.moves || {}, j, m;
+      for (j = 0; j < (H.order || []).length; j++) {
+        var rule = H.order[j];
+        if (rule === 'default') return M['default'] || null;
+        if (!has(flags, rule)) continue;
+        if (rule === 'same-mistake') {
+          for (m = 0; m < mistakes.length; m++) if (mistakes[m].n >= H.sameMistake.times && M[mistakes[m].id]) return M[mistakes[m].id];
+        }
+        if (M[rule]) return M[rule];
+      }
+      return M['default'] || null;
+    }
+    for (i = 0; i < cat.ids.length; i++) {
+      var id = cat.ids[i], r = state.skills[id], cu = cameUp[id] || {}, mistakes = [], mids = Object.keys(cu);
+      for (k = 0; k < mids.length; k++) {
+        var e = cu[mids[k]] || {};
+        mistakes.push({ id: mids[k], n: Number(e.n) || 0, alone: Number(e.alone) || 0, home: typeof e.home === 'string' ? e.home : id });
+      }
+      var helpN = r ? helpCount(r) : 0, deepest = 0, fulls = 0;
+      if (r) {
+        for (k = 1; k <= H.rungs; k++) if (r.help['hint-' + k]) { deepest = k; if (k === H.rungs) fulls = r.help['hint-' + k]; }
+        for (k = 0; k < r.clean.length; k++) if (!has(aloneKeys, r.clean[k])) aloneKeys.push(r.clean[k]);
+        for (k = 0; k < r.helped.length; k++) if (!has(helpedKeys, r.helped[k])) helpedKeys.push(r.helped[k]);
+        if (r.done && today && r.doneOn === today && has(sources, r.source)) recheck.push(id);
+      }
+      // a problem solved with help and later solved alone counts once, as alone (the better outcome, never a penalty)
+      var helpedOnly = r ? r.helped.filter(function (key) { return !has(r.clean, key); }) : [];
+      // worked on this visit: a problem tried, solved or helped on it, or a spot that came up on it. A node reached only
+      // through a stumble (a slip's home skill, never worked on) gets no row: its mistake shows on the node worked on.
+      var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true));
+      var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0;
+      if (!touched) continue;
+      var flags = flagsFor(id, r, mistakes);
+      rows.push({ id: id, alone: r ? r.clean.length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
+        mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
+        deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes) });
+    }
+    // the rows a teacher should see first: flagged nodes, then the most help and mistakes
+    var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
+    rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
+    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length } };
+  }
+
   // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.
   function snapshot(cat, state) {
     var done = [], fresh = {};
@@ -201,5 +412,5 @@
     return { done: done, fresh: fresh };
   }
 
-  return { catalog: catalog, init: init, step: step, status: status, view: view, tutor: tutor, snapshot: snapshot, config: CONFIG.progress };
+  return { catalog: catalog, init: init, step: step, status: status, view: view, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff };
 }));
