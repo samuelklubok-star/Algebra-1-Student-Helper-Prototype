@@ -50,7 +50,9 @@
   // The kind is the math engine's (StepCheck.analyzeProblem); a kind added later opts in by joining the config list.
   var kindMemo = {};   // problem text -> the engine's kind (the same text always reads the same way)
   function kindOf(text) {
-    if (!own(kindMemo, text)) kindMemo[text] = ENGINE && ENGINE.analyzeProblem ? ENGINE.analyzeProblem(text).kind || '' : '';
+    // a problem the engine marks as a choice between a few words (guessAs, Part 4 item 13: an association question
+    // alone, 'data-association') goes by that name instead of its kind
+    if (!own(kindMemo, text)) { var Pk = ENGINE && ENGINE.analyzeProblem ? ENGINE.analyzeProblem(text) : null; kindMemo[text] = Pk ? Pk.guessAs || Pk.kind || '' : ''; }
     return kindMemo[text];
   }
   function guessTest(kinds) {

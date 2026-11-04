@@ -56,7 +56,9 @@ const FAMILY = {
   'linf-write-equation': ['lin-two-step', 'found-one-step-equation', 'sys-substitution', 'sys-elimination'], 'sys-substitution': ['sys-elimination'], 'sys-create': ['sys-substitution', 'sys-elimination'],
   'sys-number-of-solutions': ['sys-substitution', 'sys-elimination'], 'sys-linquad-solve': ['quad-factor-solve', 'quad-factor-rearrange'], 'exp-write-context': ['exp-solve-table-graph'], 'exp-solve-table-graph': ['exp-write-context'],
   // part 3, extension 8: a rounded answer to x² = k (num-accuracy) reads as the square-root shape it rounds
-  'num-accuracy': ['quad-sqrt-solve']
+  'num-accuracy': ['quad-sqrt-solve'],
+  // Part 4, extension 6: a story's walk (a line, then a flat part) is a piecewise graph by shape
+  'func-graph-story': ['func-piecewise-graph', 'linf-graph-slope-intercept']
 };
 // part 2: a skill the engine reads only as arithmetic or a substitution (a slope, a mean, a term, a prediction, a
 // percent rate, a relative frequency, an intercept) is practiced through a foundations shape by design: the shape
@@ -183,6 +185,10 @@ const HAND = [
   ['Simplify 5', []],
   ['Factor 7', []],
   ['banana', []],
+  // graphs (Part 4, extension 6): a number line, a value read off a graph, a graph that moves
+  ['Graph x ≥ −2 on a number line.', ['found-inequality-graph']],
+  ['The graph of f is the line y = 2x + 1. Find f(3).', ['func-evaluate']],
+  ['The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.', ['func-transform-horizontal']],
   ['', []]
 ];
 HAND.forEach(([text, want]) => {
@@ -220,6 +226,8 @@ function spanish(text) {
   // an expression from words is all words: its "and" belongs to the phrase ("the sum of a number and 7"), so it has no
   // verb-only Spanish here (its Spanish words are read by test/cases.js and test/examples.js)
   if (/^Write an expression for /.test(text)) return text;
+  // a graph problem (Part 4, extension 6): the page's Spanish (src/examples.js esProblem)
+  if (S.analyzeProblem(text).kind === 'graph') return require('../src/examples.js').esProblem(text);
   return text
     .replace(/^Solve the system:/, 'Resuelve el sistema:')
     .replace(/^Solve /, 'Resuelve ')

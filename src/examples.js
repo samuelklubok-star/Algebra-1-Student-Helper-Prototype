@@ -22,7 +22,10 @@
  *   classifyWords(skill, P)  the answer words of P's vocabulary the skill's examples end on (by meaning), sorted
  *   preferSkill(skills, problemSkill, prereqsOf)  the order to try: the problem's own skill first when the slip's home
  *                       skill (skills[0]) is a prerequisite of it, direct or through the map; else the order given
+ *   choiceKey(text)     a pick-one-of-3-or-4 question as its question plus the set of its choices (a reordered copy is the
+ *                       same key; fits() compares by it too), or null
  *   esProblem(text)     the problem's words in Spanish (the verb, "for x =" and a rounding phrase at the end)
+ *                       (a meaning question, extension 9 of Part 4: its own Spanish part, markup kept, StepCheck.interpretText)
  *   esFunc(text)        a problem in function notation in Spanish (extension 12: "and", "Write g(x)", "Simplify g(x)
  *                       for", "If …, find k", the graph question), the rules and the math kept as written
  * UMD like src/engine.js: Node require / window.StepCheckExamples. Plain ES5, no DOM, clock, storage or network.
@@ -114,17 +117,115 @@
     [/\s*How does the graph of ([fghpq]) compare to the graph of ([fghpq])\s*\?\s*$/i, ' ¿Cómo se compara la gráfica de $1 con la de $2?'],
     [/\s*How is the graph of ([fghpq]) related to the graph of ([fghpq])\s*\?\s*$/i, ' ¿Cómo se relaciona la gráfica de $1 con la de $2?']
   ];
+  // graphs (Part 4, item 15a; extension 6): every graph problem form the content uses, the whole sentence, in the
+  // Spanish words the engine reads the same way (the math kept as written; a list of equations joined by ";")
+  var GRAPH_TEST = /^\s*(?:(?:Graph|Plot|Sketch|The graph (?:of|shows)|The table shows|Use the graphs of|Which graph shows|[fghpq]\s*\(\s*x\s*\)\s*=[^.]*(?:\.\s+|,\s+and\s+)(?:The table shows|The graph of))\b|The point \()/i;
+  var GRAPH_ES = [
+    // questions and instructions after the first sentence
+    [/\s*Where do the lines cross\?\s*$/i, ' ¿Dónde se cruzan las rectas?'], [/\s*Where do the graphs cross\?\s*$/i, ' ¿Dónde se cruzan las gráficas?'],
+    [/\s*Where does it land\?\s*$/i, ' ¿Dónde queda?'], [/\s*Describe the move\.\s*$/i, ' Describe el movimiento.'],
+    [/\s*For what x is ([fghpq])\(x\) = ([fghpq])\(x\)\?\s*$/i, ' ¿Para qué x es $1(x) = $2(x)?'],
+    [/\s*State the domain and range\.\s*$/i, ' Da el dominio y el rango.'], [/\s*State the domain\.\s*$/i, ' Da el dominio.'], [/\s*State the range\.\s*$/i, ' Da el rango.'],
+    [/\s*Find the x-intercept and the y-intercept\.\s*$/i, ' Halla el intercepto con el eje x y el intercepto con el eje y.'],
+    [/\s*Find the x-intercepts and the y-intercept\.\s*$/i, ' Halla los interceptos con el eje x y el intercepto con el eje y.'],
+    [/\s*Find the zeros and the y-intercept\.\s*$/i, ' Halla los ceros y el intercepto con el eje y.'], [/\s*Find the zeros\.\s*$/i, ' Halla los ceros.'],
+    [/\s*Find the x-intercepts\.\s*$/i, ' Halla los interceptos con el eje x.'], [/\s*Find the x-intercept\.\s*$/i, ' Halla el intercepto con el eje x.'], [/\s*Find the y-intercept\.\s*$/i, ' Halla el intercepto con el eje y.'],
+    [/\s*Where is ([fghpq]) (positive|negative)\?\s*$/i, function (m, f, w) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'positive' ? 'positiva' : 'negativa') + '?'; }],
+    [/\s*Where is ([fghpq]) (increasing|decreasing), and what is its (maximum|minimum)\?\s*$/i, function (m, f, w, e) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'increasing' ? 'creciente' : 'decreciente') + ', y cuál es su ' + (e.toLowerCase() === 'maximum' ? 'máximo' : 'mínimo') + '?'; }],
+    [/\s*Where is ([fghpq]) (increasing|decreasing)\?\s*$/i, function (m, f, w) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'increasing' ? 'creciente' : 'decreciente') + '?'; }],
+    [/\s*What is its (maximum|minimum)\?\s*$/i, function (m, e) { return ' ¿Cuál es su ' + (e.toLowerCase() === 'maximum' ? 'máximo' : 'mínimo') + '?'; }],
+    [/\s*What is its slope\?\s*$/i, ' ¿Cuál es su pendiente?'], [/\s*What is its vertex\?\s*$/i, ' ¿Cuál es su vértice?'],
+    [/\s*Find ([fghpq])\(([^()]+)\)\.\s*$/i, ' Halla $1($2).'],
+    [/\s*Which function has the (greater|smaller) y-intercept\?\s*$/i, function (m, w) { return ' ¿Qué función tiene el ' + (w.toLowerCase() === 'greater' ? 'mayor' : 'menor') + ' intercepto con el eje y?'; }],
+    [/\s*Which function has the (greater|smaller) rate of change\?\s*$/i, function (m, w) { return ' ¿Qué función tiene la ' + (w.toLowerCase() === 'greater' ? 'mayor' : 'menor') + ' razón de cambio?'; }],
+    [/\s*Which function has the (greater|smaller) value at x = ([^?]+)\?\s*$/i, function (m, w, v) { return ' ¿Qué función tiene el ' + (w.toLowerCase() === 'greater' ? 'mayor' : 'menor') + ' valor en x = ' + v + '?'; }],
+    [/\s*Which function has the (greater|smaller) (maximum|minimum)\?\s*$/i, function (m, w, e) { return ' ¿Qué función tiene el ' + (w.toLowerCase() === 'greater' ? 'mayor' : 'menor') + ' ' + (e.toLowerCase() === 'maximum' ? 'máximo' : 'mínimo') + '?'; }],
+    [/\s*How much greater is the y-intercept of ([fghpq]) than the y-intercept of ([fghpq])\?\s*$/i, ' ¿Cuánto mayor es el intercepto con el eje y de $1 que el de $2?'],
+    [/\s*How much greater is the rate of change of ([fghpq]) than the rate of change of ([fghpq])\?\s*$/i, ' ¿Cuánto mayor es la razón de cambio de $1 que la de $2?'],
+    [/\s*How much greater is the value at x = ([^ ]+) of ([fghpq]) than the value at x = [^ ]+ of ([fghpq])\?\s*$/i, ' ¿Cuánto mayor es el valor en x = $1 de $2 que el de $3?'],
+    [/\.\s*Label (.+)\.\s*$/i, function (m, list) {
+      return '. Marca ' + list.replace(/\bthe vertex\b/g, 'el vértice').replace(/\bthe zeros\b/g, 'los ceros').replace(/\bthe y-intercept\b/g, 'el intercepto con el eje y')
+        .replace(/\bthe axis of symmetry\b/g, 'el eje de simetría').replace(/\bthe x-intercepts\b/g, 'los interceptos con el eje x').replace(/,? and /g, ' y ') + '.';
+    }],
+    // the graphs a problem shows, its tables and its options
+    [/,\s+and the table shows\b/g, ', y la tabla muestra'], [/,\s+and the graph of\b/g, ', y la gráfica de'], [/\bThe graph of ([fghpq]) is\b/g, 'La gráfica de $1 es'], [/(la gráfica de [fghpq]) is\b/g, '$1 es'], [/\bThe graph shows\b/g, 'La gráfica muestra'], [/\bThe table shows ([fghpq]) and ([fghpq])\./g, 'La tabla muestra $1 y $2.'],
+    [/\bThe table shows ([fghpq]):/gi, 'La tabla muestra $1:'], [/\bthe segment from (\([^()]*\)) to (\([^()]*\))/g, 'el segmento de $1 a $2'],
+    [/, with closed dots at both ends/g, ', con puntos cerrados en los dos extremos'], [/, with open dots at both ends/g, ', con puntos abiertos en los dos extremos'],
+    [/, with an? (closed|open) dot at (\([^()]*\)) and an? (closed|open) dot at (\([^()]*\))/g, function (m, a, p, b, q) { return ', con un punto ' + (a === 'closed' ? 'cerrado' : 'abierto') + ' en ' + p + ' y un punto ' + (b === 'closed' ? 'cerrado' : 'abierto') + ' en ' + q; }],
+    [/\bthe line through (\([^()]*\)) and (\([^()]*\))/g, 'la recta que pasa por $1 y $2'], [/\bthe parabola with vertex (\([^()]*\)) through (\([^()]*\))/g, 'la parábola con vértice $1 que pasa por $2'],
+    [/\bthe line (?=y\s*=)/g, 'la recta '], [/\bthe parabola (?=y\s*=)/g, 'la parábola '], [/\bthe curve (?=y\s*=)/g, 'la curva '],
+    [/\bthe points ((?:\([^()]*\),\s*)*\([^()]*\)) and (\([^()]*\))/g, 'los puntos $1 y $2'],
+    [/^Which graph shows (.+?)\?\s+/i, '¿Qué gráfica muestra $1? '],
+    [/^Use the graphs of (.+?) and (?=[fghpq]\()(.+?) to solve /i, 'Usa las gráficas de $1 y $2 para resolver '],
+    [/^The point (\([^()]*\)) moves /i, 'El punto $1 se mueve '], [/^The graph of (.+?) moves to /i, 'La gráfica de $1 se mueve a '],
+    // the first sentence's verb and its words
+    [/^Graph the system:?\s*/i, 'Grafica el sistema: '], [/^Graph the solution of (.+?) on a number line\./i, 'Grafica la solución de $1 en una recta numérica.'],
+    [/^Graph the line through (\([^()]*\)) with slope ([^.]+)\./i, 'Grafica la recta que pasa por $1 con pendiente $2.'],
+    [/^Graph the line with slope (.+?) and y-intercept ([^.]+)\./i, 'Grafica la recta con pendiente $1 e intercepto con el eje y $2.'],
+    [/^Plot the points of /i, 'Ubica los puntos de '], [/^Plot the points in the table /i, 'Ubica los puntos de la tabla '], [/^Plot the point that is /i, 'Ubica el punto que está '],
+    [/^Plot the points /i, 'Ubica los puntos '], [/^Plot the point /i, 'Ubica el punto '], [/^Plot /i, 'Ubica '], [/^Graph /i, 'Grafica '], [/^Sketch /i, 'Dibuja '],
+    [/ on a number line\./g, ' en una recta numérica.'],
+    [/(\d) units? to the (right|left) of the origin/g, function (m, d, w) { return d + (d === '1' && !/units/.test(m) ? ' unidad' : ' unidades') + ' a la ' + (w === 'right' ? 'derecha' : 'izquierda') + ' del origen'; }],
+    [/(\d) units? to the (right|left)/g, function (m, d, w) { return d + (/units/.test(m) ? ' unidades' : ' unidad') + ' a la ' + (w === 'right' ? 'derecha' : 'izquierda'); }],
+    [/(\d) units? (up|down)/g, function (m, d, w) { return d + (/units/.test(m) ? ' unidades' : ' unidad') + ' hacia ' + (w === 'up' ? 'arriba' : 'abajo'); }],
+    [/\s+for\s+(?=[^a-z]*\bx\b)/g, ' para '], [/\s+and\s+(?=[yx]\s*(?:=|<|>|≤|≥))/g, '; '], [/\s+and\s+/g, ' y ']
+  ];
+  function esGraph(text) {
+    var out = String(text);
+    for (var i = 0; i < GRAPH_ES.length; i++) out = out.replace(GRAPH_ES[i][0], GRAPH_ES[i][1]);
+    return out;
+  }
   function esFunc(text) {
+    if (GRAPH_TEST.test(String(text))) return esGraph(text);   // a compare problem that opens with a rule (extension 6)
     var out = String(text);
     for (var i = 0; i < FUNC_EX_ES.length; i++) out = out.replace(FUNC_EX_ES[i][0], FUNC_EX_ES[i][1]);
     return out;
   }
+  // ---- data lists (Part 4, item 13): the problem forms of the data templates, the whole sentence, in the Spanish words the
+  // engine reads the same way ("Find the median of 3, 8, 5." is "Halla la mediana de 3, 8, 5."); the list stays as written
+  var DATA_STAT_ES = [
+    ['five-number summary', 'el resumen de cinco números'], ['first and third quartiles', 'el primer y el tercer cuartil'],
+    ['interquartile range', 'el rango intercuartílico'], ['IQR', 'el rango intercuartílico'], ['first quartile', 'el primer cuartil'], ['third quartile', 'el tercer cuartil'],
+    ['sample standard deviation', 'la desviación estándar muestral'], ['population standard deviation', 'la desviación estándar poblacional'], ['standard deviation', 'la desviación estándar'],
+    ['correlation coefficient r', 'el coeficiente de correlación r'], ['mean and the median', 'la media y la mediana'], ['range and the interquartile range', 'el rango y el rango intercuartílico'],
+    ['mean', 'la media'], ['median', 'la mediana'], ['mode', 'la moda'], ['range', 'el rango']
+  ];
+  var DATA_PLOT_ES = { 'dot plot': 'diagrama de puntos', histogram: 'histograma', 'box plot': 'diagrama de caja', 'scatter plot': 'diagrama de dispersión' };
+  var DATA_CMP_ES = { 'greater than': 'mayores que', 'less than': 'menores que', 'at least': 'mayores o iguales que', 'at most': 'menores o iguales que' };
+  function dataStatEs(w) { for (var i = 0; i < DATA_STAT_ES.length; i++) if (DATA_STAT_ES[i][0].toLowerCase() === String(w).toLowerCase()) return DATA_STAT_ES[i][1]; return null; }
+  var DATA_STAT_RE = DATA_STAT_ES.map(function (x) { return x[0]; }).join('|');
+  function dataQuestionEs(q) {
+    var m;
+    if ((m = new RegExp('^Find the (' + DATA_STAT_RE + ')\\s*\\.?$', 'i').exec(q))) return 'Halla ' + dataStatEs(m[1]) + '.';
+    if (/^Describe the association\s*\.?$/i.test(q)) return 'Describe la asociación.';
+    if (/^Describe the direction and strength of the association\s*\.?$/i.test(q)) return 'Describe la dirección y la fuerza de la asociación.';
+    if (/^Is the association positive or negative\s*\?$/i.test(q)) return '¿La asociación es positiva o negativa?';
+    if ((m = /^How many values are (greater than|less than|at least|at most) (-?\d+(?:\.\d+)?)\s*\?$/i.exec(q))) return '¿Cuántos valores son ' + DATA_CMP_ES[m[1].toLowerCase()] + ' ' + m[2] + '?';
+    if ((m = /^How many values are in the interval (\S+?)\s*\?$/i.exec(q))) return '¿Cuántos valores hay en el intervalo ' + m[1] + '?';
+    return null;
+  }
+  function esData(text) {
+    var t = String(text), m, q;
+    if ((m = /^Find the correlation coefficient r for (.+?) and describe the association\s*(\.?)$/i.exec(t)) && !/[a-z]{2,}/i.test(m[1])) return 'Halla el coeficiente de correlación r de ' + m[1] + ' y describe la asociación' + m[2];
+    if ((m = new RegExp('^Find the (' + DATA_STAT_RE + ') (?:of|for) (.+?)\\s*\\.?$', 'i').exec(t)) && !/[a-z]{2,}/i.test(m[2])) return 'Halla ' + dataStatEs(m[1]) + ' de ' + m[2] + (/\.\s*$/.test(t) ? '.' : '');
+    if ((m = /^Make an? (dot plot|histogram|box plot|scatter plot) of (.+?) with intervals (.+?)\.\s+(\S.*)$/i.exec(t)) && (q = dataQuestionEs(m[4]))) {
+      return 'Haz un ' + DATA_PLOT_ES[m[1].toLowerCase()] + ' de ' + m[2] + ' con intervalos ' + m[3].replace(/,? and /, ' y ') + '. ' + q;
+    }
+    if ((m = /^Make an? (dot plot|histogram|box plot|scatter plot) of (.+?)\.\s+(\S.*)$/i.exec(t)) && (q = dataQuestionEs(m[3]))) return 'Haz un ' + DATA_PLOT_ES[m[1].toLowerCase()] + ' de ' + m[2] + '. ' + q;
+    return null;
+  }
   function esProblem(text) {
     var out = String(text), tail = '', i;
+    // a meaning question (extension 9, Part 4) carries its own Spanish: the Spanish part alone, with its markup (the page
+    // shows it through problemNodes, which never shows the markup)
+    if (S && S.interpretText && /\[\s*key\s+[A-D]\s*\]/i.test(out) && S.analyzeProblem(out).kind === 'interpret') return S.interpretText(out, 'es');
     // a rounding phrase at the end (extension 8), in the Spanish words the engine reads; taken off first, so the
     // problem before it is read on its own ("… for x. Round …" ends in "for x")
+    if (GRAPH_TEST.test(out)) return esGraph(out);   // graphs (extension 6)
     for (i = 0; i < ROUND_ES.length; i++) if (ROUND_ES[i][0].test(out)) { tail = ROUND_ES[i][1]; out = out.replace(ROUND_ES[i][0], ''); break; }
     if (/^\s*Simplify\s+[fghpq]\s*\(\s*x\s*\)\s+for\s+/i.test(out)) return esFunc(out) + tail;   // extension 12 worked examples
+    var dEs = esData(out);   // data lists (Part 4, item 13)
+    if (dEs) return dEs + tail;
     for (i = 0; i < WRITE_ES.length; i++) if (WRITE_ES[i][0].test(out)) return out.replace(WRITE_ES[i][0], WRITE_ES[i][1]) + tail;
     for (i = 0; i < WHOLE_ES.length; i++) if (WHOLE_ES[i][0].test(out)) return out.replace(WHOLE_ES[i][0], WHOLE_ES[i][1]) + tail;
     if (/[fghpq]\s*\(\s*x\s*\)\s*=/i.test(out)) for (i = 0; i < FUNC_ES.length; i++) out = out.replace(FUNC_ES[i][0], FUNC_ES[i][1]);
@@ -146,13 +247,42 @@
   ];
   // every word an example shows, in one language: the problem, the story, each line and each why
   function wordsOf(ex, lang) {
-    var out = [problemIn(ex, lang)];
+    // a meaning question (extension 9, Part 4): the words shown, the question and each choice, never the markup or the
+    // letters of the list
+    var shown = S && S.interpretShow ? S.interpretShow(ex.problem, lang) : null;
+    var out = shown ? [shown.stem].concat(shown.options.map(function (o) { return o.text; })) : [problemIn(ex, lang)];
     if (ex.story) out.push(lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
     (ex.steps || []).forEach(function (st) { out.push(lang === 'es' && st.lineEs ? st.lineEs : st.line); out.push(lang === 'es' && st.whyEs ? st.whyEs : st.why); });
     return out;
   }
   function norm(s) { try { return S.normalize(String(s || '')).replace(/\s+/g, ''); } catch (e) { return String(s || '').replace(/\s+/g, ''); } }
   function body(text) { return String(text || '').replace(/^\s*[A-Za-zÁÉÍÓÚáéíóúñ]+\s*/, ''); }
+  // choiceKey(text): a question answered by picking one of 3 or 4 lettered choices, as one key: its question and the SET
+  // of its choices (Part 4 review fix: the same question with its choices in another order is the same question, so a
+  // reordered copy of a practice problem is never shown as its example). A meaning question (extension 9) is
+  // StepCheck.interpretItem; any other "A: … B: … C: …" or "(A) … (B) … (C) …" list (a graph to choose, extension 6) is
+  // read from its words. null for a problem with no such list.
+  var CHOICE_MEMO = {};
+  function choicePlain(x) { return String(x || '').toLowerCase().replace(/[\s.;,:]+$/, '').replace(/\s+/g, ' ').trim(); }
+  function choiceKey(text) {
+    text = String(text || '');
+    if (Object.prototype.hasOwnProperty.call(CHOICE_MEMO, text)) return CHOICE_MEMO[text];
+    var out = null, P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (P && P.ok && P.kind === 'interpret' && S.interpretItem) out = S.interpretItem(P);
+    else {
+      var re = /(^|\s)\(?([A-D])[):]\s+/g, marks = [], m, i;
+      while ((m = re.exec(text))) marks.push({ letter: m[2], at: m.index + m[1].length, end: re.lastIndex });
+      var inOrder = marks.length >= 3 && marks.length <= 4 && marks.every(function (x, k) { return x.letter === 'ABCD'.charAt(k); });
+      if (inOrder) {
+        var opts = [];
+        for (i = 0; i < marks.length; i++) opts.push(choicePlain(text.slice(marks[i].end, i + 1 < marks.length ? marks[i + 1].at : text.length)));
+        out = 'c:' + choicePlain(text.slice(0, marks[0].at)) + ' | ' + opts.sort().join(' | ');
+      }
+    }
+    CHOICE_MEMO[text] = out;
+    return out;
+  }
   // fits(ex, P, opts): { ok } or { ok: false, reason }
   //   P: the student's problem (StepCheck.analyzeProblem); opts.exclude: problem texts the example must not be (its
   //   practice set); opts.leak: the leak guard's options (a story's model); opts.lang: which words to guard ('en' or 'es';
@@ -162,10 +292,10 @@
   function fits(ex, P, opts) {
     opts = opts || {};
     if (!ex || !ex.problem || !ex.steps || !ex.steps.length) return { ok: false, reason: 'empty' };
-    var mine = norm(body(ex.problem)), i;
-    if (P && P.ok && mine === norm(P.body || body(P.raw))) return { ok: false, reason: 'same-problem' };
+    var mine = norm(body(ex.problem)), mineQ = choiceKey(ex.problem), i;
+    if (P && P.ok && (mine === norm(P.body || body(P.raw)) || (mineQ && mineQ === choiceKey(P.raw)))) return { ok: false, reason: 'same-problem' };
     var ex2 = opts.exclude || [];
-    for (i = 0; i < ex2.length; i++) if (norm(body(ex2[i])) === mine) return { ok: false, reason: 'in-practice-set' };
+    for (i = 0; i < ex2.length; i++) if (norm(body(ex2[i])) === mine || (mineQ && mineQ === choiceKey(ex2[i]))) return { ok: false, reason: 'in-practice-set' };
     if (ex.check !== 'second') {
       var v;
       try { v = S.verifyExample(ex.problem, lines(ex), P && P.ok ? P : null); } catch (e) { v = { ok: false, reason: 'error' }; }
@@ -173,7 +303,7 @@
     } else if (P && P.ok) {
       return { ok: false, reason: 'letters' };   // an example with letters only for a problem the engine reads the same way: none yet
     }
-    if (P && P.ok && !(opts.balanced && P.kind === 'classify')) {
+    if (P && P.ok && !(opts.balanced && (P.kind === 'classify' || (P.kind === 'data' && P.guessAs)))) {
       var langs = opts.lang ? [opts.lang] : ['en', 'es'];
       for (var k = 0; k < langs.length; k++) {
         var ws = wordsOf(ex, langs[k]);
@@ -229,11 +359,36 @@
     }
     return null;
   }
+  // ---- data lists (Part 4, item 13): an association question alone is a one-word answer too, so its examples are a
+  // balanced set like a classification's: every direction the skill's examples end on (positive, negative), offered
+  // together and chosen without the student's answer; a set that can't be balanced shows none
+  function assocDirOf(ex) {
+    if (!ex || !ex.problem) return null;
+    var Q = null;
+    try { Q = S.analyzeProblem(ex.problem); } catch (e) { Q = null; }
+    return Q && Q.ok && Q.kind === 'data' && Q.data.answers.association ? Q.data.answers.association.dir : null;
+  }
+  function dirsOf(exs) { var seen = {}; exs.forEach(function (ex) { var d = assocDirOf(ex); if (d) seen[d] = true; }); return Object.keys(seen).sort(); }
+  function pickAssoc(list, P, opts) {
+    var o = {}, k;
+    for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    o.balanced = true;
+    for (var i = 0; i < list.length; i++) {
+      var all = forSkill(list[i]).filter(function (ex) { return !!assocDirOf(ex); });
+      var items = all.filter(function (ex) { return fits(ex, P, o).ok; });
+      var need = dirsOf(all), have = dirsOf(items);
+      if (!items.length || need.length < 2 || need.some(function (d) { return have.indexOf(d) < 0; })) continue;
+      items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
+      return { skill: list[i], items: items, at: textHash(P.raw) % items.length, balanced: true };
+    }
+    return null;
+  }
   // pick(skills, P, opts): the examples of the first skill (in order) that has any fitting this student
   function pick(skills, P, opts) {
     opts = opts || {};
     var list = (skills || []).slice(), i;
     if (P && P.ok && P.kind === 'classify') return pickClassify(list, P, opts);
+    if (P && P.ok && P.kind === 'data' && P.guessAs) return pickAssoc(list, P, opts);   // Part 4, item 13
     for (i = 0; i < list.length; i++) {
       var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok; }).map(function (x) { return x.ex; });
       if (!items.length) continue;
@@ -278,9 +433,11 @@
     lines: lines,
     esProblem: esProblem,
     esFunc: esFunc,
+    esGraph: esGraph,
     problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,
+    choiceKey: choiceKey,
     pick: pick,
     classifyWords: classifyWords,
     preferSkill: preferSkill

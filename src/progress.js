@@ -4,11 +4,15 @@
  *    its built-in practice problems (main skill first) and whether it can be finished now. A skill that can't is
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
- *      { type: 'solved', key, skills, help: [{ kind, asked }], today, mixed, firstMove }
+ *      { type: 'solved', key, skills, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess }
  *                                                                        a problem finished (every line checks out); mixed: true
  *                                                                        from the mixed set of "Which move comes first?";
  *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
  *                                                                        (src/which.js firstMoveOf), for the varied rule
+ *                                                                        interpret: { firstTry, words } on a meaning question
+ *                                                                        (Part 4, item 14): its skill counts it only when both
+ *                                                                        guess: { firstTry } on a problem a guess can answer
+ *                                                                        (Part 4 review, `guess`): counts only when firstTry
  *      { type: 'attempt', key, skills }                                  the first check of a problem (the spacing rule, the guard)
  *      { type: 'flagged', key, skills }                                  a check flagged a line
  *      { type: 'help', key, skills, kind, asked }                        some help came up
@@ -122,8 +126,11 @@
     return !!(r && r.unlocked) || missing(cat, state, id).length === 0;
   }
   function needOf(part) { return part && typeof part.need === 'number' ? part.need : 0; }
-  function meetsRule(R, r) {
+  // a meaning-question skill (Part 4, item 14): its own done rule, `interpret.firstTryRight` first-try-right solves
+  function interpretSkill(R, id) { return !!(R.interpret && R.interpret.skills instanceof Array && has(R.interpret.skills, id)); }
+  function meetsRule(R, r, id) {
     fill(r);
+    if (interpretSkill(R, id)) return r.clean.length >= R.interpret.firstTryRight;
     return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained) &&
       r.varied >= needOf(R.done.varied) && r.spaced >= needOf(R.done.spaced);
   }
@@ -167,7 +174,7 @@
       changed = false;
       for (var i = 0; i < cat.ids.length; i++) {
         var id = cat.ids[i], r = state.skills[id];
-        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, r) || !isOpen(cat, state, id)) continue;
+        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, r, id) || !isOpen(cat, state, id)) continue;
         r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
         changed = true;
       }
@@ -187,9 +194,15 @@
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
       var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
       var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null, last = next.lastMove || null;
-      for (i = 0; i < ids.length; i++) {
+      // a problem a guess can answer (Part 4 review): only a solve whose first check that picked was right counts; a later
+      // right answer counts toward nothing (not clean, not help, the guard and the counts untouched), for every skill
+      var guessOff = !!(R.guess && R.guess.firstTry !== false && ev.guess && ev.guess.firstTry !== true);
+      for (i = 0; i < ids.length && !guessOff; i++) {
         var r = fill(rec(next, ids[i])), key = evKey;
         if (!key) continue;
+        // a meaning question (Part 4, item 14): only a first pick that was the key, with the student's own words after
+        // it, counts; any other solve counts toward nothing (not clean, not help, the guard and the counts untouched)
+        if (interpretSkill(R, ids[i]) && !(ev.interpret && ev.interpret.firstTry === true && ev.interpret.words === true)) continue;
         // fullKeys: the problems solved after the level-5 full solution (only made when one comes up): "Which move comes
         // first?" never opens on such a solve (src/which.js unlocked)
         if (full) { if (!(r.fullKeys instanceof Array)) r.fullKeys = []; if (!has(r.fullKeys, key)) r.fullKeys.push(key); }
@@ -255,12 +268,13 @@
   function view(cat, state, id, today, opts) {
     var R = rules(opts), r = fill(copy(state.skills[id] || rec(init(), id))), c = cat.byId[id];
     if (!c) return null;
-    return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: R.done.problems, explained: r.explained,
-      needExplanation: !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
+    var inSk = interpretSkill(R, id);   // a meaning-question skill (Part 4, item 14): first-try-right solves with the student's words
+    return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
+      interpret: inSk, needExplanation: !inSk && !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
       helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       // mastery within a visit (item 4a): the varied and spaced solves against their need, the problems tried and the
       // problems with a full solution since the last clean solve, and the guard
-      varied: r.varied, spaced: r.spaced, needVaried: needOf(R.done.varied), needSpaced: needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true };
+      varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true };
   }
   // For a stuck skill (item 4a): the nearest prerequisite not done (its direct prerequisites first, then theirs, the
   // ones that can be finished now), and one other open skill of the same unit to mix in (the most clean solves first,

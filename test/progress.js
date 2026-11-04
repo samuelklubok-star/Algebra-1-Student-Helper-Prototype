@@ -3,7 +3,8 @@
  * Usage: node test/progress.js
  *
  *  - the catalog: which skills can be finished now and which are "coming soon", and the skills open at the start;
- *    a coming-soon skill never blocks the skills after it;
+ *    a coming-soon skill never blocks the skills after it (since Part 4 none is coming soon, so these run on a catalog
+ *    trimmed of two skills' problems, section 1b);
  *  - the done rule from src/tree-config.js: different problems, no help (help that opened by itself is not help),
  *    the explanation, only on an open skill, a done skill never goes back; config overrides;
  *  - hard locks, the tutor's unlock and undo, "working on it", the refresh glow by date, mark-done;
@@ -48,7 +49,7 @@ function finish(state, id, tag) {
 const can = cat.ids.filter((id) => cat.byId[id].canFinish), soon = cat.ids.filter((id) => !cat.byId[id].canFinish);
 ok(can.length + soon.length === skills.length && cat.ids.length === skills.length, 'every skill in the catalog');
 // section 5's generated pool gives every foundations and linear-equations skill the engine can check its problems
-ok(can.length === 110 && soon.length === 31, `110 skills can be finished now, 31 are coming soon (${can.length}, ${soon.length}; 56 and 85 before part 2)`);
+ok(can.length === 141 && soon.length === 0, `all 141 skills can be finished now, none is coming soon (${can.length}, ${soon.length}; 110 and 31 before Part 4; 56 and 85 before part 2)`);
 can.forEach((id) => {
   const c = cat.byId[id], n = c.problems.length;
   ok(n >= CFG.progress.canFinish.problems || (n >= CFG.progress.canFinish.withTyped && D.typedSkillIds.includes(id)), `${id} can be finished: ${n} problems${c.typed ? ', typed problems reach it' : ''}`);
@@ -76,6 +77,61 @@ cat.ids.filter((id) => st(s0, id) === 'locked').forEach((id) => {
 // coming soon never blocks: a skill whose prerequisites are all coming soon (with nothing finishable under them) is open
 cat.ids.filter((id) => cat.byId[id].canFinish && cat.byId[id].prerequisites.every((p) => !cat.byId[p].canFinish && P.view(cat, s0, p, DAY).missing.length === 0))
   .forEach((id) => ok(st(s0, id) === 'open', `${id}: only coming-soon skills under it, so it is open`));
+
+// ------------------------------------------------------------------ 1b. coming soon, on a catalog that still has some
+// Since Part 4 every skill can be finished, so the checks above that walk the coming-soon skills walk none. The rules
+// stay in src/progress.js (a skill with too few problems is coming soon, and coming soon never blocks), so they run here
+// on a catalog built without the problems of two skills: found-plot-points (a root: the skills over it must open) and
+// lin-distribute (with finishable skills under it: the skills over it wait for those, never for lin-distribute itself).
+const SOON_IDS = ['found-plot-points', 'lin-distribute'];
+const catS = P.catalog(skills, D.problems.filter((p) => !p.skills.some((k) => SOON_IDS.includes(k))), D.typedSkillIds);
+const canS = catS.ids.filter((id) => catS.byId[id].canFinish), soonS = catS.ids.filter((id) => !catS.byId[id].canFinish);
+const stS = (state, id) => P.status(catS, state, id, DAY);
+ok(soonS.length > 0 && SOON_IDS.every((id) => soonS.includes(id)), `the trimmed catalog has coming-soon skills (${soonS.join(', ')})`);
+soonS.forEach((id) => {
+  const n = catS.byId[id].problems.length;
+  ok(n < CFG.progress.canFinish.problems && !(n >= CFG.progress.canFinish.withTyped && D.typedSkillIds.includes(id)), `trimmed: ${id} is coming soon (${n} problems)`);
+  ok(stS(s0, id) === 'soon', `trimmed: ${id} shows "coming soon"`);
+});
+ok(catS.ids.every((id) => ['open', 'locked', 'soon'].includes(stS(s0, id))), 'trimmed: at the start every skill is open, locked or coming soon');
+const lockedS = catS.ids.filter((id) => stS(s0, id) === 'locked');
+ok(lockedS.length > 0, `trimmed: some skills are locked at the start (${lockedS.length})`);
+lockedS.forEach((id) => {
+  const v = P.view(catS, s0, id, DAY);
+  ok(v.missing.length > 0, `trimmed: ${id}: locked with something missing`);
+  v.missing.forEach((m) => ok(catS.byId[m].canFinish || P.view(catS, s0, m, DAY).missing.length > 0, `trimmed: ${id}: ${m} blocks it only if it can be finished or has a blocker under it`));
+});
+// coming soon never blocks: the skills over found-plot-points with nothing else under them are open at the start
+const overRoot = canS.filter((id) => catS.byId[id].prerequisites.every((p) => !catS.byId[p].canFinish && P.view(catS, s0, p, DAY).missing.length === 0));
+ok(overRoot.length > 0 && overRoot.includes('func-is-function') && overRoot.includes('stat-dot-plot-histogram'), `trimmed: skills with only coming-soon skills under them (${overRoot.join(', ')})`);
+overRoot.forEach((id) => ok(stS(s0, id) === 'open', `trimmed: ${id}: only coming-soon skills under it, so it is open`));
+// a coming-soon skill with something finishable under it still waits for that: lin-justify-steps (over lin-distribute
+// alone) is locked at the start, by lin-distribute with its blockers under it
+ok(stS(s0, 'lin-justify-steps') === 'locked' && P.view(catS, s0, 'lin-justify-steps', DAY).missing.includes('lin-distribute') && P.view(catS, s0, 'lin-distribute', DAY).missing.length > 0,
+  'trimmed: lin-justify-steps waits for the finishable skills under the coming-soon lin-distribute');
+// a student who finishes every skill that can be finished, in order (the plain rule): every one gets done, never blocked
+// by a coming-soon skill; lin-justify-steps opens with lin-distribute still coming soon; the coming-soon skills stay so
+{
+  const sendS = (state, ev) => {
+    const before = JSON.stringify(state), next = P.step(catS, state, Object.assign({ today: DAY }, ev), plain());
+    ok(JSON.stringify(state) === before, `trimmed: step(${ev.type}) changed the record it was given`);
+    return next;
+  };
+  let sS = s0, guard = 0, justifyOpenedSoon = false;
+  for (;;) {
+    const todo = canS.filter((id) => stS(sS, id) === 'open');
+    if (!todo.length || guard++ > 400) break;
+    todo.forEach((id) => {
+      for (let i = 0; i < CFG.progress.done.problems; i++) sS = sendS(sS, { type: 'solved', key: id + ':t' + i, skills: [id], help: [], interpret: { firstTry: true, words: true } });
+      sS = sendS(sS, { type: 'explained', skills: [id], words: 6 });
+    });
+    if (stS(sS, 'lin-justify-steps') === 'open' && stS(sS, 'lin-distribute') === 'soon') justifyOpenedSoon = true;
+  }
+  const leftS = canS.filter((id) => stS(sS, id) !== 'done');
+  ok(leftS.length === 0, `trimmed: every skill that can be finished gets done, none blocked by a coming-soon skill (left: ${leftS.join(', ') || 'none'})`);
+  ok(justifyOpenedSoon || stS(sS, 'lin-justify-steps') === 'done', 'trimmed: lin-justify-steps opens while lin-distribute is still coming soon');
+  ok(soonS.every((id) => stS(sS, id) === 'soon'), 'trimmed: coming-soon skills stay coming soon after everything else is done');
+}
 
 // ------------------------------------------------------------------ 2. the done rule
 const ONE = 'found-integer-add-sub';   // open at the start (no prerequisites), with problems from the pool
@@ -179,10 +235,13 @@ let all = s0;
   const solvedKeys = new Set(), explained = new Set();
   const doneIds = () => can.filter((id) => st(all, id) === 'done');
   const sinceLastTry = (id) => { const r = all.recent; let n = 0; for (let i = r.length - 1; i >= 0; i--) { if (r[i].skills.includes(id)) return n; n++; } return Infinity; };
+  const S = require('../src/engine.js');
   const solveP = (pid) => {
     const p = probById[pid];
+    // a meaning question (Part 4, item 14): picked right the first time, then the meaning in the student's words
+    const inQ = S.analyzeProblem(p.target || p.text).kind === 'interpret';
     all = real(all, { type: 'attempt', key: pid, skills: p.skills });
-    all = real(all, { type: 'solved', key: pid, skills: p.skills, help: [], firstMove: moveOf(pid) });
+    all = real(all, Object.assign({ type: 'solved', key: pid, skills: p.skills, help: [], firstMove: moveOf(pid) }, inQ ? { interpret: { firstTry: true, words: true } } : {}));
     solvedKeys.add(pid); walk.solves++;
   };
   // a problem in between: never one of the target skill; a done skill's first (review), else an open skill's; a first
@@ -226,13 +285,70 @@ let all = s0;
 const notDone = can.filter((id) => st(all, id) !== 'done');
 ok(notDone.length === 0 && walk.order.length === can.length, `real rule, real bank problems: every skill that can be finished gets done by practice (${walk.order.length} of ${can.length}; never done: ${notDone.join(', ')})`);
 ok(can.every((id) => !all.skills[id] || all.skills[id].source === 'practice'), 'each one by practice (no check-up, code or tutor)');
-ok(can.every((id) => { const r = all.skills[id]; return r && r.clean.length >= 3 && r.explained && r.varied >= 1 && r.spaced >= 1; }), 'each one met the whole rule: three clean solves, explained, one varied, one spaced');
+const IN_SK = CFG.progress.interpret.skills;
+ok(can.every((id) => { const r = all.skills[id]; return r && (IN_SK.includes(id) ? r.clean.length >= CFG.progress.interpret.firstTryRight : r.clean.length >= 3 && r.explained && r.varied >= 1 && r.spaced >= 1); }), 'each one met the whole rule: three clean solves, explained, one varied, one spaced (a meaning-question skill: its first-try-right solves)');
 ok(soon.every((id) => st(all, id) === 'soon'), 'coming-soon skills stay coming soon');
 const order = walk.order;
 order.forEach((id, i) => {
   const before = order.slice(0, i + 1);
   cat.byId[id].prerequisites.forEach((p) => ok(!cat.byId[p].canFinish ? true : before.includes(p) && order.indexOf(p) <= i, `${id} was done only after ${p}`));
 });
+// ------------------------------------------------------------------ 4e. meaning questions (Part 4, item 14; extension 9)
+// A choice among 3 or 4 options can be guessed: an interpret skill is done after progress.interpret.firstTryRight
+// different problems whose first pick was the key, with no help and the meaning in the student's own words; a pick that
+// was not right the first time counts toward nothing and is never help; the same problem twice counts once.
+{
+  const IN = CFG.progress.interpret, id = IN_SK.find((x) => st(s0, x) === 'open') || IN_SK[0];
+  ok(IN && IN.skills.length === 9 && IN.firstTryRight >= 1, `the interpret section of src/tree-config.js: ${IN.skills.length} skills, ${IN.firstTryRight} first-try-right solves`);
+  ok(IN.skills.every((x) => cat.byId[x] && cat.byId[x].canFinish), 'every interpret skill can be finished now (9 practice problems each)');
+  const open = (x) => P.step(cat, P.init(), { type: 'unlock', id: x });
+  const go = (state, key, inter, help) => P.step(cat, state, { type: 'solved', key, skills: [id], help: help || [], today: DAY, interpret: inter });
+  let q = open(id);
+  q = go(q, 'q1', { firstTry: false, words: true });
+  let v = P.view(cat, q, id, DAY);
+  ok(v.clean === 0 && v.helped === 0 && Object.keys(v.help).length === 0, 'a pick that was not right the first time counts toward nothing and is never help');
+  ok(v.interpret === true && v.need === IN.firstTryRight && v.needExplanation === false && v.needVaried === 0 && v.needSpaced === 0, `the node's view: an interpret skill, need ${v.need}, no explanation, varied or spaced needed`);
+  q = go(q, 'q2', { firstTry: true, words: false });
+  ok(P.view(cat, q, id, DAY).clean === 0, 'a first-try pick with no words written does not count yet');
+  q = go(q, 'q3', { firstTry: true, words: true });
+  q = go(q, 'q3', { firstTry: true, words: true });
+  ok(P.view(cat, q, id, DAY).clean === 1 && st(q, id) !== 'done', 'the same problem twice counts once');
+  q = go(q, 'q4', { firstTry: true, words: true }, [{ kind: 'hint-1', asked: true }]);
+  ok(P.view(cat, q, id, DAY).clean === 1 && P.view(cat, q, id, DAY).helped === 1, 'a first-try pick after a hint is a solve with help');
+  for (let i = 1; i < IN.firstTryRight; i++) q = go(q, 'q-more-' + i, { firstTry: true, words: true });
+  ok(st(q, id) === 'done' && q.skills[id].source === 'practice', `${IN.firstTryRight} first-try-right solves with the student's words: done`);
+  ok(st(go(go(open(id), 'g1', { firstTry: false, words: true }), 'g2', { firstTry: false, words: true }), id) !== 'done', 'right only after other picks, every time: never done');
+  ok(st(go(open(id), 'n1'), id) !== 'done' && P.view(cat, go(open(id), 'n1'), id, DAY).clean === 0, 'a solve event with no interpret record counts nothing on an interpret skill');
+  // the config moves the rule
+  const one = P.step(cat, open(id), { type: 'solved', key: 'c1', skills: [id], help: [], today: DAY, interpret: { firstTry: true, words: true } }, { config: { interpret: { firstTryRight: 1 } } });
+  ok(st(one, id) === 'done', 'progress.interpret.firstTryRight: 1 makes one solve enough');
+  // a skill that is not an interpret skill keeps the whole rule (the interpret record is ignored there)
+  const other = P.step(cat, P.init(), { type: 'solved', key: 'o1', skills: ['found-integer-add-sub'], help: [], today: DAY, interpret: { firstTry: false, words: false } });
+  ok(P.view(cat, other, 'found-integer-add-sub', DAY).clean === 1, 'another skill counts its solves as before');
+}
+// ------------------------------------------------------------------ 4f. guessable problems (Part 4 review)
+// A problem a guess can answer (an association alone, a graph picked by its letter, a two-word classification, a meaning
+// question) counts toward done only when its first check that picked was right (the page sends guess: { firstTry }); a
+// later right answer counts toward nothing (not clean, not help, the guard untouched), on every skill it names
+{
+  const G = CFG.progress.guess, sk = 'found-integer-add-sub';
+  ok(G && G.firstTry === true, 'progress.guess.firstTry in src/tree-config.js is on');
+  const solve = (state, key, guess, opts) => P.step(cat, state, { type: 'solved', key, skills: [sk], help: [], today: DAY, guess }, opts);
+  let g = solve(P.init(), 'g1', { firstTry: false });
+  let gv = P.view(cat, g, sk, DAY);
+  ok(gv.clean === 0 && gv.helped === 0 && Object.keys(gv.help).length === 0, 'a guessable problem right only on a later try counts toward nothing and is never help');
+  g = P.step(cat, P.step(cat, P.init(), { type: 'attempt', key: 'g2', skills: [sk] }), { type: 'solved', key: 'g2', skills: [sk], help: [], today: DAY, guess: { firstTry: false } });
+  ok(fill0(g.skills[sk]).attempts.length === 1, 'a later right answer leaves the guard\'s count of tries as it was (it clears nothing)');
+  ok(P.view(cat, solve(P.init(), 'g3', { firstTry: true }), sk, DAY).clean === 1, 'right on the first check: it counts');
+  ok(P.view(cat, solve(P.init(), 'g4', {}), sk, DAY).clean === 0, 'a guess record with no firstTry counts nothing');
+  ok(P.view(cat, solve(P.init(), 'g5', undefined), sk, DAY).clean === 1, 'a problem that is not guessable (no guess record) counts as before');
+  ok(P.view(cat, solve(P.init(), 'g6', { firstTry: false }, { config: { guess: { firstTry: false } } }), sk, DAY).clean === 1, 'progress.guess.firstTry: false turns the rule off');
+  // three guessed solves on three problems never finish a skill
+  let three = P.init();
+  ['h1', 'h2', 'h3'].forEach((k) => { three = solve(three, k, { firstTry: false }); three = P.step(cat, three, { type: 'explained', skills: [sk], words: 8, today: DAY }); });
+  ok(st(three, sk) !== 'done' && P.view(cat, three, sk, DAY).clean === 0, 'flipping the answer on three problems never finishes the skill');
+}
+function fill0(r) { return Object.assign({ attempts: [] }, r || {}); }
 console.log(`Reachability walk (real rule, real bank problems): ${walk.order.length} of ${can.length} skills done in ${walk.solves} problems solved (${walk.fillers} of them in between, for spacing or a different first move)`);
 // random events never break the rules
 let seed = 7;
@@ -259,6 +375,28 @@ for (let i = 0; i < 4000; i++) {
   }
 }
 ok(wasDone.size > 0, `fuzz: some skills got done (${wasDone.size})`);
+// the same random events on the trimmed catalog (section 1b), where some skills are still coming soon: they stay so,
+// whatever practice happens (the tutor's unlock too; only a check-up or tutor mark-done credits one), and done skills stay done
+{
+  let sy = P.init(), soonSeen = 0;
+  const doneS = new Set();
+  for (let i = 0; i < 2000; i++) {
+    const id = rnd() < 0.3 ? soonS[Math.floor(rnd() * soonS.length)] : catS.ids[Math.floor(rnd() * catS.ids.length)], r = rnd();
+    const ev = r < 0.45 ? { type: 'solved', key: 'k' + Math.floor(rnd() * 6), skills: [id], help: [] } : r < 0.6 ? { type: 'flagged', key: 'f', skills: [id] }
+      : r < 0.75 ? { type: 'explained', skills: [id], words: 6 } : r < 0.85 ? { type: 'help', key: 'h', skills: [id], kind: kinds[Math.floor(rnd() * kinds.length)], asked: true }
+        : r < 0.93 ? { type: 'unlock', id } : { type: 'relock', id };
+    sy = P.step(catS, sy, Object.assign({ today: DAY }, ev), plain());
+    if (i % 100 === 0 || i === 1999) {
+      catS.ids.forEach((k) => {
+        const v = P.view(catS, sy, k, DAY);
+        if (doneS.has(k)) ok(v.status === 'done', `trimmed fuzz: ${k} stayed done`);
+        if (v.status === 'done') doneS.add(k);
+        if (!catS.byId[k].canFinish) { soonSeen++; ok(v.status === 'soon', `trimmed fuzz: ${k} coming soon`); }
+      });
+    }
+  }
+  ok(soonSeen > 0 && doneS.size > 0, `trimmed fuzz: coming-soon skills looked at (${soonSeen}) and some skills done (${doneS.size})`);
+}
 const dump = JSON.stringify(sx);
 ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the record holds no problem text or work');
 const recKeys = new Set();

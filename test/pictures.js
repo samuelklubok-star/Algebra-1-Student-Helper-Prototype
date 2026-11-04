@@ -1229,7 +1229,10 @@ P.textKeys.filter((k) => /-1$/.test(k) && /^pic-(tiles|bin)/.test(k)).forEach((k
   });
   const forced = block(css, /@media \(forced-colors: active\)\s*\{([\s\S]*)\}\s*$/);
   ok(/\.pic \.tile__face[^{]*\{[^}]*fill:\s*Canvas;\s*stroke:\s*CanvasText/.test(forced) && /\.tile__hatch/.test(forced) && /\.tile__minus[^{]*\{[^}]*fill:\s*CanvasText/.test(forced), 'colors: forced-colors maps faces, stripes and minus signs to system colors');
-  ok(/stroke-dasharray/.test(css) && (css.match(/stroke-dasharray/g) || []).length === 1 && /\.pic-nl__jump--neg\s*\{\s*stroke-dasharray/.test(css), 'colors: dashes only for jumps to the left');
+  // the grid on the page (Part 4, item 15b) draws a dashed boundary because the math says so (a strict inequality): its
+  // block is left out here; in every other picture a dash keeps its one meaning
+  const cssNoGrid = css.split('/* ---- the grid on the page')[0];
+  ok(/stroke-dasharray/.test(cssNoGrid) && (cssNoGrid.match(/stroke-dasharray/g) || []).length === 1 && /\.pic-nl__jump--neg\s*\{\s*stroke-dasharray/.test(cssNoGrid), 'colors: dashes only for jumps to the left');
   // V2: the stripes are a path (no fill), the new parts take system colors in forced colors, a marked term's
   // outline clears 3:1 and is thicker than a plain edge (so it doesn't rely on color), a tray chip has no kind color
   ok(/\.tile__hatch\s*\{[^}]*fill:\s*none/.test(css), 'colors: the stripes path has no fill');

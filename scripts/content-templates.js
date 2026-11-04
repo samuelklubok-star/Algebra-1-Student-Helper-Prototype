@@ -1245,3 +1245,6 @@ module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, 
 });
 [require('./content-templates-part3-ext1.js')].forEach((part) => { Object.keys(part.T || {}).forEach((id) => { T[id] = (Object.prototype.hasOwnProperty.call(T, id) ? T[id] : []).concat(part.T[id]); delete dropped[id]; }); Object.keys(part.dropped || {}).forEach((id) => { dropped[id] = part.dropped[id]; }); });   // part 3, extension 1 (equations with more than one letter)
 ((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part3-ext8.js'));   // part 3, extension 8 (rounding)
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext13.js'));   // part 4, extension 13 (data lists)
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext9.js'));   // part 4, item 14 (extension 9: meaning questions)
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext6.js'));   // Part 4, item 15a, extension 6 (graphs)

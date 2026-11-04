@@ -40,14 +40,15 @@ const planI = G.plan(cat, D.problems, { items: ITEMS });   // the page's plan: t
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
 // ------------------------------------------------------------------ 1. the plan
-ok(plan.ids.length === 90, `90 skills to ask about from the bank (${plan.ids.length}; 95 before the guessable classify questions left, 52 before part 2, 37 before section 5's pool)`);
-ok(planI.ids.length === 104, `104 skills to ask about on the page, with the check-up items (${planI.ids.length}; 110 before the guessable classify questions left)`);
+ok(plan.ids.length === 111, `111 skills to ask about from the bank (${plan.ids.length}; 90 before Part 4's data lists and graphs, 95 before the guessable classify questions left, 52 before part 2, 37 before section 5's pool)`);
+ok(planI.ids.length === 125, `125 skills to ask about on the page, with the check-up items (${planI.ids.length}; 104 before Part 4's data lists and graphs, 110 before the guessable classify questions left)`);
 ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan.secondsEach <= 10 * 60, 'about 10 minutes at most');
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
 // part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1, and the
 // Part 3 classify skills (every question is a choice between two words, so a guess could answer it) are never asked
-ok(notAsked.sort().join() === 'exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,found-classify-rational,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-model,num-classify-sum-product,quad-create-equation,quad-zeros-factors,seq-arith-find-n,seq-arith-write,stat-shape-center,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
-const GUESS_ONLY = ['exp-linear-or-exp-context', 'exp-linear-or-exp-table', 'found-classify-rational', 'func-is-function', 'num-classify-sum-product', 'stat-shape-center'];
+// (and since Part 4, item 14, the meaning-question skills: a choice among 3 or 4 options)
+ok(notAsked.sort().join() === 'exp-compare-growth,exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,expr-interpret-context,found-classify-rational,func-domain-context,func-interpret-notation,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-interpret,linf-model,num-classify-sum-product,quad-create-equation,quad-interpret-context,quad-zeros-factors,seq-arith-find-n,seq-arith-write,stat-compare-distributions,stat-correlation-causation,stat-interpret-slope-intercept,stat-scatter-association,stat-shape-center,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
+const GUESS_ONLY = ['exp-compare-growth', 'exp-linear-or-exp-context', 'exp-linear-or-exp-table', 'expr-interpret-context', 'found-classify-rational', 'func-domain-context', 'func-interpret-notation', 'func-is-function', 'linf-interpret', 'num-classify-sum-product', 'quad-interpret-context', 'stat-compare-distributions', 'stat-correlation-causation', 'stat-interpret-slope-intercept', 'stat-scatter-association', 'stat-shape-center'];   // the classify skills (Part 3), an association question alone (Part 4, item 13) and the meaning-question skills (Part 4, item 14)
 ok(cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id]).sort().join() === GUESS_ONLY.join(), `on the page, the skills not asked are the ones whose every question is a guess (${cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id])})`);
 const usedProblems = plan.ids.map((id) => plan.item[id]);
 ok(new Set(usedProblems).size === usedProblems.length, 'never the same problem for two skills');
@@ -68,6 +69,8 @@ ok(S.check(byId[plan.item['found-combine-like-terms']].text, ['x = 99']).state !
 {
   const questionText = (P, id) => (P.items[id] ? P.items[id].text : byId[P.item[id]].text);
   ok(CFG.diagnostic.guessKinds.includes('classify'), 'config: classify questions are on the guess list');
+  ok(CFG.diagnostic.guessKinds.includes('interpret'), 'config: meaning questions (3 or 4 options, Part 4 item 14) are on the guess list');
+  ok(G.guessable(ITEMS.find((it) => it.skill === 'linf-interpret').text) && ITEMS.filter((it) => /interpret|causation|compare-growth|domain-context|compare-distributions/.test(it.skill) && !/^(exp-interpret-params|lin-interpret-solution)$/.test(it.skill)).every((it) => G.guessable(it.text)), 'guessable(): every check-up item of the 9 meaning-question skills is a guess');
   [plan, planI].forEach((P, k) => P.ids.forEach((id) => ok(!CFG.diagnostic.guessKinds.includes(S.analyzeProblem(questionText(P, id)).kind), `${k ? 'page' : 'bank'} plan: ${id} is asked with a question a guess can't answer`)));
   // the skeptic's case: a guessed "median" can never be typed into the check-up for stat-shape-center
   ok(!planI.item['stat-shape-center'] && G.result(planI, G.answer(planI, G.init(), 'stat-shape-center', true)).known.length === 0, 'a guessed word for stat-shape-center credits nothing (it is never asked)');
@@ -79,7 +82,21 @@ ok(S.check(byId[plan.item['found-combine-like-terms']].text, ['x = 99']).state !
   ok(G.guessable('Classify 1/3 + 0.2 as rational or irrational.') && !G.guessable('Solve: 2x + 3 = 11'), 'guessable(): the engine\'s kind decides, from the config list');
   // the list is the switch: an empty list asks classify questions again, and a kind added later (here 'expr') opts out the same way
   const planOpen = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: [] } });
-  ok(planOpen.ids.length === 110 && GUESS_ONLY.every((g) => planOpen.item[g]), `guessKinds []: the classify skills are asked again (${planOpen.ids.length})`);
+  ok(planOpen.ids.length === 141 && GUESS_ONLY.every((g) => planOpen.item[g]), `guessKinds []: the classify, association, meaning-question and graph-guess skills are asked again (${planOpen.ids.length}; 110 before Part 4)`);
+// Part 4, item 15a (extension 6): a graph problem that picks a letter or a function's name is a guess (the engine's
+// guessAs, 'graph-choose' / 'graph-compare' in guessKinds); a compare problem whose answer is a number is not, nor is a
+// graph to draw; the plans never ask a guessable one
+{
+  const choose = 'Which graph shows y = 3x + 2? A: the line through (0, 2) and (1, 5). B: the line through (0, 2) and (3, 3). C: the line through (2, 0) and (0, 3).';
+  const pick = 'f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): 5, 7, 9. Which function has the greater y-intercept?';
+  const value = 'f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): 5, 7, 9. How much greater is the y-intercept of g than the y-intercept of f?';
+  ok(G.guessable(choose) && G.guessable(pick) && !G.guessable(value) && !G.guessable('Graph y = 2x + 1.'), 'graph choose and compare-by-name problems are guesses; a compare by a number and a graph to draw are not');
+  ok(CFG.diagnostic.guessKinds.includes('graph-choose') && CFG.diagnostic.guessKinds.includes('graph-compare'), 'the guess list in src/tree-config.js names the graph kinds');
+  const asked = [planI, plan].flatMap((pl) => pl.ids.map((id) => (pl.items[id] && pl.items[id].text) || (byId[pl.item[id]] || {}).text).filter(Boolean));
+  ok(asked.every((t) => !G.guessable(t)), 'no check-up question is a graph guess');
+  const graphItems = ITEMS.filter((it) => S.analyzeProblem(it.text).kind === 'graph');
+  ok(graphItems.some((it) => G.guessable(it.text)) && graphItems.some((it) => !G.guessable(it.text)), `graph check-up items: ${graphItems.filter((it) => G.guessable(it.text)).length} guesses, ${graphItems.filter((it) => !G.guessable(it.text)).length} to work out`);
+}
   const planNoExpr = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: ['classify', 'expr'] } });
   ok(planNoExpr.ids.every((id) => !['classify', 'expr'].includes(S.analyzeProblem(questionText(planNoExpr, id)).kind)) && planNoExpr.ids.length < planI.ids.length, `a kind added to guessKinds is never asked either (${planNoExpr.ids.length} skills)`);
 }
@@ -147,8 +164,11 @@ function simulate(plan, name, bars) {
   console.log(`  ${name}: ${plan.ids.length} skills, ${(accCap / N * 100).toFixed(1)}% decided right with the cap, know-everything ${evKnown} of ${plan.ids.length}, know-nothing ${nothing.res.notYet.length} decided`);
   return { maxFull, acc: accCap / N, evKnown, n: plan.ids.length };
 }
-// the page's plan: the bars of part 2 (80% decided right with the cap, half known for a know-everything student)
-const simPage = simulate(planI, 'page plan', { acc: 0.8, everything: 0.5 });
+// the page's plan: the bars of part 2 (80% decided right with the cap, half known for a know-everything student), with
+// the know-everything bar at 40% since Part 4 (an owner decision): with all 141 skills open, 36 of the 125 asked have
+// nothing over them, and each needs its own question, so half known would take about 28 questions (16 minutes); the
+// cap stays at 17 questions, about 10 minutes, and the share decided right stays at 80%
+const simPage = simulate(planI, 'page plan', { acc: 0.8, everything: 0.4 });
 // the bank-only plan (no item pool) has fewer skills to ask about; it keeps a floor of 75% and 45%
 const simBank = simulate(plan, 'bank plan', { acc: 0.75, everything: 0.45 });
 // result: a known skill, its direct askable prerequisites, and the coming-soon skills between them (Part 2, item 3b)
@@ -161,7 +181,28 @@ const allUnder = underOf(KNOWN);
 const expectKnown = new Set([KNOWN, ...plan.direct[KNOWN], ...plan.bridge[KNOWN]]);
 plan.direct[KNOWN].forEach((d) => plan.bridge[d].forEach((b) => expectKnown.add(b)));
 ok(r1.known.length === expectKnown.size && [...expectKnown].every((x) => r1.known.includes(x)), `a right answer on ${KNOWN} marks it, its ${plan.direct[KNOWN].length} direct prerequisites and the ${plan.bridge[KNOWN].length} coming-soon skills between (${allUnder.size} under it in all)`);
-ok(r1.known.some((x) => !cat.byId[x].canFinish), 'coming-soon skills between a known skill and its direct prerequisites are marked known too');
+// on a skill whose bridge holds a skill still coming soon: since Part 4 none is coming soon in the real catalog, so this
+// runs on a catalog built without the problems of found-plot-points and lin-distribute (as in test/progress.js, 1b),
+// where both are coming soon and sit between skills the check-up asks and their prerequisites
+{
+  const SOON_IDS = ['found-plot-points', 'lin-distribute'], probS = D.problems.filter((p) => !p.skills.some((k) => SOON_IDS.includes(k)));
+  const catS = P.catalog(skills, probS, D.typedSkillIds), planS = G.plan(catS, probS), planSI = G.plan(catS, probS, { items: ITEMS.filter((it) => !SOON_IDS.includes(it.skill)) });
+  ok(SOON_IDS.every((id) => !catS.byId[id].canFinish && !planS.item[id] && !planSI.item[id]), 'trimmed catalog: found-plot-points and lin-distribute are coming soon and never asked');
+  const KSOON = planS.ids.find((id) => planS.bridge[id].some((b) => !catS.byId[b].canFinish) && planS.direct[id].length);
+  ok(!!KSOON, `trimmed catalog: a skill the check-up asks has a coming-soon skill between it and its direct prerequisites (${KSOON})`);
+  if (KSOON) {
+    const rS = G.result(planS, G.answer(planS, G.init(), KSOON, true));
+    const soonBetween = planS.bridge[KSOON].filter((b) => !catS.byId[b].canFinish);
+    ok(soonBetween.length > 0 && soonBetween.every((b) => rS.known.includes(b)) && planS.direct[KSOON].every((d) => rS.known.includes(d)), `coming-soon skills between a known skill (${KSOON}) and its direct prerequisites are marked known too (${soonBetween.join(', ')})`);
+  }
+  // the page's plan on it: every bridge skill is a coming-soon skill or a guess-only skill, and some are coming soon
+  ok(planSI.ids.every((id) => planSI.bridge[id].every((x) => !catS.byId[x].canFinish || GUESS_ONLY.includes(x))) && planSI.ids.some((id) => planSI.bridge[id].some((x) => !catS.byId[x].canFinish)),
+    'trimmed catalog, with the check-up items: every bridge skill is coming soon or guess-only, and some are coming soon');
+  // a direct prerequisite is reached through a coming-soon skill: lin-distribute's own prerequisites count as direct for
+  // the skills over it
+  const overLD = planS.ids.filter((id) => catS.byId[id].prerequisites.includes('lin-distribute'));
+  ok(overLD.length > 0 && overLD.every((id) => catS.byId['lin-distribute'].prerequisites.filter((q) => planS.item[q]).every((q) => planS.direct[id].includes(q))), `trimmed catalog: the skills over lin-distribute (${overLD.join(', ')}) take its askable prerequisites as direct ones`);
+}
 // a bridge is a skill under it with no question in the plan: in this plan (bank problems only) a story-only skill has none
 // either; on the page the plan also draws from the check-up items, and there every bridge is a coming-soon skill
 ok(plan.bridge[KNOWN].every((x) => !plan.item[x] && allUnder.has(x)), `the bridge skills of ${KNOWN} have no question in the plan and sit under it`);

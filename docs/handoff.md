@@ -940,7 +940,7 @@ the bank alone) and decides 80.9% of them right with its 17 questions on the sim
 - the data comes as a list or a plot (extension 13, 6 skills): `stat-dot-plot-histogram`, `stat-five-number-iqr`,
   `stat-box-plot`, `stat-std-dev` (rounding reads since extension 8), `stat-scatter-association` and
   `stat-correlation-r` (one-word answers read since extension 7).
-Part 4 (`step-d-tree-inputs`) brings extensions 13, 9 and 6.
+Part 4 (`step-d-tree-inputs`, PR #41) brings extensions 13, 9 and 6: all 31 opened (below).
 
 **Owner decisions to confirm:**
 - `num-accuracy` gains one prerequisite, `found-integer-mult-div` (it had none), so the check-up can decide it and it
@@ -974,6 +974,105 @@ Part 4 (`step-d-tree-inputs`) brings extensions 13, 9 and 6.
   merged, with the README's results header). The branch forked from 5f296bc; Part 2's head (10f62d4) is merged in, so
   the PR sits on #39 with Part 3's changes only.
 
+## Algebra 1 plan, Part 4: data lists, meaning questions and the grid open the last 31 skills (November 4, 2026; branch `step-d-tree-inputs`, PR #41, sits on #40 and #39)
+
+Three engine extensions from `docs/content-report.md`, one commit each with its content (items 13, 14, 15a and 15b),
+then a skeptic pass and five review-fix commits. Every new kind is read by the math engine; nothing is graded by the
+AI. Nothing new is stored or sent; no new skill node; the save code is unchanged. The first build of this part was
+lost to a container restart before it was pushed; it was rebuilt from the Part 3 head, and every commit is now pushed
+as soon as it passes.
+
+- **Item 13, data lists (extension 13, kind `data`):** a list or (x, y) pairs; mean, median, mode, range, quartiles
+  (TI-84 rule: the median left out of both halves), IQR, the five-number summary, sample or population standard
+  deviation, r, and the association's direction and strength. The page draws the plot the problem names: a dot plot or
+  scatter plot at once (never a fit line or r), a box plot or histogram only once the work checks out (a dot plot
+  stands in until then). Nine new mistakes (`median-unsorted`, `mean-median-mixup`, `quartile-include-median`,
+  `iqr-vs-range`, `population-sd`, `association-sign`, `r-sign-strength`, `freq-vs-value`, `histogram-bin-edge`).
+- **Item 14, written explanations (extension 9, kind `interpret`):** a meaning question with 3 or 4 written choices in
+  English and Spanish; the problem text carries its key in markup the page never shows. After the right pick the
+  student writes what it means in their own words: kept on the page only, never graded, never sent to the AI coach.
+  A wrong pick gets a nudge from the option's mistake tag, checked by the leak guard.
+- **Item 15a, the grid's engine (extension 6, kind `graph`):** plot points, graph a line, a number line, an
+  inequality or a system of inequalities, find where graphs cross, sketch a curve by its key points (vertex, zeros,
+  y-intercept, a piecewise graph's ends), read a graph (domain, range, intercepts, where it goes up or down), compare
+  two functions, choose a graph, describe or plot a move. Seven new mistakes (`coordinates-swapped`,
+  `boundary-dashed-solid`, `shaded-wrong-side`, `interval-uses-y`, `compare-wrong-feature`, and `intercept-axis-swap`
+  and `input-output-swap`, which the meaning questions share).
+- **Item 15b, the grid on the page:** a grid or number line under the sheet for graph problems. Arrow keys move
+  (Shift for half a square, Page Up and Down for five), Enter or Space places a point, Escape goes back; toggles for
+  open or closed dots, dashed or solid lines and the side to shade; "Write this line" puts the student's own line on
+  the sheet, checked by the engine like a typed one (not help). Read, compare and choose problems show the graph the
+  problem gives.
+
+**The 31 skills opened** (catalog diff against Part 3's head, 9933605; none lost): data lists (6)
+`stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association`,
+`stat-correlation-r`; meaning questions (9) `expr-interpret-context`, `func-interpret-notation`, `func-domain-context`,
+`linf-interpret`, `quad-interpret-context`, `stat-compare-distributions`, `stat-interpret-slope-intercept`,
+`stat-correlation-causation`, `exp-compare-growth`; the grid (16) `found-plot-points`, `sys-graph-solve`,
+`sys-ineq-graph`, `sys-ineq-system-graph`, `sys-intersect-solve`, `func-domain-range`, `func-intercepts-sign`,
+`func-increase-decrease`, `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`,
+`linf-slope-graph`, `linf-graph-slope-intercept`, `exp-graph`, `quad-graph-features`. Each has at least 9 pool
+problems (3 per level, 3 stories), 8 check-up items and 3 worked examples, every one verified by the engine.
+
+**Counts now** (printed by the tests): all 141 skills can be finished, none coming soon, 4 open at the start; 1342
+practice problems (64 hand-written, 1278 generated), 1128 check-up items, 423 worked examples. The check-up asks about
+125 skills on the page (111 from the bank alone) and decides 81.3% of them right with its 17 questions.
+
+**Nothing is left coming soon.** What remains is listed under "Not done here" below.
+
+**Owner decisions to confirm:**
+- The check-up's know-everything bar on the page plan is 40% (it was 50%); the cap stays 17 questions at 35 seconds,
+  about 10 minutes, and the share decided right stays at 80% (81.3% now). With every skill open, 36 of the 125 skills
+  asked have nothing over them and each needs its own question, so half known would take about 28 questions (16
+  minutes). One number in `test/diagnostic.js` if you'd rather raise the cap instead.
+- The start of the tree: 4 skills open (`found-gcf`, `found-integer-add-sub`, `found-plot-points`, `found-term-meaning`).
+  `func-is-function`, `found-inequality-graph`, `stat-dot-plot-histogram` and `stat-scatter-association` lock behind
+  `found-plot-points`, and `stat-correlation-causation` behind `stat-scatter-association`.
+- Guessable questions: an association asked alone, a meaning question and a graph pick (a letter, or f or g) join the
+  classify kind in `guessKinds`. The check-up and the unlock check never ask them, and in practice such a solve counts
+  toward done only when the first check of that problem this visit was right (a later right answer is kind but counts
+  toward nothing, and is never help). Meaning-question skills need 2 first-try-right solves with the student's own
+  words (`progress.interpret`). `stat-scatter-association`, whose items all ask the association alone, has no unlock
+  check (16 of the 137 locked skills have none).
+- Data: "standard deviation" with no "sample" or "population" accepts either (`data.sdUnspecified: 'either'`); with no
+  rounding phrase a standard deviation or r is accepted as a decimal correct to its places with at least 2 places;
+  strength from r: at least 0.8 strong, 0.5 moderate, 0.2 weak. In a histogram, intervals that share an edge count a
+  value on the edge in the upper one (the last one closed), the same rule the drawn histogram uses. Word problems that
+  ask for a missing value, a new value or "each value doubled" are refused, not guessed at.
+  `stat-mean-median` is now checkable as a data list, but its practice is still the mean stories.
+- Graphs: two points finish "Graph y = …" (copying the equation does not); an interval where a graph goes up or down
+  may include its ends or not (`graph.monotoneEnds: 'either'`); an exponential's asymptote is checked when written,
+  not required; the key points each curve needs are `graph.curve` in `src/steps-config.js`; "Solve the system by
+  graphing" is still read as a system of equations (algebra steps accepted).
+- The grid's window and square size come only from what the problem states (given points, the table, a domain's
+  ends, the y-intercept of "y = mx + b", how far the given graph reaches), never from a crossing, a vertex, a zero or a
+  landing point; every grid takes half squares, so a half in the answer changes nothing the student sees or hears.
+- The engine now reads the plain-data config `src/steps-config.js` through a lazy getter (CLAUDE.md said it depends
+  only on math.js). `dist/teacher.html` and `dist/pictures-dev.html` don't load it; neither checks problems.
+
+**Review fixes** (the skeptic pass over items 13 to 15b, six lenses, 34 findings; all fixed but the notes below):
+1. Data lists: a true calculation ending at the wrong statistic is flagged with its slip; rounding is half-up and an
+   unrounded value is fine but not finished; the histogram edge rule above; misread word problems refused; "Q1" and
+   "Q3" in a problem read; the leak guard catches the direction said in other words; common labeled lines read.
+2. Meaning questions: options that differ only by a minus sign are told apart; the first-pick rule survives leaving
+   the problem and coming back; the guessable-solve rule above; the correlation-as-cause hint no longer names the key;
+   a lone key letter in an AI hint is a leak; more single picks read ("I think a", "B, not C"); a worked example is
+   never a bank question with its choices shuffled; the coach-prompt check is no longer vacuous.
+3. The graph engine: the algebra toward a crossing, a vertex or the zeros is checked, not flagged; compare mode takes a
+   line about the other function as a fact, not the pick; graph problems that ask to round use the rounding rule; the
+   engine's own full answer always finishes (exact irrational zeros, the piecewise joint); "Graph the equation …",
+   "Plot (2, 3).", systems joined by "and" read; the leak guard catches the vertex and zeros as "x = a".
+4. The grid's window and squares never give the answer away (above); a test removes the answer's values from every
+   grid problem and checks the grid is the same.
+5. Spanish answers for data and graph warm-ups and level-5 solutions (`StepCheck.dataPhrase`, `graphPhrase`); one
+   x-intercept is "el intercepto"; the coming-soon tests run on a trimmed catalog now that none is coming soon.
+
+**Not done here:**
+- The engine `VERSION` is still 0.13.0 after ten more extensions (bump it once Parts 3 and 4 are merged, with the
+  README's results header).
+- The data and graph readers refuse some phrasings rather than guess (a missing value, "mean absolute deviation", a
+  compound number line); those problems get a kind "I can't read this" message.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
@@ -983,7 +1082,7 @@ Part 4 (`step-d-tree-inputs`) brings extensions 13, 9 and 6.
 - **#9 Skills for problems a student types.** Done in Step 10 (PR #25).
 - **#10 Real-work test set by skill.** Agreement numbers broken down per skill.
 - **#12 Spanish skill descriptions:** done in T6 (`data/skills-es.json`).
-- **#13 Practice problems for the 52 partial skills:** done for every skill the engine can read (part 2, section 5); the 31 it cannot yet (after Part 3) are listed with the engine extension each needs in `docs/content-report.md`.
+- **#13 Practice problems for the 52 partial skills:** done for every skill the engine can read (part 2, section 5); since Part 4 every one of the 141 skills has practice problems, check-up items and worked examples.
 
 **Also waiting:**
 - The teacher's feedback on the app.

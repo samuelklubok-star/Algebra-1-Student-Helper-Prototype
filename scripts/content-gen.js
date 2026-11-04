@@ -153,12 +153,32 @@ function okText(c) {
 // line a step with the template's move for it and the move's one-line why; verified by StepCheck.verifyExample in both
 // languages
 const ROUND_WHY = { en: 'Keep every digit until here, then round once to the place the problem asks for.', es: 'Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.' };
+// a meaning question (Part 4, item 14; extension 9): the worked example is another question with its chosen option, the
+// option's words as the one line (English, and Spanish as lineEs) and the template's why for it (c.why / c.whyEs);
+// verified by StepCheck.verifyExample in both languages (the Spanish text is src/examples.js esProblem: the Spanish part
+// alone)
+function interpretExample(c, P, level) {
+  const problem = c.story ? c.target : c.text, I = P.interpret;
+  if (!c.why || !c.whyEs) return null;
+  const steps = [{ line: I.keyText.en, lineEs: I.keyText.es, move: 'interpret', why: c.why, whyEs: c.whyEs }];
+  if (!S.verifyExample(problem, [I.keyText.en]).ok || !S.verifyExample(X.esProblem(problem), [I.keyText.es]).ok) return null;
+  return { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
+}
 function exampleFrom(c, tpl, level, skillId) {
   const problem = c.story ? c.target : c.text;
+  // a meaning question (extension 9, Part 4) goes to its own builder; every other problem goes on below as before
+  const inP = S.analyzeProblem(problem);
+  if (inP.ok && inP.kind === 'interpret') return interpretExample(c, inP, level);
   // an expression from words (Part 3, extension 2) has no verb to translate: its template gives the Spanish words
   // (textEs), kept on the example as problemEs; its first line is the writing move itself
   const fromWords = !c.story && !!c.textEs && WORDS_EN.test(problem);
-  if (!VERBS_ES.test(problem) && !WRITE_ES.test(problem) && !fromWords) return null;
+  // a data list (Part 4, extension 13): its own builder (the list, the labeled values, the calculations)
+  const PD = S.analyzeProblem(problem);
+  if (PD.ok && PD.kind === 'data') return dataExampleFrom(c, tpl, level, skillId, problem);
+  // a graph problem (Part 4, extension 6): src/examples.js esProblem translates the whole problem, and a line with words
+  // ("dashed line y = 2x − 1, shaded above") carries its Spanish as lineEs (StepCheck.graphPhrase), read the same way
+  const graph = (() => { try { return S.analyzeProblem(problem).kind === 'graph'; } catch (e) { return false; } })();
+  if (!VERBS_ES.test(problem) && !WRITE_ES.test(problem) && !fromWords && !graph) return null;
   let lines = c.solution.slice();
   if (lines.length > 1 && norm(lines[0]) === norm(body(problem))) lines = lines.slice(1);   // a story's setup line is the problem itself
   const moves = (tpl.moves || []).filter((m) => moveById[m] && (fromWords || m !== 'write-equation'));
@@ -173,8 +193,10 @@ function exampleFrom(c, tpl, level, skillId) {
   // problem is src/examples.js's esProblem (it also puts the phrase in Spanish); no other problem changes
   const rounded = !!S.rounding(problem);
   if (rounded) { steps[steps.length - 1].why = ROUND_WHY.en; steps[steps.length - 1].whyEs = ROUND_WHY.es; }
-  const es = fromWords ? c.textEs : (rounded || WRITE_ES.test(problem)) ? X.esProblem(problem) : problem.replace(VERBS_ES, (w) => ({ Solve: 'Resuelve', Simplify: 'Simplifica', Evaluate: 'Evalúa', Factor: 'Factoriza', Expand: 'Desarrolla', Combine: 'Combina', Distribute: 'Distribuye', 'Find the vertex of': 'Halla el vértice de', 'Rewrite in vertex form:': 'Escribe en forma de vértice:' })[w]).replace(/, and is it a maximum or a minimum\?$/, ', y di si es un máximo o un mínimo').replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =');
+  if (graph) steps.forEach((st) => { const les = S.graphPhrase(st.line, 'es'); if (les) st.lineEs = les; });
+  const es = fromWords ? c.textEs : (rounded || WRITE_ES.test(problem) || graph) ? X.esProblem(problem) : problem.replace(VERBS_ES, (w) => ({ Solve: 'Resuelve', Simplify: 'Simplifica', Evaluate: 'Evalúa', Factor: 'Factoriza', Expand: 'Desarrolla', Combine: 'Combina', Distribute: 'Distribuye', 'Find the vertex of': 'Halla el vértice de', 'Rewrite in vertex form:': 'Escribe en forma de vértice:' })[w]).replace(/, and is it a maximum or a minimum\?$/, ', y di si es un máximo o un mínimo').replace(/\bfor\s+([a-z])\s*=/i, 'para $1 =');
   if (!S.verifyExample(es, lines).ok) return null;
+  if (graph && !S.verifyExample(es, steps.map((st) => st.lineEs || st.line)).ok) return null;
   const ex = { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
   if (fromWords) ex.problemEs = c.textEs;
   // it fits every hand-written practice problem of its skill (shares no number with its answer), so "See an example"
@@ -186,10 +208,45 @@ function exampleFrom(c, tpl, level, skillId) {
   return ex;
 }
 
+// a worked example of a data problem (Part 4, extension 13): every solution line a step with the template's move and its
+// why, the problem in Spanish from src/examples.js esProblem (the whole sentence), verified in both languages; a problem
+// that asks only the direction of an association is a one-word answer and gets no generated example (like a
+// classification: one ending on one word would give the other away)
+const assocDirs = {};   // the directions a guess skill's examples end on so far (a balanced set needs both)
+function dataExampleFrom(c, tpl, level, skillId, problem) {
+  const P = S.analyzeProblem(problem);
+  if (P.guessAs) {
+    const dir = P.data.answers.association.dir, seenDirs = assocDirs[skillId] = assocDirs[skillId] || [];
+    if (dir === 'none' || (level === 3 && seenDirs.length && seenDirs.every((d) => d === dir))) return null;
+  }
+  const lines = c.solution.slice(), moves = (tpl.moves || []).filter((m) => moveById[m]);
+  if (!moves.length) return null;
+  const steps = lines.map((line, i) => {
+    const m = moves.length === lines.length ? moves[i] : moves[Math.min(i, moves.length - 1)];
+    return { line, move: m, why: moveById[m].description, whyEs: moveById[m].descriptionEs };
+  });
+  if (!S.verifyExample(problem, lines).ok) return null;
+  if (S.rounding(problem)) { steps[steps.length - 1].why = ROUND_WHY.en; steps[steps.length - 1].whyEs = ROUND_WHY.es; }
+  const es = X.esProblem(problem);
+  if (es === problem || !S.verifyExample(es, lines).ok) return null;
+  const ex = { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
+  for (const p of D.base.filter((q) => (q.skills || []).includes(skillId))) {
+    const Q = S.analyzeProblem(p.target || p.text);
+    if (Q.ok && !X.fits(ex, Q, {}).ok) return null;
+  }
+  if (P.guessAs) assocDirs[skillId].push(P.data.answers.association.dir);
+  return ex;
+}
+
 // ---------------------------------------------------------------- generation
 const seen = new Set();
 D.base.forEach((p) => { seen.add(norm(body(p.target || p.text))); });
 Object.values(EX.skills).forEach((list) => list.forEach((ex) => seen.add(norm(body(ex.problem)))));
+// a pick-one question is also seen by its question and the set of its choices (Part 4 review fix): a candidate that is
+// an earlier question with its choices in another order is drawn again (src/examples.js choiceKey)
+const seenQ = new Set();
+D.base.forEach((p) => { const q = X.choiceKey(p.target || p.text); if (q) seenQ.add(q); });
+Object.values(EX.skills).forEach((list) => list.forEach((ex) => { const q = X.choiceKey(ex.problem); if (q) seenQ.add(q); }));
 // the warm-up questions (section 1) are never practice problems (test/warmups.js keeps them apart): a part-2 candidate
 // with a warm-up's text is drawn again (part 1's pool is frozen as drawn; none of its problems is a warm-up)
 const warm = new Set();
@@ -214,14 +271,15 @@ function tryTemplates(list, want, accept, label, maxTries) {
       try { c = tpl.make(rng); } catch (e) { c = null; }
       if (!c) continue;
       c.template = tpl.name;
-      const key = norm(body(c.story ? c.target : c.text)), strict = !PART1.includes((skillById[skillId] || {}).unit);
-      if (seen.has(key) || (strict && warm.has(key))) { dupes++; counts.regenerated++; continue; }
+      const key = norm(body(c.story ? c.target : c.text)), strict = !PART1.includes((skillById[skillId] || {}).unit), qkey = X.choiceKey(c.story ? c.target : c.text);
+      if (seen.has(key) || (qkey && seenQ.has(qkey)) || (strict && warm.has(key))) { dupes++; counts.regenerated++; continue; }
       if (!okText(c)) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the story is too long or has no Spanish' }); counts.dropped++; continue; }
       const v = verify(c, strict);
       if (!v.ok) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: v.why }); counts.dropped++; continue; }
       const impossible = strict ? impossibleValue(c, v.P) : null;   // part 1's pool is frozen as drawn (no such story in it)
       if (impossible) { dropped.push({ skill: label, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: impossible }); counts.dropped++; impossibleCount++; continue; }
       seen.add(key);
+      if (qkey) seenQ.add(qkey);
       if (accept(c, v, tpl) === false) { counts.dropped++; continue; }
       counts.kept++;
       got++; any = true;
@@ -332,20 +390,20 @@ md += '- **Numeric-target stories** (part 2: slopes, averages, terms of sequence
 md += '- **Not-yet skills** that still got problems (`lin-justify-steps`, `lin-interpret-solution`, `seq-identify-type`, `linf-horizontal-vertical`, `linf-point-on-line`, `func-piecewise`, `exp-interpret-params`, `stat-conditional-association`, `stat-two-way-table`, `stat-regression-line`): the lines are ordinary arithmetic or equation steps, so the engine checks them; the classification, the choice or the interpretation lives in the story, the hints and the whys, not in a line the engine can judge.\n';
 md += '- **Nothing shipped**: see Dropped above.\n\n';
 md += '## Proposed engine extensions (biggest gaps first)\n\n';
-md += '1. **Equations with two or more letters** (done in Part 3, item 6: the `literal` kind). Opened `lin-formula-rearrange`, `lin-literal-coef` and `sys-create-ineq`; `linf-graph-slope-intercept` stays coming soon, since its answer is a graph (extension 6).\n';
+md += '1. **Equations with two or more letters** (done in Part 3, item 6: the `literal` kind). Opened `lin-formula-rearrange`, `lin-literal-coef` and `sys-create-ineq`; `linf-graph-slope-intercept` , whose answer is a graph, opened with extension 6 (Part 4, item 15a).\n';
 md += '2. **Expressions from words** (done in Part 3, item 7: the `words` kind). Opened `found-write-expression`; the setup step of a story is still checked against its hidden target, not the words.\n';
 md += '3. **Compound inequalities, one side only**: name the slip when a step changes one part of a < x + b < c but not the others (`one-side-only` for three parts). Raises the naming rate for `lin-ineq-compound`.\n';
 md += '4. **Special cases**: name `special-case-mixup` when a true statement with no letter is followed by "no solution" (or a false one by "all real numbers" or an x value). Raises the naming rate for `lin-special-cases`.\n';
 md += '5. **Roots and powers**: name `extra-solution` for "±7" as the value of √49, and `exponent-rules` for 3⁴ written as 12 (base times exponent). Raises the naming rate for `found-powers`, `found-perfect-square-roots`, `expr-mult-monomials` and `expr-exp-rewrite`.\n';
-md += '6. **Points and graphs** (`found-plot-points`, `found-inequality-graph`, `quad-graph-features`, `sys-graph-solve`, `sys-ineq-graph`, `sys-ineq-system-graph`, `sys-intersect-solve`, `exp-graph`, `linf-slope-graph`, `func-domain-range`, `func-intercepts-sign`, `func-increase-decrease`, `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`, `func-is-function` as a graph): a typed point "(2, 3)", a list of points, or a description of a graph ("open circle at 3, shaded right", "a line through (0, 1) with slope 2") checked against the equation, plus a small picture the student plots on. The biggest gap in the functions unit: 11 skills.\n';
-md += '7. **Classifying** (done in Part 3, item 8: the `classify` kind, with the "Why?" reason). Opened `found-classify-rational`, `num-classify-sum-product`, `exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `stat-shape-center` and `func-is-function`; `stat-scatter-association` and `stat-correlation-r` stay coming soon until the data comes as a list or a plot (extension 13). A one-word answer can be guessed, so the check-up and the unlock check never ask one.\n';
-md += '8. **Rounding** (done in Part 3, item 9: "round to the nearest …" and ≈). Opened `num-accuracy` and the Regents form of `quad-formula-irrational`; `stat-std-dev` stays coming soon, since its data is a list (extension 13).\n';
-md += '9. **Interpretations** (`expr-interpret-context`, `quad-interpret-context`, `linf-interpret`, `func-interpret-notation`, `func-domain-context`, `stat-compare-distributions`, `stat-interpret-slope-intercept`, `stat-correlation-causation`): short typed answers matched to a key of accepted phrasings per problem (the AI coach could grade these when it is on; built in, a key per problem). Unblocks 8 skills.\n';
+md += '6. **Points and graphs** (done in Part 4, item 15a: the `graph` kind, modes plot, line, numline, ineq, cross, curve, read, compare, choose and move; every answer a typed line the coming grid writes too). Opened `found-plot-points`, `linf-graph-slope-intercept`, `linf-slope-graph`, `sys-graph-solve`, `sys-intersect-solve`, `sys-ineq-graph`, `sys-ineq-system-graph`, `func-domain-range`, `func-intercepts-sign`, `func-increase-decrease`, `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`, `exp-graph` and `quad-graph-features`; `found-inequality-graph` is read on a number line too. A pick (a letter or a function\'s name) is a guess the check-up never asks.\n';
+md += '7. **Classifying** (done in Part 3, item 8: the `classify` kind, with the "Why?" reason). Opened `found-classify-rational`, `num-classify-sum-product`, `exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `stat-shape-center` and `func-is-function`; `stat-scatter-association` and `stat-correlation-r` opened with the data lists (extension 13). A one-word answer can be guessed, so the check-up and the unlock check never ask one.\n';
+md += '8. **Rounding** (done in Part 3, item 9: "round to the nearest …" and ≈). Opened `num-accuracy` and the Regents form of `quad-formula-irrational`; `stat-std-dev` opened with the data lists (extension 13), which round the same way.\n';
+md += '9. **Interpretations** (done in Part 4, item 14: the `interpret` kind). A meaning question answered by one of 3 or 4 written choices in English and Spanish, judged from the problem\'s own key; after the right pick the student writes the meaning in their own words, kept on the page and never graded. Opened `expr-interpret-context`, `func-interpret-notation`, `func-domain-context`, `linf-interpret`, `quad-interpret-context`, `stat-compare-distributions`, `stat-interpret-slope-intercept`, `stat-correlation-causation` and `exp-compare-growth` (as a meaning question; its graph form waits for extension 6). A choice can be guessed, so the check-up and the unlock check never ask one, and the done rule counts first-try-right picks only.\n';
 md += '10. **Vertex form** (done in Part 3, item 10: the `vertex-form` and `vertex-point` kinds). Opened `quad-vertex-form-read` and `quad-vertex-form-convert`.\n';
 md += '11. **Exponential expressions as answers** (done in Part 3, item 11: the `expwrite` kind). Opened `exp-write-points` and `seq-geom-write`.\n';
 md += '12. **Function notation and transformations** (done in Part 3, item 12: the `func` kind). Opened `func-transform-vertical`, `func-transform-horizontal` and `func-transform-stretch`, and `func-evaluate` reads f(x) form; the effect on a graph is still a sentence (9) or a picture (6).\n';
 md += '14. **Factored answer text**: a Factor problem whose answer is a common factor times a polynomial (16x + 12 → 4(4x + 3)), a cubic or a quadratic in form (x⁴ + 6x² + 5) shows the polynomial itself as its answer in the teacher view and to the leak guard; write the factored form instead. Tidies the teacher view for `expr-factor-gcf`, `expr-factor-completely` and `expr-factor-structure`.\n';
-md += '13. **Data lists** (`stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association`, `stat-correlation-r`, the median half of `stat-mean-median`): read a list of numbers as a problem, with median, quartiles, range, standard deviation and a plot drawn from it. Unblocks 6 skills and finishes a seventh.\n';
+md += '13. **Data lists** (done in Part 4, item 13: the `data` kind). A list of numbers or (x, y) pairs and a statistic: the mean, median, mode, range, quartiles (TI-84 / Regents: the median left out of both halves), IQR, five-number summary, sample or population standard deviation, a count, r and the association, in English and Spanish, rounded as the problem says; the page draws the plot a problem names, never marking an answer. Opened `stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association` and `stat-correlation-r`, and `stat-mean-median` reads its median half (its practice stays the mean arithmetic).\n';
 fs.writeFileSync(path.join(ROOT, 'docs', 'content-report.md'), md);
 
 // content/REPORT.md (part 2): counts, the unverifiable, mistake ids, coverage, a random sample, every hint and example text

@@ -999,5 +999,371 @@
       "level": 3,
       "text": "f(x) = x² + 1 and g(x) = f(x + 2). Write g(x)."
     }
+  ],
+  "median-unsorted": [
+    {
+      "level": 1,
+      "text": "Find the median of 9, 2, 7, 4, 5.",
+      "answer": "median = 5"
+    },
+    {
+      "level": 2,
+      "text": "Find the median of 12, 3, 8, 15, 6, 10.",
+      "answer": "median = 9"
+    },
+    {
+      "level": 3,
+      "text": "Find the median of 21, 14, 30, 9, 17, 25, 12.",
+      "answer": "median = 17"
+    }
+  ],
+  "mean-median-mixup": [
+    {
+      "level": 1,
+      "text": "Find the mean of 2, 3, 4, 11.",
+      "answer": "mean = 5"
+    },
+    {
+      "level": 2,
+      "text": "Find the median of 1, 3, 5, 9, 17.",
+      "answer": "median = 5"
+    },
+    {
+      "level": 3,
+      "text": "Find the mean and the median of 2, 4, 9, 13.",
+      "answer": "mean = 7, median = 6.5"
+    }
+  ],
+  "quartile-include-median": [
+    {
+      "level": 1,
+      "text": "Find the first quartile of 2, 5, 7, 9, 11.",
+      "answer": "Q1 = 3.5"
+    },
+    {
+      "level": 2,
+      "text": "Find the third quartile of 3, 6, 8, 10, 13, 15, 20.",
+      "answer": "Q3 = 15"
+    },
+    {
+      "level": 3,
+      "text": "Find the five-number summary of 4, 7, 9, 12, 15, 18, 21, 24, 30.",
+      "answer": "4, 8, 15, 22.5, 30"
+    }
+  ],
+  "iqr-vs-range": [
+    {
+      "level": 1,
+      "text": "Find the interquartile range of 1, 3, 4, 6, 8, 10.",
+      "answer": "IQR = 5"
+    },
+    {
+      "level": 2,
+      "text": "Find the IQR of 5, 8, 9, 12, 14, 17, 22.",
+      "answer": "IQR = 9"
+    },
+    {
+      "level": 3,
+      "text": "Find the range and the interquartile range of 2, 6, 7, 11, 13, 16, 19, 24.",
+      "answer": "range = 22, IQR = 11"
+    }
+  ],
+  "population-sd": [
+    {
+      "level": 1,
+      "text": "Find the sample standard deviation of 2, 4, 6.",
+      "answer": "s = 2"
+    },
+    {
+      "level": 2,
+      "text": "Find the population standard deviation of 1, 3, 5, 7. Round to the nearest hundredth.",
+      "answer": "σ ≈ 2.24"
+    },
+    {
+      "level": 3,
+      "text": "Find the sample standard deviation of 3, 5, 6, 9, 12. Round to the nearest tenth.",
+      "answer": "s ≈ 3.5"
+    }
+  ],
+  "association-sign": [
+    {
+      "level": 1,
+      "text": "Make a scatter plot of (1, 9), (2, 7), (3, 6), (4, 3). Is the association positive or negative?",
+      "answer": "negative"
+    },
+    {
+      "level": 2,
+      "text": "Make a scatter plot of (2, 3), (4, 4), (5, 7), (7, 8), (9, 11). Describe the association.",
+      "answer": "positive association"
+    },
+    {
+      "level": 3,
+      "text": "Make a scatter plot of (1, 20), (3, 16), (4, 15), (6, 9), (8, 5). Describe the direction and strength of the association.",
+      "answer": "strong negative association"
+    }
+  ],
+  "r-sign-strength": [
+    {
+      "level": 1,
+      "text": "Find the correlation coefficient r for (1, 10), (2, 8), (3, 7), (4, 4). Round to the nearest hundredth.",
+      "answer": "r ≈ -0.98"
+    },
+    {
+      "level": 2,
+      "text": "Make a scatter plot of (1, 12), (2, 11), (3, 8), (5, 6), (6, 3). Describe the direction and strength of the association.",
+      "answer": "strong negative association"
+    },
+    {
+      "level": 3,
+      "text": "Find the correlation coefficient r for (2, 15), (3, 12), (5, 11), (6, 7), (8, 4), (9, 2). Round to the nearest hundredth.",
+      "answer": "r ≈ -0.98"
+    }
+  ],
+  "freq-vs-value": [
+    {
+      "level": 1,
+      "text": "Find the mode of 5, 7, 7, 8, 7, 9.",
+      "answer": "mode = 7"
+    },
+    {
+      "level": 2,
+      "text": "Make a dot plot of 2, 4, 4, 6, 6, 6, 6, 8. Find the mode.",
+      "answer": "mode = 6"
+    },
+    {
+      "level": 3,
+      "text": "Make a dot plot of 11, 12, 12, 14, 15, 15, 15, 17, 18. Find the mode.",
+      "answer": "mode = 15"
+    }
+  ],
+  "histogram-bin-edge": [
+    {
+      "level": 1,
+      "text": "Make a histogram of 4, 9, 10, 13, 18, 20, 25 with intervals 0–9, 10–19 and 20–29. How many values are in the interval 10–19?",
+      "answer": "3"
+    },
+    {
+      "level": 2,
+      "text": "Make a histogram of 15, 20, 22, 25, 29, 30, 34, 41 with intervals 10–19, 20–29, 30–39 and 40–49. How many values are in the interval 20–29?",
+      "answer": "4"
+    },
+    {
+      "level": 3,
+      "text": "Make a histogram of 50, 55, 60, 64, 69, 70, 75, 80 with intervals 50–59, 60–69, 70–79 and 80–89. How many values are in the interval 60–69?",
+      "answer": "3"
+    }
+  ],
+  "input-output-swap": [
+    {
+      "level": 1,
+      "text": "b(t) is the number of birds at a feeder t minutes after sunrise. What does b(10) = 4 mean? (A) 10 minutes after sunrise, 4 birds are at the feeder (B) 4 minutes after sunrise, 10 birds are at the feeder (C) 4 birds come to the feeder every 10 minutes [es] b(t) es el número de pájaros en un comedero t minutos después del amanecer. ¿Qué significa b(10) = 4? (A) 10 minutos después del amanecer, hay 4 pájaros en el comedero (B) 4 minutos después del amanecer, hay 10 pájaros en el comedero (C) 4 pájaros llegan al comedero cada 10 minutos [key A] [skill func-interpret-notation] [tag B input-output-swap]"
+    },
+    {
+      "level": 1,
+      "text": "The graph shows the points (1, 6), (2, 8) and (4, 9). State the domain.",
+      "answer": "{1, 2, 4}"
+    },
+    {
+      "level": 2,
+      "text": "r(n) is the dollars a class raises from n raffle tickets. Which statement says that 40 tickets raise 120 dollars? (A) r(120) = 40 (B) r(40) = 160 (C) r(40) = 120 [es] r(n) son los dólares que una clase junta por n boletos de rifa. ¿Qué expresión dice que 40 boletos juntan 120 dólares? (A) r(120) = 40 (B) r(40) = 160 (C) r(40) = 120 [key C] [skill func-interpret-notation] [tag A input-output-swap]"
+    },
+    {
+      "level": 2,
+      "text": "The graph of f is the segment from (0, 3) to (4, 11), with closed dots at both ends. State the range.",
+      "answer": "3 ≤ y ≤ 11"
+    },
+    {
+      "level": 3,
+      "text": "v(x) is the value in dollars of a bike x years after it is bought. What does v(3) = 210 mean? (A) after 210 years, the bike is worth 3 dollars (B) after 3 years, the bike is worth 210 dollars (C) the bike loses 210 dollars every 3 years (D) after 3 years, the bike is worth 213 dollars [es] v(x) es el valor en dólares de una bicicleta x años después de comprarla. ¿Qué significa v(3) = 210? (A) después de 210 años, la bicicleta vale 3 dólares (B) después de 3 años, la bicicleta vale 210 dólares (C) la bicicleta pierde 210 dólares cada 3 años (D) después de 3 años, la bicicleta vale 213 dólares [key B] [skill func-interpret-notation] [tag A input-output-swap]"
+    },
+    {
+      "level": 3,
+      "text": "Use the graphs of f(x) = 3x − 4 and g(x) = x + 2 to solve f(x) = g(x).",
+      "answer": "x = 3"
+    }
+  ],
+  "non-viable-answer": [
+    {
+      "level": 1,
+      "text": "A bakery sells cupcakes for $3 each and bakes 48 a day. Let R(n) = 3n be the money from n cupcakes. What is a sensible domain? (A) all the numbers from 0 to 48 (B) the whole numbers from 0 to 48 (C) the whole numbers from −48 to 48 [es] Una panadería vende pastelitos a $3 cada uno y hornea 48 al día. Sea R(n) = 3n el dinero por n pastelitos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 48 (B) los números enteros de 0 a 48 (C) los números enteros de −48 a 48 [key B] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer]"
+    },
+    {
+      "level": 2,
+      "text": "A song lasts 4 minutes. Let p(t) be the part of the song played after t minutes. What is a sensible domain? (A) all the numbers greater than 4 (B) all the numbers from −4 to 4 (C) all the numbers from 0 to 4 (D) only the whole numbers from 1 to 4 [es] Una canción dura 4 minutos. Sea p(t) la parte de la canción tocada después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números mayores que 4 (B) todos los números de −4 a 4 (C) todos los números de 0 a 4 (D) solo los números enteros de 1 a 4 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer]"
+    },
+    {
+      "level": 3,
+      "text": "A model for a diver's height has zeros t = −2 and t = 3, with t in seconds after the jump. When does the diver reach the water? (A) at 3 seconds after the jump (B) at −2 seconds after the jump (C) at −2 and at 3 seconds (D) at 1 second after the jump [es] Un modelo de la altura de una clavadista tiene ceros t = −2 y t = 3, con t en segundos después del salto. ¿Cuándo llega al agua? (A) a los 3 segundos del salto (B) a los −2 segundos del salto (C) a los −2 y a los 3 segundos (D) a 1 segundo del salto [key A] [skill quad-interpret-context] [tag B non-viable-answer] [tag C non-viable-answer]"
+    }
+  ],
+  "intercept-axis-swap": [
+    {
+      "level": 1,
+      "text": "A ball's height is h(t) = −16t² + 48t + 6 feet after t seconds. What does the y-intercept, 6, mean? (A) the ball lands on the ground after 6 seconds (B) the ball goes 6 feet high at the most (C) the ball starts 6 feet above the ground [es] La altura de una pelota es h(t) = −16t² + 48t + 6 pies después de t segundos. ¿Qué significa el intercepto en y, 6? (A) la pelota cae al suelo a los 6 segundos (B) la pelota sube 6 pies como máximo (C) la pelota empieza a 6 pies sobre el suelo [key C] [skill quad-interpret-context] [tag A intercept-axis-swap]"
+    },
+    {
+      "level": 1,
+      "text": "The graph of f is the line y = 2x − 8. Find the x-intercept.",
+      "answer": "(4, 0)"
+    },
+    {
+      "level": 2,
+      "text": "A frog jumps from the ground, and h(t) = −16t(t − 1) is its height in feet after t seconds. What does the zero t = 1 mean? (A) the frog lands back on the ground after 1 second (B) the frog starts 1 foot above the ground (C) the frog is highest after 1 second (D) the frog rises 1 foot each second [es] Una rana salta desde el suelo, y h(t) = −16t(t − 1) es su altura en pies después de t segundos. ¿Qué significa el cero t = 1? (A) la rana vuelve al suelo después de 1 segundo (B) la rana empieza a 1 pie sobre el suelo (C) la rana está más alta después de 1 segundo (D) la rana sube 1 pie cada segundo [key A] [skill quad-interpret-context] [tag B intercept-axis-swap]"
+    },
+    {
+      "level": 2,
+      "text": "The graph of f is the line y = −3x + 6. Find the x-intercept and the y-intercept.",
+      "answer": "x-intercept: (2, 0); y-intercept: (0, 6)"
+    },
+    {
+      "level": 3,
+      "text": "A club's profit is P(x) = −(x − 20)² + 400 dollars at a price of x dollars, and P(40) = 0. What does x = 40 mean? (A) a price of $40 gives the most profit (B) the club starts with a profit of $40 (C) a price of $40 gives no profit at all [es] La ganancia de un club es P(x) = −(x − 20)² + 400 dólares a un precio de x dólares, y P(40) = 0. ¿Qué significa x = 40? (A) un precio de $40 da la mayor ganancia (B) el club empieza con una ganancia de $40 (C) un precio de $40 no da ninguna ganancia [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]"
+    },
+    {
+      "level": 3,
+      "text": "The graph of f is the parabola y = x² − x − 6. Find the zeros and the y-intercept.",
+      "answer": "zeros: (−2, 0), (3, 0); y-intercept: (0, −6)"
+    }
+  ],
+  "mixed-measures": [
+    {
+      "level": 1,
+      "text": "Team Red: mean 14 points, IQR 3. Team Blue: mean 18 points, IQR 6. Which statement compares the centers rightly? (A) Team Blue has the higher mean, 18 against 14 (B) Team Red's mean of 14 is more than Blue's IQR of 6 (C) Team Red has the higher mean, 14 against 6 [es] Equipo Rojo: media 14 puntos, rango intercuartil 3. Equipo Azul: media 18 puntos, rango intercuartil 6. ¿Qué afirmación compara bien los centros? (A) el equipo Azul tiene la media más alta, 18 contra 14 (B) la media de 14 del equipo Rojo es mayor que el rango intercuartil de 6 del Azul (C) el equipo Rojo tiene la media más alta, 14 contra 6 [key A] [skill stat-compare-distributions] [tag B mixed-measures] [tag C mixed-measures]"
+    },
+    {
+      "level": 2,
+      "text": "Shop 1: median wait 5 minutes, range 4. Shop 2: median wait 7 minutes, range 12. Which statement compares the spreads rightly? (A) Shop 1 varies more, since its median is more than its range (B) Shop 2 varies more, since its range is 12 and not 4 (C) Shop 1 varies more, since 5 minutes is more than 4 [es] Tienda 1: espera mediana de 5 minutos, rango 4. Tienda 2: espera mediana de 7 minutos, rango 12. ¿Qué afirmación compara bien las dispersiones? (A) la tienda 1 varía más, porque su mediana es mayor que su rango (B) la tienda 2 varía más, porque su rango es 12 y no 4 (C) la tienda 1 varía más, porque 5 minutos es más que 4 [key B] [skill stat-compare-distributions] [tag A mixed-measures] [tag C mixed-measures]"
+    },
+    {
+      "level": 3,
+      "text": "Class 1: 60, 70, 80, 90, 100. Class 2: 75, 78, 80, 82, 85. Which statement compares the two classes rightly? (A) Class 2's median is more than Class 1's range, so it did better (B) the medians are the same, and Class 1 is more spread out (C) the medians are the same, and Class 2 is more spread out [es] Clase 1: 60, 70, 80, 90, 100. Clase 2: 75, 78, 80, 82, 85. ¿Qué afirmación compara bien las dos clases? (A) la mediana de la clase 2 es mayor que el rango de la clase 1, por eso le fue mejor (B) las medianas son iguales, y la clase 1 está más dispersa (C) las medianas son iguales, y la clase 2 está más dispersa [key B] [skill stat-compare-distributions] [tag A mixed-measures]"
+    }
+  ],
+  "center-only": [
+    {
+      "level": 1,
+      "text": "Bus 1: mean ride 20 minutes, IQR 2. Bus 2: mean ride 24 minutes, IQR 9. Which statement compares both the centers and the spreads? (A) Bus 1 is faster on average, so it is better in every way (B) Bus 1 is faster on average, and its times vary less (C) Bus 2 is faster on average, and its times vary less [es] Autobús 1: viaje medio de 20 minutos, rango intercuartil 2. Autobús 2: viaje medio de 24 minutos, rango intercuartil 9. ¿Qué afirmación compara los centros y las dispersiones? (A) el autobús 1 es más rápido en promedio, por eso es mejor en todo (B) el autobús 1 es más rápido en promedio, y sus tiempos varían menos (C) el autobús 2 es más rápido en promedio, y sus tiempos varían menos [key B] [skill stat-compare-distributions] [tag A center-only]"
+    },
+    {
+      "level": 2,
+      "text": "Two gyms counted visitors for 9 days. Both had a median of 50 a day. The IQR was 5 at Gym 1 and 20 at Gym 2. Which statement compares both the centers and the spreads? (A) the centers match, so the two gyms are alike in every way (B) the centers match, but Gym 1 varies more from day to day (C) the centers match, but Gym 2 varies more from day to day [es] Dos gimnasios contaron visitantes durante 9 días. Los dos tuvieron una mediana de 50 al día. El rango intercuartil fue 5 en el gimnasio 1 y 20 en el gimnasio 2. ¿Qué afirmación compara los centros y las dispersiones? (A) los centros coinciden, por eso los dos gimnasios son iguales en todo (B) los centros coinciden, pero el gimnasio 1 varía más de un día a otro (C) los centros coinciden, pero el gimnasio 2 varía más de un día a otro [key C] [skill stat-compare-distributions] [tag A center-only]"
+    },
+    {
+      "level": 3,
+      "text": "Field 1: median 30 bushels per acre, range 6. Field 2: median 34 bushels per acre, range 18. Which statement compares both the centers and the spreads? (A) Field 2 has the higher median, and it varies more (B) Field 2 has the higher median, so it is better in every way (C) Field 1 has the higher median, and it varies more (D) Field 2 has the higher median, and it varies less [es] Campo 1: mediana de 30 fanegas por acre, rango 6. Campo 2: mediana de 34 fanegas por acre, rango 18. ¿Qué afirmación compara los centros y las dispersiones? (A) el campo 2 tiene la mediana más alta, y varía más (B) el campo 2 tiene la mediana más alta, por eso es mejor en todo (C) el campo 1 tiene la mediana más alta, y varía más (D) el campo 2 tiene la mediana más alta, y varía menos [key A] [skill stat-compare-distributions] [tag B center-only]"
+    }
+  ],
+  "correlation-as-cause": [
+    {
+      "level": 1,
+      "text": "A study finds a positive link between coats sold and colds caught. Which statement is best? (A) the two are linked, but that does not show a cause (B) buying more coats causes more colds (C) catching more colds causes more coats to sell [es] Un estudio encuentra una relación positiva entre los abrigos vendidos y los resfriados. ¿Qué afirmación es la mejor? (A) los dos están relacionados, pero eso no muestra una causa (B) comprar más abrigos causa más resfriados (C) tener más resfriados causa que se vendan más abrigos [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]"
+    },
+    {
+      "level": 2,
+      "text": "In many cities, the number of libraries and the number of crimes have r = 0.88. Does this show that one causes the other? (A) Yes, r is close to 1, so one causes the other (B) No, r must be exactly 1 to show it (C) No, a strong link alone can’t show a cause [es] En muchas ciudades, el número de bibliotecas y el número de delitos tienen r = 0.88. ¿Muestra esto que uno causa el otro? (A) Sí, r está cerca de 1, por eso uno causa el otro (B) No, r tiene que ser exactamente 1 para mostrarlo (C) No, una relación fuerte sola no puede mostrar una causa [key C] [skill stat-correlation-causation] [tag A correlation-as-cause]"
+    },
+    {
+      "level": 3,
+      "text": "A coach wants to know if a new stretch routine cuts down on injuries. Which plan could show a cause? (A) a survey that finds a link between stretching and injuries (B) an experiment with two teams chosen at random (C) asking the players if they feel better [es] Un entrenador quiere saber si una nueva rutina de estiramiento reduce las lesiones. ¿Qué plan podría mostrar una causa? (A) una encuesta que encuentra una relación entre estirar y las lesiones (B) un experimento con dos equipos elegidos al azar (C) preguntar a los jugadores si se sienten mejor [key B] [skill stat-correlation-causation] [tag A correlation-as-cause]"
+    }
+  ],
+  "early-values-only": [
+    {
+      "level": 1,
+      "text": "Jar 1 starts with 100 beads and gains 10 each day. Jar 2 starts with 1 bead and doubles each day. Which jar has more beads on day 10? (A) Jar 1, because it has more beads at first (B) Jar 2, because doubling soon passes adding (C) Neither, because the two jars stay equal [es] El frasco 1 empieza con 100 cuentas y gana 10 cada día. El frasco 2 empieza con 1 cuenta y se duplica cada día. ¿Qué frasco tiene más cuentas el día 10? (A) el frasco 1, porque tiene más cuentas al principio (B) el frasco 2, porque duplicar pronto supera a sumar (C) ninguno, porque los dos frascos quedan iguales [key B] [skill exp-compare-growth] [tag A early-values-only]"
+    },
+    {
+      "level": 2,
+      "text": "For x = 0, 1, 2, 3, f(x) is 20, 40, 60, 80 and g(x) is 3, 6, 12, 24. The patterns go on. Which is greater at x = 8? (A) f(x), since it is greater for the first values (B) f(x), since it goes up by 20 each time (C) g(x), since it is multiplied by 2 each time [es] Para x = 0, 1, 2, 3, f(x) es 20, 40, 60, 80 y g(x) es 3, 6, 12, 24. Los patrones siguen. ¿Cuál es mayor en x = 8? (A) f(x), porque es mayor en los primeros valores (B) f(x), porque sube 20 cada vez (C) g(x), porque se multiplica por 2 cada vez [key C] [skill exp-compare-growth] [tag A early-values-only] [tag B early-values-only]"
+    },
+    {
+      "level": 3,
+      "text": "Compare f(x) = 100x and g(x) = 2^x for x ≥ 1. Which statement is true? (A) g(x) is less at first, but later it is greater (B) f(x) is greater at first, so it stays greater (C) f(x) and g(x) are equal for every x [es] Compara f(x) = 100x y g(x) = 2^x para x ≥ 1. ¿Qué afirmación es verdadera? (A) g(x) es menor al principio, pero después es mayor (B) f(x) es mayor al principio, por eso sigue siendo mayor (C) f(x) y g(x) son iguales para todo x [key A] [skill exp-compare-growth] [tag B early-values-only]"
+    }
+  ],
+  "coordinates-swapped": [
+    {
+      "level": 1,
+      "text": "Plot the point that is 4 units to the left of the origin and 1 unit up.",
+      "answer": "(−4, 1)"
+    },
+    {
+      "level": 2,
+      "text": "Plot the points in the table x: 2, 5; y: 7, 3.",
+      "answer": "(2, 7), (5, 3)"
+    },
+    {
+      "level": 3,
+      "text": "Graph y = 3x − 2.",
+      "answer": "through (0, −2) and (1, 1)"
+    }
+  ],
+  "boundary-dashed-solid": [
+    {
+      "level": 1,
+      "text": "Graph y > x + 2.",
+      "answer": "dashed line y = x + 2, shaded above"
+    },
+    {
+      "level": 2,
+      "text": "Graph y ≤ 3x − 1.",
+      "answer": "solid line y = 3x − 1, shaded below"
+    },
+    {
+      "level": 3,
+      "text": "Graph 2x + y ≥ 6.",
+      "answer": "solid line y = −2x + 6, shaded above"
+    }
+  ],
+  "shaded-wrong-side": [
+    {
+      "level": 1,
+      "text": "Graph y < x − 3.",
+      "answer": "dashed line y = x − 3, shaded below"
+    },
+    {
+      "level": 2,
+      "text": "Graph x ≥ 2.",
+      "answer": "solid line x = 2, shaded right"
+    },
+    {
+      "level": 3,
+      "text": "Graph −2y > 4x − 6.",
+      "answer": "dashed line y = −2x + 3, shaded below"
+    }
+  ],
+  "interval-uses-y": [
+    {
+      "level": 1,
+      "text": "The graph of f is the parabola y = (x − 2)² + 1. Where is f increasing?",
+      "answer": "x > 2"
+    },
+    {
+      "level": 2,
+      "text": "The graph of f is y = |x + 3| − 4. Where is f decreasing?",
+      "answer": "x < −3"
+    },
+    {
+      "level": 3,
+      "text": "The graph of f is the parabola y = −(x − 4)² + 7. Where is f increasing, and what is its maximum?",
+      "answer": "increasing: x < 4; maximum: 7"
+    }
+  ],
+  "compare-wrong-feature": [
+    {
+      "level": 1,
+      "text": "f(x) = 2x + 7, and the table shows g: x: 0, 1, 2; g(x): 3, 6, 9. Which function has the greater y-intercept?",
+      "answer": "f"
+    },
+    {
+      "level": 2,
+      "text": "f(x) = 4x + 1, and the graph of g is the line through (0, 5) and (1, 7). Which function has the greater rate of change?",
+      "answer": "f"
+    },
+    {
+      "level": 3,
+      "text": "f(x) = −x² + 6, and the graph of g is the parabola with vertex (2, 9) through (0, 5). Which function has the greater maximum?",
+      "answer": "g"
+    }
   ]
 }

@@ -3990,6 +3990,65 @@
     "pool": true
    }
   ],
+  "found-plot-points": [
+   {
+    "level": "easy",
+    "problem": "Plot the point that is 2 units to the right of the origin and 6 units down.",
+    "steps": [
+     {
+      "line": "(2, −6)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Plot the points of y = −x for x = −1, 0 and 1.",
+    "steps": [
+     {
+      "line": "(−1, 1)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "(0, 0)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−1, 1), (0, 0), (1, −1)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The point (−4, 3) moves 7 units to the right and 7 units down. Where does it land?",
+    "steps": [
+     {
+      "line": "(3, 3)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(3, −4)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   }
+  ],
   "found-write-expression": [
    {
     "level": "easy",
@@ -4094,6 +4153,975 @@
       "move": "simplify-number",
       "why": "Keep every digit until here, then round once to the place the problem asks for.",
       "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "expr-interpret-context": [
+   {
+    "level": "easy",
+    "problem": "A pottery class costs 5k + 16 dollars for k classes. What does 16 mean? (A) the fee paid once to sign up (B) the cost for each class you take (C) the total cost after one class (D) the number of classes you take [es] Un curso de cerámica cuesta 5k + 16 dólares por k clases. ¿Qué significa 16? (A) la cuota que se paga una vez al inscribirse (B) el costo de cada clase que tomas (C) el costo total después de una clase (D) el número de clases que tomas [key A] [skill expr-interpret-context] [tag B rate-start-swap]",
+    "steps": [
+     {
+      "line": "the fee paid once to sign up",
+      "lineEs": "la cuota que se paga una vez al inscribirse",
+      "move": "interpret",
+      "why": "16 is added once and does not change with k.",
+      "whyEs": "16 se suma una sola vez y no cambia con k."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Rosa has 19 + 12w dollars saved after w weeks. What does 19 mean? (A) the money Rosa saves each week (B) the money Rosa had at the start (C) the number of weeks Rosa saves (D) the money Rosa has after a week [es] Rosa tiene 19 + 12w dólares ahorrados después de w semanas. ¿Qué significa 19? (A) el dinero que Rosa ahorra cada semana (B) el dinero que Rosa tenía al principio (C) el número de semanas que Rosa ahorra (D) el dinero que Rosa tiene después de una semana [key B] [skill expr-interpret-context] [tag A rate-start-swap]",
+    "steps": [
+     {
+      "line": "the money Rosa had at the start",
+      "lineEs": "el dinero que Rosa tenía al principio",
+      "move": "interpret",
+      "why": "19 is the amount when w is 0, before any change.",
+      "whyEs": "19 es la cantidad cuando w es 0, antes de cualquier cambio."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "A pool holds 160 − 5t liters after t minutes of draining. What does 160 mean? (A) the minutes it takes to drain (B) the liters in the pool at the start (C) the liters that drain out each minute (D) the liters left after one minute [es] Una piscina tiene 160 − 5t litros después de t minutos de vaciarse. ¿Qué significa 160? (A) los minutos que tarda en vaciarse (B) los litros de la piscina al principio (C) los litros que salen cada minuto (D) los litros que quedan después de un minuto [key B] [skill expr-interpret-context] [tag C rate-start-swap]",
+    "steps": [
+     {
+      "line": "the liters in the pool at the start",
+      "lineEs": "los litros de la piscina al principio",
+      "move": "interpret",
+      "why": "160 is the amount when t is 0, before any change.",
+      "whyEs": "160 es la cantidad cuando t es 0, antes de cualquier cambio."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-graph-solve": [
+   {
+    "level": "easy",
+    "problem": "Graph y = x − 3 and y = −2x + 6. Where do the lines cross?",
+    "steps": [
+     {
+      "line": "(0, −3), (1, −2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, 6), (1, 4)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(3, 0)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph x + y = −4 and y = 3x + 8. Where do the lines cross?",
+    "steps": [
+     {
+      "line": "y = −x − 4",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(0, −4), (0, 8)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−3, −1)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph y = 3x + 9 and y = −3x − 15. Where do the lines cross?",
+    "steps": [
+     {
+      "line": "(0, 9), (1, 12)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, −15), (1, −18)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−4, −3)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-ineq-graph": [
+   {
+    "level": "easy",
+    "problem": "Graph y ≤ −2x.",
+    "steps": [
+     {
+      "line": "y = −2x",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     },
+     {
+      "line": "solid line y = −2x",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −2x"
+     },
+     {
+      "line": "solid line y = −2x, shaded below",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −2x, sombreado abajo"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph −3x + y ≤ −1.",
+    "steps": [
+     {
+      "line": "y ≤ 3x − 1",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "solid line y = 3x − 1, shaded below",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = 3x − 1, sombreado abajo"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph −9x − 3y ≥ 9.",
+    "steps": [
+     {
+      "line": "−3y ≥ 9 + 9x",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "y ≤ −3x − 3",
+      "move": "flip-inequality",
+      "why": "Turn the sign around when you multiply or divide by a negative number.",
+      "whyEs": "Da vuelta al signo cuando multiplicas o divides por un número negativo."
+     },
+     {
+      "line": "solid line y = −3x − 3, shaded below",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −3x − 3, sombreado abajo"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-ineq-system-graph": [
+   {
+    "level": "easy",
+    "problem": "Graph the system y ≥ −x + 4 and y ≥ −2x − 3.",
+    "steps": [
+     {
+      "line": "solid line y = −x + 4, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −x + 4, sombreado arriba"
+     },
+     {
+      "line": "solid line y = −2x − 3, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −2x − 3, sombreado arriba"
+     },
+     {
+      "line": "solid line y = −x + 4, shaded above; solid line y = −2x − 3, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −x + 4, sombreado arriba; línea continua y = −2x − 3, sombreado arriba"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph the system x + y ≥ 5 and y ≥ 2x + 1.",
+    "steps": [
+     {
+      "line": "y ≥ −x + 5",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "solid line y = −x + 5, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −x + 5, sombreado arriba"
+     },
+     {
+      "line": "solid line y = −x + 5, shaded above; solid line y = 2x + 1, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −x + 5, sombreado arriba; línea continua y = 2x + 1, sombreado arriba"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph the system −y < −x − 3 and y ≥ 2x + 1.",
+    "steps": [
+     {
+      "line": "y > x + 3",
+      "move": "flip-inequality",
+      "why": "Turn the sign around when you multiply or divide by a negative number.",
+      "whyEs": "Da vuelta al signo cuando multiplicas o divides por un número negativo."
+     },
+     {
+      "line": "dashed line y = x + 3, shaded above; solid line y = 2x + 1, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea discontinua y = x + 3, sombreado arriba; línea continua y = 2x + 1, sombreado arriba"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-intersect-solve": [
+   {
+    "level": "easy",
+    "problem": "Use the graphs of f(x) = 2x − 4 and g(x) = x − 1 to solve f(x) = g(x).",
+    "steps": [
+     {
+      "line": "f(3) = 2",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "x = 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): −1, 2, 5, 8, 11; g(x): 7, 6, 5, 4, 3. For what x is f(x) = g(x)?",
+    "steps": [
+     {
+      "line": "f(2) = 5",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "g(2) = 5",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "x = 2",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Use the graphs of f(x) = −x² + 3 and g(x) = −x − 3 to solve f(x) = g(x).",
+    "steps": [
+     {
+      "line": "(−2, −1)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     },
+     {
+      "line": "(3, −6)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     },
+     {
+      "line": "x = −2 or x = 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "x = −2 o x = 3"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-interpret-notation": [
+   {
+    "level": "easy",
+    "problem": "s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) Omar has saved 49 dollars after a while (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) Omar ha ahorrado 49 dólares después de un rato (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]",
+    "steps": [
+     {
+      "line": "after 8 weeks, Omar has saved 41 dollars",
+      "lineEs": "después de 8 semanas, Omar ha ahorrado 41 dólares",
+      "move": "interpret",
+      "why": "The number inside the parentheses, 8, is the input. The output, 41, is what the function gives for it.",
+      "whyEs": "El número dentro del paréntesis, 8, es la entrada. La salida, 41, es lo que la función da para ella."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) the kite is 90 feet high after a while [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) la cometa está a 90 pies de altura después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]",
+    "steps": [
+     {
+      "line": "after 35 seconds, the kite is 55 feet high",
+      "lineEs": "después de 35 segundos, la cometa está a 55 pies de altura",
+      "move": "interpret",
+      "why": "The number inside the parentheses, 35, is the input. The output, 55, is what the function gives for it.",
+      "whyEs": "El número dentro del paréntesis, 35, es la entrada. La salida, 55, es lo que la función da para ella."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "s(x) is the dollars Omar has saved after x weeks. What do s(6) = 23 and s(9) = 39 tell you? (A) the output grew by 16 from input 6 to input 9 (B) the output stayed at 23 from input 6 to input 9 (C) the output grew by 3 from input 23 to input 39 (D) the output grew by 62 from input 6 to input 9 [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué te dicen s(6) = 23 y s(9) = 39? (A) la salida creció 16 de la entrada 6 a la entrada 9 (B) la salida se quedó en 23 de la entrada 6 a la entrada 9 (C) la salida creció 3 de la entrada 23 a la entrada 39 (D) la salida creció 62 de la entrada 6 a la entrada 9 [key A] [skill func-interpret-notation] [tag C input-output-swap]",
+    "steps": [
+     {
+      "line": "the output grew by 16 from input 6 to input 9",
+      "lineEs": "la salida creció 16 de la entrada 6 a la entrada 9",
+      "move": "interpret",
+      "why": "Inputs go inside the parentheses. The outputs went from 23 to 39, a change of 16.",
+      "whyEs": "Las entradas van dentro del paréntesis. Las salidas pasaron de 23 a 39, un cambio de 16."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-domain-range": [
+   {
+    "level": "easy",
+    "problem": "The graph shows the points (−1, 1), (3, 3), (4, −2) and (5, −4). State the domain and range.",
+    "steps": [
+     {
+      "line": "domain: {−1, 3, 4, 5}",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian.",
+      "lineEs": "dominio: {−1, 3, 4, 5}"
+     },
+     {
+      "line": "range: {−4, −2, 1, 3}",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian.",
+      "lineEs": "rango: {−4, −2, 1, 3}"
+     },
+     {
+      "line": "domain: {−1, 3, 4, 5}; range: {−4, −2, 1, 3}",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: {−1, 3, 4, 5}; rango: {−4, −2, 1, 3}"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The graph of f is the segment from (−2, 2) to (2, 3), with a closed dot at (−2, 2) and an open dot at (2, 3). State the domain and range.",
+    "steps": [
+     {
+      "line": "domain: −2 ≤ x < 2",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: −2 ≤ x < 2"
+     },
+     {
+      "line": "range: 2 ≤ y < 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "rango: 2 ≤ y < 3"
+     },
+     {
+      "line": "domain: −2 ≤ x < 2; range: 2 ≤ y < 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: −2 ≤ x < 2; rango: 2 ≤ y < 3"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The graph of f is the parabola y = −2(x − 4)² − 5. State the domain and range.",
+    "steps": [
+     {
+      "line": "domain: all real numbers",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: todos los números reales"
+     },
+     {
+      "line": "range: y ≤ −5",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "rango: y ≤ −5"
+     },
+     {
+      "line": "domain: all real numbers; range: y ≤ −5",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: todos los números reales; rango: y ≤ −5"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-domain-context": [
+   {
+    "level": "easy",
+    "problem": "A school orders T-shirts for a club of 40 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 15.5 shirts (B) n = 20 shirts (C) n = 83 shirts (D) n = −20 shirts [es] Una escuela pide camisetas para un club de 40 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 15.5 camisetas (B) n = 20 camisetas (C) n = 83 camisetas (D) n = −20 camisetas [key B] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]",
+    "steps": [
+     {
+      "line": "n = 20 shirts",
+      "lineEs": "n = 20 camisetas",
+      "move": "interpret",
+      "why": "A count of shirts is a whole number from 0 to 40.",
+      "whyEs": "Un número de camisetas es un número entero de 0 a 40."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "A candle burns for 10 hours. Let h(t) be its height after t hours. What is a sensible domain? (A) only the whole numbers from 1 to 10 (B) all the numbers from 0 to 10 (C) all the numbers greater than 10 (D) all the numbers from −10 to 10 [es] Una vela se quema durante 10 horas. Sea h(t) su altura después de t horas. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 10 (B) todos los números de 0 a 10 (C) todos los números mayores que 10 (D) todos los números de −10 a 10 [key B] [skill func-domain-context] [tag C non-viable-answer] [tag D non-viable-answer]",
+    "steps": [
+     {
+      "line": "all the numbers from 0 to 10",
+      "lineEs": "todos los números de 0 a 10",
+      "move": "interpret",
+      "why": "Time starts at 0 and can be any amount up to 10, even part of a unit.",
+      "whyEs": "El tiempo empieza en 0 y puede ser cualquier cantidad hasta 10, aun una parte de una unidad."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "A school orders T-shirts for a club of 90 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 180 shirts (B) n = 50 shirts (C) n = −50 shirts (D) n = 6.5 shirts [es] Una escuela pide camisetas para un club de 90 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 180 camisetas (B) n = 50 camisetas (C) n = −50 camisetas (D) n = 6.5 camisetas [key B] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]",
+    "steps": [
+     {
+      "line": "n = 50 shirts",
+      "lineEs": "n = 50 camisetas",
+      "move": "interpret",
+      "why": "A count of shirts is a whole number from 0 to 90.",
+      "whyEs": "Un número de camisetas es un número entero de 0 a 90."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-intercepts-sign": [
+   {
+    "level": "easy",
+    "problem": "The graph of f is the line y = 2x + 10. Find the x-intercept and the y-intercept.",
+    "steps": [
+     {
+      "line": "x-intercept: (−5, 0)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "intercepto con el eje x: (−5, 0)"
+     },
+     {
+      "line": "y-intercept: (0, 10)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "intercepto con el eje y: (0, 10)"
+     },
+     {
+      "line": "x-intercept: (−5, 0); y-intercept: (0, 10)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "intercepto con el eje x: (−5, 0); intercepto con el eje y: (0, 10)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The graph of f is the parabola y = x² + 4x − 5. Where is f positive?",
+    "steps": [
+     {
+      "line": "zeros: x = −5 and x = 1",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto.",
+      "lineEs": "ceros: x = −5 y x = 1"
+     },
+     {
+      "line": "x < −5 or x > 1",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "x < −5 o x > 1"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The graph of f is the parabola y = −x² − 3x + 4. Where is f negative?",
+    "steps": [
+     {
+      "line": "zeros: x = −4 and x = 1",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto.",
+      "lineEs": "ceros: x = −4 y x = 1"
+     },
+     {
+      "line": "x < −4 or x > 1",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "x < −4 o x > 1"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-increase-decrease": [
+   {
+    "level": "easy",
+    "problem": "The graph of f is the parabola y = −(x − 3)² + 4. Where is f increasing?",
+    "steps": [
+     {
+      "line": "vertex: (3, 4)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice: (3, 4)"
+     },
+     {
+      "line": "(−∞, 3)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The graph of f is y = |x − 4| + 3. Where is f decreasing, and what is its minimum?",
+    "steps": [
+     {
+      "line": "decreasing: x < 4",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "decreciente: x < 4"
+     },
+     {
+      "line": "minimum: 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "mínimo: 3"
+     },
+     {
+      "line": "decreasing: x < 4; minimum: 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "decreciente: x < 4; mínimo: 3"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The graph of f is the parabola y = −(x − 2)² + 7 for 1 ≤ x ≤ 5. Where is f increasing, and what is its maximum?",
+    "steps": [
+     {
+      "line": "increasing: 1 < x < 2",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "creciente: 1 < x < 2"
+     },
+     {
+      "line": "maximum: 7",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "máximo: 7"
+     },
+     {
+      "line": "increasing: 1 < x < 2; maximum: 7",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "creciente: 1 < x < 2; máximo: 7"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-graph-story": [
+   {
+    "level": "easy",
+    "problem": "Which graph shows y = 4x + 6? A: the line through (0, 6) and (1, 10). B: the line through (6, 0) and (7, 4). C: the line through (0, 6) and (4, 7).",
+    "steps": [
+     {
+      "line": "A",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Sketch f(x) = 3x for 0 ≤ x ≤ 3 and f(x) = 9 for 3 < x ≤ 5.",
+    "steps": [
+     {
+      "line": "closed dot at (0, 0)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (0, 0)"
+     },
+     {
+      "line": "closed dot at (3, 9)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (3, 9)"
+     },
+     {
+      "line": "closed dot at (0, 0); closed dot at (3, 9); closed dot at (5, 9); (4, 9)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (0, 0); punto cerrado en (3, 9); punto cerrado en (5, 9); (4, 9)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Sketch y = 40 − 6x for 0 ≤ x ≤ 5.",
+    "steps": [
+     {
+      "line": "(0, 40)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, 40), (5, 10)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-compare": [
+   {
+    "level": "easy",
+    "problem": "f(x) = x + 4, and the table shows g: x: 0, 1, 2; g(x): 2, 6, 10. Which function has the greater y-intercept?",
+    "steps": [
+     {
+      "line": "f(0) = 4",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "g(0) = 2",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "f",
+      "move": "compare",
+      "why": "Look at two values or features and say how they differ.",
+      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "f(x) = 5x, and the graph of g is the line through (0, 4) and (2, 12). Which function has the greater rate of change?",
+    "steps": [
+     {
+      "line": "g(2) = 12",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "(12 − 4)/2 = 4",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "f",
+      "move": "compare",
+      "why": "Look at two values or features and say how they differ.",
+      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "f(x) = 4x, and the table shows g: x: 0, 1, 2; g(x): 6, 8, 10. Which function has the greater value at x = 4?",
+    "steps": [
+     {
+      "line": "f(4) = 16",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "g(4) = 14",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "f",
+      "move": "compare",
+      "why": "Look at two values or features and say how they differ.",
+      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-graph-abs-sqrt": [
+   {
+    "level": "easy",
+    "problem": "Graph f(x) = |x − 5| + 2.",
+    "steps": [
+     {
+      "line": "(5, 2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(6, 3)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(5, 2), (4, 3), (6, 3)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph f(x) = √(x + 5) + 3.",
+    "steps": [
+     {
+      "line": "(−5, 3)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−4, 4), (−1, 5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−5, 3), (−4, 4), (−1, 5)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph f(x) = 2|x + 4| − 1.",
+    "steps": [
+     {
+      "line": "(−4, −1)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−3, 1)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−4, −1), (−5, 1), (−3, 1)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-piecewise-graph": [
+   {
+    "level": "easy",
+    "problem": "Graph f(x) = −x + 2 for x < 3 and f(x) = x + 3 for x ≥ 3.",
+    "steps": [
+     {
+      "line": "open dot at (3, −1)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto abierto en (3, −1)"
+     },
+     {
+      "line": "(2, 0)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "closed dot at (3, 6)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (3, 6)"
+     },
+     {
+      "line": "(4, 7)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "open dot at (3, −1); (2, 0); closed dot at (3, 6); (4, 7)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "punto abierto en (3, −1); (2, 0); punto cerrado en (3, 6); (4, 7)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph f(x) = 5 for 0 ≤ x < 1 and f(x) = 2 for 1 ≤ x ≤ 3.",
+    "steps": [
+     {
+      "line": "closed dot at (0, 5); open dot at (1, 5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (0, 5); punto abierto en (1, 5)"
+     },
+     {
+      "line": "closed dot at (0, 5); open dot at (1, 5); closed dot at (1, 2); closed dot at (3, 2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (0, 5); punto abierto en (1, 5); punto cerrado en (1, 2); punto cerrado en (3, 2)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph f(x) = 2 for 0 < x ≤ 1 and f(x) = 3 for 1 < x ≤ 2 and f(x) = 5 for 2 < x ≤ 3.",
+    "steps": [
+     {
+      "line": "open dot at (0, 2); closed dot at (1, 2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto abierto en (0, 2); punto cerrado en (1, 2)"
+     },
+     {
+      "line": "open dot at (0, 2); closed dot at (1, 2); open dot at (1, 3); closed dot at (2, 3); open dot at (2, 5); closed dot at (3, 5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto abierto en (0, 2); punto cerrado en (1, 2); punto abierto en (1, 3); punto cerrado en (2, 3); punto abierto en (2, 5); punto cerrado en (3, 5)"
      }
     ],
     "pool": true
@@ -4294,6 +5322,281 @@
     "pool": true
    }
   ],
+  "linf-slope-graph": [
+   {
+    "level": "easy",
+    "problem": "The graph shows the line through (−3, −3) and (1, 13). What is its slope?",
+    "steps": [
+     {
+      "line": "(13 − (−3))/(1 − (−3))",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "16/4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The graph shows the line through (0, −3) and (5, 1). What is its slope?",
+    "steps": [
+     {
+      "line": "(1 − (−3))/(5 − 0)",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "4/5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The graph shows the line through (6, 6) and (4, 0). What is its slope?",
+    "steps": [
+     {
+      "line": "(0 − 6)/(4 − 6)",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "−6/−2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "3",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-graph-slope-intercept": [
+   {
+    "level": "easy",
+    "problem": "Graph y = −3x − 2.",
+    "steps": [
+     {
+      "line": "(0, −2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(1, −5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "through (0, −2) and (1, −5)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "pasa por (0, −2) y (1, −5)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph y = −(1/4)x + 5.",
+    "steps": [
+     {
+      "line": "(0, 5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(4, 4)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "through (0, 5) and (4, 4)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "pasa por (0, 5) y (4, 4)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph −x + y = 3.",
+    "steps": [
+     {
+      "line": "y = x + 3",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(0, 3)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "through (0, 3) and (1, 4)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "pasa por (0, 3) y (1, 4)"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-interpret": [
+   {
+    "level": "easy",
+    "problem": "A plumber charges y = 7x + 15 dollars for x hours of work. What does the slope mean? (A) the cost goes up $15 for each hour (B) the cost is $7 before any work (C) the cost goes up $7 for each hour (D) the job takes 7 hours in all [es] Una plomera cobra y = 7x + 15 dólares por x horas de trabajo. ¿Qué significa la pendiente? (A) el costo sube $15 por cada hora (B) el costo es $7 antes de cualquier trabajo (C) el costo sube $7 por cada hora (D) el trabajo toma 7 horas en total [key C] [skill linf-interpret] [tag B rate-start-swap]",
+    "steps": [
+     {
+      "line": "the cost goes up $7 for each hour",
+      "lineEs": "el costo sube $7 por cada hora",
+      "move": "interpret",
+      "why": "The slope, 7, is the change in y for each 1 added to x.",
+      "whyEs": "La pendiente, 7, es el cambio de y por cada 1 que se suma a x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "A candle is h = 35 − 5t centimeters tall after t hours. What does −5 mean? (A) the candle burns for 5 hours before it is gone (B) the candle is 5 centimeters tall at the start (C) the candle gets 5 centimeters taller each hour (D) the candle gets 5 centimeters shorter each hour [es] Una vela mide h = 35 − 5t centímetros después de t horas. ¿Qué significa −5? (A) la vela se quema 5 horas hasta acabarse (B) la vela mide 5 centímetros al principio (C) la vela crece 5 centímetros cada hora (D) la vela se acorta 5 centímetros cada hora [key D] [skill linf-interpret] [tag B rate-start-swap]",
+    "steps": [
+     {
+      "line": "the candle gets 5 centimeters shorter each hour",
+      "lineEs": "la vela se acorta 5 centímetros cada hora",
+      "move": "interpret",
+      "why": "The slope is −5, so h goes down 5 for each hour.",
+      "whyEs": "La pendiente es −5, por eso h baja 5 por cada hora."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Kai's savings are y = 38x + 165 dollars after x weeks. What does the point (0, 165) mean? (A) Kai has 0 dollars after 165 weeks pass (B) Kai has 165 dollars before any weeks pass (C) Kai adds 165 dollars to savings each week (D) Kai has 38 dollars before any weeks pass [es] Los ahorros de Kai son y = 38x + 165 dólares después de x semanas. ¿Qué significa el punto (0, 165)? (A) Kai tiene 0 dólares después de 165 semanas (B) Kai tiene 165 dólares antes de que pase cualquier semana (C) Kai suma 165 dólares a sus ahorros cada semana (D) Kai tiene 38 dólares antes de que pase cualquier semana [key B] [skill linf-interpret] [tag A input-output-swap] [tag C rate-start-swap]",
+    "steps": [
+     {
+      "line": "Kai has 165 dollars before any weeks pass",
+      "lineEs": "Kai tiene 165 dólares antes de que pase cualquier semana",
+      "move": "interpret",
+      "why": "In the point (0, 165), x is 0 weeks and y is 165 dollars.",
+      "whyEs": "En el punto (0, 165), x es 0 semanas y y es 165 dólares."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "exp-graph": [
+   {
+    "level": "easy",
+    "problem": "Graph y = 2(3)^x.",
+    "steps": [
+     {
+      "line": "y-intercept (0, 2)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra.",
+      "lineEs": "intercepto con el eje y (0, 2)"
+     },
+     {
+      "line": "(1, 6)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, 2), (1, 6), (2, 18)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph y = 3(2)^x.",
+    "steps": [
+     {
+      "line": "(0, 3)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "(−1, 3/2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, 3), (−1, 3/2), (1, 6)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph y = 3^x − 1.",
+    "steps": [
+     {
+      "line": "(0, 0)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "asymptote y = −1",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "asíntota y = −1"
+     },
+     {
+      "line": "(0, 0), (1, 2), (2, 8); asymptote y = −1",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "(0, 0), (1, 2), (2, 8); asíntota y = −1"
+     }
+    ],
+    "pool": true
+   }
+  ],
   "exp-write-points": [
    {
     "level": "easy",
@@ -4348,6 +5651,50 @@
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "exp-compare-growth": [
+   {
+    "level": "easy",
+    "problem": "Nora's savings start at $16 and grow by $28 each week. Sol's savings start at $4 and triple each week. Whose savings are larger after week 6? (A) Neither, because both amounts go up each week (B) Nora's, because adding $28 beats starting at $4 (C) Sol's, because the amount that triples passes the other (D) Nora's, because Nora has more in the first weeks [es] Los ahorros de Nora empiezan en $16 y crecen $28 cada semana. Los ahorros de Sol empiezan en $4 y se triplican cada semana. ¿Quién tiene más ahorros después de la semana 6? (A) Ninguno, porque las dos cantidades suben cada semana (B) los de Nora, porque sumar $28 le gana a empezar con $4 (C) los de Sol, porque la cantidad que se triplica pasa a la otra (D) los de Nora, porque Nora tiene más en las primeras semanas [key C] [skill exp-compare-growth] [tag B early-values-only] [tag D early-values-only]",
+    "steps": [
+     {
+      "line": "Sol's, because the amount that triples passes the other",
+      "lineEs": "los de Sol, porque la cantidad que se triplica pasa a la otra",
+      "move": "interpret",
+      "why": "By week 3, the amount that triples is already ahead, and it pulls away after that.",
+      "whyEs": "Para la semana 3, la cantidad que se triplica ya va adelante, y después se aleja más."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "For x = 0, 1, 2, 3, f(x) is 3, 27, 51, 75 and g(x) is 2, 4, 8, 16. The patterns go on. Which is greater at x = 11? (A) f(x), since it is greater for the first values (B) g(x), since it is multiplied by 2 each time (C) neither, since they will be equal by then (D) f(x), since it goes up by 24 each time [es] Para x = 0, 1, 2, 3, f(x) es 3, 27, 51, 75 y g(x) es 2, 4, 8, 16. Los patrones siguen. ¿Cuál es mayor en x = 11? (A) f(x), porque es mayor en los primeros valores (B) g(x), porque se multiplica por 2 cada vez (C) ninguna, porque para entonces serán iguales (D) f(x), porque sube 24 cada vez [key B] [skill exp-compare-growth] [tag A early-values-only] [tag D early-values-only]",
+    "steps": [
+     {
+      "line": "g(x), since it is multiplied by 2 each time",
+      "lineEs": "g(x), porque se multiplica por 2 cada vez",
+      "move": "interpret",
+      "why": "g(x) is multiplied by 2 each step, while f(x) only adds 24. g(x) passes f(x) at x = 7.",
+      "whyEs": "g(x) se multiplica por 2 en cada paso, y f(x) solo suma 24. g(x) pasa a f(x) en x = 7."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Compare f(x) = 30x and g(x) = 2^x for x ≥ 1. Which statement is true? (A) f(x) is greater at first, so it stays greater (B) g(x) is greater for every value of x (C) g(x) is less at first, but later it is greater (D) f(x) and g(x) are equal for every x [es] Compara f(x) = 30x y g(x) = 2^x para x ≥ 1. ¿Qué afirmación es verdadera? (A) f(x) es mayor al principio, por eso sigue siendo mayor (B) g(x) es mayor para todo valor de x (C) g(x) es menor al principio, pero después es mayor (D) f(x) y g(x) son iguales para todo x [key C] [skill exp-compare-growth] [tag A early-values-only]",
+    "steps": [
+     {
+      "line": "g(x) is less at first, but later it is greater",
+      "lineEs": "g(x) es menor al principio, pero después es mayor",
+      "move": "interpret",
+      "why": "f(1) = 30 is more than g(1) = 2, but g(x) doubles each step and passes f(x) at x = 8.",
+      "whyEs": "f(1) = 30 es más que g(1) = 2, pero g(x) se duplica en cada paso y pasa a f(x) en x = 8."
      }
     ],
     "pool": true
@@ -4517,128 +5864,642 @@
     ],
     "pool": true
    }
+  ],
+  "quad-graph-features": [
+   {
+    "level": "easy",
+    "problem": "Graph y = x² + 2x − 15. Label the vertex, the zeros and the y-intercept.",
+    "steps": [
+     {
+      "line": "vertex (−1, −16)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (−1, −16)"
+     },
+     {
+      "line": "zeros (−5, 0), (3, 0)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto.",
+      "lineEs": "ceros (−5, 0), (3, 0)"
+     },
+     {
+      "line": "y-intercept (0, −15)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra.",
+      "lineEs": "intercepto con el eje y (0, −15)"
+     },
+     {
+      "line": "vertex (−1, −16); zeros (−5, 0), (3, 0); y-intercept (0, −15)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (−1, −16); ceros (−5, 0), (3, 0); intercepto con el eje y (0, −15)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph y = x² + 4x − 5. Label the vertex, the axis of symmetry and the y-intercept.",
+    "steps": [
+     {
+      "line": "axis of symmetry x = −2",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "eje de simetría x = −2"
+     },
+     {
+      "line": "vertex (−2, −9)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (−2, −9)"
+     },
+     {
+      "line": "vertex (−2, −9); axis of symmetry x = −2; y-intercept (0, −5); (−4, −5)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (−2, −9); eje de simetría x = −2; intercepto con el eje y (0, −5); (−4, −5)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph y = (x − 2)² − 4. Label the vertex and the y-intercept.",
+    "steps": [
+     {
+      "line": "vertex (2, −4)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (2, −4)"
+     },
+     {
+      "line": "y-intercept (0, 0)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "intercepto con el eje y (0, 0)"
+     },
+     {
+      "line": "vertex (2, −4); y-intercept (0, 0); (4, 0)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (2, −4); intercepto con el eje y (0, 0); (4, 0)"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-interpret-context": [
+   {
+    "level": "easy",
+    "problem": "A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 feet, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pies, a los 20 segundos (B) la pelota cae al suelo a los 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, a los 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
+    "steps": [
+     {
+      "line": "the ball is highest, 20 feet, after 1 second",
+      "lineEs": "la pelota está más alta, a 20 pies, a los 1 segundo",
+      "move": "interpret",
+      "why": "The vertex is the top of the path: at t = 1, the height is 20 feet.",
+      "whyEs": "El vértice es la parte más alta del camino: en t = 1, la altura es 20 pies."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "A rock is thrown from the ground, and h(t) = −48t(t − 4) is its height in feet after t seconds. What does the zero t = 4 mean? (A) the rock rises 4 feet each second (B) the rock is highest after 4 seconds (C) the rock starts 4 feet above the ground (D) the rock lands on the ground after 4 seconds [es] Se lanza una roca desde el suelo, y h(t) = −48t(t − 4) es su altura en pies después de t segundos. ¿Qué significa el cero t = 4? (A) la roca sube 4 pies cada segundo (B) la roca está más alta a los 4 segundos (C) la roca empieza a 4 pies sobre el suelo (D) la roca cae al suelo a los 4 segundos [key D] [skill quad-interpret-context] [tag C intercept-axis-swap]",
+    "steps": [
+     {
+      "line": "the rock lands on the ground after 4 seconds",
+      "lineEs": "la roca cae al suelo a los 4 segundos",
+      "move": "interpret",
+      "why": "At a zero, the height is 0, so the rock is on the ground at t = 4.",
+      "whyEs": "En un cero, la altura es 0, por eso la roca está en el suelo en t = 4."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "A model for a ball's height has zeros t = −1 and t = 7, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 6 seconds after the throw (B) at −1 seconds after the throw (C) at −1 and at 7 seconds (D) at 7 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −1 y t = 7, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 6 segundos del lanzamiento (B) a los −1 segundos del lanzamiento (C) a los −1 y a los 7 segundos (D) a los 7 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag B non-viable-answer] [tag C non-viable-answer]",
+    "steps": [
+     {
+      "line": "at 7 seconds after the throw",
+      "lineEs": "a los 7 segundos del lanzamiento",
+      "move": "interpret",
+      "why": "A time after the throw can't be negative, so only t = 7 fits the story.",
+      "whyEs": "Un tiempo después del lanzamiento no puede ser negativo, por eso solo t = 7 encaja con la historia."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-dot-plot-histogram": [
+   {
+    "level": "easy",
+    "problem": "Make a dot plot of 8, 5, 9, 7, 7, 7, 7, 8. Find the mode.",
+    "steps": [
+     {
+      "line": "5, 7, 7, 7, 7, 8, 8, 9",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "mode = 7",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Make a dot plot of 16, 18, 14, 8, 20, 13, 14, 20, 13. Find the range.",
+    "steps": [
+     {
+      "line": "8, 13, 13, 14, 14, 16, 18, 20, 20",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "range = 20 − 8 = 12",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Make a dot plot of 11, 4, 7, 8, 17, 7, 15, 4, 14, 16. How many values are at least 11?",
+    "steps": [
+     {
+      "line": "4, 4, 7, 7, 8, 11, 14, 15, 16, 17",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-five-number-iqr": [
+   {
+    "level": "easy",
+    "problem": "Find the first quartile of 27, 13, 26, 25, 12, 29, 4.",
+    "steps": [
+     {
+      "line": "4, 12, 13, 25, 26, 27, 29",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "lower half: 4, 12, 13",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 12",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Find the interquartile range of 7, 36, 29, 8, 23, 22, 33, 6, 40.",
+    "steps": [
+     {
+      "line": "6, 7, 8, 22, 23, 29, 33, 36, 40",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 7.5, Q3 = 34.5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "IQR = 34.5 − 7.5 = 27",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Find the range and the interquartile range of 64, 49, 28, 46, 50, 13, 34, 15, 35, 62.",
+    "steps": [
+     {
+      "line": "13, 15, 28, 34, 35, 46, 49, 50, 62, 64",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 28, Q3 = 50",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "range = 64 − 13 = 51, IQR = 50 − 28 = 22",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-box-plot": [
+   {
+    "level": "easy",
+    "problem": "Make a box plot of 13, 14, 26, 10, 17, 5, 11. Find the five-number summary.",
+    "steps": [
+     {
+      "line": "5, 10, 11, 13, 14, 17, 26",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "lower half: 5, 10, 11",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "min = 5, Q1 = 10, median = 13, Q3 = 17, max = 26",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Make a box plot of 25, 29, 16, 39, 26, 28, 30, 22, 15. Find the IQR.",
+    "steps": [
+     {
+      "line": "15, 16, 22, 25, 26, 28, 29, 30, 39",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 19, Q3 = 29.5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "IQR = 29.5 − 19 = 10.5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Make a box plot of 57, 55, 17, 49, 25, 14, 23, 12, 56, 34. Find the range and the interquartile range.",
+    "steps": [
+     {
+      "line": "12, 14, 17, 23, 25, 34, 49, 55, 56, 57",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 17, Q3 = 55",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "range = 57 − 12 = 45, IQR = 55 − 17 = 38",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-std-dev": [
+   {
+    "level": "easy",
+    "problem": "Find the sample standard deviation of 4, 14, 7, 15, 7. Round to the nearest tenth.",
+    "steps": [
+     {
+      "line": "mean = 9.4",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "s ≈ 4.8",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Find the sample standard deviation of 21, 12, 22, 6, 15, 17. Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "mean = 15.5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "s^2 = 177.5/5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "s ≈ 5.96",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Find the sample standard deviation of 17, 13, 13, 24, 35, 34, 18. Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "17 + 13 + 13 + 24 + 35 + 34 + 18 = 154",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "mean = 154/7 = 22",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "s ≈ 9.31",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-compare-distributions": [
+   {
+    "level": "easy",
+    "problem": "Room 1: mean 14 quiz scores, IQR 5. Room 2: mean 23, IQR 15. Which statement compares both the centers and the spreads? (A) Room 2 has the higher mean, so Room 2 is better in every way (B) Room 1's mean of 14 is less than Room 2's IQR of 15, so Room 2 is ahead (C) Room 2 has the higher mean, and Room 2 has the larger IQR (D) Room 1 has the higher mean, and Room 2 has the larger IQR [es] El salón 1: media 14 notas de quiz, rango intercuartil 5. El salón 2: media 23, rango intercuartil 15. ¿Qué afirmación compara los centros y las dispersiones? (A) El salón 2 tiene la media más alta, por eso es mejor en todo (B) La media del salón 1, 14, es menor que el rango intercuartil del salón 2, 15, por eso gana el salón 2 (C) El salón 2 tiene la media más alta, y el salón 2 tiene el rango intercuartil mayor (D) El salón 1 tiene la media más alta, y el salón 2 tiene el rango intercuartil mayor [key C] [skill stat-compare-distributions] [tag A center-only] [tag B mixed-measures]",
+    "steps": [
+     {
+      "line": "Room 2 has the higher mean, and Room 2 has the larger IQR",
+      "lineEs": "El salón 2 tiene la media más alta, y el salón 2 tiene el rango intercuartil mayor",
+      "move": "interpret",
+      "why": "Compare mean with mean and IQR with IQR: the bigger IQR means the data is more spread out.",
+      "whyEs": "Compara media con media y rango intercuartil con rango intercuartil: el rango intercuartil mayor significa que los datos están más dispersos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Room 1: 27, 31, 35, 39, 43. Room 2: 31, 33, 35, 37, 39. Which statement compares both the centers and the spreads? (A) the medians are the same, so the two groups are alike in every way (B) the medians are the same, but Room 2 is more spread out (C) Room 2's median is more than Room 1's range, so Room 2 is ahead (D) the medians are the same, but Room 1 is more spread out [es] El salón 1: 27, 31, 35, 39, 43. El salón 2: 31, 33, 35, 37, 39. ¿Qué afirmación compara los centros y las dispersiones? (A) las medianas son iguales, por eso los dos grupos son iguales en todo (B) las medianas son iguales, pero el salón 2 está más disperso (C) la mediana del salón 2 es mayor que el rango del salón 1, por eso va adelante (D) las medianas son iguales, pero el salón 1 está más disperso [key D] [skill stat-compare-distributions] [tag A center-only] [tag C mixed-measures]",
+    "steps": [
+     {
+      "line": "the medians are the same, but Room 1 is more spread out",
+      "lineEs": "las medianas son iguales, pero el salón 1 está más disperso",
+      "move": "interpret",
+      "why": "Both lists have the median 35. The range of Room 1 is bigger, so its data is more spread out.",
+      "whyEs": "Las dos listas tienen la mediana 35. El rango del salón 1 es mayor, por eso sus datos están más dispersos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Farm 1: 53, 54, 55, 56, 57. Farm 2: 47, 51, 55, 59, 63. Which statement compares both the centers and the spreads? (A) the medians are the same, so the two groups are alike in every way (B) the medians are the same, but Farm 1 is more spread out (C) Farm 1's median is more than Farm 2's range, so Farm 1 is ahead (D) the medians are the same, but Farm 2 is more spread out [es] La granja 1: 53, 54, 55, 56, 57. La granja 2: 47, 51, 55, 59, 63. ¿Qué afirmación compara los centros y las dispersiones? (A) las medianas son iguales, por eso los dos grupos son iguales en todo (B) las medianas son iguales, pero la granja 1 está más dispersa (C) la mediana de la granja 1 es mayor que el rango de la granja 2, por eso va adelante (D) las medianas son iguales, pero la granja 2 está más dispersa [key D] [skill stat-compare-distributions] [tag A center-only] [tag C mixed-measures]",
+    "steps": [
+     {
+      "line": "the medians are the same, but Farm 2 is more spread out",
+      "lineEs": "las medianas son iguales, pero la granja 2 está más dispersa",
+      "move": "interpret",
+      "why": "Both lists have the median 55. The range of Farm 2 is bigger, so its data is more spread out.",
+      "whyEs": "Las dos listas tienen la mediana 55. El rango de la granja 2 es mayor, por eso sus datos están más dispersos."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-scatter-association": [
+   {
+    "level": "easy",
+    "problem": "Make a scatter plot of (1, 40), (3, 32), (5, 22), (7, 18), (9, 7). Is the association positive or negative?",
+    "steps": [
+     {
+      "line": "negative",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Make a scatter plot of (2, 9), (4, 15), (6, 18), (8, 26), (10, 30), (12, 38), (14, 42). Describe the association.",
+    "steps": [
+     {
+      "line": "positive association",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Make a scatter plot of (3, 31), (4, 26), (5, 22), (6, 17), (7, 15), (8, 7), (9, 7). Describe the direction and strength of the association.",
+    "steps": [
+     {
+      "line": "strong negative association",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-interpret-slope-intercept": [
+   {
+    "level": "easy",
+    "problem": "A line of best fit for hours studied, x, and test score, y, is y = 7x + 43. What does 7 mean? (A) a student who studies 0 hours scores about 7 points (B) a typical student studies about 7 hours for the test (C) each extra hour of study goes with about 43 more points (D) each extra hour of study goes with about 7 more points [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 7x + 43. ¿Qué significa 7? (A) un estudiante que estudia 0 horas saca unos 7 puntos (B) un estudiante típico estudia unas 7 horas para el examen (C) cada hora más de estudio va con unos 43 puntos más (D) cada hora más de estudio va con unos 7 puntos más [key D] [skill stat-interpret-slope-intercept] [tag A rate-start-swap]",
+    "steps": [
+     {
+      "line": "each extra hour of study goes with about 7 more points",
+      "lineEs": "cada hora más de estudio va con unos 7 puntos más",
+      "move": "interpret",
+      "why": "7 is the slope: the predicted change in y for each 1 added to x.",
+      "whyEs": "7 es la pendiente: el cambio predicho de y por cada 1 que se suma a x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 1.6x + 47. What does 1.6 mean? (A) each extra degree goes with about 47 more drinks sold (B) a day at 0 degrees goes with about 1.6 drinks sold (C) each extra degree goes with about 1.6 more drinks sold (D) a typical day in the data is about 1.6 degrees [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 1.6x + 47. ¿Qué significa 1.6? (A) cada grado más va con unas 47 bebidas más vendidas (B) un día a 0 grados va con unas 1.6 bebidas vendidas (C) cada grado más va con unas 1.6 bebidas más vendidas (D) un día típico en los datos tiene unos 1.6 grados [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]",
+    "steps": [
+     {
+      "line": "each extra degree goes with about 1.6 more drinks sold",
+      "lineEs": "cada grado más va con unas 1.6 bebidas más vendidas",
+      "move": "interpret",
+      "why": "1.6 is the slope: the predicted change in y for each 1 added to x.",
+      "whyEs": "1.6 es la pendiente: el cambio predicho de y por cada 1 que se suma a x."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "A line of best fit for the age of a puppy in weeks, x, and its weight in pounds, y, is y = 2.8x + 16. What does 2.8 mean? (A) each extra week of age goes with about 2.8 more pounds (B) each extra week of age goes with about 16 more pounds (C) a typical puppy is about 2.8 weeks old in the data (D) a puppy that is 0 weeks old weighs about 2.8 pounds [es] Una recta de mejor ajuste para la edad de un cachorro en semanas, x, y su peso en libras, y, es y = 2.8x + 16. ¿Qué significa 2.8? (A) cada semana más de edad va con unas 2.8 libras más (B) cada semana más de edad va con unas 16 libras más (C) un cachorro típico tiene unas 2.8 semanas en los datos (D) un cachorro de 0 semanas pesa unas 2.8 libras [key A] [skill stat-interpret-slope-intercept] [tag D rate-start-swap]",
+    "steps": [
+     {
+      "line": "each extra week of age goes with about 2.8 more pounds",
+      "lineEs": "cada semana más de edad va con unas 2.8 libras más",
+      "move": "interpret",
+      "why": "2.8 is the slope: the predicted change in y for each 1 added to x.",
+      "whyEs": "2.8 es la pendiente: el cambio predicho de y por cada 1 que se suma a x."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-correlation-r": [
+   {
+    "level": "easy",
+    "problem": "Find the correlation coefficient r for (1, 10), (3, 17), (5, 22), (7, 25), (9, 32). Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "r ≈ 0.99",
+      "move": "compute-statistic",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Find the correlation coefficient r for (2, 35), (4, 29), (6, 31), (8, 29), (10, 27), (12, 23) and describe the association. Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "r ≈ -0.91, strong negative association",
+      "move": "compute-statistic",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Find the correlation coefficient r for (1, 6), (2, 1), (3, 13), (4, 13), (5, 15), (6, 17), (7, 9), (8, 21). Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "r ≈ 0.73",
+      "move": "compute-statistic",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-correlation-causation": [
+   {
+    "level": "easy",
+    "problem": "A study finds a positive link between shoe size and reading level in children. Which statement is best? (A) the two are linked, but that does not show a cause (B) having higher reading levels causes bigger shoe sizes (C) having bigger shoe sizes causes higher reading levels (D) the two amounts have no link at all [es] Un estudio encuentra una relación positiva entre la talla de zapato y el nivel de lectura en los niños. ¿Qué afirmación es la mejor? (A) los dos están relacionados, pero eso no muestra una causa (B) si hay niveles de lectura más altos, eso causa tallas de zapato más grandes (C) si hay tallas de zapato más grandes, eso causa niveles de lectura más altos (D) las dos cantidades no tienen ninguna relación [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
+    "steps": [
+     {
+      "line": "the two are linked, but that does not show a cause",
+      "lineEs": "los dos están relacionados, pero eso no muestra una causa",
+      "move": "interpret",
+      "why": "Both could go up because of something else, like getting older.",
+      "whyEs": "Los dos podrían subir por otra cosa, como crecer en edad."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "For many towns, firefighters at a fire and damage from the fire have a correlation of r = 0.93. Does this show that one causes the other? (A) No, a strong link alone can’t show a cause (B) Yes, they go up together, so one causes the other (C) Yes, r is close to 1, so one causes the other (D) No, a value of r must be exactly 1 to show it [es] En muchos pueblos, los bomberos en un incendio y el daño del incendio tienen una correlación de r = 0.93. ¿Muestra esto que uno causa el otro? (A) No, una relación fuerte sola no puede mostrar una causa (B) Sí, suben juntos, por eso uno causa el otro (C) Sí, r está cerca de 1, por eso uno causa el otro (D) No, el valor de r tiene que ser exactamente 1 para mostrarlo [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
+    "steps": [
+     {
+      "line": "No, a strong link alone can’t show a cause",
+      "lineEs": "No, una relación fuerte sola no puede mostrar una causa",
+      "move": "interpret",
+      "why": "Even a strong r only shows a link. Something else, like the size of the fire, could drive both.",
+      "whyEs": "Aun una r fuerte solo muestra una relación. Otra cosa, como el tamaño del incendio, podría mover a los dos."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "A school wants to know if a morning snack helps students focus. Which plan could show a cause? (A) an experiment with two groups chosen at random (B) a survey that finds a strong link between the two (C) asking a few students what they think about it (D) a scatter plot of past data with r close to 1 [es] Una escuela quiere saber si una merienda en la mañana ayuda a concentrarse. ¿Qué plan podría mostrar una causa? (A) un experimento con dos grupos elegidos al azar (B) una encuesta que encuentra una relación fuerte entre los dos (C) preguntar a unos pocos estudiantes qué opinan (D) un diagrama de dispersión de datos pasados con r cerca de 1 [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag D correlation-as-cause]",
+    "steps": [
+     {
+      "line": "an experiment with two groups chosen at random",
+      "lineEs": "un experimento con dos grupos elegidos al azar",
+      "move": "interpret",
+      "why": "Only a random experiment keeps other causes the same in both groups.",
+      "whyEs": "Solo un experimento al azar mantiene las otras causas iguales en los dos grupos."
+     }
+    ],
+    "pool": true
+   }
   ]
  },
- "dropped": [
-  {
-   "skill": "expr-interpret-context",
-   "reason": "The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9)."
-  },
-  {
-   "skill": "quad-graph-features",
-   "reason": "A graph cannot be entered or checked (proposed extension 6)."
-  },
-  {
-   "skill": "quad-interpret-context",
-   "reason": "The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9)."
-  },
-  {
-   "skill": "sys-graph-solve",
-   "reason": "The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6)."
-  },
-  {
-   "skill": "sys-ineq-graph",
-   "reason": "Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6)."
-  },
-  {
-   "skill": "sys-ineq-system-graph",
-   "reason": "A system of inequalities and its region cannot be entered (proposed extensions 1 and 6)."
-  },
-  {
-   "skill": "sys-intersect-solve",
-   "reason": "Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6)."
-  },
-  {
-   "skill": "exp-graph",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "exp-compare-growth",
-   "reason": "The answer is a comparison in words or a graph (proposed extensions 6 and 9)."
-  },
-  {
-   "skill": "linf-slope-graph",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "linf-graph-slope-intercept",
-   "reason": "A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1)."
-  },
-  {
-   "skill": "linf-interpret",
-   "reason": "The answer is a sentence in context (proposed extension 9)."
-  },
-  {
-   "skill": "func-interpret-notation",
-   "reason": "The answer is a sentence in context (proposed extension 9)."
-  },
-  {
-   "skill": "func-domain-range",
-   "reason": "Graphs, tables and interval notation cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-domain-context",
-   "reason": "The answer is a set chosen from the story (proposed extension 9)."
-  },
-  {
-   "skill": "func-intercepts-sign",
-   "reason": "Graphs and interval notation cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-increase-decrease",
-   "reason": "Graphs and interval notation cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-graph-story",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-compare",
-   "reason": "Two functions shown in different ways cannot be entered together (proposed extension 6)."
-  },
-  {
-   "skill": "func-graph-abs-sqrt",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-piecewise-graph",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "stat-dot-plot-histogram",
-   "reason": "A plot cannot be entered or read (proposed extension 13)."
-  },
-  {
-   "skill": "stat-five-number-iqr",
-   "reason": "The engine has no list input, no median and no quartiles (proposed extension 13)."
-  },
-  {
-   "skill": "stat-box-plot",
-   "reason": "A plot cannot be entered or read (proposed extension 13)."
-  },
-  {
-   "skill": "stat-std-dev",
-   "reason": "The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8)."
-  },
-  {
-   "skill": "stat-compare-distributions",
-   "reason": "The answer is a sentence in context (proposed extension 9)."
-  },
-  {
-   "skill": "stat-scatter-association",
-   "reason": "A plot cannot be entered (proposed extension 13; one-word answers read since extension 7)."
-  },
-  {
-   "skill": "stat-interpret-slope-intercept",
-   "reason": "The answer is a sentence in context (proposed extension 9)."
-  },
-  {
-   "skill": "stat-correlation-r",
-   "reason": "The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7)."
-  },
-  {
-   "skill": "stat-correlation-causation",
-   "reason": "The answer is a judgment in words (proposed extension 9)."
-  }
- ]
+ "dropped": []
 }

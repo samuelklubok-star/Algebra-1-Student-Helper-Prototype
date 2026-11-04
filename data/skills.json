@@ -66,21 +66,21 @@
     "codeCheck": false,
     "studentDescription": "Place numbers on a number line, and plot and read points on a grid, like (-3, 2).",
     "prerequisites": [],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "coordinates-swapped",
+      "sign-slip",
+      "arithmetic"
+    ],
     "moves": [
       "plot"
     ],
     "proposedMistakes": [
       {
-        "id": "coordinates-swapped",
-        "label": "Swapped x and y when plotting or reading a point"
-      },
-      {
         "id": "axis-direction",
         "label": "Went the wrong way on an axis for a negative coordinate"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "NY-6.NS.6 covers both the number line and the coordinate plane. NY-6.NS.6c is the part about placing numbers on a number line and points on the coordinate plane."
   },
   {
@@ -99,17 +99,14 @@
       "found-plot-points"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "shaded-wrong-side"
     ],
     "moves": [
       "graph",
       "compare"
     ],
     "proposedMistakes": [
-      {
-        "id": "shaded-wrong-side",
-        "label": "Shaded the wrong side"
-      },
       {
         "id": "inequality-read-backward",
         "label": "Read an inequality like 3 < x backward, as x < 3"
@@ -921,7 +918,7 @@
         "label": "Read only part of a grouped quantity"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "AI-A.SSE.1 is a parent stem, tagged because its own text is about context; AI-A.SSE.1b covers treating a group like P(1 + r)ⁿ as one quantity, and this chunking (1b) could be split into its own skill. Slope and intercept (linf-interpret, stat-interpret-slope-intercept) and a and b in a(b)^x (exp-interpret-params) have their own skills; use this one for general and polynomial expressions, like the area (x + 3)(x − 2)."
   },
   {
@@ -1750,15 +1747,13 @@
       "lin-ineq-two-step",
       "num-accuracy"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "non-viable-answer"
+    ],
     "moves": [
       "interpret"
     ],
     "proposedMistakes": [
-      {
-        "id": "non-viable-answer",
-        "label": "Gave an answer that can’t happen in the story"
-      },
       {
         "id": "rounded-wrong-way",
         "label": "Rounded the wrong way for the story"
@@ -1882,21 +1877,19 @@
       "linf-point-on-line",
       "linf-graph-slope-intercept"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "coordinates-swapped"
+    ],
     "moves": [
       "graph"
     ],
     "proposedMistakes": [
       {
-        "id": "coordinates-swapped",
-        "label": "Swapped x and y when plotting or reading a point"
-      },
-      {
         "id": "misread-graph",
         "label": "Read the wrong point from the graph"
       }
     ],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2080,18 +2073,15 @@
     ],
     "commonMistakes": [
       "inequality-endpoint",
-      "inequality-flip"
+      "inequality-flip",
+      "boundary-dashed-solid",
+      "shaded-wrong-side"
     ],
     "moves": [
       "graph"
     ],
-    "proposedMistakes": [
-      {
-        "id": "shaded-wrong-side",
-        "label": "Shaded the wrong side"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": "Solving for y can need a flip (−2y > 4x − 6), so lin-ineq-flip is a prerequisite."
   },
   {
@@ -2108,7 +2098,9 @@
       "sys-ineq-graph"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "boundary-dashed-solid",
+      "shaded-wrong-side"
     ],
     "moves": [
       "graph"
@@ -2117,13 +2109,9 @@
       {
         "id": "shaded-union",
         "label": "Shaded where only one inequality is true, not both"
-      },
-      {
-        "id": "shaded-wrong-side",
-        "label": "Shaded the wrong side"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2142,7 +2130,8 @@
       "func-evaluate"
     ],
     "commonMistakes": [
-      "lost-solution"
+      "lost-solution",
+      "input-output-swap"
     ],
     "moves": [
       "graph",
@@ -2150,15 +2139,11 @@
     ],
     "proposedMistakes": [
       {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
-      },
-      {
         "id": "misread-graph",
         "label": "Read the wrong point from the graph"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Merges duplicate drafts from the systems and functions units. AI-A.REI.11 covers linear, polynomial, absolute value and exponential functions (NY note); this skill also covers the graphical half of AI-A.REI.7a (a line and a parabola). Solving a linear system by graphing is sys-graph-solve; exponential cases in context are exp-solve-table-graph."
   },
   {
@@ -2240,7 +2225,8 @@
       "arithmetic",
       "negative-square",
       "order-of-operations",
-      "word-setup"
+      "word-setup",
+      "input-output-swap"
     ],
     "moves": [
       "substitute",
@@ -2250,10 +2236,6 @@
       {
         "id": "notation-as-multiply",
         "label": "Read f(3) as f times 3"
-      },
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
       }
     ],
     "engineSupport": "partial",
@@ -2272,21 +2254,19 @@
     "prerequisites": [
       "func-evaluate"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "input-output-swap"
+    ],
     "moves": [
       "interpret"
     ],
     "proposedMistakes": [
       {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
-      },
-      {
         "id": "missing-units",
         "label": "Left out the units or what the numbers mean"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": ""
   },
   {
@@ -2305,7 +2285,8 @@
       "found-inequality-graph"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "input-output-swap"
     ],
     "moves": [
       "graph",
@@ -2313,15 +2294,11 @@
     ],
     "proposedMistakes": [
       {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
-      },
-      {
         "id": "range-from-endpoints",
         "label": "Used only the end points instead of the lowest and highest points"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "NY allows inequalities, set-builder notation, interval notation, or words. Pick which forms the app should accept. Default: Accept an inequality like −2 ≤ x ≤ 5 or the same answer in words. Interval and set-builder notation also count as correct when a student uses them, but the app teaches only inequalities and words."
   },
   {
@@ -2338,17 +2315,14 @@
       "func-domain-range",
       "func-interpret-notation"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "non-viable-answer"
+    ],
     "moves": [
       "interpret"
     ],
-    "proposedMistakes": [
-      {
-        "id": "non-viable-answer",
-        "label": "Gave an answer that can’t happen in the story"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "partial",
     "reviewNotes": ""
   },
   {
@@ -2366,26 +2340,20 @@
       "func-domain-range"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "intercept-axis-swap",
+      "interval-uses-y"
     ],
     "moves": [
       "graph"
     ],
     "proposedMistakes": [
       {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      },
-      {
         "id": "sign-vs-direction",
         "label": "Mixed up positive or negative with increasing or decreasing"
-      },
-      {
-        "id": "interval-uses-y",
-        "label": "Wrote an interval with y-values instead of x-values"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2401,7 +2369,10 @@
     "prerequisites": [
       "func-intercepts-sign"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "input-output-swap",
+      "interval-uses-y"
+    ],
     "moves": [
       "graph"
     ],
@@ -2409,17 +2380,9 @@
       {
         "id": "sign-vs-direction",
         "label": "Mixed up positive or negative with increasing or decreasing"
-      },
-      {
-        "id": "interval-uses-y",
-        "label": "Wrote an interval with y-values instead of x-values"
-      },
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Sketching or choosing a graph from a story (AI-F.IF.4 part ii) is func-graph-story."
   },
   {
@@ -2450,7 +2413,7 @@
         "label": "Mixed up positive or negative with increasing or decreasing"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Split from func-increase-decrease. Covers AI-F.IF.4 part ii (sketch graphs showing key features given a verbal description). Usually multiple choice (“which graph shows…”) or a quick sketch."
   },
   {
@@ -2505,17 +2468,14 @@
       "func-avg-rate",
       "func-increase-decrease"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "compare-wrong-feature"
+    ],
     "moves": [
       "compare"
     ],
-    "proposedMistakes": [
-      {
-        "id": "compare-wrong-feature",
-        "label": "Compared a different feature than the one asked about"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2533,7 +2493,8 @@
       "found-perfect-square-roots"
     ],
     "commonMistakes": [
-      "sign-slip"
+      "sign-slip",
+      "shift-direction"
     ],
     "moves": [
       "graph",
@@ -2543,13 +2504,9 @@
       {
         "id": "sqrt-negative-input",
         "label": "Used inputs that put a negative number under the square root"
-      },
-      {
-        "id": "horizontal-shift-direction",
-        "label": "Used the wrong sign for a left-right shift or for h"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill; a found-absolute-value skill was proposed, but adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes the Algebra I units past their 120-skill cap. Teacher to decide. Default: No new skill. Students review the absolute value of a number inside this skill, when they fill in the table for y = |x|."
   },
   {
@@ -2611,7 +2568,7 @@
         "label": "Drew a piece past the end of its own interval"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Split from func-piecewise. Step functions are included; split them out if wanted. Unit order: functions and linear-functions depend on each other, so teach functions 1–8, then linear-functions 1–9, then functions 9–16."
   },
   {
@@ -2739,7 +2696,7 @@
         "label": "Counted grid boxes without using the axis scale"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Slope from a graph is grade 8 content (NY-8.F.4: rate of change read from a graph; NY-8.EE.5: the unit rate as the slope of a graph), kept as review because Regents items use it; its Algebra I tag is AI-F.IF.6. AI-N.Q.1 is tagged for reading the axis scale (part iii)."
   },
   {
@@ -2794,19 +2751,15 @@
     "commonMistakes": [
       "sign-slip",
       "rate-start-swap",
-      "slope-flipped"
+      "slope-flipped",
+      "intercept-axis-swap"
     ],
     "moves": [
       "plot",
       "graph"
     ],
-    "proposedMistakes": [
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2865,17 +2818,14 @@
     "commonMistakes": [
       "arithmetic",
       "sign-slip",
-      "word-setup"
+      "word-setup",
+      "coordinates-swapped"
     ],
     "moves": [
       "substitute",
       "check-answer"
     ],
     "proposedMistakes": [
-      {
-        "id": "coordinates-swapped",
-        "label": "Swapped x and y when plotting or reading a point"
-      },
       {
         "id": "checked-one-equation",
         "label": "Checked only one part of the system"
@@ -2903,18 +2853,14 @@
     "commonMistakes": [
       "arithmetic",
       "inverse-operation",
-      "move-term-sign"
+      "move-term-sign",
+      "intercept-axis-swap"
     ],
     "moves": [
       "substitute",
       "plot"
     ],
-    "proposedMistakes": [
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
   },
@@ -2992,7 +2938,7 @@
         "label": "Left out the units or what the numbers mean"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "stat-interpret-slope-intercept is the version for a line fitted to data (AI-S.ID.7)."
   },
   {
@@ -3214,7 +3160,10 @@
       "exp-interpret-params",
       "func-increase-decrease"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "intercept-axis-swap",
+      "add-vs-multiply"
+    ],
     "moves": [
       "graph",
       "substitute"
@@ -3223,13 +3172,9 @@
       {
         "id": "graph-touches-axis",
         "label": "Drew an exponential graph that touches or crosses the x-axis"
-      },
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "NY Algebra I key features are intercepts, increasing/decreasing, positive/negative, max/min and symmetry. A horizontal asymptote is not on that list, so \"gets close to 0 but never reaches it\" is described informally. The teacher should confirm how much to say about it. Default: Describe it only in plain words, like \"the graph gets closer and closer to 0 but never reaches it.\" The word asymptote is not taught or assessed; the key features are the y-intercept, increasing or decreasing, and positive or negative."
   },
   {
@@ -3290,17 +3235,14 @@
     ],
     "commonMistakes": [
       "word-setup",
-      "growth-factor-rate"
+      "growth-factor-rate",
+      "input-output-swap"
     ],
     "moves": [
       "read-table",
       "graph"
     ],
     "proposedMistakes": [
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
-      },
       {
         "id": "rounded-wrong-way",
         "label": "Rounded the wrong way for the story"
@@ -3328,22 +3270,20 @@
       "exp-graph",
       "func-compare"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "early-values-only"
+    ],
     "moves": [
       "compare",
       "read-table"
     ],
     "proposedMistakes": [
       {
-        "id": "early-values-only",
-        "label": "Decided which grows faster from only the first few values"
-      },
-      {
         "id": "curve-means-exponential",
         "label": "Called any curve exponential"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Comparing average rates of change of an exponential over two intervals (AI-F.IF.6) is in func-avg-rate. Fold it in here if teachers want an exponential-specific version."
   },
   {
@@ -3366,7 +3306,8 @@
       "arithmetic",
       "sign-slip",
       "add-vs-multiply",
-      "word-setup"
+      "word-setup",
+      "input-output-swap"
     ],
     "moves": [
       "classify",
@@ -3376,10 +3317,6 @@
       {
         "id": "division-reversed",
         "label": "Divided in the wrong order"
-      },
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
       },
       {
         "id": "zero-start-index",
@@ -3735,18 +3672,14 @@
     ],
     "commonMistakes": [
       "zero-product",
-      "lost-solution"
+      "lost-solution",
+      "intercept-axis-swap"
     ],
     "moves": [
       "factor",
       "graph"
     ],
-    "proposedMistakes": [
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "Also covers cubic functions with the factors given, like P(x) = (x − 2)(x² − 9), per the AI-A.APR.3 note; reading zeros from a graph (solving by graphing, part vi of AI-A.REI.4b); and double zeros, where the graph touches the x-axis without crossing it. Builds on func-intercepts-sign in the functions unit."
   },
@@ -4070,7 +4003,9 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "intercept-axis-swap",
+      "vertex-sign"
     ],
     "moves": [
       "graph",
@@ -4080,13 +4015,9 @@
       {
         "id": "parabola-direction",
         "label": "Mixed up whether the parabola opens up or down (minimum vs. maximum)"
-      },
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -4106,29 +4037,21 @@
       "quad-zeros-factors",
       "func-domain-context"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "intercept-axis-swap",
+      "input-output-swap",
+      "non-viable-answer"
+    ],
     "moves": [
       "interpret"
     ],
     "proposedMistakes": [
       {
-        "id": "non-viable-answer",
-        "label": "Gave an answer that can’t happen in the story"
-      },
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      },
-      {
         "id": "missing-units",
         "label": "Left out the units or what the numbers mean"
-      },
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Merges the drafted max/min-in-context and zeros/intercept-in-context skills; finding the vertex is quad-axis-vertex or quad-vertex-form-convert, and finding zeros is a solving skill. Split vertex from zeros if one session is too short. Intervals where a quadratic model is increasing, decreasing, positive or negative (AI-F.IF.4) are left to func-increase-decrease and func-intercepts-sign."
   },
   {
@@ -4177,21 +4100,16 @@
     "prerequisites": [
       "found-plot-points"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "arithmetic",
+      "freq-vs-value",
+      "histogram-bin-edge"
+    ],
     "moves": [
       "plot"
     ],
-    "proposedMistakes": [
-      {
-        "id": "freq-vs-value",
-        "label": "Mixed up a data value with how many times it appears"
-      },
-      {
-        "id": "histogram-bin-edge",
-        "label": "Put a value that sits on a bin edge in the wrong bin"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": "Builds on grade 6 (NY-6.SP.4 dot plots and histograms). Box plots are a separate skill (stat-box-plot) even though AI-S.ID.1 covers all three displays. AI-N.Q.1 is tagged for choosing and reading the scale of a data display (part iii)."
   },
   {
@@ -4211,22 +4129,20 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "word-setup"
+      "word-setup",
+      "median-unsorted",
+      "mean-median-mixup"
     ],
     "moves": [
       "compute-statistic"
     ],
     "proposedMistakes": [
       {
-        "id": "median-unsorted",
-        "label": "Took the middle number without putting the data in order first"
-      },
-      {
         "id": "mean-wrong-count",
         "label": "Divided by the wrong number of values"
       }
     ],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": "Grade 6 content (NY-6.SP.5c), kept here as Algebra I review because AI-S.ID.2 compares means and medians, and the foundations unit is full at 20 skills. Could split into 'mean' and 'median' if one session is too much."
   },
   {
@@ -4244,22 +4160,15 @@
       "stat-mean-median"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "quartile-include-median",
+      "iqr-vs-range"
     ],
     "moves": [
       "compute-statistic"
     ],
-    "proposedMistakes": [
-      {
-        "id": "quartile-include-median",
-        "label": "Counted the median in both halves when finding Q1 and Q3"
-      },
-      {
-        "id": "iqr-vs-range",
-        "label": "Found the range instead of the IQR"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": "Teacher: confirm which quartile rule to teach. With an odd count, the TI-84 (common on the Regents) leaves the median out of both halves. Some textbooks include it, which gives different Q1 and Q3. IQR is first taught in grade 7 (NY-7.SP.1). Default: Teach the TI-84 rule: with an odd number of values, leave the median out of both halves before finding Q1 and Q3. The map's planned mistake \"counted the median in both halves\" follows this rule."
   },
   {
@@ -4288,7 +4197,7 @@
         "label": "Thought a longer part of the box plot holds more of the data"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Box plots are introduced in grade 7 (NY-7.SP.1), so this is partly review. Includes reading percents from a box plot (for example, about 25% of the data is above Q3)."
   },
   {
@@ -4306,7 +4215,8 @@
       "num-accuracy"
     ],
     "commonMistakes": [
-      "rounding-precision"
+      "rounding-precision",
+      "population-sd"
     ],
     "moves": [
       "compute-statistic",
@@ -4314,15 +4224,11 @@
     ],
     "proposedMistakes": [
       {
-        "id": "population-sd",
-        "label": "Used the population standard deviation instead of the sample one"
-      },
-      {
         "id": "sd-as-size",
         "label": "Read a bigger standard deviation as bigger values, not more spread"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "NY note on AI-S.ID.2: treat the data as a sample of a larger population and use the sample standard deviation s = sqrt(sum((x - mean)^2)/(n - 1)). Students are not expected to compute it by hand; they read Sx from 1-Var Stats."
   },
   {
@@ -4374,22 +4280,16 @@
       "stat-shape-center",
       "stat-box-plot"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "mixed-measures",
+      "center-only"
+    ],
     "moves": [
       "compare",
       "interpret"
     ],
-    "proposedMistakes": [
-      {
-        "id": "mixed-measures",
-        "label": "Compared a mean from one group with a median from the other"
-      },
-      {
-        "id": "center-only",
-        "label": "Compared only the centers and left out the spread"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "partial",
     "reviewNotes": "Data may be given as lists, dot plots, histograms, or side-by-side box plots. Answers are written sentences."
   },
   {
@@ -4469,22 +4369,20 @@
     "prerequisites": [
       "found-plot-points"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "association-sign"
+    ],
     "moves": [
       "plot",
       "classify"
     ],
     "proposedMistakes": [
       {
-        "id": "association-sign",
-        "label": "Mixed up a positive and a negative association"
-      },
-      {
         "id": "strength-from-steepness",
         "label": "Judged correlation strength by steepness"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Builds on NY-8.SP.1. Includes linear vs. nonlinear association. Deciding that data look exponential or quadratic is folded in here instead of getting its own skill. NY note on AI-S.ID.6: both values must come from the same subjects."
   },
   {
@@ -4548,7 +4446,7 @@
         "label": "Left out the units or what the numbers mean"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "linf-interpret (AI-F.LE.5) interprets a linear function given in context; this skill is the version for a line fitted to data (AI-S.ID.7) and builds on it. Also cover when an intercept makes no sense in context."
   },
   {
@@ -4564,22 +4462,20 @@
     "prerequisites": [
       "stat-regression-line"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "r-sign-strength"
+    ],
     "moves": [
       "compute-statistic",
       "interpret"
     ],
     "proposedMistakes": [
       {
-        "id": "r-sign-strength",
-        "label": "Read a negative r as a weak correlation"
-      },
-      {
         "id": "strength-from-steepness",
         "label": "Judged correlation strength by steepness"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "On a TI-84, r shows only after DiagnosticOn (or Stat Diagnostics) is turned on; this is worth a teacher note. Includes matching r values to scatter plots. Default: Keep the TI-84 tip as a note for teachers only: r shows after DiagnosticOn (or Stat Diagnostics) is turned on. The student description stays the same and names no calculator."
   },
   {
@@ -4595,18 +4491,15 @@
     "prerequisites": [
       "stat-scatter-association"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "correlation-as-cause"
+    ],
     "moves": [
       "classify",
       "interpret"
     ],
-    "proposedMistakes": [
-      {
-        "id": "correlation-as-cause",
-        "label": "Said one thing causes the other just because they are linked"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "partial",
     "reviewNotes": "On the Regents this often follows an r value or a two-way table. The only prerequisite is the scatter plot skill, so it can be taught early."
   }
 ]

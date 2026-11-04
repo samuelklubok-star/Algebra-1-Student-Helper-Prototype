@@ -254,6 +254,10 @@
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
       dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
+      // Part 4, item 13: the plot a data problem names (src/visuals.js dataScene): most values; a histogram's most
+      // intervals, its plot height and most count ticks; the box plot's box height and most ticks; the scatter plot's
+      // most points, its plot height and most ticks per axis
+      dataPlots: { maxValues: 40, histogram: { maxBins: 10, height: 120, maxTicks: 6 }, box: { height: 34, maxTicks: 12 }, scatter: { maxPoints: 30, height: 170, maxTicks: 8 } },
       // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
       // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
       // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups
@@ -268,6 +272,37 @@
       // each skill's node panel draws in both modes (same pan and both pans).
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
         examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
+    },
+
+    // Part 4, item 15b (extension 6): the grid on the page under the sheet for a graph problem (src/visuals.js gridFrame,
+    // gridScene, givenScenes; src/app.js "the grid on the page"). tools: which tool set each graph mode gets (a mode not
+    // listed has no grid: read, compare and choose only draw the graph the problem gives). The window and the size of a
+    // square come only from what the problem states (src/visuals.js gridGiven): its given points, its table, a domain's
+    // or a piece's ends, a start point, a number line that is already solved, the y-intercept of "y = mx + b", and how
+    // far the given graph can reach by its coefficients (around: how far from a turn, a start or a break a point may
+    // be; crossReach: how far apart two graphs that are not lines or parabolas are searched for a crossing, the engine's
+    // own range). Never from a value the student has to find (a crossing, a vertex, a zero, a landing point, a solved
+    // number): test/visuals.js takes those out of each problem, or moves them, and gets the same grid. A bound from the
+    // coefficients can still tell roughly how far the graph goes, to the nearest `round` squares, never a value itself,
+    // and no edge sits a fixed number of squares past one. Each edge is rounded outward to a
+    // multiple of `round` squares with at least `slack` squares of room past those numbers, and at least minHalf squares
+    // each side of 0 when that fits in maxCells squares (so a small problem gets the same −10 to 10 grid). One square
+    // is the first of steps whose whole squares keep the spacing of the stated numbers (and of the given graph's values
+    // at whole x) within maxCells squares, then within maxCellsExact; then the first whose half squares keep it; then
+    // the first that fits. Every grid takes half squares (Shift with an arrow moves half a square; a tap within halfTap
+    // squares of a half lands on the half), so a half in the answer changes nothing the student sees or hears.
+    // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
+    // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
+    // ineq keep the last two, numline one). samples: points per curve of a given graph. given: the picture of a read,
+    // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
+    grid: {
+      tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
+      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
+      maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
+      minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      maxPoints: 8, samples: 200,
+      numline: { height: 78 },
+      given: { maxCells: 20, optionWidth: 230 }
     },
 
     clicked: {

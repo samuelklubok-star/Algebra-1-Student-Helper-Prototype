@@ -96,7 +96,9 @@ Object.keys(EX.skills).forEach((skill) => {
       const v = S.verifyExample(ex.problem, X.lines(ex));
       ok(v.ok, `${where}: the engine finishes every step (${v.reason}${v.index != null ? ' at step ' + (v.index + 1) : ''})`);
       if (v.ok) engineChecked++;
-      const esText = X.problemIn(ex, 'es'), es = S.verifyExample(esText, X.lines(ex));
+      // (a meaning question, Part 4 item 14: its Spanish text holds the Spanish choices, so its lines are the Spanish words)
+      const esLines = S.analyzeProblem(ex.problem).kind === 'interpret' ? ex.steps.map((st) => st.lineEs || st.line) : X.lines(ex);
+      const esText = X.problemIn(ex, 'es'), es = S.verifyExample(esText, esLines);
       ok(es.ok, `${where}: the Spanish problem "${esText}" reads and finishes too (${es.reason})`);
       ok(esText !== ex.problem, `${where}: the Spanish problem text differs (the verb is translated, or the words are given in Spanish)`);
       // (a classify story carries its whole Spanish text; the reader gives a classify problem no lang, the same word is the check)
@@ -141,15 +143,42 @@ D.problems.forEach((p) => {
     ok(v.ok, `${p.id}: "${ex.problem}" verifies against the student's problem (${v.reason})`);
     // a classify problem's balanced set may name an answer word (it is chosen without the answer: the classify section
     // below); every other example passes the leak guard
-    if (P.kind !== 'classify') ['en', 'es'].forEach((lang) => X.wordsOf(ex, lang).forEach((w) => { const lk = S.leakCheck(w, P, leak); ok(!lk, `${p.id} (${lang}): "${w}" gives away ${lk && (lk.form || lk.value)}`); }));
+    if (P.kind !== 'classify' && !(P.kind === 'data' && P.guessAs && pk.balanced)) ['en', 'es'].forEach((lang) => X.wordsOf(ex, lang).forEach((w) => { const lk = S.leakCheck(w, P, leak); ok(!lk, `${p.id} (${lang}): "${w}" gives away ${lk && (lk.form || lk.value)}`); }));
   });
-  if (P.kind !== 'classify') ok(pk.items[pk.at].level === 'typical' || !pk.items.some((e) => e.level === 'typical'), `${p.id}: the typical example comes first when it fits`);
+  if (P.kind !== 'classify' && !(P.kind === 'data' && P.guessAs)) ok(pk.items[pk.at].level === 'typical' || !pk.items.some((e) => e.level === 'typical'), `${p.id}: the typical example comes first when it fits`);
   // the levels stay in order easy → harder
   const order = pk.items.map((e) => X.levels.indexOf(e.level));
   ok(order.every((v, i) => !i || v > order[i - 1]), `${p.id}: the fitting examples are in level order`);
 });
+// Part 4 review fix: a pick-one question (a meaning question, a graph to choose) is compared by its question and the
+// SET of its choices: no example is a bank problem with its choices in another order (it would show that problem's
+// key), and fits() refuses such a copy of the student's problem or of its practice set
+{
+  const bankQ = {};
+  D.problems.forEach((p) => { const q = X.choiceKey(p.target || p.text); if (q) (bankQ[q] = bankQ[q] || []).push(p.id); });
+  let choiceEx = 0;
+  Object.keys(EX.skills).forEach((sk) => EX.skills[sk].forEach((ex) => {
+    const q = X.choiceKey(ex.problem);
+    if (!q) return;
+    choiceEx++;
+    ok(!bankQ[q], `${sk} example "${ex.problem.slice(0, 60)}…" is not a bank problem with its choices reordered (${(bankQ[q] || []).join(', ')})`);
+  }));
+  ok(choiceEx >= 20 && Object.keys(bankQ).length >= 80, `choice questions compared by their set of choices: ${choiceEx} examples against ${Object.keys(bankQ).length} bank questions`);
+  const rock = 'A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock rises 2 feet each second (B) the rock is highest after 2 seconds (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]';
+  const rock2 = 'A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock starts 2 feet above the ground (B) the rock is highest after 2 seconds (C) the rock rises 2 feet each second (D) the rock lands on the ground after 2 seconds [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]';
+  const exR = { level: 'typical', problem: rock2, steps: [{ line: 'the rock lands on the ground after 2 seconds', move: 'interpret', why: 'x', whyEs: 'x' }] };
+  const other = S.analyzeProblem('In C = 8h + 25, C is the cost in dollars to rent a kayak for h hours. What does 25 mean? (A) the cost for each hour (B) the number of hours (C) the fee paid once to rent [key C]');
+  ok(X.choiceKey(rock) === X.choiceKey(rock2) && X.fits(exR, S.analyzeProblem(rock), {}).ok === false, 'fits: the student\'s own meaning question with its choices reordered is refused');
+  ok(X.fits(exR, other, { exclude: [rock] }).reason === 'in-practice-set', 'fits: a practice-set question with its choices reordered is refused');
+  const g1 = 'Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (5, 0) and (6, 3). C: the line through (0, 5) and (3, 6).';
+  const g2 = 'Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (0, 5) and (3, 6). C: the line through (5, 0) and (6, 3).';
+  ok(X.choiceKey(g1) === X.choiceKey(g2) && X.choiceKey(g1) !== X.choiceKey(g1.replace('3x + 5', '3x + 4')) && X.choiceKey('Solve 2x + 3 = 7') === null, 'choiceKey: a graph to choose with its choices reordered is the same question; another question or no choices is not');
+}
 ok(noPick.filter((id) => !/^pool-/.test(id)).length === 0, `every hand-written practice problem with a skill that has examples gets one (not: ${noPick.join(', ')})`);
-ok(noPick.length <= 40, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.slice(0, 12).join(', ')})`);
+// 41 since the Part 4 review fix: the generator no longer draws a question twice with its choices reordered, so the pool's
+// old pool-quad-interpret-context-6 (pool-quad-interpret-context-2 reordered) is a new rock question, and like -5 and -9
+// every example of its skill holds its key's words (the leak guard refuses them); 40 before
+ok(noPick.length <= 41, `at most a few pool problems fall back to the template example (${noPick.length}: ${noPick.slice(0, 12).join(', ')})`);
 ok(special.every((id) => /^pool-lin-special-cases-|^lin-10$|^sys-4$|^pool-sys-number-of-solutions-/.test(id)), `special-answer problems fall back to the template example (${special.join(', ')})`);
 
 // ---------------------------------------------------------------------------- classify problems: balanced sets
@@ -251,7 +280,9 @@ let clProblems = 0, clPicked = 0;
 {
   const P = S.analyzeProblem('Solve 2x + 3 = 11'), pk = X.pick(['lin-two-step'], P, {});
   ok(pk && pk.items.length === 2 && pk.items.every((e) => e.problem !== 'Solve 2x + 3 = 11'), 'the student\'s own problem is never the example; the other two levels fit');
-  ok(X.pick(['linf-slope-graph'], P, {}) === null && X.pick([], P, {}) === null, 'no examples for a skill (one of the dropped ones): null');
+  // a skill still dropped (Part 4 opened linf-slope-graph, the one named here before), when any is left
+  const stillDropped = EX.dropped.length ? EX.dropped[0].skill : null;
+  ok((!stillDropped || X.pick([stillDropped], P, {}) === null) && X.pick([], P, {}) === null, `no examples for a skill (one of the dropped ones, ${stillDropped}): null`);
   // Part 3, extension 1: the formula examples are finished by the engine now (no second check), so they can show; never
   // as the student's own formula problem, nor as the same problem with its terms reordered
   const PL = S.analyzeProblem('Solve 3x + y = 12 for x'), PL2 = S.analyzeProblem('Solve y + 3x = 12 for x');
@@ -352,6 +383,7 @@ let clProblems = 0, clPicked = 0;
   const WU = require('../data/warmups.json');
   const ITEMS = require('../data/diagnostic-items.json').items;
   const EN_WORDS = /\b(for|and|the|is|are|of|what|which|write|find|rewrite|classify|does|each|data|how|graph|if|in|to|round|nearest|solve|simplify|factor|evaluate|when|as|or|vertex|form|an|by|completing|square|system|combine|like|terms|expression|number|less|than|fewer|subtracted|subtract|from|table|relation|function|rational|irrational|linear|exponential|mean|median|center|best|better|input|output|compare|related|explicit|recursive|formula|sequence|through|decimal|places|tenth|hundredth|thousandth|whole|expand|multiply|distribute|maximum|minimum|it|times|twice|sum|difference|product|quotient|half)\b/i;
+  const EN_WORD = new RegExp('^' + EN_WORDS.source.replace(/^\\b/, '').replace(/\\b$/, '') + '$', 'i');
   const all = [];
   D.problems.forEach((p) => { if (!p.story && p.text) all.push([`problem ${p.id}`, p.text, p.textEs]); });
   ITEMS.forEach((it, i) => { if (!it.story) all.push([`check-up item ${it.skill} #${i}`, it.text, it.textEs]); });
@@ -370,9 +402,14 @@ let clProblems = 0, clPicked = 0;
   all.forEach(([where, en, given]) => {
     const es = given || X.esProblem(en);
     shown++;
-    // single letters are math (a, y, x), and a function's name with its input is math too
-    const words = es.replace(/\b[a-zA-Z]\b/g, ' ').replace(/[a-z]_?[a-z]?\s*\(/gi, ' (');
-    ok(!EN_WORDS.test(words), `${where}: the Spanish page shows "${es}" for "${en}" (an English word is left: ${(EN_WORDS.exec(words) || [])[0]})`);
+    // single letters are math (a, y, x), and a function's name with its input is math too; a meaning question's markup
+    // (Part 4, item 14: "[key B] [skill …] [tag C …]") never reaches the page, so it is not words the page shows, and
+    // neither are its choice letters "(A)" … "(D)"
+    // (the function names first, so a single letter taken out never joins a word to the next "(")
+    const words = es.replace(/\[[^\]]*\]/g, ' ').replace(/(^|\s)\([A-D]\)(?=\s)/g, ' ').replace(/[a-z]_?[a-z]?\s*\(/gi, ' (').replace(/\b[a-zA-Z]\b/g, ' ');
+    // whole words only, a Spanish letter with an accent counting as a letter ("días" is one word, not "d" and "as")
+    const enLeft = words.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/).find((w) => w && EN_WORD.test(w));
+    ok(!enLeft, `${where}: the Spanish page shows "${es}" for "${en}" (an English word is left: ${enLeft})`);
     const A = S.analyzeProblem(en), B = S.analyzeProblem(es);
     ok(A.ok === B.ok && (!A.ok || (A.kind === B.kind && String(A.answerText) === String(B.answerText))), `${where}: "${es}" reads as "${en}" does (${A.kind} ${A.answerText} / ${B.ok ? B.kind + ' ' + B.answerText : B.messageKey})`);
   });
@@ -380,6 +417,10 @@ let clProblems = 0, clPicked = 0;
   ok(X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8') === 'Simplifica g(x) para f(x) = 2x − 9 y g(x) = f(x) − 8', `function notation in Spanish: "${X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8')}"`);
   ok(X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.') === 'Resuelve x^2 = 20 para x. Redondea a la décima.', `"for x" before a rounding phrase: "${X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.')}"`);
   ok(X.esProblem('Write the exponential function through (0, 3) and (1, 4). Round to the nearest hundredth.') === 'Escribe la función exponencial que pasa por (0, 3) y (1, 4). Redondea a la centésima.', 'a "Write …" problem with a rounding phrase in Spanish');
+  // a line's one x-intercept is singular in Spanish, a parabola's are plural (Part 4 review)
+  const xi1 = X.esProblem('The graph of f is the line y = 2x − 8. Find the x-intercept.'), xi2 = X.esProblem('The graph of f is the parabola y = x^2 − 4. Find the x-intercepts.');
+  ok(/ Halla el intercepto con el eje x\.$/.test(xi1) && !/interceptos/.test(xi1), `one x-intercept in Spanish is singular: "${xi1}"`);
+  ok(/ Halla los interceptos con el eje x\.$/.test(xi2), `two x-intercepts in Spanish are plural: "${xi2}"`);
   ok(templ >= 50, `"What's next?" template examples looked at: ${templ}`);
   console.log(`  Spanish page: ${shown} problem texts (${templ} "What's next?" template examples) shown in Spanish and read the same`);
 }

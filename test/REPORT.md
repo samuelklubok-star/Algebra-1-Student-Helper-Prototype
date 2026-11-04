@@ -1,19 +1,20 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-02.
+Engine version 0.13.0, run 2026-11-04.
 
 ```
-Step cases: 1009
-  First wrong step found in the right place: 1009/1009 (100%)
-  Finished / unfinished state correct: 1009/1009 (100%)
-  Mistake type detected (where specified): 368/368 (100%)
-  Cases fully passing: 1009/1009 (100%)
-Answer-leak guard: 244/244; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 42/42
-Classify reasons (extension 7): 72 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1063/1063 problems valid; samples with a detected mistake type: 943/1063; planted mistake listed by its skills: 1063/1063
+Step cases: 1292
+  First wrong step found in the right place: 1292/1292 (100%)
+  Finished / unfinished state correct: 1292/1292 (100%)
+  Mistake type detected (where specified): 441/441 (100%)
+  Cases fully passing: 1292/1292 (100%)
+Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 60/60
+Answer lines in the other language (dataPhrase, graphPhrase): 18/18
+Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
+Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5758/5758 pass (4117 read, 1641 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 6989/6989 pass (4445 read, 2544 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -661,7 +662,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | ML25 | literal | a sys-create-ineq story: the student's inequality is checked against the hidden target | line 1 | line 1 (wrong) | inequality-words | pass |
 | ML26 | literal | a story: the two quantities swapped is a setup slip | line 1 | line 1 (wrong) |  | pass |
 | ML27 | literal | a bare two-letter equation with y alone (y = 2x + 1) is read as solved for y | none | none (complete) |  | pass |
-| ML28 | literal | "Graph y = 2x + 1" reads as the same line (Part 4 draws it) | none | none (incomplete) |  | pass |
+| ML28 | literal | "Graph y = 2x + 1" is a graph problem since Part 4 (extension 6): "y − 1 = 2x" is the same line, and two points finish it | none | none (incomplete) |  | pass |
 | ML29 | literal | point-slope to slope-intercept for y | none | none (complete) |  | pass |
 | ML30 | literal | point-slope: 2 reached only the x in the parentheses | line 1 | line 1 (wrong) | distribute-partial | pass |
 | ML31 | literal | a fraction in front: (1/2)bh solved for h | none | none (complete) |  | pass |
@@ -1032,6 +1033,289 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | FN37 | function | guard: x(2x + 2) is a product, not a function | none | none (complete) |  | pass |
 | FN38 | function | guard: a story that only mentions f(x) is not read as function notation (still not read) | none | n/a |  | pass |
 | FN39 | function | guard: Solve p(p − 5) = 0 stays a product in p | none | none (complete) |  | pass |
+| DL1 | data | the median of an odd list: sorted, then the middle | none | none (complete) |  | pass |
+| DL2 | data | the median of an even list: the mean of the two middle values | none | none (complete) |  | pass |
+| DL3 | data | the middle of the list as written, not sorted: median-unsorted | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
+| DL4 | data | the mean given for the median: mean-median-mixup | line 1 | line 1 (wrong) | mean-median-mixup, data-value | pass |
+| DL5 | data | Spanish: "Halla la mediana", "la mediana es 5" | none | none (complete) |  | pass |
+| DL6 | data | the mean: a true sum, then the division | none | none (complete) |  | pass |
+| DL7 | data | a false sum on the way: arithmetic | line 1 | line 1 (wrong) |  | pass |
+| DL8 | data | the mean as a fraction not yet a number: fine, not finished | none | none (incomplete) |  | pass |
+| DL9 | data | the quartiles of an odd list leave the median out of both halves (TI-84 / Regents) | none | none (complete) |  | pass |
+| DL10 | data | quartiles with the median in both halves: quartile-include-median | line 1 | line 1 (wrong) | quartile-include-median, data-value | pass |
+| DL11 | data | the range for the IQR: iqr-vs-range | line 1 | line 1 (wrong) | iqr-vs-range, data-value | pass |
+| DL12 | data | the lower half with the median in it is flagged on its own line | line 1 | line 1 (wrong) | quartile-include-median, data-value | pass |
+| DL13 | data | the lower half, then Q1 (median left out): 2 | none | none (complete) |  | pass |
+| DL14 | data | the five-number summary as five numbers, or labeled | none | none (complete) |  | pass |
+| DL15 | data | the five-number summary labeled, in Spanish words | none | none (complete) |  | pass |
+| DL16 | data | the sample standard deviation with no rounding words: two places, correct to them | none | none (complete) |  | pass |
+| DL17 | data | no rounding words and one place: fine, not finished (data.unroundedDecimals) | none | none (incomplete) |  | pass |
+| DL18 | data | to the nearest tenth (S.rounding): within half a tenth | none | none (complete) |  | pass |
+| DL19 | data | lesson 2: a longer decimal that rounds right but is not the true value to two places (2.18 for 2.137) is not accepted | line 1 | line 1 (wrong) | data-value | pass |
+| DL20 | data | a longer decimal that is the true value to its places (2.14), then the tenth | none | none (complete) |  | pass |
+| DL21 | data | one off in the tenths: reason rounding, rounding-precision | line 1 | line 1 (wrong) | rounding-place | pass |
+| DL22 | data | the population value for the sample one: population-sd | line 1 | line 1 (wrong) | population-sd, data-value | pass |
+| DL23 | data | "standard deviation" alone accepts either (data.sdUnspecified: either) | none | none (complete) |  | pass |
+| DL24 | data | r to the nearest hundredth, ".96" reads as 0.96 | none | none (complete) |  | pass |
+| DL25 | data | r with the sign flipped: association-sign | line 1 | line 1 (wrong) | association-sign, data-value | pass |
+| DL26 | data | the direction of an association from pairs | none | none (complete) |  | pass |
+| DL27 | data | the other direction, in Spanish: association-sign | line 1 | line 1 (wrong) | association-sign | pass |
+| DL28 | data | strength asked: the direction alone is fine but not finished | none | none (incomplete) |  | pass |
+| DL29 | data | Spanish noun-adjective order: "asociación positiva fuerte" | none | none (complete) |  | pass |
+| DL30 | data | a strong negative r called weak: r-sign-strength | line 1 | line 1 (wrong) | r-sign-strength | pass |
+| DL31 | data | a histogram count in a named interval | none | none (complete) |  | pass |
+| DL32 | data | 30 counted in 20–29: histogram-bin-edge | line 1 | line 1 (wrong) | histogram-bin-edge, data-value | pass |
+| DL33 | data | the mode of a dot plot | none | none (complete) |  | pass |
+| DL34 | data | the count of the mode for the mode: freq-vs-value | line 1 | line 1 (wrong) | freq-vs-value, data-value | pass |
+| DL35 | data | no value repeats: "no mode" | none | none (complete) |  | pass |
+| DL36 | data | a copied list with a value changed | line 1 | line 1 (wrong) | data-value | pass |
+| DL37 | data | thousands commas: "1,000, 2,000, 3,000" is three values | none | none (complete) |  | pass |
+| DL38 | data | bare commas: "3,8,5,10" is four values | none | none (complete) |  | pass |
+| DL39 | data | a rounding phrase on a mean | none | none (complete) |  | pass |
+| DL40 | data | a count with "mayores o iguales que" | none | none (complete) |  | pass |
+| DL41 | data | a line the reader does not know: unreadable with its message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| DL42 | data | guard (lesson 1): a function's range over a domain is not a data list | none | n/a |  | pass |
+| DL43 | data | guard (lesson 1): f(x) = x^2 over a domain | none | n/a |  | pass |
+| DL44 | data | guard (lesson 1): a letter among the values | none | n/a |  | pass |
+| DL45 | data | guard (lesson 1): the values of an expression | none | n/a |  | pass |
+| DL46 | data | guard (lesson 1): a sequence | none | n/a |  | pass |
+| DL47 | data | guard (lesson 1): day labels and the data, two lists: refused, never the labels | none | n/a |  | pass |
+| DL48 | data | guard (lesson 1): "12,500,8" can be split two ways: refused | none | n/a |  | pass |
+| DL49 | data | guard: an association needs pairs | none | n/a |  | pass |
+| DL50 | data | guard: "Let s be her third score" stays a story equation (not data) | none | n/a |  | pass |
+| DL51 | data | guard: a plain mean target is read as before (a number problem) | none | none (complete) |  | pass |
+| DL52 | data | review: an unlabeled calculation on the last line that ends at the unsorted middle: median-unsorted | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
+| DL53 | data | review: dividing by the wrong count on the last line is flagged, even though 4 is the count | line 2 | line 2 (wrong) | data-value | pass |
+| DL54 | data | review: the population value as the last calculation of a sample standard deviation: population-sd | line 4 | line 4 (wrong) | population-sd, data-value | pass |
+| DL55 | data | guard (review): a calculation on the last line that stops at a value on the way is fine, not finished | none | none (incomplete) |  | pass |
+| DL56 | data | review: an exact tie rounds half-up (4.5 to the nearest whole number is 5): 4 is a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| DL57 | data | guard (review): the tie the other way is the answer | none | none (complete) |  | pass |
+| DL58 | data | review: 2.675 to the nearest hundredth is 2.68, not 2.67 | line 1 | line 1 (wrong) | rounding-place | pass |
+| DL59 | data | review: the exact mean is fine but not the answer when rounding is asked | none | none (incomplete) |  | pass |
+| DL60 | data | guard (review): an exact fraction, then the rounded value | none | none (complete) |  | pass |
+| DL61 | data | review: the last link of a chain is the claim: 4.5 ≈ 4 rounds the wrong way | line 1 | line 1 (wrong) | rounding-place | pass |
+| DL62 | data | review: intervals that share edges count [a, b), like the page's histogram: 2 in 10–20 | none | none (complete) |  | pass |
+| DL63 | data | review: 20 counted in 10–20 when the bins share edges: histogram-bin-edge | line 1 | line 1 (wrong) | histogram-bin-edge, data-value | pass |
+| DL64 | data | guard (review): the last interval is closed | none | none (complete) |  | pass |
+| DL65 | data | review: intervals of a width share edges too: [2, 3) holds 2 and 2.5 | none | none (complete) |  | pass |
+| DL66 | data | review: overlapping intervals are refused | none | n/a |  | pass |
+| DL67 | data | review: the sixth number from a known mean is not a data list | none | n/a |  | pass |
+| DL68 | data | review: the score needed for a goal mean is not a data list | none | n/a |  | pass |
+| DL69 | data | review: the same goal in Spanish | none | n/a |  | pass |
+| DL70 | data | review: a value added to the data | none | n/a |  | pass |
+| DL71 | data | review: each value doubled | none | n/a |  | pass |
+| DL72 | data | review: how many values are above the mean | none | n/a |  | pass |
+| DL73 | data | review: the mean absolute deviation is not the mean | none | n/a |  | pass |
+| DL74 | data | review: one more value added, then the new median | none | n/a |  | pass |
+| DL75 | data | guard (review): the number of values in the problem is fine ("the 5 students") | none | none (complete) |  | pass |
+| DL76 | data | review: Q1 named by its symbol | none | none (complete) |  | pass |
+| DL77 | data | review: Q1 and Q3 by symbol, in Spanish | none | none (complete) |  | pass |
+| DL78 | data | review: a formula before the numbers ("IQR = Q3 − Q1 = 8 − 3 = 5") | none | none (complete) |  | pass |
+| DL79 | data | review: the range formula, then the numbers | none | none (complete) |  | pass |
+| DL80 | data | review: the range formula used for the IQR is still iqr-vs-range | line 1 | line 1 (wrong) | iqr-vs-range, data-value | pass |
+| DL81 | data | review: "mean = sum/n = 20/4 = 5" | none | none (complete) |  | pass |
+| DL82 | data | review: "The IQR is 5." with "the" | none | none (complete) |  | pass |
+| DL83 | data | review: a reason after "because" is more claims | none | none (complete) |  | pass |
+| DL84 | data | review: the squared deviations as a labeled list | none | none (complete) |  | pass |
+| DL85 | data | review: a squared deviation miscopied | line 1 | line 1 (wrong) | data-value | pass |
+| DL86 | data | review: a Spanish decimal comma ("r ≈ 0,96") | none | none (complete) |  | pass |
+| DL87 | data | review: "the association between x and y" names the variables, not letters in the math | none | none (complete) |  | pass |
+| DL88 | data | review: the same in Spanish ("entre x e y") | none | none (complete) |  | pass |
+| DL89 | data | review: "greater than or equal to" in a count | none | none (complete) |  | pass |
+| DL90 | data | review: "less than or equal to" in a count | none | none (complete) |  | pass |
+| IN01 | interpret | the letter of the key | none | none (complete) |  | pass |
+| IN02 | interpret | the letter in lower case and in parentheses | none | none (complete) |  | pass |
+| IN03 | interpret | a letter with words after it reads as that letter ("B because …") | none | none (complete) |  | pass |
+| IN04 | interpret | "the answer is B" | none | none (complete) |  | pass |
+| IN05 | interpret | Spanish: "opción B" | none | none (complete) |  | pass |
+| IN06 | interpret | the key's words in English | none | none (complete) |  | pass |
+| IN07 | interpret | the key's words in Spanish | none | none (complete) |  | pass |
+| IN08 | interpret | every word only the key has, in another order, reads as the key | none | none (complete) |  | pass |
+| IN09 | interpret | two letters are no answer ("A or B"): not finished, asks for one | none | none (incomplete) |  | pass |
+| IN10 | interpret | two letters in Spanish ("a o b") | none | none (incomplete) |  | pass |
+| IN11 | interpret | the words of two choices are no answer | none | none (incomplete) |  | pass |
+| IN12 | interpret | a letter that disagrees with the words written after it is no answer | none | none (incomplete) |  | pass |
+| IN13 | interpret | "not B" is not read as B | none | none (incomplete) |  | pass |
+| IN14 | interpret | the article "a" is not the letter A | none | none (incomplete) |  | pass |
+| IN15 | interpret | "A" alone is the letter A: the rate-start swap, flagged with its nudge | line 1 | line 1 (wrong) | rate-start-swap | pass |
+| IN16 | interpret | "A because …" is the letter A | line 1 | line 1 (wrong) | rate-start-swap | pass |
+| IN17 | interpret | the words of a tagged choice name its slip | line 1 | line 1 (wrong) | input-output-swap | pass |
+| IN18 | interpret | a choice with no tag gets the plain nudge and no name | line 1 | line 1 (wrong) |  | pass |
+| IN19 | interpret | a line of thinking first, then the letter: the first choice is judged | none | none (complete) |  | pass |
+| IN20 | interpret | nothing chosen yet: asks for a choice | none | none (incomplete) |  | pass |
+| IN21 | interpret | a letter that is not a choice here (D with three choices) is no answer | none | none (incomplete) |  | pass |
+| IN22 | interpret | function notation: input and output swapped | line 1 | line 1 (wrong) | input-output-swap | pass |
+| IN23 | interpret | function notation: the key's words with a capital letter and a period | none | none (complete) |  | pass |
+| IN24 | interpret | the Spanish part alone (src/examples.js esProblem) reads to the same key | none | none (complete) |  | pass |
+| IN25 | interpret | guard: a problem with no key is not a meaning question (a plain Simplify reads as before) | none | none (complete) |  | pass |
+| IN26 | interpret | guard: a key that is not one of the choices is not read as a meaning question | none | n/a |  | pass |
+| INF2-01 | interpret | review fix: a minus sign is kept, so the key's words "n = 28 shirts" are that choice alone (not also "n = −28 shirts") | none | none (complete) |  | pass |
+| INF2-02 | interpret | review fix: the key's words in Spanish, beside a choice that differs only by a minus sign | none | none (complete) |  | pass |
+| INF2-03 | interpret | review fix: the negative choice typed with a plain hyphen is that choice, flagged with the can't-happen nudge | line 1 | line 1 (wrong) | non-viable-answer | pass |
+| INF2-04 | interpret | review fix: the negative choice with a real minus sign, when it is choice B | line 1 | line 1 (wrong) | non-viable-answer | pass |
+| INF2-05 | interpret | review fix: "at 2 seconds after the throw" is not "at −2 seconds after the throw" | line 1 | line 1 (wrong) |  | pass |
+| INF2-06 | interpret | review fix: the negative time typed out is that choice, flagged as one that can't happen | line 1 | line 1 (wrong) | non-viable-answer | pass |
+| INF2-07 | interpret | review fix: "I think a" is the letter A | none | none (complete) |  | pass |
+| INF2-08 | interpret | review fix: "its a" is the letter A | none | none (complete) |  | pass |
+| INF2-09 | interpret | review fix: "I'd go with a" is the letter A | none | none (complete) |  | pass |
+| INF2-10 | interpret | review fix: "A I think" is the letter A | none | none (complete) |  | pass |
+| INF2-11 | interpret | review fix: Spanish "creo que a" is the letter A | none | none (complete) |  | pass |
+| INF2-12 | interpret | review fix: Spanish "yo digo a" is the letter A | none | none (complete) |  | pass |
+| INF2-13 | interpret | guard: "a" in front of a word is still the article | none | none (incomplete) |  | pass |
+| INF2-14 | interpret | review fix: "B, not D" picks B | none | none (complete) |  | pass |
+| INF2-15 | interpret | review fix: "B. Not D" picks B | none | none (complete) |  | pass |
+| INF2-16 | interpret | review fix: "D, not B" picks D, flagged with its nudge | line 1 | line 1 (wrong) | rate-start-swap | pass |
+| INF2-17 | interpret | guard: "not A or B" refuses both: no answer | none | none (incomplete) |  | pass |
+| INF2-18 | interpret | guard: "B, not B" is no answer | none | none (incomplete) |  | pass |
+| GR01 | graph | plot: a point given by moves from the origin | none | none (complete) |  | pass |
+| GR02 | graph | plot: x and y swapped is coordinates-swapped | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| GR03 | graph | plot: a symmetric point (4, 4) can never be a swap | line 2 | line 2 (wrong) | coordinates-swapped | pass |
+| GR04 | graph | plot: a swapped point that is itself another point asked for is right, not a swap | none | none (complete) |  | pass |
+| GR05 | graph | plot: Spanish problem ("Ubica el punto que está …") | none | none (complete) |  | pass |
+| GR06 | graph | plot: a number on a number line ("point at", "punto en", a fraction) | none | none (complete) |  | pass |
+| GR07 | graph | plot: a number line point on the other side of 0 is a sign slip | line 1 | line 1 (wrong) | sign | pass |
+| GR08 | graph | plot: points of a rule, a true calculation as a side line, one at a time | none | none (incomplete) |  | pass |
+| GR09 | graph | plot: a y the rule does not give is an arithmetic slip | line 2 | line 2 (wrong) | y-arithmetic | pass |
+| GR10 | graph | move: a point moved one axis at a time, then all the way | none | none (complete) |  | pass |
+| GR11 | graph | move: down instead of up is a sign slip | line 1 | line 1 (wrong) | sign | pass |
+| GR12 | graph | line: the y-intercept, one step of the slope, then "through … and …" | none | none (complete) |  | pass |
+| GR13 | graph | line: run and rise swapped from (0, 1) is slope-flipped | line 2 | line 2 (wrong) | slope-flipped | pass |
+| GR14 | graph | line: one point is not enough | none | none (incomplete) |  | pass |
+| GR15 | graph | line in another form: written with y alone, then two points | none | none (complete) |  | pass |
+| GR16 | graph | line in another form: the slope with its sign changed is a sign slip | line 1 | line 1 (wrong) | sign | pass |
+| GR17 | graph | line: a vertical line, and (0, −3) for x = −3 is a swap | line 2 | line 2 (wrong) | coordinates-swapped | pass |
+| GR18 | graph | line: a horizontal line through two points | none | none (complete) |  | pass |
+| GR19 | graph | line: a slope and a point given, so its equation in any form finishes | none | none (complete) |  | pass |
+| GR20 | graph | line: the problem's own equation copied is not finished | none | none (incomplete) |  | pass |
+| GR21 | graph | line: Spanish answer "pasa por (0, 1) y (1, 3)" | none | none (complete) |  | pass |
+| GR22 | graph | number line: a closed dot and the side | none | none (complete) |  | pass |
+| GR23 | graph | number line: an open circle for ≥ is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR24 | graph | number line: the other side is shaded-wrong-side | line 1 | line 1 (wrong) | shaded-wrong-side | pass |
+| GR25 | graph | number line: solved first, then the inequality finishes | none | none (complete) |  | pass |
+| GR26 | graph | number line: the problem's own inequality copied needs the dot and the side | none | none (incomplete) |  | pass |
+| GR27 | graph | inequality: the boundary, its kind, then the side | none | none (complete) |  | pass |
+| GR28 | graph | inequality: a solid line for > is boundary-dashed-solid | line 1 | line 1 (wrong) | boundary-dashed-solid | pass |
+| GR29 | graph | inequality: the other side is shaded-wrong-side | line 2 | line 2 (wrong) | shaded-wrong-side | pass |
+| GR30 | graph | inequality: the side judged by a test point | none | none (complete) |  | pass |
+| GR31 | graph | inequality: a test point on the other side | line 1 | line 1 (wrong) | shaded-wrong-side | pass |
+| GR32 | graph | inequality: a test that comes out false, said so, is a side line | none | none (complete) |  | pass |
+| GR33 | graph | inequality: dividing by −2 without turning the sign is inequality-flip | line 2 | line 2 (wrong) | inequality-flip | pass |
+| GR34 | graph | inequality: a vertical boundary is shaded left or right | none | none (complete) |  | pass |
+| GR35 | graph | inequality: "above" for a vertical boundary cannot be read | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| GR36 | graph | inequality: Spanish answer ("línea discontinua …, sombreado arriba") | none | none (complete) |  | pass |
+| GR37 | graph | a system joined with ";", one part per line or both on one | none | none (complete) |  | pass |
+| GR38 | graph | a system: one part is not enough | none | none (incomplete) |  | pass |
+| GR39 | graph | a system: a point claimed in the region that is not | line 1 | line 1 (wrong) | shaded-wrong-side | pass |
+| GR40 | graph | a system in Spanish ("Grafica el sistema: …; …") | none | none (complete) |  | pass |
+| GR41 | graph | cross: points of each line, then the crossing | none | none (complete) |  | pass |
+| GR42 | graph | cross: the swapped crossing on neither line is coordinates-swapped (with y = −x + c the swap stays on the line, so not that one) | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| GR43 | graph | cross: "x = 2, y = 3" is the point | none | none (complete) |  | pass |
+| GR44 | graph | f(x) = g(x) from graphs: the point, then the x | none | none (complete) |  | pass |
+| GR45 | graph | f(x) = g(x): the y-value given as the x is input-output-swap | line 2 | line 2 (wrong) | input-output-swap | pass |
+| GR46 | graph | f(x) = g(x): the point alone asks for the x | none | none (incomplete) |  | pass |
+| GR47 | graph | f(x) = g(x) for a line and a parabola, Spanish ("Usa las gráficas …", "x = −1 o x = 2") | none | none (complete) |  | pass |
+| GR48 | graph | f(x) = g(x) from a table: values, then the x | none | none (complete) |  | pass |
+| GR49 | graph | f(x) = g(x) from a table: a value the table does not give | line 1 | line 1 (wrong) |  | pass |
+| GR50 | graph | absolute value: the vertex and a point on each side | none | none (complete) |  | pass |
+| GR51 | graph | absolute value: a vertex moved the other way is shift-direction | line 1 | line 1 (wrong) | shift-direction | pass |
+| GR52 | graph | absolute value: three points on one side of the vertex are not enough | none | none (incomplete) |  | pass |
+| GR53 | graph | square root: the starting point and two more | none | none (complete) |  | pass |
+| GR54 | graph | quadratic: the labeled key points, one per part, joined by ";" | none | none (complete) |  | pass |
+| GR55 | graph | quadratic: a vertex with the sign of h flipped is vertex-sign | line 1 | line 1 (wrong) | vertex-sign | pass |
+| GR56 | graph | quadratic: (3, 0) labeled the y-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
+| GR57 | graph | quadratic: a point on the graph labeled the vertex | line 1 | line 1 (wrong) |  | pass |
+| GR58 | graph | exponential: the y-intercept and two more points (the asymptote is not needed: config) | none | none (complete) |  | pass |
+| GR59 | graph | exponential: 6 at x = 3 adds instead of multiplying | line 2 | line 2 (wrong) | add-vs-multiply | pass |
+| GR60 | graph | exponential: the asymptote line is checked | none | none (complete) |  | pass |
+| GR61 | graph | piecewise: open and closed ends at the break, a point on each piece | none | none (complete) |  | pass |
+| GR62 | graph | piecewise: a closed dot where the piece leaves the end out is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR63 | graph | piecewise: an open dot at a point that is on the graph is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR64 | graph | piecewise in Spanish ("para", "punto abierto en") | none | none (complete) |  | pass |
+| GR65 | graph | a step function: every end with its dot | none | none (complete) |  | pass |
+| GR66 | graph | a piecewise graph with no gap needs no open dot at the joint | none | none (complete) |  | pass |
+| GR67 | graph | read: both intercepts, labeled | none | none (complete) |  | pass |
+| GR68 | graph | read: (0, 3) for the x-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
+| GR69 | graph | read: where positive, with "or" | none | none (complete) |  | pass |
+| GR70 | graph | read: the zeros put in the set is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR71 | graph | read: where positive in interval notation | none | none (complete) |  | pass |
+| GR72 | graph | read: a slope worked out as a chain | none | none (complete) |  | pass |
+| GR73 | graph | read: the change in x over the change in y is slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
+| GR74 | graph | read: rise and run, then the slope | none | none (complete) |  | pass |
+| GR75 | graph | read: domain and range of points as sets | none | none (complete) |  | pass |
+| GR76 | graph | read: the range given for the domain is input-output-swap | line 1 | line 1 (wrong) | input-output-swap | pass |
+| GR77 | graph | read: a segment with an open end, in inequality and interval notation | none | none (complete) |  | pass |
+| GR78 | graph | read: "all real numbers" and the range of a parabola | none | none (complete) |  | pass |
+| GR79 | graph | read: Spanish "todos los números reales" | none | none (complete) |  | pass |
+| GR80 | graph | read: the range of an exponential leaves out its asymptote | line 1 | line 1 (wrong) | endpoint | pass |
+| GR81 | graph | read: the range written with x is input-output-swap | line 1 | line 1 (wrong) | input-output-swap | pass |
+| GR82 | graph | read: increasing with the vertex's y in place of its x is interval-uses-y | line 1 | line 1 (wrong) | interval-uses-y | pass |
+| GR83 | graph | read: increasing may include its end (config monotoneEnds), and the maximum | none | none (complete) |  | pass |
+| GR84 | graph | read: the maximum given as the vertex's x is input-output-swap | line 2 | line 2 (wrong) | input-output-swap | pass |
+| GR85 | graph | compare: values, then the name | none | none (complete) |  | pass |
+| GR86 | graph | compare: f, the one with the greater rate, is compare-wrong-feature | line 1 | line 1 (wrong) | compare-wrong-feature | pass |
+| GR87 | graph | compare: a number answer ("How much greater …?") | none | none (complete) |  | pass |
+| GR88 | graph | compare in Spanish ("La tabla muestra g", "g tiene el mayor …") | none | none (complete) |  | pass |
+| GR89 | graph | choose: the letter | none | none (complete) |  | pass |
+| GR90 | graph | choose: another letter | line 1 | line 1 (wrong) |  | pass |
+| GR91 | graph | move a graph: right and up, in any order | none | none (complete) |  | pass |
+| GR92 | graph | move a graph: left for x − 2 is shift-direction | line 1 | line 1 (wrong) | shift-direction | pass |
+| GR100 | graph | compare: values alone do not finish; the answer is still to give | none | none (incomplete) |  | pass |
+| GR101 | graph | number line: an open circle alone is a start, not the whole answer | none | none (incomplete) |  | pass |
+| GR93 | graph | reader order: "f(x) = … Find f(3)." stays function notation | none | none (complete) |  | pass |
+| GR94 | graph | reader order: "Is this relation a function?" stays a classification | none | none (complete) |  | pass |
+| GR95 | graph | reader order: "f(x) = … If g(x) = f(x) + k and g(1) = 20, find k." stays function notation | none | none (complete) |  | pass |
+| GR96 | graph | reader order: "Solve the system by graphing" stays a system of equations | none | none (complete) |  | pass |
+| GR97 | graph | a line of words the graph reader cannot place is unreadable, with an example of a line | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| GR98 | graph | a "Graph" problem the reader cannot read is refused with a graph message | none | n/a |  | pass |
+| GR102 | graph | cross: the rules set equal and solved, then the y and the point, all checked as algebra | none | none (complete) |  | pass |
+| GR103 | graph | cross: "x = 2" then "y = 3" on two lines is the crossing | none | none (complete) |  | pass |
+| GR104 | graph | cross: a substitution step in one letter is algebra, not a wrong line | none | none (complete) |  | pass |
+| GR105 | graph | cross: a solving step that changes the answer is wrong (gr-why-solve) | line 2 | line 2 (wrong) |  | pass |
+| GR106 | graph | cross: the equation set equal alone does not answer "solve f(x) = g(x)" | none | none (incomplete) |  | pass |
+| GR107 | graph | cross: a line and a parabola, factored, one factor at a time | none | none (complete) |  | pass |
+| GR108 | graph | cross: a factoring slip has other answers (gr-why-solve) | line 1 | line 1 (wrong) |  | pass |
+| GR109 | graph | cross: a y that is no crossing's y | line 2 | line 2 (wrong) |  | pass |
+| GR110 | graph | cross: the planted sign slip rewriting x + y = 4 stays wrong (a line through the crossing is not taken as work) | line 1 | line 1 (wrong) | sign | pass |
+| GR111 | graph | cross: two parallel lines never meet ("no solution"); their points are fine on the way | none | none (complete) |  | pass |
+| GR112 | graph | cross: parallel lines by algebra, ending in a false statement | none | none (complete) |  | pass |
+| GR113 | graph | cross: "no solution" when the lines do cross is wrong (gr-why-count) | line 1 | line 1 (wrong) |  | pass |
+| GR114 | graph | cross: one line written two ways has infinitely many solutions | none | none (complete) |  | pass |
+| GR115 | graph | compare: facts about the other function on the way are side lines, then the pick | none | none (complete) |  | pass |
+| GR116 | graph | compare: "g: 3", a rate worked out, and "g goes up by 3" are facts about g | none | none (complete) |  | pass |
+| GR117 | graph | compare: "g has the smaller rate of change" agrees with the pick and is not the pick yet | none | none (incomplete) |  | pass |
+| GR118 | graph | compare: a fact with the wrong number is wrong | line 1 | line 1 (wrong) |  | pass |
+| GR119 | graph | compare: "f has the smaller rate" picks the other one | line 1 | line 1 (wrong) |  | pass |
+| GR120 | graph | compare: two values on one line, then the difference worked out | none | none (complete) |  | pass |
+| GR121 | graph | compare: values and the name on one line | none | none (complete) |  | pass |
+| GR122 | graph | rounding: rounded zeros within half a tenth of the exact ones | none | none (complete) |  | pass |
+| GR123 | graph | rounding: a zero more than half a tenth off is still wrong | line 1 | line 1 (wrong) |  | pass |
+| GR124 | graph | rounding: read the x-intercepts, rounded, with ≈ | none | none (complete) |  | pass |
+| GR125 | graph | no rounding asked: a rounded zero stays wrong (answers stay exact) | line 1 | line 1 (wrong) |  | pass |
+| GR126 | graph | answer text: irrational zeros written exactly, and that answer finishes | none | none (complete) |  | pass |
+| GR127 | graph | answer text: (−1 ± √5)/2 written as −1/2 ± √5/2, and it finishes | none | none (complete) |  | pass |
+| GR128 | graph | answer text: a closed joint counts for its own piece only, so the engine's answer finishes | none | none (complete) |  | pass |
+| GR129 | graph | answer text: a line's answer with "(through … and …)" finishes | none | none (complete) |  | pass |
+| GR130 | graph | answer text: Spanish "mínimo" is read as minimum (not "min" + "imo") | none | none (complete) |  | pass |
+| GR131 | graph | curve: "(2, 3) open" is an open dot, not a claim that (2, 3) is on the graph | none | none (incomplete) |  | pass |
+| GR132 | graph | curve: "(2, 5) open" for a point on the graph is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR133 | graph | curve: other words with a point make the line unreadable, never a silent point claim | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| GR134 | graph | reader: "Graph the equation …" reads like "Graph …" (it was literal before Part 4, refused in Part 4) | none | none (complete) |  | pass |
+| GR135 | graph | reader: "Graph the inequality …" | none | none (complete) |  | pass |
+| GR136 | graph | reader: two inequalities joined by "and" are a system, with no "the system" | none | none (complete) |  | pass |
+| GR137 | graph | reader: "the system of inequalities" | none | none (incomplete) |  | pass |
+| GR138 | graph | reader: a Spanish system joined by " y " (the letter y is never cut) | none | none (complete) |  | pass |
+| GR139 | graph | reader: "the solution set of x > 3" goes on a number line | none | none (complete) |  | pass |
+| GR140 | graph | reader: "Plot (2, 3)." | none | none (complete) |  | pass |
+| GR141 | graph | reader: "Graph and label the vertex of …" | none | none (complete) |  | pass |
+| GR142 | graph | reader: a "Graph …" problem the graph reader refuses goes to the readers before Part 4 (a compound number line is still refused, with the graph message) | none | n/a |  | pass |
+| GR143 | graph | curve: the vertex by −b/2a, a true calculation, then the vertex | none | none (incomplete) |  | pass |
+| GR144 | graph | curve: −b/2a with the sign of b dropped is vertex-sign | line 1 | line 1 (wrong) | vertex-sign | pass |
+| GR145 | graph | curve: factoring for the zeros, checked as algebra | none | none (incomplete) |  | pass |
+| GR146 | graph | curve: a factoring slip has other answers (gr-why-solve) | line 1 | line 1 (wrong) |  | pass |
+| GR147 | graph | curve: the curve's equation rewritten is a side line; a different rule is wrong (gr-why-rule) | line 2 | line 2 (wrong) |  | pass |
+| GR148 | graph | line: the intercepts labeled, and the algebra that finds them | none | none (complete) |  | pass |
+| GR149 | graph | line: the y-intercept labeled the x-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
+| GR150 | graph | reader: a scatter-plot question that never says "scatter plot" is not a graph problem | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -1282,6 +1566,108 @@ prime | yes | yes | pass |
 | FNL10 | Left or right? It is left 2. | yes | yes | pass |
 | FNL11 | So q(x) = 5 + 2x. | yes | yes | pass |
 | FNL12 | Start with g(x) = 2(x + 2) + 1. What comes next? | no | no | pass |
+| GDL1 | The median is 5. | yes | yes | pass |
+| GDL2 | Put the values in order. Which one is in the middle? | no | no | pass |
+| GDL3 | Look at line 1: you have 5 values, so which place is the middle one? | no | no | pass |
+| GDL4 | You should get 6.5 in the end. | yes | yes | pass |
+| GDL5 | Add the four values, then divide by 4. | no | no | pass |
+| GDL6 | It comes out near 2.14 before you round. | yes | yes | pass |
+| GDL7 | Divide by one less than the count, then take the square root. | no | no | pass |
+| GDL8 | r is about .96. | yes | yes | pass |
+| GDL9 | So the association is positive. | yes | yes | pass |
+| GDL10 | Is the association positive or negative? | no | no | pass |
+| GDL11 | La asociación es positiva. | yes | yes | pass |
+| GDL12 | The points sit close to a line, so it is strong. | yes | yes | pass |
+| GDL13 | Is it strong or weak? Look at how close the points are to a line. | no | no | pass |
+| GDL14 | There is no mode here. | yes | yes | pass |
+| GDL15 | The IQR is 8. | yes | yes | pass |
+| GDL16 | Leave the median out of both halves, then find Q1 and Q3. | no | no | pass |
+| GDL17 | As x gets bigger, y gets bigger too. | yes | yes | pass |
+| GDL18 | It is not negative. | yes | yes | pass |
+| GDL19 | The points go up from left to right, so the association is upward. | yes | yes | pass |
+| GDL20 | No es negativa. | yes | yes | pass |
+| GDL21 | Cuando x aumenta, y también aumenta. | yes | yes | pass |
+| GDL22 | Los puntos suben de izquierda a derecha. | yes | yes | pass |
+| GDL23 | It is positive, not negative. | yes | yes | pass |
+| GDL24 | As x increases, y decreases. | yes | yes | pass |
+| GDL25 | As x gets bigger, does y go up or down? | no | no | pass |
+| GDL26 | Is it positive or negative? Look at the points from left to right. | no | no | pass |
+| GDL27 | Cuando x crece, ¿y sube o baja? | no | no | pass |
+| GDL28 | Positive means up, and negative means down. | no | no | pass |
+| GIN1 | Look at which number goes with the letter that changes. | no | no | pass |
+| GIN2 | The answer is B. | yes | yes | pass |
+| GIN3 | It is the fee paid once to join. | yes | yes | pass |
+| GIN4 | Es la cuota que se paga una vez para entrar. | yes | yes | pass |
+| GIN5 | Pick (B). | yes | yes | pass |
+| GIN6 | Try option B. | yes | yes | pass |
+| GIN7 | B | yes | yes | pass |
+| GIN8 | Which choice says what happens only once? | no | no | pass |
+| GIN9 | A fee is paid once when you join. | yes | yes | pass |
+| GIN10 | Is 30 paid each month, or just at the start? | no | no | pass |
+| GIN11 | La respuesta es la B. | yes | yes | pass |
+| GIN12 | Look at choice A again. Does 30 go with n? | no | no | pass |
+| GIN13 | after 3 seconds, the kite is 45 feet high | yes | yes | pass |
+| GIN14 | The input is inside the parentheses. | no | no | pass |
+| GIN15 | Pick a choice that says what happens only one time. | no | no | pass |
+| GIN16 | Look at option A again. | yes | yes | pass |
+| GINF2-01 | Try B. | yes | yes | pass |
+| GINF2-02 | B fits best. | yes | yes | pass |
+| GINF2-03 | Go with B! | yes | yes | pass |
+| GINF2-04 | Is it B? | yes | yes | pass |
+| GINF2-05 | Mira la B. | yes | yes | pass |
+| GINF2-06 | La B es la buena. | yes | yes | pass |
+| GINF2-07 | Look at which number goes with the letter that changes. | no | no | pass |
+| GINF2-08 | I would pick A here. | yes | yes | pass |
+| GINF2-09 | A number in the parentheses is the input. | no | no | pass |
+| GINF2-10 | Is it A? | yes | yes | pass |
+| GINF2-11 | In C = 8h + 25, which number changes the total each hour? | no | no | pass |
+| GINF2-12 | Try C. | yes | yes | pass |
+| GINF2-13 | C | yes | yes | pass |
+| GINF2-14 | n = −28 shirts can't happen. | no | no | pass |
+| GINF2-15 | n = 28 shirts makes sense. | yes | yes | pass |
+| GINF2-16 | C fits best. | yes | yes | pass |
+| GINF2-17 | C d  c sill  de  dentro está v cí . | no | no | pass |
+| GGR1 | They cross at (2, 3). | yes | yes | pass |
+| GGR2 | Find two points on each line, then look for a point on both. | no | no | pass |
+| GGR3 | So x = 2. | yes | yes | pass |
+| GGR4 | Use a dashed line here. | yes | yes | pass |
+| GGR5 | Is the boundary line dashed or solid? | no | no | pass |
+| GGR6 | Shade above the line. | yes | yes | pass |
+| GGR7 | Do you shade above or below the line? Test (0, 0). | no | no | pass |
+| GGR8 | Sombrea arriba de la línea. | yes | yes | pass |
+| GGR9 | Draw a closed circle at the boundary. | yes | yes | pass |
+| GGR10 | Is the circle open or closed? | no | no | pass |
+| GGR11 | The vertex is (2, −1). | yes | yes | pass |
+| GGR12 | The vertex is halfway between the zeros. | no | no | pass |
+| GGR13 | It is positive for x < −2 or x > 4. | yes | yes | pass |
+| GGR14 | The slope is 2. | yes | yes | pass |
+| GGR15 | Divide the change in y by the change in x. | no | no | pass |
+| GGR16 | The domain is all real numbers. | yes | yes | pass |
+| GGR17 | The answer is A. | yes | yes | pass |
+| GGR18 | A line with slope 3 goes up 3 for each step right. Check A, B and C. | no | no | pass |
+| GGR19 | g has the greater y-intercept. | yes | yes | pass |
+| GGR20 | Find f(0) and g(0), then compare them. | no | no | pass |
+| GGR21 | It lands at (−3, 1). | yes | yes | pass |
+| GGR22 | It moves to the right. | yes | yes | pass |
+| GGR23 | Does the vertex move left or right? Up or down? | no | no | pass |
+| GGR24 | The lowest point is at x = 2, y = −1. | yes | yes | pass |
+| GGR25 | It crosses the x-axis at x = 1 and x = 3. | yes | yes | pass |
+| GGR26 | The axis of symmetry is x = 2. | yes | yes | pass |
+| GGR27 | Put x = 0 into the rule to find the y-intercept. | no | no | pass |
+| GGR28 | Use a solid dot at −2. | yes | yes | pass |
+| GGR29 | Is the dot open or solid? | no | no | pass |
+| GGR30 | Rise over run is 8/4 = 2. | yes | yes | pass |
+| GGR31 | x becomes −3 and y becomes 1. | yes | yes | pass |
+| GGR32 | Moving left changes x. Moving up changes y. | no | no | pass |
+| GGR33 | The y-value there is 3. | yes | yes | pass |
+| GGR34 | The crossing point has x-value 2. | yes | yes | pass |
+| GGR35 | Set the two rules equal to each other. | no | no | pass |
+| GGR36 | Pick A. | yes | yes | pass |
+| GGR37 | Choose A. | yes | yes | pass |
+| GGR38 | The zeros are (√2, 0) and (−√2, 0). | yes | yes | pass |
+| GGR39 | It is positive for x < −√5 or x > √5. | yes | yes | pass |
+| GGR40 | The lines are parallel. | yes | yes | pass |
+| GGR41 | Compare the slopes of the two lines. | no | no | pass |
 
 ## AI example verifier
 
@@ -1329,6 +1715,24 @@ prime | yes | yes | pass |
 | VFN2 | function notation: the student’s own value as its own example is refused | no | no (same-answer) | pass |
 | VFN3 | function notation: a graph phrase example with the same change is refused | no | no (same-answer) | pass |
 | VFN4 | function notation: an example with other numbers checks out | yes | yes | pass |
+| VDL1 | data: the same statistic on other data checks out | yes | yes | pass |
+| VDL2 | data: the student’s own list in another order is the same item, whatever the statistic | no | no (same-item) | pass |
+| VDL3 | data: an example whose quartiles keep the median in both halves does not check out | no | no (wrong-step) | pass |
+| VDL4 | data: a rounded standard deviation example in Spanish checks out | yes | yes | pass |
+| VDL5 | data: an association example on the student’s own pairs is refused | no | no (same-item) | pass |
+| VDL6 | data: an example that stops before the asked value does not check out | no | no (unfinished) | pass |
+| VIN1 | a meaning question on another story, its key's words: checks out | yes | yes | pass |
+| VIN2 | the student's own question as the example is refused | no | no (same-item) | pass |
+| VIN4 | an example that picks a choice that is not its key does not check out | no | no (wrong-step) | pass |
+| VIN5 | an example with two letters is not finished | no | no (unfinished) | pass |
+| VIN6 | the student's own question, the choices given in Spanish, is refused | no | no (same-item) | pass |
+| VINF2-1 | review fix: the student's own question with its choices in another order is refused (same item) | no | no (same-item) | pass |
+| VGR1 | graphs: the student's own line, written in another form, is refused | no | no (same-item) | pass |
+| VGR2 | graphs: another line checks out | yes | yes | pass |
+| VGR3 | graphs: the student's own inequality is refused, even in Spanish | no | no (same-item) | pass |
+| VGR4 | graphs: an unfinished example is refused | no | no (unfinished) | pass |
+| VGR5 | graphs: a read problem on the same graph and question is refused | no | no (same-item) | pass |
+| VGR6 | graphs: another parabola's range checks out | yes | yes | pass |
 
 ## Practice problems
 
@@ -2226,6 +2630,15 @@ prime | yes | yes | pass |
 | pool-stat-regression-line-7 | A falling regression line (story; equation Evaluate 40 − 1.5x for x = 4) | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-8 | Evaluate 50 − 1.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-9 | Evaluate 50 − 0.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-found-plot-points-1 | A cold morning (story; equation Plot −2 on a number line.) | found-plot-points | line 1 | sign-slip | yes | pass |
+| pool-found-plot-points-2 | Plot the point that is 7 units to the right of the origin and 1 unit up. | found-plot-points | line 1 | coordinates-swapped | yes | pass |
+| pool-found-plot-points-3 | Plot −6 on a number line. | found-plot-points | line 1 | sign-slip | yes | pass |
+| pool-found-plot-points-4 | A game piece (story; equation Plot the point that is 4 units to the right of the origin and 3 units down.) | found-plot-points | line 1 | coordinates-swapped | yes | pass |
+| pool-found-plot-points-5 | Plot the points of y = 3x for x = 0, 1 and 2. | found-plot-points | line 2 | coordinates-swapped | yes | pass |
+| pool-found-plot-points-6 | Plot the points in the table x: 1, −1, −3; y: 4, 4, −2. | found-plot-points | line 2 | coordinates-swapped | yes | pass |
+| pool-found-plot-points-7 | A treasure map (story; equation Plot the point that is 5 units to the left of the origin and 8 units up.) | found-plot-points | line 1 | sign-slip | yes | pass |
+| pool-found-plot-points-8 | The point (2, −4) moves 6 units to the right and 3 units up. Where does it land? | found-plot-points | line 2 | sign-slip | yes | pass |
+| pool-found-plot-points-9 | Plot −7/2 on a number line. | found-plot-points | line 2 | sign-slip | yes | pass |
 | pool-found-classify-rational-1 | Is √81 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
 | pool-found-classify-rational-2 | Classify −3.18 | found-classify-rational | line 1 | other | yes | pass |
 | pool-found-classify-rational-3 | Is √49 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
@@ -2266,6 +2679,15 @@ prime | yes | yes | pass |
 | pool-num-classify-sum-product-9 | Classify √25 + 1 as rational or irrational | num-classify-sum-product | line 1 | other | yes | pass |
 | pool-num-classify-sum-product-10 | A longer board (story; equation Is √20 + 4 rational or irrational?) | num-classify-sum-product | line 1 | other | yes | pass |
 | pool-num-classify-sum-product-11 | A longer board (story; equation Is √20 + 9 rational or irrational?) | num-classify-sum-product | line 1 | other | yes | pass |
+| pool-expr-interpret-context-1 | A gym plan (story; equation What does 58 mean? (A) the fee Jada pays once to join (B) the number of months Jada goes (C) the total Jada pays after a year (D) the fee Jada pays for each month [es] ¿Qué significa 58? (A) la cuota que Jada paga una vez al entrar (B) el número de meses que Jada va (C) el total que Jada paga en un año (D) la cuota que Jada paga cada mes [key A] [skill expr-interpret-context] [tag D rate-start-swap]) | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
+| pool-expr-interpret-context-2 | A taxi ride costs 13m + 32 dollars for m miles. What does 32 mean? (A) the total cost after one mile (B) the charge paid once to start the ride (C) the number of miles of the ride (D) the cost for each mile of the ride [es] Un viaje en taxi cuesta 13m + 32 dólares por m millas. ¿Qué significa 32? (A) el costo total después de una milla (B) el cobro que se paga una vez al empezar (C) el número de millas del viaje (D) el costo de cada milla del viaje [key B] [skill expr-interpret-context] [tag D rate-start-swap] | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
+| pool-expr-interpret-context-3 | A boat tour costs 8p + 40 dollars for p people. What does 8 mean? (A) the price paid once for the boat (B) the number of people on the tour (C) the total cost for one person (D) the cost for each person on the tour [es] Un paseo en bote cuesta 8p + 40 dólares por p personas. ¿Qué significa 8? (A) el precio que se paga una vez por el bote (B) el número de personas del paseo (C) el costo total por una persona (D) el costo de cada persona del paseo [key D] [skill expr-interpret-context] [tag A rate-start-swap] | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
+| pool-expr-interpret-context-4 | A bake sale (story; equation What does 32 mean? (A) the money the club spent before selling (B) the number of muffins the club sold (C) the money the club earns on each muffin (D) the profit the club makes in all [es] ¿Qué significa 32? (A) el dinero que el club gastó antes de vender (B) el número de panecillos que el club vendió (C) el dinero que el club gana por cada panecillo (D) la ganancia que el club obtiene en total [key A] [skill expr-interpret-context] [tag C rate-start-swap]) | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
+| pool-expr-interpret-context-5 | A plant is 56 + 12w centimeters tall after w weeks. What does 56 mean? (A) the height of the plant after a week (B) the centimeters it grows each week (C) the height of the plant at the start (D) the number of weeks it has grown [es] Una planta mide 56 + 12w centímetros después de w semanas. ¿Qué significa 56? (A) la altura de la planta después de una semana (B) los centímetros que crece cada semana (C) la altura de la planta al principio (D) el número de semanas que ha crecido [key C] [skill expr-interpret-context] [tag B rate-start-swap] | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
+| pool-expr-interpret-context-6 | A library has 51 + 3m books after m months. What does 3 mean? (A) the number of months that have passed (B) the books the library adds each month (C) the books the library has after a month (D) the books the library had at the start [es] Una biblioteca tiene 51 + 3m libros después de m meses. ¿Qué significa 3? (A) el número de meses que han pasado (B) los libros que la biblioteca suma cada mes (C) los libros que la biblioteca tiene después de un mes (D) los libros que la biblioteca tenía al principio [key B] [skill expr-interpret-context] [tag D rate-start-swap] | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
+| pool-expr-interpret-context-7 | A water tank (story; equation What does 30 mean? (A) the gallons left after the first day (B) the gallons in the tank at the start (C) the gallons the animals drink each day (D) the days until the tank is empty [es] ¿Qué significa 30? (A) los galones que quedan después del primer día (B) los galones del tanque al principio (C) los galones que los animales beben cada día (D) los días hasta que el tanque se vacía [key C] [skill expr-interpret-context] [tag B rate-start-swap]) | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
+| pool-expr-interpret-context-8 | A pool holds 60 − 9t liters after t minutes of draining. What does 60 mean? (A) the minutes it takes to drain (B) the liters in the pool at the start (C) the liters that drain out each minute (D) the liters left after one minute [es] Una piscina tiene 60 − 9t litros después de t minutos de vaciarse. ¿Qué significa 60? (A) los minutos que tarda en vaciarse (B) los litros de la piscina al principio (C) los litros que salen cada minuto (D) los litros que quedan después de un minuto [key B] [skill expr-interpret-context] [tag C rate-start-swap] | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
+| pool-expr-interpret-context-9 | A phone has 150 − 10t percent of its battery left after t hours. What does 10 mean? (A) the battery percent after one hour (B) the hours the battery lasts (C) the battery percent at the start (D) the battery percent used each hour [es] A un teléfono le queda 150 − 10t por ciento de batería después de t horas. ¿Qué significa 10? (A) el porcentaje de batería después de una hora (B) las horas que dura la batería (C) el porcentaje de batería al principio (D) el porcentaje de batería que se usa cada hora [key D] [skill expr-interpret-context] [tag C rate-start-swap] | expr-interpret-context | line 1 | rate-start-swap | yes | pass |
 | pool-lin-formula-rearrange-1 | A train trip (story; equation Solve d = rt for t) | lin-formula-rearrange | line 2 | inverse-operation | yes | pass |
 | pool-lin-formula-rearrange-2 | Solve 5x + y = 18 for x | lin-formula-rearrange | line 2 | divide-one-term | yes | pass |
 | pool-lin-formula-rearrange-3 | Solve 7x + y = 18 for y | lin-formula-rearrange | line 1 | move-term-sign | yes | pass |
@@ -2284,6 +2706,15 @@ prime | yes | yes | pass |
 | pool-lin-literal-coef-7 | Two printers (story; equation Solve mx + nx = t for x) | lin-literal-coef | line 3 | inverse-operation | yes | pass |
 | pool-lin-literal-coef-8 | Solve mx + 4 = bx + 15 for x | lin-literal-coef | line 1 | move-term-sign | yes | pass |
 | pool-lin-literal-coef-9 | Solve 3(cx + 2) − 2cx = 11 + 2c for x | lin-literal-coef | line 4 | divide-one-term | yes | pass |
+| pool-sys-graph-solve-1 | Two plans (story; equation Graph y = 12x + 21 and y = 15x. Where do the lines cross?) | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-2 | Graph y = −3x + 2 and y = 3x − 10. Where do the lines cross? | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-3 | Graph y = x + 2 and y = 3x + 10. Where do the lines cross? | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-4 | Two walkers (story; equation Graph y = 4x + 4 and y = 5x + 1. Where do the lines cross?) | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-5 | Graph x + y = −5 and y = 3x + 3. Where do the lines cross? | sys-graph-solve | line 1 | sign-slip | yes | pass |
+| pool-sys-graph-solve-6 | Graph x + y = 4 and y = −2x + 4. Where do the lines cross? | sys-graph-solve | line 1 | sign-slip | yes | pass |
+| pool-sys-graph-solve-7 | Two pools (story; equation Graph y = 4x + 7 and y = −2x + 37. Where do the lines cross?) | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-8 | Graph y = 3x + 1 and y = −2x − 9. Where do the lines cross? | sys-graph-solve | line 3 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-9 | Graph y = (1/2)x + 4 and y = x + 6. Where do the lines cross? | sys-graph-solve | line 3 | coordinates-swapped | yes | pass |
 | pool-sys-create-ineq-1 | A movie budget (story; equation Write an inequality: 14x + 3y ≤ 80) | sys-create-ineq | line 1 | inequality-words | yes | pass |
 | pool-sys-create-ineq-2 | School supplies (story; equation Write an inequality: 3x + 8y ≤ 17) | sys-create-ineq | line 1 | word-setup | yes | pass |
 | pool-sys-create-ineq-3 | Plants for a garden (story; equation Write an inequality: 6x + 4y ≤ 35) | sys-create-ineq | line 1 | word-setup | yes | pass |
@@ -2293,6 +2724,33 @@ prime | yes | yes | pass |
 | pool-sys-create-ineq-7 | A savings goal (story; equation Write an inequality: 23x + 7y + 70 > 500) | sys-create-ineq | line 1 | word-setup | yes | pass |
 | pool-sys-create-ineq-8 | Fruit by the pound (story; equation Write an inequality: 0.75x + 3.25y < 24) | sys-create-ineq | line 1 | inequality-words | yes | pass |
 | pool-sys-create-ineq-9 | An elevator load (story; equation Write an inequality: 50x + 70y + 140 ≤ 800) | sys-create-ineq | line 1 | word-setup | yes | pass |
+| pool-sys-ineq-graph-1 | Bonus points (story; equation Graph y ≥ 3x + 9.) | sys-ineq-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-graph-2 | Graph y ≤ 3x + 3. | sys-ineq-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-graph-3 | Graph y ≤ −x + 1. | sys-ineq-graph | line 2 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-graph-4 | Movie night (story; equation Graph 6x + 2y ≤ 42.) | sys-ineq-graph | line 2 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-graph-5 | Graph 6x + 2y < −2. | sys-ineq-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-sys-ineq-graph-6 | Graph x ≥ −6. | sys-ineq-graph | line 1 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-graph-7 | A garden fence (story; equation Graph 2x + 2y > 36.) | sys-ineq-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-graph-8 | Graph −3x − 3y ≤ −6. | sys-ineq-graph | line 2 | inequality-flip | yes | pass |
+| pool-sys-ineq-graph-9 | Graph y ≤ −(1/3)x + 3. | sys-ineq-graph | line 1 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-system-graph-1 | Study and play (story; equation Graph the system y ≤ −x + 6 and y ≥ x + 3.) | sys-ineq-system-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-system-graph-2 | Graph the system y < x − 2 and y < −3x + 2. | sys-ineq-system-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-system-graph-3 | Graph the system y ≥ 2x and y ≤ −2x + 4. | sys-ineq-system-graph | line 1 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-system-graph-4 | Hats and mugs (story; equation Graph the system x + y ≤ 15 and y ≥ x.) | sys-ineq-system-graph | line 2 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-system-graph-5 | Graph the system x + y < 4 and y < 2x − 4. | sys-ineq-system-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-sys-ineq-system-graph-6 | Graph the system x ≤ 0 and y ≥ −2x + 3. | sys-ineq-system-graph | line 1 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-system-graph-7 | A bake sale (story; equation Graph the system x + y ≤ 20 and 2x + y ≥ 48.) | sys-ineq-system-graph | line 2 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-system-graph-8 | Graph the system x ≥ 0 and y < −x + 7 and y ≥ 2x. | sys-ineq-system-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-system-graph-9 | Graph the system −y < −x + 4 and y > −2x. | sys-ineq-system-graph | line 1 | inequality-flip | yes | pass |
+| pool-sys-intersect-solve-1 | Saving up (story; equation Use the graphs of f(x) = 3x + 6 and g(x) = 2x + 15 to solve f(x) = g(x).) | sys-intersect-solve | line 2 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-2 | Use the graphs of f(x) = 3x − 7 and g(x) = 2x − 6 to solve f(x) = g(x). | sys-intersect-solve | line 2 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-3 | Use the graphs of f(x) = 2x and g(x) = x + 3 to solve f(x) = g(x). | sys-intersect-solve | line 1 | arithmetic | yes | pass |
+| pool-sys-intersect-solve-4 | Two phones (story; equation The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 2, 5, 8, 11, 14; g(x): 8, 9, 10, 11, 12. For what x is f(x) = g(x)?) | sys-intersect-solve | line 2 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-5 | The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 6, 9, 12, 15, 18; g(x): 10, 9, 8, 7, 6. For what x is f(x) = g(x)? | sys-intersect-solve | line 3 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-6 | The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 0, 3, 6, 9, 12; g(x): 8, 7, 6, 5, 4. For what x is f(x) = g(x)? | sys-intersect-solve | line 3 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-7 | A head start (story; equation Use the graphs of f(x) = 6x and g(x) = 4x + 12 to solve f(x) = g(x).) | sys-intersect-solve | line 2 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-8 | Use the graphs of f(x) = \|x\| + 1 and g(x) = 3 to solve f(x) = g(x). | sys-intersect-solve | line 3 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-9 | Use the graphs of f(x) = \|x\| + 1 and g(x) = 4 to solve f(x) = g(x). | sys-intersect-solve | line 3 | input-output-swap | yes | pass |
 | pool-func-is-function-1 | Is this relation a function? {(6, 18), (7, 18), (2, 13), (0, 9)} | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-2 | Does each input have just one output? {(7, 9), (2, 4), (9, 8), (2, 6)} | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-3 | Classify the relation {(12, 11), (11, 3), (7, 6), (4, 14)} as a function or not a function | func-is-function | line 1 | other | yes | pass |
@@ -2302,6 +2760,87 @@ prime | yes | yes | pass |
 | pool-func-is-function-7 | Locker list (story; equation Is this relation a function? {(15, 315), (18, 320), (13, 316), (16, 318), (18, 306)}) | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-8 | Locker list (story; equation Is this relation a function? {(15, 320), (19, 306), (18, 308), (17, 320)}) | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-9 | Lap times (story; equation Does each input have just one output? {(5, 60), (11, 67), (8, 55), (11, 58), (10, 58)}) | func-is-function | line 1 | other | yes | pass |
+| pool-func-interpret-notation-1 | A fish tank (story; equation What does g(4) = 25 mean? (A) the tank fills 25 gallons every 4 minutes (B) after 25 minutes, the tank holds 4 gallons (C) the tank holds 29 gallons after a while (D) after 4 minutes, the tank holds 25 gallons [es] ¿Qué significa g(4) = 25? (A) la pecera se llena 25 galones cada 4 minutos (B) después de 25 minutos, la pecera tiene 4 galones (C) la pecera tiene 29 galones después de un rato (D) después de 4 minutos, la pecera tiene 25 galones [key D] [skill func-interpret-notation] [tag B input-output-swap]) | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-2 | s(x) is the dollars Omar has saved after x weeks. What does s(7) = 78 mean? (A) after 7 weeks, Omar has saved 78 dollars (B) Omar has saved 85 dollars after a while (C) Omar saves 78 dollars every 7 weeks (D) after 78 weeks, Omar has saved 7 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(7) = 78? (A) después de 7 semanas, Omar ha ahorrado 78 dólares (B) Omar ha ahorrado 85 dólares después de un rato (C) Omar ahorra 78 dólares cada 7 semanas (D) después de 78 semanas, Omar ha ahorrado 7 dólares [key A] [skill func-interpret-notation] [tag D input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-3 | w(n) is the gallons of water in a tub after n minutes. What does w(0) = 33 mean? (A) the tub holds 34 gallons after a while (B) after 0 minutes, the tub holds 33 gallons (C) after 33 minutes, the tub holds 0 gallons (D) the tub fills 33 gallons every 1 minutes [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 33? (A) la tina tiene 34 galones después de un rato (B) después de 0 minutos, la tina tiene 33 galones (C) después de 33 minutos, la tina tiene 0 galones (D) la tina se llena 33 galones cada 1 minutos [key B] [skill func-interpret-notation] [tag C input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-4 | A bike trip (story; equation Which statement says that after 2 hours he has gone 14 miles? (A) m(2) = 28 (B) m(14) = 2 (C) m(2) = 14 (D) m(16) = 14 [es] ¿Qué expresión dice que después de 2 horas ha recorrido 14 millas? (A) m(2) = 28 (B) m(14) = 2 (C) m(2) = 14 (D) m(16) = 14 [key C] [skill func-interpret-notation] [tag B input-output-swap]) | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-5 | s(x) is the dollars Omar has saved after x weeks. What does s(40) = 12 mean? (A) Omar has saved 52 dollars after a while (B) after 12 weeks, Omar has saved 40 dollars (C) after 40 weeks, Omar has saved 12 dollars (D) Omar saves 12 dollars every 40 weeks [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(40) = 12? (A) Omar ha ahorrado 52 dólares después de un rato (B) después de 12 semanas, Omar ha ahorrado 40 dólares (C) después de 40 semanas, Omar ha ahorrado 12 dólares (D) Omar ahorra 12 dólares cada 40 semanas [key C] [skill func-interpret-notation] [tag B input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-6 | w(n) is the gallons of water in a tub after n minutes. Which statement says that after 6 minutes, the tub holds 68 gallons? (A) w(6) = 68 (B) w(74) = 68 (C) w(6) = 74 (D) w(68) = 6 [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué expresión dice que después de 6 minutos, la tina tiene 68 galones? (A) w(6) = 68 (B) w(74) = 68 (C) w(6) = 74 (D) w(68) = 6 [key A] [skill func-interpret-notation] [tag D input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-7 | Concert tickets (story; equation What does T(47) = 564 mean? (A) selling 47 tickets makes 611 dollars (B) each ticket costs 564 dollars (C) selling 564 tickets makes 47 dollars (D) selling 47 tickets makes 564 dollars [es] ¿Qué significa T(47) = 564? (A) vender 47 boletos deja 611 dólares (B) cada boleto cuesta 564 dólares (C) vender 564 boletos deja 47 dólares (D) vender 47 boletos deja 564 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]) | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-8 | w(n) is the gallons of water in a tub after n minutes. What do w(3) = 28 and w(6) = 55 tell you? (A) the output grew by 3 from input 28 to input 55 (B) the output grew by 27 from input 3 to input 6 (C) the output stayed at 28 from input 3 to input 6 (D) the output grew by 83 from input 3 to input 6 [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué te dicen w(3) = 28 y w(6) = 55? (A) la salida creció 3 de la entrada 28 a la entrada 55 (B) la salida creció 27 de la entrada 3 a la entrada 6 (C) la salida se quedó en 28 de la entrada 3 a la entrada 6 (D) la salida creció 83 de la entrada 3 a la entrada 6 [key B] [skill func-interpret-notation] [tag A input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-9 | w(n) is the gallons of water in a tub after n minutes. What does w(0) = 29 mean? (A) after 0 minutes, the tub holds 29 gallons (B) the tub fills 29 gallons every 1 minutes (C) after 29 minutes, the tub holds 0 gallons (D) the tub holds 30 gallons after a while [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 29? (A) después de 0 minutos, la tina tiene 29 galones (B) la tina se llena 29 galones cada 1 minutos (C) después de 29 minutos, la tina tiene 0 galones (D) la tina tiene 30 galones después de un rato [key A] [skill func-interpret-notation] [tag C input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-range-1 | A hike (story; equation The graph of f is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range.) | func-domain-range | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-range-2 | The graph shows the points (−3, 2), (−2, −1), (1, −4) and (4, 2). State the domain and range. | func-domain-range | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-range-3 | The graph of f is the segment from (−2, 3) to (2, −2), with closed dots at both ends. State the domain and range. | func-domain-range | line 1 | inequality-endpoint | yes | pass |
+| pool-func-domain-range-4 | A phone battery (story; equation The graph of f is the segment from (0, 100) to (5, 20), with closed dots at both ends. State the domain and range.) | func-domain-range | line 2 | inequality-endpoint | yes | pass |
+| pool-func-domain-range-5 | The graph of f is the segment from (−1, −2) to (4, −3), with a closed dot at (−1, −2) and an open dot at (4, −3). State the domain and range. | func-domain-range | line 2 | inequality-endpoint | yes | pass |
+| pool-func-domain-range-6 | The graph of f is the segment from (−1, 1) to (2, 5), with closed dots at both ends. State the domain and range. | func-domain-range | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-range-7 | Cooling down (story; equation The graph of f is y = 20(1/2)^x + 3. State the range.) | func-domain-range | line 1 | inequality-endpoint | yes | pass |
+| pool-func-domain-range-8 | The graph of f is the parabola y = −(x − 1)² − 5. State the domain and range. | func-domain-range | line 2 | input-output-swap | yes | pass |
+| pool-func-domain-range-9 | The graph of f is y = √(x + 4) + 2. State the domain and range. | func-domain-range | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-context-1 | A car wash (story; equation Which domain makes sense? (A) the whole numbers from −50 to 50 (B) all the numbers from 0 to 50 (C) the whole numbers from 0 to 50 (D) the whole numbers from 0 to 550 [es] ¿Qué dominio tiene sentido? (A) los números enteros de −50 a 50 (B) todos los números de 0 a 50 (C) los números enteros de 0 a 50 (D) los números enteros de 0 a 550 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D input-output-swap]) | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-2 | A theater sells tickets for $11 each, and it has 30 seats. Let R(n) = 11n be the money from n tickets. What is a sensible domain? (A) the whole numbers from −30 to 30 (B) all the numbers from 0 to 30 (C) the whole numbers from 0 to 330 (D) the whole numbers from 0 to 30 [es] Un teatro vende boletos a $11 cada uno, y tiene 30 asientos. Sea R(n) = 11n el dinero por n boletos. ¿Cuál es un dominio razonable? (A) los números enteros de −30 a 30 (B) todos los números de 0 a 30 (C) los números enteros de 0 a 330 (D) los números enteros de 0 a 30 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-3 | A school orders T-shirts for a club of 70 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 7.5 shirts (B) n = 145 shirts (C) n = 28 shirts (D) n = −28 shirts [es] Una escuela pide camisetas para un club de 70 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 7.5 camisetas (B) n = 145 camisetas (C) n = 28 camisetas (D) n = −28 camisetas [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-4 | A hike (story; equation What is a sensible domain? (A) only the whole numbers from 1 to 5 (B) all the numbers greater than 5 (C) all the numbers from −5 to 5 (D) all the numbers from 0 to 5 [es] ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 5 (B) todos los números mayores que 5 (C) todos los números de −5 a 5 (D) todos los números de 0 a 5 [key D] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer]) | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-5 | A movie lasts 8 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from −8 to 8 (B) only the whole numbers from 1 to 8 (C) all the numbers greater than 8 (D) all the numbers from 0 to 8 [es] Una película dura 8 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de −8 a 8 (B) solo los números enteros de 1 a 8 (C) todos los números mayores que 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-6 | A bus holds 120 riders, and each ride costs $3. Let R(n) = 3n be the money from n riders. What is a sensible domain? (A) all the numbers from 0 to 120 (B) the whole numbers from 0 to 360 (C) the whole numbers from 0 to 120 (D) the whole numbers from −120 to 120 [es] Un autobús lleva 120 pasajeros, y cada viaje cuesta $3. Sea R(n) = 3n el dinero por n pasajeros. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 120 (B) los números enteros de 0 a 360 (C) los números enteros de 0 a 120 (D) los números enteros de −120 a 120 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B input-output-swap] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-7 | A garden fence (story; equation What is a sensible domain? (A) only the whole numbers from 1 to 8 (B) all the numbers from 0 to 32 (C) all the numbers from −8 to 8 (D) all the numbers from 0 to 8 [es] ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 8 (B) todos los números de 0 a 32 (C) todos los números de −8 a 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer]) | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-8 | A school orders T-shirts for a club of 60 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 42 shirts (B) n = −42 shirts (C) n = 94 shirts (D) n = 7.5 shirts [es] Una escuela pide camisetas para un club de 60 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 42 camisetas (B) n = −42 camisetas (C) n = 94 camisetas (D) n = 7.5 camisetas [key A] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-9 | A movie lasts 4 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 4 (B) all the numbers from −4 to 4 (C) only the whole numbers from 1 to 4 (D) all the numbers greater than 4 [es] Una película dura 4 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 4 (B) todos los números de −4 a 4 (C) solo los números enteros de 1 a 4 (D) todos los números mayores que 4 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-intercepts-sign-1 | A drone flight (story; equation The graph of f is the parabola y = −x² + 4x. Find the zeros and the y-intercept.) | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-2 | The graph of f is the line y = 3x + 15. Find the x-intercept and the y-intercept. | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-3 | The graph of f is the line y = 2x − 4. Find the x-intercept and the y-intercept. | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-4 | A lemonade stand (story; equation The graph of f is the line y = 5x − 30. Find the x-intercept and the y-intercept.) | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-5 | The graph of f is the parabola y = x² + x − 12. Where is f positive? | func-intercepts-sign | line 2 | inequality-endpoint | yes | pass |
+| pool-func-intercepts-sign-6 | The graph of f is the parabola y = −x² + 9. Find the zeros and the y-intercept. | func-intercepts-sign | line 2 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-7 | A dive (story; equation The graph of f is the parabola y = −x² + 4x + 5. Where is f positive?) | func-intercepts-sign | line 2 | inequality-endpoint | yes | pass |
+| pool-func-intercepts-sign-8 | The graph of f is the parabola y = −2x² + 2x + 4. Where is f negative? | func-intercepts-sign | line 2 | other | yes | pass |
+| pool-func-intercepts-sign-9 | The graph of f is the parabola y = −2x² + 32. Where is f positive? | func-intercepts-sign | line 2 | other | yes | pass |
+| pool-func-increase-decrease-1 | A thrown ball (story; equation The graph of f is the parabola y = −(x − 4)² + 11 for 0 ≤ x ≤ 8. Where is f increasing, and what is its maximum?) | func-increase-decrease | line 1 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-2 | The graph of f is the parabola y = (x − 4)² + 1. Where is f decreasing? | func-increase-decrease | line 2 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-3 | The graph of f is the parabola y = −(x + 4)² − 3. Where is f increasing? | func-increase-decrease | line 2 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-4 | A swing (story; equation The graph of f is y = \|x − 3\| + 1. Where is f decreasing, and what is its minimum?) | func-increase-decrease | line 2 | input-output-swap | yes | pass |
+| pool-func-increase-decrease-5 | The graph of f is y = \|x − 3\| + 4. Where is f decreasing, and what is its minimum? | func-increase-decrease | line 2 | input-output-swap | yes | pass |
+| pool-func-increase-decrease-6 | The graph of f is the parabola y = −(x − 4)² − 1. Where is f decreasing, and what is its maximum? | func-increase-decrease | line 2 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-7 | A model rocket (story; equation The graph of f is the parabola y = −(x − 6)² + 64 for 0 ≤ x ≤ 12. Where is f decreasing, and what is its maximum?) | func-increase-decrease | line 2 | input-output-swap | yes | pass |
+| pool-func-increase-decrease-8 | The graph of f is the parabola y = −(x − 4)² + 7 for 2 ≤ x ≤ 5. Where is f increasing, and what is its maximum? | func-increase-decrease | line 1 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-9 | The graph of f is the parabola y = 3(x − 3)² + 1. Where is f increasing, and what is its minimum? | func-increase-decrease | line 2 | coordinates-swapped | yes | pass |
+| pool-func-graph-story-1 | A draining tank (story; equation Which graph shows y = 16 − 4x for 0 ≤ x ≤ 4? A: the segment from (0, 16) to (3, 0), with closed dots at both ends. B: the segment from (0, 0) to (4, 16), with closed dots at both ends. C: the segment from (0, 16) to (4, 0), with closed dots at both ends.) | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-2 | Which graph shows y = 2x + 5? A: the line through (0, 5) and (2, 6). B: the line through (0, 5) and (1, 7). C: the line through (5, 0) and (6, 2). | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-3 | Sketch y = 18 − 3x for 0 ≤ x ≤ 4. | func-graph-story | line 2 | other | yes | pass |
+| pool-func-graph-story-4 | A bike ride (story; equation Sketch y = 4x for 0 ≤ x ≤ 5.) | func-graph-story | line 2 | coordinates-swapped | yes | pass |
+| pool-func-graph-story-5 | Which graph shows y = 15 − 3x for 0 ≤ x ≤ 5? A: the segment from (0, 15) to (5, 0), with closed dots at both ends. B: the segment from (0, 0) to (5, 15), with closed dots at both ends. C: the segment from (0, 15) to (4, 0), with closed dots at both ends. | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-6 | Sketch f(x) = 2x for 0 ≤ x ≤ 2 and f(x) = 4 for 2 < x ≤ 4. | func-graph-story | line 2 | coordinates-swapped | yes | pass |
+| pool-func-graph-story-7 | A savings jar (story; equation Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (5, 0) and (6, 3). C: the line through (0, 5) and (3, 6).) | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-8 | Which graph shows y = −4x + 6? A: the line through (0, 6) and (−4, 7). B: the line through (0, 6) and (1, 2). C: the line through (6, 0) and (7, −4). | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-9 | Sketch y = 60 − 4x for 0 ≤ x ≤ 3. | func-graph-story | line 2 | arithmetic | yes | pass |
+| pool-func-compare-1 | Two gyms (story; equation f(x) = 25x + 40, and the table shows g: x: 0, 1, 2; g(x): 10, 40, 70. Which function has the greater y-intercept?) | func-compare | line 3 | compare-wrong-feature | yes | pass |
+| pool-func-compare-2 | f(x) = 4x + 4, and the table shows g: x: 0, 1, 2; g(x): 8, 11, 14. Which function has the greater y-intercept? | func-compare | line 3 | compare-wrong-feature | yes | pass |
+| pool-func-compare-3 | f(x) = 6x, and the table shows g: x: 0, 1, 2; g(x): 2, 5, 8. Which function has the greater rate of change? | func-compare | line 2 | compare-wrong-feature | yes | pass |
+| pool-func-compare-4 | Two runners (story; equation f(x) = 5x + 20, and the graph of g is the line through (0, 0) and (2, 12). Which function has the greater rate of change?) | func-compare | line 2 | compare-wrong-feature | yes | pass |
+| pool-func-compare-5 | f(x) = 2x + 2, and the graph of g is the line through (0, 0) and (2, 8). Which function has the greater rate of change? | func-compare | line 3 | compare-wrong-feature | yes | pass |
+| pool-func-compare-6 | f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): 7, 11, 15. How much greater is the y-intercept of g than the y-intercept of f? | func-compare | line 3 | arithmetic | yes | pass |
+| pool-func-compare-7 | Two plants (story; equation f(x) = 4x + 3, and the table shows g: x: 0, 1, 2; g(x): 6, 9, 12. How much greater is the y-intercept of g than the y-intercept of f?) | func-compare | line 1 | arithmetic | yes | pass |
+| pool-func-compare-8 | f(x) = 4x + 2, and the table shows g: x: 0, 1, 2; g(x): −3, −2, −1. Which function has the greater value at x = 4? | func-compare | line 3 | other | yes | pass |
+| pool-func-compare-9 | f(x) = −(x + 3)² + 3, and the graph of g is the parabola with vertex (2, 5) through (3, 4). Which function has the greater maximum? | func-compare | line 2 | arithmetic | yes | pass |
+| pool-func-graph-abs-sqrt-1 | A skate ramp (story; equation Graph y = \|x − 4\| + 3.) | func-graph-abs-sqrt | line 1 | shift-direction | yes | pass |
+| pool-func-graph-abs-sqrt-2 | Graph f(x) = \|x + 5\| − 4. | func-graph-abs-sqrt | line 1 | shift-direction | yes | pass |
+| pool-func-graph-abs-sqrt-3 | Graph f(x) = \|x − 1\| − 3. | func-graph-abs-sqrt | line 2 | coordinates-swapped | yes | pass |
+| pool-func-graph-abs-sqrt-4 | A fountain (story; equation Graph y = √x + 3.) | func-graph-abs-sqrt | line 2 | arithmetic | yes | pass |
+| pool-func-graph-abs-sqrt-5 | Graph f(x) = √(x + 1) − 1. | func-graph-abs-sqrt | line 1 | shift-direction | yes | pass |
+| pool-func-graph-abs-sqrt-6 | Graph f(x) = −\|x − 3\| + 2. | func-graph-abs-sqrt | line 2 | sign-slip | yes | pass |
+| pool-func-graph-abs-sqrt-7 | A light beam (story; equation Graph y = 3\|x − 4\|.) | func-graph-abs-sqrt | line 1 | coordinates-swapped | yes | pass |
+| pool-func-graph-abs-sqrt-8 | Graph f(x) = 2\|x + 4\| + 2. | func-graph-abs-sqrt | line 1 | shift-direction | yes | pass |
+| pool-func-graph-abs-sqrt-9 | Graph f(x) = 2√(x + 4) − 4. | func-graph-abs-sqrt | line 2 | arithmetic | yes | pass |
+| pool-func-piecewise-graph-1 | Parking (story; equation Graph f(x) = 4 for 0 < x ≤ 1 and f(x) = 7 for 1 < x ≤ 2.) | func-piecewise-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-2 | Graph f(x) = 2x + 3 for x < 3 and f(x) = −x + 4 for x ≥ 3. | func-piecewise-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-3 | Graph f(x) = 3x + 3 for x ≤ 3 and f(x) = 0 for x > 3. | func-piecewise-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-4 | Shipping a box (story; equation Graph f(x) = 7 for 0 < x ≤ 2 and f(x) = 11 for 2 < x ≤ 4.) | func-piecewise-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-5 | Graph f(x) = 4 for 0 < x ≤ 1 and f(x) = 5 for 1 < x ≤ 2. | func-piecewise-graph | line 3 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-6 | Graph f(x) = 5 for 0 ≤ x < 2 and f(x) = 3 for 2 ≤ x ≤ 4. | func-piecewise-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-7 | A taxi ride (story; equation Graph f(x) = 5 for 0 < x ≤ 1 and f(x) = 8 for 1 < x ≤ 2 and f(x) = 11 for 2 < x ≤ 3.) | func-piecewise-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-8 | Graph f(x) = 3 for 0 < x ≤ 1 and f(x) = 4 for 1 < x ≤ 2 and f(x) = 6 for 2 < x ≤ 3. | func-piecewise-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-9 | Graph f(x) = 3x − 2 for x < 2 and f(x) = −2 for x ≥ 2. | func-piecewise-graph | line 2 | arithmetic | yes | pass |
 | pool-func-transform-vertical-1 | Two plants (story; equation f(x) = 3x + 5 and g(x) = f(x) + 7. Write g(x).) | func-transform-vertical | line 2 | sign-slip | yes | pass |
 | pool-func-transform-vertical-2 | f(x) = 4x − 8 and g(x) = f(x) − 6. Write g(x). | func-transform-vertical | line 2 | sign-slip | yes | pass |
 | pool-func-transform-vertical-3 | Simplify g(x) for f(x) = 3x − 9 and g(x) = f(x) + 2 | func-transform-vertical | line 2 | sign-slip | yes | pass |
@@ -2332,6 +2871,33 @@ prime | yes | yes | pass |
 | pool-func-transform-stretch-8 | Simplify g(x) for f(x) = x² − 4x + 6 and g(x) = f(3x) | func-transform-stretch | line 2 | sign-slip | yes | pass |
 | pool-func-transform-stretch-9 | Simplify g(x) for f(x) = 2x² + 6x + 8 and g(x) = (1/2)f(x) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
 | pool-func-transform-stretch-10 | A family plan (story; equation f(x) = 5x + 25 and g(x) = 2f(x). Write g(x).) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-linf-slope-graph-1 | A growing plant (story; equation The graph shows the line through (0, 5) and (3, 14). What is its slope?) | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-2 | The graph shows the line through (1, 3) and (4, 9). What is its slope? | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-3 | The graph shows the line through (−4, 1) and (−1, −5). What is its slope? | linf-slope-graph | line 1 | sign-slip | yes | pass |
+| pool-linf-slope-graph-4 | A hike (story; equation The graph shows the line through (0, 300) and (2, 800). What is its slope?) | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-5 | The graph shows the line through (−1, 4) and (2, 6). What is its slope? | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-6 | The graph shows the line through (−1, −4) and (2, −13). What is its slope? | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-7 | Gas in the tank (story; equation The graph shows the line through (0, 40) and (3, 31). What is its slope?) | linf-slope-graph | line 1 | sign-slip | yes | pass |
+| pool-linf-slope-graph-8 | The graph shows the line through (−5, −3) and (−3, −10). What is its slope? | linf-slope-graph | line 1 | sign-slip | yes | pass |
+| pool-linf-slope-graph-9 | The graph shows the line through (4, −5) and (2, −13). What is its slope? | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-graph-slope-intercept-1 | A phone plan (story; equation Graph y = 4x + 22.) | linf-graph-slope-intercept | line 2 | slope-flipped | yes | pass |
+| pool-linf-graph-slope-intercept-2 | Graph y = −2x + 4. | linf-graph-slope-intercept | line 2 | slope-flipped | yes | pass |
+| pool-linf-graph-slope-intercept-3 | Graph y = −3x + 1. | linf-graph-slope-intercept | line 2 | sign-slip | yes | pass |
+| pool-linf-graph-slope-intercept-4 | A draining tank (story; equation Graph y = −5x + 29.) | linf-graph-slope-intercept | line 2 | sign-slip | yes | pass |
+| pool-linf-graph-slope-intercept-5 | Graph y = −(5/4)x − 6. | linf-graph-slope-intercept | line 2 | slope-flipped | yes | pass |
+| pool-linf-graph-slope-intercept-6 | Graph x = 7. | linf-graph-slope-intercept | line 1 | coordinates-swapped | yes | pass |
+| pool-linf-graph-slope-intercept-7 | Snack money (story; equation Graph 8x + 2y = 24.) | linf-graph-slope-intercept | line 1 | sign-slip | yes | pass |
+| pool-linf-graph-slope-intercept-8 | Graph 4x + 2y = −8. | linf-graph-slope-intercept | line 1 | sign-slip | yes | pass |
+| pool-linf-graph-slope-intercept-9 | Graph the line through (−4, 5) with slope 2. | linf-graph-slope-intercept | line 1 | slope-flipped | yes | pass |
+| pool-linf-interpret-1 | A skate park (story; equation What does the slope mean? (A) the visit lasts 8 hours in all (B) getting in costs $8 before skating (C) each hour adds $8 to the cost (D) each hour adds $20 to the cost [es] ¿Qué significa la pendiente? (A) la visita dura 8 horas en total (B) entrar cuesta $8 antes de patinar (C) cada hora suma $8 al costo (D) cada hora suma $20 al costo [key C] [skill linf-interpret] [tag B rate-start-swap]) | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-2 | A taxi charges y = 4x + 11 dollars for a ride of x miles. What does the slope mean? (A) the cost goes up $11 for each mile (B) the cost is $4 before any miles (C) the cost goes up $4 for each mile (D) the ride is 4 miles long in all [es] Un taxi cobra y = 4x + 11 dólares por un viaje de x millas. ¿Qué significa la pendiente? (A) el costo sube $11 por cada milla (B) el costo es $4 antes de cualquier milla (C) el costo sube $4 por cada milla (D) el viaje mide 4 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-3 | A tree is y = 6x + 33 feet tall x years after it is planted. What does the y-intercept mean? (A) the tree grows for 33 years in all (B) the tree is 6 feet tall when planted (C) the tree grows 33 feet each year (D) the tree is 33 feet tall when planted [es] Un árbol mide y = 6x + 33 pies de alto x años después de plantarlo. ¿Qué significa el intercepto en y? (A) el árbol crece durante 33 años en total (B) el árbol mide 6 pies al plantarlo (C) el árbol crece 33 pies cada año (D) el árbol mide 33 pies al plantarlo [key D] [skill linf-interpret] [tag C rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-4 | Gas in the tank (story; equation What does 13 mean? (A) the tank holds 13 gallons at the start (B) the trip takes 13 hours in all (C) the tank holds 2 gallons at the start (D) the car uses 13 gallons each hour [es] ¿Qué significa 13? (A) el tanque tiene 13 galones al principio (B) el viaje toma 13 horas en total (C) el tanque tiene 2 galones al principio (D) el carro usa 13 galones cada hora [key A] [skill linf-interpret] [tag D rate-start-swap]) | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-5 | A candle is h = 20 − 6t centimeters tall after t hours. What does −6 mean? (A) the candle gets 6 centimeters shorter each hour (B) the candle gets 6 centimeters taller each hour (C) the candle is 6 centimeters tall at the start (D) the candle burns for 6 hours before it is gone [es] Una vela mide h = 20 − 6t centímetros después de t horas. ¿Qué significa −6? (A) la vela se acorta 6 centímetros cada hora (B) la vela crece 6 centímetros cada hora (C) la vela mide 6 centímetros al principio (D) la vela se quema 6 horas hasta acabarse [key A] [skill linf-interpret] [tag C rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-6 | A taxi charges y = 5x + 33 dollars for a ride of x miles. What does the slope mean? (A) the cost goes up $5 for each mile (B) the cost goes up $33 for each mile (C) the ride is 5 miles long in all (D) the cost is $5 before any miles [es] Un taxi cobra y = 5x + 33 dólares por un viaje de x millas. ¿Qué significa la pendiente? (A) el costo sube $5 por cada milla (B) el costo sube $33 por cada milla (C) el viaje mide 5 millas en total (D) el costo es $5 antes de cualquier milla [key A] [skill linf-interpret] [tag D rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-7 | Filling a pool (story; equation What does 80 mean? (A) the hose adds 500 gallons each minute (B) the pool has 80 gallons at the start (C) the hose adds 80 gallons each minute (D) the pool fills up in 80 minutes [es] ¿Qué significa 80? (A) la manguera agrega 500 galones cada minuto (B) la piscina tiene 80 galones al principio (C) la manguera agrega 80 galones cada minuto (D) la piscina se llena en 80 minutos [key C] [skill linf-interpret] [tag B rate-start-swap]) | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-8 | Kai's savings are y = 27x + 174 dollars after x weeks. What does the point (0, 174) mean? (A) Kai adds 174 dollars to savings each week (B) Kai has 27 dollars before any weeks pass (C) Kai has 174 dollars before any weeks pass (D) Kai has 0 dollars after 174 weeks pass [es] Los ahorros de Kai son y = 27x + 174 dólares después de x semanas. ¿Qué significa el punto (0, 174)? (A) Kai suma 174 dólares a sus ahorros cada semana (B) Kai tiene 27 dólares antes de que pase cualquier semana (C) Kai tiene 174 dólares antes de que pase cualquier semana (D) Kai tiene 0 dólares después de 174 semanas [key C] [skill linf-interpret] [tag A rate-start-swap] [tag D input-output-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-9 | A candle is h = 45 − 3t centimeters tall after t hours. What does −3 mean? (A) the candle gets 3 centimeters shorter each hour (B) the candle gets 3 centimeters taller each hour (C) the candle is 3 centimeters tall at the start (D) the candle burns for 3 hours before it is gone [es] Una vela mide h = 45 − 3t centímetros después de t horas. ¿Qué significa −3? (A) la vela se acorta 3 centímetros cada hora (B) la vela crece 3 centímetros cada hora (C) la vela mide 3 centímetros al principio (D) la vela se quema 3 horas hasta acabarse [key A] [skill linf-interpret] [tag C rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
 | pool-exp-linear-or-exp-table-1 | A savings jar (story; equation Is the table linear or exponential? x: 0, 1, 2, 3; y: 3, 8, 13, 18) | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-table-2 | Is the table linear or exponential? x: 0, 1, 2, 3; y: 1, 10, 19, 28 | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-table-3 | Is the table linear or exponential? x: 0, 1, 2, 3; y: 6, 12, 24, 48 | exp-linear-or-exp-table | line 1 | add-vs-multiply | yes | pass |
@@ -2350,6 +2916,15 @@ prime | yes | yes | pass |
 | pool-exp-linear-or-exp-context-7 | A savings account (story; equation Ana puts $600 in a bank account. The account earns 4% interest each year, and she adds nothing else. Is the growth linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-context-8 | Medicine in the body (story; equation A patient takes 200 mg of a medicine. Every 6 hours, half of what is left is gone. Is the change linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-context-9 | A taxi ride (story; equation A taxi ride starts at $3. Then the taxi charges $3 for each mile. Is the cost of a ride linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-graph-1 | Growing bacteria (story; equation Graph y = 5(2)^x.) | exp-graph | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-graph-2 | Graph y = 3^x. | exp-graph | line 3 | add-vs-multiply | yes | pass |
+| pool-exp-graph-3 | Graph y = 4(2)^x. | exp-graph | line 1 | intercept-axis-swap | yes | pass |
+| pool-exp-graph-4 | A car loses value (story; equation Graph y = 16(1/2)^x.) | exp-graph | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-graph-5 | Graph y = 4(1/2)^x. | exp-graph | line 3 | add-vs-multiply | yes | pass |
+| pool-exp-graph-6 | Graph y = 6(3)^x. | exp-graph | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-graph-7 | Money that triples (story; equation Graph y = 100(3)^x.) | exp-graph | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-graph-8 | Graph y = 2^x − 2. | exp-graph | line 2 | other | yes | pass |
+| pool-exp-graph-9 | Graph y = 2(2)^x − 5. | exp-graph | line 2 | arithmetic | yes | pass |
 | pool-exp-write-points-1 | Write the exponential function through (0, 7) and (1, 42) | exp-write-points | line 2 | add-vs-multiply | yes | pass |
 | pool-exp-write-points-2 | Write an exponential function through (0, 9) and (1, 54) | exp-write-points | line 2 | rate-start-swap | yes | pass |
 | pool-exp-write-points-3 | Write the exponential function through (0, 6) and (1, 3) | exp-write-points | line 2 | add-vs-multiply | yes | pass |
@@ -2361,6 +2936,15 @@ prime | yes | yes | pass |
 | pool-exp-write-points-9 | Write an exponential function through (0, 200) and (2, 8) | exp-write-points | line 3 | add-vs-multiply | yes | pass |
 | pool-exp-write-points-10 | Bacteria in a dish (story; equation An amount of 4 triples every hour. Let h be the number of hours. Write a function B(h).) | exp-write-points | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-points-11 | A garden club (story; equation A count of 600 grows by 4% every month. Let t be the number of months. Write a function M(t).) | exp-write-points | line 2 | growth-factor-rate | yes | pass |
+| pool-exp-compare-growth-1 | Two cultures (story; equation Which dish has more cells after 12 hours? (A) Dish 2, because doubling soon passes adding (B) Neither, because the two dishes stay equal (C) Dish 1, because it has more cells at first (D) Dish 1, because 52 cells beats doubling 10 [es] ¿Qué plato tiene más células después de 12 horas? (A) el plato 2, porque duplicar pronto supera a sumar (B) ninguno, porque los dos platos quedan iguales (C) el plato 1, porque tiene más células al principio (D) el plato 1, porque 52 células le gana a duplicar 10 [key A] [skill exp-compare-growth] [tag C early-values-only] [tag D early-values-only]) | exp-compare-growth | line 1 | early-values-only | yes | pass |
+| pool-exp-compare-growth-2 | Mia's savings start at $19 and grow by $35 each week. Leo's savings start at $3 and double each week. Whose savings are larger after week 11? (A) Mia's, because adding $35 beats starting at $3 (B) Leo's, because the amount that doubles passes the other (C) Neither, because both amounts go up each week (D) Mia's, because Mia has more in the first weeks [es] Los ahorros de Mia empiezan en $19 y crecen $35 cada semana. Los ahorros de Leo empiezan en $3 y se duplican cada semana. ¿Quién tiene más ahorros después de la semana 11? (A) los de Mia, porque sumar $35 le gana a empezar con $3 (B) los de Leo, porque la cantidad que se duplica pasa a la otra (C) Ninguno, porque las dos cantidades suben cada semana (D) los de Mia, porque Mia tiene más en las primeras semanas [key B] [skill exp-compare-growth] [tag A early-values-only] [tag D early-values-only] | exp-compare-growth | line 1 | early-values-only | yes | pass |
+| pool-exp-compare-growth-3 | Mia's savings start at $9 and grow by $50 each week. Leo's savings start at $1 and double each week. Whose savings are larger after week 13? (A) Mia's, because Mia has more in the first weeks (B) Leo's, because the amount that doubles passes the other (C) Neither, because both amounts go up each week (D) Mia's, because adding $50 beats starting at $1 [es] Los ahorros de Mia empiezan en $9 y crecen $50 cada semana. Los ahorros de Leo empiezan en $1 y se duplican cada semana. ¿Quién tiene más ahorros después de la semana 13? (A) los de Mia, porque Mia tiene más en las primeras semanas (B) los de Leo, porque la cantidad que se duplica pasa a la otra (C) Ninguno, porque las dos cantidades suben cada semana (D) los de Mia, porque sumar $50 le gana a empezar con $1 [key B] [skill exp-compare-growth] [tag A early-values-only] [tag D early-values-only] | exp-compare-growth | line 1 | early-values-only | yes | pass |
+| pool-exp-compare-growth-4 | Two videos (story; equation Which video has more views on day 11? (A) Neither, since the two videos stay equal (B) Video 2, since doubling soon passes adding (C) Video 1, since 600 a day beats doubling 5 (D) Video 1, since it has more views at first [es] ¿Qué video tiene más vistas el día 11? (A) ninguno, porque los dos videos quedan iguales (B) el video 2, porque duplicar pronto supera a sumar (C) el video 1, porque 600 al día le gana a duplicar 5 (D) el video 1, porque tiene más vistas al principio [key B] [skill exp-compare-growth] [tag C early-values-only] [tag D early-values-only]) | exp-compare-growth | line 1 | early-values-only | yes | pass |
+| pool-exp-compare-growth-5 | For x = 0, 1, 2, 3, f(x) is 10, 67, 124, 181 and g(x) is 3, 6, 12, 24. The patterns go on. Which is greater at x = 12? (A) g(x), since it is multiplied by 2 each time (B) f(x), since it goes up by 57 each time (C) neither, since they will be equal by then (D) f(x), since it is greater for the first values [es] Para x = 0, 1, 2, 3, f(x) es 10, 67, 124, 181 y g(x) es 3, 6, 12, 24. Los patrones siguen. ¿Cuál es mayor en x = 12? (A) g(x), porque se multiplica por 2 cada vez (B) f(x), porque sube 57 cada vez (C) ninguna, porque para entonces serán iguales (D) f(x), porque es mayor en los primeros valores [key A] [skill exp-compare-growth] [tag B early-values-only] [tag D early-values-only] | exp-compare-growth | line 1 | early-values-only | yes | pass |
+| pool-exp-compare-growth-6 | Nora's savings start at $7 and grow by $31 each week. Sol's savings start at $2 and double each week. Whose savings are larger after week 10? (A) Nora's, because Nora has more in the first weeks (B) Sol's, because the amount that doubles passes the other (C) Nora's, because adding $31 beats starting at $2 (D) Neither, because both amounts go up each week [es] Los ahorros de Nora empiezan en $7 y crecen $31 cada semana. Los ahorros de Sol empiezan en $2 y se duplican cada semana. ¿Quién tiene más ahorros después de la semana 10? (A) los de Nora, porque Nora tiene más en las primeras semanas (B) los de Sol, porque la cantidad que se duplica pasa a la otra (C) los de Nora, porque sumar $31 le gana a empezar con $2 (D) Ninguno, porque las dos cantidades suben cada semana [key B] [skill exp-compare-growth] [tag A early-values-only] [tag C early-values-only] | exp-compare-growth | line 1 | early-values-only | yes | pass |
+| pool-exp-compare-growth-7 | Two job offers (story; equation Which job pays more on day 14? (A) Job 1, because it pays more in the first days (B) Neither, because both pay the same by then (C) Job 1, because $70 is far more than 1 cent (D) Job 2, because its daily pay keeps doubling [es] ¿Qué trabajo paga más el día 14? (A) el trabajo 1, porque paga más los primeros días (B) ninguno, porque los dos pagan lo mismo para entonces (C) el trabajo 1, porque $70 es mucho más que 1 centavo (D) el trabajo 2, porque su pago diario se sigue duplicando [key D] [skill exp-compare-growth] [tag A early-values-only] [tag C early-values-only]) | exp-compare-growth | line 1 | early-values-only | yes | pass |
+| pool-exp-compare-growth-8 | Compare f(x) = 80x and g(x) = 2^x for x ≥ 1. Which statement is true? (A) g(x) is greater for every value of x (B) g(x) is less at first, but later it is greater (C) f(x) is greater at first, so it stays greater (D) f(x) and g(x) are equal for every x [es] Compara f(x) = 80x y g(x) = 2^x para x ≥ 1. ¿Qué afirmación es verdadera? (A) g(x) es mayor para todo valor de x (B) g(x) es menor al principio, pero después es mayor (C) f(x) es mayor al principio, por eso sigue siendo mayor (D) f(x) y g(x) son iguales para todo x [key B] [skill exp-compare-growth] [tag C early-values-only] | exp-compare-growth | line 1 | early-values-only | yes | pass |
+| pool-exp-compare-growth-9 | For x = 0, 1, 2, 3, f(x) is 2, 31, 60, 89 and g(x) is 5, 10, 20, 40. The patterns go on. Which is greater at x = 8? (A) neither, since they will be equal by then (B) f(x), since it goes up by 29 each time (C) f(x), since it is greater for the first values (D) g(x), since it is multiplied by 2 each time [es] Para x = 0, 1, 2, 3, f(x) es 2, 31, 60, 89 y g(x) es 5, 10, 20, 40. Los patrones siguen. ¿Cuál es mayor en x = 8? (A) ninguna, porque para entonces serán iguales (B) f(x), porque sube 29 cada vez (C) f(x), porque es mayor en los primeros valores (D) g(x), porque se multiplica por 2 cada vez [key D] [skill exp-compare-growth] [tag B early-values-only] [tag C early-values-only] | exp-compare-growth | line 1 | early-values-only | yes | pass |
 | pool-seq-geom-write-1 | New app users (story; equation Write an explicit formula for the geometric sequence 4, 12, 36, 108, …) | seq-geom-write | line 2 | rate-start-swap | yes | pass |
 | pool-seq-geom-write-2 | Write an explicit formula for the geometric sequence 3, 9, 27, 81, … | seq-geom-write | line 2 | add-vs-multiply | yes | pass |
 | pool-seq-geom-write-3 | Write an explicit formula for the geometric sequence 10, 50, 250, … | seq-geom-write | line 2 | add-vs-multiply | yes | pass |
@@ -2388,6 +2972,60 @@ prime | yes | yes | pass |
 | pool-quad-vertex-form-convert-7 | A ball from a roof (story; equation Write h(t) = −16t² + 32t + 13 in vertex form) | quad-vertex-form-convert | line 2 | complete-square-unbalanced | yes | pass |
 | pool-quad-vertex-form-convert-8 | Rewrite in vertex form: f(x) = 3x² − 12x + 4 | quad-vertex-form-convert | line 3 | complete-square-half | yes | pass |
 | pool-quad-vertex-form-convert-9 | Write y = −2x² − 12x − 1 in vertex form | quad-vertex-form-convert | line 3 | sign-slip | yes | pass |
+| pool-quad-graph-features-1 | A kicked ball (story; equation Graph y = −x² + 8x. Label the vertex, the zeros and the y-intercept.) | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-graph-features-2 | Graph y = x² − 2x − 15. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-graph-features-3 | Graph y = x² − 9. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 2 | intercept-axis-swap | yes | pass |
+| pool-quad-graph-features-4 | A bridge arch (story; equation Graph y = −x² + 9. Label the vertex, the zeros and the y-intercept.) | quad-graph-features | line 1 | intercept-axis-swap | yes | pass |
+| pool-quad-graph-features-5 | Graph y = x² − 4x − 5. Label the vertex, the axis of symmetry and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-graph-features-6 | Graph y = −x² + 4x + 12. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 3 | intercept-axis-swap | yes | pass |
+| pool-quad-graph-features-7 | A water jet (story; equation Graph y = −x² + 4x. Label the vertex, the zeros and the y-intercept.) | quad-graph-features | line 2 | coordinates-swapped | yes | pass |
+| pool-quad-graph-features-8 | Graph y = −(x − 1)² + 4. Label the vertex and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-graph-features-9 | Graph y = 2x² + 8x + 6. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-interpret-context-1 | A water fountain (story; equation What does the vertex tell you? (A) the water is highest, 66 feet, after 2 seconds (B) the water starts out 66 feet above the ground (C) the water is highest, 2 feet, after 66 seconds (D) the water falls back down after 2 seconds [es] ¿Qué te dice el vértice? (A) el agua está más alta, a 66 pies, a los 2 segundos (B) el agua empieza a 66 pies sobre el suelo (C) el agua está más alta, a 2 pies, a los 66 segundos (D) el agua vuelve a caer a los 2 segundos [key A] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap]) | quad-interpret-context | line 1 | input-output-swap | yes | pass |
+| pool-quad-interpret-context-2 | A ball's height is h(t) = −16t² + 96t + 5 feet after t seconds. Its vertex is (3, 149). What does the vertex mean? (A) the ball is highest, 149 feet, after 3 seconds (B) the ball starts out 149 feet above the ground (C) the ball is highest, 3 feet, after 149 seconds (D) the ball hits the ground after 3 seconds [es] La altura de una pelota es h(t) = −16t² + 96t + 5 pies después de t segundos. Su vértice es (3, 149). ¿Qué significa el vértice? (A) la pelota está más alta, a 149 pies, a los 3 segundos (B) la pelota empieza a 149 pies sobre el suelo (C) la pelota está más alta, a 3 pies, a los 149 segundos (D) la pelota cae al suelo a los 3 segundos [key A] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | input-output-swap | yes | pass |
+| pool-quad-interpret-context-3 | A ball's height is h(t) = −16t² + 80t + 10 feet after t seconds. What does the y-intercept, 10, mean? (A) the ball goes 10 feet high at the most (B) the ball starts 10 feet above the ground (C) the ball is 10 feet high after 1 second (D) the ball lands on the ground after 10 seconds [es] La altura de una pelota es h(t) = −16t² + 80t + 10 pies después de t segundos. ¿Qué significa el intercepto en y, 10? (A) la pelota sube 10 pies como máximo (B) la pelota empieza a 10 pies sobre el suelo (C) la pelota está a 10 pies después de 1 segundo (D) la pelota cae al suelo a los 10 segundos [key B] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
+| pool-quad-interpret-context-4 | Pricing a T-shirt (story; equation What does the vertex mean? (A) a price of $700 gives the most profit, $40 (B) a price of $40 gives no profit at all (C) a price of $40 gives the most profit, $700 (D) a price of $40 gives the least profit, $700 [es] ¿Qué significa el vértice? (A) un precio de $700 da la mayor ganancia, $40 (B) un precio de $40 no da ninguna ganancia (C) un precio de $40 da la mayor ganancia, $700 (D) un precio de $40 da la menor ganancia, $700 [key C] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]) | quad-interpret-context | line 1 | input-output-swap | yes | pass |
+| pool-quad-interpret-context-5 | A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock rises 2 feet each second (B) the rock is highest after 2 seconds (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca sube 2 pies cada segundo (B) la roca está más alta a los 2 segundos (C) la roca cae al suelo a los 2 segundos (D) la roca empieza a 2 pies sobre el suelo [key C] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
+| pool-quad-interpret-context-6 | A rock is thrown from the ground, and h(t) = −32t(t − 5) is its height in feet after t seconds. What does the zero t = 5 mean? (A) the rock starts 5 feet above the ground (B) the rock is highest after 5 seconds (C) the rock rises 5 feet each second (D) the rock lands on the ground after 5 seconds [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 5) es su altura en pies después de t segundos. ¿Qué significa el cero t = 5? (A) la roca empieza a 5 pies sobre el suelo (B) la roca está más alta a los 5 segundos (C) la roca sube 5 pies cada segundo (D) la roca cae al suelo a los 5 segundos [key D] [skill quad-interpret-context] [tag A intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
+| pool-quad-interpret-context-7 | A model rocket (story; equation When does the rocket land? (A) at 5 seconds after the launch (B) at −2 and at 5 seconds (C) at 7 seconds after the launch (D) at −2 seconds after the launch [es] ¿Cuándo aterriza el cohete? (A) a los 5 segundos del lanzamiento (B) a los −2 y a los 5 segundos (C) a los 7 segundos del lanzamiento (D) a los −2 segundos del lanzamiento [key A] [skill quad-interpret-context] [tag B non-viable-answer] [tag D non-viable-answer]) | quad-interpret-context | line 1 | non-viable-answer | yes | pass |
+| pool-quad-interpret-context-8 | A model for a ball's height has zeros t = −2 and t = 5, with t in seconds after it is thrown. When does the ball hit the ground? (A) at −2 and at 5 seconds (B) at −2 seconds after the throw (C) at 3 seconds after the throw (D) at 5 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 5, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los −2 y a los 5 segundos (B) a los −2 segundos del lanzamiento (C) a los 3 segundos del lanzamiento (D) a los 5 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag A non-viable-answer] [tag B non-viable-answer] | quad-interpret-context | line 1 | non-viable-answer | yes | pass |
+| pool-quad-interpret-context-9 | A rock is thrown from the ground, and h(t) = −32t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock is highest after 2 seconds (B) the rock rises 2 feet each second (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca está más alta a los 2 segundos (B) la roca sube 2 pies cada segundo (C) la roca cae al suelo a los 2 segundos (D) la roca empieza a 2 pies sobre el suelo [key C] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
+| pool-stat-dot-plot-histogram-1 | Pets at home (story; equation Make a dot plot of 1, 0, 6, 1, 4, 6, 1, 2. Find the mode.) | stat-dot-plot-histogram | line 2 | freq-vs-value | yes | pass |
+| pool-stat-dot-plot-histogram-2 | Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the mode. | stat-dot-plot-histogram | line 2 | freq-vs-value | yes | pass |
+| pool-stat-dot-plot-histogram-3 | Make a dot plot of 7, 9, 2, 3, 2, 6, 8, 7. How many values are greater than 3? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-4 | Ages at a party (story; equation Make a histogram of 16, 41, 40, 32, 24, 30, 35, 49, 30 with intervals 10–19, 20–29, 30–39 and 40–49. How many values are in the interval 30–39?) | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-5 | Make a histogram of 40, 42, 58, 50, 51, 49, 40, 48 with intervals 30–39, 40–49 and 50–59. How many values are in the interval 40–49? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-6 | Make a dot plot of 5, 10, 14, 6, 5, 9, 9, 3, 16. Find the range. | stat-dot-plot-histogram | line 2 | arithmetic | yes | pass |
+| pool-stat-dot-plot-histogram-7 | Test scores (story; equation Make a histogram of 72, 87, 65, 68, 63, 70, 71, 80, 87, 83 with intervals 60–69, 70–79, 80–89 and 90–99. How many values are in the interval 70–79?) | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-8 | Make a dot plot of 5, 4, 13, 11, 10, 4, 13, 11, 6, 7. How many values are at least 6? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-9 | Make a dot plot of 12, 6, 14, 8, 17, 8, 6, 4, 18, 4. How many values are at most 6? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-five-number-iqr-1 | Bean plants (story; equation Find the interquartile range of 27, 14, 7, 13, 10, 30, 9, 16.) | stat-five-number-iqr | line 3 | iqr-vs-range | yes | pass |
+| pool-stat-five-number-iqr-2 | Find the first quartile of 2, 29, 12, 9, 22, 4, 20. | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-3 | Find the interquartile range of 3, 2, 9, 23, 14, 7, 4, 10. | stat-five-number-iqr | line 3 | iqr-vs-range | yes | pass |
+| pool-stat-five-number-iqr-4 | Minutes of homework (story; equation Find the five-number summary of 22, 27, 36, 23, 58, 14, 55, 37, 34.) | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-5 | Find the interquartile range of 5, 19, 32, 38, 22, 28, 16, 6, 24. | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-6 | Find the five-number summary of 53, 48, 38, 43, 39, 52, 33, 49, 45. | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-7 | Race times (story; equation Find the interquartile range of 24, 58, 26, 59, 52, 53, 56, 43, 25, 50, 20.) | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-8 | Find the range and the interquartile range of 18, 47, 41, 30, 45, 17, 36, 12, 26, 15. | stat-five-number-iqr | line 3 | arithmetic | yes | pass |
+| pool-stat-five-number-iqr-9 | Find the five-number summary of 41, 80, 83, 66, 65, 87, 88, 35, 59, 31, 55. | stat-five-number-iqr | line 1 | median-unsorted | yes | pass |
+| pool-stat-box-plot-1 | Bean plants in a box plot (story; equation Make a box plot of 21, 4, 24, 8, 26, 20, 16, 12. Find the IQR.) | stat-box-plot | line 3 | iqr-vs-range | yes | pass |
+| pool-stat-box-plot-2 | Make a box plot of 14, 19, 15, 26, 4, 20, 16. Find the five-number summary. | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-3 | Make a box plot of 14, 5, 4, 16, 9, 23, 13, 21. Find the IQR. | stat-box-plot | line 3 | iqr-vs-range | yes | pass |
+| pool-stat-box-plot-4 | Homework in a box plot (story; equation Make a box plot of 56, 36, 31, 34, 39, 21, 41, 55, 20. Find the five-number summary.) | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-5 | Make a box plot of 19, 27, 21, 18, 34, 8, 23, 13, 35. Find the IQR. | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-6 | Make a box plot of 12, 47, 32, 44, 55, 24, 38, 52, 46. Find the five-number summary. | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-7 | Race times in a box plot (story; equation Make a box plot of 51, 21, 55, 60, 25, 59, 22, 53, 41, 36, 40. Find the IQR.) | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-8 | Make a box plot of 49, 40, 48, 57, 23, 56, 68, 41, 63, 67. Find the range and the interquartile range. | stat-box-plot | line 3 | arithmetic | yes | pass |
+| pool-stat-box-plot-9 | Make a box plot of 69, 58, 65, 22, 67, 71, 24, 80, 72, 35, 23. Find the five-number summary. | stat-box-plot | line 1 | median-unsorted | yes | pass |
+| pool-stat-std-dev-1 | Quiz scores (story; equation Find the sample standard deviation of 9, 4, 5, 8, 5. Round to the nearest tenth.) | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-2 | Find the sample standard deviation of 11, 15, 13, 9, 3. Round to the nearest tenth. | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-3 | Find the population standard deviation of 6, 3, 18, 11, 11. Round to the nearest tenth. | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-4 | Miles walked (story; equation Find the sample standard deviation of 6, 7, 7, 8, 11, 3. Round to the nearest hundredth.) | stat-std-dev | line 3 | rounding-precision | yes | pass |
+| pool-stat-std-dev-5 | Find the sample standard deviation of 11, 7, 19, 13, 10, 6. Round to the nearest hundredth. | stat-std-dev | line 3 | rounding-precision | yes | pass |
+| pool-stat-std-dev-6 | Find the population standard deviation of 24, 15, 18, 30, 22, 29. Round to the nearest hundredth. | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-7 | Waiting for the bus (story; equation Find the sample standard deviation of 16, 6, 12, 13, 2, 7, 14. Round to the nearest hundredth.) | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-8 | Find the sample standard deviation of 24, 23, 32, 12, 21, 21, 14. Round to the nearest hundredth. | stat-std-dev | line 2 | arithmetic | yes | pass |
+| pool-stat-std-dev-9 | Find the population standard deviation of 22, 30, 53, 58, 37, 38, 32, 38. Round to the nearest hundredth. | stat-std-dev | line 3 | population-sd | yes | pass |
 | pool-stat-shape-center-1 | Quiz scores (story; equation The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?) | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-2 | The data is 11, 60, 9, 10, 7, 11. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-3 | The data is 19, 22, 24, 26, 29. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
@@ -2397,10 +3035,55 @@ prime | yes | yes | pass |
 | pool-stat-shape-center-7 | Prices on one street (story; equation The data is 251, 253, 261, 265, 279, 247, 1070. Which center is best, the mean or the median?) | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-8 | The data is 61, 71, 79, 53, 46, 86, 74, 58, 66. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-9 | The data is 30, 30, 31, 31, 31, 32, 39, 42, 44, 46. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-compare-distributions-1 | Two classes (story; equation Which statement compares both the centers and the spreads? (A) Class 1 scored higher in the middle, and Class 2 varied more (B) Class 2 scored higher in the middle, so it was better in every way (C) Class 2 scored higher in the middle, and Class 1 varied more (D) Class 1's IQR is more than Class 2's, so Class 1 scored higher [es] ¿Qué afirmación compara los centros y las dispersiones? (A) La clase 1 sacó más en el centro, y la clase 2 varió más (B) La clase 2 sacó más en el centro, por eso fue mejor en todo (C) La clase 2 sacó más en el centro, y la clase 1 varió más (D) El rango intercuartil de la clase 1 es mayor, por eso la clase 1 sacó más [key C] [skill stat-compare-distributions] [tag B center-only] [tag D mixed-measures]) | stat-compare-distributions | line 1 | mixed-measures | yes | pass |
+| pool-stat-compare-distributions-2 | Team X: mean 22 points, IQR 2. Team Y: mean 26, IQR 8. Which statement compares both the centers and the spreads? (A) Team Y has the higher mean, and Team Y has the larger IQR (B) Team X has the higher mean, and Team Y has the larger IQR (C) Team X's mean of 22 is more than Team Y's IQR of 8, so Team X is ahead (D) Team Y has the higher mean, so Team Y is better in every way [es] El equipo X: media 22 puntos, rango intercuartil 2. El equipo Y: media 26, rango intercuartil 8. ¿Qué afirmación compara los centros y las dispersiones? (A) El equipo Y tiene la media más alta, y el equipo Y tiene el rango intercuartil mayor (B) El equipo X tiene la media más alta, y el equipo Y tiene el rango intercuartil mayor (C) La media del equipo X, 22, es mayor que el rango intercuartil del equipo Y, 8, por eso gana el equipo X (D) El equipo Y tiene la media más alta, por eso es mejor en todo [key A] [skill stat-compare-distributions] [tag C mixed-measures] [tag D center-only] | stat-compare-distributions | line 1 | mixed-measures | yes | pass |
+| pool-stat-compare-distributions-3 | Farm 1: median 24 pounds of apples per tree, range 10. Farm 2: median 28, range 2. Which statement compares both the centers and the spreads? (A) Farm 1 has the higher median, and Farm 1 has the larger range (B) Farm 2 has the higher median, so Farm 2 is better in every way (C) Farm 1's median of 24 is more than Farm 2's range of 2, so Farm 1 is ahead (D) Farm 2 has the higher median, and Farm 1 has the larger range [es] La granja 1: mediana 24 libras de manzanas por árbol, rango 10. La granja 2: mediana 28, rango 2. ¿Qué afirmación compara los centros y las dispersiones? (A) La granja 1 tiene la mediana más alta, y la granja 1 tiene el rango mayor (B) La granja 2 tiene la mediana más alta, por eso es mejor en todo (C) La mediana de la granja 1, 24, es mayor que el rango de la granja 2, 2, por eso gana la granja 1 (D) La granja 2 tiene la mediana más alta, y la granja 1 tiene el rango mayor [key D] [skill stat-compare-distributions] [tag B center-only] [tag C mixed-measures] | stat-compare-distributions | line 1 | center-only | yes | pass |
+| pool-stat-compare-distributions-4 | Two runners (story; equation Which statement compares both the centers and the spreads? (A) Mia was faster on average, and Zoe’s times were steadier (B) Mia’s mean is more than Zoe’s range, so Zoe was faster (C) Zoe was faster on average, and Mia’s times were steadier (D) Mia was faster on average, so she was better in every way [es] ¿Qué afirmación compara los centros y las dispersiones? (A) Mia fue más rápida en promedio, y los tiempos de Zoe fueron más parejos (B) La media de Mia es mayor que el rango de Zoe, por eso Zoe fue más rápida (C) Zoe fue más rápida en promedio, y los tiempos de Mia fueron más parejos (D) Mia fue más rápida en promedio, por eso fue mejor en todo [key A] [skill stat-compare-distributions] [tag B mixed-measures] [tag D center-only]) | stat-compare-distributions | line 1 | mixed-measures | yes | pass |
+| pool-stat-compare-distributions-5 | Room 1: 31, 33, 35, 37, 39. Room 2: 27, 31, 35, 39, 43. Which statement compares both the centers and the spreads? (A) the medians are the same, but Room 2 is more spread out (B) the medians are the same, so the two groups are alike in every way (C) the medians are the same, but Room 1 is more spread out (D) Room 1's median is more than Room 2's range, so Room 1 is ahead [es] El salón 1: 31, 33, 35, 37, 39. El salón 2: 27, 31, 35, 39, 43. ¿Qué afirmación compara los centros y las dispersiones? (A) las medianas son iguales, pero el salón 2 está más disperso (B) las medianas son iguales, por eso los dos grupos son iguales en todo (C) las medianas son iguales, pero el salón 1 está más disperso (D) la mediana del salón 1 es mayor que el rango del salón 2, por eso va adelante [key A] [skill stat-compare-distributions] [tag B center-only] [tag D mixed-measures] | stat-compare-distributions | line 1 | center-only | yes | pass |
+| pool-stat-compare-distributions-6 | Team X: mean 16 points, range 6. Team Y: mean 22, range 2. Which statement compares both the centers and the spreads? (A) Team X has the higher mean, and Team X has the larger range (B) Team Y has the higher mean, so Team Y is better in every way (C) Team X's mean of 16 is more than Team Y's range of 2, so Team X is ahead (D) Team Y has the higher mean, and Team X has the larger range [es] El equipo X: media 16 puntos, rango 6. El equipo Y: media 22, rango 2. ¿Qué afirmación compara los centros y las dispersiones? (A) El equipo X tiene la media más alta, y el equipo X tiene el rango mayor (B) El equipo Y tiene la media más alta, por eso es mejor en todo (C) La media del equipo X, 16, es mayor que el rango del equipo Y, 2, por eso gana el equipo X (D) El equipo Y tiene la media más alta, y el equipo X tiene el rango mayor [key D] [skill stat-compare-distributions] [tag B center-only] [tag C mixed-measures] | stat-compare-distributions | line 1 | center-only | yes | pass |
+| pool-stat-compare-distributions-7 | Two orchards (story; equation Which statement compares both the centers and the spreads? (A) the centers match, but the first orchard varies more (B) the centers match, so the two orchards are alike in every way (C) the centers match, but the second orchard varies more (D) the second IQR is more than the first median, so it grew more [es] ¿Qué afirmación compara los centros y las dispersiones? (A) los centros coinciden, pero el primer huerto varía más (B) los centros coinciden, por eso los dos huertos son iguales en todo (C) los centros coinciden, pero el segundo huerto varía más (D) el segundo rango intercuartil es mayor que la primera mediana, por eso creció más [key C] [skill stat-compare-distributions] [tag B center-only] [tag D mixed-measures]) | stat-compare-distributions | line 1 | mixed-measures | yes | pass |
+| pool-stat-compare-distributions-8 | Farm 1: 22, 26, 30, 34, 38. Farm 2: 26, 28, 30, 32, 34. Which statement compares both the centers and the spreads? (A) the medians are the same, but Farm 2 is more spread out (B) Farm 2's median is more than Farm 1's range, so Farm 2 is ahead (C) the medians are the same, so the two groups are alike in every way (D) the medians are the same, but Farm 1 is more spread out [es] La granja 1: 22, 26, 30, 34, 38. La granja 2: 26, 28, 30, 32, 34. ¿Qué afirmación compara los centros y las dispersiones? (A) las medianas son iguales, pero la granja 2 está más dispersa (B) la mediana de la granja 2 es mayor que el rango de la granja 1, por eso va adelante (C) las medianas son iguales, por eso los dos grupos son iguales en todo (D) las medianas son iguales, pero la granja 1 está más dispersa [key D] [skill stat-compare-distributions] [tag B mixed-measures] [tag C center-only] | stat-compare-distributions | line 1 | mixed-measures | yes | pass |
+| pool-stat-compare-distributions-9 | Team X: median 29 points, IQR 11. Team Y: median 39, IQR 5. Which statement compares both the centers and the spreads? (A) Team X's median of 29 is more than Team Y's IQR of 5, so Team X is ahead (B) Team X has the higher median, and Team X has the larger IQR (C) Team Y has the higher median, so Team Y is better in every way (D) Team Y has the higher median, and Team X has the larger IQR [es] El equipo X: mediana 29 puntos, rango intercuartil 11. El equipo Y: mediana 39, rango intercuartil 5. ¿Qué afirmación compara los centros y las dispersiones? (A) La mediana del equipo X, 29, es mayor que el rango intercuartil del equipo Y, 5, por eso gana el equipo X (B) El equipo X tiene la mediana más alta, y el equipo X tiene el rango intercuartil mayor (C) El equipo Y tiene la mediana más alta, por eso es mejor en todo (D) El equipo Y tiene la mediana más alta, y el equipo X tiene el rango intercuartil mayor [key D] [skill stat-compare-distributions] [tag A mixed-measures] [tag C center-only] | stat-compare-distributions | line 1 | center-only | yes | pass |
+| pool-stat-scatter-association-1 | Study time and scores (story; equation Make a scatter plot of (2, 7), (4, 11), (6, 9), (8, 14), (10, 14). Is the association positive or negative?) | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-2 | Make a scatter plot of (3, 10), (4, 13), (5, 16), (6, 18), (7, 24). Is the association positive or negative? | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-3 | Make a scatter plot of (3, 31), (5, 27), (7, 22), (9, 13), (11, 7), (13, 4). Describe the association. | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-4 | Cold days and cocoa (story; equation Make a scatter plot of (1, 32), (3, 31), (5, 23), (7, 20), (9, 15), (11, 13). Describe the association.) | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-5 | Make a scatter plot of (1, 39), (2, 37), (3, 35), (4, 33), (5, 32), (6, 27), (7, 27). Describe the association. | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-6 | Make a scatter plot of (1, 37), (3, 38), (5, 30), (7, 32), (9, 28), (11, 34), (13, 26). Is the association positive or negative? | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-7 | Old phones, short battery (story; equation Make a scatter plot of (1, 37), (2, 33), (3, 32), (4, 33), (5, 30), (6, 25), (7, 27). Describe the direction and strength of the association.) | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-8 | Make a scatter plot of (3, 10), (5, 13), (7, 21), (9, 23), (11, 25), (13, 31), (15, 37). Describe the direction and strength of the association. | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-9 | Make a scatter plot of (2, 15), (3, 6), (4, 9), (5, 17), (6, 21), (7, 23), (8, 27), (9, 18). Describe the direction and strength of the association. | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-interpret-slope-intercept-1 | Screen time (story; equation What does 0.4 mean? (A) each extra hour online goes with about 3.6 hours of sleep lost (B) a student with 0 hours online loses about 0.4 hours of sleep (C) a typical student spends about 0.4 hours online each day (D) each extra hour online goes with about 0.4 hours of sleep lost [es] ¿Qué significa 0.4? (A) cada hora más en línea va con unas 3.6 horas de sueño perdidas (B) un estudiante con 0 horas en línea pierde unas 0.4 horas de sueño (C) un estudiante típico pasa unas 0.4 horas en línea cada día (D) cada hora más en línea va con unas 0.4 horas de sueño perdidas [key D] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]) | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-interpret-slope-intercept-2 | A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 5x + 56. What does 5 mean? (A) each extra degree goes with about 5 more drinks sold (B) a day at 0 degrees goes with about 5 drinks sold (C) each extra degree goes with about 56 more drinks sold (D) a typical day in the data is about 5 degrees [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 5x + 56. ¿Qué significa 5? (A) cada grado más va con unas 5 bebidas más vendidas (B) un día a 0 grados va con unas 5 bebidas vendidas (C) cada grado más va con unas 56 bebidas más vendidas (D) un día típico en los datos tiene unos 5 grados [key A] [skill stat-interpret-slope-intercept] [tag B rate-start-swap] | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-interpret-slope-intercept-3 | A line of best fit for hours studied, x, and test score, y, is y = 2x + 13. What does 13 mean? (A) a typical student studies about 13 hours for the test (B) a student who studies 0 hours scores about 2 points (C) a student who studies 0 hours scores about 13 points (D) each extra hour of study goes with about 13 more points [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 2x + 13. ¿Qué significa 13? (A) un estudiante típico estudia unas 13 horas para el examen (B) un estudiante que estudia 0 horas saca unos 2 puntos (C) un estudiante que estudia 0 horas saca unos 13 puntos (D) cada hora más de estudio va con unos 13 puntos más [key C] [skill stat-interpret-slope-intercept] [tag D rate-start-swap] | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-interpret-slope-intercept-4 | Plant growth (story; equation What does 1.6 mean? (A) the plants grow about 50 millimeters each day (B) the plants are about 1.6 millimeters tall when planted (C) the plants grow about 1.6 millimeters each day (D) the plants grow for about 1.6 days in all [es] ¿Qué significa 1.6? (A) las plantas crecen unos 50 milímetros cada día (B) las plantas miden unos 1.6 milímetros al sembrarlas (C) las plantas crecen unos 1.6 milímetros cada día (D) las plantas crecen durante unos 1.6 días en total [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]) | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-interpret-slope-intercept-5 | A line of best fit for hours studied, x, and test score, y, is y = 2.1x + 58. What does 2.1 mean? (A) each extra hour of study goes with about 2.1 more points (B) each extra hour of study goes with about 58 more points (C) a typical student studies about 2.1 hours for the test (D) a student who studies 0 hours scores about 2.1 points [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 2.1x + 58. ¿Qué significa 2.1? (A) cada hora más de estudio va con unos 2.1 puntos más (B) cada hora más de estudio va con unos 58 puntos más (C) un estudiante típico estudia unas 2.1 horas para el examen (D) un estudiante que estudia 0 horas saca unos 2.1 puntos [key A] [skill stat-interpret-slope-intercept] [tag D rate-start-swap] | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-interpret-slope-intercept-6 | A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 1.8x + 31. What does 31 mean? (A) a day at 0 degrees goes with about 31 drinks sold (B) a typical day in the data is about 31 degrees (C) each extra degree goes with about 31 more drinks sold (D) a day at 0 degrees goes with about 1.8 drinks sold [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 1.8x + 31. ¿Qué significa 31? (A) un día a 0 grados va con unas 31 bebidas vendidas (B) un día típico en los datos tiene unos 31 grados (C) cada grado más va con unas 31 bebidas más vendidas (D) un día a 0 grados va con unas 1.8 bebidas vendidas [key A] [skill stat-interpret-slope-intercept] [tag C rate-start-swap] | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-interpret-slope-intercept-7 | Used cars (story; equation What does −1600 mean? (A) each extra year goes with about $1600 less in price (B) each extra year goes with about $21000 less in price (C) a new car of this model costs about $1600 (D) each extra year goes with about $1600 more in price [es] ¿Qué significa −1600? (A) cada año más va con unos $1600 menos de precio (B) cada año más va con unos $21000 menos de precio (C) un carro nuevo de este modelo cuesta unos $1600 (D) cada año más va con unos $1600 más de precio [key A] [skill stat-interpret-slope-intercept] [tag C rate-start-swap]) | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-interpret-slope-intercept-8 | A line of best fit for hours studied, x, and test score, y, is y = 4.4x + 55. What does 4.4 mean? (A) each extra hour of study goes with about 55 more points (B) a student who studies 0 hours scores about 4.4 points (C) each extra hour of study goes with about 4.4 more points (D) a typical student studies about 4.4 hours for the test [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 4.4x + 55. ¿Qué significa 4.4? (A) cada hora más de estudio va con unos 55 puntos más (B) un estudiante que estudia 0 horas saca unos 4.4 puntos (C) cada hora más de estudio va con unos 4.4 puntos más (D) un estudiante típico estudia unas 4.4 horas para el examen [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap] | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-interpret-slope-intercept-9 | A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 9x + 59. What does 59 mean? (A) a day at 0 degrees goes with about 59 drinks sold (B) a typical day in the data is about 59 degrees (C) a day at 0 degrees goes with about 9 drinks sold (D) each extra degree goes with about 59 more drinks sold [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 9x + 59. ¿Qué significa 59? (A) un día a 0 grados va con unas 59 bebidas vendidas (B) un día típico en los datos tiene unos 59 grados (C) un día a 0 grados va con unas 9 bebidas vendidas (D) cada grado más va con unas 59 bebidas más vendidas [key A] [skill stat-interpret-slope-intercept] [tag D rate-start-swap] | stat-interpret-slope-intercept | line 1 | rate-start-swap | yes | pass |
+| pool-stat-correlation-r-1 | Hours of sun (story; equation Find the correlation coefficient r for (3, 17), (5, 20), (7, 28), (9, 35), (11, 39). Round to the nearest hundredth.) | stat-correlation-r | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-2 | Find the correlation coefficient r for (1, 8), (2, 11), (3, 16), (4, 18), (5, 23). Round to the nearest hundredth. | stat-correlation-r | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-3 | Find the correlation coefficient r for (2, 39), (3, 35), (4, 34), (5, 33), (6, 28), (7, 27). | stat-correlation-r | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-4 | Older bikes (story; equation Find the correlation coefficient r for (1, 41), (3, 38), (5, 33), (7, 30), (9, 28), (11, 21) and describe the association. Round to the nearest hundredth.) | stat-correlation-r | line 1 | r-sign-strength | yes | pass |
+| pool-stat-correlation-r-5 | Find the correlation coefficient r for (2, 35), (3, 35), (4, 33), (5, 33), (6, 28), (7, 30) and describe the association. Round to the nearest hundredth. | stat-correlation-r | line 1 | r-sign-strength | yes | pass |
+| pool-stat-correlation-r-6 | Find the correlation coefficient r for (1, 42), (2, 41), (3, 29), (4, 38), (5, 28), (6, 36), (7, 28). Round to the nearest hundredth. | stat-correlation-r | line 1 | rounding-precision | yes | pass |
+| pool-stat-correlation-r-7 | Practice and puzzle time (story; equation Find the correlation coefficient r for (1, 29), (3, 29), (5, 21), (7, 20), (9, 16), (11, 13), (13, 8) and describe the association. Round to the nearest hundredth.) | stat-correlation-r | line 1 | r-sign-strength | yes | pass |
+| pool-stat-correlation-r-8 | Find the correlation coefficient r for (2, 6), (4, 5), (6, 4), (8, 13), (10, 12), (12, 7), (14, 9), (16, 16). Round to the nearest hundredth. | stat-correlation-r | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-9 | Find the correlation coefficient r for (1, 42), (3, 32), (5, 30), (7, 20), (9, 15), (11, 12), (13, 5) and describe the association. Round to the nearest hundredth. | stat-correlation-r | line 1 | r-sign-strength | yes | pass |
+| pool-stat-correlation-causation-1 | A news story (story; equation Is the writer right to say that? (A) Yes, a link in data proves a cause (B) Yes, because the two go up together (C) No, a link in data does not prove a cause (D) No, because the two are not linked [es] ¿Tiene razón el autor al decir eso? (A) Sí, una relación en los datos prueba una causa (B) Sí, porque los dos suben juntos (C) No, una relación en los datos no prueba una causa (D) No, porque los dos no están relacionados [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause]) | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
+| pool-stat-correlation-causation-2 | A study finds a strong positive link between shoe size and reading level in children. Which statement is best? (A) the two amounts have no link at all (B) having bigger shoe sizes causes higher reading levels (C) the two are linked, but that does not show a cause (D) having higher reading levels causes bigger shoe sizes [es] Un estudio encuentra una relación positiva fuerte entre la talla de zapato y el nivel de lectura en los niños. ¿Qué afirmación es la mejor? (A) las dos cantidades no tienen ninguna relación (B) si hay tallas de zapato más grandes, eso causa niveles de lectura más altos (C) los dos están relacionados, pero eso no muestra una causa (D) si hay niveles de lectura más altos, eso causa tallas de zapato más grandes [key C] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag D correlation-as-cause] | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
+| pool-stat-correlation-causation-3 | A study finds a positive link between firefighters at a fire and damage from the fire. Which statement is best? (A) having more damage from the fire causes more firefighters at a fire (B) having more firefighters at a fire causes more damage from the fire (C) the two amounts have no link at all (D) the two are linked, but that does not show a cause [es] Un estudio encuentra una relación positiva entre los bomberos en un incendio y el daño del incendio. ¿Qué afirmación es la mejor? (A) si hay más daño del incendio, eso causa más bomberos en un incendio (B) si hay más bomberos en un incendio, eso causa más daño del incendio (C) las dos cantidades no tienen ninguna relación (D) los dos están relacionados, pero eso no muestra una causa [key D] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause] | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
+| pool-stat-correlation-causation-4 | Breakfast and grades (story; equation What can the survey show? (A) that good grades make students hungry (B) a link between the two, but not a cause (C) no link at all between the two (D) that eating breakfast raises grades [es] ¿Qué puede mostrar la encuesta? (A) que las buenas notas dan hambre a los estudiantes (B) una relación entre los dos, pero no una causa (C) ninguna relación entre los dos (D) que desayunar sube las notas [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag D correlation-as-cause]) | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
+| pool-stat-correlation-causation-5 | For many towns, hot chocolate sales and flu cases have a correlation of r = 0.8. Does this show that one causes the other? (A) No, a value of r must be exactly 1 to show it (B) Yes, r is close to 1, so one causes the other (C) Yes, they go up together, so one causes the other (D) No, a strong link alone can’t show a cause [es] En muchos pueblos, las ventas de chocolate caliente y los casos de gripe tienen una correlación de r = 0.8. ¿Muestra esto que uno causa el otro? (A) No, el valor de r tiene que ser exactamente 1 para mostrarlo (B) Sí, r está cerca de 1, por eso uno causa el otro (C) Sí, suben juntos, por eso uno causa el otro (D) No, una relación fuerte sola no puede mostrar una causa [key D] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause] | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
+| pool-stat-correlation-causation-6 | A study finds a strong positive link between ice cream sales and sunburns. Which statement is best? (A) having more ice cream sales causes more sunburns (B) the two amounts have no link at all (C) having more sunburns causes more ice cream sales (D) the two are linked, but that does not show a cause [es] Un estudio encuentra una relación positiva fuerte entre las ventas de helado y las quemaduras de sol. ¿Qué afirmación es la mejor? (A) si hay más ventas de helado, eso causa más quemaduras de sol (B) las dos cantidades no tienen ninguna relación (C) si hay más quemaduras de sol, eso causa más ventas de helado (D) los dos están relacionados, pero eso no muestra una causa [key D] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
+| pool-stat-correlation-causation-7 | A garden test (story; equation Which plan could show a cause? (A) find a link between food and growth in old notes (B) ask a friend which plants look the best (C) feed 17 plants picked at random and compare (D) feed every plant and see if they all grow [es] ¿Qué plan podría mostrar una causa? (A) buscar una relación entre abono y crecimiento en notas viejas (B) preguntar a un amigo qué plantas se ven mejor (C) dar abono a 17 plantas elegidas al azar y comparar (D) dar abono a todas las plantas y ver si crecen [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag D correlation-as-cause]) | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
+| pool-stat-correlation-causation-8 | A school wants to know if music in class helps students finish work faster. Which plan could show a cause? (A) asking a few students what they think about it (B) an experiment with two groups chosen at random (C) a scatter plot of past data with r close to 1 (D) a survey that finds a strong link between the two [es] Una escuela quiere saber si la música en clase ayuda a terminar el trabajo más rápido. ¿Qué plan podría mostrar una causa? (A) preguntar a unos pocos estudiantes qué opinan (B) un experimento con dos grupos elegidos al azar (C) un diagrama de dispersión de datos pasados con r cerca de 1 (D) una encuesta que encuentra una relación fuerte entre los dos [key B] [skill stat-correlation-causation] [tag C correlation-as-cause] [tag D correlation-as-cause] | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
+| pool-stat-correlation-causation-9 | For many towns, hot chocolate sales and flu cases have a correlation of r = 0.91. Does this show that one causes the other? (A) Yes, they go up together, so one causes the other (B) No, a strong link alone can’t show a cause (C) Yes, r is close to 1, so one causes the other (D) No, a value of r must be exactly 1 to show it [es] En muchos pueblos, las ventas de chocolate caliente y los casos de gripe tienen una correlación de r = 0.91. ¿Muestra esto que uno causa el otro? (A) Sí, suben juntos, por eso uno causa el otro (B) No, una relación fuerte sola no puede mostrar una causa (C) Sí, r está cerca de 1, por eso uno causa el otro (D) No, el valor de r tiene que ser exactamente 1 para mostrarlo [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] | stat-correlation-causation | line 1 | correlation-as-cause | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5758 lines from the practice problems and the real-work set (4117 read, 1641 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 296, several-parts 387, two-letters-in-term 156, unreadable:operator 31, unreadable:symbol 195, unreadable:syntax 44, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 483, unreadable:syntax 547, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

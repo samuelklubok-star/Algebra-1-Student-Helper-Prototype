@@ -45,10 +45,26 @@ let strings = 0;
 function check(where, text, lang) {
   if (typeof text !== 'string' || !text.trim()) return;
   strings++;
-  const n = sentences(text), limit = LONGER[where.replace(/^(en|es):/, '')] ? 3 : /^(story|example .* story|warm-up .* story|check-up .* story)/.test(where) ? 4 : 2;
+  const n = sentences(text), limit = LONGER[where.replace(/^(en|es):/, '')] ? 3 : /^(story|example .* story|warm-up .* story|check-up .* story|meaning question)/.test(where) ? 4 : 2;
   ok(n <= limit, `${where}: ${n} sentences (at most ${limit}): "${text}"`);
   ok(!BANNED.test(text), `${where}: a banned word: "${text}"`);
   ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
+}
+// a meaning question (Part 4, item 14; extension 9): the question (a problem statement, like a story: at most three short
+// sentences plus the question) and every choice (at most two sentences), in both languages; the markup ("[key B]",
+// "[tag C …]") never reaches the page and is not words. true when the text is one.
+let meaning = 0;
+function checkProblem(where, text) {
+  let P = null;
+  try { P = text ? S.analyzeProblem(text) : null; } catch (e) { P = null; }
+  if (!P || !P.ok || P.kind !== 'interpret') return false;
+  meaning++;
+  ['en', 'es'].forEach((lg) => {
+    const sh = S.interpretShow(text, lg);
+    check('meaning question ' + where + ' ' + lg, sh.stem, lg);
+    sh.options.forEach((o) => check(where + ' choice ' + o.letter + ' ' + lg, o.text, lg));
+  });
+  return true;
 }
 ['en', 'es'].forEach((lang) => {
   Object.keys(T[lang]).forEach((k) => {
@@ -64,6 +80,7 @@ D.mistakes.forEach((m) => {
   const es = T.es.mistakes[m.id] || [];
   es.forEach((v, i) => check('mistake ' + m.id + ' es ' + i, v, 'es'));
 });
+D.problems.forEach((p) => checkProblem('problem ' + p.id, p.target || p.text));
 D.problems.filter((p) => p.story).forEach((p) => {
   check('story ' + p.id, p.story, 'en');
   const es = T.es.problems[p.id] ? T.es.problems[p.id][1] : p.storyEs;
@@ -74,7 +91,7 @@ Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => {
   ex.steps.forEach((st, j) => { check('example ' + id + ' ' + i + ' why ' + j, st.why, 'en'); check('example ' + id + ' ' + i + ' why es ' + j, st.whyEs, 'es'); if (st.lineEs) check('example ' + id + ' ' + i + ' line es ' + j, st.lineEs, 'es'); });
 }));
 Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).forEach((mid) => WU[mid].forEach((it, i) => {
-  check('warm-up ' + mid + ' ' + i, it.text, 'en'); if (it.story) check('warm-up ' + mid + ' ' + i + ' story', it.story, 'en');
+  if (!checkProblem('warm-up ' + mid + ' ' + i, it.text)) check('warm-up ' + mid + ' ' + i, it.text, 'en'); if (it.story) check('warm-up ' + mid + ' ' + i + ' story', it.story, 'en');
   // the Spanish page shows a story's storyEs and a question's textEs (Part 3 review: the warm-ups in Spanish too)
   if (it.story) ok(!!it.storyEs, `warm-up ${mid} ${i}: the story has its Spanish`);
   check('warm-up ' + mid + ' ' + i + ' story es', it.storyEs, 'es'); check('warm-up ' + mid + ' ' + i + ' es', it.textEs, 'es');
@@ -82,19 +99,63 @@ Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).forEach((mid) => WU[mid]
 // the generated worked examples (data/examples-pool.json): stories and whys in both languages
 Object.keys(EXP.skills).forEach((id) => EXP.skills[id].forEach((ex, i) => {
   if (ex.story) { check('example pool ' + id + ' ' + i + ' story', ex.story, 'en'); ok(!!ex.storyEs, `example pool ${id} ${i}: the story has its Spanish`); check('example pool ' + id + ' ' + i + ' story es', ex.storyEs, 'es'); }
-  ex.steps.forEach((st, j) => { check('example pool ' + id + ' ' + i + ' why ' + j, st.why, 'en'); check('example pool ' + id + ' ' + i + ' why es ' + j, st.whyEs, 'es'); });
+  ex.steps.forEach((st, j) => { check('example pool ' + id + ' ' + i + ' why ' + j, st.why, 'en'); check('example pool ' + id + ' ' + i + ' why es ' + j, st.whyEs, 'es'); if (st.lineEs) check('example pool ' + id + ' ' + i + ' line es ' + j, st.lineEs, 'es'); });
+  checkProblem('example pool ' + id + ' ' + i, ex.problem);
 }));
 // the check-up items (data/diagnostic-items.json): stories in both languages, and the Spanish words of a problem that is words
 ITEMS.forEach((it, i) => {
   const w = 'check-up item ' + it.skill + ' ' + i;
   if (it.story) { check(w + ' story', it.story, 'en'); ok(!!it.storyEs, `check-up item ${it.skill} ${i}: the story has its Spanish`); check(w + ' story es', it.storyEs, 'es'); }
   check('check-up item ' + it.skill + ' ' + i + ' es', it.textEs, 'es');
+  checkProblem('check-up item ' + it.skill + ' ' + i, it.text);
 });
 D.pool.forEach((p) => { if (p.textEs) check('pool ' + p.id + ' es', p.textEs, 'es'); });
 Object.keys(S.messages).forEach((k) => { check('engine ' + k, S.messages[k], 'en'); check('engine es ' + k, T.es.engine[k], 'es'); });
 // the moves' names and one-line descriptions (the generated examples of part 2 use the description as each step's why)
 require('../data/moves.json').forEach((m) => { check('move ' + m.id, m.name, 'en'); check('move ' + m.id + ' es', m.es, 'es'); check('move ' + m.id + ' why', m.description, 'en'); check('move ' + m.id + ' why es', m.descriptionEs, 'es'); });
+// Part 4 review: every built-in hint a meaning question can show (the catalog question and nudge of each tagged choice's
+// mistake, filled as the page fills it, and the engine's nudge for each choice, the plain one too) passes the leak guard
+// and names no word that only its key's choice has (in that language; small words and numbers aside), in English and
+// Spanish: a nudge never states the rule the key states ("Only an experiment can show that")
+let meaningHints = 0;
+{
+  const SMALL = new Set('the a an of to in on for and or is are it its each per that this with at by as be from than how what when which there they their has have was were el la los las un una unos unas de del al en por para y o es son que cada con se su sus lo como hay mas muy line linea choice opcion other these those then otra otro otras otros eso esa ese esto esta este'.split(' '));
+  const words = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim().split(' ').filter((w) => w && !SMALL.has(w) && !/^\d+$/.test(w));
+  const seenQ = new Set();
+  const texts = D.problems.map((p) => p.target || p.text).concat(ITEMS.map((it) => it.text))
+    .concat(Object.keys(WU).filter((mid) => Array.isArray(WU[mid])).reduce((a, mid) => a.concat(WU[mid].map((it) => it.text)), []));
+  texts.forEach((text) => {
+    let P = null;
+    try { P = text ? S.analyzeProblem(text) : null; } catch (e) { P = null; }
+    if (!P || !P.ok || P.kind !== 'interpret' || seenQ.has(text)) return;
+    seenQ.add(text);
+    const I = P.interpret, k = 'ABCD'.indexOf(I.key);
+    ['en', 'es'].forEach((lg) => {
+      const others = new Set(words(I.stem[lg]));
+      I.options.forEach((o, j) => { if (j !== k) words(o[lg]).forEach((w) => others.add(w)); });
+      const only = words(I.options[k][lg]).filter((w) => !others.has(w));
+      const label = (T[lg]['in-line'] || '').replace('{n}', '1');
+      const hints = [['engine in-nudge', lg === 'es' ? T.es.engine['in-nudge'] : S.messages['in-nudge']]];
+      I.options.forEach((o) => {
+        if (!o.tag) return;
+        const m = D.mistakeById(o.tag), es = T.es.mistakes[o.tag] || [];
+        hints.push(['engine in-nudge-' + o.tag, lg === 'es' ? T.es.engine['in-nudge-' + o.tag] : S.messages['in-nudge-' + o.tag]]);
+        if (m && m.id !== 'other') { hints.push([o.tag + ' question', lg === 'es' ? es[1] : m.question]); hints.push([o.tag + ' nudge', lg === 'es' ? es[2] : m.nudge]); }
+      });
+      hints.forEach(([what, h0]) => {
+        if (!h0) return;
+        const h = h0.replace(/\{n\}/g, label);
+        meaningHints++;
+        const lk = S.leakCheck(h, P), named = words(h).filter((w) => only.includes(w));
+        ok(!lk, `${what} (${lg}) gives away the key of "${I.stem.en.slice(0, 50)}…": "${h}"`);
+        ok(!named.length, `${what} (${lg}) names "${named.join(', ')}", a word only the key of "${I.stem.en.slice(0, 50)}…" has: "${h}"`);
+      });
+    });
+  });
+  ok(seenQ.size >= 150 && meaningHints >= 1500, `the built-in hints of every meaning question go through the leak guard (${seenQ.size} questions, ${meaningHints} hints)`);
+}
 
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
-console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);
+console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer; ${meaning} meaning questions, question and choices), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

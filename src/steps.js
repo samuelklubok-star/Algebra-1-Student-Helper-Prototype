@@ -175,6 +175,17 @@
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
     // function notation (Algebra 1 plan, Part 3, item 12): the plan of the plain problem the rule stands for, from the
     // line with the function names resolved; a graph phrase (compare) has no move to plan
+    // graphs (Part 4, item 15a; extension 6): the move a graph problem asks for: plot a point, draw or read the graph,
+    // read a table, compare two functions. Nothing on the line is marked (the answer is a point or a picture, never the
+    // next line); finished when the engine says the work is complete
+    if (P.kind === 'graph') {
+      if (opts.lines) { try { var rg = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rg.ok && rg.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e11) { /* plan on */ } }
+      var gm = P.graph.mode;
+      var gmove = gm === 'plot' || (gm === 'move' && P.graph.targets) ? 'plot' : gm === 'compare' ? 'compare' : gm === 'cross' && P.graph.table ? 'read-table' : 'graph';
+      // a story from the start marks nothing (its hidden target is not the text the student reads); otherwise the whole line
+      var gt = opts.word && fromText == null ? '' : S.normalize(fromText == null ? (P.body || P.raw) : fromText);
+      return { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+    }
     if (P.kind === 'func') {
       if (!P.inner) return { ok: false, reason: 'unknown' };
       if (opts.lines) { try { var rf = S.check(P.raw, opts.lines); if (rf.ok && rf.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e10) { /* plan on */ } }
@@ -189,7 +200,17 @@
     }
     // a one-word classification (extension 7): the one move is to decide the type (the word itself is never shown)
     // a classify story from the start marks nothing (its hidden target is the English story, the student reads the story)
+    // a data list (Part 4, item 13): the move is to work out the statistic, or, for an association alone, to decide its
+    // direction (the word is never shown); a story from the start marks nothing (its hidden target is the data problem)
+    if (P.kind === 'data') {
+      var dAssoc = P.data.asks.length === 1 && P.data.asks[0] === 'association', dMove = dAssoc ? 'classify' : 'compute-statistic';
+      var dOut = { ok: true, move: dMove, focus: opts.word && fromText == null ? { start: 0, end: 0 } : whole(norm), text: opts.word && fromText == null ? '' : norm, kind: 'data', stat: P.data.asks[0], dataLine: P.data.values ? P.data.values.join(', ') : null };
+      return dOut;
+    }
     if (P.kind === 'classify') return opts.word && fromText == null ? { ok: true, move: 'classify', focus: { start: 0, end: 0 }, text: '', kind: 'classify' } : { ok: true, move: 'classify', focus: whole(norm), text: norm, kind: 'classify' };
+    // a meaning question (extension 9, Part 4): the one move is to say what the part means in the story; nothing of the
+    // question is marked (the choices are words, and the letter picked is the whole answer)
+    if (P.kind === 'interpret') return { ok: true, move: 'interpret', focus: { start: 0, end: 0 }, text: '', kind: 'interpret' };
     // extension 11: a story asking for the function starts like any story (its hidden text stays hidden); its example
     // is still the kind's own (builderFor: ew)
     if (P.kind === 'expwrite' && opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word', ew: true, seq: !!P.seq };
@@ -294,7 +315,10 @@
     factor: ['factor', 'distribute', 'combine-like-terms', 'exponent-rule'],
     word: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'distribute'],
     system: ['substitute', 'add-equations', 'undo-add-sub', 'undo-mult-div'],
-    expwrite: ['write-equation', 'read-table', 'rewrite-form', 'undo-mult-div', 'substitute']
+    expwrite: ['write-equation', 'read-table', 'rewrite-form', 'undo-mult-div', 'substitute'],
+    data: ['compute-statistic', 'plot', 'read-table', 'simplify-number', 'classify'],   // data lists (Part 4, item 13)
+    interpret: ['interpret', 'compare', 'read-table', 'classify', 'substitute'],   // extension 9 (Part 4)
+    graph: ['graph', 'plot', 'read-table', 'compare', 'substitute']   // graphs (extension 6)
   };
   // the plain choices near each move (asked first, before the rest of the family)
   var NEAR = {
@@ -307,13 +331,16 @@
     'simplify-number': ['combine-like-terms', 'distribute', 'add-signed'], power: ['multiply-signed', 'add-signed', 'simplify-number'],
     'multiply-signed': ['add-signed', 'power', 'simplify-number'], 'add-signed': ['multiply-signed', 'power', 'simplify-number'],
     'exponent-rule': ['distribute', 'combine-like-terms', 'power'], 'write-equation': ['undo-add-sub', 'undo-mult-div', 'distribute'],
-    substitute: ['add-equations', 'undo-add-sub', 'undo-mult-div'], 'add-equations': ['substitute', 'undo-add-sub', 'undo-mult-div']
+    substitute: ['add-equations', 'undo-add-sub', 'undo-mult-div'], 'add-equations': ['substitute', 'undo-add-sub', 'undo-mult-div'],
+    interpret: ['compare', 'read-table', 'classify'],   // extension 9 (Part 4)
+    // graphs (extension 6)
+    plot: ['graph', 'read-table', 'substitute'], graph: ['plot', 'read-table', 'compare'], 'read-table': ['graph', 'plot', 'compare'], compare: ['graph', 'read-table', 'plot']
   };
   function menu(pl, seed, size) {
     size = size || 4;
     if (!pl || !pl.ok) return [];
     // substituting into an expression (an Evaluate problem): the other choices are the arithmetic that comes after it
-    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = pl.move === 'substitute' && pl.kind === 'expr' ? ['multiply-signed', 'power', 'add-signed'] : pl.kind === 'expwrite' || pl.ew ? [] : NEAR[pl.move] || [], out = [pl.move];
+    var fam = FAMILIES[pl.kind] || FAMILIES.statement, near = pl.move === 'substitute' && pl.kind === 'expr' ? ['multiply-signed', 'power', 'add-signed'] : pl.kind === 'expwrite' || pl.ew || pl.kind === 'data' ? [] : NEAR[pl.move] || [], out = [pl.move];
     near.concat(fam).forEach(function (m) { if (out.length < size && out.indexOf(m) < 0 && (m !== 'flip-inequality' || pl.kind === 'statement')) out.push(m); });
     var r = rng(String(seed) + '|' + pl.text + '|' + pl.move);
     for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
@@ -324,7 +351,9 @@
   // Which picture shows the move on the line: the kinds src/pictures.js draws (tiles, termGroups, numberLine) and the
   // kinds src/visuals.js adds in section 3 (balance, area, tape, machine, ...). The page draws it; null means none.
   function visual(pl) {
-    if (!pl || !pl.ok || pl.kind === 'classify') return null;   // a one-word classification has no picture of a move yet
+    if (!pl || !pl.ok || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph') return null;   // a one-word classification (Part 4) or a graph (the page's grid is its picture) has no picture of a move yet
+    // a data list (Part 4, item 13): the dot plot of the data, nothing marked (pairs have no picture of a move here)
+    if (pl.kind === 'data') return pl.dataLine && pl.move === 'compute-statistic' ? { model: 'dataPlot', line: pl.dataLine, focus: pl.focus } : null;
     if (!pl || !pl.ok || pl.kind === 'expwrite' || pl.ew) return null;
     var line = pl.text, m = pl.move;
     // Algebra 1 plan, Part 2, item 4: on a plain equation, putting like terms together and undoing adding or
@@ -463,6 +492,38 @@
     return { problem: 'Find the vertex of y = (x ' + (sh > 0 ? '− ' : '+ ') + h + ')² ' + (sk > 0 ? '+ ' : '− ') + k, steps: ['(' + lead(sh * h) + ', ' + lead(sk * k) + ')'], point: { key: 'why-vertex', params: {} } };
   };
   BUILD['check-answer'] = BUILD['undo-add-sub'];
+  // ---- data lists (Part 4, item 13): a worked example of the same statistic on other numbers, each line one the engine
+  // checks (the ordered list, a labeled value, a calculation); used for a data problem's plan only (builderFor)
+  function dataExample(stat, r) {
+    var ri = function (a, b) { return a + Math.floor(r() * (b - a + 1)); }, i, n = /^(?:q1|q3|iqr|min|max)$/.test(stat) ? 7 : stat === 'mean' ? 4 : 5;
+    var vals = [];
+    for (i = 0; i < n; i++) vals.push(ri(2, 24));
+    if (stat === 'mode') { vals[3] = vals[1]; vals[4] = vals[1]; }
+    var srt = vals.slice().sort(function (a, b) { return a - b; }), L = vals.join(', '), half = Math.floor(n / 2);
+    var med = function (a) { var k = a.length; return k % 2 ? a[(k - 1) / 2] : (a[k / 2 - 1] + a[k / 2]) / 2; };
+    var sum = vals.reduce(function (a, b) { return a + b; }, 0), mean = sum / n, pt = { key: 'why-data-stat', params: {} }, f = S.fmtNum;
+    var lower = srt.slice(0, half), upper = srt.slice(n - half), q1 = med(lower), q3 = med(upper);
+    if (stat === 'mean') return { problem: 'Find the mean of ' + L + '.', steps: [vals.join(' + ') + ' = ' + sum, sum + '/' + n + ' = ' + String(mean)], point: pt };
+    if (stat === 'median') return { problem: 'Find the median of ' + L + '.', steps: [srt.join(', '), 'median = ' + f(med(srt))], point: pt };
+    if (stat === 'mode') return { problem: 'Find the mode of ' + L + '.', steps: [srt.join(', '), 'mode = ' + vals[1]], point: pt };
+    if (stat === 'range') return { problem: 'Find the range of ' + L + '.', steps: [srt.join(', '), 'range = ' + srt[n - 1] + ' − ' + srt[0] + ' = ' + (srt[n - 1] - srt[0])], point: pt };
+    if (stat === 'q1' || stat === 'min') return { problem: 'Find the first quartile of ' + L + '.', steps: [srt.join(', '), 'lower half: ' + lower.join(', '), 'Q1 = ' + f(q1)], point: pt };
+    if (stat === 'q3' || stat === 'max') return { problem: 'Find the third quartile of ' + L + '.', steps: [srt.join(', '), 'upper half: ' + upper.join(', '), 'Q3 = ' + f(q3)], point: pt };
+    if (stat === 'iqr') return { problem: 'Find the interquartile range of ' + L + '.', steps: [srt.join(', '), 'Q1 = ' + f(q1) + ', Q3 = ' + f(q3), 'IQR = ' + f(q3) + ' − ' + f(q1) + ' = ' + f(q3 - q1)], point: pt };
+    if (stat === 's' || stat === 'sd' || stat === 'sigma') {
+      var ss = vals.reduce(function (a, v) { return a + (v - mean) * (v - mean); }, 0), pop = stat === 'sigma', sd = Math.sqrt(ss / (pop ? n : n - 1));
+      return { problem: 'Find the ' + (pop ? 'population' : 'sample') + ' standard deviation of ' + L + '. Round to the nearest tenth.', steps: ['mean = ' + f(mean), (pop ? 'σ' : 's') + ' ≈ ' + (Math.round(sd * 10) / 10).toFixed(1)], point: pt };
+    }
+    if (stat === 'count') { var c = srt[2]; return { problem: 'Make a dot plot of ' + L + '. How many values are greater than ' + c + '?', steps: [srt.join(', '), String(srt.filter(function (v) { return v > c; }).length)], point: pt }; }
+    if (stat === 'r') {
+      var xs = [1, 2, 3, 4, 5], k = ri(2, 4), ys = xs.map(function (x) { return k * x + ri(-2, 2); }), pr = xs.map(function (x, j) { return '(' + x + ', ' + ys[j] + ')'; }).join(', ');
+      var my = ys.reduce(function (a, b) { return a + b; }, 0) / 5, sxy = 0, syy = 0;
+      xs.forEach(function (x, j) { sxy += (x - 3) * (ys[j] - my); syy += (ys[j] - my) * (ys[j] - my); });
+      var rv = sxy / Math.sqrt(10 * syy);
+      return { problem: 'Find the correlation coefficient r for ' + pr + '. Round to the nearest hundredth.', steps: ['r ≈ ' + (Math.round(rv * 100) / 100).toFixed(2)], point: pt };
+    }
+    return { problem: '', steps: [], point: pt };
+  }
   // Part 3, extension 11: an exponential function from two points, and a geometric sequence's explicit formula (the
   // StepCheck kind 'expwrite'); used for that kind's plans only (builderFor)
   BUILD['exp-write'] = function (r) {
@@ -476,6 +537,7 @@
   // the builder for a plan: the system version of substitute when the plan is about a system, the power version of
   // rewrite-form when the plan is about an equation
   function builderFor(pl) {
+    if (pl.kind === 'data') return function (r) { return dataExample(pl.stat, r); };   // Part 4, item 13
     if (pl.kind === 'expwrite' || pl.ew) return pl.seq ? BUILD['exp-write-seq'] : BUILD['exp-write'];
     if (pl.move === 'substitute' && pl.kind === 'system') return BUILD['substitute-system'];
     if (pl.move === 'rewrite-form' && pl.kind !== 'expr') return BUILD['rewrite-form-power'];
@@ -483,7 +545,10 @@
     return BUILD[pl.move];
   }
   function example(pl, P, seed, opts) {
-    if (!pl || !pl.ok || !BUILD[pl.move] || pl.kind === 'classify') return null;   // the classify builder is for special solution sets
+    if (!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph') return null;   // the classify builder is for special solution sets
+    // a data list's association alone is a one-word answer: no example of the move (one ending on one word would give
+    // the other away), like a classification
+    if (pl.kind === 'data' && pl.move !== 'compute-statistic') return null;
     var taken = numbersIn(P && P.raw), r = rng(String(seed) + '|' + pl.move + '|' + (P && P.raw)), build = builderFor(pl);
     for (var tries = 0; tries < 24; tries++) {
       var ex = build(r), nums = numbersIn(ex.problem), clash = false;
