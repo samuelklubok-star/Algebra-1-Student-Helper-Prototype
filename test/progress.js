@@ -48,7 +48,7 @@ function finish(state, id, tag) {
 const can = cat.ids.filter((id) => cat.byId[id].canFinish), soon = cat.ids.filter((id) => !cat.byId[id].canFinish);
 ok(can.length + soon.length === skills.length && cat.ids.length === skills.length, 'every skill in the catalog');
 // section 5's generated pool gives every foundations and linear-equations skill the engine can check its problems
-ok(can.length === 125 && soon.length === 16, `125 skills can be finished now, 16 are coming soon (${can.length}, ${soon.length}; 110 and 31 before Part 4; 56 and 85 before part 2)`);
+ok(can.length === 141 && soon.length === 0, `all 141 skills can be finished now, none is coming soon (${can.length}, ${soon.length}; 110 and 31 before Part 4; 56 and 85 before part 2)`);
 can.forEach((id) => {
   const c = cat.byId[id], n = c.problems.length;
   ok(n >= CFG.progress.canFinish.problems || (n >= CFG.progress.canFinish.withTyped && D.typedSkillIds.includes(id)), `${id} can be finished: ${n} problems${c.typed ? ', typed problems reach it' : ''}`);

@@ -1420,14 +1420,14 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       nudge: 'In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.' },
     // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by choosing one
     // option; each option that is not the key carries the slip it stands for (the engine's tag is that id)
-    { id: 'input-output-swap', label: 'Mixed up the input (x) and the output (y or f(x))', skill: 'func-interpret-notation',
-      question: 'Which number goes into the function, and which number comes out?',
-      nudge: 'In {n}, check which number is inside the parentheses. That one is the input, and the number after the equal sign is the output.' },
+    { id: 'input-output-swap', label: 'Mixed up the input (x) and the output (y or f(x))', skill: 'func-domain-range',
+      question: 'Which values are inputs (x), and which are outputs (y or f(x))?',
+      nudge: 'In {n}, check which values you used. Inputs are x-values, like the domain, and outputs are y-values or f(x), like the range.' },
     { id: 'non-viable-answer', label: 'Gave an answer that can’t happen in the story', skill: 'func-domain-context',
       question: 'Could that value really happen in the story?',
       nudge: 'In {n}, think about what the numbers stand for. A time can’t be negative, and you can’t buy half a ticket.' },
-    { id: 'intercept-axis-swap', label: 'Mixed up the x-intercept and the y-intercept', skill: 'quad-interpret-context',
-      question: 'Where does the graph cross the y-axis, and where does it cross the x-axis?',
+    { id: 'intercept-axis-swap', label: 'Mixed up the x-intercept and the y-intercept', skill: 'func-intercepts-sign',
+      question: 'At an x-intercept, what is the y-value? At the y-intercept, what is the x-value?',
       nudge: 'In {n}, check which axis the point is on. At the y-intercept x is 0, and at an x-intercept the output is 0.' },
     { id: 'mixed-measures', label: 'Compared a center of one group with a different kind of measure for the other', skill: 'stat-compare-distributions',
       question: 'Which numbers tell the middle of each group, and which tell the spread?',
@@ -1441,6 +1441,24 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     { id: 'early-values-only', label: 'Decided which grows faster from only the first few values', skill: 'exp-compare-growth',
       question: 'What happens to each amount if you keep going past the first few values?',
       nudge: 'In {n}, look at bigger inputs too. Which amount is ahead when the inputs get large?' },
+    // graphs (extension 6, Part 4): a point with x and y swapped, a boundary line of the other kind, the other side
+    // shaded, the two intercepts mixed up, an interval written with y-values, inputs and outputs mixed up, and a compare
+    // answer that follows another feature
+    { id: 'coordinates-swapped', label: 'Swapped x and y in a point', skill: 'found-plot-points',
+      question: 'In a point (x, y), which number tells how far to go left or right, and which tells how far up or down?',
+      nudge: 'In {n}, check the order in the point. The x-value comes first, then the y-value.' },
+    { id: 'boundary-dashed-solid', label: 'Used a dashed line for ≤ or ≥, or a solid line for < or >', skill: 'sys-ineq-graph',
+      question: 'Are the points on the boundary line solutions? Which sign tells you that?',
+      nudge: 'In {n}, look at the inequality sign. With < or > the line is dashed, and with ≤ or ≥ it is solid.' },
+    { id: 'shaded-wrong-side', label: 'Shaded the other side of the boundary', skill: 'sys-ineq-graph',
+      question: 'Pick a test point, like (0, 0). Does it make the inequality true?',
+      nudge: 'In {n}, put a test point into the inequality. If it makes it true, shade the side with that point.' },
+    { id: 'interval-uses-y', label: 'Wrote an interval with y-values instead of x-values', skill: 'func-increase-decrease',
+      question: 'Where a graph goes up or down is a set of x-values. Which x-value is at the turn?',
+      nudge: 'In {n}, use the x-value of the turning point, not its y-value.' },
+    { id: 'compare-wrong-feature', label: 'Compared a different feature than the one asked about', skill: 'func-compare',
+      question: 'Which feature does the question ask you to compare?',
+      nudge: 'Find that one feature for each function, side by side. Then compare just those two numbers.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -1523,7 +1541,11 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'mixed-measures': 'mixed-measures',
     'center-only': 'center-only',
     'correlation-as-cause': 'correlation-as-cause',
-    'early-values-only': 'early-values-only'
+    'early-values-only': 'early-values-only',
+    // graphs (extension 6, Part 4); y-arithmetic: a point with the right x and a y the rule does not give
+    'coordinates-swapped': 'coordinates-swapped', 'boundary-dashed-solid': 'boundary-dashed-solid', 'shaded-wrong-side': 'shaded-wrong-side',
+    'interval-uses-y': 'interval-uses-y',
+    'compare-wrong-feature': 'compare-wrong-feature', 'y-arithmetic': 'arithmetic'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -1840,6 +1862,11 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   // extension 9 (Part 4, item 14): a meaning question names its skill in its markup
   typedSkillIds.push('expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
     'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth');
+  // graphs (extension 6, Part 4): every skill a typed graph problem can name (StepCheck's P.graph.skills)
+  ['found-plot-points', 'linf-graph-slope-intercept', 'func-graph-story', 'found-inequality-graph', 'sys-ineq-graph', 'sys-ineq-system-graph',
+    'sys-graph-solve', 'sys-intersect-solve', 'quad-graph-features', 'func-graph-abs-sqrt', 'exp-graph', 'func-piecewise-graph', 'linf-slope-graph',
+    'func-domain-range', 'func-intercepts-sign', 'func-increase-decrease', 'func-evaluate', 'func-compare', 'func-transform-horizontal', 'func-transform-vertical']
+    .forEach(function (id) { if (typedSkillIds.indexOf(id) < 0) typedSkillIds.push(id); });
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -1857,6 +1884,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
       else if (P.kind === 'words') out = ['found-write-expression'];
       else if (P.kind === 'data') out = dataSkills(P);   // data lists (Part 4, item 13)
+      else if (P.kind === 'graph') out = (P.graph.skills || []).slice();   // graphs (extension 6): the engine names the skill
       else if (P.kind === 'func') out = P.mode === 'evaluate' ? ['func-evaluate'] : P.shape && /^(vertical|horizontal|stretch)$/.test(P.shape.kind) ? ['func-transform-' + P.shape.kind] : [];
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);
       else if (P.topic === 'inequality' && ch) out = inequalitySkills(P, ch);

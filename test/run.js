@@ -167,6 +167,15 @@ const bankRows = D.problems.map((p) => {
   return { p, pass, fits, wrongLine: a.ok ? a.firstWrong + 1 : null, tags, mistake, solState: b.ok ? b.state : 'unreadable' };
 });
 
+// graphs (Part 4, item 15a; extension 6): the graph reader leaves the other kinds alone (function notation, "is it a
+// function?", data plots, equations and systems to solve), whatever reads them
+{
+  const notGraph = ['f(x) = 2x + 1. Find f(3).', 'f(x) = 5x + 6. If g(x) = f(x) + k and g(1) = 20, find k.', 'g(x) = f(x + 7). How is the graph of g related to the graph of f?',
+    'Is this relation a function? {(1, 2), (2, 3), (1, 4)}', 'Make a scatter plot of (1, 2), (2, 4), (3, 5).', 'Make a dot plot of 3, 5, 5, 7.', 'Solve the system by graphing: y = x + 1 and y = −x + 5',
+    'Solve 3x + y = 12 for x', 'Find the vertex of y = (x − 2)² + 3', 'Solve 2x + 1 < 7'];
+  const graphOnes = notGraph.filter((t) => { const P = S.analyzeProblem(t); return P && P.kind === 'graph'; });
+  if (graphOnes.length) { console.log('FAIL graph reader took: ' + graphOnes.join(' | ')); process.exitCode = 1; }
+}
 const leakRows = leaks.map((g) => {
   const P = S.analyzeProblem(g.problem);
   const found = !!S.leakCheck(g.text, P, g.opts);

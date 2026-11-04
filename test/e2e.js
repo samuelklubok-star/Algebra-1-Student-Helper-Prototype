@@ -3805,10 +3805,9 @@ let browser;
           words: nodes.every((b) => b.querySelector('.tree-node__status svg') && b.querySelector('.tree-node__status').textContent.trim().length > 2 && b.getAttribute('aria-label').includes(b.querySelector('.tree-node__status').textContent.trim())) };
       });
       ok('tree progress: the sample the page opens with is not help: no skill is "working on it" at the start', await page.evaluate(() => !document.querySelector('.tree-node[data-status="working"]')));
-      // (Part 4, item 13: stat-dot-plot-histogram and stat-scatter-association open too, their only prerequisite,
-      // found-plot-points, still coming soon)
-      // (Part 4, item 14: stat-correlation-causation locks behind stat-scatter-association)
-      ok('tree progress: a new visit starts with 7 skills open, 118 locked and 16 coming soon (Part 3: 5, 105 and 31; part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning,func-is-function,stat-dot-plot-histogram,stat-scatter-association' && start.locked === 118 && start.soon === 16, JSON.stringify(start));
+      // (Part 4: found-plot-points opens, and func-is-function, found-inequality-graph, stat-dot-plot-histogram and
+      // stat-scatter-association lock behind it; every skill can be finished, so none is coming soon)
+      ok('tree progress: a new visit starts with 4 skills open, 137 locked and none coming soon (Part 3: 5, 105 and 31; part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-integer-add-sub,found-plot-points,found-term-meaning' && start.locked === 137 && start.soon === 0, JSON.stringify(start));
       ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
         start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
       await page.click('.tree-node[data-id="lin-distribute"]');
@@ -5584,14 +5583,15 @@ let browser;
       ok('guard, second skill: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
-    // Spanish at 390 px: the progress line, the notes and the smaller step, no sideways scroll
+    // Spanish at 390 px: the progress line, the notes and the smaller step, no sideways scroll (the open foundations skill
+    // to mix in is found-plot-points since Part 4's graphs; found-inequality-graph locks behind it)
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       const INTS = ['Simplify 3 − 13', 'Simplify −5 + 7', 'Simplify −8 − 8', 'Simplify 4 − 9', 'Simplify −2 − 7', 'Simplify 6 − 11', 'Simplify −3 + 1', 'Simplify 2 − 8'];
       for (const t0 of INTS) await tryTyped(page, t0, '100');
       const es = await openNode(page, 'found-integer-add-sub');
       ok('mastery, Spanish on a phone: the progress line in Spanish and the smaller-step message, one link (no prerequisite under a root skill), no sideways scroll',
-        es.progress === '0 de 3 por tu cuenta · 0 mixtos · 0 más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. ' + ES_SKILLS['found-inequality-graph'].name + ' es buena para mezclar.' && es.stuck.links.length === 1 &&
+        es.progress === '0 de 3 por tu cuenta · 0 mixtos · 0 más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. ' + ES_SKILLS['found-plot-points'].name + ' es buena para mezclar.' && es.stuck.links.length === 1 &&
         await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Prueba esta'), JSON.stringify(es));
       // stuck, the skill leaves the path: the quest names the first skill on the path without it (worked out as the page does)
       const questEs = await text(page, '#tree-quest'), nextEs = pathOnNewVisit(['found-integer-add-sub'])[0];
@@ -5928,6 +5928,46 @@ let browser;
       ok('data (' + (mode.dark ? 'dark' : 'forced colors') + '): no page errors', m.errors.length === 0, m.errors.join(' | '));
       await m.ctx.close();
     }
+  }
+
+  // Graphs (Part 4, item 15a; extension 6) on the typed sheet: a graph problem is answered by typed lines (the grid comes
+  // next); the finished message is the graph's own, a slip gets its named sentence, and on the Spanish page the problem is
+  // shown in Spanish and Spanish lines are read the same way
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await customProblem(page, 'Graph y > 2x − 1.');
+    await page.fill('#line-0', 'solid line y = 2x − 1, shaded above');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const fb0 = await text(page, '#feedback-body');
+    ok('graphs: a solid line for > is flagged on line 1, with the kind of slip named', !(await page.$('#feedback-body .verdict--ok')) && /dashed or a solid boundary line|boundary line that does not fit/i.test(fb0), fb0.slice(0, 300));
+    await page.fill('#line-0', 'dashed line y = 2x − 1, shaded above');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict--ok');
+    ok('graphs: the typed description finishes it, with the graph\'s finished words', (await text(page, '#feedback-body')).includes('Every line fits the graph'), (await text(page, '#feedback-body')).slice(0, 300));
+    await customProblem(page, 'The graph of f is the segment from (−2, 1) to (3, 6), with closed dots at both ends. State the domain and range.');
+    await page.fill('#line-0', 'domain: −2 ≤ x ≤ 3; range: [1, 6]');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    ok('graphs: a graph shown in words is read, its domain and range typed in two notations', !!(await page.$('#feedback-body .verdict--ok')), await text(page, '#feedback-body'));
+    ok('graphs: nothing stored', await page.evaluate(() => { try { return Object.keys(localStorage).every((k) => /teacher|view/i.test(k)); } catch (e) { return true; } }));
+    ok('graphs: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await customProblem(page, 'Graph y = x² − 4x + 3. Label the vertex, the zeros and the y-intercept.');
+    const shown = (await text(page, '#problem-line')).trim();
+    ok('graphs (Spanish): the problem is shown in Spanish', shown === 'Grafica y = x² − 4x + 3. Marca el vértice, los ceros y el intercepto con el eje y.', shown);
+    await page.fill('#line-0', 'vértice (2, −1); ceros (1, 0), (3, 0); intercepto con el eje y (0, 3)');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    ok('graphs (Spanish): the labeled key points in Spanish finish it', !!(await page.$('#feedback-body .verdict--ok')) && (await text(page, '#feedback-body')).includes('Cada línea va con la gráfica'), await text(page, '#feedback-body'));
+    await customProblem(page, 'Plot the point that is 3 units to the right of the origin and 2 units down.');
+    const shown2 = (await text(page, '#problem-line')).trim();
+    ok('graphs (Spanish): a plot problem is shown in Spanish', shown2 === 'Ubica el punto que está 3 unidades a la derecha del origen y 2 unidades hacia abajo.', shown2);
+    ok('graphs (Spanish): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 
   await browser.close();

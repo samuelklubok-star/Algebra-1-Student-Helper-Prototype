@@ -98,6 +98,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `stat-two-way-table` | statistics | 20 | 0 | 3 |
 | `stat-conditional-association` | statistics | 20 | 0 | 0 |
 | `stat-regression-line` | statistics | 20 | 0 | 2 |
+| `found-plot-points` | foundations | 20 | 0 | 0 |
 | `found-classify-rational` | foundations | 19 | 0 | 1 |
 | `found-write-expression` | foundations | 20 | 0 | 1 |
 | `num-accuracy` | number | 20 | 0 | 0 |
@@ -105,21 +106,36 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `expr-interpret-context` | expressions | 20 | 0 | 0 |
 | `lin-formula-rearrange` | linear-equations | 17 | 0 | 1 |
 | `lin-literal-coef` | linear-equations | 17 | 0 | 0 |
+| `sys-graph-solve` | systems | 20 | 0 | 0 |
 | `sys-create-ineq` | systems | 17 | 0 | 0 |
+| `sys-ineq-graph` | systems | 20 | 0 | 0 |
+| `sys-ineq-system-graph` | systems | 20 | 0 | 0 |
+| `sys-intersect-solve` | systems | 20 | 0 | 2 |
 | `func-is-function` | functions | 17 | 0 | 0 |
 | `func-interpret-notation` | functions | 20 | 0 | 0 |
+| `func-domain-range` | functions | 20 | 0 | 0 |
 | `func-domain-context` | functions | 20 | 2 | 1 |
+| `func-intercepts-sign` | functions | 20 | 0 | 0 |
+| `func-increase-decrease` | functions | 20 | 16 | 1 |
+| `func-graph-story` | functions | 20 | 0 | 0 |
+| `func-compare` | functions | 20 | 0 | 0 |
+| `func-graph-abs-sqrt` | functions | 20 | 0 | 0 |
+| `func-piecewise-graph` | functions | 20 | 0 | 1 |
 | `func-transform-vertical` | functions | 21 | 3 | 0 |
 | `func-transform-horizontal` | functions | 21 | 1 | 0 |
 | `func-transform-stretch` | functions | 21 | 1 | 0 |
+| `linf-slope-graph` | linear-functions | 20 | 0 | 0 |
+| `linf-graph-slope-intercept` | linear-functions | 20 | 0 | 1 |
 | `linf-interpret` | linear-functions | 20 | 0 | 0 |
 | `exp-linear-or-exp-table` | exponential | 17 | 0 | 0 |
 | `exp-linear-or-exp-context` | exponential | 17 | 0 | 0 |
+| `exp-graph` | exponential | 20 | 0 | 12 |
 | `exp-write-points` | exponential | 22 | 0 | 0 |
 | `exp-compare-growth` | exponential | 20 | 0 | 0 |
 | `seq-geom-write` | sequences | 20 | 0 | 1 |
 | `quad-vertex-form-read` | quadratics | 20 | 0 | 0 |
 | `quad-vertex-form-convert` | quadratics | 20 | 2 | 1 |
+| `quad-graph-features` | quadratics | 20 | 0 | 0 |
 | `quad-interpret-context` | quadratics | 20 | 0 | 0 |
 | `stat-dot-plot-histogram` | statistics | 20 | 0 | 0 |
 | `stat-five-number-iqr` | statistics | 20 | 0 | 0 |
@@ -134,37 +150,24 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 
 ## Unverifiable: nothing shipped
 
-- `found-plot-points` (foundations): Plotting a point has no line the engine can check (proposed extension 6).
-- `sys-graph-solve` (systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
-- `sys-ineq-graph` (systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
-- `sys-ineq-system-graph` (systems): A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
-- `sys-intersect-solve` (systems): Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
-- `func-domain-range` (functions): Graphs, tables and interval notation cannot be entered (proposed extension 6).
-- `func-intercepts-sign` (functions): Graphs and interval notation cannot be entered (proposed extension 6).
-- `func-increase-decrease` (functions): Graphs and interval notation cannot be entered (proposed extension 6).
-- `func-graph-story` (functions): A graph cannot be entered (proposed extension 6).
-- `func-compare` (functions): Two functions shown in different ways cannot be entered together (proposed extension 6).
-- `func-graph-abs-sqrt` (functions): A graph cannot be entered (proposed extension 6).
-- `func-piecewise-graph` (functions): A graph cannot be entered (proposed extension 6).
-- `linf-slope-graph` (linear-functions): A graph cannot be entered (proposed extension 6).
-- `linf-graph-slope-intercept` (linear-functions): A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1).
-- `exp-graph` (exponential): A graph cannot be entered (proposed extension 6).
-- `quad-graph-features` (quadratics): A graph cannot be entered or checked (proposed extension 6).
 
-16 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
+0 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
 
 ## Mistake ids used
 
 No new mistake id was added in part 2: every planted mistake is a catalog id from part 1 or earlier. Planted, by id:
 
 - `add-across-fractions`: 9
-- `add-vs-multiply`: 46
-- `arithmetic`: 150
+- `add-vs-multiply`: 51
+- `arithmetic`: 156
 - `association-sign`: 13
+- `boundary-dashed-solid`: 7
 - `center-only`: 4
 - `combine-unlike`: 19
+- `compare-wrong-feature`: 5
 - `complete-square-half`: 2
 - `complete-square-unbalanced`: 7
+- `coordinates-swapped`: 18
 - `correlation-as-cause`: 9
 - `discriminant-sign`: 4
 - `distribute-negative`: 25
@@ -182,11 +185,12 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `freq-vs-value`: 2
 - `growth-factor-rate`: 21
 - `histogram-bin-edge`: 6
-- `inequality-endpoint`: 21
-- `inequality-flip`: 11
+- `inequality-endpoint`: 37
+- `inequality-flip`: 13
 - `inequality-words`: 10
-- `input-output-swap`: 13
-- `intercept-axis-swap`: 3
+- `input-output-swap`: 29
+- `intercept-axis-swap`: 11
+- `interval-uses-y`: 5
 - `inverse-operation`: 44
 - `iqr-vs-range`: 4
 - `less-than-order`: 6
@@ -200,7 +204,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `non-viable-answer`: 11
 - `one-side-only`: 8
 - `order-of-operations`: 20
-- `other`: 40
+- `other`: 51
 - `population-sd`: 6
 - `quartile-include-median`: 10
 - `r-sign-strength`: 4
@@ -208,12 +212,14 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `rounding-precision`: 11
 - `setup-reversed-order`: 2
 - `setup-wrong-operation`: 13
-- `shift-direction`: 4
-- `sign-slip`: 146
+- `shaded-wrong-side`: 7
+- `shift-direction`: 8
+- `sign-slip`: 166
+- `slope-flipped`: 10
 - `special-case-mixup`: 17
 - `square-binomial`: 6
 - `substituted-same-equation`: 2
-- `vertex-sign`: 7
+- `vertex-sign`: 11
 - `word-setup`: 27
 - `zero-product`: 21
 
@@ -313,6 +319,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `stat-two-way-table` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-conditional-association` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-regression-line` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `found-plot-points` | checkable | every step |
 | `found-classify-rational` | checkable | every step |
 | `found-write-expression` | checkable | every step |
 | `num-accuracy` | checkable | every step |
@@ -320,21 +327,36 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `expr-interpret-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `lin-formula-rearrange` | checkable | every step |
 | `lin-literal-coef` | checkable | every step |
+| `sys-graph-solve` | checkable | every step |
 | `sys-create-ineq` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `sys-ineq-graph` | checkable | every step |
+| `sys-ineq-system-graph` | checkable | every step |
+| `sys-intersect-solve` | checkable | every step |
 | `func-is-function` | checkable | every step |
 | `func-interpret-notation` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `func-domain-range` | checkable | every step |
 | `func-domain-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `func-intercepts-sign` | checkable | every step |
+| `func-increase-decrease` | checkable | every step |
+| `func-graph-story` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `func-compare` | checkable | every step |
+| `func-graph-abs-sqrt` | checkable | every step |
+| `func-piecewise-graph` | checkable | every step |
 | `func-transform-vertical` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `func-transform-horizontal` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `func-transform-stretch` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `linf-slope-graph` | checkable | every step |
+| `linf-graph-slope-intercept` | checkable | every step |
 | `linf-interpret` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `exp-linear-or-exp-table` | checkable | every step |
 | `exp-linear-or-exp-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `exp-graph` | checkable | every step |
 | `exp-write-points` | checkable | every step |
 | `exp-compare-growth` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `seq-geom-write` | checkable | every step |
 | `quad-vertex-form-read` | checkable | every step |
 | `quad-vertex-form-convert` | checkable | every step |
+| `quad-graph-features` | checkable | every step |
 | `quad-interpret-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-dot-plot-histogram` | checkable | every step |
 | `stat-five-number-iqr` | checkable | every step |
@@ -349,91 +371,83 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 
 ## A random sample of problems
 
-- **pool-found-order-of-operations-2** (found-order-of-operations, level 1): Simplify 6 + 3 · 4
-  - solution: 6 + 12 → 18
-  - sample with `order-of-operations` at line 1: 9 · 4 → 36
-- **pool-func-transform-vertical-1** (func-transform-vertical, level 1): A plant is f(x) = 3x + 5 cm tall after x weeks. A second plant is always 7 cm taller, so its height is g(x) = f(x) + 7. Write g(x). [target: f(x) = 3x + 5 and g(x) = f(x) + 7. Write g(x).]
-  - solution: g(x) = 3x + 5 + 7 → g(x) = 3x + 12
-  - sample with `sign-slip` at line 2: g(x) = 3x + 5 + 7 → g(x) = 3x − 2
-  - Spanish: Una planta mide f(x) = 3x + 5 cm después de x semanas. Una segunda planta siempre mide 7 cm más, así que su altura es g(x) = f(x) + 7. Escribe g(x).
-- **pool-sys-number-of-solutions-1** (sys-number-of-solutions, level 1): Two runners go 5 meters a second. One starts 1 meters ahead of the line, the other 7 meters ahead: d = 5t + 1 and d = 5t + 7. When are they at the same distance d? [target: Solve the system: d = 5t + 1 and d = 5t + 7]
-  - solution: 5t + 1 = 5t + 7 → 1 = 7 → no solution
-  - sample with `special-case-mixup` at line 3: 5t + 1 = 5t + 7 → 1 = 7 → infinitely many solutions
-  - Spanish: Dos corredores van a 5 metros por segundo. Uno empieza 1 metros adelante de la línea, el otro 7 metros: d = 5t + 1 y d = 5t + 7. ¿Cuándo están a la misma distancia d?
-- **pool-found-powers-5** (found-powers, level 2): Simplify (−6)²
-  - solution: 36
-  - sample with `negative-square` at line 1: −36
-- **pool-lin-create-equation-9** (lin-create-equation, level 3): Leo drives 30 miles to the highway, then 40 miles per hour for h hours. The whole trip is 150 miles. How many hours was he on the highway? [target: Solve 30 + 40h = 150]
-  - solution: 30 + 40h = 150 → 40h = 120 → h = 3
-  - sample with `rate-start-swap` at line 1: 40 + 30h = 150 → 30h = 110 → h = 11/3
-  - Spanish: Leo maneja 30 millas hasta la autopista y luego 40 millas por hora durante h horas. El viaje completo es de 150 millas. ¿Cuántas horas estuvo en la autopista?
-- **pool-exp-solve-table-graph-6** (exp-solve-table-graph, level 2): Plants are modeled by y = 8(3)^m, where m is the number of months. When are there 648 plants? Write the equation and solve it. [target: Solve 8(3)^m = 648]
-  - solution: 8(3)^m = 648 → 3^m = 81 → m = 4
-  - sample with `growth-factor-rate` at line 1: 8(1/3)^m = 648
-  - Spanish: Las plantas siguen y = 8(3)^m, donde m es el número de meses. ¿Cuándo hay 648 plantas? Escribe la ecuación y resuélvela.
-- **pool-quad-create-equation-2** (quad-create-equation, level 1): A rectangle is x meters wide and 2 meters longer than it is wide. Its area is 24 square meters. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative. [target: Solve x(x + 2) = 24]
-  - solution: x(x + 2) = 24 → x² + 2x = 24 → x² + 2x − 24 = 0 → (x + 6)(x − 4) = 0 → x = 4 or x = −6
-  - sample with `word-setup` at line 1: x + x + 2 = 24
-  - Spanish: Un rectángulo mide x metros de ancho y 2 metros más de largo que de ancho. Su área es de 24 metros cuadrados. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.
-- **pool-expr-mult-monomials-6** (expr-mult-monomials, level 2): Simplify 4x⁴ · −5x
-  - solution: −20x^5
-  - sample with `sign-slip` at line 1: 20x^5
-- **pool-num-classify-sum-product-4** (num-classify-sum-product, level 2): Classify √15 − 6 as rational or irrational
-  - solution: irrational
-  - sample with `other` at line 1: rational
-- **pool-quad-zero-product-7** (quad-zero-product, level 3): A model rocket is on the ground when x(x − 9) = 0, where x is the time in seconds. Find both values of x. [target: Solve x(x − 9) = 0]
-  - solution: x(x − 9) = 0 → x = 0 or x − 9 = 0 → x = 0 or x = 9
-  - sample with `lost-solution` at line 2: x(x − 9) = 0 → x = 9
-  - Spanish: Un cohete de juguete está en el suelo cuando x(x − 9) = 0, donde x es el tiempo en segundos. Halla los dos valores de x.
-- **pool-expr-factor-dos-1** (expr-factor-dos, level 1): A square x inches on a side has a 2-inch square cut out, leaving an area of x² − 4. Write that area as a product of two binomials. [target: Factor x² − 4]
-  - solution: x² − 4 → (x + 2)(x − 2)
-  - sample with `sign-slip` at line 2: x² − 4 → (x − 2)(x − 2)
-  - Spanish: A un cuadrado de x pulgadas de lado se le recorta un cuadrado de 2 pulgadas, y queda un área de x² − 4. Escribe esa área como el producto de dos binomios.
-- **pool-expr-factor-dos-6** (expr-factor-dos, level 2): Factor 9x² − 36
-  - solution: 9(x² − 4) → 9(x + 2)(x − 2)
-  - sample with `factoring` at line 1: (9x + 6)(x − 6)
-- **pool-expr-poly-product-7** (expr-poly-product, level 3): A box is (x − 1) inches tall with a base area of x² + 4x − 5 square inches. Write its volume with no parentheses. [target: Simplify (x − 1)(x² + 4x − 5)]
-  - solution: (x − 1)(x² + 4x − 5) → x³ + 4x² − 5x − x² − 4x + 5 → x³ + 3x² − 9x + 5
-  - sample with `distribute-negative` at line 2: (x − 1)(x² + 4x − 5) → x³ + 4x² − 5x + x² + 4x − 5
-  - Spanish: Una caja mide (x − 1) pulgadas de alto con una base de x² + 4x − 5 pulgadas cuadradas. Escribe su volumen sin paréntesis.
-- **pool-quad-sqrt-binomial-7** (quad-sqrt-binomial, level 3): A number puzzle gives (x + 4)² = 7. Find every value of x that solves it, in simplest radical form. [target: Solve (x + 4)² = 7]
-  - solution: (x + 4)² = 7 → x + 4 = ±√7 → x = −4 ± √7
-  - sample with `forgot-plus-minus` at line 2: (x + 4)² = 7 → x + 4 = √7 → x = −4 + √7
-  - Spanish: Un acertijo de números da (x + 4)² = 7. Halla todos los valores de x que la resuelven, en su forma radical más simple.
-- **pool-lin-distribute-9** (lin-distribute, level 3): Solve 3(x + 2) + 2(x − 1) = 19
-  - solution: 3x + 6 + 2x − 2 = 19 → 5x + 4 = 19 → 5x = 15 → x = 3
-  - sample with `distribute-negative` at line 1: 3x + 6 + 2x + 2 = 19
+- **pool-found-evaluate-expression-2** (found-evaluate-expression, level 1): Evaluate 4x + 8 for x = 5
+  - solution: 4(5) + 8 → 20 + 8 → 28
+  - sample with `arithmetic` at line 1: 45 + 8 → 53
+- **pool-func-transform-horizontal-1** (func-transform-horizontal, level 1): A candle is f(x) = 36 − 2x cm tall x hours after it is lit. A second candle just like it is lit 2 hours later, so its height is g(x) = f(x − 2). Write g(x). [target: f(x) = 36 − 2x and g(x) = f(x − 2). Write g(x).]
+  - solution: g(x) = 36 − 2(x − 2) → g(x) = 36 − 2x + 4 → g(x) = 40 − 2x
+  - sample with `distribute-partial` at line 2: g(x) = 36 − 2(x − 2) → g(x) = 36 − 2x − 2 → g(x) = 34 − 2x
+  - Spanish: Una vela mide f(x) = 36 − 2x cm x horas después de encenderla. Una segunda vela igual se enciende 2 horas más tarde, así que su altura es g(x) = f(x − 2). Escribe g(x).
+- **pool-linf-slope-points-8** (linf-slope-points, level 3): A line passes through (−1, −3) and (3, 0). Find its slope: the change in y over the change in x. [target: Simplify (0 − (−3))/(3 − (−1))]
+  - solution: (0 − (−3))/(3 − (−1)) → 3/4
+  - sample with `sign-slip` at line 2: (0 − (−3))/(3 − (−1)) → 9/4
+  - Spanish: Una recta pasa por (−1, −3) y (3, 0). Halla su pendiente: el cambio en y entre el cambio en x.
+- **pool-found-perfect-square-roots-3** (found-perfect-square-roots, level 1): Simplify √121
+  - solution: 11
+  - sample with `arithmetic` at line 1: 60.5
+- **pool-lin-interpret-solution-3** (lin-interpret-solution, level 1): A field trip costs $100 for the bus plus $10 per student, and this trip cost $300. Let s be the students. How many went, and what does s count? [target: Solve 100 + 10s = 300]
+  - solution: 100 + 10s = 300 → 10s = 200 → s = 20
+  - sample with `inverse-operation` at line 3: 100 + 10s = 300 → 10s = 200 → s = 190
+  - Spanish: Una excursión cuesta $100 por el autobús más $10 por estudiante, y esta excursión costó $300. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?
+- **pool-quad-factor-gcf-3** (quad-factor-gcf, level 1): Solve 5x² + 15x = 0
+  - solution: 5x(x + 3) = 0 → x = 0 or x = −3
+  - sample with `lost-solution` at line 1: 5x + 15 = 0 → x = −3
+- **pool-expr-interpret-context-8** (expr-interpret-context, level 3): A pool holds 60 − 9t liters after t minutes of draining. What does 60 mean? (A) the minutes it takes to drain (B) the liters in the pool at the start (C) the liters that drain out each minute (D) the liters left after one minute [es] Una piscina tiene 60 − 9t litros después de t minutos de vaciarse. ¿Qué significa 60? (A) los minutos que tarda en vaciarse (B) los litros de la piscina al principio (C) los litros que salen cada minuto (D) los litros que quedan después de un minuto [key B] [skill expr-interpret-context] [tag C rate-start-swap]
+  - solution: B
+  - sample with `rate-start-swap` at line 1: C
+- **pool-expr-square-binomial-5** (expr-square-binomial, level 2): Simplify (x − 7)²
+  - solution: (x − 7)(x − 7) → x² − 14x + 49
+  - sample with `sign-slip` at line 2: (x − 7)(x − 7) → x² − 14x − 49
+- **pool-func-domain-range-3** (func-domain-range, level 1): The graph of f is the segment from (−2, 3) to (2, −2), with closed dots at both ends. State the domain and range.
+  - solution: domain: −2 ≤ x ≤ 2 → range: −2 ≤ y ≤ 3 → domain: −2 ≤ x ≤ 2; range: −2 ≤ y ≤ 3
+  - sample with `inequality-endpoint` at line 1: domain: −2 < x ≤ 2
+- **pool-quad-formula-irrational-2** (quad-formula-irrational, level 1): Solve x² + 3x − 3 = 0
+  - solution: x = (−3 ± √(3² − 4(1)(−3)))/(2(1)) → x = (−3 ± √21)/2
+  - sample with `neg-b-dropped` at line 1: x = (3 ± √(3² − 4(1)(−3)))/(2(1))
+- **pool-sys-elimination-9** (sys-elimination, level 3): Solve the system: 2x + 3y = 16 and 3x − 2y = 11
+  - solution: 4x + 6y = 32 → 9x − 6y = 33 → 13x = 65 → x = 5 → 2(5) + 3y = 16 → 3y = 6 → y = 2
+  - sample with `sign-slip` at line 3: 4x + 6y = 32 → 9x − 6y = 33 → 13x = −1
+- **pool-sys-number-of-solutions-6** (sys-number-of-solutions, level 2): Solve the system: y = 2x + 2 and 3y − 6x = 6
+  - solution: 3(2x + 2) − 6x = 6 → 6x + 6 − 6x = 6 → 6 = 6 → infinitely many solutions
+  - sample with `special-case-mixup` at line 4: 3(2x + 2) − 6x = 6 → 6x + 6 − 6x = 6 → 6 = 6 → no solution
+- **pool-expr-exp-rewrite-4** (expr-exp-rewrite, level 2): A rumor doubles 4 times each day for 2 days. Write (2⁴)² as one power, then as a number. [target: Simplify (2⁴)²]
+  - solution: (2⁴)² → 2^8 → 256
+  - sample with `exponent-rules` at line 2: (2⁴)² → 2^6 → 64
+  - Spanish: Un rumor se duplica 4 veces cada día durante 2 días. Escribe (2⁴)² como una sola potencia y luego como número.
+- **pool-found-plot-points-2** (found-plot-points, level 1): Plot the point that is 7 units to the right of the origin and 1 unit up.
+  - solution: (7, 1)
+  - sample with `coordinates-swapped` at line 1: (1, 7)
+- **pool-lin-special-cases-6** (lin-special-cases, level 2): Solve 3(x + 6) = 3x + 7
+  - solution: 3x + 18 = 3x + 7 → 18 = 7 → no solution
+  - sample with `special-case-mixup` at line 3: 3x + 18 = 3x + 7 → 18 = 7 → all real numbers
+- **pool-func-avg-rate-5** (func-avg-rate, level 2): Simplify (22 − 34)/(4 − 1)
+  - solution: −12/3 → −4
+  - sample with `sign-slip` at line 1: 12/3 → 4
+- **pool-func-domain-context-5** (func-domain-context, level 2): A movie lasts 8 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from −8 to 8 (B) only the whole numbers from 1 to 8 (C) all the numbers greater than 8 (D) all the numbers from 0 to 8 [es] Una película dura 8 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de −8 a 8 (B) solo los números enteros de 1 a 8 (C) todos los números mayores que 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer]
+  - solution: D
+  - sample with `non-viable-answer` at line 1: A
+- **pool-expr-factor-trinomial-8** (expr-factor-trinomial, level 3): Factor x² + x + 3
+  - solution: prime
+  - sample with `factoring` at line 1: (x + 1)(x + 3)
+- **pool-stat-shape-center-1** (stat-shape-center, level 1): Lena's quiz scores out of 10 are 2, 8, 7, 7, 9, 7. Which center describes them best, the mean or the median? [target: The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?]
+  - solution: median
+  - sample with `other` at line 1: mean
+  - Spanish: Las notas de Lena en sus quizzes, sobre 10, son 2, 8, 7, 7, 9, 7. ¿Qué centro las describe mejor, la media o la mediana?
+- **pool-quad-interpret-context-8** (quad-interpret-context, level 3): A model for a ball's height has zeros t = −2 and t = 4, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 4 seconds after the throw (B) at −2 and at 4 seconds (C) at 2 seconds after the throw (D) at −2 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 4, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 4 segundos del lanzamiento (B) a los −2 y a los 4 segundos (C) a los 2 segundos del lanzamiento (D) a los −2 segundos del lanzamiento [key A] [skill quad-interpret-context] [tag B non-viable-answer] [tag D non-viable-answer]
+  - solution: A
+  - sample with `non-viable-answer` at line 1: D
+- **pool-stat-interpret-slope-intercept-8** (stat-interpret-slope-intercept, level 3): A line of best fit for hours studied, x, and test score, y, is y = 4.4x + 55. What does 4.4 mean? (A) each extra hour of study goes with about 55 more points (B) a student who studies 0 hours scores about 4.4 points (C) each extra hour of study goes with about 4.4 more points (D) a typical student studies about 4.4 hours for the test [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 4.4x + 55. ¿Qué significa 4.4? (A) cada hora más de estudio va con unos 55 puntos más (B) un estudiante que estudia 0 horas saca unos 4.4 puntos (C) cada hora más de estudio va con unos 4.4 puntos más (D) un estudiante típico estudia unas 4.4 horas para el examen [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]
+  - solution: C
+  - sample with `rate-start-swap` at line 1: B
 - **pool-expr-exp-rewrite-9** (expr-exp-rewrite, level 3): Simplify 2^5/2³
   - solution: 2² → 4
   - sample with `exponent-rules` at line 1: 2^8 → 256
-- **pool-expr-interpret-context-2** (expr-interpret-context, level 1): A taxi ride costs 13m + 32 dollars for m miles. What does 32 mean? (A) the total cost after one mile (B) the charge paid once to start the ride (C) the number of miles of the ride (D) the cost for each mile of the ride [es] Un viaje en taxi cuesta 13m + 32 dólares por m millas. ¿Qué significa 32? (A) el costo total después de una milla (B) el cobro que se paga una vez al empezar (C) el número de millas del viaje (D) el costo de cada milla del viaje [key B] [skill expr-interpret-context] [tag D rate-start-swap]
-  - solution: B
-  - sample with `rate-start-swap` at line 1: D
-- **pool-expr-mono-times-poly-5** (expr-mono-times-poly, level 2): Simplify 5x(3x − 5)
-  - solution: 15x² − 25x
-  - sample with `distribute-partial` at line 1: 15x² − 5x
-- **pool-stat-shape-center-7** (stat-shape-center, level 3): Seven houses on a street sold this year. Their prices, in thousands of dollars, are 251, 253, 261, 265, 279, 247, 1070. Which center describes a typical price best, the mean or the median? [target: The data is 251, 253, 261, 265, 279, 247, 1070. Which center is best, the mean or the median?]
-  - solution: median
-  - sample with `other` at line 1: mean
-  - Spanish: Siete casas de una calle se vendieron este año. Sus precios, en miles de dólares, son 251, 253, 261, 265, 279, 247, 1070. ¿Qué centro describe mejor un precio típico, la media o la mediana?
-- **pool-stat-five-number-iqr-1** (stat-five-number-iqr, level 1): Eight bean plants grew 27, 14, 7, 13, 10, 30, 9, 16 cm. What is the interquartile range of the heights? [target: Find the interquartile range of 27, 14, 7, 13, 10, 30, 9, 16.]
-  - solution: 7, 9, 10, 13, 14, 16, 27, 30 → Q1 = 9.5, Q3 = 21.5 → IQR = 21.5 − 9.5 = 12
-  - sample with `iqr-vs-range` at line 3: 7, 9, 10, 13, 14, 16, 27, 30 → Q1 = 9.5, Q3 = 21.5 → IQR = 30 − 7 = 23
-  - Spanish: Ocho plantas de frijol crecieron 27, 14, 7, 13, 10, 30, 9, 16 cm. ¿Cuál es el rango intercuartílico de las alturas?
-- **pool-stat-correlation-r-2** (stat-correlation-r, level 1): Find the correlation coefficient r for (1, 8), (2, 11), (3, 16), (4, 18), (5, 23). Round to the nearest hundredth.
-  - solution: r ≈ 0.99
-  - sample with `association-sign` at line 1: r ≈ -0.99
-- **pool-expr-factor-gcf-2** (expr-factor-gcf, level 1): Factor 5x + 20
-  - solution: 5(x + 4)
-  - sample with `factoring` at line 1: 5(x + 20)
-- **pool-sys-create-1** (sys-create, level 1): Two numbers x and y add to 19, and x minus y is 7. Write two equations and find both numbers. [target: Solve the system: x + y = 19 and x − y = 7]
-  - solution: x + y = 19 → x − y = 7 → 2x = 26 → x = 13 → y = 6
-  - sample with `setup-wrong-operation` at line 2: x + y = 19 → y − x = 7
-  - Spanish: Dos números x y y suman 19, y x menos y es 7. Escribe dos ecuaciones y halla los dos números.
-- **pool-found-fraction-add-sub-7** (found-fraction-add-sub, level 3): Mia has 2/5 yard of ribbon and uses 1/3 yard. How much ribbon is left? [target: Simplify 2/5 − 1/3]
-  - solution: 2/5 − 1/3 → 6/15 − 5/15 → 1/15
-  - sample with `add-across-fractions` at line 2: 2/5 − 1/3 → 1/2
-  - Spanish: Mia tiene 2/5 de yarda de cinta y usa 1/3 de yarda. ¿Cuánta cinta le queda?
+- **pool-linf-horizontal-vertical-9** (linf-horizontal-vertical, level 3): Simplify (50 − 50)/(8 − 2)
+  - solution: 0/6 → 0
+  - sample with `arithmetic` at line 1: 50/6
+- **pool-found-fraction-mult-div-3** (found-fraction-mult-div, level 1): Simplify (1/5) · (4/5)
+  - solution: 4/25
+  - sample with `arithmetic` at line 1: 1/2
 
 ## Every hint text
 
@@ -463,6 +477,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Cuando x crece, ¿los valores de y suben o bajan?
   - En {n}, mira los puntos de izquierda a derecha. Si suben es positiva, y si bajan es negativa.
+- `boundary-dashed-solid` (Used a dashed line for ≤ or ≥, or a solid line for < or >):
+  - Are the points on the boundary line solutions? Which sign tells you that?
+  - In {n}, look at the inequality sign. With < or > the line is dashed, and with ≤ or ≥ it is solid.
+  - undefined
+  - ¿Los puntos de la línea del borde son soluciones? ¿Qué signo te lo dice?
+  - En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.
 - `center-only` (Compared only the centers and left out the spread):
   - What does the question ask you to compare besides the middle?
   - In {n}, look for a choice that talks about the middle and the spread. One of them is not enough here.
@@ -475,6 +495,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?
   - En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).
+- `compare-wrong-feature` (Compared a different feature than the one asked about):
+  - Which feature does the question ask you to compare?
+  - Find that one feature for each function, side by side. Then compare just those two numbers.
+  - undefined
+  - ¿Qué característica te pide comparar la pregunta?
+  - Halla esa característica para cada función, una al lado de la otra. Luego compara solo esos dos números.
 - `complete-square-half` (Used b instead of half of b when completing the square):
   - To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x?
   - In {n}, look at the number inside the parentheses. Squaring (x + d) gives a middle term of 2d times x, so d is half of that number.
@@ -487,6 +513,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?
   - En {n}, lo que sumas a un lado, súmalo también al otro lado.
+- `coordinates-swapped` (Swapped x and y in a point):
+  - In a point (x, y), which number tells how far to go left or right, and which tells how far up or down?
+  - In {n}, check the order in the point. The x-value comes first, then the y-value.
+  - undefined
+  - En un punto (x, y), ¿qué número dice cuánto ir a la izquierda o a la derecha, y cuál dice cuánto subir o bajar?
+  - En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.
 - `correlation-as-cause` (Said one thing causes the other just because they are linked):
   - Could something else make both of these go up together?
   - In {n}, a link between two things is not proof that one makes the other happen. Only an experiment can show that.
@@ -608,17 +640,23 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - ¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?
   - En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.
 - `input-output-swap` (Mixed up the input (x) and the output (y or f(x))):
-  - Which number goes into the function, and which number comes out?
-  - In {n}, check which number is inside the parentheses. That one is the input, and the number after the equal sign is the output.
+  - Which values are inputs (x), and which are outputs (y or f(x))?
+  - In {n}, check which values you used. Inputs are x-values, like the domain, and outputs are y-values or f(x), like the range.
   - undefined
-  - ¿Qué número entra en la función y qué número sale?
-  - En {n}, revisa qué número está dentro del paréntesis. Ese es la entrada, y el número después del signo igual es la salida.
+  - ¿Qué valores son entradas (x) y cuáles son salidas (y o f(x))?
+  - En {n}, revisa qué valores usaste. Las entradas son valores de x, como el dominio, y las salidas son valores de y o f(x), como el rango.
 - `intercept-axis-swap` (Mixed up the x-intercept and the y-intercept):
-  - Where does the graph cross the y-axis, and where does it cross the x-axis?
+  - At an x-intercept, what is the y-value? At the y-intercept, what is the x-value?
   - In {n}, check which axis the point is on. At the y-intercept x is 0, and at an x-intercept the output is 0.
   - undefined
-  - ¿Dónde cruza la gráfica el eje y, y dónde cruza el eje x?
-  - En {n}, revisa en qué eje está el punto. En el intercepto en y, x es 0, y en un intercepto en x la salida es 0.
+  - En un intercepto con el eje x, ¿cuánto vale y? En el intercepto con el eje y, ¿cuánto vale x?
+  - En {n}, revisa en qué eje está el punto. En el intercepto con el eje y, x es 0, y en un intercepto con el eje x la salida es 0.
+- `interval-uses-y` (Wrote an interval with y-values instead of x-values):
+  - Where a graph goes up or down is a set of x-values. Which x-value is at the turn?
+  - In {n}, use the x-value of the turning point, not its y-value.
+  - undefined
+  - Donde una gráfica sube o baja es un conjunto de valores de x. ¿Qué valor de x hay en la vuelta?
+  - En {n}, usa el valor de x del punto donde la gráfica da la vuelta, no su valor de y.
 - `inverse-operation` (Used an opposite operation that doesn’t undo the step):
   - What operation connects the number to x, and which operation undoes it?
   - In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?
@@ -745,6 +783,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿La historia hace que la cantidad suba o baje?
   - En {n}, revisa el signo delante de la cantidad que cambia cada vez.
+- `shaded-wrong-side` (Shaded the other side of the boundary):
+  - Pick a test point, like (0, 0). Does it make the inequality true?
+  - In {n}, put a test point into the inequality. If it makes it true, shade the side with that point.
+  - undefined
+  - Elige un punto de prueba, como (0, 0). ¿Hace verdadera la desigualdad?
+  - En {n}, pon un punto de prueba en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.
 - `shift-direction` (Shifted the graph the opposite way for f(x + k)):
   - For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?
   - In {n}, check the sign that goes with k. Put x + k in for x just as it is written, then look again.
@@ -757,6 +801,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?
   - Compara los signos de {n} con los de {p}, un término a la vez.
+- `slope-flipped` (Put the change in x over the change in y):
+  - Which change goes on top when you find slope: the change in x, or the change in y?
+  - In {n}, the change in x is on top. Slope is how much y changes for each 1 step in x, so which change goes on top?
+  - undefined
+  - ¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?
+  - En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?
 - `special-case-mixup` (Mixed up “no solution” and “infinitely many solutions”):
   - When the letters drop out, is the statement that is left true or false? What does that tell you?
   - Look at the line where the letters dropped out. A false statement like 4 = 8 means no solution; a true one like 4 = 4 means infinitely many.
@@ -1410,6 +1460,15 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 60 − 0.5(8) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 60 − 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - 56 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **found-plot-points**, easy: Plot the point that is 2 units to the right of the origin and 6 units down.
+  - (2, −6) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+- **found-plot-points**, typical: Plot the points of y = −x for x = −1, 0 and 1.
+  - (−1, 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - (0, 0) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (−1, 1), (0, 0), (1, −1) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+- **found-plot-points**, harder: The point (−4, 3) moves 7 units to the right and 7 units down. Where does it land?
+  - (3, 3) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (3, −4) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
 - **found-write-expression**, easy: Write an expression for 11 less than a number
   - n − 11 (write-equation: Turn the story into an equation or expression with a letter. / Convierte la historia en una ecuación o expresión con una letra.)
 - **found-write-expression**, typical: Write an expression for 13 less than 5 times a number
@@ -1432,18 +1491,136 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - the money Rosa had at the start (interpret: 19 is the amount when w is 0, before any change. / 19 es la cantidad cuando w es 0, antes de cualquier cambio.)
 - **expr-interpret-context**, harder: A pool holds 160 − 5t liters after t minutes of draining. What does 160 mean? (A) the minutes it takes to drain (B) the liters in the pool at the start (C) the liters that drain out each minute (D) the liters left after one minute [es] Una piscina tiene 160 − 5t litros después de t minutos de vaciarse. ¿Qué significa 160? (A) los minutos que tarda en vaciarse (B) los litros de la piscina al principio (C) los litros que salen cada minuto (D) los litros que quedan después de un minuto [key B] [skill expr-interpret-context] [tag C rate-start-swap]
   - the liters in the pool at the start (interpret: 160 is the amount when t is 0, before any change. / 160 es la cantidad cuando t es 0, antes de cualquier cambio.)
+- **sys-graph-solve**, easy: Graph y = x − 3 and y = −2x + 6. Where do the lines cross?
+  - (0, −3), (1, −2) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (0, 6), (1, 4) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (3, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-graph-solve**, typical: Graph x + y = −4 and y = 3x + 8. Where do the lines cross?
+  - y = −x − 4 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - (0, −4), (0, 8) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (−3, −1) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-graph-solve**, harder: Graph y = 3x + 9 and y = −3x − 15. Where do the lines cross?
+  - (0, 9), (1, 12) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (0, −15), (1, −18) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (−4, −3) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-ineq-graph**, easy: Graph y ≤ −2x.
+  - y = −2x (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - solid line y = −2x (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - solid line y = −2x, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-ineq-graph**, typical: Graph −3x + y ≤ −1.
+  - y ≤ 3x − 1 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - solid line y = 3x − 1, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-ineq-graph**, harder: Graph −9x − 3y ≥ 9.
+  - −3y ≥ 9 + 9x (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - y ≤ −3x − 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Da vuelta al signo cuando multiplicas o divides por un número negativo.)
+  - solid line y = −3x − 3, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-ineq-system-graph**, easy: Graph the system y ≥ −x + 4 and y ≥ −2x − 3.
+  - solid line y = −x + 4, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - solid line y = −2x − 3, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - solid line y = −x + 4, shaded above; solid line y = −2x − 3, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-ineq-system-graph**, typical: Graph the system x + y ≥ 5 and y ≥ 2x + 1.
+  - y ≥ −x + 5 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - solid line y = −x + 5, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - solid line y = −x + 5, shaded above; solid line y = 2x + 1, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-ineq-system-graph**, harder: Graph the system −y < −x − 3 and y ≥ 2x + 1.
+  - y > x + 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Da vuelta al signo cuando multiplicas o divides por un número negativo.)
+  - dashed line y = x + 3, shaded above; solid line y = 2x + 1, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-intersect-solve**, easy: Use the graphs of f(x) = 2x − 4 and g(x) = x − 1 to solve f(x) = g(x).
+  - f(3) = 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - x = 3 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-intersect-solve**, typical: The table shows f and g. x: 0, 1, 2, 3, 4; f(x): −1, 2, 5, 8, 11; g(x): 7, 6, 5, 4, 3. For what x is f(x) = g(x)?
+  - f(2) = 5 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - g(2) = 5 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - x = 2 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **sys-intersect-solve**, harder: Use the graphs of f(x) = −x² + 3 and g(x) = −x − 3 to solve f(x) = g(x).
+  - (−2, −1) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - (3, −6) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - x = −2 or x = 3 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **func-interpret-notation**, easy: s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) Omar has saved 49 dollars after a while (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) Omar ha ahorrado 49 dólares después de un rato (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]
   - after 8 weeks, Omar has saved 41 dollars (interpret: The number inside the parentheses, 8, is the input. The output, 41, is what the function gives for it. / El número dentro del paréntesis, 8, es la entrada. La salida, 41, es lo que la función da para ella.)
 - **func-interpret-notation**, typical: h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) the kite is 90 feet high after a while [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) la cometa está a 90 pies de altura después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]
   - after 35 seconds, the kite is 55 feet high (interpret: The number inside the parentheses, 35, is the input. The output, 55, is what the function gives for it. / El número dentro del paréntesis, 35, es la entrada. La salida, 55, es lo que la función da para ella.)
 - **func-interpret-notation**, harder: s(x) is the dollars Omar has saved after x weeks. What do s(6) = 23 and s(9) = 39 tell you? (A) the output grew by 16 from input 6 to input 9 (B) the output stayed at 23 from input 6 to input 9 (C) the output grew by 3 from input 23 to input 39 (D) the output grew by 62 from input 6 to input 9 [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué te dicen s(6) = 23 y s(9) = 39? (A) la salida creció 16 de la entrada 6 a la entrada 9 (B) la salida se quedó en 23 de la entrada 6 a la entrada 9 (C) la salida creció 3 de la entrada 23 a la entrada 39 (D) la salida creció 62 de la entrada 6 a la entrada 9 [key A] [skill func-interpret-notation] [tag C input-output-swap]
   - the output grew by 16 from input 6 to input 9 (interpret: Inputs go inside the parentheses. The outputs went from 23 to 39, a change of 16. / Las entradas van dentro del paréntesis. Las salidas pasaron de 23 a 39, un cambio de 16.)
+- **func-domain-range**, easy: The graph shows the points (−1, 1), (3, 3), (4, −2) and (5, −4). State the domain and range.
+  - domain: {−1, 3, 4, 5} (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - range: {−4, −2, 1, 3} (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - domain: {−1, 3, 4, 5}; range: {−4, −2, 1, 3} (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-domain-range**, typical: The graph of f is the segment from (−2, 2) to (2, 3), with a closed dot at (−2, 2) and an open dot at (2, 3). State the domain and range.
+  - domain: −2 ≤ x < 2 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - range: 2 ≤ y < 3 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - domain: −2 ≤ x < 2; range: 2 ≤ y < 3 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-domain-range**, harder: The graph of f is the parabola y = −2(x − 4)² − 5. State the domain and range.
+  - domain: all real numbers (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - range: y ≤ −5 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - domain: all real numbers; range: y ≤ −5 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **func-domain-context**, easy: A theater sells tickets for $2 each, and it has 60 seats. Let R(n) = 2n be the money from n tickets. What is a sensible domain? (A) all the numbers from 0 to 60 (B) the whole numbers from −60 to 60 (C) the whole numbers from 0 to 120 (D) the whole numbers from 0 to 60 [es] Un teatro vende boletos a $2 cada uno, y tiene 60 asientos. Sea R(n) = 2n el dinero por n boletos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 60 (B) los números enteros de −60 a 60 (C) los números enteros de 0 a 120 (D) los números enteros de 0 a 60 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap]
   - the whole numbers from 0 to 60 (interpret: You can only sell whole tickets, from none up to 60. / Solo se pueden vender boletos enteros, desde ninguno hasta 60.)
 - **func-domain-context**, typical: A ball is in the air for 7 seconds. Let h(t) be its height after t seconds. What is a sensible domain? (A) all the numbers greater than 7 (B) only the whole numbers from 1 to 7 (C) all the numbers from 0 to 7 (D) all the numbers from −7 to 7 [es] Una pelota está en el aire durante 7 segundos. Sea h(t) su altura después de t segundos. ¿Cuál es un dominio razonable? (A) todos los números mayores que 7 (B) solo los números enteros de 1 a 7 (C) todos los números de 0 a 7 (D) todos los números de −7 a 7 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag D non-viable-answer]
   - all the numbers from 0 to 7 (interpret: Time starts at 0 and can be any amount up to 7, even part of a unit. / El tiempo empieza en 0 y puede ser cualquier cantidad hasta 7, aun una parte de una unidad.)
 - **func-domain-context**, harder: A movie lasts 6 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 6 (B) all the numbers greater than 6 (C) only the whole numbers from 1 to 6 (D) all the numbers from −6 to 6 [es] Una película dura 6 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 6 (B) todos los números mayores que 6 (C) solo los números enteros de 1 a 6 (D) todos los números de −6 a 6 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer]
   - all the numbers from 0 to 6 (interpret: Time starts at 0 and can be any amount up to 6, even part of a unit. / El tiempo empieza en 0 y puede ser cualquier cantidad hasta 6, aun una parte de una unidad.)
+- **func-intercepts-sign**, easy: The graph of f is the line y = 2x + 10. Find the x-intercept and the y-intercept.
+  - x-intercept: (−5, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - y-intercept: (0, 10) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - x-intercept: (−5, 0); y-intercept: (0, 10) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-intercepts-sign**, typical: The graph of f is the parabola y = x² + 4x − 5. Where is f positive?
+  - zeros: x = −5 and x = 1 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x < −5 or x > 1 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-intercepts-sign**, harder: The graph of f is the parabola y = −x² − 3x + 4. Where is f negative?
+  - zeros: x = −4 and x = 1 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - x < −4 or x > 1 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-increase-decrease**, easy: The graph of f is the parabola y = −(x − 3)² + 4. Where is f increasing?
+  - vertex: (3, 4) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - (−∞, 3) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-increase-decrease**, typical: The graph of f is the parabola y = (x − 4)² − 2. Where is f increasing?
+  - vertex: (4, −2) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - x > 4 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-increase-decrease**, harder: The graph of f is the parabola y = 2(x + 4)² + 1. Where is f increasing, and what is its minimum?
+  - increasing: x > −4 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - increasing: x > −4; minimum: (−4, 1) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-graph-story**, easy: Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (0, 5) and (3, 6). C: the line through (5, 0) and (6, 3).
+  - A (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-graph-story**, typical: Which graph shows y = 20 − 5x for 0 ≤ x ≤ 4? A: the segment from (0, 20) to (3, 0), with closed dots at both ends. B: the segment from (0, 20) to (4, 0), with closed dots at both ends. C: the segment from (0, 0) to (4, 20), with closed dots at both ends.
+  - B (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-graph-story**, harder: Which graph shows y = −4x + 5? A: the line through (0, 5) and (1, 1). B: the line through (0, 5) and (−4, 6). C: the line through (5, 0) and (6, −4).
+  - A (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-compare**, easy: f(x) = x + 4, and the table shows g: x: 0, 1, 2; g(x): 2, 6, 10. Which function has the greater y-intercept?
+  - f(0) = 4 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - g(0) = 2 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - f (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
+- **func-compare**, typical: f(x) = 5x, and the graph of g is the line through (0, 4) and (2, 12). Which function has the greater rate of change?
+  - g(2) = 12 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - (12 − 4)/2 = 4 (unit-rate: Divide to find how much for one. / Divide para saber cuánto es por uno.)
+  - f (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
+- **func-compare**, harder: f(x) = 4x, and the table shows g: x: 0, 1, 2; g(x): 6, 8, 10. Which function has the greater value at x = 4?
+  - f(4) = 16 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - g(4) = 14 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
+  - f (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
+- **func-graph-abs-sqrt**, easy: Graph f(x) = |x − 5| + 2.
+  - (5, 2) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (6, 3) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (5, 2), (4, 3), (6, 3) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-graph-abs-sqrt**, typical: Graph f(x) = √(x + 5) + 3.
+  - (−5, 3) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (−4, 4), (−1, 5) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (−5, 3), (−4, 4), (−1, 5) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-graph-abs-sqrt**, harder: Graph f(x) = 2|x + 4| − 1.
+  - (−4, −1) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (−3, 1) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (−4, −1), (−5, 1), (−3, 1) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-piecewise-graph**, easy: Graph f(x) = −x + 2 for x < 3 and f(x) = x + 3 for x ≥ 3.
+  - open dot at (3, −1) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (2, 0) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - closed dot at (3, 6) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (4, 7) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - open dot at (3, −1); (2, 0); closed dot at (3, 6); (4, 7) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-piecewise-graph**, typical: Graph f(x) = 5 for 0 ≤ x < 1 and f(x) = 2 for 1 ≤ x ≤ 3.
+  - closed dot at (0, 5); open dot at (1, 5) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - closed dot at (0, 5); open dot at (1, 5); closed dot at (1, 2); closed dot at (3, 2) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+- **func-piecewise-graph**, harder: Graph f(x) = 2 for 0 < x ≤ 1 and f(x) = 3 for 1 < x ≤ 2 and f(x) = 5 for 2 < x ≤ 3.
+  - open dot at (0, 2); closed dot at (1, 2) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - open dot at (0, 2); closed dot at (1, 2); open dot at (1, 3); closed dot at (2, 3); open dot at (2, 5); closed dot at (3, 5) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
 - **func-transform-vertical**, easy: Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8
   - g(x) = 2x − 9 − 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - g(x) = 2x − 17 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
@@ -1474,12 +1651,47 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **func-transform-stretch**, harder: Simplify g(x) for f(x) = 6x² − 12x − 6 and g(x) = (1/3)f(x)
   - g(x) = (1/3)(6x² − 12x − 6) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - g(x) = 2x² − 4x − 2 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+- **linf-slope-graph**, easy: The graph shows the line through (−3, −3) and (1, 13). What is its slope?
+  - (13 − (−3))/(1 − (−3)) (unit-rate: Divide to find how much for one. / Divide para saber cuánto es por uno.)
+  - 16/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-slope-graph**, typical: The graph shows the line through (0, −3) and (5, 1). What is its slope?
+  - (1 − (−3))/(5 − 0) (unit-rate: Divide to find how much for one. / Divide para saber cuánto es por uno.)
+  - 4/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-slope-graph**, harder: The graph shows the line through (6, 6) and (4, 0). What is its slope?
+  - (0 − 6)/(4 − 6) (unit-rate: Divide to find how much for one. / Divide para saber cuánto es por uno.)
+  - −6/−2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-graph-slope-intercept**, easy: Graph y = −3x − 2.
+  - (0, −2) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (1, −5) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - through (0, −2) and (1, −5) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **linf-graph-slope-intercept**, typical: Graph y = −(1/4)x + 5.
+  - (0, 5) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (4, 4) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - through (0, 5) and (4, 4) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **linf-graph-slope-intercept**, harder: Graph −x + y = 3.
+  - y = x + 3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
+  - (0, 3) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - through (0, 3) and (1, 4) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **linf-interpret**, easy: A plumber charges y = 7x + 15 dollars for x hours of work. What does the slope mean? (A) the cost goes up $15 for each hour (B) the cost is $7 before any work (C) the cost goes up $7 for each hour (D) the job takes 7 hours in all [es] Una plomera cobra y = 7x + 15 dólares por x horas de trabajo. ¿Qué significa la pendiente? (A) el costo sube $15 por cada hora (B) el costo es $7 antes de cualquier trabajo (C) el costo sube $7 por cada hora (D) el trabajo toma 7 horas en total [key C] [skill linf-interpret] [tag B rate-start-swap]
   - the cost goes up $7 for each hour (interpret: The slope, 7, is the change in y for each 1 added to x. / La pendiente, 7, es el cambio de y por cada 1 que se suma a x.)
 - **linf-interpret**, typical: A candle is h = 35 − 5t centimeters tall after t hours. What does −5 mean? (A) the candle burns for 5 hours before it is gone (B) the candle is 5 centimeters tall at the start (C) the candle gets 5 centimeters taller each hour (D) the candle gets 5 centimeters shorter each hour [es] Una vela mide h = 35 − 5t centímetros después de t horas. ¿Qué significa −5? (A) la vela se quema 5 horas hasta acabarse (B) la vela mide 5 centímetros al principio (C) la vela crece 5 centímetros cada hora (D) la vela se acorta 5 centímetros cada hora [key D] [skill linf-interpret] [tag B rate-start-swap]
   - the candle gets 5 centimeters shorter each hour (interpret: The slope is −5, so h goes down 5 for each hour. / La pendiente es −5, por eso h baja 5 por cada hora.)
 - **linf-interpret**, harder: Kai's savings are y = 38x + 165 dollars after x weeks. What does the point (0, 165) mean? (A) Kai has 0 dollars after 165 weeks pass (B) Kai has 165 dollars before any weeks pass (C) Kai adds 165 dollars to savings each week (D) Kai has 38 dollars before any weeks pass [es] Los ahorros de Kai son y = 38x + 165 dólares después de x semanas. ¿Qué significa el punto (0, 165)? (A) Kai tiene 0 dólares después de 165 semanas (B) Kai tiene 165 dólares antes de que pase cualquier semana (C) Kai suma 165 dólares a sus ahorros cada semana (D) Kai tiene 38 dólares antes de que pase cualquier semana [key B] [skill linf-interpret] [tag A input-output-swap] [tag C rate-start-swap]
   - Kai has 165 dollars before any weeks pass (interpret: In the point (0, 165), x is 0 weeks and y is 165 dollars. / En el punto (0, 165), x es 0 semanas y y es 165 dólares.)
+- **exp-graph**, easy: Graph y = 2(3)^x.
+  - y-intercept (0, 2) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - (1, 6) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (0, 2), (1, 6), (2, 18) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **exp-graph**, typical: Graph y = 3(2)^x.
+  - (0, 3) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - (−1, 3/2) (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - (0, 3), (−1, 3/2), (1, 6) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **exp-graph**, harder: Graph y = 3^x − 1.
+  - (0, 0) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - asymptote y = −1 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - (0, 0), (1, 2), (2, 8); asymptote y = −1 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **exp-write-points**, easy: Write an exponential function through (0, 8) and (1, 16)
   - b = 16/8 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
   - f(x) = 8(2)^x (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
@@ -1520,6 +1732,19 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - f(x) = 2(x² − 8x) + 7 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
   - f(x) = 2(x² − 8x + 16) − 32 + 7 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - f(x) = 2(x − 4)² − 25 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
+- **quad-graph-features**, easy: Graph y = x² + 2x − 15. Label the vertex, the zeros and the y-intercept.
+  - vertex (−1, −16) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - zeros (−5, 0), (3, 0) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - y-intercept (0, −15) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - vertex (−1, −16); zeros (−5, 0), (3, 0); y-intercept (0, −15) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **quad-graph-features**, typical: Graph y = x² + 4x − 5. Label the vertex, the axis of symmetry and the y-intercept.
+  - axis of symmetry x = −2 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - vertex (−2, −9) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - vertex (−2, −9); axis of symmetry x = −2; y-intercept (0, −5); (−4, −5) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **quad-graph-features**, harder: Graph y = (x − 2)² − 4. Label the vertex and the y-intercept.
+  - vertex (2, −4) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - y-intercept (0, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - vertex (2, −4); y-intercept (0, 0); (4, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **quad-interpret-context**, easy: A ball's height is h(t) = −16t² + 64t + 12 feet after t seconds. Its vertex is (2, 76). What does the vertex mean? (A) the ball starts out 76 feet above the ground (B) the ball is highest, 2 feet, after 76 seconds (C) the ball is highest, 76 feet, after 2 seconds (D) the ball hits the ground after 2 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 12 pies después de t segundos. Su vértice es (2, 76). ¿Qué significa el vértice? (A) la pelota empieza a 76 pies sobre el suelo (B) la pelota está más alta, a 2 pies, a los 76 segundos (C) la pelota está más alta, a 76 pies, a los 2 segundos (D) la pelota cae al suelo a los 2 segundos [key C] [skill quad-interpret-context] [tag B input-output-swap] [tag D intercept-axis-swap]
   - the ball is highest, 76 feet, after 2 seconds (interpret: The vertex is the top of the path: at t = 2, the height is 76 feet. / El vértice es la parte más alta del camino: en t = 2, la altura es 76 pies.)
 - **quad-interpret-context**, typical: A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock starts 2 feet above the ground (B) the rock is highest after 2 seconds (C) the rock rises 2 feet each second (D) the rock lands on the ground after 2 seconds [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca empieza a 2 pies sobre el suelo (B) la roca está más alta a los 2 segundos (C) la roca sube 2 pies cada segundo (D) la roca cae al suelo a los 2 segundos [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]

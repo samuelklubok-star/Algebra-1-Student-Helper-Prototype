@@ -3,17 +3,17 @@
 Engine version 0.13.0, run 2026-11-04.
 
 ```
-Step cases: 1086
-  First wrong step found in the right place: 1086/1086 (100%)
-  Finished / unfinished state correct: 1086/1086 (100%)
-  Mistake type detected (where specified): 388/388 (100%)
-  Cases fully passing: 1086/1086 (100%)
-Answer-leak guard: 276/276; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 53/53
-Classify reasons (extension 7): 72 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1198/1198 problems valid; samples with a detected mistake type: 1078/1198; planted mistake listed by its skills: 1198/1198
+Step cases: 1186
+  First wrong step found in the right place: 1186/1186 (100%)
+  Finished / unfinished state correct: 1186/1186 (100%)
+  Mistake type detected (where specified): 423/423 (100%)
+  Cases fully passing: 1186/1186 (100%)
+Answer-leak guard: 299/299; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 59/59
+Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
+Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 6258/6258 pass (4297 read, 1961 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 6989/6989 pass (4445 read, 2544 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -661,7 +661,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | ML25 | literal | a sys-create-ineq story: the student's inequality is checked against the hidden target | line 1 | line 1 (wrong) | inequality-words | pass |
 | ML26 | literal | a story: the two quantities swapped is a setup slip | line 1 | line 1 (wrong) |  | pass |
 | ML27 | literal | a bare two-letter equation with y alone (y = 2x + 1) is read as solved for y | none | none (complete) |  | pass |
-| ML28 | literal | "Graph y = 2x + 1" reads as the same line (Part 4 draws it) | none | none (incomplete) |  | pass |
+| ML28 | literal | "Graph y = 2x + 1" is a graph problem since Part 4 (extension 6): "y − 1 = 2x" is the same line, and two points finish it | none | none (incomplete) |  | pass |
 | ML29 | literal | point-slope to slope-intercept for y | none | none (complete) |  | pass |
 | ML30 | literal | point-slope: 2 reached only the x in the parentheses | line 1 | line 1 (wrong) | distribute-partial | pass |
 | ML31 | literal | a fraction in front: (1/2)bh solved for h | none | none (complete) |  | pass |
@@ -1109,6 +1109,106 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | IN24 | interpret | the Spanish part alone (src/examples.js esProblem) reads to the same key | none | none (complete) |  | pass |
 | IN25 | interpret | guard: a problem with no key is not a meaning question (a plain Simplify reads as before) | none | none (complete) |  | pass |
 | IN26 | interpret | guard: a key that is not one of the choices is not read as a meaning question | none | n/a |  | pass |
+| GR01 | graph | plot: a point given by moves from the origin | none | none (complete) |  | pass |
+| GR02 | graph | plot: x and y swapped is coordinates-swapped | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| GR03 | graph | plot: a symmetric point (4, 4) can never be a swap | line 2 | line 2 (wrong) | coordinates-swapped | pass |
+| GR04 | graph | plot: a swapped point that is itself another point asked for is right, not a swap | none | none (complete) |  | pass |
+| GR05 | graph | plot: Spanish problem ("Ubica el punto que está …") | none | none (complete) |  | pass |
+| GR06 | graph | plot: a number on a number line ("point at", "punto en", a fraction) | none | none (complete) |  | pass |
+| GR07 | graph | plot: a number line point on the other side of 0 is a sign slip | line 1 | line 1 (wrong) | sign | pass |
+| GR08 | graph | plot: points of a rule, a true calculation as a side line, one at a time | none | none (incomplete) |  | pass |
+| GR09 | graph | plot: a y the rule does not give is an arithmetic slip | line 2 | line 2 (wrong) | y-arithmetic | pass |
+| GR10 | graph | move: a point moved one axis at a time, then all the way | none | none (complete) |  | pass |
+| GR11 | graph | move: down instead of up is a sign slip | line 1 | line 1 (wrong) | sign | pass |
+| GR12 | graph | line: the y-intercept, one step of the slope, then "through … and …" | none | none (complete) |  | pass |
+| GR13 | graph | line: run and rise swapped from (0, 1) is slope-flipped | line 2 | line 2 (wrong) | slope-flipped | pass |
+| GR14 | graph | line: one point is not enough | none | none (incomplete) |  | pass |
+| GR15 | graph | line in another form: written with y alone, then two points | none | none (complete) |  | pass |
+| GR16 | graph | line in another form: the slope with its sign changed is a sign slip | line 1 | line 1 (wrong) | sign | pass |
+| GR17 | graph | line: a vertical line, and (0, −3) for x = −3 is a swap | line 2 | line 2 (wrong) | coordinates-swapped | pass |
+| GR18 | graph | line: a horizontal line through two points | none | none (complete) |  | pass |
+| GR19 | graph | line: a slope and a point given, so its equation in any form finishes | none | none (complete) |  | pass |
+| GR20 | graph | line: the problem's own equation copied is not finished | none | none (incomplete) |  | pass |
+| GR21 | graph | line: Spanish answer "pasa por (0, 1) y (1, 3)" | none | none (complete) |  | pass |
+| GR22 | graph | number line: a closed dot and the side | none | none (complete) |  | pass |
+| GR23 | graph | number line: an open circle for ≥ is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR24 | graph | number line: the other side is shaded-wrong-side | line 1 | line 1 (wrong) | shaded-wrong-side | pass |
+| GR25 | graph | number line: solved first, then the inequality finishes | none | none (complete) |  | pass |
+| GR26 | graph | number line: the problem's own inequality copied needs the dot and the side | none | none (incomplete) |  | pass |
+| GR27 | graph | inequality: the boundary, its kind, then the side | none | none (complete) |  | pass |
+| GR28 | graph | inequality: a solid line for > is boundary-dashed-solid | line 1 | line 1 (wrong) | boundary-dashed-solid | pass |
+| GR29 | graph | inequality: the other side is shaded-wrong-side | line 2 | line 2 (wrong) | shaded-wrong-side | pass |
+| GR30 | graph | inequality: the side judged by a test point | none | none (complete) |  | pass |
+| GR31 | graph | inequality: a test point on the other side | line 1 | line 1 (wrong) | shaded-wrong-side | pass |
+| GR32 | graph | inequality: a test that comes out false, said so, is a side line | none | none (complete) |  | pass |
+| GR33 | graph | inequality: dividing by −2 without turning the sign is inequality-flip | line 2 | line 2 (wrong) | inequality-flip | pass |
+| GR34 | graph | inequality: a vertical boundary is shaded left or right | none | none (complete) |  | pass |
+| GR35 | graph | inequality: "above" for a vertical boundary cannot be read | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| GR36 | graph | inequality: Spanish answer ("línea discontinua …, sombreado arriba") | none | none (complete) |  | pass |
+| GR37 | graph | a system joined with ";", one part per line or both on one | none | none (complete) |  | pass |
+| GR38 | graph | a system: one part is not enough | none | none (incomplete) |  | pass |
+| GR39 | graph | a system: a point claimed in the region that is not | line 1 | line 1 (wrong) | shaded-wrong-side | pass |
+| GR40 | graph | a system in Spanish ("Grafica el sistema: …; …") | none | none (complete) |  | pass |
+| GR41 | graph | cross: points of each line, then the crossing | none | none (complete) |  | pass |
+| GR42 | graph | cross: the swapped crossing on neither line is coordinates-swapped (with y = −x + c the swap stays on the line, so not that one) | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| GR43 | graph | cross: "x = 2, y = 3" is the point | none | none (complete) |  | pass |
+| GR44 | graph | f(x) = g(x) from graphs: the point, then the x | none | none (complete) |  | pass |
+| GR45 | graph | f(x) = g(x): the y-value given as the x is input-output-swap | line 2 | line 2 (wrong) | input-output-swap | pass |
+| GR46 | graph | f(x) = g(x): the point alone asks for the x | none | none (incomplete) |  | pass |
+| GR47 | graph | f(x) = g(x) for a line and a parabola, Spanish ("Usa las gráficas …", "x = −1 o x = 2") | none | none (complete) |  | pass |
+| GR48 | graph | f(x) = g(x) from a table: values, then the x | none | none (complete) |  | pass |
+| GR49 | graph | f(x) = g(x) from a table: a value the table does not give | line 1 | line 1 (wrong) |  | pass |
+| GR50 | graph | absolute value: the vertex and a point on each side | none | none (complete) |  | pass |
+| GR51 | graph | absolute value: a vertex moved the other way is shift-direction | line 1 | line 1 (wrong) | shift-direction | pass |
+| GR52 | graph | absolute value: three points on one side of the vertex are not enough | none | none (incomplete) |  | pass |
+| GR53 | graph | square root: the starting point and two more | none | none (complete) |  | pass |
+| GR54 | graph | quadratic: the labeled key points, one per part, joined by ";" | none | none (complete) |  | pass |
+| GR55 | graph | quadratic: a vertex with the sign of h flipped is vertex-sign | line 1 | line 1 (wrong) | vertex-sign | pass |
+| GR56 | graph | quadratic: (3, 0) labeled the y-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
+| GR57 | graph | quadratic: a point on the graph labeled the vertex | line 1 | line 1 (wrong) |  | pass |
+| GR58 | graph | exponential: the y-intercept and two more points (the asymptote is not needed: config) | none | none (complete) |  | pass |
+| GR59 | graph | exponential: 6 at x = 3 adds instead of multiplying | line 2 | line 2 (wrong) | add-vs-multiply | pass |
+| GR60 | graph | exponential: the asymptote line is checked | none | none (complete) |  | pass |
+| GR61 | graph | piecewise: open and closed ends at the break, a point on each piece | none | none (complete) |  | pass |
+| GR62 | graph | piecewise: a closed dot where the piece leaves the end out is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR63 | graph | piecewise: an open dot at a point that is on the graph is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR64 | graph | piecewise in Spanish ("para", "punto abierto en") | none | none (complete) |  | pass |
+| GR65 | graph | a step function: every end with its dot | none | none (complete) |  | pass |
+| GR66 | graph | a piecewise graph with no gap needs no open dot at the joint | none | none (complete) |  | pass |
+| GR67 | graph | read: both intercepts, labeled | none | none (complete) |  | pass |
+| GR68 | graph | read: (0, 3) for the x-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
+| GR69 | graph | read: where positive, with "or" | none | none (complete) |  | pass |
+| GR70 | graph | read: the zeros put in the set is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR71 | graph | read: where positive in interval notation | none | none (complete) |  | pass |
+| GR72 | graph | read: a slope worked out as a chain | none | none (complete) |  | pass |
+| GR73 | graph | read: the change in x over the change in y is slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
+| GR74 | graph | read: rise and run, then the slope | none | none (complete) |  | pass |
+| GR75 | graph | read: domain and range of points as sets | none | none (complete) |  | pass |
+| GR76 | graph | read: the range given for the domain is input-output-swap | line 1 | line 1 (wrong) | input-output-swap | pass |
+| GR77 | graph | read: a segment with an open end, in inequality and interval notation | none | none (complete) |  | pass |
+| GR78 | graph | read: "all real numbers" and the range of a parabola | none | none (complete) |  | pass |
+| GR79 | graph | read: Spanish "todos los números reales" | none | none (complete) |  | pass |
+| GR80 | graph | read: the range of an exponential leaves out its asymptote | line 1 | line 1 (wrong) | endpoint | pass |
+| GR81 | graph | read: the range written with x is input-output-swap | line 1 | line 1 (wrong) | input-output-swap | pass |
+| GR82 | graph | read: increasing with the vertex's y in place of its x is interval-uses-y | line 1 | line 1 (wrong) | interval-uses-y | pass |
+| GR83 | graph | read: increasing may include its end (config monotoneEnds), and the maximum | none | none (complete) |  | pass |
+| GR84 | graph | read: the maximum given as the vertex's x is input-output-swap | line 2 | line 2 (wrong) | input-output-swap | pass |
+| GR85 | graph | compare: values, then the name | none | none (complete) |  | pass |
+| GR86 | graph | compare: f, the one with the greater rate, is compare-wrong-feature | line 1 | line 1 (wrong) | compare-wrong-feature | pass |
+| GR87 | graph | compare: a number answer ("How much greater …?") | none | none (complete) |  | pass |
+| GR88 | graph | compare in Spanish ("La tabla muestra g", "g tiene el mayor …") | none | none (complete) |  | pass |
+| GR89 | graph | choose: the letter | none | none (complete) |  | pass |
+| GR90 | graph | choose: another letter | line 1 | line 1 (wrong) |  | pass |
+| GR91 | graph | move a graph: right and up, in any order | none | none (complete) |  | pass |
+| GR92 | graph | move a graph: left for x − 2 is shift-direction | line 1 | line 1 (wrong) | shift-direction | pass |
+| GR100 | graph | compare: values alone do not finish; the answer is still to give | none | none (incomplete) |  | pass |
+| GR101 | graph | number line: an open circle alone is a start, not the whole answer | none | none (incomplete) |  | pass |
+| GR93 | graph | reader order: "f(x) = … Find f(3)." stays function notation | none | none (complete) |  | pass |
+| GR94 | graph | reader order: "Is this relation a function?" stays a classification | none | none (complete) |  | pass |
+| GR95 | graph | reader order: "f(x) = … If g(x) = f(x) + k and g(1) = 20, find k." stays function notation | none | none (complete) |  | pass |
+| GR96 | graph | reader order: "Solve the system by graphing" stays a system of equations | none | none (complete) |  | pass |
+| GR97 | graph | a line of words the graph reader cannot place is unreadable, with an example of a line | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| GR98 | graph | a "Graph" problem the reader cannot read is refused with a graph message | none | n/a |  | pass |
 
 ## Answer-leak guard
 
@@ -1391,6 +1491,29 @@ prime | yes | yes | pass |
 | GIN14 | The input is inside the parentheses. | no | no | pass |
 | GIN15 | Pick a choice that says what happens only one time. | no | no | pass |
 | GIN16 | Look at option A again. | yes | yes | pass |
+| GGR1 | They cross at (2, 3). | yes | yes | pass |
+| GGR2 | Find two points on each line, then look for a point on both. | no | no | pass |
+| GGR3 | So x = 2. | yes | yes | pass |
+| GGR4 | Use a dashed line here. | yes | yes | pass |
+| GGR5 | Is the boundary line dashed or solid? | no | no | pass |
+| GGR6 | Shade above the line. | yes | yes | pass |
+| GGR7 | Do you shade above or below the line? Test (0, 0). | no | no | pass |
+| GGR8 | Sombrea arriba de la línea. | yes | yes | pass |
+| GGR9 | Draw a closed circle at the boundary. | yes | yes | pass |
+| GGR10 | Is the circle open or closed? | no | no | pass |
+| GGR11 | The vertex is (2, −1). | yes | yes | pass |
+| GGR12 | The vertex is halfway between the zeros. | no | no | pass |
+| GGR13 | It is positive for x < −2 or x > 4. | yes | yes | pass |
+| GGR14 | The slope is 2. | yes | yes | pass |
+| GGR15 | Divide the change in y by the change in x. | no | no | pass |
+| GGR16 | The domain is all real numbers. | yes | yes | pass |
+| GGR17 | The answer is A. | yes | yes | pass |
+| GGR18 | A line with slope 3 goes up 3 for each step right. Check A, B and C. | no | no | pass |
+| GGR19 | g has the greater y-intercept. | yes | yes | pass |
+| GGR20 | Find f(0) and g(0), then compare them. | no | no | pass |
+| GGR21 | It lands at (−3, 1). | yes | yes | pass |
+| GGR22 | It moves to the right. | yes | yes | pass |
+| GGR23 | Does the vertex move left or right? Up or down? | no | no | pass |
 
 ## AI example verifier
 
@@ -1449,6 +1572,12 @@ prime | yes | yes | pass |
 | VIN4 | an example that picks a choice that is not its key does not check out | no | no (wrong-step) | pass |
 | VIN5 | an example with two letters is not finished | no | no (unfinished) | pass |
 | VIN6 | the student's own question, the choices given in Spanish, is refused | no | no (same-item) | pass |
+| VGR1 | graphs: the student's own line, written in another form, is refused | no | no (same-item) | pass |
+| VGR2 | graphs: another line checks out | yes | yes | pass |
+| VGR3 | graphs: the student's own inequality is refused, even in Spanish | no | no (same-item) | pass |
+| VGR4 | graphs: an unfinished example is refused | no | no (unfinished) | pass |
+| VGR5 | graphs: a read problem on the same graph and question is refused | no | no (same-item) | pass |
+| VGR6 | graphs: another parabola's range checks out | yes | yes | pass |
 
 ## Practice problems
 
@@ -2346,6 +2475,15 @@ prime | yes | yes | pass |
 | pool-stat-regression-line-7 | A falling regression line (story; equation Evaluate 40 − 1.5x for x = 4) | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-8 | Evaluate 50 − 1.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
 | pool-stat-regression-line-9 | Evaluate 50 − 0.5x for x = 12 | stat-regression-line | line 2 | arithmetic | yes | pass |
+| pool-found-plot-points-1 | A cold morning (story; equation Plot −2 on a number line.) | found-plot-points | line 1 | sign-slip | yes | pass |
+| pool-found-plot-points-2 | Plot the point that is 7 units to the right of the origin and 1 unit up. | found-plot-points | line 1 | coordinates-swapped | yes | pass |
+| pool-found-plot-points-3 | Plot −6 on a number line. | found-plot-points | line 1 | sign-slip | yes | pass |
+| pool-found-plot-points-4 | A game piece (story; equation Plot the point that is 4 units to the right of the origin and 3 units down.) | found-plot-points | line 1 | coordinates-swapped | yes | pass |
+| pool-found-plot-points-5 | Plot the points of y = 3x for x = 0, 1 and 2. | found-plot-points | line 2 | coordinates-swapped | yes | pass |
+| pool-found-plot-points-6 | Plot the points in the table x: 1, −1, −3; y: 4, 4, −2. | found-plot-points | line 2 | coordinates-swapped | yes | pass |
+| pool-found-plot-points-7 | A treasure map (story; equation Plot the point that is 5 units to the left of the origin and 8 units up.) | found-plot-points | line 1 | sign-slip | yes | pass |
+| pool-found-plot-points-8 | The point (2, −4) moves 6 units to the right and 3 units up. Where does it land? | found-plot-points | line 2 | sign-slip | yes | pass |
+| pool-found-plot-points-9 | Plot −7/2 on a number line. | found-plot-points | line 2 | sign-slip | yes | pass |
 | pool-found-classify-rational-1 | Is √81 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
 | pool-found-classify-rational-2 | Classify −3.18 | found-classify-rational | line 1 | other | yes | pass |
 | pool-found-classify-rational-3 | Is √49 rational or irrational? | found-classify-rational | line 1 | other | yes | pass |
@@ -2413,6 +2551,15 @@ prime | yes | yes | pass |
 | pool-lin-literal-coef-7 | Two printers (story; equation Solve mx + nx = t for x) | lin-literal-coef | line 3 | inverse-operation | yes | pass |
 | pool-lin-literal-coef-8 | Solve mx + 4 = bx + 15 for x | lin-literal-coef | line 1 | move-term-sign | yes | pass |
 | pool-lin-literal-coef-9 | Solve 3(cx + 2) − 2cx = 11 + 2c for x | lin-literal-coef | line 4 | divide-one-term | yes | pass |
+| pool-sys-graph-solve-1 | Two plans (story; equation Graph y = 12x + 21 and y = 15x. Where do the lines cross?) | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-2 | Graph y = −3x + 2 and y = 3x − 10. Where do the lines cross? | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-3 | Graph y = x + 2 and y = 3x + 10. Where do the lines cross? | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-4 | Two walkers (story; equation Graph y = 4x + 4 and y = 5x + 1. Where do the lines cross?) | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-5 | Graph x + y = −5 and y = 3x + 3. Where do the lines cross? | sys-graph-solve | line 1 | sign-slip | yes | pass |
+| pool-sys-graph-solve-6 | Graph x + y = 4 and y = −2x + 4. Where do the lines cross? | sys-graph-solve | line 1 | sign-slip | yes | pass |
+| pool-sys-graph-solve-7 | Two pools (story; equation Graph y = 4x + 7 and y = −2x + 37. Where do the lines cross?) | sys-graph-solve | line 2 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-8 | Graph y = 3x + 1 and y = −2x − 9. Where do the lines cross? | sys-graph-solve | line 3 | coordinates-swapped | yes | pass |
+| pool-sys-graph-solve-9 | Graph y = (1/2)x + 4 and y = x + 6. Where do the lines cross? | sys-graph-solve | line 3 | coordinates-swapped | yes | pass |
 | pool-sys-create-ineq-1 | A movie budget (story; equation Write an inequality: 14x + 3y ≤ 80) | sys-create-ineq | line 1 | inequality-words | yes | pass |
 | pool-sys-create-ineq-2 | School supplies (story; equation Write an inequality: 3x + 8y ≤ 17) | sys-create-ineq | line 1 | word-setup | yes | pass |
 | pool-sys-create-ineq-3 | Plants for a garden (story; equation Write an inequality: 6x + 4y ≤ 35) | sys-create-ineq | line 1 | word-setup | yes | pass |
@@ -2422,6 +2569,33 @@ prime | yes | yes | pass |
 | pool-sys-create-ineq-7 | A savings goal (story; equation Write an inequality: 23x + 7y + 70 > 500) | sys-create-ineq | line 1 | word-setup | yes | pass |
 | pool-sys-create-ineq-8 | Fruit by the pound (story; equation Write an inequality: 0.75x + 3.25y < 24) | sys-create-ineq | line 1 | inequality-words | yes | pass |
 | pool-sys-create-ineq-9 | An elevator load (story; equation Write an inequality: 50x + 70y + 140 ≤ 800) | sys-create-ineq | line 1 | word-setup | yes | pass |
+| pool-sys-ineq-graph-1 | Bonus points (story; equation Graph y ≥ 3x + 9.) | sys-ineq-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-graph-2 | Graph y ≤ 3x + 3. | sys-ineq-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-graph-3 | Graph y ≤ −x + 1. | sys-ineq-graph | line 2 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-graph-4 | Movie night (story; equation Graph 6x + 2y ≤ 42.) | sys-ineq-graph | line 2 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-graph-5 | Graph 6x + 2y < −2. | sys-ineq-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-sys-ineq-graph-6 | Graph x ≥ −6. | sys-ineq-graph | line 1 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-graph-7 | A garden fence (story; equation Graph 2x + 2y > 36.) | sys-ineq-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-graph-8 | Graph −3x − 3y ≤ −6. | sys-ineq-graph | line 2 | inequality-flip | yes | pass |
+| pool-sys-ineq-graph-9 | Graph y ≤ −(1/3)x + 3. | sys-ineq-graph | line 1 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-system-graph-1 | Study and play (story; equation Graph the system y ≤ −x + 6 and y ≥ x + 3.) | sys-ineq-system-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-system-graph-2 | Graph the system y < x − 2 and y < −3x + 2. | sys-ineq-system-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-system-graph-3 | Graph the system y ≥ 2x and y ≤ −2x + 4. | sys-ineq-system-graph | line 1 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-system-graph-4 | Hats and mugs (story; equation Graph the system x + y ≤ 15 and y ≥ x.) | sys-ineq-system-graph | line 2 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-system-graph-5 | Graph the system x + y < 4 and y < 2x − 4. | sys-ineq-system-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-sys-ineq-system-graph-6 | Graph the system x ≤ 0 and y ≥ −2x + 3. | sys-ineq-system-graph | line 1 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-system-graph-7 | A bake sale (story; equation Graph the system x + y ≤ 20 and 2x + y ≥ 48.) | sys-ineq-system-graph | line 2 | shaded-wrong-side | yes | pass |
+| pool-sys-ineq-system-graph-8 | Graph the system x ≥ 0 and y < −x + 7 and y ≥ 2x. | sys-ineq-system-graph | line 2 | boundary-dashed-solid | yes | pass |
+| pool-sys-ineq-system-graph-9 | Graph the system −y < −x + 4 and y > −2x. | sys-ineq-system-graph | line 1 | inequality-flip | yes | pass |
+| pool-sys-intersect-solve-1 | Saving up (story; equation Use the graphs of f(x) = 3x + 6 and g(x) = 2x + 15 to solve f(x) = g(x).) | sys-intersect-solve | line 2 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-2 | Use the graphs of f(x) = 3x − 7 and g(x) = 2x − 6 to solve f(x) = g(x). | sys-intersect-solve | line 2 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-3 | Use the graphs of f(x) = 2x and g(x) = x + 3 to solve f(x) = g(x). | sys-intersect-solve | line 1 | arithmetic | yes | pass |
+| pool-sys-intersect-solve-4 | Two phones (story; equation The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 2, 5, 8, 11, 14; g(x): 8, 9, 10, 11, 12. For what x is f(x) = g(x)?) | sys-intersect-solve | line 2 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-5 | The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 6, 9, 12, 15, 18; g(x): 10, 9, 8, 7, 6. For what x is f(x) = g(x)? | sys-intersect-solve | line 3 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-6 | The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 0, 3, 6, 9, 12; g(x): 8, 7, 6, 5, 4. For what x is f(x) = g(x)? | sys-intersect-solve | line 3 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-7 | A head start (story; equation Use the graphs of f(x) = 6x and g(x) = 4x + 12 to solve f(x) = g(x).) | sys-intersect-solve | line 2 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-8 | Use the graphs of f(x) = \|x\| + 1 and g(x) = 3 to solve f(x) = g(x). | sys-intersect-solve | line 3 | input-output-swap | yes | pass |
+| pool-sys-intersect-solve-9 | Use the graphs of f(x) = \|x\| + 1 and g(x) = 4 to solve f(x) = g(x). | sys-intersect-solve | line 3 | input-output-swap | yes | pass |
 | pool-func-is-function-1 | Is this relation a function? {(6, 18), (7, 18), (2, 13), (0, 9)} | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-2 | Does each input have just one output? {(7, 9), (2, 4), (9, 8), (2, 6)} | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-3 | Classify the relation {(12, 11), (11, 3), (7, 6), (4, 14)} as a function or not a function | func-is-function | line 1 | other | yes | pass |
@@ -2440,6 +2614,15 @@ prime | yes | yes | pass |
 | pool-func-interpret-notation-7 | Concert tickets (story; equation What does T(47) = 564 mean? (A) selling 47 tickets makes 611 dollars (B) each ticket costs 564 dollars (C) selling 564 tickets makes 47 dollars (D) selling 47 tickets makes 564 dollars [es] ¿Qué significa T(47) = 564? (A) vender 47 boletos deja 611 dólares (B) cada boleto cuesta 564 dólares (C) vender 564 boletos deja 47 dólares (D) vender 47 boletos deja 564 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]) | func-interpret-notation | line 1 | input-output-swap | yes | pass |
 | pool-func-interpret-notation-8 | w(n) is the gallons of water in a tub after n minutes. What do w(3) = 28 and w(6) = 55 tell you? (A) the output grew by 3 from input 28 to input 55 (B) the output grew by 27 from input 3 to input 6 (C) the output stayed at 28 from input 3 to input 6 (D) the output grew by 83 from input 3 to input 6 [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué te dicen w(3) = 28 y w(6) = 55? (A) la salida creció 3 de la entrada 28 a la entrada 55 (B) la salida creció 27 de la entrada 3 a la entrada 6 (C) la salida se quedó en 28 de la entrada 3 a la entrada 6 (D) la salida creció 83 de la entrada 3 a la entrada 6 [key B] [skill func-interpret-notation] [tag A input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
 | pool-func-interpret-notation-9 | w(n) is the gallons of water in a tub after n minutes. What does w(0) = 29 mean? (A) after 0 minutes, the tub holds 29 gallons (B) the tub fills 29 gallons every 1 minutes (C) after 29 minutes, the tub holds 0 gallons (D) the tub holds 30 gallons after a while [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 29? (A) después de 0 minutos, la tina tiene 29 galones (B) la tina se llena 29 galones cada 1 minutos (C) después de 29 minutos, la tina tiene 0 galones (D) la tina tiene 30 galones después de un rato [key A] [skill func-interpret-notation] [tag C input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-range-1 | A hike (story; equation The graph of f is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range.) | func-domain-range | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-range-2 | The graph shows the points (−3, 2), (−2, −1), (1, −4) and (4, 2). State the domain and range. | func-domain-range | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-range-3 | The graph of f is the segment from (−2, 3) to (2, −2), with closed dots at both ends. State the domain and range. | func-domain-range | line 1 | inequality-endpoint | yes | pass |
+| pool-func-domain-range-4 | A phone battery (story; equation The graph of f is the segment from (0, 100) to (5, 20), with closed dots at both ends. State the domain and range.) | func-domain-range | line 2 | inequality-endpoint | yes | pass |
+| pool-func-domain-range-5 | The graph of f is the segment from (−1, −2) to (4, −3), with a closed dot at (−1, −2) and an open dot at (4, −3). State the domain and range. | func-domain-range | line 2 | inequality-endpoint | yes | pass |
+| pool-func-domain-range-6 | The graph of f is the segment from (−1, 1) to (2, 5), with closed dots at both ends. State the domain and range. | func-domain-range | line 1 | input-output-swap | yes | pass |
+| pool-func-domain-range-7 | Cooling down (story; equation The graph of f is y = 20(1/2)^x + 3. State the range.) | func-domain-range | line 1 | inequality-endpoint | yes | pass |
+| pool-func-domain-range-8 | The graph of f is the parabola y = −(x − 1)² − 5. State the domain and range. | func-domain-range | line 2 | input-output-swap | yes | pass |
+| pool-func-domain-range-9 | The graph of f is y = √(x + 4) + 2. State the domain and range. | func-domain-range | line 1 | input-output-swap | yes | pass |
 | pool-func-domain-context-1 | A car wash (story; equation Which domain makes sense? (A) the whole numbers from −50 to 50 (B) all the numbers from 0 to 50 (C) the whole numbers from 0 to 50 (D) the whole numbers from 0 to 550 [es] ¿Qué dominio tiene sentido? (A) los números enteros de −50 a 50 (B) todos los números de 0 a 50 (C) los números enteros de 0 a 50 (D) los números enteros de 0 a 550 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D input-output-swap]) | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-2 | A theater sells tickets for $11 each, and it has 30 seats. Let R(n) = 11n be the money from n tickets. What is a sensible domain? (A) the whole numbers from −30 to 30 (B) all the numbers from 0 to 30 (C) the whole numbers from 0 to 330 (D) the whole numbers from 0 to 30 [es] Un teatro vende boletos a $11 cada uno, y tiene 30 asientos. Sea R(n) = 11n el dinero por n boletos. ¿Cuál es un dominio razonable? (A) los números enteros de −30 a 30 (B) todos los números de 0 a 30 (C) los números enteros de 0 a 330 (D) los números enteros de 0 a 30 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap] | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-3 | A school orders T-shirts for a club of 70 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 7.5 shirts (B) n = 145 shirts (C) n = 28 shirts (D) n = −28 shirts [es] Una escuela pide camisetas para un club de 70 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 7.5 camisetas (B) n = 145 camisetas (C) n = 28 camisetas (D) n = −28 camisetas [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
@@ -2449,6 +2632,60 @@ prime | yes | yes | pass |
 | pool-func-domain-context-7 | A garden fence (story; equation What is a sensible domain? (A) only the whole numbers from 1 to 8 (B) all the numbers from 0 to 32 (C) all the numbers from −8 to 8 (D) all the numbers from 0 to 8 [es] ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 8 (B) todos los números de 0 a 32 (C) todos los números de −8 a 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer]) | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-8 | A school orders T-shirts for a club of 60 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 42 shirts (B) n = −42 shirts (C) n = 94 shirts (D) n = 7.5 shirts [es] Una escuela pide camisetas para un club de 60 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 42 camisetas (B) n = −42 camisetas (C) n = 94 camisetas (D) n = 7.5 camisetas [key A] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-9 | A movie lasts 4 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 4 (B) all the numbers from −4 to 4 (C) only the whole numbers from 1 to 4 (D) all the numbers greater than 4 [es] Una película dura 4 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 4 (B) todos los números de −4 a 4 (C) solo los números enteros de 1 a 4 (D) todos los números mayores que 4 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-intercepts-sign-1 | A drone flight (story; equation The graph of f is the parabola y = −x² + 4x. Find the zeros and the y-intercept.) | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-2 | The graph of f is the line y = 3x + 15. Find the x-intercept and the y-intercept. | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-3 | The graph of f is the line y = 2x − 4. Find the x-intercept and the y-intercept. | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-4 | A lemonade stand (story; equation The graph of f is the line y = 5x − 30. Find the x-intercept and the y-intercept.) | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-5 | The graph of f is the parabola y = x² + x − 12. Where is f positive? | func-intercepts-sign | line 2 | inequality-endpoint | yes | pass |
+| pool-func-intercepts-sign-6 | The graph of f is the parabola y = −x² + 9. Find the zeros and the y-intercept. | func-intercepts-sign | line 2 | intercept-axis-swap | yes | pass |
+| pool-func-intercepts-sign-7 | A dive (story; equation The graph of f is the parabola y = −x² + 4x + 5. Where is f positive?) | func-intercepts-sign | line 2 | inequality-endpoint | yes | pass |
+| pool-func-intercepts-sign-8 | The graph of f is the parabola y = −2x² + 2x + 4. Where is f negative? | func-intercepts-sign | line 2 | other | yes | pass |
+| pool-func-intercepts-sign-9 | The graph of f is the parabola y = −2x² + 32. Where is f positive? | func-intercepts-sign | line 2 | other | yes | pass |
+| pool-func-increase-decrease-1 | A thrown ball (story; equation The graph of f is the parabola y = −(x − 4)² + 11 for 0 ≤ x ≤ 8. Where is f increasing, and what is its maximum?) | func-increase-decrease | line 1 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-2 | The graph of f is the parabola y = (x − 4)² + 1. Where is f decreasing? | func-increase-decrease | line 2 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-3 | The graph of f is the parabola y = −(x + 4)² − 3. Where is f increasing? | func-increase-decrease | line 2 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-4 | A swing (story; equation The graph of f is y = \|x − 3\| + 1. Where is f decreasing, and what is its minimum?) | func-increase-decrease | line 2 | input-output-swap | yes | pass |
+| pool-func-increase-decrease-5 | The graph of f is y = \|x − 3\| + 4. Where is f decreasing, and what is its minimum? | func-increase-decrease | line 2 | input-output-swap | yes | pass |
+| pool-func-increase-decrease-6 | The graph of f is the parabola y = −(x − 4)² − 1. Where is f decreasing, and what is its maximum? | func-increase-decrease | line 2 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-7 | A model rocket (story; equation The graph of f is the parabola y = −(x − 6)² + 64 for 0 ≤ x ≤ 12. Where is f decreasing, and what is its maximum?) | func-increase-decrease | line 2 | input-output-swap | yes | pass |
+| pool-func-increase-decrease-8 | The graph of f is the parabola y = −(x − 4)² + 7 for 2 ≤ x ≤ 5. Where is f increasing, and what is its maximum? | func-increase-decrease | line 1 | interval-uses-y | yes | pass |
+| pool-func-increase-decrease-9 | The graph of f is the parabola y = 3(x − 3)² + 1. Where is f increasing, and what is its minimum? | func-increase-decrease | line 2 | coordinates-swapped | yes | pass |
+| pool-func-graph-story-1 | A draining tank (story; equation Which graph shows y = 16 − 4x for 0 ≤ x ≤ 4? A: the segment from (0, 16) to (3, 0), with closed dots at both ends. B: the segment from (0, 0) to (4, 16), with closed dots at both ends. C: the segment from (0, 16) to (4, 0), with closed dots at both ends.) | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-2 | Which graph shows y = 2x + 5? A: the line through (0, 5) and (2, 6). B: the line through (0, 5) and (1, 7). C: the line through (5, 0) and (6, 2). | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-3 | Sketch y = 18 − 3x for 0 ≤ x ≤ 4. | func-graph-story | line 2 | other | yes | pass |
+| pool-func-graph-story-4 | A bike ride (story; equation Sketch y = 4x for 0 ≤ x ≤ 5.) | func-graph-story | line 2 | coordinates-swapped | yes | pass |
+| pool-func-graph-story-5 | Which graph shows y = 15 − 3x for 0 ≤ x ≤ 5? A: the segment from (0, 15) to (5, 0), with closed dots at both ends. B: the segment from (0, 0) to (5, 15), with closed dots at both ends. C: the segment from (0, 15) to (4, 0), with closed dots at both ends. | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-6 | Sketch f(x) = 2x for 0 ≤ x ≤ 2 and f(x) = 4 for 2 < x ≤ 4. | func-graph-story | line 2 | coordinates-swapped | yes | pass |
+| pool-func-graph-story-7 | A savings jar (story; equation Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (5, 0) and (6, 3). C: the line through (0, 5) and (3, 6).) | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-8 | Which graph shows y = −4x + 6? A: the line through (0, 6) and (−4, 7). B: the line through (0, 6) and (1, 2). C: the line through (6, 0) and (7, −4). | func-graph-story | line 1 | other | yes | pass |
+| pool-func-graph-story-9 | Sketch y = 60 − 4x for 0 ≤ x ≤ 3. | func-graph-story | line 2 | arithmetic | yes | pass |
+| pool-func-compare-1 | Two gyms (story; equation f(x) = 25x + 40, and the table shows g: x: 0, 1, 2; g(x): 10, 40, 70. Which function has the greater y-intercept?) | func-compare | line 3 | compare-wrong-feature | yes | pass |
+| pool-func-compare-2 | f(x) = 4x + 4, and the table shows g: x: 0, 1, 2; g(x): 8, 11, 14. Which function has the greater y-intercept? | func-compare | line 3 | compare-wrong-feature | yes | pass |
+| pool-func-compare-3 | f(x) = 6x, and the table shows g: x: 0, 1, 2; g(x): 2, 5, 8. Which function has the greater rate of change? | func-compare | line 2 | compare-wrong-feature | yes | pass |
+| pool-func-compare-4 | Two runners (story; equation f(x) = 5x + 20, and the graph of g is the line through (0, 0) and (2, 12). Which function has the greater rate of change?) | func-compare | line 2 | compare-wrong-feature | yes | pass |
+| pool-func-compare-5 | f(x) = 2x + 2, and the graph of g is the line through (0, 0) and (2, 8). Which function has the greater rate of change? | func-compare | line 3 | compare-wrong-feature | yes | pass |
+| pool-func-compare-6 | f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): 7, 11, 15. How much greater is the y-intercept of g than the y-intercept of f? | func-compare | line 3 | arithmetic | yes | pass |
+| pool-func-compare-7 | Two plants (story; equation f(x) = 4x + 3, and the table shows g: x: 0, 1, 2; g(x): 6, 9, 12. How much greater is the y-intercept of g than the y-intercept of f?) | func-compare | line 1 | arithmetic | yes | pass |
+| pool-func-compare-8 | f(x) = 4x + 2, and the table shows g: x: 0, 1, 2; g(x): −3, −2, −1. Which function has the greater value at x = 4? | func-compare | line 3 | other | yes | pass |
+| pool-func-compare-9 | f(x) = −(x + 3)² + 3, and the graph of g is the parabola with vertex (2, 5) through (3, 4). Which function has the greater maximum? | func-compare | line 2 | arithmetic | yes | pass |
+| pool-func-graph-abs-sqrt-1 | A skate ramp (story; equation Graph y = \|x − 4\| + 3.) | func-graph-abs-sqrt | line 1 | shift-direction | yes | pass |
+| pool-func-graph-abs-sqrt-2 | Graph f(x) = \|x + 5\| − 4. | func-graph-abs-sqrt | line 1 | shift-direction | yes | pass |
+| pool-func-graph-abs-sqrt-3 | Graph f(x) = \|x − 1\| − 3. | func-graph-abs-sqrt | line 2 | coordinates-swapped | yes | pass |
+| pool-func-graph-abs-sqrt-4 | A fountain (story; equation Graph y = √x + 3.) | func-graph-abs-sqrt | line 2 | arithmetic | yes | pass |
+| pool-func-graph-abs-sqrt-5 | Graph f(x) = √(x + 1) − 1. | func-graph-abs-sqrt | line 1 | shift-direction | yes | pass |
+| pool-func-graph-abs-sqrt-6 | Graph f(x) = −\|x − 3\| + 2. | func-graph-abs-sqrt | line 2 | sign-slip | yes | pass |
+| pool-func-graph-abs-sqrt-7 | A light beam (story; equation Graph y = 3\|x − 4\|.) | func-graph-abs-sqrt | line 1 | coordinates-swapped | yes | pass |
+| pool-func-graph-abs-sqrt-8 | Graph f(x) = 2\|x + 4\| + 2. | func-graph-abs-sqrt | line 1 | shift-direction | yes | pass |
+| pool-func-graph-abs-sqrt-9 | Graph f(x) = 2√(x + 4) − 4. | func-graph-abs-sqrt | line 2 | arithmetic | yes | pass |
+| pool-func-piecewise-graph-1 | Parking (story; equation Graph f(x) = 4 for 0 < x ≤ 1 and f(x) = 7 for 1 < x ≤ 2.) | func-piecewise-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-2 | Graph f(x) = 2x + 3 for x < 3 and f(x) = −x + 4 for x ≥ 3. | func-piecewise-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-3 | Graph f(x) = 3x + 3 for x ≤ 3 and f(x) = 0 for x > 3. | func-piecewise-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-4 | Shipping a box (story; equation Graph f(x) = 7 for 0 < x ≤ 2 and f(x) = 11 for 2 < x ≤ 4.) | func-piecewise-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-5 | Graph f(x) = 4 for 0 < x ≤ 1 and f(x) = 5 for 1 < x ≤ 2. | func-piecewise-graph | line 3 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-6 | Graph f(x) = 5 for 0 ≤ x < 2 and f(x) = 3 for 2 ≤ x ≤ 4. | func-piecewise-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-7 | A taxi ride (story; equation Graph f(x) = 5 for 0 < x ≤ 1 and f(x) = 8 for 1 < x ≤ 2 and f(x) = 11 for 2 < x ≤ 3.) | func-piecewise-graph | line 1 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-8 | Graph f(x) = 3 for 0 < x ≤ 1 and f(x) = 4 for 1 < x ≤ 2 and f(x) = 6 for 2 < x ≤ 3. | func-piecewise-graph | line 2 | inequality-endpoint | yes | pass |
+| pool-func-piecewise-graph-9 | Graph f(x) = 3x − 2 for x < 2 and f(x) = −2 for x ≥ 2. | func-piecewise-graph | line 2 | arithmetic | yes | pass |
 | pool-func-transform-vertical-1 | Two plants (story; equation f(x) = 3x + 5 and g(x) = f(x) + 7. Write g(x).) | func-transform-vertical | line 2 | sign-slip | yes | pass |
 | pool-func-transform-vertical-2 | f(x) = 4x − 8 and g(x) = f(x) − 6. Write g(x). | func-transform-vertical | line 2 | sign-slip | yes | pass |
 | pool-func-transform-vertical-3 | Simplify g(x) for f(x) = 3x − 9 and g(x) = f(x) + 2 | func-transform-vertical | line 2 | sign-slip | yes | pass |
@@ -2479,6 +2716,24 @@ prime | yes | yes | pass |
 | pool-func-transform-stretch-8 | Simplify g(x) for f(x) = x² − 4x + 6 and g(x) = f(3x) | func-transform-stretch | line 2 | sign-slip | yes | pass |
 | pool-func-transform-stretch-9 | Simplify g(x) for f(x) = 2x² + 6x + 8 and g(x) = (1/2)f(x) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
 | pool-func-transform-stretch-10 | A family plan (story; equation f(x) = 5x + 25 and g(x) = 2f(x). Write g(x).) | func-transform-stretch | line 2 | distribute-partial | yes | pass |
+| pool-linf-slope-graph-1 | A growing plant (story; equation The graph shows the line through (0, 5) and (3, 14). What is its slope?) | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-2 | The graph shows the line through (1, 3) and (4, 9). What is its slope? | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-3 | The graph shows the line through (−4, 1) and (−1, −5). What is its slope? | linf-slope-graph | line 1 | sign-slip | yes | pass |
+| pool-linf-slope-graph-4 | A hike (story; equation The graph shows the line through (0, 300) and (2, 800). What is its slope?) | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-5 | The graph shows the line through (−1, 4) and (2, 6). What is its slope? | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-6 | The graph shows the line through (−1, −4) and (2, −13). What is its slope? | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-graph-7 | Gas in the tank (story; equation The graph shows the line through (0, 40) and (3, 31). What is its slope?) | linf-slope-graph | line 1 | sign-slip | yes | pass |
+| pool-linf-slope-graph-8 | The graph shows the line through (−5, −3) and (−3, −10). What is its slope? | linf-slope-graph | line 1 | sign-slip | yes | pass |
+| pool-linf-slope-graph-9 | The graph shows the line through (4, −5) and (2, −13). What is its slope? | linf-slope-graph | line 1 | slope-flipped | yes | pass |
+| pool-linf-graph-slope-intercept-1 | A phone plan (story; equation Graph y = 4x + 22.) | linf-graph-slope-intercept | line 2 | slope-flipped | yes | pass |
+| pool-linf-graph-slope-intercept-2 | Graph y = −2x + 4. | linf-graph-slope-intercept | line 2 | slope-flipped | yes | pass |
+| pool-linf-graph-slope-intercept-3 | Graph y = −3x + 1. | linf-graph-slope-intercept | line 2 | sign-slip | yes | pass |
+| pool-linf-graph-slope-intercept-4 | A draining tank (story; equation Graph y = −5x + 29.) | linf-graph-slope-intercept | line 2 | sign-slip | yes | pass |
+| pool-linf-graph-slope-intercept-5 | Graph y = −(5/4)x − 6. | linf-graph-slope-intercept | line 2 | slope-flipped | yes | pass |
+| pool-linf-graph-slope-intercept-6 | Graph x = 7. | linf-graph-slope-intercept | line 1 | coordinates-swapped | yes | pass |
+| pool-linf-graph-slope-intercept-7 | Snack money (story; equation Graph 8x + 2y = 24.) | linf-graph-slope-intercept | line 1 | sign-slip | yes | pass |
+| pool-linf-graph-slope-intercept-8 | Graph 4x + 2y = −8. | linf-graph-slope-intercept | line 1 | sign-slip | yes | pass |
+| pool-linf-graph-slope-intercept-9 | Graph the line through (−4, 5) with slope 2. | linf-graph-slope-intercept | line 1 | slope-flipped | yes | pass |
 | pool-linf-interpret-1 | A skate park (story; equation What does the slope mean? (A) the visit lasts 8 hours in all (B) getting in costs $8 before skating (C) each hour adds $8 to the cost (D) each hour adds $20 to the cost [es] ¿Qué significa la pendiente? (A) la visita dura 8 horas en total (B) entrar cuesta $8 antes de patinar (C) cada hora suma $8 al costo (D) cada hora suma $20 al costo [key C] [skill linf-interpret] [tag B rate-start-swap]) | linf-interpret | line 1 | rate-start-swap | yes | pass |
 | pool-linf-interpret-2 | A taxi charges y = 4x + 11 dollars for a ride of x miles. What does the slope mean? (A) the cost goes up $11 for each mile (B) the cost is $4 before any miles (C) the cost goes up $4 for each mile (D) the ride is 4 miles long in all [es] Un taxi cobra y = 4x + 11 dólares por un viaje de x millas. ¿Qué significa la pendiente? (A) el costo sube $11 por cada milla (B) el costo es $4 antes de cualquier milla (C) el costo sube $4 por cada milla (D) el viaje mide 4 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
 | pool-linf-interpret-3 | A tree is y = 6x + 33 feet tall x years after it is planted. What does the y-intercept mean? (A) the tree grows for 33 years in all (B) the tree is 6 feet tall when planted (C) the tree grows 33 feet each year (D) the tree is 33 feet tall when planted [es] Un árbol mide y = 6x + 33 pies de alto x años después de plantarlo. ¿Qué significa el intercepto en y? (A) el árbol crece durante 33 años en total (B) el árbol mide 6 pies al plantarlo (C) el árbol crece 33 pies cada año (D) el árbol mide 33 pies al plantarlo [key D] [skill linf-interpret] [tag C rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
@@ -2506,6 +2761,15 @@ prime | yes | yes | pass |
 | pool-exp-linear-or-exp-context-7 | A savings account (story; equation Ana puts $600 in a bank account. The account earns 4% interest each year, and she adds nothing else. Is the growth linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-context-8 | Medicine in the body (story; equation A patient takes 200 mg of a medicine. Every 6 hours, half of what is left is gone. Is the change linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-linear-or-exp-context-9 | A taxi ride (story; equation A taxi ride starts at $3. Then the taxi charges $3 for each mile. Is the cost of a ride linear or exponential?) | exp-linear-or-exp-context | line 1 | add-vs-multiply | yes | pass |
+| pool-exp-graph-1 | Growing bacteria (story; equation Graph y = 5(2)^x.) | exp-graph | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-graph-2 | Graph y = 3^x. | exp-graph | line 3 | add-vs-multiply | yes | pass |
+| pool-exp-graph-3 | Graph y = 4(2)^x. | exp-graph | line 1 | intercept-axis-swap | yes | pass |
+| pool-exp-graph-4 | A car loses value (story; equation Graph y = 16(1/2)^x.) | exp-graph | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-graph-5 | Graph y = 4(1/2)^x. | exp-graph | line 3 | add-vs-multiply | yes | pass |
+| pool-exp-graph-6 | Graph y = 6(3)^x. | exp-graph | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-graph-7 | Money that triples (story; equation Graph y = 100(3)^x.) | exp-graph | line 2 | add-vs-multiply | yes | pass |
+| pool-exp-graph-8 | Graph y = 2^x − 2. | exp-graph | line 2 | other | yes | pass |
+| pool-exp-graph-9 | Graph y = 2(2)^x − 5. | exp-graph | line 2 | arithmetic | yes | pass |
 | pool-exp-write-points-1 | Write the exponential function through (0, 7) and (1, 42) | exp-write-points | line 2 | add-vs-multiply | yes | pass |
 | pool-exp-write-points-2 | Write an exponential function through (0, 9) and (1, 54) | exp-write-points | line 2 | rate-start-swap | yes | pass |
 | pool-exp-write-points-3 | Write the exponential function through (0, 6) and (1, 3) | exp-write-points | line 2 | add-vs-multiply | yes | pass |
@@ -2553,6 +2817,15 @@ prime | yes | yes | pass |
 | pool-quad-vertex-form-convert-7 | A ball from a roof (story; equation Write h(t) = −16t² + 32t + 13 in vertex form) | quad-vertex-form-convert | line 2 | complete-square-unbalanced | yes | pass |
 | pool-quad-vertex-form-convert-8 | Rewrite in vertex form: f(x) = 3x² − 12x + 4 | quad-vertex-form-convert | line 3 | complete-square-half | yes | pass |
 | pool-quad-vertex-form-convert-9 | Write y = −2x² − 12x − 1 in vertex form | quad-vertex-form-convert | line 3 | sign-slip | yes | pass |
+| pool-quad-graph-features-1 | A kicked ball (story; equation Graph y = −x² + 8x. Label the vertex, the zeros and the y-intercept.) | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-graph-features-2 | Graph y = x² − 2x − 15. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-graph-features-3 | Graph y = x² − 9. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 2 | intercept-axis-swap | yes | pass |
+| pool-quad-graph-features-4 | A bridge arch (story; equation Graph y = −x² + 9. Label the vertex, the zeros and the y-intercept.) | quad-graph-features | line 1 | intercept-axis-swap | yes | pass |
+| pool-quad-graph-features-5 | Graph y = x² − 4x − 5. Label the vertex, the axis of symmetry and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-graph-features-6 | Graph y = −x² + 4x + 12. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 3 | intercept-axis-swap | yes | pass |
+| pool-quad-graph-features-7 | A water jet (story; equation Graph y = −x² + 4x. Label the vertex, the zeros and the y-intercept.) | quad-graph-features | line 2 | coordinates-swapped | yes | pass |
+| pool-quad-graph-features-8 | Graph y = −(x − 1)² + 4. Label the vertex and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
+| pool-quad-graph-features-9 | Graph y = 2x² + 8x + 6. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
 | pool-quad-interpret-context-1 | A water fountain (story; equation What does the vertex tell you? (A) the water is highest, 66 feet, after 2 seconds (B) the water starts out 66 feet above the ground (C) the water is highest, 2 feet, after 66 seconds (D) the water falls back down after 2 seconds [es] ¿Qué te dice el vértice? (A) el agua está más alta, a 66 pies, a los 2 segundos (B) el agua empieza a 66 pies sobre el suelo (C) el agua está más alta, a 2 pies, a los 66 segundos (D) el agua vuelve a caer a los 2 segundos [key A] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap]) | quad-interpret-context | line 1 | input-output-swap | yes | pass |
 | pool-quad-interpret-context-2 | A ball's height is h(t) = −16t² + 96t + 5 feet after t seconds. Its vertex is (3, 149). What does the vertex mean? (A) the ball is highest, 149 feet, after 3 seconds (B) the ball starts out 149 feet above the ground (C) the ball is highest, 3 feet, after 149 seconds (D) the ball hits the ground after 3 seconds [es] La altura de una pelota es h(t) = −16t² + 96t + 5 pies después de t segundos. Su vértice es (3, 149). ¿Qué significa el vértice? (A) la pelota está más alta, a 149 pies, a los 3 segundos (B) la pelota empieza a 149 pies sobre el suelo (C) la pelota está más alta, a 3 pies, a los 149 segundos (D) la pelota cae al suelo a los 3 segundos [key A] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | input-output-swap | yes | pass |
 | pool-quad-interpret-context-3 | A ball's height is h(t) = −16t² + 80t + 10 feet after t seconds. What does the y-intercept, 10, mean? (A) the ball goes 10 feet high at the most (B) the ball starts 10 feet above the ground (C) the ball is 10 feet high after 1 second (D) the ball lands on the ground after 10 seconds [es] La altura de una pelota es h(t) = −16t² + 80t + 10 pies después de t segundos. ¿Qué significa el intercepto en y, 10? (A) la pelota sube 10 pies como máximo (B) la pelota empieza a 10 pies sobre el suelo (C) la pelota está a 10 pies después de 1 segundo (D) la pelota cae al suelo a los 10 segundos [key B] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
@@ -2655,7 +2928,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6258 lines from the practice problems and the real-work set (4297 read, 1961 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 296, several-parts 387, two-letters-in-term 156, unreadable:operator 55, unreadable:symbol 314, unreadable:syntax 221, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 124, unreadable:symbol 482, unreadable:syntax 547, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

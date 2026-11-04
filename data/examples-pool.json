@@ -3990,6 +3990,65 @@
     "pool": true
    }
   ],
+  "found-plot-points": [
+   {
+    "level": "easy",
+    "problem": "Plot the point that is 2 units to the right of the origin and 6 units down.",
+    "steps": [
+     {
+      "line": "(2, −6)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Plot the points of y = −x for x = −1, 0 and 1.",
+    "steps": [
+     {
+      "line": "(−1, 1)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "(0, 0)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−1, 1), (0, 0), (1, −1)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The point (−4, 3) moves 7 units to the right and 7 units down. Where does it land?",
+    "steps": [
+     {
+      "line": "(3, 3)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(3, −4)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   }
+  ],
   "found-write-expression": [
    {
     "level": "easy",
@@ -4143,6 +4202,307 @@
     "pool": true
    }
   ],
+  "sys-graph-solve": [
+   {
+    "level": "easy",
+    "problem": "Graph y = x − 3 and y = −2x + 6. Where do the lines cross?",
+    "steps": [
+     {
+      "line": "(0, −3), (1, −2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, 6), (1, 4)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(3, 0)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph x + y = −4 and y = 3x + 8. Where do the lines cross?",
+    "steps": [
+     {
+      "line": "y = −x − 4",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(0, −4), (0, 8)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−3, −1)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph y = 3x + 9 and y = −3x − 15. Where do the lines cross?",
+    "steps": [
+     {
+      "line": "(0, 9), (1, 12)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, −15), (1, −18)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−4, −3)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-ineq-graph": [
+   {
+    "level": "easy",
+    "problem": "Graph y ≤ −2x.",
+    "steps": [
+     {
+      "line": "y = −2x",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     },
+     {
+      "line": "solid line y = −2x",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −2x"
+     },
+     {
+      "line": "solid line y = −2x, shaded below",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −2x, sombreado abajo"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph −3x + y ≤ −1.",
+    "steps": [
+     {
+      "line": "y ≤ 3x − 1",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "solid line y = 3x − 1, shaded below",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = 3x − 1, sombreado abajo"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph −9x − 3y ≥ 9.",
+    "steps": [
+     {
+      "line": "−3y ≥ 9 + 9x",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "y ≤ −3x − 3",
+      "move": "flip-inequality",
+      "why": "Turn the sign around when you multiply or divide by a negative number.",
+      "whyEs": "Da vuelta al signo cuando multiplicas o divides por un número negativo."
+     },
+     {
+      "line": "solid line y = −3x − 3, shaded below",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −3x − 3, sombreado abajo"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-ineq-system-graph": [
+   {
+    "level": "easy",
+    "problem": "Graph the system y ≥ −x + 4 and y ≥ −2x − 3.",
+    "steps": [
+     {
+      "line": "solid line y = −x + 4, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −x + 4, sombreado arriba"
+     },
+     {
+      "line": "solid line y = −2x − 3, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −2x − 3, sombreado arriba"
+     },
+     {
+      "line": "solid line y = −x + 4, shaded above; solid line y = −2x − 3, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −x + 4, sombreado arriba; línea continua y = −2x − 3, sombreado arriba"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph the system x + y ≥ 5 and y ≥ 2x + 1.",
+    "steps": [
+     {
+      "line": "y ≥ −x + 5",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "solid line y = −x + 5, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −x + 5, sombreado arriba"
+     },
+     {
+      "line": "solid line y = −x + 5, shaded above; solid line y = 2x + 1, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea continua y = −x + 5, sombreado arriba; línea continua y = 2x + 1, sombreado arriba"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph the system −y < −x − 3 and y ≥ 2x + 1.",
+    "steps": [
+     {
+      "line": "y > x + 3",
+      "move": "flip-inequality",
+      "why": "Turn the sign around when you multiply or divide by a negative number.",
+      "whyEs": "Da vuelta al signo cuando multiplicas o divides por un número negativo."
+     },
+     {
+      "line": "dashed line y = x + 3, shaded above; solid line y = 2x + 1, shaded above",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "línea discontinua y = x + 3, sombreado arriba; línea continua y = 2x + 1, sombreado arriba"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "sys-intersect-solve": [
+   {
+    "level": "easy",
+    "problem": "Use the graphs of f(x) = 2x − 4 and g(x) = x − 1 to solve f(x) = g(x).",
+    "steps": [
+     {
+      "line": "f(3) = 2",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "x = 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): −1, 2, 5, 8, 11; g(x): 7, 6, 5, 4, 3. For what x is f(x) = g(x)?",
+    "steps": [
+     {
+      "line": "f(2) = 5",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "g(2) = 5",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "x = 2",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Use the graphs of f(x) = −x² + 3 and g(x) = −x − 3 to solve f(x) = g(x).",
+    "steps": [
+     {
+      "line": "(−2, −1)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     },
+     {
+      "line": "(3, −6)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     },
+     {
+      "line": "x = −2 or x = 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "x = −2 o x = 3"
+     }
+    ],
+    "pool": true
+   }
+  ],
   "func-interpret-notation": [
    {
     "level": "easy",
@@ -4187,6 +4547,92 @@
     "pool": true
    }
   ],
+  "func-domain-range": [
+   {
+    "level": "easy",
+    "problem": "The graph shows the points (−1, 1), (3, 3), (4, −2) and (5, −4). State the domain and range.",
+    "steps": [
+     {
+      "line": "domain: {−1, 3, 4, 5}",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian.",
+      "lineEs": "dominio: {−1, 3, 4, 5}"
+     },
+     {
+      "line": "range: {−4, −2, 1, 3}",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian.",
+      "lineEs": "rango: {−4, −2, 1, 3}"
+     },
+     {
+      "line": "domain: {−1, 3, 4, 5}; range: {−4, −2, 1, 3}",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: {−1, 3, 4, 5}; rango: {−4, −2, 1, 3}"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The graph of f is the segment from (−2, 2) to (2, 3), with a closed dot at (−2, 2) and an open dot at (2, 3). State the domain and range.",
+    "steps": [
+     {
+      "line": "domain: −2 ≤ x < 2",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: −2 ≤ x < 2"
+     },
+     {
+      "line": "range: 2 ≤ y < 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "rango: 2 ≤ y < 3"
+     },
+     {
+      "line": "domain: −2 ≤ x < 2; range: 2 ≤ y < 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: −2 ≤ x < 2; rango: 2 ≤ y < 3"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The graph of f is the parabola y = −2(x − 4)² − 5. State the domain and range.",
+    "steps": [
+     {
+      "line": "domain: all real numbers",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: todos los números reales"
+     },
+     {
+      "line": "range: y ≤ −5",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "rango: y ≤ −5"
+     },
+     {
+      "line": "domain: all real numbers; range: y ≤ −5",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "dominio: todos los números reales; rango: y ≤ −5"
+     }
+    ],
+    "pool": true
+   }
+  ],
   "func-domain-context": [
    {
     "level": "easy",
@@ -4226,6 +4672,420 @@
       "move": "interpret",
       "why": "Time starts at 0 and can be any amount up to 6, even part of a unit.",
       "whyEs": "El tiempo empieza en 0 y puede ser cualquier cantidad hasta 6, aun una parte de una unidad."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-intercepts-sign": [
+   {
+    "level": "easy",
+    "problem": "The graph of f is the line y = 2x + 10. Find the x-intercept and the y-intercept.",
+    "steps": [
+     {
+      "line": "x-intercept: (−5, 0)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "intercepto con el eje x: (−5, 0)"
+     },
+     {
+      "line": "y-intercept: (0, 10)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "intercepto con el eje y: (0, 10)"
+     },
+     {
+      "line": "x-intercept: (−5, 0); y-intercept: (0, 10)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "intercepto con el eje x: (−5, 0); intercepto con el eje y: (0, 10)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The graph of f is the parabola y = x² + 4x − 5. Where is f positive?",
+    "steps": [
+     {
+      "line": "zeros: x = −5 and x = 1",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto.",
+      "lineEs": "ceros: x = −5 y x = 1"
+     },
+     {
+      "line": "x < −5 or x > 1",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "x < −5 o x > 1"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The graph of f is the parabola y = −x² − 3x + 4. Where is f negative?",
+    "steps": [
+     {
+      "line": "zeros: x = −4 and x = 1",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto.",
+      "lineEs": "ceros: x = −4 y x = 1"
+     },
+     {
+      "line": "x < −4 or x > 1",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "x < −4 o x > 1"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-increase-decrease": [
+   {
+    "level": "easy",
+    "problem": "The graph of f is the parabola y = −(x − 3)² + 4. Where is f increasing?",
+    "steps": [
+     {
+      "line": "vertex: (3, 4)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice: (3, 4)"
+     },
+     {
+      "line": "(−∞, 3)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The graph of f is the parabola y = (x − 4)² − 2. Where is f increasing?",
+    "steps": [
+     {
+      "line": "vertex: (4, −2)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice: (4, −2)"
+     },
+     {
+      "line": "x > 4",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The graph of f is the parabola y = 2(x + 4)² + 1. Where is f increasing, and what is its minimum?",
+    "steps": [
+     {
+      "line": "increasing: x > −4",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "creciente: x > −4"
+     },
+     {
+      "line": "increasing: x > −4; minimum: (−4, 1)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "creciente: x > −4; mínimo: (−4, 1)"
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-graph-story": [
+   {
+    "level": "easy",
+    "problem": "Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (0, 5) and (3, 6). C: the line through (5, 0) and (6, 3).",
+    "steps": [
+     {
+      "line": "A",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Which graph shows y = 20 − 5x for 0 ≤ x ≤ 4? A: the segment from (0, 20) to (3, 0), with closed dots at both ends. B: the segment from (0, 20) to (4, 0), with closed dots at both ends. C: the segment from (0, 0) to (4, 20), with closed dots at both ends.",
+    "steps": [
+     {
+      "line": "B",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Which graph shows y = −4x + 5? A: the line through (0, 5) and (1, 1). B: the line through (0, 5) and (−4, 6). C: the line through (5, 0) and (6, −4).",
+    "steps": [
+     {
+      "line": "A",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-compare": [
+   {
+    "level": "easy",
+    "problem": "f(x) = x + 4, and the table shows g: x: 0, 1, 2; g(x): 2, 6, 10. Which function has the greater y-intercept?",
+    "steps": [
+     {
+      "line": "f(0) = 4",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "g(0) = 2",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "f",
+      "move": "compare",
+      "why": "Look at two values or features and say how they differ.",
+      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "f(x) = 5x, and the graph of g is the line through (0, 4) and (2, 12). Which function has the greater rate of change?",
+    "steps": [
+     {
+      "line": "g(2) = 12",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "(12 − 4)/2 = 4",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "f",
+      "move": "compare",
+      "why": "Look at two values or features and say how they differ.",
+      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "f(x) = 4x, and the table shows g: x: 0, 1, 2; g(x): 6, 8, 10. Which function has the greater value at x = 4?",
+    "steps": [
+     {
+      "line": "f(4) = 16",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "g(4) = 14",
+      "move": "read-table",
+      "why": "Find the values in the table and how they change.",
+      "whyEs": "Busca los valores en la tabla y cómo cambian."
+     },
+     {
+      "line": "f",
+      "move": "compare",
+      "why": "Look at two values or features and say how they differ.",
+      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-graph-abs-sqrt": [
+   {
+    "level": "easy",
+    "problem": "Graph f(x) = |x − 5| + 2.",
+    "steps": [
+     {
+      "line": "(5, 2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(6, 3)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(5, 2), (4, 3), (6, 3)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph f(x) = √(x + 5) + 3.",
+    "steps": [
+     {
+      "line": "(−5, 3)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−4, 4), (−1, 5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−5, 3), (−4, 4), (−1, 5)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph f(x) = 2|x + 4| − 1.",
+    "steps": [
+     {
+      "line": "(−4, −1)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−3, 1)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(−4, −1), (−5, 1), (−3, 1)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "func-piecewise-graph": [
+   {
+    "level": "easy",
+    "problem": "Graph f(x) = −x + 2 for x < 3 and f(x) = x + 3 for x ≥ 3.",
+    "steps": [
+     {
+      "line": "open dot at (3, −1)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto abierto en (3, −1)"
+     },
+     {
+      "line": "(2, 0)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "closed dot at (3, 6)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (3, 6)"
+     },
+     {
+      "line": "(4, 7)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "open dot at (3, −1); (2, 0); closed dot at (3, 6); (4, 7)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "punto abierto en (3, −1); (2, 0); punto cerrado en (3, 6); (4, 7)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph f(x) = 5 for 0 ≤ x < 1 and f(x) = 2 for 1 ≤ x ≤ 3.",
+    "steps": [
+     {
+      "line": "closed dot at (0, 5); open dot at (1, 5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (0, 5); punto abierto en (1, 5)"
+     },
+     {
+      "line": "closed dot at (0, 5); open dot at (1, 5); closed dot at (1, 2); closed dot at (3, 2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto cerrado en (0, 5); punto abierto en (1, 5); punto cerrado en (1, 2); punto cerrado en (3, 2)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph f(x) = 2 for 0 < x ≤ 1 and f(x) = 3 for 1 < x ≤ 2 and f(x) = 5 for 2 < x ≤ 3.",
+    "steps": [
+     {
+      "line": "open dot at (0, 2); closed dot at (1, 2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto abierto en (0, 2); punto cerrado en (1, 2)"
+     },
+     {
+      "line": "open dot at (0, 2); closed dot at (1, 2); open dot at (1, 3); closed dot at (2, 3); open dot at (2, 5); closed dot at (3, 5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí.",
+      "lineEs": "punto abierto en (0, 2); punto cerrado en (1, 2); punto abierto en (1, 3); punto cerrado en (2, 3); punto abierto en (2, 5); punto cerrado en (3, 5)"
      }
     ],
     "pool": true
@@ -4426,6 +5286,157 @@
     "pool": true
    }
   ],
+  "linf-slope-graph": [
+   {
+    "level": "easy",
+    "problem": "The graph shows the line through (−3, −3) and (1, 13). What is its slope?",
+    "steps": [
+     {
+      "line": "(13 − (−3))/(1 − (−3))",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "16/4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "The graph shows the line through (0, −3) and (5, 1). What is its slope?",
+    "steps": [
+     {
+      "line": "(1 − (−3))/(5 − 0)",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "4/5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "The graph shows the line through (6, 6) and (4, 0). What is its slope?",
+    "steps": [
+     {
+      "line": "(0 − 6)/(4 − 6)",
+      "move": "unit-rate",
+      "why": "Divide to find how much for one.",
+      "whyEs": "Divide para saber cuánto es por uno."
+     },
+     {
+      "line": "−6/−2",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "3",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "linf-graph-slope-intercept": [
+   {
+    "level": "easy",
+    "problem": "Graph y = −3x − 2.",
+    "steps": [
+     {
+      "line": "(0, −2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(1, −5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "through (0, −2) and (1, −5)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "pasa por (0, −2) y (1, −5)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph y = −(1/4)x + 5.",
+    "steps": [
+     {
+      "line": "(0, 5)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(4, 4)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "through (0, 5) and (4, 4)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "pasa por (0, 5) y (4, 4)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph −x + y = 3.",
+    "steps": [
+     {
+      "line": "y = x + 3",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "(0, 3)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "through (0, 3) and (1, 4)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "pasa por (0, 3) y (1, 4)"
+     }
+    ],
+    "pool": true
+   }
+  ],
   "linf-interpret": [
    {
     "level": "easy",
@@ -4465,6 +5476,86 @@
       "move": "interpret",
       "why": "In the point (0, 165), x is 0 weeks and y is 165 dollars.",
       "whyEs": "En el punto (0, 165), x es 0 semanas y y es 165 dólares."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "exp-graph": [
+   {
+    "level": "easy",
+    "problem": "Graph y = 2(3)^x.",
+    "steps": [
+     {
+      "line": "y-intercept (0, 2)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra.",
+      "lineEs": "intercepto con el eje y (0, 2)"
+     },
+     {
+      "line": "(1, 6)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, 2), (1, 6), (2, 18)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph y = 3(2)^x.",
+    "steps": [
+     {
+      "line": "(0, 3)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "(−1, 3/2)",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "(0, 3), (−1, 3/2), (1, 6)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph y = 3^x − 1.",
+    "steps": [
+     {
+      "line": "(0, 0)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "asymptote y = −1",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "asíntota y = −1"
+     },
+     {
+      "line": "(0, 0), (1, 2), (2, 8); asymptote y = −1",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "(0, 0), (1, 2), (2, 8); asíntota y = −1"
      }
     ],
     "pool": true
@@ -4733,6 +5824,99 @@
       "move": "rewrite-form",
       "why": "Write the same thing a different way, without changing its value.",
       "whyEs": "Escribe lo mismo de otra manera, sin cambiar su valor."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "quad-graph-features": [
+   {
+    "level": "easy",
+    "problem": "Graph y = x² + 2x − 15. Label the vertex, the zeros and the y-intercept.",
+    "steps": [
+     {
+      "line": "vertex (−1, −16)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (−1, −16)"
+     },
+     {
+      "line": "zeros (−5, 0), (3, 0)",
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto.",
+      "lineEs": "ceros (−5, 0), (3, 0)"
+     },
+     {
+      "line": "y-intercept (0, −15)",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra.",
+      "lineEs": "intercepto con el eje y (0, −15)"
+     },
+     {
+      "line": "vertex (−1, −16); zeros (−5, 0), (3, 0); y-intercept (0, −15)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (−1, −16); ceros (−5, 0), (3, 0); intercepto con el eje y (0, −15)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Graph y = x² + 4x − 5. Label the vertex, the axis of symmetry and the y-intercept.",
+    "steps": [
+     {
+      "line": "axis of symmetry x = −2",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "eje de simetría x = −2"
+     },
+     {
+      "line": "vertex (−2, −9)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (−2, −9)"
+     },
+     {
+      "line": "vertex (−2, −9); axis of symmetry x = −2; y-intercept (0, −5); (−4, −5)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (−2, −9); eje de simetría x = −2; intercepto con el eje y (0, −5); (−4, −5)"
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Graph y = (x − 2)² − 4. Label the vertex and the y-intercept.",
+    "steps": [
+     {
+      "line": "vertex (2, −4)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (2, −4)"
+     },
+     {
+      "line": "y-intercept (0, 0)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "intercepto con el eje y (0, 0)"
+     },
+     {
+      "line": "vertex (2, −4); y-intercept (0, 0); (4, 0)",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "vértice (2, −4); intercepto con el eje y (0, 0); (4, 0)"
      }
     ],
     "pool": true
@@ -5281,66 +6465,5 @@
    }
   ]
  },
- "dropped": [
-  {
-   "skill": "quad-graph-features",
-   "reason": "A graph cannot be entered or checked (proposed extension 6)."
-  },
-  {
-   "skill": "sys-graph-solve",
-   "reason": "The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6)."
-  },
-  {
-   "skill": "sys-ineq-graph",
-   "reason": "Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6)."
-  },
-  {
-   "skill": "sys-ineq-system-graph",
-   "reason": "A system of inequalities and its region cannot be entered (proposed extensions 1 and 6)."
-  },
-  {
-   "skill": "sys-intersect-solve",
-   "reason": "Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6)."
-  },
-  {
-   "skill": "exp-graph",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "linf-slope-graph",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "linf-graph-slope-intercept",
-   "reason": "A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1)."
-  },
-  {
-   "skill": "func-domain-range",
-   "reason": "Graphs, tables and interval notation cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-intercepts-sign",
-   "reason": "Graphs and interval notation cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-increase-decrease",
-   "reason": "Graphs and interval notation cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-graph-story",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-compare",
-   "reason": "Two functions shown in different ways cannot be entered together (proposed extension 6)."
-  },
-  {
-   "skill": "func-graph-abs-sqrt",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  },
-  {
-   "skill": "func-piecewise-graph",
-   "reason": "A graph cannot be entered (proposed extension 6)."
-  }
- ]
+ "dropped": []
 }

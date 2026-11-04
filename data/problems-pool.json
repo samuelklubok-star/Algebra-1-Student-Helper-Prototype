@@ -19355,6 +19355,199 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-found-plot-points-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "title": "A cold morning",
+   "titleEs": "Una mañana fría",
+   "story": "At dawn the temperature is 2 degrees below zero. Plot the temperature on a number line.",
+   "storyEs": "Al amanecer la temperatura es de 2 grados bajo cero. Ubica la temperatura en una recta numérica.",
+   "target": "Plot −2 on a number line.",
+   "sample": [
+    "2"
+   ],
+   "solution": [
+    "−2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-plot-points-2",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "text": "Plot the point that is 7 units to the right of the origin and 1 unit up.",
+   "sample": [
+    "(1, 7)"
+   ],
+   "solution": [
+    "(7, 1)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-found-plot-points-3",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "text": "Plot −6 on a number line.",
+   "sample": [
+    "point at 6"
+   ],
+   "solution": [
+    "point at −6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-plot-points-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "title": "A game piece",
+   "titleEs": "Una ficha de juego",
+   "story": "A game piece starts at (0, 0) on a grid. It moves 4 squares to the right and 3 squares down. Plot where it ends.",
+   "storyEs": "Una ficha empieza en (0, 0) en una cuadrícula. Se mueve 4 cuadros a la derecha y 3 cuadros hacia abajo. Ubica dónde termina.",
+   "target": "Plot the point that is 4 units to the right of the origin and 3 units down.",
+   "sample": [
+    "(−3, 4)"
+   ],
+   "solution": [
+    "(4, −3)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-found-plot-points-5",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "text": "Plot the points of y = 3x for x = 0, 1 and 2.",
+   "sample": [
+    "(0, 0)",
+    "(3, 1)"
+   ],
+   "solution": [
+    "(0, 0)",
+    "(1, 3)",
+    "(0, 0), (1, 3), (2, 6)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-found-plot-points-6",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "text": "Plot the points in the table x: 1, −1, −3; y: 4, 4, −2.",
+   "sample": [
+    "(1, 4)",
+    "(4, −1)"
+   ],
+   "solution": [
+    "(1, 4)",
+    "(−1, 4)",
+    "(1, 4), (−1, 4), (−3, −2)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-found-plot-points-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "title": "A treasure map",
+   "titleEs": "Un mapa del tesoro",
+   "story": "On a map grid the well is at (0, 0), east is right and north is up. The treasure is 5 steps west and 8 steps north of the well. Plot the treasure.",
+   "storyEs": "En un mapa con cuadrícula el pozo está en (0, 0), el este es la derecha y el norte es arriba. El tesoro está 5 pasos al oeste y 8 pasos al norte del pozo. Ubica el tesoro.",
+   "target": "Plot the point that is 5 units to the left of the origin and 8 units up.",
+   "sample": [
+    "(5, 8)"
+   ],
+   "solution": [
+    "(−5, 8)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-plot-points-8",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "text": "The point (2, −4) moves 6 units to the right and 3 units up. Where does it land?",
+   "sample": [
+    "(8, −4)",
+    "(8, −7)"
+   ],
+   "solution": [
+    "(8, −4)",
+    "(8, −1)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-found-plot-points-9",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "found-plot-points"
+   ],
+   "text": "Plot −7/2 on a number line.",
+   "sample": [
+    "−7/2 = −3.5",
+    "point at 3.5"
+   ],
+   "solution": [
+    "−7/2 = −3.5",
+    "point at −3.5"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
    "id": "pool-found-classify-rational-1",
    "topic": "number",
    "level": 1,
@@ -20786,6 +20979,211 @@
    "named": "divide-one-term"
   },
   {
+   "id": "pool-sys-graph-solve-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "title": "Two plans",
+   "titleEs": "Dos planes",
+   "story": "Plan A costs y = 12x + 21 dollars and Plan B costs y = 15x dollars for x months. Graph both lines. Where do they cross?",
+   "storyEs": "El plan A cuesta y = 12x + 21 dólares y el plan B cuesta y = 15x dólares por x meses. Grafica las dos rectas. ¿Dónde se cruzan?",
+   "target": "Graph y = 12x + 21 and y = 15x. Where do the lines cross?",
+   "sample": [
+    "(0, 21), (0, 0)",
+    "(105, 7)"
+   ],
+   "solution": [
+    "(0, 21), (0, 0)",
+    "(7, 105)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-sys-graph-solve-2",
+   "topic": "system",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "text": "Graph y = −3x + 2 and y = 3x − 10. Where do the lines cross?",
+   "sample": [
+    "(0, 2), (0, −10)",
+    "x = −4, y = 2"
+   ],
+   "solution": [
+    "(0, 2), (0, −10)",
+    "x = 2, y = −4"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-sys-graph-solve-3",
+   "topic": "system",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "text": "Graph y = x + 2 and y = 3x + 10. Where do the lines cross?",
+   "sample": [
+    "(0, 2), (0, 10)",
+    "x = −2, y = −4"
+   ],
+   "solution": [
+    "(0, 2), (0, 10)",
+    "x = −4, y = −2"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-sys-graph-solve-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "title": "Two walkers",
+   "titleEs": "Dos caminantes",
+   "story": "Mia is y = 4x + 4 blocks from school after x minutes, and Sam is y = 5x + 1 blocks away. Graph both lines. Where do they cross?",
+   "storyEs": "Mia está a y = 4x + 4 cuadras de la escuela después de x minutos, y Sam está a y = 5x + 1 cuadras. Grafica las dos rectas. ¿Dónde se cruzan?",
+   "target": "Graph y = 4x + 4 and y = 5x + 1. Where do the lines cross?",
+   "sample": [
+    "(0, 4), (0, 1)",
+    "(16, 3)"
+   ],
+   "solution": [
+    "(0, 4), (0, 1)",
+    "(3, 16)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-sys-graph-solve-5",
+   "topic": "system",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "text": "Graph x + y = −5 and y = 3x + 3. Where do the lines cross?",
+   "sample": [
+    "y = x − 5"
+   ],
+   "solution": [
+    "y = −x − 5",
+    "(0, −5), (0, 3)",
+    "(−2, −3)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-sys-graph-solve-6",
+   "topic": "system",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "text": "Graph x + y = 4 and y = −2x + 4. Where do the lines cross?",
+   "sample": [
+    "y = x + 4"
+   ],
+   "solution": [
+    "y = −x + 4",
+    "(0, 4), (0, 4)",
+    "(0, 4)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-sys-graph-solve-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "title": "Two pools",
+   "titleEs": "Dos piscinas",
+   "story": "Pool A holds y = 4x + 7 hundred liters after x hours of filling, and pool B holds y = −2x + 37 hundred liters while it drains. Graph both lines. Where do they cross?",
+   "storyEs": "La piscina A tiene y = 4x + 7 cientos de litros después de x horas de llenarse, y la piscina B tiene y = −2x + 37 cientos de litros mientras se vacía. Grafica las dos rectas. ¿Dónde se cruzan?",
+   "target": "Graph y = 4x + 7 and y = −2x + 37. Where do the lines cross?",
+   "sample": [
+    "(0, 7), (0, 37)",
+    "(27, 5)"
+   ],
+   "solution": [
+    "(0, 7), (0, 37)",
+    "(5, 27)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-sys-graph-solve-8",
+   "topic": "system",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "text": "Graph y = 3x + 1 and y = −2x − 9. Where do the lines cross?",
+   "sample": [
+    "(0, 1), (1, 4)",
+    "(0, −9), (1, −11)",
+    "(−5, −2)"
+   ],
+   "solution": [
+    "(0, 1), (1, 4)",
+    "(0, −9), (1, −11)",
+    "(−2, −5)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 2,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-sys-graph-solve-9",
+   "topic": "system",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-graph-solve"
+   ],
+   "text": "Graph y = (1/2)x + 4 and y = x + 6. Where do the lines cross?",
+   "sample": [
+    "(0, 4), (2, 5)",
+    "(0, 6), (1, 7)",
+    "(2, −4)"
+   ],
+   "solution": [
+    "(0, 4), (2, 5)",
+    "(0, 6), (1, 7)",
+    "(−4, 2)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 2,
+   "named": "coordinates-swapped"
+  },
+  {
    "id": "pool-sys-create-ineq-1",
    "topic": "word",
    "level": 1,
@@ -20991,6 +21389,613 @@
    "mistake": "word-setup",
    "plant": 0,
    "named": "word-setup"
+  },
+  {
+   "id": "pool-sys-ineq-graph-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "title": "Bonus points",
+   "titleEs": "Puntos extra",
+   "story": "In a game, Rosa needs y points after x levels, with y ≥ 3x + 9. Graph the inequality.",
+   "storyEs": "En un juego, Rosa necesita y puntos después de x niveles, con y ≥ 3x + 9. Grafica la desigualdad.",
+   "target": "Graph y ≥ 3x + 9.",
+   "sample": [
+    "y = 3x + 9",
+    "dashed line y = 3x + 9, shaded above"
+   ],
+   "solution": [
+    "y = 3x + 9",
+    "solid line y = 3x + 9, shaded above"
+   ],
+   "mistake": "boundary-dashed-solid",
+   "plant": 1,
+   "named": "boundary-dashed-solid"
+  },
+  {
+   "id": "pool-sys-ineq-graph-2",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "text": "Graph y ≤ 3x + 3.",
+   "sample": [
+    "y = 3x + 3",
+    "dashed line y = 3x + 3"
+   ],
+   "solution": [
+    "y = 3x + 3",
+    "solid line y = 3x + 3",
+    "solid line y = 3x + 3, shaded below"
+   ],
+   "mistake": "boundary-dashed-solid",
+   "plant": 1,
+   "named": "boundary-dashed-solid"
+  },
+  {
+   "id": "pool-sys-ineq-graph-3",
+   "topic": "inequality",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "text": "Graph y ≤ −x + 1.",
+   "sample": [
+    "test (0, 0): 0 ≤ 1",
+    "solid line y = −x + 1, shaded above"
+   ],
+   "solution": [
+    "test (0, 0): 0 ≤ 1",
+    "solid line y = −x + 1, shaded below"
+   ],
+   "mistake": "shaded-wrong-side",
+   "plant": 1,
+   "named": "shaded-wrong-side"
+  },
+  {
+   "id": "pool-sys-ineq-graph-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "title": "Movie night",
+   "titleEs": "Noche de cine",
+   "story": "Adult tickets cost $6 and kid tickets cost $2. Let x be the adult tickets and y the kid tickets, with at most $42 to spend: 6x + 2y ≤ 42. Graph the inequality.",
+   "storyEs": "Las entradas de adulto cuestan $6 y las de niño cuestan $2. Sea x las entradas de adulto y y las de niño, con como máximo $42 para gastar: 6x + 2y ≤ 42. Grafica la desigualdad.",
+   "target": "Graph 6x + 2y ≤ 42.",
+   "sample": [
+    "y ≤ −3x + 21",
+    "solid line y = −3x + 21, shaded above"
+   ],
+   "solution": [
+    "y ≤ −3x + 21",
+    "solid line y = −3x + 21, shaded below"
+   ],
+   "mistake": "shaded-wrong-side",
+   "plant": 1,
+   "named": "shaded-wrong-side"
+  },
+  {
+   "id": "pool-sys-ineq-graph-5",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "text": "Graph 6x + 2y < −2.",
+   "sample": [
+    "y ≤ −3x − 1"
+   ],
+   "solution": [
+    "y < −3x − 1",
+    "dashed line y = −3x − 1, shaded below"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-sys-ineq-graph-6",
+   "topic": "inequality",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "text": "Graph x ≥ −6.",
+   "sample": [
+    "solid line x = −6, shaded left"
+   ],
+   "solution": [
+    "solid line x = −6, shaded right"
+   ],
+   "mistake": "shaded-wrong-side",
+   "plant": 0,
+   "named": "shaded-wrong-side"
+  },
+  {
+   "id": "pool-sys-ineq-graph-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "title": "A garden fence",
+   "titleEs": "Una cerca para el jardín",
+   "story": "A garden is x feet long and y feet wide, and the fence around it must be more than 36 feet: 2x + 2y > 36. Graph the inequality.",
+   "storyEs": "Un jardín mide x pies de largo y y pies de ancho, y la cerca alrededor debe medir más de 36 pies: 2x + 2y > 36. Grafica la desigualdad.",
+   "target": "Graph 2x + 2y > 36.",
+   "sample": [
+    "y > −x + 18",
+    "solid line y = −x + 18, shaded above"
+   ],
+   "solution": [
+    "y > −x + 18",
+    "dashed line y = −x + 18, shaded above"
+   ],
+   "mistake": "boundary-dashed-solid",
+   "plant": 1,
+   "named": "boundary-dashed-solid"
+  },
+  {
+   "id": "pool-sys-ineq-graph-8",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "text": "Graph −3x − 3y ≤ −6.",
+   "sample": [
+    "−3y ≤ −6 + 3x",
+    "y ≤ −x + 2"
+   ],
+   "solution": [
+    "−3y ≤ −6 + 3x",
+    "y ≥ −x + 2",
+    "solid line y = −x + 2, shaded above"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 1,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-sys-ineq-graph-9",
+   "topic": "inequality",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-ineq-graph"
+   ],
+   "text": "Graph y ≤ −(1/3)x + 3.",
+   "sample": [
+    "dashed line y = −(1/3)x + 3"
+   ],
+   "solution": [
+    "solid line y = −(1/3)x + 3",
+    "solid line y = −(1/3)x + 3, shaded below"
+   ],
+   "mistake": "boundary-dashed-solid",
+   "plant": 0,
+   "named": "boundary-dashed-solid"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "title": "Study and play",
+   "titleEs": "Estudiar y jugar",
+   "story": "Tess spends x hours on homework and y hours on games, with y ≤ −x + 6 and y ≥ x + 3. Graph the system.",
+   "storyEs": "Tess pasa x horas en la tarea y y horas en juegos, con y ≤ −x + 6 y y ≥ x + 3. Grafica el sistema.",
+   "target": "Graph the system y ≤ −x + 6 and y ≥ x + 3.",
+   "sample": [
+    "solid line y = −x + 6, shaded below",
+    "dashed line y = x + 3, shaded above"
+   ],
+   "solution": [
+    "solid line y = −x + 6, shaded below",
+    "solid line y = −x + 6, shaded below; solid line y = x + 3, shaded above"
+   ],
+   "mistake": "boundary-dashed-solid",
+   "plant": 1,
+   "named": "boundary-dashed-solid"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-2",
+   "topic": "system",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "text": "Graph the system y < x − 2 and y < −3x + 2.",
+   "sample": [
+    "dashed line y = x − 2, shaded below",
+    "solid line y = −3x + 2, shaded below"
+   ],
+   "solution": [
+    "dashed line y = x − 2, shaded below",
+    "dashed line y = −3x + 2, shaded below",
+    "dashed line y = x − 2, shaded below; dashed line y = −3x + 2, shaded below"
+   ],
+   "mistake": "boundary-dashed-solid",
+   "plant": 1,
+   "named": "boundary-dashed-solid"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-3",
+   "topic": "system",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "text": "Graph the system y ≥ 2x and y ≤ −2x + 4.",
+   "sample": [
+    "(0, 5) is in the solution"
+   ],
+   "solution": [
+    "(0, 2) is in the solution",
+    "solid line y = 2x, shaded above; solid line y = −2x + 4, shaded below"
+   ],
+   "mistake": "shaded-wrong-side",
+   "plant": 0,
+   "named": "shaded-wrong-side"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "title": "Hats and mugs",
+   "titleEs": "Gorras y tazas",
+   "story": "A club sells x hats and y mugs. It sells at most 15 items in all, and y ≥ x: x + y ≤ 15. Graph the system x + y ≤ 15 and y ≥ x.",
+   "storyEs": "Un club vende x gorras y y tazas. Vende como máximo 15 cosas en total, y y ≥ x: x + y ≤ 15. Grafica el sistema x + y ≤ 15 y y ≥ x.",
+   "target": "Graph the system x + y ≤ 15 and y ≥ x.",
+   "sample": [
+    "y ≤ −x + 15",
+    "solid line y = −x + 15, shaded below; solid line y = x, shaded below"
+   ],
+   "solution": [
+    "y ≤ −x + 15",
+    "solid line y = −x + 15, shaded below; solid line y = x, shaded above"
+   ],
+   "mistake": "shaded-wrong-side",
+   "plant": 1,
+   "named": "shaded-wrong-side"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-5",
+   "topic": "system",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "text": "Graph the system x + y < 4 and y < 2x − 4.",
+   "sample": [
+    "y ≤ −x + 4"
+   ],
+   "solution": [
+    "y < −x + 4",
+    "dashed line y = −x + 4, shaded below",
+    "dashed line y = −x + 4, shaded below; dashed line y = 2x − 4, shaded below"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-6",
+   "topic": "system",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "text": "Graph the system x ≤ 0 and y ≥ −2x + 3.",
+   "sample": [
+    "solid line x = 0, shaded right"
+   ],
+   "solution": [
+    "solid line x = 0, shaded left",
+    "solid line x = 0, shaded left; solid line y = −2x + 3, shaded above"
+   ],
+   "mistake": "shaded-wrong-side",
+   "plant": 0,
+   "named": "shaded-wrong-side"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "title": "A bake sale",
+   "titleEs": "Una venta de pasteles",
+   "story": "A class bakes x pies and y cakes. It bakes at most 20 in all and needs 2x + y ≥ 48 dollars. Graph the system x + y ≤ 20 and 2x + y ≥ 48.",
+   "storyEs": "Una clase hornea x pasteles y y tortas. Hornea como máximo 20 en total y necesita 2x + y ≥ 48 dólares. Grafica el sistema x + y ≤ 20 y 2x + y ≥ 48.",
+   "target": "Graph the system x + y ≤ 20 and 2x + y ≥ 48.",
+   "sample": [
+    "y ≥ −2x + 48",
+    "solid line y = −x + 20, shaded below; solid line y = −2x + 48, shaded below"
+   ],
+   "solution": [
+    "y ≥ −2x + 48",
+    "solid line y = −x + 20, shaded below; solid line y = −2x + 48, shaded above"
+   ],
+   "mistake": "shaded-wrong-side",
+   "plant": 1,
+   "named": "shaded-wrong-side"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-8",
+   "topic": "system",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "text": "Graph the system x ≥ 0 and y < −x + 7 and y ≥ 2x.",
+   "sample": [
+    "solid line x = 0, shaded right",
+    "solid line y = −x + 7, shaded below"
+   ],
+   "solution": [
+    "solid line x = 0, shaded right",
+    "dashed line y = −x + 7, shaded below",
+    "solid line x = 0, shaded right; dashed line y = −x + 7, shaded below; solid line y = 2x, shaded above"
+   ],
+   "mistake": "boundary-dashed-solid",
+   "plant": 1,
+   "named": "boundary-dashed-solid"
+  },
+  {
+   "id": "pool-sys-ineq-system-graph-9",
+   "topic": "system",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-ineq-system-graph"
+   ],
+   "text": "Graph the system −y < −x + 4 and y > −2x.",
+   "sample": [
+    "y < x − 4"
+   ],
+   "solution": [
+    "y > x − 4",
+    "dashed line y = x − 4, shaded above; dashed line y = −2x, shaded above"
+   ],
+   "mistake": "inequality-flip",
+   "plant": 0,
+   "named": "inequality-flip"
+  },
+  {
+   "id": "pool-sys-intersect-solve-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "title": "Saving up",
+   "titleEs": "Ahorrando",
+   "story": "Ana has f(x) = 3x + 6 dollars after x weeks, and Ben has g(x) = 2x + 15 dollars. Use the graphs to find the week when they have the same amount.",
+   "storyEs": "Ana tiene f(x) = 3x + 6 dólares después de x semanas, y Ben tiene g(x) = 2x + 15 dólares. Usa las gráficas para hallar la semana en que tienen lo mismo.",
+   "target": "Use the graphs of f(x) = 3x + 6 and g(x) = 2x + 15 to solve f(x) = g(x).",
+   "sample": [
+    "(9, 33)",
+    "x = 33"
+   ],
+   "solution": [
+    "(9, 33)",
+    "x = 9"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 1,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-sys-intersect-solve-2",
+   "topic": "system",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "text": "Use the graphs of f(x) = 3x − 7 and g(x) = 2x − 6 to solve f(x) = g(x).",
+   "sample": [
+    "(1, −4)",
+    "x = −4"
+   ],
+   "solution": [
+    "(1, −4)",
+    "x = 1"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 1,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-sys-intersect-solve-3",
+   "topic": "system",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "text": "Use the graphs of f(x) = 2x and g(x) = x + 3 to solve f(x) = g(x).",
+   "sample": [
+    "f(3) = 7"
+   ],
+   "solution": [
+    "f(3) = 6",
+    "x = 3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-sys-intersect-solve-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "title": "Two phones",
+   "titleEs": "Dos teléfonos",
+   "story": "The table shows how many gigabytes two phones have used after x days. x: 0, 1, 2, 3, 4; f(x): 2, 5, 8, 11, 14; g(x): 8, 9, 10, 11, 12. For what x is f(x) = g(x)?",
+   "storyEs": "La tabla muestra cuántos gigabytes han usado dos teléfonos después de x días. x: 0, 1, 2, 3, 4; f(x): 2, 5, 8, 11, 14; g(x): 8, 9, 10, 11, 12. ¿Para qué x es f(x) = g(x)?",
+   "target": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 2, 5, 8, 11, 14; g(x): 8, 9, 10, 11, 12. For what x is f(x) = g(x)?",
+   "sample": [
+    "f(3) = 11",
+    "x = 11"
+   ],
+   "solution": [
+    "f(3) = 11",
+    "x = 3"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 1,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-sys-intersect-solve-5",
+   "topic": "system",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "text": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 6, 9, 12, 15, 18; g(x): 10, 9, 8, 7, 6. For what x is f(x) = g(x)?",
+   "sample": [
+    "f(1) = 9",
+    "g(1) = 9",
+    "x = 9"
+   ],
+   "solution": [
+    "f(1) = 9",
+    "g(1) = 9",
+    "x = 1"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 2,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-sys-intersect-solve-6",
+   "topic": "system",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "text": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 0, 3, 6, 9, 12; g(x): 8, 7, 6, 5, 4. For what x is f(x) = g(x)?",
+   "sample": [
+    "f(2) = 6",
+    "g(2) = 6",
+    "x = 6"
+   ],
+   "solution": [
+    "f(2) = 6",
+    "g(2) = 6",
+    "x = 2"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 2,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-sys-intersect-solve-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "title": "A head start",
+   "titleEs": "Una ventaja",
+   "story": "In a race, Kai is f(x) = 6x meters from the start after x seconds, and his sister, who got a head start, is g(x) = 4x + 12 meters from it. Use the graphs to find when Kai catches up.",
+   "storyEs": "En una carrera, Kai está a f(x) = 6x metros de la salida después de x segundos, y su hermana, que salió con ventaja, está a g(x) = 4x + 12 metros. Usa las gráficas para hallar cuándo Kai la alcanza.",
+   "target": "Use the graphs of f(x) = 6x and g(x) = 4x + 12 to solve f(x) = g(x).",
+   "sample": [
+    "(6, 36)",
+    "x = 36"
+   ],
+   "solution": [
+    "(6, 36)",
+    "x = 6"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 1,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-sys-intersect-solve-8",
+   "topic": "system",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "text": "Use the graphs of f(x) = |x| + 1 and g(x) = 3 to solve f(x) = g(x).",
+   "sample": [
+    "(−2, 3)",
+    "(2, 3)",
+    "x = 3"
+   ],
+   "solution": [
+    "(−2, 3)",
+    "(2, 3)",
+    "x = −2 or x = 2"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 2,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-sys-intersect-solve-9",
+   "topic": "system",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "sys-intersect-solve"
+   ],
+   "text": "Use the graphs of f(x) = |x| + 1 and g(x) = 4 to solve f(x) = g(x).",
+   "sample": [
+    "(−3, 4)",
+    "(3, 4)",
+    "x = 4"
+   ],
+   "solution": [
+    "(−3, 4)",
+    "(3, 4)",
+    "x = −3 or x = 3"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 2,
+   "named": "input-output-swap"
   },
   {
    "id": "pool-func-is-function-1",
@@ -21359,6 +22364,205 @@
    "named": "input-output-swap"
   },
   {
+   "id": "pool-func-domain-range-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "title": "A hike",
+   "titleEs": "Una caminata",
+   "story": "A hiker walks for 3 hours. The graph of her height h, in meters, is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range.",
+   "storyEs": "Una excursionista camina 3 horas. La gráfica de su altura h, en metros, es el segmento de (0, 200) a (3, 600), con puntos cerrados en los dos extremos. Da el dominio y el rango.",
+   "target": "The graph of f is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range.",
+   "sample": [
+    "domain: 200 ≤ x ≤ 600"
+   ],
+   "solution": [
+    "domain: 0 ≤ x ≤ 3",
+    "domain: 0 ≤ x ≤ 3; range: 200 ≤ y ≤ 600"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 0,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-func-domain-range-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "text": "The graph shows the points (−3, 2), (−2, −1), (1, −4) and (4, 2). State the domain and range.",
+   "sample": [
+    "domain: {−4, −1, 2}"
+   ],
+   "solution": [
+    "domain: {−3, −2, 1, 4}",
+    "range: {−4, −1, 2}",
+    "domain: {−3, −2, 1, 4}; range: {−4, −1, 2}"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 0,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-func-domain-range-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "text": "The graph of f is the segment from (−2, 3) to (2, −2), with closed dots at both ends. State the domain and range.",
+   "sample": [
+    "domain: −2 < x ≤ 2"
+   ],
+   "solution": [
+    "domain: −2 ≤ x ≤ 2",
+    "range: −2 ≤ y ≤ 3",
+    "domain: −2 ≤ x ≤ 2; range: −2 ≤ y ≤ 3"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-domain-range-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "title": "A phone battery",
+   "titleEs": "La batería de un teléfono",
+   "story": "A phone's battery goes down for 5 hours. The graph of its charge in percent is the segment from (0, 100) to (5, 20), with closed dots at both ends. State the domain and range.",
+   "storyEs": "La batería de un teléfono baja durante 5 horas. La gráfica de su carga en porcentaje es el segmento de (0, 100) a (5, 20), con puntos cerrados en los dos extremos. Da el dominio y el rango.",
+   "target": "The graph of f is the segment from (0, 100) to (5, 20), with closed dots at both ends. State the domain and range.",
+   "sample": [
+    "domain: 0 ≤ x ≤ 5",
+    "domain: 0 ≤ x ≤ 5; range: 20 < y ≤ 100"
+   ],
+   "solution": [
+    "domain: 0 ≤ x ≤ 5",
+    "domain: 0 ≤ x ≤ 5; range: 20 ≤ y ≤ 100"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-domain-range-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "text": "The graph of f is the segment from (−1, −2) to (4, −3), with a closed dot at (−1, −2) and an open dot at (4, −3). State the domain and range.",
+   "sample": [
+    "domain: −1 ≤ x < 4",
+    "range: −3 ≤ y ≤ −2"
+   ],
+   "solution": [
+    "domain: −1 ≤ x < 4",
+    "range: −3 < y ≤ −2",
+    "domain: −1 ≤ x < 4; range: −3 < y ≤ −2"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-domain-range-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "text": "The graph of f is the segment from (−1, 1) to (2, 5), with closed dots at both ends. State the domain and range.",
+   "sample": [
+    "domain: [1, 5]"
+   ],
+   "solution": [
+    "domain: [−1, 2]",
+    "domain: [−1, 2]; range: [1, 5]"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 0,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-func-domain-range-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "title": "Cooling down",
+   "titleEs": "Enfriándose",
+   "story": "A cup of cocoa cools in a room. The graph of its temperature above room temperature is y = 20(1/2)^x + 3. State the range.",
+   "storyEs": "Una taza de chocolate se enfría en un cuarto. La gráfica de su temperatura sobre la del cuarto es y = 20(1/2)^x + 3. Da el rango.",
+   "target": "The graph of f is y = 20(1/2)^x + 3. State the range.",
+   "sample": [
+    "y ≥ 3"
+   ],
+   "solution": [
+    "y > 3"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-domain-range-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "text": "The graph of f is the parabola y = −(x − 1)² − 5. State the domain and range.",
+   "sample": [
+    "domain: all real numbers",
+    "range: x ≤ −5"
+   ],
+   "solution": [
+    "domain: all real numbers",
+    "range: y ≤ −5",
+    "domain: all real numbers; range: y ≤ −5"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 1,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-func-domain-range-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-domain-range"
+   ],
+   "text": "The graph of f is y = √(x + 4) + 2. State the domain and range.",
+   "sample": [
+    "domain: x ≥ 2"
+   ],
+   "solution": [
+    "domain: x ≥ −4",
+    "range: y ≥ 2",
+    "domain: x ≥ −4; range: y ≥ 2"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 0,
+   "named": "input-output-swap"
+  },
+  {
    "id": "pool-func-domain-context-1",
    "topic": "word",
    "level": 1,
@@ -21540,6 +22744,1218 @@
    "mistake": "non-viable-answer",
    "plant": 0,
    "named": "non-viable-answer"
+  },
+  {
+   "id": "pool-func-intercepts-sign-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "title": "A drone flight",
+   "titleEs": "El vuelo de un dron",
+   "story": "The graph of a drone's height is the parabola y = −x² + 4x, with x in seconds. Find the zeros and the y-intercept.",
+   "storyEs": "La gráfica de la altura de un dron es la parábola y = −x² + 4x, con x en segundos. Halla los ceros y el intercepto con el eje y.",
+   "target": "The graph of f is the parabola y = −x² + 4x. Find the zeros and the y-intercept.",
+   "sample": [
+    "zeros: (0, 0), (0, 4)"
+   ],
+   "solution": [
+    "zeros: (0, 0), (4, 0)",
+    "zeros: (0, 0), (4, 0); y-intercept: (0, 0)"
+   ],
+   "mistake": "intercept-axis-swap",
+   "plant": 0,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-func-intercepts-sign-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "text": "The graph of f is the line y = 3x + 15. Find the x-intercept and the y-intercept.",
+   "sample": [
+    "x-intercept: (0, −5)"
+   ],
+   "solution": [
+    "x-intercept: (−5, 0)",
+    "y-intercept: (0, 15)",
+    "x-intercept: (−5, 0); y-intercept: (0, 15)"
+   ],
+   "mistake": "intercept-axis-swap",
+   "plant": 0,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-func-intercepts-sign-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "text": "The graph of f is the line y = 2x − 4. Find the x-intercept and the y-intercept.",
+   "sample": [
+    "y-intercept: (−4, 0)"
+   ],
+   "solution": [
+    "y-intercept: (0, −4)",
+    "x-intercept: (2, 0); y-intercept: (0, −4)"
+   ],
+   "mistake": "intercept-axis-swap",
+   "plant": 0,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-func-intercepts-sign-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "title": "A lemonade stand",
+   "titleEs": "Un puesto de limonada",
+   "story": "The graph of a lemonade stand's profit is the line y = 5x − 30, with x cups sold. Find the x-intercept and the y-intercept.",
+   "storyEs": "La gráfica de la ganancia de un puesto de limonada es la recta y = 5x − 30, con x vasos vendidos. Halla el intercepto con el eje x y el intercepto con el eje y.",
+   "target": "The graph of f is the line y = 5x − 30. Find the x-intercept and the y-intercept.",
+   "sample": [
+    "x-intercept: (0, 6)"
+   ],
+   "solution": [
+    "x-intercept: (6, 0)",
+    "x-intercept: (6, 0); y-intercept: (0, −30)"
+   ],
+   "mistake": "intercept-axis-swap",
+   "plant": 0,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-func-intercepts-sign-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "text": "The graph of f is the parabola y = x² + x − 12. Where is f positive?",
+   "sample": [
+    "zeros: x = −4 and x = 3",
+    "x ≤ −4 or x ≥ 3"
+   ],
+   "solution": [
+    "zeros: x = −4 and x = 3",
+    "x < −4 or x > 3"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-intercepts-sign-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "text": "The graph of f is the parabola y = −x² + 9. Find the zeros and the y-intercept.",
+   "sample": [
+    "zeros: (−3, 0), (3, 0)",
+    "y-intercept: (9, 0)"
+   ],
+   "solution": [
+    "zeros: (−3, 0), (3, 0)",
+    "y-intercept: (0, 9)",
+    "zeros: (−3, 0), (3, 0); y-intercept: (0, 9)"
+   ],
+   "mistake": "intercept-axis-swap",
+   "plant": 1,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-func-intercepts-sign-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "title": "A dive",
+   "titleEs": "Un clavado",
+   "story": "The graph of a diver's height above the water is the parabola y = −x² + 4x + 5, with x in seconds. Where is the height positive?",
+   "storyEs": "La gráfica de la altura de una clavadista sobre el agua es la parábola y = −x² + 4x + 5, con x en segundos. ¿Dónde es positiva la altura?",
+   "target": "The graph of f is the parabola y = −x² + 4x + 5. Where is f positive?",
+   "sample": [
+    "zeros: x = −1 and x = 5",
+    "−1 ≤ x ≤ 5"
+   ],
+   "solution": [
+    "zeros: x = −1 and x = 5",
+    "−1 < x < 5"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-intercepts-sign-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "text": "The graph of f is the parabola y = −2x² + 2x + 4. Where is f negative?",
+   "sample": [
+    "zeros: x = −1 and x = 2",
+    "−1 < x < 2"
+   ],
+   "solution": [
+    "zeros: x = −1 and x = 2",
+    "x < −1 or x > 2"
+   ],
+   "mistake": "other",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-intercepts-sign-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-intercepts-sign"
+   ],
+   "text": "The graph of f is the parabola y = −2x² + 32. Where is f positive?",
+   "sample": [
+    "zeros: x = −4 and x = 4",
+    "x < −4 or x > 4"
+   ],
+   "solution": [
+    "zeros: x = −4 and x = 4",
+    "−4 < x < 4"
+   ],
+   "mistake": "other",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-increase-decrease-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "title": "A thrown ball",
+   "titleEs": "Una pelota lanzada",
+   "story": "The graph of a ball's height is the parabola y = −(x − 4)² + 11 for 0 ≤ x ≤ 8, with x in seconds. When is the ball going up, and what is its greatest height?",
+   "storyEs": "La gráfica de la altura de una pelota es la parábola y = −(x − 4)² + 11 para 0 ≤ x ≤ 8, con x en segundos. ¿Cuándo sube la pelota, y cuál es su mayor altura?",
+   "target": "The graph of f is the parabola y = −(x − 4)² + 11 for 0 ≤ x ≤ 8. Where is f increasing, and what is its maximum?",
+   "sample": [
+    "increasing: 0 < x < 11"
+   ],
+   "solution": [
+    "increasing: 0 < x < 4",
+    "increasing: 0 < x < 4; maximum: 11"
+   ],
+   "mistake": "interval-uses-y",
+   "plant": 0,
+   "named": "interval-uses-y"
+  },
+  {
+   "id": "pool-func-increase-decrease-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "text": "The graph of f is the parabola y = (x − 4)² + 1. Where is f decreasing?",
+   "sample": [
+    "vertex: (4, 1)",
+    "x < 1"
+   ],
+   "solution": [
+    "vertex: (4, 1)",
+    "x < 4"
+   ],
+   "mistake": "interval-uses-y",
+   "plant": 1,
+   "named": "interval-uses-y"
+  },
+  {
+   "id": "pool-func-increase-decrease-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "text": "The graph of f is the parabola y = −(x + 4)² − 3. Where is f increasing?",
+   "sample": [
+    "vertex: (−4, −3)",
+    "(−∞, −3)"
+   ],
+   "solution": [
+    "vertex: (−4, −3)",
+    "(−∞, −4)"
+   ],
+   "mistake": "interval-uses-y",
+   "plant": 1,
+   "named": "interval-uses-y"
+  },
+  {
+   "id": "pool-func-increase-decrease-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "title": "A swing",
+   "titleEs": "Un columpio",
+   "story": "The graph of a swing's height in feet is y = |x − 3| + 1, with x in seconds. Where is the height going down, and what is the lowest height?",
+   "storyEs": "La gráfica de la altura de un columpio en pies es y = |x − 3| + 1, con x en segundos. ¿Dónde baja la altura, y cuál es la menor altura?",
+   "target": "The graph of f is y = |x − 3| + 1. Where is f decreasing, and what is its minimum?",
+   "sample": [
+    "decreasing: x < 3",
+    "decreasing: x < 3; minimum: 3"
+   ],
+   "solution": [
+    "decreasing: x < 3",
+    "decreasing: x < 3; minimum: 1"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 1,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-func-increase-decrease-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "text": "The graph of f is y = |x − 3| + 4. Where is f decreasing, and what is its minimum?",
+   "sample": [
+    "decreasing: x < 3",
+    "minimum: 3"
+   ],
+   "solution": [
+    "decreasing: x < 3",
+    "minimum: 4",
+    "decreasing: x < 3; minimum: 4"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 1,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-func-increase-decrease-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "text": "The graph of f is the parabola y = −(x − 4)² − 1. Where is f decreasing, and what is its maximum?",
+   "sample": [
+    "vertex: (4, −1)",
+    "decreasing: x > −1"
+   ],
+   "solution": [
+    "vertex: (4, −1)",
+    "decreasing: x > 4",
+    "decreasing: x > 4; maximum: −1"
+   ],
+   "mistake": "interval-uses-y",
+   "plant": 1,
+   "named": "interval-uses-y"
+  },
+  {
+   "id": "pool-func-increase-decrease-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "title": "A model rocket",
+   "titleEs": "Un cohete de juguete",
+   "story": "The graph of a model rocket's height is the parabola y = −(x − 6)² + 64 for 0 ≤ x ≤ 12, with x in seconds. When is it coming down, and what is its greatest height?",
+   "storyEs": "La gráfica de la altura de un cohete de juguete es la parábola y = −(x − 6)² + 64 para 0 ≤ x ≤ 12, con x en segundos. ¿Cuándo baja, y cuál es su mayor altura?",
+   "target": "The graph of f is the parabola y = −(x − 6)² + 64 for 0 ≤ x ≤ 12. Where is f decreasing, and what is its maximum?",
+   "sample": [
+    "decreasing: 6 < x < 12",
+    "decreasing: 6 < x < 12; maximum: 6"
+   ],
+   "solution": [
+    "decreasing: 6 < x < 12",
+    "decreasing: 6 < x < 12; maximum: 64"
+   ],
+   "mistake": "input-output-swap",
+   "plant": 1,
+   "named": "input-output-swap"
+  },
+  {
+   "id": "pool-func-increase-decrease-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "text": "The graph of f is the parabola y = −(x − 4)² + 7 for 2 ≤ x ≤ 5. Where is f increasing, and what is its maximum?",
+   "sample": [
+    "increasing: 2 < x < 7"
+   ],
+   "solution": [
+    "increasing: 2 < x < 4",
+    "maximum: 7",
+    "increasing: 2 < x < 4; maximum: 7"
+   ],
+   "mistake": "interval-uses-y",
+   "plant": 0,
+   "named": "interval-uses-y"
+  },
+  {
+   "id": "pool-func-increase-decrease-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-increase-decrease"
+   ],
+   "text": "The graph of f is the parabola y = 3(x − 3)² + 1. Where is f increasing, and what is its minimum?",
+   "sample": [
+    "increasing: x > 3",
+    "minimum: (1, 3)"
+   ],
+   "solution": [
+    "increasing: x > 3",
+    "increasing: x > 3; minimum: (3, 1)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-func-graph-story-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "title": "A draining tank",
+   "titleEs": "Un tanque que se vacía",
+   "story": "A tank holds 16 gallons and drains 4 gallons each minute until it is empty. Let y be the gallons left after x minutes. Which graph matches? A: the segment from (0, 16) to (3, 0), with closed dots at both ends; B: the segment from (0, 0) to (4, 16), with closed dots at both ends; C: the segment from (0, 16) to (4, 0), with closed dots at both ends.",
+   "storyEs": "Un tanque tiene 16 galones y pierde 4 galones cada minuto hasta vaciarse. Sea y los galones que quedan después de x minutos. ¿Qué gráfica corresponde? A: el segmento de (0, 16) a (3, 0), con puntos cerrados en los dos extremos; B: el segmento de (0, 0) a (4, 16), con puntos cerrados en los dos extremos; C: el segmento de (0, 16) a (4, 0), con puntos cerrados en los dos extremos.",
+   "target": "Which graph shows y = 16 − 4x for 0 ≤ x ≤ 4? A: the segment from (0, 16) to (3, 0), with closed dots at both ends. B: the segment from (0, 0) to (4, 16), with closed dots at both ends. C: the segment from (0, 16) to (4, 0), with closed dots at both ends.",
+   "sample": [
+    "B"
+   ],
+   "solution": [
+    "C"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-graph-story-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "text": "Which graph shows y = 2x + 5? A: the line through (0, 5) and (2, 6). B: the line through (0, 5) and (1, 7). C: the line through (5, 0) and (6, 2).",
+   "sample": [
+    "A"
+   ],
+   "solution": [
+    "B"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-graph-story-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "text": "Sketch y = 18 − 3x for 0 ≤ x ≤ 4.",
+   "sample": [
+    "closed dot at (0, 18)",
+    "closed dot at (0, 18); closed dot at (4, 9)"
+   ],
+   "solution": [
+    "closed dot at (0, 18)",
+    "closed dot at (0, 18); closed dot at (4, 6)"
+   ],
+   "mistake": "other",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-graph-story-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "title": "A bike ride",
+   "titleEs": "Un paseo en bicicleta",
+   "story": "Jun rides 4 miles each hour for 5 hours. Let y be the miles ridden after x hours, so y = 4x for 0 ≤ x ≤ 5. Sketch the graph by its end points.",
+   "storyEs": "Jun recorre 4 millas cada hora durante 5 horas. Sea y las millas recorridas después de x horas, así que y = 4x para 0 ≤ x ≤ 5. Dibuja la gráfica por sus extremos.",
+   "target": "Sketch y = 4x for 0 ≤ x ≤ 5.",
+   "sample": [
+    "closed dot at (0, 0)",
+    "closed dot at (0, 0); closed dot at (20, 5)"
+   ],
+   "solution": [
+    "closed dot at (0, 0)",
+    "closed dot at (0, 0); closed dot at (5, 20)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-func-graph-story-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "text": "Which graph shows y = 15 − 3x for 0 ≤ x ≤ 5? A: the segment from (0, 15) to (5, 0), with closed dots at both ends. B: the segment from (0, 0) to (5, 15), with closed dots at both ends. C: the segment from (0, 15) to (4, 0), with closed dots at both ends.",
+   "sample": [
+    "B"
+   ],
+   "solution": [
+    "A"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-graph-story-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "text": "Sketch f(x) = 2x for 0 ≤ x ≤ 2 and f(x) = 4 for 2 < x ≤ 4.",
+   "sample": [
+    "closed dot at (0, 0)",
+    "closed dot at (4, 2)"
+   ],
+   "solution": [
+    "closed dot at (0, 0)",
+    "closed dot at (2, 4)",
+    "closed dot at (0, 0); closed dot at (2, 4); closed dot at (4, 4); (3, 4)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-func-graph-story-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "title": "A savings jar",
+   "titleEs": "Una alcancía",
+   "story": "A jar starts with $5, and Ty adds $3 each week. Let y be the dollars after x weeks. Which graph matches? A: the line through (0, 5) and (1, 8); B: the line through (5, 0) and (6, 3); C: the line through (0, 5) and (3, 6).",
+   "storyEs": "Una alcancía empieza con $5, y Ty agrega $3 cada semana. Sea y los dólares después de x semanas. ¿Qué gráfica corresponde? A: la recta que pasa por (0, 5) y (1, 8); B: la recta que pasa por (5, 0) y (6, 3); C: la recta que pasa por (0, 5) y (3, 6).",
+   "target": "Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (5, 0) and (6, 3). C: the line through (0, 5) and (3, 6).",
+   "sample": [
+    "C"
+   ],
+   "solution": [
+    "A"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-graph-story-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "text": "Which graph shows y = −4x + 6? A: the line through (0, 6) and (−4, 7). B: the line through (0, 6) and (1, 2). C: the line through (6, 0) and (7, −4).",
+   "sample": [
+    "A"
+   ],
+   "solution": [
+    "B"
+   ],
+   "mistake": "other",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-graph-story-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-graph-story"
+   ],
+   "text": "Sketch y = 60 − 4x for 0 ≤ x ≤ 3.",
+   "sample": [
+    "(0, 60)",
+    "(0, 60), (3, 72)"
+   ],
+   "solution": [
+    "(0, 60)",
+    "(0, 60), (3, 48)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-compare-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "title": "Two gyms",
+   "titleEs": "Dos gimnasios",
+   "story": "Gym A costs f(x) = 25x + 40 dollars for x months. Gym B's costs are in a table: x: 0, 1, 2; g(x): 10, 40, 70. Which gym has the greater starting fee, its y-intercept?",
+   "storyEs": "El gimnasio A cuesta f(x) = 25x + 40 dólares por x meses. Los costos del gimnasio B están en una tabla: x: 0, 1, 2; g(x): 10, 40, 70. ¿Qué gimnasio tiene la mayor cuota inicial, su intercepto con el eje y?",
+   "target": "f(x) = 25x + 40, and the table shows g: x: 0, 1, 2; g(x): 10, 40, 70. Which function has the greater y-intercept?",
+   "sample": [
+    "f(0) = 40",
+    "g(0) = 10",
+    "g"
+   ],
+   "solution": [
+    "f(0) = 40",
+    "g(0) = 10",
+    "f"
+   ],
+   "mistake": "compare-wrong-feature",
+   "plant": 2,
+   "named": "compare-wrong-feature"
+  },
+  {
+   "id": "pool-func-compare-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "text": "f(x) = 4x + 4, and the table shows g: x: 0, 1, 2; g(x): 8, 11, 14. Which function has the greater y-intercept?",
+   "sample": [
+    "f(0) = 4",
+    "g(0) = 8",
+    "f"
+   ],
+   "solution": [
+    "f(0) = 4",
+    "g(0) = 8",
+    "g"
+   ],
+   "mistake": "compare-wrong-feature",
+   "plant": 2,
+   "named": "compare-wrong-feature"
+  },
+  {
+   "id": "pool-func-compare-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "text": "f(x) = 6x, and the table shows g: x: 0, 1, 2; g(x): 2, 5, 8. Which function has the greater rate of change?",
+   "sample": [
+    "5 − 2 = 3",
+    "g"
+   ],
+   "solution": [
+    "5 − 2 = 3",
+    "f"
+   ],
+   "mistake": "compare-wrong-feature",
+   "plant": 1,
+   "named": "compare-wrong-feature"
+  },
+  {
+   "id": "pool-func-compare-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "title": "Two runners",
+   "titleEs": "Dos corredoras",
+   "story": "Lia is f(x) = 5x + 20 meters from the start after x seconds. The graph of Kim's distance g is the line through (0, 0) and (2, 12). Who is faster, by the greater rate of change?",
+   "storyEs": "Lia está a f(x) = 5x + 20 metros de la salida después de x segundos. La gráfica de la distancia g de Kim es la recta que pasa por (0, 0) y (2, 12). ¿Quién es más rápida, por la mayor razón de cambio?",
+   "target": "f(x) = 5x + 20, and the graph of g is the line through (0, 0) and (2, 12). Which function has the greater rate of change?",
+   "sample": [
+    "12/2 = 6",
+    "f"
+   ],
+   "solution": [
+    "12/2 = 6",
+    "g"
+   ],
+   "mistake": "compare-wrong-feature",
+   "plant": 1,
+   "named": "compare-wrong-feature"
+  },
+  {
+   "id": "pool-func-compare-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "text": "f(x) = 2x + 2, and the graph of g is the line through (0, 0) and (2, 8). Which function has the greater rate of change?",
+   "sample": [
+    "g(2) = 8",
+    "(8 − 0)/2 = 4",
+    "f"
+   ],
+   "solution": [
+    "g(2) = 8",
+    "(8 − 0)/2 = 4",
+    "g"
+   ],
+   "mistake": "compare-wrong-feature",
+   "plant": 2,
+   "named": "compare-wrong-feature"
+  },
+  {
+   "id": "pool-func-compare-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "text": "f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): 7, 11, 15. How much greater is the y-intercept of g than the y-intercept of f?",
+   "sample": [
+    "f(0) = 2",
+    "g(0) = 7",
+    "7 − 2 = 7"
+   ],
+   "solution": [
+    "f(0) = 2",
+    "g(0) = 7",
+    "7 − 2 = 5",
+    "5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 2,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-compare-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "title": "Two plants",
+   "titleEs": "Dos plantas",
+   "story": "One plant is f(x) = 4x + 3 cm tall after x weeks. A table gives the other: x: 0, 1, 2; g(x): 6, 9, 12. How much taller was g at the start, at x = 0?",
+   "storyEs": "Una planta mide f(x) = 4x + 3 cm después de x semanas. Una tabla da la otra: x: 0, 1, 2; g(x): 6, 9, 12. ¿Cuánto más alta era g al principio, en x = 0?",
+   "target": "f(x) = 4x + 3, and the table shows g: x: 0, 1, 2; g(x): 6, 9, 12. How much greater is the y-intercept of g than the y-intercept of f?",
+   "sample": [
+    "6 − 3 = 9"
+   ],
+   "solution": [
+    "6 − 3 = 3",
+    "3"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-compare-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "text": "f(x) = 4x + 2, and the table shows g: x: 0, 1, 2; g(x): −3, −2, −1. Which function has the greater value at x = 4?",
+   "sample": [
+    "f(4) = 18",
+    "g(4) = 1",
+    "g"
+   ],
+   "solution": [
+    "f(4) = 18",
+    "g(4) = 1",
+    "f"
+   ],
+   "mistake": "other",
+   "plant": 2,
+   "named": "other"
+  },
+  {
+   "id": "pool-func-compare-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-compare"
+   ],
+   "text": "f(x) = −(x + 3)² + 3, and the graph of g is the parabola with vertex (2, 5) through (3, 4). Which function has the greater maximum?",
+   "sample": [
+    "f(−3) = 3",
+    "g(2) = 9"
+   ],
+   "solution": [
+    "f(−3) = 3",
+    "g(2) = 5",
+    "g"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "title": "A skate ramp",
+   "titleEs": "Una rampa de patinaje",
+   "story": "A skate park ramp is 3 feet high at its lowest point. Its height is y = |x − 4| + 3 feet at x feet along the park. Graph y by its key points.",
+   "storyEs": "Una rampa de un parque de patinaje mide 3 pies de alto en su punto más bajo. Su altura es y = |x − 4| + 3 pies a x pies del inicio del parque. Grafica y por sus puntos clave.",
+   "target": "Graph y = |x − 4| + 3.",
+   "sample": [
+    "(−4, 3)"
+   ],
+   "solution": [
+    "(4, 3)",
+    "(4, 3), (3, 4), (5, 4)"
+   ],
+   "mistake": "shift-direction",
+   "plant": 0,
+   "named": "shift-direction"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "text": "Graph f(x) = |x + 5| − 4.",
+   "sample": [
+    "(5, −4)"
+   ],
+   "solution": [
+    "(−5, −4)",
+    "(−4, −3)",
+    "(−5, −4), (−6, −3), (−4, −3)"
+   ],
+   "mistake": "shift-direction",
+   "plant": 0,
+   "named": "shift-direction"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "text": "Graph f(x) = |x − 1| − 3.",
+   "sample": [
+    "(1, −3)",
+    "(1, −3), (−1, −1), (3, −5)"
+   ],
+   "solution": [
+    "(1, −3)",
+    "(1, −3), (−1, −1), (3, −1)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "title": "A fountain",
+   "titleEs": "Una fuente",
+   "story": "The water in a fountain is y = √x + 3 feet high at x feet from the spout. Graph y by its starting point and two more points.",
+   "storyEs": "El agua de una fuente está a y = √x + 3 pies de alto a x pies de la boquilla. Grafica y por su punto inicial y dos puntos más.",
+   "target": "Graph y = √x + 3.",
+   "sample": [
+    "(0, 3)",
+    "(0, 3), (1, 4), (4, 7)"
+   ],
+   "solution": [
+    "(0, 3)",
+    "(0, 3), (1, 4), (4, 5)"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "text": "Graph f(x) = √(x + 1) − 1.",
+   "sample": [
+    "(1, −1)"
+   ],
+   "solution": [
+    "(−1, −1)",
+    "(0, 0), (3, 1)",
+    "(−1, −1), (0, 0), (3, 1)"
+   ],
+   "mistake": "shift-direction",
+   "plant": 0,
+   "named": "shift-direction"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "text": "Graph f(x) = −|x − 3| + 2.",
+   "sample": [
+    "(3, 2)",
+    "(4, 3)"
+   ],
+   "solution": [
+    "(3, 2)",
+    "(4, 1)",
+    "(3, 2), (2, 1), (4, 1)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "title": "A light beam",
+   "titleEs": "Un rayo de luz",
+   "story": "A light beam hits a mirror and bounces off. Its path is y = 3|x − 4|, with the mirror at the point where y = 0. Graph the path by its key points.",
+   "storyEs": "Un rayo de luz llega a un espejo y rebota. Su camino es y = 3|x − 4|, con el espejo en el punto donde y = 0. Grafica el camino por sus puntos clave.",
+   "target": "Graph y = 3|x − 4|.",
+   "sample": [
+    "(0, 4)"
+   ],
+   "solution": [
+    "(4, 0)",
+    "(4, 0), (3, 3), (5, 3)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "text": "Graph f(x) = 2|x + 4| + 2.",
+   "sample": [
+    "(4, 2)"
+   ],
+   "solution": [
+    "(−4, 2)",
+    "(−3, 4)",
+    "(−4, 2), (−5, 4), (−3, 4)"
+   ],
+   "mistake": "shift-direction",
+   "plant": 0,
+   "named": "shift-direction"
+  },
+  {
+   "id": "pool-func-graph-abs-sqrt-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-graph-abs-sqrt"
+   ],
+   "text": "Graph f(x) = 2√(x + 4) − 4.",
+   "sample": [
+    "(−4, −4)",
+    "(−3, −2), (0, 4)"
+   ],
+   "solution": [
+    "(−4, −4)",
+    "(−3, −2), (0, 0)",
+    "(−4, −4), (−3, −2), (0, 0)"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-piecewise-graph-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "title": "Parking",
+   "titleEs": "Estacionamiento",
+   "story": "Parking costs $4 for up to 1 hour and $7 for more than 1 hour, up to 2 hours. Let f(x) be the cost for x hours. Graph the cost by its end points.",
+   "storyEs": "Estacionar cuesta $4 por hasta 1 hora y $7 por más de 1 hora, hasta 2 horas. Sea f(x) el costo por x horas. Grafica el costo por sus extremos.",
+   "target": "Graph f(x) = 4 for 0 < x ≤ 1 and f(x) = 7 for 1 < x ≤ 2.",
+   "sample": [
+    "closed dot at (0, 4)"
+   ],
+   "solution": [
+    "open dot at (0, 4); closed dot at (1, 4)",
+    "open dot at (0, 4); closed dot at (1, 4); open dot at (1, 7); closed dot at (2, 7)"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-piecewise-graph-2",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "text": "Graph f(x) = 2x + 3 for x < 3 and f(x) = −x + 4 for x ≥ 3.",
+   "sample": [
+    "closed dot at (3, 9)"
+   ],
+   "solution": [
+    "open dot at (3, 9)",
+    "(2, 7)",
+    "closed dot at (3, 1)",
+    "(4, 0)",
+    "open dot at (3, 9); (2, 7); closed dot at (3, 1); (4, 0)"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-piecewise-graph-3",
+   "topic": "expression",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "text": "Graph f(x) = 3x + 3 for x ≤ 3 and f(x) = 0 for x > 3.",
+   "sample": [
+    "closed dot at (3, 12)",
+    "closed dot at (3, 0)"
+   ],
+   "solution": [
+    "closed dot at (3, 12)",
+    "open dot at (3, 0)",
+    "closed dot at (3, 12); (2, 9); open dot at (3, 0); (4, 0)"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-piecewise-graph-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "title": "Shipping a box",
+   "titleEs": "Enviar una caja",
+   "story": "Shipping a box costs $7 for up to 2 pounds and $11 for more than 2 pounds, up to 4 pounds. Let f(x) be the cost for x pounds. Graph the cost by its end points.",
+   "storyEs": "Enviar una caja cuesta $7 por hasta 2 libras y $11 por más de 2 libras, hasta 4 libras. Sea f(x) el costo por x libras. Grafica el costo por sus extremos.",
+   "target": "Graph f(x) = 7 for 0 < x ≤ 2 and f(x) = 11 for 2 < x ≤ 4.",
+   "sample": [
+    "open dot at (0, 7); closed dot at (2, 7)",
+    "open dot at (0, 7); closed dot at (2, 7); closed dot at (2, 11)"
+   ],
+   "solution": [
+    "open dot at (0, 7); closed dot at (2, 7)",
+    "open dot at (0, 7); closed dot at (2, 7); open dot at (2, 11); closed dot at (4, 11)"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-piecewise-graph-5",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "text": "Graph f(x) = 4 for 0 < x ≤ 1 and f(x) = 5 for 1 < x ≤ 2.",
+   "sample": [
+    "open dot at (0, 4)",
+    "closed dot at (1, 4)",
+    "closed dot at (1, 5)"
+   ],
+   "solution": [
+    "open dot at (0, 4)",
+    "closed dot at (1, 4)",
+    "open dot at (1, 5)",
+    "closed dot at (2, 5)",
+    "open dot at (0, 4); closed dot at (1, 4); open dot at (1, 5); closed dot at (2, 5)"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 2,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-piecewise-graph-6",
+   "topic": "expression",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "text": "Graph f(x) = 5 for 0 ≤ x < 2 and f(x) = 3 for 2 ≤ x ≤ 4.",
+   "sample": [
+    "closed dot at (0, 5); closed dot at (2, 5)"
+   ],
+   "solution": [
+    "closed dot at (0, 5); open dot at (2, 5)",
+    "closed dot at (0, 5); open dot at (2, 5); closed dot at (2, 3); closed dot at (4, 3)"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-piecewise-graph-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "title": "A taxi ride",
+   "titleEs": "Un viaje en taxi",
+   "story": "A taxi charges $5 for up to 1 mile, $8 for more than 1 mile up to 2 miles, and $11 for more than 2 miles up to 3 miles. Let f(x) be the cost for x miles. Graph the cost by its end points.",
+   "storyEs": "Un taxi cobra $5 por hasta 1 milla, $8 por más de 1 milla hasta 2 millas, y $11 por más de 2 millas hasta 3 millas. Sea f(x) el costo por x millas. Grafica el costo por sus extremos.",
+   "target": "Graph f(x) = 5 for 0 < x ≤ 1 and f(x) = 8 for 1 < x ≤ 2 and f(x) = 11 for 2 < x ≤ 3.",
+   "sample": [
+    "closed dot at (0, 5); closed dot at (1, 5)"
+   ],
+   "solution": [
+    "open dot at (0, 5); closed dot at (1, 5)",
+    "open dot at (0, 5); closed dot at (1, 5); open dot at (1, 8); closed dot at (2, 8); open dot at (2, 11); closed dot at (3, 11)"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 0,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-piecewise-graph-8",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "text": "Graph f(x) = 3 for 0 < x ≤ 1 and f(x) = 4 for 1 < x ≤ 2 and f(x) = 6 for 2 < x ≤ 3.",
+   "sample": [
+    "open dot at (0, 3); closed dot at (1, 3)",
+    "open dot at (0, 3); closed dot at (1, 3); open dot at (1, 4); closed dot at (2, 4); closed dot at (2, 6)"
+   ],
+   "solution": [
+    "open dot at (0, 3); closed dot at (1, 3)",
+    "open dot at (0, 3); closed dot at (1, 3); open dot at (1, 4); closed dot at (2, 4); open dot at (2, 6); closed dot at (3, 6)"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "inequality-endpoint"
+  },
+  {
+   "id": "pool-func-piecewise-graph-9",
+   "topic": "expression",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-piecewise-graph"
+   ],
+   "text": "Graph f(x) = 3x − 2 for x < 2 and f(x) = −2 for x ≥ 2.",
+   "sample": [
+    "open dot at (2, 4)",
+    "(1, 7)"
+   ],
+   "solution": [
+    "open dot at (2, 4)",
+    "(1, 1)",
+    "open dot at (2, 4); (1, 1); closed dot at (2, −2); (3, −2)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "arithmetic"
   },
   {
    "id": "pool-func-transform-vertical-1",
@@ -22231,6 +24647,408 @@
    "named": "distribute-partial"
   },
   {
+   "id": "pool-linf-slope-graph-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "title": "A growing plant",
+   "titleEs": "Una planta que crece",
+   "story": "A graph shows a plant's height in centimeters after x weeks. It is a line through (0, 5) and (3, 14). What is the slope of the line?",
+   "storyEs": "Una gráfica muestra la altura de una planta en centímetros después de x semanas. Es una recta que pasa por (0, 5) y (3, 14). ¿Cuál es la pendiente de la recta?",
+   "target": "The graph shows the line through (0, 5) and (3, 14). What is its slope?",
+   "sample": [
+    "3/9"
+   ],
+   "solution": [
+    "9/3",
+    "3"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-slope-graph-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "text": "The graph shows the line through (1, 3) and (4, 9). What is its slope?",
+   "sample": [
+    "(4 − 1)/(9 − 3)"
+   ],
+   "solution": [
+    "(9 − 3)/(4 − 1)",
+    "6/3",
+    "2"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-slope-graph-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "text": "The graph shows the line through (−4, 1) and (−1, −5). What is its slope?",
+   "sample": [
+    "(1 − (−5))/(−1 − (−4))"
+   ],
+   "solution": [
+    "(−5 − 1)/(−1 − (−4))",
+    "−6/3",
+    "−2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-linf-slope-graph-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "title": "A hike",
+   "titleEs": "Una caminata",
+   "story": "A graph of a hiker's height in meters after x hours is a line through (0, 300) and (2, 800). What is the slope of the line?",
+   "storyEs": "Una gráfica de la altura de una excursionista en metros después de x horas es una recta que pasa por (0, 300) y (2, 800). ¿Cuál es la pendiente de la recta?",
+   "target": "The graph shows the line through (0, 300) and (2, 800). What is its slope?",
+   "sample": [
+    "2/500",
+    "0.004"
+   ],
+   "solution": [
+    "500/2",
+    "250"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-slope-graph-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "text": "The graph shows the line through (−1, 4) and (2, 6). What is its slope?",
+   "sample": [
+    "(2 − (−1))/(6 − 4)"
+   ],
+   "solution": [
+    "(6 − 4)/(2 − (−1))",
+    "2/3"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-slope-graph-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "text": "The graph shows the line through (−1, −4) and (2, −13). What is its slope?",
+   "sample": [
+    "rise = 3"
+   ],
+   "solution": [
+    "rise = −9",
+    "run = 3",
+    "m = −9/3 = −3"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-slope-graph-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "title": "Gas in the tank",
+   "titleEs": "Gasolina en el tanque",
+   "story": "A graph of the liters of gas left in a car after x hours is a line through (0, 40) and (3, 31). What is the slope of the line?",
+   "storyEs": "Una gráfica de los litros de gasolina que le quedan a un carro después de x horas es una recta que pasa por (0, 40) y (3, 31). ¿Cuál es la pendiente de la recta?",
+   "target": "The graph shows the line through (0, 40) and (3, 31). What is its slope?",
+   "sample": [
+    "9/3"
+   ],
+   "solution": [
+    "−9/3",
+    "−3"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-linf-slope-graph-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "text": "The graph shows the line through (−5, −3) and (−3, −10). What is its slope?",
+   "sample": [
+    "(−3 − (−10))/(−3 − (−5))"
+   ],
+   "solution": [
+    "(−10 − (−3))/(−3 − (−5))",
+    "−7/2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-linf-slope-graph-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-slope-graph"
+   ],
+   "text": "The graph shows the line through (4, −5) and (2, −13). What is its slope?",
+   "sample": [
+    "(2 − 4)/(−13 − (−5))"
+   ],
+   "solution": [
+    "(−13 − (−5))/(2 − 4)",
+    "−8/−2",
+    "4"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "title": "A phone plan",
+   "titleEs": "Un plan de teléfono",
+   "story": "A phone plan costs $22 plus $4 for each gigabyte. Let y be the cost for x gigabytes, so y = 4x + 22. Graph the cost line.",
+   "storyEs": "Un plan de teléfono cuesta $22 más $4 por cada gigabyte. Sea y el costo de x gigabytes, así que y = 4x + 22. Grafica la recta del costo.",
+   "target": "Graph y = 4x + 22.",
+   "sample": [
+    "(0, 22)",
+    "(4, 23)"
+   ],
+   "solution": [
+    "(0, 22)",
+    "(1, 26)",
+    "through (0, 22) and (1, 26)"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 1,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-2",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "text": "Graph y = −2x + 4.",
+   "sample": [
+    "(0, 4)",
+    "(−2, 5)"
+   ],
+   "solution": [
+    "(0, 4)",
+    "(1, 2)",
+    "through (0, 4) and (1, 2)"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 1,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-3",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "text": "Graph y = −3x + 1.",
+   "sample": [
+    "(0, 1)",
+    "(1, 4)"
+   ],
+   "solution": [
+    "(0, 1)",
+    "(1, −2)",
+    "through (0, 1) and (1, −2)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "title": "A draining tank",
+   "titleEs": "Un tanque que se vacía",
+   "story": "A tank holds 29 liters and drains 5 liters each minute. Let y be the liters left after x minutes, so y = −5x + 29. Graph the line.",
+   "storyEs": "Un tanque tiene 29 litros y pierde 5 litros cada minuto. Sea y los litros que quedan después de x minutos, así que y = −5x + 29. Grafica la recta.",
+   "target": "Graph y = −5x + 29.",
+   "sample": [
+    "(0, 29)",
+    "(1, 34)"
+   ],
+   "solution": [
+    "(0, 29)",
+    "(1, 24)",
+    "through (0, 29) and (1, 24)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-5",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "text": "Graph y = −(5/4)x − 6.",
+   "sample": [
+    "(0, −6)",
+    "(−5, −2)"
+   ],
+   "solution": [
+    "(0, −6)",
+    "(4, −11)",
+    "through (0, −6) and (4, −11)"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 1,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-6",
+   "topic": "linear",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "text": "Graph x = 7.",
+   "sample": [
+    "(0, 7)"
+   ],
+   "solution": [
+    "(7, 0)",
+    "(7, 3)",
+    "through (7, 0) and (7, 3)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "title": "Snack money",
+   "titleEs": "Dinero para meriendas",
+   "story": "Juice costs $8 and a muffin costs $2. Let x be the juices and y the muffins Lee buys with exactly $24, so 8x + 2y = 24. Graph the line.",
+   "storyEs": "Un jugo cuesta $8 y un panquecito cuesta $2. Sea x los jugos y y los panquecitos que Lee compra con exactamente $24, así que 8x + 2y = 24. Grafica la recta.",
+   "target": "Graph 8x + 2y = 24.",
+   "sample": [
+    "y = 4x + 12"
+   ],
+   "solution": [
+    "y = −4x + 12",
+    "(0, 12)",
+    "through (0, 12) and (1, 8)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-8",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "text": "Graph 4x + 2y = −8.",
+   "sample": [
+    "y = 2x − 4"
+   ],
+   "solution": [
+    "y = −2x − 4",
+    "(0, −4)",
+    "through (0, −4) and (1, −6)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-linf-graph-slope-intercept-9",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-graph-slope-intercept"
+   ],
+   "text": "Graph the line through (−4, 5) with slope 2.",
+   "sample": [
+    "y − 5 = (1/2)(x + 4)"
+   ],
+   "solution": [
+    "y − 5 = 2(x + 4)",
+    "y = 2x + 13"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
    "id": "pool-linf-interpret-1",
    "topic": "word",
    "level": 1,
@@ -22802,6 +25620,213 @@
    "mistake": "add-vs-multiply",
    "plant": 0,
    "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-graph-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "title": "Growing bacteria",
+   "titleEs": "Bacterias que crecen",
+   "story": "A dish starts with 5 bacteria, and the number doubles every hour, so y = 5(2)^x after x hours. Graph y by its key points.",
+   "storyEs": "Un plato empieza con 5 bacterias, y el número se duplica cada hora, así que y = 5(2)^x después de x horas. Grafica y por sus puntos clave.",
+   "target": "Graph y = 5(2)^x.",
+   "sample": [
+    "(0, 5)",
+    "(0, 5), (1, 10), (3, 30)"
+   ],
+   "solution": [
+    "(0, 5)",
+    "(0, 5), (1, 10), (2, 20)"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 1,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-graph-2",
+   "topic": "exponential",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "text": "Graph y = 3^x.",
+   "sample": [
+    "(0, 1)",
+    "(1, 3)",
+    "(0, 1), (1, 3), (3, 9)"
+   ],
+   "solution": [
+    "(0, 1)",
+    "(1, 3)",
+    "(0, 1), (1, 3), (2, 9)"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 2,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-graph-3",
+   "topic": "exponential",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "text": "Graph y = 4(2)^x.",
+   "sample": [
+    "y-intercept (4, 0)"
+   ],
+   "solution": [
+    "y-intercept (0, 4)",
+    "(1, 8)",
+    "(0, 4), (1, 8), (2, 16)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-exp-graph-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "title": "A car loses value",
+   "titleEs": "Un carro pierde valor",
+   "story": "A car is worth 16 thousand dollars, and its value is cut in half every 3 years, so y = 16(1/2)^x after x periods of 3 years. Graph y by its key points.",
+   "storyEs": "Un carro vale 16 mil dólares, y su valor se reduce a la mitad cada 3 años, así que y = 16(1/2)^x después de x periodos de 3 años. Grafica y por sus puntos clave.",
+   "target": "Graph y = 16(1/2)^x.",
+   "sample": [
+    "(0, 16)",
+    "(0, 16), (1, 8), (2, 0)"
+   ],
+   "solution": [
+    "(0, 16)",
+    "(0, 16), (1, 8), (2, 4)"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 1,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-graph-5",
+   "topic": "exponential",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "text": "Graph y = 4(1/2)^x.",
+   "sample": [
+    "(0, 4)",
+    "(1, 2)",
+    "(0, 4), (1, 2), (2, 0)"
+   ],
+   "solution": [
+    "(0, 4)",
+    "(1, 2)",
+    "(0, 4), (1, 2), (2, 1)"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 2,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-graph-6",
+   "topic": "exponential",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "text": "Graph y = 6(3)^x.",
+   "sample": [
+    "(0, 6)",
+    "(−1, −18)"
+   ],
+   "solution": [
+    "(0, 6)",
+    "(−1, 2)",
+    "(0, 6), (−1, 2), (1, 18)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-graph-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "title": "Money that triples",
+   "titleEs": "Dinero que se triplica",
+   "story": "A fund starts with $100, and its value triples every 10 years, so y = 100(3)^x after x decades. Graph y by its key points.",
+   "storyEs": "Un fondo empieza con $100, y su valor se triplica cada 10 años, así que y = 100(3)^x después de x décadas. Grafica y por sus puntos clave.",
+   "target": "Graph y = 100(3)^x.",
+   "sample": [
+    "(0, 100)",
+    "(0, 100), (1, 300), (2, 600)"
+   ],
+   "solution": [
+    "(0, 100)",
+    "(0, 100), (1, 300), (2, 900)"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 1,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-exp-graph-8",
+   "topic": "exponential",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "text": "Graph y = 2^x − 2.",
+   "sample": [
+    "(0, −1)",
+    "asymptote y = 0"
+   ],
+   "solution": [
+    "(0, −1)",
+    "asymptote y = −2",
+    "(0, −1), (1, 0), (2, 2); asymptote y = −2"
+   ],
+   "mistake": "other",
+   "plant": 1,
+   "named": "other"
+  },
+  {
+   "id": "pool-exp-graph-9",
+   "topic": "exponential",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-graph"
+   ],
+   "text": "Graph y = 2(2)^x − 5.",
+   "sample": [
+    "(0, −3)",
+    "(0, −3), (1, 4), (2, 8)"
+   ],
+   "solution": [
+    "(0, −3)",
+    "(0, −3), (1, −1), (2, 3)"
+   ],
+   "mistake": "other",
+   "plant": 1,
+   "named": "arithmetic"
   },
   {
    "id": "pool-exp-write-points-1",
@@ -23819,6 +26844,208 @@
    "mistake": "sign-slip",
    "plant": 2,
    "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-graph-features-1",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "title": "A kicked ball",
+   "titleEs": "Una pelota pateada",
+   "story": "A kicked ball's path is y = −x² + 8x, with x and y in meters. Graph the path and label the vertex, the zeros and the y-intercept.",
+   "storyEs": "El camino de una pelota pateada es y = −x² + 8x, con x y y en metros. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.",
+   "target": "Graph y = −x² + 8x. Label the vertex, the zeros and the y-intercept.",
+   "sample": [
+    "vertex (−4, 16)"
+   ],
+   "solution": [
+    "vertex (4, 16)",
+    "vertex (4, 16); zeros (0, 0), (8, 0); y-intercept (0, 0)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-graph-features-2",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "text": "Graph y = x² − 2x − 15. Label the vertex, the zeros and the y-intercept.",
+   "sample": [
+    "vertex (−1, −16)"
+   ],
+   "solution": [
+    "vertex (1, −16)",
+    "zeros (−3, 0), (5, 0)",
+    "y-intercept (0, −15)",
+    "vertex (1, −16); zeros (−3, 0), (5, 0); y-intercept (0, −15)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-graph-features-3",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "text": "Graph y = x² − 9. Label the vertex, the zeros and the y-intercept.",
+   "sample": [
+    "vertex (0, −9)",
+    "vertex (0, −9); zeros (−3, 0), (3, 0); y-intercept (−9, 0)"
+   ],
+   "solution": [
+    "vertex (0, −9)",
+    "vertex (0, −9); zeros (−3, 0), (3, 0); y-intercept (0, −9)"
+   ],
+   "mistake": "intercept-axis-swap",
+   "plant": 1,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-quad-graph-features-4",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "title": "A bridge arch",
+   "titleEs": "El arco de un puente",
+   "story": "A bridge arch is the parabola y = −x² + 9, with x and y in meters. Graph the arch and label the vertex, the zeros and the y-intercept.",
+   "storyEs": "El arco de un puente es la parábola y = −x² + 9, con x y y en metros. Grafica el arco y marca el vértice, los ceros y el intercepto con el eje y.",
+   "target": "Graph y = −x² + 9. Label the vertex, the zeros and the y-intercept.",
+   "sample": [
+    "zeros (0, −3), (0, 3)"
+   ],
+   "solution": [
+    "zeros (−3, 0), (3, 0)",
+    "vertex (0, 9); zeros (−3, 0), (3, 0); y-intercept (0, 9)"
+   ],
+   "mistake": "intercept-axis-swap",
+   "plant": 0,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-quad-graph-features-5",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "text": "Graph y = x² − 4x − 5. Label the vertex, the axis of symmetry and the y-intercept.",
+   "sample": [
+    "axis of symmetry x = −2"
+   ],
+   "solution": [
+    "axis of symmetry x = 2",
+    "vertex (2, −9)",
+    "vertex (2, −9); axis of symmetry x = 2; y-intercept (0, −5); (4, −5)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-graph-features-6",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "text": "Graph y = −x² + 4x + 12. Label the vertex, the zeros and the y-intercept.",
+   "sample": [
+    "vertex (2, 16)",
+    "zeros (−2, 0), (6, 0)",
+    "y-intercept (12, 0)"
+   ],
+   "solution": [
+    "vertex (2, 16)",
+    "zeros (−2, 0), (6, 0)",
+    "y-intercept (0, 12)",
+    "vertex (2, 16); zeros (−2, 0), (6, 0); y-intercept (0, 12)"
+   ],
+   "mistake": "intercept-axis-swap",
+   "plant": 2,
+   "named": "intercept-axis-swap"
+  },
+  {
+   "id": "pool-quad-graph-features-7",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "title": "A water jet",
+   "titleEs": "Un chorro de agua",
+   "story": "A water jet's path is y = −x² + 4x, with x and y in feet. Graph the path and label the vertex, the zeros and the y-intercept.",
+   "storyEs": "El camino de un chorro de agua es y = −x² + 4x, con x y y en pies. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.",
+   "target": "Graph y = −x² + 4x. Label the vertex, the zeros and the y-intercept.",
+   "sample": [
+    "zeros (0, 0), (4, 0)",
+    "vertex (4, 2)"
+   ],
+   "solution": [
+    "zeros (0, 0), (4, 0)",
+    "vertex (2, 4); zeros (0, 0), (4, 0); y-intercept (0, 0)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-quad-graph-features-8",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "text": "Graph y = −(x − 1)² + 4. Label the vertex and the y-intercept.",
+   "sample": [
+    "vertex (−1, 4)"
+   ],
+   "solution": [
+    "vertex (1, 4)",
+    "y-intercept (0, 3)",
+    "vertex (1, 4); y-intercept (0, 3); (2, 3)"
+   ],
+   "mistake": "vertex-sign",
+   "plant": 0,
+   "named": "vertex-sign"
+  },
+  {
+   "id": "pool-quad-graph-features-9",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-graph-features"
+   ],
+   "text": "Graph y = 2x² + 8x + 6. Label the vertex, the zeros and the y-intercept.",
+   "sample": [
+    "zeros (3, 0), (1, 0)"
+   ],
+   "solution": [
+    "zeros (−3, 0), (−1, 0)",
+    "vertex (−2, −2); zeros (−3, 0), (−1, 0); y-intercept (0, 6)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "vertex-sign"
   },
   {
    "id": "pool-quad-interpret-context-1",

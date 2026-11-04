@@ -41,15 +41,15 @@ let readable = 0, questions = 0;
 // a question a guess can answer (a `guessKinds` kind: a two-word classification) is never asked (Part 3 review: a coin
 // flip opened the skill); a skill whose every question is one gets no unlock check at all
 const guessOnly = cat.ids.filter((id) => cat.byId[id].canFinish && ITEMS.some((it) => it.skill === id) &&
-  ITEMS.filter((it) => it.skill === id).every((it) => CFG.diagnostic.guessKinds.includes(S.analyzeProblem(it.text).kind)));
-ok(guessOnly.sort().join() === 'exp-compare-growth,exp-linear-or-exp-context,exp-linear-or-exp-table,expr-interpret-context,found-classify-rational,func-domain-context,func-interpret-notation,func-is-function,linf-interpret,num-classify-sum-product,quad-interpret-context,stat-compare-distributions,stat-correlation-causation,stat-interpret-slope-intercept,stat-shape-center', `skills whose every check-up item is a guess: the classify skills and, since Part 4 item 14, the meaning-question skills (${guessOnly})`);
-// Part 4, item 14: 118 locked at the start (105 before; item 13 adds 4, item 14 adds 9), of which 14 offer no unlock check (5 before): every question of
+  ITEMS.filter((it) => it.skill === id).every((it) => { const Pi = S.analyzeProblem(it.text); return CFG.diagnostic.guessKinds.includes(Pi.guessAs || Pi.kind); }));   // (the engine's guessAs: an association alone, a graph pick)
+ok(guessOnly.sort().join() === 'exp-compare-growth,exp-linear-or-exp-context,exp-linear-or-exp-table,expr-interpret-context,found-classify-rational,func-domain-context,func-interpret-notation,func-is-function,linf-interpret,num-classify-sum-product,quad-interpret-context,stat-compare-distributions,stat-correlation-causation,stat-interpret-slope-intercept,stat-scatter-association,stat-shape-center', `skills whose every check-up item is a guess: the classify skills and, since Part 4, the association skill (item 13) and the meaning-question skills (item 14) (${guessOnly})`);
+// Part 4: 137 locked at the start (105 before), of which 16 offer no unlock check (5 before): every question of
 // a meaning-question skill is a choice among 3 or 4 options, so a guess could open it
-ok(locked.length === 118 && locked.length - locked.filter((id) => U.available(cat, fresh, id, opts)).length === 14, `118 locked skills, 14 with only guessable questions (${locked.length}, ${locked.length - locked.filter((id) => U.available(cat, fresh, id, opts)).length}; 105 and 5 before Part 4)`);
+ok(locked.length === 137 && locked.length - locked.filter((id) => U.available(cat, fresh, id, opts)).length === 16, `137 locked skills, 16 with only guessable questions (${locked.length}, ${locked.length - locked.filter((id) => U.available(cat, fresh, id, opts)).length}; 105 and 5 before Part 4)`);
 const checkable = locked.filter((id) => U.available(cat, fresh, id, opts));
 locked.forEach((id) => {
   const P = U.plan(cat, fresh, id, opts);
-  Object.keys(P.pool).forEach((sk) => P.pool[sk].forEach((q) => ok(!CFG.diagnostic.guessKinds.includes(S.analyzeProblem(q.text).kind), `${id} / ${sk}: never a question a guess can answer ("${q.text}")`)));
+  Object.keys(P.pool).forEach((sk) => P.pool[sk].forEach((q) => ok(!CFG.diagnostic.guessKinds.includes(S.analyzeProblem(q.text).guessAs || S.analyzeProblem(q.text).kind), `${id} / ${sk}: never a question a guess can answer ("${q.text}")`)));
   ok(P.chain.every((sk) => !guessOnly.includes(sk) || sk === id), `${id}: no guess-only prerequisite in the chain (${P.chain.join(' > ')})`);
   if (guessOnly.includes(id)) {
     ok(!P.ready && !U.available(cat, fresh, id, opts) && U.next(P, U.init()) === null && !U.result(P, U.init()).passed, `${id}: every question is a guess, so no unlock check is offered and none can pass`);

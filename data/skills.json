@@ -66,21 +66,21 @@
     "codeCheck": false,
     "studentDescription": "Place numbers on a number line, and plot and read points on a grid, like (-3, 2).",
     "prerequisites": [],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "coordinates-swapped",
+      "sign-slip",
+      "arithmetic"
+    ],
     "moves": [
       "plot"
     ],
     "proposedMistakes": [
       {
-        "id": "coordinates-swapped",
-        "label": "Swapped x and y when plotting or reading a point"
-      },
-      {
         "id": "axis-direction",
         "label": "Went the wrong way on an axis for a negative coordinate"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "NY-6.NS.6 covers both the number line and the coordinate plane. NY-6.NS.6c is the part about placing numbers on a number line and points on the coordinate plane."
   },
   {
@@ -99,17 +99,14 @@
       "found-plot-points"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "shaded-wrong-side"
     ],
     "moves": [
       "graph",
       "compare"
     ],
     "proposedMistakes": [
-      {
-        "id": "shaded-wrong-side",
-        "label": "Shaded the wrong side"
-      },
       {
         "id": "inequality-read-backward",
         "label": "Read an inequality like 3 < x backward, as x < 3"
@@ -1880,21 +1877,19 @@
       "linf-point-on-line",
       "linf-graph-slope-intercept"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "coordinates-swapped"
+    ],
     "moves": [
       "graph"
     ],
     "proposedMistakes": [
       {
-        "id": "coordinates-swapped",
-        "label": "Swapped x and y when plotting or reading a point"
-      },
-      {
         "id": "misread-graph",
         "label": "Read the wrong point from the graph"
       }
     ],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2078,18 +2073,15 @@
     ],
     "commonMistakes": [
       "inequality-endpoint",
-      "inequality-flip"
+      "inequality-flip",
+      "boundary-dashed-solid",
+      "shaded-wrong-side"
     ],
     "moves": [
       "graph"
     ],
-    "proposedMistakes": [
-      {
-        "id": "shaded-wrong-side",
-        "label": "Shaded the wrong side"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": "Solving for y can need a flip (−2y > 4x − 6), so lin-ineq-flip is a prerequisite."
   },
   {
@@ -2106,7 +2098,9 @@
       "sys-ineq-graph"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "boundary-dashed-solid",
+      "shaded-wrong-side"
     ],
     "moves": [
       "graph"
@@ -2115,13 +2109,9 @@
       {
         "id": "shaded-union",
         "label": "Shaded where only one inequality is true, not both"
-      },
-      {
-        "id": "shaded-wrong-side",
-        "label": "Shaded the wrong side"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2153,7 +2143,7 @@
         "label": "Read the wrong point from the graph"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Merges duplicate drafts from the systems and functions units. AI-A.REI.11 covers linear, polynomial, absolute value and exponential functions (NY note); this skill also covers the graphical half of AI-A.REI.7a (a line and a parabola). Solving a linear system by graphing is sys-graph-solve; exponential cases in context are exp-solve-table-graph."
   },
   {
@@ -2308,7 +2298,7 @@
         "label": "Used only the end points instead of the lowest and highest points"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "NY allows inequalities, set-builder notation, interval notation, or words. Pick which forms the app should accept. Default: Accept an inequality like −2 ≤ x ≤ 5 or the same answer in words. Interval and set-builder notation also count as correct when a student uses them, but the app teaches only inequalities and words."
   },
   {
@@ -2351,7 +2341,8 @@
     ],
     "commonMistakes": [
       "inequality-endpoint",
-      "intercept-axis-swap"
+      "intercept-axis-swap",
+      "interval-uses-y"
     ],
     "moves": [
       "graph"
@@ -2360,13 +2351,9 @@
       {
         "id": "sign-vs-direction",
         "label": "Mixed up positive or negative with increasing or decreasing"
-      },
-      {
-        "id": "interval-uses-y",
-        "label": "Wrote an interval with y-values instead of x-values"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2383,7 +2370,8 @@
       "func-intercepts-sign"
     ],
     "commonMistakes": [
-      "input-output-swap"
+      "input-output-swap",
+      "interval-uses-y"
     ],
     "moves": [
       "graph"
@@ -2392,13 +2380,9 @@
       {
         "id": "sign-vs-direction",
         "label": "Mixed up positive or negative with increasing or decreasing"
-      },
-      {
-        "id": "interval-uses-y",
-        "label": "Wrote an interval with y-values instead of x-values"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Sketching or choosing a graph from a story (AI-F.IF.4 part ii) is func-graph-story."
   },
   {
@@ -2429,7 +2413,7 @@
         "label": "Mixed up positive or negative with increasing or decreasing"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Split from func-increase-decrease. Covers AI-F.IF.4 part ii (sketch graphs showing key features given a verbal description). Usually multiple choice (“which graph shows…”) or a quick sketch."
   },
   {
@@ -2484,17 +2468,14 @@
       "func-avg-rate",
       "func-increase-decrease"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "compare-wrong-feature"
+    ],
     "moves": [
       "compare"
     ],
-    "proposedMistakes": [
-      {
-        "id": "compare-wrong-feature",
-        "label": "Compared a different feature than the one asked about"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2512,7 +2493,8 @@
       "found-perfect-square-roots"
     ],
     "commonMistakes": [
-      "sign-slip"
+      "sign-slip",
+      "shift-direction"
     ],
     "moves": [
       "graph",
@@ -2522,13 +2504,9 @@
       {
         "id": "sqrt-negative-input",
         "label": "Used inputs that put a negative number under the square root"
-      },
-      {
-        "id": "horizontal-shift-direction",
-        "label": "Used the wrong sign for a left-right shift or for h"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Cube root graphs are left out because NY puts them in Algebra II (AII-F.IF.7e). Finding the absolute value of a number (grade 6, NY-6.NS.7c) has no foundations skill; a found-absolute-value skill was proposed, but adding it means moving found-classify-rational to the number unit to keep foundations at 20, which pushes the Algebra I units past their 120-skill cap. Teacher to decide. Default: No new skill. Students review the absolute value of a number inside this skill, when they fill in the table for y = |x|."
   },
   {
@@ -2590,7 +2568,7 @@
         "label": "Drew a piece past the end of its own interval"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Split from func-piecewise. Step functions are included; split them out if wanted. Unit order: functions and linear-functions depend on each other, so teach functions 1–8, then linear-functions 1–9, then functions 9–16."
   },
   {
@@ -2718,7 +2696,7 @@
         "label": "Counted grid boxes without using the axis scale"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Slope from a graph is grade 8 content (NY-8.F.4: rate of change read from a graph; NY-8.EE.5: the unit rate as the slope of a graph), kept as review because Regents items use it; its Algebra I tag is AI-F.IF.6. AI-N.Q.1 is tagged for reading the axis scale (part iii)."
   },
   {
@@ -2781,7 +2759,7 @@
       "graph"
     ],
     "proposedMistakes": [],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {
@@ -2840,17 +2818,14 @@
     "commonMistakes": [
       "arithmetic",
       "sign-slip",
-      "word-setup"
+      "word-setup",
+      "coordinates-swapped"
     ],
     "moves": [
       "substitute",
       "check-answer"
     ],
     "proposedMistakes": [
-      {
-        "id": "coordinates-swapped",
-        "label": "Swapped x and y when plotting or reading a point"
-      },
       {
         "id": "checked-one-equation",
         "label": "Checked only one part of the system"
@@ -3186,7 +3161,8 @@
       "func-increase-decrease"
     ],
     "commonMistakes": [
-      "intercept-axis-swap"
+      "intercept-axis-swap",
+      "add-vs-multiply"
     ],
     "moves": [
       "graph",
@@ -3198,7 +3174,7 @@
         "label": "Drew an exponential graph that touches or crosses the x-axis"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "NY Algebra I key features are intercepts, increasing/decreasing, positive/negative, max/min and symmetry. A horizontal asymptote is not on that list, so \"gets close to 0 but never reaches it\" is described informally. The teacher should confirm how much to say about it. Default: Describe it only in plain words, like \"the graph gets closer and closer to 0 but never reaches it.\" The word asymptote is not taught or assessed; the key features are the y-intercept, increasing or decreasing, and positive or negative."
   },
   {
@@ -4028,7 +4004,8 @@
     "commonMistakes": [
       "sign-slip",
       "arithmetic",
-      "intercept-axis-swap"
+      "intercept-axis-swap",
+      "vertex-sign"
     ],
     "moves": [
       "graph",
@@ -4040,7 +4017,7 @@
         "label": "Mixed up whether the parabola opens up or down (minimum vs. maximum)"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": ""
   },
   {

@@ -1247,3 +1247,4 @@ module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, 
 ((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part3-ext8.js'));   // part 3, extension 8 (rounding)
 ((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext13.js'));   // part 4, extension 13 (data lists)
 ((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext9.js'));   // part 4, item 14 (extension 9: meaning questions)
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext6.js'));   // Part 4, item 15a, extension 6 (graphs)

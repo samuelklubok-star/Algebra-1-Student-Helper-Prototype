@@ -115,7 +115,66 @@
     [/\s*How does the graph of ([fghpq]) compare to the graph of ([fghpq])\s*\?\s*$/i, ' ¿Cómo se compara la gráfica de $1 con la de $2?'],
     [/\s*How is the graph of ([fghpq]) related to the graph of ([fghpq])\s*\?\s*$/i, ' ¿Cómo se relaciona la gráfica de $1 con la de $2?']
   ];
+  // graphs (Part 4, item 15a; extension 6): every graph problem form the content uses, the whole sentence, in the
+  // Spanish words the engine reads the same way (the math kept as written; a list of equations joined by ";")
+  var GRAPH_TEST = /^\s*(?:(?:Graph|Plot|Sketch|The graph (?:of|shows)|The table shows|Use the graphs of|Which graph shows|[fghpq]\s*\(\s*x\s*\)\s*=[^.]*(?:\.\s+|,\s+and\s+)(?:The table shows|The graph of))\b|The point \()/i;
+  var GRAPH_ES = [
+    // questions and instructions after the first sentence
+    [/\s*Where do the lines cross\?\s*$/i, ' ¿Dónde se cruzan las rectas?'], [/\s*Where do the graphs cross\?\s*$/i, ' ¿Dónde se cruzan las gráficas?'],
+    [/\s*Where does it land\?\s*$/i, ' ¿Dónde queda?'], [/\s*Describe the move\.\s*$/i, ' Describe el movimiento.'],
+    [/\s*For what x is ([fghpq])\(x\) = ([fghpq])\(x\)\?\s*$/i, ' ¿Para qué x es $1(x) = $2(x)?'],
+    [/\s*State the domain and range\.\s*$/i, ' Da el dominio y el rango.'], [/\s*State the domain\.\s*$/i, ' Da el dominio.'], [/\s*State the range\.\s*$/i, ' Da el rango.'],
+    [/\s*Find the x-intercept and the y-intercept\.\s*$/i, ' Halla el intercepto con el eje x y el intercepto con el eje y.'],
+    [/\s*Find the x-intercepts and the y-intercept\.\s*$/i, ' Halla los interceptos con el eje x y el intercepto con el eje y.'],
+    [/\s*Find the zeros and the y-intercept\.\s*$/i, ' Halla los ceros y el intercepto con el eje y.'], [/\s*Find the zeros\.\s*$/i, ' Halla los ceros.'],
+    [/\s*Find the x-intercepts?\.\s*$/i, ' Halla los interceptos con el eje x.'], [/\s*Find the y-intercept\.\s*$/i, ' Halla el intercepto con el eje y.'],
+    [/\s*Where is ([fghpq]) (positive|negative)\?\s*$/i, function (m, f, w) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'positive' ? 'positiva' : 'negativa') + '?'; }],
+    [/\s*Where is ([fghpq]) (increasing|decreasing), and what is its (maximum|minimum)\?\s*$/i, function (m, f, w, e) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'increasing' ? 'creciente' : 'decreciente') + ', y cuál es su ' + (e.toLowerCase() === 'maximum' ? 'máximo' : 'mínimo') + '?'; }],
+    [/\s*Where is ([fghpq]) (increasing|decreasing)\?\s*$/i, function (m, f, w) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'increasing' ? 'creciente' : 'decreciente') + '?'; }],
+    [/\s*What is its (maximum|minimum)\?\s*$/i, function (m, e) { return ' ¿Cuál es su ' + (e.toLowerCase() === 'maximum' ? 'máximo' : 'mínimo') + '?'; }],
+    [/\s*What is its slope\?\s*$/i, ' ¿Cuál es su pendiente?'], [/\s*What is its vertex\?\s*$/i, ' ¿Cuál es su vértice?'],
+    [/\s*Find ([fghpq])\(([^()]+)\)\.\s*$/i, ' Halla $1($2).'],
+    [/\s*Which function has the (greater|smaller) y-intercept\?\s*$/i, function (m, w) { return ' ¿Qué función tiene el ' + (w.toLowerCase() === 'greater' ? 'mayor' : 'menor') + ' intercepto con el eje y?'; }],
+    [/\s*Which function has the (greater|smaller) rate of change\?\s*$/i, function (m, w) { return ' ¿Qué función tiene la ' + (w.toLowerCase() === 'greater' ? 'mayor' : 'menor') + ' razón de cambio?'; }],
+    [/\s*Which function has the (greater|smaller) value at x = ([^?]+)\?\s*$/i, function (m, w, v) { return ' ¿Qué función tiene el ' + (w.toLowerCase() === 'greater' ? 'mayor' : 'menor') + ' valor en x = ' + v + '?'; }],
+    [/\s*Which function has the (greater|smaller) (maximum|minimum)\?\s*$/i, function (m, w, e) { return ' ¿Qué función tiene el ' + (w.toLowerCase() === 'greater' ? 'mayor' : 'menor') + ' ' + (e.toLowerCase() === 'maximum' ? 'máximo' : 'mínimo') + '?'; }],
+    [/\s*How much greater is the y-intercept of ([fghpq]) than the y-intercept of ([fghpq])\?\s*$/i, ' ¿Cuánto mayor es el intercepto con el eje y de $1 que el de $2?'],
+    [/\s*How much greater is the rate of change of ([fghpq]) than the rate of change of ([fghpq])\?\s*$/i, ' ¿Cuánto mayor es la razón de cambio de $1 que la de $2?'],
+    [/\s*How much greater is the value at x = ([^ ]+) of ([fghpq]) than the value at x = [^ ]+ of ([fghpq])\?\s*$/i, ' ¿Cuánto mayor es el valor en x = $1 de $2 que el de $3?'],
+    [/\.\s*Label (.+)\.\s*$/i, function (m, list) {
+      return '. Marca ' + list.replace(/\bthe vertex\b/g, 'el vértice').replace(/\bthe zeros\b/g, 'los ceros').replace(/\bthe y-intercept\b/g, 'el intercepto con el eje y')
+        .replace(/\bthe axis of symmetry\b/g, 'el eje de simetría').replace(/\bthe x-intercepts\b/g, 'los interceptos con el eje x').replace(/,? and /g, ' y ') + '.';
+    }],
+    // the graphs a problem shows, its tables and its options
+    [/,\s+and the table shows\b/g, ', y la tabla muestra'], [/,\s+and the graph of\b/g, ', y la gráfica de'], [/\bThe graph of ([fghpq]) is\b/g, 'La gráfica de $1 es'], [/(la gráfica de [fghpq]) is\b/g, '$1 es'], [/\bThe graph shows\b/g, 'La gráfica muestra'], [/\bThe table shows ([fghpq]) and ([fghpq])\./g, 'La tabla muestra $1 y $2.'],
+    [/\bThe table shows ([fghpq]):/gi, 'La tabla muestra $1:'], [/\bthe segment from (\([^()]*\)) to (\([^()]*\))/g, 'el segmento de $1 a $2'],
+    [/, with closed dots at both ends/g, ', con puntos cerrados en los dos extremos'], [/, with open dots at both ends/g, ', con puntos abiertos en los dos extremos'],
+    [/, with an? (closed|open) dot at (\([^()]*\)) and an? (closed|open) dot at (\([^()]*\))/g, function (m, a, p, b, q) { return ', con un punto ' + (a === 'closed' ? 'cerrado' : 'abierto') + ' en ' + p + ' y un punto ' + (b === 'closed' ? 'cerrado' : 'abierto') + ' en ' + q; }],
+    [/\bthe line through (\([^()]*\)) and (\([^()]*\))/g, 'la recta que pasa por $1 y $2'], [/\bthe parabola with vertex (\([^()]*\)) through (\([^()]*\))/g, 'la parábola con vértice $1 que pasa por $2'],
+    [/\bthe line (?=y\s*=)/g, 'la recta '], [/\bthe parabola (?=y\s*=)/g, 'la parábola '], [/\bthe curve (?=y\s*=)/g, 'la curva '],
+    [/\bthe points ((?:\([^()]*\),\s*)*\([^()]*\)) and (\([^()]*\))/g, 'los puntos $1 y $2'],
+    [/^Which graph shows (.+?)\?\s+/i, '¿Qué gráfica muestra $1? '],
+    [/^Use the graphs of (.+?) and (?=[fghpq]\()(.+?) to solve /i, 'Usa las gráficas de $1 y $2 para resolver '],
+    [/^The point (\([^()]*\)) moves /i, 'El punto $1 se mueve '], [/^The graph of (.+?) moves to /i, 'La gráfica de $1 se mueve a '],
+    // the first sentence's verb and its words
+    [/^Graph the system:?\s*/i, 'Grafica el sistema: '], [/^Graph the solution of (.+?) on a number line\./i, 'Grafica la solución de $1 en una recta numérica.'],
+    [/^Graph the line through (\([^()]*\)) with slope ([^.]+)\./i, 'Grafica la recta que pasa por $1 con pendiente $2.'],
+    [/^Graph the line with slope (.+?) and y-intercept ([^.]+)\./i, 'Grafica la recta con pendiente $1 e intercepto con el eje y $2.'],
+    [/^Plot the points of /i, 'Ubica los puntos de '], [/^Plot the points in the table /i, 'Ubica los puntos de la tabla '], [/^Plot the point that is /i, 'Ubica el punto que está '],
+    [/^Plot the points /i, 'Ubica los puntos '], [/^Plot the point /i, 'Ubica el punto '], [/^Plot /i, 'Ubica '], [/^Graph /i, 'Grafica '], [/^Sketch /i, 'Dibuja '],
+    [/ on a number line\./g, ' en una recta numérica.'],
+    [/(\d) units? to the (right|left) of the origin/g, function (m, d, w) { return d + (d === '1' && !/units/.test(m) ? ' unidad' : ' unidades') + ' a la ' + (w === 'right' ? 'derecha' : 'izquierda') + ' del origen'; }],
+    [/(\d) units? to the (right|left)/g, function (m, d, w) { return d + (/units/.test(m) ? ' unidades' : ' unidad') + ' a la ' + (w === 'right' ? 'derecha' : 'izquierda'); }],
+    [/(\d) units? (up|down)/g, function (m, d, w) { return d + (/units/.test(m) ? ' unidades' : ' unidad') + ' hacia ' + (w === 'up' ? 'arriba' : 'abajo'); }],
+    [/\s+for\s+(?=[^a-z]*\bx\b)/g, ' para '], [/\s+and\s+(?=[yx]\s*(?:=|<|>|≤|≥))/g, '; '], [/\s+and\s+/g, ' y ']
+  ];
+  function esGraph(text) {
+    var out = String(text);
+    for (var i = 0; i < GRAPH_ES.length; i++) out = out.replace(GRAPH_ES[i][0], GRAPH_ES[i][1]);
+    return out;
+  }
   function esFunc(text) {
+    if (GRAPH_TEST.test(String(text))) return esGraph(text);   // a compare problem that opens with a rule (extension 6)
     var out = String(text);
     for (var i = 0; i < FUNC_EX_ES.length; i++) out = out.replace(FUNC_EX_ES[i][0], FUNC_EX_ES[i][1]);
     return out;
@@ -160,6 +219,7 @@
     if (S && S.interpretText && /\[\s*key\s+[A-D]\s*\]/i.test(out) && S.analyzeProblem(out).kind === 'interpret') return S.interpretText(out, 'es');
     // a rounding phrase at the end (extension 8), in the Spanish words the engine reads; taken off first, so the
     // problem before it is read on its own ("… for x. Round …" ends in "for x")
+    if (GRAPH_TEST.test(out)) return esGraph(out);   // graphs (extension 6)
     for (i = 0; i < ROUND_ES.length; i++) if (ROUND_ES[i][0].test(out)) { tail = ROUND_ES[i][1]; out = out.replace(ROUND_ES[i][0], ''); break; }
     if (/^\s*Simplify\s+[fghpq]\s*\(\s*x\s*\)\s+for\s+/i.test(out)) return esFunc(out) + tail;   // extension 12 worked examples
     var dEs = esData(out);   // data lists (Part 4, item 13)
@@ -345,6 +405,7 @@
     lines: lines,
     esProblem: esProblem,
     esFunc: esFunc,
+    esGraph: esGraph,
     problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,

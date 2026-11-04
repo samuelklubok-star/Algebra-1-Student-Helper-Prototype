@@ -175,6 +175,17 @@
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
     // function notation (Algebra 1 plan, Part 3, item 12): the plan of the plain problem the rule stands for, from the
     // line with the function names resolved; a graph phrase (compare) has no move to plan
+    // graphs (Part 4, item 15a; extension 6): the move a graph problem asks for: plot a point, draw or read the graph,
+    // read a table, compare two functions. Nothing on the line is marked (the answer is a point or a picture, never the
+    // next line); finished when the engine says the work is complete
+    if (P.kind === 'graph') {
+      if (opts.lines) { try { var rg = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rg.ok && rg.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e11) { /* plan on */ } }
+      var gm = P.graph.mode;
+      var gmove = gm === 'plot' || (gm === 'move' && P.graph.targets) ? 'plot' : gm === 'compare' ? 'compare' : gm === 'cross' && P.graph.table ? 'read-table' : 'graph';
+      // a story from the start marks nothing (its hidden target is not the text the student reads); otherwise the whole line
+      var gt = opts.word && fromText == null ? '' : S.normalize(fromText == null ? (P.body || P.raw) : fromText);
+      return { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+    }
     if (P.kind === 'func') {
       if (!P.inner) return { ok: false, reason: 'unknown' };
       if (opts.lines) { try { var rf = S.check(P.raw, opts.lines); if (rf.ok && rf.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e10) { /* plan on */ } }
@@ -306,7 +317,8 @@
     system: ['substitute', 'add-equations', 'undo-add-sub', 'undo-mult-div'],
     expwrite: ['write-equation', 'read-table', 'rewrite-form', 'undo-mult-div', 'substitute'],
     data: ['compute-statistic', 'plot', 'read-table', 'simplify-number', 'classify'],   // data lists (Part 4, item 13)
-    interpret: ['interpret', 'compare', 'read-table', 'classify', 'substitute']   // extension 9 (Part 4)
+    interpret: ['interpret', 'compare', 'read-table', 'classify', 'substitute'],   // extension 9 (Part 4)
+    graph: ['graph', 'plot', 'read-table', 'compare', 'substitute']   // graphs (extension 6)
   };
   // the plain choices near each move (asked first, before the rest of the family)
   var NEAR = {
@@ -320,7 +332,9 @@
     'multiply-signed': ['add-signed', 'power', 'simplify-number'], 'add-signed': ['multiply-signed', 'power', 'simplify-number'],
     'exponent-rule': ['distribute', 'combine-like-terms', 'power'], 'write-equation': ['undo-add-sub', 'undo-mult-div', 'distribute'],
     substitute: ['add-equations', 'undo-add-sub', 'undo-mult-div'], 'add-equations': ['substitute', 'undo-add-sub', 'undo-mult-div'],
-    interpret: ['compare', 'read-table', 'classify']   // extension 9 (Part 4)
+    interpret: ['compare', 'read-table', 'classify'],   // extension 9 (Part 4)
+    // graphs (extension 6)
+    plot: ['graph', 'read-table', 'substitute'], graph: ['plot', 'read-table', 'compare'], 'read-table': ['graph', 'plot', 'compare'], compare: ['graph', 'read-table', 'plot']
   };
   function menu(pl, seed, size) {
     size = size || 4;
@@ -337,7 +351,7 @@
   // Which picture shows the move on the line: the kinds src/pictures.js draws (tiles, termGroups, numberLine) and the
   // kinds src/visuals.js adds in section 3 (balance, area, tape, machine, ...). The page draws it; null means none.
   function visual(pl) {
-    if (!pl || !pl.ok || pl.kind === 'classify' || pl.kind === 'interpret') return null;   // a one-word classification has no picture of a move yet
+    if (!pl || !pl.ok || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph') return null;   // a one-word classification (Part 4) or a graph (the page's grid is its picture) has no picture of a move yet
     // a data list (Part 4, item 13): the dot plot of the data, nothing marked (pairs have no picture of a move here)
     if (pl.kind === 'data') return pl.dataLine && pl.move === 'compute-statistic' ? { model: 'dataPlot', line: pl.dataLine, focus: pl.focus } : null;
     if (!pl || !pl.ok || pl.kind === 'expwrite' || pl.ew) return null;
@@ -531,7 +545,7 @@
     return BUILD[pl.move];
   }
   function example(pl, P, seed, opts) {
-    if (!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret') return null;   // the classify builder is for special solution sets
+    if (!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph') return null;   // the classify builder is for special solution sets
     // a data list's association alone is a one-word answer: no example of the move (one ending on one word would give
     // the other away), like a classification
     if (pl.kind === 'data' && pl.move !== 'compute-statistic') return null;

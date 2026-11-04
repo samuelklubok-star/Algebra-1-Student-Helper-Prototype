@@ -238,8 +238,9 @@ ok(Object.keys(byModel).length >= 5, `at least five renderers draw bank lines ($
     }
   });
   // (part 2 turned nine skills the engine reads only as arithmetic into reason entries: 101 mapped before; Part 4, item 14
-  // turned four meaning-question skills into reason entries, a picture of the model would show what the choices ask: 90 before)
-  ok(mapped + none === ids.length && mapped >= 86, `${mapped} skills mapped, ${none} with a stated reason`);
+  // turned four meaning-question skills into reason entries, a picture of the model would show what the choices ask: 90 before; item 15a turned
+  // the 13 mapped graph skills into reason entries, since their picture is the page's grid)
+  ok(mapped + none === ids.length && mapped >= 73, `${mapped} skills mapped, ${none} with a stated reason`);
   ok(noLine.length === 0, `every mapped skill with practice problems draws one of their lines (not: ${noLine.join(', ')})`);
   console.log(`  map: ${mapped} mapped (${drawsOne} draw a practice line), ${none} with a reason`);
 }

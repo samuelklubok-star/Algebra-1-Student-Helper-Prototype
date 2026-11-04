@@ -4626,6 +4626,54 @@
    "level": 3
   },
   {
+   "skill": "found-plot-points",
+   "text": "Plot the point that is 1 unit to the left of the origin and 1 unit up.",
+   "answer": "(−1, 1)",
+   "level": 1
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot 9.5 on a number line.",
+   "answer": "point at 9.5",
+   "level": 1
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot the points of y = 3x + 1 for x = −1, 0 and 1.",
+   "answer": "(−1, −2), (0, 1), (1, 4)",
+   "level": 2
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot the points in the table x: 2, −4, −3; y: −2, 4, −1.",
+   "answer": "(2, −2), (−4, 4), (−3, −1)",
+   "level": 2
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "The point (4, −4) moves 5 units to the right and 2 units up. Where does it land?",
+   "answer": "(9, −2)",
+   "level": 3
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot 11/2 on a number line.",
+   "answer": "point at 5.5",
+   "level": 3
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot the point that is 3 units to the right of the origin and 4 units down.",
+   "answer": "(3, −4)",
+   "level": 1
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot −4.5 on a number line.",
+   "answer": "point at −4.5",
+   "level": 1
+  },
+  {
    "skill": "found-classify-rational",
    "text": "Is √64 rational or irrational?",
    "answer": "rational",
@@ -4970,6 +5018,54 @@
    "level": 3
   },
   {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = 3x − 9 and y = −3x + 3. Where do the lines cross?",
+   "answer": "x = 2, y = −3",
+   "level": 1
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = 3x − 6 and y = 2x − 5. Where do the lines cross?",
+   "answer": "(1, −3)",
+   "level": 2
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = x + 1 and y = −2x − 5. Where do the lines cross?",
+   "answer": "(−2, −1)",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = (1/2)x − 4 and y = x − 6. Where do the lines cross?",
+   "answer": "(4, −2)",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph x + y = 4 and y = 3x + 4. Where do the lines cross?",
+   "answer": "(0, 4)",
+   "level": 2
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = (1/2)x + 2 and y = −2x + 7. Where do the lines cross?",
+   "answer": "(2, 3)",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = x + 3 and y = −3x − 13. Where do the lines cross?",
+   "answer": "(−4, −1)",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = (1/2)x + 6 and y = −2x − 4. Where do the lines cross?",
+   "answer": "(−4, 4)",
+   "level": 3
+  },
+  {
    "skill": "sys-create-ineq",
    "text": "Write an inequality: 3x + 4y ≤ 17",
    "answer": "3x + 4y ≤ 17",
@@ -5032,6 +5128,150 @@
    "level": 2,
    "story": "On a quiz, each short question is worth 2 points and each long question is worth 10 points. Let x be the number of short questions and y the number of long questions answered right. A score of at least 85 points passes. Write an inequality for a passing score.",
    "storyEs": "En una prueba, cada pregunta corta vale 2 puntos y cada pregunta larga vale 10 puntos. Sea x el número de preguntas cortas y sea y el número de preguntas largas bien contestadas. Una nota de al menos 85 puntos aprueba. Escribe una desigualdad para una nota que aprueba."
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph y < −2x + 1.",
+   "answer": "dashed line y = −2x + 1, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph y ≤ −3x − 6.",
+   "answer": "solid line y = −3x − 6, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph 2x + y > 2.",
+   "answer": "dashed line y = −2x + 2, shaded above",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph x > 1.",
+   "answer": "dashed line x = 1, shaded right",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph 6x − 2y < −2.",
+   "answer": "dashed line y = 3x + 1, shaded above",
+   "level": 3
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph y ≤ x + 2.",
+   "answer": "solid line y = x + 2, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph y ≥ 2x + 6.",
+   "answer": "solid line y = 2x + 6, shaded above",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph 3x + y ≥ 3.",
+   "answer": "solid line y = −3x + 3, shaded above",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system y ≥ 3x + 1 and y < −2x + 4.",
+   "answer": "solid line y = 3x + 1, shaded above; dashed line y = −2x + 4, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system y > x − 2 and y ≤ −2x + 6.",
+   "answer": "dashed line y = x − 2, shaded above; solid line y = −2x + 6, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system x + y ≤ 7 and y > 2x − 4.",
+   "answer": "solid line y = −x + 7, shaded below; dashed line y = 2x − 4, shaded above",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system x ≤ −2 and y ≤ 2x + 1.",
+   "answer": "solid line x = −2, shaded left; solid line y = 2x + 1, shaded below",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system −y < −x − 3 and y ≥ −2x − 3.",
+   "answer": "dashed line y = x + 3, shaded above; solid line y = −2x − 3, shaded above",
+   "level": 3
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system x ≥ 0 and y < −x + 5 and y ≥ x.",
+   "answer": "solid line x = 0, shaded right; dashed line y = −x + 5, shaded below; solid line y = x, shaded above",
+   "level": 3
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system y ≤ −x and y < 2x + 3.",
+   "answer": "solid line y = −x, shaded below; dashed line y = 2x + 3, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system y > x and y ≤ −2x + 4.",
+   "answer": "dashed line y = x, shaded above; solid line y = −2x + 4, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = −2x + 1 and g(x) = 3x − 9 to solve f(x) = g(x).",
+   "answer": "x = 2",
+   "level": 1
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): −4, −1, 2, 5, 8; g(x): 8, 7, 6, 5, 4. For what x is f(x) = g(x)?",
+   "answer": "x = 3",
+   "level": 2
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = |x + 2| and g(x) = 4 to solve f(x) = g(x).",
+   "answer": "x = −6 or x = 2",
+   "level": 3
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = x² − 1 and g(x) = 2x + 7 to solve f(x) = g(x).",
+   "answer": "x = −2 or x = 4",
+   "level": 2
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = −3x + 3 and g(x) = 2x + 3 to solve f(x) = g(x).",
+   "answer": "x = 0",
+   "level": 1
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 6, 8, 10, 12, 14; g(x): 9, 8, 7, 6, 5. For what x is f(x) = g(x)?",
+   "answer": "x = 1",
+   "level": 2
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = x² − 1 and g(x) = x + 11 to solve f(x) = g(x).",
+   "answer": "x = −3 or x = 4",
+   "level": 2
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = |x + 1| + 1 and g(x) = 3 to solve f(x) = g(x).",
+   "answer": "x = −3 or x = 1",
+   "level": 3
   },
   {
    "skill": "func-is-function",
@@ -5130,6 +5370,54 @@
    "level": 1
   },
   {
+   "skill": "func-domain-range",
+   "text": "The graph shows the points (1, −2), (3, 5), (4, −4) and (5, −1). State the domain and range.",
+   "answer": "domain: {1, 3, 4, 5}; range: {−4, −2, −1, 5}",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−5, 4) to (2, 0), with an open dot at (−5, 4) and a closed dot at (2, 0). State the domain and range.",
+   "answer": "domain: −5 < x ≤ 2; range: 0 ≤ y < 4",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−4, 2) to (1, 9), with closed dots at both ends. State the domain and range.",
+   "answer": "domain: [−4, 1]; range: [2, 9]",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is y = √(x − 4) + 1. State the domain and range.",
+   "answer": "domain: x ≥ 4; range: y ≥ 1",
+   "level": 3
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph shows the points (−1, 6), (2, −1), (4, 4) and (5, 0). State the domain and range.",
+   "answer": "domain: {−1, 2, 4, 5}; range: {−1, 0, 4, 6}",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−2, 0) to (1, 3), with closed dots at both ends. State the domain and range.",
+   "answer": "domain: −2 ≤ x ≤ 1; range: 0 ≤ y ≤ 3",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−3, 2) to (6, 1), with an open dot at (−3, 2) and a closed dot at (6, 1). State the domain and range.",
+   "answer": "domain: −3 < x ≤ 6; range: 1 ≤ y < 2",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−3, 1) to (2, 6), with closed dots at both ends. State the domain and range.",
+   "answer": "domain: [−3, 2]; range: [1, 6]",
+   "level": 2
+  },
+  {
    "skill": "func-domain-context",
    "text": "A bus holds 60 riders, and each ride costs $7. Let R(n) = 7n be the money from n riders. What is a sensible domain? (A) the whole numbers from −60 to 60 (B) all the numbers from 0 to 60 (C) the whole numbers from 0 to 420 (D) the whole numbers from 0 to 60 [es] Un autobús lleva 60 pasajeros, y cada viaje cuesta $7. Sea R(n) = 7n el dinero por n pasajeros. ¿Cuál es un dominio razonable? (A) los números enteros de −60 a 60 (B) todos los números de 0 a 60 (C) los números enteros de 0 a 420 (D) los números enteros de 0 a 60 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap]",
    "answer": "D",
@@ -5175,6 +5463,294 @@
    "skill": "func-domain-context",
    "text": "A school orders T-shirts for a club of 90 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 81 shirts (B) n = 27.5 shirts (C) n = 142 shirts (D) n = −81 shirts [es] Una escuela pide camisetas para un club de 90 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 81 camisetas (B) n = 27.5 camisetas (C) n = 142 camisetas (D) n = −81 camisetas [key A] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]",
    "answer": "A",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the line y = 2x + 8. Find the x-intercept and the y-intercept.",
+   "answer": "x-intercept: (−4, 0); y-intercept: (0, 8)",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the line y = 4x − 16. Find the x-intercept and the y-intercept.",
+   "answer": "x-intercept: (4, 0); y-intercept: (0, −16)",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the parabola y = x² − 2x − 15. Where is f positive?",
+   "answer": "x < −3 or x > 5",
+   "level": 2
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the parabola y = −x² − 2x + 3. Where is f negative?",
+   "answer": "x < −3 or x > 1",
+   "level": 3
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the line y = 3x + 6. Find the x-intercept and the y-intercept.",
+   "answer": "x-intercept: (−2, 0); y-intercept: (0, 6)",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the line y = −4x + 16. Find the x-intercept and the y-intercept.",
+   "answer": "x-intercept: (4, 0); y-intercept: (0, 16)",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the parabola y = x² + 2x − 15. Where is f negative?",
+   "answer": "−5 < x < 3",
+   "level": 2
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the parabola y = −x² + x + 20. Find the zeros and the y-intercept.",
+   "answer": "zeros: (−4, 0), (5, 0); y-intercept: (0, 20)",
+   "level": 2
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 4)² − 1. Where is f decreasing?",
+   "answer": "x > 4",
+   "level": 1
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 1)² − 1. Where is f increasing?",
+   "answer": "(−∞, 1)",
+   "level": 1
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is y = |x − 2| − 2. Where is f decreasing, and what is its minimum?",
+   "answer": "decreasing: x < 2; minimum: −2",
+   "level": 2
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 2)² − 2. Where is f decreasing, and what is its maximum?",
+   "answer": "decreasing: x > 2; maximum: −2",
+   "level": 2
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 4)² + 2 for 1 ≤ x ≤ 7. Where is f increasing, and what is its maximum?",
+   "answer": "increasing: 1 < x < 4; maximum: 2",
+   "level": 3
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = 2(x + 2)² + 3. Where is f increasing, and what is its minimum?",
+   "answer": "increasing: x > −2; minimum: (−2, 3)",
+   "level": 3
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x + 1)² − 5. Where is f decreasing?",
+   "answer": "x > −1",
+   "level": 1
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 1)² − 3. Where is f increasing?",
+   "answer": "(−∞, 1)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch y = 30 − 5x for 0 ≤ x ≤ 6.",
+   "answer": "closed dot at (0, 30); closed dot at (6, 0)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Which graph shows y = 15 − 3x for 0 ≤ x ≤ 5? A: the segment from (0, 15) to (4, 0), with closed dots at both ends. B: the segment from (0, 0) to (5, 15), with closed dots at both ends. C: the segment from (0, 15) to (5, 0), with closed dots at both ends.",
+   "answer": "C",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch f(x) = 2x for 0 ≤ x ≤ 4 and f(x) = 8 for 4 < x ≤ 6.",
+   "answer": "closed dot at (0, 0); closed dot at (4, 8); closed dot at (6, 8); (5, 8)",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Which graph shows y = −3x + 8? A: the line through (0, 8) and (−3, 9). B: the line through (8, 0) and (9, −3). C: the line through (0, 8) and (1, 5).",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch y = 40 − 4x for 0 ≤ x ≤ 3.",
+   "answer": "(0, 40), (3, 28)",
+   "level": 3
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Which graph shows y = 2x + 3? A: the line through (0, 3) and (2, 4). B: the line through (3, 0) and (4, 2). C: the line through (0, 3) and (1, 5).",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch y = 40 − 5x for 0 ≤ x ≤ 4.",
+   "answer": "closed dot at (0, 40); closed dot at (4, 20)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Which graph shows y = 12 − 3x for 0 ≤ x ≤ 4? A: the segment from (0, 12) to (4, 0), with closed dots at both ends. B: the segment from (0, 0) to (4, 12), with closed dots at both ends. C: the segment from (0, 12) to (3, 0), with closed dots at both ends.",
+   "answer": "A",
+   "level": 2
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 3x + 5, and the table shows g: x: 0, 1, 2; g(x): 1, 6, 11. Which function has the greater y-intercept?",
+   "answer": "f",
+   "level": 1
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 4x + 5, and the table shows g: x: 0, 1, 2; g(x): 1, 6, 11. Which function has the greater rate of change?",
+   "answer": "g",
+   "level": 1
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 7x + 2, and the graph of g is the line through (0, 7) and (2, 15). Which function has the greater rate of change?",
+   "answer": "f",
+   "level": 2
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 4x + 4, and the table shows g: x: 0, 1, 2; g(x): 7, 10, 13. How much greater is the y-intercept of g than the y-intercept of f?",
+   "answer": "3",
+   "level": 2
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = −(x + 1)² + 8, and the graph of g is the parabola with vertex (1, 5) through (2, 4). Which function has the greater maximum?",
+   "answer": "f",
+   "level": 3
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 4x + 3, and the table shows g: x: 0, 1, 2; g(x): 1, 6, 11. Which function has the greater value at x = 4?",
+   "answer": "g",
+   "level": 3
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): −2, 2, 6. Which function has the greater y-intercept?",
+   "answer": "f",
+   "level": 1
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 4x, and the table shows g: x: 0, 1, 2; g(x): 4, 5, 6. Which function has the greater rate of change?",
+   "answer": "f",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = |x + 3| + 2.",
+   "answer": "(−3, 2), (−4, 3), (−2, 3)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = |x + 4| + 4.",
+   "answer": "(−4, 4), (−6, 6), (−2, 6)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = √(x − 4) + 3.",
+   "answer": "(4, 3), (5, 4), (8, 5)",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = −|x − 1| + 1.",
+   "answer": "(1, 1), (0, 0), (2, 0)",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = 2|x + 3| + 2.",
+   "answer": "(−3, 2), (−4, 4), (−2, 4)",
+   "level": 3
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = −2√(x − 4).",
+   "answer": "(4, 0), (5, −2), (8, −4)",
+   "level": 3
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = |x + 1| − 1.",
+   "answer": "(−1, −1), (−2, 0), (0, 0)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = |x − 3| + 4.",
+   "answer": "(3, 4), (1, 6), (5, 6)",
+   "level": 1
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = −x − 3 for x < −2 and f(x) = −2x + 5 for x ≥ −2.",
+   "answer": "open dot at (−2, −1); (−3, 0); closed dot at (−2, 9); (−1, 7)",
+   "level": 1
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 2x + 1 for x ≤ −2 and f(x) = 2 for x > −2.",
+   "answer": "closed dot at (−2, −3); (−3, −5); open dot at (−2, 2); (−1, 2)",
+   "level": 1
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 2 for 0 < x ≤ 1 and f(x) = 4 for 1 < x ≤ 2.",
+   "answer": "open dot at (0, 2); closed dot at (1, 2); open dot at (1, 4); closed dot at (2, 4)",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 6 for 0 ≤ x < 2 and f(x) = 3 for 2 ≤ x ≤ 4.",
+   "answer": "closed dot at (0, 6); open dot at (2, 6); closed dot at (2, 3); closed dot at (4, 3)",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 3 for 0 < x ≤ 1 and f(x) = 5 for 1 < x ≤ 2 and f(x) = 7 for 2 < x ≤ 3.",
+   "answer": "open dot at (0, 3); closed dot at (1, 3); open dot at (1, 5); closed dot at (2, 5); open dot at (2, 7); closed dot at (3, 7)",
+   "level": 3
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = −2x for x < 3 and f(x) = 4 for x ≥ 3.",
+   "answer": "open dot at (3, −6); (2, −4); closed dot at (3, 4); (4, 4)",
+   "level": 3
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = −x + 1 for x < −1 and f(x) = x + 6 for x ≥ −1.",
+   "answer": "open dot at (−1, 2); (−2, 3); closed dot at (−1, 5); (0, 6)",
+   "level": 1
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 3x − 2 for x ≤ 0 and f(x) = 3 for x > 0.",
+   "answer": "closed dot at (0, −2); (−1, −5); open dot at (0, 3); (1, 3)",
    "level": 1
   },
   {
@@ -5319,6 +5895,102 @@
    "skill": "func-transform-stretch",
    "text": "Simplify g(x) for f(x) = x² − 6x + 7 and g(x) = 5f(x)",
    "answer": "g(x) = 5x² − 30x + 35",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (0, −1) and (3, 5). What is its slope?",
+   "answer": "2",
+   "level": 1
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (0, 3) and (2, −5). What is its slope?",
+   "answer": "−4",
+   "level": 1
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (0, 4) and (3, 8). What is its slope?",
+   "answer": "4/3",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (1, −4) and (4, −13). What is its slope?",
+   "answer": "m = −9/3 = −3",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (5, 3) and (3, 11). What is its slope?",
+   "answer": "−4",
+   "level": 3
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (−3, −4) and (−1, 2). What is its slope?",
+   "answer": "3",
+   "level": 1
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (−2, 2) and (1, −7). What is its slope?",
+   "answer": "−3",
+   "level": 1
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (−3, −3) and (−1, 3). What is its slope?",
+   "answer": "m = 6/2 = 3",
+   "level": 2
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = −3x − 4.",
+   "answer": "through (0, −4) and (1, −7)",
+   "level": 1
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = −(1/2)x + 4.",
+   "answer": "through (0, 4) and (2, 3)",
+   "level": 2
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph x = −5.",
+   "answer": "through (−5, 0) and (−5, 4)",
+   "level": 2
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph x + y = 1.",
+   "answer": "through (0, 1) and (1, 0)",
+   "level": 3
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = −3x + 3.",
+   "answer": "through (0, 3) and (1, 0)",
+   "level": 1
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = −4x + 4.",
+   "answer": "through (0, 4) and (1, 0)",
+   "level": 1
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = (1/5)x − 4.",
+   "answer": "through (0, −4) and (5, −3)",
+   "level": 2
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph x = 2.",
+   "answer": "through (2, 0) and (2, 2)",
    "level": 2
   },
   {
@@ -5480,6 +6152,54 @@
    "level": 3,
    "story": "A taxi ride starts at $4. Then the taxi charges $2 for each mile. Is the cost of a ride linear or exponential?",
    "storyEs": "Un viaje en taxi empieza en $4. Luego el taxi cobra $2 por cada milla. ¿El costo de un viaje es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 2^x.",
+   "answer": "(0, 1), (1, 2), (2, 4)",
+   "level": 1
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 2(2)^x.",
+   "answer": "(0, 2), (1, 4), (2, 8)",
+   "level": 1
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 2^x + 2.",
+   "answer": "(0, 3), (1, 4), (2, 6); asymptote y = 2",
+   "level": 3
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 3(3)^x.",
+   "answer": "(0, 3), (1, 9), (2, 27)",
+   "level": 1
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 8(1/2)^x.",
+   "answer": "(0, 8), (1, 4), (2, 2)",
+   "level": 2
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 6(2)^x.",
+   "answer": "(0, 6), (−1, 3), (1, 12)",
+   "level": 2
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 2^x + 3.",
+   "answer": "(0, 4), (1, 5), (2, 7); asymptote y = 3",
+   "level": 3
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 3(2)^x + 1.",
+   "answer": "(0, 4), (1, 7), (2, 13)",
+   "level": 3
   },
   {
    "skill": "exp-write-points",
@@ -5720,6 +6440,54 @@
    "text": "Write y = −3x² + 24x + 6 in vertex form",
    "answer": "y = −3(x − 4)² + 54",
    "level": 3
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² − 4x − 12. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (2, −16); zeros (−2, 0), (6, 0); y-intercept (0, −12)",
+   "level": 1
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² + 8x + 15. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (−4, −1); zeros (−5, 0), (−3, 0); y-intercept (0, 15)",
+   "level": 1
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² − 6x − 7. Label the vertex, the axis of symmetry and the y-intercept.",
+   "answer": "vertex (3, −16); axis of symmetry x = 3; y-intercept (0, −7); (6, −7)",
+   "level": 2
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = −(x + 1)² + 3. Label the vertex and the y-intercept.",
+   "answer": "vertex (−1, 3); y-intercept (0, 2); (−2, 2)",
+   "level": 3
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² + 2x − 3. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (−1, −4); zeros (−3, 0), (1, 0); y-intercept (0, −3)",
+   "level": 1
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² + 8x + 12. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (−4, −4); zeros (−6, 0), (−2, 0); y-intercept (0, 12)",
+   "level": 1
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = −x² + 2x + 15. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (1, 16); zeros (−3, 0), (5, 0); y-intercept (0, 15)",
+   "level": 2
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² − 2x − 15. Label the vertex, the axis of symmetry and the y-intercept.",
+   "answer": "vertex (1, −16); axis of symmetry x = 1; y-intercept (0, −15); (2, −15)",
+   "level": 2
   },
   {
    "skill": "quad-interpret-context",

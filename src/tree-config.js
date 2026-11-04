@@ -99,8 +99,10 @@
     // reason counts too. A multiple-choice kind added later joins this list. 'data-association' (Part 4, item 13): a
     // data problem that asks only the direction (and strength) of an association (the engine's guessAs). 'interpret'
     // (Part 4, item 14), a choice among 3 or 4 written options (a guess is right 25 to 33% of the time), is finished by
-    // practice under its own done rule.
-    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret'] },
+    // practice under its own done rule. 'graph-choose' and 'graph-compare' (Part 4, item 15a, extension 6): a graph
+    // problem that picks a letter (A, B, C) or a function's name (f or g), the engine's guessAs; a compare problem whose
+    // answer is a number is not one.
+    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'] },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions

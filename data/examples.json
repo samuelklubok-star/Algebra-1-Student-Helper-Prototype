@@ -1,8 +1,6 @@
 {
  "_about": "Worked examples (small steps, part 1, section 4): three per skill (easy, typical, harder) for the foundations and linear-equations units. Every step is a line the engine checks (test/examples.js runs StepCheck.verifyExample on each example and the page never shows one that fails it or the leak guard against the student's problem); each step names its move (data/moves.json) and says why in plain words, English and Spanish. A story example carries the story and the equation it leads to. check: 'engine' (the engine finishes every step) or 'second' (letters the engine can't read yet: the test substitutes random numbers into every line and the original). Skills without an example here fall back to a template example by move (src/steps.js) on the page. A one-word classification's examples (extension 7) end on every answer word between them and are shown as one balanced set chosen without the student's answer, never on the student's own item (src/examples.js pick).",
- "dropped": [
-  {"skill": "found-plot-points", "reason": "Plotting a point has no line the engine can check; an example would be a picture only."}
- ],
+ "dropped": [],
  "skills": {
   "found-classify-rational": [
    {"level": "easy", "problem": "Classify √25 as rational or irrational", "steps": [

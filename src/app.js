@@ -1506,7 +1506,9 @@
     } catch (e) { return null; }
     // a graph phrase (function notation, extension 12) in the page's language: "left 7" is "izquierda 7"
     var phrase = r.problem.kind === 'func' && r.problem.mode === 'compare' && S.funcPhrase;
-    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || st; }) };
+    // a graph answer line (Part 4, extension 6) in Spanish words on the Spanish page: "dashed line …" is "línea discontinua …"
+    var gphrase = r.problem.kind === 'graph' && lang === 'es' && S.graphPhrase;
+    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || st; }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }
@@ -1982,6 +1984,7 @@
         var msg = r.problem.kind === 'classify' ? t('done-classify') : r.problem.kind === 'interpret' ? t('done-interpret') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           // function notation (Algebra 1 plan, Part 3, item 12): a value, a new rule or a graph phrase has its own words
           r.problem.kind === 'func' && r.problem.doneKey ? t(r.problem.doneKey) :
+          r.problem.kind === 'graph' ? t('done-graph') :   // graphs (Part 4, item 15a; extension 6): typed on the sheet
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
           r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)

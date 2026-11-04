@@ -931,11 +931,16 @@
     'tree-in-rule': 'A choice can be a lucky guess, so only a first pick that is right counts, with the meaning in your own words.',
     'mt-input-output-swap': 'the input and the output',
     'mt-non-viable-answer': 'values that can happen in the story',
-    'mt-intercept-axis-swap': 'which axis a point is on',
+    'mt-intercept-axis-swap': 'the x-intercept and the y-intercept',
     'mt-mixed-measures': 'comparing the same kind of measure',
     'mt-center-only': 'the spread',
     'mt-correlation-as-cause': 'a link and a cause',
-    'mt-early-values-only': 'the later values'
+    'mt-early-values-only': 'the later values',
+    // graphs (Part 4, item 15a; extension 6): the named slips and the finished message of a graph problem
+    'mt-coordinates-swapped': 'the order of x and y in a point', 'mt-boundary-dashed-solid': 'a dashed or a solid boundary line',
+    'mt-shaded-wrong-side': 'which side to shade',
+    'mt-interval-uses-y': 'x-values in an interval', 'mt-compare-wrong-feature': 'the feature the question asks about',
+    'done-graph': 'Every line fits the graph, and your answer is complete.'
   };
 
   var es = {
@@ -1781,11 +1786,16 @@
     'tree-in-rule': 'Una opción puede salir bien por suerte, así que solo cuenta una primera elección correcta, con el significado en tus palabras.',
     'mt-input-output-swap': 'la entrada y la salida',
     'mt-non-viable-answer': 'los valores que pueden pasar en la historia',
-    'mt-intercept-axis-swap': 'en qué eje está un punto',
+    'mt-intercept-axis-swap': 'el intercepto con el eje x y el intercepto con el eje y',
     'mt-mixed-measures': 'comparar el mismo tipo de medida',
     'mt-center-only': 'la dispersión',
     'mt-correlation-as-cause': 'una relación y una causa',
     'mt-early-values-only': 'los valores de más adelante',
+    // graphs (Part 4, item 15a; extension 6)
+    'mt-coordinates-swapped': 'el orden de x y y en un punto', 'mt-boundary-dashed-solid': 'una línea del borde discontinua o continua',
+    'mt-shaded-wrong-side': 'qué lado sombrear',
+    'mt-interval-uses-y': 'los valores de x en un intervalo', 'mt-compare-wrong-feature': 'la característica que pide la pregunta',
+    'done-graph': 'Cada línea va con la gráfica, y tu respuesta está completa.',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -1901,13 +1911,19 @@
       // function notation (Algebra 1 plan, Part 3, item 12)
       'shift-direction': ['Movió la gráfica hacia el lado contrario en f(x + k)', 'En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?', 'En {n}, revisa el signo que va con k. Pon x + k en lugar de x tal como está escrito y vuelve a mirar.'],
       // explicaciones escritas (Parte 4, punto 14; extensión 9)
-      'input-output-swap': ['Confundió la entrada (x) con la salida (y o f(x))', '¿Qué número entra en la función y qué número sale?', 'En {n}, revisa qué número está dentro del paréntesis. Ese es la entrada, y el número después del signo igual es la salida.'],
+      'input-output-swap': ['Confundió la entrada (x) con la salida (y o f(x))', '¿Qué valores son entradas (x) y cuáles son salidas (y o f(x))?', 'En {n}, revisa qué valores usaste. Las entradas son valores de x, como el dominio, y las salidas son valores de y o f(x), como el rango.'],
       'non-viable-answer': ['Dio una respuesta que no puede pasar en la historia', '¿Ese valor puede pasar de verdad en la historia?', 'En {n}, piensa en lo que significan los números. Un tiempo no puede ser negativo, y no se puede comprar medio boleto.'],
-      'intercept-axis-swap': ['Confundió el intercepto en x con el intercepto en y', '¿Dónde cruza la gráfica el eje y, y dónde cruza el eje x?', 'En {n}, revisa en qué eje está el punto. En el intercepto en y, x es 0, y en un intercepto en x la salida es 0.'],
+      'intercept-axis-swap': ['Confundió el intercepto con el eje x y el intercepto con el eje y', 'En un intercepto con el eje x, ¿cuánto vale y? En el intercepto con el eje y, ¿cuánto vale x?', 'En {n}, revisa en qué eje está el punto. En el intercepto con el eje y, x es 0, y en un intercepto con el eje x la salida es 0.'],
       'mixed-measures': ['Comparó un centro de un grupo con otro tipo de medida del otro grupo', '¿Qué números dicen el centro de cada grupo y cuáles dicen la dispersión?', 'En {n}, compara un centro con un centro y una dispersión con una dispersión. Vuelve a mirar qué números van juntos.'],
       'center-only': ['Comparó solo los centros y dejó fuera la dispersión', '¿Qué pide comparar la pregunta además del centro?', 'En {n}, busca una opción que hable del centro y de la dispersión. Uno solo no basta aquí.'],
       'correlation-as-cause': ['Dijo que una cosa causa la otra solo porque están relacionadas', '¿Podría otra cosa hacer que las dos suban juntas?', 'En {n}, una relación entre dos cosas no prueba que una cause la otra. Solo un experimento puede mostrarlo.'],
-      'early-values-only': ['Decidió cuál crece más rápido mirando solo los primeros valores', '¿Qué pasa con cada cantidad si sigues más allá de los primeros valores?', 'En {n}, mira también entradas más grandes. ¿Qué cantidad va adelante cuando las entradas son grandes?']
+      'early-values-only': ['Decidió cuál crece más rápido mirando solo los primeros valores', '¿Qué pasa con cada cantidad si sigues más allá de los primeros valores?', 'En {n}, mira también entradas más grandes. ¿Qué cantidad va adelante cuando las entradas son grandes?'],
+      // graphs (Part 4, item 15a; extension 6)
+      'coordinates-swapped': ['Cambió el orden de x y y en un punto', 'En un punto (x, y), ¿qué número dice cuánto ir a la izquierda o a la derecha, y cuál dice cuánto subir o bajar?', 'En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.'],
+      'boundary-dashed-solid': ['Usó una línea discontinua con ≤ o ≥, o una continua con < o >', '¿Los puntos de la línea del borde son soluciones? ¿Qué signo te lo dice?', 'En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.'],
+      'shaded-wrong-side': ['Sombreó el otro lado del borde', 'Elige un punto de prueba, como (0, 0). ¿Hace verdadera la desigualdad?', 'En {n}, pon un punto de prueba en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.'],
+      'interval-uses-y': ['Escribió un intervalo con valores de y en vez de valores de x', 'Donde una gráfica sube o baja es un conjunto de valores de x. ¿Qué valor de x hay en la vuelta?', 'En {n}, usa el valor de x del punto donde la gráfica da la vuelta, no su valor de y.'],
+      'compare-wrong-feature': ['Comparó una característica distinta de la que se pregunta', '¿Qué característica te pide comparar la pregunta?', 'Halla esa característica para cada función, una al lado de la otra. Luego compara solo esos dos números.']
     },
 
     problems: {
@@ -2003,7 +2019,42 @@
       'in-nudge-mixed-measures': 'Compara el mismo tipo de número en los dos grupos. ¿Qué números dicen el centro y cuáles dicen qué tan dispersos están los datos?',
       'in-nudge-center-only': 'Una comparación completa habla del centro y de la dispersión. ¿Esa opción dice algo de los dos?',
       'in-nudge-correlation-as-cause': 'Dos cosas pueden subir juntas sin que una haga pasar la otra. ¿Qué más podría explicar la relación?',
-      'in-nudge-early-values-only': 'Mira más allá de los primeros valores. ¿Qué pasa con cada cantidad cuando las entradas siguen creciendo?'
+      'in-nudge-early-values-only': 'Mira más allá de los primeros valores. ¿Qué pasa con cada cantidad cuando las entradas siguen creciendo?',
+      // graphs (Part 4, item 15a; extension 6)
+      'problem-graph': 'No puedo leer este problema de gráficas. Prueba uno como «Grafica y = 2x + 1» o «Ubica el punto (2, 3)».',
+      'problem-graph-config': 'Esta página no puede revisar problemas de gráficas.',
+      'err-graph-line-plot': 'Escribe cada punto como (x, y), como un punto en la cuadrícula, o un número para una recta numérica.',
+      'err-graph-line-line': 'Escribe un punto como (x, y), la ecuación de la recta, o «pasa por (a, b) y (c, d)».',
+      'err-graph-line-numline': 'Di qué va en el borde y hacia dónde sombrear, como «círculo abierto en a, sombreado a la izquierda» o «punto cerrado en a, sombreado a la derecha».',
+      'err-graph-line-ineq': 'Describe cada borde, como «línea discontinua y = mx + b, sombreado arriba» o «línea continua …, sombreado abajo».',
+      'err-graph-line-cross': 'Escribe un punto como (x, y), o el valor de x como x = y un número.',
+      'err-graph-line-curve': 'Escribe puntos como (x, y), o un punto con nombre como «vértice (h, k)».',
+      'err-graph-line-read': 'Escribe tu respuesta con un nombre, como «dominio: a ≤ x ≤ b» o «intercepto con el eje y: (0, b)».',
+      'err-graph-line-compare': 'Escribe el nombre de la función, f o g, o un número.',
+      'err-graph-line-choose': 'Escribe la letra de la gráfica: A, B o C.',
+      'gr-why-point': 'La línea {n} tiene un punto que no está en la gráfica. Pon su x en la regla y revisa la y.',
+      'gr-why-target': 'La línea {n} tiene un punto que el problema no pide. Revisa cada número otra vez.',
+      'gr-why-line': 'La línea {n} da una recta que no es la del problema. Revisa la pendiente y dónde cruza el eje y.',
+      'gr-why-boundary': 'La línea {n} tiene una línea del borde que no va. Revisa el signo: < y > dan un tipo de línea, ≤ y ≥ el otro.',
+      'gr-why-side': 'La línea {n} sombrea un lado que no va. Prueba un punto, como (0, 0), en la desigualdad.',
+      'gr-why-label': 'La línea {n} nombra un punto que está en la gráfica, pero no es el punto que dice la etiqueta.',
+      'gr-why-dot': 'La línea {n} tiene un punto que no va. ¿Ese extremo es parte de la gráfica o no?',
+      'gr-why-set': 'La línea {n} da un conjunto de números que no va con la gráfica. Revisa los extremos y hacia dónde va.',
+      'gr-why-value': 'La línea {n} da un número que no va con la gráfica. Vuelve a mirar lo que pide el problema.',
+      'gr-why-cross': 'La línea {n} tiene un punto que no está en ninguna de las dos gráficas. Revísalo en las dos reglas.',
+      'gr-why-pick': 'La línea {n} elige una respuesta que no va. Compara las dos otra vez, una característica a la vez.',
+      'gr-why-move': 'La línea {n} no va con el movimiento. Revisa hacia dónde va cada número.',
+      'fin-graph-points': 'Todas las líneas están bien hasta ahora. Sigue hasta dar cada punto que pide el problema.',
+      'fin-graph-line': 'Todas las líneas están bien hasta ahora. Ahora da dos puntos de la recta, cada uno escrito como (x, y).',
+      'fin-graph-numline': 'Todas las líneas están bien hasta ahora. Ahora di qué va en el borde (un círculo abierto o cerrado) y hacia dónde sombrear.',
+      'fin-graph-ineq': 'Todas las líneas están bien hasta ahora. Para cada desigualdad, di si la línea es discontinua o continua y qué lado sombrear.',
+      'fin-graph-cross': 'Todas las líneas están bien hasta ahora. Sigue hasta hallar dónde se encuentran las gráficas.',
+      'fin-graph-x': 'Todas las líneas están bien hasta ahora. Ahora da el valor de x donde se encuentran, escrito como x = y un número.',
+      'fin-graph-curve': 'Todas las líneas están bien hasta ahora. Sigue hasta dar los puntos clave y suficientes puntos para dibujarla.',
+      'fin-graph-read': 'Todas las líneas están bien hasta ahora. Sigue hasta contestar cada parte de la pregunta.',
+      'fin-graph-number': 'Todas las líneas están bien hasta ahora. Llévalo hasta un solo número simple.',
+      'fin-graph-pick': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta.',
+      'fin-graph-move': 'Todas las líneas están bien hasta ahora. Sigue hasta completar todo el movimiento.'
     }
   };
 

@@ -826,6 +826,8 @@
   var SCENES = { balance: balance, area: area, tape: tape, machine: machine, tableGraph: tableGraph, parabola: parabola, dataPlot: dataPlot, contrast: contrast };
   function scene(vis, opts) {
     if (!vis || typeof vis.line !== 'string' || !SCENES[vis.model]) return refuse(vis && vis.model, 'shape');
+    // a graph problem (extension 6, Part 4): its picture is the grid the page adds next, never one of these
+    if (vis.problem && vis.problem.kind === 'graph') return refuse(vis.model, 'shape');
     try { return SCENES[vis.model](vis, opts || {}); } catch (e) { return refuse(vis.model, 'shape'); }
   }
   // every word a scene can show: its text items filled by say(key, params) (or the raw keys and params when no say
