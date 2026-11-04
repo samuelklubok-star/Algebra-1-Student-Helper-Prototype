@@ -442,6 +442,8 @@ async function explorerPage(browser, opts) {
   return { page, ctx, errors, requests };
 }
 async function explorerChecks(browser) {
+  // wait until the page has drawn the view its link names (see data-shown in src/tree-explorer.js)
+  const shown = (page) => page.waitForFunction(() => { const r = document.getElementById('te-root'); return r && r.getAttribute('data-shown') === location.hash; });
   const TE = require('../src/tree-explorer.js');
   const XM = TE.model(require('../scripts/tree-explorer-data.js').build());
   const XS = TE.model(require('../scripts/tree-explorer-data.js').build(), { lang: 'es' });
@@ -467,6 +469,7 @@ async function explorerChecks(browser) {
     const views = [];
     for (const u of XM.units) {
       await page.evaluate((h) => { location.hash = h; }, '#branch-' + u);
+      await shown(page);
       await page.waitForFunction((x) => { const s = document.querySelector('.te-branch'); return s && s.dataset.unit === x && document.querySelectorAll('.te-line').length >= 0; }, u);
       await page.waitForTimeout(60);
       const v = await page.evaluate(() => ({
@@ -484,23 +487,30 @@ async function explorerChecks(browser) {
     ok('explorer: lines across the 11 branches = same-branch links, chips = cross-branch links', views.reduce((n, x) => n + x.v.lines.length, 0) === XM.links.same && views.reduce((n, x) => n + x.v.chips.length, 0) === XM.links.cross);
     // previous / next region and back to the map
     await page.evaluate(() => { location.hash = '#branch-quadratics'; });
+    await shown(page);
     await page.waitForSelector('.te-branch[data-unit="quadratics"]');
     await page.click('[data-key="nav-next"]');
+    await shown(page);
     await page.waitForSelector('.te-branch[data-unit="statistics"]');
     await page.click('[data-key="nav-prev"]');
+    await shown(page);
     await page.waitForSelector('.te-branch[data-unit="quadratics"]');
     await page.click('[data-key="nav-map"]');
+    await shown(page);
     await page.waitForSelector('.te-map');
     ok('explorer: "Next region", "Previous region" and "World map" move between views with one hash link each', (await hashNow(page)) === '#map');
     // a chip jumps to its region and selects its skill; the drawer shows it
     await page.evaluate(() => { location.hash = '#branch-linear-equations'; });
+    await shown(page);
     await page.waitForSelector('.te-branch[data-unit="linear-equations"]');
     await page.click('.te-node[data-id="lin-combine-first"] .te-chip[data-needs="found-combine-like-terms"]');
+    await shown(page);
     await page.waitForSelector('.te-branch[data-unit="foundations"]');
     const jumped = await page.evaluate(() => ({ hash: location.hash, sel: !!document.querySelector('.te-node.is-selected[data-id="found-combine-like-terms"]'), title: document.getElementById('te-panel-title').textContent, focus: document.activeElement.id }));
     ok('explorer: tapping a chip jumps to that region and selects that skill', jumped.hash === '#skill-found-combine-like-terms' && jumped.sel && jumped.title === XM.skills['found-combine-like-terms'].name && jumped.focus === 'te-panel-title', JSON.stringify(jumped));
     // selecting lights what it needs and what it opens, across branches (chips and map regions too)
     await page.evaluate(() => { location.hash = '#skill-lin-combine-first'; });
+    await shown(page);
     await page.waitForSelector('.te-node.is-selected[data-id="lin-combine-first"]');
     const L = TE.light(XM, 'skill', 'lin-combine-first');
     const lit = await page.evaluate(() => ({ need: Array.from(document.querySelectorAll('.te-node.is-need')).map((n) => n.dataset.id), opens: Array.from(document.querySelectorAll('.te-node.is-opens')).map((n) => n.dataset.id),
@@ -512,17 +522,21 @@ async function explorerChecks(browser) {
       ['Solve a linear equation that needs like terms combined first', 'AI-A.REI.3', 'Engine support', 'What it needs', 'What it opens', 'Common mistakes', 'Practice problems where it is the main skill', 'Check-up items', 'Worked examples', 'Warm-ups for its mistakes', 'Your note on this skill',
         require('../src/problems.js').mistakes.find((m) => m.id === 'inverse-inside-side').label].every((w) => lit.drawer.indexOf(w) >= 0), lit.drawer.slice(0, 300));
     await page.evaluate(() => { location.hash = '#map'; });
+    await shown(page);
     await page.waitForSelector('.te-map');
     ok('explorer: leaving the skill clears its highlight on the map', await page.evaluate(() => !document.querySelector('.te-board .te-card.is-lit')));
     // set as goal: the route, numbered
     await page.evaluate(() => { location.hash = '#skill-quad-formula-irrational'; });
+    await shown(page);
     await page.waitForSelector('[data-key="goal"]');
     await page.click('[data-key="goal"]');
+    await shown(page);
     const rt = TE.route(XM, 'quad-formula-irrational');
     const goal = await page.evaluate(() => ({ steps: Array.from(document.querySelectorAll('.te-route li button')).map((b) => b.dataset.id), nums: Array.from(document.querySelectorAll('.te-node .te-tag--route, .te-node .te-tag--goal')).map((t) => t.textContent), pressed: document.querySelector('[data-key="goal"]').getAttribute('aria-pressed') }));
     ok('explorer: "Set as goal" lists the route from the bottom of the map up as numbered steps that can be tapped, and numbers the route on the climb', goal.pressed === 'true' && goal.steps.join() === rt.join() && goal.nums.some((t) => /Step \d+/.test(t)) && goal.nums.some((t) => /Goal, step \d+/.test(t)), JSON.stringify(goal).slice(0, 300));
     await page.click('.te-route li:first-child button');
-    await page.waitForFunction((id) => location.hash === '#skill-' + id, rt[0]);
+    await shown(page);
+    await page.waitForFunction((id) => location.hash === '#skill-' + id && document.querySelector('.te-node.is-selected[data-id="' + id + '"]'), rt[0]);
     ok('explorer: a route step jumps to its skill', (await hashNow(page)) === '#skill-' + rt[0]);
     ok('explorer: no requests beyond the page and its fonts, nothing stored', requests.length === 0 && await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''), requests.join(' | '));
     allErrors.push(...errors);
@@ -536,6 +550,7 @@ async function explorerChecks(browser) {
     for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = (await focusKey(page)) === 'card-expressions'; }
     ok('explorer, keyboard: Tab reaches a region card', reached);
     await page.keyboard.press('Enter');
+    await shown(page);
     await page.waitForSelector('.te-branch[data-unit="expressions"]');
     const first = await focusKey(page);
     await page.keyboard.press('ArrowRight');
@@ -547,6 +562,7 @@ async function explorerChecks(browser) {
     const rowOf = (k) => k && XM.skills[k.replace(/^skill-/, '')] ? XM.skills[k.replace(/^skill-/, '')].depth : -1;
     ok('explorer, keyboard: Enter on a region opens its climb with focus on a bottom skill; the arrow keys move along a row and up and down rows', /^skill-/.test(first) && rowOf(first) === 0 && /^skill-/.test(right) && right !== first && rowOf(right) === 0 && rowOf(up) === 1 && rowOf(down) === 0, [first, right, up, down].join(' '));
     await page.keyboard.press('Enter');
+    await shown(page);
     await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'te-panel-title');
     const opened = await page.evaluate(() => ({ hash: location.hash, hidden: document.getElementById('te-panel').hidden }));
     await page.keyboard.press('Escape');
@@ -558,27 +574,32 @@ async function explorerChecks(browser) {
     await page.keyboard.press('ArrowDown');
     const onHit = await page.evaluate(() => document.activeElement.dataset.id);
     await page.keyboard.press('Enter');
-    await page.waitForFunction((id) => location.hash === '#skill-' + id, onHit);
+    await shown(page);
+    await page.waitForFunction((id) => location.hash === '#skill-' + id && document.querySelector('.te-node.is-selected[data-id="' + id + '"]'), onHit);
     ok('explorer, keyboard: typing "slope" lists the slope skills, the down arrow picks one and Enter jumps to it', hits.join() === TE.search(XM, 'slope').join() && onHit === hits[0], JSON.stringify(hits));
     await page.focus('#te-search');
     await page.keyboard.type('factor');
     await page.keyboard.press('Enter');
+    await shown(page);
     const fac = TE.search(XM, 'factor')[0];
     await page.waitForFunction((id) => location.hash === '#skill-' + id && document.querySelector('.te-node.is-selected[data-id="' + id + '"]'), fac);
     ok('explorer, keyboard: "factor" then Enter jumps to the first factoring skill', (await hashNow(page)) === '#skill-' + fac);
     // filters by keyboard
     await page.focus('[data-key="filter-flagged"]');
     await page.keyboard.press('Enter');
+    await shown(page);
     await page.waitForSelector('.te-results__line');
     const fl = await page.evaluate(() => ({ line: document.querySelector('.te-results__line').textContent, pressed: document.querySelector('[data-key="filter-flagged"]').getAttribute('aria-pressed'), match: Array.from(document.querySelectorAll('.te-node.is-match')).map((n) => n.dataset.id) }));
     const want = TE.filter(XM, 'flagged');
     ok('explorer, keyboard: "Has an audit flag" marks the flagged skills and says how many', fl.pressed === 'true' && fl.line.indexOf(want.length + ' skill') === 0, JSON.stringify(fl));
     for (const f of ['soon', 'practice', 'no-problems']) {
       await page.click('[data-key="filter-' + f + '"]');
+      await shown(page);
       const n = await page.evaluate(() => (document.querySelector('.te-results__line') || {}).textContent || '');
       ok('explorer: the filter "' + f + '" says how many skills match (' + TE.filter(XM, f).length + ')', n.indexOf(TE.filter(XM, f).length + ' skill') === 0, n);
     }
     await page.click('[data-key="filter-no-problems"]');
+    await shown(page);
     allErrors.push(...errors);
     await ctx.close();
   }
@@ -593,22 +614,28 @@ async function explorerChecks(browser) {
     const PL = TE.light(XM, 'problem', 'lin-4');
     ok('explorer: picking a problem says in words what it practices and lights its regions on the map', pick.note.indexOf(TE.practiceWords(XM, P)) === 0 && pick.pressed === 'true' && pick.lit.sort().join() === Object.keys(PL.regions).sort().join(), JSON.stringify(pick).slice(0, 300));
     await page.evaluate(() => { location.hash = '#branch-linear-equations'; });
+    await shown(page);
     await page.waitForSelector('.te-branch');
     await page.evaluate(() => { location.hash = '#problem-lin-4'; });
+    await shown(page);
     await page.waitForSelector('.te-node.is-main');
     const roles = await page.evaluate(() => ({ main: Array.from(document.querySelectorAll('.te-node.is-main')).map((n) => n.dataset.id), route: Array.from(document.querySelectorAll('.te-node.is-route')).map((n) => n.dataset.id) }));
     ok('explorer: in the branch view a picked problem lights its main skill and the route under it', roles.main.join() === P.skills[0] && roles.route.sort().join() === Object.keys(PL.roles).filter((x) => PL.roles[x] === 'route' && XM.skills[x].unit === 'linear-equations').sort().join(), JSON.stringify(roles));
     await page.click('[data-key="solve-demo"]');
+    await shown(page);
     const demo = await page.evaluate(() => { const f = document.querySelector('.te-practiced'); const svg = f && f.querySelector('svg'); return { role: svg && svg.getAttribute('role'), label: svg && svg.getAttribute('aria-label'), lit: svg ? svg.querySelectorAll('.te-mini__dot.is-lit').length : 0, line: (f.querySelector('.te-practiced__line') || {}).textContent }; });
     ok('explorer: "Solve it" plays "What you just practiced": a mini-map of the branch with the skill lit, one line naming it and its branch', demo.role === 'img' && /^Mini-map of /.test(demo.label) && demo.lit === 1 && demo.line === 'You practiced ' + XM.skills[P.skills[0]].name + ' in ' + XM.regions[XM.skills[P.skills[0]].unit].name + '.', JSON.stringify(demo));
     await page.click('[data-key="open-tree"]');
+    await shown(page);
     await page.waitForFunction((id) => location.hash === '#skill-' + id && document.querySelector('.te-node.is-selected[data-id="' + id + '"]'), P.skills[0]);
     ok('explorer: "Open it on your tree" opens the skill', await page.evaluate(() => document.getElementById('te-panel-title').textContent) === XM.skills[P.skills[0]].name);
     // the problems list: search, branch filter, flagged only
     await page.evaluate(() => { location.hash = '#map'; });
+    await shown(page);
     await page.waitForSelector('.te-map');
     await page.waitForFunction(() => document.getElementById('te-panel').hidden);
     await page.click('[data-key="tool-problems"]');
+    await shown(page);
     await page.waitForSelector('#te-pq');
     await page.fill('#te-pq', 'pool-exp-evaluate');
     await page.check('#te-pf');
@@ -621,6 +648,7 @@ async function explorerChecks(browser) {
     ok('explorer: the problems list filters by branch', statCount.indexOf(XM.problems.filter((q) => q.unit === 'statistics').length + ' problem') === 0, statCount);
     // standards
     await page.evaluate(() => { location.hash = '#standard-A.REI.4b'; });
+    await shown(page);
     await page.waitForSelector('.te-methods');
     const sd = await page.evaluate(() => ({ rows: document.querySelectorAll('.te-methods tbody tr').length, stds: document.querySelectorAll('.te-std').length, lit: Array.from(document.querySelectorAll('.te-board .te-card.is-lit')).map((c) => c.dataset.unit),
       text: document.getElementById('te-panel').textContent }));
@@ -628,8 +656,10 @@ async function explorerChecks(browser) {
       sd.rows === 6 && sd.stds === XM.standards.list.length && sd.lit.join() === 'quadratics' && sd.text.indexOf('AII-A.SSE.3a') >= 0 && sd.text.indexOf('not on the Algebra I Regents') >= 0 && sd.text.indexOf('no grouping, no cubes') >= 0 && sd.text.indexOf('n − 1') >= 0, JSON.stringify(sd).slice(0, 300));
     // the student preview
     await page.evaluate(() => { location.hash = '#branch-linear-equations'; });
+    await shown(page);
     await page.waitForSelector('.te-branch');
     await page.click('[data-key="mode-student"]');
+    await shown(page);
     await page.selectOption('#te-example', 'midway');
     const S1 = TE.studentStates(XM, 'midway');
     const stu = await page.evaluate(() => ({ note: document.querySelector('.te-example-note').textContent, working: (document.querySelector('.te-node[data-id="lin-combine-first"]') || {}).textContent || '',
@@ -637,21 +667,27 @@ async function explorerChecks(browser) {
     const wantStates = XM.regions['linear-equations'].skills.map((id) => id + ':' + S1.status[id]).sort().join();
     ok('explorer: "See it as a student" shows labeled example progress from the real rules: each state in words, "2 of 3 on your own" with three dots', stu.note === 'Example progress, not real data' && /In progress/.test(stu.working) && /●●○ 2 of 3 on your own/.test(stu.working) && stu.states.sort().join() === wantStates, JSON.stringify(stu).slice(0, 400));
     await page.click('[data-key="nav-map"]');
+    await shown(page);
     await page.waitForSelector('.te-map .te-board .te-badge--here');
     const here = await page.evaluate(() => Array.from(document.querySelectorAll('.te-board .te-badge--here')).map((b) => b.closest('.te-card').dataset.unit));
     ok('explorer: the student preview puts "You are here" and a progress ring on the map', here.join() === 'linear-equations' && await page.evaluate(() => document.querySelectorAll('.te-board .te-ring').length === 11));
     await page.selectOption('#te-example', 'new');
     await page.evaluate(() => { location.hash = '#branch-foundations'; });
+    await shown(page);
     await page.waitForSelector('.te-branch[data-unit="foundations"]');
     const S0 = TE.studentStates(XM, 'new');
     ok('explorer: a new student has the recommended next glowing and labeled', await page.evaluate((id) => { const n = document.querySelector('.te-node.is-next'); return !!n && n.dataset.id === id && /Recommended next/.test(n.textContent); }, S0.next));
     await page.click('[data-key="mode-student"]');
+    await shown(page);
     // notes: kept in memory, copied as plain text (or selectable text when copying is blocked)
     await page.evaluate(() => { location.hash = '#skill-lin-combine-first'; });
+    await shown(page);
     await page.waitForSelector('#te-note-skills-lin-combine-first');
     await page.fill('#te-note-skills-lin-combine-first', 'OK as is');
     await page.click('[data-key="ptab-notes"]');
+    await shown(page);
     await page.click('[data-key="copy-notes"]');
+    await shown(page);
     await page.waitForFunction(() => document.querySelector('.te-copy-status').textContent.length > 0);
     const cp = await page.evaluate(() => ({ status: document.querySelector('.te-copy-status').textContent, fb: document.getElementById('te-copy-text'), pre: document.querySelector('.te-notes-preview').textContent }));
     const fbText = await page.evaluate(() => { const t = document.getElementById('te-copy-text'); return t.hidden ? '' : t.value; });
@@ -673,6 +709,7 @@ async function explorerChecks(browser) {
       await page.setViewportSize({ width: w, height: 800 });
       for (const h of ['#map', '#branch-quadratics', '#skill-lin-combine-first', '#problem-lin-4', '#standard-A.REI.4b']) {
         await page.evaluate((x) => { location.hash = x; }, h);
+        await shown(page);
         await page.waitForTimeout(80);
         if (!(await noSideScroll(page))) widths.push(w + ' ' + h + ' ' + (await page.evaluate(() => document.documentElement.scrollWidth)));
       }
@@ -680,6 +717,7 @@ async function explorerChecks(browser) {
     ok('explorer: no sideways page scroll from 320 to 1,280 px (map, branch, skill drawer, problems, standards)', !widths.length, widths.join(' | '));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => { location.hash = '#skill-lin-combine-first'; });
+    await shown(page);
     await page.waitForTimeout(150);
     const sheet = await page.evaluate(() => { const p = document.getElementById('te-panel'), r = p.getBoundingClientRect(), n = document.querySelector('.te-node[data-id="lin-combine-first"] .te-skill').getBoundingClientRect(); return { pos: getComputedStyle(p).position, bottom: Math.round(r.bottom), top: r.top, h: window.innerHeight, nodeTop: n.top, nodeBottom: n.bottom }; });
     ok('explorer, phone: the drawer is a bottom sheet and the selected skill stays in view above it', sheet.pos === 'fixed' && sheet.bottom === sheet.h && sheet.nodeTop >= 0 && sheet.nodeBottom <= sheet.top + 1, JSON.stringify(sheet));
@@ -707,6 +745,7 @@ async function explorerChecks(browser) {
       await page.screenshot({ path: path.join(SHOTS, 'explorer-map-' + (dark ? 'dark' : 'light') + '.png'), fullPage: true });
       if (dark) {
         await page.evaluate(() => { location.hash = '#skill-lin-combine-first'; });
+        await shown(page);
         await page.waitForSelector('.te-node.is-selected');
         await page.screenshot({ path: path.join(SHOTS, 'explorer-branch-dark.png'), fullPage: true });
       }
@@ -742,6 +781,7 @@ async function explorerChecks(browser) {
         es.title.slice(-XS.regions['linear-equations'].name.length) === XS.regions['linear-equations'].name && es.name === XS.skills['lin-combine-first'].name && es.lang === 'es' && es.drawer === XS.skills['lin-combine-first'].name && es.desc === XS.skills['lin-combine-first'].desc &&
         es.audit.indexOf('Common mistakes') >= 0 && es.h1 === 'Skill tree explorer' && es.back === '← World map' && es.name !== XM.skills['lin-combine-first'].name, JSON.stringify(es));
       await page.evaluate(() => { location.hash = '#map'; });
+      await shown(page);
       ok('explorer, ?lang=es: the map cards use the Spanish branch names', await page.evaluate((n) => document.querySelector('.te-board .te-card[data-unit="quadratics"] .te-card__name').textContent === n, XS.regions.quadratics.name));
       allErrors.push(...errors);
       await ctx.close();

@@ -1260,7 +1260,13 @@
     }
 
     // ---------------------------------------------------------------- hash links: one per view
+    // onHash draws the view the link names; data-shown then says which link is drawn (the hashchange event comes a moment
+    // after the hash is set, so a check that acts on the new view waits for data-shown to match location.hash)
     function onHash() {
+      showHash();
+      rootEl.setAttribute('data-shown', String(loc.hash || ''));
+    }
+    function showHash() {
       var r = parseHash(M, loc.hash);
       if (r.problem) { st.light = { kind: 'problem', id: r.problem }; st.demo = false; st.panel = 'problems'; }
       else if (r.standard) { st.light = { kind: 'standard', id: r.standard }; st.panel = 'standards'; }
