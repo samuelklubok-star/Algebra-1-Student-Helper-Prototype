@@ -3,12 +3,12 @@
 Engine version 0.13.0, run 2026-11-04.
 
 ```
-Step cases: 1186
-  First wrong step found in the right place: 1186/1186 (100%)
-  Finished / unfinished state correct: 1186/1186 (100%)
-  Mistake type detected (where specified): 423/423 (100%)
-  Cases fully passing: 1186/1186 (100%)
-Answer-leak guard: 299/299; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1225
+  First wrong step found in the right place: 1225/1225 (100%)
+  Finished / unfinished state correct: 1225/1225 (100%)
+  Mistake type detected (where specified): 432/432 (100%)
+  Cases fully passing: 1225/1225 (100%)
+Answer-leak guard: 311/311; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 59/59
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
@@ -1083,6 +1083,45 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | DL49 | data | guard: an association needs pairs | none | n/a |  | pass |
 | DL50 | data | guard: "Let s be her third score" stays a story equation (not data) | none | n/a |  | pass |
 | DL51 | data | guard: a plain mean target is read as before (a number problem) | none | none (complete) |  | pass |
+| DL52 | data | review: an unlabeled calculation on the last line that ends at the unsorted middle: median-unsorted | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
+| DL53 | data | review: dividing by the wrong count on the last line is flagged, even though 4 is the count | line 2 | line 2 (wrong) | data-value | pass |
+| DL54 | data | review: the population value as the last calculation of a sample standard deviation: population-sd | line 4 | line 4 (wrong) | population-sd, data-value | pass |
+| DL55 | data | guard (review): a calculation on the last line that stops at a value on the way is fine, not finished | none | none (incomplete) |  | pass |
+| DL56 | data | review: an exact tie rounds half-up (4.5 to the nearest whole number is 5): 4 is a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| DL57 | data | guard (review): the tie the other way is the answer | none | none (complete) |  | pass |
+| DL58 | data | review: 2.675 to the nearest hundredth is 2.68, not 2.67 | line 1 | line 1 (wrong) | rounding-place | pass |
+| DL59 | data | review: the exact mean is fine but not the answer when rounding is asked | none | none (incomplete) |  | pass |
+| DL60 | data | guard (review): an exact fraction, then the rounded value | none | none (complete) |  | pass |
+| DL61 | data | review: the last link of a chain is the claim: 4.5 ≈ 4 rounds the wrong way | line 1 | line 1 (wrong) | rounding-place | pass |
+| DL62 | data | review: intervals that share edges count [a, b), like the page's histogram: 2 in 10–20 | none | none (complete) |  | pass |
+| DL63 | data | review: 20 counted in 10–20 when the bins share edges: histogram-bin-edge | line 1 | line 1 (wrong) | histogram-bin-edge, data-value | pass |
+| DL64 | data | guard (review): the last interval is closed | none | none (complete) |  | pass |
+| DL65 | data | review: intervals of a width share edges too: [2, 3) holds 2 and 2.5 | none | none (complete) |  | pass |
+| DL66 | data | review: overlapping intervals are refused | none | n/a |  | pass |
+| DL67 | data | review: the sixth number from a known mean is not a data list | none | n/a |  | pass |
+| DL68 | data | review: the score needed for a goal mean is not a data list | none | n/a |  | pass |
+| DL69 | data | review: the same goal in Spanish | none | n/a |  | pass |
+| DL70 | data | review: a value added to the data | none | n/a |  | pass |
+| DL71 | data | review: each value doubled | none | n/a |  | pass |
+| DL72 | data | review: how many values are above the mean | none | n/a |  | pass |
+| DL73 | data | review: the mean absolute deviation is not the mean | none | n/a |  | pass |
+| DL74 | data | review: one more value added, then the new median | none | n/a |  | pass |
+| DL75 | data | guard (review): the number of values in the problem is fine ("the 5 students") | none | none (complete) |  | pass |
+| DL76 | data | review: Q1 named by its symbol | none | none (complete) |  | pass |
+| DL77 | data | review: Q1 and Q3 by symbol, in Spanish | none | none (complete) |  | pass |
+| DL78 | data | review: a formula before the numbers ("IQR = Q3 − Q1 = 8 − 3 = 5") | none | none (complete) |  | pass |
+| DL79 | data | review: the range formula, then the numbers | none | none (complete) |  | pass |
+| DL80 | data | review: the range formula used for the IQR is still iqr-vs-range | line 1 | line 1 (wrong) | iqr-vs-range, data-value | pass |
+| DL81 | data | review: "mean = sum/n = 20/4 = 5" | none | none (complete) |  | pass |
+| DL82 | data | review: "The IQR is 5." with "the" | none | none (complete) |  | pass |
+| DL83 | data | review: a reason after "because" is more claims | none | none (complete) |  | pass |
+| DL84 | data | review: the squared deviations as a labeled list | none | none (complete) |  | pass |
+| DL85 | data | review: a squared deviation miscopied | line 1 | line 1 (wrong) | data-value | pass |
+| DL86 | data | review: a Spanish decimal comma ("r ≈ 0,96") | none | none (complete) |  | pass |
+| DL87 | data | review: "the association between x and y" names the variables, not letters in the math | none | none (complete) |  | pass |
+| DL88 | data | review: the same in Spanish ("entre x e y") | none | none (complete) |  | pass |
+| DL89 | data | review: "greater than or equal to" in a count | none | none (complete) |  | pass |
+| DL90 | data | review: "less than or equal to" in a count | none | none (complete) |  | pass |
 | IN01 | interpret | the letter of the key | none | none (complete) |  | pass |
 | IN02 | interpret | the letter in lower case and in parentheses | none | none (complete) |  | pass |
 | IN03 | interpret | a letter with words after it reads as that letter ("B because …") | none | none (complete) |  | pass |
@@ -1475,6 +1514,18 @@ prime | yes | yes | pass |
 | GDL14 | There is no mode here. | yes | yes | pass |
 | GDL15 | The IQR is 8. | yes | yes | pass |
 | GDL16 | Leave the median out of both halves, then find Q1 and Q3. | no | no | pass |
+| GDL17 | As x gets bigger, y gets bigger too. | yes | yes | pass |
+| GDL18 | It is not negative. | yes | yes | pass |
+| GDL19 | The points go up from left to right, so the association is upward. | yes | yes | pass |
+| GDL20 | No es negativa. | yes | yes | pass |
+| GDL21 | Cuando x aumenta, y también aumenta. | yes | yes | pass |
+| GDL22 | Los puntos suben de izquierda a derecha. | yes | yes | pass |
+| GDL23 | It is positive, not negative. | yes | yes | pass |
+| GDL24 | As x increases, y decreases. | yes | yes | pass |
+| GDL25 | As x gets bigger, does y go up or down? | no | no | pass |
+| GDL26 | Is it positive or negative? Look at the points from left to right. | no | no | pass |
+| GDL27 | Cuando x crece, ¿y sube o baja? | no | no | pass |
+| GDL28 | Positive means up, and negative means down. | no | no | pass |
 | GIN1 | Look at which number goes with the letter that changes. | no | no | pass |
 | GIN2 | The answer is B. | yes | yes | pass |
 | GIN3 | It is the fee paid once to join. | yes | yes | pass |

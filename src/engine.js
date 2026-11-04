@@ -7041,8 +7041,10 @@
   // 8", "Q1 = 4, Q3 = 9", "IQR = 9 − 4 = 5", "s ≈ 2.14", "r ≈ 0.98"), the list (in any order) or one of its halves, a
   // calculation ("3 + 8 + 5 = 16"), a number, or the association in words ("strong positive association", "asociación
   // negativa débil"). Every number is checked exactly against the data. A rounded value follows the problem's rounding
-  // phrase (S.rounding, extension 8: within half of the place; a value written to more places than asked is accepted
-  // only when it is the true value to that many places). With no phrase, a standard deviation or r is accepted as a
+  // phrase (S.rounding, extension 8: the exact value rounded half-up to the place is the answer; the exact value itself,
+  // or a value written to more places than asked that is the true value to those places, is fine but not finished). A
+  // problem that changes the data or asks for a goal ("the score she needs", "a fourth score is added", "above the
+  // mean", a number outside the list) is not read. With no phrase, a standard deviation or r is accepted as a
   // decimal correct to the places written when it has at least `unroundedDecimals` places. The thresholds (the strength
   // of r, those decimals, which standard deviation "standard deviation" alone means, the longest list) are the `data`
   // section of src/steps-config.js, read through the config getter at the top of this file.
@@ -7056,7 +7058,8 @@
   MESSAGES['problem-data-pairs'] = 'For this, I need (x, y) pairs, like (1, 3), (2, 5), (3, 8).';
   MESSAGES['problem-data-flat'] = 'All the x values or all the y values are the same, so these points have no r.';
   MESSAGES['problem-data-many'] = 'This list is too long for this page. Use at most {max} values.';
-  MESSAGES['problem-data-config'] = 'This page can’t check data problems.';
+  MESSAGES['problem-data-bins'] = 'These intervals overlap, so one value could go in two bars. Use intervals like 0–10, 10–20, 20–30.';
+  MESSAGES['problem-data-config'] ='This page can’t check data problems.';
   MESSAGES['err-data-line'] = 'Write a line like median = 8, or a calculation like 3 + 5 = 8.';
   MESSAGES['dl-why-center'] = 'Line {n} gives a center that does not fit the data. Put the values in order and work it out again.';
   MESSAGES['dl-why-spread'] = 'Line {n} gives a value that does not fit the ordered data. Check which values you used.';
@@ -7102,11 +7105,15 @@
   // regression line, a probability, a rate, a letter to find ("Let s be her third score. What must s be …"); and the
   // strength question
   var DL_NOT = /\bdomain\b|\bdominio\b|\bsequences?\b|\bsucesion(?:es)?\b|\bsecuencias?\b|\bterms?\b|\bterminos?\b|\bnext\b|\bsiguientes?\b|\bregression\b|\bregresion\b|\bbest[ -]fit\b|\bmejor ajuste\b|\bslope\b|\bpendiente\b|\bpredict|\bpredec|\bprobabilit|\bprobabilidad\b|\bfunction\b|\bfuncion\b|\bequation\b|\becuacion\b|\bsolve\b|\bresuelve\b|\brates?\b|\btasas?\b|\blet [a-z] (?:be|represent|stand)|\bsea [a-z]\b|\bmust\b|\bdebe\b/;
+  // the words of a problem that changes the data or asks for a goal ("What score does she need on the third test …",
+  // "A fourth score of 100 is added", "if each value is doubled", "how many values are above the mean", "the mean
+  // absolute deviation", "the sixth number"): the list is then not the whole question, so the problem is not read
+  var DL_CHANGE = /\bneeds?\b|\bneeded\b|\bgoal\b|\bnew\b|\badded\b|\badd(?:s|ing)? (?:a|an|one|another)\b|\bremoved?\b|\bdropped\b|\breplaced?\b|\bdoubled?\b|\btripled?\b|\bhalved\b|\b(?:increased|decreased|multiplied|divided) by\b|\b(?:each|every) (?:value|number|score|data value)\b|\b(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|missing|another|one more|other) (?:number|value|score|test|quiz|exam|grade|game|data value)\b|\b(?:above|below|over|under|greater than|less than|more than|fewer than|higher than|lower than) (?:the )?(?:mean|median|average)\b|\babsolute deviation\b|\bmean deviation\b|\bnecesit|\bmeta\b|\bnuev[oa]s?\b|\bagreg|\ba[nñ]ad|\bquit(?:a|an|ado|ada)\b|\belimin|\bduplic|\bel doble\b|\btriplic|\bcada (?:valor|numero|dato|nota)\b|\b(?:segund|tercer|cuart|quint|sext|septim|octav|noven|decim)[oa]? (?:numero|valor|nota|examen|prueba|partido|dato|puntuacion)\b|\b(?:otr|ultim)[oa] (?:numero|valor|nota|examen|prueba|dato)\b|\bque falta\b|\b(?:por encima|por debajo|encima|debajo|mayores?|menores?|mas|menos) (?:de |que )?(?:la |el )?(?:media|mediana|promedio)\b|\bdesviacion (?:media )?absoluta\b|\bdesviacion media\b/;
   var DL_STRENGTH_Q = /\bstrength\b|\bstrong or weak\b|\bweak or strong\b|\bhow strong\b|\bfuerza\b|\bfuerte o debil\b|\bdebil o fuerte\b|\bque tan fuerte\b/;
   var DL_N = '-?\\d+(?:\\.\\d+)?';
   // how many values are in an interval, between two numbers, above or below one
   var DL_HOW_MANY = /\b(?:how many|cuant[oa]s)\b/;
-  var DL_COUNT = new RegExp('(?:\\b(?:in|en) (?:the |el )?interval[o]? (' + DL_N + ')\\s*-\\s*(' + DL_N + ')|\\bbetween (' + DL_N + ') and (' + DL_N + ')|\\bentre (' + DL_N + ') y (' + DL_N + ')|\\bfrom (' + DL_N + ') to (' + DL_N + ')|\\bde (' + DL_N + ') a (' + DL_N + ')|\\b(mayores o iguales (?:que|a)|menores o iguales (?:que|a)|greater than|more than|above|over|mayores? (?:que|de)|mas de|por encima de|less than|fewer than|below|under|menores? (?:que|de)|menos de|por debajo de|at least|al menos|como minimo|at most|no more than|como maximo|a lo sumo) (' + DL_N + '))');
+  var DL_COUNT = new RegExp('(?:\\b(?:in|en) (?:the |el )?interval[o]? (' + DL_N + ')\\s*-\\s*(' + DL_N + ')|\\bbetween (' + DL_N + ') and (' + DL_N + ')|\\bentre (' + DL_N + ') y (' + DL_N + ')|\\bfrom (' + DL_N + ') to (' + DL_N + ')|\\bde (' + DL_N + ') a (' + DL_N + ')|\\b(mayores o iguales (?:que|a)|menores o iguales (?:que|a)|(?:greater|more) than or equal to|(?:less|fewer) than or equal to|greater than|more than|above|over|mayores? (?:que|de)|mas de|por encima de|less than|fewer than|below|under|menores? (?:que|de)|menos de|por debajo de|at least|al menos|como minimo|at most|no more than|como maximo|a lo sumo) (' + DL_N + '))');
   var DL_BINS = new RegExp('\\b(?:intervals|intervalos|bins|clases)\\b[^.?]*?((?:' + DL_N + ')\\s*-\\s*(?:' + DL_N + ')(?:\\s*(?:,|and|y)\\s*(?:and\\s+|y\\s+)?(?:' + DL_N + ')\\s*-\\s*(?:' + DL_N + '))+)');
   var DL_WIDTH = new RegExp('\\b(?:intervals?|intervalos?|bins?|clases?) (?:of width|with width|de ancho|con (?:un )?ancho de) (' + DL_N + ')(?:,? (?:starting at|que empiezan en|que empieza en|empezando en|desde) (' + DL_N + '))?');
   // a word for the labels of a list ("on days 1, 2, 3"): such a list is not the data
@@ -7202,7 +7209,7 @@
   }
   function dlCountSpec(m) {
     var g = function (k) { return m[k] != null ? Number(m[k]) : null; };
-    if (m[1] != null) return { lo: g(1), hi: g(2), loIn: true, hiIn: true };
+    if (m[1] != null) return { lo: g(1), hi: g(2), loIn: true, hiIn: true, interval: true };
     if (m[3] != null) return { lo: g(3), hi: g(4), loIn: true, hiIn: true };
     if (m[5] != null) return { lo: g(5), hi: g(6), loIn: true, hiIn: true };
     if (m[7] != null) return { lo: g(7), hi: g(8), loIn: true, hiIn: true };
@@ -7210,7 +7217,7 @@
     var w = m[11], x = g(12);
     if (/^(?:greater than|more than|above|over|mayores? (?:que|de)|mas de|por encima de)$/.test(w)) return { lo: x, hi: null, loIn: false };
     if (/^(?:less than|fewer than|below|under|menores? (?:que|de)|menos de|por debajo de)$/.test(w)) return { lo: null, hi: x, hiIn: false };
-    if (/^(?:at least|al menos|como minimo|mayores o iguales (?:que|a))$/.test(w)) return { lo: x, hi: null, loIn: true };
+    if (/^(?:at least|al menos|como minimo|mayores o iguales (?:que|a)|(?:greater|more) than or equal to)$/.test(w)) return { lo: x, hi: null, loIn: true };
     return { lo: null, hi: x, hiIn: true };
   }
 
@@ -7219,7 +7226,7 @@
     if (!text0 || /\.\.\.|…/.test(text0)) return null;
     var flat = dlFlat(text0).replace(/['’]/g, '').replace(/(\d)\s+(?:m|g|l|h)\b/g, '$1');
     // a function (f(x)), a letter in the math ("2x + 1", "and x is 9", "x = 1, 2, 3"): not a data problem
-    if (/[a-z]\s*\(\s*[a-z]\s*\)/.test(flat) || DL_NOT.test(flat)) return null;
+    if (/[a-z]\s*\(\s*[a-z]\s*\)/.test(flat) || DL_NOT.test(flat) || DL_CHANGE.test(flat)) return null;
     var scan = flat.replace(/\$/g, ' ').replace(/%/g, ' ');
     // pairs or a table "x: 1, 2, 3; y: 4, 5, 6" (clPairs, from the classify section)
     var pr = clPairs(scan), pairs = null;
@@ -7241,12 +7248,15 @@
       width = { w: Number(wm[1]), start: wm[2] != null ? Number(wm[2]) : null };
       scan = dlCut(scan, wm.index, wm.index + wm[0].length);
     }
+    // Q1 and Q3 are read as asks below (from the text before they are blanked), never as a letter or a number
+    var scanQ = scan;
     scan = scan.replace(/\bq\s*[13]\b/g, '  ');
     // a letter standing in the math: "2x", "x =", "+ n", a single letter word that is not a, e, i, o, r, s, u or y
+    // ("between x and y", "entre x e y" name the two variables)
     if (/\d[a-z](?![a-z])/.test(scan) || /(?:^|[^a-z])[a-z]\s*(?:=|<|>|\^|\+|\*)/.test(scan) || /[=+*^\/<>]\s*[a-z](?![a-z])/.test(scan) ||
-      /(?:^|[^a-z0-9ñ])[b-df-hj-nptv-xz](?![a-z0-9ñ])/.test(scan.replace(/\b(?:x|y)\s*-?\s*(?:values?|valores?|axis|eje)\b/g, ' '))) return null;
+      /(?:^|[^a-z0-9ñ])[b-df-hj-nptv-xz](?![a-z0-9ñ])/.test(scan.replace(/\b(?:x|y)\s*-?\s*(?:values?|valores?|axis|eje)\b/g, ' ').replace(/\b(?:x (?:and|e|y) y|y (?:and|e|y) x)\b/g, ' '))) return null;
     // what is asked
-    var words = scan, asks = [], k, wd;
+    var words = scanQ, asks = [], k, wd;
     for (k = 0; k < DL_ASK.length; k++) {
       if (DL_ASK[k][1].test(words)) { asks.push(DL_ASK[k][0]); words = words.replace(new RegExp(DL_ASK[k][1].source, 'g'), ' '); }
     }
@@ -7270,9 +7280,17 @@
       if (DL_LABEL_WORD.test(scan.slice(0, runs[0].start).replace(/[\s(\[{:]+$/, ''))) return refuse('problem-data-labels');
       if (needPairs) return refuse('problem-data-pairs');
     }
-    if (!cfg) return refuse('problem-data-config');
     var n = pairs ? pairs.length : runs[0].nums.length;
+    // a number on its own outside the list, the count and the intervals ("The mean of 6 numbers is 10", "a mean of
+    // 88"): the question is about more than the list, so it is not read (the number of values, "the 5 scores", is fine)
+    if (list.runs.some(function (rn) { return rn.values.length === 1 && rn.nums[0] !== n; })) return null;
+    if (!cfg) return refuse('problem-data-config');
     if (n > cfg.maxValues) return refuse('problem-data-many', { max: cfg.maxValues });
+    // intervals that overlap ("0–12, 10–20"): a value could sit in two bars, so the histogram and the count can't be read
+    if (bins) {
+      var sb = bins.slice().sort(function (p, q) { return p[0] - q[0]; });
+      for (k = 1; k < sb.length; k++) if (sb[k][0] < sb[k - 1][1] - 1e-9) return refuse('problem-data-bins');
+    }
     var values = pairs ? null : runs[0].nums, st = dlStats(values, pairs);
     if (pairs && !isFinite(st.r)) return refuse('problem-data-flat');
     if (!pairs && n < 2) return null;
@@ -7286,6 +7304,21 @@
       else if (order.indexOf(a) < 0) order.push(a);
     });
     if ((order.indexOf('s') >= 0 || order.indexOf('sd') >= 0) && !(n > 1)) return null;
+    // the histogram's intervals: the ones the problem names, else equal widths from the width (and start) it names
+    if (plot === 'histogram' && !bins && width && width.w > 0 && values) {
+      var lo = width.start != null ? width.start : Math.floor(st.min / width.w) * width.w, list2 = [], whole = values.every(function (v) { return v === Math.round(v); });
+      for (var b = lo; b <= st.max + 1e-9 && list2.length < 40; b += width.w) list2.push([b, whole ? b + width.w - 1 : b + width.w]);
+      bins = list2;
+    }
+    // a count in one of those intervals follows the histogram's rule (histogramScene in src/visuals.js), so the bar the
+    // page draws and the count it accepts agree: intervals that share edges ("0–10, 10–20") hold [a, b), the last one
+    // closed; whole-number intervals one apart ("10–19, 20–29") hold both ends
+    if (count && count.interval && bins && bins.length) {
+      var shared = !(bins.every(function (q) { return q[1] === Math.round(q[1]); }) && bins.length > 1 && bins[1][0] === bins[0][1] + 1);
+      for (k = 0; k < bins.length; k++) {
+        if (near(bins[k][0], count.lo, 1e-9) && near(bins[k][1], count.hi, 1e-9)) { if (shared && k < bins.length - 1) count.hiIn = false; break; }
+      }
+    }
     var answers = {}, parts = [];
     order.forEach(function (a) {
       if (a === 'association') { answers.association = dlAssoc(st.r, cfg); return; }
@@ -7302,12 +7335,6 @@
     var span = pairs ? [pr.start, pr.end] : [runs[0].start, runs[0].end], body = text0.slice(span[0], span[1]);
     var P = { ok: true, raw: text0, body: body, kind: 'data', verb: 'data', topic: 'statistics', variable: null, normalized: normalize(body), answerText: parts.join(', ') };
     P.data = { values: values, pairs: pairs, n: n, asks: order, plot: plot, count: count, bins: bins, width: width, strengthAsked: strengthAsked, stats: st, answers: answers };
-    // the histogram's intervals: the ones the problem names, else equal widths from the width (and start) it names
-    if (plot === 'histogram' && !bins && width && width.w > 0 && values) {
-      var lo = width.start != null ? width.start : Math.floor(st.min / width.w) * width.w, list2 = [], whole = values.every(function (v) { return v === Math.round(v); });
-      for (var b = lo; b <= st.max + 1e-9 && list2.length < 40; b += width.w) list2.push([b, whole ? b + width.w - 1 : b + width.w]);
-      P.data.bins = list2;
-    }
     var numeric = order.filter(function (a) { return a !== 'association' && a !== 'mode'; });
     if (numeric.length === 1 && order.length === 1 && a1(numeric[0])) P.roundTargets = [a1(numeric[0])];
     function a1(a) { var v = a === 'sd' ? st.s : answers[a]; return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -7321,9 +7348,11 @@
     ['lower', '(?:the )?(?:lower|bottom|first) half|(?:la )?mitad (?:inferior|de abajo|baja)'],
     ['upper', '(?:the )?(?:upper|top|second) half|(?:la )?mitad (?:superior|de arriba|alta)'],
     ['sorted', '(?:the )?(?:data )?(?:sorted|in order|ordered)|(?:los )?(?:datos )?(?:ordenad[oa]s|en orden)|(?:the )?data|(?:los )?datos'],
-    ['iqr', 'iqr|(?:the )?interquartile range|(?:el )?rango intercuartil(?:ico)?|ric'],
-    ['q1', 'q ?1|(?:the )?(?:first|lower) quartile|(?:el )?primer cuartil|(?:el )?cuartil inferior'],
-    ['q3', 'q ?3|(?:the )?(?:third|upper) quartile|(?:el )?tercer cuartil|(?:el )?cuartil superior'],
+    ['sqdev', '(?:the )?squared deviations|(?:the )?deviations squared|(?:los )?cuadrados de las desviaciones|(?:las )?desviaciones al cuadrado'],
+    ['dev', '(?:the )?deviations(?: from the mean)?|(?:las )?desviaciones(?: de la media)?'],
+    ['iqr', '(?:the )?iqr|(?:the )?interquartile range|(?:el )?rango intercuartil(?:ico)?|(?:el )?ric'],
+    ['q1', '(?:the )?q ?1|(?:the )?(?:first|lower) quartile|(?:el )?primer cuartil|(?:el )?cuartil inferior'],
+    ['q3', '(?:the )?q ?3|(?:the )?(?:third|upper) quartile|(?:el )?tercer cuartil|(?:el )?cuartil superior'],
     ['svar', 's ?\\^ ?2|s²|(?:the )?sample variance|(?:la )?varianza muestral'],
     ['pvar', 'σ ?x? ?\\^ ?2|σx?²|(?:the )?population variance|(?:la )?varianza poblacional'],
     ['var', '(?:the )?variance|(?:la )?varianza'],
@@ -7365,13 +7394,19 @@
     return { text: t, value: v, literal: lit, decimals: dm && lit ? dm[1].length : 0 };
   }
   // "9 − 4 = 5", "√7.5 ≈ 2.74": the links and the relation before each (rels[0] is the one after a label)
+  // a link that only names statistics ("Q3 − Q1", "max − min", "sum/n", "(Q1 + Q3)/2"): the formula, skipped (the
+  // numbers after it carry the claim)
+  var DL_FORMULA = /^[\s()+\-*\/^√·×÷\d.]*(?:\b(?:q ?[13]|max(?:imum)?|min(?:imum)?|sum|total|n|mean|median|range|iqr|xbar|maximo|minimo|suma|media|mediana|rango)\b[\s()+\-*\/^√·×÷\d.]*)+$/;
   function dlChain(text, first) {
-    var bits = String(text).split(/\s*(=|≈|~=)\s*/), links = [], rels = [first || null];
+    var bits = String(text).split(/\s*(=|≈|~=)\s*/), links = [], rels = [], carry = null;
     for (var i = 0; i < bits.length; i += 2) {
+      var rel = i === 0 ? first || null : bits[i - 1] === '=' ? '=' : '≈';
+      if (carry !== null) rel = carry === '≈' || rel === '≈' ? '≈' : carry || rel;
+      if (i + 2 < bits.length && /[a-z]/.test(bits[i]) && DL_FORMULA.test(bits[i])) { carry = rel || ''; continue; }
+      carry = null;
       var l = dlLink(bits[i]);
       if (!l) return null;
-      links.push(l);
-      if (i + 1 < bits.length) rels.push(bits[i + 1] === '=' ? '=' : '≈');
+      links.push(l); rels.push(rel);
     }
     return links.length ? { links: links, rels: rels } : null;
   }
@@ -7394,6 +7429,8 @@
     var t = dlFlat(raw).replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim(), prev;
     do { prev = t; t = t.replace(DL_FILLER, ''); } while (t !== prev);
     if (!t) return null;
+    // "IQR = 5 because Q3 = 8 and Q1 = 3": the reason is more claims
+    t = t.replace(/\s*,?\s+(?:because|since|porque|ya que|pues)\s+/g, ', ');
     var starts = [], m, re = new RegExp(DL_SPLIT.source, 'g');
     while ((m = re.exec(t))) { starts.push(m.index + m[1].length); if (m[0].length === 0) re.lastIndex++; }
     var pieces = [];
@@ -7421,6 +7458,10 @@
           var L = dlNumList(val);
           if (!L) return null;
           claims.push({ type: id === 'sorted' ? 'list' : 'half', half: id, values: L });
+        } else if (id === 'sqdev' || id === 'dev') {
+          var DV = dlNumList(val);
+          if (!DV) return null;
+          claims.push({ type: 'devs', squared: id === 'sqdev', values: DV });
         } else if (id === 'mode' && (DL_NONE.test(val) || /^(?:no mode|none|ninguna|no hay moda|sin moda|no tiene moda)$/.test(val))) {
           claims.push({ type: 'label', label: 'mode', none: true });
         } else if (id === 'mode' && /,|\band\b|\by\b/.test(val)) {
@@ -7428,6 +7469,10 @@
           if (!ml) return null;
           claims.push({ type: 'label', label: 'mode', set: ml });
         } else {
+          // thousands commas ("2,000") and a decimal comma ("r ≈ 0,85", "media = 6,5"; three digits after it are a
+          // thousands comma unless the number starts with 0)
+          val = val.replace(/(^|[^\d,.])([1-9]\d{0,2}(?:,\d{3})+)(?![\d,])/g, function (s0, a, num) { return a + num.replace(/,/g, ''); })
+            .replace(/(^|[^\d,])(\d+),(\d+)(?![\d,])/g, function (s0, a, ip, fp) { return fp.length !== 3 || /^0+$/.test(ip) ? a + ip + '.' + fp : s0; });
           var ch = dlChain(val, rel0);
           if (!ch) {
             // "the association is strong and positive": a label for words
@@ -7462,13 +7507,19 @@
   function dlCompare(P, stat, link, approx, e) {
     var cfg = dlConfig(), RD = P.round, w = link.value;
     if (!isFinite(e)) return { ok: false };
-    if (near(w, e, 1e-9)) return { ok: true, finished: link.literal };
+    // with a rounding phrase, the rules of checkRounded (extension 8): the exact value is fine but not the answer yet
+    // unless it already sits at the place; a value written to the place must be the exact value rounded half-up there
+    // (4.5 to the nearest whole number is 5, not 4); a value with more places than asked must be the true value to its
+    // places, and is fine on the way
+    var atPlace = RD ? Math.abs(e / RD.place - Math.round(e / RD.place)) <= 1e-7 : true;
+    if (near(w, e, 1e-9)) return RD && !atPlace ? { ok: true, finished: false, round: true } : { ok: true, finished: link.literal };
     if (!link.literal || link.text.indexOf('/') >= 0) return { ok: false };
     var d = link.decimals, own = Math.abs(w - e) <= 0.5 * Math.pow(10, -d) + 1e-9 * Math.max(1, Math.abs(e));
     if (RD) {
-      var vd = rdVerdict([w], [e], RD.place);
-      if (vd === 'within') return d > rdDecimals(RD.place) && !own ? { ok: false } : { ok: true, finished: true };
-      return vd === 'rounding' && !(d > rdDecimals(RD.place)) ? { ok: false, rounding: true } : { ok: false };
+      var vd = rdVerdict([w], [e], RD.place), more = d > rdDecimals(RD.place);
+      if (more) return own && rdExact([w], [e], Math.pow(10, -d)) ? { ok: true, finished: false, round: true } : { ok: false };
+      if (vd === 'within' && rdExact([w], [e], RD.place)) return { ok: true, finished: true };
+      return vd ? { ok: false, rounding: true } : { ok: false };
     }
     if (!own || d < 1) return { ok: false };
     if (DL_IRRATIONAL[stat]) return d >= cfg.unroundedDecimals ? { ok: true, finished: true } : { ok: true, finished: false, decimals: true };
@@ -7555,21 +7606,25 @@
       }
       var truth = dlTruth(P, c.label);
       if (!truth) return wrong('data-value', 'dl-why-value', []);
-      var lk = c.links[c.links.length - 1], best = null, rounding = false;
+      var lk = c.links[c.links.length - 1], best = null, rounding = false, lastOk = false;
       // every link joined by "=" to the label holds the label's value: the first one is compared exactly when it is not
-      // the last ("IQR = 9 − 4 = 5")
-      for (i = 0; i < truth.length && !(best && best.finished); i++) {
+      // the last ("IQR = 9 − 4 = 5"); the last link is the claim, so it must hold too ("mean = 4.5 ≈ 4" rounds the
+      // wrong way even though 4.5 is right)
+      for (i = 0; i < truth.length; i++) {
+        var bestI = null, lastI = false;
         for (var li = 0; li < c.links.length; li++) {
           // a link after a "≈" is the value rounded; one joined by "=" all the way is the value itself
           var cm = dlCompare(P, ask || c.label, c.links[li], c.rels.slice(0, li + 1).indexOf('≈') >= 0, truth[i]);
-          if (cm.ok) { if (!best || (cm.finished && !best.finished)) best = cm; }
+          if (cm.ok) { if (!bestI || (cm.finished && !bestI.finished)) bestI = cm; if (li === c.links.length - 1) lastI = true; }
           else if (cm.rounding && li === c.links.length - 1) rounding = true;
         }
+        if (lastI && (!best || (bestI.finished && !best.finished))) { best = bestI; lastOk = true; }
       }
-      if (best) {
+      if (best && lastOk) {
         if (ask && best.finished) res.done[ask] = true;
         if (best.decimals) res.decimals = true;
         if (best.exact) res.exact = true;
+        if (best.round && !best.finished) res.round = true;
         return res;
       }
       var tags = dlSlips(P, c.label === 'sd' ? (ask || 's') : c.label, lk.value);
@@ -7598,6 +7653,19 @@
       if ((st.lowerIn && dlSameMultiset(v, st.lowerIn)) || (st.upperIn && dlSameMultiset(v, st.upperIn))) return wrong('data-list', 'dl-why-spread', ['quartile-include-median']);
       return wrong('data-list', 'dl-why-list', []);
     }
+    if (c.type === 'devs') {
+      // "squared deviations: 9, 1, 16, 0": each value's distance from the mean (squared), in any order; a decimal written
+      // to some places is fine when it is the true value to those places
+      if (!D.values) return wrong('data-list', 'dl-why-value', []);
+      var want2 = D.values.map(function (x) { var d0 = x - st.mean; return c.squared ? d0 * d0 : d0; }).sort(function (p, q) { return p - q; });
+      var got2 = c.values.slice().sort(function (p, q) { return p - q; });
+      var fits = got2.length === want2.length && got2.every(function (x, j) {
+        if (near(x, want2[j], 1e-9)) return true;
+        var dd = (String(x).split('.')[1] || '').length;
+        return dd >= 1 && Math.abs(x - want2[j]) <= 0.5 * Math.pow(10, -dd) + 1e-9;
+      });
+      return fits ? res : wrong('data-list', 'dl-why-sd', []);
+    }
     if (c.type === 'pairs') {
       if (!D.pairs) return wrong('data-list', 'dl-why-list', []);
       var key = function (ps) { return ps.map(function (p) { return fmtNum(p[0]) + ',' + fmtNum(p[1]); }).sort().join(';'); };
@@ -7624,17 +7692,21 @@
     if (single && (c.type === 'bare' || last)) {
       var tv = single === 'mode' ? null : dlTruth(P, single === 'sd' ? 'sd' : single), hit = null;
       if (single === 'mode' && st.modes.length === 1 && near(w.value, st.modes[0], 1e-9)) hit = { ok: true, finished: w.literal };
-      for (i = 0; tv && i < tv.length && !hit; i++) { var cc = dlCompare(P, single, w, c.rels.indexOf('≈') >= 0, tv[i]); if (cc.ok) hit = cc; else if (cc.rounding && c.type === 'bare' && last) return wrong('rounding', null, ['rounding-place']); }
-      if (hit) { if (hit.finished) res.done[single] = true; if (hit.decimals) res.decimals = true; if (hit.exact) res.exact = true; return res; }
+      for (i = 0; tv && i < tv.length && !hit; i++) { var cc = dlCompare(P, single, w, c.rels.indexOf('≈') >= 0, tv[i]); if (cc.ok) hit = cc; else if (cc.rounding && last && !dlSlips(P, single === 'sd' ? 's' : single, w.value).length) return wrong('rounding', null, ['rounding-place']); }
+      if (hit) { if (hit.finished) res.done[single] = true; if (hit.decimals) res.decimals = true; if (hit.exact) res.exact = true; if (hit.round && !hit.finished) res.round = true; return res; }
     }
-    if (c.type === 'chain') return res;   // a true calculation on the way
+    // a true calculation on the way; on the last line of a one-value question, it ends at the answer or at a value
+    // on the way to it ("2 + 4 + 9 + 5 = 20"), never at another statistic ("(4 + 9)/2 = 6.5" for an unsorted median)
+    if (c.type === 'chain' && !(last && single)) return res;
     var sup = last && single ? dlWorking(P, single) : dlSupport(P);
+    // the number of values is on the way to a mean as a bare number, not as the end of a calculation ("20 / 5 = 4")
+    if (c.type === 'chain') sup = sup.filter(function (v) { return !near(v, D.n, 1e-9) || near(v, st.sum, 1e-9); });
     for (i = 0; i < sup.length; i++) if (near(w.value, sup[i], 1e-9)) return res;
     return wrong('data-value', single ? 'dl-why-' + (DL_GROUP[single] || 'value') : 'dl-why-value', single ? dlSlips(P, single, w.value) : []);
   }
   function checkData(P, lineTexts) {
     var D = P.data, lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, lastIdx = -1, i;
-    var done = {}, decimals = false, exact = false, assocDir = false, assocStrength = false;
+    var done = {}, decimals = false, exact = false, round = false, assocDir = false, assocStrength = false;
     for (i = 0; i < lineTexts.length; i++) if (String(lineTexts[i] || '').trim()) lastIdx = i;
     for (i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
@@ -7652,6 +7724,7 @@
         for (var a in j.done) if (Object.prototype.hasOwnProperty.call(j.done, a)) got[a] = true;
         if (j.decimals) decimals = true;
         if (j.exact) exact = true;
+        if (j.round) round = true;
         if (j.assoc) { if (j.assoc.dir) assocDir = true; if (j.assoc.strength) assocStrength = true; }
         if (j.note) r.note = j.note;
       }
@@ -7674,7 +7747,7 @@
     else {
       state = 'incomplete';
       var cfg = dlConfig();
-      msg = decimals ? withMsg({}, 'fin-data-decimals', { d: cfg.unroundedDecimals }) : exact ? withMsg({}, 'fin-data-exact') :
+      msg = round ? withMsg({}, 'fin-round') : decimals ? withMsg({}, 'fin-data-decimals', { d: cfg.unroundedDecimals }) : exact ? withMsg({}, 'fin-data-exact') :
         done.association && D.strengthAsked ? withMsg({}, 'fin-data-strength') : withMsg({}, 'fin-data-more');
     }
     return { ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
@@ -7694,6 +7767,39 @@
   // number; after "=", "is", "es" and the like when it does, since a median is often a data value), any rounding of a
   // standard deviation or r to one, two or three places (".98" too), "no mode", and the direction (or the strength, when
   // the problem asks it) of the association said without its opposite
+  // The direction said in other words, in one sentence (flattened by dlFlat): { pos, neg }. "positive" / "negative" and
+  // the ways y moves ("y gets bigger as x gets bigger", "the points go up from left to right", "upward", "suben",
+  // "aumentan", "disminuyen") count for their side; a "not" just before one counts for the other side ("not
+  // negative", "no es negativa", "y does not go down"). A choice ("positive or negative", "up or down", "sube o baja")
+  // and the way x moves ("as x gets bigger", "cuando x aumenta") say nothing; x getting smaller turns the moves around.
+  var DL_UP_W = 'up|upwards?|uphill|increas(?:e|es|ed|ing)|ris(?:e|es|ing)|grow(?:s|ing)?|bigger|larger|higher|greater|climb(?:s|ing)?|suben?|subir|subiendo|aumentan?|aumentar|aumentando|crecen?|creciente|ascendente|hacia arriba';
+  var DL_DOWN_W = 'down|downwards?|downhill|decreas(?:e|es|ed|ing)|fall(?:s|ing)?|drop(?:s|ping)?|smaller|lower|declin(?:e|es|ing)|bajan?|bajar|bajando|disminuyen?|disminuir|disminuyendo|decrecen?|decreciente|descendente|hacia abajo';
+  var DL_DIR_W = 'positiv[ea]s?|positivo|negativ[ea]s?|negativo|' + DL_UP_W + '|' + DL_DOWN_W;
+  var DL_CHOICE = new RegExp('\\b(?:' + DL_DIR_W + ')\\s*,?\\s*(?:or|o|u)\\s+(?:a |an |una? |go |goes |va |van )?(?:' + DL_DIR_W + ')\\b', 'g');
+  var DL_X_SUBJ = '(?:x(?:[- ]values?)?|(?:the )?values? of x|(?:los )?valores? de x|(?:el )?valor de x)\\s+';
+  var DL_X_UP = new RegExp('\\b' + DL_X_SUBJ + '(?:gets? (?:bigger|larger|greater|higher)|goes up|go up|going up|grows?|growing|increases?|increasing|rises?|rising|becomes? (?:bigger|larger|greater)|is (?:bigger|larger|greater)|aumentan?|crecen?|suben?|es mayor|son mayores|se hacen? mayor(?:es)?)\\b', 'g');
+  var DL_X_DOWN = new RegExp('\\b' + DL_X_SUBJ + '(?:gets? (?:smaller|lower)|goes down|go down|going down|decreases?|decreasing|falls?|falling|drops?|becomes? (?:smaller|lower)|is (?:smaller|lower)|disminuyen?|decrecen?|bajan?|es menor|son menores|se hacen? menor(?:es)?)\\b', 'g');
+  var DL_NEG_BEFORE = /\b(?:not|no|never|doesnt|dont|isnt|arent|wont|nunca|tampoco|ni)\b(?:\s+[^\s]+){0,2}\s*$/;
+  function dlDirSignals(sentence) {
+    var x = String(sentence).replace(DL_CHOICE, ' '), flip = false, out = { pos: false, neg: false };
+    x = x.replace(DL_X_UP, ' ');
+    if (DL_X_DOWN.test(x)) { flip = true; x = x.replace(DL_X_DOWN, ' '); }
+    DL_X_DOWN.lastIndex = 0;
+    var mark = function (re, side, canFlip) {
+      var m, g = new RegExp('\\b(?:' + re + ')\\b', 'g');
+      while ((m = g.exec(x))) {
+        var sd = side;
+        if (DL_NEG_BEFORE.test(x.slice(0, m.index))) sd = sd === 'pos' ? 'neg' : 'pos';
+        if (canFlip && flip) sd = sd === 'pos' ? 'neg' : 'pos';
+        out[sd] = true;
+      }
+    };
+    mark('positiv[ea]s?|positivo', 'pos', false);
+    mark('negativ[ea]s?|negativo', 'neg', false);
+    mark(DL_UP_W, 'pos', true);
+    mark(DL_DOWN_W, 'neg', true);
+    return out;
+  }
   function dataLeak(t, P) {
     var D = P.data, own = (normalize(P.raw) || '').match(/\d*\.?\d+/g) || [], tail = '(?![0-9]|[./][0-9])';
     var vals = [];
@@ -7718,8 +7824,8 @@
     if (D.answers.association) {
       var A = D.answers.association, sents = dlFlat(t).split(/[.!?;]+(?!\d)/);
       for (var s = 0; s < sents.length; s++) {
-        var x = sents[s];
-        if (A.dir === 'none' ? DL_NONE.test(x) : DL_DIR[A.dir].test(x) && !DL_DIR[A.dir === 'positive' ? 'negative' : 'positive'].test(x)) return { form: A.dir };
+        var x = sents[s], sg = A.dir === 'none' ? null : dlDirSignals(x);
+        if (A.dir === 'none' ? DL_NONE.test(x) : A.dir === 'positive' ? sg.pos && !sg.neg : sg.neg && !sg.pos) return { form: A.dir };
         if (D.strengthAsked && A.strength) {
           var others = Object.keys(DL_STRENGTH).filter(function (q) { return q !== A.strength; });
           if (DL_STRENGTH[A.strength].test(x) && !others.some(function (q) { return DL_STRENGTH[q].test(x); })) return { form: A.strength };

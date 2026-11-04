@@ -2171,6 +2171,7 @@
       'problem-data-pairs': 'Para esto necesito pares (x, y), como (1, 3), (2, 5), (3, 8).',
       'problem-data-flat': 'Todos los valores de x o todos los de y son iguales, así que estos puntos no tienen r.',
       'problem-data-many': 'Esta lista es muy larga para esta página. Usa como máximo {max} valores.',
+      'problem-data-bins': 'Estos intervalos se superponen, así que un valor podría ir en dos barras. Usa intervalos como 0–10, 10–20, 20–30.',
       'problem-data-config': 'Esta página no puede revisar problemas de datos.',
       'err-data-line': 'Escribe una línea como mediana = 8, o un cálculo como 3 + 5 = 8.',
       'dl-why-center': 'La línea {n} da un centro que no corresponde a los datos. Ordena los valores y vuelve a calcularlo.',
