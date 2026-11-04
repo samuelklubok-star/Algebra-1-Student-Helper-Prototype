@@ -274,6 +274,27 @@
         examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
     },
 
+    // Part 4, item 15b (extension 6): the grid on the page under the sheet for a graph problem (src/visuals.js gridFrame,
+    // gridScene, givenScenes; src/app.js "the grid on the page"). tools: which tool set each graph mode gets (a mode not
+    // listed has no grid: read, compare and choose only draw the graph the problem gives). The window holds every number
+    // the problem's graph needs with pad squares of room, at least minHalf squares each side of 0 when that fits in
+    // maxCells squares (so a small problem always gets the same −10 to 10 grid and the window says nothing about the
+    // answer); one square is the first of steps that every needed number is a multiple of (up to maxCellsExact squares,
+    // smaller ones, when no such step fits maxCells; then the first step that fits).
+    // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
+    // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
+    // ineq keep the last two, numline one). samples: points per curve of a given graph. given: the picture of a read,
+    // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
+    grid: {
+      tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
+      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 0.5],
+      maxCells: 30, maxCellsExact: 60, minHalf: 10, pad: 2,
+      minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      maxPoints: 8, samples: 200,
+      numline: { height: 78 },
+      given: { maxCells: 20, optionWidth: 230 }
+    },
+
     clicked: {
       // which problems count: Simplify with one letter, whole numbers and powers up to maxPower
       scope: { maxPower: 2 },

@@ -5970,6 +5970,171 @@ let browser;
     await ctx.close();
   }
 
+  // ------------------------------------------------ 4q grid. Part 4, item 15b (extension 6): the grid on the page
+  // A graph problem gets a grid (or a number line) under the sheet. Keyboard only: arrows move the cursor (read out in a
+  // live region), Enter places a point, the toggles say aria-pressed, "Write this line" writes the engine's words as the
+  // next line and the normal check runs; Escape goes back to the sheet. A mouse click places a point too. A read or
+  // choose problem shows only the graph it gives (role img, the problem's words, no answer). Spanish, 320 px, dark and
+  // forced colors; nothing stored or sent.
+  {
+    const ENG = require('../src/engine.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (rq) => { if (!/fonts\.(googleapis|gstatic)\.com|artifact\.test|cdn\.jsdelivr/.test(rq.url())) sent.push(rq.method() + ' ' + rq.url()); });
+    const gridState = () => page.evaluate(() => ({
+      hidden: document.getElementById('grid-panel').hidden,
+      lines: Array.from(document.querySelectorAll('.line-input')).map((i) => i.value),
+      status: (document.getElementById('gd-status') || {}).textContent || '',
+      marks: Array.from(document.querySelectorAll('#gd-board circle[data-value]')).map((c) => c.getAttribute('data-value')),
+      label: (document.querySelector('#gd-board svg') || { getAttribute: () => '' }).getAttribute('aria-label'),
+      focus: document.activeElement ? (document.activeElement.id || document.activeElement.getAttribute('data-fk')) : null,
+      ok: !!document.querySelector('#feedback-body .verdict--ok'), fb: document.getElementById('feedback-body').textContent
+    }));
+    await customProblem(page, 'Graph y = 2x + 1.');
+    let st = await gridState();
+    ok('4q grid: a graph problem shows the grid under the sheet, with role application, a label and an empty picture', !st.hidden && !!(await page.$('#gd-board[role="application"][aria-label][tabindex="0"]')) && /No points yet/.test(st.label) && /from −10 to 10/.test(st.label), JSON.stringify(st));
+    // keyboard only: Tab from the sheet's last control reaches the board
+    await page.focus('#line-0');
+    let tabs = 0;
+    while (tabs < 40 && (await page.evaluate(() => document.activeElement && document.activeElement.id)) !== 'gd-board') { await page.keyboard.press('Tab'); tabs++; }
+    ok('4q grid: Tab reaches the grid', (await page.evaluate(() => document.activeElement.id)) === 'gd-board', 'tabs ' + tabs);
+    for (const k of ['ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp']) await page.keyboard.press(k);
+    st = await gridState();
+    ok('4q grid: the arrows move the cursor and the live region reads where it is', /^At \(1, 3\)\.\s?$/.test(st.status) && st.marks.join('|') === '(0, 1)' && !!(await page.$('#gd-status[role="status"][aria-live="polite"]')), JSON.stringify(st));
+    await page.keyboard.press('Enter');
+    st = await gridState();
+    ok('4q grid: Enter places a point and says so; the picture\'s words name the student\'s points', /^Point placed at \(1, 3\)\.\s?$/.test(st.status) && st.marks.join('|') === '(0, 1)|(1, 3)' && /Your points: \(0, 1\), \(1, 3\)\./.test(st.label) && !!(await page.$('#gd-board .gd-userline')), JSON.stringify(st));
+    await page.keyboard.press('Tab');
+    ok('4q grid: the next Tab lands on "Write this line"', (await page.evaluate(() => document.activeElement.getAttribute('data-fk'))) === 'gd-write');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    st = await gridState();
+    ok('4q grid: "Write this line" writes the engine\'s words on line 1, the check runs and the engine finishes it', st.lines.join('|') === 'through (0, 1) and (1, 3)' && st.ok && /Line 1 written: through \(0, 1\) and \(1, 3\)\./.test(st.status) && ENG.check('Graph y = 2x + 1.', st.lines).state === 'complete', JSON.stringify(st));
+    await page.focus('#gd-board');
+    await page.keyboard.press('Escape');
+    ok('4q grid: Escape goes back to the sheet', (await page.evaluate(() => document.activeElement.id)) === 'line-0');
+    // a boundary: two points, then the toggles by keyboard (aria-pressed), then the line; a slip is the engine's to flag
+    await customProblem(page, 'Graph y > 2x − 1.');
+    await page.focus('#gd-board');
+    for (const k of ['ArrowDown', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
+    await page.focus('[data-fk="gd-style-solid"]');
+    await page.keyboard.press('Enter');
+    await page.focus('[data-fk="gd-shade-above"]');
+    await page.keyboard.press('Space');
+    const pressed = await page.evaluate(() => Array.from(document.querySelectorAll('.gd-toggle')).map((b) => b.getAttribute('data-fk') + '=' + b.getAttribute('aria-pressed')).join(' '));
+    ok('4q grid: the toggles say aria-pressed, and focus stays on the toggle pressed', pressed === 'gd-style-dashed=false gd-style-solid=true gd-shade-above=true gd-shade-below=false' && (await page.evaluate(() => document.activeElement.getAttribute('data-fk'))) === 'gd-shade-above', pressed);
+    ok('4q grid: the picture shades the side and says so in words', !!(await page.$('#gd-board polygon.gd-shade')) && /The line is solid\. Shaded above the line\./.test((await gridState()).label));
+    await page.click('[data-fk="gd-write"]');
+    await page.waitForSelector('#feedback-body .verdict');
+    st = await gridState();
+    ok('4q grid: a solid line for > is written as it is and the engine flags line 1 (the grid never judges)', st.lines[0] === 'solid line y = 2x − 1, shaded above' && !st.ok && /dashed or a solid boundary line|boundary line/i.test(st.fb), JSON.stringify(st).slice(0, 400));
+    await page.click('[data-fk="gd-style-dashed"]');
+    await page.click('[data-fk="gd-write"]');
+    await page.waitForSelector('#feedback-body .verdict');
+    st = await gridState();
+    ok('4q grid: the dashed line goes on as the next line (line 2) and the check runs; line 1 stays flagged until the student changes it', st.lines.join('|') === 'solid line y = 2x − 1, shaded above|dashed line y = 2x − 1, shaded above' && !st.ok &&
+      (await page.evaluate(() => document.getElementById('row-0').classList.contains('is-wrong'))), JSON.stringify(st.lines));
+    await page.click('#row-0 .row-del');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict--ok');
+    ok('4q grid: with line 1 taken away, the grid\'s dashed line finishes it', (await gridState()).lines.join('|') === 'dashed line y = 2x − 1, shaded above');
+    // the mouse: a click on the grid point (2, 3) places it
+    await customProblem(page, 'Plot the point (2, 3).');
+    await page.$eval('#gd-board', (e) => e.scrollIntoView({ block: 'center' }));
+    const spot = await page.evaluate(() => {
+      const svg = document.querySelector('#gd-board svg'), r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width;
+      const axes = Array.from(svg.querySelectorAll('line.gd-axis')), hor = axes.find((l) => l.getAttribute('y1') === l.getAttribute('y2')), ver = axes.find((l) => l.getAttribute('x1') === l.getAttribute('x2'));
+      const ax = Number(ver.getAttribute('x1')), ay = Number(hor.getAttribute('y1'));
+      const xs = Array.from(svg.querySelectorAll('line.gd-gridline')).filter((l) => l.getAttribute('x1') === l.getAttribute('x2')).map((l) => Number(l.getAttribute('x1'))).sort((a, b) => a - b);
+      const ys = Array.from(svg.querySelectorAll('line.gd-gridline')).filter((l) => l.getAttribute('y1') === l.getAttribute('y2')).map((l) => Number(l.getAttribute('y1'))).sort((a, b) => a - b);
+      const sx = xs.find((x) => x > ax) - ax, sy = ay - ys.filter((y) => y < ay).pop();
+      return { x: r.left + (ax + 2 * sx) * k, y: r.top + (ay - 3 * sy) * k };
+    });
+    await page.mouse.click(spot.x, spot.y);
+    st = await gridState();
+    ok('4q grid: a mouse click places the point under it and focus moves to the grid', st.marks.join('|') === '(2, 3)' && st.focus === 'gd-board' && /Point placed at \(2, 3\)/.test(st.status), JSON.stringify(st));
+    await page.click('[data-fk="gd-write"]');
+    await page.waitForSelector('#feedback-body .verdict--ok');
+    ok('4q grid: written by mouse, "(2, 3)" finishes it', (await gridState()).lines.join('|') === '(2, 3)');
+    // a read problem: only the graph it gives, labeled with its words; no grid, no answer, no key point marked
+    const readText = 'The graph of f is the parabola y = −x² + 4x. Find the zeros and the y-intercept.';
+    await customProblem(page, readText);
+    const rd = await page.evaluate(() => ({ board: !!document.getElementById('gd-board'), figs: document.querySelectorAll('#grid-panel figure svg[role="img"]').length,
+      label: (document.querySelector('#grid-panel figure svg') || { getAttribute: () => '' }).getAttribute('aria-label'), dots: document.querySelectorAll('#grid-panel figure circle').length,
+      texts: Array.from(document.querySelectorAll('#grid-panel figure text')).map((x) => x.textContent), title: (document.querySelector('#grid-panel h3') || {}).textContent }));
+    const rdP = ENG.analyzeProblem(readText);
+    ok('4q grid: a read problem draws the graph it gives (role img, its own words as the label) with no grid, no dot and only tick numbers and axis names', !rd.board && rd.figs === 1 && rd.title === 'The graph in the problem' &&
+      rd.label === 'The graph from the problem: The graph of f is the parabola y = −x² + 4x.' && rd.dots === 0 && rd.texts.every((x) => /^[−\d.]+$|^[xy]$/.test(x)), JSON.stringify(rd));
+    ok('4q grid: the read picture\'s label gives no answer away (the engine\'s leak guard)', !ENG.leakCheck(rd.label.replace('The graph of f is the parabola y = −x² + 4x.', ''), rdP) && !/\(0, 0\)|\(4, 0\)/.test(rd.label + rd.texts.join(' ')), rd.label);
+    await customProblem(page, 'Which graph shows y = 2x + 5? A: the line through (0, 5) and (2, 6). B: the line through (0, 5) and (1, 7). C: the line through (5, 0) and (6, 2).');
+    const ch = await page.evaluate(() => Array.from(document.querySelectorAll('#grid-panel figure')).map((f) => f.getAttribute('data-letter') + ':' + f.querySelector('svg').getAttribute('aria-label')));
+    ok('4q grid: a choose problem draws each graph labeled with its letter and its own words', ch.length === 3 && ch[0] === 'A:Graph A: the line through (0, 5) and (2, 6)' && ch[2] === 'C:Graph C: the line through (5, 0) and (6, 2)', JSON.stringify(ch));
+    // a problem that is not a graph: no panel
+    await customProblem(page, 'Solve 2x + 3 = 11');
+    ok('4q grid: a problem that is not a graph has no grid', (await gridState()).hidden);
+    // phone width: the grid scales, no sideways scroll
+    await customProblem(page, 'Graph y = 12x + 21 and y = 15x. Where do the lines cross?');
+    await page.setViewportSize({ width: 320, height: 700 });
+    await customProblem(page, 'Graph y = 4x + 7 and y = −2x + 37. Where do the lines cross?');
+    const phone = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, board: document.getElementById('gd-board').getBoundingClientRect().width, svg: document.querySelector('#gd-board svg').getBoundingClientRect().right, panel: document.getElementById('grid-panel').getBoundingClientRect().right }));
+    ok('4q grid: at 320 px the grid fits its panel with no sideways scroll', phone.sw <= 321 && phone.svg <= phone.panel + 0.5, JSON.stringify(phone));
+    await page.focus('#gd-board');
+    await page.keyboard.press('Home');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('PageUp');
+    for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await page.click('[data-fk="gd-write"]');
+    await page.waitForSelector('#feedback-body .verdict');
+    st = await gridState();
+    ok('4q grid: on a phone, Page Up and the arrows reach the crossing (5, 27) and it finishes', st.lines.join('|') === '(5, 27)' && st.ok, JSON.stringify(st).slice(0, 300));
+    ok('4q grid: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
+    ok('4q grid: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // Spanish: the number line by keyboard, its labels, its status and the line it writes in Spanish
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await customProblem(page, 'Graph x ≥ −2 on a number line.');
+    const es0 = await page.evaluate(() => ({ title: document.querySelector('#grid-panel h3').textContent, aria: document.getElementById('gd-board').getAttribute('aria-label'),
+      btns: Array.from(document.querySelectorAll('#grid-panel button')).map((b) => b.textContent), label: document.querySelector('#gd-board svg').getAttribute('aria-label') }));
+    ok('4q grid (Spanish): the number line\'s title, keys, buttons and words are in Spanish', es0.title === 'Grafícalo en la recta numérica' && /^Recta numérica\./.test(es0.aria) &&
+      es0.btns.join('|') === 'Círculo abierto|Punto cerrado|Sombrear a la izquierda|Sombrear a la derecha|Escribir esta línea|Borrar la cuadrícula' && /^Una recta numérica de −10 a 10\./.test(es0.label), JSON.stringify(es0));
+    await page.focus('#gd-board');
+    for (const k of ['Home', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
+    const said = await page.evaluate(() => document.getElementById('gd-status').textContent);
+    await page.focus('[data-fk="gd-dot-closed"]'); await page.keyboard.press('Enter');
+    await page.focus('[data-fk="gd-shade-right"]'); await page.keyboard.press('Enter');
+    await page.focus('[data-fk="gd-write"]'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    const es1 = await page.evaluate(() => ({ line: document.getElementById('line-0').value, ok: !!document.querySelector('#feedback-body .verdict--ok'), fb: document.getElementById('feedback-body').textContent, status: document.getElementById('gd-status').textContent,
+      ray: !!document.querySelector('#gd-board .gd-ray'), label: document.querySelector('#gd-board svg').getAttribute('aria-label') }));
+    ok('4q grid (Spanish): placing reads "Punto puesto en −2", the line written is Spanish and the engine finishes it', /^Punto puesto en −2\.\s?$/.test(said) && es1.line === 'punto cerrado en −2, sombreado a la derecha' && es1.ok && es1.fb.includes('Cada línea va con la gráfica') && /^Línea 1 escrita/.test(es1.status) &&
+      es1.ray && /Un punto cerrado en −2\. Sombreado a la derecha\./.test(es1.label), JSON.stringify({ said, es1 }));
+    await customProblem(page, 'The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 0, 3, 6, 9, 12; g(x): 8, 7, 6, 5, 4. For what x is f(x) = g(x)?');
+    const es2 = await page.evaluate(() => Array.from(document.querySelectorAll('#grid-panel figure svg')).map((s) => s.getAttribute('aria-label')));
+    ok('4q grid (Spanish): a table problem draws its table with the problem\'s Spanish words, and keeps the grid', es2.length === 1 && /^La tabla del problema: La tabla muestra f y g\./.test(es2[0]) && !/\?/.test(es2[0]) && !!(await page.$('#gd-board')), JSON.stringify(es2));
+    ok('4q grid (Spanish): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  for (const mode of ['dark', 'forced']) {
+    const { page, ctx, errors } = await newPage(browser, mode === 'dark' ? { dark: true } : { forced: true });
+    await customProblem(page, 'Graph y ≤ x + 1.');
+    await page.focus('#gd-board');
+    for (const k of ['ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
+    await page.click('[data-fk="gd-shade-below"]');
+    const look = await page.evaluate(() => {
+      const cs = (sel, p) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[p] : null; };
+      const probe = document.createElement('span'); probe.style.color = 'Highlight'; document.body.appendChild(probe); const hl = getComputedStyle(probe).color; probe.remove();
+      return { plot: cs('#gd-board .gd-plot', 'fill'), sheet: getComputedStyle(document.body).getPropertyValue('--sheet').trim(), mark: cs('#gd-board .gd-mark', 'fill'), shade: cs('#gd-board .gd-shade', 'fill'), boundary: cs('#gd-board .gd-boundary', 'stroke'), hl,
+        pressed: cs('[data-fk="gd-shade-below"]', 'borderTopColor'), check: getComputedStyle(document.querySelector('[data-fk="gd-shade-below"]'), '::before').content };
+    });
+    if (mode === 'dark') ok('4q grid (dark): the grid takes the dark colors', look.plot === 'rgb(21, 28, 38)' && look.mark !== 'rgb(36, 69, 196)' && look.check.includes('✓'), JSON.stringify(look));
+    else ok('4q grid (forced colors): marks, boundary and shading use the system highlight, and a pressed toggle keeps its check mark', look.mark === look.hl && look.boundary === look.hl && look.shade === look.hl && look.check.includes('✓'), JSON.stringify(look));
+    ok('4q grid (' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   const failed = results.filter((r) => !r.pass);
   results.forEach((r) => console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.detail ? '  -- ' + String(r.detail).slice(0, 400) : '')));

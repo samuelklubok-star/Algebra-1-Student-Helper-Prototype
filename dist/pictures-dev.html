@@ -985,6 +985,66 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .vz-frame__cap { fill: CanvasText; }
 }
 
+/* ---- the grid on the page (Part 4, item 15b; extension 6): the panel under the sheet for a graph problem, its
+   pictures (src/visuals.js gridScene / givenScenes) and its tools. A toggle shows "on" by its check mark and border as
+   well as its color (aria-pressed says it to a screen reader); the board shows focus with a ring; the SVG scales to the
+   panel's width (no sideways scroll at 320 px). */
+.gd { margin: 14px 0 4px; padding: 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); max-width: 100%; box-sizing: border-box; }
+.gd-h { margin: 0 0 6px; font-size: 1rem; font-weight: 700; color: var(--ink); }
+.gd-given-figs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
+.gd-fig { margin: 0; max-width: 100%; }
+.gd-fig svg, .gd-board svg { display: block; max-width: 100%; height: auto; }
+.gd-board { margin: 6px 0; border-radius: 6px; cursor: crosshair; touch-action: manipulation; max-width: 100%; }
+.gd-board:focus { outline: 3px solid var(--pen); outline-offset: 2px; }
+.gd-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+.gd-toggle[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.gd-toggle[aria-pressed="true"]::before { content: "✓ "; font-weight: 700; }
+.gd-label-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gd-label-row select { font: inherit; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); max-width: 100%; }
+.gd-status { min-height: 1.3em; margin: 4px 0 0; color: var(--ink-2); font-size: .92rem; }
+.gd-plot { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
+.gd-gridline { stroke: var(--ink-3); stroke-width: .7; opacity: .45; }
+.gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
+.gd-axis-head { fill: var(--ink); }
+.gd-tick { fill: var(--ink-2); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.gd-axis-name { fill: var(--ink); font-size: 13px; font-weight: 700; font-style: italic; dominant-baseline: central; }
+.gd-letter { fill: var(--ink); font-size: 16px; font-weight: 700; dominant-baseline: central; }
+.gd-given { fill: none; stroke: var(--tile-x-edge); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.gd-given-end, .gd-given-pt { fill: var(--tile-x-edge); stroke: var(--sheet); stroke-width: 1.5; }
+.gd-given-end--open { fill: var(--sheet); stroke: var(--tile-x-edge); stroke-width: 2.5; }
+.gd-mark { fill: var(--pen); stroke: var(--sheet); stroke-width: 1.5; }
+.gd-mark--open { fill: var(--sheet); stroke: var(--pen); stroke-width: 2.5; }
+.gd-mark-label { fill: var(--ink); font-size: 12px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
+.gd-userline, .gd-boundary { stroke: var(--pen); stroke-width: 2.5; }
+.gd-boundary--dashed { stroke-dasharray: 9 6; }
+.gd-boundary--draft { stroke-width: 1.5; stroke-dasharray: 2 4; }
+.gd-shade { fill: var(--pen); fill-opacity: .16; stroke: none; }
+.gd-done { opacity: .5; }
+.gd-guide { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.gd-ray { stroke: var(--pen); stroke-width: 5; stroke-linecap: round; }
+.gd-ray-head { fill: var(--pen); }
+.gd-start { fill: none; stroke: var(--ink); stroke-width: 2; }
+.gd-cursor__ring, .gd-cursor__tick { fill: none; stroke: var(--ink); stroke-width: 2.5; opacity: .6; }
+.gd-cursor__head { fill: var(--ink); opacity: .6; }
+.gd-board:focus .gd-cursor__ring, .gd-board:focus .gd-cursor__tick, .gd-board:focus .gd-cursor__head { opacity: 1; }
+@media (forced-colors: active) {
+  .gd-plot { fill: Canvas; stroke: CanvasText; }
+  .gd-gridline { stroke: GrayText; opacity: 1; }
+  .gd-axis, .gd-tickmark, .gd-given, .gd-start, .gd-guide { stroke: CanvasText; }
+  .gd-axis-head, .gd-given-end, .gd-given-pt { fill: CanvasText; }
+  .gd-given-end--open { fill: Canvas; stroke: CanvasText; }
+  .gd text { fill: CanvasText; stroke: none; }
+  .gd-mark { fill: Highlight; stroke: Canvas; }
+  .gd-mark--open { fill: Canvas; stroke: Highlight; }
+  .gd-userline, .gd-boundary, .gd-ray { stroke: Highlight; }
+  .gd-ray-head { fill: Highlight; }
+  .gd-shade { fill: Highlight; fill-opacity: .25; }
+  .gd-cursor__ring, .gd-cursor__tick { stroke: Highlight; opacity: 1; }
+  .gd-cursor__head { fill: Highlight; opacity: 1; }
+  .gd-board:focus { outline-color: Highlight; }
+  .gd-toggle[aria-pressed="true"] { border-color: Highlight; }
+}
+
 /* Dev page only (dist/pictures-dev.html). Builds on the tokens in style.css. */
 html { scrollbar-gutter: stable; }
 .pd-page { max-width: 62rem; }
@@ -13369,7 +13429,37 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'mt-coordinates-swapped': 'the order of x and y in a point', 'mt-boundary-dashed-solid': 'a dashed or a solid boundary line',
     'mt-shaded-wrong-side': 'which side to shade',
     'mt-interval-uses-y': 'x-values in an interval', 'mt-compare-wrong-feature': 'the feature the question asks about',
-    'done-graph': 'Every line fits the graph, and your answer is complete.'
+    'done-graph': 'Every line fits the graph, and your answer is complete.',
+    // the grid on the page (Part 4, item 15b; extension 6): the panel, its keys and buttons, the words of its pictures
+    'gd-title': 'Graph it on the grid', 'gd-title-line': 'Graph it on the number line',
+    'gd-given-title': 'The graph in the problem', 'gd-given-title-table': 'The table in the problem', 'gd-given-title-options': 'The graphs to choose from',
+    'gd-help': 'Move with the arrow keys, or tap the grid. Enter or Space puts a point down or takes it away.',
+    'gd-help-line': 'Move with the arrow keys, or tap the number line. Enter or Space puts a point down or takes it away.',
+    'gd-aria-grid': 'Grid. Arrow keys move one square, Page Up and Page Down move five, Enter places or takes away a point, and Escape goes back to your work.',
+    'gd-aria-numline': 'Number line. The left and right arrows move one mark, Enter places or takes away a point, and Escape goes back to your work.',
+    'gd-at': 'At {p}.', 'gd-at-mark': 'At {p}. Your point is here.',
+    'gd-placed': 'Point placed at {p}.', 'gd-removed': 'Point taken away at {p}.', 'gd-full': 'The grid holds {n} points. Take one away first.',
+    'gd-tools': 'Grid tools', 'gd-on': '{what}: on.', 'gd-off': '{what}: off.',
+    'gd-btn-open': 'Open circle', 'gd-btn-closed': 'Closed dot', 'gd-btn-left': 'Shade left', 'gd-btn-right': 'Shade right',
+    'gd-btn-above': 'Shade above', 'gd-btn-below': 'Shade below', 'gd-btn-dashed': 'Dashed line', 'gd-btn-solid': 'Solid line',
+    'gd-btn-write': 'Write this line', 'gd-btn-clear': 'Clear the grid',
+    'gd-label': 'Label for the next point', 'gd-lab-none': 'Just a point', 'gd-lab-vertex': 'Vertex', 'gd-lab-zero': 'Zero', 'gd-lab-yint': 'y-intercept',
+    'gd-lab-endpoint': 'Endpoint', 'gd-lab-open': 'Open dot', 'gd-lab-closed': 'Closed dot', 'gd-lab-axis': 'Axis of symmetry', 'gd-lab-asymptote': 'Asymptote',
+    'gd-wrote': 'Line {n} written: {line}.', 'gd-need-empty': 'Place a point on the grid first.', 'gd-need-two': 'Place two points for the line first.',
+    'gd-cleared': 'The grid is clear.',
+    'gd-grid': 'A grid with x from {xmin} to {xmax} and y from {ymin} to {ymax}.', 'gd-grid-step': 'One square is {xs} across and {ys} up.',
+    'gd-numline': 'A number line from {xmin} to {xmax}.', 'gd-numline-step': 'One mark is {xs}.',
+    'gd-grid-plain': 'A grid for your graph.', 'gd-numline-plain': 'A number line for your graph.',
+    'gd-backdrop': 'The graphs from the problem are drawn on it.', 'gd-start': 'The starting point {p} is marked.',
+    'gd-marks-none': 'No points yet.', 'gd-marks': 'Your points: {list}.', 'gd-mark-vertex': 'Your vertex: {list}.', 'gd-mark-zero': 'Your zeros: {list}.',
+    'gd-mark-yint': 'Your y-intercept: {list}.', 'gd-mark-endpoint': 'Your endpoint: {list}.', 'gd-mark-open': 'Your open dots: {list}.',
+    'gd-mark-closed': 'Your closed dots: {list}.', 'gd-mark-axis': 'Your axis of symmetry: {list}.', 'gd-mark-asymptote': 'Your asymptote: {list}.',
+    'gd-line-two': 'Your line goes through your two points.', 'gd-style-dashed': 'The line is dashed.', 'gd-style-solid': 'The line is solid.',
+    'gd-shade-above': 'Shaded above the line.', 'gd-shade-below': 'Shaded below the line.', 'gd-shade-left': 'Shaded to the left.', 'gd-shade-right': 'Shaded to the right.',
+    'gd-dot-open': 'An open circle at {p}.', 'gd-dot-closed': 'A closed dot at {p}.', 'gd-dot-plain': 'A point at {p}.',
+    'gd-done': 'Lines you wrote before: {n}, drawn lighter.',
+    'gd-given': 'The graph from the problem: {what}', 'gd-given-plain': 'The graph from the problem.', 'gd-given-option': 'Graph {letter}: {what}',
+    'gd-given-table': 'The table from the problem: {what}'
   };
 
   var es = {
@@ -14484,7 +14574,37 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'fin-graph-number': 'Todas las líneas están bien hasta ahora. Llévalo hasta un solo número simple.',
       'fin-graph-pick': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta.',
       'fin-graph-move': 'Todas las líneas están bien hasta ahora. Sigue hasta completar todo el movimiento.'
-    }
+    },
+    // the grid on the page (Part 4, item 15b; extension 6)
+    'gd-title': 'Grafícalo en la cuadrícula', 'gd-title-line': 'Grafícalo en la recta numérica',
+    'gd-given-title': 'La gráfica del problema', 'gd-given-title-table': 'La tabla del problema', 'gd-given-title-options': 'Las gráficas para elegir',
+    'gd-help': 'Muévete con las flechas o toca la cuadrícula. Enter o Espacio pone un punto o lo quita.',
+    'gd-help-line': 'Muévete con las flechas o toca la recta numérica. Enter o Espacio pone un punto o lo quita.',
+    'gd-aria-grid': 'Cuadrícula. Las flechas mueven un cuadro, Re Pág y Av Pág mueven cinco, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
+    'gd-aria-numline': 'Recta numérica. Las flechas izquierda y derecha mueven una marca, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
+    'gd-at': 'En {p}.', 'gd-at-mark': 'En {p}. Aquí está tu punto.',
+    'gd-placed': 'Punto puesto en {p}.', 'gd-removed': 'Punto quitado en {p}.', 'gd-full': 'La cuadrícula tiene {n} puntos. Quita uno primero.',
+    'gd-tools': 'Herramientas de la cuadrícula', 'gd-on': '{what}: sí.', 'gd-off': '{what}: no.',
+    'gd-btn-open': 'Círculo abierto', 'gd-btn-closed': 'Punto cerrado', 'gd-btn-left': 'Sombrear a la izquierda', 'gd-btn-right': 'Sombrear a la derecha',
+    'gd-btn-above': 'Sombrear arriba', 'gd-btn-below': 'Sombrear abajo', 'gd-btn-dashed': 'Línea discontinua', 'gd-btn-solid': 'Línea continua',
+    'gd-btn-write': 'Escribir esta línea', 'gd-btn-clear': 'Borrar la cuadrícula',
+    'gd-label': 'Etiqueta para el próximo punto', 'gd-lab-none': 'Solo un punto', 'gd-lab-vertex': 'Vértice', 'gd-lab-zero': 'Cero', 'gd-lab-yint': 'Intercepto con el eje y',
+    'gd-lab-endpoint': 'Extremo', 'gd-lab-open': 'Punto abierto', 'gd-lab-closed': 'Punto cerrado', 'gd-lab-axis': 'Eje de simetría', 'gd-lab-asymptote': 'Asíntota',
+    'gd-wrote': 'Línea {n} escrita: {line}.', 'gd-need-empty': 'Primero pon un punto en la cuadrícula.', 'gd-need-two': 'Primero pon dos puntos para la línea.',
+    'gd-cleared': 'La cuadrícula está vacía.',
+    'gd-grid': 'Una cuadrícula con x de {xmin} a {xmax} e y de {ymin} a {ymax}.', 'gd-grid-step': 'Un cuadro mide {xs} de ancho y {ys} de alto.',
+    'gd-numline': 'Una recta numérica de {xmin} a {xmax}.', 'gd-numline-step': 'Cada marca vale {xs}.',
+    'gd-grid-plain': 'Una cuadrícula para tu gráfica.', 'gd-numline-plain': 'Una recta numérica para tu gráfica.',
+    'gd-backdrop': 'Las gráficas del problema están dibujadas en ella.', 'gd-start': 'El punto de partida {p} está marcado.',
+    'gd-marks-none': 'Todavía no hay puntos.', 'gd-marks': 'Tus puntos: {list}.', 'gd-mark-vertex': 'Tu vértice: {list}.', 'gd-mark-zero': 'Tus ceros: {list}.',
+    'gd-mark-yint': 'Tu intercepto con el eje y: {list}.', 'gd-mark-endpoint': 'Tu extremo: {list}.', 'gd-mark-open': 'Tus puntos abiertos: {list}.',
+    'gd-mark-closed': 'Tus puntos cerrados: {list}.', 'gd-mark-axis': 'Tu eje de simetría: {list}.', 'gd-mark-asymptote': 'Tu asíntota: {list}.',
+    'gd-line-two': 'Tu recta pasa por tus dos puntos.', 'gd-style-dashed': 'La línea es discontinua.', 'gd-style-solid': 'La línea es continua.',
+    'gd-shade-above': 'Sombreado arriba de la línea.', 'gd-shade-below': 'Sombreado abajo de la línea.', 'gd-shade-left': 'Sombreado a la izquierda.', 'gd-shade-right': 'Sombreado a la derecha.',
+    'gd-dot-open': 'Un círculo abierto en {p}.', 'gd-dot-closed': 'Un punto cerrado en {p}.', 'gd-dot-plain': 'Un punto en {p}.',
+    'gd-done': 'Líneas que ya escribiste: {n}, dibujadas más claras.',
+    'gd-given': 'La gráfica del problema: {what}', 'gd-given-plain': 'La gráfica del problema.', 'gd-given-option': 'Gráfica {letter}: {what}',
+    'gd-given-table': 'La tabla del problema: {what}'
   };
 
   // ---- data lists (Part 4, item 13; extension 13): the named slips, the plots and the engine's words, English then
@@ -14836,6 +14956,27 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       // each skill's node panel draws in both modes (same pan and both pans).
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
         examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
+    },
+
+    // Part 4, item 15b (extension 6): the grid on the page under the sheet for a graph problem (src/visuals.js gridFrame,
+    // gridScene, givenScenes; src/app.js "the grid on the page"). tools: which tool set each graph mode gets (a mode not
+    // listed has no grid: read, compare and choose only draw the graph the problem gives). The window holds every number
+    // the problem's graph needs with pad squares of room, at least minHalf squares each side of 0 when that fits in
+    // maxCells squares (so a small problem always gets the same −10 to 10 grid and the window says nothing about the
+    // answer); one square is the first of steps that every needed number is a multiple of (up to maxCellsExact squares,
+    // smaller ones, when no such step fits maxCells; then the first step that fits).
+    // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
+    // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
+    // ineq keep the last two, numline one). samples: points per curve of a given graph. given: the picture of a read,
+    // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
+    grid: {
+      tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
+      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 0.5],
+      maxCells: 30, maxCellsExact: 60, minHalf: 10, pad: 2,
+      minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      maxPoints: 8, samples: 200,
+      numline: { height: 78 },
+      given: { maxCells: 20, optionWidth: 230 }
     },
 
     clicked: {

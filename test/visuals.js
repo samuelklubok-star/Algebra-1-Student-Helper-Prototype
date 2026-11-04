@@ -260,6 +260,154 @@ ok(PC.visuals && PC.visuals.balance.maxChips > 0 && PC.visuals.tape.maxCopies > 
   ok(!/document\.|window\.|localStorage|fetch\(|Date\.now|new Date\(\)|innerHTML/.test(src), 'visuals.js: no DOM outside draw(), no storage, network or clock');
 }
 
+// ---------------------------------------------------------------------------- the grid on the page (Part 4, item 15b; extension 6)
+// gridFrame / gridScene / givenScenes as plain data: every graph problem of the bank and the check-up items. A scripted
+// student walks the cursor with the arrow keys (gridMove from Home) to each point the answer needs, places it
+// (gridToggle), picks the dot, the side and the line style, and writes the line (gridLine): the engine finishes it, in
+// English and in Spanish. A scene with no marks holds no mark and no answer; a given picture shows only the curves,
+// dots and points the problem gives, and its words pass the leak guard in both languages.
+const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, given: 0, givenWords: 0, notReached: [] };
+{
+  const ITEMS = require('../data/diagnostic-items.json').items;
+  const texts = D.problems.map((p) => ({ id: p.id, text: p.target || p.text, word: !!p.story })).concat(ITEMS.map((it, i) => ({ id: 'item-' + i, text: it.text, word: false })));
+  const seen = new Set();
+  const fmtN = (v) => String(Math.round(v * 100) / 100).replace('-', '−');
+  const ptT = (p) => '(' + fmtN(p.x) + ', ' + fmtN(p.y) + ')';
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  // two points of a boundary on the half grid, nearest x = 0 (as a student would pick them)
+  const twoOn = (L) => {
+    if (L.vertical) return [{ x: L.x, y: 0 }, { x: L.x, y: 1 }];
+    const out = [];
+    for (let k = 0; k <= 24 && out.length < 2; k++) for (const x of k ? [k, -k] : [0]) { const y = Math.round((L.m * x + L.b) * 1e6) / 1e6; if (out.length < 2 && Math.abs(y * 2 - Math.round(y * 2)) < 1e-7) out.push({ x, y }); }
+    return out;
+  };
+  // walk from the origin with the arrow keys; null when the point is off the grid's lattice or window
+  const walk = (F, to) => {
+    let c = V.gridMove(F, { x: 0, y: 0 }, 'Home');
+    for (let n = 0; n < 400 && !(near(c.x, to.x) && near(c.y, F.dim === 2 ? to.y : 0)); n++) {
+      const key = !near(c.x, to.x) ? (c.x < to.x ? 'ArrowRight' : 'ArrowLeft') : (c.y < to.y ? 'ArrowUp' : 'ArrowDown');
+      const nx = V.gridMove(F, c, key);
+      if (!nx || (near(nx.x, c.x) && near(nx.y, c.y))) return null;
+      c = nx;
+    }
+    return near(c.x, to.x) && near(c.y, F.dim === 2 ? to.y : 0) ? c : null;
+  };
+  const place = (F, view, p, label) => { const at = walk(F, p); if (!at) return null; view.label = label || 'none'; const r = V.gridToggle(F, view, at); return r.did === 'placed' ? r.view : null; };
+  // the lines a student writes with the grid for P, or null when a point cannot be reached
+  const script = (P, F, lang) => {
+    const g = P.graph, lines = [];
+    let v = V.gridView();
+    const add = (pts, labels) => { for (let i = 0; i < pts.length; i++) { v = place(F, v, pts[i], labels && labels[i]); if (!v) return false; } return true; };
+    const write = () => { const r = V.gridLine(F, v, lang); if (!r.ok) return false; lines.push(r.text); return true; };
+    if (F.tools === 'points' || F.tools === 'number') { if (!add(g.targets || g.crossings) || !write()) return null; }
+    else if (F.tools === 'line') { if (!add(g.two) || !write()) return null; }
+    else if (F.tools === 'numline') { if (!add([{ x: g.one.c, y: 0 }])) return null; v.dot = g.one.closed ? 'closed' : 'open'; v.shade = g.one.dir === 'gt' ? 'right' : 'left'; if (!write()) return null; }
+    else if (F.tools === 'ineq') {
+      for (const I of g.ineqs) { v = V.gridView(); if (!add(twoOn(I.line))) return null; v.style = I.strict ? 'dashed' : 'solid'; v.shade = I.side; if (!write()) return null; }
+    } else if (F.tools === 'curve') {
+      const pts = [], labels = [];
+      (g.need.keys || []).forEach((k) => {
+        if (k.key === 'ends') (k.ends || []).forEach((e) => { pts.push(e); labels.push(e.closed ? 'closed' : 'open'); });
+        else if (k.key === 'axis' && isFinite(k.axis)) { pts.push({ x: k.axis, y: 0 }); labels.push('axis'); }
+        else if (k.key === 'asymptote' && isFinite(k.y)) { pts.push({ x: 0, y: k.y }); labels.push('asymptote'); }
+        else (k.pts || []).forEach((p) => { pts.push(p); labels.push({ vertex: 'vertex', zeros: 'zero', yint: 'yint', endpoint: 'endpoint' }[k.key] || 'none'); });
+      });
+      (g.full.points || []).forEach((p) => { if (!pts.some((q, i) => labels[i] !== 'axis' && labels[i] !== 'asymptote' && near(q.x, p.x) && near(q.y, p.y))) { pts.push(p); labels.push('none'); } });
+      if (!add(pts, labels) || !write()) return null;
+    } else return null;
+    return lines;
+  };
+  texts.forEach((x) => {
+    const P = S.analyzeProblem(x.text);
+    if (!P.ok || P.kind !== 'graph') return;
+    const key = S.graphKey(P) + '|' + x.text;
+    if (seen.has(key)) return;
+    seen.add(key);
+    grid.problems++;
+    const F = V.gridFrame(P);
+    const g = P.graph;
+    if (['read', 'compare', 'choose'].includes(g.mode) || (g.mode === 'move' && !g.from)) ok(!F.ok, `${x.id}: a ${g.mode} problem gets no grid (it shows what the problem gives)`);
+    if (F.ok) {
+      grid.frames++;
+      ok(JSON.stringify(JSON.parse(JSON.stringify(F))) === JSON.stringify(F), `${x.id}: the frame is plain data`);
+      ok(F.xmin <= 0 && F.xmax >= 0 && (F.dim === 1 || (F.ymin <= 0 && F.ymax >= 0)) && (F.xmax - F.xmin) / F.xStep <= PC.grid.maxCellsExact + 1e-9 && (F.dim === 1 || (F.ymax - F.ymin) / F.yStep <= PC.grid.maxCellsExact + 1e-9), `${x.id}: the window holds the origin and at most maxCellsExact squares each way (${JSON.stringify(F)})`);
+      // an empty grid: no mark, no answer in its words or labels
+      const sc = V.gridScene(F, V.gridView(), { width: 320 });
+      ok(sc.ok && sc.model === 'grid' && JSON.stringify(JSON.parse(JSON.stringify(sc))) === JSON.stringify(sc), `${x.id}: the empty grid is plain data`);
+      const marks = [];
+      (function walkS(list) { list.forEach((s) => { if (s.type === 'circle' && /\bgd-mark\b/.test(s.cls)) marks.push(s); if (s.shapes) walkS(s.shapes); }); })(sc.shapes);
+      ok(marks.length === 0 && !sc.shapes.some((s) => /gd-shade|gd-boundary|gd-userline|gd-ray/.test(s.cls || '')), `${x.id}: an empty grid marks nothing`);
+      const answers = (g.targets || g.crossings || (g.full && g.full.points) || []).map(ptT);
+      const words = V.texts(sc, say('en')).concat(V.texts(sc, say('es')));
+      ok(words.every((w) => answers.every((a) => !String(w).includes(a))), `${x.id}: the empty grid names no answer point (${answers})`);
+      ['en', 'es'].forEach((lang) => V.leakTexts(sc, say(lang)).forEach((w) => { grid.givenWords++; const leak = S.leakCheck(w, P, x.word ? { model: x.text } : undefined); ok(!leak, `${x.id} grid words (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); }));
+      // the scripted student, by keyboard
+      const lines = script(P, F, 'en');
+      if (!lines) { grid.notReached.push(x.id); return; }
+      // a curve whose own full answer (P.graph.full, the engine's) does not finish it yet: the engine's follow-up, not the grid's
+      if (g.mode === 'curve' && g.full && S.check(x.text, [g.full.en.join('; ')]).state !== 'complete') { grid.engineShort = (grid.engineShort || []).concat([x.id]); return; }
+      grid.scripted++;
+      const r = S.check(x.text, lines);
+      if (ok(r.ok && r.state === 'complete', `${x.id}: the lines the grid writes finish it (${JSON.stringify(lines)} -> ${r.ok ? r.state : r.problem && r.problem.message})`)) grid.finished++;
+      const linesEs = script(P, F, 'es'), rEs = S.check(x.text, linesEs || []);
+      if (ok(linesEs && rEs.ok && rEs.state === 'complete', `${x.id}: the Spanish lines finish it too (${JSON.stringify(linesEs)})`)) grid.finishedEs++;
+      // the grid with the marks drawn: every mark a circle at its place, the words name them
+      const full = V.gridScene(F, (() => { let v = V.gridView(); (g.targets || g.crossings || []).forEach((p) => { const at = walk(F, p); if (at) v = V.gridToggle(F, v, at).view; }); return v; })(), { width: 320 });
+      ok(full.ok, `${x.id}: the grid with marks draws`);
+    }
+    // the given picture: only what the problem gives
+    if (g.draw) {
+      const words = { main: x.text, options: {} };
+      const G = V.givenScenes(P, { width: 320, words, skipFns: F.ok });
+      grid.given += G.length;
+      const givenPts = [];
+      (g.draw.fns || []).concat(...(g.draw.options || []).map((o) => o.fns)).forEach((fn) => { (fn.ends || []).forEach((e) => givenPts.push(e)); (fn.points || []).forEach((p) => givenPts.push(p)); });
+      G.forEach((sc) => {
+        ok(sc.ok && JSON.stringify(JSON.parse(JSON.stringify(sc))) === JSON.stringify(sc), `${x.id}: the given picture is plain data`);
+        const circles = [];
+        (function walkS(list) { list.forEach((s) => { if (s.type === 'circle') circles.push(s); if (s.shapes) walkS(s.shapes); }); })(sc.shapes);
+        ok(circles.length <= givenPts.length && circles.every((c) => /gd-given-(end|pt)/.test(c.cls)), `${x.id}: the given picture has only the dots and points the problem gives (${circles.length} of ${givenPts.length})`);
+        const drawn = [];
+        (function walkT(list) { list.forEach((s) => { if (s.type === 'text') drawn.push(s.text); if (s.shapes) walkT(s.shapes); }); })(sc.shapes);
+        ok(drawn.every((w) => /^[−\d.]+$|^[xy]$|^[A-D]$|^[a-z]\(x\)$/.test(w)), `${x.id}: the given picture's drawn words are tick numbers, axis names, letters and table cells (${drawn.filter((w) => !/^[−\d.]+$|^[xy]$|^[A-D]$|^[a-z]\(x\)$/.test(w))})`);
+        ['en', 'es'].forEach((lang) => V.leakTexts(sc, say(lang)).forEach((w) => { grid.givenWords++; const leak = S.leakCheck(w, P, x.word ? { model: x.text } : undefined); ok(!leak, `${x.id} given picture (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); }));
+        const svg = V.draw(sc, fakeDoc(), say('en'));
+        ok(svg && svg.attrs.role === 'img' && /from the problem|^Graph [A-D]/.test(svg.attrs['aria-label']), `${x.id}: the given picture draws as an SVG with role img and the problem's words`);
+      });
+      if (g.mode === 'choose') ok(G.length === (g.draw.options || []).length && G.every((sc, i) => sc.letter === g.draw.options[i].letter), `${x.id}: each graph to choose from is drawn with its letter`);
+      if (['read', 'compare'].includes(g.mode)) ok(G.length >= 1, `${x.id}: a ${g.mode} problem draws what it gives`);
+    }
+  });
+  ok(grid.problems >= 200 && grid.frames >= 120, `the bank and the items hold plenty of graph problems (${grid.problems}, ${grid.frames} with a grid)`);
+  ok(grid.notReached.length <= Math.floor(grid.frames * 0.05), `the grid reaches every point nearly every answer needs by keyboard (${grid.notReached.length} not: ${grid.notReached.slice(0, 8)})`);
+  // the moves and the toggles by hand
+  const F0 = V.gridFrame(S.analyzeProblem('Graph y = 2x + 1.'));
+  ok(F0.ok && F0.tools === 'line' && F0.xmin === -10 && F0.xmax === 10 && F0.xStep === 1, 'a small problem gets the usual −10 to 10 grid');
+  ok(JSON.stringify(V.gridMove(F0, { x: 10, y: 0 }, 'ArrowRight')) === '{"x":10,"y":0}' && JSON.stringify(V.gridMove(F0, { x: 0, y: 0 }, 'PageUp')) === '{"x":0,"y":5}' && V.gridMove(F0, { x: 0, y: 0 }, 'a') === null, 'arrows stop at the edge, Page Up moves five, other keys do nothing');
+  let v0 = V.gridToggle(F0, V.gridView(), { x: 0, y: 1 }).view;
+  v0 = V.gridToggle(F0, v0, { x: 1, y: 3 }).view;
+  ok(V.gridLine(F0, v0, 'en').text === 'through (0, 1) and (1, 3)' && V.gridLine(F0, v0, 'es').text === 'pasa por (0, 1) y (1, 3)', 'two points on a line: "through (0, 1) and (1, 3)" / "pasa por (0, 1) y (1, 3)"');
+  v0 = V.gridToggle(F0, v0, { x: 2, y: 5 }).view;
+  ok(v0.marks.length === 2 && v0.marks[0].x === 1, 'a line keeps the last two points');
+  ok(V.gridToggle(F0, v0, { x: 2, y: 5 }).did === 'removed', 'Enter on a point takes it away');
+  const Fi = V.gridFrame(S.analyzeProblem('Graph y ≤ −(1/3)x + 3.'));
+  let vi = V.gridToggle(Fi, V.gridView(), { x: 0, y: 3 }).view;
+  ok(!V.gridLine(Fi, vi, 'en').ok && V.gridLine(Fi, vi, 'en').reason === 'need-two', 'a boundary waits for two points');
+  vi = V.gridToggle(Fi, vi, { x: 3, y: 2 }).view; vi.style = 'solid'; vi.shade = 'below';
+  ok(V.gridLine(Fi, vi, 'en').text === 'solid line y = −(1/3)x + 3, shaded below', 'a boundary in the engine\'s words: ' + V.gridLine(Fi, vi, 'en').text);
+  const shaded = V.gridScene(Fi, vi, { width: 320 });
+  ok(shaded.shapes.some((s) => s.type === 'polygon' && /gd-shade/.test(s.cls)) && shaded.shapes.some((s) => /gd-boundary--solid/.test(s.cls || '')) && shaded.text.some((t) => t.key === 'gd-shade-below'), 'the scene shades the side and says so in words');
+  vi.shade = 'left';
+  ok(V.gridLine(Fi, vi, 'en').text === 'solid line y = −(1/3)x + 3', 'a side that does not fit a slanted line is left out');
+  const Fn = V.gridFrame(S.analyzeProblem('Plot −7/2 on a number line.'));
+  ok(Fn.ok && Fn.dim === 1 && Fn.xStep === 0.5, 'a half on a number line gets half steps');
+  ok(V.gridScene(Fn, V.gridView(), { width: 320 }).height === PC.grid.numline.height, 'a number line is as tall as the config says');
+  ok(!V.gridFrame(S.analyzeProblem('The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.')).ok, 'a graph that moves is described in words: no grid');
+  ok(PC.grid && PC.grid.maxCells > 0 && PC.grid.steps.length && PC.grid.tools.ineq === 'ineq', 'the grid\'s limits are in src/pictures-config.js');
+  V.gridTextKeys.forEach((k) => ok(V.textKeys.includes(k), `${k} is listed with the text keys`));
+  console.log(`  grid: ${grid.problems} graph problems (${grid.frames} with a grid, ${grid.scripted} written by keyboard: ${grid.finished} finished in English, ${grid.finishedEs} in Spanish; ${grid.notReached.length} not reached: ${grid.notReached.join(", ")}; ${(grid.engineShort || []).length} curves whose own full answer the engine does not finish yet: ${(grid.engineShort || []).join(', ')}), ${grid.given} given pictures, ${grid.givenWords} words through the leak guard`);
+}
+
 // ---------------------------------------------------------------------------- the "same pan vs both pans" balance (Algebra 1 plan, Part 2, item 4)
 // The contrast scene: the three modes on the owner's lines and Dulce's line, refusals with a reason, a leak scan of every
 // word in both languages (no kind total, no solution, never the next line), the tip direction from the written terms
@@ -448,5 +596,5 @@ const walkShapes = (list) => (list || []).reduce((out, x) => out.concat([x], wal
 
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
 console.log(`  data plots (Part 4, item 13): ${dataPlots} bank problems that name a plot, each through the leak guard in both languages`);
-console.log(`Visual hints: 7 renderers, ${drawn} bank lines drawn (${Object.keys(byModel).map((k) => k + ' ' + byModel[k]).join(', ')}), ${planPics} of ${planned} "What's next?" level-3 picks drawn, ${leakChecks} words through the leak guard in English and Spanish; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Visual hints: 7 renderers and the grid, ${drawn} bank lines drawn (${Object.keys(byModel).map((k) => k + ' ' + byModel[k]).join(', ')}), ${planPics} of ${planned} "What's next?" level-3 picks drawn, ${leakChecks} words through the leak guard in English and Spanish; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

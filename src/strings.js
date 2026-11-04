@@ -940,7 +940,37 @@
     'mt-coordinates-swapped': 'the order of x and y in a point', 'mt-boundary-dashed-solid': 'a dashed or a solid boundary line',
     'mt-shaded-wrong-side': 'which side to shade',
     'mt-interval-uses-y': 'x-values in an interval', 'mt-compare-wrong-feature': 'the feature the question asks about',
-    'done-graph': 'Every line fits the graph, and your answer is complete.'
+    'done-graph': 'Every line fits the graph, and your answer is complete.',
+    // the grid on the page (Part 4, item 15b; extension 6): the panel, its keys and buttons, the words of its pictures
+    'gd-title': 'Graph it on the grid', 'gd-title-line': 'Graph it on the number line',
+    'gd-given-title': 'The graph in the problem', 'gd-given-title-table': 'The table in the problem', 'gd-given-title-options': 'The graphs to choose from',
+    'gd-help': 'Move with the arrow keys, or tap the grid. Enter or Space puts a point down or takes it away.',
+    'gd-help-line': 'Move with the arrow keys, or tap the number line. Enter or Space puts a point down or takes it away.',
+    'gd-aria-grid': 'Grid. Arrow keys move one square, Page Up and Page Down move five, Enter places or takes away a point, and Escape goes back to your work.',
+    'gd-aria-numline': 'Number line. The left and right arrows move one mark, Enter places or takes away a point, and Escape goes back to your work.',
+    'gd-at': 'At {p}.', 'gd-at-mark': 'At {p}. Your point is here.',
+    'gd-placed': 'Point placed at {p}.', 'gd-removed': 'Point taken away at {p}.', 'gd-full': 'The grid holds {n} points. Take one away first.',
+    'gd-tools': 'Grid tools', 'gd-on': '{what}: on.', 'gd-off': '{what}: off.',
+    'gd-btn-open': 'Open circle', 'gd-btn-closed': 'Closed dot', 'gd-btn-left': 'Shade left', 'gd-btn-right': 'Shade right',
+    'gd-btn-above': 'Shade above', 'gd-btn-below': 'Shade below', 'gd-btn-dashed': 'Dashed line', 'gd-btn-solid': 'Solid line',
+    'gd-btn-write': 'Write this line', 'gd-btn-clear': 'Clear the grid',
+    'gd-label': 'Label for the next point', 'gd-lab-none': 'Just a point', 'gd-lab-vertex': 'Vertex', 'gd-lab-zero': 'Zero', 'gd-lab-yint': 'y-intercept',
+    'gd-lab-endpoint': 'Endpoint', 'gd-lab-open': 'Open dot', 'gd-lab-closed': 'Closed dot', 'gd-lab-axis': 'Axis of symmetry', 'gd-lab-asymptote': 'Asymptote',
+    'gd-wrote': 'Line {n} written: {line}.', 'gd-need-empty': 'Place a point on the grid first.', 'gd-need-two': 'Place two points for the line first.',
+    'gd-cleared': 'The grid is clear.',
+    'gd-grid': 'A grid with x from {xmin} to {xmax} and y from {ymin} to {ymax}.', 'gd-grid-step': 'One square is {xs} across and {ys} up.',
+    'gd-numline': 'A number line from {xmin} to {xmax}.', 'gd-numline-step': 'One mark is {xs}.',
+    'gd-grid-plain': 'A grid for your graph.', 'gd-numline-plain': 'A number line for your graph.',
+    'gd-backdrop': 'The graphs from the problem are drawn on it.', 'gd-start': 'The starting point {p} is marked.',
+    'gd-marks-none': 'No points yet.', 'gd-marks': 'Your points: {list}.', 'gd-mark-vertex': 'Your vertex: {list}.', 'gd-mark-zero': 'Your zeros: {list}.',
+    'gd-mark-yint': 'Your y-intercept: {list}.', 'gd-mark-endpoint': 'Your endpoint: {list}.', 'gd-mark-open': 'Your open dots: {list}.',
+    'gd-mark-closed': 'Your closed dots: {list}.', 'gd-mark-axis': 'Your axis of symmetry: {list}.', 'gd-mark-asymptote': 'Your asymptote: {list}.',
+    'gd-line-two': 'Your line goes through your two points.', 'gd-style-dashed': 'The line is dashed.', 'gd-style-solid': 'The line is solid.',
+    'gd-shade-above': 'Shaded above the line.', 'gd-shade-below': 'Shaded below the line.', 'gd-shade-left': 'Shaded to the left.', 'gd-shade-right': 'Shaded to the right.',
+    'gd-dot-open': 'An open circle at {p}.', 'gd-dot-closed': 'A closed dot at {p}.', 'gd-dot-plain': 'A point at {p}.',
+    'gd-done': 'Lines you wrote before: {n}, drawn lighter.',
+    'gd-given': 'The graph from the problem: {what}', 'gd-given-plain': 'The graph from the problem.', 'gd-given-option': 'Graph {letter}: {what}',
+    'gd-given-table': 'The table from the problem: {what}'
   };
 
   var es = {
@@ -2055,7 +2085,37 @@
       'fin-graph-number': 'Todas las líneas están bien hasta ahora. Llévalo hasta un solo número simple.',
       'fin-graph-pick': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta.',
       'fin-graph-move': 'Todas las líneas están bien hasta ahora. Sigue hasta completar todo el movimiento.'
-    }
+    },
+    // the grid on the page (Part 4, item 15b; extension 6)
+    'gd-title': 'Grafícalo en la cuadrícula', 'gd-title-line': 'Grafícalo en la recta numérica',
+    'gd-given-title': 'La gráfica del problema', 'gd-given-title-table': 'La tabla del problema', 'gd-given-title-options': 'Las gráficas para elegir',
+    'gd-help': 'Muévete con las flechas o toca la cuadrícula. Enter o Espacio pone un punto o lo quita.',
+    'gd-help-line': 'Muévete con las flechas o toca la recta numérica. Enter o Espacio pone un punto o lo quita.',
+    'gd-aria-grid': 'Cuadrícula. Las flechas mueven un cuadro, Re Pág y Av Pág mueven cinco, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
+    'gd-aria-numline': 'Recta numérica. Las flechas izquierda y derecha mueven una marca, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
+    'gd-at': 'En {p}.', 'gd-at-mark': 'En {p}. Aquí está tu punto.',
+    'gd-placed': 'Punto puesto en {p}.', 'gd-removed': 'Punto quitado en {p}.', 'gd-full': 'La cuadrícula tiene {n} puntos. Quita uno primero.',
+    'gd-tools': 'Herramientas de la cuadrícula', 'gd-on': '{what}: sí.', 'gd-off': '{what}: no.',
+    'gd-btn-open': 'Círculo abierto', 'gd-btn-closed': 'Punto cerrado', 'gd-btn-left': 'Sombrear a la izquierda', 'gd-btn-right': 'Sombrear a la derecha',
+    'gd-btn-above': 'Sombrear arriba', 'gd-btn-below': 'Sombrear abajo', 'gd-btn-dashed': 'Línea discontinua', 'gd-btn-solid': 'Línea continua',
+    'gd-btn-write': 'Escribir esta línea', 'gd-btn-clear': 'Borrar la cuadrícula',
+    'gd-label': 'Etiqueta para el próximo punto', 'gd-lab-none': 'Solo un punto', 'gd-lab-vertex': 'Vértice', 'gd-lab-zero': 'Cero', 'gd-lab-yint': 'Intercepto con el eje y',
+    'gd-lab-endpoint': 'Extremo', 'gd-lab-open': 'Punto abierto', 'gd-lab-closed': 'Punto cerrado', 'gd-lab-axis': 'Eje de simetría', 'gd-lab-asymptote': 'Asíntota',
+    'gd-wrote': 'Línea {n} escrita: {line}.', 'gd-need-empty': 'Primero pon un punto en la cuadrícula.', 'gd-need-two': 'Primero pon dos puntos para la línea.',
+    'gd-cleared': 'La cuadrícula está vacía.',
+    'gd-grid': 'Una cuadrícula con x de {xmin} a {xmax} e y de {ymin} a {ymax}.', 'gd-grid-step': 'Un cuadro mide {xs} de ancho y {ys} de alto.',
+    'gd-numline': 'Una recta numérica de {xmin} a {xmax}.', 'gd-numline-step': 'Cada marca vale {xs}.',
+    'gd-grid-plain': 'Una cuadrícula para tu gráfica.', 'gd-numline-plain': 'Una recta numérica para tu gráfica.',
+    'gd-backdrop': 'Las gráficas del problema están dibujadas en ella.', 'gd-start': 'El punto de partida {p} está marcado.',
+    'gd-marks-none': 'Todavía no hay puntos.', 'gd-marks': 'Tus puntos: {list}.', 'gd-mark-vertex': 'Tu vértice: {list}.', 'gd-mark-zero': 'Tus ceros: {list}.',
+    'gd-mark-yint': 'Tu intercepto con el eje y: {list}.', 'gd-mark-endpoint': 'Tu extremo: {list}.', 'gd-mark-open': 'Tus puntos abiertos: {list}.',
+    'gd-mark-closed': 'Tus puntos cerrados: {list}.', 'gd-mark-axis': 'Tu eje de simetría: {list}.', 'gd-mark-asymptote': 'Tu asíntota: {list}.',
+    'gd-line-two': 'Tu recta pasa por tus dos puntos.', 'gd-style-dashed': 'La línea es discontinua.', 'gd-style-solid': 'La línea es continua.',
+    'gd-shade-above': 'Sombreado arriba de la línea.', 'gd-shade-below': 'Sombreado abajo de la línea.', 'gd-shade-left': 'Sombreado a la izquierda.', 'gd-shade-right': 'Sombreado a la derecha.',
+    'gd-dot-open': 'Un círculo abierto en {p}.', 'gd-dot-closed': 'Un punto cerrado en {p}.', 'gd-dot-plain': 'Un punto en {p}.',
+    'gd-done': 'Líneas que ya escribiste: {n}, dibujadas más claras.',
+    'gd-given': 'La gráfica del problema: {what}', 'gd-given-plain': 'La gráfica del problema.', 'gd-given-option': 'Gráfica {letter}: {what}',
+    'gd-given-table': 'La tabla del problema: {what}'
   };
 
   // ---- data lists (Part 4, item 13; extension 13): the named slips, the plots and the engine's words, English then

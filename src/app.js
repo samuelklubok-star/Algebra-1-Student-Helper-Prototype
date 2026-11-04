@@ -462,6 +462,7 @@
     guardLog: [],
     teacher: false,
     photo: { file: null, url: null, ctl: null, busy: false },
+    grid: null,          // the grid on the page for a graph problem (Part 4, item 15b): its marks, in memory only
     attempt: null,
     undoSample: false
   };
@@ -577,6 +578,7 @@
     state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
     state.next = null; state.copied = {}; state.example = null;
     state.strip = null;   // the "On your tree" strip goes with the work (Clear, a new problem)
+    state.grid = null;    // the grid's marks go with the work too (Part 4, item 15b)
     nextIdleArm();
     exploreClose(true);
   }
@@ -4876,6 +4878,221 @@
     return sh ? sh.stem + ' ' + sh.options.map(function (o) { return '(' + o.letter + ') ' + o.text; }).join(' ') : '';
   }
 
+  // ---------------------------------------------------------------- the grid on the page (Part 4, item 15b; extension 6)
+  // A graph problem (StepCheck kind 'graph') gets a grid under the sheet (#grid-panel), or a number line. Arrow keys move
+  // a cursor (its place read out in a live region), Enter or Space puts a point down or takes it away, a tap or a click
+  // does the same; the buttons pick an open or closed dot, a side to shade, a dashed or solid line (aria-pressed), and a
+  // curve's points get a label. "Write this line" writes the line the marks say (StepCheckVisuals.gridLine: the engine's
+  // own words, in English or in Spanish) as the next line on the sheet, then the normal check runs: the math engine
+  // decides, the grid never judges. Escape goes back to the sheet. A read, compare or choose problem (and the table of a
+  // table problem) shows only what the problem gives (StepCheckVisuals.givenScenes: the graph, each graph to choose from
+  // with its letter, the table), labeled with the problem's own words; a "Use the graphs …" problem draws its graphs on
+  // the grid. Every picture's words pass the leak guard first (gdSafe, like vzSafe); the grid's window words that do not
+  // pass are dropped for plain words. The marks live in this page's memory only (state.grid): never stored or sent, and
+  // a new problem or Clear starts over. The limits are the `grid` section of src/pictures-config.js.
+  var GD = null;   // the panel's live nodes while it shows: { board, tools, status, scene }
+  function gdReady() { return !!(V && typeof V.gridFrame === 'function'); }
+  function gdState() {
+    var k = problemKey();
+    if (state.grid && state.grid.key === k) return state.grid;
+    var P = null, F = null, text = problemText();
+    if (gdReady() && text && state.topic !== 'path' && state.topic !== 'which') {
+      try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+      if (!(P && P.ok && P.kind === 'graph' && P.graph)) P = null;
+      try { F = P ? V.gridFrame(P) : null; } catch (e) { F = null; }
+    }
+    state.grid = { key: k, P: P, F: F && F.ok ? F : null, view: V && V.gridView ? V.gridView() : null, flip: false };
+    return state.grid;
+  }
+  function gdNum(v) { return String(Math.round(v * 100) / 100).replace('-', '−'); }
+  function gdPt(G, p) { return G.F.dim === 1 ? gdNum(p.x) : '(' + gdNum(p.x) + ', ' + gdNum(p.y) + ')'; }
+  function gdWidth() { var el = $('lines'); return Math.floor((el && el.clientWidth) || (PC && PC.width) || 324); }
+  // a picture shows only when none of its words, with the student's and the problem's own pieces taken out, gives the
+  // answer away (the same guard as vzSafe)
+  function gdSafe(sc, Pr) {
+    if (!sc || !sc.ok) return false;
+    var list = V.leakTexts(sc, t), i;
+    for (i = 0; i < list.length; i++) { if (S.leakCheck(String(list[i]), Pr, leakOpts())) return false; }
+    return true;
+  }
+  // the problem as the student sees it (the story, or the Spanish words), then the part that shows the graph: every
+  // sentence that is not the question; the choices "A: …" each on their own
+  function gdShown() {
+    var wp = wordProblem(), text = problemText();
+    if (wp) return problemWords(wp).story || '';
+    if (lang === 'es' && EXM && EXM.esProblem) { try { return EXM.esProblem(text) || text; } catch (e) { return text; } }
+    return text;
+  }
+  function gdWords() {
+    var s = String(gdShown() || '').replace(/(\d)\.(\d)/g, '$1․$2'), out = { main: '', options: {} };
+    var at = s.search(/(?:^|\s)[A-D]:\s/), body = at >= 0 ? s.slice(0, at) : s, opts = at >= 0 ? s.slice(at) : '';
+    var re = /(?:^|\s)([A-D]):\s*([\s\S]+?)(?=\s[A-D]:\s|$)/g, m;
+    while ((m = re.exec(opts))) out.options[m[1]] = m[2].replace(/[\s.;,]+$/, '').replace(/․/g, '.');
+    var asks = /^(?:¿|state|find|describe|label|give|which|what|where|when|who|how|for what|da |halla|marca|qu[eé]|d[oó]nde|cu[aá]l|cu[aá]ndo|qui[eé]n|c[oó]mo|para qu[eé])/i;
+    out.main = (body.match(/[^.?!]+[.?!]?/g) || []).map(function (x) { return x.trim(); })
+      .filter(function (x) { return x && !/\?$/.test(x) && !asks.test(x); }).join(' ').replace(/․/g, '.');
+    return out;
+  }
+  function gdSay(text) {
+    if (!GD || !GD.status) return;
+    state.grid.flip = !state.grid.flip;   // the same words twice in a row are still read
+    GD.status.textContent = text + (state.grid.flip ? ' ' : '');
+  }
+  function gdRender() {
+    var box = $('grid-panel');
+    if (!box) return;
+    var G = gdState();
+    GD = null;
+    clear(box);
+    var given = [];
+    if (G.P && G.P.graph.draw) {
+      try { given = V.givenScenes(G.P, { width: gdWidth(), words: gdWords(), skipFns: !!G.F }).filter(function (sc) { return gdSafe(sc, G.P); }); } catch (e) { given = []; }
+    }
+    if (!G.P || (!G.F && !given.length)) { box.hidden = true; return; }
+    box.hidden = false;
+    var titled = false;
+    if (given.length) {
+      var opt = given.some(function (sc) { return sc.letter; }), tbl = given.every(function (sc) { return sc.model === 'givenTable'; });
+      box.appendChild(h('h3', { class: 'gd-h', id: 'gd-title', text: t(opt ? 'gd-given-title-options' : tbl ? 'gd-given-title-table' : 'gd-given-title') }));
+      titled = true;
+      var figs = h('div', { class: 'gd-given-figs' });
+      given.forEach(function (sc) {
+        var svg = null;
+        try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
+        if (svg) figs.appendChild(h('figure', { class: 'gd-fig' + (sc.letter ? ' gd-fig--option' : ''), 'data-letter': sc.letter || null }, svg));
+      });
+      box.appendChild(figs);
+    }
+    if (!G.F) return;
+    var one = G.F.dim === 1;
+    box.appendChild(h('h3', { class: 'gd-h', id: titled ? 'gd-title-grid' : 'gd-title', text: t(one ? 'gd-title-line' : 'gd-title') }));
+    var inner = h('div', { class: 'gd-inner' });
+    inner.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); focusLine(state.lines.length - 1); }
+    });
+    inner.appendChild(h('p', { class: 'field-note', id: 'gd-help', text: t(one ? 'gd-help-line' : 'gd-help') }));
+    var board = h('div', { class: 'gd-board', id: 'gd-board', tabindex: '0', role: 'application', 'aria-label': t(one ? 'gd-aria-numline' : 'gd-aria-grid'), 'aria-describedby': 'gd-status' });
+    board.addEventListener('keydown', gdKey);
+    board.addEventListener('click', gdTap);
+    inner.appendChild(board);
+    var tools = h('div', { class: 'gd-tools', role: 'group', 'aria-label': t('gd-tools') });
+    inner.appendChild(tools);
+    inner.appendChild(h('div', { class: 'coach-actions gd-actions' },
+      h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'gd-write', onclick: gdWrite }, t('gd-btn-write')),
+      h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'gd-clear', onclick: gdClear }, t('gd-btn-clear'))));
+    var status = h('p', { class: 'gd-status', id: 'gd-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    inner.appendChild(status);
+    box.appendChild(inner);
+    GD = { board: board, tools: tools, status: status, scene: null };
+    gdDrawBoard();
+    gdDrawTools();
+  }
+  function gdDrawBoard() {
+    var G = state.grid;
+    if (!GD || !G || !G.F) return;
+    var w = gdWidth(), sc = null;
+    try { sc = V.gridScene(G.F, G.view, { width: w }); if (!gdSafe(sc, G.P)) sc = V.gridScene(G.F, G.view, { width: w, plain: true }); } catch (e) { sc = null; }
+    GD.scene = sc && sc.ok ? sc : null;
+    clear(GD.board);
+    var svg = GD.scene ? V.draw(GD.scene, document, t) : null;
+    if (svg) GD.board.appendChild(svg);
+  }
+  // the buttons of this grid's tools, drawn again after each change; focus stays on the button it was on
+  function gdDrawTools() {
+    var G = state.grid;
+    if (!GD || !G || !G.F) return;
+    var had = document.activeElement && GD.tools.contains(document.activeElement) ? document.activeElement.getAttribute('data-fk') : null;
+    var box = clear(GD.tools), v = G.view, F = G.F;
+    function toggle(field, value, key) {
+      var on = v[field] === value;
+      box.appendChild(h('button', { type: 'button', class: 'btn btn--quiet gd-toggle', 'aria-pressed': on ? 'true' : 'false', 'data-fk': 'gd-' + field + '-' + value,
+        onclick: function () { v[field] = v[field] === value ? null : value; gdDrawBoard(); gdDrawTools(); gdSay(t(v[field] === value ? 'gd-on' : 'gd-off', { what: t(key) })); } }, t(key)));
+    }
+    if (F.tools === 'numline') {
+      toggle('dot', 'open', 'gd-btn-open'); toggle('dot', 'closed', 'gd-btn-closed');
+      toggle('shade', 'left', 'gd-btn-left'); toggle('shade', 'right', 'gd-btn-right');
+    } else if (F.tools === 'ineq') {
+      toggle('style', 'dashed', 'gd-btn-dashed'); toggle('style', 'solid', 'gd-btn-solid');
+      var upright = v.marks.length === 2 && Math.abs(v.marks[0].x - v.marks[1].x) < 1e-9 && Math.abs(v.marks[0].y - v.marks[1].y) > 1e-9;
+      if (upright) { toggle('shade', 'left', 'gd-btn-left'); toggle('shade', 'right', 'gd-btn-right'); }
+      else { toggle('shade', 'above', 'gd-btn-above'); toggle('shade', 'below', 'gd-btn-below'); }
+    } else if (F.tools === 'curve') {
+      var sel = h('select', { id: 'gd-label', 'data-fk': 'gd-label' });
+      V.gridLabels.forEach(function (lb) { var o = h('option', { value: lb, text: t('gd-lab-' + lb) }); if (v.label === lb) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener('change', function () { v.label = sel.value; });
+      box.appendChild(h('div', { class: 'gd-label-row' }, h('label', { for: 'gd-label', text: t('gd-label') }), sel));
+    }
+    GD.tools.hidden = !box.firstChild;
+    if (had) { var back = GD.tools.querySelector('[data-fk="' + had + '"]'); if (back) back.focus(); }
+  }
+  function gdAnnounce() {
+    var G = state.grid, c = G.view.cursor, here = G.view.marks.some(function (m) { return Math.abs(m.x - c.x) < 1e-9 && (G.F.dim === 1 || Math.abs(m.y - c.y) < 1e-9); });
+    gdSay(t(here ? 'gd-at-mark' : 'gd-at', { p: gdPt(G, c) }));
+  }
+  function gdKey(e) {
+    var G = state.grid;
+    if (!G || !G.F) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); gdToggleAt(G.view.cursor); return; }
+    var c = V.gridMove(G.F, G.view.cursor, e.key);
+    if (!c) return;
+    e.preventDefault();
+    G.view.cursor = c;
+    gdDrawBoard();
+    gdAnnounce();
+  }
+  // a tap or a click: the grid point nearest it (the SVG scales with the panel, so the tap is mapped back through it)
+  function gdTap(e) {
+    var G = state.grid, sc = GD && GD.scene;
+    if (!G || !G.F || !sc || !sc.plot) return;
+    var svg = GD.board.querySelector('svg'), r = svg ? svg.getBoundingClientRect() : null;
+    if (!r || !r.width || !r.height) return;
+    var pl = sc.plot, px = (e.clientX - r.left) * sc.width / r.width, py = (e.clientY - r.top) * sc.height / r.height;
+    var x = pl.xmin + (px - pl.x0) / pl.w * (pl.xmax - pl.xmin), y = G.F.dim === 2 ? pl.ymin + (pl.y0 + pl.h - py) / pl.h * (pl.ymax - pl.ymin) : 0;
+    var at = V.gridSnap(G.F, x, y);
+    G.view.cursor = at;
+    GD.board.focus();
+    gdToggleAt(at);
+  }
+  function gdToggleAt(at) {
+    var G = state.grid, res = V.gridToggle(G.F, G.view, at);
+    G.view = res.view;
+    gdDrawBoard();
+    gdDrawTools();
+    if (res.did === 'full') gdSay(t('gd-full', { n: G.F.maxMarks }));
+    else gdSay(t(res.did === 'removed' ? 'gd-removed' : 'gd-placed', { p: gdPt(G, at) }));
+  }
+  function gdClear() {
+    var G = state.grid;
+    if (!G || !G.F) return;
+    var c = G.view.cursor;
+    G.view = V.gridView();
+    G.view.cursor = c;
+    gdDrawBoard(); gdDrawTools();
+    gdSay(t('gd-cleared'));
+  }
+  // "Write this line": the line the marks say goes on the sheet as the next line (the empty last line, or a new one),
+  // and the sheet is checked the same way as the Check button does. A system's boundary, once written, stays on the
+  // grid lighter, and the next one starts fresh.
+  function gdWrite() {
+    var G = state.grid;
+    if (!G || !G.F) return;
+    var res = V.gridLine(G.F, G.view, lang);
+    if (!res.ok) { gdSay(t(res.reason === 'need-two' ? 'gd-need-two' : 'gd-need-empty')); return; }
+    var n = state.lines.length, lastFree = String(state.lines[n - 1] || '').trim() === '' || isCopy(n - 1), idx = lastFree ? n - 1 : n;
+    if (idx === n) state.lines.push(res.text); else state.lines[idx] = res.text;
+    delete state.copied[idx]; delete state.unclear[idx]; delete state.fromModel[idx]; delete state.prefilled[idx];
+    state.edited = true;
+    if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
+    if (G.F.tools === 'ineq' && G.F.system && G.view.marks.length === 2) {
+      G.view.done.push({ a: G.view.marks[0], b: G.view.marks[1], style: G.view.style, shade: G.view.shade });
+      G.view.marks = []; G.view.style = null; G.view.shade = null;
+    }
+    renderSheet();
+    runCheck();
+    gdDrawBoard(); gdDrawTools();
+    gdSay(t('gd-wrote', { n: idx + 1, line: res.text }));
+  }
+
   // ---- the tabs
   function showView(name, focusTab) {
     if (!treeReady()) name = 'practice';
@@ -5218,6 +5435,7 @@
     renderSheet(focusIndex); renderFeedback(); renderSession(); renderTeacher();
     renderExplore(null);
     whichRenderPicker();
+    gdRender();   // the grid on the page for a graph problem (Part 4, item 15b)
   }
 
   function boot() {
