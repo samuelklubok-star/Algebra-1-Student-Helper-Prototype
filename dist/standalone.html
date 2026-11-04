@@ -15065,10 +15065,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // the grid on the page (Part 4, item 15b; extension 6): the panel, its keys and buttons, the words of its pictures
     'gd-title': 'Graph it on the grid', 'gd-title-line': 'Graph it on the number line',
     'gd-given-title': 'The graph in the problem', 'gd-given-title-table': 'The table in the problem', 'gd-given-title-options': 'The graphs to choose from',
-    'gd-help': 'Move with the arrow keys, or tap the grid. Enter or Space puts a point down or takes it away.',
-    'gd-help-line': 'Move with the arrow keys, or tap the number line. Enter or Space puts a point down or takes it away.',
-    'gd-aria-grid': 'Grid. Arrow keys move one square, Page Up and Page Down move five, Enter places or takes away a point, and Escape goes back to your work.',
-    'gd-aria-numline': 'Number line. The left and right arrows move one mark, Enter places or takes away a point, and Escape goes back to your work.',
+    'gd-help': 'Move with the arrow keys (hold Shift to move half a square), or tap the grid. Enter or Space puts a point down or takes it away.',
+    'gd-help-line': 'Move with the arrow keys (hold Shift to move half a mark), or tap the number line. Enter or Space puts a point down or takes it away.',
+    'gd-aria-grid': 'Grid. Arrow keys move one square, Shift with an arrow moves half a square, Page Up and Page Down move five, Enter places or takes away a point, and Escape goes back to your work.',
+    'gd-aria-numline': 'Number line. The left and right arrows move one mark, Shift with an arrow moves half a mark, Enter places or takes away a point, and Escape goes back to your work.',
     'gd-at': 'At {p}.', 'gd-at-mark': 'At {p}. Your point is here.',
     'gd-placed': 'Point placed at {p}.', 'gd-removed': 'Point taken away at {p}.', 'gd-full': 'The grid holds {n} points. Take one away first.',
     'gd-tools': 'Grid tools', 'gd-on': '{what}: on.', 'gd-off': '{what}: off.',
@@ -16216,10 +16216,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // the grid on the page (Part 4, item 15b; extension 6)
     'gd-title': 'Grafícalo en la cuadrícula', 'gd-title-line': 'Grafícalo en la recta numérica',
     'gd-given-title': 'La gráfica del problema', 'gd-given-title-table': 'La tabla del problema', 'gd-given-title-options': 'Las gráficas para elegir',
-    'gd-help': 'Muévete con las flechas o toca la cuadrícula. Enter o Espacio pone un punto o lo quita.',
-    'gd-help-line': 'Muévete con las flechas o toca la recta numérica. Enter o Espacio pone un punto o lo quita.',
-    'gd-aria-grid': 'Cuadrícula. Las flechas mueven un cuadro, Re Pág y Av Pág mueven cinco, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
-    'gd-aria-numline': 'Recta numérica. Las flechas izquierda y derecha mueven una marca, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
+    'gd-help': 'Muévete con las flechas (mantén Mayús para moverte medio cuadro) o toca la cuadrícula. Enter o Espacio pone un punto o lo quita.',
+    'gd-help-line': 'Muévete con las flechas (mantén Mayús para moverte media marca) o toca la recta numérica. Enter o Espacio pone un punto o lo quita.',
+    'gd-aria-grid': 'Cuadrícula. Las flechas mueven un cuadro, Mayús con una flecha mueve medio cuadro, Re Pág y Av Pág mueven cinco, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
+    'gd-aria-numline': 'Recta numérica. Las flechas izquierda y derecha mueven una marca, Mayús con una flecha mueve media marca, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
     'gd-at': 'En {p}.', 'gd-at-mark': 'En {p}. Aquí está tu punto.',
     'gd-placed': 'Punto puesto en {p}.', 'gd-removed': 'Punto quitado en {p}.', 'gd-full': 'La cuadrícula tiene {n} puntos. Quita uno primero.',
     'gd-tools': 'Herramientas de la cuadrícula', 'gd-on': '{what}: sí.', 'gd-off': '{what}: no.',
@@ -18919,19 +18919,29 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
 
     // Part 4, item 15b (extension 6): the grid on the page under the sheet for a graph problem (src/visuals.js gridFrame,
     // gridScene, givenScenes; src/app.js "the grid on the page"). tools: which tool set each graph mode gets (a mode not
-    // listed has no grid: read, compare and choose only draw the graph the problem gives). The window holds every number
-    // the problem's graph needs with pad squares of room, at least minHalf squares each side of 0 when that fits in
-    // maxCells squares (so a small problem always gets the same −10 to 10 grid and the window says nothing about the
-    // answer); one square is the first of steps that every needed number is a multiple of (up to maxCellsExact squares,
-    // smaller ones, when no such step fits maxCells; then the first step that fits).
+    // listed has no grid: read, compare and choose only draw the graph the problem gives). The window and the size of a
+    // square come only from what the problem states (src/visuals.js gridGiven): its given points, its table, a domain's
+    // or a piece's ends, a start point, a number line that is already solved, the y-intercept of "y = mx + b", and how
+    // far the given graph can reach by its coefficients (around: how far from a turn, a start or a break a point may
+    // be; crossReach: how far apart two graphs that are not lines or parabolas are searched for a crossing, the engine's
+    // own range). Never from a value the student has to find (a crossing, a vertex, a zero, a landing point, a solved
+    // number): test/visuals.js takes those out of each problem, or moves them, and gets the same grid. A bound from the
+    // coefficients can still tell roughly how far the graph goes, to the nearest `round` squares, never a value itself,
+    // and no edge sits a fixed number of squares past one. Each edge is rounded outward to a
+    // multiple of `round` squares with at least `slack` squares of room past those numbers, and at least minHalf squares
+    // each side of 0 when that fits in maxCells squares (so a small problem gets the same −10 to 10 grid). One square
+    // is the first of steps whose whole squares keep the spacing of the stated numbers (and of the given graph's values
+    // at whole x) within maxCells squares, then within maxCellsExact; then the first whose half squares keep it; then
+    // the first that fits. Every grid takes half squares (Shift with an arrow moves half a square; a tap within halfTap
+    // squares of a half lands on the half), so a half in the answer changes nothing the student sees or hears.
     // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
     // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
     // ineq keep the last two, numline one). samples: points per curve of a given graph. given: the picture of a read,
     // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
-      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 0.5],
-      maxCells: 30, maxCellsExact: 60, minHalf: 10, pad: 2,
+      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
+      maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
       minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200,
       numline: { height: 78 },
@@ -20324,8 +20334,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     },
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
-      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 0.5],
-      maxCells: 30, maxCellsExact: 60, minHalf: 10, pad: 2, minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
+      maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2, minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200, numline: { height: 78 }, given: { maxCells: 20, optionWidth: 230 }
     }
   };
@@ -21080,10 +21090,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   //                           two axes, the window and one square's size, the problem's own start point (a move) and
   //                           its given graphs (a "Use the graphs of …" problem); a refusal for read, compare and choose
   //                           (they only show the graph the problem gives) and for a graph that moves (typed words).
-  //                           The window holds every number the graph needs, so the student can place each point,
-  //                           with room around it; it never marks or names one of them.
-  //   gridMove / gridSnap     the cursor after a key (arrows one square, Page Up / Page Down five, Home the origin) /
-  //                           the grid point nearest a tap
+  //                           The window and the square come only from what the problem states (gridGiven, below), so
+  //                           they stay the same when the answer changes; they still hold every point the answer needs,
+  //                           with room around it, and never mark or name one of them.
+  //   gridMove / gridSnap     the cursor after a key (arrows one square, with Shift half a square; Page Up / Page Down
+  //                           five; Home the origin) / the grid point nearest a tap (a half when the tap is near one)
   //   gridToggle              a point placed or taken away (line and ineq keep the last two, numline one)
   //   gridLine                the line the marks say, in the engine's own words (English, or Spanish through
   //                           StepCheck.graphPhrase), or why there is none yet; the grid never judges it
@@ -21101,55 +21112,234 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function ptText(p) { return '(' + fmt(p.x) + ', ' + fmt(p.y) + ')'; }
   function samePt(a, b) { return !!a && !!b && Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9; }
   function mathLib() { try { return typeof getMath === 'function' ? getMath() : null; } catch (e) { return null; } }
-  // two points of a line where both numbers are whole or halves (so the student can place them), nearest x = 0 first
-  function latticeOf(L) {
-    if (!L) return [];
-    if (L.vertical) return [{ x: L.x, y: 0 }, { x: L.x, y: 1 }];
-    var out = [], k, xs = [0];
-    for (k = 1; k <= 12; k++) xs.push(k, -k);
-    for (k = 0; k < xs.length && out.length < 2; k++) { var y = r6(L.m * xs[k] + L.b); if (isMult(y, 0.5)) out.push({ x: xs[k], y: y }); }
-    return out.length === 2 ? out : [{ x: 0, y: r6(L.b) }, { x: 1, y: r6(L.m + L.b) }];
+  // ---- the window: only what the problem states (Part 4 review). Neither an edge nor the size of a square depends on
+  // a value the student has to find: gridGiven never reads the engine's answer (its crossings, key points, landing
+  // point, the solved number of a number line, the two points it would graph a line by). Each axis gets
+  //   vals    numbers the problem puts on that axis: its given points, its table, a domain's or a piece's ends, a start
+  //           point, the number of a number line that is already solved ("x > 3"), the y-intercept of "y = mx + b"
+  //   lo, hi  how far the given graph may reach, worked out from its coefficients and the problem's own numbers (a bound
+  //           that holds every point the answer needs, never one of them on purpose)
+  //   grains  numbers whose spacing the lattice must keep (the given graph's values at whole x, the stated numbers)
+  // axisWin rounds each edge outward to a multiple of `round` squares with at least `slack` squares of room, and picks
+  // one square's size from those numbers alone. Every grid takes half squares (Shift with an arrow, or a tap near a
+  // half), so a half in the answer changes nothing the student sees or hears.
+  var GRID_GRAINS = [1000, 500, 250, 200, 100, 50, 25, 20, 10, 5, 2, 1, 0.5];
+  function gAxis() { return { vals: [], lo: 0, hi: 0, grains: [] }; }
+  function gPut(A, v) { if (isFinite(v)) A.vals.push(Number(v)); }
+  function gSpan(A, lo, hi) { if (isFinite(lo)) A.lo = Math.min(A.lo, lo); if (isFinite(hi)) A.hi = Math.max(A.hi, hi); }
+  function gReach(A, r) { if (isFinite(r)) gSpan(A, -Math.abs(r), Math.abs(r)); }
+  // the numbers written in the problem's words (their size only), and the numbers written under a fraction bar
+  function litNums(s) {
+    var t = String(s == null ? '' : s), m, out = [], re = /\d+(?:\.\d+)?/g;
+    while ((m = re.exec(t))) out.push(Number(m[0]));
+    return out;
   }
-  // every point the student may need to place for this problem (for the window only; never drawn or named)
-  function gridNeeds(P) {
-    var g = P.graph, pts = [];
-    function add(p) { if (p && isFinite(p.x) && isFinite(p.y)) pts.push({ x: Number(p.x), y: Number(p.y) }); }
-    (g.targets || []).forEach(add);
-    add(g.from);
-    (g.two || []).forEach(add);
-    if (g.one) add({ x: g.one.c, y: 0 });
-    (g.ineqs || []).forEach(function (I) { latticeOf(I.line).forEach(add); });
-    (g.crossings || []).forEach(add);
-    if (g.mode === 'cross') (g.fns || []).forEach(function (F) { if (F.p && isFinite(F.p.b)) add({ x: 0, y: F.p.b }); });
-    if (g.draw && g.draw.table) g.draw.table.xs.forEach(function (x, i) { g.draw.table.names.forEach(function (n) { add({ x: x, y: g.draw.table.cols[n][i] }); }); });
-    if (g.full) (g.full.points || []).forEach(add);
-    if (g.need) (g.need.keys || []).forEach(function (k) {
-      (k.pts || []).forEach(add); (k.ends || []).forEach(add);
-      if (isFinite(k.axis)) add({ x: k.axis, y: 0 });
-      if (isFinite(k.y)) add({ x: 0, y: k.y });
-    });
-    return pts;
+  function litDens(s) {
+    var t = String(s == null ? '' : s), m, out = [], re = /\/\s*\(?\s*(\d+(?:\.\d+)?)/g;
+    while ((m = re.exec(t))) out.push(Number(m[1]));
+    return out;
   }
-  // one axis: its window and one square, for these numbers (see the `grid` config)
-  function axisWindow(vals, C) {
-    vals = vals.filter(isFinite).concat([0]);
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
-    function fit(s, strict, most) {
-      if (strict) for (var i = 0; i < vals.length; i++) if (!isMult(vals[i], s)) return null;
-      var half = Math.max(Math.ceil(Math.max(Math.abs(lo), Math.abs(hi)) / s - 1e-7) + C.pad, C.minHalf);
-      if (2 * half <= most) return { min: r6(-half * s), max: r6(half * s), step: s };
-      var a = Math.min(Math.floor(lo / s + 1e-7) - C.pad, 0), b = Math.max(Math.ceil(hi / s - 1e-7) + C.pad, 0);
-      return b - a <= most ? { min: r6(a * s), max: r6(b * s), step: s } : null;
+  // the given points "(a, b)" in the problem's words
+  function litPoints(s) {
+    var t = String(s == null ? '' : s).replace(/−/g, '-'), m, out = [], N = '(-?\\d+(?:\\.\\d+)?(?:\\/\\d+)?)';
+    var re = new RegExp('\\(\\s*' + N + '\\s*,\\s*' + N + '\\s*\\)', 'g');
+    function val(x) { var p = x.split('/'); return p.length === 2 ? Number(p[0]) / Number(p[1]) : Number(x); }
+    while ((m = re.exec(t))) out.push({ x: val(m[1]), y: val(m[2]) });
+    return out;
+  }
+  // the coarsest spacing every number keeps (null when there is none)
+  function grainOf(list) {
+    var vals = list.filter(function (v) { return isFinite(v); }), i, j;
+    if (!vals.length) return null;
+    for (i = 0; i < GRID_GRAINS.length; i++) {
+      for (j = 0; j < vals.length; j++) if (!isMult(vals[j], GRID_GRAINS[i])) break;
+      if (j === vals.length) return GRID_GRAINS[i];
     }
-    // a step every number is a multiple of, within maxCells squares; then within maxCellsExact (smaller squares, so
-    // every point can still be placed); then the first step that fits maxCells
-    var k, w;
-    for (k = 0; k < C.steps.length; k++) if ((w = fit(C.steps[k], true, C.maxCells))) return w;
-    for (k = 0; k < C.steps.length; k++) if ((w = fit(C.steps[k], true, C.maxCellsExact || C.maxCells))) return w;
-    for (k = 0; k < C.steps.length; k++) if ((w = fit(C.steps[k], false, C.maxCells))) return w;
-    var s = C.steps[0];
-    while ((hi - lo) / s > C.maxCells) s *= 10;
-    return { min: r6(Math.floor(lo / s) * s), max: r6(Math.ceil(hi / s) * s), step: s };
+    return 0.5;
+  }
+  // a function's values at whole x from lo to hi (at most 81 of them), the ones a student could place (whole or half)
+  function fnGrains(f, lo, hi) {
+    var out = [], a = Math.ceil(lo - 1e-9), b = Math.floor(hi + 1e-9), x;
+    if (b - a > 80) { var mid = Math.round((a + b) / 2); a = mid - 40; b = mid + 40; }
+    for (x = a; x <= b; x++) { var y = f(x); if (isFinite(y) && Math.abs(y) < 1e7 && isMult(y, 0.5)) out.push(r6(y)); }
+    return out;
+  }
+  // the lowest and highest value of f from lo to hi (sampled every quarter, ends included)
+  function fnRange(f, lo, hi) {
+    var mn = Infinity, mx = -Infinity, n = Math.min(4000, Math.max(1, Math.ceil((hi - lo) * 4))), i;
+    for (i = 0; i <= n; i++) { var y = f(lo + (hi - lo) * i / n); if (isFinite(y)) { mn = Math.min(mn, y); mx = Math.max(mx, y); } }
+    return mn <= mx ? { lo: mn, hi: mx } : null;
+  }
+  // a piece's line m·x + b, read from two of its own inputs
+  function pieceLine(pc) {
+    var lo = pc.iv.lo, hi = pc.iv.hi, x1, x2;
+    if (isFinite(lo) && isFinite(hi)) { x1 = lo + (hi - lo) / 4; x2 = lo + 3 * (hi - lo) / 4; } else if (isFinite(lo)) { x1 = lo + 1; x2 = lo + 2; } else if (isFinite(hi)) { x1 = hi - 2; x2 = hi - 1; } else { x1 = 0; x2 = 1; }
+    var y1 = pc.f(x1), y2 = pc.f(x2), m = (y2 - y1) / (x2 - x1);
+    return isFinite(m) ? { m: m, b: y1 - m * x1 } : null;
+  }
+  // the polynomials [c0, c1, c2] a given graph is made of (a line, a parabola, or the two sides of a V), or null
+  function polysOf(F) {
+    if (!F || !F.p) return null;
+    var p = F.p;
+    if (isFinite(p.m) && isFinite(p.b)) return [[p.b, p.m, 0]];
+    if (F.kind === 'quadratic' && isFinite(p.a)) return [[p.c, p.b, p.a]];
+    if (F.kind === 'abs' && isFinite(p.a)) return [[p.k - p.a * p.h, p.a, 0], [p.k + p.a * p.h, -p.a, 0]];
+    return null;
+  }
+  // how far from 0 two given graphs can meet: a bound from their coefficients on the roots of their difference
+  // (Cauchy's; for a parabola the smaller of Cauchy's and Fujiwara's), or the engine's own search range for other graphs
+  function rootBound(d) {
+    var n = d.length - 1, i, cau = 0, fuj = 0;
+    while (n > 0 && Math.abs(d[n]) < 1e-12) n--;
+    if (n === 0) return null;
+    for (i = 0; i < n; i++) {
+      cau = Math.max(cau, Math.abs(d[i] / d[n]));
+      fuj = Math.max(fuj, Math.pow(Math.abs(d[i] / d[n]) / (i === 0 ? 2 : 1), 1 / (n - i)));
+    }
+    return n === 1 ? 1 + cau : Math.min(1 + cau, 2 * fuj);   // a line's: one past its root's size, never the root
+  }
+  function crossReach(F, G, C) {
+    var P1 = polysOf(F), P2 = polysOf(G), out = null;
+    if (!P1 || !P2) return C.crossReach;
+    P1.forEach(function (p) {
+      P2.forEach(function (q) {
+        var b = rootBound([p[0] - q[0], p[1] - q[1], p[2] - q[2]]);
+        if (b !== null) out = Math.max(out || 0, b);
+      });
+    });
+    return out === null ? C.crossReach : out;
+  }
+  // a line as the problem writes it: its given points; the y-intercept when the words are "y = mx + b" (or say it);
+  // else as far as its written numbers reach
+  function lineGiven(X, Y, L, words, raw, lits) {
+    litPoints(raw).forEach(function (p) { gPut(X, p.x); gPut(Y, p.y); });
+    X.grains.push(1);
+    if (L.vertical) { gPut(X, L.x); return; }
+    var w = String(words || '').replace(/−/g, '-');
+    if (/^\s*y\s*(?:=|<=|>=|<|>|≤|≥)/.test(w) || /y-intercept|intercepto/.test(String(raw))) gPut(Y, L.b);
+    else gReach(Y, Math.max.apply(null, [0].concat(lits)));
+    Y.grains = Y.grains.concat(fnGrains(function (x) { return L.m * x + L.b; }, -10, 10));
+  }
+  function gridGiven(P, C) {
+    var g = P.graph, X = gAxis(), Y = gAxis(), raw = P.raw || '', lits = litNums(raw), R = C.around;
+    var litSum = lits.reduce(function (s, v) { return s + v; }, 0);
+    var F;
+    if (g.mode === 'plot') {
+      if (g.dim === 1) g.targets.forEach(function (p) { gPut(X, p.x); });
+      else if (g.fn) {
+        // "the points of y = 2x − 1 for x = 0, 1 and 2": the x-values are given; y reaches as far as the rule does there
+        var xs = g.targets.map(function (p) { return p.x; }), xr = Math.max.apply(null, [0].concat(xs.map(Math.abs)));
+        xs.forEach(function (x) { gPut(X, x); });
+        var rg = fnRange(g.fn.f, -xr, xr);
+        if (rg) gSpan(Y, rg.lo, rg.hi);
+        Y.grains = fnGrains(g.fn.f, -xr, xr);
+      } else if (g.given || g.table) g.targets.forEach(function (p) { gPut(X, p.x); gPut(Y, p.y); });
+      else { gReach(X, litSum); gReach(Y, litSum); X.grains = lits.slice(); Y.grains = lits.slice(); }   // moves from the origin
+    } else if (g.mode === 'move') {
+      gPut(X, g.from.x); gPut(Y, g.from.y);
+      gReach(X, Math.abs(g.from.x) + Math.abs(g.dx || 0)); gReach(Y, Math.abs(g.from.y) + Math.abs(g.dy || 0));
+      X.grains = [g.dx || 0]; Y.grains = [g.dy || 0];
+    } else if (g.mode === 'line') lineGiven(X, Y, g.line, g.given, raw, lits);
+    else if (g.mode === 'ineq') g.ineqs.forEach(function (I, k) { lineGiven(X, Y, I.line, (g.given || [])[k], raw, lits); });
+    else if (g.mode === 'numline') {
+      // a number line already solved ("x > 3") gives its number; else as far as its written numbers can reach
+      if (g.isolated) gPut(X, g.one.c);
+      else {
+        var dens = litDens(g.one.text || raw), small = lits.filter(function (v) { return v > 0 && v < 1; });
+        gReach(X, litSum * Math.max.apply(null, [1].concat(dens)) / Math.min.apply(null, [1].concat(small)));
+      }
+      X.grains.push(1);
+    } else if (g.mode === 'cross') {
+      if (g.table) {
+        g.table.xs.forEach(function (x, j) { gPut(X, x); g.table.names.forEach(function (n) { gPut(Y, g.table.cols[n][j]); }); });
+      } else {
+        var bx = crossReach(g.fns[0], g.fns[1], C);
+        gReach(X, bx);
+        X.grains.push(1);
+        // a crossing is on both graphs: y within the part of their ranges (out to that bound) that they share
+        var both = null;
+        g.fns.forEach(function (Fn) {
+          var r = fnRange(Fn.f, -bx, bx);
+          if (r) both = both ? { lo: Math.max(both.lo, r.lo), hi: Math.min(both.hi, r.hi) } : r;
+          Y.grains = Y.grains.concat(fnGrains(Fn.f, -bx, bx));
+        });
+        if (both && both.lo <= both.hi) gSpan(Y, both.lo, both.hi);
+      }
+    } else if (g.mode === 'curve') {
+      F = g.fn;
+      var p = F.p || {}, ends = [];
+      (F.dom || []).forEach(function (iv) { if (isFinite(iv.lo)) ends.push(iv.lo); if (isFinite(iv.hi)) ends.push(iv.hi); });
+      X.grains.push(1);
+      if (F.kind === 'piecewise') {
+        F.pieces.forEach(function (pc) { if (isFinite(pc.iv.lo)) ends.push(pc.iv.lo); if (isFinite(pc.iv.hi)) ends.push(pc.iv.hi); });
+        ends.forEach(function (e) { gPut(X, e); });
+        var xp = Math.max.apply(null, [0].concat(ends.map(Math.abs))) + R;
+        gReach(X, xp);
+        F.pieces.forEach(function (pc) { var L = pieceLine(pc); if (L) gSpan(Y, L.b - Math.abs(L.m) * xp, L.b + Math.abs(L.m) * xp); });
+        Y.grains = fnGrains(F.f, -xp, xp);
+      } else if (isFinite(p.m) && isFinite(p.b)) {   // a line or a constant
+        // a segment ("y = 60 − 4x for 0 ≤ x ≤ 3"): its ends' x are given; y within b, give or take the slope times the farthest end
+        ends.forEach(function (e) { gPut(X, e); });
+        var xe = ends.length ? Math.max.apply(null, ends.map(Math.abs)) : R;
+        if (!ends.length) gReach(X, R);
+        gSpan(Y, p.b - Math.abs(p.m) * xe, p.b + Math.abs(p.m) * xe);
+        Y.grains = fnGrains(F.f, -xe, xe);
+      } else if (F.kind === 'abs' || F.kind === 'sqrt') {
+        // the turn or the start (h, k) is written in the rule; points go out to `around` from it
+        gPut(X, p.h); gPut(Y, p.k);
+        if (F.kind === 'abs') gReach(X, Math.abs(p.h) + R);
+        else gSpan(X, Math.min(p.h, p.h + p.dir * R / (p.s || 1)), Math.max(p.h, p.h + p.dir * R / (p.s || 1)));
+        gSpan(Y, Math.min(p.k, p.k + p.a * R), Math.max(p.k, p.k + p.a * R));
+        Y.grains = fnGrains(F.f, p.h - R, p.h + R);
+      } else if (F.kind === 'exp') {
+        // the asymptote y = k is written in the rule; the curve stays on one side of it
+        gPut(Y, p.k);
+        gReach(X, R);
+        var top = Math.abs(p.a) * Math.pow(Math.max(p.b, 1 / p.b), R / 2);
+        gSpan(Y, p.a > 0 ? p.k : p.k - top, p.a > 0 ? p.k + top : p.k);
+        Y.grains = fnGrains(F.f, -R / 2, R / 2);
+      } else if (F.kind === 'quadratic') {
+        // the zeros within the root bound of its coefficients, the turn within |b|/(2|a|), its height within
+        // |c| + b²/(4|a|), and points a little to each side of it
+        var a = p.a, b = p.b, c = p.c, aa = Math.abs(a), hgt = Math.abs(c) + b * b / (4 * aa), side = aa * (R / 2) * (R / 2);
+        var zeros = !g.labels || g.labels.indexOf('zeros') >= 0;
+        gReach(X, Math.max(Math.abs(b) / (2 * aa) + R / 2, zeros ? rootBound([c, b, a]) || 0 : 0));
+        if (a > 0) gSpan(Y, -hgt, Math.max(c, 0) + side); else gSpan(Y, Math.min(c, 0) - side, hgt);
+        Y.grains = fnGrains(F.f, X.lo, X.hi);
+      } else {
+        gReach(X, R);
+        var rr = fnRange(F.f, -R, R);
+        if (rr) gSpan(Y, rr.lo, rr.hi);
+        Y.grains = fnGrains(F.f, -R, R);
+      }
+    }
+    return { x: X, y: Y };
+  }
+  // one axis: its window and one square (see the `grid` config). The square is the first of `steps` whose whole squares
+  // keep the stated numbers' spacing within maxCells squares; then within maxCellsExact; then the first whose half squares
+  // keep it (maxCells, then maxCellsExact); then the first that fits maxCells.
+  function axisWin(A, C) {
+    var lo = Math.min(0, A.lo), hi = Math.max(0, A.hi), gr, k, i;
+    A.vals.forEach(function (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+    gr = grainOf(A.vals.concat(A.grains));
+    if (gr === null) gr = 1;
+    var steps = C.steps.filter(function (s) { return s > 0; }).sort(function (p, q) { return p - q; }), round = C.round || 5;
+    function fit(s, most) {
+      var u = round * s, b = Math.ceil((hi + C.slack * s) / u - 1e-9) * u, a = -Math.ceil((-lo + C.slack * s) / u - 1e-9) * u;
+      var half = Math.max(C.minHalf * s, b, -a);
+      if (2 * half / s <= Math.min(most, C.maxCells) + 1e-9) return { min: r6(-half), max: r6(half), step: s };
+      return (b - a) / s <= most + 1e-9 ? { min: r6(a), max: r6(b), step: s } : null;
+    }
+    var passes = [[1, C.maxCells], [1, C.maxCellsExact], [0.5, C.maxCells], [0.5, C.maxCellsExact], [0, C.maxCells]], w;
+    for (k = 0; k < passes.length; k++) {
+      for (i = 0; i < steps.length; i++) {
+        if (passes[k][0] && !isMult(gr, steps[i] * passes[k][0])) continue;
+        if ((w = fit(steps[i], passes[k][1] || C.maxCells))) return w;
+      }
+    }
+    var s = steps[steps.length - 1];
+    while (!(w = fit(s, C.maxCells))) s *= 10;
+    return w;
   }
   function gridFrame(P, opts) {
     var C = gcfg(opts);
@@ -21158,7 +21348,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (!tools || (g.mode === 'move' && !g.from)) return { ok: false, model: 'gridFrame', reason: 'given-only' };
     var dim = g.mode === 'numline' || (g.mode === 'plot' && g.dim === 1) ? 1 : 2;
     if (dim === 1 && tools === 'points') tools = 'number';
-    var need = gridNeeds(P), xw = axisWindow(need.map(function (p) { return p.x; }), C), yw = dim === 2 ? axisWindow(need.map(function (p) { return p.y; }), C) : { min: 0, max: 0, step: 1 };
+    var giv = gridGiven(P, C), xw = axisWin(giv.x, C), yw = dim === 2 ? axisWin(giv.y, C) : { min: 0, max: 0, step: 1 };
     var maxMarks = tools === 'numline' ? 1 : tools === 'line' || tools === 'ineq' ? 2 : C.maxPoints;
     return {
       ok: true, model: 'gridFrame', mode: g.mode, tools: tools, dim: dim, ask: g.ask || null, system: !!(g.ineqs && g.ineqs.length > 1), maxMarks: maxMarks,
@@ -21169,18 +21359,26 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   function gridView() { return { cursor: { x: 0, y: 0 }, marks: [], dot: null, shade: null, style: null, label: 'none', done: [] }; }
   function clampTo(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function gridMove(F, cursor, key) {
-    var c = { x: cursor.x, y: cursor.y }, sx = F.xStep, sy = F.yStep;
+  // the cursor after a key: an arrow moves one square (half a square with Shift: `half`), Page Up / Page Down five
+  // (two and a half with Shift), Home the origin; the cursor stays on the half-square lattice and inside the window
+  function gridMove(F, cursor, key, half) {
+    var c = { x: cursor.x, y: cursor.y }, hx = F.xStep / 2, hy = F.yStep / 2, n = half ? 1 : 2;
     if (key === 'Home') return { x: clampTo(0, F.xmin, F.xmax), y: F.dim === 2 ? clampTo(0, F.ymin, F.ymax) : 0 };
     var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], PageUp: [0, 5], PageDown: [0, -5] }[key];
     if (!d) return null;
     if (F.dim === 1) { if (key === 'ArrowUp' || key === 'ArrowDown') return null; if (d[1]) d = [d[1], 0]; }
-    c.x = r6(clampTo(Math.round(c.x / sx + d[0]) * sx, F.xmin, F.xmax));
-    c.y = F.dim === 2 ? r6(clampTo(Math.round(c.y / sy + d[1]) * sy, F.ymin, F.ymax)) : 0;
+    c.x = r6(clampTo((Math.round(c.x / hx) + d[0] * n) * hx, F.xmin, F.xmax));
+    c.y = F.dim === 2 ? r6(clampTo((Math.round(c.y / hy) + d[1] * n) * hy, F.ymin, F.ymax)) : 0;
     return c;
   }
-  function gridSnap(F, x, y) {
-    return { x: r6(clampTo(Math.round(x / F.xStep) * F.xStep, F.xmin, F.xmax)), y: F.dim === 2 ? r6(clampTo(Math.round(y / F.yStep) * F.yStep, F.ymin, F.ymax)) : 0 };
+  // the grid point nearest a tap: a whole square's corner, or a half when the tap is within halfTap squares of it
+  function snapAxis(v, s, lo, hi, C) {
+    var whole = Math.round(v / s) * s, mid = (Math.floor(v / s) + 0.5) * s;
+    return r6(clampTo(Math.abs(v - mid) <= C.halfTap * s ? mid : whole, lo, hi));
+  }
+  function gridSnap(F, x, y, opts) {
+    var C = gcfg(opts);
+    return { x: snapAxis(x, F.xStep, F.xmin, F.xmax, C), y: F.dim === 2 ? snapAxis(y, F.yStep, F.ymin, F.ymax, C) : 0 };
   }
   function copyView(v) {
     return { cursor: { x: v.cursor.x, y: v.cursor.y }, marks: v.marks.map(function (m) { return { x: m.x, y: m.y, label: m.label }; }), dot: v.dot, shade: v.shade, style: v.style, label: v.label,
@@ -29873,8 +30071,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
 
   // ---------------------------------------------------------------- the grid on the page (Part 4, item 15b; extension 6)
   // A graph problem (StepCheck kind 'graph') gets a grid under the sheet (#grid-panel), or a number line. Arrow keys move
-  // a cursor (its place read out in a live region), Enter or Space puts a point down or takes it away, a tap or a click
-  // does the same; the buttons pick an open or closed dot, a side to shade, a dashed or solid line (aria-pressed), and a
+  // a cursor (its place read out in a live region; Shift with an arrow moves half a square, on every grid, so a half in
+  // the answer needs no smaller squares), Enter or Space puts a point down or takes it away, a tap or a click does the
+  // same (a tap near a half lands on it); the buttons pick an open or closed dot, a side to shade, a dashed or solid line (aria-pressed), and a
   // curve's points get a label. "Write this line" writes the line the marks say (StepCheckVisuals.gridLine: the engine's
   // own words, in English or in Spanish) as the next line on the sheet, then the normal check runs: the math engine
   // decides, the grid never judges. Escape goes back to the sheet. A read, compare or choose problem (and the table of a
@@ -30026,7 +30225,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var G = state.grid;
     if (!G || !G.F) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); gdToggleAt(G.view.cursor); return; }
-    var c = V.gridMove(G.F, G.view.cursor, e.key);
+    var c = V.gridMove(G.F, G.view.cursor, e.key, !!e.shiftKey);   // Shift: half a square
     if (!c) return;
     e.preventDefault();
     G.view.cursor = c;

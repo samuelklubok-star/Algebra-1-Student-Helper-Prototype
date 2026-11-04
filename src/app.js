@@ -4924,8 +4924,9 @@
 
   // ---------------------------------------------------------------- the grid on the page (Part 4, item 15b; extension 6)
   // A graph problem (StepCheck kind 'graph') gets a grid under the sheet (#grid-panel), or a number line. Arrow keys move
-  // a cursor (its place read out in a live region), Enter or Space puts a point down or takes it away, a tap or a click
-  // does the same; the buttons pick an open or closed dot, a side to shade, a dashed or solid line (aria-pressed), and a
+  // a cursor (its place read out in a live region; Shift with an arrow moves half a square, on every grid, so a half in
+  // the answer needs no smaller squares), Enter or Space puts a point down or takes it away, a tap or a click does the
+  // same (a tap near a half lands on it); the buttons pick an open or closed dot, a side to shade, a dashed or solid line (aria-pressed), and a
   // curve's points get a label. "Write this line" writes the line the marks say (StepCheckVisuals.gridLine: the engine's
   // own words, in English or in Spanish) as the next line on the sheet, then the normal check runs: the math engine
   // decides, the grid never judges. Escape goes back to the sheet. A read, compare or choose problem (and the table of a
@@ -5077,7 +5078,7 @@
     var G = state.grid;
     if (!G || !G.F) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); gdToggleAt(G.view.cursor); return; }
-    var c = V.gridMove(G.F, G.view.cursor, e.key);
+    var c = V.gridMove(G.F, G.view.cursor, e.key, !!e.shiftKey);   // Shift: half a square
     if (!c) return;
     e.preventDefault();
     G.view.cursor = c;

@@ -6086,6 +6086,21 @@ let browser;
     await page.focus('#gd-board');
     await page.keyboard.press('Escape');
     ok('4q grid: Escape goes back to the sheet', (await page.evaluate(() => document.activeElement.id)) === 'line-0');
+    // half squares (Part 4 review): a crossing at a half gets the usual whole-square grid, so neither the window nor the
+    // square tells the answer; Shift with an arrow moves half a square, and the help words and the board's label say so
+    await customProblem(page, 'Graph y = x + 1 and y = −x + 2. Where do the lines cross?');
+    st = await gridState();
+    ok('4q grid: a crossing at a half gets the usual −10 to 10 grid of whole squares', /from −10 to 10/.test(st.label) && /One square is 1 across and 1 up/.test(st.label) && !/0\.5/.test(st.label), st.label);
+    await page.focus('#gd-board');
+    for (const k of ['Shift+ArrowRight', 'ArrowUp', 'Shift+ArrowUp']) await page.keyboard.press(k);
+    st = await gridState();
+    const halfWords = await page.evaluate(() => [document.getElementById('gd-help').textContent, document.getElementById('gd-board').getAttribute('aria-label')]);
+    ok('4q grid: Shift with an arrow moves half a square; the help and the board\'s label say so', /^At \(0\.5, 1\.5\)\.\s?$/.test(st.status) && /hold Shift to move half a square/.test(halfWords[0]) && /Shift with an arrow moves half a square/.test(halfWords[1]), JSON.stringify([st.status, halfWords]));
+    await page.keyboard.press('Enter');
+    await page.click('[data-fk="gd-write"]');
+    await page.waitForSelector('#feedback-body .verdict');
+    st = await gridState();
+    ok('4q grid: the half point placed by Shift is written in the engine\'s words and finishes it', st.lines.join('|') === '(0.5, 1.5)' && st.ok, JSON.stringify(st.lines));
     // a boundary: two points, then the toggles by keyboard (aria-pressed), then the line; a slip is the engine's to flag
     await customProblem(page, 'Graph y > 2x − 1.');
     await page.focus('#gd-board');
@@ -6171,7 +6186,7 @@ let browser;
     await customProblem(page, 'Graph x ≥ −2 on a number line.');
     const es0 = await page.evaluate(() => ({ title: document.querySelector('#grid-panel h3').textContent, aria: document.getElementById('gd-board').getAttribute('aria-label'),
       btns: Array.from(document.querySelectorAll('#grid-panel button')).map((b) => b.textContent), label: document.querySelector('#gd-board svg').getAttribute('aria-label') }));
-    ok('4q grid (Spanish): the number line\'s title, keys, buttons and words are in Spanish', es0.title === 'Grafícalo en la recta numérica' && /^Recta numérica\./.test(es0.aria) &&
+    ok('4q grid (Spanish): the number line\'s title, keys, buttons and words are in Spanish', es0.title === 'Grafícalo en la recta numérica' && /^Recta numérica\./.test(es0.aria) && /Mayús con una flecha mueve media marca/.test(es0.aria) &&
       es0.btns.join('|') === 'Círculo abierto|Punto cerrado|Sombrear a la izquierda|Sombrear a la derecha|Escribir esta línea|Borrar la cuadrícula' && /^Una recta numérica de −10 a 10\./.test(es0.label), JSON.stringify(es0));
     await page.focus('#gd-board');
     for (const k of ['Home', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'Enter']) await page.keyboard.press(k);

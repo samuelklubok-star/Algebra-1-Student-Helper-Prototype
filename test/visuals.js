@@ -274,24 +274,59 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
   const fmtN = (v) => String(Math.round(v * 100) / 100).replace('-', '−');
   const ptT = (p) => '(' + fmtN(p.x) + ', ' + fmtN(p.y) + ')';
   const near = (a, b) => Math.abs(a - b) < 1e-9;
-  // two points of a boundary on the half grid, nearest x = 0 (as a student would pick them)
-  const twoOn = (L) => {
-    if (L.vertical) return [{ x: L.x, y: 0 }, { x: L.x, y: 1 }];
-    const out = [];
-    for (let k = 0; k <= 24 && out.length < 2; k++) for (const x of k ? [k, -k] : [0]) { const y = Math.round((L.m * x + L.b) * 1e6) / 1e6; if (out.length < 2 && Math.abs(y * 2 - Math.round(y * 2)) < 1e-7) out.push({ x, y }); }
+  // two points of a line on the grid's half-square lattice and inside its window, nearest x = 0 (as a student would
+  // pick them: any two points of the line will do)
+  const onLat = (v, s, lo, hi) => v >= lo - 1e-9 && v <= hi + 1e-9 && Math.abs(v * 2 / s - Math.round(v * 2 / s)) < 1e-7;
+  const twoOn = (F, L) => {
+    if (L.vertical) return [{ x: L.x, y: 0 }, { x: L.x, y: F.yStep }];
+    const out = [], hx = F.xStep / 2;
+    for (let k = 0; k <= 400 && out.length < 2; k++) for (const x of k ? [k * hx, -k * hx] : [0]) { const y = Math.round((L.m * x + L.b) * 1e6) / 1e6; if (out.length < 2 && onLat(x, F.xStep, F.xmin, F.xmax) && onLat(y, F.yStep, F.ymin, F.ymax)) out.push({ x, y }); }
     return out;
   };
-  // walk from the origin with the arrow keys; null when the point is off the grid's lattice or window
+  // walk from the origin with the arrow keys (Shift with an arrow for a last half square); null when the point is off
+  // the grid's half-square lattice or window
+  let halfSteps = 0;
   const walk = (F, to) => {
     let c = V.gridMove(F, { x: 0, y: 0 }, 'Home');
-    for (let n = 0; n < 400 && !(near(c.x, to.x) && near(c.y, F.dim === 2 ? to.y : 0)); n++) {
-      const key = !near(c.x, to.x) ? (c.x < to.x ? 'ArrowRight' : 'ArrowLeft') : (c.y < to.y ? 'ArrowUp' : 'ArrowDown');
-      const nx = V.gridMove(F, c, key);
+    const ty = F.dim === 2 ? to.y : 0;
+    for (let n = 0; n < 400 && !(near(c.x, to.x) && near(c.y, ty)); n++) {
+      const onX = !near(c.x, to.x), gap = onX ? Math.abs(to.x - c.x) : Math.abs(ty - c.y), half = gap < (onX ? F.xStep : F.yStep) - 1e-9;
+      const key = onX ? (c.x < to.x ? 'ArrowRight' : 'ArrowLeft') : (c.y < ty ? 'ArrowUp' : 'ArrowDown');
+      const nx = V.gridMove(F, c, key, half);
       if (!nx || (near(nx.x, c.x) && near(nx.y, c.y))) return null;
+      if (half) halfSteps++;
       c = nx;
     }
-    return near(c.x, to.x) && near(c.y, F.dim === 2 ? to.y : 0) ? c : null;
+    return near(c.x, to.x) && near(c.y, ty) ? c : null;
   };
+  // P with every value the student has to find taken out ('drop') or moved ('change'): the crossings, the curve's key
+  // points and full answer, the two points the engine would graph a line by, the y of "the points of y = …", a landing
+  // point, a point reached by moves, a number line's solved number
+  const foundTargets = (g) => !!g.targets && (!!g.fn || g.mode === 'move' || (g.mode === 'plot' && g.dim === 2 && !g.given && !g.table));
+  const answerless = (P, how) => {
+    const g = P.graph, h = Object.assign({}, g), moved = how === 'change', pt = (p) => ({ x: p.x + 37.5, y: p.y - 41 });
+    ['crossings', 'full', 'need', 'two', 'keep'].forEach((k) => { delete h[k]; });
+    if (moved) {
+      if (g.crossings) h.crossings = g.crossings.map(pt);
+      if (g.full) h.full = { en: [], es: [], points: g.full.points.map(pt) };
+      if (g.need) h.need = Object.assign({}, g.need, { keys: g.need.keys.map((k) => Object.assign({}, k, { pts: (k.pts || []).map(pt), ends: (k.ends || []).map(pt), axis: isFinite(k.axis) ? k.axis + 9 : k.axis, y: isFinite(k.y) ? k.y - 9 : k.y })) });
+      if (g.two) h.two = g.two.map(pt);
+    }
+    if (foundTargets(g)) h.targets = g.fn ? g.targets.map((p) => ({ x: p.x, y: moved ? p.y + 13 : NaN })) : moved ? g.targets.map(pt) : undefined;
+    if (g.one && !g.isolated) h.one = Object.assign({}, g.one, { c: moved ? g.one.c + 17 : NaN });
+    return Object.assign({}, P, { graph: h, answerText: moved ? 'x' : undefined, answerTextEs: moved ? 'x' : undefined });
+  };
+  // the values the student has to find, by axis
+  const foundValues = (P) => {
+    const g = P.graph, xs = [], ys = [], add = (p) => { if (isFinite(p.x)) xs.push(p.x); if (isFinite(p.y)) ys.push(p.y); };
+    (g.crossings || []).forEach(add);
+    if (g.full) g.full.points.forEach(add);
+    if (g.need) g.need.keys.forEach((k) => { (k.pts || []).forEach(add); (k.ends || []).forEach(add); if (isFinite(k.axis)) xs.push(k.axis); if (isFinite(k.y)) ys.push(k.y); });
+    if (foundTargets(g)) g.targets.forEach((p) => (g.fn ? ys.push(p.y) : add(p)));
+    if (g.one && !g.isolated) xs.push(g.one.c);
+    return { xs, ys };
+  };
+  const windowGrid = { same: 0, edges: 0 };
   const place = (F, view, p, label) => { const at = walk(F, p); if (!at) return null; view.label = label || 'none'; const r = V.gridToggle(F, view, at); return r.did === 'placed' ? r.view : null; };
   // the lines a student writes with the grid for P, or null when a point cannot be reached
   const script = (P, F, lang) => {
@@ -300,10 +335,10 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
     const add = (pts, labels) => { for (let i = 0; i < pts.length; i++) { v = place(F, v, pts[i], labels && labels[i]); if (!v) return false; } return true; };
     const write = () => { const r = V.gridLine(F, v, lang); if (!r.ok) return false; lines.push(r.text); return true; };
     if (F.tools === 'points' || F.tools === 'number') { if (!add(g.targets || g.crossings) || !write()) return null; }
-    else if (F.tools === 'line') { if (!add(g.two) || !write()) return null; }
+    else if (F.tools === 'line') { if (!add(twoOn(F, g.line)) || !write()) return null; }
     else if (F.tools === 'numline') { if (!add([{ x: g.one.c, y: 0 }])) return null; v.dot = g.one.closed ? 'closed' : 'open'; v.shade = g.one.dir === 'gt' ? 'right' : 'left'; if (!write()) return null; }
     else if (F.tools === 'ineq') {
-      for (const I of g.ineqs) { v = V.gridView(); if (!add(twoOn(I.line))) return null; v.style = I.strict ? 'dashed' : 'solid'; v.shade = I.side; if (!write()) return null; }
+      for (const I of g.ineqs) { v = V.gridView(); if (!add(twoOn(F, I.line))) return null; v.style = I.strict ? 'dashed' : 'solid'; v.shade = I.side; if (!write()) return null; }
     } else if (F.tools === 'curve') {
       const pts = [], labels = [];
       (g.need.keys || []).forEach((k) => {
@@ -331,6 +366,20 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
       grid.frames++;
       ok(JSON.stringify(JSON.parse(JSON.stringify(F))) === JSON.stringify(F), `${x.id}: the frame is plain data`);
       ok(F.xmin <= 0 && F.xmax >= 0 && (F.dim === 1 || (F.ymin <= 0 && F.ymax >= 0)) && (F.xmax - F.xmin) / F.xStep <= PC.grid.maxCellsExact + 1e-9 && (F.dim === 1 || (F.ymax - F.ymin) / F.yStep <= PC.grid.maxCellsExact + 1e-9), `${x.id}: the window holds the origin and at most maxCellsExact squares each way (${JSON.stringify(F)})`);
+      // the window and the square come only from what the problem states (Part 4 review): the same frame with every
+      // value the student has to find taken out of P, or moved; each edge a whole number of `round` squares; no edge
+      // 0, 1 or 2 squares (the old pad) past a value to find
+      const F2 = V.gridFrame(answerless(P, 'drop')), F3 = V.gridFrame(answerless(P, 'change'));
+      if (ok(JSON.stringify(F2) === JSON.stringify(F) && JSON.stringify(F3) === JSON.stringify(F), `${x.id}: the window is the same with the answer taken out or moved (${JSON.stringify(F)} / ${JSON.stringify(F2)} / ${JSON.stringify(F3)})`)) windowGrid.same++;
+      const roundOk = (e, s) => Math.abs(e / (s * PC.grid.round) - Math.round(e / (s * PC.grid.round))) < 1e-7;
+      ok(roundOk(F.xmin, F.xStep) && roundOk(F.xmax, F.xStep) && (F.dim === 1 || (roundOk(F.ymin, F.yStep) && roundOk(F.ymax, F.yStep))), `${x.id}: each edge is a whole number of ${PC.grid.round} squares (${JSON.stringify(F)})`);
+      const fv = foundValues(P), padHits = [];
+      [0, 1, 2].forEach((k) => {
+        fv.xs.forEach((v) => { if (near(F.xmax - k * F.xStep, v) || near(F.xmin + k * F.xStep, v)) padHits.push('x ' + v); });
+        if (F.dim === 2) fv.ys.forEach((v) => { if (near(F.ymax - k * F.yStep, v) || near(F.ymin + k * F.yStep, v)) padHits.push('y ' + v); });
+      });
+      windowGrid.edges += fv.xs.length + fv.ys.length;
+      ok(!padHits.length, `${x.id}: no edge sits 0, 1 or 2 squares past a value the student finds (${padHits}; ${JSON.stringify(F)})`);
       // an empty grid: no mark, no answer in its words or labels
       const sc = V.gridScene(F, V.gridView(), { width: 320 });
       ok(sc.ok && sc.model === 'grid' && JSON.stringify(JSON.parse(JSON.stringify(sc))) === JSON.stringify(sc), `${x.id}: the empty grid is plain data`);
@@ -379,7 +428,21 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
     }
   });
   ok(grid.problems >= 200 && grid.frames >= 120, `the bank and the items hold plenty of graph problems (${grid.problems}, ${grid.frames} with a grid)`);
-  ok(grid.notReached.length <= Math.floor(grid.frames * 0.05), `the grid reaches every point nearly every answer needs by keyboard (${grid.notReached.length} not: ${grid.notReached.slice(0, 8)})`);
+  ok(grid.notReached.length === 0, `the grid reaches every point every answer needs by keyboard (${grid.notReached.length} not: ${grid.notReached.slice(0, 8)})`);
+  ok(windowGrid.same === grid.frames && halfSteps > 0, `every grid's window is the same with the answer taken out or moved (${windowGrid.same} of ${grid.frames}; ${windowGrid.edges} values to find checked against the edges; ${halfSteps} half-square moves by the scripted student)`);
+  // the owner's and the review's examples (Part 4 review): the window and the square never give a value away
+  const frameOf = (t) => V.gridFrame(S.analyzeProblem(t));
+  const same = (a, b) => JSON.stringify(frameOf(a)) === JSON.stringify(frameOf(b));
+  ok(same('Graph y = x + 1 and y = −x + 2. Where do the lines cross?', 'Graph y = x + 1 and y = −x + 3. Where do the lines cross?') && frameOf('Graph y = x + 1 and y = −x + 2. Where do the lines cross?').xStep === 1, 'a crossing at a half gets the same grid as one at a whole number: whole squares, the half by Shift');
+  ok(same('Graph y = x² − 3x. Label the vertex, the zeros and the y-intercept.', 'Graph y = x² − 2x. Label the vertex, the zeros and the y-intercept.') && frameOf('Graph y = x² − 3x. Label the vertex, the zeros and the y-intercept.').xStep === 1, 'a vertex at x = 1.5 gets the same grid as one at x = 1');
+  const Fx = frameOf('Graph y = 12x + 21 and y = 15x. Where do the lines cross?');
+  ok(Fx.ymax - 2 * Fx.yStep !== 105 && Fx.ymin <= -Fx.ymax / 2 && Fx.ymax >= 105, 'y = 12x + 21 and y = 15x: the window holds (7, 105) with no edge two squares past it: ' + JSON.stringify(Fx));
+  const Fv = frameOf('Graph y = x² − 2x − 15. Label the vertex, the zeros and the y-intercept.');
+  ok(Fv.ymin + 2 * Fv.yStep !== -16 && Fv.ymin <= -16, 'y = x² − 2x − 15: the bottom edge is not two squares under the vertex (1, −16): ' + JSON.stringify(Fv));
+  const Fs = frameOf('Graph x + 5 > 18 on a number line.'), Fh = frameOf('Graph the solution of 2x + 1 > 12 on a number line.');
+  ok(Fs.xmax - 2 * Fs.xStep !== 13 && Fs.xmax >= 13 && Fh.xStep === 1 && Fh.xmax - 2 * Fh.xStep !== 5.5 && !!walk(Fh, { x: 5.5, y: 0 }), 'a number line to solve: no edge two marks past the answer, whole marks, 5.5 by Shift: ' + JSON.stringify([Fs, Fh]));
+  const Fst = frameOf('Graph 8x + 2y = 24.'), Fq = frameOf('Use the graphs of f(x) = x and g(x) = −x + 25 to solve f(x) = g(x).');
+  ok(Fst.ymax - 2 * Fst.yStep !== 12 && Fq.xStep === 1 && Fq.xmax - 2 * Fq.xStep !== 12.5 && !!walk(Fq, { x: 12.5, y: 12.5 }), 'a standard-form line and a crossing at 12.5: no edge two squares past a value to find, the half by Shift: ' + JSON.stringify([Fst, Fq]));
   // the moves and the toggles by hand
   const F0 = V.gridFrame(S.analyzeProblem('Graph y = 2x + 1.'));
   ok(F0.ok && F0.tools === 'line' && F0.xmin === -10 && F0.xmax === 10 && F0.xStep === 1, 'a small problem gets the usual −10 to 10 grid');
@@ -400,7 +463,9 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
   vi.shade = 'left';
   ok(V.gridLine(Fi, vi, 'en').text === 'solid line y = −(1/3)x + 3', 'a side that does not fit a slanted line is left out');
   const Fn = V.gridFrame(S.analyzeProblem('Plot −7/2 on a number line.'));
-  ok(Fn.ok && Fn.dim === 1 && Fn.xStep === 0.5, 'a half on a number line gets half steps');
+  ok(Fn.ok && Fn.dim === 1 && Fn.xStep === 1 && JSON.stringify(V.gridMove(Fn, { x: -3, y: 0 }, 'ArrowLeft', true)) === '{"x":-3.5,"y":0}' && JSON.stringify(V.gridMove(Fn, { x: -3.5, y: 0 }, 'ArrowLeft')) === '{"x":-4.5,"y":0}', 'a half on a number line: whole marks, Shift with an arrow moves half a mark, an arrow then moves a whole mark from there');
+  ok(JSON.stringify(V.gridMove(F0, { x: 0, y: 0 }, 'ArrowUp', true)) === '{"x":0,"y":0.5}' && JSON.stringify(V.gridMove(F0, { x: 0, y: 0 }, 'PageDown', true)) === '{"x":0,"y":-2.5}', 'Shift halves the arrows and Page Up / Page Down on a grid too');
+  ok(JSON.stringify(V.gridSnap(F0, 2.45, 3.1)) === '{"x":2.5,"y":3}' && JSON.stringify(V.gridSnap(F0, 2.25, 2.62)) === '{"x":2,"y":2.5}', 'a tap lands on a half only within halfTap of a square of it, else on the nearest corner');
   ok(V.gridScene(Fn, V.gridView(), { width: 320 }).height === PC.grid.numline.height, 'a number line is as tall as the config says');
   ok(!V.gridFrame(S.analyzeProblem('The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.')).ok, 'a graph that moves is described in words: no grid');
   ok(PC.grid && PC.grid.maxCells > 0 && PC.grid.steps.length && PC.grid.tools.ineq === 'ineq', 'the grid\'s limits are in src/pictures-config.js');

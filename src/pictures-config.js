@@ -276,19 +276,29 @@
 
     // Part 4, item 15b (extension 6): the grid on the page under the sheet for a graph problem (src/visuals.js gridFrame,
     // gridScene, givenScenes; src/app.js "the grid on the page"). tools: which tool set each graph mode gets (a mode not
-    // listed has no grid: read, compare and choose only draw the graph the problem gives). The window holds every number
-    // the problem's graph needs with pad squares of room, at least minHalf squares each side of 0 when that fits in
-    // maxCells squares (so a small problem always gets the same −10 to 10 grid and the window says nothing about the
-    // answer); one square is the first of steps that every needed number is a multiple of (up to maxCellsExact squares,
-    // smaller ones, when no such step fits maxCells; then the first step that fits).
+    // listed has no grid: read, compare and choose only draw the graph the problem gives). The window and the size of a
+    // square come only from what the problem states (src/visuals.js gridGiven): its given points, its table, a domain's
+    // or a piece's ends, a start point, a number line that is already solved, the y-intercept of "y = mx + b", and how
+    // far the given graph can reach by its coefficients (around: how far from a turn, a start or a break a point may
+    // be; crossReach: how far apart two graphs that are not lines or parabolas are searched for a crossing, the engine's
+    // own range). Never from a value the student has to find (a crossing, a vertex, a zero, a landing point, a solved
+    // number): test/visuals.js takes those out of each problem, or moves them, and gets the same grid. A bound from the
+    // coefficients can still tell roughly how far the graph goes, to the nearest `round` squares, never a value itself,
+    // and no edge sits a fixed number of squares past one. Each edge is rounded outward to a
+    // multiple of `round` squares with at least `slack` squares of room past those numbers, and at least minHalf squares
+    // each side of 0 when that fits in maxCells squares (so a small problem gets the same −10 to 10 grid). One square
+    // is the first of steps whose whole squares keep the spacing of the stated numbers (and of the given graph's values
+    // at whole x) within maxCells squares, then within maxCellsExact; then the first whose half squares keep it; then
+    // the first that fits. Every grid takes half squares (Shift with an arrow moves half a square; a tap within halfTap
+    // squares of a half lands on the half), so a half in the answer changes nothing the student sees or hears.
     // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
     // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
     // ineq keep the last two, numline one). samples: points per curve of a given graph. given: the picture of a read,
     // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
-      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 0.5],
-      maxCells: 30, maxCellsExact: 60, minHalf: 10, pad: 2,
+      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
+      maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
       minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200,
       numline: { height: 78 },
