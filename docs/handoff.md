@@ -940,7 +940,7 @@ the bank alone) and decides 80.9% of them right with its 17 questions on the sim
 - the data comes as a list or a plot (extension 13, 6 skills): `stat-dot-plot-histogram`, `stat-five-number-iqr`,
   `stat-box-plot`, `stat-std-dev` (rounding reads since extension 8), `stat-scatter-association` and
   `stat-correlation-r` (one-word answers read since extension 7).
-Part 4 (`step-d-tree-inputs`) brings extensions 13, 9 and 6: all 31 opened (below).
+Part 4 (`step-d-tree-inputs`, PR #41) brings extensions 13, 9 and 6: all 31 opened (below).
 
 **Owner decisions to confirm:**
 - `num-accuracy` gains one prerequisite, `found-integer-mult-div` (it had none), so the check-up can decide it and it
@@ -974,7 +974,7 @@ Part 4 (`step-d-tree-inputs`) brings extensions 13, 9 and 6: all 31 opened (belo
   merged, with the README's results header). The branch forked from 5f296bc; Part 2's head (10f62d4) is merged in, so
   the PR sits on #39 with Part 3's changes only.
 
-## Algebra 1 plan, Part 4: data lists, meaning questions and the grid open the last 31 skills (November 4, 2026; branch `step-d-tree-inputs`, PR #PRNUM, sits on #40 and #39)
+## Algebra 1 plan, Part 4: data lists, meaning questions and the grid open the last 31 skills (November 4, 2026; branch `step-d-tree-inputs`, PR #41, sits on #40 and #39)
 
 Three engine extensions from `docs/content-report.md`, one commit each with its content (items 13, 14, 15a and 15b),
 then a skeptic pass and five review-fix commits. Every new kind is read by the math engine; nothing is graded by the
