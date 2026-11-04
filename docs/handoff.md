@@ -1073,7 +1073,7 @@ practice problems (64 hand-written, 1278 generated), 1128 check-up items, 423 wo
 - The data and graph readers refuse some phrasings rather than guess (a missing value, "mean absolute deviation", a
   compound number line); those problems get a kind "I can't read this" message.
 
-## Skill tree explorer: an audit mockup of a redesigned tree (November 4, 2026; branch `step-e-tree-explorer`, PR #PRNUM)
+## Skill tree explorer: an audit mockup of a redesigned tree (November 4, 2026; branch `step-e-tree-explorer`, PR #42)
 
 A clickable mockup of a redesigned skill tree, `dist/tree-explorer.html`, made from the real skill map with
 everything open, so the owner and teachers can audit the skills, the branches, the links, the standards and which
