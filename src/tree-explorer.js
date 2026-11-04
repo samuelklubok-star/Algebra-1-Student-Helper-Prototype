@@ -522,7 +522,7 @@
   // ------------------------------------------------------------------ "What you just practiced": the mini-map
   // The branch's climb as dots (rows bottom up), its lines, the skill lit
   function miniMap(M, unit, id) {
-    var R = M.regions[unit], W = 200, rowH = 22, pad = 10, dots = [], lines = [];
+    var R = M.regions[unit], W = 260, rowH = 26, pad = 12, dots = [], lines = [];
     if (!R) return null;
     var H = pad * 2 + Math.max(0, R.rows.length - 1) * rowH, pos = {};
     R.rows.forEach(function (row, d) {
@@ -803,10 +803,11 @@
         var c = S.counts[u], frac = c.total ? c.done / c.total : 0, r = 9, len = 2 * Math.PI * r;
         var ring = s('svg', { 'class': 'te-ring', viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true', focusable: 'false' }, [
           s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__track' }),
-          s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__fill', 'stroke-dasharray': (len * frac).toFixed(2) + ' ' + len.toFixed(2), transform: 'rotate(-90 12 12)' })]);
+          frac > 0 ? s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__fill', 'stroke-dasharray': (len * frac).toFixed(2) + ' ' + len.toFixed(2), transform: 'rotate(-90 12 12)' }) : null]);
         kids.push(h('span', { 'class': 'te-card__ring' }, [ring, h('span', { text: c.done + ' of ' + c.total + ' done' })]));
         if (S.hereUnit === u) kids.push(h('span', { 'class': 'te-badge te-badge--here', text: '📍︎ You are here' }));
       }
+      kids.push(h('span', { 'class': 'te-card__short', 'aria-hidden': 'true', text: plural(R.skills.length, 'skill') + ' · ' + R.practice + ' now' + (R.soon ? ' · ' + R.soon + ' soon' : '') + ' · ' + plural(R.problems, 'problem') }));
       kids.push(h('span', { 'class': 'te-card__stat', text: plural(R.skills.length, 'skill') }));
       kids.push(h('span', { 'class': 'te-card__stat', text: R.practice + ' practice now · ' + R.soon + ' coming soon' }));
       kids.push(h('span', { 'class': 'te-card__stat', text: plural(R.problems, 'problem') }));

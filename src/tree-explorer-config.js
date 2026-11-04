@@ -97,7 +97,7 @@
       done: { label: 'Done', icon: '✓' },
       refresh: { label: 'Ready for a refresh', icon: '↻' },
       open: { label: 'Open', icon: '○' },
-      working: { label: 'In progress', icon: '◐' },
+      working: { label: 'In progress', icon: '…' },
       locked: { label: 'Locked', icon: '🔒︎' },
       soon: { label: 'Coming soon', icon: '◌' }
     }
