@@ -770,7 +770,7 @@
   },
   "stat-mean-median": {
    "visuals": [],
-   "reason": "A dot plot of the list would fit, but the engine reads this skill only as the arithmetic of the mean (the sum over the count), which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the dataPlot picture.)",
+   "reason": "Its practice problems are the arithmetic of the mean (the sum over the count), which no picture draws. A list typed as a data problem (\"Find the median of 3, 8, 5\", extension 13) gets the dot plot from \"What's next?\" instead.",
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-five-number-iqr": {

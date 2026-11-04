@@ -405,6 +405,46 @@ ok(PC.visuals && PC.visuals.balance.maxChips > 0 && PC.visuals.tape.maxCopies > 
   console.log(`  contrast: ${picks} level-3 picks over the bank, ${viaContrast} drawn as the contrast, ${viaFallback} as the balance fallback`);
 }
 
+// ---------------------------------------------------------------------------- data plots (Part 4, item 13)
+// Every bank problem that names a plot: the scene before the work is done never marks an answer (a box plot or a
+// histogram whose shape would show the value asked waits, a dot plot stands in), every word and label goes through the
+// leak guard in both languages, a scatter plot has no line of fit and no r, and after the work is done the named plot
+// draws. Plain data, drawn with the stand-in DOM.
+let dataPlots = 0;
+const walkShapes = (list) => (list || []).reduce((out, x) => out.concat([x], walkShapes(x.shapes)), []);
+{
+  const shows = { histogram: ['count'], box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'] };
+  const seen = {};
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, P = S.analyzeProblem(text);
+    if (!P.ok || P.kind !== 'data' || !P.data.plot) return;
+    dataPlots++; seen[P.data.plot] = (seen[P.data.plot] || 0) + 1;
+    const sc = V.dataScene(P, {});
+    if (!ok(sc && sc.ok, `${p.id}: the ${P.data.plot} plot draws (${sc && sc.reason})`)) return;
+    const waits = (shows[P.data.plot] || []).some((a) => P.data.asks.includes(a));
+    ok(waits ? sc.later === P.data.plot && sc.model === 'dataPlot' : !sc.later, `${p.id}: the ${P.data.plot} plot ${waits ? 'waits (a dot plot stands in)' : 'draws at once'} (${sc.model}, later ${sc.later})`);
+    ok(!walkShapes(sc.shapes).some((x) => x.cls === 'vz-line' || x.cls === 'vz-curve'), `${p.id}: no line of fit or curve in the plot`);
+    ['en', 'es'].forEach((lang) => {
+      guardWords(sc, lang).forEach((w) => { leakChecks++; const leak = S.leakCheck(w, P, p.story ? { model: p.target } : undefined); ok(!leak, `${p.id} ${sc.model} (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); });
+      if (P.data.plot === 'scatter') ok(!leakWords(sc, lang).some((w) => /\br\b|positive|negative|positiva|negativa|strong|weak|fuerte|d[eé]bil/i.test(w)), `${p.id} (${lang}): the scatter plot's words name no r, direction or strength`);
+      ok(sc.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]) && !!T.en[sc.caption] && !!T.es[sc.caption], `${p.id}: every text key and the caption in both languages`);
+    });
+    const svg = V.draw(sc, fakeDoc(), say('en'));
+    ok(svg && svg.getAttribute('role') === 'img' && (svg.getAttribute('aria-label') || '').length > 10, `${p.id}: drawn as an <svg role="img"> with its words as the label`);
+    const after = V.dataScene(P, { done: true });
+    ok(after && after.ok && !after.later && after.model === { dot: 'dataPlot', histogram: 'histogram', box: 'boxPlot', scatter: 'scatter' }[P.data.plot], `${p.id}: once the work is done the ${P.data.plot} plot itself draws (${after && after.model})`);
+  });
+  ok(['dot', 'histogram', 'box', 'scatter'].every((k) => seen[k] > 0), `the bank names every plot (${JSON.stringify(seen)})`);
+  // a problem that names no plot gets none; a narrow panel and a list over the limit are refused with a reason
+  ok(V.dataScene(S.analyzeProblem('Find the median of 3, 8, 5, 10, 2.'), {}) === null, 'a data problem that names no plot: no scene');
+  const narrow = V.dataScene(S.analyzeProblem('Make a dot plot of 2, 3, 3, 5, 6. Find the mode.'), { width: 100 });
+  ok(narrow && !narrow.ok && narrow.reason === 'too-narrow', 'a panel too narrow for the plot is refused with a reason');
+  const box = V.dataScene(S.analyzeProblem('Make a box plot of 4, 7, 9, 12, 15, 18, 21, 24, 30. Find the mean.'), {});
+  ok(box && box.ok && box.model === 'boxPlot' && !box.later, 'a box plot whose box shows no asked value (the mean) draws at once');
+  ok(PC.visuals.dataPlots && PC.visuals.dataPlots.maxValues > 0 && PC.visuals.dataPlots.histogram.maxBins > 0, 'the data plots\' limits are in src/pictures-config.js');
+}
+
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
+console.log(`  data plots (Part 4, item 13): ${dataPlots} bank problems that name a plot, each through the leak guard in both languages`);
 console.log(`Visual hints: 7 renderers, ${drawn} bank lines drawn (${Object.keys(byModel).map((k) => k + ' ' + byModel[k]).join(', ')}), ${planPics} of ${planned} "What's next?" level-3 picks drawn, ${leakChecks} words through the leak guard in English and Spanish; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

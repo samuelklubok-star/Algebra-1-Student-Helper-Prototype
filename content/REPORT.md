@@ -115,7 +115,13 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `seq-geom-write` | sequences | 20 | 0 | 1 |
 | `quad-vertex-form-read` | quadratics | 20 | 0 | 0 |
 | `quad-vertex-form-convert` | quadratics | 20 | 2 | 1 |
+| `stat-dot-plot-histogram` | statistics | 20 | 0 | 0 |
+| `stat-five-number-iqr` | statistics | 20 | 0 | 0 |
+| `stat-box-plot` | statistics | 20 | 0 | 0 |
+| `stat-std-dev` | statistics | 20 | 0 | 0 |
 | `stat-shape-center` | statistics | 17 | 0 | 0 |
+| `stat-scatter-association` | statistics | 20 | 0 | 0 |
+| `stat-correlation-r` | statistics | 20 | 0 | 0 |
 
 ## Unverifiable: nothing shipped
 
@@ -141,17 +147,11 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `exp-compare-growth` (exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
 - `quad-graph-features` (quadratics): A graph cannot be entered or checked (proposed extension 6).
 - `quad-interpret-context` (quadratics): The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
-- `stat-dot-plot-histogram` (statistics): A plot cannot be entered or read (proposed extension 13).
-- `stat-five-number-iqr` (statistics): The engine has no list input, no median and no quartiles (proposed extension 13).
-- `stat-box-plot` (statistics): A plot cannot be entered or read (proposed extension 13).
-- `stat-std-dev` (statistics): The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8).
 - `stat-compare-distributions` (statistics): The answer is a sentence in context (proposed extension 9).
-- `stat-scatter-association` (statistics): A plot cannot be entered (proposed extension 13; one-word answers read since extension 7).
 - `stat-interpret-slope-intercept` (statistics): The answer is a sentence in context (proposed extension 9).
-- `stat-correlation-r` (statistics): The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7).
 - `stat-correlation-causation` (statistics): The answer is a judgment in words (proposed extension 9).
 
-31 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
+25 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
 
 ## Mistake ids used
 
@@ -159,7 +159,8 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 
 - `add-across-fractions`: 9
 - `add-vs-multiply`: 46
-- `arithmetic`: 146
+- `arithmetic`: 150
+- `association-sign`: 13
 - `combine-unlike`: 19
 - `complete-square-half`: 2
 - `complete-square-unbalanced`: 7
@@ -175,22 +176,29 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `forgot-plus-minus`: 12
 - `fraction-clearing`: 1
 - `fraction-divide-flip`: 9
+- `freq-vs-value`: 2
 - `growth-factor-rate`: 21
+- `histogram-bin-edge`: 6
 - `inequality-endpoint`: 21
 - `inequality-flip`: 11
 - `inequality-words`: 10
 - `inverse-operation`: 44
+- `iqr-vs-range`: 4
 - `less-than-order`: 6
 - `like-terms-exponent`: 6
 - `lost-solution`: 13
+- `median-unsorted`: 2
 - `move-term-sign`: 65
 - `neg-b-dropped`: 8
 - `negative-square`: 13
 - `one-side-only`: 8
 - `order-of-operations`: 20
 - `other`: 40
+- `population-sd`: 6
+- `quartile-include-median`: 10
+- `r-sign-strength`: 4
 - `rate-start-swap`: 21
-- `rounding-precision`: 8
+- `rounding-precision`: 11
 - `setup-reversed-order`: 2
 - `setup-wrong-operation`: 13
 - `shift-direction`: 4
@@ -294,7 +302,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `quad-discriminant` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `quad-axis-vertex` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `quad-create-equation` | partial | every line is checked against the line before it; the final form is what the engine can judge |
-| `stat-mean-median` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `stat-mean-median` | checkable | every step |
 | `stat-two-way-table` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-conditional-association` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-regression-line` | partial | every line is checked against the line before it; the final form is what the engine can judge |
@@ -315,90 +323,95 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `seq-geom-write` | checkable | every step |
 | `quad-vertex-form-read` | checkable | every step |
 | `quad-vertex-form-convert` | checkable | every step |
+| `stat-dot-plot-histogram` | checkable | every step |
+| `stat-five-number-iqr` | checkable | every step |
+| `stat-box-plot` | checkable | every step |
+| `stat-std-dev` | checkable | every step |
 | `stat-shape-center` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `stat-scatter-association` | checkable | every step |
+| `stat-correlation-r` | checkable | every step |
 
 ## A random sample of problems
 
-- **pool-found-perfect-square-roots-2** (found-perfect-square-roots, level 1): Simplify √36
-  - solution: 6
-  - sample with `arithmetic` at line 1: 18
-- **pool-stat-regression-line-2** (stat-regression-line, level 1): Evaluate 1.5x + 12 for x = 6
-  - solution: 1.5(6) + 12 → 9 + 12 → 21
-  - sample with `rate-start-swap` at line 1: 12(6) + 1.5 → 72 + 1.5 → 73.5
-- **pool-expr-factor-trinomial-7** (expr-factor-trinomial, level 3): A frame has an area of x² − 5x − 14 square centimeters. Write the area as a product of its two side lengths. [target: Factor x² − 5x − 14]
-  - solution: x² − 5x − 14 → (x + 2)(x − 7)
-  - sample with `sign-slip` at line 2: x² − 5x − 14 → (x − 2)(x + 7)
-  - Spanish: Un marco tiene un área de x² − 5x − 14 centímetros cuadrados. Escribe el área como el producto de sus dos lados.
-- **pool-found-fraction-mult-div-7** (found-fraction-mult-div, level 3): A 3/4-liter bottle fills 3/5 of a jug. How many liters does the whole jug hold? [target: Simplify (3/4) ÷ (3/5)]
-  - solution: (3/4) ÷ (3/5) → (3/4) · (5/3) → 5/4
-  - sample with `fraction-divide-flip` at line 2: (3/4) ÷ (3/5) → 9/20
-  - Spanish: Una botella de 3/4 de litro llena 3/5 de una jarra. ¿Cuántos litros caben en toda la jarra?
-- **pool-lin-fractions-decimals-8** (lin-fractions-decimals, level 3): Solve x/3 + x/4 = 21
-  - solution: 4x + 3x = 252 → 7x = 252 → x = 36
-  - sample with `fraction-clearing` at line 1: 4x + 3x = 21 → 7x = 21 → x = 3
-- **pool-linf-horizontal-vertical-4** (linf-horizontal-vertical, level 2): The points (−2, 5) and (4, 5) are on a line. Find its slope: the change in y over the change in x. Which equation, y = 5 or x = 5, is the line? [target: Simplify (5 − 5)/(4 − (−2))]
-  - solution: (5 − 5)/(4 − (−2)) → 0/6 → 0
-  - sample with `sign-slip` at line 2: (5 − 5)/(4 − (−2)) → 10/6
-  - Spanish: Los puntos (−2, 5) y (4, 5) están en una recta. Halla su pendiente: el cambio en y entre el cambio en x. ¿Qué ecuación, y = 5 o x = 5, es la recta?
-- **pool-quad-factor-rearrange-8** (quad-factor-rearrange, level 3): Solve x(x − 6) = 7
-  - solution: x² − 6x = 7 → x² − 6x − 7 = 0 → (x + 1)(x − 7) = 0 → x = −1 or x = 7
-  - sample with `zero-product` at line 1: x = 7 or x + -6 = 7
-- **pool-num-mult-div-radicals-1** (num-mult-div-radicals, level 1): A rectangle is √2 inches wide and √8 inches long. Write its area in simplest radical form. [target: Simplify √2 · √8]
-  - solution: √2 · √8 → √16 → 4
-  - sample with `arithmetic` at line 2: √2 · √8 → √10
-  - Spanish: Un rectángulo mide √2 pulgadas de ancho y √8 pulgadas de largo. Escribe su área en su forma radical más simple.
-- **pool-quad-formula-irrational-3** (quad-formula-irrational, level 1): Solve x² + 5x − 2 = 0
-  - solution: x = (−5 ± √(5² − 4(1)(−2)))/(2(1)) → x = (−5 ± √33)/2
-  - sample with `neg-b-dropped` at line 1: x = (5 ± √(5² − 4(1)(−2)))/(2(1))
-- **pool-exp-interpret-params-8** (exp-interpret-params, level 3): Simplify 1 − 35/100
-  - solution: 1 − 0.35 → 0.65
-  - sample with `growth-factor-rate` at line 1: −0.35
-- **pool-expr-mono-times-poly-4** (expr-mono-times-poly, level 2): A floor has 3x rows of tiles with 3x + 2 tiles in each row, where x is a number. Write the number of tiles with no parentheses. [target: Simplify 3x(3x + 2)]
-  - solution: 3x(3x + 2) → 9x² + 6x
-  - sample with `distribute-partial` at line 2: 3x(3x + 2) → 9x² + 2x
-  - Spanish: Un piso tiene 3x filas de losetas con 3x + 2 losetas en cada fila, donde x es un número. Escribe el número de losetas sin paréntesis.
+- **pool-found-perfect-square-roots-6** (found-perfect-square-roots, level 2): Simplify 3√36
+  - solution: 3 · 6 → 18
+  - sample with `arithmetic` at line 1: √108
+- **pool-num-classify-sum-product-8** (num-classify-sum-product, level 3): Classify √2 · √14
+  - solution: irrational
+  - sample with `other` at line 1: rational
+- **pool-expr-factor-structure-3** (expr-factor-structure, level 1): Factor x⁴ + 3x² + 2
+  - solution: (x² + 1)(x² + 2)
+  - sample with `exponent-rules` at line 1: (x + 1)(x + 2)
+- **pool-found-powers-1** (found-powers, level 1): A square tile is 8 cm on each side. What is its area, in square centimeters? [target: Simplify 8²]
+  - solution: 8² → 64
+  - sample with `arithmetic` at line 2: 8² → 16
+  - Spanish: Una loseta cuadrada mide 8 cm de lado. ¿Cuál es su área, en centímetros cuadrados?
+- **pool-lin-justify-steps-1** (lin-justify-steps, level 1): Jo saves her whole allowance of a dollars a week. After 8 weeks she has $48. Find a, and name the property you use. [target: Solve 8a = 48]
+  - solution: 8a = 48 → a = 6
+  - sample with `inverse-operation` at line 2: 8a = 48 → a = 40
+  - Spanish: Jo ahorra toda su mesada de a dólares por semana. Después de 8 semanas tiene $48. Halla a y di qué propiedad usas.
+- **pool-linf-write-equation-7** (linf-write-equation, level 3): A line passes through (1, 3) and (2, 8). Each point gives an equation in y = mx + b. Find m and b. [target: Solve the system: 3 = m + b and 8 = 2m + b]
+  - solution: 5 = m → m = 5 → 3 = 5 + b → b = −2
+  - sample with `move-term-sign` at line 4: 5 = m → m = 5 → 3 = 5 + b → b = 8
+  - Spanish: Una recta pasa por (1, 3) y (2, 8). Cada punto da una ecuación en y = mx + b. Halla m y b.
+- **pool-quad-sqrt-solve-9** (quad-sqrt-solve, level 3): Solve x² + 15 = 6
+  - solution: x² = −9 → no real solution
+  - sample with `sign-slip` at line 2: x² = −9 → x = ±3
+- **pool-num-rationalize-8** (num-rationalize, level 3): Simplify √5/√2
+  - solution: √10/2
+  - sample with `arithmetic` at line 1: √10/4
+- **pool-stat-mean-median-8** (stat-mean-median, level 3): Simplify (23 + 40 + 32 + 37 + 13 + 35)/6
+  - solution: 180/6 → 30
+  - sample with `arithmetic` at line 1: 180/5
+- **pool-seq-identify-type-4** (seq-identify-type, level 2): A sequence is 2, 8, 32, 128, … Each term is multiplied by the same number. Find the common ratio, the second term divided by the first. [target: Simplify 8/2]
+  - solution: 8/2 → 4
+  - sample with `add-vs-multiply` at line 2: 8/2 → 6
+  - Spanish: Una sucesión es 2, 8, 32, 128, … Cada término se multiplica por el mismo número. Halla la razón común, el segundo término entre el primero.
+- **pool-expr-square-binomial-6** (expr-square-binomial, level 2): Simplify (x − 6)²
+  - solution: (x − 6)(x − 6) → x² − 12x + 36
+  - sample with `sign-slip` at line 2: (x − 6)(x − 6) → x² − 12x − 36
+- **pool-expr-poly-product-2** (expr-poly-product, level 1): Simplify (x + 3)(x² + 3x + 6)
+  - solution: x³ + 3x² + 6x + 3x² + 9x + 18 → x³ + 6x² + 15x + 18
+  - sample with `distribute-partial` at line 1: x³ + 3x² + 6x + 3
+- **pool-expr-mono-times-poly-5** (expr-mono-times-poly, level 2): Simplify 5x(3x − 5)
+  - solution: 15x² − 25x
+  - sample with `distribute-partial` at line 1: 15x² − 5x
+- **pool-quad-factor-solve-9** (quad-factor-solve, level 3): Solve x² − 6x − 27 = 0
+  - solution: (x + 3)(x − 9) = 0 → x = −3 or x = 9
+  - sample with `factoring` at line 1: (x − 3)(x + 9) = 0 → x = 3 or x = -9
+- **pool-lin-combine-first-5** (lin-combine-first, level 2): Solve 9x + 9 − 7x = 13
+  - solution: 2x + 9 = 13 → 2x = 4 → x = 2
+  - sample with `sign-slip` at line 1: 16x + 9 = 13 → 16x = 4 → x = 1/4
+- **pool-expr-factor-dos-3** (expr-factor-dos, level 1): Factor x² − 16
+  - solution: (x + 4)(x − 4)
+  - sample with `sign-slip` at line 1: (x − 4)(x − 4)
+- **pool-stat-two-way-table-7** (stat-two-way-table, level 3): In a survey of 40 people, 10 are adults who prefer tea. Write that joint relative frequency, 10 out of 40, as a decimal. [target: Simplify 10/40]
+  - solution: 10/40 → 0.25
+  - sample with `arithmetic` at line 2: 10/40 → 4
+  - Spanish: En una encuesta de 40 personas, 10 son adultos que prefieren té. Escribe esa frecuencia relativa conjunta, 10 de 40, como decimal.
+- **pool-expr-mult-monomials-5** (expr-mult-monomials, level 2): Simplify 2x³ · −2x³
+  - solution: −4x^6
+  - sample with `sign-slip` at line 1: 4x^6
+- **pool-stat-box-plot-1** (stat-box-plot, level 1): Eight bean plants grew 21, 4, 24, 8, 26, 20, 16, 12 cm. Make a box plot of the heights. What is the IQR? [target: Make a box plot of 21, 4, 24, 8, 26, 20, 16, 12. Find the IQR.]
+  - solution: 4, 8, 12, 16, 20, 21, 24, 26 → Q1 = 10, Q3 = 22.5 → IQR = 22.5 − 10 = 12.5
+  - sample with `iqr-vs-range` at line 3: 4, 8, 12, 16, 20, 21, 24, 26 → Q1 = 10, Q3 = 22.5 → IQR = 26 − 4 = 22
+  - Spanish: Ocho plantas de frijol crecieron 21, 4, 24, 8, 26, 20, 16, 12 cm. Haz un diagrama de caja de las alturas. ¿Cuál es el rango intercuartílico?
+- **pool-quad-vertex-form-read-6** (quad-vertex-form-read, level 2): What is the vertex of g(x) = −(x + 5)² − 7?
+  - solution: (−5, −7)
+  - sample with `sign-slip` at line 1: (−5, 7)
+- **pool-stat-scatter-association-3** (stat-scatter-association, level 1): Make a scatter plot of (3, 31), (5, 27), (7, 22), (9, 13), (11, 7), (13, 4). Describe the association.
+  - solution: negative association
+  - sample with `association-sign` at line 1: positive association
 - **pool-expr-mono-times-poly-9** (expr-mono-times-poly, level 3): Simplify 3x(x² − 4x + 1)
   - solution: 3x³ − 12x² + 3x
   - sample with `distribute-partial` at line 1: 3x³ − 12x² + x
-- **pool-expr-power-monomial-4** (expr-power-monomial, level 2): A cube has edges of 3x inches, where x is a number. Write its volume as one term. [target: Simplify (3x)³]
-  - solution: (3x)³ → 27x³
-  - sample with `exponent-rules` at line 2: (3x)³ → 27x⁴
-  - Spanish: Un cubo tiene aristas de 3x pulgadas, donde x es un número. Escribe su volumen como un solo término.
-- **pool-seq-arith-find-n-1** (seq-arith-find-n, level 1): A sequence has a₁ = 6 and common difference 5, so the nth term is 6 + 5(n − 1). Which term equals 56? Write an equation and solve for n. [target: Solve 6 + 5(n − 1) = 56]
-  - solution: 6 + 5(n − 1) = 56 → 5(n − 1) = 50 → n − 1 = 10 → n = 11
-  - sample with `word-setup` at line 1: 6 + 5n = 56
-  - Spanish: Una sucesión tiene a₁ = 6 y diferencia común 5, así que el término n es 6 + 5(n − 1). ¿Qué término es igual a 56? Escribe una ecuación y despeja n.
-- **pool-lin-two-step-5** (lin-two-step, level 2): Solve 2x − 6 = 6
-  - solution: 2x = 12 → x = 6
-  - sample with `move-term-sign` at line 1: 2x = 0 → x = 0
-- **pool-expr-poly-product-9** (expr-poly-product, level 3): Simplify (x − 4)(x² + 2x − 5)
-  - solution: x³ + 2x² − 5x − 4x² − 8x + 20 → x³ − 2x² − 13x + 20
-  - sample with `distribute-negative` at line 1: x³ + 2x² − 5x + 4x² + 8x − 20
-- **pool-quad-discriminant-2** (quad-discriminant, level 1): Simplify (−5)² − 4(3)(−1)
-  - solution: 25 + 12 → 37
-  - sample with `negative-square` at line 1: −25 + 12 → −13
-- **pool-expr-poly-standard-form-6** (expr-poly-standard-form, level 2): Simplify 5x + 6 + x² − 3x + x²
-  - solution: 2x² + 2x + 6
-  - sample with `sign-slip` at line 1: 2x² + 8x + 6
-- **pool-exp-write-points-6** (exp-write-points, level 2): Write an exponential function through (0, 7) and (2, 252)
-  - solution: 7b^2 = 252 → b^2 = 36 → y = 7(6)^x
-  - sample with `rate-start-swap` at line 3: 7b^2 = 252 → b^2 = 36 → y = 6(7)^x
-- **pool-func-transform-stretch-4** (func-transform-stretch, level 2): Simplify g(x) for f(x) = x² + 6x − 9 and g(x) = 4f(x)
-  - solution: g(x) = 4(x² + 6x − 9) → g(x) = 4x² + 24x − 36
-  - sample with `distribute-partial` at line 2: g(x) = 4(x² + 6x − 9) → g(x) = 4x² + 6x − 9
-- **pool-quad-vertex-form-convert-4** (quad-vertex-form-convert, level 2): A dolphin dives and comes back up. Its height above the water is d(t) = t² − 4t + 2 feet after t seconds. Write d(t) in vertex form. [target: Write d(t) = t² − 4t + 2 in vertex form]
-  - solution: d(t) = (t² − 4t + 4) − 4 + 2 → d(t) = (t − 2)² − 2
-  - sample with `sign-slip` at line 2: d(t) = (t² − 4t + 4) − 4 + 2 → d(t) = (t − 2)² − 6
-  - Spanish: Un delfín se sumerge y vuelve a subir. Su altura sobre el agua es d(t) = t² − 4t + 2 pies después de t segundos. Escribe d(t) en forma de vértice.
-- **pool-expr-power-monomial-8** (expr-power-monomial, level 3): Simplify (−2x²)³
-  - solution: −8x^6
-  - sample with `sign-slip` at line 1: 8x^6
-- **pool-expr-factor-dos-6** (expr-factor-dos, level 2): Factor 9x² − 36
-  - solution: 9(x² − 4) → 9(x + 2)(x − 2)
-  - sample with `factoring` at line 1: (9x + 6)(x − 6)
-- **pool-found-fraction-add-sub-2** (found-fraction-add-sub, level 1): Simplify 5/10 + 3/10
-  - solution: 8/10 → 4/5
-  - sample with `add-across-fractions` at line 1: 8/20 → 2/5
+- **pool-expr-exp-rewrite-3** (expr-exp-rewrite, level 1): Simplify 2³ · 2²
+  - solution: 2^5 → 32
+  - sample with `exponent-rules` at line 1: 2^6 → 64
+- **pool-found-fraction-add-sub-4** (found-fraction-add-sub, level 2): A recipe uses 1/2 cup of flour for the dough and 1/4 cup for dusting. How much flour is that in all? [target: Simplify 1/2 + 1/4]
+  - solution: 1/2 + 1/4 → 2/4 + 1/4 → 3/4
+  - sample with `add-across-fractions` at line 2: 1/2 + 1/4 → 1/3
+  - Spanish: Una receta usa 1/2 de taza de harina para la masa y 1/4 de taza para espolvorear. ¿Cuánta harina es en total?
 
 ## Every hint text
 
@@ -422,6 +435,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?
   - Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.
+- `association-sign` (Mixed up a positive and a negative association):
+  - As x gets bigger, do the y values go up or down?
+  - In {n}, look at the points from left to right. Going up means positive, and going down means negative.
+  - undefined
+  - Cuando x crece, ¿los valores de y suben o bajan?
+  - En {n}, mira los puntos de izquierda a derecha. Si suben es positiva, y si bajan es negativa.
 - `combine-unlike` (Combined unlike terms):
   - Are the terms you combined in {n} the same kind? Which terms are like terms?
   - In {n}, only terms with the same variable part (like 3x and 2x) can be combined.
@@ -512,12 +531,24 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Dividir entre una fracción es lo mismo que multiplicar ¿por qué?
   - En {n}, voltea la segunda fracción y luego multiplica.
+- `freq-vs-value` (Mixed up a data value with how many times it appears):
+  - The mode is a data value, not a count. Which value shows up most often?
+  - In {n}, give the value with the tallest stack of dots, not the number of dots in it.
+  - undefined
+  - La moda es un valor de los datos, no una cuenta. ¿Qué valor aparece más veces?
+  - En {n}, da el valor con la columna de puntos más alta, no la cantidad de puntos que tiene.
 - `growth-factor-rate` (Used the percent rate instead of the growth factor):
   - If something grows by 10% each time, what do you multiply by?
   - In {n}, growing by a rate r means multiplying by 1 + r. Shrinking by r means multiplying by 1 − r.
   - undefined
   - Si algo crece un 10% cada vez, ¿por cuánto multiplicas?
   - En {n}, crecer en una tasa r significa multiplicar por 1 + r. Bajar en r significa multiplicar por 1 − r.
+- `histogram-bin-edge` (Counted a value on the edge of an interval in the interval next to it):
+  - Which values sit right on the edge of the interval? Which interval does each one belong to?
+  - In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.
+  - undefined
+  - ¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?
+  - En {n}, revisa otra vez cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.
 - `inequality-endpoint` (Changed whether the boundary is included (< vs ≤)):
   - Is the boundary number itself a solution? Which symbol shows that?
   - Compare the inequality symbols in {p} and {n}. Did any step change whether the boundary is included?
@@ -542,6 +573,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Qué operación une el número con la x, y qué operación la deshace?
   - En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?
+- `iqr-vs-range` (Found the range instead of the IQR):
+  - The IQR uses the quartiles, not the smallest and largest values. Which two numbers does it subtract?
+  - In {n}, take Q1 away from Q3 instead of the minimum from the maximum.
+  - undefined
+  - El rango intercuartílico usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?
+  - En {n}, resta Q1 de Q3 en lugar del mínimo del máximo.
 - `less-than-order` (Wrote a “less than” subtraction in reverse order):
   - In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?
   - Read the words again: “5 less than a number” means start with the number, then take 5 away. Check the order in {n}.
@@ -560,6 +597,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?
   - Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.
+- `median-unsorted` (Took the middle number without putting the data in order first):
+  - Is the list in order from least to greatest? The median is the middle of the ordered list.
+  - Write the values from least to greatest before {n}. Then find the middle one.
+  - undefined
+  - ¿La lista está ordenada de menor a mayor? La mediana es el valor del medio de la lista ordenada.
+  - Escribe los valores de menor a mayor antes de {n}. Luego busca el del medio.
 - `move-term-sign` (Moved a term to the other side without changing its sign):
   - Moving a term to the other side really means adding or subtracting it on both sides. What does that do to its sign?
   - In {n}, find the term that changed sides. Write out what you added or subtracted on both sides.
@@ -596,6 +639,24 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?
   - Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?
+- `population-sd` (Mixed up the sample and the population standard deviation):
+  - Does the problem ask for the sample or the population standard deviation? The sample one divides by one less than the count.
+  - In {n}, check what you divided by. Use s for a sample and σ for a population, the one the problem names.
+  - undefined
+  - ¿El problema pide la desviación estándar muestral o la poblacional? La muestral divide entre uno menos que la cantidad de datos.
+  - En {n}, revisa entre qué dividiste. Usa s para una muestra y σ para una población, la que nombra el problema.
+- `quartile-include-median` (Counted the median in both halves when finding Q1 and Q3):
+  - When the list has an odd number of values, is the middle value part of either half?
+  - In {n}, leave the median out of both halves. Then find the middle of each half.
+  - undefined
+  - Cuando la lista tiene una cantidad impar de valores, ¿el valor del medio está en alguna de las mitades?
+  - En {n}, deja la mediana fuera de las dos mitades. Luego busca el medio de cada mitad.
+- `r-sign-strength` (Read a negative r as a weak correlation):
+  - Strength depends on how close r is to 1 or to −1. How close is this r to −1?
+  - In {n}, look at the size of r without its sign. Close to 1 means strong, and close to 0 means weak.
+  - undefined
+  - La fuerza depende de qué tan cerca está r de 1 o de −1. ¿Qué tan cerca está esta r de −1?
+  - En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.
 - `rate-start-swap` (Mixed up the starting amount and the amount that changes):
   - What is the starting amount? What changes each time?
   - In {n}, the starting amount appears once. The amount that changes each time goes with the letter.
@@ -1365,3 +1426,59 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - f(x) = 2(x² − 8x) + 7 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
   - f(x) = 2(x² − 8x + 16) − 32 + 7 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - f(x) = 2(x − 4)² − 25 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
+- **stat-dot-plot-histogram**, easy: Make a dot plot of 8, 5, 9, 7, 7, 7, 7, 8. Find the mode.
+  - 5, 7, 7, 7, 7, 8, 8, 9 (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - mode = 7 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-dot-plot-histogram**, typical: Make a dot plot of 16, 18, 14, 8, 20, 13, 14, 20, 13. Find the range.
+  - 8, 13, 13, 14, 14, 16, 18, 20, 20 (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - range = 20 − 8 = 12 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-dot-plot-histogram**, harder: Make a dot plot of 11, 4, 7, 8, 17, 7, 15, 4, 14, 16. How many values are at least 11?
+  - 4, 4, 7, 7, 8, 11, 14, 15, 16, 17 (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+  - 5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-five-number-iqr**, easy: Find the first quartile of 27, 13, 26, 25, 12, 29, 4.
+  - 4, 12, 13, 25, 26, 27, 29 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - lower half: 4, 12, 13 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - Q1 = 12 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-five-number-iqr**, typical: Find the interquartile range of 7, 36, 29, 8, 23, 22, 33, 6, 40.
+  - 6, 7, 8, 22, 23, 29, 33, 36, 40 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - Q1 = 7.5, Q3 = 34.5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - IQR = 34.5 − 7.5 = 27 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-five-number-iqr**, harder: Find the range and the interquartile range of 64, 49, 28, 46, 50, 13, 34, 15, 35, 62.
+  - 13, 15, 28, 34, 35, 46, 49, 50, 62, 64 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - Q1 = 28, Q3 = 50 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - range = 64 − 13 = 51, IQR = 50 − 28 = 22 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-box-plot**, easy: Make a box plot of 13, 14, 26, 10, 17, 5, 11. Find the five-number summary.
+  - 5, 10, 11, 13, 14, 17, 26 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - lower half: 5, 10, 11 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - min = 5, Q1 = 10, median = 13, Q3 = 17, max = 26 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-box-plot**, typical: Make a box plot of 25, 29, 16, 39, 26, 28, 30, 22, 15. Find the IQR.
+  - 15, 16, 22, 25, 26, 28, 29, 30, 39 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - Q1 = 19, Q3 = 29.5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - IQR = 29.5 − 19 = 10.5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-box-plot**, harder: Make a box plot of 57, 55, 17, 49, 25, 14, 23, 12, 56, 34. Find the range and the interquartile range.
+  - 12, 14, 17, 23, 25, 34, 49, 55, 56, 57 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - Q1 = 17, Q3 = 55 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - range = 57 − 12 = 45, IQR = 55 − 17 = 38 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-std-dev**, easy: Find the sample standard deviation of 4, 14, 7, 15, 7. Round to the nearest tenth.
+  - mean = 9.4 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - s ≈ 4.8 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **stat-std-dev**, typical: Find the sample standard deviation of 21, 12, 22, 6, 15, 17. Round to the nearest hundredth.
+  - mean = 15.5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - s^2 = 177.5/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - s ≈ 5.96 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **stat-std-dev**, harder: Find the sample standard deviation of 17, 13, 13, 24, 35, 34, 18. Round to the nearest hundredth.
+  - 17 + 13 + 13 + 24 + 35 + 34 + 18 = 154 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+  - mean = 154/7 = 22 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - s ≈ 9.31 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **stat-scatter-association**, easy: Make a scatter plot of (1, 40), (3, 32), (5, 22), (7, 18), (9, 7). Is the association positive or negative?
+  - negative (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+- **stat-scatter-association**, typical: Make a scatter plot of (2, 9), (4, 15), (6, 18), (8, 26), (10, 30), (12, 38), (14, 42). Describe the association.
+  - positive association (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+- **stat-scatter-association**, harder: Make a scatter plot of (3, 31), (4, 26), (5, 22), (6, 17), (7, 15), (8, 7), (9, 7). Describe the direction and strength of the association.
+  - strong negative association (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+- **stat-correlation-r**, easy: Find the correlation coefficient r for (1, 10), (3, 17), (5, 22), (7, 25), (9, 32). Round to the nearest hundredth.
+  - r ≈ 0.99 (compute-statistic: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **stat-correlation-r**, typical: Find the correlation coefficient r for (2, 35), (4, 29), (6, 31), (8, 29), (10, 27), (12, 23) and describe the association. Round to the nearest hundredth.
+  - r ≈ -0.91, strong negative association (compute-statistic: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **stat-correlation-r**, harder: Find the correlation coefficient r for (1, 6), (2, 1), (3, 13), (4, 13), (5, 15), (6, 17), (7, 9), (8, 21). Round to the nearest hundredth.
+  - r ≈ 0.73 (compute-statistic: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)

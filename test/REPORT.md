@@ -1,19 +1,19 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-02.
+Engine version 0.13.0, run 2026-11-04.
 
 ```
-Step cases: 1009
-  First wrong step found in the right place: 1009/1009 (100%)
-  Finished / unfinished state correct: 1009/1009 (100%)
-  Mistake type detected (where specified): 368/368 (100%)
-  Cases fully passing: 1009/1009 (100%)
-Answer-leak guard: 244/244; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 42/42
+Step cases: 1060
+  First wrong step found in the right place: 1060/1060 (100%)
+  Finished / unfinished state correct: 1060/1060 (100%)
+  Mistake type detected (where specified): 383/383 (100%)
+  Cases fully passing: 1060/1060 (100%)
+Answer-leak guard: 260/260; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 48/48
 Classify reasons (extension 7): 72 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1063/1063 problems valid; samples with a detected mistake type: 943/1063; planted mistake listed by its skills: 1063/1063
+Problem bank: 1117/1117 problems valid; samples with a detected mistake type: 997/1117; planted mistake listed by its skills: 1117/1117
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 5758/5758 pass (4117 read, 1641 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 6015/6015 pass (4135 read, 1880 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -1032,6 +1032,57 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | FN37 | function | guard: x(2x + 2) is a product, not a function | none | none (complete) |  | pass |
 | FN38 | function | guard: a story that only mentions f(x) is not read as function notation (still not read) | none | n/a |  | pass |
 | FN39 | function | guard: Solve p(p − 5) = 0 stays a product in p | none | none (complete) |  | pass |
+| DL1 | data | the median of an odd list: sorted, then the middle | none | none (complete) |  | pass |
+| DL2 | data | the median of an even list: the mean of the two middle values | none | none (complete) |  | pass |
+| DL3 | data | the middle of the list as written, not sorted: median-unsorted | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
+| DL4 | data | the mean given for the median: mean-median-mixup | line 1 | line 1 (wrong) | mean-median-mixup, data-value | pass |
+| DL5 | data | Spanish: "Halla la mediana", "la mediana es 5" | none | none (complete) |  | pass |
+| DL6 | data | the mean: a true sum, then the division | none | none (complete) |  | pass |
+| DL7 | data | a false sum on the way: arithmetic | line 1 | line 1 (wrong) |  | pass |
+| DL8 | data | the mean as a fraction not yet a number: fine, not finished | none | none (incomplete) |  | pass |
+| DL9 | data | the quartiles of an odd list leave the median out of both halves (TI-84 / Regents) | none | none (complete) |  | pass |
+| DL10 | data | quartiles with the median in both halves: quartile-include-median | line 1 | line 1 (wrong) | quartile-include-median, data-value | pass |
+| DL11 | data | the range for the IQR: iqr-vs-range | line 1 | line 1 (wrong) | iqr-vs-range, data-value | pass |
+| DL12 | data | the lower half with the median in it is flagged on its own line | line 1 | line 1 (wrong) | quartile-include-median, data-value | pass |
+| DL13 | data | the lower half, then Q1 (median left out): 2 | none | none (complete) |  | pass |
+| DL14 | data | the five-number summary as five numbers, or labeled | none | none (complete) |  | pass |
+| DL15 | data | the five-number summary labeled, in Spanish words | none | none (complete) |  | pass |
+| DL16 | data | the sample standard deviation with no rounding words: two places, correct to them | none | none (complete) |  | pass |
+| DL17 | data | no rounding words and one place: fine, not finished (data.unroundedDecimals) | none | none (incomplete) |  | pass |
+| DL18 | data | to the nearest tenth (S.rounding): within half a tenth | none | none (complete) |  | pass |
+| DL19 | data | lesson 2: a longer decimal that rounds right but is not the true value to two places (2.18 for 2.137) is not accepted | line 1 | line 1 (wrong) | data-value | pass |
+| DL20 | data | a longer decimal that is the true value to its places (2.14), then the tenth | none | none (complete) |  | pass |
+| DL21 | data | one off in the tenths: reason rounding, rounding-precision | line 1 | line 1 (wrong) | rounding-place | pass |
+| DL22 | data | the population value for the sample one: population-sd | line 1 | line 1 (wrong) | population-sd, data-value | pass |
+| DL23 | data | "standard deviation" alone accepts either (data.sdUnspecified: either) | none | none (complete) |  | pass |
+| DL24 | data | r to the nearest hundredth, ".96" reads as 0.96 | none | none (complete) |  | pass |
+| DL25 | data | r with the sign flipped: association-sign | line 1 | line 1 (wrong) | association-sign, data-value | pass |
+| DL26 | data | the direction of an association from pairs | none | none (complete) |  | pass |
+| DL27 | data | the other direction, in Spanish: association-sign | line 1 | line 1 (wrong) | association-sign | pass |
+| DL28 | data | strength asked: the direction alone is fine but not finished | none | none (incomplete) |  | pass |
+| DL29 | data | Spanish noun-adjective order: "asociación positiva fuerte" | none | none (complete) |  | pass |
+| DL30 | data | a strong negative r called weak: r-sign-strength | line 1 | line 1 (wrong) | r-sign-strength | pass |
+| DL31 | data | a histogram count in a named interval | none | none (complete) |  | pass |
+| DL32 | data | 30 counted in 20–29: histogram-bin-edge | line 1 | line 1 (wrong) | histogram-bin-edge, data-value | pass |
+| DL33 | data | the mode of a dot plot | none | none (complete) |  | pass |
+| DL34 | data | the count of the mode for the mode: freq-vs-value | line 1 | line 1 (wrong) | freq-vs-value, data-value | pass |
+| DL35 | data | no value repeats: "no mode" | none | none (complete) |  | pass |
+| DL36 | data | a copied list with a value changed | line 1 | line 1 (wrong) | data-value | pass |
+| DL37 | data | thousands commas: "1,000, 2,000, 3,000" is three values | none | none (complete) |  | pass |
+| DL38 | data | bare commas: "3,8,5,10" is four values | none | none (complete) |  | pass |
+| DL39 | data | a rounding phrase on a mean | none | none (complete) |  | pass |
+| DL40 | data | a count with "mayores o iguales que" | none | none (complete) |  | pass |
+| DL41 | data | a line the reader does not know: unreadable with its message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| DL42 | data | guard (lesson 1): a function's range over a domain is not a data list | none | n/a |  | pass |
+| DL43 | data | guard (lesson 1): f(x) = x^2 over a domain | none | n/a |  | pass |
+| DL44 | data | guard (lesson 1): a letter among the values | none | n/a |  | pass |
+| DL45 | data | guard (lesson 1): the values of an expression | none | n/a |  | pass |
+| DL46 | data | guard (lesson 1): a sequence | none | n/a |  | pass |
+| DL47 | data | guard (lesson 1): day labels and the data, two lists: refused, never the labels | none | n/a |  | pass |
+| DL48 | data | guard (lesson 1): "12,500,8" can be split two ways: refused | none | n/a |  | pass |
+| DL49 | data | guard: an association needs pairs | none | n/a |  | pass |
+| DL50 | data | guard: "Let s be her third score" stays a story equation (not data) | none | n/a |  | pass |
+| DL51 | data | guard: a plain mean target is read as before (a number problem) | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -1282,6 +1333,22 @@ prime | yes | yes | pass |
 | FNL10 | Left or right? It is left 2. | yes | yes | pass |
 | FNL11 | So q(x) = 5 + 2x. | yes | yes | pass |
 | FNL12 | Start with g(x) = 2(x + 2) + 1. What comes next? | no | no | pass |
+| GDL1 | The median is 5. | yes | yes | pass |
+| GDL2 | Put the values in order. Which one is in the middle? | no | no | pass |
+| GDL3 | Look at line 1: you have 5 values, so which place is the middle one? | no | no | pass |
+| GDL4 | You should get 6.5 in the end. | yes | yes | pass |
+| GDL5 | Add the four values, then divide by 4. | no | no | pass |
+| GDL6 | It comes out near 2.14 before you round. | yes | yes | pass |
+| GDL7 | Divide by one less than the count, then take the square root. | no | no | pass |
+| GDL8 | r is about .96. | yes | yes | pass |
+| GDL9 | So the association is positive. | yes | yes | pass |
+| GDL10 | Is the association positive or negative? | no | no | pass |
+| GDL11 | La asociación es positiva. | yes | yes | pass |
+| GDL12 | The points sit close to a line, so it is strong. | yes | yes | pass |
+| GDL13 | Is it strong or weak? Look at how close the points are to a line. | no | no | pass |
+| GDL14 | There is no mode here. | yes | yes | pass |
+| GDL15 | The IQR is 8. | yes | yes | pass |
+| GDL16 | Leave the median out of both halves, then find Q1 and Q3. | no | no | pass |
 
 ## AI example verifier
 
@@ -1329,6 +1396,12 @@ prime | yes | yes | pass |
 | VFN2 | function notation: the student’s own value as its own example is refused | no | no (same-answer) | pass |
 | VFN3 | function notation: a graph phrase example with the same change is refused | no | no (same-answer) | pass |
 | VFN4 | function notation: an example with other numbers checks out | yes | yes | pass |
+| VDL1 | data: the same statistic on other data checks out | yes | yes | pass |
+| VDL2 | data: the student’s own list in another order is the same item, whatever the statistic | no | no (same-item) | pass |
+| VDL3 | data: an example whose quartiles keep the median in both halves does not check out | no | no (wrong-step) | pass |
+| VDL4 | data: a rounded standard deviation example in Spanish checks out | yes | yes | pass |
+| VDL5 | data: an association example on the student’s own pairs is refused | no | no (same-item) | pass |
+| VDL6 | data: an example that stops before the asked value does not check out | no | no (unfinished) | pass |
 
 ## Practice problems
 
@@ -2388,6 +2461,42 @@ prime | yes | yes | pass |
 | pool-quad-vertex-form-convert-7 | A ball from a roof (story; equation Write h(t) = −16t² + 32t + 13 in vertex form) | quad-vertex-form-convert | line 2 | complete-square-unbalanced | yes | pass |
 | pool-quad-vertex-form-convert-8 | Rewrite in vertex form: f(x) = 3x² − 12x + 4 | quad-vertex-form-convert | line 3 | complete-square-half | yes | pass |
 | pool-quad-vertex-form-convert-9 | Write y = −2x² − 12x − 1 in vertex form | quad-vertex-form-convert | line 3 | sign-slip | yes | pass |
+| pool-stat-dot-plot-histogram-1 | Pets at home (story; equation Make a dot plot of 1, 0, 6, 1, 4, 6, 1, 2. Find the mode.) | stat-dot-plot-histogram | line 2 | freq-vs-value | yes | pass |
+| pool-stat-dot-plot-histogram-2 | Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the mode. | stat-dot-plot-histogram | line 2 | freq-vs-value | yes | pass |
+| pool-stat-dot-plot-histogram-3 | Make a dot plot of 7, 9, 2, 3, 2, 6, 8, 7. How many values are greater than 3? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-4 | Ages at a party (story; equation Make a histogram of 16, 41, 40, 32, 24, 30, 35, 49, 30 with intervals 10–19, 20–29, 30–39 and 40–49. How many values are in the interval 30–39?) | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-5 | Make a histogram of 40, 42, 58, 50, 51, 49, 40, 48 with intervals 30–39, 40–49 and 50–59. How many values are in the interval 40–49? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-6 | Make a dot plot of 5, 10, 14, 6, 5, 9, 9, 3, 16. Find the range. | stat-dot-plot-histogram | line 2 | arithmetic | yes | pass |
+| pool-stat-dot-plot-histogram-7 | Test scores (story; equation Make a histogram of 72, 87, 65, 68, 63, 70, 71, 80, 87, 83 with intervals 60–69, 70–79, 80–89 and 90–99. How many values are in the interval 70–79?) | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-8 | Make a dot plot of 5, 4, 13, 11, 10, 4, 13, 11, 6, 7. How many values are at least 6? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-dot-plot-histogram-9 | Make a dot plot of 12, 6, 14, 8, 17, 8, 6, 4, 18, 4. How many values are at most 6? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
+| pool-stat-five-number-iqr-1 | Bean plants (story; equation Find the interquartile range of 27, 14, 7, 13, 10, 30, 9, 16.) | stat-five-number-iqr | line 3 | iqr-vs-range | yes | pass |
+| pool-stat-five-number-iqr-2 | Find the first quartile of 2, 29, 12, 9, 22, 4, 20. | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-3 | Find the interquartile range of 3, 2, 9, 23, 14, 7, 4, 10. | stat-five-number-iqr | line 3 | iqr-vs-range | yes | pass |
+| pool-stat-five-number-iqr-4 | Minutes of homework (story; equation Find the five-number summary of 22, 27, 36, 23, 58, 14, 55, 37, 34.) | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-5 | Find the interquartile range of 5, 19, 32, 38, 22, 28, 16, 6, 24. | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-6 | Find the five-number summary of 53, 48, 38, 43, 39, 52, 33, 49, 45. | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-7 | Race times (story; equation Find the interquartile range of 24, 58, 26, 59, 52, 53, 56, 43, 25, 50, 20.) | stat-five-number-iqr | line 2 | quartile-include-median | yes | pass |
+| pool-stat-five-number-iqr-8 | Find the range and the interquartile range of 18, 47, 41, 30, 45, 17, 36, 12, 26, 15. | stat-five-number-iqr | line 3 | arithmetic | yes | pass |
+| pool-stat-five-number-iqr-9 | Find the five-number summary of 41, 80, 83, 66, 65, 87, 88, 35, 59, 31, 55. | stat-five-number-iqr | line 1 | median-unsorted | yes | pass |
+| pool-stat-box-plot-1 | Bean plants in a box plot (story; equation Make a box plot of 21, 4, 24, 8, 26, 20, 16, 12. Find the IQR.) | stat-box-plot | line 3 | iqr-vs-range | yes | pass |
+| pool-stat-box-plot-2 | Make a box plot of 14, 19, 15, 26, 4, 20, 16. Find the five-number summary. | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-3 | Make a box plot of 14, 5, 4, 16, 9, 23, 13, 21. Find the IQR. | stat-box-plot | line 3 | iqr-vs-range | yes | pass |
+| pool-stat-box-plot-4 | Homework in a box plot (story; equation Make a box plot of 56, 36, 31, 34, 39, 21, 41, 55, 20. Find the five-number summary.) | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-5 | Make a box plot of 19, 27, 21, 18, 34, 8, 23, 13, 35. Find the IQR. | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-6 | Make a box plot of 12, 47, 32, 44, 55, 24, 38, 52, 46. Find the five-number summary. | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-7 | Race times in a box plot (story; equation Make a box plot of 51, 21, 55, 60, 25, 59, 22, 53, 41, 36, 40. Find the IQR.) | stat-box-plot | line 2 | quartile-include-median | yes | pass |
+| pool-stat-box-plot-8 | Make a box plot of 49, 40, 48, 57, 23, 56, 68, 41, 63, 67. Find the range and the interquartile range. | stat-box-plot | line 3 | arithmetic | yes | pass |
+| pool-stat-box-plot-9 | Make a box plot of 69, 58, 65, 22, 67, 71, 24, 80, 72, 35, 23. Find the five-number summary. | stat-box-plot | line 1 | median-unsorted | yes | pass |
+| pool-stat-std-dev-1 | Quiz scores (story; equation Find the sample standard deviation of 9, 4, 5, 8, 5. Round to the nearest tenth.) | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-2 | Find the sample standard deviation of 11, 15, 13, 9, 3. Round to the nearest tenth. | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-3 | Find the population standard deviation of 6, 3, 18, 11, 11. Round to the nearest tenth. | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-4 | Miles walked (story; equation Find the sample standard deviation of 6, 7, 7, 8, 11, 3. Round to the nearest hundredth.) | stat-std-dev | line 3 | rounding-precision | yes | pass |
+| pool-stat-std-dev-5 | Find the sample standard deviation of 11, 7, 19, 13, 10, 6. Round to the nearest hundredth. | stat-std-dev | line 3 | rounding-precision | yes | pass |
+| pool-stat-std-dev-6 | Find the population standard deviation of 24, 15, 18, 30, 22, 29. Round to the nearest hundredth. | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-7 | Waiting for the bus (story; equation Find the sample standard deviation of 16, 6, 12, 13, 2, 7, 14. Round to the nearest hundredth.) | stat-std-dev | line 2 | population-sd | yes | pass |
+| pool-stat-std-dev-8 | Find the sample standard deviation of 24, 23, 32, 12, 21, 21, 14. Round to the nearest hundredth. | stat-std-dev | line 2 | arithmetic | yes | pass |
+| pool-stat-std-dev-9 | Find the population standard deviation of 22, 30, 53, 58, 37, 38, 32, 38. Round to the nearest hundredth. | stat-std-dev | line 3 | population-sd | yes | pass |
 | pool-stat-shape-center-1 | Quiz scores (story; equation The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?) | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-2 | The data is 11, 60, 9, 10, 7, 11. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-3 | The data is 19, 22, 24, 26, 29. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
@@ -2397,10 +2506,28 @@ prime | yes | yes | pass |
 | pool-stat-shape-center-7 | Prices on one street (story; equation The data is 251, 253, 261, 265, 279, 247, 1070. Which center is best, the mean or the median?) | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-8 | The data is 61, 71, 79, 53, 46, 86, 74, 58, 66. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
 | pool-stat-shape-center-9 | The data is 30, 30, 31, 31, 31, 32, 39, 42, 44, 46. Which center is best, the mean or the median? | stat-shape-center | line 1 | other | yes | pass |
+| pool-stat-scatter-association-1 | Study time and scores (story; equation Make a scatter plot of (2, 7), (4, 11), (6, 9), (8, 14), (10, 14). Is the association positive or negative?) | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-2 | Make a scatter plot of (3, 10), (4, 13), (5, 16), (6, 18), (7, 24). Is the association positive or negative? | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-3 | Make a scatter plot of (3, 31), (5, 27), (7, 22), (9, 13), (11, 7), (13, 4). Describe the association. | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-4 | Cold days and cocoa (story; equation Make a scatter plot of (1, 32), (3, 31), (5, 23), (7, 20), (9, 15), (11, 13). Describe the association.) | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-5 | Make a scatter plot of (1, 39), (2, 37), (3, 35), (4, 33), (5, 32), (6, 27), (7, 27). Describe the association. | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-6 | Make a scatter plot of (1, 37), (3, 38), (5, 30), (7, 32), (9, 28), (11, 34), (13, 26). Is the association positive or negative? | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-7 | Old phones, short battery (story; equation Make a scatter plot of (1, 37), (2, 33), (3, 32), (4, 33), (5, 30), (6, 25), (7, 27). Describe the direction and strength of the association.) | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-8 | Make a scatter plot of (3, 10), (5, 13), (7, 21), (9, 23), (11, 25), (13, 31), (15, 37). Describe the direction and strength of the association. | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-scatter-association-9 | Make a scatter plot of (2, 15), (3, 6), (4, 9), (5, 17), (6, 21), (7, 23), (8, 27), (9, 18). Describe the direction and strength of the association. | stat-scatter-association | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-1 | Hours of sun (story; equation Find the correlation coefficient r for (3, 17), (5, 20), (7, 28), (9, 35), (11, 39). Round to the nearest hundredth.) | stat-correlation-r | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-2 | Find the correlation coefficient r for (1, 8), (2, 11), (3, 16), (4, 18), (5, 23). Round to the nearest hundredth. | stat-correlation-r | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-3 | Find the correlation coefficient r for (2, 39), (3, 35), (4, 34), (5, 33), (6, 28), (7, 27). | stat-correlation-r | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-4 | Older bikes (story; equation Find the correlation coefficient r for (1, 41), (3, 38), (5, 33), (7, 30), (9, 28), (11, 21) and describe the association. Round to the nearest hundredth.) | stat-correlation-r | line 1 | r-sign-strength | yes | pass |
+| pool-stat-correlation-r-5 | Find the correlation coefficient r for (2, 35), (3, 35), (4, 33), (5, 33), (6, 28), (7, 30) and describe the association. Round to the nearest hundredth. | stat-correlation-r | line 1 | r-sign-strength | yes | pass |
+| pool-stat-correlation-r-6 | Find the correlation coefficient r for (1, 42), (2, 41), (3, 29), (4, 38), (5, 28), (6, 36), (7, 28). Round to the nearest hundredth. | stat-correlation-r | line 1 | rounding-precision | yes | pass |
+| pool-stat-correlation-r-7 | Practice and puzzle time (story; equation Find the correlation coefficient r for (1, 29), (3, 29), (5, 21), (7, 20), (9, 16), (11, 13), (13, 8) and describe the association. Round to the nearest hundredth.) | stat-correlation-r | line 1 | r-sign-strength | yes | pass |
+| pool-stat-correlation-r-8 | Find the correlation coefficient r for (2, 6), (4, 5), (6, 4), (8, 13), (10, 12), (12, 7), (14, 9), (16, 16). Round to the nearest hundredth. | stat-correlation-r | line 1 | association-sign | yes | pass |
+| pool-stat-correlation-r-9 | Find the correlation coefficient r for (1, 42), (3, 32), (5, 30), (7, 20), (9, 15), (11, 12), (13, 5) and describe the association. Round to the nearest hundredth. | stat-correlation-r | line 1 | r-sign-strength | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 5758 lines from the practice problems and the real-work set (4117 read, 1641 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 296, several-parts 387, two-letters-in-term 156, unreadable:operator 31, unreadable:symbol 195, unreadable:syntax 44, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6015 lines from the practice problems and the real-work set (4135 read, 1880 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 296, several-parts 387, two-letters-in-term 156, unreadable:operator 35, unreadable:symbol 289, unreadable:syntax 185, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

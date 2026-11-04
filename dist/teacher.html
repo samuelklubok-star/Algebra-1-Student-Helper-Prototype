@@ -748,6 +748,13 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .cl-why__status:empty { display: none; }
 @media (forced-colors: active) { .cl-why { border-color: CanvasText; } }
 
+/* data plots (Part 4, item 13): the plot a data problem names, under the problem; never wider than the page */
+.data-plot { margin: 6px 0 12px; }
+.data-plot__fig { margin: 0; }
+.data-plot__cap { font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+.data-plot svg { display: block; max-width: 100%; height: auto; }
+.data-plot__later { margin: 4px 0 0; }
+
 /* Teacher page (dist/teacher.html). Builds on the tokens and components in style.css. */
 
 /* One color for every chart mark (single series). Checked with the dataviz palette validator:
@@ -1365,6 +1372,37 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     { id: 'shift-direction', label: 'Shifted the graph the opposite way for f(x + k)', skill: 'func-transform-horizontal',
       question: 'For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?',
       nudge: 'In {n}, check the sign that goes with k. Put x + k in for x just as it is written, then look again.' },
+    // data lists (Part 4, item 13; extension 13): the engine's tags for a statistic that does not fit the data (src/engine.js
+    // dlSlips): the middle of the unsorted list, the mean for the median (or back), quartiles with the median in both
+    // halves, the range for the IQR, the other standard deviation, the count of the mode for the mode, a value on an
+    // interval's edge, a flipped direction (or sign of r), and a strong negative r read as weak
+    { id: 'median-unsorted', label: 'Took the middle number without putting the data in order first', skill: 'stat-mean-median',
+      question: 'Is the list in order from least to greatest? The median is the middle of the ordered list.',
+      nudge: 'Write the values from least to greatest before {n}. Then find the middle one.' },
+    { id: 'mean-median-mixup', label: 'Mixed up the mean and the median', skill: 'stat-mean-median',
+      question: 'Which one does the problem ask for: the middle value, or the total shared out equally?',
+      nudge: 'In {n}, check the word. The median is the middle of the ordered list, and the mean is the total divided by how many.' },
+    { id: 'quartile-include-median', label: 'Counted the median in both halves when finding Q1 and Q3', skill: 'stat-five-number-iqr',
+      question: 'When the list has an odd number of values, is the middle value part of either half?',
+      nudge: 'In {n}, leave the median out of both halves. Then find the middle of each half.' },
+    { id: 'iqr-vs-range', label: 'Found the range instead of the IQR', skill: 'stat-five-number-iqr',
+      question: 'The IQR uses the quartiles, not the smallest and largest values. Which two numbers does it subtract?',
+      nudge: 'In {n}, take Q1 away from Q3 instead of the minimum from the maximum.' },
+    { id: 'population-sd', label: 'Mixed up the sample and the population standard deviation', skill: 'stat-std-dev',
+      question: 'Does the problem ask for the sample or the population standard deviation? The sample one divides by one less than the count.',
+      nudge: 'In {n}, check what you divided by. Use s for a sample and σ for a population, the one the problem names.' },
+    { id: 'association-sign', label: 'Mixed up a positive and a negative association', skill: 'stat-scatter-association',
+      question: 'As x gets bigger, do the y values go up or down?',
+      nudge: 'In {n}, look at the points from left to right. Going up means positive, and going down means negative.' },
+    { id: 'r-sign-strength', label: 'Read a negative r as a weak correlation', skill: 'stat-correlation-r',
+      question: 'Strength depends on how close r is to 1 or to −1. How close is this r to −1?',
+      nudge: 'In {n}, look at the size of r without its sign. Close to 1 means strong, and close to 0 means weak.' },
+    { id: 'freq-vs-value', label: 'Mixed up a data value with how many times it appears', skill: 'stat-dot-plot-histogram',
+      question: 'The mode is a data value, not a count. Which value shows up most often?',
+      nudge: 'In {n}, give the value with the tallest stack of dots, not the number of dots in it.' },
+    { id: 'histogram-bin-edge', label: 'Counted a value on the edge of an interval in the interval next to it', skill: 'stat-dot-plot-histogram',
+      question: 'Which values sit right on the edge of the interval? Which interval does each one belong to?',
+      nudge: 'In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -1429,7 +1467,17 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'vertex-sign': 'vertex-sign',
     'complete-square-half': 'complete-square-half',
     'complete-square-take-away': 'complete-square-take-away',
-    'shift-direction': 'shift-direction'
+    'shift-direction': 'shift-direction',
+    // data lists (Part 4, item 13)
+    'median-unsorted': 'median-unsorted',
+    'mean-median-mixup': 'mean-median-mixup',
+    'quartile-include-median': 'quartile-include-median',
+    'iqr-vs-range': 'iqr-vs-range',
+    'population-sd': 'population-sd',
+    'association-sign': 'association-sign',
+    'r-sign-strength': 'r-sign-strength',
+    'freq-vs-value': 'freq-vs-value',
+    'histogram-bin-edge': 'histogram-bin-edge'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -1474,6 +1522,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
     if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
+    // a data list (Part 4, item 13): a number that does not fit the data with no named slip is a slip in the arithmetic;
+    // an association in words that does not fit stays unnamed
+    if (P.kind === 'data') return line.reason === 'data-assoc' ? 'other' : 'arithmetic';
     // a number-only problem (2 + 3 · 4, −7 + 3): a line with no named slip is a slip in the arithmetic
     if (P.numeric) return 'arithmetic';
     return 'other';
@@ -1724,6 +1775,22 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   // extension 7's classify skills with content (a typed story-only skill such as exp-linear-or-exp-context is not here:
   // test/typed-skills.js reads the plain problems only)
   typedSkillIds.push('exp-linear-or-exp-table', 'stat-shape-center');
+  // data lists (Part 4, item 13): every skill dataSkills can give
+  typedSkillIds.push('stat-box-plot', 'stat-dot-plot-histogram', 'stat-correlation-r', 'stat-scatter-association', 'stat-std-dev', 'stat-five-number-iqr', 'stat-mean-median');
+
+  // a data problem's skills (Part 4, item 13): by what it asks and the plot it names
+  function dataSkills(P) {
+    var D = P.data, a = D.asks, has = function (x) { return a.indexOf(x) >= 0; }, out = [];
+    if (D.plot === 'box') out.push('stat-box-plot');
+    if (D.plot === 'dot' || D.plot === 'histogram') out.push('stat-dot-plot-histogram');
+    if (has('r')) out.push('stat-correlation-r');
+    if (has('association')) out.push('stat-scatter-association');
+    if (has('s') || has('sigma') || has('sd')) out.push('stat-std-dev');
+    if (has('q1') || has('q3') || has('iqr') || has('range') || (has('min') && has('max'))) out.push('stat-five-number-iqr');
+    if (has('count') && out.indexOf('stat-dot-plot-histogram') < 0) out.push('stat-dot-plot-histogram');
+    if (has('mean') || has('median') || has('mode')) out.push('stat-mean-median');
+    return out;
+  }
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -1739,6 +1806,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
       else if (P.kind === 'expwrite') out = (P.skills || []).slice();   // extension 11: the engine names the skill
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
       else if (P.kind === 'words') out = ['found-write-expression'];
+      else if (P.kind === 'data') out = dataSkills(P);   // data lists (Part 4, item 13)
       else if (P.kind === 'func') out = P.mode === 'evaluate' ? ['func-evaluate'] : P.shape && /^(vertical|horizontal|stretch)$/.test(P.shape.kind) ? ['func-transform-' + P.shape.kind] : [];
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);
       else if (P.topic === 'inequality' && ch) out = inequalitySkills(P, ch);

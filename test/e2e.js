@@ -3796,7 +3796,9 @@ let browser;
           words: nodes.every((b) => b.querySelector('.tree-node__status svg') && b.querySelector('.tree-node__status').textContent.trim().length > 2 && b.getAttribute('aria-label').includes(b.querySelector('.tree-node__status').textContent.trim())) };
       });
       ok('tree progress: the sample the page opens with is not help: no skill is "working on it" at the start', await page.evaluate(() => !document.querySelector('.tree-node[data-status="working"]')));
-      ok('tree progress: a new visit starts with 5 skills open, 105 locked and 31 coming soon (part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning,func-is-function' && start.locked === 105 && start.soon === 31, JSON.stringify(start));
+      // (Part 4, item 13: stat-dot-plot-histogram and stat-scatter-association open too, their only prerequisite,
+      // found-plot-points, still coming soon)
+      ok('tree progress: a new visit starts with 7 skills open, 109 locked and 25 coming soon (part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning,func-is-function,stat-dot-plot-histogram,stat-scatter-association' && start.locked === 109 && start.soon === 25, JSON.stringify(start));
       ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
         start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
       await page.click('.tree-node[data-id="lin-distribute"]');
@@ -5707,6 +5709,83 @@ let browser;
     ok('function notation (Spanish): "Simplify g(x) for …" is shown whole in Spanish', shown2 === 'Simplifica g(x) para f(x) = 3x − 9 y g(x) = f(x) + 2', shown2);
     ok('function notation (Spanish): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+  }
+
+  // Data lists (Part 4, item 13; extension 13): a data problem that names a plot gets it drawn under the problem from its
+  // list. A box plot waits until the five numbers check out (a dot plot of the data stands in, with a note), then shows;
+  // nothing in the plot names an answer (the leak guard on every word and label, no line of fit on a scatter plot); a
+  // flagged line gets the engine's sentence and the named slip; Spanish words; 320 px; dark and forced colors; nothing
+  // stored or sent.
+  {
+    const BOX = 'Make a box plot of 4, 7, 9, 12, 15, 18, 21, 24, 30. Find the five-number summary.';
+    const plotOf = (page) => page.evaluate(() => {
+      const el = document.getElementById('data-plot'), fig = el && el.querySelector('figure'), svg = fig && fig.querySelector('svg');
+      return el ? { hidden: el.hidden, model: fig ? fig.dataset.model : null, later: fig ? fig.dataset.later : null, cap: fig ? fig.querySelector('figcaption').textContent : null,
+        role: svg ? svg.getAttribute('role') : null, label: svg ? svg.getAttribute('aria-label') : '', text: fig ? fig.textContent : '', note: fig && fig.querySelector('.data-plot__later') ? fig.querySelector('.data-plot__later').textContent : '',
+        fit: svg ? svg.querySelectorAll('.vz-line, .vz-curve').length : 0, dots: svg ? svg.querySelectorAll('.vz-dot').length : 0, box: svg ? svg.querySelectorAll('.vz-box').length : 0 } : null;
+    });
+    const leakIn = (page, problem, words) => page.evaluate(([pr, ws]) => { const P = window.StepCheck.analyzeProblem(pr); return ws.map((w) => window.StepCheck.leakCheck(w, P)).filter(Boolean).map((l) => l.form); }, [problem, words]);
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (rq) => { if (!/fonts\.(googleapis|gstatic)\.com|artifact\.test|cdn\.jsdelivr/.test(rq.url())) sent.push(rq.method() + ' ' + rq.url()); });
+    await customProblem(page, BOX);
+    const before = await plotOf(page);
+    ok('data: a box plot problem shows a dot plot of the data first, labeled (role=img, its words), with a note that the box plot waits',
+      before && !before.hidden && before.model === 'dataPlot' && before.later === 'box' && before.role === 'img' && /A dot plot of 9 values/.test(before.label) && before.cap === 'Dot plot of the data' && /shows up here once your answer checks out/.test(before.note) && before.box === 0, JSON.stringify(before));
+    ok('data: nothing in the waiting plot gives an answer away (the leak guard on the label and every word)', (await leakIn(page, BOX, [before.label, before.text])).length === 0 && !/22\.5|\bQ1\b|median/i.test(before.label + before.text), before.label);
+    // a flagged line: the engine's sentence and the named slip
+    await page.fill('#line-0', 'min = 4, Q1 = 9, median = 15, Q3 = 21, max = 30');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const fb = await text(page, '#feedback-body');
+    ok('data: quartiles with the median in both halves are flagged on line 1 with the engine\'s words and the named slip', /Line 1 gives a value that does not fit the ordered data/.test(fb) && /the halves for the quartiles/.test(fb) && !/22\.5/.test(fb), fb.slice(0, 300));
+    ok('data: the box plot still waits while the work needs another look', (await plotOf(page)).model === 'dataPlot');
+    await page.fill('#line-0', 'min = 4, Q1 = 8, median = 15, Q3 = 22.5, max = 30');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict--ok');
+    const after = await plotOf(page);
+    ok('data: once the five numbers check out, the box plot is drawn (a box, its words with the numbers), no note', after.model === 'boxPlot' && after.box === 1 && !after.note && /Smallest 4, Q1 8, median 15, Q3 22\.5, largest 30/.test(after.label) && after.cap === 'Box plot of the data', JSON.stringify(after));
+    ok('data: the done message names the data', /every line matches the data/.test(await text(page, '#feedback-body')));
+    // a scatter plot draws at once: the points only, no line of fit and no r, and no direction word
+    const SC = 'Make a scatter plot of (1, 2), (2, 4), (3, 5), (4, 9). Describe the association.';
+    await customProblem(page, SC);
+    const sc = await plotOf(page);
+    ok('data: a scatter plot is drawn at once: one dot per point, no line of fit, no r, no direction word', sc.model === 'scatter' && sc.dots === 4 && sc.fit === 0 && !/\br\b|positive|negative/i.test(sc.label + sc.text) && /A scatter plot of 4 points/.test(sc.label), JSON.stringify(sc));
+    await page.fill('#line-0', 'negative association');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const fb2 = await text(page, '#feedback-body');
+    ok('data: the other direction is flagged with the engine\'s question about the points and named', /does not match how the points go/.test(fb2) && /the direction of the association/.test(fb2), fb2.slice(0, 300));
+    // a problem with no plot named shows none
+    await customProblem(page, 'Find the median of 3, 8, 5, 10, 2.');
+    ok('data: a problem that names no plot shows none', (await plotOf(page)).hidden === true);
+    await page.setViewportSize({ width: 320, height: 700 });
+    await customProblem(page, BOX);
+    ok('data: the plot fits a 320 px phone with no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= 321 && document.querySelector('#data-plot svg').getBoundingClientRect().width <= 320));
+    ok('data: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
+    ok('data: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    // Spanish: the problem, the caption and the note in Spanish; Spanish words on the line finish it
+    const es = await newPage(browser, { query: '?lang=es' });
+    await customProblem(es.page, BOX);
+    const shownEs = (await text(es.page, '#problem-line')).trim(), pEs = await plotOf(es.page);
+    ok('data (Spanish): the problem is shown whole in Spanish, the plot\'s caption, words and note too', shownEs === 'Haz un diagrama de caja de 4, 7, 9, 12, 15, 18, 21, 24, 30. Halla el resumen de cinco números.' &&
+      pEs.cap === 'Diagrama de puntos de los datos' && /Un diagrama de puntos de 9 valores/.test(pEs.label) && /aparece aquí cuando tu respuesta esté bien/.test(pEs.note), shownEs + ' | ' + JSON.stringify(pEs));
+    await es.page.fill('#line-0', 'mínimo = 4, Q1 = 8, mediana = 15, Q3 = 22.5, máximo = 30');
+    await es.page.click('#btn-check');
+    await es.page.waitForSelector('#feedback-body .verdict--ok');
+    ok('data (Spanish): Spanish labels finish it and the box plot shows, its words in Spanish', /Mínimo 4, Q1 8, mediana 15/.test((await plotOf(es.page)).label));
+    ok('data (Spanish): no page errors', es.errors.length === 0, es.errors.join(' | '));
+    await es.ctx.close();
+    // dark mode and forced colors: the box and the bars keep an edge
+    for (const mode of [{ dark: true }, { forced: true }]) {
+      const m = await newPage(browser, mode);
+      await customProblem(m.page, 'Make a histogram of 12, 15, 21, 24, 28, 30, 35 with intervals 10–19, 20–29 and 30–39. Find the mean.');
+      const hs = await m.page.evaluate(() => { const b = document.querySelector('#data-plot .vz-bar'); const cs = b && getComputedStyle(b); return b ? { stroke: cs.stroke, width: cs.strokeWidth, n: document.querySelectorAll('#data-plot .vz-bar').length } : null; });
+      ok('data (' + (mode.dark ? 'dark' : 'forced colors') + '): a histogram that does not show the answer draws at once, each bar with a visible edge', hs && hs.n === 3 && hs.stroke !== 'none' && parseFloat(hs.width) > 0, JSON.stringify(hs));
+      ok('data (' + (mode.dark ? 'dark' : 'forced colors') + '): no page errors', m.errors.length === 0, m.errors.join(' | '));
+      await m.ctx.close();
+    }
   }
 
   await browser.close();

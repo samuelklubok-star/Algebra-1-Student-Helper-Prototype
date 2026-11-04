@@ -141,9 +141,9 @@ D.problems.forEach((p) => {
     ok(v.ok, `${p.id}: "${ex.problem}" verifies against the student's problem (${v.reason})`);
     // a classify problem's balanced set may name an answer word (it is chosen without the answer: the classify section
     // below); every other example passes the leak guard
-    if (P.kind !== 'classify') ['en', 'es'].forEach((lang) => X.wordsOf(ex, lang).forEach((w) => { const lk = S.leakCheck(w, P, leak); ok(!lk, `${p.id} (${lang}): "${w}" gives away ${lk && (lk.form || lk.value)}`); }));
+    if (P.kind !== 'classify' && !(P.kind === 'data' && P.guessAs && pk.balanced)) ['en', 'es'].forEach((lang) => X.wordsOf(ex, lang).forEach((w) => { const lk = S.leakCheck(w, P, leak); ok(!lk, `${p.id} (${lang}): "${w}" gives away ${lk && (lk.form || lk.value)}`); }));
   });
-  if (P.kind !== 'classify') ok(pk.items[pk.at].level === 'typical' || !pk.items.some((e) => e.level === 'typical'), `${p.id}: the typical example comes first when it fits`);
+  if (P.kind !== 'classify' && !(P.kind === 'data' && P.guessAs)) ok(pk.items[pk.at].level === 'typical' || !pk.items.some((e) => e.level === 'typical'), `${p.id}: the typical example comes first when it fits`);
   // the levels stay in order easy → harder
   const order = pk.items.map((e) => X.levels.indexOf(e.level));
   ok(order.every((v, i) => !i || v > order[i - 1]), `${p.id}: the fitting examples are in level order`);

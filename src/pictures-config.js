@@ -254,6 +254,10 @@
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
       dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
+      // Part 4, item 13: the plot a data problem names (src/visuals.js dataScene): most values; a histogram's most
+      // intervals, its plot height and most count ticks; the box plot's box height and most ticks; the scatter plot's
+      // most points, its plot height and most ticks per axis
+      dataPlots: { maxValues: 40, histogram: { maxBins: 10, height: 120, maxTicks: 6 }, box: { height: 34, maxTicks: 12 }, scatter: { maxPoints: 30, height: 170, maxTicks: 8 } },
       // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
       // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
       // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups

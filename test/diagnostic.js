@@ -40,14 +40,14 @@ const planI = G.plan(cat, D.problems, { items: ITEMS });   // the page's plan: t
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
 // ------------------------------------------------------------------ 1. the plan
-ok(plan.ids.length === 90, `90 skills to ask about from the bank (${plan.ids.length}; 95 before the guessable classify questions left, 52 before part 2, 37 before section 5's pool)`);
-ok(planI.ids.length === 104, `104 skills to ask about on the page, with the check-up items (${planI.ids.length}; 110 before the guessable classify questions left)`);
+ok(plan.ids.length === 95, `95 skills to ask about from the bank (${plan.ids.length}; 90 before Part 4's data lists, 95 before the guessable classify questions left, 52 before part 2, 37 before section 5's pool)`);
+ok(planI.ids.length === 109, `109 skills to ask about on the page, with the check-up items (${planI.ids.length}; 104 before Part 4's data lists, 110 before the guessable classify questions left)`);
 ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan.secondsEach <= 10 * 60, 'about 10 minutes at most');
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
 // part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1, and the
 // Part 3 classify skills (every question is a choice between two words, so a guess could answer it) are never asked
-ok(notAsked.sort().join() === 'exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,found-classify-rational,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-model,num-classify-sum-product,quad-create-equation,quad-zeros-factors,seq-arith-find-n,seq-arith-write,stat-shape-center,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
-const GUESS_ONLY = ['exp-linear-or-exp-context', 'exp-linear-or-exp-table', 'found-classify-rational', 'func-is-function', 'num-classify-sum-product', 'stat-shape-center'];
+ok(notAsked.sort().join() === 'exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,found-classify-rational,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-model,num-classify-sum-product,quad-create-equation,quad-zeros-factors,seq-arith-find-n,seq-arith-write,stat-scatter-association,stat-shape-center,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
+const GUESS_ONLY = ['exp-linear-or-exp-context', 'exp-linear-or-exp-table', 'found-classify-rational', 'func-is-function', 'num-classify-sum-product', 'stat-scatter-association', 'stat-shape-center'];   // (Part 4, item 13: an association question alone is a guess too)
 ok(cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id]).sort().join() === GUESS_ONLY.join(), `on the page, the skills not asked are the ones whose every question is a guess (${cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id])})`);
 const usedProblems = plan.ids.map((id) => plan.item[id]);
 ok(new Set(usedProblems).size === usedProblems.length, 'never the same problem for two skills');
@@ -79,7 +79,7 @@ ok(S.check(byId[plan.item['found-combine-like-terms']].text, ['x = 99']).state !
   ok(G.guessable('Classify 1/3 + 0.2 as rational or irrational.') && !G.guessable('Solve: 2x + 3 = 11'), 'guessable(): the engine\'s kind decides, from the config list');
   // the list is the switch: an empty list asks classify questions again, and a kind added later (here 'expr') opts out the same way
   const planOpen = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: [] } });
-  ok(planOpen.ids.length === 110 && GUESS_ONLY.every((g) => planOpen.item[g]), `guessKinds []: the classify skills are asked again (${planOpen.ids.length})`);
+  ok(planOpen.ids.length === 116 && GUESS_ONLY.every((g) => planOpen.item[g]), `guessKinds []: the classify skills are asked again (${planOpen.ids.length})`);
   const planNoExpr = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: ['classify', 'expr'] } });
   ok(planNoExpr.ids.every((id) => !['classify', 'expr'].includes(S.analyzeProblem(questionText(planNoExpr, id)).kind)) && planNoExpr.ids.length < planI.ids.length, `a kind added to guessKinds is never asked either (${planNoExpr.ids.length} skills)`);
 }

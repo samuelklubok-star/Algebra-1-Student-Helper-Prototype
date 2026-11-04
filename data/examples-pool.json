@@ -4517,6 +4517,372 @@
     ],
     "pool": true
    }
+  ],
+  "stat-dot-plot-histogram": [
+   {
+    "level": "easy",
+    "problem": "Make a dot plot of 8, 5, 9, 7, 7, 7, 7, 8. Find the mode.",
+    "steps": [
+     {
+      "line": "5, 7, 7, 7, 7, 8, 8, 9",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "mode = 7",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Make a dot plot of 16, 18, 14, 8, 20, 13, 14, 20, 13. Find the range.",
+    "steps": [
+     {
+      "line": "8, 13, 13, 14, 14, 16, 18, 20, 20",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "range = 20 − 8 = 12",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Make a dot plot of 11, 4, 7, 8, 17, 7, 15, 4, 14, 16. How many values are at least 11?",
+    "steps": [
+     {
+      "line": "4, 4, 7, 7, 8, 11, 14, 15, 16, 17",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     },
+     {
+      "line": "5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-five-number-iqr": [
+   {
+    "level": "easy",
+    "problem": "Find the first quartile of 27, 13, 26, 25, 12, 29, 4.",
+    "steps": [
+     {
+      "line": "4, 12, 13, 25, 26, 27, 29",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "lower half: 4, 12, 13",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 12",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Find the interquartile range of 7, 36, 29, 8, 23, 22, 33, 6, 40.",
+    "steps": [
+     {
+      "line": "6, 7, 8, 22, 23, 29, 33, 36, 40",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 7.5, Q3 = 34.5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "IQR = 34.5 − 7.5 = 27",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Find the range and the interquartile range of 64, 49, 28, 46, 50, 13, 34, 15, 35, 62.",
+    "steps": [
+     {
+      "line": "13, 15, 28, 34, 35, 46, 49, 50, 62, 64",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 28, Q3 = 50",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "range = 64 − 13 = 51, IQR = 50 − 28 = 22",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-box-plot": [
+   {
+    "level": "easy",
+    "problem": "Make a box plot of 13, 14, 26, 10, 17, 5, 11. Find the five-number summary.",
+    "steps": [
+     {
+      "line": "5, 10, 11, 13, 14, 17, 26",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "lower half: 5, 10, 11",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "min = 5, Q1 = 10, median = 13, Q3 = 17, max = 26",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Make a box plot of 25, 29, 16, 39, 26, 28, 30, 22, 15. Find the IQR.",
+    "steps": [
+     {
+      "line": "15, 16, 22, 25, 26, 28, 29, 30, 39",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 19, Q3 = 29.5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "IQR = 29.5 − 19 = 10.5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Make a box plot of 57, 55, 17, 49, 25, 14, 23, 12, 56, 34. Find the range and the interquartile range.",
+    "steps": [
+     {
+      "line": "12, 14, 17, 23, 25, 34, 49, 55, 56, 57",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "Q1 = 17, Q3 = 55",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "range = 57 − 12 = 45, IQR = 55 − 17 = 38",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-std-dev": [
+   {
+    "level": "easy",
+    "problem": "Find the sample standard deviation of 4, 14, 7, 15, 7. Round to the nearest tenth.",
+    "steps": [
+     {
+      "line": "mean = 9.4",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "s ≈ 4.8",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Find the sample standard deviation of 21, 12, 22, 6, 15, 17. Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "mean = 15.5",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "s^2 = 177.5/5",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "s ≈ 5.96",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Find the sample standard deviation of 17, 13, 13, 24, 35, 34, 18. Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "17 + 13 + 13 + 24 + 35 + 34 + 18 = 154",
+      "move": "compute-statistic",
+      "why": "Find a number that describes the data, like the mean.",
+      "whyEs": "Halla un número que describe los datos, como la media."
+     },
+     {
+      "line": "mean = 154/7 = 22",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+     },
+     {
+      "line": "s ≈ 9.31",
+      "move": "simplify-number",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-scatter-association": [
+   {
+    "level": "easy",
+    "problem": "Make a scatter plot of (1, 40), (3, 32), (5, 22), (7, 18), (9, 7). Is the association positive or negative?",
+    "steps": [
+     {
+      "line": "negative",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Make a scatter plot of (2, 9), (4, 15), (6, 18), (8, 26), (10, 30), (12, 38), (14, 42). Describe the association.",
+    "steps": [
+     {
+      "line": "positive association",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Make a scatter plot of (3, 31), (4, 26), (5, 22), (6, 17), (7, 15), (8, 7), (9, 7). Describe the direction and strength of the association.",
+    "steps": [
+     {
+      "line": "strong negative association",
+      "move": "plot",
+      "why": "Put a point on the line or the grid, or read one off it.",
+      "whyEs": "Marca un punto en la recta o la cuadrícula, o léelo de ahí."
+     }
+    ],
+    "pool": true
+   }
+  ],
+  "stat-correlation-r": [
+   {
+    "level": "easy",
+    "problem": "Find the correlation coefficient r for (1, 10), (3, 17), (5, 22), (7, 25), (9, 32). Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "r ≈ 0.99",
+      "move": "compute-statistic",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "typical",
+    "problem": "Find the correlation coefficient r for (2, 35), (4, 29), (6, 31), (8, 29), (10, 27), (12, 23) and describe the association. Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "r ≈ -0.91, strong negative association",
+      "move": "compute-statistic",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   },
+   {
+    "level": "harder",
+    "problem": "Find the correlation coefficient r for (1, 6), (2, 1), (3, 13), (4, 13), (5, 15), (6, 17), (7, 9), (8, 21). Round to the nearest hundredth.",
+    "steps": [
+     {
+      "line": "r ≈ 0.73",
+      "move": "compute-statistic",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
+     }
+    ],
+    "pool": true
+   }
   ]
  },
  "dropped": [
@@ -4605,36 +4971,12 @@
    "reason": "A graph cannot be entered (proposed extension 6)."
   },
   {
-   "skill": "stat-dot-plot-histogram",
-   "reason": "A plot cannot be entered or read (proposed extension 13)."
-  },
-  {
-   "skill": "stat-five-number-iqr",
-   "reason": "The engine has no list input, no median and no quartiles (proposed extension 13)."
-  },
-  {
-   "skill": "stat-box-plot",
-   "reason": "A plot cannot be entered or read (proposed extension 13)."
-  },
-  {
-   "skill": "stat-std-dev",
-   "reason": "The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8)."
-  },
-  {
    "skill": "stat-compare-distributions",
    "reason": "The answer is a sentence in context (proposed extension 9)."
   },
   {
-   "skill": "stat-scatter-association",
-   "reason": "A plot cannot be entered (proposed extension 13; one-word answers read since extension 7)."
-  },
-  {
    "skill": "stat-interpret-slope-intercept",
    "reason": "The answer is a sentence in context (proposed extension 9)."
-  },
-  {
-   "skill": "stat-correlation-r",
-   "reason": "The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7)."
   },
   {
    "skill": "stat-correlation-causation",

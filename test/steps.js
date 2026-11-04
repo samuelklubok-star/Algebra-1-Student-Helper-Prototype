@@ -56,7 +56,7 @@ D.problems.forEach((p) => {
     // level 1: the highlighted part is a piece of the line, never the answer, never the next line
     const part = pl.text.slice(pl.focus.start, pl.focus.end);
     // (a classify story, extension 7: the move is to decide the type, and its hidden target is not the text either)
-    if (word && from == null) ok(((pl.kind === 'word' && pl.move === 'write-equation') || (pl.kind === 'classify' && pl.move === 'classify')) && pl.text === '', `${where}: a story from the start: write the equation (or decide the type), and its hidden equation is not the text`);
+    if (word && from == null) ok(((pl.kind === 'word' && pl.move === 'write-equation') || (pl.kind === 'classify' && pl.move === 'classify') || pl.kind === 'data') && pl.text === '', `${where}: a story from the start: write the equation (or decide the type), and its hidden equation is not the text`);
     else ok(pl.focus.start >= 0 && pl.focus.end <= pl.text.length && pl.focus.end > pl.focus.start, `${where}: the focus is inside the line`);
     const next = i < sol.length ? S.normalize(sol[i]) : null;
     ok(!(next && S.normalize(part) === next && part.length < pl.text.length), `${where}: the highlighted part is not the next line`);
@@ -67,12 +67,13 @@ D.problems.forEach((p) => {
     ok(ST.menu(pl, 7, CFG.next.menuSize).join() === m.join() && ([8, 9, 10, 11].some((sd) => ST.menu(pl, sd, CFG.next.menuSize).join() !== m.join()) || m.length < 3), `${where}: the order depends on the seed`);
     // level 3: a picture kind
     const vis = ST.visual(pl);
-    ok(vis === null || (typeof vis.model === 'string' && vis.line === pl.text), `${where}: the picture choice names a kind`);
+    // (a data list, Part 4 item 13: the dot plot of the data, whatever the line)
+    ok(vis === null || (typeof vis.model === 'string' && vis.line === (pl.kind === 'data' ? pl.dataLine : pl.text)), `${where}: the picture choice names a kind`);
     // level 4: the example
     const ex = ST.example(pl, P, 3);
     // a one-word classification (extension 7) gets no example of the move: the leak guard refuses one that ends on the
     // student's word, so every example would end on the other word, and that pattern would give the answer away
-    if (P.kind === 'classify') ok(ex === null, `${where}: no example for a one-word classification`);
+    if (P.kind === 'classify' || (P.kind === 'data' && P.guessAs)) ok(ex === null, `${where}: no example for a one-word classification`);   // (an association alone, Part 4 item 13, too)
     else if (ok(!!ex, `${where}: an example for ${pl.move}`)) {
       examples++;
       const v = S.verifyExample(ex.problem, ex.steps, P);

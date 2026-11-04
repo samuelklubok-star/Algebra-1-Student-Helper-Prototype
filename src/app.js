@@ -559,6 +559,7 @@
       note.appendChild(document.createTextNode(t('sample-b')));
     }
     $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which';
+    dataPlotRender();   // the plot a data problem names (Part 4, item 13)
   }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
@@ -1666,7 +1667,7 @@
     // the AI coach writes levels 1 to 3 only; the guided step (4) and the full solution (5) are always built in
     // a one-word classification never gets an AI example: one example alone could only end on the other word (the leak
     // guard refuses the right one), which gives the answer away; the built-in balanced set does not (src/examples.js)
-    var classifyEx = level === 3 && state.result && state.result.ok && state.result.problem && state.result.problem.kind === 'classify';
+    var classifyEx = level === 3 && state.result && state.result.ok && state.result.problem && (state.result.problem.kind === 'classify' || (state.result.problem.kind === 'data' && !!state.result.problem.guessAs));   // an association alone (Part 4, item 13) too
     var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine) && !classifyEx;
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
@@ -1801,6 +1802,7 @@
   function whyText(r, k) {
     var line = r.lines[k];
     if (line.reason === 'classify') return engineText(line);   // a one-word classification: the engine's question about the numbers (extension 7)
+    if (/^data-/.test(line.reason || '') && line.messageKey) return engineText(line);   // a data list (Part 4, item 13): the engine's sentence names the line
     return (line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
       line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
@@ -1915,6 +1917,7 @@
   function renderFeedback() {
     var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
+    dataPlotRender();   // a box plot or histogram that waits for the work to check out (Part 4, item 13)
     renderNextPanel(body);
     renderExamplePanel(body);
     renderStrip();
@@ -1978,6 +1981,7 @@
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
           r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
           r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)
+          r.problem.kind === 'data' ? t('done-data') :   // data lists (Part 4, item 13)
           // vertex form (Part 3, extension 10): finished at a(x − h)² + k, or the vertex (and the word) given
           r.problem.kind === 'vertex-form' ? t('done-vertex-form') : r.problem.kind === 'vertex-point' ? t('done-vertex-point') :
           r.problem.kind === 'expwrite' ? t('done-exp-write') :   // an exponential function or a sequence's formula (extension 11)
@@ -4713,6 +4717,46 @@
     if (!W.done) box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'cl-why-check', onclick: clWhyCheck }, t('cl-why-check'))));
     box.appendChild(h('p', { class: 'cl-why__status', role: 'status', 'data-fk': 'cl-why-status', tabindex: '-1', text: W.status }));
     body.appendChild(box);
+  }
+
+  // ---------------------------------------------------------------- data plots (Part 4, item 13; extension 13)
+  // A data problem that names a plot (a dot plot, a histogram, a box plot, a scatter plot) gets it drawn under the problem
+  // from its list (src/visuals.js dataScene: plain data, then an <svg role="img"> whose label is the words). A plot never
+  // labels or marks an answer: a histogram or a box plot that would show the value asked waits until the math engine
+  // finds the work complete (a dot plot of the data stands in, with a note saying so), and until then every word and
+  // label goes through the leak guard first (vzSafe). The same nodes stay while nothing changes, so nothing is read
+  // twice. Nothing is stored or sent.
+  function dataPlotEl() {
+    var el = $('data-plot');
+    if (!el) {
+      el = h('div', { class: 'data-plot', id: 'data-plot', hidden: true });
+      var pl = $('problem-line');
+      pl.parentNode.insertBefore(el, pl.nextSibling);
+    }
+    return el;
+  }
+  function dataPlotRender() {
+    if (!V || !V.dataScene) return;
+    var el = dataPlotEl(), text = problemText(), P = null, sc = null;
+    try { P = text ? S.analyzeProblem(text) : null; } catch (e) { P = null; }
+    var r = state.result, done = !!(P && P.ok && r && r.ok && !state.stale && r.state === 'complete' && r.problem && r.problem.raw === P.raw);
+    if (P && P.ok && P.kind === 'data' && P.data.plot) {
+      var room = Math.floor(Math.min((el.parentNode && el.parentNode.clientWidth) || 324, 520)) - 4;
+      try { sc = V.dataScene(P, { width: Math.max(room, 200), done: done }); } catch (e2) { sc = null; }
+    }
+    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : '';
+    if (el.getAttribute('data-key') === key) return;
+    el.setAttribute('data-key', key);
+    clear(el);
+    var svg = null;
+    if (sc && sc.ok && (done || vzSafe(sc, P))) { try { svg = V.draw(sc, document, t); } catch (e3) { svg = null; } }
+    if (!svg) { el.hidden = true; return; }
+    var fig = h('figure', { class: 'data-plot__fig', 'data-plot': sc.plot, 'data-model': sc.model, 'data-later': sc.later || '' });
+    fig.appendChild(h('figcaption', { class: 'data-plot__cap', text: t(sc.caption) }));
+    fig.appendChild(svg);
+    if (sc.later) fig.appendChild(h('p', { class: 'field-note data-plot__later', text: t('dp-later-' + sc.later) }));
+    el.appendChild(fig);
+    el.hidden = false;
   }
 
   // ---- the tabs

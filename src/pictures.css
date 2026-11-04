@@ -178,6 +178,14 @@
 .vz-point { fill: var(--pen); stroke: var(--sheet); stroke-width: 1.5; }
 .vz-point--intercept { fill: var(--tile-x2-edge); }
 .vz-dot { fill: var(--tile-x-edge); stroke: var(--sheet); stroke-width: 1; }
+/* data plots (Part 4, item 13): bars, a box and whiskers drawn with an edge as well as a fill, so forced colors keep them */
+.vz-bar { fill: var(--tile-x); stroke: var(--tile-x-edge); stroke-width: 2; }
+.vz-box { fill: var(--tile-1); stroke: var(--ink); stroke-width: 2; }
+.vz-box__mid, .vz-whisker { stroke: var(--ink); stroke-width: 2; }
+@media (forced-colors: active) {
+  .vz-bar, .vz-box { fill: Canvas; stroke: CanvasText; }
+  .vz-box__mid, .vz-whisker { stroke: CanvasText; }
+}
 @media (forced-colors: active) {
   .vz-chip__box, .vz-head__box, .vz-cell, .vz-tape__cell, .vz-io, .vz-machine, .vz-table, .vz-grid { fill: Canvas; stroke: CanvasText; }
   .vz-beam, .vz-stand, .vz-pan, .vz-string, .vz-axis, .vz-tick, .vz-line, .vz-curve, .vz-arrow, .vz-step, .vz-gridline, .vz-table__rule, .vz-tape__same, .vz-chip__hatch { stroke: CanvasText; }

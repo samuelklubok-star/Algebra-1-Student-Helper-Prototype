@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 999 practice problems (436 stories), 880 check-up items and 330 worked examples (120 hand-written, 210 generated) over 110 skills; the engine named the planted mistake in 787 of 999 samples. 31 skills got nothing (listed below with the reason).
+**In all:** 1053 practice problems (454 stories), 928 check-up items and 348 worked examples (120 hand-written, 228 generated) over 116 skills; the engine named the planted mistake in 841 of 1053 samples. 25 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -185,19 +185,19 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Find the mean and median of a data set<br><sub>`stat-mean-median`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find the mean and median of a data set<br><sub>`stat-mean-median`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every step |
 | Complete a two-way table and find joint and marginal relative frequencies<br><sub>`stat-two-way-table`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find conditional relative frequencies and identify an association<br><sub>`stat-conditional-association`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find a linear regression line with technology and use it to predict<br><sub>`stat-regression-line`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 33% | rate-start-swap (3), arithmetic (3), order-of-operations (3) | every line is checked against the line before it; the final form is what the engine can judge |
-| Make and read a dot plot or histogram<br><sub>`stat-dot-plot-histogram`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find the five-number summary and interquartile range<br><sub>`stat-five-number-iqr`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Make and read a box plot<br><sub>`stat-box-plot`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find and interpret sample standard deviation with technology<br><sub>`stat-std-dev`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Make and read a dot plot or histogram<br><sub>`stat-dot-plot-histogram`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | freq-vs-value (2), histogram-bin-edge (6), arithmetic (1) | every step |
+| Find the five-number summary and interquartile range<br><sub>`stat-five-number-iqr`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | iqr-vs-range (2), quartile-include-median (5), arithmetic (1), median-unsorted (1) | every step |
+| Make and read a box plot<br><sub>`stat-box-plot`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | iqr-vs-range (2), quartile-include-median (5), arithmetic (1), median-unsorted (1) | every step |
+| Find and interpret sample standard deviation with technology<br><sub>`stat-std-dev`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | population-sd (6), rounding-precision (2), arithmetic (1) | every step |
 | Choose center and spread based on shape and outliers<br><sub>`stat-shape-center`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | other (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Compare two data distributions in context<br><sub>`stat-compare-distributions`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Make a scatter plot and describe the association<br><sub>`stat-scatter-association`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Make a scatter plot and describe the association<br><sub>`stat-scatter-association`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | association-sign (9) | every step |
 | Interpret the slope and intercept of a linear model in context<br><sub>`stat-interpret-slope-intercept`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
-| Find and interpret the correlation coefficient<br><sub>`stat-correlation-r`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
+| Find and interpret the correlation coefficient<br><sub>`stat-correlation-r`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | association-sign (4), r-sign-strength (4), rounding-precision (1) | every step |
 | Distinguish correlation from causation<br><sub>`stat-correlation-causation`</sub> | not-yet | 0 / 0 / 0 | 0 | 0 | 0 | — | — | — |
 
 ## Dropped
@@ -226,14 +226,8 @@ Skills with no verifiable problem (nothing shipped; the engine extension named w
 - **Show that exponential growth eventually exceeds linear and quadratic growth** (`exp-compare-growth`, exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
 - **Graph a quadratic function and label its key features** (`quad-graph-features`, quadratics): A graph cannot be entered or checked (proposed extension 6).
 - **Interpret the vertex, zeros and y-intercept of a quadratic model in context** (`quad-interpret-context`, quadratics): The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
-- **Make and read a dot plot or histogram** (`stat-dot-plot-histogram`, statistics): A plot cannot be entered or read (proposed extension 13).
-- **Find the five-number summary and interquartile range** (`stat-five-number-iqr`, statistics): The engine has no list input, no median and no quartiles (proposed extension 13).
-- **Make and read a box plot** (`stat-box-plot`, statistics): A plot cannot be entered or read (proposed extension 13).
-- **Find and interpret sample standard deviation with technology** (`stat-std-dev`, statistics): The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8).
 - **Compare two data distributions in context** (`stat-compare-distributions`, statistics): The answer is a sentence in context (proposed extension 9).
-- **Make a scatter plot and describe the association** (`stat-scatter-association`, statistics): A plot cannot be entered (proposed extension 13; one-word answers read since extension 7).
 - **Interpret the slope and intercept of a linear model in context** (`stat-interpret-slope-intercept`, statistics): The answer is a sentence in context (proposed extension 9).
-- **Find and interpret the correlation coefficient** (`stat-correlation-r`, statistics): The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7).
 - **Distinguish correlation from causation** (`stat-correlation-causation`, statistics): The answer is a judgment in words (proposed extension 9).
 
 Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 261 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
@@ -277,14 +271,8 @@ Skills with no generated worked examples:
 - `func-compare`: Two functions shown in different ways cannot be entered together (proposed extension 6).
 - `func-graph-abs-sqrt`: A graph cannot be entered (proposed extension 6).
 - `func-piecewise-graph`: A graph cannot be entered (proposed extension 6).
-- `stat-dot-plot-histogram`: A plot cannot be entered or read (proposed extension 13).
-- `stat-five-number-iqr`: The engine has no list input, no median and no quartiles (proposed extension 13).
-- `stat-box-plot`: A plot cannot be entered or read (proposed extension 13).
-- `stat-std-dev`: The data is a list, which the engine does not read, and it has no standard deviation (proposed extension 13; rounded answers read since extension 8).
 - `stat-compare-distributions`: The answer is a sentence in context (proposed extension 9).
-- `stat-scatter-association`: A plot cannot be entered (proposed extension 13; one-word answers read since extension 7).
 - `stat-interpret-slope-intercept`: The answer is a sentence in context (proposed extension 9).
-- `stat-correlation-r`: The engine has no list input and no correlation function (proposed extension 13; one-word answers read since extension 7).
 - `stat-correlation-causation`: The answer is a judgment in words (proposed extension 9).
 
 ## Where step checking works and where only the final answer can be judged
@@ -303,11 +291,11 @@ Skills with no generated worked examples:
 4. **Special cases**: name `special-case-mixup` when a true statement with no letter is followed by "no solution" (or a false one by "all real numbers" or an x value). Raises the naming rate for `lin-special-cases`.
 5. **Roots and powers**: name `extra-solution` for "±7" as the value of √49, and `exponent-rules` for 3⁴ written as 12 (base times exponent). Raises the naming rate for `found-powers`, `found-perfect-square-roots`, `expr-mult-monomials` and `expr-exp-rewrite`.
 6. **Points and graphs** (`found-plot-points`, `found-inequality-graph`, `quad-graph-features`, `sys-graph-solve`, `sys-ineq-graph`, `sys-ineq-system-graph`, `sys-intersect-solve`, `exp-graph`, `linf-slope-graph`, `func-domain-range`, `func-intercepts-sign`, `func-increase-decrease`, `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`, `func-is-function` as a graph): a typed point "(2, 3)", a list of points, or a description of a graph ("open circle at 3, shaded right", "a line through (0, 1) with slope 2") checked against the equation, plus a small picture the student plots on. The biggest gap in the functions unit: 11 skills.
-7. **Classifying** (done in Part 3, item 8: the `classify` kind, with the "Why?" reason). Opened `found-classify-rational`, `num-classify-sum-product`, `exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `stat-shape-center` and `func-is-function`; `stat-scatter-association` and `stat-correlation-r` stay coming soon until the data comes as a list or a plot (extension 13). A one-word answer can be guessed, so the check-up and the unlock check never ask one.
-8. **Rounding** (done in Part 3, item 9: "round to the nearest …" and ≈). Opened `num-accuracy` and the Regents form of `quad-formula-irrational`; `stat-std-dev` stays coming soon, since its data is a list (extension 13).
+7. **Classifying** (done in Part 3, item 8: the `classify` kind, with the "Why?" reason). Opened `found-classify-rational`, `num-classify-sum-product`, `exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `stat-shape-center` and `func-is-function`; `stat-scatter-association` and `stat-correlation-r` opened with the data lists (extension 13). A one-word answer can be guessed, so the check-up and the unlock check never ask one.
+8. **Rounding** (done in Part 3, item 9: "round to the nearest …" and ≈). Opened `num-accuracy` and the Regents form of `quad-formula-irrational`; `stat-std-dev` opened with the data lists (extension 13), which round the same way.
 9. **Interpretations** (`expr-interpret-context`, `quad-interpret-context`, `linf-interpret`, `func-interpret-notation`, `func-domain-context`, `stat-compare-distributions`, `stat-interpret-slope-intercept`, `stat-correlation-causation`): short typed answers matched to a key of accepted phrasings per problem (the AI coach could grade these when it is on; built in, a key per problem). Unblocks 8 skills.
 10. **Vertex form** (done in Part 3, item 10: the `vertex-form` and `vertex-point` kinds). Opened `quad-vertex-form-read` and `quad-vertex-form-convert`.
 11. **Exponential expressions as answers** (done in Part 3, item 11: the `expwrite` kind). Opened `exp-write-points` and `seq-geom-write`.
 12. **Function notation and transformations** (done in Part 3, item 12: the `func` kind). Opened `func-transform-vertical`, `func-transform-horizontal` and `func-transform-stretch`, and `func-evaluate` reads f(x) form; the effect on a graph is still a sentence (9) or a picture (6).
 14. **Factored answer text**: a Factor problem whose answer is a common factor times a polynomial (16x + 12 → 4(4x + 3)), a cubic or a quadratic in form (x⁴ + 6x² + 5) shows the polynomial itself as its answer in the teacher view and to the leak guard; write the factored form instead. Tidies the teacher view for `expr-factor-gcf`, `expr-factor-completely` and `expr-factor-structure`.
-13. **Data lists** (`stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association`, `stat-correlation-r`, the median half of `stat-mean-median`): read a list of numbers as a problem, with median, quartiles, range, standard deviation and a plot drawn from it. Unblocks 6 skills and finishes a seventh.
+13. **Data lists** (done in Part 4, item 13: the `data` kind). A list of numbers or (x, y) pairs and a statistic: the mean, median, mode, range, quartiles (TI-84 / Regents: the median left out of both halves), IQR, five-number summary, sample or population standard deviation, a count, r and the association, in English and Spanish, rounded as the problem says; the page draws the plot a problem names, never marking an answer. Opened `stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association` and `stat-correlation-r`, and `stat-mean-median` reads its median half (its practice stays the mean arithmetic).

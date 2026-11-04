@@ -1946,5 +1946,75 @@
     }
   };
 
+  // ---- data lists (Part 4, item 13; extension 13): the named slips, the plots and the engine's words, English then
+  // Spanish (the Spanish mistake hints and engine messages go in es.mistakes and es.engine)
+  (function () {
+    var put = function (table, more) { for (var k in more) if (Object.prototype.hasOwnProperty.call(more, k)) table[k] = more[k]; };
+    put(en, {
+      'mt-median-unsorted': 'putting the data in order', 'mt-mean-median-mixup': 'the mean and the median',
+      'mt-quartile-include-median': 'the halves for the quartiles', 'mt-iqr-vs-range': 'the IQR and the range',
+      'mt-population-sd': 'which standard deviation to use', 'mt-association-sign': 'the direction of the association',
+      'mt-r-sign-strength': 'how strong a negative r is', 'mt-freq-vs-value': 'a value and how often it appears',
+      'mt-histogram-bin-edge': 'values on the edge of an interval',
+      'why-data-stat': 'Put the data in order first. Then work out what the problem asks for, one step on each line.',
+      'done-data': 'Your answer checks out, and every line matches the data.',
+      'dp-later-box': 'The box plot shows up here once your answer checks out. For now, here is a dot plot of the data.',
+      'dp-later-histogram': 'The histogram shows up here once your answer checks out. For now, here is a dot plot of the data.',
+      'vz-cap-dot': 'Dot plot of the data', 'vz-cap-histogram': 'Histogram of the data', 'vz-cap-box': 'Box plot of the data', 'vz-cap-scatter': 'Scatter plot of the points',
+      'vz-hist': 'A histogram of {n} values in {k} intervals.', 'vz-hist-bar': 'From {a} to {b}: {c} values.',
+      'vz-box': 'A box plot: the whiskers reach the smallest and largest values, and the box goes from Q1 to Q3 with a line at the median.',
+      'vz-box-values': 'Smallest {min}, Q1 {q1}, median {med}, Q3 {q3}, largest {max}.',
+      'vz-scatter': 'A scatter plot of {n} points.', 'vz-scatter-points': 'The points: {items}.'
+    });
+    put(es, {
+      'mt-median-unsorted': 'ordenar los datos', 'mt-mean-median-mixup': 'la media y la mediana',
+      'mt-quartile-include-median': 'las mitades para los cuartiles', 'mt-iqr-vs-range': 'el rango intercuartílico y el rango',
+      'mt-population-sd': 'qué desviación estándar usar', 'mt-association-sign': 'la dirección de la asociación',
+      'mt-r-sign-strength': 'qué tan fuerte es una r negativa', 'mt-freq-vs-value': 'un valor y cuántas veces aparece',
+      'mt-histogram-bin-edge': 'los valores en el borde de un intervalo',
+      'why-data-stat': 'Primero ordena los datos. Luego calcula lo que pide el problema, un paso en cada línea.',
+      'done-data': 'Tu respuesta está bien, y cada línea coincide con los datos.',
+      'dp-later-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
+      'dp-later-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
+      'vz-cap-dot': 'Diagrama de puntos de los datos', 'vz-cap-histogram': 'Histograma de los datos', 'vz-cap-box': 'Diagrama de caja de los datos', 'vz-cap-scatter': 'Diagrama de dispersión de los puntos',
+      'vz-hist': 'Un histograma de {n} valores en {k} intervalos.', 'vz-hist-bar': 'De {a} a {b}: {c} valores.',
+      'vz-box': 'Un diagrama de caja: los bigotes llegan al valor más pequeño y al más grande, y la caja va de Q1 a Q3 con una línea en la mediana.',
+      'vz-box-values': 'Mínimo {min}, Q1 {q1}, mediana {med}, Q3 {q3}, máximo {max}.',
+      'vz-scatter': 'Un diagrama de dispersión de {n} puntos.', 'vz-scatter-points': 'Los puntos: {items}.'
+    });
+    put(es.mistakes, {
+      'median-unsorted': ['Tomó el número del medio sin ordenar los datos', '¿La lista está ordenada de menor a mayor? La mediana es el valor del medio de la lista ordenada.', 'Escribe los valores de menor a mayor antes de {n}. Luego busca el del medio.'],
+      'mean-median-mixup': ['Confundió la media y la mediana', '¿Cuál pide el problema: el valor del medio, o el total repartido en partes iguales?', 'En {n}, revisa la palabra. La mediana es el medio de la lista ordenada, y la media es el total dividido entre cuántos hay.'],
+      'quartile-include-median': ['Contó la mediana en las dos mitades al hallar Q1 y Q3', 'Cuando la lista tiene una cantidad impar de valores, ¿el valor del medio está en alguna de las mitades?', 'En {n}, deja la mediana fuera de las dos mitades. Luego busca el medio de cada mitad.'],
+      'iqr-vs-range': ['Halló el rango en lugar del rango intercuartílico', 'El rango intercuartílico usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?', 'En {n}, resta Q1 de Q3 en lugar del mínimo del máximo.'],
+      'population-sd': ['Confundió la desviación estándar muestral y la poblacional', '¿El problema pide la desviación estándar muestral o la poblacional? La muestral divide entre uno menos que la cantidad de datos.', 'En {n}, revisa entre qué dividiste. Usa s para una muestra y σ para una población, la que nombra el problema.'],
+      'association-sign': ['Confundió una asociación positiva con una negativa', 'Cuando x crece, ¿los valores de y suben o bajan?', 'En {n}, mira los puntos de izquierda a derecha. Si suben es positiva, y si bajan es negativa.'],
+      'r-sign-strength': ['Leyó una r negativa como una correlación débil', 'La fuerza depende de qué tan cerca está r de 1 o de −1. ¿Qué tan cerca está esta r de −1?', 'En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.'],
+      'freq-vs-value': ['Confundió un valor de los datos con cuántas veces aparece', 'La moda es un valor de los datos, no una cuenta. ¿Qué valor aparece más veces?', 'En {n}, da el valor con la columna de puntos más alta, no la cantidad de puntos que tiene.'],
+      'histogram-bin-edge': ['Puso un valor del borde de un intervalo en otro intervalo', '¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?', 'En {n}, revisa otra vez cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.']
+    });
+    put(es.engine, {
+      'problem-data-list': 'No sé dónde termina un número y empieza el siguiente. Separa los valores con una coma y un espacio, como 3, 8, 5.',
+      'problem-data-labels': 'Veo números que pueden ser etiquetas, como números de día, junto a los datos. Da solo los valores de los datos, como 4, 6, 9.',
+      'problem-data-pairs': 'Para esto necesito pares (x, y), como (1, 3), (2, 5), (3, 8).',
+      'problem-data-flat': 'Todos los valores de x o todos los de y son iguales, así que estos puntos no tienen r.',
+      'problem-data-many': 'Esta lista es muy larga para esta página. Usa como máximo {max} valores.',
+      'problem-data-config': 'Esta página no puede revisar problemas de datos.',
+      'err-data-line': 'Escribe una línea como mediana = 8, o un cálculo como 3 + 5 = 8.',
+      'dl-why-center': 'La línea {n} da un centro que no corresponde a los datos. Ordena los valores y vuelve a calcularlo.',
+      'dl-why-spread': 'La línea {n} da un valor que no corresponde a los datos ordenados. Revisa qué valores usaste.',
+      'dl-why-sd': 'La línea {n} da una desviación estándar que no corresponde a los datos. Revisa cuál pide el problema, y cada paso.',
+      'dl-why-r': 'La línea {n} da una r que no corresponde a los puntos. Revisa cómo escribiste los puntos.',
+      'dl-why-assoc': 'La línea {n} no coincide con cómo van los puntos. Cuando x crece, ¿y sube o baja, y qué tan cerca están los puntos de una recta?',
+      'dl-why-count': 'La línea {n} da una cuenta que no corresponde a los datos. Cuenta otra vez, y mira bien los valores en los bordes.',
+      'dl-why-list': 'La línea {n} no tiene los mismos valores que los datos. Revisa que cada valor esté copiado una vez.',
+      'dl-why-value': 'La línea {n} da un número que no sale de estos datos. Vuelve a mirar qué pide el problema.',
+      'fin-data-more': 'Todas las líneas están bien hasta ahora. Sigue hasta dar cada valor que pide el problema.',
+      'fin-data-exact': 'Todas las líneas están bien hasta ahora. Da el valor exacto, porque el problema no pide redondear.',
+      'fin-data-decimals': 'Todas las líneas están bien hasta ahora. Da el valor con al menos {d} decimales.',
+      'fin-data-strength': 'Todas las líneas están bien hasta ahora. Ahora di también qué tan fuerte es la asociación.'
+    });
+  }());
+
   return { en: en, es: es, languages: ['en', 'es'] };
 }));

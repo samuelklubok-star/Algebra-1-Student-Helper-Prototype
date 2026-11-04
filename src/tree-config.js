@@ -86,8 +86,9 @@
     // guessKinds (Part 3 review): problem kinds a guess can answer, a choice between a few words ('classify': rational or
     // irrational, a function or not, linear or exponential, mean or median). The check-up and the unlock check never ask
     // one, so a coin flip never marks a skill done; such a skill is learned and finished by practice, where the "Why?"
-    // reason counts too. A multiple-choice kind added later joins this list.
-    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify'] },
+    // reason counts too. A multiple-choice kind added later joins this list. 'data-association' (Part 4, item 13): a
+    // data problem that asks only the direction (and strength) of an association (the engine's guessAs).
+    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association'] },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions

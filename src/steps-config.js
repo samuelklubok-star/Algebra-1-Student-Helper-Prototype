@@ -31,6 +31,15 @@
     // (clean or with help, never one reached through the full solution) of each skill in `unlockAfter` this visit, or
     // when both are done.
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
-      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true }
+      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
+    // Data lists (Part 4, item 13; the math engine reads this section, src/engine.js readData / checkData):
+    //  - strength: how strong an association is, judged from r: |r| at least `strong` is strong, at least `weak` is
+    //    moderate, at least `none` is weak, below `none` there is no association (direction is always judged; strength
+    //    when the problem asks for it, or when a line says it);
+    //  - unroundedDecimals: a standard deviation or r with no rounding phrase is accepted as a decimal correct to the
+    //    places written when it has at least this many places ("s ≈ 2.14"); fewer, and the line is fine but not finished;
+    //  - sdUnspecified: what "standard deviation" alone asks for: 'sample' (s), 'population' (σ) or 'either';
+    //  - maxValues: a longer list is refused (the plots stay readable and the check stays quick).
+    data: { strength: { strong: 0.8, weak: 0.5, none: 0.2 }, unroundedDecimals: 2, sdUnspecified: 'either', maxValues: 40 }
   };
 }));

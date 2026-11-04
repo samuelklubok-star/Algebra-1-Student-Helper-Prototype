@@ -4177,21 +4177,16 @@
     "prerequisites": [
       "found-plot-points"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "arithmetic",
+      "freq-vs-value",
+      "histogram-bin-edge"
+    ],
     "moves": [
       "plot"
     ],
-    "proposedMistakes": [
-      {
-        "id": "freq-vs-value",
-        "label": "Mixed up a data value with how many times it appears"
-      },
-      {
-        "id": "histogram-bin-edge",
-        "label": "Put a value that sits on a bin edge in the wrong bin"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": "Builds on grade 6 (NY-6.SP.4 dot plots and histograms). Box plots are a separate skill (stat-box-plot) even though AI-S.ID.1 covers all three displays. AI-N.Q.1 is tagged for choosing and reading the scale of a data display (part iii)."
   },
   {
@@ -4211,22 +4206,20 @@
     ],
     "commonMistakes": [
       "arithmetic",
-      "word-setup"
+      "word-setup",
+      "median-unsorted",
+      "mean-median-mixup"
     ],
     "moves": [
       "compute-statistic"
     ],
     "proposedMistakes": [
       {
-        "id": "median-unsorted",
-        "label": "Took the middle number without putting the data in order first"
-      },
-      {
         "id": "mean-wrong-count",
         "label": "Divided by the wrong number of values"
       }
     ],
-    "engineSupport": "partial",
+    "engineSupport": "checkable",
     "reviewNotes": "Grade 6 content (NY-6.SP.5c), kept here as Algebra I review because AI-S.ID.2 compares means and medians, and the foundations unit is full at 20 skills. Could split into 'mean' and 'median' if one session is too much."
   },
   {
@@ -4244,22 +4237,15 @@
       "stat-mean-median"
     ],
     "commonMistakes": [
-      "arithmetic"
+      "arithmetic",
+      "quartile-include-median",
+      "iqr-vs-range"
     ],
     "moves": [
       "compute-statistic"
     ],
-    "proposedMistakes": [
-      {
-        "id": "quartile-include-median",
-        "label": "Counted the median in both halves when finding Q1 and Q3"
-      },
-      {
-        "id": "iqr-vs-range",
-        "label": "Found the range instead of the IQR"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "checkable",
     "reviewNotes": "Teacher: confirm which quartile rule to teach. With an odd count, the TI-84 (common on the Regents) leaves the median out of both halves. Some textbooks include it, which gives different Q1 and Q3. IQR is first taught in grade 7 (NY-7.SP.1). Default: Teach the TI-84 rule: with an odd number of values, leave the median out of both halves before finding Q1 and Q3. The map's planned mistake \"counted the median in both halves\" follows this rule."
   },
   {
@@ -4288,7 +4274,7 @@
         "label": "Thought a longer part of the box plot holds more of the data"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Box plots are introduced in grade 7 (NY-7.SP.1), so this is partly review. Includes reading percents from a box plot (for example, about 25% of the data is above Q3)."
   },
   {
@@ -4306,7 +4292,8 @@
       "num-accuracy"
     ],
     "commonMistakes": [
-      "rounding-precision"
+      "rounding-precision",
+      "population-sd"
     ],
     "moves": [
       "compute-statistic",
@@ -4314,15 +4301,11 @@
     ],
     "proposedMistakes": [
       {
-        "id": "population-sd",
-        "label": "Used the population standard deviation instead of the sample one"
-      },
-      {
         "id": "sd-as-size",
         "label": "Read a bigger standard deviation as bigger values, not more spread"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "NY note on AI-S.ID.2: treat the data as a sample of a larger population and use the sample standard deviation s = sqrt(sum((x - mean)^2)/(n - 1)). Students are not expected to compute it by hand; they read Sx from 1-Var Stats."
   },
   {
@@ -4469,22 +4452,20 @@
     "prerequisites": [
       "found-plot-points"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "association-sign"
+    ],
     "moves": [
       "plot",
       "classify"
     ],
     "proposedMistakes": [
       {
-        "id": "association-sign",
-        "label": "Mixed up a positive and a negative association"
-      },
-      {
         "id": "strength-from-steepness",
         "label": "Judged correlation strength by steepness"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "Builds on NY-8.SP.1. Includes linear vs. nonlinear association. Deciding that data look exponential or quadratic is folded in here instead of getting its own skill. NY note on AI-S.ID.6: both values must come from the same subjects."
   },
   {
@@ -4564,22 +4545,20 @@
     "prerequisites": [
       "stat-regression-line"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "r-sign-strength"
+    ],
     "moves": [
       "compute-statistic",
       "interpret"
     ],
     "proposedMistakes": [
       {
-        "id": "r-sign-strength",
-        "label": "Read a negative r as a weak correlation"
-      },
-      {
         "id": "strength-from-steepness",
         "label": "Judged correlation strength by steepness"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "checkable",
     "reviewNotes": "On a TI-84, r shows only after DiagnosticOn (or Stat Diagnostics) is turned on; this is worth a teacher note. Includes matching r values to scatter plots. Default: Keep the TI-84 tip as a note for teachers only: r shows after DiagnosticOn (or Stat Diagnostics) is turned on. The student description stays the same and names no calculator."
   },
   {

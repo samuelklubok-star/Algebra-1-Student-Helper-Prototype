@@ -47,7 +47,9 @@
     'vz-of-line', 'vz-of-problem', 'vz-x-axis', 'vz-y-axis',
     'vz-contrast', 'vz-contrast-before', 'vz-contrast-after', 'vz-contrast-after-same-pan', 'vz-contrast-after-both-pans', 'vz-contrast-after-one-pan',
     'vz-contrast-same-pan', 'vz-contrast-both-pans', 'vz-contrast-one-pan', 'vz-contrast-grouped', 'vz-contrast-removed', 'vz-contrast-up-left', 'vz-contrast-up-right',
-    'vz-cap-contrast'
+    'vz-cap-contrast',
+    // data plots (Part 4, item 13)
+    'vz-hist', 'vz-hist-bar', 'vz-box', 'vz-box-values', 'vz-scatter', 'vz-scatter-points', 'vz-cap-dot', 'vz-cap-histogram', 'vz-cap-box', 'vz-cap-scatter'
   ];
   var WHY = { 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
   var FONT = 15, PAD = 8;
@@ -711,6 +713,115 @@
     return { ok: true, model: 'dataPlot', width: W, height: H, shapes: shapes, text: [{ key: 'vz-dots', params: { n: vals.length } }, { key: 'vz-dots-values', params: { items: list } }, { key: 'vz-dot-each' }], labels: ticks.map(fmt), values: vals.slice() };
   }
 
+
+  // ------------------------------------------------------------------ data plots (Part 4, item 13; extension 13)
+  // dataScene(P, opts): the plot a data problem names (StepCheck kind 'data', P.data.plot: 'dot', 'histogram', 'box' or
+  // 'scatter'), drawn from its list as plain data like every scene here. A plot never labels or marks an answer: no line
+  // at the mean, median or quartiles, no line of fit, no r, no number over a bar. A dot plot and a scatter plot are the
+  // data itself and draw at once. A histogram whose bars would show the count asked, or a box plot whose box would show
+  // the quartiles, median, IQR, range or five numbers asked, waits until opts.done (the math engine found the work
+  // complete); until then the dot plot of the data stands in, and scene.later names the plot that waits. null when the
+  // problem names no plot. The limits are `visuals.dataPlots` in src/pictures-config.js; the words are vz- keys.
+  var DATA_SHOWS = { histogram: ['count'], box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'] };
+  function niceStep(span, most) {
+    var steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    for (var i = 0; i < steps.length; i++) if (span / steps[i] <= most) return steps[i];
+    return Math.ceil(span / most);
+  }
+  function axisTicks(lo, hi, most) {
+    var st = niceStep(Math.max(hi - lo, 1), most), a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, out = [];
+    if (a === b) b = a + st;
+    for (var v = a; v <= b + 1e-9 && out.length <= most + 2; v += st) out.push(r2(v));
+    return out;
+  }
+  function histogramScene(D, W, C) {
+    var bins = D.bins, vals = D.values;
+    if (!bins || !bins.length || !vals || bins.length > C.histogram.maxBins) return refuse('histogram', 'shape');
+    var counts = bins.map(function (b, i) {
+      var last = i === bins.length - 1, whole = bins.every(function (q) { return q[1] === Math.round(q[1]); }) && bins.length > 1 && bins[1][0] === bins[0][1] + 1;
+      return vals.filter(function (v) { return v >= b[0] - 1e-9 && (whole || last ? v <= b[1] + 1e-9 : v < b[1] - 1e-9); }).length;
+    });
+    var most = Math.max.apply(null, counts.concat([1])), top = PAD + 10, base = top + C.histogram.height, left = PAD + 30, right = W - PAD - 4;
+    var bw = (right - left) / bins.length, shapes = [], labels = [], tx = [{ key: 'vz-hist', params: { n: vals.length, k: bins.length } }];
+    var yt = axisTicks(0, most, C.histogram.maxTicks);
+    var Y = function (c) { return r2(base - c / yt[yt.length - 1] * (base - top)); };
+    shapes.push(line(left, base, right, base, 'vz-axis'), line(left, top - 4, left, base, 'vz-axis'));
+    yt.forEach(function (c) { shapes.push(line(left - 4, Y(c), left, Y(c), 'vz-tick'), text(left - 14, Y(c), fmt(c), 'vz-tick__label')); labels.push(fmt(c)); });
+    bins.forEach(function (b, i) {
+      var x = left + i * bw, name = fmt(b[0]) + '–' + fmt(b[1]);
+      shapes.push(rect(x + 2, Y(counts[i]), bw - 4, base - Y(counts[i]), 'vz-bar', { value: String(counts[i]) }));
+      shapes.push(text(x + bw / 2, base + 16, name, 'vz-tick__label'));
+      labels.push(name);
+      tx.push({ key: 'vz-hist-bar', params: { a: fmt(b[0]), b: fmt(b[1]), c: counts[i] } });
+    });
+    return { ok: true, model: 'histogram', width: W, height: base + 30, shapes: shapes, text: tx, labels: labels, counts: counts };
+  }
+  function boxScene(D, W, C) {
+    var st = D.stats;
+    if (!D.values || !(st.max >= st.min)) return refuse('box', 'shape');
+    var x0 = PAD + 14, x1 = W - PAD - 14, mid = PAD + 30, hb = C.box.height / 2, axisY = mid + hb + 18, shapes = [];
+    var ticks = axisTicks(st.min, st.max, C.box.maxTicks), lo = ticks[0], hi = ticks[ticks.length - 1];
+    var X = function (v) { return hi === lo ? (x0 + x1) / 2 : r2(x0 + (v - lo) / (hi - lo) * (x1 - x0)); };
+    shapes.push(line(x0 - 6, axisY, x1 + 6, axisY, 'vz-axis'));
+    ticks.forEach(function (v) { shapes.push(line(X(v), axisY - 4, X(v), axisY + 4, 'vz-tick'), text(X(v), axisY + 18, fmt(v), 'vz-tick__label')); });
+    shapes.push(line(X(st.min), mid, X(st.q1), mid, 'vz-whisker'), line(X(st.q3), mid, X(st.max), mid, 'vz-whisker'));
+    shapes.push(line(X(st.min), mid - hb / 2, X(st.min), mid + hb / 2, 'vz-whisker'), line(X(st.max), mid - hb / 2, X(st.max), mid + hb / 2, 'vz-whisker'));
+    shapes.push(rect(X(st.q1), mid - hb, Math.max(1, X(st.q3) - X(st.q1)), 2 * hb, 'vz-box'), line(X(st.median), mid - hb, X(st.median), mid + hb, 'vz-box__mid'));
+    return { ok: true, model: 'boxPlot', width: W, height: axisY + 30, shapes: shapes, labels: ticks.map(fmt),
+      text: [{ key: 'vz-box', params: {} }, { key: 'vz-box-values', params: { min: fmt(st.min), q1: fmt(st.q1), med: fmt(st.median), q3: fmt(st.q3), max: fmt(st.max) } }] };
+  }
+  function scatterScene(D, W, C) {
+    var ps = D.pairs;
+    if (!ps || ps.length < 2 || ps.length > C.scatter.maxPoints) return refuse('scatter', 'too-many');
+    var xs = ps.map(function (p) { return p[0]; }), ys = ps.map(function (p) { return p[1]; });
+    var xt = axisTicks(Math.min.apply(null, xs), Math.max.apply(null, xs), C.scatter.maxTicks), yt = axisTicks(Math.min.apply(null, ys), Math.max.apply(null, ys), C.scatter.maxTicks);
+    var left = PAD + 34, right = W - PAD - 8, top = PAD + 6, base = top + C.scatter.height, shapes = [], labels = [];
+    var X = function (v) { return r2(left + (v - xt[0]) / (xt[xt.length - 1] - xt[0]) * (right - left)); };
+    var Y = function (v) { return r2(base - (v - yt[0]) / (yt[yt.length - 1] - yt[0]) * (base - top)); };
+    shapes.push(rect(left, top, right - left, base - top, 'vz-grid'));
+    xt.forEach(function (v) { shapes.push(line(X(v), base, X(v), base + 4, 'vz-tick'), text(X(v), base + 16, fmt(v), 'vz-tick__label')); labels.push(fmt(v)); });
+    yt.forEach(function (v) { shapes.push(line(left - 4, Y(v), left, Y(v), 'vz-tick'), text(left - 16, Y(v), fmt(v), 'vz-tick__label')); labels.push(fmt(v)); });
+    ps.forEach(function (p) { shapes.push(circle(X(p[0]), Y(p[1]), 5, 'vz-dot', { value: fmt(p[0]) + ',' + fmt(p[1]) })); });
+    var items = ps.map(function (p) { return '(' + fmt(p[0]) + ', ' + fmt(p[1]) + ')'; }).join(', ');
+    return { ok: true, model: 'scatter', width: W, height: base + 30, shapes: shapes, labels: labels,
+      text: [{ key: 'vz-scatter', params: { n: ps.length } }, { key: 'vz-scatter-points', params: { items: items } }] };
+  }
+  // the dot plot of a list too wide for one tick per whole number (dataPlot refuses it): the same dots and words, the axis
+  // labeled every few numbers (a nice step)
+  function dotWideScene(D, W, C) {
+    var vals = D.values || [], st = D.stats;
+    if (vals.length < 2) return refuse('dataPlot', 'shape');
+    var ticks = axisTicks(st.min, st.max, C.box.maxTicks), lo = ticks[0], hi = ticks[ticks.length - 1], x0 = PAD + 10, x1 = W - PAD - 10;
+    var X = function (v) { return hi === lo ? (x0 + x1) / 2 : r2(x0 + (v - lo) / (hi - lo) * (x1 - x0)); };
+    var counts = {}, most = 0;
+    vals.forEach(function (x) { var k = String(x); counts[k] = (counts[k] || 0) + 1; if (counts[k] > most) most = counts[k]; });
+    var dotStep = 13, axisY = PAD + most * dotStep + 10, shapes = [line(x0 - 6, axisY, x1 + 6, axisY, 'vz-axis')], seen = {};
+    ticks.forEach(function (tv) { shapes.push(line(X(tv), axisY - 4, X(tv), axisY + 4, 'vz-tick'), text(X(tv), axisY + 18, fmt(tv), 'vz-tick__label')); });
+    vals.slice().sort(function (a, b) { return a - b; }).forEach(function (x) {
+      var i = seen[String(x)] = (seen[String(x)] || 0) + 1;
+      shapes.push(circle(X(x), axisY - 8 - (i - 1) * dotStep, 5, 'vz-dot', { value: fmt(x) }));
+    });
+    return { ok: true, model: 'dataPlot', width: W, height: axisY + 30, shapes: shapes, labels: ticks.map(fmt), values: vals.slice(),
+      text: [{ key: 'vz-dots', params: { n: vals.length } }, { key: 'vz-dots-values', params: { items: vals.map(fmt).join(', ') } }, { key: 'vz-dot-each' }] };
+  }
+  function dataScene(Pd, opts) {
+    opts = opts || {};
+    if (!Pd || !Pd.ok || Pd.kind !== 'data' || !Pd.data || !Pd.data.plot) return null;
+    var D = Pd.data, cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.dataPlots;
+    if (W < cfg.minWidth) return refuse(D.plot, 'too-narrow');
+    if (!C || (D.values || D.pairs || []).length > C.maxValues) return refuse(D.plot, 'too-many');
+    var waits = (DATA_SHOWS[D.plot] || []).some(function (a) { return D.asks.indexOf(a) >= 0; }) && !opts.done, sc;
+    if (D.plot === 'scatter') sc = scatterScene(D, W, C);
+    else if (D.plot === 'dot' || waits) {
+      sc = dataPlot({ model: 'dataPlot', line: (D.values || []).join(', ') }, opts);
+      if (!sc.ok && sc.reason === 'too-many') sc = dotWideScene(D, W, C);
+    }
+    else if (D.plot === 'histogram') sc = histogramScene(D, W, C);
+    else sc = boxScene(D, W, C);
+    if (sc && sc.ok) { sc.plot = D.plot; if (waits) sc.later = D.plot; sc.caption = 'vz-cap-' + (waits || D.plot === 'dot' ? 'dot' : D.plot); }
+    return sc;
+  }
+
   // ------------------------------------------------------------------ scene, texts, draw
   var SCENES = { balance: balance, area: area, tape: tape, machine: machine, tableGraph: tableGraph, parabola: parabola, dataPlot: dataPlot, contrast: contrast };
   function scene(vis, opts) {
@@ -828,6 +939,8 @@
     contrastModes: CONTRAST_MODES.slice(),
     contrastChanged: contrastChanged,
     captionKey: function (model) { return 'vz-cap-' + model; },
+    dataScene: dataScene,   // Part 4, item 13: the plot a data problem names
+
     config: function (opts) { return configOf(opts); }
   };
 }));

@@ -119,12 +119,47 @@
     for (var i = 0; i < FUNC_EX_ES.length; i++) out = out.replace(FUNC_EX_ES[i][0], FUNC_EX_ES[i][1]);
     return out;
   }
+  // ---- data lists (Part 4, item 13): the problem forms of the data templates, the whole sentence, in the Spanish words the
+  // engine reads the same way ("Find the median of 3, 8, 5." is "Halla la mediana de 3, 8, 5."); the list stays as written
+  var DATA_STAT_ES = [
+    ['five-number summary', 'el resumen de cinco números'], ['first and third quartiles', 'el primer y el tercer cuartil'],
+    ['interquartile range', 'el rango intercuartílico'], ['IQR', 'el rango intercuartílico'], ['first quartile', 'el primer cuartil'], ['third quartile', 'el tercer cuartil'],
+    ['sample standard deviation', 'la desviación estándar muestral'], ['population standard deviation', 'la desviación estándar poblacional'], ['standard deviation', 'la desviación estándar'],
+    ['correlation coefficient r', 'el coeficiente de correlación r'], ['mean and the median', 'la media y la mediana'], ['range and the interquartile range', 'el rango y el rango intercuartílico'],
+    ['mean', 'la media'], ['median', 'la mediana'], ['mode', 'la moda'], ['range', 'el rango']
+  ];
+  var DATA_PLOT_ES = { 'dot plot': 'diagrama de puntos', histogram: 'histograma', 'box plot': 'diagrama de caja', 'scatter plot': 'diagrama de dispersión' };
+  var DATA_CMP_ES = { 'greater than': 'mayores que', 'less than': 'menores que', 'at least': 'mayores o iguales que', 'at most': 'menores o iguales que' };
+  function dataStatEs(w) { for (var i = 0; i < DATA_STAT_ES.length; i++) if (DATA_STAT_ES[i][0].toLowerCase() === String(w).toLowerCase()) return DATA_STAT_ES[i][1]; return null; }
+  var DATA_STAT_RE = DATA_STAT_ES.map(function (x) { return x[0]; }).join('|');
+  function dataQuestionEs(q) {
+    var m;
+    if ((m = new RegExp('^Find the (' + DATA_STAT_RE + ')\\s*\\.?$', 'i').exec(q))) return 'Halla ' + dataStatEs(m[1]) + '.';
+    if (/^Describe the association\s*\.?$/i.test(q)) return 'Describe la asociación.';
+    if (/^Describe the direction and strength of the association\s*\.?$/i.test(q)) return 'Describe la dirección y la fuerza de la asociación.';
+    if (/^Is the association positive or negative\s*\?$/i.test(q)) return '¿La asociación es positiva o negativa?';
+    if ((m = /^How many values are (greater than|less than|at least|at most) (-?\d+(?:\.\d+)?)\s*\?$/i.exec(q))) return '¿Cuántos valores son ' + DATA_CMP_ES[m[1].toLowerCase()] + ' ' + m[2] + '?';
+    if ((m = /^How many values are in the interval (\S+?)\s*\?$/i.exec(q))) return '¿Cuántos valores hay en el intervalo ' + m[1] + '?';
+    return null;
+  }
+  function esData(text) {
+    var t = String(text), m, q;
+    if ((m = /^Find the correlation coefficient r for (.+?) and describe the association\s*(\.?)$/i.exec(t)) && !/[a-z]{2,}/i.test(m[1])) return 'Halla el coeficiente de correlación r de ' + m[1] + ' y describe la asociación' + m[2];
+    if ((m = new RegExp('^Find the (' + DATA_STAT_RE + ') (?:of|for) (.+?)\\s*\\.?$', 'i').exec(t)) && !/[a-z]{2,}/i.test(m[2])) return 'Halla ' + dataStatEs(m[1]) + ' de ' + m[2] + (/\.\s*$/.test(t) ? '.' : '');
+    if ((m = /^Make an? (dot plot|histogram|box plot|scatter plot) of (.+?) with intervals (.+?)\.\s+(\S.*)$/i.exec(t)) && (q = dataQuestionEs(m[4]))) {
+      return 'Haz un ' + DATA_PLOT_ES[m[1].toLowerCase()] + ' de ' + m[2] + ' con intervalos ' + m[3].replace(/,? and /, ' y ') + '. ' + q;
+    }
+    if ((m = /^Make an? (dot plot|histogram|box plot|scatter plot) of (.+?)\.\s+(\S.*)$/i.exec(t)) && (q = dataQuestionEs(m[3]))) return 'Haz un ' + DATA_PLOT_ES[m[1].toLowerCase()] + ' de ' + m[2] + '. ' + q;
+    return null;
+  }
   function esProblem(text) {
     var out = String(text), tail = '', i;
     // a rounding phrase at the end (extension 8), in the Spanish words the engine reads; taken off first, so the
     // problem before it is read on its own ("… for x. Round …" ends in "for x")
     for (i = 0; i < ROUND_ES.length; i++) if (ROUND_ES[i][0].test(out)) { tail = ROUND_ES[i][1]; out = out.replace(ROUND_ES[i][0], ''); break; }
     if (/^\s*Simplify\s+[fghpq]\s*\(\s*x\s*\)\s+for\s+/i.test(out)) return esFunc(out) + tail;   // extension 12 worked examples
+    var dEs = esData(out);   // data lists (Part 4, item 13)
+    if (dEs) return dEs + tail;
     for (i = 0; i < WRITE_ES.length; i++) if (WRITE_ES[i][0].test(out)) return out.replace(WRITE_ES[i][0], WRITE_ES[i][1]) + tail;
     for (i = 0; i < WHOLE_ES.length; i++) if (WHOLE_ES[i][0].test(out)) return out.replace(WHOLE_ES[i][0], WHOLE_ES[i][1]) + tail;
     if (/[fghpq]\s*\(\s*x\s*\)\s*=/i.test(out)) for (i = 0; i < FUNC_ES.length; i++) out = out.replace(FUNC_ES[i][0], FUNC_ES[i][1]);
@@ -173,7 +208,7 @@
     } else if (P && P.ok) {
       return { ok: false, reason: 'letters' };   // an example with letters only for a problem the engine reads the same way: none yet
     }
-    if (P && P.ok && !(opts.balanced && P.kind === 'classify')) {
+    if (P && P.ok && !(opts.balanced && (P.kind === 'classify' || (P.kind === 'data' && P.guessAs)))) {
       var langs = opts.lang ? [opts.lang] : ['en', 'es'];
       for (var k = 0; k < langs.length; k++) {
         var ws = wordsOf(ex, langs[k]);
@@ -229,11 +264,36 @@
     }
     return null;
   }
+  // ---- data lists (Part 4, item 13): an association question alone is a one-word answer too, so its examples are a
+  // balanced set like a classification's: every direction the skill's examples end on (positive, negative), offered
+  // together and chosen without the student's answer; a set that can't be balanced shows none
+  function assocDirOf(ex) {
+    if (!ex || !ex.problem) return null;
+    var Q = null;
+    try { Q = S.analyzeProblem(ex.problem); } catch (e) { Q = null; }
+    return Q && Q.ok && Q.kind === 'data' && Q.data.answers.association ? Q.data.answers.association.dir : null;
+  }
+  function dirsOf(exs) { var seen = {}; exs.forEach(function (ex) { var d = assocDirOf(ex); if (d) seen[d] = true; }); return Object.keys(seen).sort(); }
+  function pickAssoc(list, P, opts) {
+    var o = {}, k;
+    for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    o.balanced = true;
+    for (var i = 0; i < list.length; i++) {
+      var all = forSkill(list[i]).filter(function (ex) { return !!assocDirOf(ex); });
+      var items = all.filter(function (ex) { return fits(ex, P, o).ok; });
+      var need = dirsOf(all), have = dirsOf(items);
+      if (!items.length || need.length < 2 || need.some(function (d) { return have.indexOf(d) < 0; })) continue;
+      items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
+      return { skill: list[i], items: items, at: textHash(P.raw) % items.length, balanced: true };
+    }
+    return null;
+  }
   // pick(skills, P, opts): the examples of the first skill (in order) that has any fitting this student
   function pick(skills, P, opts) {
     opts = opts || {};
     var list = (skills || []).slice(), i;
     if (P && P.ok && P.kind === 'classify') return pickClassify(list, P, opts);
+    if (P && P.ok && P.kind === 'data' && P.guessAs) return pickAssoc(list, P, opts);   // Part 4, item 13
     for (i = 0; i < list.length; i++) {
       var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok; }).map(function (x) { return x.ex; });
       if (!items.length) continue;
