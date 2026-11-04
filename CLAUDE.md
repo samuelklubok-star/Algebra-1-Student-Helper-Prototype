@@ -17,7 +17,9 @@ the student fixes it themselves. See `README.md` for the full picture and
    from `src/problems.js`. Hint levels 1–4 follow this rule. The one exception
    is level 5, the full worked solution of a bank problem: built-in only, shown
    only after every other level, and it counts as help (the solve never counts
-   toward "done").
+   toward "done"). A one-word classification (Part 3, extension 7) shows worked examples only as a balanced set chosen
+   without the student's answer (`src/examples.js` `pick`; a set that can't be balanced shows none); only such a set may
+   name an answer word, and `verifyExample` refuses a classify example only for the same item, never for its word.
 3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
    anywhere else.
 4. **No student personal data.** No accounts, tracking, per-student records, or
@@ -50,7 +52,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   only). `check()`'s status and reason changed for no old case or
   practice problem; only tags and facts grew. V5 (0.12.0): `analyzeProblem` reads "Subtract A from B" / "Resta A de B"
   as the Simplify problem B − (A) (`P.subtractFrom`), and the tag `subtract-order` (mistake `setup-reversed-order`)
-  names a line equal to A − B; `forMistake` gives it no picture.
+  names a line equal to A − B; `forMistake` gives it no picture. Part 3 adds the kinds `expwrite` (an exponential
+  function or a geometric sequence's formula: `checkExpWrite`, `expWriteLeak`) and `func` (function notation: evaluate,
+  solve, write, find k, and the graph phrase "left 2": `checkFunc`, `funcLeak`, the tag `shift-direction`;
+  `funcPhrase(text, lang)` gives a graph phrase in English or Spanish words).
 - `src/problems.js` – practice problems (planted-mistake `sample` + correct
   `solution`) and the mistake catalog with built-in hints. UMD
   (`window.StepCheckData`). The V5 like-terms pilot (expr-16 to expr-25) adds `pilot` (its number) and `likely`
@@ -147,7 +152,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   (English, memory only). (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
   "Which move comes first?", or a first move unlike the one of the last problem solved, any skill:
   `StepCheckWhich.firstMoveOf`, the student's move else the problem's own from the "What's next?" plan, so every bank
-  problem has one and all 92 finishable skills can be done by practice, which `test/progress.js` walks) and one that is
+  problem has one and all 141 skills can be done by practice, which `test/progress.js` walks) and one that is
   *spaced* (after `spaced.others` problems of other skills since the skill's latest check of any of its problems); the
   node panel reads "{n} of {need} on your own · {m} mixed · {k} later in this visit". A new `attempt` event on a
   problem's first check feeds the wheel-spinning guard (`progress.stuck`: `attempts` problems tried, or
@@ -156,7 +161,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   (both marked on the tree), the coach box offers the warm-up first, and the teacher card flags it. A clean solve
   clears it. The save code and `snapshot()` are unchanged.
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
-  can be finished now and has a plain problem or a check-up item: 79), `next()` (the question that splits the undecided skills best), `answer()` (right: it and
+  can be finished now and has a plain problem or a check-up item a guess can't answer: 125 of the 141; a question a guess can answer is never asked: `guessKinds` in
+  the config (the classify kind, an association asked alone, a meaning question, a graph pick by letter or by f or g)
+  and `guessable()`, which reads the engine's `guessAs`), `next()` (the question
+  that splits the undecided skills best), `answer()` (right: it and
   its direct prerequisites known, then one easy probe question in that branch whose right answer credits the rest under
   it and whose miss leaves them to be asked; "not yet": it and everything over it not yet: Part 2, item 3b, the `credit`
   part of the config; `confirm: false` brings back the older whole-closure rule), `result()`. At most 17 questions, about 10
@@ -168,7 +176,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
   is right and at most `maxMisses` are missed; else `gap`, the prerequisite to practice; `covered`, the prerequisites
-  answered right). The numbers are the `unlock` section of `src/tree-config.js`. The page (`renderUnlockCheck` in
+  answered right). Never a question a guess can answer (the check-up's `guessKinds`); `available()` is false for a skill
+  whose every question is one, and the page offers no check there. The numbers are the `unlock` section of
+  `src/tree-config.js`. The page (`renderUnlockCheck` in
   `src/app.js`) checks each typed answer with `StepCheck.check`, sends `unlock-check` and `mark-done` to `src/progress.js`
   on a pass, and keeps the record in memory only. UMD (`window.StepCheckUnlock`), plain ES5. Tested by `test/unlock.js`
   and `test/e2e.js` (4p).
@@ -242,14 +252,16 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/tree.js` – the skill tree in Node (in `npm test`): every skill once, every line once and going up, no boxes
   touching, each inside its branch, keyboard reach from every skill, `draw()` with a stand-in DOM, branch names in
   both languages, ES5.
-- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (92 can be finished now,
-  49 coming soon, 4 open at the start; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
+- `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (all 141 can be finished
+  now since Part 4, none coming soon, 4 open at the start; coming soon is tested on a trimmed catalog; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5; Part 2 adds the
   hand-off card at every flag's threshold, the varied and spaced conditions, the wheel-spinning guard and `suggest()`.
 - `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
-  engine, 600 simulated students (no false credit; all decided with no cap; about 83% right with the cap of 17 under the
-  one-level credit rule, 85.5% under the older whole-closure rule; the test's own output carries the live numbers), the
-  credit rule's probes.
+  engine, never a question a guess can answer, 600 simulated students on the page's plan (with the check-up items) and on
+  the bank-only plan (no false credit; all decided with no cap; at least 80% right with the cap of 17 on the page's plan:
+  81.3% over 125 skills at Part 4, 80.9% over 104 at Part 3, 83% over 79 at Part 2; a student who knows everything
+  gets at least 40% of the page's plan known since Part 4, 50% before; the test's own output carries the live numbers), the credit
+  rule's probes.
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
@@ -343,6 +355,19 @@ the student fixes it themselves. See `README.md` for the full picture and
   letters the engine can't read (`check: 'second'`) are checked by `test/examples.js` with random
   numbers instead and never shown for a problem the engine reads. `dropped` lists the skills with no verifiable example.
   UMD (`window.StepCheckExamples`), plain ES5. Tested by `test/examples.js` and `test/e2e.js` (4n).
+- Algebra 1 plan, Part 4 (three more problem kinds in `src/engine.js`, every verdict by exact computation): `data`
+  (extension 13: a list or (x, y) pairs; mean, median, mode, range, quartiles by the TI-84 rule, IQR, the five-number
+  summary, sample or population standard deviation, r and the association; `StepCheck.dataStats`, `dataPhrase`; its
+  numbers are the `data` section of `src/steps-config.js`, which the engine reads through a lazy getter; the plots are
+  `StepCheckVisuals.dataScene`: a box plot or histogram that would show the asked value waits until the work checks
+  out, a scatter plot never shows a fit line or r), `interpret` (extension 9: a meaning question with 3 or 4 written
+  choices; the problem text carries its key in markup the page never shows; after the right pick the student writes
+  the meaning in their own words, kept on the page only, never graded or sent; done rule `progress.interpret`) and
+  `graph` (extension 6: plot, line, number line, inequality, crossing, curve, read, compare, choose and move problems;
+  `StepCheck.graphPhrase`; the `graph` section of `src/steps-config.js`). The grid on the page (`StepCheckVisuals.grid*`,
+  the `grid` section of `src/pictures-config.js`, the "4q grid" checks in `test/e2e.js`) writes the student's own line
+  by keyboard or mouse; its window and square size come only from what the problem states, never from the answer. A
+  solve of a guessable problem (`guessKinds`) counts toward done only when the first check of it this visit was right.
 - `scripts/content-gen.js`, `scripts/content-templates.js`, `scripts/content-templates-part2*.js` – the content pipeline
   (small steps, section 5; the rules are `docs/content-prompts.md`): templates per skill and level for every unit (part 1:
   foundations and linear equations; part 2: the rest, where a skill the engine reads only as arithmetic is a story with a

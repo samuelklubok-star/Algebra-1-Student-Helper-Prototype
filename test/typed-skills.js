@@ -38,6 +38,8 @@ ok(typed.filter((p) => !p.pool).length === 56 && typed.length === 56 + D.pool.fi
 // step" problem is a two-step equation, a unit-rate problem is a division, a percent problem is a product with a
 // decimal. The shape reader gives the shape's skill; the pool's tag is the skill the problem is meant to practice.
 const FAMILY = {
+  // extension 7: the root of a fraction, √(1/36), has an operation inside, so the reader calls it a sum or product
+  'found-classify-rational': ['num-classify-sum-product'],
   'lin-justify-steps': ['found-one-step-equation', 'lin-two-step', 'lin-distribute', 'lin-vars-both-sides', 'lin-combine-first', 'lin-fractions-decimals'],
   'lin-interpret-solution': ['found-one-step-equation', 'lin-two-step', 'lin-distribute', 'lin-vars-both-sides', 'lin-ineq-flip', 'lin-ineq-two-step'],
   'found-unit-rate': ['found-fraction-mult-div', 'found-fraction-add-sub', 'found-integer-mult-div', 'found-gcf'],
@@ -52,7 +54,11 @@ const FAMILY = {
   'quad-formula-rational': ['quad-factor-solve', 'quad-factor-a-not-1', 'quad-factor-rearrange'], 'quad-formula-irrational': ['quad-factor-solve', 'quad-complete-square'], 'quad-zero-product': ['quad-factor-solve', 'quad-factor-gcf'],
   'quad-sqrt-binomial': ['quad-complete-square', 'quad-sqrt-solve', 'quad-factor-rearrange'], 'quad-complete-square': ['quad-factor-solve', 'quad-factor-rearrange', 'quad-sqrt-binomial', 'quad-formula-irrational', 'quad-formula-rational'], 'quad-factor-rearrange': ['quad-factor-solve', 'quad-sqrt-solve'],
   'linf-write-equation': ['lin-two-step', 'found-one-step-equation', 'sys-substitution', 'sys-elimination'], 'sys-substitution': ['sys-elimination'], 'sys-create': ['sys-substitution', 'sys-elimination'],
-  'sys-number-of-solutions': ['sys-substitution', 'sys-elimination'], 'sys-linquad-solve': ['quad-factor-solve', 'quad-factor-rearrange'], 'exp-write-context': ['exp-solve-table-graph'], 'exp-solve-table-graph': ['exp-write-context']
+  'sys-number-of-solutions': ['sys-substitution', 'sys-elimination'], 'sys-linquad-solve': ['quad-factor-solve', 'quad-factor-rearrange'], 'exp-write-context': ['exp-solve-table-graph'], 'exp-solve-table-graph': ['exp-write-context'],
+  // part 3, extension 8: a rounded answer to x² = k (num-accuracy) reads as the square-root shape it rounds
+  'num-accuracy': ['quad-sqrt-solve'],
+  // Part 4, extension 6: a story's walk (a line, then a flat part) is a piecewise graph by shape
+  'func-graph-story': ['func-piecewise-graph', 'linf-graph-slope-intercept']
 };
 // part 2: a skill the engine reads only as arithmetic or a substitution (a slope, a mean, a term, a prediction, a
 // percent rate, a relative frequency, an intercept) is practiced through a foundations shape by design: the shape
@@ -92,6 +98,14 @@ const HAND = [
   ['Solve −x ≥ 4', ['lin-ineq-flip']],
   ['Solve x/2 < 3', ['lin-ineq-two-step', 'lin-fractions-decimals']],
   ['Solve 2x − 3 ≥ 5 or 2x − 3 ≤ −5', ['lin-ineq-compound']],
+  // more than one letter (Part 3, extension 1): a formula, letter coefficients, an inequality to write from a story
+  ['Solve 3x + y = 12 for x', ['lin-formula-rearrange']],
+  ['Rewrite A = lw for w', ['lin-formula-rearrange']],
+  ['Solve ax + b = c for x', ['lin-literal-coef']],
+  // a formula solved for a letter other than x (the bank's story pool-lin-formula-rearrange-1 is this skill too)
+  ['Solve d = rt for t', ['lin-formula-rearrange']],
+  ['Write an inequality: 2x + 3y ≤ 30', ['sys-create-ineq']],
+  ['Write an equation: 5x + 3y = 40', []],
   // simplify
   ['Simplify 3(x + 2)', ['found-distribute']],
   ['Simplify −(x − 4)', ['found-distribute-negative']],
@@ -153,6 +167,17 @@ const HAND = [
   ['Simplify √49', ['found-perfect-square-roots']],
   ['Evaluate 3x + 2 for x = 4', ['found-evaluate-expression']],
   ['Evalúa 2a² − a cuando a = −3', ['found-evaluate-expression']],
+  // vertex form (Part 3, extension 10): converting, reading vertex form, and the vertex from standard form
+  ['Write y = x² − 6x + 5 in vertex form', ['quad-vertex-form-convert']],
+  ['Escribe f(x) = 2x² + 8x + 1 en forma de vértice', ['quad-vertex-form-convert']],
+  ['Find the vertex of y = (x − 3)² + 5', ['quad-vertex-form-read']],
+  ['What is the vertex of f(x) = −2(x + 1)² − 4, and is it a maximum or a minimum?', ['quad-vertex-form-read']],
+  ['Find the vertex of y = x² − 4x + 7', ['quad-axis-vertex']],
+  // extension 11: an exponential function or a geometric sequence's formula as the answer
+  ['Write the exponential function through (0, 6) and (1, 18)', ['exp-write-points']],
+  ['Escribe una función exponencial para la tabla x: 0, 1, 2; y: 5, 10, 20', ['exp-write-points']],
+  ['Write a recursive formula for the geometric sequence 2, 6, 18, 54, …', ['seq-geom-write']],
+  ['A population of 500 doubles every year. Write a function P(t).', ['exp-write-context']],
   // not sure
   ['Solve x³ = 8', []],
   ['Solve 1/x = 2', []],
@@ -160,6 +185,10 @@ const HAND = [
   ['Simplify 5', []],
   ['Factor 7', []],
   ['banana', []],
+  // graphs (Part 4, extension 6): a number line, a value read off a graph, a graph that moves
+  ['Graph x ≥ −2 on a number line.', ['found-inequality-graph']],
+  ['The graph of f is the line y = 2x + 1. Find f(3).', ['func-evaluate']],
+  ['The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.', ['func-transform-horizontal']],
   ['', []]
 ];
 HAND.forEach(([text, want]) => {
@@ -194,6 +223,11 @@ ok([...quoted].every((id) => D.typedSkillIds.includes(id)), `typedSkillIds lists
 function spanish(text) {
   const sub = /^Subtract (.+) from (.+)$/.exec(text);
   if (sub) return `Resta ${sub[1]} de ${sub[2]}`;
+  // an expression from words is all words: its "and" belongs to the phrase ("the sum of a number and 7"), so it has no
+  // verb-only Spanish here (its Spanish words are read by test/cases.js and test/examples.js)
+  if (/^Write an expression for /.test(text)) return text;
+  // a graph problem (Part 4, extension 6): the page's Spanish (src/examples.js esProblem)
+  if (S.analyzeProblem(text).kind === 'graph') return require('../src/examples.js').esProblem(text);
   return text
     .replace(/^Solve the system:/, 'Resuelve el sistema:')
     .replace(/^Solve /, 'Resuelve ')

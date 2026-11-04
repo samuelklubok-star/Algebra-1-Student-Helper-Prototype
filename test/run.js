@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const S = require('../src/engine.js');
 const D = require('../src/problems.js');
-const { steps, terms: termCases, rewrites: rewriteCases, leaks, examples } = require('./cases.js');
+const { steps, terms: termCases, rewrites: rewriteCases, leaks, examples, phrases } = require('./cases.js');
 const TC = require('./terms-check.js');
 
 const rows = [];
@@ -17,7 +17,9 @@ const factLeaks = [];
 function checkPictureFacts(where, r) {
   if (!r.ok || r.firstWrong < 0) return;
   const line = r.lines[r.firstWrong], f = (line.diag && line.diag.facts) || {};
-  const banned = [f.previousSimplified, r.problem.answerText].filter(Boolean).map((s) => S.normalize(s));
+  // (a words problem's answer, like 2(n + 3), may be the student's own line before: that one is written, not given)
+  const written = r.problem.kind === 'words' ? r.lines.filter((l) => l.status === 'ok').map((l) => S.normalize(l.raw)) : [];
+  const banned = [f.previousSimplified, r.problem.answerText].filter(Boolean).map((s) => S.normalize(s)).filter((s) => written.indexOf(s) < 0);
   const strings = [];
   const walk = (v) => { if (typeof v === 'string') strings.push(v); else if (v && typeof v === 'object') Object.keys(v).forEach((k) => walk(v[k])); };
   PICTURE_FACTS.forEach((k) => walk(f[k]));
@@ -35,10 +37,24 @@ function checkPictureFacts(where, r) {
 
 for (const c of steps) {
   const r = S.check(c.problem, c.lines, c.opts);
-  if (!r.ok) {
-    rows.push({ c, pass: false, why: 'problem not read: ' + r.problem.message });
+  // expect.problemError: the problem itself is refused with this message (words outside the grammar of Part 3,
+  // extension 2); counted in every total like any other case
+  if (c.expect.problemError !== undefined) {
+    const pass = !r.ok && r.problem.messageKey === c.expect.problemError;
+    if (pass) { locationPass++; statePass++; allPass++; }
+    rows.push({ c, pass, tags: [], why: pass ? '' : `problem ${r.ok ? 'read' : 'refused with ' + r.problem.messageKey} (expected it refused with ${c.expect.problemError})` });
     continue;
   }
+  // expect.problemUnreadable: a guard that a problem stays unread (function notation in a story, extension 12)
+  if (c.expect.problemUnreadable && !r.ok) { rows.push({ c, pass: true, why: '' }); allPass++; locationPass++; statePass++; continue; }
+  // expect.refused: the problem must not be read, with this message key (a guard that a shape stays refused)
+  if (c.expect.refused !== undefined || !r.ok) {
+    const pass = !r.ok && r.problem.messageKey === c.expect.refused;
+    if (pass) { locationPass++; statePass++; allPass++; }
+    rows.push({ c, r: r.ok ? r : undefined, pass, tags: [], why: pass ? '' : (r.ok ? 'problem read as ' + r.problem.kind + ' (expected refused: ' + c.expect.refused + ')' : 'problem not read: ' + r.problem.message + (c.expect.refused ? ' (expected ' + c.expect.refused + ', got ' + r.problem.messageKey + ')' : '')) });
+    continue;
+  }
+  if (c.expect.problemUnreadable) { rows.push({ c, pass: false, why: 'problem read, expected not read' }); continue; }
   checkPictureFacts('step ' + c.id, r);
   const e = c.expect;
   const locOk = r.firstWrong === e.firstWrong && (e.firstUnreadable === undefined || r.firstUnreadable === e.firstUnreadable);
@@ -47,7 +63,14 @@ for (const c of steps) {
   const lineKeyOk = e.lineMessageKey === undefined || unreadKey === e.lineMessageKey;
   const answerOk = e.answerText === undefined || r.problem.answerText === e.answerText;
   const finishOk = r.state === e.state && (e.messageKey === undefined || r.messageKey === e.messageKey);
-  const stateOk = finishOk && lineKeyOk && answerOk;
+  // optional (classify problems, extension 7): the key of the one right reason the result carries
+  const rightReasons = (r.reasons || []).filter((x) => x.right);
+  const reasonsOk = (e.reasons === undefined || (rightReasons.length === 1 && rightReasons[0].key === e.reasons)) &&
+    // optional: the right reason's numbers (the words the student must pick never state a false number)
+    (e.reasonParams === undefined || (rightReasons.length === 1 && Object.keys(e.reasonParams).every((k) => String(rightReasons[0].params[k]) === String(e.reasonParams[k]))));
+  // optional (Part 4, item 14): the message on the first wrong line (a meaning question's nudge)
+  const wrongKeyOk = e.wrongMessageKey === undefined || (r.firstWrong >= 0 && r.lines[r.firstWrong].messageKey === e.wrongMessageKey);
+  const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk && wrongKeyOk;
   let tagsOk = true, tags = [];
   if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
   // optional: tags that must not be there, the reason on the first wrong line (or the first unreadable
@@ -81,6 +104,7 @@ for (const c of steps) {
       !finishOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
       !lineKeyOk ? `unreadable line message ${unreadKey} (expected ${e.lineMessageKey})` : '',
       !answerOk ? `answer text ${r.problem.answerText} (expected ${e.answerText})` : '',
+      !reasonsOk ? `right reason ${rightReasons.map((x) => x.key + ' ' + JSON.stringify(x.params)).join(', ') || 'none'} (expected ${e.reasons}${e.reasonParams ? ' ' + JSON.stringify(e.reasonParams) : ''})` : '',
       e.tags && !e.tags.every((t) => tags.includes(t)) ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : '',
       !notTagsOk ? `tags [${tags.join(', ')}] (expected none of ${e.notTags.join(', ')})` : '',
       !reasonOk ? `reason ${reason} (expected ${e.reason})` : '',
@@ -91,6 +115,34 @@ for (const c of steps) {
     ].filter(Boolean).join('; ')
   });
 }
+
+// Classify problems (extension 7): the "Why?" reasons are plain data, 2 or 3 of them with exactly one right, in the
+// same order on every check, each a key with English and Spanish words in src/strings.js; their words (filled in, both
+// languages) never hold the answer word and pass the answer-leak guard, so the reasons never give the word away.
+const STR = require('../src/strings.js');
+const plainWord = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const clFails = [];
+let clCount = 0;
+for (const x of rows) {
+  if (!x.r || x.r.problem.kind !== 'classify') continue;
+  clCount++;
+  const P = x.r.problem, list = x.r.reasons || [], again = S.check(x.c.problem, x.c.lines, x.c.opts).reasons || [];
+  if (list.length < 2 || list.length > 3 || list.filter((y) => y.right).length !== 1) clFails.push(`${x.c.id}: ${list.length} reasons, ${list.filter((y) => y.right).length} right`);
+  if (JSON.stringify(list) !== JSON.stringify(again)) clFails.push(`${x.c.id}: the reasons come in a different order on a second check`);
+  const words = [P.classify.answer, P.classify.answerEs].map(plainWord);
+  list.forEach((y) => ['en', 'es'].forEach((lg) => {
+    const tpl = STR[lg][y.key];
+    if (typeof tpl !== 'string') { clFails.push(`${x.c.id}: no ${lg} words for ${y.key}`); return; }
+    const text = S.fillMessage(tpl, y.params);
+    if (/\{\w+\}/.test(text)) clFails.push(`${x.c.id}: ${lg} ${y.key} leaves a hole: ${text}`);
+    const plain = ' ' + plainWord(text).replace(/[^a-z0-9ñ]+/g, ' ') + ' ';
+    words.forEach((w) => { if (plain.indexOf(' ' + w.replace(/[^a-z0-9ñ]+/g, ' ').trim() + ' ') >= 0) clFails.push(`${x.c.id}: ${lg} ${y.key} holds the answer word "${w}": ${text}`); });
+    if (S.leakCheck(text, P)) clFails.push(`${x.c.id}: ${lg} ${y.key} fails the leak guard: ${text}`);
+  }));
+}
+
+// src/engine.js stays ES5: the classify shuffle's 32-bit multiply is written out, never Math.imul (ES2015)
+if (/Math\.imul\s*\(/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'engine.js'), 'utf8'))) clFails.push('src/engine.js calls Math.imul (ES2015); the engine stays ES5');
 
 // Problem bank: every problem reads, every sample has a planted mistake, every solution finishes cleanly,
 // and the planted mistake is one the problem's skills, or the skills under them, list in data/skills.json
@@ -115,10 +167,45 @@ const bankRows = D.problems.map((p) => {
   return { p, pass, fits, wrongLine: a.ok ? a.firstWrong + 1 : null, tags, mistake, solState: b.ok ? b.state : 'unreadable' };
 });
 
+// graphs (Part 4, item 15a; extension 6): the graph reader leaves the other kinds alone (function notation, "is it a
+// function?", data plots, equations and systems to solve), whatever reads them
+{
+  const notGraph = ['f(x) = 2x + 1. Find f(3).', 'f(x) = 5x + 6. If g(x) = f(x) + k and g(1) = 20, find k.', 'g(x) = f(x + 7). How is the graph of g related to the graph of f?',
+    'Is this relation a function? {(1, 2), (2, 3), (1, 4)}', 'Make a scatter plot of (1, 2), (2, 4), (3, 5).', 'Make a dot plot of 3, 5, 5, 7.', 'Solve the system by graphing: y = x + 1 and y = −x + 5',
+    'Solve 3x + y = 12 for x', 'Find the vertex of y = (x − 2)² + 3', 'Solve 2x + 1 < 7'];
+  const graphOnes = notGraph.filter((t) => { const P = S.analyzeProblem(t); return P && P.kind === 'graph'; });
+  if (graphOnes.length) { console.log('FAIL graph reader took: ' + graphOnes.join(' | ')); process.exitCode = 1; }
+  // every graph problem's own answer text (the teacher view's "Answer", the warm-up fallback) finishes it, in English
+  // and in Spanish: the bank, the check-up items and the graph cases
+  const items = require('../data/diagnostic-items.json').items;
+  const gTexts = Array.from(new Set(D.problems.map((p) => p.text).concat(items.map((x) => x.text), steps.filter((c) => c.group === 'graph').map((c) => c.problem))));
+  const short = [];
+  let gCount = 0;
+  gTexts.forEach((t) => {
+    const P = S.analyzeProblem(t);
+    if (!P.ok || P.kind !== 'graph') return;
+    gCount++;
+    [P.answerText, P.answerTextEs].forEach((a) => { const r = S.check(t, [a]); if (!r.ok || r.state !== 'complete') short.push(`${t} -> "${a}" is ${r.ok ? r.state : 'refused'}`); });
+  });
+  if (short.length) { console.log('FAIL graph answer texts that do not finish their problem:\n  ' + short.join('\n  ')); process.exitCode = 1; }
+  else console.log(`Graph answer texts: all ${gCount} graph problems (bank, check-up, cases) finish with their own answer, EN and ES`);
+}
 const leakRows = leaks.map((g) => {
   const P = S.analyzeProblem(g.problem);
   const found = !!S.leakCheck(g.text, P, g.opts);
   return { g, pass: found === g.leak, found };
+});
+// an answer line in the other language's words (StepCheck.dataPhrase, StepCheck.graphPhrase), read back by check()
+const phraseRows = phrases.map((c) => {
+  const why = [];
+  let got;
+  try { got = S[c.fn](c.text, c.lang); } catch (e) { got = 'threw ' + e.message; }
+  if (got !== c.expect) why.push(`gives ${JSON.stringify(got)} (expected ${JSON.stringify(c.expect)})`);
+  if (c.problem && typeof got === 'string') {
+    const r = S.check(c.problem, [got]);
+    if (!r.ok || r.lines[0].status !== 'ok') why.push(`check() does not take "${got}": ${r.ok ? r.lines[0].status : 'problem not read'}`);
+  }
+  return { c, got, pass: !why.length, why: why.join('; ') };
 });
 const exRows = examples.map((v) => {
   const res = S.verifyExample(v.problem, v.steps, S.analyzeProblem(v.student));
@@ -301,6 +388,8 @@ const summary = [
   `  Cases fully passing: ${allPass}/${n} (${pct(allPass, n)})`,
   `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}; picture facts (group, merged, picture) hold ids and written terms only: ${factLeaks.length ? factLeaks.length + ' problems' : 'all pass'}`,
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
+  `Answer lines in the other language (dataPhrase, graphPhrase): ${phraseRows.filter((x) => x.pass).length}/${phraseRows.length}`,
+  `Classify reasons (extension 7): ${clCount} classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: ${clFails.length ? clFails.length + ' problems' : 'all pass'}`,
   `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}; planted mistake listed by its skills: ${bankRows.filter((x) => x.fits).length}/${bankRows.length}`,
   `Written terms (StepCheck.terms): hand cases ${termRows.filter((x) => x.pass).length}/${termRows.length}; generated expressions ${termGen.ok}/${termGen.n}; shapes that must be refused ${termRefuse.ok}/${termRefuse.n}`,
   `  Practice and real-work lines: ${termCorpus.n - termCorpus.fails.length}/${termCorpus.n} pass (${termCorpus.ok} read, ${termCorpus.refused} refused with a known reason, ${termCorpus.reasons.mismatch || 0} mismatches)`,
@@ -310,7 +399,9 @@ console.log(summary);
 rows.filter((x) => !x.pass).forEach((x) => console.log('FAIL', x.c.id, x.c.note, '->', x.why));
 leakRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL leak', x.g.id, x.g.text, 'found=', x.found));
 factLeaks.forEach((s) => console.log('FAIL picture facts', s));
+clFails.forEach((s) => console.log('FAIL classify reasons', s));
 exRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL example', x.v.id, JSON.stringify(x.res)));
+phraseRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL phrase', x.c.id, x.c.fn, JSON.stringify(x.c.text), '->', x.why));
 termRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL terms', x.c.id, JSON.stringify(x.c.input), '->', x.why));
 termGen.fails.concat(termRefuse.fails).slice(0, 20).forEach((f) => console.log('FAIL terms generated', f));
 termCorpus.fails.forEach((f) => console.log('FAIL terms corpus', f));
@@ -346,7 +437,7 @@ const opText = (op) => op.type + (op.a ? ' ' + op.a + ', ' + op.b : '') + (op.co
 for (const x of rewriteRows) md += `| ${x.c.id} | ${x.c.group} | ${esc(x.c.input.length > 40 ? x.c.input.slice(0, 37) + '...' : x.c.input)} | ${esc(opText(x.c.op).length > 40 ? opText(x.c.op).slice(0, 37) + '...' : opText(x.c.op))} | ${x.r.ok ? esc(x.r.text) : 'refused: ' + x.r.reason} | ${x.pass ? 'pass' : 'FAIL: ' + esc(x.why)} |\n`;
 fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
 
-const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || exRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
+const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || clFails.length > 0 || exRows.some((x) => !x.pass) || phraseRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
   termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0 ||
   rewriteRows.some((x) => !x.pass) || rewriteGen.fails.length > 0;
 process.exitCode = failed ? 1 : 0;

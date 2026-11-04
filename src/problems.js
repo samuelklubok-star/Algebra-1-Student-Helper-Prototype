@@ -441,8 +441,8 @@
       question: 'What is the starting amount, and what changes each time?',
       nudge: 'Is the change added or multiplied? Check that {n} uses each number from the story in the right place.' },
     { id: 'rate-start-swap', label: 'Mixed up the starting amount and the amount that changes', skill: 'lin-create-equation',
-      question: 'What is the starting amount? What changes each time?',
-      nudge: 'In {n}, the starting amount appears once. The amount that changes each time goes with the letter.' },
+      question: 'Which number goes with the letter, and which number stands alone?',
+      nudge: 'In {n}, check which number goes with the letter that changes. Does the other number change the total again and again?' },
     { id: 'add-vs-multiply', label: 'Added the change when it should be multiplied, or the reverse', skill: 'exp-linear-or-exp-table',
       question: 'Is the change added or multiplied each time?',
       nudge: 'In {n}, the same amount each time means add. Doubling or a percent each time means multiply.' },
@@ -490,6 +490,106 @@
     { id: 'variable-canceled-to-zero', label: 'Wrote x = 0 when the x terms canceled', skill: 'lin-special-cases',
       question: 'When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work?',
       nudge: 'Try two different numbers for the letter in the problem. If both make it true, the 0 in {n} is not the only answer.' },
+    // Part 3, extension 2 (expressions from words): "8 less than three times a number" written 8 − 3n, or "7 subtracted
+    // from a number" written 7 − n; the engine's tag less-than-order. Kept ahead of 'other', which stays the last entry.
+    { id: 'less-than-order', label: 'Wrote a “less than” subtraction in reverse order', skill: 'found-write-expression',
+      question: 'In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?',
+      nudge: 'Read the words again: “5 less than a number” means start with the number, then take 5 away. Check the order in {n}.' },
+    // rounding (extension 8, Part 3 item 9): a rounded last line off by about one in the last place or rounded to
+    // another place (the engine's reason 'rounding', tag rounding-place), or a decimal rounded on a line before the end
+    // (tag rounded-early). Home skill num-accuracy.
+    { id: 'rounding-precision', label: 'Rounded too early or to another place', skill: 'num-accuracy',
+      question: 'Which place does the problem ask you to round to? Look at the digit just to the right of that place.',
+      nudge: 'In {n}, keep every digit until the last line. Then round once, to the place the problem asks for.' },
+    // vertex form (Part 3, extension 10): the vertex of a(x − h)² + k read as (−h, k), and b (or b²) used where half
+    // of b belongs when completing the square (the engine's tags vertex-sign and complete-square-half)
+    { id: 'vertex-sign', label: 'Read the vertex with the sign of h flipped', skill: 'quad-vertex-form-read',
+      question: 'What value of x makes the parentheses equal zero?',
+      nudge: 'In {n}, check the sign of each number in the point. Compare it with the function in {p}.' },
+    { id: 'complete-square-half', label: 'Used b instead of half of b when completing the square', skill: 'quad-vertex-form-convert',
+      question: 'To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x?',
+      nudge: 'In {n}, look at the number inside the parentheses. Squaring (x + d) gives a middle term of 2d times x, so d is half of that number.' },
+    // half of b used rightly, but the number taken away after completing the square is h instead of h², or h²
+    // instead of a·h² when a number is in front (the engine's tag complete-square-take-away)
+    { id: 'complete-square-take-away', label: 'Took away a different amount than was added when completing the square', skill: 'quad-vertex-form-convert',
+      question: 'You added a number inside the parentheses to make a perfect square. How much did that really add to the function?',
+      nudge: 'In {n}, check the number you took away. It should undo exactly what you added inside the parentheses.' },
+    // function notation (Algebra 1 plan, Part 3, item 12): g(x) = f(x + 2) written as f(x − 2), or "right 2" for it
+    { id: 'shift-direction', label: 'Shifted the graph the opposite way for f(x + k)', skill: 'func-transform-horizontal',
+      question: 'For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?',
+      nudge: 'In {n}, check the sign that goes with k. Put x + k in for x just as it is written, then look again.' },
+    // data lists (Part 4, item 13; extension 13): the engine's tags for a statistic that does not fit the data (src/engine.js
+    // dlSlips): the middle of the unsorted list, the mean for the median (or back), quartiles with the median in both
+    // halves, the range for the IQR, the other standard deviation, the count of the mode for the mode, a value on an
+    // interval's edge, a flipped direction (or sign of r), and a strong negative r read as weak
+    { id: 'median-unsorted', label: 'Took the middle number without putting the data in order first', skill: 'stat-mean-median',
+      question: 'Is the list in order from least to greatest? The median is the middle of the ordered list.',
+      nudge: 'Write the values from least to greatest before {n}. Then find the middle one.' },
+    { id: 'mean-median-mixup', label: 'Mixed up the mean and the median', skill: 'stat-mean-median',
+      question: 'Which one does the problem ask for: the middle value, or the total shared out equally?',
+      nudge: 'In {n}, check the word. The median is the middle of the ordered list, and the mean is the total divided by how many.' },
+    { id: 'quartile-include-median', label: 'Counted the median in both halves when finding Q1 and Q3', skill: 'stat-five-number-iqr',
+      question: 'When the list has an odd number of values, is the middle value part of either half?',
+      nudge: 'In {n}, leave the median out of both halves. Then find the middle of each half.' },
+    { id: 'iqr-vs-range', label: 'Found the range instead of the IQR', skill: 'stat-five-number-iqr',
+      question: 'The IQR uses the quartiles, not the smallest and largest values. Which two numbers does it subtract?',
+      nudge: 'In {n}, take Q1 away from Q3 instead of the minimum from the maximum.' },
+    { id: 'population-sd', label: 'Mixed up the sample and the population standard deviation', skill: 'stat-std-dev',
+      question: 'Does the problem ask for the sample or the population standard deviation? The sample one divides by one less than the count.',
+      nudge: 'In {n}, check what you divided by. Use s for a sample and σ for a population, the one the problem names.' },
+    { id: 'association-sign', label: 'Mixed up a positive and a negative association', skill: 'stat-scatter-association',
+      question: 'As x gets bigger, do the y values go up or down?',
+      nudge: 'In {n}, look at the points from left to right. Going up means positive, and going down means negative.' },
+    { id: 'r-sign-strength', label: 'Read a negative r as a weak correlation', skill: 'stat-correlation-r',
+      question: 'Strength depends on how close r is to 1 or to −1. How close is this r to −1?',
+      nudge: 'In {n}, look at the size of r without its sign. Close to 1 means strong, and close to 0 means weak.' },
+    { id: 'freq-vs-value', label: 'Mixed up a data value with how many times it appears', skill: 'stat-dot-plot-histogram',
+      question: 'The mode is a data value, not a count. Which value shows up most often?',
+      nudge: 'In {n}, give the value with the tallest stack of dots, not the number of dots in it.' },
+    { id: 'histogram-bin-edge', label: 'Counted a value on the edge of an interval in the interval next to it', skill: 'stat-dot-plot-histogram',
+      question: 'Which values sit right on the edge of the interval? Which interval does each one belong to?',
+      nudge: 'In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.' },
+    // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by choosing one
+    // option; each option that is not the key carries the slip it stands for (the engine's tag is that id)
+    { id: 'input-output-swap', label: 'Mixed up the input (x) and the output (y or f(x))', skill: 'func-domain-range',
+      question: 'Which values go in, and which values come out?',
+      nudge: 'In {n}, check which values go in and which come out. The input is the value you put in, and the output is the value you get back.' },
+    { id: 'non-viable-answer', label: 'Gave an answer that can’t happen in the story', skill: 'func-domain-context',
+      question: 'Could that value really happen in the story?',
+      nudge: 'In {n}, think about what the numbers stand for. A time can’t be negative, and you can’t buy half a ticket.' },
+    { id: 'intercept-axis-swap', label: 'Mixed up the x-intercept and the y-intercept', skill: 'func-intercepts-sign',
+      question: 'At an x-intercept, what is the y-value? At the y-intercept, what is the x-value?',
+      nudge: 'In {n}, check which axis the point is on. At the y-intercept x is 0, and at an x-intercept the output is 0.' },
+    { id: 'mixed-measures', label: 'Compared a center of one group with a different kind of measure for the other', skill: 'stat-compare-distributions',
+      question: 'Which numbers tell the middle of each group, and which tell the spread?',
+      nudge: 'In {n}, compare a center with a center and a spread with a spread. Look again at which numbers go together.' },
+    { id: 'center-only', label: 'Compared only the centers and left out the spread', skill: 'stat-compare-distributions',
+      question: 'What does the question ask you to compare besides the middle?',
+      nudge: 'In {n}, check if it says something about both the middle and the spread. One of them is not enough here.' },
+    { id: 'correlation-as-cause', label: 'Said one thing causes the other just because they are linked', skill: 'stat-correlation-causation',
+      question: 'Could something else make both of these go up together?',
+      nudge: 'In {n}, think about what else could make both things change together. Then read each choice again.' },
+    { id: 'early-values-only', label: 'Decided which grows faster from only the first few values', skill: 'exp-compare-growth',
+      question: 'What happens to each one if you keep going past the first few values?',
+      nudge: 'In {n}, look at bigger inputs too. Which one is ahead when the inputs get large?' },
+    // graphs (extension 6, Part 4): a point with x and y swapped, a boundary line of the other kind, the other side
+    // shaded, the two intercepts mixed up, an interval written with y-values, inputs and outputs mixed up, and a compare
+    // answer that follows another feature
+    { id: 'coordinates-swapped', label: 'Swapped x and y in a point', skill: 'found-plot-points',
+      question: 'In a point (x, y), which number tells how far to go left or right, and which tells how far up or down?',
+      nudge: 'In {n}, check the order in the point. The x-value comes first, then the y-value.' },
+    { id: 'boundary-dashed-solid', label: 'Used a dashed line for ≤ or ≥, or a solid line for < or >', skill: 'sys-ineq-graph',
+      question: 'Are the points on the boundary line solutions? Which sign tells you that?',
+      nudge: 'In {n}, look at the inequality sign. With < or > the line is dashed, and with ≤ or ≥ it is solid.' },
+    { id: 'shaded-wrong-side', label: 'Shaded the other side of the boundary', skill: 'sys-ineq-graph',
+      question: 'Pick a test point, like (0, 0). Does it make the inequality true?',
+      nudge: 'In {n}, put a test point into the inequality. If it makes it true, shade the side with that point.' },
+    { id: 'interval-uses-y', label: 'Wrote an interval with y-values instead of x-values', skill: 'func-increase-decrease',
+      question: 'Where a graph goes up or down is a set of x-values. Which x-value is at the turn?',
+      nudge: 'In {n}, use the x-value of the turning point, not its y-value.' },
+    { id: 'compare-wrong-feature', label: 'Compared a different feature than the one asked about', skill: 'func-compare',
+      question: 'Which feature does the question ask you to compare?',
+      nudge: 'Find that one feature for each function, side by side. Then compare just those two numbers.' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -547,7 +647,36 @@
     'inverse-inside-side': 'inverse-inside-side',
     'slope-flipped': 'slope-flipped',
     'rate-ignores-x-step': 'rate-ignores-x-step',
-    'variable-canceled-to-zero': 'variable-canceled-to-zero'
+    'variable-canceled-to-zero': 'variable-canceled-to-zero',
+    'less-than-order': 'less-than-order',
+    'rounding-place': 'rounding-precision',
+    'rounded-early': 'rounding-precision',
+    'vertex-sign': 'vertex-sign',
+    'complete-square-half': 'complete-square-half',
+    'complete-square-take-away': 'complete-square-take-away',
+    'shift-direction': 'shift-direction',
+    // data lists (Part 4, item 13)
+    'median-unsorted': 'median-unsorted',
+    'mean-median-mixup': 'mean-median-mixup',
+    'quartile-include-median': 'quartile-include-median',
+    'iqr-vs-range': 'iqr-vs-range',
+    'population-sd': 'population-sd',
+    'association-sign': 'association-sign',
+    'r-sign-strength': 'r-sign-strength',
+    'freq-vs-value': 'freq-vs-value',
+    'histogram-bin-edge': 'histogram-bin-edge',
+    // written explanations (Part 4, item 14; extension 9): the tag of the option picked
+    'input-output-swap': 'input-output-swap',
+    'non-viable-answer': 'non-viable-answer',
+    'intercept-axis-swap': 'intercept-axis-swap',
+    'mixed-measures': 'mixed-measures',
+    'center-only': 'center-only',
+    'correlation-as-cause': 'correlation-as-cause',
+    'early-values-only': 'early-values-only',
+    // graphs (extension 6, Part 4); y-arithmetic: a point with the right x and a y the rule does not give
+    'coordinates-swapped': 'coordinates-swapped', 'boundary-dashed-solid': 'boundary-dashed-solid', 'shaded-wrong-side': 'shaded-wrong-side',
+    'interval-uses-y': 'interval-uses-y',
+    'compare-wrong-feature': 'compare-wrong-feature', 'y-arithmetic': 'arithmetic'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -573,15 +702,28 @@
     // forgot-coefficient, which can rebuild the same line, and ahead of the false number line it can lead to
     // (4x + 4x + 2 = 18 as 2 = 18)
     if (tags.indexOf('inverse-inside-side') >= 0) return 'inverse-inside-side';
+    // expressions from words (Part 3, extension 2): a "less than" subtraction written in the order it is said
+    if (tags.indexOf('less-than-order') >= 0) return 'less-than-order';
+    // rounding (extension 8): a rounded answer off in the last place, or a decimal rounded before the end
+    if (tags.indexOf('rounding-place') >= 0 || tags.indexOf('rounded-early') >= 0) return 'rounding-precision';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (line.reason === 'model-mismatch') return 'word-setup';
+    // vertex form (Part 3, extension 10): a point read with h's sign flipped, and b used where half of b belongs; a
+    // sign slip there is a sign slip, not factors solved with the sign flipped (there are no factors)
+    if (tags.indexOf('vertex-sign') >= 0) return 'vertex-sign';
+    if (tags.indexOf('complete-square-half') >= 0) return 'complete-square-half';
+    if (tags.indexOf('complete-square-take-away') >= 0) return 'complete-square-take-away';
+    if ((P.kind === 'vertex-form' || P.kind === 'vertex-point') && tags.indexOf('sign') >= 0) return 'sign-slip';
     // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
     if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
     for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
+    // a data list (Part 4, item 13): a number that does not fit the data with no named slip is a slip in the arithmetic;
+    // an association in words that does not fit stays unnamed
+    if (P.kind === 'data') return line.reason === 'data-assoc' ? 'other' : 'arithmetic';
     // a number-only problem (2 + 3 · 4, −7 + 3): a line with no named slip is a slip in the arithmetic
     if (P.numeric) return 'arithmetic';
     return 'other';
@@ -822,7 +964,40 @@
     'quad-sqrt-solve', 'quad-factor-rearrange', 'quad-factor-gcf', 'quad-factor-solve', 'quad-formula-rational',
     'quad-formula-irrational', 'exp-solve-table-graph', 'sys-number-of-solutions', 'sys-substitution', 'sys-elimination',
     'found-evaluate-expression', 'found-perfect-square-roots', 'found-powers', 'found-fraction-mult-div', 'found-fraction-add-sub',
-    'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub'];
+    'found-order-of-operations', 'found-integer-mult-div', 'found-integer-add-sub', 'lin-formula-rearrange', 'lin-literal-coef',
+    'sys-create-ineq',
+    'found-write-expression',
+    'found-classify-rational', 'num-classify-sum-product', 'func-is-function',
+    'quad-vertex-form-convert', 'quad-vertex-form-read', 'quad-axis-vertex',
+    'exp-write-points', 'seq-geom-write', 'exp-write-context',
+    'func-transform-vertical', 'func-transform-horizontal', 'func-transform-stretch'];   // Part 3: extensions 1, 2, 7, 10, 11 and 12
+  // extension 7's classify skills with content (a typed story-only skill such as exp-linear-or-exp-context is not here:
+  // test/typed-skills.js reads the plain problems only)
+  typedSkillIds.push('exp-linear-or-exp-table', 'stat-shape-center');
+  // data lists (Part 4, item 13): every skill dataSkills can give
+  typedSkillIds.push('stat-box-plot', 'stat-dot-plot-histogram', 'stat-correlation-r', 'stat-scatter-association', 'stat-std-dev', 'stat-five-number-iqr', 'stat-mean-median');
+
+  // a data problem's skills (Part 4, item 13): by what it asks and the plot it names
+  function dataSkills(P) {
+    var D = P.data, a = D.asks, has = function (x) { return a.indexOf(x) >= 0; }, out = [];
+    if (D.plot === 'box') out.push('stat-box-plot');
+    if (D.plot === 'dot' || D.plot === 'histogram') out.push('stat-dot-plot-histogram');
+    if (has('r')) out.push('stat-correlation-r');
+    if (has('association')) out.push('stat-scatter-association');
+    if (has('s') || has('sigma') || has('sd')) out.push('stat-std-dev');
+    if (has('q1') || has('q3') || has('iqr') || has('range') || (has('min') && has('max'))) out.push('stat-five-number-iqr');
+    if (has('count') && out.indexOf('stat-dot-plot-histogram') < 0) out.push('stat-dot-plot-histogram');
+    if (has('mean') || has('median') || has('mode')) out.push('stat-mean-median');
+    return out;
+  }
+  // extension 9 (Part 4, item 14): a meaning question names its skill in its markup
+  typedSkillIds.push('expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
+    'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth');
+  // graphs (extension 6, Part 4): every skill a typed graph problem can name (StepCheck's P.graph.skills)
+  ['found-plot-points', 'linf-graph-slope-intercept', 'func-graph-story', 'found-inequality-graph', 'sys-ineq-graph', 'sys-ineq-system-graph',
+    'sys-graph-solve', 'sys-intersect-solve', 'quad-graph-features', 'func-graph-abs-sqrt', 'exp-graph', 'func-piecewise-graph', 'linf-slope-graph',
+    'func-domain-range', 'func-intercepts-sign', 'func-increase-decrease', 'func-evaluate', 'func-compare', 'func-transform-horizontal', 'func-transform-vertical']
+    .forEach(function (id) { if (typedSkillIds.indexOf(id) < 0) typedSkillIds.push(id); });
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -830,8 +1005,18 @@
     if (!P || !P.ok) return [];
     try {
       var ch = P.stmt && P.stmt.parts && P.stmt.parts[0];
-      if (P.kind === 'system') out = systemSkills(P);
+      if (P.kind === 'classify') out = (P.classify && P.classify.skills || []).slice();   // a one-word classification names its skill (extension 7)
+      else if (P.kind === 'interpret') out = (P.interpret && P.interpret.skills || []).slice();   // a meaning question names its skill (extension 9, Part 4)
+      else if (P.kind === 'system') out = systemSkills(P);
+      // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
+      else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && P.target === 'x' && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);
+      else if (P.kind === 'vertex-form' || P.kind === 'vertex-point') out = P.kind === 'vertex-form' ? ['quad-vertex-form-convert'] : P.written ? ['quad-vertex-form-read'] : ['quad-axis-vertex'];   // Part 3, extension 10
+      else if (P.kind === 'expwrite') out = (P.skills || []).slice();   // extension 11: the engine names the skill
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
+      else if (P.kind === 'words') out = ['found-write-expression'];
+      else if (P.kind === 'data') out = dataSkills(P);   // data lists (Part 4, item 13)
+      else if (P.kind === 'graph') out = (P.graph.skills || []).slice();   // graphs (extension 6): the engine names the skill
+      else if (P.kind === 'func') out = P.mode === 'evaluate' ? ['func-evaluate'] : P.shape && /^(vertical|horizontal|stretch)$/.test(P.shape.kind) ? ['func-transform-' + P.shape.kind] : [];
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);
       else if (P.topic === 'inequality' && ch) out = inequalitySkills(P, ch);
       else if (P.topic === 'quadratic' && ch) out = quadraticSkills(P, ch, text);

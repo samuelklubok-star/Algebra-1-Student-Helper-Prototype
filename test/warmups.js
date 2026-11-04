@@ -51,6 +51,24 @@ ids.forEach((id) => {
   });
 });
 
+// in Spanish: a story has its Spanish (storyEs, the same numbers and letter), a question that is words has its Spanish
+// words (textEs) the engine reads to the same answer; any other question is shown through src/examples.js esProblem
+// (test/examples.js checks those)
+ids.forEach((id) => W[id].forEach((item, i) => {
+  const where = `${id} #${i + 1}`;
+  if (item.story) {
+    if (!ok(typeof item.storyEs === 'string' && item.storyEs.trim() && item.storyEs !== item.story, `${where}: the story in Spanish (storyEs)`)) return;
+    const nums = (s) => (String(s).replace(/,(?=\d{3})/g, '').match(/\d+(?:\.\d+)?/g) || []).join(' ');
+    ok(nums(item.story) === nums(item.storyEs), `${where}: the Spanish story keeps the numbers (${nums(item.story)} / ${nums(item.storyEs)})`);
+    const letter = (/[=<>≤≥]/.test(item.check) && (item.check.match(/[a-z]/g) || [])[0]) || '';
+    ok(!letter || new RegExp('\\b' + letter + '\\b').test(item.storyEs), `${where}: the Spanish story names the letter ${letter}`);
+  } else if (/^\s*Write an expression for\b/i.test(item.text)) {
+    if (!ok(typeof item.textEs === 'string', `${where}: words in Spanish (textEs)`)) return;
+    const A = S.analyzeProblem(item.text), B = S.analyzeProblem(item.textEs);
+    ok(A.ok && B.ok && B.lang === 'es' && A.answerText === B.answerText, `${where}: "${item.textEs}" reads to the same expression (${A.answerText} / ${B.answerText})`);
+  } else ok(item.textEs === undefined && item.storyEs === undefined, `${where}: Spanish only on a story or on words`);
+}));
+
 // the planted slips of the bank, typed as one-line answers to a warm-up question of the same type, are named the same
 const PLANTED = [
   ['distribute-partial', 'Simplify 3(x + 2)', '3x + 2'],

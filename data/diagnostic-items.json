@@ -4624,6 +4624,2398 @@
    "text": "Evaluate 40 − 1.5x for x = 12",
    "answer": "22",
    "level": 3
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot the point that is 1 unit to the left of the origin and 1 unit up.",
+   "answer": "(−1, 1)",
+   "level": 1
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot 9.5 on a number line.",
+   "answer": "point at 9.5",
+   "level": 1
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot the points of y = 3x + 1 for x = −1, 0 and 1.",
+   "answer": "(−1, −2), (0, 1), (1, 4)",
+   "level": 2
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot the points in the table x: 2, −4, −3; y: −2, 4, −1.",
+   "answer": "(2, −2), (−4, 4), (−3, −1)",
+   "level": 2
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "The point (4, −4) moves 5 units to the right and 2 units up. Where does it land?",
+   "answer": "(9, −2)",
+   "level": 3
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot 11/2 on a number line.",
+   "answer": "point at 5.5",
+   "level": 3
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot the point that is 3 units to the right of the origin and 4 units down.",
+   "answer": "(3, −4)",
+   "level": 1
+  },
+  {
+   "skill": "found-plot-points",
+   "text": "Plot −4.5 on a number line.",
+   "answer": "point at −4.5",
+   "level": 1
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is √64 rational or irrational?",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is −2.7 rational or irrational?",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Classify 0.222... as rational or irrational",
+   "answer": "rational",
+   "level": 2
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is √8 rational or irrational?",
+   "answer": "irrational",
+   "level": 2
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is √(9/16) rational or irrational?",
+   "answer": "rational",
+   "level": 3
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is √256 rational or irrational?",
+   "answer": "rational",
+   "level": 3
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Is 3.1416 rational or irrational?",
+   "answer": "rational",
+   "level": 3
+  },
+  {
+   "skill": "found-classify-rational",
+   "text": "Classify √49 as rational or irrational",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 3 less than a number",
+   "answer": "n − 3",
+   "level": 1,
+   "textEs": "Escribe una expresión para 3 menos que un número"
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 3 subtracted from a number t",
+   "answer": "t − 3",
+   "level": 1,
+   "textEs": "Escribe una expresión para 3 restado de un número t"
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 5 fewer than a number t",
+   "answer": "t − 5",
+   "level": 1,
+   "textEs": "Escribe una expresión para 5 menos que un número t"
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 3 subtracted from the product of 6 and a number n",
+   "answer": "6n − 3",
+   "level": 2,
+   "textEs": "Escribe una expresión para 3 menos que el producto de 6 y un número n"
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 7 fewer than half of a number",
+   "answer": "n/2 − 7",
+   "level": 2,
+   "textEs": "Escribe una expresión para 7 menos que la mitad de un número"
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 3 times the difference of a number m and 2",
+   "answer": "3m − 6",
+   "level": 3,
+   "textEs": "Escribe una expresión para 3 veces la diferencia de un número m y 2"
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 6 less than the quotient of a number and 7",
+   "answer": "n/7 − 6",
+   "level": 3,
+   "textEs": "Escribe una expresión para 6 menos que el cociente de un número y 7"
+  },
+  {
+   "skill": "found-write-expression",
+   "text": "Write an expression for 20 less than a number",
+   "answer": "n − 20",
+   "level": 1,
+   "textEs": "Escribe una expresión para 20 menos que un número"
+  },
+  {
+   "skill": "num-accuracy",
+   "text": "Simplify (24 + 11) ÷ 9. Round to the nearest tenth.",
+   "answer": "3.9",
+   "level": 1
+  },
+  {
+   "skill": "num-accuracy",
+   "text": "Simplify 8 · 12 ÷ 9. Round to the nearest whole number.",
+   "answer": "11",
+   "level": 1
+  },
+  {
+   "skill": "num-accuracy",
+   "text": "Simplify 1.25 · 3 ÷ 7. Round to the nearest hundredth.",
+   "answer": "0.54",
+   "level": 2
+  },
+  {
+   "skill": "num-accuracy",
+   "text": "Solve x^2 = 35. Round to the nearest hundredth.",
+   "answer": "x ≈ ±5.92",
+   "level": 3
+  },
+  {
+   "skill": "num-accuracy",
+   "text": "Simplify (−6 + √(36 + 32)) ÷ 2. Round to the nearest hundredth.",
+   "answer": "1.12",
+   "level": 3
+  },
+  {
+   "skill": "num-accuracy",
+   "text": "Simplify (9 + 8) ÷ 3. Round to the nearest tenth.",
+   "answer": "5.7",
+   "level": 1
+  },
+  {
+   "skill": "num-accuracy",
+   "text": "Simplify 4 · 13 ÷ 9. Round to the nearest whole number.",
+   "answer": "6",
+   "level": 1
+  },
+  {
+   "skill": "num-accuracy",
+   "text": "Solve 1.4x = 34. Round to the nearest hundredth.",
+   "answer": "x ≈ 24.29",
+   "level": 2
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Classify 1/3 + 0.2 as rational or irrational",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Classify 7 · 1/3",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Classify 6.2 · 9.14",
+   "answer": "rational",
+   "level": 1
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Classify 12 + √18 as rational or irrational",
+   "answer": "irrational",
+   "level": 2
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Is 7π rational or irrational?",
+   "answer": "irrational",
+   "level": 2
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Is 2√75 + 3/4 rational or irrational?",
+   "answer": "irrational",
+   "level": 2
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Is √6 · √30 rational or irrational?",
+   "answer": "irrational",
+   "level": 3
+  },
+  {
+   "skill": "num-classify-sum-product",
+   "text": "Is √64 + 7 rational or irrational?",
+   "answer": "rational",
+   "level": 3
+  },
+  {
+   "skill": "expr-interpret-context",
+   "text": "A pottery class costs 2k + 18 dollars for k classes. What does 18 mean? (A) the total cost after one class (B) the fee paid once to sign up (C) the cost for each class you take (D) the number of classes you take [es] Un curso de cerámica cuesta 2k + 18 dólares por k clases. ¿Qué significa 18? (A) el costo total después de una clase (B) la cuota que se paga una vez al inscribirse (C) el costo de cada clase que tomas (D) el número de clases que tomas [key B] [skill expr-interpret-context] [tag C rate-start-swap]",
+   "answer": "B",
+   "level": 1
+  },
+  {
+   "skill": "expr-interpret-context",
+   "text": "A taxi ride costs 2m + 36 dollars for m miles. What does 2 mean? (A) the number of miles of the ride (B) the charge paid once to start the ride (C) the cost for each mile of the ride (D) the total cost after one mile [es] Un viaje en taxi cuesta 2m + 36 dólares por m millas. ¿Qué significa 2? (A) el número de millas del viaje (B) el cobro que se paga una vez al empezar (C) el costo de cada milla del viaje (D) el costo total después de una milla [key C] [skill expr-interpret-context] [tag B rate-start-swap]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "expr-interpret-context",
+   "text": "Rosa has 56 + 8w dollars saved after w weeks. What does 56 mean? (A) the number of weeks Rosa saves (B) the money Rosa saves each week (C) the money Rosa has after a week (D) the money Rosa had at the start [es] Rosa tiene 56 + 8w dólares ahorrados después de w semanas. ¿Qué significa 56? (A) el número de semanas que Rosa ahorra (B) el dinero que Rosa ahorra cada semana (C) el dinero que Rosa tiene después de una semana (D) el dinero que Rosa tenía al principio [key D] [skill expr-interpret-context] [tag B rate-start-swap]",
+   "answer": "D",
+   "level": 2
+  },
+  {
+   "skill": "expr-interpret-context",
+   "text": "A library has 32 + 6m books after m months. What does 6 mean? (A) the number of months that have passed (B) the books the library adds each month (C) the books the library had at the start (D) the books the library has after a month [es] Una biblioteca tiene 32 + 6m libros después de m meses. ¿Qué significa 6? (A) el número de meses que han pasado (B) los libros que la biblioteca suma cada mes (C) los libros que la biblioteca tenía al principio (D) los libros que la biblioteca tiene después de un mes [key B] [skill expr-interpret-context] [tag C rate-start-swap]",
+   "answer": "B",
+   "level": 2
+  },
+  {
+   "skill": "expr-interpret-context",
+   "text": "A pool holds 190 − 11t liters after t minutes of draining. What does 190 mean? (A) the liters that drain out each minute (B) the minutes it takes to drain (C) the liters in the pool at the start (D) the liters left after one minute [es] Una piscina tiene 190 − 11t litros después de t minutos de vaciarse. ¿Qué significa 190? (A) los litros que salen cada minuto (B) los minutos que tarda en vaciarse (C) los litros de la piscina al principio (D) los litros que quedan después de un minuto [key C] [skill expr-interpret-context] [tag A rate-start-swap]",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "expr-interpret-context",
+   "text": "A gift card has 120 − 9n dollars left after n coffees. What does 9 mean? (A) the price of each coffee bought (B) the money left after one coffee (C) the money on the card at the start (D) the number of coffees bought [es] A una tarjeta de regalo le quedan 120 − 9n dólares después de n cafés. ¿Qué significa 9? (A) el precio de cada café comprado (B) el dinero que queda después de un café (C) el dinero de la tarjeta al principio (D) el número de cafés comprados [key A] [skill expr-interpret-context] [tag C rate-start-swap]",
+   "answer": "A",
+   "level": 3
+  },
+  {
+   "skill": "expr-interpret-context",
+   "text": "A class trip costs 10n + 90 dollars for n students. What does 10n mean? (A) the cost of the bus for the whole class (B) the number of students who go on the trip (C) the cost of the tickets for all the students (D) the price of the ticket for one student [es] Un viaje de la clase cuesta 10n + 90 dólares por n estudiantes. ¿Qué significa 10n? (A) el costo del autobús para toda la clase (B) el número de estudiantes que van al viaje (C) el costo de los boletos de todos los estudiantes (D) el precio del boleto de un estudiante [key C] [skill expr-interpret-context] [tag A rate-start-swap]",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "expr-interpret-context",
+   "text": "A phone plan costs 8g + 21 dollars for g gigabytes of data. What does 21 mean? (A) the cost for each gigabyte of data (B) the total cost for one gigabyte (C) the price paid once for the plan (D) the number of gigabytes of data [es] Un plan de teléfono cuesta 8g + 21 dólares por g gigabytes de datos. ¿Qué significa 21? (A) el costo de cada gigabyte de datos (B) el costo total por un gigabyte (C) el precio que se paga una vez por el plan (D) el número de gigabytes de datos [key C] [skill expr-interpret-context] [tag A rate-start-swap]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Solve 5x + y = 10 for x",
+   "answer": "x = (10 − y)/5",
+   "level": 1
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Solve 3x + y = 17 for y",
+   "answer": "y = 17 − 3x",
+   "level": 1
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Solve 2y = x + 11 for y",
+   "answer": "y = (x + 11)/2",
+   "level": 1
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Rewrite A = lw for l",
+   "answer": "l = A/w",
+   "level": 2
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Rewrite A = (1/2)bh for b",
+   "answer": "b = 2A/h",
+   "level": 3
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Rewrite y = mx + b for m",
+   "answer": "m = (y − b)/x",
+   "level": 3
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Rewrite P = 2(l + w) for l",
+   "answer": "l = P/2 − w",
+   "level": 3
+  },
+  {
+   "skill": "lin-formula-rearrange",
+   "text": "Solve 2x + y = 29 for x",
+   "answer": "x = (29 − y)/2",
+   "level": 1
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve 2px = s for x",
+   "answer": "x = s/(2p)",
+   "level": 1
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve sx + r = k for x",
+   "answer": "x = (k − r)/s",
+   "level": 1
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve bx − 5 = n for x",
+   "answer": "x = (n + 5)/b",
+   "level": 1
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve b(x − 9) = r for x",
+   "answer": "x = (r + 9b)/b",
+   "level": 2
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve x/k + 9 = c for x",
+   "answer": "x = k(c − 9)",
+   "level": 2
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve 6qx + t = m for x",
+   "answer": "x = (m − t)/(6q)",
+   "level": 2
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve cx + 2 = dx + 13 for x",
+   "answer": "x = 11/(c − d)",
+   "level": 3
+  },
+  {
+   "skill": "lin-literal-coef",
+   "text": "Solve 3(qx + 4) − 2qx = 15 + 4q for x",
+   "answer": "x = (3 + 4q)/q",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = 3x − 9 and y = −3x + 3. Where do the lines cross?",
+   "answer": "x = 2, y = −3",
+   "level": 1
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = 3x − 6 and y = 2x − 5. Where do the lines cross?",
+   "answer": "(1, −3)",
+   "level": 2
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = x + 1 and y = −2x − 5. Where do the lines cross?",
+   "answer": "(−2, −1)",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = (1/2)x − 4 and y = x − 6. Where do the lines cross?",
+   "answer": "(4, −2)",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph x + y = 4 and y = 3x + 4. Where do the lines cross?",
+   "answer": "(0, 4)",
+   "level": 2
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = (1/2)x + 2 and y = −2x + 7. Where do the lines cross?",
+   "answer": "(2, 3)",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = x + 3 and y = −3x − 13. Where do the lines cross?",
+   "answer": "(−4, −1)",
+   "level": 3
+  },
+  {
+   "skill": "sys-graph-solve",
+   "text": "Graph y = (1/2)x + 6 and y = −2x − 4. Where do the lines cross?",
+   "answer": "(−4, 4)",
+   "level": 3
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 3x + 4y ≤ 17",
+   "answer": "3x + 4y ≤ 17",
+   "level": 1,
+   "story": "Pens cost $3 each and notebooks cost $4 each. Let x be the number of pens and y the number of notebooks. Leo has $17 and cannot spend more than that. Write an inequality for what he can buy.",
+   "storyEs": "Los bolígrafos cuestan $3 cada uno y los cuadernos cuestan $4 cada uno. Sea x el número de bolígrafos y sea y el número de cuadernos. Leo tiene $17 y no puede gastar más. Escribe una desigualdad para lo que puede comprar."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 4x + 9y ≥ 45",
+   "answer": "4x + 9y ≥ 45",
+   "level": 2,
+   "story": "On a quiz, each short question is worth 4 points and each long question is worth 9 points. Let x be the number of short questions and y the number of long questions answered right. A score of at least 45 points passes. Write an inequality for a passing score.",
+   "storyEs": "En una prueba, cada pregunta corta vale 4 puntos y cada pregunta larga vale 9 puntos. Sea x el número de preguntas cortas y sea y el número de preguntas largas bien contestadas. Una nota de al menos 45 puntos aprueba. Escribe una desigualdad para una nota que aprueba."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 47x + 14y ≥ 340",
+   "answer": "47x + 14y ≥ 340",
+   "level": 2,
+   "story": "A bus holds 47 students and a van holds 14 students. Let x be the number of buses and y the number of vans. The school needs seats for at least 340 students. Write an inequality for the seats.",
+   "storyEs": "Un autobús lleva 47 estudiantes y una camioneta lleva 14 estudiantes. Sea x el número de autobuses y sea y el número de camionetas. La escuela necesita asientos para al menos 340 estudiantes. Escribe una desigualdad para los asientos."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 1.25x + 2.5y < 15",
+   "answer": "1.25x + 2.5y < 15",
+   "level": 3,
+   "story": "Apples cost $1.25 a pound and pears cost $2.50 a pound. Let x be the pounds of apples and y the pounds of pears. Kai wants to spend less than $15. Write an inequality for what he can buy.",
+   "storyEs": "Las manzanas cuestan $1.25 la libra y las peras cuestan $2.50 la libra. Sea x las libras de manzanas y sea y las libras de peras. Kai quiere gastar menos de $15. Escribe una desigualdad para lo que puede comprar."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 35x + 80y + 210 ≤ 1200",
+   "answer": "35x + 80y + 210 ≤ 1200",
+   "level": 3,
+   "story": "A freight elevator can carry at most 1200 pounds. A worker who weighs 210 pounds rides with boxes of 35 pounds and crates of 80 pounds. Let x be the number of boxes and y the number of crates. Write an inequality for a safe load.",
+   "storyEs": "Un ascensor de carga puede llevar como máximo 1200 libras. Un trabajador que pesa 210 libras sube con cajas de 35 libras y cajones de 80 libras. Sea x el número de cajas y sea y el número de cajones. Escribe una desigualdad para una carga segura."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 4x + 6y ≤ 35",
+   "answer": "4x + 6y ≤ 35",
+   "level": 1,
+   "story": "Pens cost $4 each and notebooks cost $6 each. Let x be the number of pens and y the number of notebooks. Leo has $35 and cannot spend more than that. Write an inequality for what he can buy.",
+   "storyEs": "Los bolígrafos cuestan $4 cada uno y los cuadernos cuestan $6 cada uno. Sea x el número de bolígrafos y sea y el número de cuadernos. Leo tiene $35 y no puede gastar más. Escribe una desigualdad para lo que puede comprar."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 3x + 8y ≤ 70",
+   "answer": "3x + 8y ≤ 70",
+   "level": 1,
+   "story": "Tomato plants cost $3 each and pepper plants cost $8 each. Let x be the number of tomato plants and y the number of pepper plants. The class can spend no more than $70. Write an inequality for the plants they can buy.",
+   "storyEs": "Las plantas de tomate cuestan $3 cada una y las de pimiento cuestan $8 cada una. Sea x el número de plantas de tomate y sea y el número de plantas de pimiento. La clase puede gastar como máximo $70. Escribe una desigualdad para las plantas que pueden comprar."
+  },
+  {
+   "skill": "sys-create-ineq",
+   "text": "Write an inequality: 2x + 10y ≥ 85",
+   "answer": "2x + 10y ≥ 85",
+   "level": 2,
+   "story": "On a quiz, each short question is worth 2 points and each long question is worth 10 points. Let x be the number of short questions and y the number of long questions answered right. A score of at least 85 points passes. Write an inequality for a passing score.",
+   "storyEs": "En una prueba, cada pregunta corta vale 2 puntos y cada pregunta larga vale 10 puntos. Sea x el número de preguntas cortas y sea y el número de preguntas largas bien contestadas. Una nota de al menos 85 puntos aprueba. Escribe una desigualdad para una nota que aprueba."
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph y < −2x + 1.",
+   "answer": "dashed line y = −2x + 1, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph y ≤ −3x − 6.",
+   "answer": "solid line y = −3x − 6, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph 2x + y > 2.",
+   "answer": "dashed line y = −2x + 2, shaded above",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph x > 1.",
+   "answer": "dashed line x = 1, shaded right",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph 6x − 2y < −2.",
+   "answer": "dashed line y = 3x + 1, shaded above",
+   "level": 3
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph y ≤ x + 2.",
+   "answer": "solid line y = x + 2, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph y ≥ 2x + 6.",
+   "answer": "solid line y = 2x + 6, shaded above",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-graph",
+   "text": "Graph 3x + y ≥ 3.",
+   "answer": "solid line y = −3x + 3, shaded above",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system y ≥ 3x + 1 and y < −2x + 4.",
+   "answer": "solid line y = 3x + 1, shaded above; dashed line y = −2x + 4, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system y > x − 2 and y ≤ −2x + 6.",
+   "answer": "dashed line y = x − 2, shaded above; solid line y = −2x + 6, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system x + y ≤ 7 and y > 2x − 4.",
+   "answer": "solid line y = −x + 7, shaded below; dashed line y = 2x − 4, shaded above",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system x ≤ −2 and y ≤ 2x + 1.",
+   "answer": "solid line x = −2, shaded left; solid line y = 2x + 1, shaded below",
+   "level": 2
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system −y < −x − 3 and y ≥ −2x − 3.",
+   "answer": "dashed line y = x + 3, shaded above; solid line y = −2x − 3, shaded above",
+   "level": 3
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system x ≥ 0 and y < −x + 5 and y ≥ x.",
+   "answer": "solid line x = 0, shaded right; dashed line y = −x + 5, shaded below; solid line y = x, shaded above",
+   "level": 3
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system y ≤ −x and y < 2x + 3.",
+   "answer": "solid line y = −x, shaded below; dashed line y = 2x + 3, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-ineq-system-graph",
+   "text": "Graph the system y > x and y ≤ −2x + 4.",
+   "answer": "dashed line y = x, shaded above; solid line y = −2x + 4, shaded below",
+   "level": 1
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = −2x + 1 and g(x) = 3x − 9 to solve f(x) = g(x).",
+   "answer": "x = 2",
+   "level": 1
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): −4, −1, 2, 5, 8; g(x): 8, 7, 6, 5, 4. For what x is f(x) = g(x)?",
+   "answer": "x = 3",
+   "level": 2
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = |x + 2| and g(x) = 4 to solve f(x) = g(x).",
+   "answer": "x = −6 or x = 2",
+   "level": 3
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = x² − 1 and g(x) = 2x + 7 to solve f(x) = g(x).",
+   "answer": "x = −2 or x = 4",
+   "level": 2
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = −3x + 3 and g(x) = 2x + 3 to solve f(x) = g(x).",
+   "answer": "x = 0",
+   "level": 1
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 6, 8, 10, 12, 14; g(x): 9, 8, 7, 6, 5. For what x is f(x) = g(x)?",
+   "answer": "x = 1",
+   "level": 2
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = x² − 1 and g(x) = x + 11 to solve f(x) = g(x).",
+   "answer": "x = −3 or x = 4",
+   "level": 2
+  },
+  {
+   "skill": "sys-intersect-solve",
+   "text": "Use the graphs of f(x) = |x + 1| + 1 and g(x) = 3 to solve f(x) = g(x).",
+   "answer": "x = −3 or x = 1",
+   "level": 3
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Is this relation a function? {(1, 8), (0, 3), (11, 20), (0, 7)}",
+   "answer": "not a function",
+   "level": 1
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Does each input have just one output? {(7, 14), (2, 3), (0, 7)}",
+   "answer": "yes",
+   "level": 1
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Classify the relation {(6, 13), (5, 5), (11, 12), (8, 6)} as a function or not a function",
+   "answer": "function",
+   "level": 1
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Is this relation a function? x: 1, 4, 8, 9; y: 5, 4, 11, 5",
+   "answer": "a function",
+   "level": 2
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Does each input have just one output? x: 0, 0, 5, 7, 10; y: 5, 13, 20, 3, 11",
+   "answer": "no",
+   "level": 2
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Classify the relation x: 1, 2, 5, 6, 10; y: 15, 9, 3, 15, 2 as a function or not a function",
+   "answer": "function",
+   "level": 2
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Is this relation a function? {(1, 18), (12, 17), (9, 8), (1, 20)}",
+   "answer": "not a function",
+   "level": 1
+  },
+  {
+   "skill": "func-is-function",
+   "text": "Does each input have just one output? {(1, 7), (2, 1), (12, 3), (0, 8)}",
+   "answer": "yes",
+   "level": 1
+  },
+  {
+   "skill": "func-interpret-notation",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(9) = 87 mean? (A) the tub holds 96 gallons after a while (B) the tub fills 87 gallons every 9 minutes (C) after 87 minutes, the tub holds 9 gallons (D) after 9 minutes, the tub holds 87 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(9) = 87? (A) la tina tiene 96 galones después de un rato (B) la tina se llena 87 galones cada 9 minutos (C) después de 87 minutos, la tina tiene 9 galones (D) después de 9 minutos, la tina tiene 87 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "func-interpret-notation",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 6 mean? (A) the tub holds 7 gallons after a while (B) the tub fills 6 gallons every 1 minutes (C) after 6 minutes, the tub holds 0 gallons (D) after 0 minutes, the tub holds 6 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 6? (A) la tina tiene 7 galones después de un rato (B) la tina se llena 6 galones cada 1 minutos (C) después de 6 minutos, la tina tiene 0 galones (D) después de 0 minutos, la tina tiene 6 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "func-interpret-notation",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(31) = 14 mean? (A) after 14 minutes, the tub holds 31 gallons (B) after 31 minutes, the tub holds 14 gallons (C) the tub fills 14 gallons every 31 minutes (D) the tub holds 45 gallons after a while [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(31) = 14? (A) después de 14 minutos, la tina tiene 31 galones (B) después de 31 minutos, la tina tiene 14 galones (C) la tina se llena 14 galones cada 31 minutos (D) la tina tiene 45 galones después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]",
+   "answer": "B",
+   "level": 2
+  },
+  {
+   "skill": "func-interpret-notation",
+   "text": "w(n) is the gallons of water in a tub after n minutes. Which statement says that after 6 minutes, the tub holds 51 gallons? (A) w(51) = 6 (B) w(6) = 51 (C) w(57) = 51 (D) w(6) = 57 [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué expresión dice que después de 6 minutos, la tina tiene 51 galones? (A) w(51) = 6 (B) w(6) = 51 (C) w(57) = 51 (D) w(6) = 57 [key B] [skill func-interpret-notation] [tag A input-output-swap]",
+   "answer": "B",
+   "level": 2
+  },
+  {
+   "skill": "func-interpret-notation",
+   "text": "h(t) is the height in feet of a kite after t seconds. What do h(4) = 14 and h(7) = 19 tell you? (A) the output grew by 33 from input 4 to input 7 (B) the output grew by 3 from input 14 to input 19 (C) the output grew by 5 from input 4 to input 7 (D) the output stayed at 14 from input 4 to input 7 [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué te dicen h(4) = 14 y h(7) = 19? (A) la salida creció 33 de la entrada 4 a la entrada 7 (B) la salida creció 3 de la entrada 14 a la entrada 19 (C) la salida creció 5 de la entrada 4 a la entrada 7 (D) la salida se quedó en 14 de la entrada 4 a la entrada 7 [key C] [skill func-interpret-notation] [tag B input-output-swap]",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "func-interpret-notation",
+   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(0) = 25 mean? (A) Omar has saved 26 dollars after a while (B) Omar saves 25 dollars every 1 weeks (C) after 25 weeks, Omar has saved 0 dollars (D) after 0 weeks, Omar has saved 25 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(0) = 25? (A) Omar ha ahorrado 26 dólares después de un rato (B) Omar ahorra 25 dólares cada 1 semanas (C) después de 25 semanas, Omar ha ahorrado 0 dólares (D) después de 0 semanas, Omar ha ahorrado 25 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "answer": "D",
+   "level": 3
+  },
+  {
+   "skill": "func-interpret-notation",
+   "text": "p(n) is the pages Lin has read after n days. What does p(2) = 26 mean? (A) after 2 days, Lin has read 26 pages (B) Lin reads 26 pages every 2 days (C) after 26 days, Lin has read 2 pages (D) Lin has read 28 pages after a while [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(2) = 26? (A) después de 2 días, Lin ha leído 26 páginas (B) Lin lee 26 páginas cada 2 días (C) después de 26 días, Lin ha leído 2 páginas (D) Lin ha leído 28 páginas después de un rato [key A] [skill func-interpret-notation] [tag C input-output-swap]",
+   "answer": "A",
+   "level": 1
+  },
+  {
+   "skill": "func-interpret-notation",
+   "text": "p(n) is the pages Lin has read after n days. What does p(0) = 15 mean? (A) Lin has read 16 pages after a while (B) Lin reads 15 pages every 1 days (C) after 0 days, Lin has read 15 pages (D) after 15 days, Lin has read 0 pages [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(0) = 15? (A) Lin ha leído 16 páginas después de un rato (B) Lin lee 15 páginas cada 1 días (C) después de 0 días, Lin ha leído 15 páginas (D) después de 15 días, Lin ha leído 0 páginas [key C] [skill func-interpret-notation] [tag D input-output-swap]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph shows the points (1, −2), (3, 5), (4, −4) and (5, −1). State the domain and range.",
+   "answer": "domain: {1, 3, 4, 5}; range: {−4, −2, −1, 5}",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−5, 4) to (2, 0), with an open dot at (−5, 4) and a closed dot at (2, 0). State the domain and range.",
+   "answer": "domain: −5 < x ≤ 2; range: 0 ≤ y < 4",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−4, 2) to (1, 9), with closed dots at both ends. State the domain and range.",
+   "answer": "domain: [−4, 1]; range: [2, 9]",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is y = √(x − 4) + 1. State the domain and range.",
+   "answer": "domain: x ≥ 4; range: y ≥ 1",
+   "level": 3
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph shows the points (−1, 6), (2, −1), (4, 4) and (5, 0). State the domain and range.",
+   "answer": "domain: {−1, 2, 4, 5}; range: {−1, 0, 4, 6}",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−2, 0) to (1, 3), with closed dots at both ends. State the domain and range.",
+   "answer": "domain: −2 ≤ x ≤ 1; range: 0 ≤ y ≤ 3",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−3, 2) to (6, 1), with an open dot at (−3, 2) and a closed dot at (6, 1). State the domain and range.",
+   "answer": "domain: −3 < x ≤ 6; range: 1 ≤ y < 2",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-range",
+   "text": "The graph of f is the segment from (−3, 1) to (2, 6), with closed dots at both ends. State the domain and range.",
+   "answer": "domain: [−3, 2]; range: [1, 6]",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-context",
+   "text": "A bus holds 60 riders, and each ride costs $7. Let R(n) = 7n be the money from n riders. What is a sensible domain? (A) the whole numbers from −60 to 60 (B) all the numbers from 0 to 60 (C) the whole numbers from 0 to 420 (D) the whole numbers from 0 to 60 [es] Un autobús lleva 60 pasajeros, y cada viaje cuesta $7. Sea R(n) = 7n el dinero por n pasajeros. ¿Cuál es un dominio razonable? (A) los números enteros de −60 a 60 (B) todos los números de 0 a 60 (C) los números enteros de 0 a 420 (D) los números enteros de 0 a 60 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap]",
+   "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-context",
+   "text": "A school orders T-shirts for a club of 100 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 189 shirts (B) n = −22 shirts (C) n = 22 shirts (D) n = 19.5 shirts [es] Una escuela pide camisetas para un club de 100 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 189 camisetas (B) n = −22 camisetas (C) n = 22 camisetas (D) n = 19.5 camisetas [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D non-viable-answer]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-context",
+   "text": "A movie lasts 12 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) only the whole numbers from 1 to 12 (B) all the numbers from 0 to 12 (C) all the numbers from −12 to 12 (D) all the numbers greater than 12 [es] Una película dura 12 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 12 (B) todos los números de 0 a 12 (C) todos los números de −12 a 12 (D) todos los números mayores que 12 [key B] [skill func-domain-context] [tag C non-viable-answer] [tag D non-viable-answer]",
+   "answer": "B",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-context",
+   "text": "A theater sells tickets for $2 each, and it has 60 seats. Let R(n) = 2n be the money from n tickets. What is a sensible domain? (A) the whole numbers from −60 to 60 (B) the whole numbers from 0 to 120 (C) the whole numbers from 0 to 60 (D) all the numbers from 0 to 60 [es] Un teatro vende boletos a $2 cada uno, y tiene 60 asientos. Sea R(n) = 2n el dinero por n boletos. ¿Cuál es un dominio razonable? (A) los números enteros de −60 a 60 (B) los números enteros de 0 a 120 (C) los números enteros de 0 a 60 (D) todos los números de 0 a 60 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B input-output-swap] [tag D non-viable-answer]",
+   "answer": "C",
+   "level": 2
+  },
+  {
+   "skill": "func-domain-context",
+   "text": "A school orders T-shirts for a club of 120 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 94 shirts (B) n = 22.5 shirts (C) n = 183 shirts (D) n = −94 shirts [es] Una escuela pide camisetas para un club de 120 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 94 camisetas (B) n = 22.5 camisetas (C) n = 183 camisetas (D) n = −94 camisetas [key A] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]",
+   "answer": "A",
+   "level": 3
+  },
+  {
+   "skill": "func-domain-context",
+   "text": "A candle burns for 4 hours. Let h(t) be its height after t hours. What is a sensible domain? (A) only the whole numbers from 1 to 4 (B) all the numbers greater than 4 (C) all the numbers from −4 to 4 (D) all the numbers from 0 to 4 [es] Una vela se quema durante 4 horas. Sea h(t) su altura después de t horas. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 4 (B) todos los números mayores que 4 (C) todos los números de −4 a 4 (D) todos los números de 0 a 4 [key D] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer]",
+   "answer": "D",
+   "level": 3
+  },
+  {
+   "skill": "func-domain-context",
+   "text": "A food truck sells tacos for $3 each, and it makes 50 tacos a day. Let R(n) = 3n be the money from n tacos. What is a sensible domain? (A) the whole numbers from 0 to 150 (B) all the numbers from 0 to 50 (C) the whole numbers from −50 to 50 (D) the whole numbers from 0 to 50 [es] Un camión de comida vende tacos a $3 cada uno, y hace 50 tacos al día. Sea R(n) = 3n el dinero por n tacos. ¿Cuál es un dominio razonable? (A) los números enteros de 0 a 150 (B) todos los números de 0 a 50 (C) los números enteros de −50 a 50 (D) los números enteros de 0 a 50 [key D] [skill func-domain-context] [tag A input-output-swap] [tag B non-viable-answer] [tag C non-viable-answer]",
+   "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "func-domain-context",
+   "text": "A school orders T-shirts for a club of 90 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 81 shirts (B) n = 27.5 shirts (C) n = 142 shirts (D) n = −81 shirts [es] Una escuela pide camisetas para un club de 90 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 81 camisetas (B) n = 27.5 camisetas (C) n = 142 camisetas (D) n = −81 camisetas [key A] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer]",
+   "answer": "A",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the line y = 2x + 8. Find the x-intercept and the y-intercept.",
+   "answer": "x-intercept: (−4, 0); y-intercept: (0, 8)",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the line y = 4x − 16. Find the x-intercept and the y-intercept.",
+   "answer": "x-intercept: (4, 0); y-intercept: (0, −16)",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the parabola y = x² − 2x − 15. Where is f positive?",
+   "answer": "x < −3 or x > 5",
+   "level": 2
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the parabola y = −x² − 2x + 3. Where is f negative?",
+   "answer": "x < −3 or x > 1",
+   "level": 3
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the line y = 3x + 6. Find the x-intercept and the y-intercept.",
+   "answer": "x-intercept: (−2, 0); y-intercept: (0, 6)",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the line y = −4x + 16. Find the x-intercept and the y-intercept.",
+   "answer": "x-intercept: (4, 0); y-intercept: (0, 16)",
+   "level": 1
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the parabola y = x² + 2x − 15. Where is f negative?",
+   "answer": "−5 < x < 3",
+   "level": 2
+  },
+  {
+   "skill": "func-intercepts-sign",
+   "text": "The graph of f is the parabola y = −x² + x + 20. Find the zeros and the y-intercept.",
+   "answer": "zeros: (−4, 0), (5, 0); y-intercept: (0, 20)",
+   "level": 2
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 4)² − 1. Where is f decreasing?",
+   "answer": "x > 4",
+   "level": 1
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 1)² − 1. Where is f increasing?",
+   "answer": "(−∞, 1)",
+   "level": 1
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is y = |x − 2| − 2. Where is f decreasing, and what is its minimum?",
+   "answer": "decreasing: x < 2; minimum: −2",
+   "level": 2
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 2)² − 2. Where is f decreasing, and what is its maximum?",
+   "answer": "decreasing: x > 2; maximum: −2",
+   "level": 2
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 4)² + 2 for 1 ≤ x ≤ 7. Where is f increasing, and what is its maximum?",
+   "answer": "increasing: 1 < x < 4; maximum: 2",
+   "level": 3
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = 2(x + 2)² + 3. Where is f increasing, and what is its minimum?",
+   "answer": "increasing: x > −2; minimum: (−2, 3)",
+   "level": 3
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x + 1)² − 5. Where is f decreasing?",
+   "answer": "x > −1",
+   "level": 1
+  },
+  {
+   "skill": "func-increase-decrease",
+   "text": "The graph of f is the parabola y = −(x − 1)² − 3. Where is f increasing?",
+   "answer": "(−∞, 1)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch y = 30 − 5x for 0 ≤ x ≤ 6.",
+   "answer": "closed dot at (0, 30); closed dot at (6, 0)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch f(x) = 2x for 0 ≤ x ≤ 4 and f(x) = 8 for 4 < x ≤ 6.",
+   "answer": "closed dot at (0, 0); closed dot at (4, 8); closed dot at (6, 8); (5, 8)",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Which graph shows y = −3x + 8? A: the line through (0, 8) and (−3, 9). B: the line through (8, 0) and (9, −3). C: the line through (0, 8) and (1, 5).",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch y = 40 − 4x for 0 ≤ x ≤ 3.",
+   "answer": "(0, 40), (3, 28)",
+   "level": 3
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Which graph shows y = 2x + 3? A: the line through (0, 3) and (2, 4). B: the line through (3, 0) and (4, 2). C: the line through (0, 3) and (1, 5).",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch y = 40 − 5x for 0 ≤ x ≤ 4.",
+   "answer": "closed dot at (0, 40); closed dot at (4, 20)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Which graph shows y = 12 − 3x for 0 ≤ x ≤ 4? A: the segment from (0, 12) to (4, 0), with closed dots at both ends. B: the segment from (0, 0) to (4, 12), with closed dots at both ends. C: the segment from (0, 12) to (3, 0), with closed dots at both ends.",
+   "answer": "A",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-story",
+   "text": "Sketch f(x) = 3x for 0 ≤ x ≤ 4 and f(x) = 12 for 4 < x ≤ 7.",
+   "answer": "closed dot at (0, 0); closed dot at (4, 12); closed dot at (7, 12); (5, 12)",
+   "level": 2
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 3x + 5, and the table shows g: x: 0, 1, 2; g(x): 1, 6, 11. Which function has the greater y-intercept?",
+   "answer": "f",
+   "level": 1
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 4x + 5, and the table shows g: x: 0, 1, 2; g(x): 1, 6, 11. Which function has the greater rate of change?",
+   "answer": "g",
+   "level": 1
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 7x + 2, and the graph of g is the line through (0, 7) and (2, 15). Which function has the greater rate of change?",
+   "answer": "f",
+   "level": 2
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 4x + 4, and the table shows g: x: 0, 1, 2; g(x): 7, 10, 13. How much greater is the y-intercept of g than the y-intercept of f?",
+   "answer": "3",
+   "level": 2
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = −(x + 1)² + 8, and the graph of g is the parabola with vertex (1, 5) through (2, 4). Which function has the greater maximum?",
+   "answer": "f",
+   "level": 3
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 4x + 3, and the table shows g: x: 0, 1, 2; g(x): 1, 6, 11. Which function has the greater value at x = 4?",
+   "answer": "g",
+   "level": 3
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 3x + 2, and the table shows g: x: 0, 1, 2; g(x): −2, 2, 6. Which function has the greater y-intercept?",
+   "answer": "f",
+   "level": 1
+  },
+  {
+   "skill": "func-compare",
+   "text": "f(x) = 4x, and the table shows g: x: 0, 1, 2; g(x): 4, 5, 6. Which function has the greater rate of change?",
+   "answer": "f",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = |x + 3| + 2.",
+   "answer": "(−3, 2), (−4, 3), (−2, 3)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = |x + 4| + 4.",
+   "answer": "(−4, 4), (−6, 6), (−2, 6)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = √(x − 4) + 3.",
+   "answer": "(4, 3), (5, 4), (8, 5)",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = −|x − 1| + 1.",
+   "answer": "(1, 1), (0, 0), (2, 0)",
+   "level": 2
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = 2|x + 3| + 2.",
+   "answer": "(−3, 2), (−4, 4), (−2, 4)",
+   "level": 3
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = −2√(x − 4).",
+   "answer": "(4, 0), (5, −2), (8, −4)",
+   "level": 3
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = |x + 1| − 1.",
+   "answer": "(−1, −1), (−2, 0), (0, 0)",
+   "level": 1
+  },
+  {
+   "skill": "func-graph-abs-sqrt",
+   "text": "Graph f(x) = |x − 3| + 4.",
+   "answer": "(3, 4), (1, 6), (5, 6)",
+   "level": 1
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = −x − 3 for x < −2 and f(x) = −2x + 5 for x ≥ −2.",
+   "answer": "open dot at (−2, −1); (−3, 0); closed dot at (−2, 9); (−1, 7)",
+   "level": 1
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 2x + 1 for x ≤ −2 and f(x) = 2 for x > −2.",
+   "answer": "closed dot at (−2, −3); (−3, −5); open dot at (−2, 2); (−1, 2)",
+   "level": 1
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 2 for 0 < x ≤ 1 and f(x) = 4 for 1 < x ≤ 2.",
+   "answer": "open dot at (0, 2); closed dot at (1, 2); open dot at (1, 4); closed dot at (2, 4)",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 6 for 0 ≤ x < 2 and f(x) = 3 for 2 ≤ x ≤ 4.",
+   "answer": "closed dot at (0, 6); open dot at (2, 6); closed dot at (2, 3); closed dot at (4, 3)",
+   "level": 2
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 3 for 0 < x ≤ 1 and f(x) = 5 for 1 < x ≤ 2 and f(x) = 7 for 2 < x ≤ 3.",
+   "answer": "open dot at (0, 3); closed dot at (1, 3); open dot at (1, 5); closed dot at (2, 5); open dot at (2, 7); closed dot at (3, 7)",
+   "level": 3
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = −2x for x < 3 and f(x) = 4 for x ≥ 3.",
+   "answer": "open dot at (3, −6); (2, −4); closed dot at (3, 4); (4, 4)",
+   "level": 3
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = −x + 1 for x < −1 and f(x) = x + 6 for x ≥ −1.",
+   "answer": "open dot at (−1, 2); (−2, 3); closed dot at (−1, 5); (0, 6)",
+   "level": 1
+  },
+  {
+   "skill": "func-piecewise-graph",
+   "text": "Graph f(x) = 3x − 2 for x ≤ 0 and f(x) = 3 for x > 0.",
+   "answer": "closed dot at (0, −2); (−1, −5); open dot at (0, 3); (1, 3)",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-vertical",
+   "text": "f(x) = 6x + 9 and g(x) = f(x) − 2. Write g(x).",
+   "answer": "g(x) = 6x + 7",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-vertical",
+   "text": "Simplify g(x) for f(x) = 7x − 8 and g(x) = f(x) − 3",
+   "answer": "g(x) = 7x − 11",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-vertical",
+   "text": "Simplify g(x) for f(x) = x² + x + 3 and g(x) = f(x) − 7",
+   "answer": "g(x) = x² + x − 4",
+   "level": 2
+  },
+  {
+   "skill": "func-transform-vertical",
+   "text": "f(x) = −5x − 4 and g(x) = f(x) − 3. Write g(x).",
+   "answer": "g(x) = −5x − 7",
+   "level": 2
+  },
+  {
+   "skill": "func-transform-vertical",
+   "text": "Simplify g(x) for f(x) = 3x² − 5x − 4 and g(x) = f(x) − 5",
+   "answer": "g(x) = 3x² − 5x − 9",
+   "level": 3
+  },
+  {
+   "skill": "func-transform-vertical",
+   "text": "f(x) = 5x + 6 and g(x) = f(x) + 7. Write g(x).",
+   "answer": "g(x) = 5x + 13",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-vertical",
+   "text": "Simplify g(x) for f(x) = 6x − 8 and g(x) = f(x) + 7",
+   "answer": "g(x) = 6x − 1",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-vertical",
+   "text": "Simplify g(x) for f(x) = 4x − 2 and g(x) = 3 + f(x)",
+   "answer": "g(x) = 4x + 1",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "text": "f(x) = 2x − 3 and g(x) = f(x − 1). Write g(x).",
+   "answer": "g(x) = 2x − 5",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "text": "Simplify g(x) for f(x) = 2x + 6 and g(x) = f(x − 4)",
+   "answer": "g(x) = 2x − 2",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "text": "f(x) = −3x + 4 and g(x) = f(x − 4). Write g(x).",
+   "answer": "g(x) = −3x + 16",
+   "level": 2
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "text": "f(x) = 5x + 9. If g(x) = f(x − k) and g(3) = 14, find k.",
+   "answer": "k = 2",
+   "level": 3
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "text": "f(x) = 3x + 5 and g(x) = f(x + 5). Write g(x).",
+   "answer": "g(x) = 3x + 20",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "text": "Simplify g(x) for f(x) = 5x − 3 and g(x) = f(x − 4)",
+   "answer": "g(x) = 5x − 23",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "text": "Simplify g(x) for f(x) = 5x + 5 and g(x) = f(x + 3)",
+   "answer": "g(x) = 5x + 20",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-horizontal",
+   "text": "Simplify g(x) for f(x) = x² + 6 and g(x) = f(x − 3)",
+   "answer": "g(x) = x² − 6x + 15",
+   "level": 2
+  },
+  {
+   "skill": "func-transform-stretch",
+   "text": "Simplify g(x) for f(x) = x² − 4x − 3 and g(x) = 2f(x)",
+   "answer": "g(x) = 2x² − 8x − 6",
+   "level": 2
+  },
+  {
+   "skill": "func-transform-stretch",
+   "text": "Simplify g(x) for f(x) = 3x − 18 and g(x) = (1/3)f(x)",
+   "answer": "g(x) = x − 6",
+   "level": 2
+  },
+  {
+   "skill": "func-transform-stretch",
+   "text": "f(x) = 3x² − 5 and g(x) = 3f(x). Write g(x).",
+   "answer": "g(x) = 9x² − 15",
+   "level": 2
+  },
+  {
+   "skill": "func-transform-stretch",
+   "text": "g(x) = 3f(x). How is the graph of g related to the graph of f?",
+   "answer": "stretched by 3",
+   "level": 2
+  },
+  {
+   "skill": "func-transform-stretch",
+   "text": "f(x) = 4x + 3. If g(x) = k·f(x) and g(3) = 75, find k.",
+   "answer": "k = 5",
+   "level": 3
+  },
+  {
+   "skill": "func-transform-stretch",
+   "text": "Simplify g(x) for f(x) = x² − 3x + 9 and g(x) = f(2x)",
+   "answer": "g(x) = 4x² − 6x + 9",
+   "level": 3
+  },
+  {
+   "skill": "func-transform-stretch",
+   "text": "f(x) = 3x − 9 and g(x) = 2f(x). Write g(x).",
+   "answer": "g(x) = 6x − 18",
+   "level": 1
+  },
+  {
+   "skill": "func-transform-stretch",
+   "text": "Simplify g(x) for f(x) = x² − 6x + 7 and g(x) = 5f(x)",
+   "answer": "g(x) = 5x² − 30x + 35",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (0, −1) and (3, 5). What is its slope?",
+   "answer": "2",
+   "level": 1
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (0, 3) and (2, −5). What is its slope?",
+   "answer": "−4",
+   "level": 1
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (0, 4) and (3, 8). What is its slope?",
+   "answer": "4/3",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (1, −4) and (4, −13). What is its slope?",
+   "answer": "m = −9/3 = −3",
+   "level": 2
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (5, 3) and (3, 11). What is its slope?",
+   "answer": "−4",
+   "level": 3
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (−3, −4) and (−1, 2). What is its slope?",
+   "answer": "3",
+   "level": 1
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (−2, 2) and (1, −7). What is its slope?",
+   "answer": "−3",
+   "level": 1
+  },
+  {
+   "skill": "linf-slope-graph",
+   "text": "The graph shows the line through (−3, −3) and (−1, 3). What is its slope?",
+   "answer": "m = 6/2 = 3",
+   "level": 2
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = −3x − 4.",
+   "answer": "through (0, −4) and (1, −7)",
+   "level": 1
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = −(1/2)x + 4.",
+   "answer": "through (0, 4) and (2, 3)",
+   "level": 2
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph x = −5.",
+   "answer": "through (−5, 0) and (−5, 4)",
+   "level": 2
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph x + y = 1.",
+   "answer": "through (0, 1) and (1, 0)",
+   "level": 3
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = −3x + 3.",
+   "answer": "through (0, 3) and (1, 0)",
+   "level": 1
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = −4x + 4.",
+   "answer": "through (0, 4) and (1, 0)",
+   "level": 1
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph y = (1/5)x − 4.",
+   "answer": "through (0, −4) and (5, −3)",
+   "level": 2
+  },
+  {
+   "skill": "linf-graph-slope-intercept",
+   "text": "Graph x = 2.",
+   "answer": "through (2, 0) and (2, 2)",
+   "level": 2
+  },
+  {
+   "skill": "linf-interpret",
+   "text": "A taxi charges y = 8x + 16 dollars for a ride of x miles. What does the slope mean? (A) the cost is $8 before any miles (B) the cost goes up $16 for each mile (C) the ride is 8 miles long in all (D) the cost goes up $8 for each mile [es] Un taxi cobra y = 8x + 16 dólares por un viaje de x millas. ¿Qué significa la pendiente? (A) el costo es $8 antes de cualquier milla (B) el costo sube $16 por cada milla (C) el viaje mide 8 millas en total (D) el costo sube $8 por cada milla [key D] [skill linf-interpret] [tag A rate-start-swap]",
+   "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "linf-interpret",
+   "text": "A taxi charges y = 9x + 24 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $9 before any miles (B) the cost is $24 before any miles (C) the cost goes up $24 for each mile (D) the ride is 24 miles long in all [es] Un taxi cobra y = 9x + 24 dólares por un viaje de x millas. ¿Qué significa el intercepto en y? (A) el costo es $9 antes de cualquier milla (B) el costo es $24 antes de cualquier milla (C) el costo sube $24 por cada milla (D) el viaje mide 24 millas en total [key B] [skill linf-interpret] [tag C rate-start-swap]",
+   "answer": "B",
+   "level": 1
+  },
+  {
+   "skill": "linf-interpret",
+   "text": "A candle is h = 25 − 5t centimeters tall after t hours. What does −5 mean? (A) the candle gets 5 centimeters shorter each hour (B) the candle gets 5 centimeters taller each hour (C) the candle burns for 5 hours before it is gone (D) the candle is 5 centimeters tall at the start [es] Una vela mide h = 25 − 5t centímetros después de t horas. ¿Qué significa −5? (A) la vela se acorta 5 centímetros cada hora (B) la vela crece 5 centímetros cada hora (C) la vela se quema 5 horas hasta acabarse (D) la vela mide 5 centímetros al principio [key A] [skill linf-interpret] [tag D rate-start-swap]",
+   "answer": "A",
+   "level": 2
+  },
+  {
+   "skill": "linf-interpret",
+   "text": "A tree is y = 4x + 40 feet tall x years after it is planted. What does the slope mean? (A) the tree grows for 4 years in all (B) the tree is 4 feet tall when planted (C) the tree grows 4 feet each year (D) the tree grows 40 feet each year [es] Un árbol mide y = 4x + 40 pies de alto x años después de plantarlo. ¿Qué significa la pendiente? (A) el árbol crece durante 4 años en total (B) el árbol mide 4 pies al plantarlo (C) el árbol crece 4 pies cada año (D) el árbol crece 40 pies cada año [key C] [skill linf-interpret] [tag B rate-start-swap]",
+   "answer": "C",
+   "level": 2
+  },
+  {
+   "skill": "linf-interpret",
+   "text": "Kai's savings are y = 18x + 126 dollars after x weeks. What does the point (0, 126) mean? (A) Kai has 18 dollars before any weeks pass (B) Kai adds 126 dollars to savings each week (C) Kai has 126 dollars before any weeks pass (D) Kai has 0 dollars after 126 weeks pass [es] Los ahorros de Kai son y = 18x + 126 dólares después de x semanas. ¿Qué significa el punto (0, 126)? (A) Kai tiene 18 dólares antes de que pase cualquier semana (B) Kai suma 126 dólares a sus ahorros cada semana (C) Kai tiene 126 dólares antes de que pase cualquier semana (D) Kai tiene 0 dólares después de 126 semanas [key C] [skill linf-interpret] [tag B rate-start-swap] [tag D input-output-swap]",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "linf-interpret",
+   "text": "A candle is h = 45 − 2t centimeters tall after t hours. What does −2 mean? (A) the candle is 2 centimeters tall at the start (B) the candle gets 2 centimeters taller each hour (C) the candle gets 2 centimeters shorter each hour (D) the candle burns for 2 hours before it is gone [es] Una vela mide h = 45 − 2t centímetros después de t horas. ¿Qué significa −2? (A) la vela mide 2 centímetros al principio (B) la vela crece 2 centímetros cada hora (C) la vela se acorta 2 centímetros cada hora (D) la vela se quema 2 horas hasta acabarse [key C] [skill linf-interpret] [tag A rate-start-swap]",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "linf-interpret",
+   "text": "A taxi charges y = 4x + 40 dollars for a ride of x miles. What does the slope mean? (A) the cost goes up $40 for each mile (B) the cost is $4 before any miles (C) the cost goes up $4 for each mile (D) the ride is 4 miles long in all [es] Un taxi cobra y = 4x + 40 dólares por un viaje de x millas. ¿Qué significa la pendiente? (A) el costo sube $40 por cada milla (B) el costo es $4 antes de cualquier milla (C) el costo sube $4 por cada milla (D) el viaje mide 4 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "linf-interpret",
+   "text": "A taxi charges y = 8x + 19 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $8 before any miles (B) the cost goes up $19 for each mile (C) the cost is $19 before any miles (D) the ride is 19 miles long in all [es] Un taxi cobra y = 8x + 19 dólares por un viaje de x millas. ¿Qué significa el intercepto en y? (A) el costo es $8 antes de cualquier milla (B) el costo sube $19 por cada milla (C) el costo es $19 antes de cualquier milla (D) el viaje mide 19 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 1, 3, 5, 7",
+   "answer": "linear",
+   "level": 1
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 5, 10, 20, 40",
+   "answer": "exponential",
+   "level": 1
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Classify the table x: 3, 4, 5, 6; y: 7, 11, 15, 19",
+   "answer": "linear",
+   "level": 1
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 23, 20, 17, 14",
+   "answer": "linear",
+   "level": 2
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 1, 2, 3; y: 16, 24, 36, 54",
+   "answer": "exponential",
+   "level": 2
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Is the table linear or exponential? x: 0, 2, 4, 6; y: 5, 10, 15, 20",
+   "answer": "linear",
+   "level": 2
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Are the points linear or exponential? (4, 1), (6, 3), (8, 5), (10, 7)",
+   "answer": "linear",
+   "level": 3
+  },
+  {
+   "skill": "exp-linear-or-exp-table",
+   "text": "Are the points linear or exponential? (2, 2), (3, 8), (4, 32), (5, 128)",
+   "answer": "exponential",
+   "level": 3
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A video has 40 views. The number of views triples every day. Is the growth linear or exponential?",
+   "answer": "exponential",
+   "level": 1,
+   "story": "A video has 40 views. The number of views triples every day. Is the growth linear or exponential?",
+   "storyEs": "Un video tiene 40 vistas. El número de vistas se triplica cada día. ¿El crecimiento es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A bean plant is 6 cm tall. It grows 3 cm each week. Is the growth linear or exponential?",
+   "answer": "linear",
+   "level": 1,
+   "story": "A bean plant is 6 cm tall. It grows 3 cm each week. Is the growth linear or exponential?",
+   "storyEs": "Una planta de frijol mide 6 cm. Crece 3 cm cada semana. ¿El crecimiento es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "Diego saves $16 each week from his job. Is the growth of his savings linear or exponential?",
+   "answer": "linear",
+   "level": 1,
+   "story": "Diego saves $16 each week from his job. Is the growth of his savings linear or exponential?",
+   "storyEs": "Diego ahorra $16 cada semana de su trabajo. ¿El crecimiento de sus ahorros es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A water tank holds 790 liters. It loses 25 liters each hour. Is the change linear or exponential?",
+   "answer": "linear",
+   "level": 2,
+   "story": "A water tank holds 790 liters. It loses 25 liters each hour. Is the change linear or exponential?",
+   "storyEs": "Un tanque de agua tiene 790 litros. Pierde 25 litros cada hora. ¿El cambio es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A car costs $27000 new. It loses 20% of its value each year. Is the change linear or exponential?",
+   "answer": "exponential",
+   "level": 2,
+   "story": "A car costs $27000 new. It loses 20% of its value each year. Is the change linear or exponential?",
+   "storyEs": "Un carro cuesta $27000 nuevo. Pierde el 20% de su valor cada año. ¿El cambio es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "Maya runs a mile in 9 minutes. Her time drops 6 seconds each week. Is the change linear or exponential?",
+   "answer": "linear",
+   "level": 2,
+   "story": "Maya runs a mile in 9 minutes. Her time drops 6 seconds each week. Is the change linear or exponential?",
+   "storyEs": "Maya corre una milla en 9 minutos. Su tiempo baja 6 segundos cada semana. ¿El cambio es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "An artist sells a painting for $700. Its value goes up 9% each year after that. Is the change in value linear or exponential?",
+   "answer": "exponential",
+   "level": 3,
+   "story": "An artist sells a painting for $700. Its value goes up 9% each year after that. Is the change in value linear or exponential?",
+   "storyEs": "Una artista vende una pintura en $700. Su valor sube 9% cada año después de eso. ¿El cambio de valor es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-linear-or-exp-context",
+   "text": "A taxi ride starts at $4. Then the taxi charges $2 for each mile. Is the cost of a ride linear or exponential?",
+   "answer": "linear",
+   "level": 3,
+   "story": "A taxi ride starts at $4. Then the taxi charges $2 for each mile. Is the cost of a ride linear or exponential?",
+   "storyEs": "Un viaje en taxi empieza en $4. Luego el taxi cobra $2 por cada milla. ¿El costo de un viaje es lineal o exponencial?"
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 2^x.",
+   "answer": "(0, 1), (1, 2), (2, 4)",
+   "level": 1
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 2(2)^x.",
+   "answer": "(0, 2), (1, 4), (2, 8)",
+   "level": 1
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 2^x + 2.",
+   "answer": "(0, 3), (1, 4), (2, 6); asymptote y = 2",
+   "level": 3
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 3(3)^x.",
+   "answer": "(0, 3), (1, 9), (2, 27)",
+   "level": 1
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 8(1/2)^x.",
+   "answer": "(0, 8), (1, 4), (2, 2)",
+   "level": 2
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 6(2)^x.",
+   "answer": "(0, 6), (−1, 3), (1, 12)",
+   "level": 2
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 2^x + 3.",
+   "answer": "(0, 4), (1, 5), (2, 7); asymptote y = 3",
+   "level": 3
+  },
+  {
+   "skill": "exp-graph",
+   "text": "Graph y = 3(2)^x + 1.",
+   "answer": "(0, 4), (1, 7), (2, 13)",
+   "level": 3
+  },
+  {
+   "skill": "exp-write-points",
+   "text": "Write the exponential function through (0, 13) and (1, 26)",
+   "answer": "y = 13(2)^x",
+   "level": 1
+  },
+  {
+   "skill": "exp-write-points",
+   "text": "Write an exponential function through (0, 8) and (1, 40)",
+   "answer": "f(x) = 8(5)^x",
+   "level": 1
+  },
+  {
+   "skill": "exp-write-points",
+   "text": "Write the exponential function through (0, 15) and (1, 5)",
+   "answer": "y = 15(1/3)^x",
+   "level": 1
+  },
+  {
+   "skill": "exp-write-points",
+   "text": "Write an exponential function for the table x: 0, 1, 2, 3; y: 9, 27, 81, 243",
+   "answer": "y = 9(3)^x",
+   "level": 2
+  },
+  {
+   "skill": "exp-write-points",
+   "text": "Write an exponential function for the table x: 0, 1, 2, 3; y: 11, 44, 176, 704",
+   "answer": "y = 11(4)^x",
+   "level": 2
+  },
+  {
+   "skill": "exp-write-points",
+   "text": "Write an exponential function through (0, 8) and (2, 128)",
+   "answer": "y = 8(4)^x",
+   "level": 2
+  },
+  {
+   "skill": "exp-write-points",
+   "text": "Write an exponential function for the table x: 0, 1, 2, 3; y: 128, 32, 8, 2",
+   "answer": "y = 128(1/4)^x",
+   "level": 3
+  },
+  {
+   "skill": "exp-write-points",
+   "text": "Write an exponential function through (0, 32) and (2, 8)",
+   "answer": "y = 32(1/2)^x",
+   "level": 3
+  },
+  {
+   "skill": "exp-compare-growth",
+   "text": "Eva's savings start at $19 and grow by $24 each week. Tom's savings start at $3 and double each week. Whose savings are larger after week 9? (A) Eva's, because Eva has more in the first weeks (B) Eva's, because adding $24 beats starting at $3 (C) Neither, because both amounts go up each week (D) Tom's, because the amount that doubles passes the other [es] Los ahorros de Eva empiezan en $19 y crecen $24 cada semana. Los ahorros de Tom empiezan en $3 y se duplican cada semana. ¿Quién tiene más ahorros después de la semana 9? (A) los de Eva, porque Eva tiene más en las primeras semanas (B) los de Eva, porque sumar $24 le gana a empezar con $3 (C) Ninguno, porque las dos cantidades suben cada semana (D) los de Tom, porque la cantidad que se duplica pasa a la otra [key D] [skill exp-compare-growth] [tag A early-values-only] [tag B early-values-only]",
+   "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "exp-compare-growth",
+   "text": "Mia's savings start at $27 and grow by $42 each week. Leo's savings start at $4 and double each week. Whose savings are larger after week 10? (A) Neither, because both amounts go up each week (B) Mia's, because adding $42 beats starting at $4 (C) Mia's, because Mia has more in the first weeks (D) Leo's, because the amount that doubles passes the other [es] Los ahorros de Mia empiezan en $27 y crecen $42 cada semana. Los ahorros de Leo empiezan en $4 y se duplican cada semana. ¿Quién tiene más ahorros después de la semana 10? (A) Ninguno, porque las dos cantidades suben cada semana (B) los de Mia, porque sumar $42 le gana a empezar con $4 (C) los de Mia, porque Mia tiene más en las primeras semanas (D) los de Leo, porque la cantidad que se duplica pasa a la otra [key D] [skill exp-compare-growth] [tag B early-values-only] [tag C early-values-only]",
+   "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "exp-compare-growth",
+   "text": "For x = 0, 1, 2, 3, f(x) is 12, 69, 126, 183 and g(x) is 3, 6, 12, 24. The patterns go on. Which is greater at x = 10? (A) g(x), since it is multiplied by 2 each time (B) neither, since they will be equal by then (C) f(x), since it goes up by 57 each time (D) f(x), since it is greater for the first values [es] Para x = 0, 1, 2, 3, f(x) es 12, 69, 126, 183 y g(x) es 3, 6, 12, 24. Los patrones siguen. ¿Cuál es mayor en x = 10? (A) g(x), porque se multiplica por 2 cada vez (B) ninguna, porque para entonces serán iguales (C) f(x), porque sube 57 cada vez (D) f(x), porque es mayor en los primeros valores [key A] [skill exp-compare-growth] [tag C early-values-only] [tag D early-values-only]",
+   "answer": "A",
+   "level": 2
+  },
+  {
+   "skill": "exp-compare-growth",
+   "text": "Ivy's savings start at $30 and grow by $25 each week. Raj's savings start at $2 and double each week. Whose savings are larger after week 9? (A) Ivy's, because adding $25 beats starting at $2 (B) Neither, because both amounts go up each week (C) Ivy's, because Ivy has more in the first weeks (D) Raj's, because the amount that doubles passes the other [es] Los ahorros de Ivy empiezan en $30 y crecen $25 cada semana. Los ahorros de Raj empiezan en $2 y se duplican cada semana. ¿Quién tiene más ahorros después de la semana 9? (A) los de Ivy, porque sumar $25 le gana a empezar con $2 (B) Ninguno, porque las dos cantidades suben cada semana (C) los de Ivy, porque Ivy tiene más en las primeras semanas (D) los de Raj, porque la cantidad que se duplica pasa a la otra [key D] [skill exp-compare-growth] [tag A early-values-only] [tag C early-values-only]",
+   "answer": "D",
+   "level": 2
+  },
+  {
+   "skill": "exp-compare-growth",
+   "text": "Compare f(x) = 40x and g(x) = 2^x for x ≥ 1. Which statement is true? (A) g(x) is greater for every value of x (B) f(x) and g(x) are equal for every x (C) g(x) is less at first, but later it is greater (D) f(x) is greater at first, so it stays greater [es] Compara f(x) = 40x y g(x) = 2^x para x ≥ 1. ¿Qué afirmación es verdadera? (A) g(x) es mayor para todo valor de x (B) f(x) y g(x) son iguales para todo x (C) g(x) es menor al principio, pero después es mayor (D) f(x) es mayor al principio, por eso sigue siendo mayor [key C] [skill exp-compare-growth] [tag D early-values-only]",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "exp-compare-growth",
+   "text": "For x = 0, 1, 2, 3, f(x) is 38, 67, 96, 125 and g(x) is 5, 10, 20, 40. The patterns go on. Which is greater at x = 10? (A) g(x), since it is multiplied by 2 each time (B) f(x), since it goes up by 29 each time (C) neither, since they will be equal by then (D) f(x), since it is greater for the first values [es] Para x = 0, 1, 2, 3, f(x) es 38, 67, 96, 125 y g(x) es 5, 10, 20, 40. Los patrones siguen. ¿Cuál es mayor en x = 10? (A) g(x), porque se multiplica por 2 cada vez (B) f(x), porque sube 29 cada vez (C) ninguna, porque para entonces serán iguales (D) f(x), porque es mayor en los primeros valores [key A] [skill exp-compare-growth] [tag B early-values-only] [tag D early-values-only]",
+   "answer": "A",
+   "level": 3
+  },
+  {
+   "skill": "exp-compare-growth",
+   "text": "Mia's savings start at $21 and grow by $40 each week. Leo's savings start at $5 and triple each week. Whose savings are larger after week 7? (A) Leo's, because the amount that triples passes the other (B) Neither, because both amounts go up each week (C) Mia's, because Mia has more in the first weeks (D) Mia's, because adding $40 beats starting at $5 [es] Los ahorros de Mia empiezan en $21 y crecen $40 cada semana. Los ahorros de Leo empiezan en $5 y se triplican cada semana. ¿Quién tiene más ahorros después de la semana 7? (A) los de Leo, porque la cantidad que se triplica pasa a la otra (B) Ninguno, porque las dos cantidades suben cada semana (C) los de Mia, porque Mia tiene más en las primeras semanas (D) los de Mia, porque sumar $40 le gana a empezar con $5 [key A] [skill exp-compare-growth] [tag C early-values-only] [tag D early-values-only]",
+   "answer": "A",
+   "level": 1
+  },
+  {
+   "skill": "exp-compare-growth",
+   "text": "For x = 0, 1, 2, 3, f(x) is 11, 57, 103, 149 and g(x) is 2, 4, 8, 16. The patterns go on. Which is greater at x = 11? (A) f(x), since it is greater for the first values (B) neither, since they will be equal by then (C) f(x), since it goes up by 46 each time (D) g(x), since it is multiplied by 2 each time [es] Para x = 0, 1, 2, 3, f(x) es 11, 57, 103, 149 y g(x) es 2, 4, 8, 16. Los patrones siguen. ¿Cuál es mayor en x = 11? (A) f(x), porque es mayor en los primeros valores (B) ninguna, porque para entonces serán iguales (C) f(x), porque sube 46 cada vez (D) g(x), porque se multiplica por 2 cada vez [key D] [skill exp-compare-growth] [tag A early-values-only] [tag C early-values-only]",
+   "answer": "D",
+   "level": 2
+  },
+  {
+   "skill": "seq-geom-write",
+   "text": "Write an explicit formula for the geometric sequence 11, 33, 99, 297, …",
+   "answer": "a_n = 11(3)^(n − 1)",
+   "level": 1
+  },
+  {
+   "skill": "seq-geom-write",
+   "text": "Write an explicit formula for the geometric sequence 13, 39, 117, …",
+   "answer": "a_n = 13(3)^(n − 1)",
+   "level": 1
+  },
+  {
+   "skill": "seq-geom-write",
+   "text": "Write an explicit formula for the geometric sequence 6, −24, 96, −384, …",
+   "answer": "a_n = 6(−4)^(n − 1)",
+   "level": 2
+  },
+  {
+   "skill": "seq-geom-write",
+   "text": "Write an explicit formula for the geometric sequence 135, 45, 15, 5, …",
+   "answer": "a_n = 135(1/3)^(n − 1)",
+   "level": 2
+  },
+  {
+   "skill": "seq-geom-write",
+   "text": "Write an explicit formula for the geometric sequence 270, 90, 30, 10, …",
+   "answer": "a_n = 270(1/3)^(n − 1)",
+   "level": 2
+  },
+  {
+   "skill": "seq-geom-write",
+   "text": "Write an explicit formula for the geometric sequence 8, −24, 72, −216, …",
+   "answer": "a_n = 8(−3)^(n − 1)",
+   "level": 2
+  },
+  {
+   "skill": "seq-geom-write",
+   "text": "Write a recursive formula for the geometric sequence 6, 18, 54, 162, …",
+   "answer": "a_1 = 6, a_n = 3a_(n − 1)",
+   "level": 3
+  },
+  {
+   "skill": "seq-geom-write",
+   "text": "Write a recursive formula for the geometric sequence 11, 44, 176, 704, …",
+   "answer": "a_1 = 11, a_n = 4a_(n − 1)",
+   "level": 3
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of y = (x + 1)² + 9",
+   "answer": "(−1, 9)",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "What is the vertex of f(x) = (x − 5)² + 4?",
+   "answer": "(5, 4)",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of y = (x − 1)² + 5",
+   "answer": "(1, 5)",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of y = 4(x − 8)² − 4",
+   "answer": "(8, −4)",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "What is the vertex of g(x) = −(x + 9)² − 4?",
+   "answer": "(−9, −4)",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of f(x) = 4(x + 7)²",
+   "answer": "(−7, 0)",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "Find the vertex of y = 10 − 5(x + 1)²",
+   "answer": "(−1, 10)",
+   "level": 3
+  },
+  {
+   "skill": "quad-vertex-form-read",
+   "text": "What is the vertex of f(x) = 4(x + 5)² + 3, and is it a maximum or a minimum?",
+   "answer": "(−5, 3), minimum",
+   "level": 3
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Rewrite in vertex form: y = x² − 6x + 15",
+   "answer": "y = (x − 3)² + 6",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Write y = x² − 10x + 32 in vertex form",
+   "answer": "y = (x − 5)² + 7",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Complete the square to write f(x) = x² − 6x + 13 in vertex form",
+   "answer": "f(x) = (x − 3)² + 4",
+   "level": 1
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Rewrite in vertex form: y = x² + 2x + 6",
+   "answer": "y = (x + 1)² + 5",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Write f(x) = x² − 14x + 45 in vertex form",
+   "answer": "f(x) = (x − 7)² − 4",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Complete the square to write y = x² + 6x − 4 in vertex form",
+   "answer": "y = (x + 3)² − 13",
+   "level": 2
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Rewrite in vertex form: f(x) = 3x² + 18x + 5",
+   "answer": "f(x) = 3(x + 3)² − 22",
+   "level": 3
+  },
+  {
+   "skill": "quad-vertex-form-convert",
+   "text": "Write y = −3x² + 24x + 6 in vertex form",
+   "answer": "y = −3(x − 4)² + 54",
+   "level": 3
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² − 4x − 12. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (2, −16); zeros (−2, 0), (6, 0); y-intercept (0, −12)",
+   "level": 1
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² + 8x + 15. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (−4, −1); zeros (−5, 0), (−3, 0); y-intercept (0, 15)",
+   "level": 1
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² − 6x − 7. Label the vertex, the axis of symmetry and the y-intercept.",
+   "answer": "vertex (3, −16); axis of symmetry x = 3; y-intercept (0, −7); (6, −7)",
+   "level": 2
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = −(x + 1)² + 3. Label the vertex and the y-intercept.",
+   "answer": "vertex (−1, 3); y-intercept (0, 2); (−2, 2)",
+   "level": 3
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² + 2x − 3. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (−1, −4); zeros (−3, 0), (1, 0); y-intercept (0, −3)",
+   "level": 1
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² + 8x + 12. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (−4, −4); zeros (−6, 0), (−2, 0); y-intercept (0, 12)",
+   "level": 1
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = −x² + 2x + 15. Label the vertex, the zeros and the y-intercept.",
+   "answer": "vertex (1, 16); zeros (−3, 0), (5, 0); y-intercept (0, 15)",
+   "level": 2
+  },
+  {
+   "skill": "quad-graph-features",
+   "text": "Graph y = x² − 2x − 15. Label the vertex, the axis of symmetry and the y-intercept.",
+   "answer": "vertex (1, −16); axis of symmetry x = 1; y-intercept (0, −15); (2, −15)",
+   "level": 2
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A ball's height is h(t) = −16t² + 96t + 11 feet after t seconds. Its vertex is (3, 155). What does the vertex mean? (A) the ball starts out 155 feet above the ground (B) the ball is highest, 155 feet, after 3 seconds (C) the ball is highest, 3 feet, after 155 seconds (D) the ball hits the ground after 3 seconds [es] La altura de una pelota es h(t) = −16t² + 96t + 11 pies después de t segundos. Su vértice es (3, 155). ¿Qué significa el vértice? (A) la pelota empieza a 155 pies sobre el suelo (B) la pelota está más alta, a 155 pies, a los 3 segundos (C) la pelota está más alta, a 3 pies, a los 155 segundos (D) la pelota cae al suelo a los 3 segundos [key B] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap]",
+   "answer": "B",
+   "level": 1
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A ball's height is h(t) = −16t² + 64t + 4 feet after t seconds. What does the y-intercept, 4, mean? (A) the ball is 4 feet high after 1 second (B) the ball goes 4 feet high at the most (C) the ball starts 4 feet above the ground (D) the ball lands on the ground after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 4 pies después de t segundos. ¿Qué significa el intercepto en y, 4? (A) la pelota está a 4 pies después de 1 segundo (B) la pelota sube 4 pies como máximo (C) la pelota empieza a 4 pies sobre el suelo (D) la pelota cae al suelo a los 4 segundos [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A rock is thrown from the ground, and h(t) = −16t(t − 5) is its height in feet after t seconds. What does the zero t = 5 mean? (A) the rock rises 5 feet each second (B) the rock starts 5 feet above the ground (C) the rock lands on the ground after 5 seconds (D) the rock is highest after 5 seconds [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 5) es su altura en pies después de t segundos. ¿Qué significa el cero t = 5? (A) la roca sube 5 pies cada segundo (B) la roca empieza a 5 pies sobre el suelo (C) la roca cae al suelo a los 5 segundos (D) la roca está más alta a los 5 segundos [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "answer": "C",
+   "level": 2
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A ball's height is h(t) = −16t² + 64t + 6 feet after t seconds. Its vertex is (2, 70). What does the vertex mean? (A) the ball hits the ground after 2 seconds (B) the ball is highest, 2 feet, after 70 seconds (C) the ball is highest, 70 feet, after 2 seconds (D) the ball starts out 70 feet above the ground [es] La altura de una pelota es h(t) = −16t² + 64t + 6 pies después de t segundos. Su vértice es (2, 70). ¿Qué significa el vértice? (A) la pelota cae al suelo a los 2 segundos (B) la pelota está más alta, a 2 pies, a los 70 segundos (C) la pelota está más alta, a 70 pies, a los 2 segundos (D) la pelota empieza a 70 pies sobre el suelo [key C] [skill quad-interpret-context] [tag A intercept-axis-swap] [tag B input-output-swap]",
+   "answer": "C",
+   "level": 2
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A model for a ball's height has zeros t = −2 and t = 6, with t in seconds after it is thrown. When does the ball hit the ground? (A) at −2 and at 6 seconds (B) at 6 seconds after the throw (C) at −2 seconds after the throw (D) at 4 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 6, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los −2 y a los 6 segundos (B) a los 6 segundos del lanzamiento (C) a los −2 segundos del lanzamiento (D) a los 4 segundos del lanzamiento [key B] [skill quad-interpret-context] [tag A non-viable-answer] [tag C non-viable-answer]",
+   "answer": "B",
+   "level": 3
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A rock is thrown from the ground, and h(t) = −16t(t − 6) is its height in feet after t seconds. What does the zero t = 6 mean? (A) the rock rises 6 feet each second (B) the rock starts 6 feet above the ground (C) the rock lands on the ground after 6 seconds (D) the rock is highest after 6 seconds [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 6) es su altura en pies después de t segundos. ¿Qué significa el cero t = 6? (A) la roca sube 6 pies cada segundo (B) la roca empieza a 6 pies sobre el suelo (C) la roca cae al suelo a los 6 segundos (D) la roca está más alta a los 6 segundos [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "answer": "C",
+   "level": 3
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A ball's height is h(t) = −16t² + 128t + 7 feet after t seconds. Its vertex is (4, 263). What does the vertex mean? (A) the ball is highest, 4 feet, after 263 seconds (B) the ball hits the ground after 4 seconds (C) the ball starts out 263 feet above the ground (D) the ball is highest, 263 feet, after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 128t + 7 pies después de t segundos. Su vértice es (4, 263). ¿Qué significa el vértice? (A) la pelota está más alta, a 4 pies, a los 263 segundos (B) la pelota cae al suelo a los 4 segundos (C) la pelota empieza a 263 pies sobre el suelo (D) la pelota está más alta, a 263 pies, a los 4 segundos [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
+   "answer": "D",
+   "level": 1
+  },
+  {
+   "skill": "quad-interpret-context",
+   "text": "A ball's height is h(t) = −16t² + 64t + 15 feet after t seconds. What does the y-intercept, 15, mean? (A) the ball is 15 feet high after 1 second (B) the ball lands on the ground after 15 seconds (C) the ball starts 15 feet above the ground (D) the ball goes 15 feet high at the most [es] La altura de una pelota es h(t) = −16t² + 64t + 15 pies después de t segundos. ¿Qué significa el intercepto en y, 15? (A) la pelota está a 15 pies después de 1 segundo (B) la pelota cae al suelo a los 15 segundos (C) la pelota empieza a 15 pies sobre el suelo (D) la pelota sube 15 pies como máximo [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "text": "Make a dot plot of 6, 5, 4, 7, 7, 9, 2, 7. Find the mode.",
+   "answer": "mode = 7",
+   "level": 1
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "text": "Make a dot plot of 8, 8, 10, 5, 12, 5, 7, 10. How many values are greater than 8?",
+   "answer": "3",
+   "level": 1
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "text": "Make a histogram of 41, 37, 35, 39, 45, 50, 40, 31 with intervals 30–39, 40–49 and 50–59. How many values are in the interval 40–49?",
+   "answer": "3",
+   "level": 2
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "text": "Make a dot plot of 10, 7, 18, 10, 7, 14, 4, 9, 11, 11. How many values are at least 7?",
+   "answer": "9",
+   "level": 3
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "text": "Make a dot plot of 7, 12, 4, 14, 17, 17, 18, 16, 8, 10. How many values are at most 8?",
+   "answer": "3",
+   "level": 3
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "text": "Make a histogram of 46, 48, 55, 73, 60, 55, 52, 50, 45, 66 with intervals 40–49, 50–59, 60–69 and 70–79. How many values are in the interval 50–59?",
+   "answer": "4",
+   "level": 3
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "text": "Make a dot plot of 6, 8, 2, 6, 6, 5, 6, 9. Find the mode.",
+   "answer": "mode = 6",
+   "level": 1
+  },
+  {
+   "skill": "stat-dot-plot-histogram",
+   "text": "Make a dot plot of 16, 17, 10, 6, 8, 17, 3, 20, 8. Find the range.",
+   "answer": "range = 20 − 3 = 17",
+   "level": 2
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "text": "Find the first quartile of 8, 3, 10, 5, 24, 22, 7.",
+   "answer": "Q1 = 5",
+   "level": 1
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "text": "Find the interquartile range of 19, 25, 3, 5, 16, 21, 9, 11.",
+   "answer": "IQR = 20 − 7 = 13",
+   "level": 1
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "text": "Find the interquartile range of 5, 32, 26, 28, 27, 18, 19, 9, 6.",
+   "answer": "IQR = 27.5 − 7.5 = 20",
+   "level": 2
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "text": "Find the five-number summary of 57, 13, 32, 51, 43, 34, 41, 36, 49.",
+   "answer": "min = 13, Q1 = 33, median = 41, Q3 = 50, max = 57",
+   "level": 2
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "text": "Find the range and the interquartile range of 12, 30, 53, 34, 64, 50, 22, 39, 60, 38.",
+   "answer": "range = 64 − 12 = 52, IQR = 53 − 30 = 23",
+   "level": 3
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "text": "Find the first quartile of 18, 30, 24, 5, 15, 26, 10.",
+   "answer": "Q1 = 10",
+   "level": 1
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "text": "Find the interquartile range of 7, 6, 24, 12, 23, 10, 1, 3.",
+   "answer": "IQR = 17.5 − 4.5 = 13",
+   "level": 1
+  },
+  {
+   "skill": "stat-five-number-iqr",
+   "text": "Find the interquartile range of 11, 12, 16, 5, 19, 33, 37, 27, 20.",
+   "answer": "IQR = 30 − 11.5 = 18.5",
+   "level": 2
+  },
+  {
+   "skill": "stat-box-plot",
+   "text": "Make a box plot of 5, 11, 14, 6, 10, 18, 4. Find the five-number summary.",
+   "answer": "min = 4, Q1 = 5, median = 10, Q3 = 14, max = 18",
+   "level": 1
+  },
+  {
+   "skill": "stat-box-plot",
+   "text": "Make a box plot of 3, 6, 7, 8, 13, 18, 12, 20. Find the IQR.",
+   "answer": "IQR = 15.5 − 6.5 = 9",
+   "level": 1
+  },
+  {
+   "skill": "stat-box-plot",
+   "text": "Make a box plot of 25, 26, 33, 24, 35, 10, 7, 36, 28. Find the IQR.",
+   "answer": "IQR = 34 − 17 = 17",
+   "level": 2
+  },
+  {
+   "skill": "stat-box-plot",
+   "text": "Make a box plot of 21, 53, 56, 14, 17, 26, 54, 31, 55. Find the five-number summary.",
+   "answer": "min = 14, Q1 = 19, median = 31, Q3 = 54.5, max = 56",
+   "level": 2
+  },
+  {
+   "skill": "stat-box-plot",
+   "text": "Make a box plot of 21, 27, 30, 65, 43, 51, 14, 26, 63, 41. Find the range and the interquartile range.",
+   "answer": "range = 65 − 14 = 51, IQR = 51 − 26 = 25",
+   "level": 3
+  },
+  {
+   "skill": "stat-box-plot",
+   "text": "Make a box plot of 75, 64, 43, 48, 87, 86, 66, 32, 30, 88, 46. Find the five-number summary.",
+   "answer": "min = 30, Q1 = 43, median = 64, Q3 = 86, max = 88",
+   "level": 3
+  },
+  {
+   "skill": "stat-box-plot",
+   "text": "Make a box plot of 6, 9, 3, 4, 10, 17, 25. Find the five-number summary.",
+   "answer": "min = 3, Q1 = 4, median = 9, Q3 = 17, max = 25",
+   "level": 1
+  },
+  {
+   "skill": "stat-box-plot",
+   "text": "Make a box plot of 16, 8, 11, 13, 10, 21, 14, 9. Find the IQR.",
+   "answer": "IQR = 15 − 9.5 = 5.5",
+   "level": 1
+  },
+  {
+   "skill": "stat-std-dev",
+   "text": "Find the sample standard deviation of 6, 10, 14, 5, 10. Round to the nearest tenth.",
+   "answer": "s ≈ 3.6",
+   "level": 1
+  },
+  {
+   "skill": "stat-std-dev",
+   "text": "Find the population standard deviation of 16, 12, 7, 15, 18. Round to the nearest tenth.",
+   "answer": "σ ≈ 3.8",
+   "level": 1
+  },
+  {
+   "skill": "stat-std-dev",
+   "text": "Find the sample standard deviation of 24, 13, 13, 21, 24, 22. Round to the nearest hundredth.",
+   "answer": "s ≈ 5.17",
+   "level": 2
+  },
+  {
+   "skill": "stat-std-dev",
+   "text": "Find the population standard deviation of 15, 26, 12, 24, 28, 27. Round to the nearest hundredth.",
+   "answer": "σ ≈ 6.19",
+   "level": 2
+  },
+  {
+   "skill": "stat-std-dev",
+   "text": "Find the sample standard deviation of 28, 19, 14, 33, 25, 39, 24. Round to the nearest hundredth.",
+   "answer": "s ≈ 8.37",
+   "level": 3
+  },
+  {
+   "skill": "stat-std-dev",
+   "text": "Find the population standard deviation of 39, 29, 49, 60, 46, 33, 58, 30. Round to the nearest hundredth.",
+   "answer": "σ ≈ 11.40",
+   "level": 3
+  },
+  {
+   "skill": "stat-std-dev",
+   "text": "Find the sample standard deviation of 15, 7, 8, 3, 13. Round to the nearest tenth.",
+   "answer": "s ≈ 4.8",
+   "level": 1
+  },
+  {
+   "skill": "stat-std-dev",
+   "text": "Find the population standard deviation of 5, 16, 6, 4, 16. Round to the nearest tenth.",
+   "answer": "σ ≈ 5.4",
+   "level": 1
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 9, 10, 9, 7, 6, 50. Which center is best, the mean or the median?",
+   "answer": "median",
+   "level": 1
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 16, 17, 20, 23, 24. Which center is best, the mean or the median?",
+   "answer": "mean",
+   "level": 1
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "Which center is better for the data 83, 13, 84, 84, 83, 84: the mean or the median?",
+   "answer": "median",
+   "level": 1
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "Which measure of center fits the data 34, 40, 36, 32, 33, 39, 38 best, the mean or the median?",
+   "answer": "mean",
+   "level": 2
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 29, 32, 86, 35, 27, 31, 31, 30. Which center is best, the mean or the median?",
+   "answer": "median",
+   "level": 2
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 70, 75, 68, 66, 63, 72, 65, 73. Which center is best, the mean or the median?",
+   "answer": "mean",
+   "level": 2
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 48, 70, 77, 52, 66, 37, 44, 62, 57. Which center is best, the mean or the median?",
+   "answer": "mean",
+   "level": 3
+  },
+  {
+   "skill": "stat-shape-center",
+   "text": "The data is 1, 1, 2, 2, 2, 3, 10, 13, 14, 19. Which center is best, the mean or the median?",
+   "answer": "median",
+   "level": 3
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "text": "Room 1: mean 29 quiz scores, IQR 4. Room 2: mean 37, IQR 8. Which statement compares both the centers and the spreads? (A) Room 2 has the higher mean, and Room 2 has the larger IQR (B) Room 1's mean of 29 is more than Room 2's IQR of 8, so Room 1 is ahead (C) Room 1 has the higher mean, and Room 2 has the larger IQR (D) Room 2 has the higher mean, so Room 2 is better in every way [es] El salón 1: media 29 notas de quiz, rango intercuartil 4. El salón 2: media 37, rango intercuartil 8. ¿Qué afirmación compara los centros y las dispersiones? (A) El salón 2 tiene la media más alta, y el salón 2 tiene el rango intercuartil mayor (B) La media del salón 1, 29, es mayor que el rango intercuartil del salón 2, 8, por eso gana el salón 1 (C) El salón 1 tiene la media más alta, y el salón 2 tiene el rango intercuartil mayor (D) El salón 2 tiene la media más alta, por eso es mejor en todo [key A] [skill stat-compare-distributions] [tag B mixed-measures] [tag D center-only]",
+   "answer": "A",
+   "level": 1
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "text": "Team X: median 24 points, range 3. Team Y: median 30, range 7. Which statement compares both the centers and the spreads? (A) Team X has the higher median, and Team Y has the larger range (B) Team X's median of 24 is more than Team Y's range of 7, so Team X is ahead (C) Team Y has the higher median, and Team Y has the larger range (D) Team Y has the higher median, so Team Y is better in every way [es] El equipo X: mediana 24 puntos, rango 3. El equipo Y: mediana 30, rango 7. ¿Qué afirmación compara los centros y las dispersiones? (A) El equipo X tiene la mediana más alta, y el equipo Y tiene el rango mayor (B) La mediana del equipo X, 24, es mayor que el rango del equipo Y, 7, por eso gana el equipo X (C) El equipo Y tiene la mediana más alta, y el equipo Y tiene el rango mayor (D) El equipo Y tiene la mediana más alta, por eso es mejor en todo [key C] [skill stat-compare-distributions] [tag B mixed-measures] [tag D center-only]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "text": "Farm 1: 37, 41, 45, 49, 53. Farm 2: 43, 44, 45, 46, 47. Which statement compares both the centers and the spreads? (A) the medians are the same, but Farm 1 is more spread out (B) the medians are the same, so the two groups are alike in every way (C) the medians are the same, but Farm 2 is more spread out (D) Farm 2's median is more than Farm 1's range, so Farm 2 is ahead [es] La granja 1: 37, 41, 45, 49, 53. La granja 2: 43, 44, 45, 46, 47. ¿Qué afirmación compara los centros y las dispersiones? (A) las medianas son iguales, pero la granja 1 está más dispersa (B) las medianas son iguales, por eso los dos grupos son iguales en todo (C) las medianas son iguales, pero la granja 2 está más dispersa (D) la mediana de la granja 2 es mayor que el rango de la granja 1, por eso va adelante [key A] [skill stat-compare-distributions] [tag B center-only] [tag D mixed-measures]",
+   "answer": "A",
+   "level": 2
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "text": "Room 1: mean 22 quiz scores, range 14. Room 2: mean 16, range 7. Which statement compares both the centers and the spreads? (A) Room 2 has the higher mean, and Room 1 has the larger range (B) Room 1 has the higher mean, and Room 1 has the larger range (C) Room 1 has the higher mean, so Room 1 is better in every way (D) Room 1's mean of 22 is more than Room 2's range of 7, so Room 1 is ahead [es] El salón 1: media 22 notas de quiz, rango 14. El salón 2: media 16, rango 7. ¿Qué afirmación compara los centros y las dispersiones? (A) El salón 2 tiene la media más alta, y el salón 1 tiene el rango mayor (B) El salón 1 tiene la media más alta, y el salón 1 tiene el rango mayor (C) El salón 1 tiene la media más alta, por eso es mejor en todo (D) La media del salón 1, 22, es mayor que el rango del salón 2, 7, por eso gana el salón 1 [key B] [skill stat-compare-distributions] [tag C center-only] [tag D mixed-measures]",
+   "answer": "B",
+   "level": 2
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "text": "Room 1: 33, 39, 45, 51, 57. Room 2: 39, 42, 45, 48, 51. Which statement compares both the centers and the spreads? (A) the medians are the same, so the two groups are alike in every way (B) the medians are the same, but Room 1 is more spread out (C) the medians are the same, but Room 2 is more spread out (D) Room 2's median is more than Room 1's range, so Room 2 is ahead [es] El salón 1: 33, 39, 45, 51, 57. El salón 2: 39, 42, 45, 48, 51. ¿Qué afirmación compara los centros y las dispersiones? (A) las medianas son iguales, por eso los dos grupos son iguales en todo (B) las medianas son iguales, pero el salón 1 está más disperso (C) las medianas son iguales, pero el salón 2 está más disperso (D) la mediana del salón 2 es mayor que el rango del salón 1, por eso va adelante [key B] [skill stat-compare-distributions] [tag A center-only] [tag D mixed-measures]",
+   "answer": "B",
+   "level": 3
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "text": "Farm 1: median 26 pounds of apples per tree, IQR 8. Farm 2: median 29, IQR 13. Which statement compares both the centers and the spreads? (A) Farm 2 has the higher median, so Farm 2 is better in every way (B) Farm 1 has the higher median, and Farm 2 has the larger IQR (C) Farm 1's median of 26 is more than Farm 2's IQR of 13, so Farm 1 is ahead (D) Farm 2 has the higher median, and Farm 2 has the larger IQR [es] La granja 1: mediana 26 libras de manzanas por árbol, rango intercuartil 8. La granja 2: mediana 29, rango intercuartil 13. ¿Qué afirmación compara los centros y las dispersiones? (A) La granja 2 tiene la mediana más alta, por eso es mejor en todo (B) La granja 1 tiene la mediana más alta, y la granja 2 tiene el rango intercuartil mayor (C) La mediana de la granja 1, 26, es mayor que el rango intercuartil de la granja 2, 13, por eso gana la granja 1 (D) La granja 2 tiene la mediana más alta, y la granja 2 tiene el rango intercuartil mayor [key D] [skill stat-compare-distributions] [tag A center-only] [tag C mixed-measures]",
+   "answer": "D",
+   "level": 3
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "text": "Team X: mean 14 points, IQR 2. Team Y: mean 21, IQR 11. Which statement compares both the centers and the spreads? (A) Team X's mean of 14 is more than Team Y's IQR of 11, so Team X is ahead (B) Team X has the higher mean, and Team Y has the larger IQR (C) Team Y has the higher mean, and Team Y has the larger IQR (D) Team Y has the higher mean, so Team Y is better in every way [es] El equipo X: media 14 puntos, rango intercuartil 2. El equipo Y: media 21, rango intercuartil 11. ¿Qué afirmación compara los centros y las dispersiones? (A) La media del equipo X, 14, es mayor que el rango intercuartil del equipo Y, 11, por eso gana el equipo X (B) El equipo X tiene la media más alta, y el equipo Y tiene el rango intercuartil mayor (C) El equipo Y tiene la media más alta, y el equipo Y tiene el rango intercuartil mayor (D) El equipo Y tiene la media más alta, por eso es mejor en todo [key C] [skill stat-compare-distributions] [tag A mixed-measures] [tag D center-only]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "stat-compare-distributions",
+   "text": "Room 1: median 31 quiz scores, range 13. Room 2: median 25, range 6. Which statement compares both the centers and the spreads? (A) Room 1 has the higher median, and Room 1 has the larger range (B) Room 1's median of 31 is more than Room 2's range of 6, so Room 1 is ahead (C) Room 2 has the higher median, and Room 1 has the larger range (D) Room 1 has the higher median, so Room 1 is better in every way [es] El salón 1: mediana 31 notas de quiz, rango 13. El salón 2: mediana 25, rango 6. ¿Qué afirmación compara los centros y las dispersiones? (A) El salón 1 tiene la mediana más alta, y el salón 1 tiene el rango mayor (B) La mediana del salón 1, 31, es mayor que el rango del salón 2, 6, por eso gana el salón 1 (C) El salón 2 tiene la mediana más alta, y el salón 1 tiene el rango mayor (D) El salón 1 tiene la mediana más alta, por eso es mejor en todo [key A] [skill stat-compare-distributions] [tag B mixed-measures] [tag D center-only]",
+   "answer": "A",
+   "level": 1
+  },
+  {
+   "skill": "stat-scatter-association",
+   "text": "Make a scatter plot of (2, 35), (3, 31), (4, 29), (5, 27), (6, 20). Is the association positive or negative?",
+   "answer": "negative",
+   "level": 1
+  },
+  {
+   "skill": "stat-scatter-association",
+   "text": "Make a scatter plot of (3, 14), (4, 17), (5, 22), (6, 21), (7, 26), (8, 30). Describe the association.",
+   "answer": "positive association",
+   "level": 1
+  },
+  {
+   "skill": "stat-scatter-association",
+   "text": "Make a scatter plot of (2, 7), (4, 12), (6, 16), (8, 22), (10, 26), (12, 31), (14, 32). Describe the association.",
+   "answer": "positive association",
+   "level": 2
+  },
+  {
+   "skill": "stat-scatter-association",
+   "text": "Make a scatter plot of (3, 38), (5, 31), (7, 35), (9, 26), (11, 31), (13, 33), (15, 28). Is the association positive or negative?",
+   "answer": "negative",
+   "level": 2
+  },
+  {
+   "skill": "stat-scatter-association",
+   "text": "Make a scatter plot of (2, 11), (3, 11), (4, 17), (5, 16), (6, 22), (7, 24), (8, 25). Describe the direction and strength of the association.",
+   "answer": "strong positive association",
+   "level": 3
+  },
+  {
+   "skill": "stat-scatter-association",
+   "text": "Make a scatter plot of (1, 37), (3, 38), (5, 40), (7, 42), (9, 35), (11, 30), (13, 32), (15, 31). Describe the direction and strength of the association.",
+   "answer": "moderate negative association",
+   "level": 3
+  },
+  {
+   "skill": "stat-scatter-association",
+   "text": "Make a scatter plot of (2, 40), (3, 41), (4, 40), (5, 38), (6, 37). Is the association positive or negative?",
+   "answer": "negative",
+   "level": 1
+  },
+  {
+   "skill": "stat-scatter-association",
+   "text": "Make a scatter plot of (2, 11), (4, 14), (6, 24), (8, 28), (10, 34), (12, 40). Describe the association.",
+   "answer": "positive association",
+   "level": 1
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "text": "A line of best fit for hours studied, x, and test score, y, is y = 4x + 43. What does 4 mean? (A) each extra hour of study goes with about 43 more points (B) each extra hour of study goes with about 4 more points (C) a typical student studies about 4 hours for the test (D) a student who studies 0 hours scores about 4 points [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 4x + 43. ¿Qué significa 4? (A) cada hora más de estudio va con unos 43 puntos más (B) cada hora más de estudio va con unos 4 puntos más (C) un estudiante típico estudia unas 4 horas para el examen (D) un estudiante que estudia 0 horas saca unos 4 puntos [key B] [skill stat-interpret-slope-intercept] [tag D rate-start-swap]",
+   "answer": "B",
+   "level": 1
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "text": "A line of best fit for the age of a puppy in weeks, x, and its weight in pounds, y, is y = 9x + 24. What does 24 mean? (A) a puppy that is 0 weeks old weighs about 9 pounds (B) each extra week of age goes with about 24 more pounds (C) a puppy that is 0 weeks old weighs about 24 pounds (D) a typical puppy is about 24 weeks old in the data [es] Una recta de mejor ajuste para la edad de un cachorro en semanas, x, y su peso en libras, y, es y = 9x + 24. ¿Qué significa 24? (A) un cachorro de 0 semanas pesa unas 9 libras (B) cada semana más de edad va con unas 24 libras más (C) un cachorro de 0 semanas pesa unas 24 libras (D) un cachorro típico tiene unas 24 semanas en los datos [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "text": "A line of best fit for hours studied, x, and test score, y, is y = 1.6x + 48. What does 1.6 mean? (A) a typical student studies about 1.6 hours for the test (B) each extra hour of study goes with about 1.6 more points (C) each extra hour of study goes with about 48 more points (D) a student who studies 0 hours scores about 1.6 points [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 1.6x + 48. ¿Qué significa 1.6? (A) un estudiante típico estudia unas 1.6 horas para el examen (B) cada hora más de estudio va con unos 1.6 puntos más (C) cada hora más de estudio va con unos 48 puntos más (D) un estudiante que estudia 0 horas saca unos 1.6 puntos [key B] [skill stat-interpret-slope-intercept] [tag D rate-start-swap]",
+   "answer": "B",
+   "level": 2
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "text": "A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 3.6x + 60. What does 60 mean? (A) a typical day in the data is about 60 degrees (B) a day at 0 degrees goes with about 60 drinks sold (C) a day at 0 degrees goes with about 3.6 drinks sold (D) each extra degree goes with about 60 more drinks sold [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 3.6x + 60. ¿Qué significa 60? (A) un día típico en los datos tiene unos 60 grados (B) un día a 0 grados va con unas 60 bebidas vendidas (C) un día a 0 grados va con unas 3.6 bebidas vendidas (D) cada grado más va con unas 60 bebidas más vendidas [key B] [skill stat-interpret-slope-intercept] [tag D rate-start-swap]",
+   "answer": "B",
+   "level": 2
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "text": "A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 3x + 14. What does 3 mean? (A) a day at 0 degrees goes with about 3 drinks sold (B) a typical day in the data is about 3 degrees (C) each extra degree goes with about 14 more drinks sold (D) each extra degree goes with about 3 more drinks sold [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 3x + 14. ¿Qué significa 3? (A) un día a 0 grados va con unas 3 bebidas vendidas (B) un día típico en los datos tiene unos 3 grados (C) cada grado más va con unas 14 bebidas más vendidas (D) cada grado más va con unas 3 bebidas más vendidas [key D] [skill stat-interpret-slope-intercept] [tag A rate-start-swap]",
+   "answer": "D",
+   "level": 3
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "text": "A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 2x + 43. What does 43 mean? (A) each extra degree goes with about 43 more drinks sold (B) a typical day in the data is about 43 degrees (C) a day at 0 degrees goes with about 2 drinks sold (D) a day at 0 degrees goes with about 43 drinks sold [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 2x + 43. ¿Qué significa 43? (A) cada grado más va con unas 43 bebidas más vendidas (B) un día típico en los datos tiene unos 43 grados (C) un día a 0 grados va con unas 2 bebidas vendidas (D) un día a 0 grados va con unas 43 bebidas vendidas [key D] [skill stat-interpret-slope-intercept] [tag A rate-start-swap]",
+   "answer": "D",
+   "level": 3
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "text": "A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 9x + 39. What does 9 mean? (A) a day at 0 degrees goes with about 9 drinks sold (B) each extra degree goes with about 9 more drinks sold (C) a typical day in the data is about 9 degrees (D) each extra degree goes with about 39 more drinks sold [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 9x + 39. ¿Qué significa 9? (A) un día a 0 grados va con unas 9 bebidas vendidas (B) cada grado más va con unas 9 bebidas más vendidas (C) un día típico en los datos tiene unos 9 grados (D) cada grado más va con unas 39 bebidas más vendidas [key B] [skill stat-interpret-slope-intercept] [tag A rate-start-swap]",
+   "answer": "B",
+   "level": 1
+  },
+  {
+   "skill": "stat-interpret-slope-intercept",
+   "text": "A line of best fit for the age of a puppy in weeks, x, and its weight in pounds, y, is y = 7x + 14. What does 14 mean? (A) a puppy that is 0 weeks old weighs about 14 pounds (B) a puppy that is 0 weeks old weighs about 7 pounds (C) a typical puppy is about 14 weeks old in the data (D) each extra week of age goes with about 14 more pounds [es] Una recta de mejor ajuste para la edad de un cachorro en semanas, x, y su peso en libras, y, es y = 7x + 14. ¿Qué significa 14? (A) un cachorro de 0 semanas pesa unas 14 libras (B) un cachorro de 0 semanas pesa unas 7 libras (C) un cachorro típico tiene unas 14 semanas en los datos (D) cada semana más de edad va con unas 14 libras más [key A] [skill stat-interpret-slope-intercept] [tag D rate-start-swap]",
+   "answer": "A",
+   "level": 1
+  },
+  {
+   "skill": "stat-correlation-r",
+   "text": "Find the correlation coefficient r for (1, 3), (3, 11), (5, 13), (7, 18), (9, 22). Round to the nearest hundredth.",
+   "answer": "r ≈ 0.98",
+   "level": 1
+  },
+  {
+   "skill": "stat-correlation-r",
+   "text": "Find the correlation coefficient r for (3, 26), (4, 24), (5, 19), (6, 18), (7, 13), (8, 14).",
+   "answer": "r ≈ -0.963",
+   "level": 1
+  },
+  {
+   "skill": "stat-correlation-r",
+   "text": "Find the correlation coefficient r for (2, 30), (4, 30), (6, 26), (8, 24), (10, 22), (12, 22) and describe the association. Round to the nearest hundredth.",
+   "answer": "r ≈ -0.96, strong negative association",
+   "level": 2
+  },
+  {
+   "skill": "stat-correlation-r",
+   "text": "Find the correlation coefficient r for (2, 15), (4, 7), (6, 9), (8, 13), (10, 16), (12, 14), (14, 17). Round to the nearest hundredth.",
+   "answer": "r ≈ 0.56",
+   "level": 2
+  },
+  {
+   "skill": "stat-correlation-r",
+   "text": "Find the correlation coefficient r for (3, 16), (4, 22), (5, 21), (6, 19), (7, 21), (8, 18), (9, 25), (10, 31). Round to the nearest hundredth.",
+   "answer": "r ≈ 0.71",
+   "level": 3
+  },
+  {
+   "skill": "stat-correlation-r",
+   "text": "Find the correlation coefficient r for (1, 43), (2, 43), (3, 39), (4, 41), (5, 39), (6, 39), (7, 35) and describe the association. Round to the nearest hundredth.",
+   "answer": "r ≈ -0.88, strong negative association",
+   "level": 3
+  },
+  {
+   "skill": "stat-correlation-r",
+   "text": "Find the correlation coefficient r for (2, 7), (4, 8), (6, 12), (8, 17), (10, 20). Round to the nearest hundredth.",
+   "answer": "r ≈ 0.98",
+   "level": 1
+  },
+  {
+   "skill": "stat-correlation-r",
+   "text": "Find the correlation coefficient r for (3, 35), (5, 36), (7, 34), (9, 31), (11, 29), (13, 24).",
+   "answer": "r ≈ -0.937",
+   "level": 1
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "A study finds a positive link between swimsuits sold and lemonade sold. Which statement is best? (A) having more swimsuits sold causes more lemonade sold (B) the two are linked, but that does not show a cause (C) the two amounts have no link at all (D) having more lemonade sold causes more swimsuits sold [es] Un estudio encuentra una relación positiva entre los trajes de baño vendidos y la limonada vendida. ¿Qué afirmación es la mejor? (A) si hay más trajes de baño vendidos, eso causa más limonada vendida (B) los dos están relacionados, pero eso no muestra una causa (C) las dos cantidades no tienen ninguna relación (D) si hay más limonada vendida, eso causa más trajes de baño vendidos [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag D correlation-as-cause]",
+   "answer": "B",
+   "level": 1
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "A study finds a positive link between umbrellas sold and car crashes. Which statement is best? (A) the two amounts have no link at all (B) having more car crashes causes more umbrellas sold (C) the two are linked, but that does not show a cause (D) having more umbrellas sold causes more car crashes [es] Un estudio encuentra una relación positiva entre los paraguas vendidos y los choques de carros. ¿Qué afirmación es la mejor? (A) las dos cantidades no tienen ninguna relación (B) si hay más choques de carros, eso causa más paraguas vendidos (C) los dos están relacionados, pero eso no muestra una causa (D) si hay más paraguas vendidos, eso causa más choques de carros [key C] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag D correlation-as-cause]",
+   "answer": "C",
+   "level": 1
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "For many towns, hot chocolate sales and flu cases have a correlation of r = 0.95. Does this show that one causes the other? (A) Yes, r is close to 1, so one causes the other (B) No, a value of r must be exactly 1 to show it (C) Yes, they go up together, so one causes the other (D) No, a strong link alone can’t show a cause [es] En muchos pueblos, las ventas de chocolate caliente y los casos de gripe tienen una correlación de r = 0.95. ¿Muestra esto que uno causa el otro? (A) Sí, r está cerca de 1, por eso uno causa el otro (B) No, el valor de r tiene que ser exactamente 1 para mostrarlo (C) Sí, suben juntos, por eso uno causa el otro (D) No, una relación fuerte sola no puede mostrar una causa [key D] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause]",
+   "answer": "D",
+   "level": 2
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "A study finds a strong positive link between hot chocolate sales and flu cases. Which statement is best? (A) having more flu cases causes more hot chocolate sales (B) the two amounts have no link at all (C) the two are linked, but that does not show a cause (D) having more hot chocolate sales causes more flu cases [es] Un estudio encuentra una relación positiva fuerte entre las ventas de chocolate caliente y los casos de gripe. ¿Qué afirmación es la mejor? (A) si hay más casos de gripe, eso causa más ventas de chocolate caliente (B) las dos cantidades no tienen ninguna relación (C) los dos están relacionados, pero eso no muestra una causa (D) si hay más ventas de chocolate caliente, eso causa más casos de gripe [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag D correlation-as-cause]",
+   "answer": "C",
+   "level": 2
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "For many towns, umbrellas sold and car crashes have a correlation of r = 0.83. Does this show that one causes the other? (A) Yes, they go up together, so one causes the other (B) No, a value of r must be exactly 1 to show it (C) Yes, r is close to 1, so one causes the other (D) No, a strong link alone can’t show a cause [es] En muchos pueblos, los paraguas vendidos y los choques de carros tienen una correlación de r = 0.83. ¿Muestra esto que uno causa el otro? (A) Sí, suben juntos, por eso uno causa el otro (B) No, el valor de r tiene que ser exactamente 1 para mostrarlo (C) Sí, r está cerca de 1, por eso uno causa el otro (D) No, una relación fuerte sola no puede mostrar una causa [key D] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause]",
+   "answer": "D",
+   "level": 3
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "For many towns, swimsuits sold and lemonade sold have a correlation of r = 0.9. Does this show that one causes the other? (A) No, a strong link alone can’t show a cause (B) Yes, they go up together, so one causes the other (C) Yes, r is close to 1, so one causes the other (D) No, a value of r must be exactly 1 to show it [es] En muchos pueblos, los trajes de baño vendidos y la limonada vendida tienen una correlación de r = 0.9. ¿Muestra esto que uno causa el otro? (A) No, una relación fuerte sola no puede mostrar una causa (B) Sí, suben juntos, por eso uno causa el otro (C) Sí, r está cerca de 1, por eso uno causa el otro (D) No, el valor de r tiene que ser exactamente 1 para mostrarlo [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
+   "answer": "A",
+   "level": 2
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "A school wants to know if a new plant food makes tomatoes grow bigger. Which plan could show a cause? (A) an experiment with two groups chosen at random (B) a survey that finds a strong link between the two (C) a scatter plot of past data with r close to 1 (D) asking a few students what they think about it [es] Una escuela quiere saber si un nuevo abono hace crecer más los tomates. ¿Qué plan podría mostrar una causa? (A) un experimento con dos grupos elegidos al azar (B) una encuesta que encuentra una relación fuerte entre los dos (C) un diagrama de dispersión de datos pasados con r cerca de 1 (D) preguntar a unos pocos estudiantes qué opinan [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]",
+   "answer": "A",
+   "level": 3
+  },
+  {
+   "skill": "stat-correlation-causation",
+   "text": "For many towns, swimsuits sold and lemonade sold have a correlation of r = 0.82. Does this show that one causes the other? (A) No, a strong link alone can’t show a cause (B) Yes, they go up together, so one causes the other (C) No, a value of r must be exactly 1 to show it (D) Yes, r is close to 1, so one causes the other [es] En muchos pueblos, los trajes de baño vendidos y la limonada vendida tienen una correlación de r = 0.82. ¿Muestra esto que uno causa el otro? (A) No, una relación fuerte sola no puede mostrar una causa (B) Sí, suben juntos, por eso uno causa el otro (C) No, el valor de r tiene que ser exactamente 1 para mostrarlo (D) Sí, r está cerca de 1, por eso uno causa el otro [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag D correlation-as-cause]",
+   "answer": "A",
+   "level": 3
   }
  ]
 }

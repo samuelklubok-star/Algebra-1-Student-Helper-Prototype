@@ -23,9 +23,10 @@
  * storage or network.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), require('./pictures.js'), function () { return require('./pictures-config.js'); });
-  else root.StepCheckVisuals = factory(root.StepCheck, root.StepCheckPictures, function () { return root.StepCheckPicturesConfig; });
-}(typeof self !== 'undefined' ? self : this, function (S, P, getConfig) {
+  // getMath: math.js, read only to draw the curves of a graph a problem gives (the grid, extension 6, Part 4)
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), require('./pictures.js'), function () { return require('./pictures-config.js'); }, function () { return require('mathjs'); });
+  else root.StepCheckVisuals = factory(root.StepCheck, root.StepCheckPictures, function () { return root.StepCheckPicturesConfig; }, function () { return root.math; });
+}(typeof self !== 'undefined' ? self : this, function (S, P, getConfig, getMath) {
   'use strict';
 
   var VERSION = 1;
@@ -34,6 +35,15 @@
   var MODELS = ['balance', 'area', 'tape', 'machine', 'tableGraph', 'parabola', 'dataPlot', 'contrast'];
   var CONTRAST_MODES = ['same-pan', 'both-pans', 'one-pan'];   // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance
   // every text key a scene can hold (all in src/strings.js, English and Spanish)
+  // the grid on the page (extension 6, Part 4): every text key its scenes can hold
+  var GRID_TEXT_KEYS = [
+    'gd-grid', 'gd-grid-step', 'gd-numline', 'gd-numline-step', 'gd-grid-plain', 'gd-numline-plain', 'gd-backdrop', 'gd-start',
+    'gd-marks-none', 'gd-marks', 'gd-mark-vertex', 'gd-mark-zero', 'gd-mark-yint', 'gd-mark-endpoint', 'gd-mark-open', 'gd-mark-closed',
+    'gd-mark-axis', 'gd-mark-asymptote', 'gd-line-two', 'gd-style-dashed', 'gd-style-solid', 'gd-shade-above', 'gd-shade-below',
+    'gd-shade-left', 'gd-shade-right', 'gd-dot-open', 'gd-dot-closed', 'gd-dot-plain', 'gd-done',
+    'gd-given', 'gd-given-plain', 'gd-given-option', 'gd-given-table',
+    'gd-lab-vertex', 'gd-lab-zero', 'gd-lab-yint', 'gd-lab-endpoint', 'gd-lab-open', 'gd-lab-closed', 'gd-lab-axis', 'gd-lab-asymptote'
+  ];
   var TEXT_KEYS = [
     'vz-balance', 'vz-pan-left', 'vz-pan-right', 'vz-pan-empty', 'vz-level', 'vz-heavier-left', 'vz-heavier-right', 'vz-outlined',
     'vz-area', 'vz-area-of', 'vz-area-rows', 'vz-area-cols', 'vz-area-blank', 'vz-area-factor', 'vz-area-corners', 'vz-area-middle',
@@ -47,8 +57,10 @@
     'vz-of-line', 'vz-of-problem', 'vz-x-axis', 'vz-y-axis',
     'vz-contrast', 'vz-contrast-before', 'vz-contrast-after', 'vz-contrast-after-same-pan', 'vz-contrast-after-both-pans', 'vz-contrast-after-one-pan',
     'vz-contrast-same-pan', 'vz-contrast-both-pans', 'vz-contrast-one-pan', 'vz-contrast-grouped', 'vz-contrast-removed', 'vz-contrast-up-left', 'vz-contrast-up-right',
-    'vz-cap-contrast'
-  ];
+    'vz-cap-contrast',
+    // data plots (Part 4, item 13)
+    'vz-hist', 'vz-hist-bar', 'vz-box', 'vz-box-values', 'vz-scatter', 'vz-scatter-points', 'vz-cap-dot', 'vz-cap-histogram', 'vz-cap-box', 'vz-cap-scatter'
+  ].concat(GRID_TEXT_KEYS);
   var WHY = { 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
   var FONT = 15, PAD = 8;
 
@@ -74,6 +86,12 @@
       parabola: { samples: 48, span: 3 },
       dataPlot: { maxValues: 40, maxTicks: 25 },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} }
+    },
+    grid: {
+      tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
+      steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
+      maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2, minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      maxPoints: 8, samples: 200, numline: { height: 78 }, given: { maxCells: 20, optionWidth: 230 }
     }
   };
   function configOf(opts) {
@@ -711,10 +729,731 @@
     return { ok: true, model: 'dataPlot', width: W, height: H, shapes: shapes, text: [{ key: 'vz-dots', params: { n: vals.length } }, { key: 'vz-dots-values', params: { items: list } }, { key: 'vz-dot-each' }], labels: ticks.map(fmt), values: vals.slice() };
   }
 
+
+  // ------------------------------------------------------------------ data plots (Part 4, item 13; extension 13)
+  // dataScene(P, opts): the plot a data problem names (StepCheck kind 'data', P.data.plot: 'dot', 'histogram', 'box' or
+  // 'scatter'), drawn from its list as plain data like every scene here. A plot never labels or marks an answer: no line
+  // at the mean, median or quartiles, no line of fit, no r, no number over a bar. A dot plot and a scatter plot are the
+  // data itself and draw at once. A histogram whose bars would show the count asked, or a box plot whose box would show
+  // the quartiles, median, IQR, range or five numbers asked, waits until opts.done (the math engine found the work
+  // complete); until then the dot plot of the data stands in, and scene.later names the plot that waits. null when the
+  // problem names no plot. The limits are `visuals.dataPlots` in src/pictures-config.js; the words are vz- keys.
+  var DATA_SHOWS = { histogram: ['count'], box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'] };
+  function niceStep(span, most) {
+    var steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    for (var i = 0; i < steps.length; i++) if (span / steps[i] <= most) return steps[i];
+    return Math.ceil(span / most);
+  }
+  function axisTicks(lo, hi, most) {
+    var st = niceStep(Math.max(hi - lo, 1), most), a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, out = [];
+    if (a === b) b = a + st;
+    for (var v = a; v <= b + 1e-9 && out.length <= most + 2; v += st) out.push(r2(v));
+    return out;
+  }
+  function histogramScene(D, W, C) {
+    var bins = D.bins, vals = D.values;
+    if (!bins || !bins.length || !vals || bins.length > C.histogram.maxBins) return refuse('histogram', 'shape');
+    var counts = bins.map(function (b, i) {
+      var last = i === bins.length - 1, whole = bins.every(function (q) { return q[1] === Math.round(q[1]); }) && bins.length > 1 && bins[1][0] === bins[0][1] + 1;
+      return vals.filter(function (v) { return v >= b[0] - 1e-9 && (whole || last ? v <= b[1] + 1e-9 : v < b[1] - 1e-9); }).length;
+    });
+    var most = Math.max.apply(null, counts.concat([1])), top = PAD + 10, base = top + C.histogram.height, left = PAD + 30, right = W - PAD - 4;
+    var bw = (right - left) / bins.length, shapes = [], labels = [], tx = [{ key: 'vz-hist', params: { n: vals.length, k: bins.length } }];
+    var yt = axisTicks(0, most, C.histogram.maxTicks);
+    var Y = function (c) { return r2(base - c / yt[yt.length - 1] * (base - top)); };
+    shapes.push(line(left, base, right, base, 'vz-axis'), line(left, top - 4, left, base, 'vz-axis'));
+    yt.forEach(function (c) { shapes.push(line(left - 4, Y(c), left, Y(c), 'vz-tick'), text(left - 14, Y(c), fmt(c), 'vz-tick__label')); labels.push(fmt(c)); });
+    bins.forEach(function (b, i) {
+      var x = left + i * bw, name = fmt(b[0]) + '–' + fmt(b[1]);
+      shapes.push(rect(x + 2, Y(counts[i]), bw - 4, base - Y(counts[i]), 'vz-bar', { value: String(counts[i]) }));
+      shapes.push(text(x + bw / 2, base + 16, name, 'vz-tick__label'));
+      labels.push(name);
+      tx.push({ key: 'vz-hist-bar', params: { a: fmt(b[0]), b: fmt(b[1]), c: counts[i] } });
+    });
+    return { ok: true, model: 'histogram', width: W, height: base + 30, shapes: shapes, text: tx, labels: labels, counts: counts };
+  }
+  function boxScene(D, W, C) {
+    var st = D.stats;
+    if (!D.values || !(st.max >= st.min)) return refuse('box', 'shape');
+    var x0 = PAD + 14, x1 = W - PAD - 14, mid = PAD + 30, hb = C.box.height / 2, axisY = mid + hb + 18, shapes = [];
+    var ticks = axisTicks(st.min, st.max, C.box.maxTicks), lo = ticks[0], hi = ticks[ticks.length - 1];
+    var X = function (v) { return hi === lo ? (x0 + x1) / 2 : r2(x0 + (v - lo) / (hi - lo) * (x1 - x0)); };
+    shapes.push(line(x0 - 6, axisY, x1 + 6, axisY, 'vz-axis'));
+    ticks.forEach(function (v) { shapes.push(line(X(v), axisY - 4, X(v), axisY + 4, 'vz-tick'), text(X(v), axisY + 18, fmt(v), 'vz-tick__label')); });
+    shapes.push(line(X(st.min), mid, X(st.q1), mid, 'vz-whisker'), line(X(st.q3), mid, X(st.max), mid, 'vz-whisker'));
+    shapes.push(line(X(st.min), mid - hb / 2, X(st.min), mid + hb / 2, 'vz-whisker'), line(X(st.max), mid - hb / 2, X(st.max), mid + hb / 2, 'vz-whisker'));
+    shapes.push(rect(X(st.q1), mid - hb, Math.max(1, X(st.q3) - X(st.q1)), 2 * hb, 'vz-box'), line(X(st.median), mid - hb, X(st.median), mid + hb, 'vz-box__mid'));
+    return { ok: true, model: 'boxPlot', width: W, height: axisY + 30, shapes: shapes, labels: ticks.map(fmt),
+      text: [{ key: 'vz-box', params: {} }, { key: 'vz-box-values', params: { min: fmt(st.min), q1: fmt(st.q1), med: fmt(st.median), q3: fmt(st.q3), max: fmt(st.max) } }] };
+  }
+  function scatterScene(D, W, C) {
+    var ps = D.pairs;
+    if (!ps || ps.length < 2 || ps.length > C.scatter.maxPoints) return refuse('scatter', 'too-many');
+    var xs = ps.map(function (p) { return p[0]; }), ys = ps.map(function (p) { return p[1]; });
+    var xt = axisTicks(Math.min.apply(null, xs), Math.max.apply(null, xs), C.scatter.maxTicks), yt = axisTicks(Math.min.apply(null, ys), Math.max.apply(null, ys), C.scatter.maxTicks);
+    var left = PAD + 34, right = W - PAD - 8, top = PAD + 6, base = top + C.scatter.height, shapes = [], labels = [];
+    var X = function (v) { return r2(left + (v - xt[0]) / (xt[xt.length - 1] - xt[0]) * (right - left)); };
+    var Y = function (v) { return r2(base - (v - yt[0]) / (yt[yt.length - 1] - yt[0]) * (base - top)); };
+    shapes.push(rect(left, top, right - left, base - top, 'vz-grid'));
+    xt.forEach(function (v) { shapes.push(line(X(v), base, X(v), base + 4, 'vz-tick'), text(X(v), base + 16, fmt(v), 'vz-tick__label')); labels.push(fmt(v)); });
+    yt.forEach(function (v) { shapes.push(line(left - 4, Y(v), left, Y(v), 'vz-tick'), text(left - 16, Y(v), fmt(v), 'vz-tick__label')); labels.push(fmt(v)); });
+    ps.forEach(function (p) { shapes.push(circle(X(p[0]), Y(p[1]), 5, 'vz-dot', { value: fmt(p[0]) + ',' + fmt(p[1]) })); });
+    var items = ps.map(function (p) { return '(' + fmt(p[0]) + ', ' + fmt(p[1]) + ')'; }).join(', ');
+    return { ok: true, model: 'scatter', width: W, height: base + 30, shapes: shapes, labels: labels,
+      text: [{ key: 'vz-scatter', params: { n: ps.length } }, { key: 'vz-scatter-points', params: { items: items } }] };
+  }
+  // the dot plot of a list too wide for one tick per whole number (dataPlot refuses it): the same dots and words, the axis
+  // labeled every few numbers (a nice step)
+  function dotWideScene(D, W, C) {
+    var vals = D.values || [], st = D.stats;
+    if (vals.length < 2) return refuse('dataPlot', 'shape');
+    var ticks = axisTicks(st.min, st.max, C.box.maxTicks), lo = ticks[0], hi = ticks[ticks.length - 1], x0 = PAD + 10, x1 = W - PAD - 10;
+    var X = function (v) { return hi === lo ? (x0 + x1) / 2 : r2(x0 + (v - lo) / (hi - lo) * (x1 - x0)); };
+    var counts = {}, most = 0;
+    vals.forEach(function (x) { var k = String(x); counts[k] = (counts[k] || 0) + 1; if (counts[k] > most) most = counts[k]; });
+    var dotStep = 13, axisY = PAD + most * dotStep + 10, shapes = [line(x0 - 6, axisY, x1 + 6, axisY, 'vz-axis')], seen = {};
+    ticks.forEach(function (tv) { shapes.push(line(X(tv), axisY - 4, X(tv), axisY + 4, 'vz-tick'), text(X(tv), axisY + 18, fmt(tv), 'vz-tick__label')); });
+    vals.slice().sort(function (a, b) { return a - b; }).forEach(function (x) {
+      var i = seen[String(x)] = (seen[String(x)] || 0) + 1;
+      shapes.push(circle(X(x), axisY - 8 - (i - 1) * dotStep, 5, 'vz-dot', { value: fmt(x) }));
+    });
+    return { ok: true, model: 'dataPlot', width: W, height: axisY + 30, shapes: shapes, labels: ticks.map(fmt), values: vals.slice(),
+      text: [{ key: 'vz-dots', params: { n: vals.length } }, { key: 'vz-dots-values', params: { items: vals.map(fmt).join(', ') } }, { key: 'vz-dot-each' }] };
+  }
+  function dataScene(Pd, opts) {
+    opts = opts || {};
+    if (!Pd || !Pd.ok || Pd.kind !== 'data' || !Pd.data || !Pd.data.plot) return null;
+    var D = Pd.data, cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.dataPlots;
+    if (W < cfg.minWidth) return refuse(D.plot, 'too-narrow');
+    if (!C || (D.values || D.pairs || []).length > C.maxValues) return refuse(D.plot, 'too-many');
+    var waits = (DATA_SHOWS[D.plot] || []).some(function (a) { return D.asks.indexOf(a) >= 0; }) && !opts.done, sc;
+    if (D.plot === 'scatter') sc = scatterScene(D, W, C);
+    else if (D.plot === 'dot' || waits) {
+      sc = dataPlot({ model: 'dataPlot', line: (D.values || []).join(', ') }, opts);
+      if (!sc.ok && sc.reason === 'too-many') sc = dotWideScene(D, W, C);
+    }
+    else if (D.plot === 'histogram') sc = histogramScene(D, W, C);
+    else sc = boxScene(D, W, C);
+    if (sc && sc.ok) { sc.plot = D.plot; if (waits) sc.later = D.plot; sc.caption = 'vz-cap-' + (waits || D.plot === 'dot' ? 'dot' : D.plot); }
+    return sc;
+  }
+
+  // ------------------------------------------------------------------ the grid on the page (extension 6, Part 4)
+  // A graph problem (StepCheck kind 'graph') gets a grid under the sheet. Everything here is plain data; the page
+  // (src/app.js "the grid on the page") keeps the student's marks and draws the scene with draw().
+  //   gridFrame(P)            the grid a problem gets: its tools ('points', 'line', 'numline', 'ineq', 'curve'), one or
+  //                           two axes, the window and one square's size, the problem's own start point (a move) and
+  //                           its given graphs (a "Use the graphs of …" problem); a refusal for read, compare and choose
+  //                           (they only show the graph the problem gives) and for a graph that moves (typed words).
+  //                           The window and the square come only from what the problem states (gridGiven, below), so
+  //                           they stay the same when the answer changes; they still hold every point the answer needs,
+  //                           with room around it, and never mark or name one of them.
+  //   gridMove / gridSnap     the cursor after a key (arrows one square, with Shift half a square; Page Up / Page Down
+  //                           five; Home the origin) / the grid point nearest a tap (a half when the tap is near one)
+  //   gridToggle              a point placed or taken away (line and ineq keep the last two, numline one)
+  //   gridLine                the line the marks say, in the engine's own words (English, or Spanish through
+  //                           StepCheck.graphPhrase), or why there is none yet; the grid never judges it
+  //   gridScene               the grid with the student's marks, the cursor, a line or boundary through two points, the
+  //                           shading, the dot; words: the window and the marks (the student's own)
+  //   givenScenes             the graph a read, compare or choose problem gives (P.graph.draw): its curves, its given
+  //                           dots and points, a table, each graph to choose from with its letter, tick numbers; words:
+  //                           the problem's own description, passed in by the page. Never an answer or a key point the
+  //                           problem does not give.
+  // The limits are the `grid` section of src/pictures-config.js; the words are `gd-` keys in src/strings.js.
+  var GRID_MARGIN = 14, GRID_LABELS = ['none', 'vertex', 'zero', 'yint', 'endpoint', 'open', 'closed', 'axis', 'asymptote'];
+  function gcfg(opts) { return configOf(opts).grid; }
+  function r6(v) { return Math.round(v * 1e6) / 1e6; }
+  function isMult(v, s) { var q = v / s; return Math.abs(q - Math.round(q)) < 1e-7; }
+  function ptText(p) { return '(' + fmt(p.x) + ', ' + fmt(p.y) + ')'; }
+  function samePt(a, b) { return !!a && !!b && Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9; }
+  function mathLib() { try { return typeof getMath === 'function' ? getMath() : null; } catch (e) { return null; } }
+  // ---- the window: only what the problem states (Part 4 review). Neither an edge nor the size of a square depends on
+  // a value the student has to find: gridGiven never reads the engine's answer (its crossings, key points, landing
+  // point, the solved number of a number line, the two points it would graph a line by). Each axis gets
+  //   vals    numbers the problem puts on that axis: its given points, its table, a domain's or a piece's ends, a start
+  //           point, the number of a number line that is already solved ("x > 3"), the y-intercept of "y = mx + b"
+  //   lo, hi  how far the given graph may reach, worked out from its coefficients and the problem's own numbers (a bound
+  //           that holds every point the answer needs, never one of them on purpose)
+  //   grains  numbers whose spacing the lattice must keep (the given graph's values at whole x, the stated numbers)
+  // axisWin rounds each edge outward to a multiple of `round` squares with at least `slack` squares of room, and picks
+  // one square's size from those numbers alone. Every grid takes half squares (Shift with an arrow, or a tap near a
+  // half), so a half in the answer changes nothing the student sees or hears.
+  var GRID_GRAINS = [1000, 500, 250, 200, 100, 50, 25, 20, 10, 5, 2, 1, 0.5];
+  function gAxis() { return { vals: [], lo: 0, hi: 0, grains: [] }; }
+  function gPut(A, v) { if (isFinite(v)) A.vals.push(Number(v)); }
+  function gSpan(A, lo, hi) { if (isFinite(lo)) A.lo = Math.min(A.lo, lo); if (isFinite(hi)) A.hi = Math.max(A.hi, hi); }
+  function gReach(A, r) { if (isFinite(r)) gSpan(A, -Math.abs(r), Math.abs(r)); }
+  // the numbers written in the problem's words (their size only), and the numbers written under a fraction bar
+  function litNums(s) {
+    var t = String(s == null ? '' : s), m, out = [], re = /\d+(?:\.\d+)?/g;
+    while ((m = re.exec(t))) out.push(Number(m[0]));
+    return out;
+  }
+  function litDens(s) {
+    var t = String(s == null ? '' : s), m, out = [], re = /\/\s*\(?\s*(\d+(?:\.\d+)?)/g;
+    while ((m = re.exec(t))) out.push(Number(m[1]));
+    return out;
+  }
+  // the given points "(a, b)" in the problem's words
+  function litPoints(s) {
+    var t = String(s == null ? '' : s).replace(/−/g, '-'), m, out = [], N = '(-?\\d+(?:\\.\\d+)?(?:\\/\\d+)?)';
+    var re = new RegExp('\\(\\s*' + N + '\\s*,\\s*' + N + '\\s*\\)', 'g');
+    function val(x) { var p = x.split('/'); return p.length === 2 ? Number(p[0]) / Number(p[1]) : Number(x); }
+    while ((m = re.exec(t))) out.push({ x: val(m[1]), y: val(m[2]) });
+    return out;
+  }
+  // the coarsest spacing every number keeps (null when there is none)
+  function grainOf(list) {
+    var vals = list.filter(function (v) { return isFinite(v); }), i, j;
+    if (!vals.length) return null;
+    for (i = 0; i < GRID_GRAINS.length; i++) {
+      for (j = 0; j < vals.length; j++) if (!isMult(vals[j], GRID_GRAINS[i])) break;
+      if (j === vals.length) return GRID_GRAINS[i];
+    }
+    return 0.5;
+  }
+  // a function's values at whole x from lo to hi (at most 81 of them), the ones a student could place (whole or half)
+  function fnGrains(f, lo, hi) {
+    var out = [], a = Math.ceil(lo - 1e-9), b = Math.floor(hi + 1e-9), x;
+    if (b - a > 80) { var mid = Math.round((a + b) / 2); a = mid - 40; b = mid + 40; }
+    for (x = a; x <= b; x++) { var y = f(x); if (isFinite(y) && Math.abs(y) < 1e7 && isMult(y, 0.5)) out.push(r6(y)); }
+    return out;
+  }
+  // the lowest and highest value of f from lo to hi (sampled every quarter, ends included)
+  function fnRange(f, lo, hi) {
+    var mn = Infinity, mx = -Infinity, n = Math.min(4000, Math.max(1, Math.ceil((hi - lo) * 4))), i;
+    for (i = 0; i <= n; i++) { var y = f(lo + (hi - lo) * i / n); if (isFinite(y)) { mn = Math.min(mn, y); mx = Math.max(mx, y); } }
+    return mn <= mx ? { lo: mn, hi: mx } : null;
+  }
+  // a piece's line m·x + b, read from two of its own inputs
+  function pieceLine(pc) {
+    var lo = pc.iv.lo, hi = pc.iv.hi, x1, x2;
+    if (isFinite(lo) && isFinite(hi)) { x1 = lo + (hi - lo) / 4; x2 = lo + 3 * (hi - lo) / 4; } else if (isFinite(lo)) { x1 = lo + 1; x2 = lo + 2; } else if (isFinite(hi)) { x1 = hi - 2; x2 = hi - 1; } else { x1 = 0; x2 = 1; }
+    var y1 = pc.f(x1), y2 = pc.f(x2), m = (y2 - y1) / (x2 - x1);
+    return isFinite(m) ? { m: m, b: y1 - m * x1 } : null;
+  }
+  // the polynomials [c0, c1, c2] a given graph is made of (a line, a parabola, or the two sides of a V), or null
+  function polysOf(F) {
+    if (!F || !F.p) return null;
+    var p = F.p;
+    if (isFinite(p.m) && isFinite(p.b)) return [[p.b, p.m, 0]];
+    if (F.kind === 'quadratic' && isFinite(p.a)) return [[p.c, p.b, p.a]];
+    if (F.kind === 'abs' && isFinite(p.a)) return [[p.k - p.a * p.h, p.a, 0], [p.k + p.a * p.h, -p.a, 0]];
+    return null;
+  }
+  // how far from 0 two given graphs can meet: a bound from their coefficients on the roots of their difference
+  // (Cauchy's; for a parabola the smaller of Cauchy's and Fujiwara's), or the engine's own search range for other graphs
+  function rootBound(d) {
+    var n = d.length - 1, i, cau = 0, fuj = 0;
+    while (n > 0 && Math.abs(d[n]) < 1e-12) n--;
+    if (n === 0) return null;
+    for (i = 0; i < n; i++) {
+      cau = Math.max(cau, Math.abs(d[i] / d[n]));
+      fuj = Math.max(fuj, Math.pow(Math.abs(d[i] / d[n]) / (i === 0 ? 2 : 1), 1 / (n - i)));
+    }
+    return n === 1 ? 1 + cau : Math.min(1 + cau, 2 * fuj);   // a line's: one past its root's size, never the root
+  }
+  function crossReach(F, G, C) {
+    var P1 = polysOf(F), P2 = polysOf(G), out = null;
+    if (!P1 || !P2) return C.crossReach;
+    P1.forEach(function (p) {
+      P2.forEach(function (q) {
+        var b = rootBound([p[0] - q[0], p[1] - q[1], p[2] - q[2]]);
+        if (b !== null) out = Math.max(out || 0, b);
+      });
+    });
+    return out === null ? C.crossReach : out;
+  }
+  // a line as the problem writes it: its given points; the y-intercept when the words are "y = mx + b" (or say it);
+  // else as far as its written numbers reach
+  function lineGiven(X, Y, L, words, raw, lits) {
+    litPoints(raw).forEach(function (p) { gPut(X, p.x); gPut(Y, p.y); });
+    X.grains.push(1);
+    if (L.vertical) { gPut(X, L.x); return; }
+    var w = String(words || '').replace(/−/g, '-');
+    if (/^\s*y\s*(?:=|<=|>=|<|>|≤|≥)/.test(w) || /y-intercept|intercepto/.test(String(raw))) gPut(Y, L.b);
+    else gReach(Y, Math.max.apply(null, [0].concat(lits)));
+    Y.grains = Y.grains.concat(fnGrains(function (x) { return L.m * x + L.b; }, -10, 10));
+  }
+  function gridGiven(P, C) {
+    var g = P.graph, X = gAxis(), Y = gAxis(), raw = P.raw || '', lits = litNums(raw), R = C.around;
+    var litSum = lits.reduce(function (s, v) { return s + v; }, 0);
+    var F;
+    if (g.mode === 'plot') {
+      if (g.dim === 1) g.targets.forEach(function (p) { gPut(X, p.x); });
+      else if (g.fn) {
+        // "the points of y = 2x − 1 for x = 0, 1 and 2": the x-values are given; y reaches as far as the rule does there
+        var xs = g.targets.map(function (p) { return p.x; }), xr = Math.max.apply(null, [0].concat(xs.map(Math.abs)));
+        xs.forEach(function (x) { gPut(X, x); });
+        var rg = fnRange(g.fn.f, -xr, xr);
+        if (rg) gSpan(Y, rg.lo, rg.hi);
+        Y.grains = fnGrains(g.fn.f, -xr, xr);
+      } else if (g.given || g.table) g.targets.forEach(function (p) { gPut(X, p.x); gPut(Y, p.y); });
+      else { gReach(X, litSum); gReach(Y, litSum); X.grains = lits.slice(); Y.grains = lits.slice(); }   // moves from the origin
+    } else if (g.mode === 'move') {
+      gPut(X, g.from.x); gPut(Y, g.from.y);
+      gReach(X, Math.abs(g.from.x) + Math.abs(g.dx || 0)); gReach(Y, Math.abs(g.from.y) + Math.abs(g.dy || 0));
+      X.grains = [g.dx || 0]; Y.grains = [g.dy || 0];
+    } else if (g.mode === 'line') lineGiven(X, Y, g.line, g.given, raw, lits);
+    else if (g.mode === 'ineq') g.ineqs.forEach(function (I, k) { lineGiven(X, Y, I.line, (g.given || [])[k], raw, lits); });
+    else if (g.mode === 'numline') {
+      // a number line already solved ("x > 3") gives its number; else as far as its written numbers can reach
+      if (g.isolated) gPut(X, g.one.c);
+      else {
+        var dens = litDens(g.one.text || raw), small = lits.filter(function (v) { return v > 0 && v < 1; });
+        gReach(X, litSum * Math.max.apply(null, [1].concat(dens)) / Math.min.apply(null, [1].concat(small)));
+      }
+      X.grains.push(1);
+    } else if (g.mode === 'cross') {
+      if (g.table) {
+        g.table.xs.forEach(function (x, j) { gPut(X, x); g.table.names.forEach(function (n) { gPut(Y, g.table.cols[n][j]); }); });
+      } else {
+        var bx = crossReach(g.fns[0], g.fns[1], C);
+        gReach(X, bx);
+        X.grains.push(1);
+        // a crossing is on both graphs: y within the part of their ranges (out to that bound) that they share
+        var both = null;
+        g.fns.forEach(function (Fn) {
+          var r = fnRange(Fn.f, -bx, bx);
+          if (r) both = both ? { lo: Math.max(both.lo, r.lo), hi: Math.min(both.hi, r.hi) } : r;
+          Y.grains = Y.grains.concat(fnGrains(Fn.f, -bx, bx));
+        });
+        if (both && both.lo <= both.hi) gSpan(Y, both.lo, both.hi);
+      }
+    } else if (g.mode === 'curve') {
+      F = g.fn;
+      var p = F.p || {}, ends = [];
+      (F.dom || []).forEach(function (iv) { if (isFinite(iv.lo)) ends.push(iv.lo); if (isFinite(iv.hi)) ends.push(iv.hi); });
+      X.grains.push(1);
+      if (F.kind === 'piecewise') {
+        F.pieces.forEach(function (pc) { if (isFinite(pc.iv.lo)) ends.push(pc.iv.lo); if (isFinite(pc.iv.hi)) ends.push(pc.iv.hi); });
+        ends.forEach(function (e) { gPut(X, e); });
+        var xp = Math.max.apply(null, [0].concat(ends.map(Math.abs))) + R;
+        gReach(X, xp);
+        F.pieces.forEach(function (pc) { var L = pieceLine(pc); if (L) gSpan(Y, L.b - Math.abs(L.m) * xp, L.b + Math.abs(L.m) * xp); });
+        Y.grains = fnGrains(F.f, -xp, xp);
+      } else if (isFinite(p.m) && isFinite(p.b)) {   // a line or a constant
+        // a segment ("y = 60 − 4x for 0 ≤ x ≤ 3"): its ends' x are given; y within b, give or take the slope times the farthest end
+        ends.forEach(function (e) { gPut(X, e); });
+        var xe = ends.length ? Math.max.apply(null, ends.map(Math.abs)) : R;
+        if (!ends.length) gReach(X, R);
+        gSpan(Y, p.b - Math.abs(p.m) * xe, p.b + Math.abs(p.m) * xe);
+        Y.grains = fnGrains(F.f, -xe, xe);
+      } else if (F.kind === 'abs' || F.kind === 'sqrt') {
+        // the turn or the start (h, k) is written in the rule; points go out to `around` from it
+        gPut(X, p.h); gPut(Y, p.k);
+        if (F.kind === 'abs') gReach(X, Math.abs(p.h) + R);
+        else gSpan(X, Math.min(p.h, p.h + p.dir * R / (p.s || 1)), Math.max(p.h, p.h + p.dir * R / (p.s || 1)));
+        gSpan(Y, Math.min(p.k, p.k + p.a * R), Math.max(p.k, p.k + p.a * R));
+        Y.grains = fnGrains(F.f, p.h - R, p.h + R);
+      } else if (F.kind === 'exp') {
+        // the asymptote y = k is written in the rule; the curve stays on one side of it
+        gPut(Y, p.k);
+        gReach(X, R);
+        var top = Math.abs(p.a) * Math.pow(Math.max(p.b, 1 / p.b), R / 2);
+        gSpan(Y, p.a > 0 ? p.k : p.k - top, p.a > 0 ? p.k + top : p.k);
+        Y.grains = fnGrains(F.f, -R / 2, R / 2);
+      } else if (F.kind === 'quadratic') {
+        // the zeros within the root bound of its coefficients, the turn within |b|/(2|a|), its height within
+        // |c| + b²/(4|a|), and points a little to each side of it
+        var a = p.a, b = p.b, c = p.c, aa = Math.abs(a), hgt = Math.abs(c) + b * b / (4 * aa), side = aa * (R / 2) * (R / 2);
+        var zeros = !g.labels || g.labels.indexOf('zeros') >= 0;
+        gReach(X, Math.max(Math.abs(b) / (2 * aa) + R / 2, zeros ? rootBound([c, b, a]) || 0 : 0));
+        if (a > 0) gSpan(Y, -hgt, Math.max(c, 0) + side); else gSpan(Y, Math.min(c, 0) - side, hgt);
+        Y.grains = fnGrains(F.f, X.lo, X.hi);
+      } else {
+        gReach(X, R);
+        var rr = fnRange(F.f, -R, R);
+        if (rr) gSpan(Y, rr.lo, rr.hi);
+        Y.grains = fnGrains(F.f, -R, R);
+      }
+    }
+    return { x: X, y: Y };
+  }
+  // one axis: its window and one square (see the `grid` config). The square is the first of `steps` whose whole squares
+  // keep the stated numbers' spacing within maxCells squares; then within maxCellsExact; then the first whose half squares
+  // keep it (maxCells, then maxCellsExact); then the first that fits maxCells.
+  function axisWin(A, C) {
+    var lo = Math.min(0, A.lo), hi = Math.max(0, A.hi), gr, k, i;
+    A.vals.forEach(function (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+    gr = grainOf(A.vals.concat(A.grains));
+    if (gr === null) gr = 1;
+    var steps = C.steps.filter(function (s) { return s > 0; }).sort(function (p, q) { return p - q; }), round = C.round || 5;
+    function fit(s, most) {
+      var u = round * s, b = Math.ceil((hi + C.slack * s) / u - 1e-9) * u, a = -Math.ceil((-lo + C.slack * s) / u - 1e-9) * u;
+      var half = Math.max(C.minHalf * s, b, -a);
+      if (2 * half / s <= Math.min(most, C.maxCells) + 1e-9) return { min: r6(-half), max: r6(half), step: s };
+      return (b - a) / s <= most + 1e-9 ? { min: r6(a), max: r6(b), step: s } : null;
+    }
+    var passes = [[1, C.maxCells], [1, C.maxCellsExact], [0.5, C.maxCells], [0.5, C.maxCellsExact], [0, C.maxCells]], w;
+    for (k = 0; k < passes.length; k++) {
+      for (i = 0; i < steps.length; i++) {
+        if (passes[k][0] && !isMult(gr, steps[i] * passes[k][0])) continue;
+        if ((w = fit(steps[i], passes[k][1] || C.maxCells))) return w;
+      }
+    }
+    var s = steps[steps.length - 1];
+    while (!(w = fit(s, C.maxCells))) s *= 10;
+    return w;
+  }
+  function gridFrame(P, opts) {
+    var C = gcfg(opts);
+    if (!P || !P.ok || P.kind !== 'graph' || !P.graph) return { ok: false, model: 'gridFrame', reason: 'shape' };
+    var g = P.graph, tools = C.tools[g.mode];
+    if (!tools || (g.mode === 'move' && !g.from)) return { ok: false, model: 'gridFrame', reason: 'given-only' };
+    var dim = g.mode === 'numline' || (g.mode === 'plot' && g.dim === 1) ? 1 : 2;
+    if (dim === 1 && tools === 'points') tools = 'number';
+    var giv = gridGiven(P, C), xw = axisWin(giv.x, C), yw = dim === 2 ? axisWin(giv.y, C) : { min: 0, max: 0, step: 1 };
+    var maxMarks = tools === 'numline' ? 1 : tools === 'line' || tools === 'ineq' ? 2 : C.maxPoints;
+    return {
+      ok: true, model: 'gridFrame', mode: g.mode, tools: tools, dim: dim, ask: g.ask || null, system: !!(g.ineqs && g.ineqs.length > 1), maxMarks: maxMarks,
+      xmin: xw.min, xmax: xw.max, xStep: xw.step, ymin: yw.min, ymax: yw.max, yStep: yw.step,
+      from: g.mode === 'move' && g.from ? { x: g.from.x, y: g.from.y } : null,
+      backdrop: g.mode === 'cross' && g.draw && g.draw.fns ? g.draw.fns : []
+    };
+  }
+  function gridView() { return { cursor: { x: 0, y: 0 }, marks: [], dot: null, shade: null, style: null, label: 'none', done: [] }; }
+  function clampTo(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  // the cursor after a key: an arrow moves one square (half a square with Shift: `half`), Page Up / Page Down five
+  // (two and a half with Shift), Home the origin; the cursor stays on the half-square lattice and inside the window
+  function gridMove(F, cursor, key, half) {
+    var c = { x: cursor.x, y: cursor.y }, hx = F.xStep / 2, hy = F.yStep / 2, n = half ? 1 : 2;
+    if (key === 'Home') return { x: clampTo(0, F.xmin, F.xmax), y: F.dim === 2 ? clampTo(0, F.ymin, F.ymax) : 0 };
+    var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], PageUp: [0, 5], PageDown: [0, -5] }[key];
+    if (!d) return null;
+    if (F.dim === 1) { if (key === 'ArrowUp' || key === 'ArrowDown') return null; if (d[1]) d = [d[1], 0]; }
+    c.x = r6(clampTo((Math.round(c.x / hx) + d[0] * n) * hx, F.xmin, F.xmax));
+    c.y = F.dim === 2 ? r6(clampTo((Math.round(c.y / hy) + d[1] * n) * hy, F.ymin, F.ymax)) : 0;
+    return c;
+  }
+  // the grid point nearest a tap: a whole square's corner, or a half when the tap is within halfTap squares of it
+  function snapAxis(v, s, lo, hi, C) {
+    var whole = Math.round(v / s) * s, mid = (Math.floor(v / s) + 0.5) * s;
+    return r6(clampTo(Math.abs(v - mid) <= C.halfTap * s ? mid : whole, lo, hi));
+  }
+  function gridSnap(F, x, y, opts) {
+    var C = gcfg(opts);
+    return { x: snapAxis(x, F.xStep, F.xmin, F.xmax, C), y: F.dim === 2 ? snapAxis(y, F.yStep, F.ymin, F.ymax, C) : 0 };
+  }
+  function copyView(v) {
+    return { cursor: { x: v.cursor.x, y: v.cursor.y }, marks: v.marks.map(function (m) { return { x: m.x, y: m.y, label: m.label }; }), dot: v.dot, shade: v.shade, style: v.style, label: v.label,
+      done: (v.done || []).map(function (d) { return { a: d.a, b: d.b, style: d.style, shade: d.shade }; }) };
+  }
+  // a point placed or taken away at `at`: { view, did: 'placed' | 'removed' | 'full', mark }
+  function gridToggle(F, view, at) {
+    var v = copyView(view), label = F.tools === 'curve' && GRID_LABELS.indexOf(v.label) >= 0 ? v.label : 'none', i;
+    for (i = 0; i < v.marks.length; i++) {
+      if (samePt(v.marks[i], at) && (F.tools !== 'curve' || v.marks[i].label === label)) { var gone = v.marks.splice(i, 1)[0]; return { view: v, did: 'removed', mark: gone }; }
+    }
+    var mark = { x: at.x, y: F.dim === 2 ? at.y : 0, label: label };
+    if (F.tools === 'numline') v.marks = [mark];
+    else if (F.tools === 'line' || F.tools === 'ineq') { v.marks.push(mark); if (v.marks.length > 2) v.marks.shift(); }
+    else { if (v.marks.length >= F.maxMarks) return { view: view, did: 'full', mark: null }; v.marks.push(mark); }
+    return { view: v, did: 'placed', mark: mark };
+  }
+  // the line through two grid points, in the engine's words: "y = 2x − 1", "y = −(1/3)x + 3", "x = 4"
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function frac(n, d) { if (d < 0) { n = -n; d = -d; } var k = gcd(n, d); return { n: n / k, d: d / k }; }
+  function fracText(q) { return (q.n < 0 ? MINUS : '') + (q.d === 1 ? String(Math.abs(q.n)) : Math.abs(q.n) + '/' + q.d); }
+  function lineOf(a, b) {
+    if (!a || !b || samePt(a, b)) return null;
+    var X1 = Math.round(a.x * 2), Y1 = Math.round(a.y * 2), X2 = Math.round(b.x * 2), Y2 = Math.round(b.y * 2), dX = X2 - X1, dY = Y2 - Y1;
+    if (dX === 0) return { vertical: true, x: a.x, text: 'x = ' + fmt(a.x) };
+    var m = frac(dY, dX), bb = frac(Y1 * dX - dY * X1, 2 * dX), mv = m.n / m.d, bv = bb.n / bb.d, xs = '', out;
+    if (m.n !== 0) xs = m.d === 1 ? (Math.abs(m.n) === 1 ? (m.n < 0 ? MINUS : '') + 'x' : fracText(m) + 'x') : (m.n < 0 ? MINUS : '') + '(' + Math.abs(m.n) + '/' + m.d + ')x';
+    if (!xs) out = 'y = ' + fracText(bb);
+    else out = 'y = ' + xs + (bb.n === 0 ? '' : (bb.n < 0 ? ' ' + MINUS + ' ' : ' + ') + fracText({ n: Math.abs(bb.n), d: bb.d }));
+    return { vertical: false, m: mv, b: bv, text: out };
+  }
+  var CURVE_WORDS = { vertex: 'vertex', zero: 'zeros', yint: 'y-intercept', endpoint: 'endpoint' };
+  // the line the marks say, as the student would type it: { ok: true, text } or { ok: false, reason }
+  function gridLine(F, view, lang) {
+    var marks = view.marks || [], text = null;
+    if (!marks.length) return { ok: false, reason: 'empty' };
+    if (F.tools === 'points') {
+      if (F.mode === 'cross' && F.ask === 'x') {
+        var xs = [];
+        marks.forEach(function (m) { if (xs.indexOf(m.x) < 0) xs.push(m.x); });
+        text = xs.map(function (x) { return 'x = ' + fmt(x); }).join(' or ');
+      } else text = marks.map(ptText).join(', ');
+    } else if (F.tools === 'number') text = marks.map(function (m) { return fmt(m.x); }).join(', ');
+    else if (F.tools === 'line') text = marks.length === 1 ? ptText(marks[0]) : lineOf(marks[0], marks[1]) ? 'through ' + ptText(marks[0]) + ' and ' + ptText(marks[1]) : null;
+    else if (F.tools === 'numline') {
+      var v = fmt(marks[0].x);
+      text = (view.dot === 'open' ? 'open circle at ' : view.dot === 'closed' ? 'closed dot at ' : 'point at ') + v + (view.shade === 'left' || view.shade === 'right' ? ', shaded ' + view.shade : '');
+    } else if (F.tools === 'ineq') {
+      if (marks.length < 2) return { ok: false, reason: 'need-two' };
+      var L = lineOf(marks[0], marks[1]);
+      if (!L) return { ok: false, reason: 'need-two' };
+      var side = gridSideFits(L, view.shade) ? view.shade : null;
+      text = (view.style ? view.style + ' line ' : '') + L.text + (side ? ', shaded ' + side : '');
+    } else if (F.tools === 'curve') {
+      var groups = [], byLabel = {};
+      marks.forEach(function (m) {
+        var lb = GRID_LABELS.indexOf(m.label) >= 0 ? m.label : 'none';
+        if (lb === 'open' || lb === 'closed') { groups.push((lb === 'open' ? 'open dot at ' : 'closed dot at ') + ptText(m)); return; }
+        if (lb === 'axis') { groups.push('axis of symmetry x = ' + fmt(m.x)); return; }
+        if (lb === 'asymptote') { groups.push('asymptote y = ' + fmt(m.y)); return; }
+        if (!byLabel[lb]) { byLabel[lb] = []; groups.push(byLabel[lb]); }
+        byLabel[lb].label = lb;
+        byLabel[lb].push(m);
+      });
+      text = groups.map(function (gr) { return typeof gr === 'string' ? gr : (gr.label === 'none' ? '' : CURVE_WORDS[gr.label] + ' ') + gr.map(ptText).join(', '); }).join('; ');
+    }
+    if (!text) return { ok: false, reason: 'need-two' };
+    if (lang === 'es' && S && typeof S.graphPhrase === 'function') text = S.graphPhrase(text, 'es') || text;
+    return { ok: true, text: text };
+  }
+  // a side to shade that fits the boundary: above / below a slanted or flat line, left / right of an upright one
+  function gridSideFits(L, side) { return !!L && !!side && (L.vertical ? side === 'left' || side === 'right' : side === 'above' || side === 'below'); }
+  // the plot box of a two-axis window W px wide
+  function gridGeom(win, W, C) {
+    var xCells = Math.max(1, Math.round((win.xmax - win.xmin) / win.xStep)), yCells = Math.max(1, Math.round((win.ymax - win.ymin) / win.yStep));
+    var w = W - 2 * GRID_MARGIN, cx = w / xCells, cy = cx;
+    if (cy * yCells > C.maxHeight) cy = C.maxHeight / yCells;
+    if (cy < C.minCell) cy = C.minCell;
+    var h = cy * yCells, x0 = GRID_MARGIN, y0 = GRID_MARGIN;
+    return { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: W, height: h + 2 * GRID_MARGIN,
+      X: function (x) { return r2(x0 + (x - win.xmin) / (win.xmax - win.xmin) * w); }, Y: function (y) { return r2(y0 + h - (y - win.ymin) / (win.ymax - win.ymin) * h); } };
+  }
+  // grid lines (every step), the axes, and the tick numbers (as many as fit)
+  function gridAxes(shapes, G, win, C) {
+    var xv, yv, k;
+    shapes.push(rect(G.x0, G.y0, G.w, G.h, 'gd-plot'));
+    var x1 = Math.ceil(win.xmin / win.xStep - 1e-7), x2 = Math.floor(win.xmax / win.xStep + 1e-7), y1 = Math.ceil(win.ymin / win.yStep - 1e-7), y2 = Math.floor(win.ymax / win.yStep + 1e-7);
+    for (k = x1; k <= x2; k++) { xv = r6(k * win.xStep); if (xv !== 0) shapes.push(line(G.X(xv), G.y0, G.X(xv), G.y0 + G.h, 'gd-gridline')); }
+    for (k = y1; k <= y2; k++) { yv = r6(k * win.yStep); if (yv !== 0) shapes.push(line(G.x0, G.Y(yv), G.x0 + G.w, G.Y(yv), 'gd-gridline')); }
+    var ax = G.X(clampTo(0, win.xmin, win.xmax)), ay = G.Y(clampTo(0, win.ymin, win.ymax));
+    shapes.push(line(G.x0, ay, G.x0 + G.w, ay, 'gd-axis'));
+    shapes.push(line(ax, G.y0, ax, G.y0 + G.h, 'gd-axis'));
+    var kx = Math.max(1, Math.ceil(C.labelGapX / (G.w / Math.max(1, x2 - x1)))), ky = Math.max(1, Math.ceil(C.labelGapY / (G.h / Math.max(1, y2 - y1))));
+    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [];
+    for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + 11 : ay - 9, fmt(xv), 'gd-tick')); ticks.push(fmt(xv)); }
+    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0) { yv = r6(k * win.yStep); shapes.push(text(left ? ax - 4 : ax + 4, G.Y(yv), fmt(yv), 'gd-tick', { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
+    if (win.xmin <= 0 && win.xmax >= 0 && win.ymin <= 0 && win.ymax >= 0) shapes.push(text(left ? ax - 4 : ax + 4, below ? ay + 11 : ay - 9, '0', 'gd-tick', { anchor: left ? 'end' : 'start' }));
+    shapes.push(text(G.x0 + G.w - 2, ay - 8, 'x', 'gd-axis-name', { anchor: 'end' }));
+    shapes.push(text(ax + 8, G.y0 + 8, 'y', 'gd-axis-name', { anchor: 'start' }));
+    return ticks;
+  }
+  // a polyline cut to a box: the pieces inside it
+  function clipPolyline(pts, box) {
+    var out = [], cur = null, i;
+    for (i = 1; i < pts.length; i++) {
+      var p = pts[i - 1], q = pts[i];
+      if (!p || !q || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(q[0]) || !isFinite(q[1])) { cur = null; continue; }
+      var c = clipTo({ x1: p[0], y1: p[1], x2: q[0], y2: q[1] }, box);
+      if (!c) { cur = null; continue; }
+      if (!cur || Math.abs(cur[cur.length - 1][0] - c[0]) > 0.01 || Math.abs(cur[cur.length - 1][1] - c[1]) > 0.01) { cur = [[c[0], c[1]]]; out.push(cur); }
+      cur.push([c[2], c[3]]);
+    }
+    return out.filter(function (pl) { return pl.length > 1; });
+  }
+  // a graph the problem gives: its curves (sampled from its rule with math.js), its dots and its points; nothing else
+  function fnShapes(Fn, G, win, C, cls) {
+    var out = [], M = mathLib(), box = { x: G.x0, y: G.y0, w: G.w, h: G.h };
+    if (Fn.kind === 'points') {
+      (Fn.points || []).forEach(function (p) { if (p.x >= win.xmin && p.x <= win.xmax && p.y >= win.ymin && p.y <= win.ymax) out.push(circle(G.X(p.x), G.Y(p.y), 4.5, cls + '-pt')); });
+      return out;
+    }
+    var pieces = Fn.pieces || [{ expr: Fn.expr, domain: Fn.domain }];
+    pieces.forEach(function (pc) {
+      var code = null;
+      try { code = M && pc.expr ? M.compile(String(pc.expr).replace(/−/g, '-')) : null; } catch (e) { code = null; }
+      if (!code) return;
+      (pc.domain || [{ lo: null, hi: null }]).forEach(function (iv) {
+        var lo = iv.lo == null || !isFinite(iv.lo) ? win.xmin : Math.max(iv.lo, win.xmin), hi = iv.hi == null || !isFinite(iv.hi) ? win.xmax : Math.min(iv.hi, win.xmax);
+        if (!(hi > lo)) return;
+        var n = C.samples, pts = [], i;
+        for (i = 0; i <= n; i++) {
+          var x = lo + (hi - lo) * i / n, y;
+          try { y = code.evaluate({ x: x }); } catch (e) { y = NaN; }
+          if (y && typeof y.re === 'number') y = Math.abs(y.im) < 1e-12 ? y.re : NaN;
+          pts.push(typeof y === 'number' && isFinite(y) ? [G.X(x), G.Y(y)] : null);
+        }
+        clipPolyline(pts, box).forEach(function (pl) { out.push(pathOf(pl, cls)); });
+      });
+    });
+    (Fn.ends || []).forEach(function (e) {
+      if (e.x >= win.xmin && e.x <= win.xmax && e.y >= win.ymin && e.y <= win.ymax) out.push(circle(G.X(e.x), G.Y(e.y), 4.5, cls + '-end' + (e.closed ? '' : ' ' + cls + '-end--open')));
+    });
+    return out;
+  }
+  // the half-plane on one side of a line, cut to the window (data numbers), as a polygon
+  function halfPlane(L, side, win) {
+    var f = function (p) { return L.vertical ? (side === 'right' ? p.x - L.x : L.x - p.x) : (side === 'above' ? p.y - (L.m * p.x + L.b) : (L.m * p.x + L.b) - p.y); };
+    var poly = [{ x: win.xmin, y: win.ymin }, { x: win.xmax, y: win.ymin }, { x: win.xmax, y: win.ymax }, { x: win.xmin, y: win.ymax }], out = [], i;
+    for (i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+      if (fa >= 0) out.push(a);
+      if ((fa >= 0) !== (fb >= 0)) { var t = fa / (fa - fb); out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); }
+    }
+    return out.length >= 3 ? out : null;
+  }
+  function boundaryShapes(a, b, style, shade, G, win, done) {
+    var L = lineOf(a, b), out = [];
+    if (!L) return out;
+    var mod = done ? ' gd-done' : '';
+    if (gridSideFits(L, shade)) {
+      var hp = halfPlane(L, shade, win);
+      if (hp) out.push(poly(hp.map(function (p) { return [G.X(p.x), G.Y(p.y)]; }), 'gd-shade' + mod));
+    }
+    var ex = L.vertical ? [[L.x, win.ymin - 1], [L.x, win.ymax + 1]] : [[win.xmin - 1, L.m * (win.xmin - 1) + L.b], [win.xmax + 1, L.m * (win.xmax + 1) + L.b]];
+    out.push({ type: 'clipLine', x1: G.X(ex[0][0]), y1: G.Y(ex[0][1]), x2: G.X(ex[1][0]), y2: G.Y(ex[1][1]), box: { x: G.x0, y: G.y0, w: G.w, h: G.h }, cls: 'gd-boundary gd-boundary--' + (style || 'draft') + mod });
+    return out;
+  }
+  function markDot(G, m, cls, label, key) {
+    var out = [circle(G.X(m.x), G.Y(m.y), 5, cls, { value: label, mark: m.label || 'none' })];
+    var tx = G.X(m.x) + 8, anchor = 'start';
+    if (tx > G.x0 + G.w - 60) { tx = G.X(m.x) - 8; anchor = 'end'; }
+    out.push(text(tx, G.Y(m.y) - 10, label, 'gd-mark-label', key ? { anchor: anchor, key: key } : { anchor: anchor }));
+    return out;
+  }
+  function cursorShapes(cx, cy) {
+    return [{ type: 'group', cls: 'gd-cursor', shapes: [circle(cx, cy, 9, 'gd-cursor__ring'), line(cx - 14, cy, cx - 10, cy, 'gd-cursor__tick'), line(cx + 10, cy, cx + 14, cy, 'gd-cursor__tick'),
+      line(cx, cy - 14, cx, cy - 10, 'gd-cursor__tick'), line(cx, cy + 10, cx, cy + 14, 'gd-cursor__tick')] }];
+  }
+  // the words for the student's marks (their own numbers; the page's leak guard takes them out before it reads)
+  function marksText(F, v, labels) {
+    var txt = [], marks = v.marks || [];
+    if (F.tools === 'numline') {
+      if (!marks.length) txt.push({ key: 'gd-marks-none' });
+      else { var p = fmt(marks[0].x); labels.push(p); txt.push({ key: v.dot === 'open' ? 'gd-dot-open' : v.dot === 'closed' ? 'gd-dot-closed' : 'gd-dot-plain', params: { p: p } }); }
+      if (v.shade === 'left' || v.shade === 'right') txt.push({ key: 'gd-shade-' + v.shade });
+      return txt;
+    }
+    if (!marks.length) { txt.push({ key: 'gd-marks-none' }); return txt; }
+    if (F.tools === 'curve') {
+      var order = [], by = {};
+      marks.forEach(function (m) { var lb = m.label || 'none'; if (!by[lb]) { by[lb] = []; order.push(lb); } by[lb].push(lb === 'axis' ? 'x = ' + fmt(m.x) : lb === 'asymptote' ? 'y = ' + fmt(m.y) : ptText(m)); });
+      order.forEach(function (lb) { var list = by[lb].join(', '); labels.push(list); by[lb].forEach(function (x) { labels.push(x); }); txt.push({ key: lb === 'none' ? 'gd-marks' : 'gd-mark-' + lb, params: { list: list } }); });
+      return txt;
+    }
+    var list = marks.map(function (m) { return F.dim === 1 ? fmt(m.x) : ptText(m); });
+    list.forEach(function (x) { labels.push(x); });
+    labels.push(list.join(', '));
+    txt.push({ key: 'gd-marks', params: { list: list.join(', ') } });
+    var L = marks.length === 2 ? lineOf(marks[0], marks[1]) : null;
+    if (F.tools === 'line' && L) txt.push({ key: 'gd-line-two' });
+    if (F.tools === 'ineq') {
+      if (v.style) txt.push({ key: 'gd-style-' + v.style });
+      if (L && gridSideFits(L, v.shade)) txt.push({ key: 'gd-shade-' + v.shade });
+    }
+    return txt;
+  }
+  // the grid with the student's marks: plain data like every scene here ({ ok, model: 'grid', width, height, shapes,
+  // text, labels, plot }); opts.plain: words without numbers (when the page's leak guard does not pass the window words)
+  function gridScene(F, view, opts) {
+    var C = gcfg(opts), cfg = configOf(opts);
+    if (!F || !F.ok) return refuse('grid', 'shape');
+    var v = view || gridView(), W = Math.max(cfg.minWidth, Math.min(C.maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
+    var shapes = [], labels = [], txt = [], cur = v.cursor || { x: 0, y: 0 }, plain = !!(opts && opts.plain);
+    if (F.dim === 1) return numlineScene(F, v, W, C, plain);
+    var win = { xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax, xStep: F.xStep, yStep: F.yStep }, G = gridGeom(win, W, C);
+    var ticks = gridAxes(shapes, G, win, C);
+    (F.backdrop || []).forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
+    (v.done || []).forEach(function (d) { shapes = shapes.concat(boundaryShapes(d.a, d.b, d.style, d.shade, G, win, true)); });
+    var marks = v.marks || [];
+    if (F.tools === 'ineq' && marks.length === 2) shapes = shapes.concat(boundaryShapes(marks[0], marks[1], v.style, v.shade, G, win, false));
+    if (F.tools === 'line' && marks.length === 2 && lineOf(marks[0], marks[1])) shapes = shapes.concat(boundaryShapes(marks[0], marks[1], 'solid', null, G, win, false).map(function (s) { s.cls = 'gd-userline'; return s; }));
+    if (F.from) { var fs = ptText(F.from); labels.push(fs); shapes.push(rect(G.X(F.from.x) - 5, G.Y(F.from.y) - 5, 10, 10, 'gd-start')); }
+    marks.forEach(function (m) {
+      var lb = m.label || 'none', p = ptText(m);
+      if (lb === 'axis') { shapes.push(line(G.X(m.x), G.y0, G.X(m.x), G.y0 + G.h, 'gd-guide')); shapes = shapes.concat(markDot(G, m, 'gd-mark gd-mark--guide', 'x = ' + fmt(m.x), 'gd-lab-axis')); return; }
+      if (lb === 'asymptote') { shapes.push(line(G.x0, G.Y(m.y), G.x0 + G.w, G.Y(m.y), 'gd-guide')); shapes = shapes.concat(markDot(G, m, 'gd-mark gd-mark--guide', 'y = ' + fmt(m.y), 'gd-lab-asymptote')); return; }
+      shapes = shapes.concat(markDot(G, m, 'gd-mark' + (lb === 'open' ? ' gd-mark--open' : ''), p, lb === 'none' ? null : 'gd-lab-' + lb));
+    });
+    shapes = shapes.concat(cursorShapes(G.X(cur.x), G.Y(cur.y)));
+    if (plain) txt.push({ key: 'gd-grid-plain' });
+    else {
+      txt.push({ key: 'gd-grid', params: { xmin: fmt(F.xmin), xmax: fmt(F.xmax), ymin: fmt(F.ymin), ymax: fmt(F.ymax) } });
+      txt.push({ key: 'gd-grid-step', params: { xs: fmt(F.xStep), ys: fmt(F.yStep) } });
+    }
+    if ((F.backdrop || []).length) txt.push({ key: 'gd-backdrop' });
+    if (F.from) txt.push({ key: 'gd-start', params: { p: ptText(F.from) } });
+    if ((v.done || []).length) txt.push({ key: 'gd-done', params: { n: String(v.done.length) } });
+    txt = txt.concat(marksText(F, v, labels));
+    return { ok: true, model: 'grid', width: W, height: r2(G.height), shapes: shapes, text: txt, labels: labels, ticks: ticks,
+      plot: { x0: G.x0, y0: G.y0, w: r2(G.w), h: r2(G.h), xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax } };
+  }
+  // a number line (numline and "Plot −2 on a number line"): one axis, the dot, the shaded ray
+  function numlineScene(F, v, W, C, plain) {
+    var H = (C.numline && C.numline.height) || 78, x0 = GRID_MARGIN + 8, x1 = W - GRID_MARGIN - 8, ay = Math.round(H / 2) - 4, shapes = [], labels = [], ticks = [], k;
+    var X = function (x) { return r2(x0 + (x - F.xmin) / (F.xmax - F.xmin) * (x1 - x0)); };
+    var cells = Math.round((F.xmax - F.xmin) / F.xStep), kx = Math.max(1, Math.ceil(C.labelGapX / ((x1 - x0) / Math.max(1, cells))));
+    shapes.push(line(x0 - 8, ay, x1 + 8, ay, 'gd-axis'));
+    shapes.push(poly([[x0 - 12, ay], [x0 - 4, ay - 5], [x0 - 4, ay + 5]], 'gd-axis-head'));
+    shapes.push(poly([[x1 + 12, ay], [x1 + 4, ay - 5], [x1 + 4, ay + 5]], 'gd-axis-head'));
+    var k1 = Math.ceil(F.xmin / F.xStep - 1e-7), k2 = Math.floor(F.xmax / F.xStep + 1e-7);
+    for (k = k1; k <= k2; k++) {
+      var xv = r6(k * F.xStep), big = k % kx === 0;
+      shapes.push(line(X(xv), ay - (big ? 6 : 4), X(xv), ay + (big ? 6 : 4), 'gd-tickmark'));
+      if (big) { shapes.push(text(X(xv), ay + 18, fmt(xv), 'gd-tick')); ticks.push(fmt(xv)); }
+    }
+    var marks = v.marks || [];
+    if (F.tools === 'numline' && marks.length && (v.shade === 'left' || v.shade === 'right')) {
+      var mx = X(marks[0].x), end = v.shade === 'left' ? x0 - 6 : x1 + 6;
+      shapes.push(line(mx, ay, end, ay, 'gd-ray'));
+      shapes.push(poly(v.shade === 'left' ? [[x0 - 14, ay], [x0 - 4, ay - 7], [x0 - 4, ay + 7]] : [[x1 + 14, ay], [x1 + 4, ay - 7], [x1 + 4, ay + 7]], 'gd-ray-head'));
+    }
+    marks.forEach(function (m) {
+      var p = fmt(m.x), open = F.tools === 'numline' && v.dot === 'open';
+      shapes.push(circle(X(m.x), ay, 6, 'gd-mark' + (open ? ' gd-mark--open' : ''), { value: p, mark: F.tools === 'numline' ? (v.dot || 'none') : 'none' }));
+      shapes.push(text(X(m.x), ay - 16, p, 'gd-mark-label'));
+    });
+    var cx = X(v.cursor ? v.cursor.x : 0);
+    shapes.push({ type: 'group', cls: 'gd-cursor', shapes: [circle(cx, ay, 10, 'gd-cursor__ring'), poly([[cx, ay - 13], [cx - 5, ay - 21], [cx + 5, ay - 21]], 'gd-cursor__head')] });
+    var txt = plain ? [{ key: 'gd-numline-plain' }] : [{ key: 'gd-numline', params: { xmin: fmt(F.xmin), xmax: fmt(F.xmax) } }, { key: 'gd-numline-step', params: { xs: fmt(F.xStep) } }];
+    txt = txt.concat(marksText(F, v, labels));
+    return { ok: true, model: 'grid', width: W, height: H, shapes: shapes, text: txt, labels: labels, ticks: ticks,
+      plot: { x0: x0, y0: 0, w: r2(x1 - x0), h: H, xmin: F.xmin, xmax: F.xmax, ymin: 0, ymax: 0 } };
+  }
+  // one square of a given picture's window: the first of `steps` with at most given.maxCells squares across the window
+  function gridStep(span, C) {
+    var list = C.steps.filter(function (s) { return s >= 1; }).sort(function (a, b) { return a - b; }), i;
+    for (i = 0; i < list.length; i++) if (span / list[i] <= C.given.maxCells) return list[i];
+    var s = list[list.length - 1];
+    while (span / s > C.given.maxCells) s *= 10;
+    return s;
+  }
+  function givenGraph(fns, win0, W, C, words, letter) {
+    var win = { xmin: win0.xmin, xmax: win0.xmax, ymin: win0.ymin, ymax: win0.ymax }, shapes = [];
+    win.xStep = gridStep(win.xmax - win.xmin, C); win.yStep = gridStep(win.ymax - win.ymin, C);
+    var G = gridGeom(win, W, C), ticks = gridAxes(shapes, G, win, C);
+    fns.forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
+    if (letter) shapes.push(text(G.x0 + 6, G.y0 + 12, letter, 'gd-letter', { anchor: 'start' }));
+    var txt = letter ? [{ key: 'gd-given-option', params: { letter: letter, what: words || '' } }] : words ? [{ key: 'gd-given', params: { what: words } }] : [{ key: 'gd-given-plain' }];
+    return { ok: true, model: 'given', letter: letter || null, width: W, height: r2(G.height), shapes: shapes, text: txt, labels: (words ? [words] : []).concat(letter ? [letter] : []), ticks: ticks };
+  }
+  function givenTable(tb, W, words) {
+    var cols = tb.xs.length + 1, rows = tb.names.length + 1, cw = Math.min(56, Math.floor((W - 2 * PAD) / cols)), rh = 26, shapes = [], labels = [], x0 = PAD, y0 = PAD, r, c;
+    shapes.push(rect(x0, y0, cw * cols, rh * rows, 'vz-table'));
+    shapes.push(rect(x0, y0, cw, rh * rows, 'vz-table__head'));
+    for (r = 1; r < rows; r++) shapes.push(line(x0, y0 + r * rh, x0 + cw * cols, y0 + r * rh, 'vz-table__rule'));
+    for (c = 1; c < cols; c++) shapes.push(line(x0 + c * cw, y0, x0 + c * cw, y0 + rh * rows, 'vz-table__rule'));
+    var cells = [['x'].concat(tb.xs.map(fmt))];
+    tb.names.forEach(function (n) { cells.push([n + '(x)'].concat(tb.cols[n].map(fmt))); });
+    cells.forEach(function (row, ri) { row.forEach(function (v, ci) { labels.push(v); shapes.push(text(x0 + ci * cw + cw / 2, y0 + ri * rh + rh / 2, v, ci === 0 ? 'vz-table__h' : 'vz-table__cell')); }); });
+    if (words) labels.push(words);
+    return { ok: true, model: 'givenTable', width: Math.max(cw * cols + 2 * PAD, 120), height: rh * rows + 2 * PAD, shapes: shapes, text: words ? [{ key: 'gd-given-table', params: { what: words } }] : [{ key: 'gd-given-plain' }], labels: labels, ticks: [] };
+  }
+  // the pictures of what a read, compare, choose or cross problem gives (P.graph.draw); opts.words: { main, options:
+  // { A: … } } in the page's language, the problem's own description; opts.skipFns: the graphs are on the grid already
+  function givenScenes(P, opts) {
+    var C = gcfg(opts), cfg = configOf(opts), out = [];
+    if (!P || !P.ok || P.kind !== 'graph' || !P.graph || !P.graph.draw || !P.graph.draw.window) return out;
+    var d = P.graph.draw, words = (opts && opts.words) || {}, W = Math.max(cfg.minWidth, Math.min(C.maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
+    if (d.fns && d.fns.length && !(opts && opts.skipFns)) out.push(givenGraph(d.fns, d.window, W, C, words.main || '', null));
+    if (d.table) out.push(givenTable(d.table, W, words.main || ''));
+    (d.options || []).forEach(function (o) { out.push(givenGraph(o.fns, d.window, Math.min(W, C.given.optionWidth), C, (words.options || {})[o.letter] || '', o.letter)); });
+    return out;
+  }
+
   // ------------------------------------------------------------------ scene, texts, draw
   var SCENES = { balance: balance, area: area, tape: tape, machine: machine, tableGraph: tableGraph, parabola: parabola, dataPlot: dataPlot, contrast: contrast };
   function scene(vis, opts) {
     if (!vis || typeof vis.line !== 'string' || !SCENES[vis.model]) return refuse(vis && vis.model, 'shape');
+    // a graph problem (extension 6, Part 4): its picture is the grid the page adds next, never one of these
+    if (vis.problem && vis.problem.kind === 'graph') return refuse(vis.model, 'shape');
     try { return SCENES[vis.model](vis, opts || {}); } catch (e) { return refuse(vis.model, 'shape'); }
   }
   // every word a scene can show: its text items filled by say(key, params) (or the raw keys and params when no say
@@ -723,7 +1462,7 @@
     if (!sc) return [];
     var out = [];
     (sc.text || []).forEach(function (it) { out.push(typeof say === 'function' ? say(it.key, it.params || {}) : it.key + ' ' + JSON.stringify(it.params || {})); });
-    function walk(list) { (list || []).forEach(function (s) { if (s.type === 'text') out.push(s.text); if (s.shapes) walk(s.shapes); }); }
+    function walk(list) { (list || []).forEach(function (s) { if (s.type === 'text') out.push(s.key && typeof say === 'function' ? say(s.key, {}) + ' ' + s.text : s.text); if (s.shapes) walk(s.shapes); }); }
     walk(sc.shapes);
     (sc.frames || []).forEach(function (f) { walk(f.shapes); });   // the contrast scene draws its chips frame by frame
     return out;
@@ -753,20 +1492,24 @@
     if (parent) parent.appendChild(e);
     return e;
   }
-  function paint(doc, parent, s) {
+  function paint(doc, parent, s, speak) {
     if (s.type === 'group') {
       var g = el(doc, 'g', { 'class': s.cls, 'data-term': s.termId || null }, parent);
-      s.shapes.forEach(function (c) { paint(doc, g, c); });
+      s.shapes.forEach(function (c) { paint(doc, g, c, speak); });
     } else if (s.type === 'rect') el(doc, 'rect', { 'class': s.cls, x: s.x, y: s.y, width: s.w, height: s.h, rx: 3 }, parent);
     else if (s.type === 'line') el(doc, 'line', { 'class': s.cls, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }, parent);
     else if (s.type === 'clipLine') {
       // the line through two points, cut to the grid box
       var b = s.box, pts = clipTo(s, b);
       if (pts) el(doc, 'line', { 'class': s.cls, x1: pts[0], y1: pts[1], x2: pts[2], y2: pts[3] }, parent);
-    } else if (s.type === 'circle') el(doc, 'circle', { 'class': s.cls, cx: s.x, cy: s.y, r: s.r, 'data-value': s.value || null }, parent);
+    } else if (s.type === 'circle') el(doc, 'circle', { 'class': s.cls, cx: s.x, cy: s.y, r: s.r, 'data-value': s.value || null, 'data-mark': s.mark || null }, parent);
     else if (s.type === 'polygon') el(doc, 'polygon', { 'class': s.cls, points: s.points.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') }, parent);
     else if (s.type === 'path') el(doc, 'path', { 'class': s.cls, d: s.points.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join('') + (s.closed ? 'Z' : '') }, parent);
-    else if (s.type === 'text') { var t = el(doc, 'text', { 'class': s.cls, x: s.x, y: s.y, 'text-anchor': s.anchor || null }, parent); t.textContent = s.text; }
+    else if (s.type === 'text') {
+      // a grid mark's label (extension 6, Part 4): its word in the page's language (s.key), then its numbers
+      var t = el(doc, 'text', { 'class': s.cls, x: s.x, y: s.y, 'text-anchor': s.anchor || null }, parent);
+      t.textContent = s.key && typeof speak === 'function' ? speak(s.key, {}) + (s.text ? ' ' + s.text : '') : s.text;
+    }
   }
   function clipTo(s, b) {
     // Liang–Barsky, the segment from (x1, y1) to (x2, y2) cut to the box
@@ -787,7 +1530,7 @@
     var speak = typeof say === 'function' ? say : function (k) { return k; };
     if (sc.model === 'contrast') return drawContrast(sc, doc, speak);
     var svg = el(doc, 'svg', { 'class': 'pic vz vz--' + sc.model, viewBox: '0 0 ' + sc.width + ' ' + sc.height, width: sc.width, height: sc.height, role: 'img', 'aria-label': words(sc, speak), focusable: 'false', 'data-model': sc.model });
-    sc.shapes.forEach(function (s) { paint(doc, svg, s); });
+    sc.shapes.forEach(function (s) { paint(doc, svg, s, speak); });
     return svg;
   }
   // the contrast scene: one outer SVG (a group) holding a frame per step, each its own <svg role="img"> with its own
@@ -828,6 +1571,19 @@
     contrastModes: CONTRAST_MODES.slice(),
     contrastChanged: contrastChanged,
     captionKey: function (model) { return 'vz-cap-' + model; },
-    config: function (opts) { return configOf(opts); }
+    dataScene: dataScene,   // Part 4, item 13: the plot a data problem names
+
+    config: function (opts) { return configOf(opts); },
+    // the grid on the page (extension 6, Part 4)
+    gridFrame: gridFrame,
+    gridView: gridView,
+    gridMove: gridMove,
+    gridSnap: gridSnap,
+    gridToggle: gridToggle,
+    gridLine: gridLine,
+    gridScene: gridScene,
+    givenScenes: givenScenes,
+    gridLabels: GRID_LABELS.slice(),
+    gridTextKeys: GRID_TEXT_KEYS.slice()
   };
 }));

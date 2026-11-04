@@ -162,6 +162,85 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   ok(G.plan(cat, D.problems).ids.length <= plan1.ids.length, 'with items the plan asks at least as many skills (the story-only ones join in)');
 }
 
+// ---------------------------------------------------------------- a problem that is words carries its Spanish
+// (Part 3, extension 2) "Write an expression for 15 less than a number": the words are the problem, so a pool problem
+// or check-up item keeps its template's textEs, which the Spanish page shows; the engine reads it to the same expression
+{
+  let words = 0;
+  POOL.problems.filter((p) => !p.story).concat(ITEMS.items.filter((it) => !it.story)).forEach((p) => {
+    if (!/^\s*Write an expression for\b/i.test(p.text || '')) { ok(p.textEs === undefined, `${p.id || p.skill + ' item "' + p.text + '"'}: textEs only on a problem that is words`); return; }
+    words++;
+    const where = p.id || `${p.skill} item "${p.text}"`;
+    if (!ok(typeof p.textEs === 'string' && /^Escribe una expresión para /.test(p.textEs), `${where}: carries its Spanish words (textEs)`)) return;
+    const A = S.analyzeProblem(p.text), B = S.analyzeProblem(p.textEs);
+    ok(A.ok && B.ok && B.lang === 'es' && A.answerText === B.answerText, `${where}: "${p.textEs}" reads as Spanish to the same expression (${A.answerText} / ${B.answerText})`);
+  });
+  ok(words >= 10, `problems that are words: ${words}`);
+}
+// one stated reason per skill with no examples (the page reads one): a skill the hand-written file drops keeps that
+// reason, and the generated list never names a skill twice
+{
+  const named = EXH.dropped.concat(EXP.dropped).map((d) => d.skill);
+  ok(new Set(named).size === named.length, `one reason per skill with no examples (${named.filter((s, i) => named.indexOf(s) !== i).join(', ') || 'none twice'})`);
+}
+
+// ---------------------------------------------------------------- meaning questions (Part 4, item 14; extension 9)
+// Every meaning question of the pool and the check-up items: 3 or 4 choices in both languages, a key, a skill that is the
+// problem's own, every tag a catalog mistake of that skill or one under it; the choices give nothing away by length (the
+// key is never the one longest choice by a clear margin, nor the one shortest) and the keys land on every letter. Each of
+// the 9 skills has its 9 problems (3 per level, 3 stories), 8 check-up items and 3 worked examples.
+{
+  const IN_SKILLS = ['expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
+    'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth'];
+  const byId = Object.fromEntries(SKILLS.map((x) => [x.id, x]));
+  const under = (id, seen) => { seen = seen || new Set(); (byId[id].prerequisites || []).forEach((q) => { if (!seen.has(q)) { seen.add(q); under(q, seen); } }); return seen; };
+  const allowed = (id) => { const set = new Set(byId[id].commonMistakes || []); under(id).forEach((q) => (byId[q].commonMistakes || []).forEach((m) => set.add(m))); return set; };
+  const keyAt = {}, lengthMarks = { longest: 0, shortest: 0, total: 0 };
+  let n = 0;
+  const look = (where, text, skill) => {
+    const P = S.analyzeProblem(text);
+    if (!P.ok || P.kind !== 'interpret') return false;
+    n++;
+    const I = P.interpret;
+    ok(I.options.length >= 3 && I.options.length <= 4 && I.letters.includes(I.key), `${where}: 3 or 4 choices and a key among them`);
+    ok(I.options.every((o) => o.en && o.es && o.en !== o.es || /^[^a-z]*$/i.test(o.en.replace(/[a-z]\(/gi, ''))), `${where}: every choice in English and Spanish`);
+    ok(I.skill === skill, `${where}: the markup names its skill (${I.skill})`);
+    const okTags = allowed(skill);
+    I.options.forEach((o) => ok(!o.tag || (D.mistakes.some((m) => m.id === o.tag) && okTags.has(o.tag)), `${where}: choice ${o.letter}'s tag ${o.tag} is a mistake of ${skill} or a skill under it`));
+    ok(!I.options.find((o) => o.letter === I.key).tag, `${where}: the key carries no slip`);
+    keyAt[I.key] = (keyAt[I.key] || 0) + 1;
+    // every nudge the engine may give on it and every built-in hint of its slips, in both languages, through the leak guard
+    const TS = require('../src/strings.js');
+    const hints = [];
+    Object.keys(S.messages).filter((k) => /^in-/.test(k)).forEach((k) => hints.push(S.messages[k], TS.es.engine[k]));
+    I.options.filter((o) => o.tag).forEach((o) => { const m = D.mistakeById(o.tag); hints.push(m.question, m.nudge, TS.en['mt-' + o.tag], TS.es['mt-' + o.tag]); (TS.es.mistakes[o.tag] || []).forEach((x) => hints.push(x)); });
+    hints.filter(Boolean).forEach((h) => { const lk = S.leakCheck(String(h).replace(/\{[np]\}/g, 'line 1'), P); ok(!lk, `${where}: the hint "${h}" gives the key away (${lk && lk.form})`); });
+    ['en', 'es'].forEach((lg) => {
+      const lens = I.options.map((o) => o[lg].length), k = I.letters.indexOf(I.key), others = lens.filter((x, i) => i !== k);
+      const longest = lens[k] > Math.max(...others), shortest = lens[k] < Math.min(...others);
+      lengthMarks.total++;
+      if (longest) lengthMarks.longest++;
+      if (shortest) lengthMarks.shortest++;
+      ok(lens[k] <= Math.max(...others) * 1.25 && lens[k] >= Math.min(...others) * 0.75, `${where} (${lg}): the key's length sits among the others (${lens.join(', ')})`);
+    });
+    return true;
+  };
+  POOL.problems.forEach((p) => look(`pool ${p.id}`, p.target || p.text, p.skills[0]));
+  ITEMS.items.forEach((it, i) => look(`item ${it.skill} #${i}`, it.text, it.skill));
+  ok(n === 9 * 9 + 9 * 8, `81 practice problems and 72 check-up items are meaning questions (${n})`);
+  // the key is the one longest (or the one shortest) choice no more often than a fair share would make it
+  ok(lengthMarks.longest <= lengthMarks.total * 0.4 && lengthMarks.shortest <= lengthMarks.total * 0.4, `the key is the longest choice in ${lengthMarks.longest} and the shortest in ${lengthMarks.shortest} of ${lengthMarks.total} lists`);
+  ok(['A', 'B', 'C'].every((L) => (keyAt[L] || 0) >= n * 0.15), `the keys land on every letter (${JSON.stringify(keyAt)})`);
+  IN_SKILLS.forEach((id) => {
+    const mine = POOL.problems.filter((p) => p.skills[0] === id);
+    ok(mine.length === 9 && [1, 2, 3].every((lv) => mine.filter((p) => p.level === lv).length === 3) && mine.filter((p) => p.story).length >= 3, `${id}: 9 problems, 3 per level, at least 3 stories (${mine.length}, ${mine.filter((p) => p.story).length} stories)`);
+    ok(mine.every((p) => allowed(id).has(p.mistake) && p.named === p.mistake), `${id}: every planted pick is a mistake of the skill or one under it, and the engine names it`);
+    ok(ITEMS.items.filter((it) => it.skill === id).length >= 8, `${id}: at least 8 check-up items`);
+    ok((EX.skills[id] || []).length === 3 && EX.skills[id].every((ex) => S.analyzeProblem(ex.problem).kind === 'interpret' && ex.steps.length === 1 && ex.steps[0].lineEs && ex.steps[0].move === 'interpret'), `${id}: 3 worked examples, each another question with its chosen choice in both languages`);
+  });
+  console.log(`  meaning questions: ${n} (${JSON.stringify(keyAt)} keys by letter; the key is the longest choice in ${lengthMarks.longest} and the shortest in ${lengthMarks.shortest} of ${lengthMarks.total} lists)`);
+}
+
 // ---------------------------------------------------------------- deterministic, documented
 {
   const files = ['data/problems-pool.json', 'data/diagnostic-items.json', 'data/examples-pool.json', 'docs/content-report.md', 'content/REPORT.md'];
@@ -174,6 +253,16 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   const r2 = fs.readFileSync(path.join(__dirname, '..', 'content', 'REPORT.md'), 'utf8');
   ok(/## Counts per skill/.test(r2) && /## Unverifiable/.test(r2) && /## Step-checking coverage/.test(r2) && /## A random sample/.test(r2) && /## Every hint text/.test(r2) && /## Every generated example text/.test(r2), 'content/REPORT.md has the counts, the unverifiable list, the coverage table, the sample and every hint and example text');
   ok(/## Proposed engine extensions/.test(after) && /## Dropped/.test(after), 'the report lists what was dropped and the engine extensions');
+}
+// Part 4 review: a pick-one question (a meaning question, a graph to choose) is never drawn twice with its choices in
+// another order: no two bank problems, and no check-up item and bank problem, ask the same question with the same choices
+// (src/examples.js choiceKey; the generator draws such a copy again)
+{
+  const X = require('../src/examples.js'), seenQ = {};
+  let dupes = [], qs = 0;
+  D.problems.forEach((p) => { const q = X.choiceKey(p.target || p.text); if (!q) return; qs++; if (seenQ[q]) dupes.push(seenQ[q] + ' = ' + p.id); seenQ[q] = p.id; });
+  ITEMS.items.forEach((it, i) => { const q = X.choiceKey(it.text); if (!q) return; qs++; if (seenQ[q]) dupes.push(seenQ[q] + ' = item ' + i); seenQ[q] = 'item ' + i; });
+  ok(qs >= 150 && dupes.length === 0, `no pick-one question twice with its choices reordered (${qs} questions; ${dupes.slice(0, 6).join(', ')})`);
 }
 
 fails.slice(0, 40).forEach((f) => console.log('FAIL content: ' + f));

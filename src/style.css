@@ -723,3 +723,39 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .tree-node--suggest { outline: 3px dashed Highlight; }
   .tree-node__suggest { border-color: Highlight; forced-color-adjust: none; color: Highlight; background: Canvas; }
 }
+
+/* one-word classifications (extension 7): the "Why?" box after the word checks out */
+.cl-why { margin: .8rem 0 0; padding: .7rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.cl-why__choices { border: 0; margin: 0; padding: 0; min-width: 0; }
+.cl-why__legend { font-weight: 700; padding: 0; }
+.cl-why__choice { display: flex; align-items: flex-start; gap: .5rem; margin: .35rem 0; }
+.cl-why__choice input { margin-top: .25rem; flex: none; }
+.cl-why__choice label { overflow-wrap: anywhere; }
+.cl-why__choice.is-tried label { color: var(--pen-soft); }
+.cl-why__choice.is-right label { font-weight: 700; }
+.cl-why__mark { font-style: italic; }
+.cl-why__status { margin: .4rem 0 0; }
+.cl-why__status:empty { display: none; }
+@media (forced-colors: active) { .cl-why { border-color: CanvasText; } }
+
+/* data plots (Part 4, item 13): the plot a data problem names, under the problem; never wider than the page */
+.data-plot { margin: 6px 0 12px; }
+.data-plot__fig { margin: 0; }
+.data-plot__cap { font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+.data-plot svg { display: block; max-width: 100%; height: auto; }
+.data-plot__later { margin: 4px 0 0; }
+
+/* meaning questions (Part 4, item 14; extension 9): the question, its choices, and the "own words" box after the right pick */
+.in-q { display: block; overflow-wrap: anywhere; }
+.in-q__stem { display: block; }
+.in-opts { display: block; margin: .45rem 0 0; }
+.in-opt { display: block; margin: .25rem 0; padding-left: 2.1em; text-indent: -2.1em; overflow-wrap: anywhere; }
+.in-opt__letter { display: inline-block; min-width: 1.9em; text-indent: 0; font-weight: 700; }
+.problem-btn .in-q { font-weight: inherit; }
+.in-words { margin: .8rem 0 0; padding: .7rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.in-words__label { display: block; font-weight: 700; }
+.in-words__text { display: block; width: 100%; box-sizing: border-box; min-height: 4.2em; margin: .35rem 0 0; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; resize: vertical; }
+.in-words.is-saved .in-words__text { color: var(--ink-2); }
+.in-words__status { margin: .4rem 0 0; }
+.in-words__status:empty { display: none; }
+@media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }

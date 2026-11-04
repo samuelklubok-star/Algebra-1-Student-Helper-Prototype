@@ -27,10 +27,9 @@
    "why": "Each term as a signed jump on a number line, one line per kind of term."
   },
   "found-plot-points": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "found-inequality-graph": {
    "visuals": [
@@ -348,10 +347,9 @@
    "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
   },
   "lin-literal-coef": {
-   "visuals": [
-    "balance"
-   ],
-   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+   "visuals": [],
+   "reason": "A letter times x (ax, bx) has no size to put on a balance pan, so the balance refuses these lines.",
+   "instead": "Color-coding of the x terms and the letter in front of x plus a worked example (section 4)."
   },
   "lin-ineq-compound": {
    "visuals": [],
@@ -359,10 +357,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "sys-graph-solve": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "sys-substitution": {
    "visuals": [
@@ -395,22 +392,19 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "sys-ineq-graph": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "sys-ineq-system-graph": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "sys-intersect-solve": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "sys-linquad-solve": {
    "visuals": [
@@ -438,10 +432,9 @@
    "why": "In, the rule as written, out: the value is never worked out in the picture."
   },
   "func-domain-range": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-domain-context": {
    "visuals": [],
@@ -449,18 +442,14 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-intercepts-sign": {
-   "visuals": [
-    "tableGraph",
-    "parabola"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-increase-decrease": {
-   "visuals": [
-    "parabola",
-    "tableGraph"
-   ],
-   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named. A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-graph-story": {
    "visuals": [],
@@ -473,14 +462,13 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-compare": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-graph-abs-sqrt": {
    "visuals": [],
-   "reason": "Absolute value and square root curves need a renderer of their own (part 2).",
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-piecewise": {
@@ -491,7 +479,7 @@
   },
   "func-piecewise-graph": {
    "visuals": [],
-   "reason": "A piecewise graph would be the answer.",
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-transform-vertical": {
@@ -514,10 +502,9 @@
    "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
   },
   "linf-slope-graph": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "linf-slope-points": {
    "visuals": [],
@@ -525,10 +512,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "linf-graph-slope-intercept": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "linf-horizontal-vertical": {
    "visuals": [],
@@ -594,10 +580,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "exp-graph": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "exp-write-points": {
    "visuals": [
@@ -611,10 +596,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "exp-compare-growth": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A meaning question answered by a choice (Part 4, item 14): a graph would show which amount ends up ahead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "seq-identify-type": {
    "visuals": [],
@@ -733,10 +717,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-vertex-form-read": {
-   "visuals": [
-    "parabola"
-   ],
-   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "visuals": [],
+   "reason": "A parabola sketch of a function in vertex form puts the vertex on the grid, and the vertex is the answer (Part 3, extension 10).",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-vertex-form-convert": {
    "visuals": [
@@ -746,17 +729,14 @@
    "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
   },
   "quad-graph-features": {
-   "visuals": [
-    "parabola",
-    "tableGraph"
-   ],
-   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named. A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "The answer is a graph or a point on it (extension 6): the page's grid draws what the problem shows and what the student writes, so a hint picture of the graph would draw the answer.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-interpret-context": {
-   "visuals": [
-    "parabola"
-   ],
-   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "visuals": [],
+   "reason": "A meaning question answered by a choice (Part 4, item 14): a sketch would show the answer the choices ask about.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-create-equation": {
    "visuals": [
@@ -772,7 +752,7 @@
   },
   "stat-mean-median": {
    "visuals": [],
-   "reason": "A dot plot of the list would fit, but the engine reads this skill only as the arithmetic of the mean (the sum over the count), which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the dataPlot picture.)",
+   "reason": "Its practice problems are the arithmetic of the mean (the sum over the count), which no picture draws. A list typed as a data problem (\"Find the median of 3, 8, 5\", extension 13) gets the dot plot from \"What's next?\" instead.",
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-five-number-iqr": {
@@ -800,10 +780,9 @@
    "why": "The values as stacked dots over a number line; no mean or median is marked."
   },
   "stat-compare-distributions": {
-   "visuals": [
-    "dataPlot"
-   ],
-   "why": "The values as stacked dots over a number line; no mean or median is marked."
+   "visuals": [],
+   "reason": "A meaning question answered by a choice (Part 4, item 14): the data come as summaries in words, nothing to plot.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-two-way-table": {
    "visuals": [],
@@ -827,10 +806,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-interpret-slope-intercept": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A meaning question answered by a choice (Part 4, item 14): a graph of the fit would show which number is the start.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-correlation-r": {
    "visuals": [

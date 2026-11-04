@@ -9,9 +9,12 @@
  * Works in the browser (window.StepCheck, math.js must load first) and in Node.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('mathjs'));
-  else root.StepCheck = factory(root.math);
-}(typeof self !== 'undefined' ? self : this, function (math) {
+  // the second argument gives src/steps-config.js, read when a problem needs it: its `data` section (data lists,
+  // extension 13: the strength of r, the decimals a standard deviation needs, which one "standard deviation" alone means)
+  // and its `graph` section (graphs, extension 6: how many points a curve needs, the picture's window)
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('mathjs'), function () { return require('./steps-config.js'); });
+  else root.StepCheck = factory(root.math, function () { return root.StepCheckStepsConfig; });
+}(typeof self !== 'undefined' ? self : this, function (math, getStepsConfig) {
   'use strict';
 
   var VERSION = '0.13.0';
@@ -1242,7 +1245,15 @@
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
     'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
-    'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.'
+    'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.',
+    'problem-words': 'I can’t read these words yet. Try a phrase like “5 more than twice a number.”',
+    'problem-words-two-ways': 'These words can be read two ways. A comma can show which part goes together.',
+    'fin-round': 'Every step is correct so far. Now round the answer to the place the problem asks for.',
+    'problem-round-kind': 'This kind of problem has an exact answer here. Try it without the rounding words.',
+    // vertex form (Part 3, extension 10)
+    'fin-vertex-form': 'Every step is correct so far. Keep going until it is one squared group and one number, like a(x − h)² + k.',
+    'fin-vertex-point': 'Every step is correct so far. Now write the vertex as a point, like (x, y).',
+    'fin-vertex-extreme': 'You found the vertex. Is it a maximum or a minimum?'
   };
 
   function fillMessage(template, params) {
@@ -1296,6 +1307,29 @@
   }
 
   function analyzeProblem(raw) {
+    // "Solve … algebraically (for x)": the word names no method the checker needs (any valid steps are accepted), and
+    // read as letters it would turn the problem into one with many letters
+    if (raw != null && /\balgebraic(?:ally|amente)\b/i.test(String(raw))) raw = String(raw).replace(/\s*,?\s*\balgebraic(?:ally|amente)\b/ig, '');
+    // the rounding reader comes first: it takes the phrase off and reads the rest with every reader below ("Solve for
+    // x: 7x = 30. Round …" would otherwise reach readLiteral with the phrase still on)
+    var pIn = readInterpret(raw); if (pIn) return pIn;   // extension 9 (Part 4): a meaning question with its own key
+    var pRd = readRounded(raw); if (pRd) return pRd;
+    var pGr = null; if (!GR_SKIP) { try { pGr = readGraph(raw); } catch (eGr) { pGr = null; } }   // graphs (extension 6, Part 4)
+    if (pGr && pGr.grFallback) {
+      // a "Graph …" problem the graph reader can't read: the readers before Part 4 may ("Graph the equation …" was literal)
+      delete pGr.grFallback;
+      var pOld = null; GR_SKIP++;
+      try { pOld = analyzeProblem(raw); } catch (eOld) { pOld = null; } finally { GR_SKIP--; }
+      return pOld && pOld.ok ? pOld : pGr;
+    }
+    if (pGr) return pGr;
+    var pML = readLiteral(raw); if (pML) return pML;
+    var pWE = readWords(raw); if (pWE) return pWE;
+    var pCl = readClassify(raw); if (pCl) return pCl;
+    var pDL = readData(raw); if (pDL) return pDL;   // data lists (extension 13, Part 4)
+    var pVF = readVertex(raw); if (pVF) return pVF;
+    var pEW = readExpWrite(raw); if (pEW) return pEW;
+    var pFn = readFunc(raw); if (pFn) return pFn;
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     var sub = subtractFrom(text0);
@@ -3620,6 +3654,16 @@
     var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
+    if (P.kind === 'graph') return checkGraph(P, lineTexts || []);   // graphs (extension 6, Part 4)
+    if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
+    if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
+    if (P.kind === 'classify') return checkClassify(P, lineTexts || [], opts);
+    if (P.kind === 'data') return checkData(P, lineTexts || [], opts);   // data lists (extension 13): reads its rounding itself
+    if (P.kind === 'interpret') return checkInterpret(P, lineTexts || []);
+    if (P.round) return checkRounded(P, lineTexts || [], opts);
+    if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
+    if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
+    if (P.kind === 'func') return checkFunc(P, lineTexts || [], opts);
     if (P.kind === 'system') return checkSystem(P, lineTexts || []);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -4219,9 +4263,19 @@
   // opts.model: the hidden equation of a word problem, which a hint must not give away either.
   function leakCheck(text, P, opts) {
     if (!text || !P || !P.ok) return null;
+    if (P.round) { var rdf = roundLeak(looseText(text), P); if (rdf) return rdf; }   // extension 8: the rounded answer (a function problem's too)
+    if (P.kind === 'interpret') return interpretLeak(text, P);   // extension 9 (Part 4)
+    if (P.kind === 'func') return funcLeak(text, P, opts);
+    if (P.kind === 'graph') return graphLeak(text, P);   // graphs (extension 6, Part 4)
     if (opts && opts.model) { var ml = modelLeak(text, opts.model); if (ml) return ml; }
     var t = looseText(text), v = P.variable;
+    if (P.kind === 'literal') return literalLeak(t, P);
+    if (P.kind === 'classify') return classifyLeak(t, P);
+    if (P.kind === 'data') return dataLeak(t, P);   // extension 13
     if (P.kind === 'system') return systemLeak(t, P);
+    if (P.kind === 'words') return wordsLeak(t, P);
+    if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexLeak(t, P);
+    if (P.kind === 'expwrite') return expWriteLeak(t, P);
     if (P.kind === 'statement') {
       // An answer of "no solution" or "all real numbers" leaks as words, not as a value.
       var st = P.set || {};
@@ -4362,16 +4416,45 @@
 
   // An AI-written example must be correct, finished, and not the student's own problem.
   function verifyExample(problemText, steps, studentP) {
+    var funcP = studentP && studentP.kind === 'func' ? studentP : null;
+    if (funcP) studentP = funcP.inner;   // function notation: the plain problem it stands for
     var r = check(problemText, steps || []);
     if (!r.ok) return { ok: false, reason: 'unreadable-problem' };
     if (r.firstWrong >= 0) return { ok: false, reason: 'wrong-step', index: r.firstWrong };
     if (r.firstUnreadable >= 0) return { ok: false, reason: 'unreadable-step', index: r.firstUnreadable };
     if (r.state !== 'complete') return { ok: false, reason: 'unfinished' };
-    if (studentP && studentP.ok && r.problem.kind === studentP.kind && r.problem.kind === 'system') {
-      var A = r.problem.sys, B = studentP.sys;
+    // an example in function notation stands for its plain problem too, so it is compared the same way; a graph phrase
+    // (compare) is the same answer when it names the same change
+    var ep = r.problem;
+    if (ep.kind === 'func') {
+      if (ep.mode === 'compare') {
+        var fe = funcP && funcP.mode === 'compare' ? funcP.effect : null;
+        return fe && fe.dir === ep.effect.dir && near(fe.value, ep.effect.value, 1e-9) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+      }
+      ep = ep.inner;
+    }
+    // graphs (extension 6, Part 4): never the student's own graph, line, points or question
+    if (studentP && studentP.ok && ep.kind === 'graph' && studentP.kind === 'graph') return grKey(ep) === grKey(studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
+    if (studentP && studentP.ok && (studentP.kind === 'literal' || ep.kind === 'literal')) return ep.kind === studentP.kind && literalSame(ep, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+    // vertex form (Part 3, extension 10): the same vertex is the same answer
+    if (studentP && studentP.ok && ep.kind === studentP.kind && /^vertex-/.test(ep.kind)) return near(ep.h, studentP.h, 1e-9) && near(ep.k, studentP.k, 1e-9) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+    // data lists (extension 13): never the student's own data, whatever the statistic
+    if (studentP && studentP.ok && ep.kind === 'data' && studentP.kind === 'data') return dlSameItem(ep, studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
+    if (studentP && studentP.ok && ep.kind === 'expwrite' && studentP.kind === 'expwrite') return expWriteSame(ep, studentP) ? { ok: false, reason: 'same-answer' } : { ok: true, result: r };
+    if (studentP && studentP.ok && ep.kind === studentP.kind && ep.kind === 'system') {
+      var A = ep.sys, B = studentP.sys;
       if (A.type === B.type && (A.type !== 'one' || (near(A.point[0], B.point[0], 1e-9) && near(A.point[1], B.point[1], 1e-9)))) return { ok: false, reason: 'same-answer' };
-    } else if (studentP && studentP.ok && r.problem.kind === studentP.kind) {
-      var same = r.problem.kind === 'expr' ? sameExpr(r.problem.expr, studentP.expr) : sameSet(r.problem.stmt, studentP.stmt);
+    } else if (studentP && studentP.ok && ep.kind === studentP.kind && ep.kind === 'words') {
+      // two expressions from words: the same target in one letter is the same answer (a words problem has no stmt)
+      if (sameExpr(weInLetter(ep.target, ep.variable, 'n'), weInLetter(studentP.target, studentP.variable, 'n'))) return { ok: false, reason: 'same-answer' };
+    } else if (studentP && studentP.ok && ep.kind === studentP.kind) {
+      // a one-word classification (extension 7): never the student's own item (the same number, list or table, after
+      // normalizing), whatever its word; the word itself is no reason, because the page shows classify examples only as a
+      // balanced set chosen without the student's answer (src/examples.js pick)
+      if (ep.kind === 'classify') return clItemKey(ep) === clItemKey(studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
+      // a meaning question (extension 9, Part 4): never the student's own question, whatever its choice
+      if (ep.kind === 'interpret') return inItemKey(ep) === inItemKey(studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
+      var same = ep.kind === 'expr' ? sameExpr(ep.expr, studentP.expr) : sameSet(ep.stmt, studentP.stmt);
       if (same) return { ok: false, reason: 'same-answer' };
     }
     return { ok: true, result: r };
@@ -4470,7 +4553,11 @@
   // the line before it? true / false, or null when the two can't be compared (one can't be read, or they are
   // different kinds). The page uses it for the lines after the first flagged one: a line that continues an earlier
   // slip correctly isn't a new slip. Special lines ("no solution") compare against the line's own solutions.
-  function follows(prevText, lineText) {
+  function follows(prevText, lineText, P) {
+    if (P && P.kind === 'data') return null;   // data lists (extension 13): each line is its own claim about the data
+    if (P && P.kind === 'graph') return null;   // graphs (extension 6): each line is its own claim about the graph
+    if (P && P.kind === 'interpret') return null;   // meaning questions (extension 9): each line is its own pick
+    if (P && P.round) return rdFollows(prevText, lineText, P);   // extension 8: a rounded last line keeps the value
     var A = parseLine(prevText), B = parseLine(lineText);
     if (A.error || B.error || A.kind === 'empty' || B.kind === 'empty' || A.kind === 'prime' || B.kind === 'prime') return null;
     try {
@@ -4501,6 +4588,10 @@
   function locate(P, prevText, lineText, opts) {
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
+    if (P.kind === 'literal') return whole;
+    if (P.kind === 'data') return whole;   // data lists (extension 13): the whole line
+    if (P.kind === 'graph') return whole;   // graphs (extension 6): the whole line
+    if (P.kind === 'func') return whole;   // function notation: the whole line (its parts are checked resolved)
     // what the line must agree with: the problem, or (opts.fromPrev: a line after the first flagged one) the line
     // before it, so a line that continues an earlier slip is judged against that slip, not the problem
     var ref = { kind: P.kind, expr: P.expr, stmt: P.stmt, set: P.set, holes: P.holes };
@@ -4701,6 +4792,7108 @@
     return null;
   }
 
+  // ------------------------------------------------- equations with more than one letter (Algebra 1 plan, Part 3, extension 1)
+  // Read: "Solve 3x + y = 12 for x", "Solve for x: 3x + y = 12", "Rewrite A = lw for w", "Solve ax + b = c for x", the
+  // Spanish "Resuelve 3x + y = 12 para x" / "Despeja x en 3x + y = 12", "Write an inequality: 2x + 3y ≤ 30" (the hidden
+  // target of a story: no letter to solve for, any line that says the same is the answer), and a bare two-letter
+  // equation with one letter alone on a side (y = 2x + 1, also "Graph y = 2x + 1"), read as solved for that letter.
+  // A problem object of kind 'literal':
+  //   target   the letter to solve for (null for "Write an inequality / an equation: …")
+  //   letters  every letter; others: the letters that stand for numbers; variable: the target (or the first letter)
+  //   stmt     the statement as written (letters next to each other are a product: lw is l·w)
+  //   draws    the values for the other letters every line is checked with (seeded by the problem, so the same
+  //            problem always gets the same draws)
+  //   answerText  the solved form ("x = (12 − y)/3", "w = a/l") or, with no target, the statement itself
+  //   line     for y = mx + b with numbers (Part 4's grid): { y, x, slope, intercept }
+  // Every line is checked by substitution: for each draw the line before and the written line become one-letter
+  // statements in the target, and they must have the same solutions (sameSet) at every draw. Slips are named by the
+  // one-letter detectors (mistakeRules) on the substituted lines, kept only when every draw names them. "x = <the other
+  // letters>" is finished; a line with the target on both sides is not, and neither is one that divides by an
+  // expression that can be 0 while the problem still has an answer (x = 12/y − 1/3 for xy + … : the case y = 0 is lost).
+  var ML_VALUES = [2, 3, 5, 7, -2, -3, 4, -4, 6, -5, 9, -7, 0.5, 1.5, -0.5, 8, 11, -6, 10, -9];
+  var ML_DRAWS = 5, ML_TRIES = 40;
+  var ML_VERBS = '(?:solve|resuelve|resolver|rewrite|reescribe|reescribir|despeja|despejar|isolate|a[ií]sla|aislar)';
+  var ML_FOR_FIRST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:for|para)\\s+([a-z])\\s*[:,.]?\\s+(.+?)\\s*\\.?\\s*$', 'i');
+  var ML_DESPEJA = /^\s*(?:despeja|despejar|isolate|a[ií]sla|aislar)\s+(?:la\s+|the\s+)?([a-z])\s*(?:\ben\b|\bde\b|\bin\b|\bfrom\b|:|,)\s*(.+?)\s*\.?\s*$/i;
+  var ML_FOR_LAST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:the\\s+(?:formula|equation)\\s+|la\\s+(?:f[oó]rmula|ecuaci[oó]n)\\s+)?(.+?)\\s*,?\\s+(?:for|para(?:\\s+(?:despejar|resolver))?)\\s+([a-z])(?:\\s+in\\s+terms\\s+of\\s+[a-z ,]+?|\\s+en\\s+t[eé]rminos\\s+de\\s+[a-z ,]+?)?\\s*\\.?\\s*$', 'i');
+  var ML_WRITE = /^\s*(?:write|escribe|escribir)\s+(?:an?|una|the|la)\s+(?:linear\s+)?(inequality|desigualdad|inecuaci[oó]n|equation|ecuaci[oó]n)(?:\s+lineal)?\s*[:,]\s*(.+?)\s*\.?\s*$/i;
+  var ML_GRAPH = /^\s*(?:graph|grafica|graficar|sketch|plot)\s+(.+?)\s*\.?\s*$/i;
+
+  // letters next to each other are a product (lw, bh, 2ab): a * between them, except inside sqrt(, abs(, pi and the
+  // words "and" / "or" that join two statements. A product right after "/" stays in the bottom (V/lw is V/(lw), as
+  // s/2p is s/(2p)), unless a power or a group follows it.
+  function mlJoin(s) {
+    return s.replace(/sqrt\(/g, '§(').replace(/abs\(/g, '¤(').replace(/(^|[^a-z])pi(?![a-z])/g, '$1¶')
+      .replace(/\s(and|or)\s/g, function (m, w) { return w === 'and' ? ' ‹ ' : ' › '; })
+      .replace(/\/\s*(\d+(?:\.\d+)?)?([a-z]{2,})(?![a-z(^\d.])/g, '/($1$2)')
+      .replace(/([a-z])(?=[a-z])/g, '$1*').replace(/§\(/g, 'sqrt(').replace(/¤\(/g, 'abs(').replace(/¶/g, 'pi')
+      .replace(/ ‹ /g, ' and ').replace(/ › /g, ' or ');
+  }
+  // a seeded generator (plain ES5): the same problem text always gets the same draws
+  function mlRng(seed) {
+    var x = 7;
+    for (var i = 0; i < seed.length; i++) x = (x * 31 + seed.charCodeAt(i)) % 2147483647;
+    return function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  }
+  function mlListText(names) {
+    if (names.length <= 1) return names.join('');
+    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+  // a node with the named letters replaced by numbers
+  function mlNodeAt(node, names, vals) {
+    return node.transform(function (n) {
+      if (!n.isSymbolNode) return n;
+      var k = names.indexOf(n.name);
+      return k < 0 ? n : new math.ParenthesisNode(new math.ConstantNode(vals[k]));
+    });
+  }
+  // the statement with the other letters replaced by a draw's numbers: a one-letter (or number-only) statement
+  function mlSubst(L, names, vals, dv) {
+    if (!L || L.special) return L;
+    var parts = [];
+    for (var p = 0; p < L.parts.length; p++) {
+      var ch = L.parts[p], bits = [];
+      for (var s = 0; s < ch.sides.length; s++) {
+        bits.push('(' + mlNodeAt(ch.sides[s].node, names, vals).toString() + ')');
+        if (s < ch.ops.length) bits.push(ch.ops[s]);
+      }
+      parts.push(bits.join(' '));
+    }
+    var out = parseNormalized(normalize(parts.join(L.conn === 'and' ? ' and ' : ' or ')), dv);
+    return out.error ? null : out;
+  }
+  // every side of a substituted statement has a value (no division by 0 at this draw)
+  function mlDefined(S1) {
+    if (!S1 || S1.special) return !!S1;
+    for (var p = 0; p < S1.parts.length; p++) {
+      for (var s = 0; s < S1.parts[p].sides.length; s++) {
+        var sd = S1.parts[p].sides[s];
+        if (!isFinite(evalAt(sd, 0.731)) && !isFinite(evalAt(sd, -1.913))) return false;
+      }
+    }
+    return true;
+  }
+  // the degree of a one-letter equation or inequality (1 for a line, 0 when the letter cancelled); null when it isn't a polynomial
+  function mlDegree(S1) {
+    if (!S1 || S1.special || S1.parts.length !== 1 || S1.parts[0].ops.length !== 1) return null;
+    var ch = S1.parts[0], ex = parseExpr('(' + ch.sides[0].node.toString() + ') - (' + ch.sides[1].node.toString() + ')');
+    if (ex.error) return null;
+    var pc = exprPoly(ex);
+    return pc ? pc.length - 1 : null;
+  }
+  function mlParseLine(raw, P) {
+    var s = normalize(raw);
+    if (!s) return { kind: 'empty' };
+    var r = parseNormalized(s, P.variable);
+    if (!r.error && r.special) { r.normalized = s; return r; }
+    var joined = mlJoin(s);
+    if (joined !== s || r.error) { var r2 = parseNormalized(joined, P.variable); if (!r2.error || r.error) r = r2; }
+    if (!r.error) r.normalized = joined;
+    return r;
+  }
+  function mlPretty(text) {
+    return String(text).replace(/\s*\*\s*/g, '*').replace(/(\d|\))\*(?=[a-z(])/g, '$1').replace(/([a-z])\*(?=[a-z(])/g, '$1')
+      .replace(/\*/g, ' · ').replace(/\s*\/\s*/g, '/').replace(/(^|[(\s])-(?=[\da-z(])/g, '$1−').replace(/\s-\s/g, ' − ')
+      .replace(/\s*\^\s*/g, '^').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\s+/g, ' ').trim();
+  }
+  function mlSimplify(text) {
+    try { return math.simplify(text).toString(); } catch (e) { return null; }
+  }
+  // multiplied out and collected when that keeps whole numbers (3(1 + y) − 3y is 3), else simplified as it is
+  function mlClean(text) {
+    try { var r = math.rationalize(text).toString(); if (!/\d\.\d|e-/.test(r)) return mlSimplify(r) || r; } catch (e) { /* not a rational expression */ }
+    return mlSimplify(text);
+  }
+  // the rational form with whole numbers only, or null
+  function mlRational(text) {
+    try { var r = math.rationalize(text).toString(); return /\d\.\d|e-/.test(r) ? null : (mlSimplify(r) || r); } catch (e) { return null; }
+  }
+  function mlIsSum(text) { var ex = parseExpr(text); return !ex.error && isSum(ex.node); }
+  // a denominator needs parentheses unless it is one letter or one number (v/(lw), c/(a + b), 12/3)
+  function mlNeedsParens(text) { var ex = parseExpr(text); if (ex.error) return true; var n = strip(ex.node); return !(n.isSymbolNode || (n.isConstantNode && n.value >= 0)); }
+  // a numerator with a group left (2(x + 1) + 3) is multiplied out when that gives whole numbers (2x + 5)
+  function mlExpand(text) {
+    if (text === null || !/\(/.test(text)) return text;
+    try { var r = math.rationalize(text).toString(); return /\d\.\d/.test(r) ? text : (mlSimplify(r) || r); } catch (e) { return text; }
+  }
+  // the coefficient of v and the rest, for a statement that is linear in v: f = (left) − (right) = coef·v + rest
+  function mlLinear(L, v) {
+    var ch = L.parts[0];
+    var f = '(' + ch.sides[0].node.toString() + ') - (' + ch.sides[1].node.toString() + ')';
+    var ex = parseExpr(f);
+    if (ex.error) return null;
+    var at = function (val) { return mlNodeAt(ex.node, [v], [val]).toString(); };
+    var rest0 = at(0), coef0 = '(' + at(1) + ') - (' + at(0) + ')', rest = null, coef = null, scale = 1;
+    // fractions in front ((1/2)bh, x/2): both sides times the smallest whole number that clears them, as a student would
+    for (var D = 1; D <= 12 && rest === null; D++) {
+      var rr = mlRational(D === 1 ? rest0 : D + ' * (' + rest0 + ')'), cc = mlRational(D === 1 ? coef0 : D + ' * (' + coef0 + ')');
+      if (rr !== null && cc !== null) { rest = rr; coef = cc; scale = D; }
+    }
+    if (rest === null) { rest = mlClean(rest0); coef = mlClean(coef0); }
+    if (rest === null || coef === null) return null;
+    // linear in v: f(2) − f(0) = 2·coef at every draw of the other letters (checked by value)
+    var check = parseExpr(scale + ' * ((' + at(2) + ') - (' + at(0) + ')) - 2 * (' + coef + ')');
+    if (check.error) return null;
+    var others = check.vars, pts = [[1.37, -2.11, 3.73, 0.59], [-0.83, 2.29, -4.17, 1.61]];
+    for (var q = 0; q < pts.length; q++) {
+      var scope = {};
+      for (var i = 0; i < others.length; i++) scope[others[i]] = pts[q][i % 4] + i * 0.113;
+      var val;
+      try { val = check.compiled.evaluate(scope); } catch (e) { return null; }
+      if (typeof val !== 'number' || !near(val, 0, 1e-7 * Math.max(1, Math.abs(val)))) return null;
+    }
+    return { coef: coef, rest: rest };
+  }
+  // the solved form v (op) <expression in the other letters>; null when v isn't linear, or the coefficient of v has a
+  // letter in an inequality (its sign would decide the direction)
+  function mlSolved(L, v) {
+    var op = L.parts[0].ops[0], lin = mlLinear(L, v);
+    if (!lin) return null;
+    var cex = parseExpr(lin.coef);
+    if (cex.error) return null;
+    var c = null;
+    if (!cex.vars.length) { c = evalAt(cex, 0); if (!isFinite(c) || near(c, 0, 1e-12)) return null; }
+    else if (op !== '=') return null;
+    var num = mlExpand(mlSimplify('-(' + lin.rest + ')')), coefText = lin.coef;
+    if (num === null) return null;
+    // a letter coefficient written with a minus in front (−l from A = lw): both signs change, so w = a/l
+    if (c === null && /^-/.test(coefText)) { coefText = mlSimplify('-(' + coefText + ')'); num = mlSimplify('-(' + num + ')'); if (coefText === null || num === null) return null; }
+    var expr;
+    if (c !== null && near(c, 1, 1e-12)) expr = num;
+    else if (c !== null && near(c, -1, 1e-12)) expr = mlSimplify('-(' + num + ')');
+    else {
+      var cText = c !== null ? fmtNum(c) : coefText;
+      if (c !== null && c < 0) { num = mlSimplify('-(' + num + ')'); cText = fmtNum(-c); }
+      var numP = mlIsSum(num) ? '(' + num + ')' : num, frac = /^(\d+)\/(\d+)$/.exec(cText);
+      // a fraction in front (2/3 or 1/2): times its flip, x = 3(4 − y)/2, x = 2(4 − y)
+      if (frac) expr = frac[2] + (mlIsSum(num) ? numP : ' * ' + num) + (frac[1] === '1' ? '' : ' / ' + frac[1]);
+      else expr = numP + ' / ' + (mlNeedsParens(cText) ? '(' + cText + ')' : cText);
+    }
+    // a letter in the bottom of the coefficient (x/y = 3): x = 3y, not 3/(1/y)
+    if (c === null && /\//.test(coefText)) { var one = mlRational('(' + num + ') / (' + coefText + ')'); if (one !== null) expr = one; }
+    if (expr === null) return null;
+    var flipped = { '<': '>', '<=': '>=', '>': '<', '>=': '<=', '=': '=' };
+    var opOut = c !== null && c < 0 ? flipped[op] : op;
+    var sign = { '<': ' < ', '<=': ' ≤ ', '>': ' > ', '>=': ' ≥ ', '=': ' = ' }[opOut];
+    return { op: opOut, expr: expr, num: num, coef: c !== null ? fmtNum(Math.abs(c)) : coefText, coefIsLetter: c === null, text: v + sign + mlPretty(expr) };
+  }
+  // the draws: distinct values within a draw, a value a letter already had in an earlier draw avoided (so no draw
+  // repeats and each letter takes several values), and a negative value for each letter in the last draws when it has
+  // had none yet (so a line true only for positive values, like 17 − 3|x|, is caught)
+  function mlDraws(L, v, names, seed) {
+    var rnd = mlRng(seed), draws = [], nonlinear = false, had = names.map(function () { return {}; }), keys = {};
+    for (var t = 0; t < ML_TRIES && draws.length < ML_DRAWS; t++) {
+      var vals = [], used = {};
+      for (var i = 0; i < names.length; i++) {
+        var val, guard = 0, needNeg = draws.length >= ML_DRAWS - 2 && !had[i].neg;
+        do { val = ML_VALUES[Math.floor(rnd() * ML_VALUES.length)]; guard++; } while ((used[val] || (guard < 20 && had[i][val]) || (guard < 30 && needNeg && val > 0)) && guard < 40);
+        used[val] = true; vals.push(val);
+      }
+      if (keys[vals.join()]) continue;
+      var S1 = mlSubst(L, names, vals, v);
+      if (!S1 || S1.special || !mlDefined(S1)) continue;
+      var deg = mlDegree(S1);
+      if (deg === null) continue;
+      if (deg >= 2) { nonlinear = true; continue; }
+      if (deg === 0) continue;
+      draws.push({ names: names, vals: vals });
+      keys[vals.join()] = true;
+      for (var h = 0; h < vals.length; h++) { had[h][vals[h]] = true; if (vals[h] < 0) had[h].neg = true; }
+    }
+    return { draws: draws, nonlinear: nonlinear };
+  }
+  // the letter alone on one side, with no copy of it on the other side, or null
+  function mlIsolatedIn(L) {
+    var ch = L.parts[0];
+    for (var k = 0; k < 2; k++) {
+      var n = strip(ch.sides[k].node);
+      if (n.isSymbolNode && /^[a-z]$/.test(n.name) && ch.sides[1 - k].vars.indexOf(n.name) < 0) return { name: n.name, side: k };
+    }
+    return null;
+  }
+  // the words of the instruction around the equation ("in", "when", "given", "using", "the area formula", "to solve",
+  // the Spanish "en", "cuando", "la fórmula del área"): a word of two or more letters followed by a space and more of
+  // the problem at the start, or after the math at the end, is the instruction, never letters multiplied together
+  // (sqrt, abs and pi are math). "in terms of y:" before the equation goes too.
+  var ML_MATH_WORD = /^(?:sqrt|abs|pi)$/i;
+  var ML_LEAD_WORD = /^(?:in|when|given|using|if|where|with|en|cuando|si|dado|dada|usando|donde|con)$/i;
+  function mlInstructionTrim(body) {
+    var s = String(body).replace(/^\s*(?:in\s+terms\s+of|en\s+t[eé]rminos\s+de)\s+[a-z](?:\s*(?:,|and|y)\s*[a-z])*\s*[:,]\s*/i, '');
+    var m;
+    // before a minus sign only a known instruction word goes ("when −2x + 3y = 6"; "bx − 5 = n" is math)
+    while ((m = /^\s*([a-záéíóúñ]{2,})\s+(?=[a-záéíóúñ0-9(]|([-−]))/i.exec(s)) && !ML_MATH_WORD.test(m[1]) && (!m[2] || ML_LEAD_WORD.test(m[1]))) s = s.slice(m[0].length);
+    while ((m = /([a-záéíóúñ0-9)])\s+([a-záéíóúñ]{2,})\s*$/i.exec(s)) && !ML_MATH_WORD.test(m[2])) s = s.slice(0, m.index + 1);
+    return s.replace(/^\s*[:,]\s*/, '').trim();
+  }
+  // a letter written both as a capital and as a small letter (A and a in A = (1/2)h(a + b)): the engine reads letters
+  // without case, so the two would become one; such a formula is refused with a reason, never guessed
+  function mlCaseClash(body) {
+    var s = String(body).replace(/sqrt|abs|pi/gi, ' '), seen = {};
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (!/[a-z]/i.test(ch)) continue;
+      var lo = ch.toLowerCase();
+      if (seen[lo] && seen[lo] !== ch) return { u: lo.toUpperCase(), l: lo };
+      seen[lo] = ch;
+    }
+    return null;
+  }
+  function readLiteral(raw) {
+    var text0 = String(raw == null ? '' : raw).trim();
+    if (!text0) return null;
+    var m, target = null, body = null, write = false, graph = false;
+    if ((m = ML_FOR_FIRST.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
+    else if ((m = ML_DESPEJA.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
+    else if ((m = ML_FOR_LAST.exec(text0))) { target = m[2].toLowerCase(); body = m[1]; }
+    else if ((m = ML_WRITE.exec(text0))) { body = m[2]; write = true; }
+    else if ((m = ML_GRAPH.exec(text0))) { body = m[1]; graph = true; }
+    else if (!/^[a-záéíóúñ]{2,}/i.test(text0)) body = text0;   // no verb: a bare equation
+    else return null;
+    if (body && (target || write || graph)) body = mlInstructionTrim(body);
+    var s = body ? normalize(body) : '';
+    if (!s || !HAS_COMP.test(s) || SPECIAL_NONE.test(s) || SPECIAL_ALL.test(s)) return null;
+    // words still left between the letters ("Solve for w in a rectangle: A = lw"): not read, so never guessed
+    if (/[a-z]\s+[a-z\d(]/.test(s.replace(/\s(?:and|or)\s/g, ' + '))) return null;
+    var joined = mlJoin(s), L = parseNormalized(joined);
+    if (L.error || L.kind !== 'statement' || L.special || hasNeq(L) || L.parts.length !== 1 || L.parts[0].ops.length !== 1) return null;
+    if (L.vars.length < 2) return null;
+    var clash = mlCaseClash(body);
+    if (clash) return withMsg({ ok: false, error: 'literal-case' }, 'problem-literal-case', clash);
+    var letters = L.vars.slice().sort(), op = L.parts[0].ops[0], iso = mlIsolatedIn(L);
+    if (target && letters.indexOf(target) < 0) return null;
+    if (!target && !write) {
+      // a bare equation (or "Graph y = 2x + 1"): the letter alone on one side is the one it is solved for
+      if (!iso || op !== '=') return null;
+      target = iso.name;
+    }
+    L.normalized = joined;
+    var v = target || letters[0], others = letters.filter(function (x) { return x !== v; });
+    var dr = mlDraws(L, v, others, joined + '|' + v);
+    var refuse = function (key) { return withMsg({ ok: false, error: key.replace('problem-', '') }, key, { v: v }); };
+    if (dr.nonlinear && target) return refuse('problem-literal-nonlinear');
+    if (dr.draws.length < 2) return target ? refuse('problem-literal-degenerate') : null;
+    var solved = target ? mlSolved(L, target) : null;
+    if (target && !solved) return refuse(op === '=' ? 'problem-literal-nonlinear' : 'problem-literal-ineq-letter');
+    var P = {
+      ok: true, raw: text0, body: body.trim(), normalized: joined, kind: 'literal', verb: write ? 'write' : 'solve',
+      topic: 'literal', variable: v, target: target, letters: letters, others: others, stmt: L, draws: dr.draws,
+      inequality: op !== '=', graph: graph, answerText: solved ? solved.text : mlPretty(joined)
+    };
+    if (solved) P.solved = solved;
+    // y = mx + b with numbers: its slope and intercept, for Part 4's grid
+    if (target && iso && iso.name === target && op === '=' && others.length === 1) {
+      var ex = parseExpr(L.parts[0].sides[1 - iso.side].node.toString());
+      if (!ex.error) {
+        var pc = fitPoly(function (x) { return evalAt(ex, x); }, 1);
+        if (pc && pc.length <= 2) P.line = { y: target, x: others[0], slope: pc.length === 2 ? pc[1] : 0, intercept: pc[0] || 0 };
+      }
+    }
+    return P;
+  }
+  // the draws at which both statements have a value everywhere (a draw that makes a denominator 0 is skipped)
+  function mlPairs(P, prev, W) {
+    var out = [];
+    for (var d = 0; d < P.draws.length; d++) {
+      var dr = P.draws[d], A = mlSubst(prev, dr.names, dr.vals, P.variable), B = mlSubst(W, dr.names, dr.vals, P.variable);
+      if (!A || !B) return null;
+      if (!mlDefined(A) || !mlDefined(B)) continue;
+      out.push({ A: A, B: B });
+    }
+    return out.length >= 2 ? out : null;
+  }
+  // "divided only one term" on the other side (3x = 12 − y written as x = 12 − y/3, or as x = 4 − y): the line before
+  // is the target times something equal to a sum, and the line is the target alone equal to that sum with one term
+  // divided, or every term but one; an equation only. A slip the substituted lines can't show (there the sum is one number).
+  function mlDividePart(P, prev, W) {
+    if (prev.special || W.special || prev.parts.length !== 1 || W.parts.length !== 1 || prev.parts[0].ops[0] !== '=' || W.parts[0].ops[0] !== '=') return false;
+    var v = P.target, wi = mlIsolatedIn(W);
+    if (!v || !wi || wi.name !== v) return false;
+    var ch = prev.parts[0];
+    var hasV = function (n) { var f = false; n.traverse(function (q) { if (q.isSymbolNode && q.name === v) f = true; }); return f; };
+    for (var s = 0; s < 2; s++) {
+      if (ch.sides[s].vars.indexOf(v) < 0 || ch.sides[1 - s].vars.indexOf(v) >= 0) continue;
+      // the target's term with other terms beside it (3x + y = 12 written as x = 12 − y/3): those terms moved across first
+      var own = signedTerms(ch.sides[s].node), vt = own.filter(function (u) { return hasV(u.node); });
+      if (vt.length !== 1) continue;
+      var k = '(' + (vt[0].sign < 0 ? '-' : '') + '(' + mlNodeAt(vt[0].node, [v], [1]).toString() + '))', terms = signedTerms(ch.sides[1 - s].node);
+      own.forEach(function (u) { if (u !== vt[0]) terms.push({ sign: -u.sign, node: u.node }); });
+      if (terms.length < 2) continue;
+      for (var i = 0; i < terms.length; i++) {
+        for (var one = 0; one < 2; one++) {
+          var text = v + ' = ' + terms.map(function (u, j) { return (j === i) === !one ? '(' + signedStr(u) + ')/' + k : signedStr(u); }).join(' + ');
+          var C = parseNormalized(normalize(text));
+          if (!C.error && C.kind === 'statement' && mlAgree(P, C, W) === 'ok') return true;
+        }
+      }
+    }
+    return false;
+  }
+  function mlSignSwap(P, W) {
+    var ch = P.stmt.parts[0], op = ch.ops[0], a = '(' + ch.sides[0].node.toString() + ')', b = '(' + ch.sides[1].node.toString() + ')';
+    var flip = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' }, strict = { '<': '<=', '<=': '<', '>': '>=', '>=': '>' };
+    return [flip[op], strict[op], flip[strict[op]]].some(function (o) {
+      var C = parseNormalized(a + ' ' + o + ' ' + b);
+      return !C.error && C.kind === 'statement' && mlAgree(P, C, W) === 'ok';
+    });
+  }
+  // tags the one-letter detectors give on the substituted lines, kept only when every draw names them
+  function mlTags(P, prev, W) {
+    var dp = false;
+    try { dp = mlDividePart(P, prev, W); } catch (e0) { dp = false; }
+    if (dp) return ['divide-one-term'];
+    var pairs = mlPairs(P, prev, W), tags = null;
+    if (!pairs) return [];
+    for (var d = 0; d < pairs.length; d++) {
+      var got = [];
+      if (pairs[d].A.special || pairs[d].B.special) return [];
+      try { got = mistakeRules({ kind: 'statement' }, pairs[d].A, pairs[d].B); } catch (e) { got = []; }
+      tags = tags === null ? got : tags.filter(function (t) { return got.indexOf(t) >= 0; });
+      if (!tags.length) return [];
+    }
+    return tags || [];
+  }
+  // does W say the same as prev at every draw? 'ok' | 'wrong' | 'side' (a true line with no letter in it)
+  function mlAgree(P, prev, W) {
+    if (!W.special && W.vars.length === 0) {
+      var allTrue = false;
+      try { allTrue = stmtTruth(W, 0) === true; } catch (e0) { allTrue = false; }
+      if (allTrue) return 'side';
+    }
+    var pairs = mlPairs(P, prev, W);
+    if (!pairs) return 'wrong';
+    for (var d = 0; d < pairs.length; d++) {
+      var same;
+      try { same = sameSet(pairs[d].A, pairs[d].B); } catch (e) { same = false; }
+      if (!same) return 'wrong';
+    }
+    return 'ok';
+  }
+  // the problem's coefficient of the target at a point of the other letters (0: the problem has no single answer there)
+  function mlCoefAt(P, names, vals) {
+    var lin = mlLinear(P.stmt, P.target);
+    if (!lin) return NaN;
+    var ex = parseExpr(lin.coef);
+    if (ex.error) return NaN;
+    var scope = {};
+    for (var i = 0; i < names.length; i++) scope[names[i]] = vals[i];
+    try { var r = ex.compiled.evaluate(scope); return typeof r === 'number' ? r : NaN; } catch (e) { return NaN; }
+  }
+  // the solved line divides by something that can be 0 (a denominator with a letter in it) where the problem still has
+  // one answer: then that case is lost (x = 12/y − 1/3 from 3xy + y = 12y... at y = 0)
+  function mlLosesCase(P, node) {
+    var dens = [];
+    node.traverse(function (n) { if (n.isOperatorNode && n.fn === 'divide') dens.push(n.args[1]); });
+    for (var i = 0; i < dens.length; i++) {
+      var dex = parseExpr(dens[i].toString());
+      if (dex.error || !dex.vars.length) continue;
+      for (var k = 0; k < dex.vars.length; k++) {
+        var u = dex.vars[k], base = P.draws[0], names = base.names.slice(), vals = base.vals.slice(), at = names.indexOf(u);
+        if (at < 0) continue;
+        // the value of u that makes this denominator 0 (it is linear in u at the draw's other values), checked by value
+        var dAt = function (x) { vals[at] = x; var sc = {}; for (var j = 0; j < names.length; j++) sc[names[j]] = vals[j]; try { return dex.compiled.evaluate(sc); } catch (e) { return NaN; } };
+        var d0 = dAt(0), d1 = dAt(1);
+        if (!isFinite(d0) || !isFinite(d1) || near(d0, d1, 1e-12)) continue;
+        var root = -d0 / (d1 - d0);
+        if (!near(dAt(root), 0, 1e-9)) continue;
+        vals[at] = root;
+        var c = mlCoefAt(P, names, vals);
+        if (isFinite(c) && !near(c, 0, 1e-9)) return true;
+      }
+    }
+    return false;
+  }
+  function mlFinished(P, last) {
+    if (last.special || !P.target) return { done: true };
+    var v = P.target;
+    if (last.parts.length !== 1 || last.parts[0].ops.length !== 1) return withMsg({ done: false }, 'fin-literal-isolate', { v: v });
+    var ch = last.parts[0], iso = mlIsolatedIn(last);
+    if (iso && iso.name === v) {
+      return mlLosesCase(P, ch.sides[1 - iso.side].node) ? withMsg({ done: false }, 'fin-literal-zero', { v: v }) : { done: true };
+    }
+    if (ch.sides[0].vars.indexOf(v) >= 0 && ch.sides[1].vars.indexOf(v) >= 0) return withMsg({ done: false }, 'fin-literal-both', { v: v });
+    if (last.vars.indexOf(v) < 0) return withMsg({ done: false }, 'fin-keep-going');
+    return withMsg({ done: false }, 'fin-literal-isolate', { v: v });
+  }
+  function checkLiteral(P, lineTexts, opts) {
+    var word = !!(opts && opts.word);
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
+    var lastOk = P.stmt, lastOkIndex = -1, modelIndex = -1, nonEmpty = 0;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var L = mlParseLine(lineTexts[i], P);
+      if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (!L.error) {
+        var extra = (L.vars || []).filter(function (x) { return P.letters.indexOf(x) < 0; });
+        if (extra.length) L = err('variable', { expected: mlListText(P.letters) });
+        else if (hasNeq(L)) L = err('neq');
+      }
+      if (L.error) {
+        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
+        firstUnreadable = i; stopped = true; continue;
+      }
+      r.normalized = L.normalized;
+      // an expression is a side calculation (one side worked on its own), as in one-letter work
+      if (L.kind === 'expr') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      var verdict = mlAgree(P, lastOk, L);
+      if (verdict === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (word && modelIndex < 0) { modelIndex = i; r.model = true; }
+      r.prevIndex = lastOkIndex;
+      if (verdict === 'ok') {
+        r.status = 'ok';
+        lastOk = L; lastOkIndex = i;
+      } else {
+        r.status = 'wrong';
+        r.reason = !L.special && L.vars.length === 0 ? 'false-arithmetic' : (r.model ? 'model-mismatch' : 'changes-solutions');
+        r.diag = { tags: L.special ? [] : mlTags(P, lastOk, L), facts: { correctSolution: P.answerText } };
+        // a statement to write (no letter to solve for) with the inequality sign turned around or its "or equal" changed:
+        // "at least" and "at most" mixed up, as in a one-letter story (wordRules)
+        if (!P.target && lastOkIndex < 0 && P.inequality && !L.special) { try { if (mlSignSwap(P, L)) r.diag.tags.unshift('inequality-words'); } catch (eW) { /* best effort */ } }
+        firstWrong = i; stopped = true;
+      }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else {
+      var fin = mlFinished(P, lastOk);
+      state = fin.done ? 'complete' : 'incomplete';
+      if (fin.message) msg = fin;
+    }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
+      lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
+    };
+  }
+  // the leak guard (t: looseText of the hint): the solved form in any tight spelling ((12 − y)/3, 12/3 − y/3, 4 − y/3,
+  // −(y − 12)/3, and "x = 12 − y" when the coefficient is 1); with no target, the statement and its sides (modelLeak)
+  function literalLeak(t, P) {
+    if (!P.target) return modelLeak(t, P.body) || mlRunsLeak(t, P);
+    var tight = function (x) { return normalize(String(x)).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var sv = P.solved, forms = [];
+    var add = function (x) { if (x == null) return; var f = tight(x); if (f.length >= 3 && forms.indexOf(f) < 0) forms.push(f); };
+    add(sv.expr); add(mlPretty(sv.expr)); add(mlSimplify(sv.expr));
+    if (sv.coef !== '1') {
+      add('(' + sv.num + ')/(' + sv.coef + ')'); add('-(' + mlSimplify('-(' + sv.num + ')') + ')/(' + sv.coef + ')');
+      var terms = parseExpr(sv.num);
+      if (!terms.error) {
+        var split = signedTerms(terms.node);
+        add(split.map(function (u, k) { return (u.sign < 0 ? '-' : (k ? '+' : '')) + u.node.toString() + '/' + sv.coef; }).join(''));
+        // each term divided and simplified: 4 − y/3
+        var each = split.map(function (u, k) { var q = mlSimplify('(' + u.node.toString() + ') / (' + sv.coef + ')'); return q === null ? null : (u.sign < 0 ? '-' : (k ? '+' : '')) + (mlIsSum(q) ? '(' + q + ')' : q); });
+        if (each.every(function (q) { return q !== null; })) add(each.join(''));
+      }
+      if (!sv.coefIsLetter) add(mlSimplify('(' + sv.num + ')/' + sv.coef));
+    }
+    var compact = tight(t);
+    if (mlSaysAnswer(t, P)) return { form: P.target + ' = …' };
+    for (var i = 0; i < forms.length; i++) {
+      // the whole solved side, or "x =" with it (a coefficient-1 answer like 12 − y is a leak only after "x =")
+      if (sv.coef === '1' && !/\//.test(forms[i])) { if (compact.indexOf(P.target + '=' + forms[i]) >= 0 || compact.indexOf(forms[i] + '=' + P.target) >= 0) return { form: forms[i] }; continue; }
+      if (compact.indexOf(forms[i]) >= 0) return { form: forms[i] };
+    }
+    return sv.coef === '1' ? null : mlRunsLeak(t, P);
+  }
+  // the math runs of a hint: its pieces between words (a word: letters that are not all letters of the problem) and
+  // punctuation, as written
+  function mlMathRuns(t, P) {
+    var s = normalize(String(t)).replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>='), out = [];
+    s.split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+      var run = [];
+      var flush = function () { if (run.length) out.push(run.join(' ')); run = []; };
+      chunk.split(/\s+/).forEach(function (tok) {
+        if (!tok) return;
+        var word = /^[a-záéíóúñ]+$/.test(tok) && !ML_MATH_WORD.test(tok) && tok.split('').some(function (c) { return P.letters.indexOf(c) < 0; });
+        if (word) flush(); else run.push(tok);
+      });
+      flush();
+    });
+    return out;
+  }
+  // the answer by value in any order or spelling: with a target, a piece worth the solved side at every draw
+  // ("It is −y/3 + 4."); with none (a statement to write), a statement that says the same as the hidden one
+  // ("y ≤ (30 − 2x)/3" for 2x + 3y ≤ 30)
+  function mlRunsLeak(t, P) {
+    var runs = mlMathRuns(t, P), sol = P.target ? parseExpr(mlJoin(normalize(P.solved.expr))) : null;
+    if (sol && sol.error) return null;
+    for (var i = 0; i < runs.length; i++) {
+      var run = runs[i];
+      if (!P.target) {
+        if (!/[<>=]/.test(run)) continue;
+        var C = parseNormalized(mlJoin(run));
+        if (C.error || C.kind !== 'statement' || C.special || C.parts.length !== 1 || C.parts[0].ops.length !== 1 || !C.vars.length) continue;
+        if (C.vars.some(function (x) { return P.letters.indexOf(x) < 0; })) continue;
+        var ag = 'wrong';
+        try { ag = mlAgree(P, P.stmt, C); } catch (e) { ag = 'wrong'; }
+        if (ag === 'ok') return { form: run };
+        continue;
+      }
+      var pieces = run.split(/<=|>=|=|<|>/);
+      for (var j = 0; j < pieces.length; j++) {
+        var ex = parseExpr(mlJoin(pieces[j].trim()));
+        if (ex.error || !ex.vars.length || ex.vars.some(function (x) { return P.others.indexOf(x) < 0; })) continue;
+        var same = true, tried = 0;
+        for (var d = 0; d < P.draws.length && same; d++) {
+          var sc = {}, dr = P.draws[d];
+          for (var k = 0; k < dr.names.length; k++) sc[dr.names[k]] = dr.vals[k];
+          var a, b;
+          try { a = sol.compiled.evaluate(sc); b = ex.compiled.evaluate(sc); } catch (e2) { same = false; break; }
+          if (typeof a !== 'number' || typeof b !== 'number' || !isFinite(a)) continue;
+          tried++;
+          if (!near(a, b, 1e-9 * Math.max(1, Math.abs(a)))) same = false;
+        }
+        if (same && tried >= 2) return { form: pieces[j].trim() };
+      }
+    }
+    return null;
+  }
+  // a hint that writes "x = <something worth the answer>" (or "<…> = x"), in any spelling: checked by value at the draws
+  function mlSaysAnswer(t, P) {
+    var v = P.target, s = normalize(String(t)).replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=');
+    var re = new RegExp('(?:^|[^a-z])' + v + '(?:\\s*(?:<=|>=|=|<|>)\\s*|\\s+(?:is|equals|is equal to|es|vale|es igual a)\\s+)([^=<>,;:?!]+)|([^=<>,;:?!]+?)\\s*(?:<=|>=|=|<|>)\\s*' + v + '(?![a-z])', 'g');
+    var m, sol = parseExpr(mlJoin(normalize(P.solved.expr)));
+    if (sol.error) return false;
+    while ((m = re.exec(s))) {
+      var piece = (m[1] || m[2] || '').replace(/\.\s*$/, '').trim(), words = piece.split(/\s+/);
+      // keep the math at the near end: "so x = 4 − y/3 is" → "4 − y/3", "then 4 − y/3 = x" → "4 − y/3"
+      while (words.length && /^[a-záéíóúñ]{2,}$/.test(m[1] ? words[words.length - 1] : words[0]) && !/^(?:sqrt|abs|pi)$/.test(m[1] ? words[words.length - 1] : words[0])) { if (m[1]) words.pop(); else words.shift(); }
+      var ex = parseExpr(mlJoin(words.join(' ')));
+      if (ex.error || ex.vars.indexOf(v) >= 0 || ex.vars.some(function (x) { return P.others.indexOf(x) < 0; })) continue;
+      var same = true, tried = 0;
+      for (var d = 0; d < P.draws.length && same; d++) {
+        var sc = {}, dr = P.draws[d];
+        for (var k = 0; k < dr.names.length; k++) sc[dr.names[k]] = dr.vals[k];
+        var a, b;
+        try { a = sol.compiled.evaluate(sc); b = ex.compiled.evaluate(sc); } catch (e) { same = false; break; }
+        if (typeof a !== 'number' || typeof b !== 'number' || !isFinite(a)) continue;
+        tried++;
+        if (!near(a, b, 1e-9 * Math.max(1, Math.abs(a)))) same = false;
+      }
+      if (same && tried >= 2) return true;
+    }
+    return false;
+  }
+  // the same problem solved for the same letter (verifyExample: an example must not be the student's own answer)
+  // after renaming letters too, as for words problems: 3x + z = 12 for x is 3x + y = 12 for x, and B = lw for w is
+  // A = lw for w (the target to the target, the other letters in every order)
+  function literalSame(A, B) {
+    if (A.letters.length !== B.letters.length || !A.target !== !B.target) return false;
+    var from = B.target ? [B.target].concat(B.others) : B.letters.slice(), to = A.target ? [A.target] : [], free = A.target ? A.others.slice() : A.letters.slice();
+    var tryMap = function (picked, rest) {
+      if (!rest.length) {
+        var R = mlRename(B.stmt, from, picked);
+        return !!R && mlAgree(A, A.stmt, R) === 'ok';
+      }
+      for (var i = 0; i < rest.length; i++) if (tryMap(picked.concat([rest[i]]), rest.slice(0, i).concat(rest.slice(i + 1)))) return true;
+      return false;
+    };
+    return tryMap(to, free);
+  }
+  // a statement with its letters renamed (names[i] becomes to[i]), or null
+  function mlRename(L, names, to) {
+    if (!L || L.special || L.parts.length !== 1) return null;
+    var ch = L.parts[0], bits = [];
+    for (var s = 0; s < ch.sides.length; s++) {
+      bits.push('(' + ch.sides[s].node.transform(function (n) {
+        if (!n.isSymbolNode) return n;
+        var k = names.indexOf(n.name);
+        return k < 0 ? n : new math.SymbolNode(to[k]);
+      }).toString() + ')');
+      if (s < ch.ops.length) bits.push(ch.ops[s]);
+    }
+    var out = parseNormalized(normalize(bits.join(' ')));
+    return out.error ? null : out;
+  }
+  // the next move from a line, for "What's next?" (src/steps.js): { ok: true, move, focus, flip } or { ok: false, finished }
+  function literalNext(P, text) {
+    var norm = normalize(text == null ? P.body : text), L = mlParseLine(norm, P);
+    if (L.error || L.kind !== 'statement') return { ok: false, finished: false };
+    if (L.special || !P.target || mlFinished(P, L).done) return { ok: false, finished: true };
+    if (L.parts.length !== 1 || L.parts[0].ops.length !== 1) return { ok: false, finished: false };
+    var v = P.target, ch = L.parts[0], op = ch.ops[0], m = COMP_SPLIT.exec(norm);
+    if (!m) return { ok: false, finished: false };
+    var trim = function (a, b) { while (a < b && norm.charAt(a) === ' ') a++; while (b > a && norm.charAt(b - 1) === ' ') b--; return { start: a, end: b }; };
+    var spans = [trim(0, m.index), trim(m.index + m[0].length, norm.length)];
+    var hasV = function (n) { var f = false; n.traverse(function (k) { if (k.isSymbolNode && k.name === v) f = true; }); return f; };
+    var sideTerms = [0, 1].map(function (k) { return signedTerms(ch.sides[k].node); });
+    var vOn = sideTerms.map(function (ts) { return ts.filter(function (u) { return hasV(u.node); }); });
+    var oOn = sideTerms.map(function (ts) { return ts.filter(function (u) { return !hasV(u.node); }); });
+    // parentheses around a sum with something in front, on a side with the target: distribute
+    var g = /\(([^()]*[+\-][^()]*)\)/.exec(norm);
+    if (g) {
+      var gs = g.index, ge = gs + g[0].length, inner = parseExpr(g[1]), before = norm.slice(0, gs).replace(/\s+$/, ''), after = norm.slice(ge).replace(/^\s+/, '');
+      var multiplied = /[\da-z)*]$/.test(before) || /^[\da-z(*]/.test(after);
+      if (!inner.error && multiplied && inner.vars.indexOf(v) >= 0) return { ok: true, move: 'distribute', focus: { start: gs, end: ge } };
+    }
+    if (!vOn[0].length && !vOn[1].length) return { ok: false, finished: false };
+    if (vOn[0].length && vOn[1].length) return { ok: true, move: 'undo-add-sub', focus: spans[vOn[0].length <= vOn[1].length ? 0 : 1] };
+    var s = vOn[0].length ? 0 : 1;
+    if (vOn[s].length >= 2) {
+      var numeric = vOn[s].every(function (u) { var ex = parseExpr(u.node.toString()); return !ex.error && ex.vars.length === 1; });
+      return { ok: true, move: numeric ? 'combine-like-terms' : 'factor', focus: spans[s] };
+    }
+    if (oOn[s].length) return { ok: true, move: 'undo-add-sub', focus: spans[s] };
+    // the target times a number or letters: undo it (a negative number flips an inequality)
+    var flip = false;
+    if (op !== '=') {
+      var one = parseExpr(mlNodeAt(ch.sides[s].node, [v], [1]).toString());
+      if (!one.error && !one.vars.length) { var kv = evalAt(one, 0); flip = isFinite(kv) && kv < 0; }
+    }
+    return { ok: true, move: flip ? 'flip-inequality' : 'undo-mult-div', focus: spans[s], flip: flip };
+  }
+  MESSAGES['problem-literal-nonlinear'] = 'This prototype solves for {v} when {v} is not squared or multiplied by itself, like 3x + y = 12.';
+  MESSAGES['problem-literal-degenerate'] = 'I can’t solve this for {v}: {v} cancels out.';
+  MESSAGES['problem-literal-ineq-letter'] = 'To solve this inequality for {v}, the number in front of {v} needs to be a number, not a letter.';
+  MESSAGES['problem-literal-case'] = 'This prototype reads {u} and {l} as the same letter. Try the problem with a different letter for one of them.';
+  MESSAGES['fin-literal-isolate'] = 'Every step is correct so far. Keep going until {v} is by itself on one side.';
+  MESSAGES['fin-literal-both'] = 'Every step is correct so far. {v} is still on both sides: bring the {v} terms to one side.';
+  MESSAGES['fin-literal-zero'] = 'Every step is correct so far. Can you write it without dividing by a letter that could be 0?';
+
+
+  // ------------------------------------------------- expressions from words (Algebra 1 plan, Part 3, extension 2)
+  // "Write an expression for five more than twice a number", "Translate: 8 less than three times a number n",
+  // "Escribe una expresión para cinco más que el doble de un número". readWords() reads the phrase with a small
+  // grammar over a fixed list of phrases and builds the target expression; checkWords() checks line 1 against the
+  // target and every later line against the line before (the same value), and calls the work finished when the last
+  // line is simplified the way the engine judges an expression (isSimplified) or is written in the same shape as the
+  // words (2(n + 3) for "twice the sum of a number and 3"). The problem's body stays the words, never the target, so
+  // nothing that shows the problem shows the answer. "B less than A", "B fewer than A", "B subtracted from A" (and
+  // "B menos que A", "B restado de A") are A − B: the line written B − A is tagged less-than-order.
+
+  var WE_PREFIX = [
+    /^\s*(?:write|give)\s+(?:an?|the)\s+(?:algebraic\s+)?expression(?:\s+(?:for|that\s+(?:represents|means|shows)|to\s+represent|of))?\s*[:,]?\s*/i,
+    /^\s*translate(?:\s+(?:into|to|as)\s+(?:an?\s+)?(?:algebraic\s+)?expression)?\s*[:,]?\s*/i,
+    /^\s*escrib[ea]\s+una\s+expresi[oó]n(?:\s+algebraica)?(?:\s+(?:para|que\s+(?:represente|muestre)|de))?\s*[:,]?\s*/i,
+    /^\s*traduce(?:\s+(?:a|como)\s+una\s+expresi[oó]n(?:\s+algebraica)?)?\s*[:,]?\s*/i
+  ];
+  var WE_NUMBERS = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+    thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+    cero: 0, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12,
+    trece: 13, catorce: 14, quince: 15, 'dieciséis': 16, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20
+  };
+  // infix phrases: op (add, sub, mul, div), swap (the right words are the first operand: "B more than A" is A + B),
+  // rev (a "less than" subtraction, read in the opposite order to how it is said)
+  var WE_INFIX = [
+    { w: 'more than', op: 'add', swap: true }, { w: 'less than', op: 'sub', swap: true, rev: true }, { w: 'fewer than', op: 'sub', swap: true, rev: true },
+    { w: 'subtracted from', op: 'sub', swap: true, rev: true }, { w: 'added to', op: 'add', swap: true },
+    { w: 'plus', op: 'add' }, { w: 'minus', op: 'sub' }, { w: 'increased by', op: 'add' }, { w: 'decreased by', op: 'sub' },
+    { w: 'reduced by', op: 'sub' }, { w: 'less', op: 'sub', notBefore: 'than' },
+    { w: 'times', op: 'mul' }, { w: 'multiplied by', op: 'mul' }, { w: 'divided by', op: 'div' },
+    { w: 'más que', op: 'add', swap: true }, { w: 'menos que', op: 'sub', swap: true, rev: true }, { w: 'restado de', op: 'sub', swap: true, rev: true },
+    { w: 'sumado a', op: 'add', swap: true }, { w: 'más', op: 'add', notBefore: 'que' }, { w: 'menos', op: 'sub', notBefore: 'que' },
+    { w: 'aumentado en', op: 'add' }, { w: 'aumentado por', op: 'add' }, { w: 'disminuido en', op: 'sub' }, { w: 'disminuido por', op: 'sub' },
+    { w: 'veces', op: 'mul' }, { w: 'por', op: 'mul' }, { w: 'multiplicado por', op: 'mul' }, { w: 'dividido entre', op: 'div' }, { w: 'dividido por', op: 'div' }
+  ];
+  // "the sum of A and B" and the others: the words before A, the op, and the word between A and B
+  var WE_PAIR = [
+    { re: /^(?:the\s+)?sum\s+of\s+/, op: 'add', and: ' and ' }, { re: /^(?:the\s+)?difference\s+(?:of|between)\s+/, op: 'sub', and: ' and ' },
+    { re: /^(?:the\s+)?product\s+of\s+/, op: 'mul', and: ' and ' }, { re: /^(?:the\s+)?quotient\s+of\s+/, op: 'div', and: ' and ' },
+    { re: /^(?:la\s+)?suma\s+de\s+/, op: 'add', and: ' y ' }, { re: /^(?:la\s+)?diferencia\s+(?:de|entre)\s+/, op: 'sub', and: ' y ' },
+    { re: /^(?:el\s+)?producto\s+de\s+/, op: 'mul', and: ' y ' }, { re: /^(?:el\s+)?cociente\s+de\s+/, op: 'div', and: ' y ' }
+  ];
+  // "twice A" and the others: the words before A and what is done to A
+  var WE_UNARY = [
+    { re: /^(?:twice|double)\s+/, k: 2 }, { re: /^(?:triple|thrice)\s+/, k: 3 },
+    { re: /^(?:one\s+)?half\s+(?:of\s+)?/, d: 2 }, { re: /^(?:a|one)\s+third\s+of\s+/, d: 3 }, { re: /^(?:a|one)\s+(?:quarter|fourth)\s+of\s+/, d: 4 },
+    { re: /^(?:the\s+)?square\s+of\s+/, sq: true },
+    { re: /^(?:el\s+)?doble\s+de\s+/, k: 2 }, { re: /^(?:el\s+)?triple\s+de\s+/, k: 3 },
+    { re: /^(?:la\s+)?mitad\s+de\s+/, d: 2 }, { re: /^(?:un\s+tercio|la\s+tercera\s+parte)\s+de\s+/, d: 3 },
+    { re: /^(?:un\s+cuarto|la\s+cuarta\s+parte)\s+de\s+/, d: 4 }, { re: /^(?:el\s+)?cuadrado\s+de\s+/, sq: true }
+  ];
+  // a letter standing alone may name the number; never a, e, i, o, u or y (articles, "and", constants)
+  var WE_LETTER = /^[b-df-hj-np-tv-xz]$/;
+
+  function weNode(t, a, b, extra) { var n = { t: t, a: a, b: b }; if (extra) for (var k in extra) n[k] = extra[k]; return n; }
+  function weAtom(s) {
+    if (/^\d+(?:\.\d+)?$/.test(s)) return { t: 'num', v: Number(s) };
+    if (Object.prototype.hasOwnProperty.call(WE_NUMBERS, s)) return { t: 'num', v: WE_NUMBERS[s] };
+    var m = /^(?:(?:a|the|un|el)\s+(?:number|n[uú]mero))(?:\s+([a-z]))?$/.exec(s);
+    if (m) return m[1] && !WE_LETTER.test(m[1]) ? null : { t: 'var', l: m[1] || null };
+    if (WE_LETTER.test(s)) return { t: 'var', l: s };
+    return null;
+  }
+  // every reading of s: [{ n: node, cls }] where cls says how tightly the words hold together: 'atom', 'group' (a
+  // "the sum of", "twice" or "squared" phrase), 'mul' or 'add' (two parts joined by a word, no comma), 'comma' (joined
+  // after a comma: the loosest). The rules that keep one reading: a part to the right of a joining word has no comma
+  // and is not an 'add' phrase; the parts of 'times' and 'divided by' are not 'add' phrases; "twice", "half of", "the
+  // square of" take an 'atom' or 'group'; "squared" takes an 'atom' (or everything before a comma).
+  function weParse(s, memo, depth) {
+    s = s.replace(/^\s+|\s+$/g, '');
+    if (!s || depth > 40) return [];
+    if (Object.prototype.hasOwnProperty.call(memo, s)) return memo[s];
+    memo[s] = [];
+    var out = [], i, k;
+    var push = function (n, cls) { out.push({ n: n, cls: cls }); };
+    var atom = weAtom(s);
+    if (atom) push(atom, 'atom');
+    var noComma = s.indexOf(',') < 0;
+    // squared
+    var sq = /^(.*?)\s*(,)?\s+(?:squared|al\s+cuadrado)$/.exec(s);
+    if (sq) weParse(sq[1], memo, depth + 1).forEach(function (r) { if (sq[2] || r.cls === 'atom') push(weNode('pow', r.n, null), sq[2] ? 'comma' : 'group'); });
+    if (noComma) {
+      for (k = 0; k < WE_UNARY.length; k++) {
+        var um = WE_UNARY[k].re.exec(s);
+        if (!um) continue;
+        var U = WE_UNARY[k];
+        weParse(s.slice(um[0].length), memo, depth + 1).forEach(function (r) {
+          if (r.cls !== 'atom' && r.cls !== 'group') return;
+          push(U.sq ? weNode('pow', r.n, null) : U.k ? weNode('mul', { t: 'num', v: U.k }, r.n) : weNode('div', r.n, { t: 'num', v: U.d }), 'group');
+        });
+      }
+      for (k = 0; k < WE_PAIR.length; k++) {
+        var pm = WE_PAIR[k].re.exec(s);
+        if (!pm) continue;
+        var rest = s.slice(pm[0].length), W = WE_PAIR[k], at = rest.indexOf(W.and);
+        while (at > 0) {
+          var A = weParse(rest.slice(0, at), memo, depth + 1), B = weParse(rest.slice(at + W.and.length), memo, depth + 1);
+          A.forEach(function (ra) { B.forEach(function (rb) { push(weNode(W.op, ra.n, rb.n), 'group'); }); });
+          at = rest.indexOf(W.and, at + 1);
+        }
+      }
+    }
+    for (k = 0; k < WE_INFIX.length; k++) {
+      var F = WE_INFIX[k], kw = ' ' + F.w + ' ';
+      i = s.indexOf(kw);
+      while (i > 0) {
+        var left = s.slice(0, i), right = s.slice(i + kw.length), comma = /,\s*$/.test(left);
+        var nb = F.notBefore && right.indexOf(F.notBefore + ' ') === 0;
+        if (comma) left = left.replace(/\s*,\s*$/, '');
+        if (!nb && right.indexOf(',') < 0 && left) {
+          var Ls = weParse(left, memo, depth + 1), Rs = weParse(right, memo, depth + 1), mult = F.op === 'mul' || F.op === 'div';
+          Ls.forEach(function (rl) {
+            if (!comma && (rl.cls === 'comma' || (mult && rl.cls === 'add'))) return;
+            if (F.swap && rl.cls === 'add') return;   // "B more than A": B is one part
+            Rs.forEach(function (rr) {
+              if (rr.cls === 'comma' || rr.cls === 'add' || (mult && !comma && rr.cls === 'mul')) return;
+              var first = F.swap ? rr.n : rl.n, second = F.swap ? rl.n : rr.n;
+              push(weNode(F.op, first, second, F.rev ? { rev: true } : null), comma ? 'comma' : (mult ? 'mul' : 'add'));
+            });
+          });
+        }
+        i = s.indexOf(kw, i + 1);
+      }
+    }
+    memo[s] = out;
+    return out;
+  }
+  // the node as a fully grouped math.js text (for checking), and as a student would write it (the answer text)
+  function weMath(n, v) {
+    switch (n.t) {
+      case 'num': return '(' + String(n.v) + ')';
+      case 'var': return v;
+      case 'pow': return '(' + weMath(n.a, v) + ')^2';
+      default: return '(' + weMath(n.a, v) + ({ add: '+', sub: '-', mul: '*', div: '/' })[n.t] + weMath(n.b, v) + ')';
+    }
+  }
+  function wePretty(n, v) {
+    var sum = function (x) { return x.t === 'add' || x.t === 'sub'; };
+    var simple = function (x) { return x.t === 'num' || x.t === 'var'; };
+    var wrap = function (x, cond) { var s = wePretty(x, v); return cond ? '(' + s + ')' : s; };
+    switch (n.t) {
+      case 'num': return String(n.v);
+      case 'var': return v;
+      case 'add': return wePretty(n.a, v) + ' + ' + wePretty(n.b, v);
+      case 'sub': return wePretty(n.a, v) + ' - ' + wrap(n.b, sum(n.b));
+      case 'pow': return wrap(n.a, !simple(n.a)) + '^2';
+      case 'div': return wrap(n.a, !simple(n.a)) + '/' + wrap(n.b, !simple(n.b));
+      case 'mul':
+        var a = n.a, b = n.b;
+        if (b.t === 'num' && a.t !== 'num') { a = n.b; b = n.a; }   // the number first: 4n, not n·4
+        if (a.t === 'num' && b.t !== 'num') return String(a.v) + wrap(b, b.t !== 'var' && !(b.t === 'pow' && b.a.t === 'var'));
+        return wrap(a, !simple(a)) + ' * ' + wrap(b, !simple(b));
+    }
+    return '';
+  }
+  // the target with one "less than" subtraction (or all of them) written in the order it is said: B − A
+  function weReversed(n) {
+    var out = [];
+    var walk = function (x, rebuild) {
+      if (!x || x.t === 'num' || x.t === 'var') return;
+      if (x.t === 'sub' && x.rev) out.push(rebuild(weNode('sub', x.b, x.a)));
+      walk(x.a, function (y) { return rebuild(weNode(x.t, y, x.b, x.rev ? { rev: true } : null)); });
+      if (x.b) walk(x.b, function (y) { return rebuild(weNode(x.t, x.a, y, x.rev ? { rev: true } : null)); });
+    };
+    walk(n, function (y) { return y; });
+    if (out.length > 1) {
+      var all = function (x) { if (!x || x.t === 'num' || x.t === 'var') return x; var a = all(x.a), b = x.b ? all(x.b) : null; return x.t === 'sub' && x.rev ? weNode('sub', b, a) : weNode(x.t, a, b); };
+      out.push(all(n));
+    }
+    return out;
+  }
+  function weLetters(n, out) {
+    if (!n) return out;
+    if (n.t === 'var' && n.l && out.indexOf(n.l) < 0) out.push(n.l);
+    weLetters(n.a, out); weLetters(n.b, out);
+    return out;
+  }
+  function weHasVar(n) { return !!n && (n.t === 'var' || weHasVar(n.a) || weHasVar(n.b)); }
+
+  // The problem object for a words problem, or null when the text is not one (it then reads as before). A text with
+  // the words "Write an expression" whose phrase the grammar can't read is refused with a kind message; one whose
+  // rest is already math ("Write the expression 3x + 2x") is left to the ordinary reader.
+  function readWords(raw) {
+    var text0 = String(raw == null ? '' : raw).trim(), phrase = null, es = false;
+    for (var k = 0; k < WE_PREFIX.length; k++) {
+      var m = WE_PREFIX[k].exec(text0);
+      if (m && m[0].length < text0.length) { phrase = text0.slice(m[0].length); es = k >= 2; break; }
+    }
+    if (phrase == null) return null;
+    var L0 = parseLine(phrase);
+    if (!L0.error && L0.kind !== 'empty') return null;
+    var s = phrase.toLowerCase().replace(/[“”"«»]/g, '').replace(/[’]/g, "'").replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ')
+      .replace(/[.?!;:]+\s*$/, '').trim();
+    var refuse = function (key) { return withMsg({ ok: false, error: 'words' }, key); };
+    if (!s || s.length > 200) return refuse('problem-words');
+    var reads = [];
+    try { reads = weParse(s, {}, 0); } catch (e) { reads = []; }
+    reads = reads.filter(function (r) { return weHasVar(r.n); });
+    if (!reads.length) return refuse('problem-words');
+    var letters = [];
+    reads.forEach(function (r) { weLetters(r.n, letters); });
+    if (letters.length > 1) return refuse('problem-words');
+    var v = letters[0] || 'n';
+    // readings that give different expressions: the words can be read two ways
+    var first = parseLine(weMath(reads[0].n, v));
+    if (first.error || first.kind !== 'expr') return refuse('problem-words');
+    for (var i = 1; i < reads.length; i++) {
+      var Li = parseLine(weMath(reads[i].n, v));
+      if (Li.error || !sameExpr(first, Li)) return refuse('problem-words-two-ways');
+    }
+    var tree = reads[0].n, pretty = wePretty(tree, v), Lp = parseLine(pretty);
+    var answer = !Lp.error && Lp.kind === 'expr' && sameExpr(first, Lp) ? pretty : first.normalized;
+    var P = { ok: true, raw: text0, body: phrase.trim(), normalized: s, kind: 'words', verb: 'write', topic: 'expression', variable: v, answerText: answer };
+    P.target = first;
+    P.poly = exprPoly(first);
+    P.anyLetter = !letters.length;   // "a number" with no letter: any one letter will do
+    P.lang = es ? 'es' : 'en';
+    P.tree = tree;
+    P.reversed = weReversed(tree).map(function (n) { return parseLine(weMath(n, v)); }).filter(function (L) { return !L.error && L.kind === 'expr' && !sameExpr(first, L); });
+    return P;
+  }
+
+  // the line as an expression in the problem's letter (a line in another single letter, when the problem names none)
+  function weInLetter(L, from, to) {
+    if (from === to) return L;
+    var node = L.node.transform(function (n) { return n.isSymbolNode && n.name === from ? new math.SymbolNode(to) : n; });
+    var e = nodeExpr(node, to); e.normalized = L.normalized;
+    return e;
+  }
+  // the shape of an expression up to the order of terms and factors: 2(n + 3), (3 + n)·2 and 2·(n + 3) are one shape
+  function weShape(n) {
+    n = strip(n);
+    if (n.isConstantNode) return fmtNum(n.value);
+    if (n.isSymbolNode) return n.name;
+    if (n.isOperatorNode) {
+      if (n.fn === 'add' || n.fn === 'subtract') {
+        var terms = [];
+        var flat = function (x, sign) {
+          x = strip(x);
+          if (x.isOperatorNode && (x.fn === 'add' || x.fn === 'subtract') && x.args.length === 2) { flat(x.args[0], sign); flat(x.args[1], x.fn === 'subtract' ? -sign : sign); }
+          else if (x.isOperatorNode && x.fn === 'unaryMinus') flat(x.args[0], -sign);
+          else terms.push((sign < 0 ? '-' : '+') + weShape(x));
+        };
+        flat(n, 1);
+        return 'S[' + terms.sort().join(',') + ']';
+      }
+      if (n.fn === 'multiply') {
+        var fs = [];
+        var flatM = function (x) { x = strip(x); if (x.isOperatorNode && x.fn === 'multiply') x.args.forEach(flatM); else fs.push(weShape(x)); };
+        flatM(n);
+        return 'M[' + fs.sort().join(',') + ']';
+      }
+      if (n.fn === 'unaryMinus') return '-' + weShape(n.args[0]);
+      if (n.fn === 'divide') return 'D[' + weShape(n.args[0]) + '/' + weShape(n.args[1]) + ']';
+      if (n.fn === 'pow') return 'P[' + weShape(n.args[0]) + '^' + weShape(n.args[1]) + ']';
+    }
+    return n.toString();
+  }
+
+  function checkWords(P, lineTexts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOk = null, lastOkIndex = -1, letter = P.anyLetter ? null : P.variable;
+    var Pe = { ok: true, kind: 'expr', verb: 'simplify', topic: 'expression', variable: P.variable, expr: P.target, poly: P.poly, body: P.target.normalized, normalized: P.target.normalized };
+    var nonEmpty = 0;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var L = parseLine(lineTexts[i]);
+      if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (!L.error && hasNeq(L)) L = err('neq');
+      if (!L.error && letter == null && (L.vars || []).length === 1) letter = L.vars[0];
+      if (!L.error) { var bad = varProblem(L, letter || P.variable); if (bad) L = bad; }
+      if (L.error) { r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L); firstUnreadable = i; stopped = true; continue; }
+      r.normalized = L.normalized;
+      // an expression, or a chain of equal expressions (2(n + 3) = 2n + 6): every side has the target's value
+      var as = null, ok = false;
+      if (L.kind === 'expr') { as = weInLetter(L, letter || P.variable, P.variable); ok = sameExpr(P.target, as); }
+      else if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
+        var sides = L.parts[0].sides; ok = true;
+        for (var s = 0; s < sides.length && ok; s++) { as = weInLetter(sides[s], letter || P.variable, P.variable); ok = sameExpr(P.target, as); }
+      }
+      if (!as) { r.status = 'wrong'; r.reason = 'changed-type'; r.prevIndex = lastOkIndex; r.diag = { tags: ['changed-type'], facts: {} }; firstWrong = i; stopped = true; continue; }
+      var pc = exprPoly(as);
+      if (pc) r.simplified = polyToString(pc, P.variable);
+      r.prevIndex = lastOkIndex;
+      if (ok) { r.status = 'ok'; lastOk = as; lastOkIndex = i; continue; }
+      r.status = 'wrong';
+      firstWrong = i; stopped = true;
+      if (lastOk) {
+        // a later line: the same value as the line before is the rule, and the expression slips are named as usual
+        r.reason = 'not-equivalent';
+        try { r.diag = diagnose(Pe, lastOk, as); } catch (e) { r.diag = { tags: [], facts: {} }; }
+      } else {
+        // the first line is the student's reading of the words: only a slip that comes from the words is named
+        r.reason = 'words-mismatch';
+        var tags = P.reversed.some(function (Lr) { return sameExpr(Lr, as); }) ? ['less-than-order'] : [];
+        r.diag = { tags: tags, facts: {} };
+      }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else if (isSimplified(lastOk.node, P.variable) || weShape(lastOk.node) === weShape(P.target.node)) state = 'complete';
+    else { state = 'incomplete'; msg = withMsg({}, 'fin-simplify'); }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
+      lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1
+    };
+  }
+  // the leak guard for a words problem: the answer as written, in the order written or with its two parts swapped,
+  // and its simplified form, with no letter or digit just before or after
+  function wordsLeak(t, P) {
+    // a minus right after a word ("It should be −8 + 3n") keeps its space, so the swapped form −8 + 3n is still found
+    var tight = function (x) { return normalize(x).toLowerCase().replace(/\*/g, '').replace(/([a-záéíóúñ]{2})\s+-(?=[\d(a-z])/g, '$1 \u0001').replace(/\s*([-+\/^()=<>])\s*/g, '$1').replace(/(\d)\s+(?=[a-z(])/g, '$1').replace(/\s+/g, ' ').replace(/\u0001/g, '-').trim(); };
+    var c = tight(t), forms = [tight(P.answerText)];
+    if (P.poly) forms.push(tight(polyToString(P.poly, P.variable)));
+    var A = null;
+    try { A = strip(math.parse(normalize(P.answerText))); } catch (e) { A = null; }
+    if (A && A.isOperatorNode && A.fn === 'add' && A.args.length === 2) forms.push(tight(A.args[1].toString() + '+' + A.args[0].toString()));
+    if (A && A.isOperatorNode && A.fn === 'subtract' && A.args.length === 2) forms.push(tight('-' + A.args[1].toString() + '+' + A.args[0].toString()));
+    for (var i = 0; i < forms.length; i++) {
+      var f = forms[i];
+      if (f.length < 2) continue;
+      // "a number" with no letter named: the student's own letter counts too (2x + 5 for 2n + 5)
+      var body = P.anyLetter ? escRe(f).split(P.variable).join('[a-z]') : escRe(f);
+      var re = new RegExp('(?:^|[^0-9a-z.])' + body + '(?![0-9a-z])');
+      if (re.test(c)) return { form: f };
+    }
+    // any other spelling worth the answer (0.5n − 6 for n/2 − 6, 2(3 + n), n·2 + 5): each math run between words and
+    // punctuation, in the problem's letter (or any one letter when the words name none), compared by value
+    var runs = [];
+    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+      var run = [];
+      chunk.split(/\s+/).forEach(function (tok) {
+        var word = /^[a-záéíóúñ]+$/.test(tok) && (tok.length > 1 || (!P.anyLetter && tok !== P.variable));
+        if (word || !tok) { if (run.length) runs.push(run.join(' ')); run = []; } else run.push(tok);
+      });
+      if (run.length) runs.push(run.join(' '));
+    });
+    for (var j = 0; j < runs.length; j++) {
+      var ex = parseExpr(runs[j]);
+      if (ex.error || ex.vars.length !== 1 || (!P.anyLetter && ex.vars[0] !== P.variable)) continue;
+      var as = weInLetter(ex, ex.vars[0], P.variable), same = false;
+      try { same = sameExpr(P.target, as); } catch (e2) { same = false; }
+      if (same) return { form: runs[j] };
+    }
+    return null;
+  }
+
+  // ------------------------------------------------- one-word classifications (Algebra 1 plan, Part 3, item 8; extension 7)
+  // A classify problem asks for one word or short phrase from a fixed vocabulary: rational / irrational (a number, or a
+  // sum or product of numbers), linear / exponential (a table, or a story that names a constant change or a constant
+  // factor), function / not a function (pairs or a table), mean / median and IQR / standard deviation (a data list).
+  // The engine judges from the numbers and the words of the problem alone (never an AI) and also gives, as plain data,
+  // the right reason and one or two wrong ones ({ key, params, right }, keys in src/strings.js) in a shuffled but
+  // deterministic order: the page asks "Why?" after the classification, so a lucky guess does not count as done.
+  // readClassify(raw) → the problem object or null (the text is not a classify problem); checkClassify(P, lines) → the
+  // same result shape check() returns. answerText is the right word in English (the leak guard protects it).
+  // The statistics thresholds (the 1.5 × IQR outlier rule, and how far the mean may sit from the median before the data
+  // counts as lopsided) live here because the engine depends on math.js alone, with no config file.
+  var CLASSIFY_STAT = { outlierIqr: 1.5, skewIqr: 0.2, skewRange: 0.08 };
+  // the engine's sentences for a classify problem (Spanish in src/strings.js, engine table)
+  MESSAGES['cl-why-rational'] = 'Look again at {x}. Can it be written as a fraction of two whole numbers, or does its decimal go on forever with no pattern?';
+  MESSAGES['cl-why-table'] = 'Look at how the outputs change from one step to the next. Is the same amount added each time, or are they multiplied by the same number?';
+  MESSAGES['cl-why-context'] = 'Read the story again. Does the amount change by the same number each time, or by the same factor or percent?';
+  MESSAGES['cl-why-function'] = 'Look at the inputs, the first number of each pair. Does any input show up with two different outputs?';
+  MESSAGES['cl-why-center'] = 'Look at the data again. Is there a value far from the rest, or is one side stretched out?';
+  MESSAGES['cl-why-spread'] = 'Look at the data again. Is there a value far from the rest, or is one side stretched out?';
+  MESSAGES['cl-fin-rational'] = 'Every line so far is fine. Now write your answer as one word: rational or irrational.';
+  MESSAGES['cl-fin-table'] = 'Every line so far is fine. Now write your answer as one word: linear, exponential, or neither.';
+  MESSAGES['cl-fin-context'] = 'Every line so far is fine. Now write your answer as one word: linear or exponential.';
+  MESSAGES['cl-fin-function'] = 'Every line so far is fine. Now write your answer: function or not a function.';
+  MESSAGES['cl-fin-yesno'] = 'Every line so far is fine. Now write your answer as one word: yes or no.';
+  MESSAGES['cl-fin-center'] = 'Every line so far is fine. Now write your answer as one word: mean or median.';
+  MESSAGES['cl-fin-spread'] = 'Every line so far is fine. Now write your answer: IQR or standard deviation.';
+  var CL_WORDS = {
+    rational: { rational: ['rational', 'racional', 'rational number', 'a rational number', 'numero racional', 'un numero racional'],
+      irrational: ['irrational', 'irracional', 'irrational number', 'an irrational number', 'numero irracional', 'un numero irracional'] },
+    table: { linear: ['linear', 'lineal'], exponential: ['exponential', 'exponencial'], neither: ['neither', 'ninguno', 'ninguna', 'ni lineal ni exponencial', 'neither one',
+      'neither linear nor exponential', 'neither linear or exponential', 'not linear or exponential', 'not linear nor exponential', 'not linear and not exponential',
+      'no es lineal ni exponencial', 'no lineal ni exponencial'] },
+    context: { linear: ['linear', 'lineal'], exponential: ['exponential', 'exponencial'] },
+    'function': { 'function': ['function', 'a function', 'is a function', 'funcion', 'es funcion', 'es una funcion', 'una funcion', 'si es funcion', 'si es una funcion'],
+      'not a function': ['not a function', 'not function', 'isnt a function', 'is not a function', 'no es funcion', 'no es una funcion', 'no funcion', 'no una funcion'] },
+    yesno: { yes: ['yes', 'si', 'yes it is', 'si lo es'], no: ['no', 'no it is not', 'no it isnt', 'no lo es'] },
+    center: { mean: ['mean', 'the mean', 'media', 'la media', 'promedio', 'el promedio', 'average', 'the average'], median: ['median', 'the median', 'mediana', 'la mediana'] },
+    spread: { IQR: ['iqr', 'the iqr', 'interquartile range', 'the interquartile range', 'rango intercuartil', 'el rango intercuartil', 'rango intercuartilico', 'el rango intercuartilico', 'ric', 'el ric'],
+      'standard deviation': ['standard deviation', 'the standard deviation', 'sd', 'desviacion estandar', 'la desviacion estandar', 'desviacion tipica', 'la desviacion tipica'] }
+  };
+  // the words the leak guard watches: the full phrases only (yes / no count only when they stand alone or follow
+  // "the answer is", so a hint's "no input repeats" is not a leak)
+  var CL_ES_WORD = { rational: 'racional', irrational: 'irracional', linear: 'lineal', exponential: 'exponencial', neither: 'ninguno', 'function': 'función', 'not a function': 'no es función',
+    yes: 'sí', no: 'no', mean: 'media', median: 'mediana', IQR: 'rango intercuartil', 'standard deviation': 'desviación estándar' };
+  function clPlain(s) {
+    return String(s || '').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
+      .replace(/[’']/g, '').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function clGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function clFrac(n, d) { if (d < 0) { n = -n; d = -d; } var g = clGcd(n, d); return [n / g, d / g]; }
+  function clFracText(f) { return f[1] === 1 ? String(f[0]) : f[0] + '/' + f[1]; }
+  function clSquarefree(m) {   // m = k² · s with s squarefree: returns [k, s] (0 = 0² · 1)
+    if (m === 0) return [0, 1];
+    var k = 1, s = m, p = 2;
+    while (p * p <= s) { while (s % (p * p) === 0) { s /= p * p; k *= p; } p++; }
+    return [k, s];
+  }
+  // ---- a small exact number language for the rational question: terms c·√m·π^p with c a fraction, m squarefree
+  function clTerm(c, m, p) { return { c: c, m: m || 1, p: p || 0 }; }
+  function clMerge(terms) {
+    var out = [], i, j;
+    for (i = 0; i < terms.length; i++) {
+      for (j = 0; j < out.length; j++) if (out[j].m === terms[i].m && out[j].p === terms[i].p) break;
+      if (j < out.length) out[j] = clTerm(clFrac(out[j].c[0] * terms[i].c[1] + terms[i].c[0] * out[j].c[1], out[j].c[1] * terms[i].c[1]), out[j].m, out[j].p);
+      else out.push(terms[i]);
+    }
+    return out.filter(function (t) { return t.c[0] !== 0; });
+  }
+  function clMulTerm(a, b) {
+    var sq = clSquarefree(a.m * b.m);
+    return clTerm(clFrac(a.c[0] * b.c[0] * sq[0], a.c[1] * b.c[1]), sq[1], a.p + b.p);
+  }
+  function clMul(A, B) { var out = []; A.forEach(function (a) { B.forEach(function (b) { out.push(clMulTerm(a, b)); }); }); return clMerge(out); }
+  function clAdd(A, B) { return clMerge(A.concat(B)); }
+  function clNeg(A) { return A.map(function (t) { return clTerm([-t.c[0], t.c[1]], t.m, t.p); }); }
+  function clDiv(A, B) {
+    if (B.length !== 1) return null;
+    var b = B[0];
+    if (b.c[0] === 0) return null;
+    // 1 / (c√m π^p) = √m / (c m π^p)
+    var inv = clTerm(clFrac(b.c[1], b.c[0] * b.m), b.m, -b.p);
+    return clMul(A, [inv]);
+  }
+  function clSqrt(A) {
+    if (A.length === 0) return [];
+    if (A.length !== 1 || A[0].m !== 1 || A[0].p !== 0 || A[0].c[0] < 0) return null;
+    var n = A[0].c[0], d = A[0].c[1], sq = clSquarefree(n * d);   // √(n/d) = √(nd)/d
+    if (n === 0) return [];   // √0 = 0
+    return [clTerm(clFrac(sq[0], d), sq[1], 0)];
+  }
+  function clPow(A, e) {
+    if (e < 0 || e > 8 || e !== Math.floor(e)) return null;
+    var out = [clTerm([1, 1], 1, 0)];
+    for (var i = 0; i < e; i++) out = clMul(out, A);
+    return out;
+  }
+  function clIsRational(A) { return A.every(function (t) { return t.m === 1 && t.p === 0; }); }
+  function clValueText(A) {
+    if (!A.length) return '0';
+    return A.map(function (t, i) {
+      var c = t.c, neg = c[0] < 0, ac = [Math.abs(c[0]), c[1]], body;
+      if (t.m === 1 && t.p === 0) body = clFracText(ac);
+      else {
+        var coef = ac[0] === 1 && ac[1] === 1 ? '' : (ac[1] === 1 ? String(ac[0]) : clFracText(ac));
+        body = coef + (t.m !== 1 ? '√' + t.m : '') + (t.p ? 'π' + (t.p !== 1 ? '^' + t.p : '') : '');
+      }
+      return (i === 0 ? (neg ? '−' : '') : (neg ? ' − ' : ' + ')) + body;
+    }).join('');
+  }
+  // the digits hold three or more runs of the block, each longer than the one before (1 2 11 2 111): the textbook
+  // irrational pattern 0.12112111..., where the block is only the last digits written
+  function clGrowingRuns(digits, block) {
+    var runs = [], i = 0, n;
+    while (i < digits.length) {
+      if (digits.substr(i, block.length) === block) { n = 0; while (digits.substr(i, block.length) === block) { n++; i += block.length; } runs.push(n); }
+      else i++;
+    }
+    if (runs.length < 3) return false;
+    for (i = 1; i < runs.length; i++) if (runs[i] <= runs[i - 1]) return false;
+    return true;
+  }
+  // a decimal written with a repeating block: 0.333..., 0.(3), 0.3̅, 0.16 repeating → [the fraction, the block]
+  function clRepeating(text) {
+    var m = /^(\d*)\.(\d*?)(?:\((\d+)\)|(\d+)(?:\.\.\.|…)|((?:\d[̄̅])+)|(\d+)\s*(?:repeating|repeated|periodico|periodica|peri[oó]dico))$/i.exec(text.trim());
+    if (!m) return null;
+    var whole = m[1] || '0', pre = m[2] || '', block;
+    if (m[3]) block = m[3];
+    else if (m[5]) block = m[5].replace(/[̄̅]/g, '');
+    else {
+      // 0.333... or 0.1666... : the shortest block that the digits end with at least twice
+      var digits = (m[4] || m[6]), found = null;
+      for (var L = 1; L * 2 <= digits.length && !found; L++) if (digits.slice(-L) === digits.slice(-2 * L, -L)) found = digits.slice(-L);
+      if (!found) return null;
+      if (clGrowingRuns(digits, found)) return null;   // 0.12112111...: a pattern that never repeats, not a repeating block
+      var head = digits.slice(0, digits.length - 2 * found.length);
+      while (head.length >= found.length && head.slice(-found.length) === found) head = head.slice(0, head.length - found.length);
+      pre += head; block = found;
+    }
+    var p = pre.length, b = block.length;
+    var num = Number(whole + pre + block) - Number(whole + pre || '0'), den = (Math.pow(10, b) - 1) * Math.pow(10, p);
+    return { frac: clFrac(num, den), block: block, pre: pre, whole: whole };
+  }
+  function clTokens(text) {
+    var s = normalizeSymbols(String(text)).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
+    var out = [], i = 0, m;
+    while (i < s.length) {
+      var ch = s.charAt(i), rest = s.slice(i);
+      if (ch === ' ') { i++; continue; }
+      if ((m = /^\d*\.\d*(?:\(\d+\)|\d+(?:\.\.\.|…)|(?:\d[̄̅])+|\d+\s+(?:repeating|repeated|periodico|periodica|peri[oó]dico))/i.exec(rest))) {
+        var rep = clRepeating(m[0]);
+        if (!rep) return null;
+        out.push({ t: 'num', v: rep.frac, rep: rep, text: m[0] }); i += m[0].length; continue;
+      }
+      if ((m = /^\d+(?:\.\d+)?|^\.\d+/.exec(rest))) {
+        var txt = m[0], dec = txt.indexOf('.') >= 0 ? txt.split('.')[1].length : 0;
+        out.push({ t: 'num', v: clFrac(Math.round(Number(txt) * Math.pow(10, dec)), Math.pow(10, dec)), dec: dec, text: txt }); i += txt.length; continue;
+      }
+      if (ch === 'π') { out.push({ t: 'pi' }); i++; continue; }
+      if (ch === '√') { out.push({ t: 'sqrt' }); i++; continue; }
+      if ('()+-*/^'.indexOf(ch) >= 0) { out.push({ t: ch }); i++; continue; }
+      if (ch === '÷') { out.push({ t: '/' }); i++; continue; }
+      return null;
+    }
+    return out;
+  }
+  // a recursive-descent parse of the tokens into the exact value; null when the text is not a number expression
+  function clParse(tokens) {
+    var k = 0, bad = false;
+    function peek() { return tokens[k]; }
+    function take() { return tokens[k++]; }
+    function atom() {
+      var tk = take();
+      if (!tk) { bad = true; return []; }
+      if (tk.t === 'num') return [clTerm(tk.v, 1, 0)];
+      if (tk.t === 'pi') return [clTerm([1, 1], 1, 1)];
+      if (tk.t === 'sqrt') { var inner = unary(); var sq = inner && clSqrt(inner); if (!sq) bad = true; return sq || []; }
+      if (tk.t === '(') { var e = expr(); if (!peek() || take().t !== ')') bad = true; return e; }
+      if (tk.t === '-') { return clNeg(atom()); }
+      bad = true; return [];
+    }
+    function power() {
+      var base = atom();
+      if (peek() && peek().t === '^') {
+        take();
+        var ex = atom();
+        if (ex.length !== 1 || ex[0].m !== 1 || ex[0].p !== 0 || ex[0].c[1] !== 1) { bad = true; return []; }
+        var pw = clPow(base, ex[0].c[0]); if (!pw) bad = true; return pw || [];
+      }
+      return base;
+    }
+    function unary() { if (peek() && peek().t === '-') { take(); return clNeg(unary()); } return power(); }
+    function term() {
+      var v = unary();
+      while (peek()) {
+        var nx = peek();
+        if (nx.t === '*') { take(); v = clMul(v, unary()); }
+        else if (nx.t === '/') { take(); var dv = clDiv(v, unary()); if (!dv) { bad = true; return []; } v = dv; }
+        else if (nx.t === '(' || nx.t === 'sqrt' || nx.t === 'pi' || nx.t === 'num') v = clMul(v, unary());   // 2√9, 3π, 2(1/3)
+        else break;
+      }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      while (peek() && (peek().t === '+' || peek().t === '-')) { var op = take().t, w = term(); v = op === '+' ? clAdd(v, w) : clAdd(v, clNeg(w)); }
+      return v;
+    }
+    var out = expr();
+    if (bad || k !== tokens.length) return null;
+    return out;
+  }
+  // the rational question about one written number or a sum / product: the value, the kind of number and its reasons
+  function clRational(text) {
+    var tokens = clTokens(text);
+    if (!tokens || !tokens.length) return null;
+    var value;
+    try { value = clParse(tokens); } catch (e) { value = null; }
+    if (!value) return null;
+    var rational = clIsRational(value), x = text.trim(), right, wrong = [], shape = 'compound';
+    var nums = tokens.filter(function (t) { return t.t === 'num'; }), ops = tokens.filter(function (t) { return t.t !== 'num' && t.t !== '-' && t.t !== '(' && t.t !== ')'; });
+    var simple = tokens.filter(function (t) { return t.t !== '-' && t.t !== '(' && t.t !== ')'; });
+    if (simple.length === 1 && simple[0].t === 'num') shape = simple[0].rep ? 'repeating' : simple[0].dec ? 'decimal' : 'integer';
+    else if (simple.length === 1 && simple[0].t === 'pi') shape = 'pi';
+    else if (simple.length === 2 && simple[0].t === 'sqrt' && simple[1].t === 'num' && !simple[1].dec && !simple[1].rep) shape = 'root';
+    else if (simple.length === 3 && simple[0].t === 'num' && simple[1].t === '/' && simple[2].t === 'num' && !nums.some(function (t) { return t.dec || t.rep; })) shape = 'fraction';
+    var vtext = clValueText(value), frac = value.length === 1 && value[0].m === 1 && value[0].p === 0 ? value[0].c : null;
+    if (shape === 'integer') { right = { key: 'cl-r-integer', params: { x: x } }; wrong = [{ key: 'cl-r-no-fraction', params: { x: x } }, { key: 'cl-r-never-ends', params: { x: x } }]; }
+    else if (shape === 'fraction') { right = { key: 'cl-r-fraction', params: { x: x } }; wrong = [{ key: 'cl-r-never-ends', params: { x: x } }, { key: 'cl-r-no-fraction', params: { x: x } }]; }
+    else if (shape === 'decimal') { right = { key: 'cl-r-decimal-ends', params: { x: x, f: clFracText(frac) } }; wrong = [{ key: 'cl-r-never-ends', params: { x: x } }, { key: 'cl-r-no-fraction', params: { x: x } }]; }
+    else if (shape === 'repeating') { right = { key: 'cl-r-repeats', params: { x: x, f: clFracText(frac) } }; wrong = [{ key: 'cl-r-never-ends', params: { x: x } }, { key: 'cl-r-no-fraction', params: { x: x } }]; }
+    else if (shape === 'pi') { right = { key: 'cl-r-pi', params: {} }; wrong = [{ key: 'cl-r-pi-fraction', params: {} }, { key: 'cl-r-pi-ends', params: {} }]; }
+    else if (shape === 'root') {
+      var m = simple[1].v[0], sq = clSquarefree(m);
+      if (rational) { right = { key: 'cl-r-perfect-square', params: { m: m, k: sq[0] } }; wrong = [{ key: 'cl-r-root-never-ends', params: { m: m } }, { key: 'cl-r-all-roots', params: {} }]; }
+      else { right = { key: 'cl-r-not-perfect', params: { m: m } }; wrong = [{ key: 'cl-r-root-fraction', params: { m: m } }, { key: 'cl-r-root-whole', params: { m: m } }]; }
+    } else {
+      // a sum or product (num-classify-sum-product): the part that stays irrational, or the plain value it works out to
+      if (rational) { right = { key: 'cl-r-works-out', params: { x: x, v: vtext } }; wrong = [{ key: 'cl-r-has-root', params: {} }, { key: 'cl-r-part-never-ends', params: {} }]; }
+      else {
+        var irr = value.filter(function (t) { return t.m !== 1 || t.p !== 0; });
+        // the part that stays, without its number in front: √3 for 2√3 + 1, π for 3π
+        var bases = [];
+        irr.forEach(function (t) { var b = clValueText([clTerm([1, 1], t.m, t.p)]); if (bases.indexOf(b) < 0) bases.push(b); });
+        right = { key: 'cl-r-irrational-part', params: { x: x, i: bases.join(' + ') } };
+        wrong = [{ key: 'cl-r-whole-part', params: {} }, { key: 'cl-r-can-round', params: { x: x } }];
+      }
+    }
+    return { type: 'rational', vocab: CL_WORDS.rational, meaning: rational ? 'rational' : 'irrational', answer: rational ? 'rational' : 'irrational', right: right, wrong: wrong,
+      skills: [shape === 'compound' ? 'num-classify-sum-product' : 'found-classify-rational'], topic: 'number', data: { shape: shape, value: vtext } };
+  }
+  // ---- tables and pairs
+  var CL_TABLE_RE = /([a-z])\s*:\s*(-?\d+(?:\.\d+)?(?:\/\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?(?:\/\d+)?)+)\s*;\s*([a-z])\s*:\s*(-?\d+(?:\.\d+)?(?:\/\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?(?:\/\d+)?)+)/i;
+  var CL_PAIR_RE = /\(\s*(-?\d+(?:\.\d+)?(?:\/\d+)?)\s*,\s*(-?\d+(?:\.\d+)?(?:\/\d+)?)\s*\)/g;
+  function clNum(s) { var p = String(s).split('/'); return p.length === 2 ? Number(p[0]) / Number(p[1]) : Number(s); }
+  // the minus signs a typed or pasted list may hold (−, –, the small and wide minus) read as '-'; one character for one,
+  // so a match's place in the text stays the same
+  function clDashes(text) { return String(text).replace(/[\u2212\u2013\uFE63\uFF0D]/g, '-'); }
+  function clPairs(text) {
+    text = clDashes(text);
+    var m = CL_TABLE_RE.exec(text), pairs = [], i;
+    if (m) {
+      var xs = m[2].split(/\s*,\s*/).map(clNum), ys = m[4].split(/\s*,\s*/).map(clNum);
+      if (xs.length !== ys.length || xs.length < 2) return null;
+      for (i = 0; i < xs.length; i++) pairs.push([xs[i], ys[i]]);
+      return { pairs: pairs, form: 'table', start: m.index, end: m.index + m[0].length };
+    }
+    var re = new RegExp(CL_PAIR_RE.source, 'g'), first = -1, last = -1, pm;
+    while ((pm = re.exec(text))) { pairs.push([clNum(pm[1]), clNum(pm[2])]); if (first < 0) first = pm.index; last = pm.index + pm[0].length; }
+    if (pairs.length < 2) return null;
+    return { pairs: pairs, form: 'pairs', start: first, end: last };
+  }
+  function clTable(pairs) {
+    var n = pairs.length, i, dx = pairs[1][0] - pairs[0][0], equal = true, diffs = [], ratios = [];
+    for (i = 1; i < n; i++) {
+      if (!near(pairs[i][0] - pairs[i - 1][0], dx, 1e-9)) equal = false;
+      diffs.push(pairs[i][1] - pairs[i - 1][1]);
+      ratios.push(pairs[i - 1][1] === 0 ? NaN : pairs[i][1] / pairs[i - 1][1]);
+    }
+    if (!equal || near(dx, 0, 1e-12) || n < 3) return null;
+    var linear = diffs.every(function (d) { return near(d, diffs[0], 1e-9); });
+    var expo = !linear && ratios.every(function (q) { return isFinite(q) && near(q, ratios[0], 1e-9); }) && !near(ratios[0], 1, 1e-9) && ratios[0] > 0;
+    var y0 = pairs[0][1], y1 = pairs[1][1], d1 = diffs[0], k = ratios[0], right, wrong, answer;
+    var fy = function (v) { return fmtNum(v); };
+    if (linear) {
+      answer = 'linear';
+      right = { key: 'cl-r-same-amount', params: { d: fy(d1) } };
+      wrong = [{ key: 'cl-r-same-factor-wrong', params: {} }, { key: d1 >= 0 ? 'cl-r-bigger-multiplies' : 'cl-r-smaller-divides', params: {} }];
+    } else if (expo) {
+      answer = 'exponential';
+      right = { key: 'cl-r-same-factor', params: { k: fy(k) } };
+      wrong = [{ key: 'cl-r-same-amount-wrong', params: {} }, { key: 'cl-r-first-step', params: { a: fy(y0), b: fy(y1), d: fy(d1) } }];
+    } else {
+      answer = 'neither';
+      right = { key: 'cl-r-neither', params: {} };
+      wrong = [{ key: 'cl-r-same-amount-wrong', params: {} }, { key: 'cl-r-same-factor-wrong', params: {} }];
+    }
+    return { answer: answer, right: right, wrong: wrong, data: { diffs: diffs, ratios: ratios } };
+  }
+  // ---- a story with a constant change or a constant factor (exp-linear-or-exp-context)
+  var CL_CTX_EXP = /\b(doubles?|doubling|doubled|triples?|tripling|tripled|halves?|halving|halved|half of|loses half|half (?:its|of|the)|cut in half|quadruples?|multipl(?:y|ies|ied) by|by a factor of|por un factor de|times as (?:much|many|big|tall|large)|se duplica|se triplica|se reduce a la mitad|la mitad de|se multiplica por)\b|(\d+(?:[.,]\d+)?)\s*(%|percent|por ciento|porciento)/i;
+  var CL_CTX_LIN = /\b(grows?|increases?|rises?|goes up|climbs?|gains?|adds?|earns?|saves?|charges?|costs?|pays?|puts? in|decreases?|drops?|falls?|loses?|shrinks?|declines?|goes down|takes? out|spends?|crece|aumenta|sube|gana|ahorra|cobra|cuesta|paga|agrega|añade|baja|pierde|disminuye|gasta|saca|quita)\b[^.;]*?\$?\s*(\d+(?:[.,]\d+)?)(?!\s*(?:%|percent|por ciento))/i;
+  // the constant change is the number written next to "each week", "every year", "per day", "a month", "cada semana", ...
+  var CL_CTX_EACH = /\$?\s*(\d+(?:[.,]\d+)?)(?!\s*(?:%|percent|por ciento))(?:\s+[a-záéíóúñ$]+){0,3}?\s+(?:each|every|per|a|an|cada|por|al)\s+[a-záéíóúñ]+/i;
+  // which way a number in a story changes the amount: the word right before it ("loses 15%", "decreases by 20%",
+  // "pierde el 15%"), else "80% as high" / "60% of the height" (the new amount is that part: 'of'), else "10% less",
+  // else the last word of change before it in its sentence ("A town with less than 10,000 people grows 4%" grows)
+  var CL_UP_W = /^(?:grows?|grew|growing|increas\w*|rises?|rising|rose|goes up|climbs?|climbing|gains?|gained|earns?|appreciat\w*|crec\w*|aumenta\w*|sub[eií]\w*|gan[aó]\w*)$/i;
+  var CL_DOWN_W = /^(?:decreas\w*|drops?|falls?|fell|loses?|lost|losing|shrinks?|shrank|declin\w*|goes down|decays?|decaying|depreciat\w*|baj[aó]\w*|pierde\w*|perdi\w*|disminu\w*|reduc\w*|decrec\w*)$/i;
+  function clDirection(s, at, end) {
+    var sent = s.slice(0, at).split(/[.;!?](?!\d)/).pop(), after = s.slice(end), words, i;
+    var prev = /([a-záéíóúñ]+)\s+(?:(?:by|about|around|nearly|almost|at|el|un|en|por|alrededor de|casi)\s+)*\$?\s*$/i.exec(sent);
+    if (prev && CL_DOWN_W.test(prev[1])) return 'down';
+    if (prev && CL_UP_W.test(prev[1])) return 'up';
+    if (/^\s*(?:as (?:high|much|many|tall|large|big|long|far|heavy|fast)|of\b|del?\s)/i.test(after)) return 'of';
+    if (/^\s*(?:less|smaller|lower|fewer|menos|menor)(?![a-z])/i.test(after)) return 'down';
+    if (/^\s*(?:more|bigger|larger|higher|greater|m[aá]s|mayor)(?![a-z])/i.test(after)) return 'up';
+    words = sent.replace(/goes (up|down)/gi, 'goes_$1').split(/[^a-záéíóúñ_]+/i);
+    for (i = words.length - 1; i >= 0; i--) {
+      var w = words[i].replace('_', ' ');
+      if (CL_DOWN_W.test(w) || /^(?:less|smaller|fewer|menos|menor|halv\w*|half|mitad)$/i.test(w)) return 'down';
+      if (CL_UP_W.test(w)) return 'up';
+    }
+    return 'up';
+  }
+  function clContext(story) {
+    var s = String(story).replace(/\s+/g, ' ').trim(), em = CL_CTX_EXP.exec(s), lm = CL_CTX_LIN.exec(s), eachM = CL_CTX_EACH.exec(s);
+    var right, wrong, answer, k = null, factorText;
+    if (em) {
+      var w = (em[1] || '').toLowerCase();
+      if (em[2]) {
+        var pct = Number(em[2].replace(',', '.')), dir = clDirection(s, em.index, em.index + em[0].length);
+        k = dir === 'of' ? pct / 100 : dir === 'down' ? 1 - pct / 100 : 1 + pct / 100; factorText = String(Math.round(k * 10000) / 10000);
+      }
+      else if (/doubl|duplica/.test(w)) { k = 2; factorText = '2'; }
+      else if (/tripl/.test(w)) { k = 3; factorText = '3'; }
+      else if (/quadrupl/.test(w)) { k = 4; factorText = '4'; }
+      else if (/half|halv|mitad/.test(w)) { k = 0.5; factorText = '1/2'; }
+      else { var tm = /\b(?:by|por)\s+(?:a factor of\s+|un factor de\s+)?(\d+(?:[.,]\d+)?)/i.exec(s.slice(em.index)); factorText = tm ? tm[1] : null; }
+      answer = 'exponential';
+      right = { key: factorText ? 'cl-r-ctx-factor' : 'cl-r-ctx-factor-plain', params: { k: factorText } };
+      wrong = [{ key: 'cl-r-ctx-add-wrong', params: {} }, em[2] ? { key: 'cl-r-ctx-percent-fixed', params: { p: em[2] } } : { key: 'cl-r-ctx-count-steps', params: {} }];
+    } else if (lm) {
+      answer = 'linear';
+      right = { key: 'cl-r-ctx-same', params: { d: eachM ? eachM[1] : lm[2] } };
+      var lnum = lm.index + lm[0].length - lm[2].length;
+      wrong = [{ key: 'cl-r-ctx-mult-wrong', params: {} }, { key: clDirection(s, lnum, lnum + lm[2].length) === 'down' ? 'cl-r-ctx-shrinks-divides' : 'cl-r-ctx-grows-multiplies', params: {} }];
+    } else return null;
+    return { answer: answer, right: right, wrong: wrong, data: { factor: k } };
+  }
+  // ---- a relation given as pairs or a table (func-is-function)
+  function clFunction(pairs) {
+    var byX = {}, order = [], i, dup = null, outSeen = {}, outDup = null, distinct = 0;
+    for (i = 0; i < pairs.length; i++) {
+      var kx = String(pairs[i][0]), ky = String(pairs[i][1]);
+      if (byX[kx] === undefined) { byX[kx] = ky; order.push(kx); }
+      else if (byX[kx] !== ky && !dup) dup = { x: fmtNum(pairs[i][0]), a: fmtNum(Number(byX[kx])), b: fmtNum(pairs[i][1]) };
+      if (outSeen[ky] && outSeen[ky] !== kx && !outDup) outDup = fmtNum(pairs[i][1]);
+      if (!outSeen[ky]) { outSeen[ky] = kx; distinct++; }
+    }
+    var right, wrong;
+    if (dup) {
+      right = { key: 'cl-r-input-twice', params: dup };
+      wrong = [{ key: 'cl-r-list-of-pairs', params: {} }, outDup ? { key: 'cl-r-output-twice-wrong', params: { y: outDup } } : { key: 'cl-r-rule-outputs', params: {} }];
+    } else {
+      right = { key: 'cl-r-inputs-once', params: {} };
+      wrong = [outDup ? { key: 'cl-r-output-twice-not', params: { y: outDup } } : { key: 'cl-r-rule-outputs', params: {} }, { key: 'cl-r-list-of-pairs', params: {} }];
+    }
+    return { isFunction: !dup, right: right, wrong: wrong, data: { repeated: dup } };
+  }
+  // ---- a data list: outliers by the 1.5 × IQR rule, a lopsided shape by how far the mean sits from the median
+  function clDataList(text) {
+    text = clDashes(text);
+    var re = /-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?){3,}/g, best = null, m;
+    while ((m = re.exec(text))) if (!best || m[0].length > best[0].length) best = m;
+    if (!best) return null;
+    return { values: best[0].split(/\s*,\s*/).map(Number), start: best.index, end: best.index + best[0].length };
+  }
+  function clMedianOf(a) { var n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
+  function clStats(values) {
+    var a = values.slice().sort(function (p, q) { return p - q; }), n = a.length, half = Math.floor(n / 2);
+    var med = clMedianOf(a), q1 = clMedianOf(a.slice(0, half)), q3 = clMedianOf(a.slice(n - half)), iqr = q3 - q1;
+    var mean = a.reduce(function (s, v) { return s + v; }, 0) / n, range = a[n - 1] - a[0];
+    var lo = q1 - CLASSIFY_STAT.outlierIqr * iqr, hi = q3 + CLASSIFY_STAT.outlierIqr * iqr;
+    var outliers = a.filter(function (v) { return v < lo - 1e-9 || v > hi + 1e-9; });
+    var gap = Math.abs(mean - med), skewed = iqr > 0 ? gap > CLASSIFY_STAT.skewIqr * iqr : (range > 0 && gap > CLASSIFY_STAT.skewRange * range);
+    return { sorted: a, mean: mean, median: med, q1: q1, q3: q3, iqr: iqr, range: range, outliers: outliers, skewed: skewed, min: a[0], max: a[n - 1] };
+  }
+  function clCenter(values, which) {
+    var st = clStats(values), robust = st.outliers.length > 0 || st.skewed, right, wrong;
+    var dec = function (v) { return String(Math.round(v * 100) / 100); };
+    var mean = dec(st.mean), med = dec(st.median), out = st.outliers.map(dec).join(', '), spread = which === 'spread';
+    if (st.outliers.length) {
+      right = { key: spread ? 'cl-r-outlier-spread' : 'cl-r-outlier', params: { v: out } };
+      wrong = [{ key: spread ? 'cl-r-sd-every-value' : 'cl-r-mean-every-value', params: {} }, { key: 'cl-r-balanced-wrong', params: {} }];
+    } else if (st.skewed) {
+      right = { key: 'cl-r-skewed', params: { m: mean, md: med } };
+      wrong = [{ key: spread ? 'cl-r-sd-every-value' : 'cl-r-mean-every-value', params: {} }, { key: 'cl-r-balanced-wrong', params: {} }];
+    } else {
+      right = { key: 'cl-r-balanced', params: { m: mean, md: med } };
+      wrong = [{ key: 'cl-r-max-outlier-wrong', params: { v: fmtNum(st.max) } }, { key: spread ? 'cl-r-iqr-always' : 'cl-r-median-always', params: {} }];
+    }
+    return { answer: spread ? (robust ? 'IQR' : 'standard deviation') : (robust ? 'median' : 'mean'), right: right, wrong: wrong,
+      data: { mean: st.mean, median: st.median, iqr: st.iqr, outliers: st.outliers, skewed: st.skewed } };
+  }
+  // ---- the reader
+  var CL_RAT_Q = /^(?:is|¿?\s*es)\s+(.+?)\s+(?:rational or irrational|irrational or rational|a rational or (?:an )?irrational number|racional o irracional|irracional o racional|un n[uú]mero racional o irracional)\s*\??\s*$/i;
+  var CL_RAT_C = /^(?:classify|clasifica|clasifique)\s+(?:the number\s+|el n[uú]mero\s+)?(.+?)\s+(?:as|como)\s+(?:rational or irrational|racional o irracional)\s*\.?\s*$/i;
+  var CL_RAT_S = /^(?:classify|clasifica|clasifique)\s+(?:the number\s+|el n[uú]mero\s+)?([^a-wyz]+?)\s*\.?\s*$/i;
+  var CL_LIN_EXP = /\b(?:linear or exponential|exponential or linear|lineal o exponencial|exponencial o lineal)\b/i;
+  var CL_TABLE_S = /^(?:classify|clasifica|clasifique)\s+(?:the table|this table|la tabla|esta tabla)\b/i;
+  var CL_CTX_S = /^(?:classify|clasifica|clasifique)\s+(?:the change|this change|the situation|el cambio|este cambio|la situaci[oó]n)\s*[:.]?\s*/i;
+  var CL_FUNC_Q = /^(?:is|does|¿?\s*es|¿?\s*(?:esta|la) relaci[oó]n es)\b[^?{(]*?\b(?:a function|function|una funci[oó]n|funci[oó]n)\b[^?{(]*\?/i;
+  // "Is the relation {(1, 2), (2, 3), (1, 4)} a function?": the set written before the question word
+  var CL_FUNC_SET = /^(?:is|¿?\s*es)\s+(?:the relation\s+|this relation\s+|the set\s+|la relaci[oó]n\s+|esta relaci[oó]n\s+|el conjunto\s+)?\{[^{}?]*\}\s+(?:a function|una funci[oó]n)\s*\?\s*$/i;
+  var CL_FUNC_S = /^(?:classify|clasifica|clasifique)\s+(?:the relation|this relation|the set|la relaci[oó]n|esta relaci[oó]n|el conjunto)\b/i;
+  var CL_ONE_OUT = /^(?:does (?:each|every) input have (?:just|only|exactly)? ?one output|¿?\s*(?:cada|toda) entrada tiene (?:una sola|solo una|exactamente una) salida)\s*\?/i;
+  var CL_CENTER = /\b(?:mean or (?:the )?median|median or (?:the )?mean|which (?:measure of )?center|which measure of central tendency|(?:best|better) center|media o (?:la )?mediana|mediana o (?:la )?media|qu[eé] (?:medida de )?centro)\b/i;
+  // the spread question names both choices, or asks which spread ("Find the standard deviation of ..." is not one)
+  var CL_SPREAD = /\b(?:(?:the )?(?:iqr|interquartile range) or (?:the )?standard deviation|(?:the )?standard deviation or (?:the )?(?:iqr|interquartile range)|which (?:measure of )?spread|(?:best|better) (?:measure of )?spread|(?:el )?rango intercuart[ií]l(?:ico)? o (?:la )?desviaci[oó]n (?:est[aá]ndar|t[ií]pica)|(?:la )?desviaci[oó]n (?:est[aá]ndar|t[ií]pica) o (?:el )?rango intercuart[ií]l(?:ico)?|qu[eé] (?:medida de )?dispersi[oó]n)\b/i;
+  var CL_COMPARE = /\b(?:greater|larger|bigger|smaller|less|lesser|higher|lower|more|mayor|menor|m[aá]s grande|m[aá]s peque[nñ])\b/i;
+  function clSeed(text) { var hsh = 5381; for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0; return hsh >>> 0; }
+  // 32-bit integer multiply, written in plain ES5 (the same results as the ES2015 Math.imul)
+  function clImul(x, y) {
+    var xh = (x >>> 16) & 0xffff, xl = x & 0xffff, yh = (y >>> 16) & 0xffff, yl = y & 0xffff;
+    return ((xl * yl) + (((xh * yl + xl * yh) << 16) >>> 0)) | 0;
+  }
+  function clShuffle(list, seed) {
+    var a = seed >>> 0, out = list.slice();
+    var rnd = function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = clImul(t ^ (t >>> 15), t | 1); t ^= t + clImul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
+    return out;
+  }
+  function clFinish(text0, body, c) {
+    var reasons = [{ key: c.right.key, params: c.right.params, right: true }].concat(c.wrong.map(function (w) { return { key: w.key, params: w.params, right: false }; }));
+    var P = { ok: true, raw: text0, body: body, kind: 'classify', verb: 'classify', topic: c.topic, variable: null, answerText: c.answer, normalized: normalize(body) };
+    P.classify = { type: c.type, vocab: c.vocab, answer: c.answer, answerEs: CL_ES_WORD[c.answer] || c.answer, meaning: c.meaning || c.answer, yesNo: !!c.yesNo, skills: c.skills, reasons: clShuffle(reasons, clSeed(clPlain(text0))), data: c.data || {} };
+    return P;
+  }
+  // the story of a linear-or-exponential question: every sentence but the one that asks it
+  function clStory(text) {
+    var parts = String(text).match(/(?:[^.?!]|\.(?=\d))+[.?!]*/g) || [];   // a decimal point (0.5, 2.5%) is not a sentence end
+    return parts.filter(function (p) { return !CL_LIN_EXP.test(p); }).join(' ').replace(/\s+/g, ' ').replace(/^\s*[¿?]\s*/, '');
+  }
+  function readClassify(raw) {
+    var text0 = String(raw == null ? '' : raw).trim(), m, c, pairs, list;
+    if (!text0) return null;
+    // rational or irrational: a question, "classify … as …", or "classify <number>"
+    if ((m = CL_RAT_Q.exec(text0)) || (m = CL_RAT_C.exec(text0)) || (!CL_TABLE_S.test(text0) && !CL_CTX_S.test(text0) && !CL_FUNC_S.test(text0) && (m = CL_RAT_S.exec(text0)))) {
+      c = clRational(m[1]);
+      return c ? clFinish(text0, m[1].trim(), c) : null;
+    }
+    // linear or exponential: a table or pairs, else a story
+    if (CL_LIN_EXP.test(text0) || CL_TABLE_S.test(text0) || CL_CTX_S.test(text0)) {
+      pairs = CL_CTX_S.test(text0) ? null : clPairs(text0);
+      if (pairs) {
+        c = clTable(pairs.pairs);
+        if (!c) return null;
+        return clFinish(text0, text0.slice(pairs.start, pairs.end), { type: 'table', vocab: CL_WORDS.table, answer: c.answer, right: c.right, wrong: c.wrong, skills: ['exp-linear-or-exp-table'], topic: 'exponential', data: c.data });
+      }
+      var story = CL_CTX_S.test(text0) ? text0.replace(CL_CTX_S, '') : clStory(text0);
+      if (!story.trim()) return null;
+      c = clContext(story);
+      if (!c) return null;
+      return clFinish(text0, story.trim(), { type: 'context', vocab: CL_WORDS.context, answer: c.answer, right: c.right, wrong: c.wrong, skills: ['exp-linear-or-exp-context'], topic: 'exponential', data: c.data });
+    }
+    // a function? pairs or a table; a yes / no question, "does each input have one output?", or "classify the relation"
+    if (CL_FUNC_Q.test(text0) || CL_FUNC_SET.test(text0) || CL_FUNC_S.test(text0) || CL_ONE_OUT.test(text0)) {
+      pairs = clPairs(text0);
+      if (!pairs) return null;
+      c = clFunction(pairs.pairs);
+      var yesNo = !CL_FUNC_S.test(text0), oneOut = CL_ONE_OUT.test(text0);
+      var vocab = oneOut ? CL_WORDS.yesno : CL_WORDS['function'], answer = oneOut ? (c.isFunction ? 'yes' : 'no') : (c.isFunction ? 'function' : 'not a function');
+      return clFinish(text0, text0.slice(pairs.start, pairs.end), { type: 'function', vocab: vocab, answer: answer, meaning: c.isFunction ? 'function' : 'not a function', yesNo: yesNo, right: c.right, wrong: c.wrong, skills: ['func-is-function'], topic: 'function', data: c.data });
+    }
+    // which center, which spread: a data list of at least four numbers
+    var spread = CL_SPREAD.test(text0), center = CL_CENTER.test(text0);
+    // "Which is greater, the mean or the median?" compares two values: not a question of which one fits the data
+    if ((spread || center) && CL_COMPARE.test(text0)) return null;
+    if (spread || center) {
+      list = clDataList(text0);
+      if (!list) return null;
+      var which = spread && !center ? 'spread' : center && !spread ? 'center' : (/\b(?:spread|dispersi[oó]n)\b/i.test(text0) ? 'spread' : 'center');
+      c = clCenter(list.values, which);
+      return clFinish(text0, text0.slice(list.start, list.end), { type: which, vocab: CL_WORDS[which], answer: c.answer, right: c.right, wrong: c.wrong, skills: ['stat-shape-center'], topic: 'statistics', data: c.data });
+    }
+    return null;
+  }
+  // the item a classify problem asks about, as one key (verifyExample: an example on the student's own item is refused):
+  // a number or a sum / product by its exact value, a table or pairs by its points (a table and a pairs list of the
+  // same points are the same item, whatever the question), a data list by its sorted values, a story by its plain words
+  function clItemKey(P) {
+    if (!P || P.kind !== 'classify') return null;
+    var type = P.classify.type, pr, dl;
+    if (type === 'rational') {
+      // by its exact value, so the same number reordered or respelled ("4 + √3" and "√3 + 4", "sqrt 8" and "√8") is the
+      // same item
+      var tk = clTokens(P.body), val = null;
+      try { val = tk && tk.length ? clParse(tk) : null; } catch (e) { val = null; }
+      if (val) return 'n:' + val.map(function (t) { return t.m + '|' + t.p + '|' + t.c[0] + '/' + t.c[1]; }).sort().join(';');
+      return 'n:' + normalize(P.body).replace(/\s+/g, '');
+    }
+    if (type === 'table' || type === 'function') {
+      pr = clPairs(P.raw);
+      if (pr) return 'p:' + pr.pairs.map(function (q) { return fmtNum(q[0]) + ',' + fmtNum(q[1]); }).sort().join(';');
+    }
+    if (type === 'center' || type === 'spread') {
+      dl = clDataList(P.raw);
+      if (dl) return 'd:' + dl.values.slice().sort(function (a, b) { return a - b; }).join(',');
+    }
+    return 's:' + clPlain(P.body);
+  }
+  // the classification a line gives: a word of the vocabulary (yes / no too on a yes / no question), or null. The
+  // word may stand alone ("irrational", "La mediana"), close a short sentence ("√50 is irrational", "So it is not a
+  // function"), or open one with its reason ("Median, because 40 is far away"); yes / no open the line ("No, 1 repeats").
+  // A word right after "not" / "no" / "isn't" that is not itself a "not" phrase ("it is not rational") reads as nothing,
+  // and so does a line with two different words: such a line is work before the answer and is not judged.
+  var CL_FILLER = /^(?:the answer is|my answer is|answer|it is|its|it|this is|this|es|la respuesta es|respuesta|lo es|is|so)\s*:?\s*/;
+  var CL_NEG = /(?:^| )(?:not|no|isnt|arent|cant|cannot|couldnt|wont|doesnt|nunca|never|jamas)(?: [a-z]+)?$/;
+  // "the median is better than the mean", "the median is the best one", "the median instead of the mean": the word the
+  // line chooses is the one before the comparison, so the comparison is left out before the word is read
+  var CL_PREFER = / (?:(?:is|es|would be|seria) )?(?:(?:a|the|la|el) )?(?:better|best|mejor)(?: (?:one|choice|measure|fit|option|opcion|medida|eleccion))?(?: (?:than|then|over|que|instead of|en vez de|en lugar de)(?: .*)?)?$| (?:rather than|instead of|en vez de|en lugar de) .*$/;
+  var CL_BECAUSE = /^(?:because|since|as|porque|ya que|pues)(?: |$)/;
+  function clWordOf(P, raw) {
+    var V = P.classify.vocab, t = clPlain(raw), k, i, form, best = null;
+    var tp = t.replace(CL_PREFER, '').trim();
+    if (tp && tp !== t) t = tp;
+    var t2 = t.replace(CL_FILLER, '').trim();
+    var yn = P.classify.yesNo && V !== CL_WORDS.yesno;
+    var asKey = function (tb, key) { return tb === CL_WORDS.yesno && V !== CL_WORDS.yesno ? (key === 'yes' ? 'function' : 'not a function') : key; };
+    var tables = yn ? [V, CL_WORDS.yesno] : [V];
+    for (var ti = 0; ti < tables.length; ti++) {
+      var tb = tables[ti], isYn = tb === CL_WORDS.yesno;
+      for (k in tb) if (Object.prototype.hasOwnProperty.call(tb, k)) {
+        for (i = 0; i < tb[k].length; i++) {
+          form = tb[k][i];
+          var where = null;
+          if (t === form || t2 === form) where = 'all';
+          else if (isYn) { if (t.indexOf(form + ' ') === 0) where = 'start'; }
+          else if (t.length > form.length && t.slice(-form.length - 1) === ' ' + form) where = 'end';
+          else if (t2.indexOf(form + ' ') === 0 && CL_BECAUSE.test(t2.slice(form.length + 1))) where = 'start';
+          if (!where) continue;
+          var negated = where === 'end' && !/(?:^| )(?:not|no|isnt)(?: |$)/.test(form) && CL_NEG.test(t.slice(0, t.length - form.length - 1));
+          if (!best || form.length > best.form.length || (form.length === best.form.length && where === 'all')) best = { key: negated ? null : asKey(tb, k), form: form, where: where, yn: isYn };
+        }
+      }
+    }
+    if (!best || !best.key) return null;
+    // "No, it is not a function" / "Yes, it is a function": the rest of the line may say the same thing, never the other
+    if (best.yn && best.where === 'start') {
+      var rest = t.slice(best.form.length + 1).trim(), other = rest ? clWordOf({ classify: { vocab: V, yesNo: false } }, rest) : null;
+      if (other && other !== best.key) return null;
+    }
+    return best.key;
+  }
+  // a work line of a classify problem that holds a false number statement: each piece between ", " or ";" that has an
+  // "=" and reads as numbers only (no letters, no "..." or "≈") is checked exactly
+  function clFalseArithmetic(raw) {
+    var pieces = String(raw || '').split(/;|,\s+/), j, L;
+    for (j = 0; j < pieces.length; j++) {
+      if (pieces[j].indexOf('=') < 0 || /\.\.\.|…|≈/.test(pieces[j])) continue;
+      try { L = parseLine(normalize(pieces[j])); } catch (e) { L = null; }
+      if (L && !L.error && L.kind === 'statement' && !L.special && !L.vars.length && !stmtTruth(L, 0)) return true;
+    }
+    return false;
+  }
+  function checkClassify(P, lineTexts, opts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, answered = -1, lastOkIndex = -1, nonEmpty = 0, i;
+    for (i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (!String(lineTexts[i] || '').trim()) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (answered >= 0 || firstWrong >= 0) continue;
+      var w = clWordOf(P, lineTexts[i]);
+      if (!w) {
+        // work before the answer: its words are not judged, but a number statement in it must be true ("√49 = 8" or
+        // "10 − 7 = 9" is flagged as in every other problem; "mean = 10.4" has a word and is left alone)
+        r.normalized = normalize(lineTexts[i]);
+        if (clFalseArithmetic(lineTexts[i])) { r.status = 'wrong'; r.reason = 'false-arithmetic'; r.prevIndex = lastOkIndex; r.diag = { tags: [], facts: {} }; firstWrong = i; continue; }
+        r.status = 'side'; r.note = 'side calculation'; continue;
+      }
+      r.normalized = clPlain(lineTexts[i]); r.simplified = w; r.prevIndex = -1;
+      if (w === P.classify.answer) { r.status = 'ok'; answered = i; lastOkIndex = i; }
+      else {
+        r.status = 'wrong'; r.reason = 'classify'; firstWrong = i;
+        withMsg(r, 'cl-why-' + P.classify.type, { x: P.body });
+        var tags = [];
+        // the slip's name depends on the word written alone, never on the answer: naming it only when the answer is not
+        // "neither" would let a student who wrote "linear" tell "exponential" from "neither" by whether a name shows
+        if ((P.classify.type === 'table' || P.classify.type === 'context') && (w === 'linear' || w === 'exponential')) tags.push('add-vs-multiply');
+        r.diag = { tags: tags, facts: { correctSolution: P.answerText, given: w } };
+      }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (answered >= 0) state = 'complete';
+    else if (nonEmpty) { state = 'incomplete'; msg = withMsg({}, 'cl-fin-' + (P.classify.vocab === CL_WORDS.yesno ? 'yesno' : P.classify.type), {}); }
+    else state = 'empty';
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1,
+      reasons: P.classify.reasons.map(function (x) { return { key: x.key, params: x.params, right: x.right }; })
+    };
+  }
+  // the leak guard for a classify problem: a sentence that names the right word and no other option gives it away
+  // ("Is it rational or irrational?" names both and is fine; "So it is rational." is a leak), and so does a sentence
+  // that names no option but rules out every option but the right one ("It is not rational.", "No es racional.", "It
+  // is not linear and it is not exponential."). Every way the checker reads an answer counts as naming it (the Spanish
+  // words, "average", "promedio", "RIC", "SD", "no es una función", "ni lineal ni exponencial"), and so do
+  // "exponentially" / "linearly" and "the middle value" for the median ("The average is close to the middle value"
+  // names both). Yes / no count only when they stand alone, follow "the answer is", or open a sentence about the
+  // relation ("No, it does not.", "Sí, es"), so a hint's "No input repeats" or "Yes, that's the move" is not a leak.
+  var CL_ADVERB = { linear: ['linearly', 'linealmente'], exponential: ['exponentially', 'exponencialmente'],
+    median: ['middle value', 'the middle value', 'valor del centro', 'el valor del centro', 'valor central', 'el valor central'] };
+  var CL_LEAK_NEG = /(?:^| )(?:not|no|isnt|arent|cant|cannot|couldnt|wont|doesnt|never|nunca|jamas|ni|nor|neither)(?: [a-zñ]+){0,2} $/;
+  var CL_LEAK_OPEN = /^\s*[¿¡]?\s*(yes|no|s[ií])\s*[,:—–-]?\s+(?:it|this relation|the relation|each input|every input|no es|es|lo es|no lo es|esta relaci[oó]n|la relaci[oó]n|cada entrada)(?![a-záéíóúñ])/i;
+  function classifyLeak(t, P) {
+    var V = P.classify.vocab, right = P.classify.answer, keys = Object.keys(V), forms = [], seen = {}, i;
+    var yn = P.classify.yesNo && V !== CL_WORDS.yesno;
+    function add(key, form) { var f = clPlain(form); if (f && !seen[key + '|' + f]) { seen[key + '|' + f] = true; forms.push({ key: key, form: f }); } }
+    keys.forEach(function (key) {
+      add(key, key); add(key, CL_ES_WORD[key] || '');
+      V[key].forEach(function (f) { add(key, f); });
+      (CL_ADVERB[key] || []).forEach(function (f) { add(key, f); });
+    });
+    if (yn) {
+      CL_WORDS.yesno.yes.forEach(function (f) { add('function', f); });
+      CL_WORDS.yesno.no.forEach(function (f) { add('not a function', f); });
+    }
+    forms.sort(function (a, b) { return b.form.length - a.form.length; });
+    var raws = String(t).split(/(?:[!?;]|\.(?!\d))+/);   // a decimal point (10.4) is not a sentence end
+    for (i = 0; i < raws.length; i++) {
+      var rest = ' ' + clPlain(raws[i]) + ' ', pos = {}, neg = {}, opens = CL_LEAK_OPEN.exec(raws[i]);
+      if (!rest.trim()) continue;
+      forms.forEach(function (f) {
+        var word = f.form;
+        if (word === 'yes' || word === 'si' || word === 'no') {
+          if (rest.trim() === word || new RegExp('(?:answer|respuesta) (?:is|es) ' + word + '(?: |$)').test(rest) || (opens && clPlain(opens[1]) === word)) pos[f.key] = true;
+          return;
+        }
+        var re = new RegExp('(^| )' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?= |$)'), m;
+        while ((m = re.exec(rest))) {
+          var at = m.index + m[1].length;
+          if (CL_LEAK_NEG.test(rest.slice(0, at))) neg[f.key] = true; else pos[f.key] = true;
+          rest = rest.slice(0, at) + '#' + rest.slice(at + word.length);
+        }
+      });
+      var named = Object.keys(pos);
+      if (named.length === 1 && named[0] === right) return { form: right };
+      if (!named.length && Object.keys(neg).length) {
+        var left = keys.filter(function (key) { return !neg[key]; });
+        if (left.length === 1 && left[0] === right) return { form: right };
+      }
+    }
+    return null;
+  }
+
+  // ---- interpret (extension 9, Part 4) ----
+  // A meaning question in context ("In C = 12n + 30, what does 30 mean?", "What does f(3) = 45 mean?", "What is a sensible
+  // domain?", "Does this show that … causes …?", "Which grows faster after year 5?") answered by choosing one of 3 or 4
+  // written options. The problem text carries its options in both languages and its own key, in markup the page never
+  // shows (interpretShow gives the words without it):
+  //   <English stem> (A) <option> (B) <option> (C) <option> [(D) <option>] [es] <Spanish stem> (A) … [key B] [skill <id>]
+  //   [tag C <mistake id>] …
+  // A text with only one language is "<stem> (A) …" (English) or "[es] <stem> (A) …" (Spanish; src/examples.js esProblem).
+  // The engine judges the choice from that key alone (never an AI). A line is a choice when it gives one letter ("B",
+  // "(b)", "B because …", "the answer is B", "opción B") or the words of one option in English or Spanish (the whole
+  // option, or every word only that option has; a minus sign in front of a number counts, "−28" is not "28"); two letters
+  // ("A or B"), "not B", or the words of two options are no answer, but one letter beside a refused one ("B, not D") is
+  // that letter. A pick that is not the key is flagged with a short nudge chosen by that option's tag (a mistake id), never
+  // the key's words or letter (interpretLeak checks every nudge, and a capital key letter standing alone, "Try B."). answerText is the key's letter, "(B)", the same in
+  // both languages. The page asks for the meaning in the student's own words after the right pick and keeps them in
+  // memory only; the engine never reads or grades them.
+  //   readInterpret(raw) → P or null; checkInterpret(P, lines) → the result shape of check(); interpretLeak(text, P);
+  //   inItemKey(P) (verifyExample: an example is never the student's own question); interpretText(raw, lang) → the
+  //   problem in one language with its markup; interpretShow(raw, lang) → { stem, options: [{ letter, text }] } or null.
+  MESSAGES['in-fin'] = 'Now choose one answer. Write its letter or the words of that choice.';
+  MESSAGES['in-one'] = 'Pick just one answer. Write one letter or the words of one choice.';
+  MESSAGES['in-nudge'] = 'Read the question again, then read each choice. Which one fits the story best?';
+  MESSAGES['in-nudge-rate-start-swap'] = 'Look at which number goes with the letter that changes. Does that number change the total again and again, or only one time?';
+  MESSAGES['in-nudge-input-output-swap'] = 'Look at the number inside the parentheses and the number after the equal sign. Which one is the input, and which one is the output?';
+  MESSAGES['in-nudge-non-viable-answer'] = 'Think about the story. Could every one of those values really happen, like a negative time or half a ticket?';
+  MESSAGES['in-nudge-intercept-axis-swap'] = 'Think about where each point sits on the graph. Is it where the graph meets the x-axis or the y-axis?';
+  MESSAGES['in-nudge-mixed-measures'] = 'Compare the same kind of number for both groups. Which numbers tell the middle, and which tell how spread out the data is?';
+  MESSAGES['in-nudge-center-only'] = 'A full comparison talks about the middle and the spread. Does that choice say something about both?';
+  MESSAGES['in-nudge-correlation-as-cause'] = 'What else could make both of these change together? Read each choice again with that in mind.';
+  MESSAGES['in-nudge-early-values-only'] = 'Look past the first few values. What happens to each one as the inputs keep growing?';
+  var IN_MARK = /\[\s*(key|skill|tag)\s+([^\[\]]*?)\s*\]/gi;
+  var IN_ES = /\s*\[\s*es\s*\]\s*/i;
+  var IN_OPT = /(^|\s)\(([A-D])\)\s+/g;
+  var IN_LETTERS = 'ABCD';
+  var IN_STOP = { the: 1, a: 1, an: 1, of: 1, to: 1, 'in': 1, on: 1, 'for': 1, and: 1, or: 1, is: 1, are: 1, it: 1, its: 1, each: 1, per: 1, that: 1, 'this': 1,
+    'with': 1, at: 1, by: 1, as: 1, be: 1, from: 1, than: 1, how: 1, what: 1, when: 1, which: 1, there: 1, they: 1, their: 1, has: 1, have: 1, was: 1, were: 1,
+    el: 1, la: 1, los: 1, las: 1, un: 1, una: 1, unos: 1, unas: 1, de: 1, del: 1, al: 1, en: 1, por: 1, para: 1, y: 1, o: 1, es: 1, son: 1, que: 1, cada: 1,
+    con: 1, se: 1, su: 1, sus: 1, lo: 1, como: 1, hay: 1, mas: 1, muy: 1 };
+  // the words a student may put before or after a letter ("the answer is B", "B because …", "opción B")
+  // (review fix: also the words that come before a pick of A, "I think a", "I'd go with a", "probably a", "creo que a")
+  var IN_CUE = { answer: 1, option: 1, choice: 1, letter: 1, pick: 1, picked: 1, choose: 1, chose: 1, is: 1, opcion: 1, respuesta: 1, letra: 1, elijo: 1, escojo: 1, elegi: 1, es: 1, la: 1, el: 1, my: 1, mi: 1,
+    think: 1, say: 1, guess: 1, 'with': 1, go: 1, probably: 1, maybe: 1, its: 1, que: 1, digo: 1, creo: 1, quizas: 1 };
+  // the words that may come right after a pick of A ("A I think", "a is right", "a creo")
+  var IN_A_NEXT = { i: 1, think: 1, is: 1, es: 1, creo: 1, yo: 1, probably: 1, maybe: 1, fits: 1 };
+  var IN_BECAUSE = { because: 1, since: 1, cause: 1, bc: 1, porque: 1, pues: 1, ya: 1 };
+  var IN_JOIN = { or: 1, o: 1, u: 1, and: 1, y: 1, e: 1 };   // "A or B", "A y C": a letter beside another
+  var IN_NOT = { not: 1, no: 1, isnt: 1, nor: 1, ni: 1, never: 1, nunca: 1 };
+  // the plain words of a text: lower case, no accents, no punctuation; a minus sign in front of a number is kept as the
+  // word "neg" (review fix: "n = −28 shirts" and "n = 28 shirts" are two different choices), never a minus between two
+  // terms ("t − 2", "x-2")
+  function inPlain(s) {
+    return String(s || '').toLowerCase().replace(/(^|[^a-z0-9)\]])[\u2212\u2013-](?=\d)/g, '$1 neg ').replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e').replace(/[íìïî]/g, 'i').replace(/[óòöô]/g, 'o').replace(/[úùüû]/g, 'u')
+      .replace(/[’']/g, '').replace(/[^a-z0-9ñ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function inSplit(part) {
+    var marks = [], m, i;
+    part = String(part || '').replace(/\s+/g, ' ').trim();
+    if (!part) return null;
+    IN_OPT.lastIndex = 0;
+    while ((m = IN_OPT.exec(part))) marks.push({ letter: m[2], at: m.index + m[1].length, end: IN_OPT.lastIndex });
+    if (marks.length < 3 || marks.length > 4) return null;
+    for (i = 0; i < marks.length; i++) if (marks[i].letter !== IN_LETTERS.charAt(i)) return null;
+    var stem = part.slice(0, marks[0].at).trim(), options = [];
+    for (i = 0; i < marks.length; i++) options.push(part.slice(marks[i].end, i + 1 < marks.length ? marks[i + 1].at : part.length).trim());
+    if (!stem || options.some(function (o) { return !o; })) return null;
+    return { stem: stem, options: options };
+  }
+  // the markup of a text: { key, skill, tags: { letter: id }, en, es } (the two parts as written), or null
+  function inParse(raw) {
+    var text0 = String(raw == null ? '' : raw).trim(), out = { key: null, skill: null, tags: {}, en: '', es: '' }, m, bad = false;
+    if (!/\[\s*key\s+[A-D]\s*\]/i.test(text0)) return null;
+    IN_MARK.lastIndex = 0;
+    while ((m = IN_MARK.exec(text0))) {
+      var what = m[1].toLowerCase(), val = m[2];
+      if (what === 'key') { if (out.key || !/^[A-D]$/i.test(val)) bad = true; else out.key = val.toUpperCase(); }
+      else if (what === 'skill') out.skill = val;
+      else { var tg = /^([A-D])\s+([a-z][a-z0-9-]*)$/i.exec(val); if (tg) out.tags[tg[1].toUpperCase()] = tg[2]; else bad = true; }
+    }
+    if (bad || !out.key) return null;
+    var rest = text0.replace(IN_MARK, ' ').replace(/\s+/g, ' ').trim(), parts = rest.split(IN_ES);
+    if (parts.length > 2 || /\[|\]/.test(rest.replace(IN_ES, ' '))) return null;
+    out.en = parts[0].trim(); out.es = parts.length > 1 ? parts[1].trim() : '';
+    return out;
+  }
+  function inDistinct(words, others) {
+    return words.filter(function (w, i) { return !IN_STOP[w] && words.indexOf(w) === i && others.indexOf(w) < 0; });
+  }
+  function readInterpret(raw) {
+    var M = inParse(raw);
+    if (!M) return null;
+    var A = M.en ? inSplit(M.en) : null, B = M.es ? inSplit(M.es) : null;
+    if ((M.en && !A) || (M.es && !B) || (!A && !B)) return null;
+    var n = (A || B).options.length;
+    if (A && B && A.options.length !== B.options.length) return null;
+    if (IN_LETTERS.indexOf(M.key) >= n) return null;
+    var options = [], i;
+    for (i = 0; i < n; i++) options.push({ letter: IN_LETTERS.charAt(i), en: A ? A.options[i] : B.options[i], es: B ? B.options[i] : A.options[i], tag: M.tags[IN_LETTERS.charAt(i)] || null });
+    // the words only one option has, in each language (leaving out small words and the words of the question):
+    // the choice reader takes them as that option, and the leak guard watches the key's
+    var dist = { en: [], es: [] };
+    ['en', 'es'].forEach(function (lg) {
+      var stemW = inPlain(lg === 'en' ? (A || B).stem : (B || A).stem).split(' ');
+      var ws = options.map(function (o) { return inPlain(o[lg]).split(' ').filter(Boolean); });
+      ws.forEach(function (w, k) {
+        var others = [];
+        ws.forEach(function (o, j) { if (j !== k) others = others.concat(o); });
+        var d = inDistinct(w, others.concat(stemW));
+        if (!d.length) d = inDistinct(w, others);
+        // numbers alone ("Farm 1" against "Farm 2", "−28" against "28") are no words of their own: then only the whole
+        // choice counts
+        dist[lg].push(d.every(function (x) { return /^\d+$/.test(x) || x === 'neg'; }) ? [] : d);
+      });
+    });
+    var body = (A || B).stem + ' ' + options.map(function (o) { return '(' + o.letter + ') ' + (A ? o.en : o.es); }).join(' ');
+    var P = { ok: true, raw: String(raw).trim(), body: body, kind: 'interpret', verb: 'interpret', topic: 'interpret', variable: null, lang: A ? 'en' : 'es',
+      answerText: '(' + M.key + ')', normalized: inPlain(body) };
+    P.interpret = { key: M.key, skill: M.skill, letters: IN_LETTERS.slice(0, n).split(''), stem: { en: A ? A.stem : B.stem, es: B ? B.stem : A.stem }, options: options, dist: dist,
+      keyText: { en: options[IN_LETTERS.indexOf(M.key)].en, es: options[IN_LETTERS.indexOf(M.key)].es }, skills: M.skill ? [M.skill] : [] };
+    return P;
+  }
+  // the choice a line makes: { letter } or { many: true } (two letters, or the words of two options) or null (no choice)
+  function inChoice(P, raw) {
+    var I = P.interpret, text = String(raw == null ? '' : raw), t = ' ' + inPlain(text) + ' ', words = {}, nWords = 0;
+    if (!t.trim()) return null;
+    // "(B)", "B)" and "b." at the start are letters for sure: written as one word the plain text keeps
+    var marked = text.replace(/\(\s*([A-Da-d])\s*\)/g, ' optx$1 ').replace(/(^|\s)([A-Da-d])\)/g, '$1optx$2 ').replace(/^\s*([A-Da-d])\s*[.:,;\-–—]/, 'optx$1 ');
+    var tp = ' ' + inPlain(marked) + ' ';
+    // the words of an option, English or Spanish: the whole phrase first (taken off the text before letters are read)
+    I.options.forEach(function (o) {
+      ['en', 'es'].forEach(function (lg) {
+        var ph = inPlain(o[lg]);
+        if (ph && t.indexOf(' ' + ph + ' ') >= 0) { if (!words[o.letter]) nWords++; words[o.letter] = true; tp = tp.split(' ' + ph + ' ').join(' # '); }
+      });
+    });
+    if (!nWords) {
+      I.options.forEach(function (o, k) {
+        ['en', 'es'].forEach(function (lg) {
+          var d = I.dist[lg][k];
+          if (d.length && d.every(function (w) { return t.indexOf(' ' + w + ' ') >= 0; })) { if (!words[o.letter]) nWords++; words[o.letter] = true; }
+        });
+      });
+    }
+    // a letter after "not" ("not B", "ni A ni B", "not A or B") is refused, not picked: one plain letter beside refused
+    // ones is the pick ("B, not D"); refused letters alone are no answer (review fix)
+    var tokens = tp.trim().split(' '), letters = {}, nLetters = 0, negated = false, negAt = {}, refused = {}, i;
+    for (i = 0; i < tokens.length; i++) {
+      var tok = tokens[i], L = null, prev = tokens[i - 1], prev2 = tokens[i - 2], next = tokens[i + 1];
+      if (/^optx[a-d]$/.test(tok)) L = tok.charAt(4).toUpperCase();
+      else if (/^[b-d]$/.test(tok)) L = tok.toUpperCase();
+      else if (tok === 'a') {
+        var endish = next === undefined || next === '#' || !!IN_BECAUSE[next], isL = function (x) { return /^(?:optx[a-d]|[a-d])$/.test(x || ''); }, joined = (!!IN_JOIN[next] && isL(tokens[i + 2])) || (!!IN_JOIN[prev] && isL(prev2)) || isL(next);
+        if (tokens.length === 1 || joined || ((endish || !!IN_A_NEXT[next]) && (i === 0 || !!IN_CUE[prev] || (prev === 'is' && !!IN_CUE[prev2])))) L = 'A';
+      }
+      if (!L || I.letters.indexOf(L) < 0) continue;
+      if ((prev && IN_NOT[prev]) || (prev && IN_JOIN[prev] && negAt[i - 2])) { negated = true; negAt[i] = true; refused[L] = true; continue; }
+      if (!letters[L]) nLetters++;
+      letters[L] = true;
+    }
+    if (!nLetters && negated) return null;
+    var lk = Object.keys(letters), wk = Object.keys(words);
+    if (lk.some(function (x) { return refused[x]; })) return null;   // "B, not B": no answer
+    if (nLetters > 1) return { many: true };
+    if (nLetters === 1) return wk.length && (wk.length > 1 || wk[0] !== lk[0]) ? { many: true } : { letter: lk[0] };
+    if (nWords > 1) return { many: true };
+    return nWords === 1 ? { letter: wk[0] } : null;
+  }
+  function checkInterpret(P, lineTexts) {
+    var lines = [], firstWrong = -1, answered = -1, lastOkIndex = -1, nonEmpty = 0, many = false, picked = null, i;
+    for (i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (!String(lineTexts[i] || '').trim()) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (answered >= 0 || firstWrong >= 0) continue;
+      var c = inChoice(P, lineTexts[i]);
+      r.normalized = inPlain(lineTexts[i]);
+      if (!c || c.many) { if (c && c.many) many = true; r.status = 'side'; r.note = 'not a choice'; continue; }
+      r.simplified = c.letter; r.prevIndex = -1; picked = c.letter;
+      if (c.letter === P.interpret.key) { r.status = 'ok'; answered = i; lastOkIndex = i; continue; }
+      var opt = P.interpret.options[IN_LETTERS.indexOf(c.letter)], tag = opt && opt.tag;
+      r.status = 'wrong'; r.reason = 'interpret'; firstWrong = i;
+      withMsg(r, tag && MESSAGES['in-nudge-' + tag] ? 'in-nudge-' + tag : 'in-nudge', {});
+      r.diag = { tags: tag ? [tag] : [], facts: { correctSolution: P.answerText + ' ' + P.interpret.keyText.en, given: c.letter } };
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (answered >= 0) state = 'complete';
+    else if (nonEmpty) { state = 'incomplete'; msg = withMsg({}, many ? 'in-one' : 'in-fin', {}); }
+    else state = 'empty';
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: -1, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1,
+      interpret: { picked: picked, right: answered >= 0 }
+    };
+  }
+  // the leak guard: a text gives the answer away when it holds the key's words (the whole option, or every word only the
+  // key has, in English or Spanish) or names the key's letter as a choice ("(B)", "B)", "option B", "the answer is B",
+  // "opción B", a sentence that is only "B")
+  function interpretLeak(text, P) {
+    var I = P.interpret, k = IN_LETTERS.indexOf(I.key), t = ' ' + inPlain(text) + ' ', lg, s;
+    var langs = ['en', 'es'];
+    for (var j = 0; j < langs.length; j++) {
+      lg = langs[j];
+      var ph = inPlain(I.options[k][lg]);
+      if (ph && t.indexOf(' ' + ph + ' ') >= 0) return { form: I.options[k][lg] };
+      var d = I.dist[lg][k];
+      if (d.length && d.every(function (w) { return t.indexOf(' ' + w + ' ') >= 0; })) return { form: d.join(' ') };
+    }
+    var key = I.key, sentences = String(text || '').split(/(?:[!?;\n]|\.(?!\d))+/);
+    // (the letter A is also a word: "pick a choice" names no letter, so A counts there only as a capital or in parentheses)
+    var cueRe = new RegExp('(?:^|[^a-záéíóúñ])(?:option|choice|answer|letter|pick|choose|opci[oó]n|respuesta|letra|elige|escoge)\\s*(?:is\\s+|es\\s+|:\\s*)?(?:la\\s+|el\\s+)?(\\(?)\\s*(' + key + ')(?![a-z0-9])', 'gi');
+    var cue = { test: function (x) { var m; cueRe.lastIndex = 0; while ((m = cueRe.exec(x))) { if (key !== 'A' || m[1] || m[2] === 'A') return true; } return false; } };
+    for (var q = 0; q < sentences.length; q++) {
+      s = sentences[q];
+      if (new RegExp('^\\s*[¿¡]?\\s*\\(?\\s*' + key + '\\s*\\)?\\s*$', 'i').test(s)) return { form: key };
+      if (new RegExp('\\(\\s*' + key + '\\s*\\)', 'i').test(s) || new RegExp('(?:^|\\s)' + key + '\\)', 'i').test(s) || cue.test(s)) return { form: key };
+      if (new RegExp('(?:^|\\s)(?:is|es)\\s+(?:la\\s+)?' + key + '(?![A-Za-z0-9])').test(s)) return { form: key };
+      if (inLetterAlone(s, key, P)) return { form: key };
+    }
+    return null;
+  }
+  // a capital key letter standing alone in a sentence names it (review fix): "Try B.", "B fits best.", "Go with D!",
+  // "Is it D?", "Mira la B.", "La D es la buena." (and "la b" / "el b" in Spanish for B, C and D). A capital A as the
+  // first word of a sentence followed by a word is the article ("A fee is paid …"). Never a letter in math: before
+  // "=" or "(", after a number or "°" (a unit). When the problem's own words use the letter alone (a name like
+  // "In C = 12n + 30" or "Class B"), only where it reads as a pick: after try, with, pick, it, la, el, …
+  var IN_PICKY = /(?:^|[^a-záéíóúñ])(?:try|with|pick|picked|choose|chose|it|its|is|go|guess|say|la|el|mira|elige|escoge|prueba|toma|es)\s*$/i;
+  function inLetterUsed(P, key) {
+    var I = P.interpret, re = new RegExp('(^|[^A-Za-z])' + key + '(?![A-Za-z0-9])'), all = [I.stem.en, I.stem.es];
+    I.options.forEach(function (o) { all.push(o.en, o.es); });
+    return all.some(function (x) { return re.test(String(x || '')); });
+  }
+  function inLetterAlone(s, key, P) {
+    if (key !== 'A' && new RegExp('(?:^|[^a-záéíóúñ])(?:la|el)\\s+' + key.toLowerCase() + '(?![a-z0-9])').test(s)) return true;
+    var re = new RegExp('(^|[^A-Za-z0-9])' + key + '(?![A-Za-z0-9])', 'g'), m, used = inLetterUsed(P, key);
+    while ((m = re.exec(s))) {
+      var at = m.index + m[1].length, before = s.slice(0, at), after = s.slice(at + 1);
+      if (/^\s*[=(]/.test(after) || /(?:\d\s*|°\s*)$/.test(before)) continue;   // math or a unit
+      var first = /^[\s¿¡"“'(]*$/.test(before);
+      if (key === 'A' && first && /^\s+[A-Za-záéíóúñ]/.test(after)) continue;   // the article
+      // a lone letter before a lone small letter is a fragment, not a pick (a text with the student's own pieces taken
+      // out, as src/visuals.js leakTexts gives it: "Cada casilla" with its a's gone is "C d  c sill")
+      if (/^\s+[a-záéíóúñ](?![A-Za-záéíóúñ0-9])/.test(after)) continue;
+      if (used && !IN_PICKY.test(before) && !(first && /^\s*[.!?]*\s*$/.test(after))) continue;
+      return true;
+    }
+    return false;
+  }
+  // the question a problem asks, as one key: its stem and options in English (else Spanish), plain
+  function inItemKey(P) {
+    if (!P || P.kind !== 'interpret') return null;
+    // the options as a set (review fix): the same question with its choices in another order is the same item
+    var I = P.interpret, lg = P.lang === 'es' ? 'es' : 'en';
+    return 'q:' + inPlain(I.stem[lg]) + ' | ' + I.options.map(function (o) { return inPlain(o[lg]); }).sort().join(' | ');
+  }
+  // the problem in one language, with its markup (key, skill, tags): what src/examples.js shows on the Spanish page
+  function interpretText(raw, lang) {
+    var M = inParse(raw);
+    if (!M) return String(raw == null ? '' : raw);
+    var part = lang === 'es' ? (M.es || M.en) : (M.en || M.es), marks = ' [key ' + M.key + ']' + (M.skill ? ' [skill ' + M.skill + ']' : '');
+    Object.keys(M.tags).sort().forEach(function (L) { marks += ' [tag ' + L + ' ' + M.tags[L] + ']'; });
+    return (lang === 'es' && M.es ? '[es] ' : '') + part + marks;
+  }
+  // the words a student sees, in one language, with no markup and no key: { stem, options: [{ letter, text }] }, or null
+  function interpretShow(raw, lang) {
+    var P = typeof raw === 'object' && raw && raw.kind === 'interpret' ? raw : readInterpret(raw);
+    if (!P) return null;
+    var lg = lang === 'es' ? 'es' : 'en';
+    return { stem: P.interpret.stem[lg], options: P.interpret.options.map(function (o) { return { letter: o.letter, text: o[lg] }; }) };
+  }
+
+  // ------------------------------------------------------- rounding (extension 8, Part 3 item 9)
+  // The owner's rule: "when a problem says 'round to the nearest …', accept answers within half of that place, and
+  // read '≈'. Otherwise answers stay exact." rounding(text) reads the phrase (English or Spanish) at the end of a
+  // problem ("Round to the nearest hundredth.", "to 2 decimal places", "redondea a la décima", "con dos decimales") or
+  // the whole problem "Round 62.1504 to the nearest hundredth" (then the answer must be rounded: `required`).
+  // readRounded() is the first reader of analyzeProblem(): it reads the problem without the phrase with every other
+  // reader and sets P.round (a vertex, vertex-form or exponential-function problem, or a function problem with no
+  // number to round, is refused with 'problem-round-kind': its answer is exact here). check() sends a literal, words
+  // or classify problem to its own checker first (the phrase changes nothing there), then any other problem with
+  // P.round to checkRounded(): it checks every line exactly, as today, with ≈ read as =, and the lines at the end may
+  // be rounded values (a bare number, "x = 0.56 or x = −3.56", "s ≈ 2.55", "f(10) ≈ 671.96"): the calculator's value
+  // and then the rounded answer, each within half of the place, is accepted, and the last one is the answer
+  // ("Round 62.1504 …" wants it rounded to that place exactly); off by about one in the last place, or rounded to
+  // another place, the last line is flagged with the reason 'rounding' (tag rounding-place); a decimal rounded on a
+  // line before the end, when an exact line or a value outside half the place follows, keeps its exact verdict and
+  // gets the tag rounded-early. The exact value is the engine's own: a number-only problem's value, the
+  // points of an equation's solution set, or P.roundTargets / P.value when another reader sets them (a data list's
+  // standard deviation, extension 13, rounds the same way).
+  var RD_PLACE_EN = '(thousandths?|hundredths?|tenths?|whole(?:\\s+numbers?)?|integers?|units?|ones?|tens?|hundreds?|thousands?|cents?|penny|dollars?|\\d*\\.?\\d+)(?![a-z0-9])';
+  var RD_DP_EN = '(one|two|three|four|1|2|3|4)\\s+decimal\\s+places?';
+  var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?entero|unidad|decena|centena|millar|centavo|d[oó]lar|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
+  var RD_DP_ES = '(uno|una|un|dos|tres|cuatro|1|2|3|4)\\s+(?:lugares\\s+|cifras\\s+)?decimal(?:es)?';
+  var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:the\\s+nearest\\s+' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
+  var RD_TO_ES = '(?:(?:a\\s+la|al)\\s+' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
+  var RD_TAIL_EN = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:and\\s+)?(?:then\\s+)?(?:round(?:ed|ing)?|give|write|express)(?:\\s+(?:your|each|the|all|both|every|its)?\\s*(?:final\\s+)?(?:answers?|results?|values?|solutions?|roots?|it|them))?(?:\\s+(?:correct|rounded))?\\s+)?' + RD_TO_EN + '(?:\\s+if\\s+necessary)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
+  var RD_TAIL_ES = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:y\\s+)?(?:redonde(?:a|ar|ando|ado|ada|en|e)|da|escribe|expresa)(?:\\s+(?:tu|tus|cada|la|las|el|los|ambas|ambos|su|sus)?\\s*(?:respuestas?|resultados?|valores?|soluciones|soluci[oó]n|ra[ií]ces|ra[ií]z))?(?:\\s+redondead[oa]s?)?\\s+)?' + RD_TO_ES + '(?:\\s+si\\s+es\\s+necesario)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
+  var RD_WHOLE = new RegExp('^\\s*(round|redondea|redondear)\\s+(.+?)\\s+(?:' + RD_TO_EN + '|' + RD_TO_ES + ')\\s*[.!]?\\s*$', 'i');
+  // the phrase before the equation: "Solve for x to the nearest tenth: x² + x − 5 = 0"
+  var RD_LEAD = new RegExp('^\\s*(solve|resuelve)(\\s+(?:for|para)\\s+[a-z])?\\s*,?\\s+(?:' + RD_TO_EN + '|' + RD_TO_ES + ')\\s*[:,]\\s*(.+?)\\s*\\.?\\s*$', 'i');
+  var RD_COUNT = { one: 1, two: 2, three: 3, four: 4, uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4 };
+  var RD_WORD = {
+    thousandth: 0.001, hundredth: 0.01, tenth: 0.1, whole: 1, integer: 1, unit: 1, one: 1, ten: 10, hundred: 100, thousand: 1000,
+    cent: 0.01, penny: 0.01, dollar: 1,
+    'milésima': 0.001, milesima: 0.001, 'centésima': 0.01, centesima: 0.01, 'décima': 0.1, decima: 0.1, entero: 1, unidad: 1,
+    'milésimo': 0.001, milesimo: 0.001, 'centésimo': 0.01, centesimo: 0.01, 'décimo': 0.1, decimo: 0.1,
+    decena: 10, centena: 100, millar: 1000, centavo: 0.01, 'dólar': 1, dolar: 1
+  };
+  var RD_NAMES = { '0.001': ['the nearest thousandth', 'la milésima más cercana'], '0.01': ['the nearest hundredth', 'la centésima más cercana'],
+    '0.1': ['the nearest tenth', 'la décima más cercana'], '1': ['the nearest whole number', 'el entero más cercano'],
+    '10': ['the nearest ten', 'la decena más cercana'], '100': ['the nearest hundred', 'la centena más cercana'], '1000': ['the nearest thousand', 'el millar más cercano'] };
+
+  // the place a matched phrase names: [place word, decimal-place count] from the regex groups that matched
+  function rdPlace(word, count) {
+    if (count != null) { var c = RD_COUNT[String(count).toLowerCase()] || Number(count); return c >= 1 && c <= 4 ? Math.pow(10, -c) : null; }
+    var w = String(word).toLowerCase().replace(/^n[uú]mero\s+/, '').replace(/\s+numbers?$/, '');
+    if (/^\d*\.?\d+$/.test(w)) { var x = Number(w); return x > 0 && isFinite(x) ? x : null; }
+    if (RD_WORD[w] != null) return RD_WORD[w];
+    var s = w.replace(/s$/, '');
+    return RD_WORD[s] != null ? RD_WORD[s] : null;
+  }
+  // the first two non-empty groups after `from` of a match: the place word and the decimal-place count
+  function rdFromMatch(m, from) {
+    var g = [];
+    for (var i = from; i < m.length; i++) g.push(m[i]);
+    // EN: [place, dp]; ES: [place, dp] (the whole-problem form has both sets: EN then ES)
+    for (var k = 0; k + 1 < g.length; k += 2) {
+      if (g[k] != null) return rdPlace(g[k], null);
+      if (g[k + 1] != null) return rdPlace(null, g[k + 1]);
+    }
+    return null;
+  }
+  function rdDecimals(place) {
+    var s = String(place);
+    if (/e-/.test(s)) return Number(s.split('e-')[1]);
+    return s.indexOf('.') >= 0 ? s.split('.')[1].length : 0;
+  }
+  // a value rounded to the place, a 5 rounding away from zero (45 to 10 is 50, −45 is −50); the tiny nudge keeps a
+  // decimal like 2.675 (stored as 2.67499…) rounding up as written
+  function rdRound(value, place) {
+    var q = Math.round(Math.abs(value) / place + 1e-9) * place;
+    return value < 0 ? -q : q;
+  }
+  // a value written to the place: 0.5616 to 0.01 is "0.56", 47 to 10 is "50"
+  function rdForm(value, place) {
+    var d = rdDecimals(place), r = rdRound(value, place);
+    var s = d > 0 ? r.toFixed(d) : String(Math.round(r));
+    return /^-0(?:\.0*)?$/.test(s) ? s.slice(1) : s;
+  }
+
+  // { place, words, wordsEs, base, required } or null. base: the problem without the phrase.
+  function rounding(problemText) {
+    var text = String(problemText == null ? '' : problemText).trim();
+    if (!text) return null;
+    var m = text.match(RD_WHOLE), place = null, base = null, required = false, ml = m ? null : text.match(RD_LEAD);
+    if (m) {
+      place = rdFromMatch(m, 3);
+      base = (/^redonde/i.test(m[1]) ? 'Simplifica ' : 'Simplify ') + m[2];
+      required = true;
+    } else if (ml) {
+      // groups: verb, "for x", EN place / count, ES place / count, the equation
+      place = rdFromMatch(ml.slice(0, 7), 3);
+      base = ml[1] + ' ' + ml[7] + (ml[2] || '');
+    } else {
+      var me = text.match(RD_TAIL_EN), ms = me ? null : text.match(RD_TAIL_ES);
+      var mm = me || ms;
+      if (!mm) return null;
+      // Spanish with no verb needs "más cercano" or "decimales" ("a la décima" alone is not enough)
+      if (ms && !/redonde|cercan|decimal/i.test(mm[0])) return null;
+      place = rdFromMatch(mm, 1);
+      base = text.slice(0, mm.index).trim();
+    }
+    if (!place || !base) return null;
+    var key = String(place), nm = RD_NAMES[key];
+    return { place: place, words: nm ? nm[0] : 'the nearest ' + key, wordsEs: nm ? nm[1] : key, base: base, required: required };
+  }
+
+  // the exact values a rounded answer is compared with (sorted), or null when there is no list of numbers
+  // the problem a rounded line is read against: a function problem's plain inner problem (find f(10): the number;
+  // solve f(x) = 9 or find k: the equation), else the problem itself; null for a function problem with nothing to round
+  function rdTarget(P) {
+    if (!P || P.kind !== 'func') return P;
+    return P.inner && (P.mode === 'evaluate' || P.mode === 'solve' || P.mode === 'findk') ? P.inner : null;
+  }
+  function roundTargets(P) {
+    if (!P || !P.ok) return null;
+    if (P.kind === 'func') { var T = rdTarget(P); return T ? roundTargets(T) : null; }
+    if (P.roundTargets && P.roundTargets.length) return P.roundTargets.slice().sort(function (a, b) { return a - b; });
+    if (typeof P.value === 'number' && isFinite(P.value)) return [P.value];
+    if (P.kind === 'expr' && P.numeric) {
+      var v = P.poly ? P.poly[0] || 0 : evalAt(P.expr, 0);
+      return isFinite(v) ? [v] : null;
+    }
+    if (P.kind === 'statement' && P.set && !P.set.all && !P.set.none && !P.set.allBut && P.set.points.length && !P.set.intervals.length) {
+      return P.set.points.slice().sort(function (a, b) { return a - b; });
+    }
+    return null;
+  }
+  function roundedText(P, E) {
+    var place = P.round.place, T = rdTarget(P);
+    if (P.kind === 'func' && P.mode === 'evaluate') return P.ask.name + '(' + P.ask.arg.text + ') ≈ ' + rdForm(E[0], place);
+    if (T.kind === 'statement') return E.map(function (e) { return T.variable + ' ≈ ' + rdForm(e, place); }).join(' or ');
+    return rdForm(E[0], place);
+  }
+
+  function readRounded(raw) {
+    var RD = rounding(raw);
+    if (!RD) return null;
+    var P = analyzeProblem(RD.base);
+    if (!P.ok) return RD.required ? null : P;
+    if (RD.required && !(P.kind === 'expr' && P.numeric)) return null;
+    // a vertex, vertex form, exponential function or a function problem with no number to round: exact answers only
+    // here, so the problem is refused rather than read with a rounding no line could meet
+    if (P.kind === 'vertex-form' || P.kind === 'vertex-point' || P.kind === 'expwrite' || (P.kind === 'func' && !roundTargets(P))) {
+      return withMsg({ ok: false, error: 'round-kind' }, 'problem-round-kind');
+    }
+    P.raw = String(raw).trim();
+    P.round = RD;
+    var E = roundTargets(P);
+    if (E) {
+      RD.answer = roundedText(P, E);
+      P.answerText = (P.answerText ? P.answerText + '; ' : '') + 'rounded: ' + RD.answer;
+    }
+    return P;
+  }
+
+  // ≈ (and ~=) read as = on a rounded problem
+  function rdReadable(t) { return String(t == null ? '' : t).replace(/~=|≈|≒/g, '=').replace(/\$\s*(?=\d|\.\d)/g, ''); }
+  var RD_NUM = /^([+-]?)\s*(±?)\s*(\d+(?:\.\d*)?|\.\d+)$/;
+  // the values of a final line written as rounded numbers: "0.83", "x = 0.56 or x = -3.56", "x = ±2.24", "s = 2.55",
+  // "2.5/3 = 0.83" (a number-only problem: the left side must be the exact value). null when it isn't that shape.
+  function rdLineValues(text, P, E) {
+    if (P.kind === 'func') {
+      // "f(10) = 671.96" / "671.96" for find f(10); "x = 3.67" for solve f(x) = 9
+      var T = rdTarget(P), s0 = rdReadable(text);
+      if (!T) return null;
+      if (P.mode === 'evaluate') {
+        var hm = new RegExp('^\\s*' + P.ask.name + '\\s*\\(\\s*([^()]+?)\\s*\\)\\s*=(?!=)\\s*', 'i').exec(s0);
+        if (hm) { var an = fnNumber(hm[1]); if (!an || !near(an.value, P.ask.arg.value, 1e-9)) return null; s0 = s0.slice(hm[0].length); }
+      }
+      return rdLineValues(s0, T, E);
+    }
+    var t = normalize(rdReadable(text));
+    if (!t) return null;
+    var v = P.kind === 'statement' ? P.variable : null;
+    var sep = v === 'o' || v === 'y' ? /\s*(?:,|;|\bor\b|\band\b)\s*/ : /\s*(?:,|;|\bor\b|\band\b|\bo\b|\by\b)\s*/;
+    var pieces = t.split(sep).filter(function (p) { return p; });
+    if (!pieces.length || pieces.length > 4) return null;
+    var values = [], letter = null;
+    for (var i = 0; i < pieces.length; i++) {
+      var p = pieces[i], m, rhs = null;
+      if ((m = p.match(/^([a-z])\s*=\s*([^=]+)$/))) { if (letter && letter !== m[1]) return null; letter = m[1]; rhs = m[2]; }
+      else if ((m = p.match(/^([^=]+?)\s*=\s*([a-z])$/))) { if (letter && letter !== m[2]) return null; letter = m[2]; rhs = m[1]; }
+      else if ((m = p.match(/^([^=]+?)\s*=\s*([^=]+)$/))) {
+        // "2.5/3 = 0.83": only on a number-only problem, and only when the left side is the exact value
+        if (!(P.kind === 'expr' && P.numeric) || !E || E.length !== 1) return null;
+        var lx = parseExpr(m[1]);
+        if (lx.error || lx.vars.length || !near(evalAt(lx, 0), E[0], 1e-7)) return null;
+        rhs = m[2];
+      } else {
+        if (P.kind === 'statement' && !letter) return null;   // a solve's answer names its letter first
+        rhs = p;
+      }
+      if (P.kind === 'statement' && letter !== v) return null;
+      var nm = String(rhs).trim().match(RD_NUM);
+      if (!nm) return null;
+      var x = Number(nm[3]) * (nm[1] === '-' ? -1 : 1);
+      if (!isFinite(x)) return null;
+      if (nm[2]) values.push(x, -x); else values.push(x);
+    }
+    if (P.kind === 'expr' && values.length !== 1) return null;
+    return values.sort(function (a, b) { return a - b; });
+  }
+  // 'within' (each value within half the place of its exact value), 'rounding' (each looks rounded: off by about one
+  // in the last place, or rounded or cut off at a bigger place), or null
+  function rdVerdict(W, E, place) {
+    if (!W || !E || W.length !== E.length) return null;
+    var within = true, looks = true;
+    for (var i = 0; i < E.length; i++) {
+      var w = W[i], e = E[i], d = Math.abs(w - e), eps = 1e-9 * Math.max(1, Math.abs(e)) + place * 1e-9;
+      if (d > place / 2 + eps) within = false;
+      if (d <= 1.5 * place + eps) continue;
+      var close = false;
+      for (var k = 1; k <= 3 && !close; k++) {
+        var q = place * Math.pow(10, k), r1 = Math.round(e / q) * q, r2 = (e < 0 ? Math.ceil(e / q) : Math.floor(e / q)) * q;
+        if ((r1 !== 0 && Math.abs(w - r1) <= q * 1e-6) || (r2 !== 0 && Math.abs(w - r2) <= q * 1e-6)) close = true;
+      }
+      if (!close) looks = false;
+    }
+    return within ? 'within' : looks ? 'rounding' : null;
+  }
+  // a wrong line before the end that rounds a decimal early: its values are near the exact ones (within five of the
+  // place) and it has a decimal the problem doesn't
+  function rdEarly(P, text, E) {
+    var place = P.round.place, t = normalize(rdReadable(text)) || '';
+    var decs = t.match(/\d*\.\d+/g) || [], own = (normalize(P.round.base) || '').match(/\d*\.\d+/g) || [];
+    if (!decs.some(function (d) { return own.indexOf(d) < 0; })) return false;
+    var T = rdTarget(P) || P, L = parseLine(t, T.kind === 'statement' ? T.variable : null), vals = null;
+    if (L.error) return false;
+    if (L.kind === 'statement' && T.kind === 'statement' && !L.special) {
+      var S = describeSet(L, T.variable);
+      if (!S.intervals.length) vals = S.points.slice().sort(function (a, b) { return a - b; });
+    } else if (L.kind === 'expr' && !L.vars.length) vals = [evalAt(L, 0)];
+    if (!vals || vals.length !== E.length) return false;
+    for (var i = 0; i < E.length; i++) if (!(Math.abs(vals[i] - E[i]) <= 5 * place)) return false;
+    return true;
+  }
+
+  // each value is its exact value rounded to the place ("Round 62.1504 to the nearest tenth" wants 62.2: 62.15 is
+  // within half a tenth but not rounded to the tenth)
+  function rdExact(W, E, place) {
+    if (!W || !E || W.length !== E.length) return false;
+    for (var i = 0; i < E.length; i++) if (Math.abs(W[i] - rdRound(E[i], place)) > place * 1e-6) return false;
+    return true;
+  }
+
+  function checkRounded(P, lineTexts, opts) {
+    var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P;
+    var texts = lineTexts.map(rdReadable);
+    var R = check(RD.base, texts, opts);
+    if (!R.ok) return R;
+    R.problem = P;
+    R.lines.forEach(function (r, i) { r.raw = lineTexts[i]; });
+    var lastIdx = -1;
+    for (var i = 0; i < lineTexts.length; i++) if (normalize(texts[i])) lastIdx = i;
+    var E = roundTargets(P);
+    if (!E || lastIdx < 0 || !R.lines) return R;
+    var clear = function (r) { delete r.reason; delete r.diag; delete r.message; delete r.messageKey; delete r.messageParams; delete r.note; };
+    var stop = R.firstWrong >= 0 ? R.firstWrong : R.firstUnreadable;
+    if (stop >= 0) {
+      // from the line the exact check stopped at to the end: rounded values ("4.472", then "4.5"), each within half of
+      // the place; the last one is the answer (rounded to the place exactly on "Round 62.1504 …"), or off by about one
+      // in the last place (reason 'rounding'). Anything else there keeps the exact verdict.
+      var verdicts = [], chain = true, j;
+      for (j = stop; j <= lastIdx && chain; j++) {
+        if (!normalize(texts[j])) { verdicts[j] = null; continue; }
+        var W = rdLineValues(texts[j], P, E), vd = rdVerdict(W, E, RD.place);
+        if (vd === 'within' && RD.required && j === lastIdx && !rdExact(W, E, RD.place)) vd = 'rounding';
+        if (vd === 'within' || (vd === 'rounding' && j === lastIdx)) verdicts[j] = vd; else chain = false;
+      }
+      if (chain) {
+        var prev = R.lastOkIndex;
+        if (word && R.modelIndex < 0) { R.modelIndex = stop; R.lines[stop].model = true; }
+        for (j = stop; j <= lastIdx; j++) {
+          var r = R.lines[j];
+          clear(r);
+          if (!normalize(texts[j])) { r.status = 'empty'; continue; }
+          r.normalized = normalize(texts[j]);
+          r.prevIndex = prev;
+          if (verdicts[j] === 'within') { r.status = 'ok'; r.rounded = { place: RD.place }; r.note = 'rounded to ' + RD.words; prev = j; }
+          else { r.status = 'wrong'; r.reason = 'rounding'; r.diag = { tags: ['rounding-place'], facts: { place: RD.place } }; }
+        }
+        R.firstUnreadable = -1;
+        R.message = null; R.messageKey = null; R.messageParams = null;
+        if (verdicts[lastIdx] === 'within') {
+          R.firstWrong = -1; R.lastOkIndex = lastIdx;
+          if (word && R.modelIndex === stop && T.kind === 'statement') { R.state = 'need-equation'; withMsg(R, 'need-equation', { v: T.variable }); }
+          else R.state = 'complete';
+        } else { R.firstWrong = lastIdx; R.lastOkIndex = prev; R.state = 'wrong'; }
+        return R;
+      }
+    }
+    if (R.firstWrong >= 0) {
+      var w = R.lines[R.firstWrong];
+      if (w.diag && w.diag.tags && w.diag.tags.indexOf('rounded-early') < 0 && rdEarly(P, texts[R.firstWrong], E)) w.diag.tags.unshift('rounded-early');
+      return R;
+    }
+    // "Round 62.1504 to the nearest hundredth": the exact number is not the answer yet
+    if (RD.required && R.state === 'complete' && E.some(function (e) { return Math.abs(e / RD.place - Math.round(e / RD.place)) > 1e-7; })) {
+      R.state = 'incomplete'; withMsg(R, 'fin-round');
+    }
+    return R;
+  }
+
+  // follows() on a rounded problem (its third argument): ≈ reads as =, and a line of rounded numbers within half of
+  // the place of the line before's values keeps them
+  function rdFollows(prevText, lineText, P) {
+    var a = rdReadable(prevText), b = rdReadable(lineText), f = follows(a, b);
+    if (f === true) return true;
+    var A = parseLine(a, P.kind === 'statement' ? P.variable : null), vals = null;
+    if (A.error) return f;
+    if (A.kind === 'expr' && !A.vars.length) vals = [evalAt(A, 0)];
+    else if (A.kind === 'statement' && !A.special && P.kind === 'statement') {
+      var SA = describeSet(A, P.variable);
+      if (!SA.intervals.length && SA.points.length) vals = SA.points.slice().sort(function (x, y) { return x - y; });
+    }
+    if (!vals) return f;
+    return rdVerdict(rdLineValues(b, P, vals), vals, P.round.place) === 'within' ? true : f;
+  }
+
+  // the rounded answer in a hint: a decimal written anywhere (also as ".73"; not one the problem writes), a whole
+  // number after "=", "≈", "about", "is", "rounds to", "es", "redondea a" and the like
+  function roundLeak(t, P) {
+    var E = roundTargets(P);
+    if (!E) return null;
+    var own = (normalize(P.raw) || '').match(/\d*\.?\d+/g) || [];
+    for (var i = 0; i < E.length; i++) {
+      var f = rdForm(Math.abs(E[i]), P.round.place), forms = [f];
+      if (f.indexOf('.') >= 0) { var g = f.replace(/0+$/, '').replace(/\.$/, ''); if (forms.indexOf(g) < 0 && g !== '0') forms.push(g); }
+      for (var z = forms.length - 1; z >= 0; z--) if (/^0\.\d/.test(forms[z]) && forms.indexOf(forms[z].slice(1)) < 0) forms.push(forms[z].slice(1));
+      for (var k = 0; k < forms.length; k++) {
+        var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
+        if (own.indexOf(forms[k]) >= 0) continue;
+        var re = forms[k].indexOf('.') >= 0 ? new RegExp('(?:^|[^0-9./a-z])' + e + tail) :
+          new RegExp('(?:=|≈|\\b(?:about|around|approximately|roughly|nearly|close to|near|is|are|be|was|equals?|gives?|gets?|makes?|to|aproximadamente|cerca de|m[aá]s o menos|alrededor de|es|son|sea|da|igual a|a))\\s*-?\\s*' + e + tail);
+        if (re.test(t)) return { value: E[i], form: forms[k] };
+      }
+    }
+    return null;
+  }
+
+  // ---- data lists (extension 13, Part 4) ----
+  // A data problem gives a list of numbers (or (x, y) pairs, or a table "x: …; y: …") and asks for a statistic: the
+  // mean, median, mode, range, minimum or maximum, the first or third quartile, the IQR, the five-number summary, the
+  // sample or population standard deviation, a count (how many values in an interval, above or below a number), the
+  // correlation coefficient r, or the direction (and strength) of the association; in English or Spanish ("Halla la
+  // mediana de 3, 8, 5", "el rango intercuartílico", "asociación positiva fuerte"). It may name a plot (dot plot,
+  // histogram, box plot, scatter plot): the page draws it from the list (src/visuals.js), never marking an answer.
+  // Quartiles follow the TI-84 / NY Regents convention: Q1 and Q3 are the medians of the lower and upper halves, and
+  // when the count is odd the median itself is in neither half (clStats, from the classify section, gives every center
+  // and spread, so the two readers can never disagree).
+  // readData(raw) → the problem (kind 'data'; P.data below), null when the text is not a data problem (a function's
+  // range over a domain, "the mean of 4, 8 and x is 9", a sequence, values of an expression), or a refusal with a
+  // message (a list that can't be split safely, such as "12,500,8"; two lists, such as day numbers and the data; r or an
+  // association with no pairs). checkData(P, lines) → the result check() returns. A line is a labeled value ("median =
+  // 8", "Q1 = 4, Q3 = 9", "IQR = 9 − 4 = 5", "s ≈ 2.14", "r ≈ 0.98"), the list (in any order) or one of its halves, a
+  // calculation ("3 + 8 + 5 = 16"), a number, or the association in words ("strong positive association", "asociación
+  // negativa débil"). Every number is checked exactly against the data. A rounded value follows the problem's rounding
+  // phrase (S.rounding, extension 8: the exact value rounded half-up to the place is the answer; the exact value itself,
+  // or a value written to more places than asked that is the true value to those places, is fine but not finished). A
+  // problem that changes the data or asks for a goal ("the score she needs", "a fourth score is added", "above the
+  // mean", a number outside the list) is not read. With no phrase, a standard deviation or r is accepted as a
+  // decimal correct to the places written when it has at least `unroundedDecimals` places. The thresholds (the strength
+  // of r, those decimals, which standard deviation "standard deviation" alone means, the longest list) are the `data`
+  // section of src/steps-config.js, read through the config getter at the top of this file.
+  function dlConfig() {
+    var c = null;
+    try { c = typeof getStepsConfig === 'function' ? getStepsConfig() : null; } catch (e) { c = null; }
+    return c && c.data ? c.data : null;
+  }
+  MESSAGES['problem-data-list'] = 'I can’t tell where one number ends and the next one starts. Separate the values with a comma and a space, like 3, 8, 5.';
+  MESSAGES['problem-data-labels'] = 'I see numbers that may be labels, like day numbers, next to the data. Give just the data values, like 4, 6, 9.';
+  MESSAGES['problem-data-pairs'] = 'For this, I need (x, y) pairs, like (1, 3), (2, 5), (3, 8).';
+  MESSAGES['problem-data-flat'] = 'All the x values or all the y values are the same, so these points have no r.';
+  MESSAGES['problem-data-many'] = 'This list is too long for this page. Use at most {max} values.';
+  MESSAGES['problem-data-bins'] = 'These intervals overlap, so one value could go in two bars. Use intervals like 0–10, 10–20, 20–30.';
+  MESSAGES['problem-data-config'] ='This page can’t check data problems.';
+  MESSAGES['err-data-line'] = 'Write a line like median = 8, or a calculation like 3 + 5 = 8.';
+  MESSAGES['dl-why-center'] = 'Line {n} gives a center that does not fit the data. Put the values in order and work it out again.';
+  MESSAGES['dl-why-spread'] = 'Line {n} gives a value that does not fit the ordered data. Check which values you used.';
+  MESSAGES['dl-why-sd'] = 'Line {n} gives a standard deviation that does not fit the data. Check which one the problem asks for, and each step.';
+  MESSAGES['dl-why-r'] = 'Line {n} gives an r that does not fit the points. Check how you entered the points.';
+  MESSAGES['dl-why-assoc'] = 'Line {n} does not match how the points go. As x gets bigger, does y go up or down, and how close are the points to a line?';
+  MESSAGES['dl-why-count'] = 'Line {n} gives a count that does not fit the data. Count again, and look closely at values on the edges.';
+  MESSAGES['dl-why-list'] = 'Line {n} does not have the same values as the data. Check that every value is copied once.';
+  MESSAGES['dl-why-value'] = 'Line {n} gives a number that does not come from this data. Look again at what the problem asks for.';
+  MESSAGES['fin-data-more'] = 'Every line so far is fine. Keep going until you give every value the problem asks for.';
+  MESSAGES['fin-data-exact'] = 'Every line so far is fine. Give the exact value, since the problem does not ask you to round.';
+  MESSAGES['fin-data-decimals'] = 'Every line so far is fine. Give the value to at least {d} decimal places.';
+  MESSAGES['fin-data-strength'] = 'Every line so far is fine. Now say how strong the association is, too.';
+
+  // the text with accents taken off, lower case, the dashes as '-', Σ kept apart from σ (∑), ¿ ¡ dropped
+  function dlFlat(s) {
+    return String(s == null ? '' : s).replace(/Σ/g, '∑').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
+      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/[−–—﹣－‒―]/g, '-').replace(/[¿¡]/g, ' ');
+  }
+  // the statistic a problem asks for, in the order tried: each phrase is taken out once found, so "standard deviation"
+  // inside "sample standard deviation" and "range" inside "interquartile range" count once
+  var DL_ASK = [
+    ['five', /\bfive[ -]?number summary\b|\bresumen de (?:los )?cinco numeros\b/],
+    ['iqr', /\binterquartile range\b|\biqr\b|\brango intercuartil(?:ico)?\b|\bric\b/],
+    ['quartiles', /\bfirst and third quartiles?\b|\bprimer y (?:el )?tercer cuartil(?:es)?\b|\b(?:the )?quartiles\b|\blos cuartiles\b/],
+    ['q1', /\bfirst quartile\b|\blower quartile\b|\bq1\b|\bprimer cuartil\b|\bcuartil inferior\b/],
+    ['q3', /\bthird quartile\b|\bupper quartile\b|\bq3\b|\btercer cuartil\b|\bcuartil superior\b/],
+    ['s', /\bsample standard deviation\b|\bdesviacion (?:estandar|tipica) muestral\b/],
+    ['sigma', /\bpopulation standard deviation\b|\bdesviacion (?:estandar|tipica) (?:poblacional|de la poblacion)\b/],
+    ['sd', /\bstandard deviation\b|\bdesviacion (?:estandar|tipica)\b/],
+    ['r', /\bcorrelation coefficient(?: r)?\b|\bcoeficiente de correlacion(?: r)?\b|\b(?:find|calculate|compute|state|give|halla|calcula|encuentra|da) r\b|\bvalue of r\b|\bvalor de r\b/],
+    ['association', /\bassociation\b|\basociacion\b|\bcorrelation\b|\bcorrelacion\b/],
+    ['median', /\bmedian\b|\bmediana\b/],
+    ['mean', /\bmean\b|\baverage\b|\bmedia\b|\bpromedio\b/],
+    ['mode', /\bmode\b|\bmoda\b/],
+    ['range', /\brange\b|\brango\b|\brecorrido\b/],
+    ['min', /\bminimum(?: value)?\b|\bvalor minimo\b|\bminimo\b|\bsmallest value\b/],
+    ['max', /\bmaximum(?: value)?\b|\bvalor maximo\b|\bmaximo\b|\blargest value\b/]
+  ];
+  var DL_PLOT = [['dot', /\bdot ?plot\b|\bline plot\b|\bdiagrama de puntos\b|\bgrafica de puntos\b/], ['histogram', /\bhistogram\b|\bhistograma\b/],
+    ['box', /\bbox(?:-and-whisker| and whisker)? ?plot\b|\bdiagrama de caja(?: y bigotes)?\b|\bgrafica de caja\b/], ['scatter', /\bscatter ?plot\b|\bdiagrama de dispersion\b|\bgrafica de dispersion\b/]];
+  // the words that make a list something other than data: a function's range over a domain, a sequence's terms, a
+  // regression line, a probability, a rate, a letter to find ("Let s be her third score. What must s be …"); and the
+  // strength question
+  var DL_NOT = /\bdomain\b|\bdominio\b|\bsequences?\b|\bsucesion(?:es)?\b|\bsecuencias?\b|\bterms?\b|\bterminos?\b|\bnext\b|\bsiguientes?\b|\bregression\b|\bregresion\b|\bbest[ -]fit\b|\bmejor ajuste\b|\bslope\b|\bpendiente\b|\bpredict|\bpredec|\bprobabilit|\bprobabilidad\b|\bfunction\b|\bfuncion\b|\bequation\b|\becuacion\b|\bsolve\b|\bresuelve\b|\brates?\b|\btasas?\b|\blet [a-z] (?:be|represent|stand)|\bsea [a-z]\b|\bmust\b|\bdebe\b/;
+  // the words of a problem that changes the data or asks for a goal ("What score does she need on the third test …",
+  // "A fourth score of 100 is added", "if each value is doubled", "how many values are above the mean", "the mean
+  // absolute deviation", "the sixth number"): the list is then not the whole question, so the problem is not read
+  var DL_CHANGE = /\bneeds?\b|\bneeded\b|\bgoal\b|\bnew\b|\badded\b|\badd(?:s|ing)? (?:a|an|one|another)\b|\bremoved?\b|\bdropped\b|\breplaced?\b|\bdoubled?\b|\btripled?\b|\bhalved\b|\b(?:increased|decreased|multiplied|divided) by\b|\b(?:each|every) (?:value|number|score|data value)\b|\b(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|missing|another|one more|other) (?:number|value|score|test|quiz|exam|grade|game|data value)\b|\b(?:above|below|over|under|greater than|less than|more than|fewer than|higher than|lower than) (?:the )?(?:mean|median|average)\b|\babsolute deviation\b|\bmean deviation\b|\bnecesit|\bmeta\b|\bnuev[oa]s?\b|\bagreg|\ba[nñ]ad|\bquit(?:a|an|ado|ada)\b|\belimin|\bduplic|\bel doble\b|\btriplic|\bcada (?:valor|numero|dato|nota)\b|\b(?:segund|tercer|cuart|quint|sext|septim|octav|noven|decim)[oa]? (?:numero|valor|nota|examen|prueba|partido|dato|puntuacion)\b|\b(?:otr|ultim)[oa] (?:numero|valor|nota|examen|prueba|dato)\b|\bque falta\b|\b(?:por encima|por debajo|encima|debajo|mayores?|menores?|mas|menos) (?:de |que )?(?:la |el )?(?:media|mediana|promedio)\b|\bdesviacion (?:media )?absoluta\b|\bdesviacion media\b/;
+  var DL_STRENGTH_Q = /\bstrength\b|\bstrong or weak\b|\bweak or strong\b|\bhow strong\b|\bfuerza\b|\bfuerte o debil\b|\bdebil o fuerte\b|\bque tan fuerte\b/;
+  var DL_N = '-?\\d+(?:\\.\\d+)?';
+  // how many values are in an interval, between two numbers, above or below one
+  var DL_HOW_MANY = /\b(?:how many|cuant[oa]s)\b/;
+  var DL_COUNT = new RegExp('(?:\\b(?:in|en) (?:the |el )?interval[o]? (' + DL_N + ')\\s*-\\s*(' + DL_N + ')|\\bbetween (' + DL_N + ') and (' + DL_N + ')|\\bentre (' + DL_N + ') y (' + DL_N + ')|\\bfrom (' + DL_N + ') to (' + DL_N + ')|\\bde (' + DL_N + ') a (' + DL_N + ')|\\b(mayores o iguales (?:que|a)|menores o iguales (?:que|a)|(?:greater|more) than or equal to|(?:less|fewer) than or equal to|greater than|more than|above|over|mayores? (?:que|de)|mas de|por encima de|less than|fewer than|below|under|menores? (?:que|de)|menos de|por debajo de|at least|al menos|como minimo|at most|no more than|como maximo|a lo sumo) (' + DL_N + '))');
+  var DL_BINS = new RegExp('\\b(?:intervals|intervalos|bins|clases)\\b[^.?]*?((?:' + DL_N + ')\\s*-\\s*(?:' + DL_N + ')(?:\\s*(?:,|and|y)\\s*(?:and\\s+|y\\s+)?(?:' + DL_N + ')\\s*-\\s*(?:' + DL_N + '))+)');
+  var DL_WIDTH = new RegExp('\\b(?:intervals?|intervalos?|bins?|clases?) (?:of width|with width|de ancho|con (?:un )?ancho de) (' + DL_N + ')(?:,? (?:starting at|que empiezan en|que empieza en|empezando en|desde) (' + DL_N + '))?');
+  // a word for the labels of a list ("on days 1, 2, 3"): such a list is not the data
+  var DL_LABEL_WORD = /(?:days?|weeks?|months?|years?|games?|rounds?|trials?|hours?|minutes?|tests? number|dias?|semanas?|mes(?:es)?|anos?|partidos?|rondas?|horas?|minutos?|juegos?)\s*$/;
+  function dlCut(s, a, b) { var fill = ''; for (var i = a; i < b; i++) fill += ' '; return s.slice(0, a) + fill + s.slice(b); }
+  // the numbers of a text in runs (a list): { runs: [{ values, start, end }], ambiguous }. A comma with no space
+  // between digits and three digits after it is a thousands comma (1,000) when the list's other commas have a space;
+  // a list that mixes commas with and without a space, or thousands commas with bare commas, can't be split safely.
+  var DL_TOKEN = /[-+]?(?:\d{1,3}(?:,\d{3})+(?!\d|,\d)|\d+)(?:\.\d+)?|[-+]?\.\d+/g;
+  function dlRuns(s) {
+    var re = new RegExp(DL_TOKEN.source, 'g'), toks = [], m, runs = [], ambiguous = false;
+    while ((m = re.exec(s))) {
+      if (/[a-z0-9_.]/i.test(s.charAt(m.index - 1))) continue;   // "x2", "Q1": not data
+      toks.push({ text: m[0], start: m.index, end: m.index + m[0].length });
+    }
+    var out = toks, cur = null;
+    for (var i = 0; i < out.length; i++) {
+      var tk = out[i], gap = cur ? s.slice(cur.end, tk.start) : null;
+      var sep = gap === null ? null : /^,$/.test(gap) ? 'bare' : /^\s*[,;]\s*(?:(?:and|y|&)\s+)?$/.test(gap) || /^\s+(?:and|y|&)\s+$/.test(gap) || /^\s*,\s*(?:and|y)\s*$/.test(gap) ? 'spaced' : null;
+      if (cur && sep) {
+        // "12,500,8": a bare comma before three digits may be a thousands comma
+        if (sep === 'bare' && /^\d{3}(?:\.|$)/.test(tk.text)) cur.seps.three = true;
+        cur.values.push(tk.text); cur.end = tk.end; cur.seps[sep] = true;
+      } else {
+        if (cur) runs.push(cur);
+        cur = { values: [tk.text], start: tk.start, end: tk.end, seps: {} };
+      }
+    }
+    if (cur) runs.push(cur);
+    runs.forEach(function (rn) {
+      var grouped = rn.values.some(function (v) { return v.indexOf(',') >= 0; });
+      if ((rn.seps.bare && rn.seps.spaced) || (grouped && rn.seps.bare) || rn.seps.three) ambiguous = true;
+      if (grouped && rn.values.length === 1 && /^\d{1,3}(,\d{3}){2,}$/.test(rn.values[0])) rn.alone = true;   // "100,200,300": a list or a big number?
+      rn.nums = rn.values.map(function (v) { return Number(v.replace(/,/g, '')); });
+    });
+    return { runs: runs, ambiguous: ambiguous };
+  }
+  function dlMedian(a) { return clMedianOf(a); }
+  function dlModes(a) {
+    var cnt = {}, most = 0, keys = [];
+    a.forEach(function (v) { var k = String(v); if (!cnt[k]) { cnt[k] = 0; keys.push(v); } cnt[k]++; if (cnt[k] > most) most = cnt[k]; });
+    var modes = keys.filter(function (v) { return cnt[String(v)] === most; });
+    if (most < 2 || modes.length === keys.length) modes = [];
+    return { modes: modes.sort(function (p, q) { return p - q; }), most: most };
+  }
+  // every statistic of a list (clStats for the centers, quartiles and spread) and of a list of pairs (r)
+  function dlStats(values, pairs) {
+    var out = { n: 0 };
+    if (values && values.length) {
+      var st = clStats(values), a = st.sorted, n = a.length, half = Math.floor(n / 2);
+      var sum = a.reduce(function (s, v) { return s + v; }, 0), ss = a.reduce(function (s, v) { return s + (v - st.mean) * (v - st.mean); }, 0), md = dlModes(a);
+      out = { n: n, sorted: a, sum: sum, mean: st.mean, median: st.median, q1: st.q1, q3: st.q3, iqr: st.iqr, range: st.range, min: st.min, max: st.max,
+        modes: md.modes, most: md.most, ss: ss, svar: n > 1 ? ss / (n - 1) : NaN, pvar: ss / n, s: n > 1 ? Math.sqrt(ss / (n - 1)) : NaN, sigma: Math.sqrt(ss / n),
+        lower: a.slice(0, half), upper: a.slice(n - half) };
+      // the quartiles with the median counted in both halves (another convention, and a common slip on Regents work)
+      if (n % 2 === 1 && n >= 3) {
+        out.lowerIn = a.slice(0, half + 1); out.upperIn = a.slice(n - half - 1);
+        out.q1In = clMedianOf(out.lowerIn); out.q3In = clMedianOf(out.upperIn); out.iqrIn = out.q3In - out.q1In;
+      }
+      // the middle of the list as written, before sorting (the median-unsorted slip)
+      var w = values, wn = w.length;
+      out.unsortedMiddle = wn % 2 ? w[(wn - 1) / 2] : (w[wn / 2 - 1] + w[wn / 2]) / 2;
+      out.midSum = n % 2 ? NaN : a[n / 2 - 1] + a[n / 2];
+    }
+    if (pairs && pairs.length >= 2) {
+      var k = pairs.length, mx = 0, my = 0, sxx = 0, syy = 0, sxy = 0;
+      pairs.forEach(function (p) { mx += p[0] / k; my += p[1] / k; });
+      pairs.forEach(function (p) { sxx += (p[0] - mx) * (p[0] - mx); syy += (p[1] - my) * (p[1] - my); sxy += (p[0] - mx) * (p[1] - my); });
+      out.pairCount = k; out.meanX = mx; out.meanY = my;
+      out.r = sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : NaN;
+      if (Math.abs(out.r) > 1) out.r = out.r > 0 ? 1 : -1;
+    }
+    return out;
+  }
+  // the direction and strength r gives (the `data.strength` thresholds)
+  function dlAssoc(r, cfg) {
+    var S = cfg.strength, a = Math.abs(r);
+    if (a < S.none) return { dir: 'none', strength: null };
+    return { dir: r > 0 ? 'positive' : 'negative', strength: a >= S.strong ? 'strong' : a >= S.weak ? 'moderate' : 'weak' };
+  }
+  var DL_STAT_EN = { mean: 'mean', median: 'median', mode: 'mode', range: 'range', min: 'min', max: 'max', q1: 'Q1', q3: 'Q3', iqr: 'IQR', s: 's', sigma: 'σ', sd: 'standard deviation', r: 'r', count: 'count' };
+  // the statistics that are usually not a short decimal: with no rounding phrase, a decimal correct to its places is accepted
+  var DL_IRRATIONAL = { s: true, sigma: true, sd: true, r: true };
+  function dlText(v, irrational) {
+    var d4 = Math.round(v * 10000) / 10000;
+    return near(v, d4, 1e-12) ? String(d4) : irrational && !near(v, Number(fmtNum(v)), 1e-12) ? String(d4) : fmtNum(v);
+  }
+  function dlCountOf(values, c) {
+    return values.filter(function (v) {
+      var lo = c.lo == null || (c.loIn ? v >= c.lo - 1e-9 : v > c.lo + 1e-9), hi = c.hi == null || (c.hiIn ? v <= c.hi + 1e-9 : v < c.hi - 1e-9);
+      return lo && hi;
+    }).length;
+  }
+  function dlCountSpec(m) {
+    var g = function (k) { return m[k] != null ? Number(m[k]) : null; };
+    if (m[1] != null) return { lo: g(1), hi: g(2), loIn: true, hiIn: true, interval: true };
+    if (m[3] != null) return { lo: g(3), hi: g(4), loIn: true, hiIn: true };
+    if (m[5] != null) return { lo: g(5), hi: g(6), loIn: true, hiIn: true };
+    if (m[7] != null) return { lo: g(7), hi: g(8), loIn: true, hiIn: true };
+    if (m[9] != null) return { lo: g(9), hi: g(10), loIn: true, hiIn: true };
+    var w = m[11], x = g(12);
+    if (/^(?:greater than|more than|above|over|mayores? (?:que|de)|mas de|por encima de)$/.test(w)) return { lo: x, hi: null, loIn: false };
+    if (/^(?:less than|fewer than|below|under|menores? (?:que|de)|menos de|por debajo de)$/.test(w)) return { lo: null, hi: x, hiIn: false };
+    if (/^(?:at least|al menos|como minimo|mayores o iguales (?:que|a)|(?:greater|more) than or equal to)$/.test(w)) return { lo: x, hi: null, loIn: true };
+    return { lo: null, hi: x, hiIn: true };
+  }
+
+  function readData(raw) {
+    var text0 = String(raw == null ? '' : raw).trim();
+    if (!text0 || /\.\.\.|…/.test(text0)) return null;
+    var flat = dlFlat(text0).replace(/['’]/g, '').replace(/(\d)\s+(?:m|g|l|h)\b/g, '$1');
+    // a function (f(x)), a letter in the math ("2x + 1", "and x is 9", "x = 1, 2, 3"): not a data problem
+    if (/[a-z]\s*\(\s*[a-z]\s*\)/.test(flat) || DL_NOT.test(flat) || DL_CHANGE.test(flat)) return null;
+    var scan = flat.replace(/\$/g, ' ').replace(/%/g, ' ');
+    // pairs or a table "x: 1, 2, 3; y: 4, 5, 6" (clPairs, from the classify section)
+    var pr = clPairs(scan), pairs = null;
+    if (pr) { pairs = pr.pairs; scan = dlCut(scan, pr.start, pr.end); }
+    scan = scan.replace(/\(\s*x\s*,\s*y\s*\)/g, function (s) { return dlCut(s, 0, s.length); });
+    // the count question and the histogram's intervals
+    var count = null, bins = null, width = null, hm = DL_HOW_MANY.exec(scan), cm = null, bm, wm;
+    if (hm) {
+      cm = DL_COUNT.exec(scan.slice(hm.index));
+      if (cm && scan.slice(hm.index, hm.index + cm.index).indexOf('?') < 0) { count = dlCountSpec(cm); scan = dlCut(scan, hm.index + cm.index, hm.index + cm.index + cm[0].length); }
+    }
+    if ((bm = DL_BINS.exec(scan))) {
+      bins = [];
+      var bre = new RegExp('(' + DL_N + ')\\s*-\\s*(' + DL_N + ')', 'g'), b1;
+      while ((b1 = bre.exec(bm[1]))) bins.push([Number(b1[1]), Number(b1[2])]);
+      var bs = bm.index + bm[0].length - bm[1].length;
+      scan = dlCut(scan, bs, bs + bm[1].length);
+    } else if ((wm = DL_WIDTH.exec(scan))) {
+      width = { w: Number(wm[1]), start: wm[2] != null ? Number(wm[2]) : null };
+      scan = dlCut(scan, wm.index, wm.index + wm[0].length);
+    }
+    // Q1 and Q3 are read as asks below (from the text before they are blanked), never as a letter or a number
+    var scanQ = scan;
+    scan = scan.replace(/\bq\s*[13]\b/g, '  ');
+    // a letter standing in the math: "2x", "x =", "+ n", a single letter word that is not a, e, i, o, r, s, u or y
+    // ("between x and y", "entre x e y" name the two variables)
+    if (/\d[a-z](?![a-z])/.test(scan) || /(?:^|[^a-z])[a-z]\s*(?:=|<|>|\^|\+|\*)/.test(scan) || /[=+*^\/<>]\s*[a-z](?![a-z])/.test(scan) ||
+      /(?:^|[^a-z0-9ñ])[b-df-hj-nptv-xz](?![a-z0-9ñ])/.test(scan.replace(/\b(?:x|y)\s*-?\s*(?:values?|valores?|axis|eje)\b/g, ' ').replace(/\b(?:x (?:and|e|y) y|y (?:and|e|y) x)\b/g, ' '))) return null;
+    // what is asked
+    var words = scanQ, asks = [], k, wd;
+    for (k = 0; k < DL_ASK.length; k++) {
+      if (DL_ASK[k][1].test(words)) { asks.push(DL_ASK[k][0]); words = words.replace(new RegExp(DL_ASK[k][1].source, 'g'), ' '); }
+    }
+    if (count) asks.push('count');
+    var strengthAsked = DL_STRENGTH_Q.test(flat), plot = null;
+    if (strengthAsked && asks.indexOf('association') < 0) asks.push('association');
+    for (k = 0; k < DL_PLOT.length; k++) if (DL_PLOT[k][1].test(flat)) { plot = DL_PLOT[k][0]; break; }
+    // "Which is greater, the mean or the median?" compares two values: not read
+    if (/\b(?:greater|larger|bigger|smaller|less|lesser|higher|lower|mayor|menor|which|cual)\b/.test(words) && asks.length > 1 && !count) return null;
+    if (!asks.length) return null;
+    var list = dlRuns(scan), runs = list.runs.filter(function (rn) { return rn.values.length >= 2; });
+    var cfg = dlConfig();
+    var refuse = function (key, params) { return withMsg({ ok: false, error: 'data' }, key, params); };
+    var needPairs = asks.indexOf('r') >= 0 || asks.indexOf('association') >= 0;
+    if (pairs) {
+      if (runs.length || asks.some(function (a) { return a !== 'r' && a !== 'association'; })) return null;
+    } else {
+      if (list.ambiguous || (!runs.length && list.runs.some(function (rn) { return rn.alone; }))) return refuse('problem-data-list');
+      if (runs.length > 1) return refuse('problem-data-labels');
+      if (!runs.length) return null;
+      if (DL_LABEL_WORD.test(scan.slice(0, runs[0].start).replace(/[\s(\[{:]+$/, ''))) return refuse('problem-data-labels');
+      if (needPairs) return refuse('problem-data-pairs');
+    }
+    var n = pairs ? pairs.length : runs[0].nums.length;
+    // a number on its own outside the list, the count and the intervals ("The mean of 6 numbers is 10", "a mean of
+    // 88"): the question is about more than the list, so it is not read (the number of values, "the 5 scores", is fine)
+    if (list.runs.some(function (rn) { return rn.values.length === 1 && rn.nums[0] !== n; })) return null;
+    if (!cfg) return refuse('problem-data-config');
+    if (n > cfg.maxValues) return refuse('problem-data-many', { max: cfg.maxValues });
+    // intervals that overlap ("0–12, 10–20"): a value could sit in two bars, so the histogram and the count can't be read
+    if (bins) {
+      var sb = bins.slice().sort(function (p, q) { return p[0] - q[0]; });
+      for (k = 1; k < sb.length; k++) if (sb[k][0] < sb[k - 1][1] - 1e-9) return refuse('problem-data-bins');
+    }
+    var values = pairs ? null : runs[0].nums, st = dlStats(values, pairs);
+    if (pairs && !isFinite(st.r)) return refuse('problem-data-flat');
+    if (!pairs && n < 2) return null;
+    // the asks in order: the five-number summary is its five values; "the quartiles" both; plain "standard deviation" as
+    // the config says (sample, population or either)
+    var order = [];
+    asks.forEach(function (a) {
+      if (a === 'five') ['min', 'q1', 'median', 'q3', 'max'].forEach(function (x) { if (order.indexOf(x) < 0) order.push(x); });
+      else if (a === 'quartiles') ['q1', 'q3'].forEach(function (x) { if (order.indexOf(x) < 0) order.push(x); });
+      else if (a === 'sd') { var u = cfg.sdUnspecified === 'sample' ? 's' : cfg.sdUnspecified === 'population' ? 'sigma' : 'sd'; if (order.indexOf(u) < 0 && order.indexOf('s') < 0 && order.indexOf('sigma') < 0) order.push(u); }
+      else if (order.indexOf(a) < 0) order.push(a);
+    });
+    if ((order.indexOf('s') >= 0 || order.indexOf('sd') >= 0) && !(n > 1)) return null;
+    // the histogram's intervals: the ones the problem names, else equal widths from the width (and start) it names
+    if (plot === 'histogram' && !bins && width && width.w > 0 && values) {
+      var lo = width.start != null ? width.start : Math.floor(st.min / width.w) * width.w, list2 = [], whole = values.every(function (v) { return v === Math.round(v); });
+      for (var b = lo; b <= st.max + 1e-9 && list2.length < 40; b += width.w) list2.push([b, whole ? b + width.w - 1 : b + width.w]);
+      bins = list2;
+    }
+    // a count in one of those intervals follows the histogram's rule (histogramScene in src/visuals.js), so the bar the
+    // page draws and the count it accepts agree: intervals that share edges ("0–10, 10–20") hold [a, b), the last one
+    // closed; whole-number intervals one apart ("10–19, 20–29") hold both ends
+    if (count && count.interval && bins && bins.length) {
+      var shared = !(bins.every(function (q) { return q[1] === Math.round(q[1]); }) && bins.length > 1 && bins[1][0] === bins[0][1] + 1);
+      for (k = 0; k < bins.length; k++) {
+        if (near(bins[k][0], count.lo, 1e-9) && near(bins[k][1], count.hi, 1e-9)) { if (shared && k < bins.length - 1) count.hiIn = false; break; }
+      }
+    }
+    var answers = {}, parts = [];
+    order.forEach(function (a) {
+      if (a === 'association') { answers.association = dlAssoc(st.r, cfg); return; }
+      if (a === 'mode') { answers.mode = st.modes.slice(); parts.push('mode = ' + (st.modes.length ? st.modes.map(fmtNum).join(' and ') : 'no mode')); return; }
+      if (a === 'count') { answers.count = dlCountOf(values, count); parts.push('count = ' + answers.count); return; }
+      if (a === 'sd') { answers.sd = [st.s, st.sigma]; parts.push('s ≈ ' + dlText(st.s, true) + ' (or σ ≈ ' + dlText(st.sigma, true) + ')'); return; }
+      answers[a] = st[a];
+      parts.push(DL_STAT_EN[a] + (DL_IRRATIONAL[a] && !near(st[a], Number(fmtNum(st[a])), 1e-12) ? ' ≈ ' : ' = ') + dlText(st[a], DL_IRRATIONAL[a]));
+    });
+    if (answers.association) {
+      var A = answers.association;
+      parts.push(A.dir === 'none' ? 'no association' : (strengthAsked ? A.strength + ' ' : '') + A.dir + ' association');
+    }
+    var span = pairs ? [pr.start, pr.end] : [runs[0].start, runs[0].end], body = text0.slice(span[0], span[1]);
+    var P = { ok: true, raw: text0, body: body, kind: 'data', verb: 'data', topic: 'statistics', variable: null, normalized: normalize(body), answerText: parts.join(', ') };
+    P.data = { values: values, pairs: pairs, n: n, asks: order, plot: plot, count: count, bins: bins, width: width, strengthAsked: strengthAsked, stats: st, answers: answers };
+    var numeric = order.filter(function (a) { return a !== 'association' && a !== 'mode'; });
+    if (numeric.length === 1 && order.length === 1 && a1(numeric[0])) P.roundTargets = [a1(numeric[0])];
+    function a1(a) { var v = a === 'sd' ? st.s : answers[a]; return typeof v === 'number' && isFinite(v) ? v : null; }
+    // an association question alone is a choice between a few words: the check-up never asks it (src/diagnostic.js)
+    if (order.length === 1 && order[0] === 'association') P.guessAs = 'data-association';
+    return P;
+  }
+
+  // ---- the lines of a data problem
+  var DL_LABELS = [
+    ['lower', '(?:the )?(?:lower|bottom|first) half|(?:la )?mitad (?:inferior|de abajo|baja)'],
+    ['upper', '(?:the )?(?:upper|top|second) half|(?:la )?mitad (?:superior|de arriba|alta)'],
+    ['sorted', '(?:the )?(?:data )?(?:sorted|in order|ordered)|(?:los )?(?:datos )?(?:ordenad[oa]s|en orden)|(?:the )?data|(?:los )?datos'],
+    ['sqdev', '(?:the )?squared deviations|(?:the )?deviations squared|(?:los )?cuadrados de las desviaciones|(?:las )?desviaciones al cuadrado'],
+    ['dev', '(?:the )?deviations(?: from the mean)?|(?:las )?desviaciones(?: de la media)?'],
+    ['iqr', '(?:the )?iqr|(?:the )?interquartile range|(?:el )?rango intercuartil(?:ico)?|(?:el )?ric'],
+    ['q1', '(?:the )?q ?1|(?:the )?(?:first|lower) quartile|(?:el )?primer cuartil|(?:el )?cuartil inferior'],
+    ['q3', '(?:the )?q ?3|(?:the )?(?:third|upper) quartile|(?:el )?tercer cuartil|(?:el )?cuartil superior'],
+    ['svar', 's ?\\^ ?2|s²|(?:the )?sample variance|(?:la )?varianza muestral'],
+    ['pvar', 'σ ?x? ?\\^ ?2|σx?²|(?:the )?population variance|(?:la )?varianza poblacional'],
+    ['var', '(?:the )?variance|(?:la )?varianza'],
+    ['s', '(?:the )?sample (?:standard deviation|sd)|(?:la )?desviacion (?:estandar|tipica) muestral|s ?x|s'],
+    ['sigma', '(?:the )?population (?:standard deviation|sd)|(?:la )?desviacion (?:estandar|tipica) poblacional|σ ?x|σ|sigma'],
+    ['sd', '(?:the )?standard deviation|sd|(?:la )?desviacion (?:estandar|tipica)'],
+    ['r', '(?:the )?correlation coefficient(?: r)?|(?:el )?coeficiente de correlacion(?: r)?|r'],
+    ['median', '(?:the )?median|(?:la )?mediana|med'],
+    ['mean', '(?:the )?mean|(?:the )?average|(?:la )?media|(?:el )?promedio|x̄|xbar|x-bar|x bar'],
+    ['mode', '(?:the )?modes?|(?:la )?modas?'],
+    ['range', '(?:the )?range|(?:el )?rango|(?:el )?recorrido'],
+    ['min', '(?:the )?(?:min|minimum|smallest value|lowest value)|(?:el )?(?:minimo|valor minimo|valor mas pequeno)|min'],
+    ['max', '(?:the )?(?:max|maximum|largest value|highest value)|(?:el )?(?:maximo|valor maximo|valor mas grande)|max'],
+    ['n', '(?:the )?number of values|(?:la )?cantidad de (?:datos|valores)|n'],
+    ['count', '(?:the )?count|(?:el )?conteo|(?:la )?cantidad'],
+    ['sum', '(?:the )?(?:sum|total)|(?:la )?suma|(?:el )?total|∑ ?x?']
+  ];
+  var DL_SEP = '\\s*(?:=|≈|~=|:|\\bis\\b|\\bes\\b|\\bequals\\b|\\bigual a\\b)';
+  var DL_LABEL_RE = DL_LABELS.map(function (l) { return { id: l[0], re: new RegExp('^(?:' + l[1] + ')(?=' + DL_SEP + ')') }; });
+  var DL_SPLIT = new RegExp('(^|[,;]\\s*|\\s(?:and|y)\\s+)(?:' + DL_LABELS.map(function (l) { return l[1]; }).join('|') + ')(?=' + DL_SEP + ')', 'g');
+  var DL_FILLER = /^(?:so|then|thus|therefore|hence|entonces|asi que|luego|por lo tanto|the answer is|my answer is|answer|la respuesta es|respuesta)\s*[:,]?\s+/;
+  var DL_DIR = { positive: /\bpositiv[ea]s?\b|\bpositivo\b/, negative: /\bnegativ[ea]s?\b|\bnegativo\b/ };
+  var DL_STRENGTH = { strong: /\bstrong(?:ly)?\b|\bfuerte(?:mente)?\b/, moderate: /\bmoderate(?:ly)?\b|\bmoderad[oa]\b/, weak: /\bweak(?:ly)?\b|\bdebil(?:mente)?\b/ };
+  var DL_NONE = /\bno (?:association|correlation|relationship|trend|asociacion|correlacion|relacion)\b|\bno (?:hay|tiene|existe) (?:ninguna )?(?:asociacion|correlacion|relacion)\b|\bsin (?:asociacion|correlacion|relacion)\b|\bninguna (?:asociacion|correlacion|relacion)\b|^(?:none|ninguna)$/;
+  function dlLink(text) {
+    var t = String(text).replace(/\$/g, '').trim();
+    var um = /^([^a-z]*[\d)])\s*([a-z][a-z\s]*)$/.exec(t);
+    if (um && !/sqrt/.test(um[2])) t = um[1].trim();   // "8 miles", "3 values": the unit words are left off
+    if (!t) return null;
+    var lit = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(t), frac = /^[+-]?\d+\/\d+$/.test(t);
+    var nt = normalize(t);
+    if (!nt || /[a-z]/.test(nt.replace(/sqrt/g, ''))) return null;
+    var ex = parseExpr(nt);
+    if (ex.error || ex.vars.length) return null;
+    var v = evalAt(ex, 0);
+    if (!isFinite(v)) return null;
+    if (frac) { var fp = t.replace(/^[+-]/, '').split('/'); lit = Number(fp[1]) > 1 && gcd(Number(fp[0]), Number(fp[1])) === 1; }
+    var dm = /\.(\d+)$/.exec(t);
+    return { text: t, value: v, literal: lit, decimals: dm && lit ? dm[1].length : 0 };
+  }
+  // "9 − 4 = 5", "√7.5 ≈ 2.74": the links and the relation before each (rels[0] is the one after a label)
+  // a link that only names statistics ("Q3 − Q1", "max − min", "sum/n", "(Q1 + Q3)/2"): the formula, skipped (the
+  // numbers after it carry the claim)
+  var DL_FORMULA = /^[\s()+\-*\/^√·×÷\d.]*(?:\b(?:q ?[13]|max(?:imum)?|min(?:imum)?|sum|total|n|mean|median|range|iqr|xbar|maximo|minimo|suma|media|mediana|rango)\b[\s()+\-*\/^√·×÷\d.]*)+$/;
+  function dlChain(text, first) {
+    var bits = String(text).split(/\s*(=|≈|~=)\s*/), links = [], rels = [], carry = null;
+    for (var i = 0; i < bits.length; i += 2) {
+      var rel = i === 0 ? first || null : bits[i - 1] === '=' ? '=' : '≈';
+      if (carry !== null) rel = carry === '≈' || rel === '≈' ? '≈' : carry || rel;
+      if (i + 2 < bits.length && /[a-z]/.test(bits[i]) && DL_FORMULA.test(bits[i])) { carry = rel || ''; continue; }
+      carry = null;
+      var l = dlLink(bits[i]);
+      if (!l) return null;
+      links.push(l); rels.push(rel);
+    }
+    return links.length ? { links: links, rels: rels } : null;
+  }
+  function dlNumList(text) {
+    var t = String(text).replace(/[{}\[\]]/g, ' ').trim();
+    if (!/^[-+]?\.?\d/.test(t)) return null;
+    var R = dlRuns(t);
+    if (R.ambiguous || R.runs.length !== 1 || R.runs[0].start > 0 || t.slice(R.runs[0].end).trim()) return null;
+    return R.runs[0].nums;
+  }
+  function dlAssocWords(t) {
+    var dir = null, strength = null, k, neg = /\b(?:not|no|isnt|nor|ni)\s+(?:very\s+|muy\s+|a\s+|an\s+|una?\s+)?$/;
+    if (DL_NONE.test(t)) return { dir: 'none', strength: null };
+    for (k in DL_DIR) if (Object.prototype.hasOwnProperty.call(DL_DIR, k)) { var m = DL_DIR[k].exec(t); if (m) { if (neg.test(t.slice(0, m.index)) || dir) return { bad: true }; dir = k; } }
+    for (k in DL_STRENGTH) if (Object.prototype.hasOwnProperty.call(DL_STRENGTH, k)) { var s = DL_STRENGTH[k].exec(t); if (s) { if (neg.test(t.slice(0, s.index)) || strength) return { bad: true }; strength = k; } }
+    return dir || strength ? { dir: dir, strength: strength } : null;
+  }
+  // a line as claims: [{ type: 'label' | 'list' | 'assoc' | 'chain' | 'bare' | 'pairs', ... }], or null (unreadable)
+  function dlClaims(raw) {
+    var t = dlFlat(raw).replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim(), prev;
+    do { prev = t; t = t.replace(DL_FILLER, ''); } while (t !== prev);
+    if (!t) return null;
+    // "IQR = 5 because Q3 = 8 and Q1 = 3": the reason is more claims
+    t = t.replace(/\s*,?\s+(?:because|since|porque|ya que|pues)\s+/g, ', ');
+    var starts = [], m, re = new RegExp(DL_SPLIT.source, 'g');
+    while ((m = re.exec(t))) { starts.push(m.index + m[1].length); if (m[0].length === 0) re.lastIndex++; }
+    var pieces = [];
+    if (!starts.length || starts[0] > 0) pieces.push({ text: t.slice(0, starts.length ? starts[0] : t.length).replace(/[\s,;]+$/, '').replace(/\s(?:and|y)$/, ''), label: null });
+    for (var i = 0; i < starts.length; i++) {
+      var seg = t.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : t.length).replace(/[\s,;]+$/, '').replace(/\s(?:and|y)$/, '').trim();
+      pieces.push({ text: seg, label: true });
+    }
+    var claims = [];
+    for (var p = 0; p < pieces.length; p++) {
+      var pc = pieces[p];
+      if (!pc.text) continue;
+      if (pc.label) {
+        var id = null, lm = null;
+        for (var q = 0; q < DL_LABEL_RE.length && !id; q++) { lm = DL_LABEL_RE[q].re.exec(pc.text); if (lm) id = DL_LABEL_RE[q].id; }
+        if (!id) return null;
+        var rest = pc.text.slice(lm[0].length), sm = new RegExp('^' + DL_SEP + '\\s*').exec(rest), op = sm ? sm[0].trim() : '=';
+        var val = rest.slice(sm ? sm[0].length : 0).trim(), extra = null, about = /^(?:about|approximately|around|roughly|aproximadamente|cerca de|alrededor de)\s+/.exec(val);
+        if (about) { val = val.slice(about[0].length); op = '≈'; }
+        // "r ≈ 0.98, strong positive": the words after a comma are a claim of their own
+        var cut = /[,;]\s+(?=[a-z])/.exec(val);
+        if (cut && id !== 'mode') { extra = val.slice(cut.index + cut[0].length); val = val.slice(0, cut.index).trim(); }
+        var rel0 = op === '≈' || op === '~=' ? '≈' : '=';
+        if (id === 'lower' || id === 'upper' || id === 'sorted') {
+          var L = dlNumList(val);
+          if (!L) return null;
+          claims.push({ type: id === 'sorted' ? 'list' : 'half', half: id, values: L });
+        } else if (id === 'sqdev' || id === 'dev') {
+          var DV = dlNumList(val);
+          if (!DV) return null;
+          claims.push({ type: 'devs', squared: id === 'sqdev', values: DV });
+        } else if (id === 'mode' && (DL_NONE.test(val) || /^(?:no mode|none|ninguna|no hay moda|sin moda|no tiene moda)$/.test(val))) {
+          claims.push({ type: 'label', label: 'mode', none: true });
+        } else if (id === 'mode' && /,|\band\b|\by\b/.test(val)) {
+          var ml = dlNumList(val.replace(/\s(?:and|y)\s/g, ', '));
+          if (!ml) return null;
+          claims.push({ type: 'label', label: 'mode', set: ml });
+        } else {
+          // thousands commas ("2,000") and a decimal comma ("r ≈ 0,85", "media = 6,5"; three digits after it are a
+          // thousands comma unless the number starts with 0)
+          val = val.replace(/(^|[^\d,.])([1-9]\d{0,2}(?:,\d{3})+)(?![\d,])/g, function (s0, a, num) { return a + num.replace(/,/g, ''); })
+            .replace(/(^|[^\d,])(\d+),(\d+)(?![\d,])/g, function (s0, a, ip, fp) { return fp.length !== 3 || /^0+$/.test(ip) ? a + ip + '.' + fp : s0; });
+          var ch = dlChain(val, rel0);
+          if (!ch) {
+            // "the association is strong and positive": a label for words
+            if (id === 'sorted') return null;
+            return null;
+          }
+          claims.push({ type: 'label', label: id, links: ch.links, rels: ch.rels });
+        }
+        if (extra) { var ex2 = dlClaims(extra); if (!ex2) return null; claims = claims.concat(ex2); }
+        continue;
+      }
+      var txt = pc.text, aw = dlAssocWords(txt);
+      if (/^(?:there is )?no mode$|^(?:no hay|no tiene) moda$|^(?:sin|ninguna) moda$/.test(txt)) { claims.push({ type: 'label', label: 'mode', none: true }); continue; }
+      if (aw) { if (aw.bad) return null; claims.push({ type: 'assoc', dir: aw.dir, strength: aw.strength }); continue; }
+      var prs = clPairs(txt);
+      if (prs && prs.start === 0 && !txt.slice(prs.end).trim()) { claims.push({ type: 'pairs', pairs: prs.pairs }); continue; }
+      var nl = dlNumList(txt);
+      if (nl && nl.length >= 2) { claims.push({ type: 'list', values: nl }); continue; }
+      var c2 = dlChain(txt, null);
+      if (!c2) return null;
+      claims.push(c2.links.length > 1 ? { type: 'chain', links: c2.links, rels: c2.rels } : { type: 'bare', links: c2.links, rels: c2.rels });
+    }
+    return claims.length ? claims : null;
+  }
+  function dlSameMultiset(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    var x = a.slice().sort(function (p, q) { return p - q; }), y = b.slice().sort(function (p, q) { return p - q; });
+    for (var i = 0; i < x.length; i++) if (!near(x[i], y[i], 1e-9)) return false;
+    return true;
+  }
+  // w (a link) against the true value e of a statistic: { ok, finished } or { ok: false, rounding }
+  function dlCompare(P, stat, link, approx, e) {
+    var cfg = dlConfig(), RD = P.round, w = link.value;
+    if (!isFinite(e)) return { ok: false };
+    // with a rounding phrase, the rules of checkRounded (extension 8): the exact value is fine but not the answer yet
+    // unless it already sits at the place; a value written to the place must be the exact value rounded half-up there
+    // (4.5 to the nearest whole number is 5, not 4); a value with more places than asked must be the true value to its
+    // places, and is fine on the way
+    var atPlace = RD ? Math.abs(e / RD.place - Math.round(e / RD.place)) <= 1e-7 : true;
+    if (near(w, e, 1e-9)) return RD && !atPlace ? { ok: true, finished: false, round: true } : { ok: true, finished: link.literal };
+    if (!link.literal || link.text.indexOf('/') >= 0) return { ok: false };
+    var d = link.decimals, own = Math.abs(w - e) <= 0.5 * Math.pow(10, -d) + 1e-9 * Math.max(1, Math.abs(e));
+    if (RD) {
+      var vd = rdVerdict([w], [e], RD.place), more = d > rdDecimals(RD.place);
+      if (more) return own && rdExact([w], [e], Math.pow(10, -d)) ? { ok: true, finished: false, round: true } : { ok: false };
+      if (vd === 'within' && rdExact([w], [e], RD.place)) return { ok: true, finished: true };
+      return vd ? { ok: false, rounding: true } : { ok: false };
+    }
+    if (!own || d < 1) return { ok: false };
+    if (DL_IRRATIONAL[stat]) return d >= cfg.unroundedDecimals ? { ok: true, finished: true } : { ok: true, finished: false, decimals: true };
+    return approx ? { ok: true, finished: false, exact: true } : { ok: false };
+  }
+  // the true value(s) a label names: a number, or a list of accepted numbers (the standard deviations), or null
+  function dlTruth(P, label) {
+    var st = P.data.stats, A = P.data.answers, pairs = !!P.data.pairs;
+    switch (label) {
+      case 'mean': return pairs ? [st.meanX, st.meanY] : [st.mean];
+      case 'sum': return pairs ? null : [st.sum];
+      case 'n': return [P.data.n];
+      case 'count': return P.data.count ? [A.count] : [P.data.n];
+      case 'r': return pairs ? [st.r] : null;
+      case 's': case 'sigma': return pairs ? null : [st[label]];
+      case 'sd': return pairs ? null : P.data.asks.indexOf('s') >= 0 ? [st.s] : P.data.asks.indexOf('sigma') >= 0 ? [st.sigma] : [st.s, st.sigma];
+      case 'svar': case 'pvar': return pairs ? null : [st[label]];
+      case 'var': return pairs ? null : [st.svar, st.pvar];
+      default: return pairs || st[label] == null ? null : [st[label]];
+    }
+  }
+  // which asked statistic a label answers
+  function dlAskOf(P, label) {
+    var asks = P.data.asks;
+    if (label === 'sd') return asks.indexOf('sd') >= 0 ? 'sd' : asks.indexOf('s') >= 0 ? 's' : asks.indexOf('sigma') >= 0 ? 'sigma' : null;
+    if ((label === 's' || label === 'sigma') && asks.indexOf('sd') >= 0) return 'sd';
+    if (label === 'count') return asks.indexOf('count') >= 0 ? 'count' : null;
+    return asks.indexOf(label) >= 0 ? label : null;
+  }
+  var DL_GROUP = { mean: 'center', median: 'center', mode: 'center', range: 'spread', min: 'spread', max: 'spread', q1: 'spread', q3: 'spread', iqr: 'spread', s: 'sd', sigma: 'sd', sd: 'sd', svar: 'sd', pvar: 'sd', var: 'sd', r: 'r', count: 'count' };
+  // the named slips for a value w given for a statistic
+  function dlSlips(P, stat, w) {
+    var st = P.data.stats, tags = [], is = function (v) { return isFinite(v) && near(w, v, 1e-9); };
+    var close = function (v) { return isFinite(v) && dlCompare(P, stat, { value: w, literal: true, text: String(w), decimals: (String(w).split('.')[1] || '').length }, true, v).ok; };
+    if (stat === 'median') { if (is(st.unsortedMiddle) && !is(st.median)) tags.push('median-unsorted'); else if (is(st.mean)) tags.push('mean-median-mixup'); }
+    if (stat === 'mean' && is(st.median)) tags.push('mean-median-mixup');
+    if ((stat === 'q1' && is(st.q1In)) || (stat === 'q3' && is(st.q3In)) || (stat === 'iqr' && is(st.iqrIn))) tags.push('quartile-include-median');
+    if (stat === 'iqr' && is(st.range)) tags.push('iqr-vs-range');
+    if ((stat === 's' && close(st.sigma)) || (stat === 'sigma' && close(st.s))) tags.push('population-sd');
+    if (stat === 'mode' && is(st.most) && st.modes.indexOf(w) < 0) tags.push('freq-vs-value');
+    if (stat === 'r' && close(-st.r)) tags.push('association-sign');
+    if (stat === 'count' && P.data.count && P.data.values) {
+      var c = P.data.count, vs = P.data.values, alt = [];
+      var shift = function (o) { var x = {}; for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) x[k] = c[k]; for (var j in o) if (Object.prototype.hasOwnProperty.call(o, j)) x[j] = o[j]; return x; };
+      if (c.lo != null) alt.push(dlCountOf(vs, shift({ loIn: !c.loIn })), dlCountOf(vs, shift({ lo: c.lo - 1, loIn: true })));
+      if (c.hi != null) alt.push(dlCountOf(vs, shift({ hiIn: !c.hiIn })), dlCountOf(vs, shift({ hi: c.hi + 1, hiIn: true })));
+      if (alt.some(function (v) { return v === w; })) tags.push('histogram-bin-edge');
+    }
+    return tags;
+  }
+  // the values a bare number may stand for on the way (not an answer): the working values of the statistics
+  function dlSupport(P) {
+    var st = P.data.stats, out = [];
+    ['sum', 'n', 'mean', 'median', 'q1', 'q3', 'min', 'max', 'range', 'iqr', 'ss', 'svar', 'pvar', 's', 'sigma', 'midSum', 'meanX', 'meanY', 'r'].forEach(function (k) { if (typeof st[k] === 'number' && isFinite(st[k])) out.push(st[k]); });
+    if (st.lower && st.lower.length && st.lower.length % 2 === 0) out.push(st.lower[st.lower.length / 2 - 1] + st.lower[st.lower.length / 2]);
+    return out;
+  }
+  function dlWorking(P, ask) {
+    var st = P.data.stats, W = { mean: ['sum', 'n'], median: ['midSum'], range: ['min', 'max'], q1: ['median', 'min', 'max'], q3: ['median', 'min', 'max', 'q1'], iqr: ['q1', 'q3', 'median'],
+      min: [], max: [], s: ['sum', 'n', 'mean', 'ss', 'svar', 'pvar'], sigma: ['sum', 'n', 'mean', 'ss', 'svar', 'pvar'], sd: ['sum', 'n', 'mean', 'ss', 'svar', 'pvar'], r: ['meanX', 'meanY'], mode: [], count: [] }[ask] || [];
+    return W.map(function (k) { return st[k]; }).filter(function (v) { return typeof v === 'number' && isFinite(v); });
+  }
+  // judge one claim: { status: 'ok' | 'wrong', reason, tags, key, done: { ask: true }, assoc, decimals, exact }
+  function dlJudge(P, c, last) {
+    var D = P.data, st = D.stats, res = { status: 'ok', done: {} }, i;
+    var wrong = function (reason, key, tags) { return { status: 'wrong', reason: reason, key: key, tags: tags || [] }; };
+    var chainTrue = function (links, rels) {
+      for (var k = 1; k < links.length; k++) {
+        var a = links[k - 1].value, b = links[k];
+        if (rels[k] === '=' ? !near(a, b.value, 1e-9) : !(b.literal && Math.abs(a - b.value) <= 0.5 * Math.pow(10, -b.decimals) + 1e-9 * Math.max(1, Math.abs(a)))) return false;
+      }
+      return true;
+    };
+    if (c.type === 'label' || c.type === 'chain' || c.type === 'bare') {
+      if (c.links && !chainTrue(c.links, c.rels)) return wrong('false-arithmetic', null, []);
+    }
+    if (c.type === 'label') {
+      var ask = dlAskOf(P, c.label), group = DL_GROUP[c.label] || 'value';
+      if (c.label === 'mode') {
+        var got = c.none ? [] : c.set ? c.set : [c.links[c.links.length - 1].value];
+        if (!c.none && !c.set && c.links.length > 1) got = [c.links[c.links.length - 1].value];
+        if (dlSameMultiset(got, st.modes)) { if (ask) res.done[ask] = true; return res; }
+        return wrong('data-value', 'dl-why-center', got.length === 1 ? dlSlips(P, 'mode', got[0]) : []);
+      }
+      var truth = dlTruth(P, c.label);
+      if (!truth) return wrong('data-value', 'dl-why-value', []);
+      var lk = c.links[c.links.length - 1], best = null, rounding = false, lastOk = false;
+      // every link joined by "=" to the label holds the label's value: the first one is compared exactly when it is not
+      // the last ("IQR = 9 − 4 = 5"); the last link is the claim, so it must hold too ("mean = 4.5 ≈ 4" rounds the
+      // wrong way even though 4.5 is right)
+      for (i = 0; i < truth.length; i++) {
+        var bestI = null, lastI = false;
+        for (var li = 0; li < c.links.length; li++) {
+          // a link after a "≈" is the value rounded; one joined by "=" all the way is the value itself
+          var cm = dlCompare(P, ask || c.label, c.links[li], c.rels.slice(0, li + 1).indexOf('≈') >= 0, truth[i]);
+          if (cm.ok) { if (!bestI || (cm.finished && !bestI.finished)) bestI = cm; if (li === c.links.length - 1) lastI = true; }
+          else if (cm.rounding && li === c.links.length - 1) rounding = true;
+        }
+        if (lastI && (!best || (bestI.finished && !best.finished))) { best = bestI; lastOk = true; }
+      }
+      if (best && lastOk) {
+        if (ask && best.finished) res.done[ask] = true;
+        if (best.decimals) res.decimals = true;
+        if (best.exact) res.exact = true;
+        if (best.round && !best.finished) res.round = true;
+        return res;
+      }
+      var tags = dlSlips(P, c.label === 'sd' ? (ask || 's') : c.label, lk.value);
+      // a named slip (the other standard deviation, say) wins over "rounded to another place"
+      if (rounding && !tags.length) return wrong('rounding', null, ['rounding-place']);
+      return wrong('data-value', 'dl-why-' + group, tags);
+    }
+    if (c.type === 'list' || c.type === 'half') {
+      if (!D.values) return wrong('data-list', 'dl-why-list', []);
+      var v = c.values;
+      if (c.type === 'half') {
+        var want = c.half === 'lower' ? st.lower : st.upper, inc = c.half === 'lower' ? st.lowerIn : st.upperIn;
+        if (dlSameMultiset(v, want)) return res;
+        return wrong('data-list', 'dl-why-spread', inc && dlSameMultiset(v, inc) ? ['quartile-include-median'] : []);
+      }
+      if (dlSameMultiset(v, D.values)) { res.note = 'the data'; return res; }
+      if (dlSameMultiset(v, st.lower) || dlSameMultiset(v, st.upper)) { res.note = 'half of the data'; return res; }
+      var five = ['min', 'q1', 'median', 'q3', 'max'];
+      if (v.length === 5 && five.every(function (x) { return D.asks.indexOf(x) >= 0; })) {
+        var bad = [], tg = [];
+        five.forEach(function (x, j) { if (!near(v[j], st[x], 1e-9)) { bad.push(x); tg = tg.concat(dlSlips(P, x, v[j])); } });
+        if (!bad.length) { five.forEach(function (x) { res.done[x] = true; }); return res; }
+        return wrong('data-value', 'dl-why-spread', tg);
+      }
+      if (D.asks.indexOf('mode') >= 0 && dlSameMultiset(v, st.modes)) { res.done.mode = true; return res; }
+      if ((st.lowerIn && dlSameMultiset(v, st.lowerIn)) || (st.upperIn && dlSameMultiset(v, st.upperIn))) return wrong('data-list', 'dl-why-spread', ['quartile-include-median']);
+      return wrong('data-list', 'dl-why-list', []);
+    }
+    if (c.type === 'devs') {
+      // "squared deviations: 9, 1, 16, 0": each value's distance from the mean (squared), in any order; a decimal written
+      // to some places is fine when it is the true value to those places
+      if (!D.values) return wrong('data-list', 'dl-why-value', []);
+      var want2 = D.values.map(function (x) { var d0 = x - st.mean; return c.squared ? d0 * d0 : d0; }).sort(function (p, q) { return p - q; });
+      var got2 = c.values.slice().sort(function (p, q) { return p - q; });
+      var fits = got2.length === want2.length && got2.every(function (x, j) {
+        if (near(x, want2[j], 1e-9)) return true;
+        var dd = (String(x).split('.')[1] || '').length;
+        return dd >= 1 && Math.abs(x - want2[j]) <= 0.5 * Math.pow(10, -dd) + 1e-9;
+      });
+      return fits ? res : wrong('data-list', 'dl-why-sd', []);
+    }
+    if (c.type === 'pairs') {
+      if (!D.pairs) return wrong('data-list', 'dl-why-list', []);
+      var key = function (ps) { return ps.map(function (p) { return fmtNum(p[0]) + ',' + fmtNum(p[1]); }).sort().join(';'); };
+      return key(c.pairs) === key(D.pairs) ? res : wrong('data-list', 'dl-why-list', []);
+    }
+    if (c.type === 'assoc') {
+      if (!D.pairs) return wrong('data-assoc', 'dl-why-value', []);
+      var T = dlAssoc(st.r, dlConfig()), atags = [];
+      if (c.dir && c.dir !== T.dir) {
+        if ((c.dir === 'positive' && T.dir === 'negative') || (c.dir === 'negative' && T.dir === 'positive')) atags.push('association-sign');
+        return wrong('data-assoc', 'dl-why-assoc', atags);
+      }
+      if (c.strength && (T.dir === 'none' || c.strength !== T.strength)) {
+        if (st.r < 0 && T.strength === 'strong' && c.strength !== 'strong') atags.push('r-sign-strength');
+        else atags.push('association-strength');
+        return wrong('data-assoc', 'dl-why-assoc', atags);
+      }
+      res.assoc = { dir: c.dir, strength: c.strength };
+      if (D.asks.indexOf('association') >= 0 && c.dir) res.done.association = true;
+      return res;
+    }
+    // a calculation or a number on its own
+    var w = c.links[c.links.length - 1], single = D.asks.length === 1 && D.asks[0] !== 'association' ? D.asks[0] : null;
+    if (single && (c.type === 'bare' || last)) {
+      var tv = single === 'mode' ? null : dlTruth(P, single === 'sd' ? 'sd' : single), hit = null;
+      if (single === 'mode' && st.modes.length === 1 && near(w.value, st.modes[0], 1e-9)) hit = { ok: true, finished: w.literal };
+      for (i = 0; tv && i < tv.length && !hit; i++) { var cc = dlCompare(P, single, w, c.rels.indexOf('≈') >= 0, tv[i]); if (cc.ok) hit = cc; else if (cc.rounding && last && !dlSlips(P, single === 'sd' ? 's' : single, w.value).length) return wrong('rounding', null, ['rounding-place']); }
+      if (hit) { if (hit.finished) res.done[single] = true; if (hit.decimals) res.decimals = true; if (hit.exact) res.exact = true; if (hit.round && !hit.finished) res.round = true; return res; }
+    }
+    // a true calculation on the way; on the last line of a one-value question, it ends at the answer or at a value
+    // on the way to it ("2 + 4 + 9 + 5 = 20"), never at another statistic ("(4 + 9)/2 = 6.5" for an unsorted median)
+    if (c.type === 'chain' && !(last && single)) return res;
+    var sup = last && single ? dlWorking(P, single) : dlSupport(P);
+    // the number of values is on the way to a mean as a bare number, not as the end of a calculation ("20 / 5 = 4")
+    if (c.type === 'chain') sup = sup.filter(function (v) { return !near(v, D.n, 1e-9) || near(v, st.sum, 1e-9); });
+    for (i = 0; i < sup.length; i++) if (near(w.value, sup[i], 1e-9)) return res;
+    return wrong('data-value', single ? 'dl-why-' + (DL_GROUP[single] || 'value') : 'dl-why-value', single ? dlSlips(P, single, w.value) : []);
+  }
+  function checkData(P, lineTexts) {
+    var D = P.data, lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, lastIdx = -1, i;
+    var done = {}, decimals = false, exact = false, round = false, assocDir = false, assocStrength = false;
+    for (i = 0; i < lineTexts.length; i++) if (String(lineTexts[i] || '').trim()) lastIdx = i;
+    for (i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (!String(lineTexts[i] || '').trim()) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (stopped) continue;
+      r.normalized = dlFlat(lineTexts[i]).replace(/\s+/g, ' ').trim();
+      var claims = dlClaims(lineTexts[i]);
+      if (!claims) { r.status = 'unreadable'; r.reason = 'data-line'; withMsg(r, 'err-data-line'); firstUnreadable = i; stopped = true; continue; }
+      var bad = null, got = {};
+      for (var k = 0; k < claims.length && !bad; k++) {
+        var j = dlJudge(P, claims[k], i === lastIdx && k === claims.length - 1);
+        if (j.status === 'wrong') { bad = j; break; }
+        for (var a in j.done) if (Object.prototype.hasOwnProperty.call(j.done, a)) got[a] = true;
+        if (j.decimals) decimals = true;
+        if (j.exact) exact = true;
+        if (j.round) round = true;
+        if (j.assoc) { if (j.assoc.dir) assocDir = true; if (j.assoc.strength) assocStrength = true; }
+        if (j.note) r.note = j.note;
+      }
+      r.prevIndex = lastOkIndex;
+      if (bad) {
+        r.status = 'wrong'; r.reason = bad.reason;
+        r.diag = { tags: bad.tags.concat(bad.reason === 'data-value' || bad.reason === 'data-list' ? ['data-value'] : []), facts: { correctSolution: P.answerText } };
+        if (bad.key) withMsg(r, bad.key, { n: i + 1 });
+        firstWrong = i; stopped = true; continue;
+      }
+      for (var g in got) if (Object.prototype.hasOwnProperty.call(got, g)) done[g] = true;
+      r.status = 'ok'; lastOkIndex = i;
+    }
+    var state, msg = null;
+    var all = D.asks.every(function (a) { return a === 'association' ? done.association && (!D.strengthAsked || assocStrength || (D.answers.association && D.answers.association.dir === 'none')) : done[a]; });
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else if (all) state = 'complete';
+    else {
+      state = 'incomplete';
+      var cfg = dlConfig();
+      msg = round ? withMsg({}, 'fin-round') : decimals ? withMsg({}, 'fin-data-decimals', { d: cfg.unroundedDecimals }) : exact ? withMsg({}, 'fin-data-exact') :
+        done.association && D.strengthAsked ? withMsg({}, 'fin-data-strength') : withMsg({}, 'fin-data-more');
+    }
+    return { ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1 };
+  }
+  // the same data (sorted values, or the same pairs): an example on it would show the student's own work
+  function dlSameItem(A, B) {
+    if (!A || !B || A.kind !== 'data' || B.kind !== 'data') return false;
+    if (A.data.pairs || B.data.pairs) {
+      if (!A.data.pairs || !B.data.pairs) return false;
+      var key = function (ps) { return ps.map(function (p) { return fmtNum(p[0]) + ',' + fmtNum(p[1]); }).sort().join(';'); };
+      return key(A.data.pairs) === key(B.data.pairs);
+    }
+    return dlSameMultiset(A.data.values, B.data.values);
+  }
+  // the leak guard for a data problem: an asked value written in a hint (anywhere when the problem doesn't write that
+  // number; after "=", "is", "es" and the like when it does, since a median is often a data value), any rounding of a
+  // standard deviation or r to one, two or three places (".98" too), "no mode", and the direction (or the strength, when
+  // the problem asks it) of the association said without its opposite
+  // The direction said in other words, in one sentence (flattened by dlFlat): { pos, neg }. "positive" / "negative" and
+  // the ways y moves ("y gets bigger as x gets bigger", "the points go up from left to right", "upward", "suben",
+  // "aumentan", "disminuyen") count for their side; a "not" just before one counts for the other side ("not
+  // negative", "no es negativa", "y does not go down"). A choice ("positive or negative", "up or down", "sube o baja")
+  // and the way x moves ("as x gets bigger", "cuando x aumenta") say nothing; x getting smaller turns the moves around.
+  var DL_UP_W = 'up|upwards?|uphill|increas(?:e|es|ed|ing)|ris(?:e|es|ing)|grow(?:s|ing)?|bigger|larger|higher|greater|climb(?:s|ing)?|suben?|subir|subiendo|aumentan?|aumentar|aumentando|crecen?|creciente|ascendente|hacia arriba';
+  var DL_DOWN_W = 'down|downwards?|downhill|decreas(?:e|es|ed|ing)|fall(?:s|ing)?|drop(?:s|ping)?|smaller|lower|declin(?:e|es|ing)|bajan?|bajar|bajando|disminuyen?|disminuir|disminuyendo|decrecen?|decreciente|descendente|hacia abajo';
+  var DL_DIR_W = 'positiv[ea]s?|positivo|negativ[ea]s?|negativo|' + DL_UP_W + '|' + DL_DOWN_W;
+  var DL_CHOICE = new RegExp('\\b(?:' + DL_DIR_W + ')\\s*,?\\s*(?:or|o|u)\\s+(?:a |an |una? |go |goes |va |van )?(?:' + DL_DIR_W + ')\\b', 'g');
+  var DL_X_SUBJ = '(?:x(?:[- ]values?)?|(?:the )?values? of x|(?:los )?valores? de x|(?:el )?valor de x)\\s+';
+  var DL_X_UP = new RegExp('\\b' + DL_X_SUBJ + '(?:gets? (?:bigger|larger|greater|higher)|goes up|go up|going up|grows?|growing|increases?|increasing|rises?|rising|becomes? (?:bigger|larger|greater)|is (?:bigger|larger|greater)|aumentan?|crecen?|suben?|es mayor|son mayores|se hacen? mayor(?:es)?)\\b', 'g');
+  var DL_X_DOWN = new RegExp('\\b' + DL_X_SUBJ + '(?:gets? (?:smaller|lower)|goes down|go down|going down|decreases?|decreasing|falls?|falling|drops?|becomes? (?:smaller|lower)|is (?:smaller|lower)|disminuyen?|decrecen?|bajan?|es menor|son menores|se hacen? menor(?:es)?)\\b', 'g');
+  var DL_NEG_BEFORE = /\b(?:not|no|never|doesnt|dont|isnt|arent|wont|nunca|tampoco|ni)\b(?:\s+[^\s]+){0,2}\s*$/;
+  function dlDirSignals(sentence) {
+    var x = String(sentence).replace(DL_CHOICE, ' '), flip = false, out = { pos: false, neg: false };
+    x = x.replace(DL_X_UP, ' ');
+    if (DL_X_DOWN.test(x)) { flip = true; x = x.replace(DL_X_DOWN, ' '); }
+    DL_X_DOWN.lastIndex = 0;
+    var mark = function (re, side, canFlip) {
+      var m, g = new RegExp('\\b(?:' + re + ')\\b', 'g');
+      while ((m = g.exec(x))) {
+        var sd = side;
+        if (DL_NEG_BEFORE.test(x.slice(0, m.index))) sd = sd === 'pos' ? 'neg' : 'pos';
+        if (canFlip && flip) sd = sd === 'pos' ? 'neg' : 'pos';
+        out[sd] = true;
+      }
+    };
+    mark('positiv[ea]s?|positivo', 'pos', false);
+    mark('negativ[ea]s?|negativo', 'neg', false);
+    mark(DL_UP_W, 'pos', true);
+    mark(DL_DOWN_W, 'neg', true);
+    return out;
+  }
+  function dataLeak(t, P) {
+    var D = P.data, own = (normalize(P.raw) || '').match(/\d*\.?\d+/g) || [], tail = '(?![0-9]|[./][0-9])';
+    var vals = [];
+    D.asks.forEach(function (a) {
+      if (a === 'association') return;
+      if (a === 'mode') { D.answers.mode.forEach(function (v) { vals.push({ v: v, irr: false }); }); return; }
+      if (a === 'sd') { vals.push({ v: D.stats.s, irr: true }, { v: D.stats.sigma, irr: true }); return; }
+      if (typeof D.answers[a] === 'number' && isFinite(D.answers[a])) vals.push({ v: D.answers[a], irr: !!DL_IRRATIONAL[a] && !near(D.answers[a], Number(fmtNum(D.answers[a])), 1e-12) });
+    });
+    for (var i = 0; i < vals.length; i++) {
+      var v = vals[i].v, forms = vals[i].irr ? [] : numberForms(v);
+      if (vals[i].irr) [0.1, 0.01, 0.001, 0.0001].forEach(function (pl) { var f = rdForm(Math.abs(v), pl); if (forms.indexOf(f) < 0) forms.push(f); });
+      forms = forms.map(function (f) { return f.replace(/^-/, ''); });
+      forms.slice().forEach(function (f) { if (/^0\.\d/.test(f) && forms.indexOf(f.slice(1)) < 0) forms.push(f.slice(1)); });
+      for (var k = 0; k < forms.length; k++) {
+        var e = escRe(forms[k]);
+        if (own.indexOf(forms[k]) < 0) { if (new RegExp('(?:^|[^0-9./a-z])' + e + tail).test(t)) return { value: v, form: forms[k] }; }
+        else if (new RegExp('(?:=|≈|\\b(?:is|are|equals?|be|es|son|sea|igual a)\\s+)(?:about\\s+|aproximadamente\\s+)?-?' + e + tail).test(t)) return { value: v, form: forms[k] };
+      }
+    }
+    if (D.asks.indexOf('mode') >= 0 && !D.answers.mode.length && /\bno mode\b|\bno (?:hay|tiene) moda\b|\bsin moda\b|\bninguna moda\b/.test(dlFlat(t))) return { form: 'no mode' };
+    if (D.answers.association) {
+      var A = D.answers.association, sents = dlFlat(t).split(/[.!?;]+(?!\d)/);
+      for (var s = 0; s < sents.length; s++) {
+        var x = sents[s], sg = A.dir === 'none' ? null : dlDirSignals(x);
+        if (A.dir === 'none' ? DL_NONE.test(x) : A.dir === 'positive' ? sg.pos && !sg.neg : sg.neg && !sg.pos) return { form: A.dir };
+        if (D.strengthAsked && A.strength) {
+          var others = Object.keys(DL_STRENGTH).filter(function (q) { return q !== A.strength; });
+          if (DL_STRENGTH[A.strength].test(x) && !others.some(function (q) { return DL_STRENGTH[q].test(x); })) return { form: A.strength };
+        }
+      }
+    }
+    return null;
+  }
+
+  // ------------------------------------------------- vertex form (Algebra 1 plan, Part 3, extension 10)
+  // Two problem kinds, read before the generic ones (readVertex in analyzeProblem after the rounding, literal, words
+  // and classify readers; checkVertex in check() before the generic checker):
+  //  'vertex-form': "Write y = x² − 6x + 5 in vertex form" (also "Rewrite in vertex form: f(x) = …", "Complete the
+  //    square to write … in vertex form", "Escribe … en forma de vértice"). The head ("y =", "f(x) =") is taken off
+  //    the problem and off every line the same way; a line is then an expression checked for equivalence with the
+  //    problem (any intermediate form, y = (x² − 6x + 9) − 9 + 5 included), a chain of equal expressions, a
+  //    two-sided equation in x and y (y + 4 = (x − 3)², the "both sides" way), or a number-only side line. Finished
+  //    exactly at a(x − h)² + k, by shape: one squared group (x ± number)² with a number in front or not, plus at most
+  //    one plain number; the expanded form is "keep going".
+  //  'vertex-point': "Find the vertex of y = (x − 3)² + 5" / "What is the vertex of f(x) = −2(x + 1)² − 4, and is it a
+  //    maximum or a minimum?" / "Is the vertex of … a maximum or a minimum?" / "Halla el vértice de …". A typed point
+  //    "(3, 5)", "vertex (3, 5)", "x = 3, y = 5" or "h = 3, k = 5" is the answer, checked exactly; "maximum" /
+  //    "minimum" ("máximo" / "mínimo") is the other part when asked; both parts on one line ("(−1, −4), maximum")
+  //    or on two. Working lines x = … / y = … with a number expression, lines equivalent to the function and true
+  //    number lines are accepted on the way. The body may be in any form (standard form too: the vertex is computed).
+  // Tags: 'vertex-sign' (a point with h's sign flipped, read off a body written in vertex form), 'sign' (k's sign, or
+  // h's when the body is not in vertex form), 'complete-square-half' (b or b² used where half of b belongs),
+  // 'complete-square-unbalanced' (the square completed but nothing taken away), 'complete-square-take-away' (half of b
+  // used rightly but the number taken away is h instead of h², or h² instead of a·h² when a ≠ 1), plus the expression slips the
+  // shape diagnosis already names. answerText holds the vertex form (with its head) or the point and the word.
+
+  var VF_HEAD = /^\s*(?:([a-z])\s*\(\s*([a-z])\s*\)|([a-z]))\s*=\s*(?!=)/i;
+  var VF_WRAP = /^\s*(?:the\s+)?(?:quadratic\s+)?(?:function|equation|expression|parabola|funci[oó]n|ecuaci[oó]n|expresi[oó]n|par[aá]bola)\s+/i;
+  var VF_FORM = [
+    /^\s*(?:re)?write\s+(.+?)\s+in\s+vertex\s+form\s*[.?!]?\s*$/i,
+    /^\s*(?:re)?write\s+in\s+vertex\s+form\s*[:.,]?\s*(.+?)\s*[.?!]?\s*$/i,
+    /^\s*(?:complete\s+the\s+square\s+to\s+(?:re)?write|put|express|convert|change)\s+(.+?)\s+(?:in|into|to)\s+vertex\s+form\s*[.?!]?\s*$/i,
+    /^\s*(?:re)?escribe\s+(.+?)\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[.?!]?\s*$/i,
+    /^\s*(?:re)?escribe\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[:.,]?\s*(.+?)\s*[.?!]?\s*$/i,
+    /^\s*completa\s+el\s+cuadrado\s+para\s+(?:re)?escribir\s+(.+?)\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[.?!]?\s*$/i
+  ];
+  var VP_TAIL_EN = '(?:\\s*[,.;?]?\\s*(?:and\\s+)?(?:is\\s+it|(?:say|tell|state|decide|determine)\\s+(?:whether|if)\\s+it\\s+is|whether\\s+it\\s+is)\\s+a\\s+maximum\\s+or\\s+(?:a\\s+)?minimum)?';
+  var VP_TAIL_ES = '(?:\\s*[,.;?]?\\s*(?:y\\s+)?(?:(?:di|indica|decide|determina)\\s+si\\s+es|¿?\\s*es)\\s+(?:un\\s+)?m[aá]ximo\\s+o\\s+(?:un\\s+)?m[ií]nimo)?';
+  var VP_FORM = [
+    new RegExp('^\\s*(?:find|give|state|identify|name|write|what\\s+is|what’s|what\'s)\\s+the\\s+vertex\\s+of\\s+(.+?)' + VP_TAIL_EN + '\\s*[.?!]?\\s*$', 'i'),
+    /^\s*(?:find|give|state|identify|what\s+is)\s+the\s+vertex(?:\s+and\s+(?:say\s+|tell\s+)?(?:whether|if)\s+it\s+is\s+a\s+maximum\s+or\s+(?:a\s+)?minimum)?\s*(?:of|for|:)\s*(.+?)\s*[.?!]?\s*$/i,
+    /^\s*is\s+the\s+vertex\s+of\s+(.+?)\s+a\s+maximum\s+or\s+(?:a\s+)?minimum\s*[.?!]?\s*$/i,
+    new RegExp('^\\s*¿?\\s*(?:halla|encuentra|da|escribe|identifica|cu[aá]l\\s+es)\\s+el\\s+v[eé]rtice\\s+de\\s+(.+?)' + VP_TAIL_ES + '\\s*[.?!]?\\s*$', 'i'),
+    /^\s*¿?\s*el\s+v[eé]rtice\s+de\s+(.+?)\s+¿?es\s+(?:un\s+)?m[aá]ximo\s+o\s+(?:un\s+)?m[ií]nimo\s*[.?!]?\s*$/i
+  ];
+  var VP_WORD = '(maximum|minimum|max|min|m[aá]ximo|m[ií]nimo)';
+  var VP_NUM = '([-+]?\\d+(?:\\.\\d+)?(?:\\/\\d+)?)';
+
+  // The body of a vertex problem: an optional head ("y =", "f(x) =") and a quadratic in one letter, or null.
+  function vfBody(text) {
+    var s = String(text || '').trim().replace(VF_WRAP, ''), head = null, m = VF_HEAD.exec(s);
+    if (m) {
+      head = { text: m[0].replace(/\s*=\s*$/, '').replace(/\s+/g, '').toLowerCase(), letter: (m[1] || m[3]).toLowerCase(), arg: m[2] ? m[2].toLowerCase() : null, fn: !!m[1] };
+      s = s.slice(m[0].length);
+    }
+    var L = parseLine(s);
+    if (L.error || L.kind !== 'expr' || L.vars.length !== 1) return null;
+    var v = L.vars[0];
+    if (head && head.fn && head.arg !== v) return null;
+    if (head && !head.fn && head.letter === v) return null;
+    var poly = exprPoly(L);
+    if (!poly || poly.length !== 3 || near(poly[2], 0, 1e-12)) return null;
+    return { head: head, expr: L, poly: poly, v: v, rest: s.trim() };
+  }
+  // a(x − h)² + k as text, in the engine's answer style (x^2 - 6x + 5)
+  function vfText(a, h, k, v) {
+    var inside = near(h, 0, 1e-12) ? v : v + (h < 0 ? ' + ' + fmtNum(-h) : ' - ' + fmtNum(h));
+    var sq = near(h, 0, 1e-12) ? v + '^2' : '(' + inside + ')^2';
+    var lead = near(a, 1, 1e-12) ? '' : near(a, -1, 1e-12) ? '-' : fmtNum(a);
+    var tail = near(k, 0, 1e-12) ? '' : k < 0 ? ' - ' + fmtNum(-k) : ' + ' + fmtNum(k);
+    return lead + sq + tail;
+  }
+  function vfPointText(h, k) { return '(' + fmtNum(h) + ', ' + fmtNum(k) + ')'; }
+  // the stand-in letter for the function's value in a student's two-sided line (y, or w when the problem's letter is y)
+  function vfY(P) { return P.head && !P.head.fn ? P.head.letter : (P.variable === 'y' ? 'w' : 'y'); }
+
+  // The shape a(x − h)² + k: { a, h, k } when node is one squared group (x ± c)², x² or (x)², with a number in front or
+  // a minus or nothing, plus at most one plain number; null otherwise ((x − 3)² − 9 + 5 has two numbers: not yet).
+  function vfParse(node, v) {
+    var terms = [], parts = [];
+    (function walk(n, sign) {
+      while (n.isParenthesisNode && !(n.content.isOperatorNode && n.content.fn === 'pow')) n = n.content;
+      if (n.isOperatorNode && n.fn === 'add' && n.args.length === 2) { walk(n.args[0], sign); walk(n.args[1], sign); return; }
+      if (n.isOperatorNode && n.fn === 'subtract' && n.args.length === 2) { walk(n.args[0], sign); walk(n.args[1], -sign); return; }
+      if (n.isOperatorNode && n.fn === 'unaryMinus') { walk(n.args[0], -sign); return; }
+      if (n.isOperatorNode && n.fn === 'unaryPlus') { walk(n.args[0], sign); return; }
+      parts.push({ node: n, sign: sign });
+    }(node, 1));
+    var sq = null, k = 0, kCount = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], n = p.node, a = p.sign, inner = null;
+      if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
+        var c = constValue(n.args[0]), rest = n.args[1];
+        if (c === null) { c = constValue(n.args[1]); rest = n.args[0]; }
+        if (c === null || !isSimpleNumber(strip(n.args[0].toString() === rest.toString() ? n.args[1] : n.args[0]))) { inner = null; }
+        else { a = a * c; inner = rest; }
+        if (inner === null) { if (hasLetter(n)) return null; k += p.sign * (constValue(n) === null ? NaN : constValue(n)); kCount++; continue; }
+      } else inner = n;
+      if (!hasLetter(inner)) {
+        var cv = constValue(inner);
+        if (cv === null || !isSimpleNumber(strip(inner))) return null;
+        k += p.sign * cv; kCount++; continue;
+      }
+      inner = strip(inner);
+      if (!(inner.isOperatorNode && inner.fn === 'pow' && intOf(inner.args[1]) === 2)) return null;
+      var base = strip(inner.args[0]), h = null;
+      if (base.isSymbolNode && base.name === v) h = 0;
+      else if (base.isOperatorNode && (base.fn === 'add' || base.fn === 'subtract') && base.args.length === 2) {
+        var L0 = strip(base.args[0]), R0 = strip(base.args[1]);
+        if (!(L0.isSymbolNode && L0.name === v)) return null;
+        var cr = constValue(R0);
+        if (cr === null || !isSimpleNumber(R0)) return null;
+        h = base.fn === 'add' ? -cr : cr;
+      } else return null;
+      if (sq) return null;
+      sq = { a: a, h: h };
+    }
+    if (!sq || kCount > 1 || !isFinite(k) || near(sq.a, 0, 1e-12)) return null;
+    return { a: sq.a, h: sq.h, k: k };
+  }
+
+  function readVertex(raw) {
+    var text0 = String(raw == null ? '' : raw).trim(), i, m, B;
+    if (!text0) return null;
+    for (i = 0; i < VF_FORM.length; i++) {
+      m = VF_FORM[i].exec(text0);
+      if (!m) continue;
+      B = vfBody(m[1]);
+      if (!B) return null;
+      var c = B.poly[0], b = B.poly[1], a = B.poly[2], h = cleanNum(-b / (2 * a)), k = cleanNum(c - b * b / (4 * a));
+      var vf = vfText(a, h, k, B.v);
+      return { ok: true, raw: text0, body: m[1].trim(), kind: 'vertex-form', verb: 'vertex-form', topic: 'quadratic', variable: B.v, head: B.head, expr: B.expr, poly: B.poly,
+        a: a, h: h, k: k, vertexText: vfPointText(h, k), formText: vf, answerText: (B.head ? B.head.text + ' = ' : '') + vf, normalized: normalize(B.rest) };
+    }
+    for (i = 0; i < VP_FORM.length; i++) {
+      m = VP_FORM[i].exec(text0);
+      if (!m) continue;
+      B = vfBody(m[1]);
+      if (!B) return null;
+      var c2 = B.poly[0], b2 = B.poly[1], a2 = B.poly[2], h2 = cleanNum(-b2 / (2 * a2)), k2 = cleanNum(c2 - b2 * b2 / (4 * a2));
+      var asks = { point: !/^\s*(?:is\s+the\s+vertex|¿?\s*el\s+v[eé]rtice\s+de)/i.test(text0), extreme: /maximum|m[aá]ximo/i.test(text0) };
+      var written = null;
+      try { written = vfParse(B.expr.node, B.v); } catch (e) { written = null; }
+      var word = a2 > 0 ? 'minimum' : 'maximum', pt = vfPointText(h2, k2);
+      return { ok: true, raw: text0, body: m[1].trim(), kind: 'vertex-point', verb: 'vertex', topic: 'quadratic', variable: B.v, head: B.head, expr: B.expr, poly: B.poly,
+        a: a2, h: h2, k: k2, asks: asks, written: written, vertexText: pt, extremeWord: word,
+        answerText: asks.point ? (asks.extreme ? pt + ', ' + word : pt) : word, normalized: normalize(B.rest) };
+    }
+    return null;
+  }
+
+  // a line's text with the problem's head taken off ("y = …", "f(x) = …"); a two-letter line keeps the function's
+  // letter (f(x) + 4 = … becomes y + 4 = …)
+  function vfStrip(raw, P) {
+    var s = String(raw == null ? '' : raw), y = vfY(P), fnRe = P.head && P.head.fn ? new RegExp(P.head.letter + '\\s*\\(\\s*' + P.variable + '\\s*\\)', 'ig') : null;
+    if (fnRe) s = s.replace(fnRe, y);
+    var m = new RegExp('^\\s*' + y + '\\s*=\\s*(?!=)', 'i').exec(s);
+    if (m && !/^\s*[-+]?\s*[\d(]*\s*$/.test(s.slice(m[0].length))) return { text: s.slice(m[0].length), head: true };
+    return { text: s, head: false };
+  }
+  // the stand-in Simplify problem the shape diagnosis reads an expression slip against
+  function vfExprProblem(P) {
+    return { ok: true, raw: 'Simplify ' + P.normalized, body: P.normalized, kind: 'expr', verb: 'simplify', topic: 'expression', variable: P.variable, expr: P.expr, poly: P.poly, normalized: P.normalized, answerText: polyToString(P.poly, P.variable) };
+  }
+  // L − R is a nonzero multiple of y − E(x): the same relation as the problem, written with the function's letter on
+  // either side (y + 4 = (x − 3)², y − 5 = x² − 6x)
+  function vfSameRelation(sides, P, y) {
+    var v = P.variable, pts = [[0.5, 1.25], [1.5, -2.5], [-1.25, 3.5], [2.75, 0.5], [-3.5, -1.5], [4.25, 2.25], [0.75, -0.25]], ratio = null;
+    for (var i = 0; i < pts.length; i++) {
+      var F = evalAt2(sides[0], [v, y], pts[i]) - evalAt2(sides[1], [v, y], pts[i]), G = pts[i][1] - evalAt(P.expr, pts[i][0]);
+      if (!isFinite(F) || !isFinite(G)) return false;
+      if (near(G, 0, 1e-9)) { if (!near(F, 0, 1e-7)) return false; continue; }
+      var q = F / G;
+      if (ratio === null) ratio = q; else if (!near(q, ratio, 1e-7)) return false;
+    }
+    return ratio !== null && !near(ratio, 0, 1e-9);
+  }
+  // the completing-the-square slips a wrong line in the shape a'(x − h')² + k' shows
+  function vfSlipTags(P, W) {
+    var f = null;
+    try { f = W && W.kind === 'expr' ? vfParse(W.node, P.variable) : null; } catch (e) { f = null; }
+    if (!f) {
+      // not in vertex form yet: the line is the function plus a number, the square's number added and never taken
+      // away ((x² − 6x + 9) + 5), or b² added where (b/2)² belongs ((x² − 6x + 36) + 5)
+      var pw = null;
+      try { pw = W && W.kind === 'expr' ? exprPoly(W) : null; } catch (e2) { pw = null; }
+      if (!pw || pw.length > 3 || near(P.h, 0, 1e-9) || !near(pw[1] || 0, P.poly[1], 1e-9) || !near(pw[2] || 0, P.poly[2], 1e-9)) return [];
+      var d = pw[0] - P.poly[0];
+      if (near(d, P.a * P.h * P.h, 1e-9)) return ['complete-square-unbalanced'];
+      if (near(d, 4 * P.a * P.h * P.h, 1e-9)) return ['complete-square-half'];
+      // the square's number taken away without the number in front (2(x² + 6x + 9) − 9 + 5), or h taken away where h²
+      // belongs ((x² − 6x + 9) − 3 + 5)
+      if ((!near(P.a, 1, 1e-9) && near(d, P.a * P.h * P.h - P.h * P.h, 1e-9)) || near(d, P.a * P.h * P.h - P.a * P.h, 1e-9) ||
+          near(d, P.a * P.h * P.h + P.a * P.h, 1e-9)) return ['complete-square-take-away'];
+      return [];
+    }
+    var c = P.poly[0], a = P.a, h = P.h, tags = [];
+    if (near(f.a, a, 1e-9) && !near(h, 0, 1e-9)) {
+      if (near(f.h, 2 * h, 1e-9)) tags.push('complete-square-half');
+      else if (near(f.h, h, 1e-9) && near(f.k, c - a * 4 * h * h, 1e-9)) tags.push('complete-square-half');
+      // half of b used rightly, but the number taken away is h (not h²), or h² without the number in front (a ≠ 1,
+      // the sign slip of a negative a among them: −(x − 2)² − 3 for −x² + 4x + 1)
+      else if (near(f.h, h, 1e-9) && (near(f.k, c - a * h, 1e-9) || near(f.k, c + a * h, 1e-9) || (!near(a, 1, 1e-9) && near(f.k, c - h * h, 1e-9)))) tags.push('complete-square-take-away');
+      else if (near(f.h, h, 1e-9) && near(f.k, c, 1e-9) && !near(P.k, c, 1e-9)) tags.push('complete-square-unbalanced');
+      else if (near(f.h, -h, 1e-9) && near(f.k, P.k, 1e-9)) tags.push('sign');
+    }
+    return tags;
+  }
+  function vfResult(P, lines, firstWrong, firstUnreadable, lastOkIndex, state, msg) {
+    return { ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1 };
+  }
+
+  // One line of a vertex problem that is algebra about the function: the head taken off, then an expression (or a
+  // chain of equal ones) checked against the problem, a two-sided line in x and y, or a number-only side line.
+  // Returns { status, as, reason, diag, note } like the judges of check(), or null when the line is none of these.
+  function vfJudgeAlgebra(P, raw, lastExpr, r) {
+    var st = vfStrip(raw, P), norm = normalize(st.text), y = vfY(P), v = P.variable;
+    r.normalized = norm;
+    var L = parseLine(norm);
+    if (L.kind === 'empty') return { status: 'empty' };
+    if (L.error) { var u = { status: 'unreadable', reason: L.error }; unreadableMsg(u, L); return u; }
+    if (!L.vars.length) {
+      if (L.kind === 'statement' && !L.special && !stmtTruth(L, 0)) return { status: 'wrong', reason: 'false-arithmetic', as: L, diag: { tags: [], facts: {} } };
+      return { status: 'side', note: 'side calculation' };
+    }
+    if (L.special) return { status: 'wrong', reason: 'changed-type', as: L, diag: { tags: ['changed-type'], facts: {} } };
+    var two = !st.head && L.kind === 'statement' && L.parts.length === 1 && L.parts[0].sides.length === 2 && isEquationOnly(L) && L.vars.indexOf(y) >= 0;
+    if (two) {
+      if (L.vars.length !== 2 || L.vars.indexOf(v) < 0) { var u2 = { status: 'unreadable', reason: 'many-vars' }; unreadableMsg(u2, err('many-vars', { expected: v })); return u2; }
+      return vfSameRelation(L.parts[0].sides, P, y) ? { status: 'ok', as: null } : { status: 'wrong', reason: 'not-equivalent', as: L, diag: { tags: [], facts: {} } };
+    }
+    var bad = varProblem(L, v);
+    if (bad) { var u3 = { status: 'unreadable', reason: bad.error }; unreadableMsg(u3, bad); return u3; }
+    var PX = vfExprProblem(P), j = judgeExprLine(PX, L);
+    if (j.status === 'wrong') {
+      // an equation in x alone ((x − 3)² − 4 = 0, x = 3): the function was turned into an equation to solve
+      if (L.kind === 'statement') return { status: 'wrong', reason: 'changed-type', as: L, diag: { tags: ['changed-type'], facts: {} } };
+      var W = j.as, d = { tags: [], facts: {} };
+      try { d = diagnose(PX, lastExpr || P.expr, W); } catch (e) { d = { tags: [], facts: {} }; }
+      vfSlipTags(P, W).forEach(function (t) { if (d.tags.indexOf(t) < 0) d.tags.unshift(t); });
+      return { status: 'wrong', reason: j.reason, as: W, diag: d };
+    }
+    return { status: 'ok', as: j.as };
+  }
+
+  function checkVertexForm(P, lineTexts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastExpr = null, lastAs = null, nonEmpty = 0, v = P.variable;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var j = vfJudgeAlgebra(P, lineTexts[i], lastExpr, r);
+      if (j.status === 'empty') { r.status = 'empty'; continue; }
+      nonEmpty++;
+      r.status = j.status;
+      if (j.note) r.note = j.note;
+      if (j.reason) r.reason = j.reason;
+      if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
+      if (j.as && j.as.kind === 'expr') { var pc = exprPoly(j.as); if (pc) r.simplified = polyToString(pc, v); }
+      if (j.status === 'ok') { r.prevIndex = lastOkIndex; lastOkIndex = i; lastAs = j.as; if (j.as) lastExpr = j.as; }
+      else if (j.status === 'wrong') { r.prevIndex = lastOkIndex; r.diag = j.diag; firstWrong = i; stopped = true; }
+      else if (j.status === 'unreadable') { firstUnreadable = i; stopped = true; }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else {
+      var done = null;
+      try { done = lastAs && lastAs.kind === 'expr' ? vfParse(lastAs.node, v) : null; } catch (e) { done = null; }
+      if (done) state = 'complete'; else { state = 'incomplete'; msg = withMsg({}, 'fin-vertex-form'); }
+    }
+    return vfResult(P, lines, firstWrong, firstUnreadable, lastOkIndex, state, msg);
+  }
+
+  // a number written as a point's coordinate: an integer, a decimal or a fraction
+  function vpNum(t) {
+    var m = /^([-+]?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(String(t).replace(/\s+/g, ''));
+    if (!m) return NaN;
+    var val = Number(m[2]) / (m[3] ? Number(m[3]) : 1);
+    return m[1] === '-' ? -val : val;
+  }
+  function vpWord(w) { return /^(?:max|maximum|m[aá]ximo)$/i.test(w || '') ? 'maximum' : /^(?:min|minimum|m[ií]nimo)$/i.test(w || '') ? 'minimum' : null; }
+  // the point and the word a line carries: { x, y } and/or { word }, or null when the line is neither
+  function vpRead(raw, P) {
+    var s = normalize(String(raw == null ? '' : raw).replace(/^\s*(?:the\s+|el\s+)?(?:vertex|v[eé]rtice)\s*(?:is|es|:|=|is\s+at|est[aá]\s+en)?\s*/i, '')).replace(/^\((.*)\)$/, function (m0, inner) { return /[=<>]/.test(inner) ? m0 : m0; });
+    if (!s) return null;
+    var lead = '(?:(?:it\\s+is|it\'s|it’s|is|es|and\\s+it\\s+is|y\\s+es|and|y)\\s+)?(?:a|an|un|una|the|el)?\\s*';
+    var mw = new RegExp('^' + lead + VP_WORD + '(?:\\s+(?:point|value|punto|valor))?$', 'i').exec(s);
+    if (mw) return { word: vpWord(mw[1]) };
+    var mp = new RegExp('^\\(?\\s*' + VP_NUM + '\\s*,\\s*' + VP_NUM + '\\s*\\)?(?:\\s*[,;.]?\\s*' + lead + VP_WORD + '(?:\\s+(?:point|value|punto|valor))?)?$', 'i').exec(s);
+    if (mp) return { x: vpNum(mp[1]), y: vpNum(mp[2]), word: mp[3] ? vpWord(mp[3]) : null };
+    var y = vfY(P), v = P.variable;
+    var mx = new RegExp('^([a-z])\\s*=\\s*' + VP_NUM + '\\s*(?:,|;|and|y)\\s*([a-z])\\s*=\\s*' + VP_NUM + '$', 'i').exec(s);
+    if (mx) {
+      var l1 = mx[1].toLowerCase(), l2 = mx[3].toLowerCase(), n1 = vpNum(mx[2]), n2 = vpNum(mx[4]);
+      if ((l1 === v || l1 === 'h') && (l2 === y || l2 === 'k')) return { x: n1, y: n2, word: null };
+      if ((l2 === v || l2 === 'h') && (l1 === y || l1 === 'k')) return { x: n2, y: n1, word: null };
+    }
+    return null;
+  }
+  function vpPointTags(P, x, y) {
+    var h = P.h, k = P.k, tags = [];
+    if (near(x, -h, 1e-9) && !near(h, 0, 1e-9)) tags.push(P.written ? 'vertex-sign' : 'sign');
+    else if (near(x, h, 1e-9) && near(y, -k, 1e-9) && !near(k, 0, 1e-9)) tags.push('sign');
+    return tags;
+  }
+
+  // "f(3) = 9 − 18 + 5" on a problem with a function head: { arg, val, plain } when the line is the function's
+  // name at a number equal to a number expression, else null
+  function vpCall(raw, P) {
+    if (!P.head || !P.head.fn) return null;
+    var m = new RegExp('^\\s*' + P.head.letter + '\\s*\\(\\s*([^()]+?)\\s*\\)\\s*=(?!=)\\s*(.+?)\\s*$', 'i').exec(String(raw == null ? '' : raw));
+    if (!m) return null;
+    var a = fnNumber(m[1]);
+    if (!a) return null;
+    var rhs = parseExpr(normalize(m[2]));
+    if (rhs.error || rhs.vars.length) return null;
+    var val = evalAt(rhs, 0);
+    return isFinite(val) ? { arg: a.value, val: val, plain: isSimpleNumber(rhs.node) } : null;
+  }
+
+  function checkVertexPoint(P, lineTexts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastExpr = null, nonEmpty = 0, v = P.variable, y = vfY(P);
+    var gotPoint = false, gotWord = false, gotX = false, gotY = false;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var raw = lineTexts[i], norm0 = normalize(raw);
+      if (!norm0) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      var pr = null;
+      try { pr = vpRead(raw, P); } catch (e) { pr = null; }
+      var j;
+      if (pr) {
+        r.normalized = norm0;
+        var okPt = pr.x !== undefined ? near(pr.x, P.h, 1e-9) && near(pr.y, P.k, 1e-9) : true;
+        var okWd = pr.word ? pr.word === P.extremeWord : true;
+        if (pr.x !== undefined && !okPt) j = { status: 'wrong', reason: 'vertex-point', diag: { tags: vpPointTags(P, pr.x, pr.y), facts: { linePoint: vfPointText(pr.x, pr.y) } } };
+        else if (!okWd) j = { status: 'wrong', reason: 'vertex-extreme', diag: { tags: [], facts: {} } };
+        else { j = { status: 'ok' }; if (pr.x !== undefined) gotPoint = true; if (pr.word) gotWord = true; }
+      } else {
+        // x = …, y = … (h = …, k = …) with a number expression: one coordinate at a time
+        var st = vfStrip(raw, P), L1 = parseLine(norm0), coord = null, lin = null, call = vpCall(raw, P);
+        if (!L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1)) {
+          var s0 = L1.parts[0].sides[0], s1 = L1.parts[0].sides[1];
+          if (s0.node.isSymbolNode && !s1.vars.length) coord = { letter: s0.node.name, val: evalAt(s1, 0), plain: isSimpleNumber(s1.node) };
+          else if (s1.node.isSymbolNode && !s0.vars.length) coord = { letter: s1.node.name, val: evalAt(s0, 0), plain: isSimpleNumber(s0.node) };
+        }
+        // an equation in x alone of the first degree ("x − 3 = 0": the x that makes the parentheses zero) names x
+        if (!coord && !L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1) &&
+            L1.vars.length === 1 && L1.vars[0] === v && !(st.head && !P.head)) {
+          var pa = exprPoly(L1.parts[0].sides[0]), pb = exprPoly(L1.parts[0].sides[1]);
+          if (pa && pb) {
+            var d0 = (pa[0] || 0) - (pb[0] || 0), d1 = (pa[1] || 0) - (pb[1] || 0), hi = false;
+            for (var q = 2; q < Math.max(pa.length, pb.length); q++) if (!near((pa[q] || 0) - (pb[q] || 0), 0, 1e-9)) hi = true;
+            if (!hi && !near(d1, 0, 1e-12)) lin = cleanNum(-d0 / d1);
+          }
+        }
+        if (call) {
+          // f(3) = 9 − 18 + 5: the function's value at a number (at h it is the vertex's y)
+          r.normalized = norm0;
+          if (near(call.arg, P.h, 1e-9)) {
+            if (near(call.val, P.k, 1e-9)) { j = { status: 'ok' }; if (call.plain) gotY = true; }
+            else j = { status: 'wrong', reason: 'vertex-y', diag: { tags: near(call.val, -P.k, 1e-9) && !near(P.k, 0, 1e-9) ? ['sign'] : [], facts: {} } };
+          } else if (near(call.val, evalAt(P.expr, call.arg), 1e-9)) j = { status: 'ok' };
+          else j = { status: 'wrong', reason: 'false-arithmetic', diag: { tags: [], facts: {} } };
+        } else if (lin !== null) {
+          r.normalized = norm0;
+          if (near(lin, P.h, 1e-9)) j = { status: 'ok' };
+          else j = { status: 'wrong', reason: 'vertex-x', diag: { tags: vpPointTags(P, lin, P.k), facts: {} } };
+        } else if (coord && (coord.letter === v || coord.letter === 'h') && !(st.head && !P.head)) {
+          r.normalized = norm0;
+          if (near(coord.val, P.h, 1e-9)) { j = { status: 'ok' }; if (coord.plain) gotX = true; }
+          else j = { status: 'wrong', reason: 'vertex-x', diag: { tags: vpPointTags(P, coord.val, P.k), facts: {} } };
+        } else if (coord && (coord.letter === y || coord.letter === 'k')) {
+          r.normalized = norm0;
+          if (near(coord.val, P.k, 1e-9)) { j = { status: 'ok' }; if (coord.plain) gotY = true; }
+          else j = { status: 'wrong', reason: 'vertex-y', diag: { tags: near(coord.val, -P.k, 1e-9) && !near(P.k, 0, 1e-9) ? ['sign'] : [], facts: {} } };
+        } else {
+          j = vfJudgeAlgebra(P, raw, lastExpr, r);
+          if (j.status === 'ok' && j.as) lastExpr = j.as;
+          if (j.as && j.as.kind === 'expr') { var pc = exprPoly(j.as); if (pc) r.simplified = polyToString(pc, v); }
+        }
+      }
+      r.status = j.status;
+      if (j.note) r.note = j.note;
+      if (j.reason) r.reason = j.reason;
+      if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
+      if (j.status === 'ok') { r.prevIndex = lastOkIndex; lastOkIndex = i; }
+      else if (j.status === 'wrong') { r.prevIndex = lastOkIndex; r.diag = j.diag; firstWrong = i; stopped = true; }
+      else if (j.status === 'unreadable') { firstUnreadable = i; stopped = true; }
+    }
+    var state, msg = null, havePoint = gotPoint || (gotX && gotY);
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else if ((P.asks.point ? havePoint : true) && (P.asks.extreme ? gotWord : true)) state = 'complete';
+    else { state = 'incomplete'; msg = withMsg({}, P.asks.point && !havePoint ? 'fin-vertex-point' : 'fin-vertex-extreme'); }
+    return vfResult(P, lines, firstWrong, firstUnreadable, lastOkIndex, state, msg);
+  }
+
+  function checkVertex(P, lineTexts) {
+    return P.kind === 'vertex-form' ? checkVertexForm(P, lineTexts) : checkVertexPoint(P, lineTexts);
+  }
+
+  // What gives a vertex problem's answer away: the vertex form (with or without the number in front or the number
+  // at the end, ^2 or ²), the point (h, k), "x = h" / "h = …" / "y = k" / "k = …", and, when the problem asks, the
+  // right word alone ("maximum or minimum" may be asked).
+  function vertexLeak(t, P) {
+    var compact = t.replace(/\s+/g, '').replace(/\*/g, ''), v = P.variable, y = vfY(P), i, k2;
+    var hs = numberForms(P.h), ks = numberForms(P.k);
+    for (i = 0; i < hs.length; i++) for (k2 = 0; k2 < ks.length; k2++) {
+      if (compact.indexOf('(' + hs[i] + ',' + ks[k2] + ')') >= 0) return { form: '(' + hs[i] + ', ' + ks[k2] + ')' };
+    }
+    var letters = [[v, P.h], ['h', P.h], [y, P.k], ['k', P.k]];
+    for (i = 0; i < letters.length; i++) { var f = valueLeak(t, letters[i][0], letters[i][1]); if (f) return { value: letters[i][1], form: letters[i][0] + ' = ' + f }; }
+    if (P.kind === 'vertex-form' && !near(P.h, 0, 1e-9)) {
+      // the number inside the parentheses is |h|: (x + 3)² for h = −3 (numberForms(h) would give "x+-3")
+      var inside = v + (P.h < 0 ? '+' : '-'), forms = [], ah = numberForms(Math.abs(P.h));
+      for (i = 0; i < ah.length; i++) forms.push('(' + inside + ah[i] + ')^2', '(' + inside + ah[i] + ')²');
+      for (i = 0; i < forms.length; i++) if (compact.indexOf(forms[i]) >= 0) return { form: forms[i] };
+    }
+    if (P.kind === 'vertex-point' && P.asks.extreme) {
+      var right = P.extremeWord === 'maximum' ? /\b(?:maximum|m[aá]ximo)\b/ : /\b(?:minimum|m[ií]nimo)\b/, other = P.extremeWord === 'maximum' ? /\b(?:minimum|m[ií]nimo)\b/ : /\b(?:maximum|m[aá]ximo)\b/;
+      var mr = right.exec(t);
+      if (mr && !other.test(t)) return { form: mr[0] };
+    }
+    return null;
+  }
+
+
+  // ------------------------------------------------- exponential functions and geometric sequences as answers
+  // Part 3, extension 11 (skills exp-write-points and seq-geom-write). A problem that asks for an exponential
+  // function from two points, a table or a short story ("Write the exponential function through (0, 6) and (1, 18)",
+  // "Write an exponential function for the table x: 0, 1, 2; y: 5, 10, 20", "A population of 500 doubles every year.
+  // Write a function P(t).") or for a geometric sequence's formula ("Write an explicit formula for the geometric
+  // sequence 2, 6, 18, 54, …", "Write a recursive formula …"), in English or Spanish, is its own kind, 'expwrite'.
+  // The engine works out the target a(b)^x (or a₁·r^(n − 1)) exactly from the given numbers and refuses the problem
+  // when b would not be a rational number (two points two steps apart whose ratio is not a perfect square, say).
+  // Each line is checked by value: a function line ("y = 6(3)^x", "f(x) = 6 · 3^x", "P(t) = 500(2)^t", "a_n = 2(3)^(n − 1)",
+  // "aₙ", "a(n)", "an") must equal the target at several integer and fractional inputs (n = 1 to 8 for a sequence);
+  // a recursive rule (aₙ = 3aₙ₋₁) must make each term from the one before; a line about the parts ("b = 18/6",
+  // "a = 6", "r = 3", "a₁ = 2", "f(2) = 54", "6b = 18") is a step that is right when the target's numbers make it true;
+  // a line of numbers only ("18/6 = 3") is arithmetic. Finished at a number times a power with the letter alone in the
+  // exponent (a(b)^x, a · b^x; n − 1 or n ± a whole number for a sequence); a recursive formula is finished with the
+  // first term and the rule. check() hands these problems to checkExpWrite(); no other problem changes.
+  MESSAGES['fin-exp-form'] = 'Every step is correct so far. Write the function as one number times a power, like a(b)^{v}.';
+  MESSAGES['fin-seq-form'] = 'Every step is correct so far. Write the formula as the first term times a power, like a(r)^(n − 1).';
+  MESSAGES['fin-seq-recursive'] = 'Every step is correct so far. A recursive formula needs the first term and the rule that makes each term from the one before.';
+
+  var EW_NUM = '[-−]?\\d+(?:\\.\\d+)?(?:\\/\\d+)?';
+  var EW_POINTS = [-2, -1, 0, 1, 2, 3, 0.5, 1.5, -0.5, 2.5];
+  var EW_TERMS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  function ewNum(s) {
+    var t = String(s).replace(/−/g, '-').trim(), k = t.indexOf('/');
+    return k >= 0 ? Number(t.slice(0, k)) / Number(t.slice(k + 1)) : Number(t);
+  }
+  // A number for the answer text: whole, a short decimal (1.05, 0.5), else a fraction (1/3).
+  function ewStr(n) {
+    if (near(n, Math.round(n), 1e-12)) return String(Math.round(n));
+    var d4 = Math.round(n * 10000);
+    if (near(n * 10000, d4, 1e-9)) return String(d4 / 10000);
+    return fmtNum(n);
+  }
+  // The exact k-th root of a rational number (q > 0), or null when it is not rational.
+  function ewRoot(q, k) {
+    if (!(q > 0) || k < 1) return null;
+    if (k === 1) return q;
+    var den = denomOf(q);
+    if (!den) return null;
+    var num = Math.round(q * den);
+    var iroot = function (m) {
+      var g = Math.round(Math.pow(m, 1 / k));
+      for (var c = Math.max(1, g - 1); c <= g + 1; c++) if (Math.pow(c, k) === m) return c;
+      return null;
+    };
+    var rn = iroot(num), rd = iroot(den);
+    return rn && rd ? rn / rd : null;
+  }
+  // The target function's value: a·b^x, or for a sequence a₁·r^(n − 1).
+  function ewValue(P, x) { var T = P.ew; return T.seq ? T.a * Math.pow(T.b, x - 1) : T.a * Math.pow(T.b, x); }
+  function ewPoints(P) { return P.ew.seq ? EW_TERMS : EW_POINTS; }
+
+  // Reads the problem; null when it is not one of these.
+  function readExpWrite(raw) {
+    var text = String(raw == null ? '' : raw).trim();
+    if (!text) return null;
+    var low = text.toLowerCase().replace(/[−‒–—]/g, '-');
+    while (/(\d),(\d{3})(?!\d)/.test(low)) low = low.replace(/(\d),(\d{3})(?!\d)/, '$1$2');
+    var T = null, v = 'x', name = 'y';
+    var fnm = /\b([a-z])\s*\(\s*([a-z])\s*\)/.exec(low), shown = /\b([A-Za-z])\s*\(\s*[a-z]\s*\)/.exec(text);
+    // a geometric sequence's formula
+    if (/\bgeom[eé]tric[oa]?\b/.test(low) && /\b(?:formula|f[oó]rmula|rule|regla)\b/.test(low)) {
+      var ls = new RegExp('(?:sequence|sucesi[oó]n|secuencia|progresi[oó]n)\\b[^0-9-]*((?:' + EW_NUM + '\\s*,\\s*)+' + EW_NUM + ')').exec(low);
+      if (!ls) return null;
+      var terms = ls[1].split(',').map(ewNum);
+      if (terms.length < 3 || terms.some(function (t) { return !isFinite(t); }) || near(terms[0], 0, 1e-12)) return null;
+      var r = terms[1] / terms[0];
+      if (near(r, 0, 1e-12) || near(r, 1, 1e-12)) return null;
+      for (var i = 1; i < terms.length; i++) if (!near(terms[i], terms[i - 1] * r, 1e-9)) return null;
+      var recursive = /\b(?:recursive|recursiva|recursivo|recurrente)\b/.test(low);
+      T = { seq: true, recursive: recursive, a: terms[0], b: r, from: 'sequence', data: terms.map(function (t, k) { return [k + 1, t]; }) };
+      v = 'n'; name = 'a';
+    } else if (/\bexponen/.test(low) || /\b(?:write|escribe|escriba)\b/.test(low)) {
+      if (!/\b(?:write|escribe|escriba|find|halla|encuentra|determine|determina)\b/.test(low)) return null;
+      if (!/\b(?:function|funci[oó]n|formula|f[oó]rmula|equation|ecuaci[oó]n|model|modelo)\b/.test(low)) return null;
+      if (/[=<>≤≥]/.test(low.replace(/\b[a-z]\s*[:=]/g, ''))) return null;
+      var pts = [], pm, pre = new RegExp('\\(\\s*(' + EW_NUM + ')\\s*[,;]\\s*(' + EW_NUM + ')\\s*\\)', 'g');
+      while ((pm = pre.exec(low))) pts.push([ewNum(pm[1]), ewNum(pm[2])]);
+      var tb = new RegExp('\\bx\\s*[:=|]\\s*((?:' + EW_NUM + '\\s*,?\\s*)+)[;.|]?\\s*(?:and\\s+|y\\s+)?\\by\\s*[:=|]\\s*((?:' + EW_NUM + '\\s*,?\\s*)+)').exec(low);
+      var data = null, from = null, story = null;
+      if (pts.length >= 2 && /\bexponen/.test(low)) { data = pts; from = 'points'; }   // more than two must all fit
+      else if (!pts.length && tb && /\bexponen/.test(low)) {
+        var xs = tb[1].trim().split(/\s*,\s*|\s+/).map(ewNum), ys = tb[2].trim().split(/\s*,\s*|\s+/).map(ewNum);
+        if (xs.length !== ys.length || xs.length < 2) return null;
+        data = xs.map(function (x, k) { return [x, ys[k]]; });
+        from = 'table';
+      } else if (!pts.length && !tb) {
+        story = ewStory(low);
+        if (!story) return null;
+        from = 'story';
+      } else return null;
+      if (data) {
+        if (data.some(function (p) { return !isFinite(p[0]) || !isFinite(p[1]) || !Number.isInteger(p[0]) || near(p[1], 0, 1e-12); })) return null;
+        var p0 = data[0], p1 = data[1], d = p1[0] - p0[0];
+        if (!d) return null;
+        var q = p1[1] / p0[1], b = ewRoot(d > 0 ? q : 1 / q, Math.abs(d));
+        if (b === null || near(b, 1, 1e-12)) return null;
+        var a = p0[1] / Math.pow(b, p0[0]);
+        if (!isFinite(a) || near(a, 0, 1e-12)) return null;
+        for (var k = 2; k < data.length; k++) if (!near(a * Math.pow(b, data[k][0]), data[k][1], 1e-9)) return null;
+        T = { seq: false, a: a, b: b, from: from, data: data };
+      } else {
+        T = { seq: false, a: story.a, b: story.b, rate: story.rate, from: 'story', data: [[0, story.a], [1, story.a * story.b], [2, story.a * story.b * story.b]] };
+        if (story.v) v = story.v;
+      }
+      if (fnm) { name = fnm[1]; v = fnm[2]; }
+    } else return null;
+    if (v === 'a' || v === 'b' || v === 'r' || v === 'e') return null;
+    var coef = near(T.a, 1, 1e-12) ? '' : near(T.a, -1, 1e-12) ? '-' : ewStr(T.a);
+    var answer;
+    if (T.seq) answer = T.recursive ? name + '_1 = ' + ewStr(T.a) + ', ' + name + '_n = ' + ewStr(T.b) + name + '_(n - 1)' : name + '_n = ' + coef + '(' + ewStr(T.b) + ')^(n - 1)';
+    else answer = (name === 'y' ? 'y' : (shown ? shown[1] : name) + '(' + v + ')') + ' = ' + coef + '(' + ewStr(T.b) + ')^' + v;
+    T.diff = T.data.length >= 2 ? (T.data[1][1] - T.data[0][1]) / (T.data[1][0] - T.data[0][0]) : null;
+    var body = text.replace(/^\s*\S+\s*/, '');
+    return {
+      ok: true, raw: text, body: body, normalized: normalize(body), kind: 'expwrite', verb: 'write', topic: 'exponential',
+      variable: v, fname: name, seq: !!T.seq, recursive: !!T.recursive, ew: T, answerText: answer,
+      skills: T.seq ? ['seq-geom-write'] : (T.from === 'story' ? ['exp-write-context'] : ['exp-write-points'])
+    };
+  }
+
+  // "A population of 500 doubles every year." / "Una población de 500 se duplica cada año." / "grows by 5% each year":
+  // the start (the last number before the change) and the factor; null when the story has neither.
+  function ewStory(low) {
+    var num = '(\\d+(?:\\.\\d+)?)';
+    var rules = [
+      [/\bdoubles\b|\bse\s+duplica\b/, 2], [/\btriples\b|\bse\s+triplica\b/, 3], [/\bquadruples\b|\bse\s+cuadruplica\b/, 4],
+      [/\b(?:halves|is\s+halved|is\s+cut\s+in\s+half)\b|\bse\s+reduce\s+a\s+la\s+mitad\b/, 0.5],
+      [new RegExp('\\b(?:grows|increases|rises|goes\\s+up|crece|aumenta|sube)\\s+(?:by\\s+|en\\s+un\\s+|en\\s+|un\\s+)?' + num + '\\s*%'), 1],
+      [new RegExp('\\b(?:decreases|decays|shrinks|drops|falls|loses|goes\\s+down|disminuye|decrece|baja|pierde)\\s+(?:by\\s+|en\\s+un\\s+|en\\s+|un\\s+)?' + num + '\\s*%'), -1]
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      var m = rules[i][0].exec(low);
+      if (!m) continue;
+      var b = rules[i][1], rate = null;
+      if (b === 1 || b === -1) { rate = Number(m[1]) / 100; if (!(rate > 0 && rate < (b === 1 ? 10 : 1))) return null; b = Math.round((1 + b * rate) * 1e6) / 1e6; }
+      var before = low.slice(0, m.index).match(/\d+(?:\.\d+)?/g);
+      if (!before) return null;
+      var a = Number(before[before.length - 1]);
+      if (!(a > 0)) return null;
+      var lv = /\b(?:let|sea)\s+([a-z])\s+(?:be|represent|stand|el|la|los|las|represente)\b/.exec(low) ||
+        // "after t years", "in n weeks", "después de t años": the letter the story counts time with
+        /\b(?:after|in|despu[eé]s\s+de|en)\s+([a-z])\s+(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|decades?|a[nñ]os?|meses|mes|semanas?|d[ií]as?|horas?|minutos?|segundos?|d[eé]cadas?)\b/.exec(low);
+      return { a: a, b: b, rate: rate, v: lv ? lv[1] : null };
+    }
+    return null;
+  }
+
+  // The work on a line, before it is split: subscripts (aₙ, a₁, aₙ₋₁) as a_(n), a_(1), a_(n-1), then the
+  // engine's normal form.
+  var EW_SUB = { 'ₙ': 'n', '₋': '-', '₊': '+', '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+  function ewPrep(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[ₙ₋₊₀-₉]+/g, function (run) {
+      var out = '';
+      for (var i = 0; i < run.length; i++) out += EW_SUB[run.charAt(i)] || '';
+      return '_(' + out + ')';
+    });
+    return normalize(s);
+  }
+  // A piece of a line as an expression in the letters named; null when it can't be read or has another letter.
+  function ewExpr(text, allowed) {
+    var ex = parseExpr(text);
+    if (ex.error) return null;
+    for (var i = 0; i < ex.vars.length; i++) if (allowed.indexOf(ex.vars[i]) < 0) return { bad: ex.vars[i] };
+    return ex;
+  }
+  function ewEval(ex, scope) {
+    var r;
+    try { r = ex.compiled.evaluate(scope); } catch (e) { return NaN; }
+    if (typeof r === 'number') return r;
+    if (r && typeof r.re === 'number') return Math.abs(r.im) < 1e-12 ? r.re : NaN;
+    return NaN;
+  }
+  // Is f(x) the target function at every test input?
+  function ewSame(P, f) {
+    var xs = ewPoints(P);
+    for (var i = 0; i < xs.length; i++) {
+      var want = ewValue(P, xs[i]), got = f(xs[i]);
+      if (!isFinite(got) || !near(got, want, 1e-9)) return false;
+    }
+    return true;
+  }
+  function ewMatches(P, g, f) {
+    var xs = ewPoints(P);
+    for (var i = 0; i < xs.length; i++) {
+      var want = g(xs[i]), got = f(xs[i]);
+      if (!isFinite(want)) continue;
+      if (!isFinite(got) || !near(got, want, 1e-9)) return false;
+    }
+    return true;
+  }
+  // Finished form: one number (or none) times one power of a plain number, the letter alone in the exponent (for a
+  // sequence also n minus or plus a whole number).
+  function ewFactors(n, out) {
+    n = strip(n);
+    if (n.isOperatorNode && n.fn === 'multiply') n.args.forEach(function (a) { ewFactors(a, out); });
+    else out.push(n);
+    return out;
+  }
+  function ewFinishedForm(node, P) {
+    var n = strip(node);
+    if (n.isOperatorNode && n.fn === 'unaryMinus') n = strip(n.args[0]);
+    var fs = ewFactors(n, []), pows = 0, nums = 0;
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i];
+      if (f.isOperatorNode && f.fn === 'pow') {
+        var base = strip(f.args[0]), ex = strip(f.args[1]);
+        if (!isSimpleNumber(base)) return false;
+        var okEx = ex.isSymbolNode && ex.name === P.variable;
+        if (!okEx && P.seq && ex.isOperatorNode && (ex.fn === 'subtract' || ex.fn === 'add')) {
+          var l = strip(ex.args[0]);
+          okEx = l.isSymbolNode && l.name === P.variable && intOf(ex.args[1]) !== null;
+        }
+        if (!okEx) return false;
+        pows++;
+      } else if (isSimpleNumber(f)) nums++;
+      else return false;
+    }
+    return pows === 1 && nums <= 1;
+  }
+  // A recursive rule's right side in finished form: the term before (q), times one number or none.
+  function ewRuleForm(node) {
+    var n = strip(node);
+    if (n.isOperatorNode && n.fn === 'unaryMinus') n = strip(n.args[0]);
+    var fs = ewFactors(n, []), qs = 0, nums = 0;
+    for (var i = 0; i < fs.length; i++) {
+      if (fs[i].isSymbolNode && fs[i].name === 'q') qs++;
+      else if (isSimpleNumber(fs[i])) nums++;
+      else return false;
+    }
+    return qs === 1 && nums <= 1;
+  }
+
+  // The slips a wrong function line matches (tags): the difference used as the factor, or a line that adds the
+  // change (add-vs-multiply), the start and the factor swapped (rate-start-swap), the percent rate as the factor
+  // (growth-factor-rate); and, with no catalog entry yet, the ratio upside down (division-reversed), a start that is
+  // not at x = 0 (start-not-at-zero) and n for n − 1 (n-not-n-minus-1).
+  function ewSlips(P, f) {
+    var T = P.ew, tags = [], d = T.diff, a = T.a, b = T.b, x0 = T.data.length ? T.data[0][0] : 0, y0 = T.data.length ? T.data[0][1] : a;
+    var add = function (tag, g) { if (tags.indexOf(tag) < 0 && ewMatches(P, g, f)) tags.push(tag); };
+    if (T.seq) {
+      if (d !== null && !near(d, b, 1e-12)) add('add-vs-multiply', function (n) { return a * Math.pow(d, n - 1); });
+      if (d !== null) add('add-vs-multiply', function (n) { return a + (n - 1) * d; });
+      if (!near(a, b, 1e-12)) add('rate-start-swap', function (n) { return b * Math.pow(a, n - 1); });
+      add('n-not-n-minus-1', function (n) { return a * Math.pow(b, n); });
+      add('division-reversed', function (n) { return a * Math.pow(1 / b, n - 1); });
+    } else {
+      if (d !== null && d > 0 && !near(d, b, 1e-12)) add('add-vs-multiply', function (x) { return a * Math.pow(d, x); });
+      if (d !== null) add('add-vs-multiply', function (x) { return y0 + d * (x - x0); });
+      if (T.from === 'story') add('add-vs-multiply', function (x) { return a + b * x; });
+      if (!near(a, b, 1e-12) && a > 0) add('rate-start-swap', function (x) { return b * Math.pow(a, x); });
+      if (T.rate) add('growth-factor-rate', function (x) { return a * Math.pow(T.rate, x); });
+      add('division-reversed', function (x) { return a * Math.pow(1 / b, x); });
+      if (x0 !== 0) add('start-not-at-zero', function (x) { return y0 * Math.pow(b, x); });
+      // two points more than one step apart: the ratio of the outputs used as the factor, with no root taken
+      // (ratio-not-root, no catalog entry yet): 3(4)^x for (0, 3) and (2, 12)
+      var gapQ = ewGapRatio(T);
+      if (gapQ !== null) add('ratio-not-root', function (x) { return a * Math.pow(gapQ, x); });
+    }
+    return tags;
+  }
+  // the outputs' ratio across the first two given points when they are more than one step apart, else null
+  function ewGapRatio(T) {
+    if (T.seq || T.data.length < 2) return null;
+    var gap = Math.abs(T.data[1][0] - T.data[0][0]), q = T.data[1][0] > T.data[0][0] ? T.data[1][1] / T.data[0][1] : T.data[0][1] / T.data[1][1];
+    return gap > 1 && isFinite(q) && !near(q, T.b, 1e-12) ? q : null;
+  }
+  // A recursive rule that adds the difference (aₙ = aₙ₋₁ + 4) or multiplies by it (aₙ = 4aₙ₋₁): add-vs-multiply; the
+  // ratio upside down: division-reversed.
+  // off: 1 for a rule written for the next term (a_(n + 1) from a_n), where the letter is one less
+  function ewRuleSlips(P, ex, off) {
+    var T = P.ew, d = T.diff, tags = [];
+    var rule = function (g) {
+      for (var n = 2; n <= 8; n++) { var sc = { q: ewValue(P, n - 1) }; sc[P.variable] = n - (off || 0); if (!near(ewEval(ex, sc), g(sc.q), 1e-9)) return false; }
+      return true;
+    };
+    if (d !== null && (rule(function (q) { return q + d; }) || (!near(d, T.b, 1e-12) && rule(function (q) { return q * d; })))) tags.push('add-vs-multiply');
+    if (rule(function (q) { return q / T.b; })) tags.push('division-reversed');
+    return tags;
+  }
+  // The same for a line that names one part (b = 12, r = 1/3, a = 3).
+  function ewPartSlips(P, part, val) {
+    var T = P.ew, tags = [], is = function (x) { return x !== null && isFinite(x) && near(val, x, 1e-9); };
+    if (part === 'b') {
+      if (is(T.diff) && !is(T.b)) tags.push('add-vs-multiply');
+      if (is(T.a)) tags.push('rate-start-swap');
+      if (T.rate && is(T.rate)) tags.push('growth-factor-rate');
+      if (is(1 / T.b)) tags.push('division-reversed');
+      if (is(ewGapRatio(T))) tags.push('ratio-not-root');
+    } else if (part === 'a') {
+      if (is(T.b)) tags.push('rate-start-swap');
+      if (!T.seq && T.data.length && T.data[0][0] !== 0 && is(T.data[0][1])) tags.push('start-not-at-zero');
+    }
+    return tags;
+  }
+  // facts for a wrong function line: the first given input where it misses ({ value, previous: the given output,
+  // line: the line's output }), so a hint can point at a number already in the problem
+  function ewFacts(P, f) {
+    var T = P.ew;
+    for (var i = 0; i < T.data.length; i++) {
+      var got = f(T.data[i][0]);
+      if (!isFinite(got) || !near(got, T.data[i][1], 1e-9)) return { substitution: { value: T.data[i][0], previous: T.data[i][1], line: isFinite(got) ? got : null } };
+    }
+    return {};
+  }
+
+  // One piece of a line (lines may hold two, split by a comma, a semicolon or "and" / "y"): what it is and whether it
+  // fits the target. { kind: 'fn' | 'rule' | 'part' | 'number' | 'template', ok, form, tags, facts } or
+  // { unreadable: errorObject }.
+  function ewPiece(P, s) {
+    var v = P.variable, T = P.ew, sides = s.split('=');
+    // a chain (b = 6/3 = 2, y = 3(2)^x = 3 · 2^x): every later side is checked against the first, and the chain is
+    // what its last side is
+    if (sides.length > 2) {
+      var last = null, firstAny = false;
+      for (var c = 1; c < sides.length; c++) {
+        var link = ewPiece(P, sides[0] + '=' + sides[c]);
+        if (link.unreadable || !link.ok) return link;
+        if (link.first) firstAny = true;
+        last = link;
+      }
+      var chained = {};
+      for (var key in last) if (Object.prototype.hasOwnProperty.call(last, key)) chained[key] = last[key];
+      chained.first = firstAny;
+      return chained;
+    }
+    var params = T.seq ? ['a', 'r'] : ['a', 'b'];
+    var paramVal = function (k) { return T.seq ? (k === 'a' ? T.a : T.b) : (k === 'a' ? T.a : T.b); };
+    var lhs = sides.length === 2 ? sides[0].trim() : null, rhs = (sides.length === 2 ? sides[1] : sides[0]).trim();
+    if (!rhs || (lhs !== null && !lhs)) return { unreadable: err('empty-side') };
+    var isFnName = lhs === null ? false :
+      (!T.seq && lhs === 'y') ||
+      new RegExp('^[a-z]\\*?\\(' + v + '\\)$').test(lhs) ||
+      (T.seq && (/^[a-z]_\(?n\)?$/.test(lhs) || /^[a-z]n$/.test(lhs)));
+    // a recursive rule written for the next term: a_(n + 1) = 2a_n
+    var isNext = lhs !== null && T.seq && /^[a-z]_\(\s*n\s*\+\s*1\s*\)$/.test(lhs);
+    var at = lhs === null ? null : (/^[a-z]_\(?(-?\d+)\)?$/.exec(lhs) || /^[a-z]\s*\*?\s*\(\s*(-?\d+)\s*\)$/.exec(lhs) || (T.seq ? /^[a-z](\d+)$/.exec(lhs) : null));
+    if (lhs === null || isFnName || isNext) {
+      var body = rhs, rule = false, off = isNext ? 1 : 0;
+      if (isNext) {
+        var bn = body.replace(/(^|[^a-z])[a-z]_(?:\(\s*n\s*\)|n(?![a-z0-9_(]))/g, '$1(q)');
+        if (bn === body) return { unreadable: err('syntax') };
+        rule = true;
+        body = bn.replace(/(^|[^a-z])[a-z]_\(?\s*1\s*\)?(?![0-9])/g, '$1a');
+      } else if (T.seq && lhs !== null) {
+        var b2 = body.replace(/(^|[^a-z])[a-z]_\(\s*n\s*-\s*1\s*\)/g, '$1(q)').replace(/(^|[^a-z])[a-z]_n\s*-\s*1(?![0-9.])/g, '$1(q)');
+        if (b2 === body && T.recursive) b2 = body.replace(new RegExp('(^|[^a-z])' + P.fname + '\\s*\\*\\s*\\(\\s*n\\s*-\\s*1\\s*\\)', 'g'), '$1(q)');
+        rule = b2 !== body;
+        // the first term written by name in a general form (a_n = a_1 · r^(n − 1)) is the letter a
+        body = b2.replace(/(^|[^a-z])[a-z]_\(?\s*1\s*\)?(?![0-9])/g, '$1a');
+      }
+      if (/_/.test(body)) return { unreadable: err('syntax') };
+      var ex = ewExpr(body, rule ? [v, 'q'] : [v]);
+      if (!ex) return { unreadable: err('syntax') };
+      if (ex.bad) {
+        // the general form y = a(b)^x, a·b^x: a step, right when it is a·b^x for every a, b and x
+        var tex = ewExpr(body, [v].concat(params));
+        if (lhs !== null && tex && !tex.bad && tex.vars.indexOf(v) >= 0 && tex.vars.length === 3) {
+          var tries = [[1.3, 2.1, 0.7], [2.5, 0.6, 1.9], [-1.2, 3.1, 2.3]], fits = true;
+          tries.forEach(function (t) {
+            var sc = {}; sc[params[0]] = t[0]; sc[params[1]] = t[1]; sc[v] = T.seq ? t[2] + 1 : t[2];
+            var want = t[0] * Math.pow(t[1], T.seq ? t[2] : t[2]);
+            if (!near(ewEval(tex, sc), want, 1e-9)) fits = false;
+          });
+          if (fits) return { kind: 'template', ok: true };
+        }
+        if (params.indexOf(ex.bad) < 0 && ex.bad !== 'q') return { unreadable: err('variable', { expected: v }) };
+        return { unreadable: err('many-vars', { expected: v }) };
+      }
+      if (rule) {
+        var okRule = true;
+        for (var n = 2; n <= 8; n++) {
+          var sc2 = { q: ewValue(P, n - 1) }; sc2[v] = n - off;
+          if (!near(ewEval(ex, sc2), ewValue(P, n), 1e-9)) { okRule = false; break; }
+        }
+        return { kind: 'rule', ok: okRule, form: okRule && ewRuleForm(ex.node), tags: okRule ? [] : ewRuleSlips(P, ex, off), facts: {} };
+      }
+      if (!ex.vars.length && lhs === null) {
+        var val0 = ewEval(ex, {});
+        return isFinite(val0) ? { kind: 'number', ok: true } : { unreadable: err('syntax') };
+      }
+      var f = function (x) { var sc3 = {}; sc3[v] = x; return ewEval(ex, sc3); };
+      if (!ex.vars.length) return { kind: 'fn', ok: false, form: false, tags: [], facts: ewFacts(P, f) };
+      var okFn = ewSame(P, f);
+      return { kind: 'fn', ok: okFn, form: okFn && ewFinishedForm(ex.node, P), tags: okFn ? [] : ewSlips(P, f), facts: okFn ? {} : ewFacts(P, f) };
+    }
+    // a value: f(2) = 54, a_4 = 54, a_1 = 2, a1 = 2
+    if (at) {
+      var exv = ewExpr(rhs, []);
+      if (!exv || exv.bad) return { unreadable: err('syntax') };
+      var k = Number(at[1]), got = ewEval(exv, {}), want = ewValue(P, k);
+      var okv = isFinite(got) && near(got, want, 1e-9);
+      return { kind: 'part', first: T.seq && k === 1 && okv, ok: okv, tags: !okv && T.seq && k === 1 ? ewPartSlips(P, 'a', got) : [] };
+    }
+    // b = 18/6, r = 3, a = 6; 6b = 18; 18 = a·b^1; 18/6 = 3
+    var L = ewExpr(lhs, params), R = ewExpr(rhs, params);
+    if (!L || !R) return { unreadable: err('syntax') };
+    if (L.bad || R.bad) return { unreadable: err('variable', { expected: v }) };
+    var scope = {}; params.forEach(function (p) { scope[p] = paramVal(p); });
+    var lv = ewEval(L, scope), rv = ewEval(R, scope), okp = isFinite(lv) && isFinite(rv) && near(lv, rv, 1e-9);
+    if (!L.vars.length && !R.vars.length) return { kind: 'number', ok: okp, arithmetic: true };
+    var tags = [];
+    if (!okp && /^[a-z]$/.test(lhs) && !R.vars.length) tags = ewPartSlips(P, T.seq && lhs === 'r' ? 'b' : lhs, rv);
+    return { kind: 'part', first: T.seq && lhs === 'a' && okp && !R.vars.length, ok: okp, tags: tags };
+  }
+
+  function checkExpWrite(P, lineTexts, opts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0;
+    var haveRule = false, haveFirst = false, lastDone = false, lastKind = null;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (stopped) continue;
+      var s = ewPrep(lineTexts[i]);
+      if (!s) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      r.normalized = s;
+      // a sequence's domain note (", n ≥ 2", "for n ≥ 2", "para n > 1") says where the rule starts: not checked
+      if (P.seq) {
+        var sd = s.replace(/(^|[^a-z_])\s*(?:[,;]\s*)?(?:(?:for|where|when|if|with|para|donde|cuando|si|con)\s+)?(?:(?:all|every|todo|toda|cada)\s+)?n\s*(?:>=|>)\s*-?\d+/g, '$1').trim();
+        if (sd) s = sd;
+      }
+      var pieces = s.split(/\s*[;,]\s*|\s+(?:and|y)\s+/).filter(function (x) { return x; }), bad = null, wrong = null, done = false, kinds = [];
+      for (var j = 0; j < pieces.length && !bad && !wrong; j++) {
+        var pc = ewPiece(P, pieces[j]);
+        if (pc.unreadable) { bad = pc.unreadable; break; }
+        kinds.push(pc);
+        if (!pc.ok) wrong = pc;
+      }
+      if (bad) { r.status = 'unreadable'; r.reason = bad.error; unreadableMsg(r, bad); firstUnreadable = i; stopped = true; continue; }
+      r.prevIndex = lastOkIndex;
+      if (wrong) {
+        r.status = 'wrong';
+        r.reason = wrong.arithmetic ? 'false-arithmetic' : 'not-equivalent';
+        r.diag = { tags: wrong.tags || [], facts: wrong.facts || {} };
+        firstWrong = i; stopped = true; continue;
+      }
+      r.status = 'ok';
+      kinds.forEach(function (k) {
+        if (k.kind === 'rule' && k.form) haveRule = true;
+        if (k.first) haveFirst = true;
+        if (k.kind === 'fn' && k.form) done = true;
+      });
+      if (kinds.length && kinds.every(function (k) { return k.kind === 'part' || k.kind === 'number'; })) r.note = 'side calculation';
+      lastDone = P.recursive ? kinds.some(function (k) { return (k.kind === 'rule' && k.form) || k.first; }) && haveRule && haveFirst : done;
+      lastKind = kinds.some(function (k) { return k.kind === 'fn'; }) ? 'fn' : kinds.some(function (k) { return k.kind === 'rule'; }) ? 'rule' : 'part';
+      lastOkIndex = i;
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else if (lastDone) state = 'complete';
+    else {
+      state = 'incomplete';
+      msg = P.recursive ? withMsg({}, 'fin-seq-recursive') : P.seq ? withMsg({}, 'fin-seq-form') : withMsg({}, 'fin-exp-form', { v: P.variable });
+    }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
+      lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1
+    };
+  }
+
+  // The leak guard for these problems: the target written out (6(3)^x, 6 · 3^x, 6*(3)^x, with a fraction or a
+  // decimal, the sequence's (n − 1) exponent), a recursive rule (3a_(n − 1)), or the factor named (b = 3, r = 3).
+  function ewTight(t) {
+    return ewPrep(t).replace(/\s+/g, '').replace(/\*/g, '·').replace(/\(([0-9.\/]+)\)/g, '·$1').replace(/^·|([^0-9.)a-z])·/g, '$1').replace(/··+/g, '·');
+  }
+  function expWriteLeak(t, P) {
+    var T = P.ew, v = P.variable, tight = ewTight(t), forms = [];
+    var as = numberForms(T.a).concat(near(T.a, 1, 1e-12) ? [''] : []), bs = numberForms(T.b);
+    var exps = T.seq ? ['^(n-1)', '^(-1+n)'] : ['^' + v, '^(' + v + ')'];
+    as.forEach(function (a) { bs.forEach(function (b) { exps.forEach(function (e) { forms.push((a ? a + '·' : '') + b + e); }); }); });
+    for (var i = 0; i < forms.length; i++) {
+      var k = tight.indexOf(forms[i]);
+      while (k >= 0) {
+        var before = k > 0 ? tight.charAt(k - 1) : '';
+        if (!/[0-9.\/]/.test(before) && !(forms[i].charAt(0) !== '-' && before === '-')) return { form: forms[i] };
+        k = tight.indexOf(forms[i], k + 1);
+      }
+    }
+    if (T.seq) {
+      for (var j = 0; j < bs.length; j++) if (new RegExp('(?:^|[^0-9./])' + escRe(bs[j]) + '·?[a-z]_\\(n-1\\)').test(tight)) return { form: bs[j] + P.fname + '_(n-1)' };
+    }
+    var named = valueLeak(looseText(t), T.seq ? 'r' : 'b', T.b);
+    if (named) return { value: T.b, form: (T.seq ? 'r' : 'b') + ' = ' + named };
+    return ewValueLeak(t, P);
+  }
+  // The target in any form the engine accepts as right (3^x · 6, 18(3)^(x − 1), 9(6^x), 80(.25)^x, (2/3)(3)^n), a
+  // recursive rule in any order or notation (a_(n − 1) · 3, a(n) = 3a(n − 1), aₙ₋₁ · 3), or the factor at the end of a
+  // chain (b = 18/6 = 3): each piece of the text between "=" signs, commas or sentence ends, with the words taken out,
+  // is read as an expression in the problem's letter and compared with the target at every test point.
+  function ewValueLeak(t, P) {
+    var T = P.ew, v = P.variable, bs = numberForms(T.b);
+    var clauses = ewPrep(t).split(/[,;:?!\n]|\.(?!\d)/);
+    for (var i = 0; i < clauses.length; i++) {
+      var pieces = clauses[i].split('=');
+      for (var j = 0; j < pieces.length; j++) {
+        var raw = pieces[j].replace(/(^|[^a-záéíóúñü_])[a-záéíóúñü]{2,}(?=[^a-záéíóúñü_(]|$)/gi, '$1 ').trim();
+        if (!raw) continue;
+        // the factor named, then worked out on the same chain: b = 18/6 = 3
+        if (j >= 2 && bs.indexOf(raw) >= 0 && /(?:^|\s)[br]$/.test(pieces[0].trim())) return { value: T.b, form: pieces[0].trim() + ' = ' + raw };
+        if (T.seq) {
+          // a rule: the term before written a_(n − 1), a_n − 1, a*(n − 1) (from a(n − 1)) becomes q
+          var rb = raw.replace(/(^|[^a-z])[a-z](?:_\(\s*n\s*-\s*1\s*\)|_n\s*-\s*1(?![0-9.])|\*\(\s*n\s*-\s*1\s*\))/g, '$1(q)');
+          if (rb !== raw) {
+            var rx = ewExpr(rb, ['q', v]);
+            if (rx && !rx.bad) {
+              var okRule = true;
+              for (var n = 2; n <= 8 && okRule; n++) { var sc = { q: ewValue(P, n - 1) }; sc[v] = n; if (!near(ewEval(rx, sc), ewValue(P, n), 1e-9)) okRule = false; }
+              if (okRule) return { form: raw };
+            }
+            continue;
+          }
+        }
+        var ex = ewExpr(raw, [v]);
+        if (!ex || ex.bad || ex.vars.indexOf(v) < 0) continue;
+        if (ewSame(P, function (x) { var sc2 = {}; sc2[v] = x; return ewEval(ex, sc2); })) return { form: raw };
+      }
+    }
+    return null;
+  }
+  // verifyExample: two of these problems are the same when their targets are
+  function expWriteSame(A, B) {
+    return A.ew.seq === B.ew.seq && !!A.recursive === !!B.recursive && near(A.ew.a, B.ew.a, 1e-9) && near(A.ew.b, B.ew.b, 1e-9);
+  }
+
+  // ------------------------------------------------- function notation (Algebra 1 plan, Part 3, item 12; extension 12)
+  // A problem that defines one or more functions by a rule in x (f(x) = 2x + 1, g(x) = f(x + 2)) and asks one thing:
+  //   evaluate  "f(x) = 2x + 1. Find f(3)." / "Evaluate f(3) for f(x) = 2x + 1" / "Halla f(3)": a number chain;
+  //   solve     "f(x) = x² − 4. Find x when f(x) = 5" / "Solve f(x) = 5": an equation in x;
+  //   write     "f(x) = 2x + 1 and g(x) = f(x) + 3. Write g(x)." / "Escribe g(x)": an expression in x;
+  //   findk     "f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.": an equation in k;
+  //   compare   "g(x) = f(x + 2). How does the graph of g compare to the graph of f?": one short phrase from a fixed
+  //             vocabulary ("left 2", "up 3", "stretched by 3", "compressed by 1/2"; Spanish "izquierda 2", "arriba 3",
+  //             "estirada por 3", "comprimida por 1/2"), decided by the engine from k's sign and the form.
+  // Function names are f, g, h, p and q, the input letter is x. Every clause of the text must be read (a rule, a given
+  // value like g(0) = 6, and exactly one question); anything else (a story that only mentions f(x)) is not this kind and
+  // the old reading stands. The first four kinds stand for a plain problem the engine already checks (P.inner, from
+  // P.innerRaw): each line has the function names resolved (f(3) → (2(3) + 1), a given value g(0) → 6), a leading
+  // "f(3) =" or "g(x) =" of the asked function is dropped and a chain "g(x) = A = B" is checked part by part, so every
+  // part is judged against the part before exactly like a line of the plain problem. A line that only restates a rule
+  // of the problem, or a true number line with a function in it (f(0) = 1) in a solve, write or find-k problem, is a
+  // side line; a false one (f(0) = 2 when f(0) is 1) is a false number line. A g(x) = f(x ± c) written the other way
+  // round (2(x − 2) + 1 for f(x + 2)) is tagged shift-direction; so is "right 2" for f(x + 2) in a compare problem.
+  var FN_NAMES = 'fghpq';
+  var FN_NUM = '-?\\d+(?:\\.\\d+)?(?:/\\d+)?';
+  MESSAGES['err-func-phrase'] = 'Write how the graph changes, like “up 3”, “left 2” or “stretched by 2”.';
+  function fnPlain(s) {
+    return normalizeSymbols(String(s || '')).toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
+      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/\s+/g, ' ').trim();
+  }
+  function fnNumber(text) {
+    var ex = parseExpr(normalize(String(text || '')));
+    if (ex.error || ex.vars.length) return null;
+    var v = evalAt(ex, 0);
+    return isFinite(v) ? { value: v, text: ex.text } : null;
+  }
+  // the matching ")" for the "(" at s[j], or -1
+  function fnClose(s, j) {
+    var d = 0;
+    for (var k = j; k < s.length; k++) {
+      if (s.charAt(k) === '(') d++;
+      else if (s.charAt(k) === ')') { d--; if (d === 0) return k; }
+    }
+    return -1;
+  }
+  // text with every call of a known function replaced by its rule (or by a given value), in parentheses; null when a
+  // rule calls itself round in a circle
+  function fnResolve(text, F, depth) {
+    if ((depth || 0) > 8) return null;
+    var s = String(text), out = '', i = 0;
+    while (i < s.length) {
+      var ch = s.charAt(i).toLowerCase();
+      if (FN_NAMES.indexOf(ch) >= 0 && (F.defs[ch] || F.points[ch]) && (i === 0 || !/[a-z]/i.test(s.charAt(i - 1)))) {
+        var j = i + 1;
+        while (j < s.length && s.charAt(j) === ' ') j++;
+        var k = s.charAt(j) === '(' ? fnClose(s, j) : -1;
+        if (k > j) {
+          var rep = fnCall(ch, s.slice(j + 1, k), F, (depth || 0) + 1);
+          if (rep === null) return null;
+          out += '(' + rep + ')'; i = k + 1; continue;
+        }
+      }
+      out += s.charAt(i); i++;
+    }
+    return out;
+  }
+  function fnCall(name, argRaw, F, depth) {
+    var arg = fnResolve(argRaw, F, depth);
+    if (arg === null) return null;
+    var an = fnNumber(arg), pts = F.points[name] || [];
+    if (an) for (var p = 0; p < pts.length; p++) if (near(pts[p].at, an.value, 1e-12)) return pts[p].text;
+    if (!F.defs[name]) return null;
+    var body = fnResolve(F.defs[name].raw, F, depth);
+    if (body === null) return null;
+    var a = normalize(arg);
+    return normalize(body).replace(/x/g, a === 'x' ? 'x' : '(' + a + ')');
+  }
+  // two texts are the same rule: equal at a few points for every letter in them
+  function fnSame(a, b) {
+    var A = parseExpr(normalize(a)), B = parseExpr(normalize(b));
+    if (A.error || B.error) return false;
+    var vars = unionVars([A, B]), pts = [0.37, 1.73, -2.19];
+    for (var t = 0; t < pts.length; t++) {
+      var sc = {};
+      for (var q = 0; q < vars.length; q++) sc[vars[q]] = pts[t] + q * 0.61;
+      var u, w;
+      try { u = A.compiled.evaluate(sc); w = B.compiled.evaluate(sc); } catch (e) { return false; }
+      if (typeof u !== 'number' || typeof w !== 'number' || !isFinite(u) || !isFinite(w) || !near(u, w, 1e-9 * Math.max(1, Math.abs(u)))) return false;
+    }
+    return true;
+  }
+  // the shape of a rule written from another function: f(x) + c, c + f(x), f(x + c), c·f(x), f(c·x), −f(x)
+  function fnShape(body, F) {
+    var t = fnPlain(body).replace(/\s+/g, '').replace(/\*/g, ''), m;
+    var N = '(' + FN_NUM + '|\\(' + FN_NUM + '\\))', base = null;
+    var num = function (s) { var v = fnNumber(s); return v ? v.value : null; };
+    for (var i = 0; i < FN_NAMES.length; i++) {
+      var f = FN_NAMES.charAt(i);
+      if (!F.defs[f] && !F.points[f] && !F.named[f]) continue;
+      if ((m = new RegExp('^' + f + '\\(x\\)([+-])' + N + '$').exec(t))) return { from: f, kind: 'vertical', k: (m[1] === '-' ? -1 : 1) * num(m[2]) };
+      if ((m = new RegExp('^' + N + '\\+' + f + '\\(x\\)$').exec(t))) return { from: f, kind: 'vertical', k: num(m[1]) };
+      if ((m = new RegExp('^' + f + '\\(x([+-])' + N + '\\)$').exec(t))) return { from: f, kind: 'horizontal', k: (m[1] === '-' ? -1 : 1) * num(m[2]) };
+      if ((m = new RegExp('^' + N + f + '\\(x\\)$').exec(t))) return { from: f, kind: 'stretch', k: num(m[1]) };
+      if ((m = new RegExp('^' + f + '\\(x\\)/' + N + '$').exec(t))) return { from: f, kind: 'stretch', k: 1 / num(m[1]) };
+      if ((m = new RegExp('^' + f + '\\(' + N + 'x\\)$').exec(t))) return { from: f, kind: 'stretch', k: num(m[1]), inside: true };
+      if (new RegExp('^-' + f + '\\(x\\)$').test(t)) return { from: f, kind: 'stretch', k: -1 };
+      if (new RegExp('[^a-z]?' + f + '\\(').test(t)) base = f;
+    }
+    return base ? { from: base, kind: 'other', k: null } : null;
+  }
+  // the short graph phrase for a shape, as data: { dir: 'up'|'down'|'left'|'right'|'stretch'|'compress', value }
+  function fnEffect(sh) {
+    if (!sh || sh.k === null || !isFinite(sh.k) || sh.k === 0) return null;
+    if (sh.kind === 'vertical') return { dir: sh.k > 0 ? 'up' : 'down', value: Math.abs(sh.k) };
+    if (sh.kind === 'horizontal') return { dir: sh.k > 0 ? 'left' : 'right', value: Math.abs(sh.k) };
+    if (sh.kind === 'stretch' && !sh.inside && sh.k > 0 && sh.k !== 1) return { dir: sh.k > 1 ? 'stretch' : 'compress', value: sh.k };
+    return null;
+  }
+  var FN_DIR_WORDS = {
+    up: ['up', 'upward', 'upwards', 'arriba', 'sube', 'subio', 'subida', 'subido'],
+    down: ['down', 'downward', 'downwards', 'abajo', 'baja', 'bajo', 'bajada', 'bajado'],
+    left: ['left', 'izquierda'],
+    right: ['right', 'derecha'],
+    stretch: ['stretched', 'stretch', 'stretches', 'estirada', 'estirado', 'estira', 'alargada', 'alargado', 'alarga'],
+    compress: ['compressed', 'compress', 'compresses', 'shrunk', 'shrinks', 'shrink', 'squished', 'squish', 'squishes', 'aplastada', 'aplastado', 'comprimida', 'comprimido', 'comprime', 'encogida', 'encogido', 'encoge']
+  };
+  var FN_DIR_TEXT = { up: ['up', 'arriba'], down: ['down', 'abajo'], left: ['left', 'izquierda'], right: ['right', 'derecha'], stretch: ['stretched by', 'estirada por'], compress: ['compressed by', 'comprimida por'] };
+  var FN_FILLER = ('it the graph of g h p q f is gets got was shifted shifts shift moved moves move translated translates translation slides slid goes went ' +
+    'by a an factor units unit se la el grafica de del mueve movida movido desplaza desplazada desplazado ' +
+    'traslada trasladada trasladado unidades unidad por un una factor hacia verticalmente horizontalmente es esta queda fue to').split(' ');
+  // the axis a phrase names: "vertically" goes with up, down, stretched and compressed; "horizontally" with left and
+  // right. A phrase that names the other axis ("horizontally stretched by 3" for 3f(x)) is read, and judged as a
+  // different change (shift-axis-swap), never as the right one.
+  var FN_AXIS_WORDS = { v: ['vertically', 'vertical', 'verticalmente'], h: ['horizontally', 'horizontal', 'horizontalmente'] };
+  var FN_DIR_AXIS = { up: 'v', down: 'v', stretch: 'v', compress: 'v', left: 'h', right: 'h' };
+  // a number written as a word ("left two", "izquierda dos")
+  var FN_WORD_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
+  function fnDirOf(word) {
+    for (var d in FN_DIR_WORDS) if (Object.prototype.hasOwnProperty.call(FN_DIR_WORDS, d) && FN_DIR_WORDS[d].indexOf(word) >= 0) return d;
+    return null;
+  }
+  // one typed phrase → { dir, value } or null
+  function fnPhrase(raw) {
+    var t = fnPlain(raw).replace(/[¿?¡!,;:“”"']/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/(\d)\s*\/\s*(\d)/g, '$1/$2').replace(/g\s*\(\s*x\s*\)|f\s*\(\s*x\s*\)/g, ' ');
+    var axis = null, axes = 0;
+    var words = t.split(/\s+/).filter(function (w) {
+      if (!w || FN_FILLER.indexOf(w) >= 0) return false;
+      for (var ax in FN_AXIS_WORDS) if (Object.prototype.hasOwnProperty.call(FN_AXIS_WORDS, ax) && FN_AXIS_WORDS[ax].indexOf(w) >= 0) { if (axis !== ax) axes++; axis = ax; return false; }
+      return true;
+    }).map(function (w) { return Object.prototype.hasOwnProperty.call(FN_WORD_NUM, w) ? String(FN_WORD_NUM[w]) : w; });
+    if (words.length !== 2 || axes > 1) return null;
+    var d = fnDirOf(words[0]), n = words[1];
+    if (!d) { d = fnDirOf(words[1]); n = words[0]; }
+    if (!d || !new RegExp('^' + FN_NUM + '$').test(n)) return null;
+    var v = fnNumber(n);
+    if (!v || !(v.value > 0)) return null;
+    // "compressed by 2" names the same change as "compressed by 1/2": a compression's factor is below 1
+    var out = { dir: d, value: d === 'compress' && v.value > 1 ? 1 / v.value : v.value };
+    if (axis && FN_DIR_AXIS[d] !== axis) out.axisSwap = true;
+    return out;
+  }
+  // a compare phrase's change as a rule from the base function's rule (for the same-graph test), or null
+  function fnEffectRule(e, base) {
+    var b = '(' + base + ')', c = '(' + fmtNum(e.value) + ')';
+    if (e.dir === 'up') return b + ' + ' + c;
+    if (e.dir === 'down') return b + ' - ' + c;
+    if (e.dir === 'stretch' || e.dir === 'compress') return c + ' * ' + b;
+    var shifted = e.dir === 'left' ? '(x + ' + c + ')' : '(x - ' + c + ')';
+    return b.replace(/x/g, shifted);
+  }
+  function fnEffectText(e, lang) { return FN_DIR_TEXT[e.dir][lang === 'es' ? 1 : 0] + ' ' + fmtNum(e.value); }
+
+  // the clauses of the problem text
+  var FN_ASK_EVAL = /^(?:find|evaluate|calculate|compute|what is|halla|encuentra|calcula|eval[uú]a|cu[aá]l es)\s+(?:the value of\s+|el valor de\s+)?([fghpq])\s*\(\s*([^()]+?)\s*\)$/i;
+  var FN_ASK_SOLVE = /^(?:(?:find|halla|encuentra|solve for|resuelve para)\s+x\s+(?:when|if|so that|such that|for which|cuando|si|para que|tal que)|solve|resuelve|for what value of x is|para qu[eé] valor de x es)\s+([fghpq])\s*\(\s*x\s*\)\s*=\s*([^=<>]+)$/i;
+  var FN_ASK_WRITE = /^(?:write|find|simplify|escribe|halla|encuentra|simplifica)\s+(?:the (?:rule|equation|function) for\s+|la (?:regla|ecuaci[oó]n|funci[oó]n) (?:de|para)\s+)?([fghpq])\s*\(\s*x\s*\)(?:\s+(?:in simplest form|in standard form|as a rule|en su forma m[aá]s simple|en forma est[aá]ndar|como una regla))?$/i;
+  var FN_ASK_K = /^(?:find|halla|encuentra|what is|cu[aá]l es|solve for|resuelve para)\s+(?:the value of\s+|el valor de\s+)?([a-eijklmnorstuvwz])$/i;
+  var FN_ASK_CMP = [
+    /^(?:how does|how do|describe how) the graph of ([fghpq])(?:\s*\(\s*x\s*\))? (?:compare (?:to|with)|differ from|change from|relate to) (?:the graph of )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^how is the graph of ([fghpq])(?:\s*\(\s*x\s*\))? (?:related to|different from) (?:the graph of )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^describe the transformation (?:from|of) ([fghpq])(?:\s*\(\s*x\s*\))? (?:to|into) ([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^(?:c[oó]mo se compara|c[oó]mo se relaciona|en qu[eé] se diferencia|c[oó]mo cambia) la gr[aá]fica de ([fghpq])(?:\s*\(\s*x\s*\))? (?:con|de) (?:la (?:gr[aá]fica )?de )?([fghpq])(?:\s*\(\s*x\s*\))?$/i,
+    /^describe la transformaci[oó]n de ([fghpq])(?:\s*\(\s*x\s*\))? a ([fghpq])(?:\s*\(\s*x\s*\))?$/i
+  ];
+  var FN_DEF = /^([fghpq])\s*\(\s*x\s*\)\s*=\s*([^=<>]+)$/i;
+  var FN_POINT = /^([fghpq])\s*\(\s*([^()a-z]+?)\s*\)\s*=\s*([^=<>a-z]+)$/i;
+  var FN_LEAD = /^(?:and|y|then|entonces|also|tambi[eé]n|if|si|let|sea|given|dado que|dada|dado|suppose|supon que|where|donde)\s+/i;
+  function fnClauses(raw) {
+    var t = String(raw).replace(/[¿¡]/g, ' ').trim();
+    // "Evaluate f(3) for f(x) = 2x + 1", "Find f(−2) if f(x) = …", "Halla f(3) si f(x) = …": the question, then the rule
+    t = t.replace(/^((?:find|evaluate|calculate|compute|what is|write|simplify|halla|encuentra|calcula|eval[uú]a|cu[aá]l es|escribe|simplifica)\s+[fghpq]\s*\([^()]*\))\s*,?\s*(?:for|if|when|given|where|para|si|cuando|dado que|donde)\s+(?=[fghpq]\s*\(\s*x\s*\)\s*=)/i, '$1. ');
+    // the graph question first, the rules after: "¿Cómo se compara la gráfica de g con la de f si f(x) = … y g(x) = …?"
+    t = t.replace(/^((?:how|describe|c[oó]mo|en qu[eé])\b[^?.]*?)\s+(?:if|when|where|given|si|cuando|donde|dado que)\s+(?=[fghpq]\s*\(\s*x\s*\)\s*=)/i, '$1. ');
+    var parts = t.split(/\.(?=\s|$)|;|\?|:(?=\s)/), out = [];
+    parts.forEach(function (p) {
+      p.split(/,\s*(?=(?:and\s+|y\s+|then\s+|entonces\s+)?(?:find|halla|encuentra|write|escribe|evaluate|eval[uú]a|calcula|calculate|what|cu[aá]l|how|c[oó]mo|solve|resuelve|if|si|let|sea|describe|simplify|simplifica)\b)|\s+(?:and|y)\s+(?=[fghpq]\s*\()|,\s*(?=[fghpq]\s*\()/i)
+        .forEach(function (c) {
+          c = c.trim();
+          for (var g = 0; g < 3 && FN_LEAD.test(c); g++) c = c.replace(FN_LEAD, '').trim();
+          if (c) out.push(c);
+        });
+    });
+    return out;
+  }
+
+  function readFunc(raw) {
+    var text0 = String(raw == null ? '' : raw).trim();
+    if (!/[fghpq]\s*\(\s*x\s*\)/i.test(text0)) return null;
+    var clauses = fnClauses(text0), F = { defs: {}, points: {}, named: {} }, ask = null, i, m;
+    for (i = 0; i < clauses.length; i++) {
+      var c = clauses[i], hit = null;
+      if ((m = FN_DEF.exec(c))) {
+        var nm = m[1].toLowerCase();
+        if (F.defs[nm]) return null;
+        F.defs[nm] = { raw: m[2].trim() }; continue;
+      }
+      if ((m = FN_POINT.exec(c))) {
+        var at = fnNumber(m[2]), val = fnNumber(m[3]);
+        if (!at || !val) return null;
+        var pn = m[1].toLowerCase();
+        (F.points[pn] = F.points[pn] || []).push({ at: at.value, text: val.text, value: val.value, atText: at.text });
+        continue;
+      }
+      if ((m = FN_ASK_EVAL.exec(c)) && fnNumber(m[2])) hit = { mode: 'evaluate', name: m[1].toLowerCase(), arg: fnNumber(m[2]) };
+      else if ((m = FN_ASK_SOLVE.exec(c)) && fnNumber(m[2])) hit = { mode: 'solve', name: m[1].toLowerCase(), value: fnNumber(m[2]) };
+      else if ((m = FN_ASK_WRITE.exec(c))) hit = { mode: 'write', name: m[1].toLowerCase() };
+      else if ((m = FN_ASK_K.exec(c))) hit = { mode: 'findk', letter: m[1].toLowerCase() };
+      else {
+        for (var q = 0; q < FN_ASK_CMP.length && !hit; q++) if ((m = FN_ASK_CMP[q].exec(c))) hit = { mode: 'compare', name: m[1].toLowerCase(), base: m[2].toLowerCase() };
+      }
+      if (!hit || ask) return null;
+      ask = hit;
+    }
+    if (!ask) return null;
+    var names = Object.keys(F.defs);
+    if (!names.length) return null;
+    names.forEach(function (n) { F.named[n] = true; });
+    if (ask.base) F.named[ask.base] = true;
+    var P = { ok: true, kind: 'func', mode: ask.mode, raw: text0, funcs: F, ask: ask, variable: 'x', inner: null, innerRaw: null };
+    var r0, inner, gdef;
+    if (ask.mode === 'evaluate') {
+      if (!F.defs[ask.name]) return null;
+      var fb = fnResolve(F.defs[ask.name].raw, F, 0);
+      if (fb === null || parseExpr(normalize(fb)).error) return null;
+      var bodyN = normalize(fb);
+      inner = analyzeProblem('Evaluate ' + bodyN + ' for x = ' + ask.arg.text);
+      if (!inner.ok || inner.kind !== 'expr') {
+        r0 = fnCall(ask.name, ask.arg.text, F, 0);
+        inner = r0 === null ? inner : analyzeProblem('Simplify ' + r0);
+      }
+      // a value that does not exist (f(0) for 1/x, f(−4) for √x) is not read: there is no answer to check against
+      if (!inner.ok || inner.kind !== 'expr' || !inner.numeric || !inner.answerText) return null;
+      P.answerText = ask.name + '(' + ask.arg.text + ') = ' + inner.answerText;
+      P.doneKey = 'done-func-value';
+    } else if (ask.mode === 'solve') {
+      if (!F.defs[ask.name]) return null;
+      r0 = fnCall(ask.name, 'x', F, 0);
+      if (r0 === null) return null;
+      inner = analyzeProblem('Solve ' + unwrapParens(r0) + ' = ' + ask.value.text);
+      if (!inner.ok || inner.kind !== 'statement' || inner.variable !== 'x') return null;
+      P.answerText = inner.answerText;
+    } else if (ask.mode === 'write') {
+      gdef = F.defs[ask.name];
+      if (!gdef || !fnShape(gdef.raw, F)) return null;   // the rule must be written from another function
+      r0 = fnCall(ask.name, 'x', F, 0);
+      if (r0 === null) return null;
+      inner = analyzeProblem('Simplify ' + unwrapParens(r0));
+      if (!inner.ok || inner.kind !== 'expr' || inner.variable !== 'x' || inner.numeric || !inner.answerText) return null;
+      P.shape = fnShape(gdef.raw, F);
+      P.answerText = ask.name + '(x) = ' + inner.answerText;
+      P.doneKey = 'done-func-rule';
+    } else if (ask.mode === 'findk') {
+      // the function whose rule has the letter, and one given value of it
+      var withK = names.filter(function (n) { return new RegExp('(^|[^a-z])' + ask.letter + '(?![a-z])', 'i').test(fnPlain(F.defs[n].raw).replace(/sqrt/g, '')); });
+      if (withK.length !== 1 || !(F.points[withK[0]] || []).length) return null;
+      var gk = withK[0], pt = F.points[gk][0];
+      gdef = F.defs[gk];
+      var Fnp = { defs: F.defs, points: {}, named: F.named };   // the rule itself, not the given value
+      Object.keys(F.points).forEach(function (n) { if (n !== gk) Fnp.points[n] = F.points[n]; });
+      r0 = fnCall(gk, pt.atText, Fnp, 0);
+      if (r0 === null) return null;
+      inner = analyzeProblem('Solve ' + unwrapParens(r0) + ' = ' + pt.text);
+      if (!inner.ok || inner.kind !== 'statement' || inner.variable !== ask.letter) return null;
+      P.variable = ask.letter;
+      P.shape = fnShape(gdef.raw, F);
+      P.answerText = inner.answerText;
+    } else {
+      gdef = F.defs[ask.name];
+      if (!gdef || ask.name === ask.base) return null;
+      var sh = fnShape(gdef.raw, F), eff = sh && sh.from === ask.base ? fnEffect(sh) : null;
+      if (!eff) return null;
+      P.shape = sh; P.effect = eff;
+      P.answerText = fnEffectText(eff, 'en');
+      P.answerTextEs = fnEffectText(eff, 'es');   // the page shows the phrase in Spanish ("izquierda 4")
+      P.body = P.normalized = fnPlain(gdef.raw);
+      P.verb = 'describe'; P.topic = 'function'; P.variable = null;
+      P.doneKey = 'done-func-compare';
+      return P;
+    }
+    P.inner = inner; P.innerRaw = inner.raw;
+    P.body = inner.body; P.normalized = inner.normalized;
+    P.verb = inner.verb; P.topic = inner.topic;
+    if (inner.numeric) P.numeric = true;
+    if (inner.set) P.set = inner.set;
+    if (inner.exact) P.exact = inner.exact;
+    if (inner.nonPoly) P.nonPoly = true;
+    return P;
+  }
+
+  // one written line → what the plain problem gets: { side: true } | { parts: [texts] } | { falseNumber: true }
+  function fnLineParts(P, raw) {
+    var F = P.funcs, ask = P.ask, t = String(raw == null ? '' : raw).trim();
+    var hasCall = new RegExp('(^|[^a-z])[' + FN_NAMES + ']\\s*\\(', 'i').test(t);
+    // a rule of the problem copied out (f(x) = 2x + 1): a side line
+    var md = FN_DEF.exec(t);
+    if (md) {
+      var nm = md[1].toLowerCase(), asked = ask.mode === 'write' && nm === ask.name;
+      if (F.defs[nm] && !asked) {
+        var a = fnResolve(F.defs[nm].raw, F, 0), b = fnResolve(md[2], F, 0);
+        if (a !== null && b !== null && fnSame(a, b)) return { side: true };
+      }
+    }
+    if (ask.mode === 'evaluate' || ask.mode === 'write') {
+      var pieces = t.split('='), out = [];
+      if (pieces.length > 1 && !/[<>≤≥]/.test(t)) {
+        var lead = /^\s*([a-z])\s*\(\s*([^()]*)\s*\)\s*$/i.exec(pieces[0]);
+        if (lead && lead[1].toLowerCase() === ask.name) {
+          var same = ask.mode === 'write' ? /^\s*x\s*$/i.test(lead[2]) : (function () { var v = fnNumber(lead[2]); return !!v && near(v.value, ask.arg.value, 1e-12); })();
+          if (same) pieces = pieces.slice(1);
+        }
+        for (var i = 0; i < pieces.length; i++) {
+          if (!pieces[i].trim()) return { parts: [t] };   // "f(3) =": the engine names the empty side
+          var r = fnResolve(pieces[i], F, 0);
+          out.push(r === null ? pieces[i] : r);
+        }
+        return { parts: out };
+      }
+      var r1 = fnResolve(t, F, 0);
+      return { parts: [r1 === null ? t : r1] };
+    }
+    // solve and find k: one statement, with a given value (g(0) = 6) used as that number
+    var rs = fnResolve(t, F, 0);
+    if (rs === null) rs = t;
+    if (hasCall) {
+      var L = parseLine(rs);
+      if (!L.error && L.kind === 'statement' && !L.special && L.vars.length === 0 && L.parts.length === 1) return stmtTruth(L, 0) ? { side: true } : { falseNumber: true };
+    }
+    return { parts: [rs] };
+  }
+  // the resolved text of the last part of a line (for "What's next?"), or null
+  function funcLine(P, raw) {
+    if (!P || P.kind !== 'func' || !P.inner) return null;
+    var lp = fnLineParts(P, raw);
+    return lp.parts && lp.parts.length ? normalize(lp.parts[lp.parts.length - 1]) : null;
+  }
+  function funcLines(P, lines) {
+    var out = [];
+    (lines || []).forEach(function (t) { if (!P || !P.inner) return; var lp = fnLineParts(P, t); if (lp.parts) out = out.concat(lp.parts); });
+    return out;
+  }
+  // shift-direction: for g(x) = f(x ± c), a part equal to f(x ∓ c), written with the shift (x ∓ c) or as the first line.
+  // A first line that only matches by value is not tagged when the plain problem names the slip distribute-negative:
+  // for a rule like 36 − 2x, distributing −2 over (x − 2) with the sign slipped gives f(x + 2) too, and the student
+  // shifted the right way (the same line with the parentheses written first is named distribute-negative as well).
+  function fnShiftSlip(P, partText, first, innerTags) {
+    var sh = P.shape;
+    if (!sh || sh.kind !== 'horizontal' || !sh.k || P.mode !== 'write') return false;
+    var wrong = fnCall(sh.from, 'x - (' + fmtNum(sh.k) + ')', P.funcs, 0);
+    if (wrong === null || !fnSame(partText, wrong)) return false;
+    var c = Math.abs(sh.k), shown = new RegExp('\\(\\s*x\\s*' + (sh.k > 0 ? '-' : '\\+') + '\\s*' + escRe(fmtNum(c)) + '\\s*\\)');
+    if (shown.test(normalize(partText))) return true;
+    return first && (innerTags || []).indexOf('distribute-negative') < 0;
+  }
+  var FN_PUBLIC_FACTS = ['previousSimplified', 'lineSimplified', 'substitution', 'lineSolution', 'correctSolution', 'excludedValues'];
+
+  function checkFunc(P, lineTexts, opts) {
+    if (P.mode === 'compare') return checkFuncCompare(P, lineTexts);
+    var plan = [], inner = [], owner = [], stop = -1, nonEmpty = 0;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var raw = lineTexts[i];
+      if (!normalize(raw)) { plan.push({ empty: true }); continue; }
+      nonEmpty++;
+      if (stop >= 0) { plan.push({ after: true }); continue; }
+      var lp = fnLineParts(P, raw);
+      if (lp.parts) {
+        var idx = [];
+        lp.parts.forEach(function (p) { idx.push(inner.length); inner.push(p); owner.push(i); });
+        plan.push({ idx: idx, parts: lp.parts });
+      } else {
+        plan.push(lp);
+        if (lp.falseNumber) stop = i;
+      }
+    }
+    var R = inner.length ? check(P.innerRaw, inner, opts) : null;
+    var lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, firstCounted = true;
+    for (i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' }, pl = plan[i];
+      lines.push(r);
+      if (pl.empty) { r.status = 'empty'; continue; }
+      r.normalized = normalize(lineTexts[i]);
+      if (stopped) continue;
+      if (pl.side) { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (pl.falseNumber) {
+        r.status = 'wrong'; r.reason = 'false-arithmetic'; r.prevIndex = lastOkIndex;
+        r.diag = { tags: [], facts: {} };
+        firstWrong = i; stopped = true; continue;
+      }
+      var bad = null, last = null;
+      for (var k = 0; k < pl.idx.length; k++) {
+        var sl = R.lines[pl.idx[k]];
+        if (sl.status === 'wrong' || sl.status === 'unreadable') { bad = sl; break; }
+        if (sl.status === 'ok') last = sl;
+        else if (sl.status === 'unchecked') break;
+      }
+      if (bad) {
+        r.status = bad.status; r.reason = bad.reason;
+        if (bad.message) { r.message = bad.message; r.messageKey = bad.messageKey; r.messageParams = bad.messageParams; }
+        if (bad.solution) r.solution = bad.solution;
+        if (bad.simplified) r.simplified = bad.simplified;
+        if (bad.status === 'wrong') {
+          r.prevIndex = lastOkIndex;
+          var facts = {}, bf = (bad.diag && bad.diag.facts) || {};
+          FN_PUBLIC_FACTS.forEach(function (f) { if (f in bf) facts[f] = bf[f]; });
+          var tags = ((bad.diag && bad.diag.tags) || []).slice();
+          if (fnShiftSlip(P, inner[bad.index], firstCounted && bad.index === pl.idx[0], tags)) tags.unshift('shift-direction');
+          r.diag = { tags: tags, facts: facts };
+          firstWrong = i;
+        } else firstUnreadable = i;
+        stopped = true; continue;
+      }
+      if (last && last.index === pl.idx[pl.idx.length - 1]) {
+        r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; firstCounted = false;
+        if (last.solution) r.solution = last.solution;
+        if (last.simplified) r.simplified = last.simplified;
+      }
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
+    else { state = R.state; if (R.message) msg = { message: R.message, messageKey: R.messageKey, messageParams: R.messageParams }; }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1
+    };
+  }
+
+  // another phrase for the same graph: when the problem gives f's rule, a change that makes the same g (for a line,
+  // "left 2" is the same graph as "up 4" for f(x) = 2x)
+  function fnSameGraph(P, got) {
+    var F = P.funcs, base = P.ask.base;
+    if (!F.defs[base]) return false;
+    var g = fnCall(P.ask.name, 'x', F, 0), b = fnCall(base, 'x', F, 0);
+    return g !== null && b !== null && fnSame(g, fnEffectRule(got, b));
+  }
+  function checkFuncCompare(P, lineTexts) {
+    var lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, want = P.effect;
+    for (var i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (!normalize(lineTexts[i])) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      r.normalized = fnPlain(lineTexts[i]);
+      if (stopped) continue;
+      var got = fnPhrase(lineTexts[i]);
+      if (!got) {
+        r.status = 'unreadable'; r.reason = 'func-phrase'; withMsg(r, 'err-func-phrase');
+        firstUnreadable = i; stopped = true; continue;
+      }
+      r.normalized = fnEffectText(got, 'en');
+      if (!got.axisSwap && ((got.dir === want.dir && near(got.value, want.value, 1e-9)) || fnSameGraph(P, got))) { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
+      var pair = got.dir + '/' + want.dir, tags = [];
+      if (got.axisSwap) tags.push('shift-axis-swap');
+      else if (near(got.value, want.value, 1e-9)) {
+        if (pair === 'left/right' || pair === 'right/left') tags.push('shift-direction');
+        else if (pair === 'up/down' || pair === 'down/up') tags.push('sign');
+      }
+      r.status = 'wrong'; r.reason = 'not-equivalent'; r.prevIndex = lastOkIndex;
+      r.diag = { tags: tags, facts: {} };
+      firstWrong = i; stopped = true;
+    }
+    var state = firstWrong >= 0 ? 'wrong' : firstUnreadable >= 0 ? 'unreadable' : lastOkIndex >= 0 ? 'complete' : (nonEmpty ? 'no-steps' : 'empty');
+    return { ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state, message: null, messageKey: null, messageParams: null, modelIndex: -1 };
+  }
+
+  // the leak guard for a function problem: the plain problem's answer (the value, the solutions, g(x)'s simplified
+  // rule), and for a compare problem the direction word said without its opposite, or next to the number
+  function funcLeak(text, P, opts) {
+    if (P.inner) {
+      var li = leakCheck(text, P.inner, opts);
+      if (li) return li;
+      if (P.mode === 'write') {
+        var compact = looseText(text).replace(/\s+/g, '').replace(/\*/g, ''), ans = normalize(P.inner.answerText).replace(/\s+/g, '').replace(/\*/g, '');
+        if (ans.length >= 2 && compact.indexOf(ans) >= 0) return { form: P.inner.answerText };
+        // the rule in another order ("q(x) = 5 + 2x" for 2x + 5): a piece of the text (between "=" signs, commas or
+        // sentence ends, the words taken out) that is a finished expression in x with the answer's value
+        var ansEx = parseExpr(normalize(P.inner.answerText)), segs = String(text).split(/=|[,;:?!\n]|\.(?!\d)/);
+        for (var sg = 0; !ansEx.error && sg < segs.length; sg++) {
+          var c = normalize(segs[sg].replace(/(^|[^a-záéíóúñü])[a-záéíóúñü]{2,}(?=[^a-záéíóúñü]|$)/gi, '$1 '));
+          if (!c) continue;
+          var ex = parseExpr(c);
+          if (ex.error || ex.vars.length !== 1 || ex.vars[0] !== 'x') continue;
+          if (sameExpr(ex, ansEx) && isSimplified(ex.node, 'x')) return { form: ex.text };
+        }
+      }
+      return null;
+    }
+    if (!P.effect) return null;
+    var t = ' ' + fnPlain(text).replace(/[^a-z0-9./\s-]/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ') + ' ';
+    var own = FN_DIR_WORDS[P.effect.dir], opp = { up: 'down', down: 'up', left: 'right', right: 'left', stretch: 'compress', compress: 'stretch' }[P.effect.dir];
+    var has = function (list) { for (var w = 0; w < list.length; w++) if (t.indexOf(' ' + list[w] + ' ') >= 0) return list[w]; return null; };
+    var said = has(own);
+    if (!said) return null;
+    if (!has(FN_DIR_WORDS[opp])) return { form: said };
+    var vf = numberForms(P.effect.value);
+    for (var f = 0; f < vf.length; f++) {
+      var near1 = new RegExp('(?:^|\\s)' + escRe(said) + '(?:\\s+(?:by|por|a|factor|of|de|un|unidades|units?))*\\s+' + escRe(vf[f]) + '(?![0-9])');
+      var near2 = new RegExp('(?:^|\\s)' + escRe(vf[f]) + '(?:\\s+(?:units?|unidades?|hacia|to the|a la))*\\s+' + escRe(said) + '(?:\\s|$)');
+      if (near1.test(t) || near2.test(t)) return { form: said + ' ' + vf[f] };
+    }
+    return null;
+  }
+
+
+  // ---- graphs (extension 6, Part 4) ----
+  // A graph problem (kind 'graph') asks for a graph or asks what a graph shows. Every answer is a typed line; a later
+  // page part (a keyboard / mouse grid) only writes these same lines. P.graph.mode is one of:
+  //   plot     "Plot the point (2, 3)." / "Plot the points of y = 2x − 1 for x = 0, 1 and 2." / "Plot the points in the
+  //            table x: 1, 2; y: 4, 5." / "Plot the point that is 3 units to the right of the origin and 2 units down." /
+  //            "Plot −2.5 on a number line." (ES "Ubica …", "… en una recta numérica"). Lines: points "(2, 3)", several
+  //            "(2, 3), (−1, 4)"; on a number line a number, "x = −2.5" or "point at −2.5" / "punto en −2.5".
+  //   line     "Graph y = 2x + 1." / "Graph 2x − y = −1." / "Graph x = 3." / "Graph the line through (1, 2) with slope 3." /
+  //            "Graph the line with slope 2 and y-intercept 1." Lines: points on the line, an equation of the line in any
+  //            form, "through (0, 1) and (1, 3)" / "pasa por (0, 1) y (1, 3)", "slope 2" / "m = 2". Two points finish; an
+  //            equation finishes only when the problem gave the line another way (a slope and a point).
+  //   numline  "Graph x ≥ −2 on a number line." / "Graph the solution of 2x + 1 < 7 on a number line." Lines: "open circle
+  //            at 3, shaded left" / "closed dot at −2, shaded right" (ES "círculo abierto en 3, sombreado a la izquierda",
+  //            "punto cerrado en −2, sombreado a la derecha"), or the inequality "x ≥ −2" (it finishes unless it is the
+  //            problem's own inequality), and the algebra steps before it.
+  //   ineq     "Graph y > 2x − 1." / "Graph 2x + y ≤ 4." / "Graph the system y > x + 1 and y ≤ −2x + 4." Lines: "dashed line
+  //            y = 2x − 1, shaded above" / "solid line …, shaded below" / "… shaded left | right" / "… shaded the side with
+  //            (0, 0)" (ES "línea discontinua | punteada | continua | sólida …, sombreado arriba | abajo | a la izquierda |
+  //            a la derecha | del lado de (0, 0)"), one part per inequality joined by ";". Dashed or solid comes from the
+  //            sign; the side is judged by a test point. Also the inequality solved for y, "(0, 0) is in the solution".
+  //   cross    "Graph y = x + 1 and y = −x + 5. Where do the lines cross?" (the point) / "Use the graphs of f(x) = … and
+  //            g(x) = … to solve f(x) = g(x)." / "The table shows f and g. x: …; f(x): …; g(x): …. For what x is f(x) =
+  //            g(x)?" (the x). Lines: points on either graph, the crossing "(2, 3)" or "x = 2, y = 3", "x = 2", values
+  //            "f(2) = 3".
+  //   curve    "Graph f(x) = |x − 2| + 1." / "Graph y = x² − 4x + 3. Label the vertex, the zeros and the y-intercept." /
+  //            "Graph f(x) = x + 1 for x < 2 and f(x) = 7 − x for x ≥ 2." / "Graph y = 2^x." Lines: points on the graph
+  //            (exact membership), labeled points "vertex (2, −1)", "zeros (1, 0), (3, 0)", "y-intercept (0, 3)",
+  //            "axis of symmetry x = 2", "asymptote y = 0", dots "open dot at (2, 3)" / "closed dot at (2, 5)" (ES "vértice",
+  //            "ceros", "intercepto con el eje y", "eje de simetría", "asíntota", "punto abierto | cerrado en"), parts
+  //            joined by ";". The key points each kind needs and how many points in all: the `graph.curve` section of
+  //            src/steps-config.js.
+  //   read     "The graph of f is the parabola y = x² − 2x − 8. Where is f positive?" / "The graph shows the line through
+  //            (−1, 2) and (3, 10). What is its slope?" / "The graph of f is the segment from (−2, 1) to (3, 6), with closed
+  //            dots at both ends. State the domain and range." Lines: a value, points, "x = −2 and x = 4", a set in
+  //            inequality or interval notation ("x > 2", "−2 ≤ x ≤ 3", "x < −2 or x > 4", "(−∞, 3]", "{1, 2, 3}",
+  //            "all real numbers" / "todos los números reales"), labeled ("domain: …; range: …").
+  //   compare  two functions shown different ways (a rule, a table, a graph in words) and "Which function has the greater
+  //            y-intercept | rate of change | value at x = 4 | maximum?" (a name: "g", "g has the greater y-intercept")
+  //            or "How much greater …?" (a number). Lines: values "f(0) = 2", the arithmetic, the answer.
+  //   choose   "Which graph shows y = 3x + 2? A: the line through (0, 2) and (1, 5). B: … C: …" Line: the letter.
+  //   move     "The point (2, −3) moves 5 units to the left and 4 units up. Where does it land?" (a point) / "The graph of
+  //            y = |x| moves to y = |x − 2| + 3. Describe the move." ("right 2, up 3" / "derecha 2, arriba 3").
+  // The engine decides every line exactly (a point is on a graph when its rule gives exactly that y). A choose problem,
+  // and a compare problem whose answer is a name, is marked guessAs 'graph-choose' / 'graph-compare': the check-up and
+  // the unlock check never ask it (src/tree-config.js guessKinds). For read, compare, choose and graph-cross problems
+  // P.graph.draw is a plain-data picture of what the problem shows ({ window, fns, points, table, options }), never the
+  // answer; the problem text itself says the same in words. readGraph runs early in analyzeProblem and leaves to the
+  // other readers "Is it a function?" (classify), function notation (func), data plots (data) and equations to solve.
+  var GR_SKIP = 0;   // > 0 while analyzeProblem reads a "Graph …" problem the graph reader refused with the other readers
+  function grConfig() {
+    var c = null;
+    try { c = typeof getStepsConfig === 'function' ? getStepsConfig() : null; } catch (e) { c = null; }
+    return c && c.graph ? c.graph : null;
+  }
+  MESSAGES['problem-graph'] = 'I can’t read this graph problem. Try one like “Graph y = 2x + 1” or “Plot the point (2, 3)”.';
+  MESSAGES['problem-graph-config'] = 'This page can’t check graph problems.';
+  // a line that can't be read: what a line of this mode looks like, with letters in place of numbers (never an answer)
+MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a grid, or a number for a number line.';
+  MESSAGES['err-graph-line-line'] = 'Write a point as (x, y), the line’s equation, or “through (a, b) and (c, d)”.';
+  MESSAGES['err-graph-line-numline'] = 'Say what goes at the boundary and which way to shade, like “open circle at a, shaded left” or “closed dot at a, shaded right”.';
+  MESSAGES['err-graph-line-ineq'] = 'Describe each boundary, like “dashed line y = mx + b, shaded above” or “solid line …, shaded below”.';
+  MESSAGES['err-graph-line-cross'] = 'Write a point as (x, y), or the x-value as x = and a number.';
+  MESSAGES['err-graph-line-curve'] = 'Write points as (x, y), or a labeled point like “vertex (h, k)”.';
+  MESSAGES['err-graph-line-read'] = 'Write your answer with a label, like “domain: a ≤ x ≤ b” or “y-intercept: (0, b)”.';
+  MESSAGES['err-graph-line-compare'] = 'Write the name of the function, f or g, or a number.';
+  MESSAGES['err-graph-line-choose'] = 'Write the letter of the graph: A, B or C.';
+  MESSAGES['gr-why-point'] = 'Line {n} has a point that is not on the graph. Put its x into the rule and check the y.';
+  MESSAGES['gr-why-target'] = 'Line {n} has a point the problem does not ask for. Check each number again.';
+  MESSAGES['gr-why-line'] = 'Line {n} gives a line that is not the line in the problem. Check the slope and where it crosses the y-axis.';
+  MESSAGES['gr-why-boundary'] = 'Line {n} has a boundary line that does not fit. Check the sign: < and > give one kind of line, ≤ and ≥ the other.';
+  MESSAGES['gr-why-side'] = 'Line {n} shades a side that does not fit. Test a point, like (0, 0), in the inequality.';
+  MESSAGES['gr-why-label'] = 'Line {n} names a point that is on the graph, but it is not the point the label says.';
+  MESSAGES['gr-why-dot'] = 'Line {n} has a dot that does not fit. Is that end point part of the graph or not?';
+  MESSAGES['gr-why-set'] = 'Line {n} gives a set of numbers that does not fit the graph. Check the end points and which way it goes.';
+  MESSAGES['gr-why-value'] = 'Line {n} gives a number that does not fit the graph. Look again at what the problem asks for.';
+  MESSAGES['gr-why-cross'] = 'Line {n} has a point that is not on either graph. Check it in both rules.';
+  MESSAGES['gr-why-pick'] = 'Line {n} picks an answer that does not fit. Compare the two again, feature by feature.';
+  MESSAGES['gr-why-move'] = 'Line {n} does not match the move. Check which way each number goes.';
+  MESSAGES['gr-why-solve'] = 'Line {n} has an equation whose answer does not fit the graph. Check that step again.';
+  MESSAGES['gr-why-rule'] = 'Line {n} has a rule that does not match the graph in the problem. Check that step again.';
+  MESSAGES['gr-why-count'] = 'Line {n} says how often the graphs meet, but that does not fit. Compare the two rules again.';
+  MESSAGES['fin-graph-points'] = 'Every line so far is fine. Keep going until you give every point the problem asks for.';
+  MESSAGES['fin-graph-line'] = 'Every line so far is fine. Now give two points on the line, each written as (x, y).';
+  MESSAGES['fin-graph-numline'] = 'Every line so far is fine. Now say what goes at the boundary (an open or closed circle) and which way to shade.';
+  MESSAGES['fin-graph-ineq'] = 'Every line so far is fine. For each inequality, say dashed or solid and which side to shade.';
+  MESSAGES['fin-graph-cross'] = 'Every line so far is fine. Keep going until you find where the graphs meet.';
+  MESSAGES['fin-graph-x'] = 'Every line so far is fine. Now give the x-value where they meet, written as x = and a number.';
+  MESSAGES['fin-graph-curve'] = 'Every line so far is fine. Keep going until you give the key points and enough points to draw it.';
+  MESSAGES['fin-graph-read'] = 'Every line so far is fine. Keep going until you answer every part of the question.';
+  MESSAGES['fin-graph-number'] = 'Every line so far is fine. Work it down to one simple number.';
+  MESSAGES['fin-graph-pick'] = 'Every line so far is fine. Now write your answer.';
+  MESSAGES['fin-graph-move'] = 'Every line so far is fine. Keep going until the whole move is done.';
+  MESSAGES['fin-graph-count'] = 'Every line so far is fine. Keep going until you can say if the graphs meet.';
+
+  // ---- text and numbers
+  // lower case, accents off, the dashes and inequality signs as plain text, spaces collapsed (same length is not kept)
+  function grFlat(s) {
+    return String(s == null ? '' : s).replace(/[−‒–—―﹣－]/g, '-').replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=').replace(/≠/g, '!=')
+      .toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
+      .replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  // |…| → abs(…): a bar opens after the start, an operator, "(" or "=", and closes otherwise
+  function grBars(s) {
+    s = String(s == null ? '' : s);
+    if (s.indexOf('|') < 0) return s;
+    var out = '', depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch !== '|') { out += ch; continue; }
+      var before = out.replace(/\s+$/, ''), last = before.charAt(before.length - 1);
+      var opens = depth === 0 || !before || /[+\-−*\/^(=<>,·×÷]/.test(last);
+      if (opens && !(depth > 0 && /[\w)\]]/.test(last))) { out += (before && /[\w)\]]/.test(last) ? '*' : '') + 'abs('; depth++; } else { out += ')'; depth--; }
+    }
+    return out;
+  }
+  // a number written with no letter ("−3", "1/2", "2.5", "√2"), or null
+  function grNum(text) {
+    var t = String(text == null ? '' : text).trim();
+    if (!t || /[a-wyz]/i.test(t.replace(/sqrt|√/g, ''))) return null;
+    if (/x/i.test(t)) return null;
+    var v = fnNumber(grBars(t));
+    return v && isFinite(v.value) ? v : null;
+  }
+  function grFmtPt(p) { return '(' + (p.xt || fmtNum(p.x)) + ', ' + (p.yt || fmtNum(p.y)) + ')'; }
+  // a problem that asks to round ("Round to the nearest tenth."): while checkGraph judges its lines, a student's number
+  // within half of that place of the exact one is the same number (the owner's rounding rule); otherwise 0 (exact)
+  var GR_TOL = 0;
+  function grClose(a, b) { return near(a, b, 1e-9) || (GR_TOL > 0 && isFinite(a) && isFinite(b) && Math.abs(a - b) <= GR_TOL * (1 + 1e-9)); }
+  function grSamePt(a, b) { return grClose(a.x, b.x) && grClose(a.y, b.y); }
+  function grHasPt(list, p) { for (var i = 0; i < list.length; i++) if (grSamePt(list[i], p)) return true; return false; }
+  // the points "(a, b)" in a text, in order: [{ x, y, start, end }]
+  function grPoints(text) {
+    var s = String(text == null ? '' : text).replace(/[−‒–—﹣－]/g, '-'), re = /\(\s*([^(),;\[\]]+?)\s*,\s*([^(),;\[\]]+?)\s*\)/g, m, out = [];
+    while ((m = re.exec(s))) {
+      var a = grNum(m[1]), b = grNum(m[2]);
+      if (a && b) out.push({ x: a.value, y: b.value, start: m.index, end: m.index + m[0].length });
+    }
+    return out;
+  }
+  // a text split on a separator character outside parentheses and brackets
+  function grSplitTop(s, seps) {
+    var out = [], cur = '', depth = 0;
+    s = String(s);
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === '(' || ch === '[' || ch === '{') depth++;
+      else if (ch === ')' || ch === ']' || ch === '}') depth = Math.max(0, depth - 1);
+      if (depth === 0 && seps.indexOf(ch) >= 0) { out.push(cur); cur = ''; continue; }
+      cur += ch;
+    }
+    out.push(cur);
+    return out.map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+  }
+  // the words of a text taken out (abs and sqrt kept), so "dashed line y = 2x − 1" leaves "y = 2x − 1"
+  function grMathOnly(s) {
+    return String(s).replace(/(^|[^a-záéíóúñü])(?!abs\b|sqrt\b)[a-záéíóúñü]{2,}(?=[^a-záéíóúñü(]|$)/gi, '$1 ').replace(/[:]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  // ---- sets of real numbers: a list of intervals { lo, hi, loIn, hiIn } (a point is lo = hi, both in)
+  // two ends are the same number (±∞ only equal themselves; near() would call every number near ∞)
+  function grEq(a, b) { return a === b || (isFinite(a) && isFinite(b) && near(a, b, 1e-12)); }
+  function grIv(lo, hi, loIn, hiIn) { return { lo: lo, hi: hi, loIn: !!loIn && isFinite(lo), hiIn: !!hiIn && isFinite(hi) }; }
+  function grSetNorm(parts) {
+    var a = parts.filter(function (p) { return p && (p.lo < p.hi - 1e-12 || (grEq(p.lo, p.hi, 1e-12) && p.loIn && p.hiIn)); })
+      .map(function (p) { return grIv(p.lo, p.hi, p.loIn, p.hiIn); })
+      .sort(function (p, q) { return p.lo - q.lo || (q.loIn ? 1 : 0) - (p.loIn ? 1 : 0); });
+    var out = [];
+    a.forEach(function (p) {
+      var last = out[out.length - 1];
+      if (last && (p.lo < last.hi - 1e-12 || (grEq(p.lo, last.hi, 1e-12) && (p.loIn || last.hiIn)))) {
+        if (p.hi > last.hi + 1e-12) { last.hi = p.hi; last.hiIn = p.hiIn; } else if (grEq(p.hi, last.hi)) last.hiIn = last.hiIn || p.hiIn;
+        if (grEq(p.lo, last.lo, 1e-12) && p.loIn) last.loIn = true;
+      } else out.push(grIv(p.lo, p.hi, p.loIn, p.hiIn));
+    });
+    return out;
+  }
+  function grEnd(a, b) { return (!isFinite(a) && !isFinite(b) && (a > 0) === (b > 0)) || (isFinite(a) && isFinite(b) && (grEq(a, b, 1e-9) || grClose(a, b))); }
+  // ends: false ignores whether an end point is in (an increasing interval may be written either way)
+  function grSetEq(A, B, ends) {
+    if (A.length !== B.length) return false;
+    for (var i = 0; i < A.length; i++) {
+      if (!grEnd(A[i].lo, B[i].lo) || !grEnd(A[i].hi, B[i].hi)) return false;
+      if (ends !== false && (A[i].loIn !== B[i].loIn || A[i].hiIn !== B[i].hiIn)) return false;
+    }
+    return true;
+  }
+  function grInSet(S, v) {
+    for (var i = 0; i < S.length; i++) {
+      var p = S[i], lo = v > p.lo + 1e-12 || (p.loIn && grEq(v, p.lo, 1e-12)), hi = v < p.hi - 1e-12 || (p.hiIn && grEq(v, p.hi, 1e-12));
+      if (lo && hi) return true;
+    }
+    return false;
+  }
+  var GR_ALL = [{ lo: -Infinity, hi: Infinity, loIn: false, hiIn: false }];
+  function grIsAll(S) { return S.length === 1 && S[0].lo === -Infinity && S[0].hi === Infinity; }
+  // a set in words or symbols: "−2 ≤ x ≤ 3", "x < −2 or x > 4", "(−∞, 3]", "{1, 2, 3}", "all real numbers"
+  // F (optional): the function the set comes from, so an end that is an irrational zero is written exactly ("x > √5")
+  function grSetText(S, letter, lang, F) {
+    var v = letter || 'x', es = lang === 'es', nt = function (x) { return F ? grNumT(x, F) : fmtNum(x); };
+    if (!S.length) return es ? 'ningún número' : 'no numbers';
+    if (grIsAll(S)) return es ? 'todos los números reales' : 'all real numbers';
+    if (S.every(function (p) { return grEq(p.lo, p.hi, 1e-12); })) return '{' + S.map(function (p) { return nt(p.lo); }).join(', ') + '}';
+    return S.map(function (p) {
+      if (grEq(p.lo, p.hi, 1e-12)) return v + ' = ' + nt(p.lo);
+      if (p.lo === -Infinity) return v + (p.hiIn ? ' ≤ ' : ' < ') + nt(p.hi);
+      if (p.hi === Infinity) return v + (p.loIn ? ' ≥ ' : ' > ') + nt(p.lo);
+      return nt(p.lo) + (p.loIn ? ' ≤ ' : ' < ') + v + (p.hiIn ? ' ≤ ' : ' < ') + nt(p.hi);
+    }).join(es ? ' o ' : ' or ');
+  }
+  function grIntervalText(S) {
+    if (!S.length) return '∅';
+    return S.map(function (p) { return (p.loIn ? '[' : '(') + (isFinite(p.lo) ? fmtNum(p.lo) : '−∞') + ', ' + (isFinite(p.hi) ? fmtNum(p.hi) : '∞') + (p.hiIn ? ']' : ')'); }).join(' ∪ ');
+  }
+  var GR_ALL_WORDS = /^(?:all real numbers|all reals|all the real numbers|every real number|any real number|all numbers|todos los (?:numeros )?reales|todos los numeros|cualquier numero real|r|ℝ)$/;
+  var GR_INF = '(?:[-+]?\\s*(?:∞|inf(?:inity)?|infinito))';
+  // a typed set → { set, letter } (letter: 'x', 'y' or null for interval notation and words), or null
+  function grReadSet(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[−‒–—﹣－]/g, '-').replace(/≤|⩽/g, '<=').replace(/≥|⩾/g, '>=').trim();
+    s = s.replace(/^\s*(?:the\s+|el\s+|la\s+)?(?:domain|range|dominio|rango|recorrido)?\s*(?:is|es|:|=)?\s*/i, '').replace(/[.;]\s*$/, '').trim();
+    var flat = grFlat(s).replace(/\.$/, '');
+    if (GR_ALL_WORDS.test(flat) || /^\(\s*-\s*(?:∞|inf(?:inity)?|infinito)\s*,\s*\+?\s*(?:∞|inf(?:inity)?|infinito)\s*\)$/.test(flat)) return { set: GR_ALL.slice(), letter: null };
+    // set-builder "{x | x > 2}" → its condition
+    var sb = /^\{\s*([a-z])\s*[|:]\s*(.+)\}$/.exec(s);
+    if (sb) { var r0 = grReadSet(sb[2]); return r0 ? { set: r0.set, letter: r0.letter || sb[1].toLowerCase() } : null; }
+    // a finite set "{1, 2, 3}"
+    var fs = /^\{\s*([^{}]*)\}$/.exec(s);
+    if (fs) {
+      var vals = fs[1].split(/\s*[,;]\s*/).filter(Boolean).map(grNum);
+      if (!vals.length || vals.some(function (v) { return !v; })) return null;
+      return { set: grSetNorm(vals.map(function (v) { return grIv(v.value, v.value, true, true); })), letter: null };
+    }
+    var pieces = s.split(/\s*(?:∪|\bU\b|\bunion\b|\bor\b|\bo\b|\band\b|,(?=\s*[\[(]))\s*/i).filter(Boolean), parts = [], letter = null, i;
+    for (i = 0; i < pieces.length; i++) {
+      var pc = pieces[i].trim();
+      // interval notation "[−2, 3)", "(−∞, 4]"
+      var iv = new RegExp('^([\\[(])\\s*(' + GR_INF + '|[^,\\[\\]()]+?)\\s*,\\s*(' + GR_INF + '|[^,\\[\\]()]+?)\\s*([\\])])$', 'i').exec(pc);
+      if (iv) {
+        var lo = /∞|inf/i.test(iv[2]) ? (/^\s*\+/.test(iv[2]) ? NaN : -Infinity) : (grNum(iv[2]) || {}).value;
+        var hi = /∞|inf/i.test(iv[3]) ? (/^\s*-/.test(iv[3]) ? NaN : Infinity) : (grNum(iv[3]) || {}).value;
+        if (typeof lo !== 'number' || typeof hi !== 'number' || isNaN(lo) || isNaN(hi) || lo > hi) return null;
+        parts.push(grIv(lo, hi, iv[1] === '[', iv[4] === ']'));
+        continue;
+      }
+      // an inequality chain in one letter: "x > 2", "2 < x", "−2 <= x <= 3", "f(x) >= −4", "x = 3"
+      var c = pc.replace(/\b([fghpq])\s*\(\s*x\s*\)/gi, 'y').replace(/\s+/g, '');
+      var tok = c.split(/(<=|>=|<|>|=)/);
+      if (tok.length < 3 || tok.length > 5 || tok.length % 2 === 0) return null;
+      var at = -1, j;
+      for (j = 0; j < tok.length; j += 2) if (/^[a-z]$/i.test(tok[j])) { if (at >= 0) return null; at = j; }
+      if (at < 0) return null;
+      var L = tok[at].toLowerCase();
+      if (letter && letter !== L) return null;
+      letter = L;
+      var p = { lo: -Infinity, hi: Infinity, loIn: false, hiIn: false };
+      for (j = 1; j < tok.length; j += 2) {
+        var left = tok[j - 1], right = tok[j + 1], op = tok[j];
+        var leftIsV = j - 1 === at, rightIsV = j + 1 === at;
+        if (!leftIsV && !rightIsV) return null;
+        var nv = grNum(leftIsV ? right : left);
+        if (!nv) return null;
+        // write it as "v op n"
+        var o = leftIsV ? op : ({ '<': '>', '>': '<', '<=': '>=', '>=': '<=', '=': '=' })[op];
+        if (o === '=') { p.lo = p.hi = nv.value; p.loIn = p.hiIn = true; }
+        else if (o === '>' || o === '>=') { p.lo = nv.value; p.loIn = o === '>='; }
+        else { p.hi = nv.value; p.hiIn = o === '<='; }
+      }
+      if (p.lo > p.hi) return null;
+      parts.push(grIv(p.lo, p.hi, p.loIn, p.hiIn));
+    }
+    if (!parts.length) return null;
+    return { set: grSetNorm(parts), letter: letter };
+  }
+
+  // ---- functions: a rule in x (with |…|, √, powers), a piecewise rule, a table, points, a segment
+  // F = { kind: 'linear' | 'const' | 'quadratic' | 'abs' | 'sqrt' | 'exp' | 'piecewise' | 'points' | 'other', rule, f(x) (NaN off
+  //   its domain), dom (a set), pieces (piecewise: [{ rule, f, iv }]), pts (points), p (the kind's numbers: m, b; a, h, k; …) }
+  function grRule(text) {
+    var t = grBars(String(text == null ? '' : text).replace(/^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=\s*/i, ''));
+    var ex = parseExpr(normalize(t));
+    if (ex.error) return null;
+    if (ex.vars.length > 1 || (ex.vars.length === 1 && ex.vars[0] !== 'x')) return null;
+    return { ex: ex, text: ex.text, f: function (x) { var v = evalAt(ex, x); return typeof v === 'number' && isFinite(v) ? v : NaN; } };
+  }
+  function grInside(text, fn) {   // the linear rule inside abs( ) or sqrt( ): { p, q } for p·x + q, or null
+    var m = new RegExp(fn + '\\(').exec(text);
+    if (!m) return null;
+    var j = m.index + m[0].length - 1, k = fnClose(text, j);
+    if (k < 0) return null;
+    var inner = grRule(text.slice(j + 1, k));
+    if (!inner) return null;
+    var q = inner.f(0), p = inner.f(1) - q;
+    if (!near(inner.f(2), 2 * p + q, 1e-9) || near(p, 0, 1e-12)) return null;
+    return { p: p, q: q };
+  }
+  function grFn(text, name) {
+    var R = grRule(text);
+    if (!R) return null;
+    var f = R.f, t = R.text, F = { name: name || null, rule: t, f: f, dom: GR_ALL.slice(), p: {} };
+    var poly = varInExponent(R.ex.node) || /abs\(|sqrt\(/.test(t) ? null : fitPoly(function (x) { return f(x); }, 2);
+    if (poly) {
+      if (poly.length <= 1) { F.kind = 'const'; F.p = { m: 0, b: poly[0] || 0 }; return F; }
+      if (poly.length === 2) { F.kind = 'linear'; F.p = { m: poly[1], b: poly[0] }; return F; }
+      var a = poly[2], b = poly[1], c = poly[0], h = -b / (2 * a);
+      F.kind = 'quadratic'; F.p = { a: a, b: b, c: c, h: h, k: f(h) };
+      return F;
+    }
+    var count = function (re) { return (t.match(re) || []).length; };
+    if (count(/abs\(/g) === 1 && count(/sqrt\(/g) === 0) {
+      var ia = grInside(t, 'abs');
+      if (ia) {
+        var hA = -ia.q / ia.p, kA = f(hA), aA = f(hA + 1) - kA;
+        if (isFinite(kA) && near(f(hA - 1), kA + aA, 1e-9) && near(f(hA + 3), kA + 3 * aA, 1e-9) && !near(aA, 0, 1e-12)) { F.kind = 'abs'; F.p = { a: aA, h: hA, k: kA }; return F; }
+      }
+    }
+    if (count(/sqrt\(/g) === 1 && count(/abs\(/g) === 0) {
+      var is = grInside(t, 'sqrt');
+      if (is) {
+        var hS = -is.q / is.p, kS = f(hS), dir = is.p > 0 ? 1 : -1, u = 1 / Math.abs(is.p);
+        var aS = f(hS + dir * u) - kS;
+        if (isFinite(kS) && near(f(hS + 4 * dir * u) - kS, 2 * aS, 1e-9) && !near(aS, 0, 1e-12)) {
+          F.kind = 'sqrt'; F.p = { a: aS, h: hS, k: kS, dir: dir, s: Math.abs(is.p) };
+          F.dom = dir > 0 ? [grIv(hS, Infinity, true, false)] : [grIv(-Infinity, hS, false, true)];
+          return F;
+        }
+      }
+    }
+    if (varInExponent(R.ex.node)) {
+      var y0 = f(0), y1 = f(1), y2 = f(2), d1 = y1 - y0, d2 = y2 - y1;
+      if (isFinite(y0) && !near(d1, 0, 1e-12)) {
+        var base = d2 / d1, aE = d1 / (base - 1), kE = y0 - aE;
+        if (base > 0 && !near(base, 1, 1e-9) && near(f(3), aE * Math.pow(base, 3) + kE, 1e-9) && near(f(-1), aE / base + kE, 1e-9)) { F.kind = 'exp'; F.p = { a: aE, b: base, k: kE }; return F; }
+      }
+    }
+    F.kind = 'other';
+    return F;
+  }
+  // a piecewise rule "x + 1 for x < 2 and 7 − x for x ≥ 2" (the pieces as { rule, cond } texts) → F, or null
+  function grPiecewise(pieces, name) {
+    var list = [], i;
+    for (i = 0; i < pieces.length; i++) {
+      var R = grRule(pieces[i].rule), S = grReadSet(pieces[i].cond);
+      if (!R || !S || S.letter !== 'x' || S.set.length !== 1) return null;
+      list.push({ rule: R.text, f: R.f, iv: S.set[0] });
+    }
+    // no two pieces share an input
+    for (i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) {
+      var A = list[i].iv, B = list[j].iv, lo = Math.max(A.lo, B.lo), hi = Math.min(A.hi, B.hi);
+      if (lo < hi - 1e-12 || (near(lo, hi, 1e-12) && grInSet([A], lo) && grInSet([B], lo))) return null;
+    }
+    list.sort(function (p, q) { return p.iv.lo - q.iv.lo; });
+    var F = { name: name || null, kind: 'piecewise', pieces: list, rule: list.map(function (p) { return p.rule + ' for ' + grSetText([p.iv], 'x', 'en'); }).join('; '), p: {} };
+    F.f = function (x) { for (var k = 0; k < list.length; k++) if (grInSet([list[k].iv], x)) return list[k].f(x); return NaN; };
+    F.dom = grSetNorm(list.map(function (p) { return p.iv; }));
+    // every piece is a line or a number (a step function): kept simple, so every piece is drawn and read exactly
+    for (i = 0; i < list.length; i++) {
+      // five x-values spread over the piece's own inputs must lie on one line (|x| on x < 2 is not one, though it is near 1)
+      var g = list[i].f, lo = list[i].iv.lo, hi = list[i].iv.hi, xs;
+      if (isFinite(lo) && isFinite(hi)) xs = [0.1, 0.3, 0.5, 0.7, 0.9].map(function (t) { return lo + (hi - lo) * t; });
+      else if (isFinite(hi)) xs = [0.5, 2, 5, 11, 23].map(function (d) { return hi - d; });
+      else if (isFinite(lo)) xs = [0.5, 2, 5, 11, 23].map(function (d) { return lo + d; });
+      else xs = [-9, -3, 0.5, 4, 10];
+      var m0 = (g(xs[4]) - g(xs[0])) / (xs[4] - xs[0]), b0 = g(xs[0]) - m0 * xs[0];
+      if (!isFinite(m0) || !isFinite(b0) || xs.some(function (x) { return !near(g(x), m0 * x + b0, 1e-9); })) return null;
+      list[i].m = near(m0, 0, 1e-12) ? 0 : m0; list[i].b = b0;
+    }
+    return F;
+  }
+  // a line segment from P to Q (ends open or closed) as a function of x
+  function grSegment(P, Q, inP, inQ, name) {
+    if (near(P.x, Q.x, 1e-12)) return null;
+    var A = P.x < Q.x ? P : Q, B = P.x < Q.x ? Q : P, inA = P.x < Q.x ? inP : inQ, inB = P.x < Q.x ? inQ : inP;
+    var m = (B.y - A.y) / (B.x - A.x), b = A.y - m * A.x;
+    var F = { name: name || null, kind: near(m, 0, 1e-12) ? 'const' : 'linear', p: { m: m, b: b }, rule: normalize(grLineText({ vertical: false, m: m, b: b }).replace(/^y = /, '')), seg: true };
+    F.dom = [grIv(A.x, B.x, inA, inB)];
+    F.raw = function (x) { return m * x + b; };
+    F.f = function (x) { return grInSet(F.dom, x) ? m * x + b : NaN; };
+    F.ends = [{ x: A.x, y: A.y, closed: !!inA }, { x: B.x, y: B.y, closed: !!inB }];
+    return F;
+  }
+  function grFromPoints(pts, name) {
+    var F = { name: name || null, kind: 'points', pts: pts.slice(), p: {}, rule: pts.map(grFmtPt).join(', ') };
+    F.dom = grSetNorm(pts.map(function (p) { return grIv(p.x, p.x, true, true); }));
+    F.f = function (x) { for (var i = 0; i < pts.length; i++) if (near(pts[i].x, x, 1e-12)) return pts[i].y; return NaN; };
+    return F;
+  }
+  // a function restricted to a set of x ("for 0 ≤ x ≤ 5")
+  function grRestrict(F, S) {
+    var g = F.f, out = {};
+    for (var k in F) if (Object.prototype.hasOwnProperty.call(F, k)) out[k] = F[k];
+    out.dom = grSetNorm(F.dom.length ? (function () {
+      var parts = [];
+      F.dom.forEach(function (a) { S.forEach(function (b) {
+        var lo = Math.max(a.lo, b.lo), hi = Math.min(a.hi, b.hi);
+        var loIn = lo === a.lo && lo === b.lo ? a.loIn && b.loIn : lo === a.lo ? a.loIn : b.loIn;
+        var hiIn = hi === a.hi && hi === b.hi ? a.hiIn && b.hiIn : hi === a.hi ? a.hiIn : b.hiIn;
+        parts.push(grIv(lo, hi, loIn, hiIn));
+      }); });
+      return parts;
+    })() : []);
+    out.raw = F.raw || g;
+    out.f = function (x) { return grInSet(out.dom, x) ? g(x) : NaN; };
+    out.ends = [];
+    out.dom.forEach(function (iv) {
+      if (isFinite(iv.lo)) out.ends.push({ x: iv.lo, y: g(iv.lo), closed: iv.loIn });
+      if (isFinite(iv.hi)) out.ends.push({ x: iv.hi, y: g(iv.hi), closed: iv.hiIn });
+    });
+    out.restricted = true;
+    return out;
+  }
+  function grOn(F, p) {
+    var y = F.f(p.x);
+    if (isFinite(y) && near(y, p.y, 1e-9)) return true;
+    if (!(GR_TOL > 0)) return false;
+    // rounded: some point of the graph within half the place of (x, y) each way (the graph may cross the little box)
+    var n = 200, prev = null;
+    for (var i = 0; i <= n; i++) {
+      var x = p.x - GR_TOL + 2 * GR_TOL * i / n, v = F.f(x), d = v - p.y;
+      if (!isFinite(v)) { prev = null; continue; }
+      if (Math.abs(d) <= GR_TOL * (1 + 1e-9)) return true;
+      if (prev !== null && (prev > 0) !== (d > 0) && Math.abs(prev - d) <= 4 * GR_TOL + 1e-9) return true;
+      prev = d;
+    }
+    return false;
+  }
+
+  // ---- lines and inequalities in x and y
+  // the affine function g(x, y) = A·x + B·y + C a side difference is, or null
+  function grAffine(ex) {
+    if (/abs\(/.test(ex.text)) return null;   // |x − 4| is a line only on one side of 4
+    var at = function (x, y) { var sc = { x: x, y: y }, v; try { v = ex.compiled.evaluate(sc); } catch (e) { return NaN; } return typeof v === 'number' ? v : NaN; };
+    var c = at(0, 0), a = at(1, 0) - c, b = at(0, 1) - c;
+    if (![a, b, c].every(isFinite)) return null;
+    var probes = [[2.3, -1.7], [-3.1, 4.2], [0.6, 7.9], [11.7, -5.3], [-9.4, -2.2], [6.1, 3.3]];
+    for (var i = 0; i < probes.length; i++) if (!near(at(probes[i][0], probes[i][1]), a * probes[i][0] + b * probes[i][1] + c, 1e-9)) return null;
+    return { A: a, B: b, C: c };
+  }
+  function grSides(text, ops) {
+    var s = normalize(grBars(text)), m = new RegExp('^(.*?)(' + ops + ')(.*)$').exec(s);
+    if (!m || /<=|>=|<|>|=/.test(m[3]) || /<|>|=/.test(m[1])) return null;
+    var L = parseExpr(m[1]), R = parseExpr(m[3]);
+    if (L.error || R.error) return null;
+    var vars = unionVars([L, R]);
+    if (vars.some(function (v) { return v !== 'x' && v !== 'y'; })) return null;
+    var D = parseExpr('(' + m[1] + ') - (' + m[3] + ')');
+    if (D.error) return null;
+    return { op: m[2], diff: D, vars: vars, left: m[1].trim(), right: m[3].trim() };
+  }
+  // a line A·x + B·y = C, scaled so that B = 1 (or A = 1 for a vertical line): { A, B, C, m, b, vertical }
+  function grLineOf(aff) {
+    if (!aff || (near(aff.A, 0, 1e-12) && near(aff.B, 0, 1e-12))) return null;
+    var s = near(aff.B, 0, 1e-12) ? aff.A : aff.B, L = { A: aff.A / s, B: aff.B / s, C: -aff.C / s };
+    if (near(L.A, 0, 1e-12)) L.A = 0;
+    if (near(L.B, 0, 1e-12)) L.B = 0;
+    L.vertical = L.B === 0;
+    if (!L.vertical) { L.m = -L.A; L.b = L.C; } else L.x = L.C;
+    return L;
+  }
+  function grLine(text) {
+    var sd = grSides(text, '=');
+    if (!sd) return null;
+    return grLineOf(grAffine(sd.diff));
+  }
+  function grLineThrough(P, Q) {
+    if (grSamePt(P, Q)) return null;
+    return grLineOf({ A: Q.y - P.y, B: P.x - Q.x, C: -((Q.y - P.y) * P.x + (P.x - Q.x) * P.y) });
+  }
+  function grSameLine(L, M) { return !!L && !!M && near(L.A, M.A, 1e-9) && near(L.B, M.B, 1e-9) && near(L.C, M.C, 1e-9); }
+  function grOnLine(L, p) { return near(L.A * p.x + L.B * p.y, L.C, 1e-9); }
+  function grLineText(L) {
+    if (L.vertical) return 'x = ' + fmtNum(L.x);
+    if (near(L.m, 0, 1e-12)) return 'y = ' + fmtNum(L.b);
+    var mt = fmtNum(Math.abs(L.m)), coef = mt === '1' ? '' : (/\//.test(mt) ? '(' + mt + ')' : mt);
+    return 'y = ' + (L.m < 0 ? '−' : '') + coef + 'x' + (near(L.b, 0, 1e-12) ? '' : (L.b > 0 ? ' + ' : ' − ') + fmtNum(Math.abs(L.b)));
+  }
+  // two points to graph a line by: where it crosses the y-axis (or the x-axis for a vertical line), then one step on
+  function grTwoPoints(L) {
+    if (L.vertical) return [{ x: L.x, y: 0 }, { x: L.x, y: 1 }];
+    var d = fmtNum(L.m).indexOf('/') >= 0 ? Number(fmtNum(L.m).split('/')[1]) : 1;
+    return [{ x: 0, y: L.b }, { x: d, y: L.b + L.m * d }];
+  }
+  // an inequality in x and y → { A, B, C (the boundary line), strict, holds(x, y), side: 'above' | 'below' | 'left' | 'right' }
+  var GR_FLIP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
+  function grIneq(text) {
+    var sd = grSides(text, '<=|>=|<|>');
+    if (!sd) return null;
+    var aff = grAffine(sd.diff), L = grLineOf(aff);
+    if (!L) return null;
+    var op = sd.op, holds = function (x, y) {
+      var v = aff.A * x + aff.B * y + aff.C;
+      if (Math.abs(v) <= 1e-9 * Math.max(1, Math.abs(aff.C))) return op === '<=' || op === '>=';
+      return op === '<' || op === '<=' ? v < 0 : v > 0;
+    };
+    var I = { line: L, strict: op === '<' || op === '>', holds: holds, op: op, vars: sd.vars };
+    I.side = L.vertical ? (holds(L.x + 1, 0) ? 'right' : 'left') : (holds(0, L.b + 1) ? 'above' : 'below');
+    // the coefficient of y on the side it starts on (a flip is needed to write y alone when it is negative)
+    I.yCoef = aff.B;
+    return I;
+  }
+  function grSideHolds(I, side) {
+    var L = I.line;
+    if (side === 'above' || side === 'below') { if (L.vertical) return null; return I.holds(0, L.b + (side === 'above' ? 1 : -1)); }
+    if (near(L.A, 0, 1e-12)) return null;   // a horizontal line has no left or right
+    var x0 = L.C / L.A;   // where the line crosses y = 0
+    return I.holds(x0 + (side === 'right' ? 1 : -1), 0);
+  }
+  function grIneqText(I, lang) {
+    var es = lang === 'es', t = I.strict ? (es ? 'línea discontinua ' : 'dashed line ') : (es ? 'línea continua ' : 'solid line ');
+    var side = { above: es ? 'sombreado arriba' : 'shaded above', below: es ? 'sombreado abajo' : 'shaded below', left: es ? 'sombreado a la izquierda' : 'shaded left', right: es ? 'sombreado a la derecha' : 'shaded right' }[I.side];
+    return t + grLineText(I.line) + ', ' + side;
+  }
+  // a one-letter inequality (a number line): { v, c, dir: 'gt' | 'lt', closed }, or null
+  function grIneq1(text) {
+    var s = normalize(String(text)), m = /^(.*?)(<=|>=|<|>)(.*)$/.exec(s);
+    if (!m || /<|>|=/.test(m[3])) return null;
+    var D = parseExpr('(' + m[1] + ') - (' + m[3] + ')');
+    if (D.error || D.vars.length !== 1) return null;
+    var v = D.vars[0], c0 = evalAt(D, 0), a = evalAt(D, 1) - c0;
+    if (!isFinite(a) || near(a, 0, 1e-12) || !near(evalAt(D, 3), 3 * a + c0, 1e-9)) return null;
+    var op = m[2];
+    if (a < 0) op = GR_FLIP[op];
+    return { v: v, c: -c0 / a, dir: op === '>' || op === '>=' ? 'gt' : 'lt', closed: op === '<=' || op === '>=', text: s };
+  }
+  function grIneq1Text(N, lang) {
+    var es = lang === 'es';
+    return (N.closed ? (es ? 'punto cerrado en ' : 'closed dot at ') : (es ? 'círculo abierto en ' : 'open circle at ')) + fmtNum(N.c) + ', ' +
+      (N.dir === 'gt' ? (es ? 'sombreado a la derecha' : 'shaded right') : (es ? 'sombreado a la izquierda' : 'shaded left'));
+  }
+
+  // ---- what a function's graph shows (exact for the kinds above)
+  // a number written exactly, so check() accepts it as an answer: fmtNum for a whole number or a fraction, else a zero of
+  // the quadratic F as p ± q√r ("1 + √2", "−1/2 + √5/2"); null when it has no exact form here (a decimal never is one)
+  function grExactText(v, F) {
+    var t = fmtNum(v);
+    if (!/\./.test(t)) return t;
+    if (!F || F.kind !== 'quadratic') return null;
+    var z = polyRealRoots([F.p.c, F.p.b, F.p.a]).sort(function (a, b) { return a - b; });
+    if (z.length !== 2) return null;
+    var pm = (z[0] + z[1]) / 2, half = (z[1] - z[0]) / 2, pt = fmtNum(pm), s2t = fmtNum(half * half);
+    if (/\./.test(pt) || /\./.test(s2t) || /^-/.test(s2t)) return null;
+    var fr = s2t.split('/'), n = Number(fr[0]), d = fr[1] ? Number(fr[1]) : 1, r = n * d, k = 1, f;
+    if (!(r > 1) || r > 1e6) return null;
+    for (f = 2; f * f <= r; f++) while (r % (f * f) === 0) { r /= f * f; k *= f; }
+    if (r === 1) return null;
+    var g = gcd(k, d), num = k / g, den = d / g;
+    var root = (num === 1 ? '' : num) + '√' + r + (den === 1 ? '' : '/' + den);
+    var plus = near(v, pm + half, 1e-9);
+    if (!plus && !near(v, pm - half, 1e-9)) return null;
+    var out = near(pm, 0, 1e-12) ? (plus ? '' : '-') + root : pt + (plus ? ' + ' : ' - ') + root;
+    var back = grNum(out);
+    return back && near(back.value, v, 1e-9) ? out : null;
+  }
+  function grNumT(v, F) { return grExactText(v, F) || fmtNum(v); }
+  // a point written exactly (xt / yt: its exact texts when they are not plain numbers), or null when one has no exact form
+  function grExactPt(p, F) {
+    var xt = grExactText(p.x, F), yt = grExactText(p.y, F);
+    if (xt === null || yt === null) return null;
+    var q = { x: p.x, y: p.y };
+    if (xt !== fmtNum(p.x)) q.xt = xt;
+    if (yt !== fmtNum(p.y)) q.yt = yt;
+    return q;
+  }
+
+  // the x-values where the graph turns or breaks (a vertex, a piece's end), inside the domain
+  function grTurns(F) {
+    var out = [];
+    if (F.kind === 'quadratic' || F.kind === 'abs') out.push(F.p.h);
+    if (F.kind === 'piecewise') F.pieces.forEach(function (pc) { if (isFinite(pc.iv.lo)) out.push(pc.iv.lo); if (isFinite(pc.iv.hi)) out.push(pc.iv.hi); });
+    return uniqSorted(out);
+  }
+  // the zeros of F inside its domain (sorted)
+  function grZeros(F) {
+    var z = [];
+    if (F.kind === 'points') return uniqSorted(F.pts.filter(function (p) { return near(p.y, 0, 1e-12); }).map(function (p) { return p.x; }));
+    if (F.kind === 'linear') z = [-F.p.b / F.p.m];
+    else if (F.kind === 'quadratic') z = polyRealRoots([F.p.c, F.p.b, F.p.a]);
+    else if (F.kind === 'abs') { var r = -F.p.k / F.p.a; if (r >= -1e-12) z = [F.p.h - r, F.p.h + r]; }
+    else if (F.kind === 'sqrt') { var w = -F.p.k / F.p.a; if (w >= -1e-12) z = [F.p.h + F.p.dir * w * w / F.p.s]; }
+    else if (F.kind === 'exp') { var e = -F.p.k / F.p.a; if (e > 0) z = [Math.log(e) / Math.log(F.p.b)]; }
+    else if (F.kind === 'piecewise') F.pieces.forEach(function (pc) { if (near(pc.m, 0, 1e-12)) { if (near(pc.b, 0, 1e-12)) z.push(NaN); } else z.push(-pc.b / pc.m); });
+    else if (F.kind === 'const' && near(F.p.b, 0, 1e-12)) z = [NaN];
+    return uniqSorted(z.filter(function (x) { return isFinite(x) && grInSet(F.dom, x) && near(F.f(x), 0, 1e-9); }));
+  }
+  // the limit of F at +∞ or −∞ inside its domain: a number, Infinity or −Infinity (NaN when the domain stops)
+  function grLimit(F, side) {
+    var big = side > 0 ? 1e6 : -1e6;
+    if (!grInSet(F.dom, big)) return NaN;
+    if (F.kind === 'exp') { var grows = (F.p.b > 1) === (side > 0); return grows ? (F.p.a > 0 ? Infinity : -Infinity) : F.p.k; }
+    if (F.kind === 'const') return F.p.b;
+    if (F.kind === 'piecewise') { var pc = side > 0 ? F.pieces[F.pieces.length - 1] : F.pieces[0]; if (near(pc.m, 0, 1e-12)) return pc.b; return (pc.m > 0) === (side > 0) ? Infinity : -Infinity; }
+    var v = F.f(big), u = F.f(big * 2);
+    return Math.abs(u) > Math.abs(v) ? (u > 0 ? Infinity : -Infinity) : v;
+  }
+  // where F is above (s = 1) or below (s = −1) the x-axis, as a set
+  function grSignSet(F, s) {
+    if (F.kind === 'points') return grSetNorm(F.pts.filter(function (p) { return s > 0 ? p.y > 0 : p.y < 0; }).map(function (p) { return grIv(p.x, p.x, true, true); }));
+    var cuts = uniqSorted(grZeros(F).concat(grTurns(F))), parts = [];
+    F.dom.forEach(function (iv) {
+      var xs = [iv.lo].concat(cuts.filter(function (c) { return c > iv.lo + 1e-12 && c < iv.hi - 1e-12; })).concat([iv.hi]);
+      for (var i = 0; i < xs.length - 1; i++) {
+        var a = xs[i], b = xs[i + 1], mid = !isFinite(a) && !isFinite(b) ? 0 : !isFinite(a) ? b - 1 : !isFinite(b) ? a + 1 : (a + b) / 2;
+        var y = F.f(mid);
+        if (!(s > 0 ? y > 1e-12 : y < -1e-12)) continue;
+        // an end point counts when the graph is there and on that side
+        var ya = isFinite(a) ? F.f(a) : NaN, yb = isFinite(b) ? F.f(b) : NaN;
+        var aIn = isFinite(a) && (i === 0 ? iv.loIn : true) && (s > 0 ? ya > 1e-12 : ya < -1e-12);
+        var bIn = isFinite(b) && (i === xs.length - 2 ? iv.hiIn : true) && (s > 0 ? yb > 1e-12 : yb < -1e-12);
+        parts.push(grIv(a, b, aIn, bIn));
+      }
+    });
+    return grSetNorm(parts);
+  }
+  // where F goes up (s = 1) or down (s = −1), as a set of open intervals (an end point may be written either way)
+  function grMonoSet(F, s) {
+    var cuts = grTurns(F), parts = [];
+    if (F.kind === 'points') return [];
+    F.dom.forEach(function (iv) {
+      var xs = [iv.lo].concat(cuts.filter(function (c) { return c > iv.lo + 1e-12 && c < iv.hi - 1e-12; })).concat([iv.hi]);
+      for (var i = 0; i < xs.length - 1; i++) {
+        var a = xs[i], b = xs[i + 1], mid = !isFinite(a) && !isFinite(b) ? 0 : !isFinite(a) ? b - 1 : !isFinite(b) ? a + 1 : (a + b) / 2;
+        var d = F.f(mid + 1e-4) - F.f(mid - 1e-4);
+        if (s > 0 ? d > 1e-9 : d < -1e-9) parts.push(grIv(a, b, false, false));
+      }
+    });
+    return grSetNorm(parts);
+  }
+  // the range: the image of each continuous piece of the domain (vertex, end points and limits), joined
+  function grRange(F) {
+    if (F.kind === 'points') return grSetNorm(F.pts.map(function (p) { return grIv(p.y, p.y, true, true); }));
+    var raw = F.raw || F.f, pieces;
+    if (F.kind === 'piecewise') pieces = F.pieces.map(function (pc) {
+      return { iv: pc.iv, f: pc.f, turns: [], lim: function (side) { return grEq(pc.m, 0, 1e-12) ? pc.b : (pc.m > 0) === (side > 0) ? Infinity : -Infinity; } };
+    });
+    else pieces = F.dom.map(function (iv) { return { iv: iv, f: raw, turns: grTurns(F).filter(function (c) { return c > iv.lo && c < iv.hi; }), lim: function (side) { return grLimit(F, side); } }; });
+    var parts = [];
+    pieces.forEach(function (pc) {
+      var iv = pc.iv, cand = [];
+      cand.push(isFinite(iv.lo) ? { v: pc.f(iv.lo), inn: iv.loIn } : { v: pc.lim(-1), inn: false });
+      cand.push(isFinite(iv.hi) ? { v: pc.f(iv.hi), inn: iv.hiIn } : { v: pc.lim(1), inn: false });
+      pc.turns.forEach(function (c) { cand.push({ v: pc.f(c), inn: true }); });
+      var lo = Infinity, hi = -Infinity, loIn = false, hiIn = false;
+      cand.forEach(function (c) {
+        if (isNaN(c.v)) return;
+        if (c.v < lo - 1e-12) { lo = c.v; loIn = c.inn; } else if (grEq(c.v, lo, 1e-12)) loIn = loIn || c.inn;
+        if (c.v > hi + 1e-12) { hi = c.v; hiIn = c.inn; } else if (grEq(c.v, hi, 1e-12)) hiIn = hiIn || c.inn;
+      });
+      if (lo === Infinity) return;
+      // a flat piece reaches its one value inside the piece, whatever its ends
+      if (grEq(lo, hi, 1e-12)) { loIn = hiIn = true; }
+      parts.push(grIv(lo, hi, loIn, hiIn));
+    });
+    return grSetNorm(parts);
+  }
+  // the highest (s = 1) or lowest (s = −1) point, or null when there is none
+  function grExtreme(F, s) {
+    var R = grRange(F);
+    if (!R.length) return null;
+    var v = s > 0 ? R[R.length - 1].hi : R[0].lo, inn = s > 0 ? R[R.length - 1].hiIn : R[0].loIn;
+    if (!isFinite(v) || !inn) return null;
+    var xs = [];
+    if (F.kind === 'points') F.pts.forEach(function (p) { if (near(p.y, v, 1e-12)) xs.push(p.x); });
+    else grTurns(F).concat(F.dom.map(function (iv) { return iv.lo; }), F.dom.map(function (iv) { return iv.hi; })).forEach(function (x) { if (isFinite(x) && near(F.f(x), v, 1e-9)) xs.push(x); });
+    xs = uniqSorted(xs);
+    return { y: v, x: xs.length === 1 ? xs[0] : null };
+  }
+  // the ends of a graph's pieces: { x, y, closed } (y is the value the piece reaches there)
+  function grEnds(F) {
+    if (F.ends) return F.ends.slice();
+    var out = [];
+    if (F.kind === 'piecewise') F.pieces.forEach(function (pc) {
+      if (isFinite(pc.iv.lo)) out.push({ x: pc.iv.lo, y: pc.m * pc.iv.lo + pc.b, closed: pc.iv.loIn });
+      if (isFinite(pc.iv.hi)) out.push({ x: pc.iv.hi, y: pc.m * pc.iv.hi + pc.b, closed: pc.iv.hiIn });
+    });
+    if (F.kind === 'sqrt') out.push({ x: F.p.h, y: F.p.k, closed: true });
+    // an end left out of one piece but on the graph through the next piece (no gap there) needs no open dot
+    return out.filter(function (e, i) {
+      if (!e.closed && grOn(F, e)) return false;
+      for (var j = 0; j < i; j++) if (grSamePt(out[j], e) && out[j].closed === e.closed) return false;
+      return true;
+    });
+  }
+  // a point on the graph's mirror: the same shape with h's sign flipped (f(x − h) moved the other way)
+  function grMirrorOn(F, p) {
+    if ((F.kind !== 'abs' && F.kind !== 'sqrt' && F.kind !== 'quadratic') || near(F.p.h, 0, 1e-12)) return false;
+    var y = F.f(p.x + 2 * F.p.h);
+    return isFinite(y) && near(y, p.y, 1e-9) && !grOn(F, p);
+  }
+  // the window a picture of the given points and functions needs (the `graph.window` config: room past the points,
+  // the smallest width), as whole numbers
+  function grWindow(pts, cfg) {
+    var pad = cfg && cfg.window ? cfg.window.pad : 0, min = cfg && cfg.window ? cfg.window.min : 0;
+    var xs = pts.map(function (p) { return p.x; }).filter(isFinite).concat([0]), ys = pts.map(function (p) { return p.y; }).filter(isFinite).concat([0]);
+    var w = { xmin: Math.floor(Math.min.apply(null, xs)) - pad, xmax: Math.ceil(Math.max.apply(null, xs)) + pad, ymin: Math.floor(Math.min.apply(null, ys)) - pad, ymax: Math.ceil(Math.max.apply(null, ys)) + pad };
+    if (w.xmax - w.xmin < min) { var gx = Math.ceil((min - (w.xmax - w.xmin)) / 2); w.xmin -= gx; w.xmax += gx; }
+    if (w.ymax - w.ymin < min) { var gy = Math.ceil((min - (w.ymax - w.ymin)) / 2); w.ymin -= gy; w.ymax += gy; }
+    return w;
+  }
+  // a function as picture data: its rule, its domain and its end dots (never a feature the problem asks for)
+  function grDrawFn(F) {
+    var d = { name: F.name, kind: F.kind };
+    if (F.kind === 'points') { d.points = F.pts.map(function (p) { return { x: p.x, y: p.y }; }); return d; }
+    if (F.kind === 'piecewise') d.pieces = F.pieces.map(function (pc) { return { expr: pc.rule, domain: [{ lo: pc.iv.lo, hi: pc.iv.hi, loIn: pc.iv.loIn, hiIn: pc.iv.hiIn }] }; });
+    else d.expr = F.rule;
+    d.domain = F.dom.map(function (iv) { return { lo: iv.lo, hi: iv.hi, loIn: iv.loIn, hiIn: iv.hiIn }; });
+    d.ends = grEnds(F).map(function (e) { return { x: e.x, y: e.y, closed: e.closed }; });
+    return d;
+  }
+  // points a picture of F should take in: its given ends and points, its vertex, a few values near 0
+  function grSpan(F) {
+    var pts = [];
+    if (F.kind === 'points') return F.pts.slice();
+    grEnds(F).forEach(function (e) { pts.push(e); });
+    grTurns(F).forEach(function (x) { if (isFinite(F.f(x))) pts.push({ x: x, y: F.f(x) }); });
+    [-3, 0, 3].forEach(function (x) { var y = F.f(x); if (isFinite(y) && Math.abs(y) < 60) pts.push({ x: x, y: y }); });
+    return pts;
+  }
+
+  // ---- the reader
+  // not a graph problem here: data plots (extension 13), "is it a function?" (classify), the vertical line test
+  // (a scatter plot's question that never says "scatter plot": its association, correlation, trend or line of best fit)
+  var GR_NOT = /\b(?:scatter ?plot|dot ?plot|line plot|box(?:-and-whisker| and whisker)? ?plot|histograms?|histogramas?|diagrama|dispersion|stem|data|datos|mean|median|media|mediana|association|associated|correlation|correlated|correlacion|correlacionad[oa]s?|asociacion|asociad[oa]s?|trend|tendencia|(?:line|curve) of best fit|best[- ]fit|mejor ajuste|recta de ajuste|linea de ajuste)\b|\bis (?:it|this|the relation|this relation) a function\b|\bes (?:una )?funcion\s*\?|\bvertical line test\b|\bprueba de la recta vertical\b/;
+  var GR_VERB = /^(graph|plot|sketch|draw|grafica|traza|dibuja|ubica|representa)\s+/;
+  var GR_PT = '\\(\\s*[^(),]+?\\s*,\\s*[^(),]+?\\s*\\)';
+  var GR_N = '[-+]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:\\s*/\\s*\\d+)?';
+  function grSentences(flat) {
+    // a sentence ends at ". ", "? " or "! " (a decimal point has no space after it)
+    var s = flat.replace(/([.?!])\s+(?=\S)/g, '$1\u0001');
+    return s.split('\u0001').map(function (x) { return x.trim().replace(/[.?!]+$/, '').trim(); }).filter(Boolean);
+  }
+  function grCut(s, re) { return String(s).replace(re, '').trim(); }
+  // a list of items "A and B", "A; B", "A, B", "A junto con B" (top level only)
+  function grList(s) {
+    var parts = [];
+    grSplitTop(s.replace(/\s+(?:and|junto con|together with)\s+/g, ';'), ';').forEach(function (p) { grSplitTop(p, ',').forEach(function (q) { parts.push(q); }); });
+    return parts;
+  }
+  // the same, and a Spanish list joined by " y " ("y > x + 1 y y ≤ −2x + 4"): split where each side is a whole equation or
+  // inequality in x and y (the letter y itself is never cut)
+  function grListY(s) {
+    var items = grList(s);
+    if (items.length >= 2 || !/\sy\s/.test(s)) return items;
+    var whole = function (t) { return !!(grIneq(t) || grLine(t) || (/^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(t) && grFn(t))); };
+    var re = /\s+y\s+/g, m;
+    while ((m = re.exec(s))) {
+      var a = s.slice(0, m.index).trim(), b = s.slice(m.index + m[0].length).trim();
+      if (a && b && whole(a) && whole(b)) return [a, b];
+      re.lastIndex = m.index + 1;
+    }
+    return items;
+  }
+  // "the segment from (a, b) to (c, d), with closed dots at both ends" (and the other ways to say a graph): F, or null
+  function grSource(text, name) {
+    var s = String(text).trim().replace(/[.;]$/, '').trim(), ends = null, m, pts;
+    // the end dots of a segment
+    var DOT = '(?:(closed|open)\\s+(?:dot|circle)|(?:punto|circulo)\\s+(cerrado|abierto))';
+    if ((m = /,?\s*(?:with|con)\s+(?:(closed|open)\s+(?:dots|circles)|(?:puntos|circulos)\s+(cerrados|abiertos))\s+(?:at both ends|on both ends|en (?:los dos|ambos) extremos)$/.exec(s))) {
+      var both = /closed|cerrados/.test(m[1] || m[2]); ends = [both, both]; s = s.slice(0, m.index).trim();
+    } else if ((m = new RegExp(',?\\s*(?:with|con)\\s+(?:a|an|un)\\s+' + DOT + '\\s+(?:at|en)\\s+(\\([^()]*\\))\\s+(?:and|y)\\s+(?:a|an|un)\\s+' + DOT + '\\s+(?:at|en)\\s+(\\([^()]*\\))$').exec(s))) {
+      var mi = m.index; m = [m[0], m[1] || m[2], m[3], m[4] || m[5], m[6]]; m.index = mi;
+      var e1 = grPoints(m[2])[0], e2 = grPoints(m[4])[0];
+      if (!e1 || !e2) return null;
+      ends = { a: e1, aIn: /closed|cerrado/.test(m[1]), b: e2, bIn: /closed|cerrado/.test(m[3]) };
+      s = s.slice(0, m.index).trim();
+    }
+    s = s.replace(/^(?:the|a|an|el|la|los|las|un|una)\s+/, '');
+    if ((m = new RegExp('^(?:segment|line segment|segmento)\\s+(?:from|de|desde)\\s+(' + GR_PT + ')\\s+(?:to|a|hasta)\\s+(' + GR_PT + ')$').exec(s))) {
+      var P = grPoints(m[1])[0], Q = grPoints(m[2])[0];
+      if (!P || !Q || !ends) return null;
+      if (Array.isArray(ends)) return grSegment(P, Q, ends[0], ends[1], name);
+      if (!(grSamePt(ends.a, P) && grSamePt(ends.b, Q)) && !(grSamePt(ends.a, Q) && grSamePt(ends.b, P))) return null;
+      return grSegment(ends.a, ends.b, ends.aIn, ends.bIn, name);
+    }
+    if (ends) return null;
+    var restrict = null;
+    // "… for 0 ≤ x ≤ 5": the graph over those x only
+    if ((m = /\s+(?:for|para)\s+([^a-z]*\bx\b[^a-z]*)$/.exec(s)) && /[<>]/.test(m[1])) {
+      var Rs = grReadSet(m[1]);
+      if (!Rs || Rs.letter !== 'x') return null;
+      restrict = Rs.set; s = s.slice(0, m.index).trim();
+    }
+    var F = null;
+    if ((m = new RegExp('^(?:line|recta)\\s+(?:through|que pasa por)\\s+(' + GR_PT + ')\\s+(?:and|y)\\s+(' + GR_PT + ')$').exec(s))) {
+      var A = grPoints(m[1])[0], B = grPoints(m[2])[0], L = A && B ? grLineThrough(A, B) : null;
+      if (!L || L.vertical) return null;
+      F = grFn(grLineText(L).replace(/^y = /, ''), name);
+      if (F) F.through = [A, B];
+    } else if ((m = new RegExp('^(?:parabola)\\s+(?:with vertex|con vertice)\\s+(' + GR_PT + ')\\s+(?:through|that passes through|que pasa por)\\s+(' + GR_PT + ')$').exec(s))) {
+      var V = grPoints(m[1])[0], W = grPoints(m[2])[0];
+      if (!V || !W || near(V.x, W.x, 1e-12)) return null;
+      var a = (W.y - V.y) / ((W.x - V.x) * (W.x - V.x));
+      var sq = near(V.x, 0, 1e-12) ? 'x^2' : '(x ' + (V.x < 0 ? '+ ' + fmtNum(-V.x) : '- ' + fmtNum(V.x)) + ')^2';
+      F = grFn((a === 1 ? '' : a === -1 ? '-' : '(' + fmtNum(a) + ')') + sq + (near(V.y, 0, 1e-12) ? '' : V.y < 0 ? ' - ' + fmtNum(-V.y) : ' + ' + fmtNum(V.y)), name);
+      if (F) F.given = [V, W];
+    } else if ((m = /^(?:points?|puntos?)\s+(.+)$/.exec(s))) {
+      pts = grPoints(m[1]);
+      if (!pts.length || grMathOnly(m[1].replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b/g, ' ')).replace(/\s+/g, '')) return null;
+      F = grFromPoints(pts, name);
+    } else {
+      var r = s.replace(/^(?:graph of|grafica de|line|parabola|curve|recta|curva|function|funcion)\s+/, '');
+      var rm = /^(?:y|([fghpq])\s*\(\s*x\s*\))\s*=\s*(.+)$/.exec(r);
+      if (!rm) return null;
+      F = grFn(rm[2], name || (rm[1] || null));
+    }
+    if (!F || F.kind === 'other') return null;
+    return restrict ? grRestrict(F, restrict) : F;
+  }
+  // a table "x: 0, 1, 2; g(x): 5, 7, 9" (and more columns): { xs, cols: { g: [..] } }, or null
+  function grTable(s) {
+    var m = /\bx\s*:\s*([^;:]+?)\s*;\s*(.+)$/.exec(s);
+    if (!m) return null;
+    var xs = m[1].split(/\s*,\s*/).map(grNum);
+    if (xs.length < 2 || xs.some(function (v) { return !v; })) return null;
+    var cols = {}, names = [], rest = m[2].split(/\s*;\s*/);
+    for (var i = 0; i < rest.length; i++) {
+      var c = /^(?:([fghpq])\s*\(\s*x\s*\)|y)\s*:\s*(.+)$/.exec(rest[i].replace(/\.$/, ''));
+      if (!c) return null;
+      var ys = c[2].split(/\s*,\s*/).map(grNum), nm = c[1] || 'y';
+      if (ys.length !== xs.length || ys.some(function (v) { return !v; }) || cols[nm]) return null;
+      cols[nm] = ys.map(function (v) { return v.value; }); names.push(nm);
+    }
+    return { xs: xs.map(function (v) { return v.value; }), cols: cols, names: names, start: m.index, end: s.length };
+  }
+  // a table column as a function: a line when the change is constant, otherwise its points
+  function grTableFn(T, name) {
+    var pts = T.xs.map(function (x, i) { return { x: x, y: T.cols[name][i] }; }), m = null;
+    if (pts.length >= 2) {
+      m = (pts[1].y - pts[0].y) / (pts[1].x - pts[0].x);
+      for (var i = 2; i < pts.length; i++) if (!near((pts[i].y - pts[i - 1].y) / (pts[i].x - pts[i - 1].x), m, 1e-9)) m = null;
+    }
+    var F = grFromPoints(pts, name);
+    if (m !== null && isFinite(m)) { F.p = { m: m, b: pts[0].y - m * pts[0].x }; F.tableLinear = true; }
+    return F;
+  }
+  // a feature of a function for a compare problem: the y-intercept, the rate of change, a value, the maximum or minimum
+  function grFeature(F, ft) {
+    if (ft.key === 'yint') { if (F.kind === 'points' && F.tableLinear) return F.p.b; var y0 = F.f(0); return isFinite(y0) ? y0 : NaN; }
+    if (ft.key === 'rate') return F.kind === 'linear' || F.kind === 'const' || F.tableLinear ? F.p.m : NaN;
+    if (ft.key === 'value') { var v = F.f(ft.at); if (!isFinite(v) && F.tableLinear) v = F.p.m * ft.at + F.p.b; return v; }
+    if (ft.key === 'max' || ft.key === 'min') { var e = grExtreme(F, ft.key === 'max' ? 1 : -1); return e ? e.y : NaN; }
+    return NaN;
+  }
+  var GR_FEATURES = [
+    { key: 'yint', re: /^(?:y-intercept|y intercept|intercepto con el eje y|interseccion con el eje y|intercepto en y|intercepto y)$/ },
+    { key: 'rate', re: /^(?:rate of change|slope|razon de cambio|tasa de cambio|pendiente)$/ },
+    { key: 'max', re: /^(?:maximum|maximum value|maximo|valor maximo)$/ },
+    { key: 'min', re: /^(?:minimum|minimum value|minimo|valor minimo)$/ },
+    { key: 'value', re: new RegExp('^(?:value at x = (' + GR_N + ')|valor en x = (' + GR_N + '))$') }
+  ];
+  function grFeatureOf(words) {
+    var w = String(words).trim().replace(/\s*=\s*/g, ' = ');
+    for (var i = 0; i < GR_FEATURES.length; i++) {
+      var m = GR_FEATURES[i].re.exec(w);
+      if (m) return GR_FEATURES[i].key === 'value' ? { key: 'value', at: (grNum(m[1] || m[2]) || {}).value } : { key: GR_FEATURES[i].key };
+    }
+    return null;
+  }
+  // what a read problem asks, in order: [{ type, at? }]
+  var GR_ASKS = [
+    ['domain', /\bdomain\b|\bdominio\b/], ['range', /\brange\b|\brango\b|\brecorrido\b/],
+    ['xint', /\bx-intercepts?\b|\bx intercepts?\b|\binterceptos? con el eje x\b|\bintersecci(?:on|ones) con el eje x\b|\bzeros\b|\bceros\b|\broots\b|\braices\b/],
+    ['yint', /\by-intercept\b|\by intercept\b|\bintercepto con el eje y\b|\binterseccion con el eje y\b/],
+    ['positive', /\bpositive\b|\bpositiva\b|\bpositivo\b/], ['negative', /\bnegative\b|\bnegativa\b|\bnegativo\b/],
+    ['increasing', /\bincreasing\b|\bcreciente\b|\bcrece\b/], ['decreasing', /\bdecreasing\b|\bdecreciente\b|\bdecrece\b/],
+    ['max', /\bmaximum\b|\bmaximo\b/], ['min', /\bminimum\b|\bminimo\b/],
+    ['slope', /\bslope\b|\bpendiente\b/], ['vertex', /\bvertex\b|\bvertice\b/], ['axis', /\baxis of symmetry\b|\beje de simetria\b/]
+  ];
+  function grAsks(text) {
+    var found = [], m, re = new RegExp('(?:find|what is|halla|cual es|evaluate|evalua)\\s+([fghpq])\\s*\\(\\s*(' + GR_N + ')\\s*\\)', 'g');
+    while ((m = re.exec(text))) found.push({ type: 'value', name: m[1], at: grNum(m[2]).value, pos: m.index });
+    GR_ASKS.forEach(function (a) { var mm = a[1].exec(text); if (mm) found.push({ type: a[0], pos: mm.index }); });
+    found.sort(function (p, q) { return p.pos - q.pos; });
+    return found;
+  }
+  // the right answer to one ask about F: { set } | { points } | { value } | { point } | { line }
+  function grAnswer(F, a, cfg) {
+    switch (a.type) {
+      case 'domain': return { set: F.dom.slice(), letter: 'x' };
+      case 'range': return { set: grRange(F), letter: 'y' };
+      case 'positive': return { set: grSignSet(F, 1), letter: 'x' };
+      case 'negative': return { set: grSignSet(F, -1), letter: 'x' };
+      case 'increasing': return { set: grMonoSet(F, 1), letter: 'x', ends: cfg && cfg.monotoneEnds === 'either' ? false : true };
+      case 'decreasing': return { set: grMonoSet(F, -1), letter: 'x', ends: cfg && cfg.monotoneEnds === 'either' ? false : true };
+      case 'xint': { var z = grZeros(F); return { zeros: z }; }
+      case 'yint': { var y0 = F.f(0); return isFinite(y0) ? { point: { x: 0, y: y0 }, value: y0 } : null; }
+      case 'max': case 'min': { var e = grExtreme(F, a.type === 'max' ? 1 : -1); return e ? { value: e.y, point: e.x === null ? null : { x: e.x, y: e.y } } : null; }
+      case 'slope': return F.kind === 'linear' || F.kind === 'const' ? { value: F.p.m } : null;
+      case 'vertex': return F.kind === 'quadratic' || F.kind === 'abs' ? { point: { x: F.p.h, y: F.p.k } } : null;
+      case 'axis': return F.kind === 'quadratic' || F.kind === 'abs' ? { axis: F.p.h } : null;
+      case 'value': { var v = F.f(a.at); return isFinite(v) ? { value: v } : null; }
+    }
+    return null;
+  }
+  // every number of an answer has an exact form (an irrational zero as p ± q√r): false when one does not (log₂ 3)
+  function grAnswerExact(A, F) {
+    var nums = [];
+    if (A.set) A.set.forEach(function (p) { if (isFinite(p.lo)) nums.push(p.lo); if (isFinite(p.hi)) nums.push(p.hi); });
+    if (A.zeros) nums = nums.concat(A.zeros);
+    if (A.point) nums.push(A.point.x, A.point.y);
+    if (A.value !== undefined) nums.push(A.value);
+    if (A.axis !== undefined) nums.push(A.axis);
+    return nums.every(function (v) { return grExactText(v, F) !== null; });
+  }
+  function grAnswerText(a, A, lang, F) {
+    var es = lang === 'es', lab = GR_LABEL_TEXT[a.type] ? GR_LABEL_TEXT[a.type][es ? 1 : 0] : '';
+    var body;
+    if (A.set) body = grSetText(A.set, A.letter, lang, F);
+    else if (A.zeros) body = A.zeros.length ? A.zeros.map(function (z) { return grFmtPt(grExactPt({ x: z, y: 0 }, F) || { x: z, y: 0 }); }).join(', ') : (es ? 'ninguno' : 'none');
+    else if (a.type === 'yint' || a.type === 'vertex') body = grFmtPt(A.point);
+    else if (A.axis !== undefined) body = 'x = ' + fmtNum(A.axis);
+    else body = fmtNum(A.value);
+    return (a.type === 'value' ? a.name + '(' + fmtNum(a.at) + ')' : lab) + ': ' + body;
+  }
+  var GR_LABEL_TEXT = { domain: ['domain', 'dominio'], range: ['range', 'rango'], xint: ['x-intercepts', 'interceptos con el eje x'], yint: ['y-intercept', 'intercepto con el eje y'],
+    positive: ['positive', 'positiva'], negative: ['negative', 'negativa'], increasing: ['increasing', 'creciente'], decreasing: ['decreasing', 'decreciente'],
+    max: ['maximum', 'máximo'], min: ['minimum', 'mínimo'], slope: ['slope', 'pendiente'], vertex: ['vertex', 'vértice'], axis: ['axis of symmetry', 'eje de simetría'],
+    zeros: ['zeros', 'ceros'], endpoint: ['endpoint', 'extremo'], asymptote: ['asymptote', 'asíntota'] };
+  // the key points a curve needs (the `graph.curve` config for its kind, or the labels the problem asks for)
+  function grCurveKeys(F, labels, cfg) {
+    var kind = F.kind === 'linear' || F.kind === 'const' ? (F.restricted || F.seg ? 'segment' : 'linear') : F.kind;
+    var c = cfg && cfg.curve ? cfg.curve[kind] : null;
+    if (!c) return null;
+    var keys = labels && labels.length ? labels.slice() : (c.keys || []).slice(), out = { keys: [], points: c.points || 0, bothSides: !!c.bothSides, perPiece: c.perPiece || 0, asymptote: !!c.asymptote, kind: kind };
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k === 'vertex' && (F.kind === 'quadratic' || F.kind === 'abs')) out.keys.push({ key: 'vertex', pts: [{ x: F.p.h, y: F.p.k }] });
+      else if (k === 'zeros') {
+        var z = grZeros(F).map(function (x) { return grExactPt({ x: x, y: 0 }, F); });
+        if (z.some(function (q) { return !q; })) return null;   // a zero with no exact form (2^x = 3): not asked here
+        if (z.length) out.keys.push({ key: 'zeros', pts: z });
+      }
+      else if (k === 'yint') { var y0 = F.f(0); if (isFinite(y0)) out.keys.push({ key: 'yint', pts: [{ x: 0, y: y0 }] }); }
+      else if (k === 'endpoint' && F.kind === 'sqrt') out.keys.push({ key: 'endpoint', pts: [{ x: F.p.h, y: F.p.k }] });
+      else if (k === 'axis' && (F.kind === 'quadratic' || F.kind === 'abs')) out.keys.push({ key: 'axis', axis: F.p.h });
+      else if (k === 'ends') out.keys.push({ key: 'ends', ends: grEnds(F) });
+      else if (k === 'asymptote' && F.kind === 'exp') out.keys.push({ key: 'asymptote', y: F.p.k });
+      else return null;
+    }
+    if (out.asymptote && F.kind === 'exp' && !out.keys.some(function (q) { return q.key === 'asymptote'; })) out.keys.push({ key: 'asymptote', y: F.p.k });
+    return out;
+  }
+  var GR_LABEL_ASK = [['vertex', /\bvertex\b|\bvertice\b/], ['zeros', /\bzeros\b|\bceros\b|\bx-intercepts?\b|\binterceptos? con el eje x\b|\broots\b|\braices\b/],
+    ['yint', /\by-intercept\b|\bintercepto con el eje y\b/], ['axis', /\baxis of symmetry\b|\beje de simetria\b/], ['endpoint', /\bend ?point\b|\bstarting point\b|\bextremo\b|\bpunto inicial\b/],
+    ['asymptote', /\basymptote\b|\basintota\b/]];
+  // "Label the vertex, the zeros and the y-intercept." / "Marca el vértice, los ceros y el intercepto con el eje y."
+  function grLabels(s) {
+    if (!/^(?:label|mark|show|give|find|marca|senala|muestra|da|halla)\b/.test(s)) return null;
+    var out = [];
+    GR_LABEL_ASK.forEach(function (a) { var m = a[1].exec(s); if (m) out.push({ key: a[0], pos: m.index }); });
+    out.sort(function (p, q) { return p.pos - q.pos; });
+    return out.length ? out.map(function (x) { return x.key; }) : null;
+  }
+  var GR_CROSS_Q = /^(?:where do (?:the )?(?:lines|graphs|two lines|two graphs) (?:cross|meet|intersect)|where do they (?:cross|meet|intersect)|what is the (?:point of intersection|solution)|find the (?:point of intersection|solution)|donde se (?:cruzan|cortan|intersecan|encuentran)(?: las (?:rectas|graficas))?|cual es (?:el punto de interseccion|la solucion)|halla (?:el punto de interseccion|la solucion))$/;
+
+  function grFinish(P, cfg) {
+    // the picture's window: what the problem shows, with room around it (the answer is never placed there on purpose)
+    if (P.graph.draw) {
+      var pts = [];
+      (P.graph.draw.fnsF || []).forEach(function (F) { pts = pts.concat(grSpan(F)); });
+      (P.graph.draw.points || []).forEach(function (p) { pts.push(p); });
+      if (P.graph.draw.table) P.graph.draw.table.xs.forEach(function (x, i) { P.graph.draw.table.names.forEach(function (n) { pts.push({ x: x, y: P.graph.draw.table.cols[n][i] }); }); });
+      (P.graph.draw.optionsF || []).forEach(function (o) { o.fns.forEach(function (F) { pts = pts.concat(grSpan(F)); }); });
+      P.graph.draw.window = grWindow(pts, cfg);
+      P.graph.draw.fns = (P.graph.draw.fnsF || []).map(grDrawFn);
+      if (P.graph.draw.optionsF) P.graph.draw.options = P.graph.draw.optionsF.map(function (o) { return { letter: o.letter, fns: o.fns.map(grDrawFn) }; });
+      delete P.graph.draw.fnsF; delete P.graph.draw.optionsF;
+    }
+    return P;
+  }
+  function grProblem(text0, mode, g, body) {
+    g.mode = mode;
+    return { ok: true, kind: 'graph', raw: text0, body: body || text0, normalized: grFlat(body || text0), verb: 'graph', topic: 'graph', variable: null, graph: g };
+  }
+  function grRefuse() { return withMsg({ ok: false, error: 'graph' }, 'problem-graph'); }
+
+  function readGraph(raw) {
+    var text0 = String(raw == null ? '' : raw).trim();
+    if (!text0) return null;
+    var flat = grFlat(text0);
+    if (GR_NOT.test(flat)) return null;
+    // "f(x) = 2x + 7, and the table shows g: …" is two sentences in one
+    var sents = grSentences(flat.replace(/,\s+(?:and|y)\s+(?=(?:the table shows|the graph of|la tabla muestra|la grafica de)\b)/g, '. ')), first = sents[0] || '', rest = sents.slice(1), cfg = grConfig(), m, P = null;
+    var verb = GR_VERB.exec(first);
+    if (verb) P = grReadVerb(text0, verb[1], first.slice(verb[0].length).trim(), rest, cfg);
+    else P = grReadShown(text0, sents, cfg);
+    if (P === null) return null;
+    // a "Graph …" problem this reader can't read: analyzeProblem tries the other readers first, then gives this refusal
+    if (P && !P.ok && verb && P.error === 'graph') P.grFallback = true;
+    if (!P || !P.ok) return P || null;
+    if (!cfg) return withMsg({ ok: false, error: 'graph-config' }, 'problem-graph-config');
+    P = grFacts(P, cfg);
+    return P && P.ok ? grFinish(P, cfg) : P;
+  }
+
+  // "Graph …", "Plot …", "Sketch …" (ES "Grafica …", "Ubica …", "Traza …", "Dibuja …")
+  function grReadVerb(text0, verb, body, rest, cfg) {
+    var m, sketch = verb === 'sketch' || verb === 'dibuja', preLabels = null, solSet = false;
+    // "Graph and label the vertex of y = …" / "Grafica y marca el vértice de y = …": the labels, then the graph
+    if ((m = /^(?:and|y)\s+((?:label|mark|show|find|give|marca|senala|muestra|halla|da)\b.+?)\s+(?:of|for|de|para)\s+((?:the (?:equation|function|graph of|parabola|curve)\s+|la (?:ecuacion|funcion|grafica de|parabola|curva)\s+)?(?:y|[fghpq]\s*\(\s*x\s*\))\s*=.+)$/.exec(body))) {
+      preLabels = grLabels(m[1]);
+      if (!preLabels || rest.length) return grRefuse();
+      body = m[2];
+    }
+    // "the equation y = …", "the inequality …", "the function …", "la ecuación …": the same as the bare one
+    body = body.replace(/^(?:the (?:equation|inequality|linear equation|linear inequality|function|graph of)|la (?:ecuacion|desigualdad|inecuacion|ecuacion lineal|desigualdad lineal|funcion|grafica de)|el grafico de)\s+(?=\S)/, '');
+    // "the solution set of x > 3" (no number line named): a one-letter inequality goes on a number line
+    if ((m = /^(?:the solution(?: set)? (?:of|to)|the set of solutions (?:of|to)|la solucion de|el conjunto solucion de|el conjunto de soluciones de)\s+(.+)$/.exec(body)) && !/\s+(?:on|in) (?:a|the) number line$|\s+en (?:una|la) recta numerica$/.test(body)) {
+      body = m[1]; solSet = true;
+      var N0 = grIneq1(body);
+      if (N0 && !/[a-z]/.test(body.replace(new RegExp('\\b' + N0.v + '\\b', 'g'), '').replace(/sqrt|abs/g, ''))) {
+        if (rest.length) return grRefuse();
+        return grProblem(text0, 'numline', { one: N0, given: N0.text, isolated: new RegExp('^\\s*' + N0.v + '\\s*(?:<=|>=|<|>)\\s*' + GR_N + '\\s*$').test(body) });
+      }
+    }
+    // "Plot (2, 3)." / "Plot (2, 3) and (−1, 4)." (points with no word before them)
+    if (/^\(/.test(body) && grPoints(body).length && !rest.length) {
+      var pts0 = grPoints(body);
+      if (!grMathOnly(body.replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b/g, ' ')).replace(/\s+/g, '')) return grProblem(text0, 'plot', { dim: 2, targets: pts0, given: true });
+    }
+    // on a number line
+    if ((m = /\s+(?:on|in) (?:a|the) number line$|\s+en (?:una|la) recta numerica$/.exec(body))) {
+      if (rest.length) return grRefuse();
+      var b1 = body.slice(0, m.index).trim(), sol = /^(?:the solution(?: set)? (?:of|to)|la solucion de|el conjunto solucion de)\s+(.+)$/.exec(b1);
+      var N = grIneq1(sol ? sol[1] : b1);
+      if (N) return grProblem(text0, 'numline', { one: N, given: N.text, isolated: !sol && new RegExp('^\\s*' + N.v + '\\s*(?:<=|>=|<|>)\\s*' + GR_N + '\\s*$').test(b1) });
+      var nums = b1.replace(/^(?:the (?:numbers?|points?)|el (?:numero|punto)|los (?:numeros|puntos))\s+/, '').split(/\s*(?:,|\band\b|\by\b)\s*/).filter(Boolean).map(grNum);
+      if (!nums.length || nums.some(function (v) { return !v; })) return grRefuse();
+      return grProblem(text0, 'plot', { dim: 1, targets: nums.map(function (v) { return { x: v.value, y: 0 }; }) });
+    }
+    // the system
+    if ((m = /^(?:the system|el sistema)(?:\s+(?:of|de)\s+(?:linear\s+)?(?:inequalities|equations|desigualdades|inecuaciones|ecuaciones)(?:\s+lineales)?)?\s*:?\s*(.+)$/.exec(body))) {
+      var items = grListY(m[1]), ineqs = items.map(grIneq);
+      if (ineqs.every(Boolean) && ineqs.length >= 2) return rest.length ? grRefuse() : grProblem(text0, 'ineq', { ineqs: ineqs, given: items });
+      return grCross(text0, items, rest, sketch);
+    }
+    // points
+    if ((m = /^(?:the points?|a point|el punto|los puntos|un punto)\s+(.+)$/.exec(body))) {
+      if (rest.length) return grRefuse();
+      var pb = m[1], d;
+      // that is 3 units to the right of the origin and 2 units down
+      if ((d = /^(?:that is|que esta)\s+(.+)$/.exec(pb))) {
+        var mv = grMoves(d[1].replace(/\s+(?:of|from|del|desde el)\s+(?:the\s+)?(?:origin|origen)\b/g, ''));
+        if (!mv) return grRefuse();
+        return grProblem(text0, 'plot', { dim: 2, targets: [{ x: mv.dx, y: mv.dy }], from: { x: 0, y: 0 } });
+      }
+      // of y = 2x − 1 for x = 0, 1 and 2
+      if ((d = new RegExp('^(?:of|de)\\s+(.+?)\\s+(?:for|para|when|cuando)\\s+x\\s*=\\s*(.+)$').exec(pb))) {
+        var F0 = grFn(d[1]), xs = d[2].split(/\s*(?:,|\band\b|\by\b)\s*/).filter(Boolean).map(grNum);
+        if (!F0 || F0.kind === 'other' || !/^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(d[1]) || !xs.length || xs.some(function (v) { return !v; })) return grRefuse();
+        var tg = xs.map(function (v) { return { x: v.value, y: F0.f(v.value) }; });
+        if (tg.some(function (p) { return !isFinite(p.y); })) return grRefuse();
+        return grProblem(text0, 'plot', { dim: 2, targets: tg, fn: F0 });
+      }
+      // in the table x: 1, 2; y: 4, 5
+      if ((d = /^(?:in|from|of|de|en)\s+(?:the|this|la|esta)\s+(?:table|tabla)\s*:?\s*(.+)$/.exec(pb))) {
+        var T = grTable(d[1]);
+        if (!T || T.names.length !== 1) return grRefuse();
+        return grProblem(text0, 'plot', { dim: 2, targets: T.xs.map(function (x, i) { return { x: x, y: T.cols[T.names[0]][i] }; }), table: true });
+      }
+      var pts = grPoints(pb);
+      if (!pts.length || grMathOnly(pb.replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b/g, ' ')).replace(/\s+/g, '')) return grRefuse();
+      return grProblem(text0, 'plot', { dim: 2, targets: pts, given: true });
+    }
+    // the line through a point with a slope; the line with a slope and a y-intercept
+    if ((m = new RegExp('^(?:the line|a line|la recta|una recta)\\s+(?:through|que pasa por)\\s+(' + GR_PT + ')\\s+(?:with slope|con pendiente)\\s+(' + GR_N + ')$').exec(body))) {
+      var A = grPoints(m[1])[0], sl = grNum(m[2]);
+      if (!A || !sl || rest.length) return grRefuse();
+      return grProblem(text0, 'line', { line: grLineOf({ A: -sl.value, B: 1, C: sl.value * A.x - A.y }), eqFinishes: true });
+    }
+    if ((m = new RegExp('^(?:the line|a line|la recta|una recta)\\s+(?:with slope|con pendiente)\\s+(' + GR_N + ')\\s+(?:and|y|e)\\s+(?:a\\s+)?(?:y-intercept|y intercept|intercepto con el eje y|intercepto en y)\\s+(' + GR_N + ')$').exec(body))) {
+      var s1 = grNum(m[1]), b2 = grNum(m[2]);
+      if (!s1 || !b2 || rest.length) return grRefuse();
+      return grProblem(text0, 'line', { line: grLineOf({ A: -s1.value, B: 1, C: -b2.value }), eqFinishes: true });
+    }
+    // a piecewise function: f(x) = x + 1 for x < 2 and f(x) = 7 − x for x ≥ 2
+    var pw = grPieces(body);
+    if (pw) {
+      var labels = preLabels || grRestLabels(rest);
+      if (labels === false) return grRefuse();
+      var FP = grPiecewise(pw.pieces, pw.name);
+      if (!FP) return grRefuse();
+      return grProblem(text0, 'curve', { fn: FP, labels: labels, sketch: sketch });
+    }
+    var items2 = grListY(body);
+    if (items2.length >= 2) {
+      // "Graph y > x + 1 and y ≤ −2x + 4." is a system of inequalities, said without "the system"
+      var ineqs2 = items2.map(grIneq);
+      if (ineqs2.every(Boolean)) return rest.length ? grRefuse() : grProblem(text0, 'ineq', { ineqs: ineqs2, given: items2 });
+      return grCross(text0, items2, rest, sketch);
+    }
+    var I = grIneq(body);
+    if (I) return rest.length ? grRefuse() : grProblem(text0, 'ineq', { ineqs: [I], given: [body] });
+    var L = grLine(body);
+    var labels2 = preLabels || grRestLabels(rest);
+    if (labels2 === false) return grRefuse();
+    if (L && !(labels2 && labels2.length) && !/\s+(?:for|para)\s+/.test(body)) return grProblem(text0, 'line', { line: L, given: body, sketch: sketch });
+    var F = grSource(body);
+    if (!F) return grRefuse();
+    if ((F.kind === 'linear' || F.kind === 'const') && !F.restricted && !(labels2 && labels2.length)) return grProblem(text0, 'line', { line: grLineOf({ A: -F.p.m, B: 1, C: -F.p.b }), given: body, sketch: sketch });
+    return grProblem(text0, 'curve', { fn: F, labels: labels2, sketch: sketch });
+  }
+  // the sentences after "Graph …": the labels to give, nothing (null) or something else (false)
+  function grRestLabels(rest) {
+    if (!rest.length) return null;
+    if (rest.length > 1) return false;
+    var lb = grLabels(rest[0]);
+    return lb || false;
+  }
+  // "f(x) = x + 1 for x < 2 and f(x) = 7 − x for x ≥ 2" → { name, pieces: [{ rule, cond }] }, or null
+  function grPieces(body) {
+    var re = /(?:^|\s+(?:and|y)\s+|\s*[;,]\s*)(?:([fghpq])\s*\(\s*x\s*\)|y)\s*=\s*(.+?)\s+(?:for|if|when|para|si|cuando)\s+(.+?)(?=\s+(?:and|y)\s+(?:[fghpq]\s*\(\s*x\s*\)|y)\s*=|\s*[;,]\s*(?:[fghpq]\s*\(\s*x\s*\)|y)\s*=|$)/g, m, out = [], name = null, pos = 0;
+    while ((m = re.exec(body))) {
+      if (m.index !== pos) return null;
+      if (m[1]) { if (name && name !== m[1]) return null; name = m[1]; }
+      out.push({ rule: m[2], cond: m[3] });
+      pos = m.index + m[0].length;
+      if (m[0].length === 0) break;
+    }
+    if (pos !== body.length || out.length < 2) return null;
+    return { name: name, pieces: out };
+  }
+  // "3 units to the right … and 2 units down" → { dx, dy }, or null
+  function grMoves(s) {
+    var dx = 0, dy = 0, any = false, m, re = new RegExp('(' + GR_N + ')\\s+(?:units?|unidad(?:es)?|squares?|cuadros?|blocks?|cuadras?)\\s+(?:to the |a la |hacia (?:la )?)?(right|left|up|down|derecha|izquierda|arriba|abajo)', 'g'), used = '';
+    while ((m = re.exec(s))) {
+      var v = grNum(m[1]).value, d = m[2];
+      if (d === 'right' || d === 'derecha') dx += v; else if (d === 'left' || d === 'izquierda') dx -= v; else if (d === 'up' || d === 'arriba') dy += v; else dy -= v;
+      any = true; used += m[0];
+    }
+    var left = s.replace(re, ' ').replace(/\b(?:and|y|then|luego|,)\b/g, ' ').replace(/[,]/g, ' ').trim();
+    if (!any || left) return null;
+    return { dx: dx, dy: dy };
+  }
+  // two or more equations to graph: where they cross (a point), or nothing else
+  function grCross(text0, items, rest, sketch) {
+    if (rest.length > 1 || (rest.length === 1 && !GR_CROSS_Q.test(rest[0]))) return grRefuse();
+    if (items.length !== 2) return grRefuse();
+    var Fs = items.map(function (t) {
+      var L = grLine(t);
+      if (L) return L.vertical ? { vertical: L } : grFn(fmtNum(L.m) + '*x + (' + fmtNum(L.b) + ')');
+      return /^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(t) ? grFn(t) : null;
+    });
+    if (Fs.some(function (F) { return !F || F.vertical || F.kind === 'other'; })) return grRefuse();
+    var X = grCrossings(Fs[0], Fs[1]);
+    if (!X || !X.length) {
+      // two lines that never meet (parallel) or are one line: "no solution" / "infinitely many solutions"
+      var none = Fs.every(function (F) { return F.kind === 'linear' || F.kind === 'const'; }) && near(Fs[0].p.m, Fs[1].p.m, 1e-12) ? (near(Fs[0].p.b, Fs[1].p.b, 1e-12) ? 'same' : 'never') : null;
+      if (!none) return grRefuse();
+      return grProblem(text0, 'cross', { fns: Fs, given: items, crossings: [], none: none, ask: 'point' });
+    }
+    return grProblem(text0, 'cross', { fns: Fs, given: items, crossings: X, ask: 'point' });
+  }
+  // where two functions meet: [{ x, y }] (exact for lines and quadratics; others at whole and half numbers in −20..20)
+  function grCrossings(F, G) {
+    var d = function (x) { return F.f(x) - G.f(x); }, xs = [];
+    var poly = fitPoly(d, 2);
+    if (poly && poly.length <= 1) return null;   // the same graph or never meeting
+    if (poly) xs = polyRealRoots(poly);
+    else for (var k = -40; k <= 40; k++) { var x = k / 2; if (isFinite(d(x)) && near(d(x), 0, 1e-9)) xs.push(x); }
+    xs = uniqSorted(xs).filter(function (x) { return isFinite(F.f(x)) && isFinite(G.f(x)); });
+    // a crossing must be a number a student can write: a whole number or a simple fraction
+    if (xs.some(function (x) { return fmtNum(x).length > 6 || /\./.test(fmtNum(x)); })) return null;
+    return xs.map(function (x) { return { x: x, y: F.f(x) }; });
+  }
+
+  // a problem that shows a graph or a table, or moves one
+  function grReadShown(text0, sents, cfg) {
+    var first = sents[0], m;
+    // the point (2, −3) moves 5 units to the left and 4 units up. Where does it land?
+    if ((m = new RegExp('^(?:the point|el punto)\\s+(' + GR_PT + ')\\s+(?:moves|is moved|is shifted|is translated|se mueve|se traslada|se desplaza)\\s+(.+)$').exec(first))) {
+      var A = grPoints(m[1])[0], mv = grMoves(m[2]);
+      if (!A || !mv || sents.length !== 2 || !/^(?:where does it (?:land|end up)|where is it now|what (?:is the new point|are its new coordinates)|donde queda|donde termina|cual es el (?:nuevo )?punto(?: nuevo)?)$/.test(sents[1])) return grRefuse();
+      return grProblem(text0, 'move', { from: A, dx: mv.dx, dy: mv.dy, targets: [{ x: A.x + mv.dx, y: A.y + mv.dy }] });
+    }
+    // the graph of y = |x| moves to y = |x − 2| + 3. Describe the move.
+    if ((m = /^(?:the graph of|la grafica de)\s+(.+?)\s+(?:moves to|is moved to|is shifted to|se mueve a|se traslada a)\s+(.+)$/.exec(first))) {
+      if (sents.length !== 2 || !/^(?:describe the (?:move|shift|translation|transformation)|how did it move|describe el (?:movimiento|desplazamiento|cambio)|describe la (?:traslacion|transformacion)|como se movio)$/.test(sents[1])) return grRefuse();
+      var B0 = grSource(m[1]), B1 = grSource(m[2]);
+      if (!B0 || !B1 || B0.kind !== B1.kind || ['abs', 'quadratic', 'sqrt'].indexOf(B0.kind) < 0 || !near(B0.p.a, B1.p.a, 1e-9) || (B0.kind === 'sqrt' && (B0.p.dir !== B1.p.dir || !near(B0.p.s, B1.p.s, 1e-9)))) return grRefuse();
+      var hx = B1.p.h - B0.p.h, ky = B1.p.k - B0.p.k;
+      if (near(hx, 0, 1e-12) && near(ky, 0, 1e-12)) return grRefuse();
+      var eff = [];
+      if (!near(hx, 0, 1e-12)) eff.push({ dir: hx > 0 ? 'right' : 'left', value: Math.abs(hx) });
+      if (!near(ky, 0, 1e-12)) eff.push({ dir: ky > 0 ? 'up' : 'down', value: Math.abs(ky) });
+      return grProblem(text0, 'move', { base: B0, moved: B1, effects: eff });
+    }
+    // use the graphs of f(x) = … and g(x) = … to solve f(x) = g(x)
+    if ((m = /^(?:use the graphs of|usa las graficas de)\s+(.+?)\s+(?:to solve|to find where|para resolver|para hallar donde)\s+([fghpq])\s*\(\s*x\s*\)\s*=\s*([fghpq])\s*\(\s*x\s*\)$/.exec(first))) {
+      if (sents.length !== 1) return grRefuse();
+      var parts = m[1].split(/\s+(?:and|y)\s+(?=[fghpq]\s*\()/);
+      if (parts.length !== 2) return grRefuse();
+      var Fs = parts.map(function (t) { var mm = /^([fghpq])\s*\(\s*x\s*\)\s*=\s*(.+)$/.exec(t.trim()); return mm ? grFn(mm[2], mm[1]) : null; });
+      if (Fs.some(function (F) { return !F || F.kind === 'other'; }) || Fs[0].name === Fs[1].name) return grRefuse();
+      var want = [m[2], m[3]].sort().join(), have = [Fs[0].name, Fs[1].name].sort().join();
+      if (want !== have) return grRefuse();
+      var X = grCrossings(Fs[0], Fs[1]);
+      if (!X || !X.length) return grRefuse();
+      return grProblem(text0, 'cross', { fns: Fs, crossings: X, ask: 'x', draw: { fnsF: Fs } });
+    }
+    // the table shows f and g. x: …; f(x): …; g(x): …. For what x is f(x) = g(x)?
+    if (/^(?:the table shows|la tabla muestra)\s+([fghpq])\s+(?:and|y)\s+([fghpq])$/.test(first)) {
+      var T = sents.length === 3 ? grTable(sents[1]) : null;
+      if (!T || T.names.length !== 2 || T.names.some(function (n) { return n === 'y'; })) return grRefuse();
+      if (!/^(?:for what (?:value of )?x is|for which x is|when is|para que (?:valor de )?x es|cuando es)\s+([fghpq])\s*\(\s*x\s*\)\s*=\s*([fghpq])\s*\(\s*x\s*\)$/.test(sents[2])) return grRefuse();
+      var xs = T.xs.filter(function (x, i) { return near(T.cols[T.names[0]][i], T.cols[T.names[1]][i], 1e-12); });
+      if (!xs.length) return grRefuse();
+      var tf = T.names.map(function (n) { return grTableFn(T, n); });
+      return grProblem(text0, 'cross', { fns: tf, crossings: xs.map(function (x) { return { x: x, y: tf[0].f(x) }; }), ask: 'x', table: T, draw: { table: { xs: T.xs, cols: T.cols, names: T.names } } });
+    }
+    // which graph shows y = 3x + 2? A: … B: … C: …
+    if ((m = /^(?:which graph (?:shows|matches|is the graph of)|which is the graph of|que grafica (?:muestra|corresponde a|es la de)|cual es la grafica de)\s+(.+)$/.exec(first))) {
+      var target = grSource(m[1]);
+      if (!target) return grRefuse();
+      var opts = [], i;
+      for (i = 1; i < sents.length; i++) {
+        var om = /^([a-d])\s*[:)]\s*(.+)$/.exec(sents[i]);
+        if (!om) return grRefuse();
+        var OF = grSource(om[2]);
+        if (!OF) return grRefuse();
+        opts.push({ letter: om[1].toUpperCase(), fn: OF });
+      }
+      if (opts.length < 2 || opts.length > 4 || opts.some(function (o, k) { return o.letter !== 'ABCD'.charAt(k); })) return grRefuse();
+      var hits = opts.filter(function (o) { return grSameGraph(o.fn, target); });
+      if (hits.length !== 1) return grRefuse();
+      return grProblem(text0, 'choose', { target: target, options: opts, answer: hits[0].letter, choice: true, draw: { optionsF: opts.map(function (o) { return { letter: o.letter, fns: [o.fn] }; }) } });
+    }
+    // the graph of f is … / the graph shows … (then questions about it), or two functions to compare
+    var srcs = [], asks = null, k, cmp = null, ruleOnly = 0;
+    for (k = 0; k < sents.length; k++) {
+      var s = sents[k], sm;
+      if ((sm = /^(?:the graph of ([fghpq])(?:\s*\(\s*x\s*\))? is|la grafica de ([fghpq])(?:\s*\(\s*x\s*\))? es)\s+(.+)$/.exec(s))) { var Fa = grSource(sm[3], sm[1] || sm[2]); if (!Fa) return grRefuse(); srcs.push(Fa); continue; }
+      if ((sm = /^(?:the graph shows|la grafica muestra)\s+(.+)$/.exec(s))) { var Fb = grSource(sm[1], null); if (!Fb) return grRefuse(); srcs.push(Fb); continue; }
+      if ((sm = /^(?:the graph of|la grafica de)\s+((?:y|[fghpq]\s*\(\s*x\s*\))\s*=.+?)\s+(?:is shown|se muestra)$/.exec(s))) { var Fc = grSource(sm[1], null); if (!Fc) return grRefuse(); srcs.push(Fc); continue; }
+      if ((sm = /^([fghpq])\s*\(\s*x\s*\)\s*=\s*(.+)$/.exec(s)) && !/\b(?:for|para)\b/.test(sm[2])) { var Fd = grFn(sm[2], sm[1]); if (!Fd || Fd.kind === 'other') return null; ruleOnly++; srcs.push(Fd); continue; }
+      if ((sm = /^(?:the table shows|la tabla muestra)\s+([fghpq])\s*:?\s*(.+)$/.exec(s))) {
+        var Tb = grTable(sm[2]);
+        if (!Tb || Tb.names.length !== 1 || Tb.names[0] !== sm[1]) return grRefuse();
+        var Ft = grTableFn(Tb, sm[1]); Ft.table = Tb; srcs.push(Ft); continue;
+      }
+      if ((sm = /^(?:which function has (?:the )?|que funcion tiene (?:el |la )?)(greater|larger|bigger|higher|smaller|lower|lesser|mayor|menor)\s+(.+)$/.exec(s))) {
+        var ft = grFeatureOf(sm[2]);
+        if (!ft || cmp || k !== sents.length - 1) return grRefuse();
+        cmp = { feature: ft, more: /greater|larger|bigger|higher|mayor/.test(sm[1]), how: 'name' }; continue;
+      }
+      if ((sm = /^(?:how much (greater|larger|more|bigger|higher|less|smaller|lower) is the (.+?) of ([fghpq]) than (?:the (?:.+?) of |that of )?([fghpq])|cuanto (mayor|menor|mas) es (?:el |la )?(.+?) de ([fghpq]) que (?:el|la) (?:.+? )?de ([fghpq]))$/.exec(s))) {
+        var ft2 = grFeatureOf(sm[2] || sm[6]);
+        if (!ft2 || cmp || k !== sents.length - 1) return grRefuse();
+        cmp = { feature: ft2, more: !/less|smaller|lower|menor/.test(sm[1] || sm[5]), how: 'value', a: sm[3] || sm[7], b: sm[4] || sm[8] }; continue;
+      }
+      if (srcs.length <= ruleOnly) return null;   // only rules so far: function notation's ("f(x) = … If g(x) = f(x) + k …")
+      var aa = grAsks(s);
+      if (!aa.length) return grRefuse();
+      asks = (asks || []).concat(aa);
+    }
+    if (!srcs.length) return null;
+    if (cmp) {
+      if (srcs.length !== 2 || asks || !srcs[0].name || !srcs[1].name || srcs[0].name === srcs[1].name) return grRefuse();
+      var v0 = grFeature(srcs[0], cmp.feature), v1 = grFeature(srcs[1], cmp.feature);
+      if (!isFinite(v0) || !isFinite(v1) || near(v0, v1, 1e-9)) return grRefuse();
+      var g = { fns: srcs, feature: cmp.feature, how: cmp.how, values: {}, draw: { fnsF: srcs.filter(function (F) { return !F.table && (F.seg || F.through || F.given || F.kind === 'points'); }) } };
+      g.values[srcs[0].name] = v0; g.values[srcs[1].name] = v1;
+      var tbl = srcs.filter(function (F) { return F.table; })[0];
+      if (tbl) g.draw.table = { xs: tbl.table.xs, cols: tbl.table.cols, names: tbl.table.names };
+      if (cmp.how === 'name') { g.answer = (cmp.more ? v0 > v1 : v0 < v1) ? srcs[0].name : srcs[1].name; g.choice = true; }
+      else {
+        if (!g.values[cmp.a] && g.values[cmp.a] !== 0 || (!g.values[cmp.b] && g.values[cmp.b] !== 0) || cmp.a === cmp.b) return grRefuse();
+        g.value = cmp.more ? g.values[cmp.a] - g.values[cmp.b] : g.values[cmp.b] - g.values[cmp.a];
+        if (!(g.value > 0)) return grRefuse();
+      }
+      return grProblem(text0, 'compare', g);
+    }
+    // a rule alone ("f(x) = 2x + 1. Find f(3).") is function notation's, not a graph the problem shows
+    if (ruleOnly) return null;
+    if (srcs.length !== 1 || !asks || !asks.length) return grRefuse();
+    var F = srcs[0], ans = [], seenT = {};
+    for (k = 0; k < asks.length; k++) {
+      if (seenT[asks[k].type + (asks[k].at || '')]) continue;
+      seenT[asks[k].type + (asks[k].at || '')] = true;
+      if (asks[k].type === 'value' && F.name && asks[k].name !== F.name) return grRefuse();
+      var A0 = grAnswer(F, asks[k], cfg);
+      if (!A0 || !grAnswerExact(A0, F)) return grRefuse();   // an answer with no exact form (log₂ 3) is not asked here
+      ans.push({ ask: asks[k], answer: A0 });
+    }
+    return grProblem(text0, 'read', { fn: F, asks: ans, draw: { fnsF: [F] } });
+  }
+  // two graphs are the same: the same domain and ends, the same y at every x tried
+  function grSameGraph(F, G) {
+    if (!grSetEq(F.dom, G.dom)) return false;
+    var xs = [];
+    F.dom.forEach(function (iv) { [iv.lo, iv.hi, (iv.lo + iv.hi) / 2, iv.lo + 0.37, iv.hi - 0.61].forEach(function (x) { if (isFinite(x)) xs.push(x); }); });
+    [-7.3, -2.1, 0, 0.5, 1.9, 4.4, 9.1].forEach(function (x) { xs.push(x); });
+    for (var i = 0; i < xs.length; i++) {
+      var a = F.f(xs[i]), b = G.f(xs[i]);
+      if (isFinite(a) !== isFinite(b) || (isFinite(a) && !near(a, b, 1e-9))) return false;
+    }
+    return true;
+  }
+
+  // ---- what each problem's answer is (P.answerText in English, P.answerTextEs), its skills, the guess mark
+  function grPtsText(list) { return list.map(grFmtPt).join(', '); }
+  function grXsText(xs, lang) { return xs.map(function (x) { return 'x = ' + fmtNum(x); }).join(lang === 'es' ? ' o ' : ' or '); }
+  var GR_DIR_ES = { up: 'arriba', down: 'abajo', left: 'izquierda', right: 'derecha' };
+  function grFacts(P, cfg) {
+    var g = P.graph, en, es, skills = [], k;
+    if (g.mode === 'plot' || (g.mode === 'move' && g.targets)) {
+      en = es = g.dim === 1 ? g.targets.map(function (p) { return fmtNum(p.x); }).join(', ') : grPtsText(g.targets);
+      skills = ['found-plot-points'];
+      if (cfg.maxPoints && g.targets.length > cfg.maxPoints) return grRefuse();
+    } else if (g.mode === 'line') {
+      g.two = grTwoPoints(g.line);
+      en = grLineText(g.line) + ' (through ' + grFmtPt(g.two[0]) + ' and ' + grFmtPt(g.two[1]) + ')';
+      es = grLineText(g.line) + ' (pasa por ' + grFmtPt(g.two[0]) + ' y ' + grFmtPt(g.two[1]) + ')';
+      skills = [g.sketch ? 'func-graph-story' : 'linf-graph-slope-intercept'];
+    } else if (g.mode === 'numline') {
+      en = grIneq1Text(g.one, 'en'); es = grIneq1Text(g.one, 'es');
+      skills = ['found-inequality-graph'];
+    } else if (g.mode === 'ineq') {
+      en = g.ineqs.map(function (I) { return grIneqText(I, 'en'); }).join('; ');
+      es = g.ineqs.map(function (I) { return grIneqText(I, 'es'); }).join('; ');
+      skills = [g.ineqs.length > 1 ? 'sys-ineq-system-graph' : 'sys-ineq-graph'];
+    } else if (g.mode === 'cross' && g.none) {
+      en = g.none === 'never' ? 'no solution' : 'infinitely many solutions'; es = g.none === 'never' ? 'sin solución' : 'infinitas soluciones';
+      skills = ['sys-graph-solve'];
+    } else if (g.mode === 'cross') {
+      if (g.ask === 'point') { en = es = grPtsText(g.crossings); skills = [g.fns.every(function (F) { return F.kind === 'linear' || F.kind === 'const'; }) ? 'sys-graph-solve' : 'sys-intersect-solve']; }
+      else { en = grXsText(g.crossings.map(function (p) { return p.x; }), 'en'); es = grXsText(g.crossings.map(function (p) { return p.x; }), 'es'); skills = ['sys-intersect-solve']; }
+    } else if (g.mode === 'curve') {
+      g.need = grCurveKeys(g.fn, g.labels, cfg);
+      if (!g.need) return grRefuse();
+      var full = grCurveAnswer(g.fn, g.need);
+      if (!full) return grRefuse();
+      g.full = full;
+      en = full.en.join('; '); es = full.es.join('; ');
+      var kind = g.fn.kind;
+      skills = kind === 'quadratic' ? ['quad-graph-features'] : kind === 'abs' || kind === 'sqrt' ? ['func-graph-abs-sqrt'] : kind === 'exp' ? ['exp-graph'] :
+        kind === 'piecewise' ? ['func-piecewise-graph'] : g.need.kind === 'segment' ? ['func-graph-story'] : [];
+    } else if (g.mode === 'read') {
+      en = g.asks.map(function (x) { return grAnswerText(x.ask, x.answer, 'en', g.fn); }).join('; ');
+      es = g.asks.map(function (x) { return grAnswerText(x.ask, x.answer, 'es', g.fn); }).join('; ');
+      var t0 = g.asks[0].ask.type;
+      skills = [t0 === 'slope' ? 'linf-slope-graph' : t0 === 'domain' || t0 === 'range' ? 'func-domain-range' : /^(?:xint|yint|positive|negative)$/.test(t0) ? 'func-intercepts-sign' :
+        /^(?:increasing|decreasing|max|min)$/.test(t0) ? 'func-increase-decrease' : t0 === 'value' ? 'func-evaluate' : 'quad-graph-features'];
+    } else if (g.mode === 'compare') {
+      en = es = g.how === 'name' ? g.answer : fmtNum(g.value);
+      skills = ['func-compare'];
+      if (g.how === 'name') P.guessAs = 'graph-compare';
+    } else if (g.mode === 'choose') {
+      en = es = g.answer;
+      skills = ['func-graph-story'];
+      P.guessAs = 'graph-choose';
+    } else if (g.mode === 'move') {
+      en = g.effects.map(function (e) { return e.dir + ' ' + fmtNum(e.value); }).join(', ');
+      es = g.effects.map(function (e) { return GR_DIR_ES[e.dir] + ' ' + fmtNum(e.value); }).join(', ');
+      skills = [g.effects.some(function (e) { return e.dir === 'left' || e.dir === 'right'; }) ? 'func-transform-horizontal' : 'func-transform-vertical'];
+    }
+    P.answerText = en; P.answerTextEs = es; g.skills = skills;
+    // what the leak guard protects: the answer's points, x-values, numbers and sets, and the words of a boundary and a side
+    var shown = grPoints(P.raw), keep = { points: [], xs: [], ys: [], numbers: [], sets: [], words: [] };
+    var addPt = function (p) {
+      if (!p || !isFinite(p.x) || !isFinite(p.y) || grHasPt(shown, p) || grHasPt(keep.points, p)) return;
+      var q = { x: p.x, y: p.y };
+      if (p.xt) q.xt = p.xt;
+      if (p.yt) q.yt = p.yt;
+      keep.points.push(q);
+    };
+    if (g.targets) g.targets.forEach(addPt);
+    if (g.mode === 'line' && !g.eqFinishes) { /* the line itself is the problem's: two points of it are only protected when the problem names none */ }
+    // a point said as its two numbers ("x becomes −3 and y becomes 1", "the y-value there is 3")
+    var addXY = function (p) { keep.xs.push(p.x); keep.ys.push(p.y); keep.numbers.push({ value: p.x, type: 'coord' }, { value: p.y, type: 'coord' }); };
+    if (g.mode === 'move' && g.targets) g.targets.forEach(addXY);
+    if (g.mode === 'cross') { g.crossings.forEach(addPt); g.crossings.forEach(addXY); }
+    if (g.mode === 'curve') g.need.keys.forEach(function (q) {
+      (q.pts || []).forEach(addPt);
+      if (q.axis !== undefined) keep.xs.push(q.axis);
+      // the vertex and the zeros said as "x = 2", "y = −1" ("x = 0" stays free: "put x = 0 in" finds any y-intercept)
+      if (q.key === 'vertex' || q.key === 'zeros') q.pts.forEach(function (p) { if (!near(p.x, 0, 1e-12)) keep.xs.push(p.x); });
+      if (q.key === 'vertex') q.pts.forEach(function (p) { keep.ys.push(p.y); keep.numbers.push({ value: p.y, type: 'vertex' }); });
+      if (q.key === 'yint') q.pts.forEach(function (p) { keep.numbers.push({ value: p.y, type: 'yint' }); });
+    });
+    if (g.mode === 'read') g.asks.forEach(function (x) {
+      var A = x.answer;
+      if (A.point) addPt(A.point);
+      if (A.zeros) A.zeros.forEach(function (z) { addPt({ x: z, y: 0 }); keep.xs.push(z); });
+      if (A.value !== undefined) keep.numbers.push({ value: A.value, type: x.ask.type });
+      if (A.axis !== undefined) keep.xs.push(A.axis);
+      if (A.set) keep.sets.push({ set: A.set, letter: A.letter, type: x.ask.type });
+    });
+    if (g.mode === 'compare') { if (g.how === 'value') keep.numbers.push({ value: g.value, type: 'value' }); }
+    if (g.mode === 'numline') { keep.words.push({ kind: 'dot', right: g.one.closed ? 'closed' : 'open' }); keep.words.push({ kind: 'side1', right: g.one.dir === 'gt' ? 'right' : 'left' }); }
+    if (g.mode === 'ineq') g.ineqs.forEach(function (I) { keep.words.push({ kind: 'line', right: I.strict ? 'dashed' : 'solid' }); keep.words.push({ kind: 'side', right: I.side }); });
+    g.keep = keep;
+    return P;
+  }
+  // a full answer to a curve problem, part by part (English and Spanish): the key points it needs, then more points
+  // until the count is reached (whole x-values near the key points, both sides of a vertex)
+  function grCurveAnswer(F, need) {
+    var en = [], es = [], have = [], i;
+    var push = function (p) { if (!grHasPt(have, p)) have.push(p); };
+    need.keys.forEach(function (q) {
+      var lab = GR_LABEL_TEXT[q.key];
+      if (q.pts) { en.push(lab[0] + ' ' + grPtsText(q.pts)); es.push(lab[1] + ' ' + grPtsText(q.pts)); q.pts.forEach(push); }
+      else if (q.axis !== undefined) { en.push(lab[0] + ' x = ' + fmtNum(q.axis)); es.push(lab[1] + ' x = ' + fmtNum(q.axis)); }
+      else if (q.y !== undefined) { en.push(lab[0] + ' y = ' + fmtNum(q.y)); es.push(lab[1] + ' y = ' + fmtNum(q.y)); }
+      else if (q.ends) q.ends.forEach(function (e) {
+        var p = { x: e.x, y: e.y };
+        en.push((e.closed ? 'closed dot at ' : 'open dot at ') + grFmtPt(p)); es.push((e.closed ? 'punto cerrado en ' : 'punto abierto en ') + grFmtPt(p));
+        if (e.closed) push(p);
+      });
+    });
+    // more points: whole numbers out from the turn (or 0), on the graph, each piece in turn
+    var centers = F.kind === 'piecewise' ? F.pieces.map(function (pc) { return isFinite(pc.iv.lo) && isFinite(pc.iv.hi) ? (pc.iv.lo + pc.iv.hi) / 2 : isFinite(pc.iv.lo) ? pc.iv.lo + 1 : pc.iv.hi - 1; }) :
+      [F.kind === 'abs' || F.kind === 'quadratic' || F.kind === 'sqrt' ? F.p.h : 0];
+    var extra = [], want = Math.max(need.points, F.kind === 'piecewise' ? 0 : 0);
+    var perPiece = F.kind === 'piecewise' ? F.pieces.map(function () { return 0; }) : null;
+    var pieceOf = function (p) { if (!perPiece) return -1; for (var j = 0; j < F.pieces.length; j++) if (grInSet([F.pieces[j].iv], p.x) && near(F.pieces[j].f(p.x), p.y, 1e-9)) return j; return -1; };
+    if (perPiece) {
+      // an end counts for a piece the way grDoneCurve counts it: a closed dot only inside the piece, an open dot at its end
+      need.keys.forEach(function (q) { (q.ends || []).forEach(function (e) { for (var j = 0; j < F.pieces.length; j++) if (near(F.pieces[j].m * e.x + F.pieces[j].b, e.y, 1e-9) && (near(F.pieces[j].iv.lo, e.x, 1e-12) || near(F.pieces[j].iv.hi, e.x, 1e-12)) && (e.closed ? grInSet([F.pieces[j].iv], e.x) : true)) perPiece[j]++; }); });
+      have.forEach(function (p) { var j = pieceOf(p); if (j >= 0 && !need.keys.some(function (q) { return q.ends; })) perPiece[j]++; });
+    }
+    for (var c = 0; c < centers.length; c++) {
+      for (var step = 1; step <= 6; step++) {
+        var done = perPiece ? perPiece[c] >= need.perPiece : have.length + extra.length >= want && (!need.bothSides || (grHasSide(have.concat(extra), F.p.h, -1) && grHasSide(have.concat(extra), F.p.h, 1)));
+        if (done) break;
+        // one step out on each side (a V needs both), the center itself last
+        var cands = [Math.round(centers[c]) + step, Math.round(centers[c]) - step];
+        if (step === 1) cands.push(Math.round(centers[c]));
+        for (i = 0; i < cands.length; i++) {
+          var x = cands[i], y = F.f(x);
+          if (!isFinite(y) || Math.abs(y) > 1e6 || !near(y, Math.round(y * 4) / 4, 1e-9)) continue;
+          var q = { x: x, y: y };
+          if (grHasPt(have, q) || grHasPt(extra, q)) continue;
+          if (perPiece) { var pj = pieceOf(q); if (pj !== c || perPiece[c] >= need.perPiece) continue; perPiece[c]++; }
+          else if (have.length + extra.length >= want && (!need.bothSides || grHasSide(have.concat(extra), F.p.h, x < F.p.h ? -1 : 1))) continue;
+          extra.push(q);
+        }
+      }
+    }
+    if (perPiece && perPiece.some(function (n) { return n < need.perPiece; })) return null;
+    if (!perPiece && (have.length + extra.length < want || (need.bothSides && !(grHasSide(have.concat(extra), F.p.h, -1) && grHasSide(have.concat(extra), F.p.h, 1))))) return null;
+    if (extra.length) { en.push(grPtsText(extra)); es.push(grPtsText(extra)); }
+    return { en: en, es: es, points: have.concat(extra) };
+  }
+  function grHasSide(pts, h, s) { return pts.some(function (p) { return s < 0 ? p.x < h - 1e-12 : p.x > h + 1e-12; }); }
+
+  // ---- reading one line
+  // a numbers-only statement ("2(1) − 1 = 1", "0 > 2(0) − 1"): true or false, or null when the line is something else
+  function grArith(raw) {
+    var t = String(raw);
+    if (t.indexOf(':') >= 0) t = t.slice(t.lastIndexOf(':') + 1);   // "test (0, 0): 0 > 2(0) − 1"
+    t = t.replace(/\b(?:true|false|verdadero|falso|verdad|cierto|yes|no|si|sí|so|then|entonces|asi que|test|prueba|check|comprueba)\b/gi, ' ').replace(/[,;]\s*$/, '');
+    if (!/[=<>≤≥]/.test(t) || /[a-z]/i.test(t.replace(/sqrt|abs|√/g, ''))) return null;
+    var L;
+    try { L = parseLine(normalize(grBars(t))); } catch (e) { L = null; }
+    if (!L || L.error || L.kind !== 'statement' || L.special || L.vars.length) return null;
+    var truth = stmtTruth(L, 0), negated = /\b(?:false|falso|not true|no es verdad)\b/i.test(raw);
+    return negated ? !truth : truth;
+  }
+  // "f(2) = 3", "f(2) = 2(2) − 1 = 3", "y = 2(1) − 1 = 1": true or false, or null (the line is something else)
+  function grClaim(raw, fns) {
+    var t = String(raw).trim(), m = new RegExp('^([fghpq])\\s*\\(\\s*(' + GR_N + ')\\s*\\)\\s*=\\s*(.+)$', 'i').exec(t.replace(/[−‒–—﹣－]/g, '-'));
+    var parts, want = null;
+    if (m) {
+      var F = null;
+      for (var i = 0; i < (fns || []).length; i++) if (fns[i] && fns[i].name === m[1].toLowerCase()) F = fns[i];
+      if (!F) return null;
+      var at = grNum(m[2]).value;
+      want = F.f(at);
+      if (!isFinite(want) && F.tableLinear) want = F.p.m * at + F.p.b;
+      parts = m[3].split('=');
+    } else {
+      var y = /^\s*y\s*=\s*(.+)$/i.exec(t);
+      if (!y || /[a-z]/i.test(y[1].replace(/sqrt|abs|√/g, ''))) return null;
+      parts = y[1].split('=');
+      if (parts.length < 2) return null;   // "y = 3" alone is a line, not a calculation
+    }
+    var vals = parts.map(function (p) { return grNum(p); });
+    if (vals.some(function (v) { return !v; })) return null;
+    if (want === null) want = vals[0].value;
+    return isFinite(want) && vals.every(function (v) { return near(v.value, want, 1e-9); });
+  }
+  // a line's label: { type, rest } (vertex, zeros, y-intercept, domain, open dot, …), or null
+  var GR_LINE_LABELS = [
+    ['open', /^(?:open|hollow|empty|abiert[oa]|vaci[oa]|hueco)\s+(?:dot|circle|point|punto|circulo)\s*(?:at|en)?\s*|^(?:punto|circulo)\s+(?:abierto|vacio|hueco)\s*(?:en)?\s*/],
+    ['closed', /^(?:closed|filled|solid|full|cerrad[oa]|relleno|lleno)\s+(?:dot|circle|point|punto|circulo)\s*(?:at|en)?\s*|^(?:punto|circulo)\s+(?:cerrado|relleno|lleno)\s*(?:en)?\s*/],
+    ['vertex', /^(?:the\s+|el\s+)?(?:vertex|vertice)\s*(?:is|es|at|en|:|=)?\s*/], ['axis', /^(?:the\s+|el\s+)?(?:axis of symmetry|axis|eje de simetria|eje)\s*(?:is|es|:)?\s*/],
+    ['zeros', /^(?:the\s+|los\s+|las\s+)?(?:zeros|zeroes|zero|ceros|cero|x-intercepts?|x intercepts?|interceptos? con el eje x|intersecci(?:on|ones) con el eje x|roots|raices)\s*(?:are|is|son|es|at|en|:|=)?\s*/],
+    ['yint', /^(?:the\s+|el\s+|la\s+)?(?:y-intercept|y intercept|intercepto con el eje y|interseccion con el eje y|intercepto en y|b)\s*(?:is|es|at|en|:|=)?\s*/],
+    ['asymptote', /^(?:the\s+|la\s+)?(?:horizontal\s+)?(?:asymptote|asintota)(?:\s+horizontal)?\s*(?:is|es|at|en|:)?\s*/],
+    ['endpoint', /^(?:the\s+|el\s+)?(?:end ?point|starting point|start|extremo|punto inicial)\s*(?:is|es|at|en|:|=)?\s*/],
+    ['domain', /^(?:the\s+|el\s+)?(?:domain|dominio)\s*(?:is|es|:)?\s*/], ['range', /^(?:the\s+|el\s+)?(?:range|rango|recorrido)\s*(?:is|es|:)?\s*/],
+    ['positive', /^(?:f\s+is\s+|f\s+es\s+)?(?:positive|positiva|positivo)\s*(?:when|on|for|cuando|en|:)?\s*/], ['negative', /^(?:f\s+is\s+|f\s+es\s+)?(?:negative|negativa|negativo)\s*(?:when|on|for|cuando|en|:)?\s*/],
+    ['increasing', /^(?:f\s+is\s+|f\s+es\s+)?(?:increasing|creciente|crece)\s*(?:when|on|for|cuando|en|:)?\s*/], ['decreasing', /^(?:f\s+is\s+|f\s+es\s+)?(?:decreasing|decreciente|decrece)\s*(?:when|on|for|cuando|en|:)?\s*/],
+    ['max', /^(?:the\s+|el\s+)?(?:maximum(?: value| point)?|maximo|valor maximo|max)\s*(?:is|es|at|en|:|=)?\s*/], ['min', /^(?:the\s+|el\s+)?(?:minimum(?: value| point)?|minimo|valor minimo|min)\s*(?:is|es|at|en|:|=)?\s*/],
+    ['slope', /^(?:the\s+|la\s+)?(?:slope|pendiente|m)\s*(?:is|es|:|=)?\s*/]
+  ];
+  function grLabelOf(part) {
+    var t = grFlat(part);
+    for (var i = 0; i < GR_LINE_LABELS.length; i++) {
+      var m = GR_LINE_LABELS[i][1].exec(t);
+      if (m && m[0].trim() && (m[0].length < t.length || /^(?:open|closed)$/.test(GR_LINE_LABELS[i][0]))) {
+        // "b = 3" and "m = 2" need their "=" (a lone "b" or "m" word is not a label)
+        if (/^(?:b|m)\b/.test(t) && !/^(?:b|m)\s*(?:=|:|is|es)/.test(t)) continue;
+        return { type: GR_LINE_LABELS[i][0], rest: t.slice(m[0].length).trim() };
+      }
+    }
+    return null;
+  }
+  // a number line answer: { dot: 'open' | 'closed', at, side: 'left' | 'right' } (any of them may be missing), or null
+  function grDotDesc(t) {
+    var d = {}, any = false, m;
+    if (/\b(?:open|hollow|empty|abiert[oa]|vaci[oa]|hueco)\b/.test(t)) { d.dot = 'open'; any = true; }
+    if (/\b(?:closed|filled|solid|cerrad[oa]|relleno|llen[oa])\b/.test(t)) { if (d.dot) return null; d.dot = 'closed'; any = true; }
+    if ((m = new RegExp('\\b(?:at|en)\\s+(' + GR_N + ')').exec(t))) { d.at = grNum(m[1]).value; any = true; }
+    var L = /\b(?:left|izquierda)\b/.test(t), R = /\b(?:right|derecha)\b/.test(t);
+    if (L && R) return null;
+    if (L || R) { d.side = L ? 'left' : 'right'; any = true; }
+    var rest = t.replace(/\b(?:open|hollow|empty|closed|filled|solid|abiert[oa]|vaci[oa]|hueco|cerrad[oa]|relleno|llen[oa]|circle|dot|point|circulo|punto|at|en|shaded?|shading|sombreado|sombrea|sombreada|to|the|a|la|hacia|arrow|flecha|line|linea|and|y|left|right|izquierda|derecha|del|de|lado|side|toward|towards|el|on|with|con|una|un|an)\b/g, ' ').replace(new RegExp(GR_N, 'g'), ' ').replace(/[,;.:]/g, ' ').trim();
+    return any && !rest ? d : null;
+  }
+  // one part of a two-letter inequality answer: { type: 'dashed' | 'solid', line, ineq, side, testIn, testPt }, or null
+  function grIneqDesc(part) {
+    var t = grFlat(part), d = {}, any = false, m;
+    if (/\b(?:dashed|dotted|broken|discontinua|punteada|entrecortada)\b/.test(t)) { d.type = 'dashed'; any = true; }
+    if (/\b(?:solid|unbroken|continua|solida|llena)\b/.test(t)) { if (d.type) return null; d.type = 'solid'; any = true; }
+    // the side, by a word or by a test point ("the side with (0, 0)", "del lado de (0, 0)")
+    var sp = new RegExp('(?:side|region|half|lado|region|mitad)\\s+(?:with|that has|containing|that contains|where|con|de|que tiene|que contiene|donde esta)\\s+(' + GR_PT + ')|(?:toward|towards|hacia)\\s+(' + GR_PT + ')').exec(t);
+    if (sp) { d.testPt = grPoints(sp[1] || sp[2])[0]; if (!d.testPt) return null; any = true; t = t.slice(0, sp.index) + ' ' + t.slice(sp.index + sp[0].length); }
+    var sides = [];
+    if (/\b(?:above|over|arriba|encima|por encima)\b/.test(t)) sides.push('above');
+    if (/\b(?:below|under|abajo|debajo|por debajo)\b/.test(t)) sides.push('below');
+    if (/\b(?:left|izquierda)\b/.test(t)) sides.push('left');
+    if (/\b(?:right|derecha)\b/.test(t)) sides.push('right');
+    if (sides.length > 1) return null;
+    if (sides.length) { d.side = sides[0]; any = true; }
+    // the boundary: what is left once the words are out
+    var segs = grSplitTop(t, ','), eq = null;
+    for (var i = 0; i < segs.length; i++) {
+      var mo = grMathOnly(segs[i].replace(/\b(?:shaded|shade|shading|sombreado|sombrea|sombreada)\b[^,]*$/, ''));
+      if (/[=<>]/.test(mo)) { if (eq) return null; eq = mo; }
+    }
+    if (eq) {
+      if (/[<>]/.test(eq)) { d.ineq = grIneq(eq); if (!d.ineq) return null; }
+      else { d.line = grLine(eq); if (!d.line) return null; }
+      any = true;
+    }
+    return any ? d : null;
+  }
+  // the x-values a line gives ("x = 2", "x = −1 or x = 2", "x = −1, 2", "−2 and 4"), or null
+  function grXValues(t) {
+    var s = grFlat(t).replace(/^(?:the\s+)?(?:answer|solution|solucion|respuesta)\s*(?:is|es|:)?\s*/, '');
+    if (!/^(?:x\s*=|[-+]?\d|[-+]?\.\d)/.test(s) || /[<>]|y\s*=/.test(s)) return null;
+    var rest = s.replace(/\bx\s*=/g, ' ').replace(/\b(?:or|and|o|y)\b/g, ',');
+    var vals = rest.split(/\s*,\s*/).filter(function (x) { return x.trim(); }).map(grNum);
+    if (!vals.length || vals.some(function (v) { return !v; })) return null;
+    return vals.map(function (v) { return v.value; });
+  }
+  // an equation in one letter ("−6x = −12", "(x − 1)(x − 3) = 0", "2y = 6", "−3(2) + 2 = y"): { v, set } with its exact
+  // solution set (describeSet), or null when the line is something else
+  function grSolve1(raw) {
+    var s0 = String(raw == null ? '' : raw);
+    if (!/=/.test(s0) || /[<>≤≥≠]|!=/.test(s0)) return null;
+    var L;
+    try { L = parseLine(normalize(grBars(s0))); } catch (e) { L = null; }
+    if (!L || L.error || L.kind !== 'statement' || L.special || !L.vars || L.vars.length !== 1) return null;
+    var S0;
+    try { S0 = describeSet(L, L.vars[0]); } catch (e2) { S0 = null; }
+    if (!S0) return null;
+    return { v: L.vars[0], set: S0 };
+  }
+  // two sorted lists of numbers are the same (grClose, so a rounded problem's numbers may be rounded)
+  function grSameVals(A, B) {
+    if (A.length !== B.length) return false;
+    for (var i = 0; i < A.length; i++) if (!grClose(A[i], B[i])) return false;
+    return true;
+  }
+  function grTag(list, tag) { if (list.indexOf(tag) < 0) list.push(tag); return list; }
+
+  // ---- one line, judged: { status: 'ok' | 'side' | 'wrong' | 'unreadable', tags, key, params }
+  function grSideLine(raw, P) {
+    var fns = P.graph.fns || (P.graph.fn ? [P.graph.fn] : P.graph.base ? [P.graph.base] : []);
+    var c = grClaim(raw, fns);
+    if (c === null) c = grArith(raw);
+    if (c === null) return null;
+    return c ? { status: 'side' } : { status: 'wrong', reason: 'false-arithmetic', tags: [] };
+  }
+  function grWrong(key, tags) { return { status: 'wrong', key: key, tags: tags || [] }; }
+  function grUnread(P) { var m = P.graph.mode; return { status: 'unreadable', key: 'err-graph-line-' + (m === 'move' ? 'plot' : m) }; }
+
+  // a point that is not on a graph (or not asked for): what slip it may be
+  function grPointTags(p, onGraph, extra) {
+    var tags = [];
+    if (!near(p.x, p.y, 1e-12) && onGraph({ x: p.y, y: p.x })) tags.push('coordinates-swapped');
+    if (extra) extra(tags);
+    if (!tags.length && ((!near(p.y, 0, 1e-12) && onGraph({ x: p.x, y: -p.y })) || (!near(p.x, 0, 1e-12) && onGraph({ x: -p.x, y: p.y })))) tags.push('sign');
+    return tags;
+  }
+  function grJudgePlot(P, st, raw) {
+    var g = P.graph, t = grFlat(raw), pts = grPoints(raw);
+    if (g.dim === 1) {
+      var vs = grXValues(t.replace(/^(?:a\s+|the\s+|un\s+|el\s+)?(?:point|punto|dot)\s+(?:at|en)\s+/, '').replace(/\b(?:point|punto|dot)s?\s+(?:at|en)\s+/g, ''));
+      if (!vs) { var s1 = grSideLine(raw, P); return s1 || grUnread(P); }
+      pts = vs.map(function (x) { return { x: x, y: 0 }; });
+    }
+    if (!pts.length) { var s2 = grSideLine(raw, P); if (s2) return s2; return /^\s*\(/.test(raw) || /\d/.test(raw) ? grUnread(P) : grUnread(P); }
+    var leftover = grMathOnly(String(raw).replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b/g, ' ')).replace(/[−\-]?\d+(?:\.\d+)?(?:\/\d+)?/g, '').trim();
+    if (g.dim !== 1 && leftover && !/^[.;]*$/.test(leftover)) return grUnread(P);
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (grHasPt(g.targets, p)) { if (!grHasPt(st.found, p)) st.found.push(p); continue; }
+      // a move done one axis at a time: the point after only the left / right part, or only the up / down part
+      if (g.mode === 'move' && (grSamePt(p, { x: g.from.x + g.dx, y: g.from.y }) || grSamePt(p, { x: g.from.x, y: g.from.y + g.dy }))) continue;
+      var inT = function (q) { return grHasPt(g.targets, q); };
+      var tags = grPointTags(p, inT, function (tg) {
+        if (g.mode === 'move' && (grSamePt(p, { x: g.from.x - g.dx, y: g.from.y + g.dy }) || grSamePt(p, { x: g.from.x + g.dx, y: g.from.y - g.dy }) || grSamePt(p, { x: g.from.x - g.dx, y: g.from.y - g.dy }))) grTag(tg, 'sign');
+        if (g.fn && g.targets.some(function (q) { return near(q.x, p.x, 1e-12); }) && !tg.length) grTag(tg, 'y-arithmetic');
+      });
+      return grWrong(g.dim === 1 ? 'gr-why-value' : 'gr-why-target', tags);
+    }
+    return { status: 'ok' };
+  }
+  function grDonePlot(P, st) { return P.graph.targets.every(function (p) { return grHasPt(st.found, p); }); }
+
+  function grLineSlipTags(L, M) {
+    var tags = [];
+    if (L.vertical || M.vertical) { if ((L.vertical && !M.vertical && near(M.m, 0, 1e-12) && near(M.b, L.x, 1e-9)) || (M.vertical && !L.vertical && near(L.m, 0, 1e-12) && near(L.b, M.x, 1e-9))) tags.push('coordinates-swapped'); return tags; }
+    if (!near(L.m, 0, 1e-12) && !near(Math.abs(L.m), 1, 1e-12) && near(M.m, 1 / L.m, 1e-9)) tags.push('slope-flipped');
+    else if ((!near(L.m, 0, 1e-12) && near(M.m, -L.m, 1e-9) && near(M.b, L.b, 1e-9)) || (!near(L.b, 0, 1e-12) && near(M.m, L.m, 1e-9) && near(M.b, -L.b, 1e-9))) tags.push('sign');
+    return tags;
+  }
+  function grJudgeLine(P, st, raw) {
+    var g = P.graph, L = g.line, t = grFlat(raw), lab = grLabelOf(raw), m;
+    // "y = 2x + 1 (through (0, 1) and (1, 3))" (the engine's own answer): the equation, then the points
+    if ((m = /^(.*?\S)\s*\(\s*((?:through|passes through|pasa por)\s+.*)\)\s*\.?$/i.exec(String(raw))) && /=/.test(m[1])) {
+      var r1 = grJudgeLine(P, st, m[1]);
+      if (r1.status !== 'ok' && r1.status !== 'side') return r1;
+      return grJudgeLine(P, st, m[2]);
+    }
+    // the intercepts, labeled: "x-intercept (2, 0)", "x-intercept: 2", "y-intercept (0, 3)"
+    var xi = L.vertical ? L.x : near(L.A, 0, 1e-12) ? null : L.C / L.A, yi = L.vertical ? null : L.b;
+    if (lab && (lab.type === 'zeros' || (lab.type === 'yint' && grPoints(raw).length))) {
+      var lp = grPoints(lab.rest), isX = lab.type === 'zeros';
+      if (!lp.length) {
+        var lv = isX ? grXValues(lab.rest) : null;
+        if (!lv || lv.length !== 1) return grUnread(P);
+        lp = [{ x: lv[0], y: 0 }];
+      }
+      if (lp.length !== 1 || grMathOnly(lab.rest.replace(new RegExp(GR_PT, 'g'), ' ')).trim()) return grUnread(P);
+      var ip = lp[0], want0 = isX ? (xi === null ? null : { x: xi, y: 0 }) : (yi === null ? null : { x: 0, y: yi });
+      if (want0 && grSamePt(ip, want0)) { if (!grHasPt(st.found, ip)) st.found.push(ip); return { status: 'ok' }; }
+      // the other intercept, or this one's number on the other axis: intercept-axis-swap
+      var swaps = [];
+      if (yi !== null) swaps.push({ x: 0, y: yi }, { x: yi, y: 0 });
+      if (xi !== null) swaps.push({ x: xi, y: 0 }, { x: 0, y: xi });
+      if (swaps.some(function (q) { return grSamePt(q, ip) && !(want0 && grSamePt(q, want0)); })) return grWrong(grOnLine(L, ip) ? 'gr-why-label' : 'gr-why-point', ['intercept-axis-swap']);
+      return grWrong(grOnLine(L, ip) ? 'gr-why-label' : 'gr-why-point', grPointTags(ip, function (q) { return grOnLine(L, q); }));
+    }
+    if (lab && lab.type === 'slope') {
+      var sv = grNum(lab.rest.replace(/^=\s*/, ''));
+      if (!sv || L.vertical) return grUnread(P);
+      if (near(sv.value, L.m, 1e-9)) return { status: 'ok' };
+      return grWrong('gr-why-line', !near(L.m, 0, 1e-12) && !near(Math.abs(L.m), 1, 1e-12) && near(sv.value, 1 / L.m, 1e-9) ? ['slope-flipped'] : near(sv.value, -L.m, 1e-9) ? ['sign'] : []);
+    }
+    if (lab && lab.type === 'yint' && !grPoints(raw).length) {
+      var bv = grNum(lab.rest.replace(/^=\s*/, ''));
+      if (!bv || L.vertical) return grUnread(P);
+      return near(bv.value, L.b, 1e-9) ? { status: 'ok' } : grWrong('gr-why-line', near(bv.value, -L.b, 1e-9) ? ['sign'] : []);
+    }
+    var pts = grPoints(raw);
+    if (pts.length) {
+      var words = grMathOnly(t.replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b/g, ' ').replace(/\b(?:through|passes through|goes through|the line|line|pasa por|la recta|recta|que|points?|puntos?|y-intercept|intercepto con el eje y)\b/g, ' ')).trim();
+      if (words) return grUnread(P);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        if (grOnLine(L, p)) { if (!grHasPt(st.found, p)) st.found.push(p); continue; }
+        var prev = st.found[st.found.length - 1];
+        var tags = grPointTags(p, function (q) { return grOnLine(L, q); }, function (tg) {
+          if (L.vertical || near(L.m, 0, 1e-12) || near(Math.abs(L.m), 1, 1e-12)) return;
+          var flip = function (q, from) { return near(q.y - from.y, (q.x - from.x) / L.m, 1e-9) && !near(q.x, from.x, 1e-12); };
+          if (flip(p, { x: 0, y: L.b }) || (prev && flip(p, prev))) grTag(tg, 'slope-flipped');
+        });
+        return grWrong('gr-why-point', tags);
+      }
+      return { status: 'ok' };
+    }
+    var M = grLine(raw.replace(/^\s*(?:the\s+)?(?:line|equation|la recta|recta|ecuacion|ecuación)\s*:?\s*/i, ''));
+    if (M) {
+      if (grSameLine(L, M)) { st.eq = true; return { status: 'ok' }; }
+      // work toward an intercept ("3x = 6", "x = 2", "2y = 6", "y = 3" for 3x + 2y = 6): one letter, the intercept's value
+      var E1 = !L.vertical && !near(L.m, 0, 1e-12) ? grSolve1(raw) : null;
+      if (E1 && (E1.v === 'x' || E1.v === 'y') && E1.set.points.length === 1 && !E1.set.intervals.length && !E1.set.all && !E1.set.none) {
+        var iv = E1.v === 'x' ? xi : yi;
+        if (iv !== null && grClose(E1.set.points[0], iv)) return { status: 'ok' };
+      }
+      return grWrong('gr-why-line', grLineSlipTags(L, M));
+    }
+    var sd = grSideLine(raw, P);
+    return sd || grUnread(P);
+  }
+  function grDoneLine(P, st) { return st.found.length >= 2 || (P.graph.eqFinishes && st.eq); }
+
+  function grJudgeNumline(P, st, raw) {
+    var g = P.graph, N = g.one, t = grFlat(raw), N2 = grIneq1(raw);
+    if (N2) {
+      if (N2.v !== N.v) return grUnread(P);
+      if (near(N2.c, N.c, 1e-9) && N2.dir === N.dir && N2.closed === N.closed) {
+        if (!g.isolated && new RegExp('^\\s*' + N.v + '\\s*(?:<=|>=|<|>)').test(normalize(raw))) st.done = true;
+        return { status: 'ok' };
+      }
+      var tg = [];
+      if (near(N2.c, N.c, 1e-9) && N2.dir === N.dir) tg.push('endpoint');
+      else if (near(N2.c, N.c, 1e-9)) tg.push(grNeedsFlip(g.given) ? 'inequality-flip' : 'changed-symbol');
+      return grWrong('gr-why-set', tg);
+    }
+    var d = grDotDesc(t);
+    if (!d) { var sd = grSideLine(raw, P); return sd || grUnread(P); }
+    if (d.at !== undefined && !near(d.at, N.c, 1e-9)) return grWrong('gr-why-value', []);
+    if (d.dot && d.dot !== (N.closed ? 'closed' : 'open')) return grWrong('gr-why-dot', ['endpoint']);
+    if (d.side && d.side !== (N.dir === 'gt' ? 'right' : 'left')) return grWrong('gr-why-side', ['shaded-wrong-side']);
+    if (d.dot) st.dot = true; if (d.side) st.side = true; if (d.at !== undefined) st.at = true;
+    if (st.dot && st.side && st.at) st.done = true;
+    return { status: 'ok' };
+  }
+  // the problem's inequality had x times a negative number (writing x alone turns the sign around)
+  function grNeedsFlip(text) {
+    var s = normalize(String(text || '')), m = /^(.*?)(<=|>=|<|>)(.*)$/.exec(s);
+    if (!m) return false;
+    var D = parseExpr('(' + m[1] + ') - (' + m[3] + ')');
+    if (D.error || D.vars.length !== 1) return false;
+    var Lx = parseExpr(m[1]);
+    if (Lx.error) return false;
+    var a = evalAt(Lx, 1) - evalAt(Lx, 0), R = parseExpr(m[3]), b = R.error ? 0 : evalAt(R, 1) - evalAt(R, 0);
+    return (a !== 0 && a < 0 && b === 0) || (a === 0 && b > 0);
+  }
+
+  function grJudgeIneq(P, st, raw) {
+    var g = P.graph, parts = grSplitTop(raw, ';');
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i], t = grFlat(part);
+      // a point in the region: "(0, 3) is in the solution", "(0, 3) está en la solución"
+      var pr = new RegExp('^(' + GR_PT + ')\\s+(?:is in|is a solution|lies in|esta en|es (?:una )?solucion)\\b').exec(t);
+      if (pr) {
+        var q = grPoints(pr[1])[0], inAll = q && g.ineqs.every(function (I) { return I.holds(q.x, q.y); });
+        if (!q) return grUnread(P);
+        if (!inAll) return grWrong('gr-why-side', ['shaded-wrong-side']);
+        st.region = true; continue;
+      }
+      var a = grArith(part);
+      if (a !== null) { if (!a) return { status: 'wrong', reason: 'false-arithmetic', tags: [] }; continue; }
+      var d = grIneqDesc(part);
+      if (!d) return grUnread(P);
+      var line = d.ineq ? d.ineq.line : d.line, k = -1, j;
+      if (line) { for (j = 0; j < g.ineqs.length; j++) if (grSameLine(g.ineqs[j].line, line)) k = j; }
+      else if (g.ineqs.length === 1) k = 0;
+      else return grUnread(P);
+      if (k < 0) {
+        var guess = g.ineqs[Math.min(i, g.ineqs.length - 1)];
+        return grWrong('gr-why-line', grLineSlipTags(guess.line, line));
+      }
+      var I = g.ineqs[k], rec = st.parts[k] = st.parts[k] || {};
+      rec.line = true;
+      if (d.ineq) {
+        var sameSide = d.ineq.side === I.side, sameStrict = d.ineq.strict === I.strict;
+        if (!sameSide) return grWrong('gr-why-side', [I.yCoef < 0 && g.given && grFlat(g.given[k] || '').indexOf('y') >= 0 ? 'inequality-flip' : 'changed-symbol']);
+        if (!sameStrict) return grWrong('gr-why-boundary', ['endpoint']);
+      }
+      if (d.type) { if ((d.type === 'dashed') !== I.strict) return grWrong('gr-why-boundary', ['boundary-dashed-solid']); rec.type = true; }
+      if (d.side || d.testPt) {
+        var holds = d.testPt ? (grOnLine(I.line, d.testPt) ? null : I.holds(d.testPt.x, d.testPt.y)) : grSideHolds(I, d.side);
+        if (holds === null) return grUnread(P);
+        if (!holds) return grWrong('gr-why-side', ['shaded-wrong-side']);
+        rec.side = true;
+      }
+    }
+    return { status: 'ok' };
+  }
+  function grDoneIneq(P, st) { return P.graph.ineqs.every(function (I, k) { return st.parts[k] && st.parts[k].type && st.parts[k].side; }); }
+
+  // "no solution" / "they never cross" / "parallel" ('never'); "infinitely many solutions" / "the same line" ('same')
+  var GR_NONE_WORDS = /^(?:(?:so|then|the answer is|answer|asi que|entonces|la respuesta es|respuesta)\s*:?\s*)?(?:(?:there is |there are |it has |hay |tiene )?(?:no solutions?|no real solutions?|none|no crossing|no point of intersection|no intersection|sin solucion|no (?:tiene|hay) solucion|ninguna(?: solucion)?|ninguno|no se (?:cruzan|cortan|intersecan|encuentran)|nunca se (?:cruzan|cortan|encuentran))|(?:they|the lines|the graphs) (?:do not|don'?t|never|will never) (?:cross|meet|intersect)|(?:they are |the lines are )?parallel(?: lines)?(?:, so (?:there is )?no solution)?|(?:son |las rectas son )?paralelas(?:, (?:asi que|entonces) no hay solucion)?)$/;
+  var GR_SAME_WORDS = /^(?:(?:so|then|the answer is|answer|asi que|entonces|la respuesta es|respuesta)\s*:?\s*)?(?:(?:there are |it has |hay |tiene )?(?:infinitely many(?: solutions| points)?|infinite solutions|infinitas soluciones|soluciones infinitas|infinitos puntos)|(?:they are |it is |the lines are )?the same line|(?:son |es )?la misma recta|every point(?: on the line)?|todos los puntos(?: de la recta)?)$/;
+  function grJudgeCross(P, st, raw) {
+    var g = P.graph, t = grFlat(raw), on = function (F, p) { return grOn(F, p); };
+    var tw = t.replace(/[.!]+$/, '').trim();
+    if (GR_NONE_WORDS.test(tw) || GR_SAME_WORDS.test(tw)) {
+      var said = GR_NONE_WORDS.test(tw) ? 'never' : 'same';
+      if (g.none === said) { st.none = true; return { status: 'ok' }; }
+      return grWrong('gr-why-count', []);
+    }
+    // two lines that never meet: a false statement right after an equation with no solution ("−1 = 3") ends the algebra
+    if (g.none === 'never' && st.contra && grArith(raw) === false) return { status: 'ok' };
+    var xy = new RegExp('^x\\s*=\\s*(' + GR_N + ')\\s*(?:,|;|and|y)\\s*y\\s*=\\s*(' + GR_N + ')$').exec(t);
+    var pts = xy ? [{ x: grNum(xy[1]).value, y: grNum(xy[2]).value }] : grPoints(raw);
+    if (pts.length) {
+      var words = grMathOnly(t.replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b/g, ' ').replace(/\b(?:they (?:cross|meet) at|the lines cross at|cross at|meet at|se cruzan en|se cortan en|crossing|punto|point|solution|solucion|intersection|interseccion)\b/g, ' ')).trim();
+      if (!xy && words) return grUnread(P);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i], hits = g.fns.filter(function (F) { return on(F, p); }).length;
+        if (hits === g.fns.length) { if (!grHasPt(st.found, p)) st.found.push(p); continue; }
+        if (hits > 0) continue;
+        var tags = grPointTags(p, function (q) { return grHasPt(g.crossings, q); });
+        return grWrong('gr-why-cross', tags);
+      }
+      return { status: 'ok' };
+    }
+    var xs = grXValues(t);
+    if (xs) {
+      for (var j = 0; j < xs.length; j++) {
+        var hx = g.crossings.filter(function (q) { return grClose(q.x, xs[j]); })[0];
+        if (hx) { if (st.xs.indexOf(hx.x) < 0) st.xs.push(hx.x); continue; }
+        return grWrong('gr-why-value', g.crossings.some(function (q) { return near(q.y, xs[j], 1e-9); }) ? ['input-output-swap'] : []);
+      }
+      return { status: 'ok' };
+    }
+    var sd = grSideLine(raw, P);
+    // "y = 2 + 1 = 3" after "x = 2": a true chain that ends at that crossing's y finds it
+    if (sd && sd.status === 'side' && /^\s*y\s*=/.test(raw)) {
+      var yc = grNum(String(raw).split('=').pop());
+      if (yc) g.crossings.forEach(function (q) { if (grClose(q.y, yc.value) && st.xs.some(function (x) { return near(x, q.x, 1e-9); }) && !grHasPt(st.found, q)) st.found.push(q); });
+      if (yc && g.crossings.some(function (q) { return grClose(q.y, yc.value); })) return { status: 'ok' };
+    }
+    if (sd) return sd;
+    // a given equation copied or rewritten ("y = −x + 5" for x + y = 5)
+    var M = grLine(raw);
+    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side' };
+    var Fm = /^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(raw) ? grFn(raw) : null;
+    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side' };
+    // algebra toward the crossing, checked exactly: the rules set equal and solved ("−3x + 2 = 3x − 10", "−6x = −12"),
+    // a substitution ("x + (−2x + 4) = 4"), "y = 3" after "x = 2": an equation in one letter whose answers are crossing
+    // values (some of them: one factor at a time)
+    var E1 = grSolve1(raw);
+    if (E1) {
+      if (E1.v !== 'x' && E1.v !== 'y') return grUnread(P);
+      if (g.none) {
+        if ((g.none === 'never' && E1.set.none) || (g.none === 'same' && E1.set.all)) { st.contra = g.none === 'never'; return { status: 'ok' }; }
+        return grWrong('gr-why-solve', []);
+      }
+      var want = uniqSorted(g.crossings.map(function (q) { return E1.v === 'x' ? q.x : q.y; }));
+      var got = E1.set.all || E1.set.none || E1.set.allBut || E1.set.intervals.length ? null : uniqSorted(E1.set.points);
+      if (got && got.length && got.every(function (v) { return want.some(function (w) { return grClose(v, w); }); })) {
+        // (an equation still to solve gives no x yet; "x = 2" is read above)
+        if (E1.v === 'y' && got.length === 1) {
+          // "y = 3" after the x: that crossing is found
+          g.crossings.forEach(function (q) { if (grClose(q.y, got[0]) && st.xs.some(function (x) { return near(x, q.x, 1e-9); }) && !grHasPt(st.found, q)) st.found.push(q); });
+        }
+        return { status: 'ok' };
+      }
+      return grWrong('gr-why-solve', got && got.length && E1.v === 'x' && got.every(function (v) { return g.crossings.some(function (q) { return grClose(q.y, v); }); }) ? ['input-output-swap'] : []);
+    }
+    if (M || Fm) return grWrong('gr-why-line', M && g.fns[0].kind === 'linear' ? grLineSlipTags(grLineOf({ A: -g.fns[0].p.m, B: 1, C: -g.fns[0].p.b }), M) : []);
+    return grUnread(P);
+  }
+  function grDoneCross(P, st) {
+    var g = P.graph;
+    if (g.none) return !!st.none;
+    return g.ask === 'point' ? g.crossings.every(function (p) { return grHasPt(st.found, p); }) : g.crossings.every(function (p) { return st.xs.some(function (x) { return near(x, p.x, 1e-9); }); });
+  }
+
+  // a curve: key points, dots, the axis, the asymptote and more points on the graph
+  function grCurveSlip(F, p, tags) {
+    if (grMirrorOn(F, p)) grTag(tags, F.kind === 'quadratic' ? 'vertex-sign' : 'shift-direction');
+    // the shape turned the other way at its vertex (a V opening down instead of up): a sign slip
+    if ((F.kind === 'abs' || F.kind === 'quadratic' || F.kind === 'sqrt') && isFinite(F.f(p.x)) && !near(F.f(p.x), F.p.k, 1e-9) && near(p.y, 2 * F.p.k - F.f(p.x), 1e-9)) grTag(tags, 'sign');
+    if (F.kind === 'exp') {
+      var a = F.p.a, b = F.p.b, k = F.p.k, y1 = F.f(p.x - 1), y2 = F.f(p.x - 2);
+      // the change added each step instead of multiplied, or the base times the exponent
+      if ((isFinite(y1) && isFinite(y2) && near(p.y, y1 + (y1 - y2), 1e-9)) || near(p.y, a * b * p.x + k, 1e-9) || near(p.y, a + (a * b - a) * p.x + k, 1e-9)) grTag(tags, 'add-vs-multiply');
+    }
+    return tags;
+  }
+  function grCurveTags(F, q, onG) {
+    var tags = grPointTags(q, onG, function (tg) { grCurveSlip(F, q, tg); });
+    if (!tags.length && isFinite(F.f(q.x))) tags.push('y-arithmetic');
+    return tags;
+  }
+  var GR_DOT_OPEN = /\b(?:open|hollow|empty|abiert[oa]|vaci[oa]|hueco)\b/, GR_DOT_CLOSED = /\b(?:closed|filled|solid|full|cerrad[oa]|relleno|llen[oa])\b/;
+  var GR_DOT_WORDS = /\b(?:open|hollow|empty|abiert[oa]|vaci[oa]|hueco|closed|filled|solid|full|cerrad[oa]|relleno|llen[oa]|dot|circle|point|punto|circulo|at|en|an?|the|el|un|una|is|es)\b/g;
+  function grJudgeCurve(P, st, raw) {
+    var g = P.graph, F = g.fn, parts = grSplitTop(raw, ';');
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i], lab = grLabelOf(part), rest = lab ? lab.rest : grFlat(part), pts = grPoints(rest), key = null, q, j;
+      // an open or closed dot said any way ("(2, 3) open", "open at (2, 3)", "(2, 3) (abierto)"): the dot, never a plain point
+      var dw = grFlat(part), saysO = GR_DOT_OPEN.test(dw), saysC = GR_DOT_CLOSED.test(dw);
+      if ((saysO || saysC) && !(lab && (lab.type === 'open' || lab.type === 'closed'))) {
+        var dLeft = dw.replace(new RegExp(GR_PT, 'g'), ' ').replace(GR_DOT_WORDS, ' ').replace(/[(),.;:]/g, ' ').trim();
+        if ((saysO && saysC) || dLeft) return grUnread(P);
+        lab = { type: saysO ? 'open' : 'closed', rest: dw }; pts = grPoints(dw);
+      }
+      if (lab && (lab.type === 'axis' || lab.type === 'asymptote')) {
+        var ax = new RegExp('^(x|y)\\s*=\\s*(' + GR_N + ')$').exec(rest.replace(/\s+/g, ' ').trim());
+        if (!ax) return grUnread(P);
+        var val = grNum(ax[2]).value;
+        if (lab.type === 'axis') {
+          if (!(F.kind === 'quadratic' || F.kind === 'abs')) return grWrong('gr-why-label', []);
+          if (ax[1] === 'x' && grClose(val, F.p.h)) { st.keys.axis = true; continue; }
+          return grWrong('gr-why-label', ax[1] === 'y' ? ['coordinates-swapped'] : near(val, -F.p.h, 1e-9) ? [F.kind === 'quadratic' ? 'vertex-sign' : 'shift-direction'] : []);
+        }
+        if (F.kind !== 'exp' || ax[1] !== 'y' || !grClose(val, F.p.k)) return grWrong('gr-why-label', []);
+        st.keys.asymptote = true; continue;
+      }
+      if (lab && (lab.type === 'open' || lab.type === 'closed')) {
+        if (pts.length !== 1) return grUnread(P);
+        var e = pts[0], onG = grOn(F, e), isEnd = grEnds(F).some(function (x) { return grSamePt(x, e); });
+        if (lab.type === 'closed') {
+          if (!onG) return grWrong('gr-why-dot', isEnd ? ['endpoint'] : grPointTags(e, function (z) { return grOn(F, z); }, function (tg) { grCurveSlip(F, e, tg); }));
+          if (!grHasPt(st.found, e)) st.found.push(e);
+          if (isEnd) st.ends.push({ x: e.x, y: e.y, closed: true });
+        } else {
+          var openEnd = grEnds(F).some(function (x) { return grSamePt(x, e) && !x.closed; });
+          if (onG) return grWrong('gr-why-dot', ['endpoint']);
+          if (!openEnd) return grWrong('gr-why-dot', grPointTags(e, function (z) { return grEnds(F).some(function (x) { return !x.closed && grSamePt(x, z); }); }, function (tg) { grCurveSlip(F, e, tg); }));
+          st.ends.push({ x: e.x, y: e.y, closed: false });
+        }
+        continue;
+      }
+      if (lab) {
+        key = null;
+        for (j = 0; j < g.need.keys.length; j++) if (g.need.keys[j].key === lab.type) key = g.need.keys[j];
+        // a label the problem does not ask for is still checked against the graph
+        var want = key ? key.pts : lab.type === 'vertex' && (F.kind === 'quadratic' || F.kind === 'abs') ? [{ x: F.p.h, y: F.p.k }] : lab.type === 'zeros' ? grZeros(F).map(function (x) { return { x: x, y: 0 }; }) :
+          lab.type === 'yint' && isFinite(F.f(0)) ? [{ x: 0, y: F.f(0) }] : lab.type === 'endpoint' && F.kind === 'sqrt' ? [{ x: F.p.h, y: F.p.k }] : null;
+        if (!want) return grWrong('gr-why-label', []);
+        if (!pts.length) {
+          // "zeros: x = 1 and x = 3", "y-intercept: 3"
+          var xs = lab.type === 'zeros' ? grXValues(rest) : null, yv = lab.type === 'yint' ? grNum(rest.replace(/^y\s*=\s*/, '')) : null;
+          if (xs) pts = xs.map(function (x) { return { x: x, y: 0 }; });
+          else if (yv) pts = [{ x: 0, y: yv.value }];
+          else if (lab.type === 'zeros' && /^(?:none|no zeros|ninguno|no hay)$/.test(rest) && !want.length) continue;
+          else return grUnread(P);
+        }
+        for (j = 0; j < pts.length; j++) {
+          q = pts[j];
+          if (grHasPt(want, q)) { if (!grHasPt(st.found, q)) st.found.push(q); continue; }
+          var tags = [];
+          if (lab.type === 'yint' && near(q.y, 0, 1e-12) && near(q.x, F.f(0), 1e-9)) tags.push('intercept-axis-swap');
+          if (lab.type === 'zeros' && near(q.x, 0, 1e-12) && grZeros(F).some(function (z) { return near(z, q.y, 1e-9); })) tags.push('intercept-axis-swap');
+          if (!tags.length) tags = grPointTags(q, function (z) { return grHasPt(want, z); }, function (tg) { grCurveSlip(F, q, tg); });
+          if (lab.type === 'vertex' && grOn(F, q)) return grWrong('gr-why-label', tags);
+          return grWrong(grOn(F, q) ? 'gr-why-label' : 'gr-why-point', tags);
+        }
+        if (key && key.pts.every(function (z) { return grHasPt(st.found, z); })) st.keys[lab.type] = true;
+        continue;
+      }
+      if (!pts.length) {
+        var wk = grCurveWork(P, st, part);
+        if (wk) { if (wk.status === 'wrong' || wk.status === 'unreadable') return wk; continue; }
+        return grUnread(P);
+      }
+      // any word left that is not "points" or "and" makes the part unreadable (it is never read as a plain point claim)
+      var words = rest.replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b|\be\b/g, ' ').replace(/\b(?:points?|puntos?|more points|mas puntos|also|tambien|the|los|las)\b/g, ' ').replace(/[.:]/g, ' ').trim();
+      if (words) return grUnread(P);
+      for (j = 0; j < pts.length; j++) {
+        q = pts[j];
+        if (grOn(F, q)) { if (!grHasPt(st.found, q)) st.found.push(q); continue; }
+        var isOpen = grEnds(F).some(function (x) { return !x.closed && grSamePt(x, q); });
+        return grWrong(isOpen ? 'gr-why-dot' : 'gr-why-point', isOpen ? ['endpoint'] : grCurveTags(F, q, function (z) { return grOn(F, z); }));
+      }
+    }
+    return { status: 'ok' };
+  }
+  // ordinary work toward a curve, checked as algebra: the vertex by −b/2a ("x = −b/2a = 4/2 = 2"), a true calculation,
+  // solving for the zeros ("(x − 1)(x − 3) = 0", "x = 1 or x = 3"), the curve's equation rewritten ("y + 1 = x²").
+  // { status } or null when the part is none of these
+  function grCurveWork(P, st, part) {
+    var F = P.graph.fn, t = grFlat(part), m;
+    var keyXs = grZeros(F).concat(F.kind === 'quadratic' || F.kind === 'abs' ? [F.p.h] : []);
+    var isKey = function (v) { return keyXs.some(function (k) { return grClose(v, k); }); };
+    if ((m = /^x\s*=\s*-\s*b\s*\/\s*(?:\(\s*2\s*a\s*\)|2\s*a)\s*=\s*(.+)$/.exec(t))) {
+      if (F.kind !== 'quadratic') return grWrong('gr-why-solve', []);
+      var hv = m[1].split('=').map(grNum);
+      if (hv.some(function (z) { return !z; })) return grUnread(P);
+      if (hv.some(function (z) { return !near(z.value, hv[0].value, 1e-9); })) return { status: 'wrong', reason: 'false-arithmetic', tags: [] };
+      if (grClose(hv[0].value, F.p.h)) return { status: 'ok' };
+      return grWrong('gr-why-solve', near(hv[0].value, -F.p.h, 1e-9) ? ['vertex-sign'] : []);
+    }
+    var sd = grSideLine(part, P);
+    if (sd) return sd;
+    var xs = grXValues(t);
+    if (xs) {
+      if (xs.every(isKey)) return { status: 'ok' };
+      if (xs.length === 1 && grInSet(F.dom, xs[0])) return { status: 'side' };   // an x picked to make a point
+      return grWrong('gr-why-solve', []);
+    }
+    var E1 = grSolve1(part);
+    if (E1 && E1.v === 'x') {
+      var S1 = E1.set;
+      if (!S1.all && !S1.none && !S1.allBut && !S1.intervals.length && S1.points.length && S1.points.every(isKey)) return { status: 'ok' };
+      // f(x) = c in another form (finding the x for a y): true work, not an answer
+      return grFixedLevel(F, part) ? { status: 'side' } : grWrong('gr-why-solve', []);
+    }
+    if (E1 && E1.v === 'y') {
+      var S2 = E1.set;
+      if (S2.points.length === 1 && !S2.intervals.length && grInSet(grRange(F), S2.points[0])) return { status: 'side' };
+      return grWrong('gr-why-value', []);
+    }
+    // the curve's own equation, rewritten: every point of the curve on it, the points just above it not
+    var sd2 = grSides(part, '=');
+    if (sd2 && sd2.vars.indexOf('y') >= 0 && sd2.vars.indexOf('x') >= 0 && F.kind !== 'piecewise') {
+      var xsT = [-2.5, -1, 0.5, 1.5, 3.25].map(function (x) { return F.kind === 'sqrt' ? F.p.h + F.p.dir * (x + 3) / F.p.s : x; });
+      var at = function (x, y) { var v; try { v = sd2.diff.compiled.evaluate({ x: x, y: y }); } catch (e) { v = NaN; } return typeof v === 'number' ? v : NaN; };
+      var okAll = xsT.every(function (x) { var y = F.f(x); return isFinite(y) && Math.abs(at(x, y)) <= 1e-9 * Math.max(1, Math.abs(y)) && Math.abs(at(x, y + 1)) > 1e-9; });
+      if (okAll) return { status: 'side' };
+      return grWrong('gr-why-rule', []);
+    }
+    return null;
+  }
+  // an equation in x that says f(x) = c for some number c (k·(f(x) − c) = 0 written another way)
+  function grFixedLevel(F, part) {
+    var sd = grSides(part, '=');
+    if (!sd || sd.vars.length !== 1 || sd.vars[0] !== 'x') return false;
+    var D = function (x) { var v; try { v = sd.diff.compiled.evaluate({ x: x }); } catch (e) { v = NaN; } return typeof v === 'number' ? v : NaN; };
+    var xs = [-2.3, -0.7, 0.4, 1.9, 3.6, 5.1].filter(function (x) { return isFinite(F.f(x)); });
+    if (xs.length < 4) return false;
+    var f0 = F.f(xs[0]), f1 = F.f(xs[1]), d0 = D(xs[0]), d1 = D(xs[1]);
+    if (near(f0, f1, 1e-12)) return false;
+    var k = (d1 - d0) / (f1 - f0);
+    if (!isFinite(k) || near(k, 0, 1e-12)) return false;
+    var c = f0 - d0 / k;
+    return xs.every(function (x) { return near(D(x), k * (F.f(x) - c), 1e-9); });
+  }
+  function grDoneCurve(P, st) {
+    var g = P.graph, F = g.fn, need = g.need;
+    for (var i = 0; i < need.keys.length; i++) {
+      var q = need.keys[i];
+      if (q.pts && !q.pts.every(function (z) { return grHasPt(st.found, z); })) return false;
+      if (q.axis !== undefined && !st.keys.axis) return false;
+      if (q.y !== undefined && !st.keys.asymptote) return false;
+      if (q.ends && !q.ends.every(function (e) { return e.closed ? grHasPt(st.found, e) : st.ends.some(function (x) { return !x.closed && grSamePt(x, e); }); })) return false;
+    }
+    if (F.kind === 'piecewise' && need.perPiece) {
+      for (var k = 0; k < F.pieces.length; k++) {
+        var pc = F.pieces[k], n = 0;
+        st.found.forEach(function (p) { if (grInSet([pc.iv], p.x) && near(pc.f(p.x), p.y, 1e-9)) n++; });
+        st.ends.forEach(function (e) { if (!e.closed && (near(e.x, pc.iv.lo, 1e-12) || near(e.x, pc.iv.hi, 1e-12)) && near(pc.m * e.x + pc.b, e.y, 1e-9)) n++; });
+        if (n < need.perPiece) return false;
+      }
+      return true;
+    }
+    if (st.found.length < need.points) return false;
+    if (need.bothSides && !(grHasSide(st.found, F.p.h, -1) && grHasSide(st.found, F.p.h, 1))) return false;
+    return true;
+  }
+
+  // read: each part answers one question (by its label, or the first open question it fits)
+  function grJudgeAsk(P, x, text, st) {
+    var F = P.graph.fn, a = x.ask, A = x.answer, t = grFlat(text), pts, v, i;
+    if (A.set) {
+      var R = grReadSet(text);
+      if (!R) return null;
+      var ok = grSetEq(R.set, A.set, A.ends);
+      var letterOk = !R.letter || R.letter === A.letter;
+      if (ok && letterOk) return { status: 'ok', done: true };
+      var tags = [];
+      var other = a.type === 'domain' ? grRange(F) : a.type === 'range' ? F.dom : null;
+      if ((other && grSetEq(R.set, other, true)) || (ok && !letterOk)) tags.push('input-output-swap');
+      else if (grSetEq(R.set, A.set, false)) tags.push('endpoint');
+      else if (/^(?:increasing|decreasing|positive|negative)$/.test(a.type)) {
+        // the right interval written with y-values (the turn's y in place of its x)
+        // one end or every end replaced by the graph's y there
+        var yOf = function (x) { if (!isFinite(x)) return x; var y = F.f(x); if (!isFinite(y) && F.raw) y = F.raw(x); return y; };
+        var variants = [A.set.map(function (p) { return grIv(yOf(p.lo), yOf(p.hi), p.loIn, p.hiIn); })];
+        A.set.forEach(function (p, vi) {
+          variants.push(A.set.map(function (q, vj) { return vj === vi ? grIv(yOf(q.lo), q.hi, q.loIn, q.hiIn) : q; }));
+          variants.push(A.set.map(function (q, vj) { return vj === vi ? grIv(q.lo, yOf(q.hi), q.loIn, q.hiIn) : q; }));
+        });
+        if (variants.some(function (vs) { return vs.every(function (p) { return !isNaN(p.lo) && !isNaN(p.hi) && p.lo <= p.hi; }) && grSetEq(R.set, grSetNorm(vs), false) && !grSetEq(vs, A.set, false); })) tags.push('interval-uses-y');
+      }
+      return { status: 'wrong', key: 'gr-why-set', tags: tags };
+    }
+    if (A.zeros) {
+      pts = grPoints(text);
+      var xs = pts.length ? null : grXValues(t);
+      if (!pts.length && !xs) return /^(?:none|no zeros|ninguno|no hay)$/.test(t) ? (A.zeros.length ? { status: 'wrong', key: 'gr-why-value', tags: [] } : { status: 'ok', done: true }) : null;
+      var got = pts.length ? pts : xs.map(function (z) { return { x: z, y: 0 }; });
+      for (i = 0; i < got.length; i++) {
+        var q = got[i];
+        var zHit = grClose(q.y, 0) ? A.zeros.filter(function (z) { return grClose(z, q.x); })[0] : undefined;
+        if (zHit !== undefined) { st.zeros[fmtNum(zHit)] = true; continue; }
+        var tg = [];
+        if (near(q.x, 0, 1e-12) && A.zeros.some(function (z) { return near(z, q.y, 1e-9); })) tg.push('intercept-axis-swap');
+        else if (isFinite(F.f(0)) && near(q.x, F.f(0), 1e-9) && near(q.y, 0, 1e-12)) tg.push('intercept-axis-swap');
+        return { status: 'wrong', key: pts.length ? 'gr-why-point' : 'gr-why-value', tags: tg };
+      }
+      return { status: 'ok', done: A.zeros.every(function (z) { return st.zeros[fmtNum(z)]; }) };
+    }
+    if (a.type === 'yint' || a.type === 'vertex' || ((a.type === 'max' || a.type === 'min') && grPoints(text).length)) {
+      pts = grPoints(text);
+      var want = A.point;
+      if (pts.length === 1) {
+        var p = pts[0];
+        if (want && grSamePt(p, want)) return { status: 'ok', done: true };
+        var tg2 = [];
+        if (a.type === 'yint' && near(p.y, 0, 1e-12) && want && near(p.x, want.y, 1e-9)) tg2.push('intercept-axis-swap');
+        else if (want && !near(want.x, want.y, 1e-12) && grSamePt({ x: p.y, y: p.x }, want)) tg2.push('coordinates-swapped');
+        else if (a.type === 'vertex' && grMirrorOn(F, p)) tg2.push(F.kind === 'quadratic' ? 'vertex-sign' : 'shift-direction');
+        return { status: 'wrong', key: grOn(F, p) ? 'gr-why-label' : 'gr-why-point', tags: tg2 };
+      }
+      if (pts.length > 1) return null;
+      if (a.type === 'vertex') return null;
+    }
+    if (a.type === 'axis') {
+      var ax = /^(x|y)\s*=\s*(.+)$/.exec(t);
+      v = ax ? grNum(ax[2]) : null;
+      if (!v) return null;
+      if (ax[1] === 'x' && grClose(v.value, A.axis)) return { status: 'ok', done: true };
+      return { status: 'wrong', key: 'gr-why-value', tags: ax[1] === 'y' ? ['coordinates-swapped'] : near(v.value, -A.axis, 1e-9) ? [F.kind === 'quadratic' ? 'vertex-sign' : 'shift-direction'] : [] };
+    }
+    if (A.value !== undefined) {
+      // a number, or a chain of numbers ("(10 − 2)/(3 − (−1)) = 8/4 = 2"), with "y =" or "m =" before it
+      var chain = t.replace(/^(?:y|m|b|[fghpq]\s*\(\s*[^()]*\s*\))\s*=\s*/, '').split('=');
+      var vals = chain.map(function (c) { return grNum(c); });
+      if (vals.some(function (z) { return !z; })) return null;
+      var bad = null;
+      for (i = 0; i < vals.length; i++) if (!grClose(vals[i].value, A.value)) { bad = vals[i].value; break; }
+      if (bad === null) {
+        var last = parseExpr(normalize(chain[chain.length - 1]));
+        return { status: 'ok', done: !last.error && isSimpleNumber(last.node) };
+      }
+      var tg3 = [];
+      if (a.type === 'slope' && !near(A.value, 0, 1e-12) && !near(Math.abs(A.value), 1, 1e-12) && near(bad, 1 / A.value, 1e-9)) tg3.push('slope-flipped');
+      else if (a.type === 'slope' && near(bad, -A.value, 1e-9) && !near(A.value, 0, 1e-12)) tg3.push('sign');
+      else if (a.type === 'yint' && grZeros(F).some(function (z) { return near(z, bad, 1e-9); })) tg3.push('intercept-axis-swap');
+      else if ((a.type === 'max' || a.type === 'min') && A.point && near(bad, A.point.x, 1e-9) && !near(A.point.x, A.point.y, 1e-12)) tg3.push('input-output-swap');
+      return { status: 'wrong', key: 'gr-why-value', tags: tg3 };
+    }
+    return null;
+  }
+  function grJudgeRead(P, st, raw) {
+    var g = P.graph, parts = grSplitTop(raw, ';');
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i], lab = grLabelOf(part), t = grFlat(part), res = null, k;
+      // "f(3) = 7" answers a value question; "rise = 8" and "run = 4" are work toward a slope
+      var fv = new RegExp('^([fghpq])\\s*\\(\\s*(' + GR_N + ')\\s*\\)\\s*=').exec(t);
+      if (fv) {
+        for (k = 0; k < g.asks.length; k++) if (g.asks[k].ask.type === 'value' && near(g.asks[k].ask.at, grNum(fv[2]).value, 1e-12)) { res = grJudgeAsk(P, g.asks[k], part, st); if (res) { if (res.status === 'ok' && res.done) st.asked[k] = true; break; } }
+        if (!res) { var c0 = grClaim(part, [g.fn]); if (c0 === null) return grUnread(P); if (!c0) return { status: 'wrong', reason: 'false-arithmetic', tags: [] }; continue; }
+        if (res.status !== 'ok') return res;
+        continue;
+      }
+      if (/^(?:rise|run|subida|avance|change in [xy]|cambio en [xy])\s*(?:=|:|is|es)/.test(t)) {
+        var rr = /=\s*(.+)$/.exec(t), vals = rr ? rr[1].split('=').map(grNum) : [];
+        if (!vals.length || vals.some(function (z) { return !z; })) return grUnread(P);
+        if (vals.some(function (z) { return !near(z.value, vals[0].value, 1e-9); })) return { status: 'wrong', reason: 'false-arithmetic', tags: [] };
+        var thr = g.fn.through, isY = /^(?:rise|subida|change in y|cambio en y)/.test(t);
+        if (thr) {
+          var dy = Math.abs(thr[1].y - thr[0].y), dx = Math.abs(thr[1].x - thr[0].x), w = Math.abs(vals[0].value);
+          if (!near(w, isY ? dy : dx, 1e-9)) return grWrong('gr-why-value', near(w, isY ? dx : dy, 1e-9) ? ['slope-flipped'] : []);
+        }
+        continue;
+      }
+      if (lab) {
+        var map = { zeros: 'xint' }, type = map[lab.type] || lab.type;
+        for (k = 0; k < g.asks.length && !res; k++) if (g.asks[k].ask.type === type) { res = grJudgeAsk(P, g.asks[k], lab.rest, st); if (res && res.status === 'ok' && res.done) st.asked[k] = true; }
+        if (!res) {
+          // a feature the problem does not ask about, still checked against the graph
+          var A0 = grAnswer(g.fn, { type: type }, grConfig());
+          if (!A0) return grUnread(P);
+          res = grJudgeAsk(P, { ask: { type: type }, answer: A0 }, lab.rest, { zeros: {} });
+          if (!res) return grUnread(P);
+          if (res.status === 'ok') { res = { status: 'side' }; }
+        }
+        if (res.status === 'wrong') return res;
+        continue;
+      }
+      // no label: the first open question this part answers
+      var first = null;
+      for (k = 0; k < g.asks.length; k++) {
+        if (st.asked[k]) continue;
+        var r2 = grJudgeAsk(P, g.asks[k], part, st);
+        if (!r2) continue;
+        if (r2.status === 'ok') { res = r2; if (r2.done) st.asked[k] = true; break; }
+        if (!first) first = r2;
+      }
+      if (res) continue;
+      if (first) return first;
+      var sd = grSideLine(part, P);
+      if (sd) { if (sd.status === 'wrong') return sd; continue; }
+      return grUnread(P);
+    }
+    return { status: 'ok' };
+  }
+  function grDoneRead(P, st) { return P.graph.asks.every(function (x, k) { return st.asked[k]; }); }
+
+  // compare: the name of the function, or the number; on the way, facts about either function ("slope of g = 3",
+  // "g: 3", "g goes up by 3", "f(0) = 2") and comparisons ("g has the smaller rate of change"), each checked exactly
+  var GR_CMP_FEATS = [
+    { key: 'rate', re: /\b(?:rate of change|rate|slope|goes up by|goes down by|increases by|rises by|grows by|changes by|razon de cambio|tasa de cambio|pendiente|sube|aumenta)\b/ },
+    { key: 'yint', re: /\b(?:y-intercept|y intercept|starts at|intercepto con el eje y|intercepto en y|intercepto|interseccion con el eje y|empieza en)\b/ },
+    { key: 'max', re: /\b(?:maximum value|maximum|max|valor maximo|maximo)\b/ },
+    { key: 'min', re: /\b(?:minimum value|minimum|min|valor minimo|minimo)\b/ }
+  ];
+  var GR_CMP_NAME = /(?:^|[^a-z])([fghpq])(?:\s*\(\s*x\s*\))?(?=[^a-z(]|$|\s*\(\s*x)/g;
+  function grCmpNames(g, t) {
+    var names = [], m, re = new RegExp(GR_CMP_NAME.source, 'g');
+    while ((m = re.exec(t))) if (names.indexOf(m[1]) < 0 && g.values[m[1]] !== undefined) names.push(m[1]);
+    return names;
+  }
+  function grJudgeCompare(P, st, raw) {
+    var t = grFlat(raw).replace(/[.!]+$/, ''), lead = /^(?:so|then|and|asi que|entonces)\s+/;
+    // several facts on one line: "g(0) = 7, f(0) = 2" / "f(0) = 4, g(0) = 8, so g"
+    var parts = [];
+    grSplitTop(t, ',;').forEach(function (q) { q.split(/\s+(?:and so|so|then|and|asi que|entonces|y)\s+(?=[fghpq](?![a-z]))/).forEach(function (r) { if (r.trim()) parts.push(r.trim()); }); });
+    if (parts.length <= 1) return grCompareOne(P, st, raw, t);
+    var any = false;
+    for (var i = 0; i < parts.length; i++) {
+      var pt = parts[i].replace(lead, ''), r1 = grCompareOne(P, st, pt, pt);
+      if (r1.status !== 'ok' && r1.status !== 'side') return r1;
+      if (r1.status === 'ok') any = true;
+    }
+    return { status: any ? 'ok' : 'side' };
+  }
+  function grCompareOne(P, st, raw, t) {
+    var g = P.graph, i;
+    // "How much greater …?": a chain of numbers that is the answer all along ("7 − 2 = 5") is the answer
+    if (g.how === 'value') {
+      var vchain0 = t.split('='), vals0 = vchain0.map(grNum);
+      if (!vals0.some(function (z) { return !z; }) && vals0.every(function (z) { return grClose(z.value, g.value); })) {
+        var last0 = parseExpr(normalize(vchain0[vchain0.length - 1]));
+        if (!last0.error && isSimpleNumber(last0.node)) st.done = true;
+        return { status: 'ok' };
+      }
+    }
+    var sd = grSideLine(raw, P);
+    if (sd) return sd;
+    var names = grCmpNames(g, t);
+    var other = function (n) { return g.fns.filter(function (F) { return F.name !== n; })[0].name; };
+    var fnOf = function (n) { return g.fns.filter(function (F) { return F.name === n; })[0]; };
+    var named = null;
+    for (i = 0; i < GR_CMP_FEATS.length && !named; i++) if (GR_CMP_FEATS[i].re.test(t)) named = { key: GR_CMP_FEATS[i].key };
+    var cmpw = /\b(greater|larger|bigger|higher|more|steeper|smaller|lower|less|lesser|mayor|menor|mas)\b/.exec(t);
+    // a fact about one function: its feature's value, worked out or not ("slope of g = (5 − 2)/(1 − 0) = 3", "g: 3")
+    if (names.length === 1 && !cmpw) {
+      var rem = t.replace(new RegExp(GR_CMP_NAME.source, 'g'), function (w0, n) { return w0.charAt(0) === n ? ' ' : w0.charAt(0) + ' '; });
+      GR_CMP_FEATS.forEach(function (ft) { rem = rem.replace(new RegExp(ft.re.source, 'g'), ' '); });
+      rem = rem.replace(/\b(?:of|for|de|para|the|el|la|is|es|by|at|en|function|funcion|has|tiene|its|su|value|valor|equals|vale|about)\b/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[:=]\s*/, '');
+      if (/\d/.test(rem) && /^[-+0-9.\/()\s*=√]+$/.test(rem)) {
+        var chain = rem.split('=').map(grNum), want = grFeature(fnOf(names[0]), named || g.feature);
+        if (chain.some(function (z) { return !z; }) || !isFinite(want)) return grUnread(P);
+        if (chain.every(function (z) { return grClose(z.value, want); })) return { status: 'side' };
+        return grWrong('gr-why-value', []);
+      }
+    }
+    if (g.how === 'value') {
+      var vchain = t.split('='), vals = vchain.map(grNum);
+      if (!vals.some(function (z) { return !z; })) {
+        for (i = 0; i < vals.length; i++) if (!grClose(vals[i].value, g.value)) return grWrong('gr-why-value', []);
+        var last = parseExpr(normalize(vchain[vchain.length - 1]));
+        if (!last.error && isSimpleNumber(last.node)) st.done = true;
+        return { status: 'ok' };
+      }
+      if (!(names.length === 1 && cmpw)) return grUnread(P);
+    }
+    // a comparison: "g has the smaller rate of change" (true or not, checked); the asked one said the asked way is the pick
+    if (names.length === 1 && cmpw) {
+      var N = names[0], more = !/smaller|lower|less|lesser|menor/.test(cmpw[1]), ft = named || g.feature;
+      var a = grFeature(fnOf(N), ft), b = grFeature(fnOf(other(N)), ft);
+      if (!isFinite(a) || !isFinite(b)) return grUnread(P);
+      var holds = more ? a > b + 1e-9 : a < b - 1e-9;
+      if (ft.key !== g.feature.key || g.how === 'value') return holds ? { status: 'side' } : grWrong('gr-why-pick', []);
+      var askedMore = g.values[g.answer] > g.values[other(g.answer)];
+      if (holds) { if (N === g.answer && more === askedMore) st.done = true; return { status: 'ok' }; }
+      return grWrong('gr-why-pick', N !== g.answer ? grWrongFeatureTags(g, N) : []);
+    }
+    if (g.how === 'value') return grUnread(P);
+    var words = t.replace(/(?:^|[^a-z])([fghpq])(?:\s*\(\s*x\s*\))?(?=[^a-z]|$)/g, ' ').replace(/\b(?:function|funcion|la|el|the|has|tiene|greater|larger|bigger|higher|smaller|lower|mayor|menor|y-intercept|y intercept|intercepto|con|eje|rate|of|change|razon|de|cambio|slope|pendiente|value|valor|at|en|maximum|minimum|maximo|minimo|it|is|es|answer|respuesta|so|asi|que|because|porque|x|y|=|\d+|[-.,:;])\b/g, ' ').replace(/[-=.,:;0-9]/g, ' ').trim();
+    if (names.length !== 1 || words.split(/\s+/).filter(Boolean).length > 6) return names.length > 1 ? { status: 'side' } : grUnread(P);
+    if (names[0] === g.answer) { st.done = true; return { status: 'ok' }; }
+    return grWrong('gr-why-pick', grWrongFeatureTags(g, names[0]));
+  }
+  // the other function wins on a different feature (the student compared the wrong thing)
+  function grWrongFeatureTags(g, other) {
+    var tags = [], feats = [{ key: 'yint' }, { key: 'rate' }, { key: 'max' }, { key: 'min' }];
+    var Fo = g.fns.filter(function (F) { return F.name === other; })[0], Fa = g.fns.filter(function (F) { return F.name === g.answer; })[0];
+    feats.forEach(function (ft) {
+      if (ft.key === g.feature.key || tags.length) return;
+      var a = grFeature(Fo, ft), b = grFeature(Fa, ft);
+      if (isFinite(a) && isFinite(b) && (g.feature.key === 'min' ? a < b : a > b) && !near(a, b, 1e-9)) tags.push('compare-wrong-feature');
+    });
+    return tags;
+  }
+  function grJudgeChoose(P, st, raw) {
+    var t = grFlat(raw), m = /^(?:(?:the )?(?:answer|choice|option)(?: is)?|graph|grafica|opcion|(?:la )?respuesta(?: es)?)?\s*\(?([a-d])\)?(?:\s*[.,:;!]|\s+(?:because|since|porque|ya que)\b|$)/.exec(t);
+    if (!m) { var sd = grSideLine(raw, P); return sd || { status: 'side' }; }
+    if (m[1].toUpperCase() === P.graph.answer) { st.done = true; return { status: 'ok' }; }
+    return grWrong('gr-why-pick', []);
+  }
+  function grJudgeMoveGraph(P, st, raw) {
+    var g = P.graph, pieces = String(raw).split(/\s*(?:,|;|\band\b|\bthen\b|\by luego\b|\bluego\b)\s*|\s+y\s+(?=(?:shifted|moved|up|down|left|right|arriba|abajo|izquierda|derecha|\d))/i).filter(function (s) { return s.trim(); });
+    var got = [];
+    for (var i = 0; i < pieces.length; i++) {
+      var e = fnPhrase(pieces[i]);
+      if (!e || e.dir === 'stretch' || e.dir === 'compress' || e.axisSwap) return { status: 'unreadable', key: 'err-func-phrase' };
+      got.push(e);
+    }
+    if (!got.length) return { status: 'unreadable', key: 'err-func-phrase' };
+    var opp = { up: 'down', down: 'up', left: 'right', right: 'left' };
+    for (var j = 0; j < got.length; j++) {
+      var hit = g.effects.filter(function (x) { return x.dir === got[j].dir && near(x.value, got[j].value, 1e-9); })[0];
+      if (hit) { st.effects[hit.dir] = true; continue; }
+      var rev = g.effects.filter(function (x) { return x.dir === opp[got[j].dir] && near(x.value, got[j].value, 1e-9); })[0];
+      return grWrong('gr-why-move', rev ? [rev.dir === 'left' || rev.dir === 'right' ? 'shift-direction' : 'sign'] : []);
+    }
+    return { status: 'ok' };
+  }
+
+  function grStart(P) { return { found: [], ends: [], keys: {}, parts: [], xs: [], zeros: {}, asked: {}, done: false, effects: {} }; }
+  var GR_JUDGE = { plot: grJudgePlot, line: grJudgeLine, numline: grJudgeNumline, ineq: grJudgeIneq, cross: grJudgeCross, curve: grJudgeCurve, read: grJudgeRead, compare: grJudgeCompare, choose: grJudgeChoose };
+  function grDone(P, st) {
+    var m = P.graph.mode;
+    if (m === 'plot' || (m === 'move' && P.graph.targets)) return grDonePlot(P, st);
+    if (m === 'move') return P.graph.effects.every(function (e) { return st.effects[e.dir]; });
+    if (m === 'line') return grDoneLine(P, st);
+    if (m === 'numline') return !!st.done;
+    if (m === 'ineq') return grDoneIneq(P, st);
+    if (m === 'cross') return grDoneCross(P, st);
+    if (m === 'curve') return grDoneCurve(P, st);
+    if (m === 'read') return grDoneRead(P, st);
+    return !!st.done;
+  }
+  function grFinKey(P, st) {
+    var g = P.graph;
+    if (g.mode === 'cross' && g.ask === 'x' && st.found.length) return 'fin-graph-x';
+    if (g.mode === 'cross' && g.none) return 'fin-graph-count';
+    if (g.mode === 'read' && g.asks.some(function (x, k) { return !st.asked[k] && x.answer.value !== undefined; }) && g.asks.length === 1) return 'fin-graph-number';
+    if (g.mode === 'compare' && g.how === 'value') return 'fin-graph-number';
+    return { plot: 'fin-graph-points', move: g.targets ? 'fin-graph-points' : 'fin-graph-move', line: 'fin-graph-line', numline: 'fin-graph-numline', ineq: 'fin-graph-ineq', cross: 'fin-graph-cross',
+      curve: 'fin-graph-curve', read: 'fin-graph-read', compare: 'fin-graph-pick', choose: 'fin-graph-pick' }[g.mode];
+  }
+  function checkGraph(P, lineTexts) {
+    // "Round to the nearest tenth.": ≈ reads as =, and a number within half of the place is the exact one (GR_TOL)
+    var tol0 = GR_TOL;
+    GR_TOL = P.round && P.round.place > 0 ? P.round.place / 2 : 0;
+    try { return grCheckLines(P, lineTexts); } finally { GR_TOL = tol0; }
+  }
+  function grCheckLines(P, lineTexts) {
+    var st = grStart(P), lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, nonEmpty = 0, i;
+    var judge = P.graph.mode === 'move' ? (P.graph.targets ? grJudgePlot : grJudgeMoveGraph) : GR_JUDGE[P.graph.mode];
+    for (i = 0; i < lineTexts.length; i++) {
+      var raw = lineTexts[i], r = { index: i, raw: raw, status: 'unchecked' };
+      lines.push(r);
+      if (!String(raw == null ? '' : raw).trim()) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (firstWrong >= 0 || firstUnreadable >= 0) continue;
+      r.normalized = grFlat(raw);
+      var j = null;
+      try { j = judge(P, st, P.round ? rdReadable(raw) : String(raw)); } catch (e) { j = null; }
+      if (!j) j = grUnread(P);
+      if (j.status === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
+      if (j.status === 'unreadable') {
+        r.status = 'unreadable'; r.reason = 'graph-line';
+        withMsg(r, j.key, j.params || {});
+        firstUnreadable = i; continue;
+      }
+      r.status = 'wrong'; r.reason = j.reason || 'graph'; r.prevIndex = lastOkIndex;
+      if (j.key) withMsg(r, j.key, { n: i + 1 });
+      r.diag = { tags: (j.tags || []).slice(), facts: {} };
+      firstWrong = i;
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (!nonEmpty) state = 'empty';
+    else if (grDone(P, st)) state = 'complete';
+    else { state = 'incomplete'; msg = withMsg({}, grFinKey(P, st), {}); }
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1
+    };
+  }
+
+  // ---- the leak guard: a hint, an example or a picture never names a key point, an x-value, a number or a set the
+  // problem does not show, nor a boundary's kind (dashed / solid, an open / closed circle) or the side to shade said
+  // without its other choice, nor a choose problem's letter or a compare problem's function with its comparison
+  var GR_WORDS = {
+    dashed: ['dashed', 'dotted', 'broken', 'discontinua', 'punteada', 'entrecortada'], solid: ['solid', 'continua', 'solida', 'unbroken'],
+    open: ['open', 'hollow', 'empty', 'abierto', 'abierta', 'vacio', 'vacia', 'hueco'], closed: ['closed', 'filled', 'solid', 'cerrado', 'cerrada', 'relleno', 'rellena', 'lleno', 'llena'],
+    above: ['above', 'arriba', 'encima'], below: ['below', 'abajo', 'debajo'], left: ['left', 'izquierda'], right: ['right', 'derecha']
+  };
+  var GR_OPP = { dashed: 'solid', solid: 'dashed', open: 'closed', closed: 'open', above: 'below', below: 'above', left: 'right', right: 'left' };
+  function grSays(t, key) { var w = GR_WORDS[key]; for (var i = 0; i < w.length; i++) if (new RegExp('(?:^|[^a-z])' + w[i] + '(?![a-z])').test(t)) return w[i]; return null; }
+  // "x becomes −3", "y ends up at 1", "x pasa a ser −3": a value said with a verb valueLeak does not know
+  function grValueLeak(t, v, value) {
+    var f = valueLeak(t, v, value);
+    if (f) return f;
+    var forms = numberForms(value);
+    for (var k = 0; k < forms.length; k++) {
+      var re = new RegExp('\\b' + v + '(?:-value|-coordinate| value| coordinate)?\\s+(?:becomes|will be|ends up(?: at| as)?|turns into|is now|changes to|goes to|se vuelve|queda en|pasa a ser|termina en|cambia a)\\s+\\(?' + escRe(forms[k]) + '(?![0-9]|[./][0-9])');
+      if (re.test(t)) return forms[k];
+    }
+    return null;
+  }
+  function graphLeak(text, P) {
+    var g = P.graph, keep = g.keep || { points: [], xs: [], ys: [], numbers: [], sets: [], words: [] }, raw = String(text || ''), t = looseText(raw), flat = grFlat(raw), i, k;
+    var compact = t.replace(/\s+/g, '');
+    var exactForm = function (s) { return looseText(s).replace(/\s+/g, ''); };
+    for (i = 0; i < keep.points.length; i++) {
+      var p = keep.points[i], xs = numberForms(p.x).concat(p.xt ? [exactForm(p.xt)] : []), ys = numberForms(p.y).concat(p.yt ? [exactForm(p.yt)] : []);
+      for (var a = 0; a < xs.length; a++) for (var b = 0; b < ys.length; b++) if (compact.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0) return { form: grFmtPt(p) };
+    }
+    for (i = 0; i < keep.xs.length; i++) { var f = grValueLeak(t, 'x', keep.xs[i]); if (f) return { value: keep.xs[i], form: 'x = ' + f }; }
+    for (i = 0; i < (keep.ys || []).length; i++) { var fy = grValueLeak(t, 'y', keep.ys[i]); if (fy) return { value: keep.ys[i], form: 'y = ' + fy }; }
+    var shownNums = (normalize(P.raw).match(/\d+(?:\.\d+)?(?:\/\d+)?/g) || []);
+    for (i = 0; i < keep.numbers.length; i++) {
+      var nf = numberForms(keep.numbers[i].value);
+      for (k = 0; k < nf.length; k++) {
+        if (shownNums.indexOf(nf[k].replace(/^-/, '')) >= 0 && keep.numbers[i].type !== 'slope') continue;
+        var e = escRe(nf[k]);
+        // a crossing's or a key point's own number needs its own word before it ("the y-value there is 3"): a bare "is 1"
+        // is any number ("one square is 1 across")
+        if (/^(?:coord|vertex|yint)$/.test(keep.numbers[i].type)) {
+          if (new RegExp('(?:value|coordinate|coordenada|valor|intercept|intercepto|vertex|vertice|vértice)\\b[^.;,0-9()]{0,14}?' + e + '(?![0-9]|[./][0-9]|\\s*,)').test(t)) return { value: keep.numbers[i].value, form: nf[k] };
+          continue;
+        }
+        var re = new RegExp('(?:slope|pendiente|\\bm|maximum|minimum|maximo|máximo|minimo|mínimo|\\bmax|\\bmin|intercept|intercepto|value|valor|answer|respuesta|difference|diferencia|greater by|mayor por|\\)|\\bis|\\bes|\\bequals|\\bvale)\\s*(?:is|es|of|de|=|:|equals|vale|about)?\\s*' + e + '(?![0-9]|[./][0-9])');
+        if (re.test(t) || re.test(flat)) return { value: keep.numbers[i].value, form: nf[k] };
+        // a slope worked out as a chain ends at it: "rise over run is 8/4 = 2"
+        if (keep.numbers[i].type === 'slope' && new RegExp('(?:=|\\bequals|\\bes igual a)\\s*' + e + '(?![0-9]|[./][0-9])').test(t)) return { value: keep.numbers[i].value, form: nf[k] };
+      }
+    }
+    for (i = 0; i < keep.sets.length; i++) {
+      var S = keep.sets[i];
+      if (grIsAll(S.set)) { var sm = SPECIAL_LEAK.exec(t); if (sm) return { form: sm[0] }; continue; }
+      var forms = [grSetText(S.set, S.letter, 'en'), grSetText(S.set, S.letter, 'es'), grSetText(S.set, S.letter, 'en', g.fn), grIntervalText(S.set)].map(function (x) { return normalizeSymbols(x).toLowerCase().replace(/\s+/g, '').replace(/∞/g, '∞'); });
+      var ct = normalizeSymbols(raw).toLowerCase().replace(/\s+/g, '');
+      for (k = 0; k < forms.length; k++) if (forms[k].length >= 3 && ct.indexOf(forms[k]) >= 0) return { form: forms[k] };
+    }
+    // the kind of a boundary and the side to shade: named without its other choice
+    var sents = flat.split(/[.!?;]+/);
+    for (i = 0; i < keep.words.length; i++) {
+      var w = keep.words[i], right = w.right, opp = GR_OPP[right];
+      for (k = 0; k < sents.length; k++) {
+        var s = ' ' + sents[k] + ' ', said = grSays(s, right);
+        if (!said || grSays(s, opp)) continue;
+        // a side word counts with a shading cue or alone ("the left side of the equation" is not about the graph)
+        if ((w.kind === 'side' || w.kind === 'side1') && !/shad|sombre|region|half|mitad|arrow|flecha|toward|hacia/.test(s) && s.trim() !== said) continue;
+        if (w.kind === 'dot' && !/circle|dot|point|circulo|punto/.test(s)) continue;
+        if (w.kind === 'line' && !/line|linea|recta|boundary|borde|frontera/.test(s)) continue;
+        return { form: said };
+      }
+    }
+    if (g.mode === 'cross' && g.none) {
+      var nm = SPECIAL_LEAK.exec(t) || /\b(?:parallel|paralelas?|never (?:cross|meet|intersect)|(?:do not|don't|doesn't|does not) (?:cross|meet|intersect)|no (?:se )?(?:cruzan|cortan|intersecan|encuentran)|nunca se (?:cruzan|cortan|encuentran)|same line|misma recta)\b/.exec(flat);
+      if (nm) return { form: nm[0] };
+    }
+    if (g.mode === 'choose') {
+      var letters = (raw.match(/(?:^|[^A-Za-z])([A-D])(?![A-Za-z])/g) || []).map(function (x) { return x.replace(/[^A-D]/g, ''); });
+      var ctx = new RegExp('(?:graph|option|choice|answer|gráfica|grafica|opción|opcion|respuesta|pick|choose|select|circle|mark|elige|escoge|selecciona|marca)\\s*(?:is|es|:)?\\s*\\(?' + g.answer + '\\b', 'i');
+      if (ctx.test(raw)) return { form: g.answer };
+      var uniq = letters.filter(function (x, j) { return letters.indexOf(x) === j; });
+      if (uniq.length === 1 && uniq[0] === g.answer && g.answer !== 'A') return { form: g.answer };
+    }
+    if (g.mode === 'compare' && g.how === 'name') {
+      var other = g.fns.filter(function (F) { return F.name !== g.answer; })[0].name;
+      var parts = flat.split(/[.!?;]+/);
+      for (k = 0; k < parts.length; k++) {
+        var s2 = ' ' + parts[k] + ' ', has = new RegExp('(?:^|[^a-z])' + g.answer + '(?:\\s*\\(\\s*x\\s*\\))?(?![a-z])').test(s2), hasO = new RegExp('(?:^|[^a-z])' + other + '(?:\\s*\\(\\s*x\\s*\\))?(?![a-z])').test(s2);
+        if (has && !hasO && (/\b(?:greater|larger|bigger|higher|smaller|lower|more|less|mayor|menor|mas|answer|respuesta|wins|gana)\b/.test(s2) || s2.trim() === g.answer)) return { form: g.answer };
+      }
+    }
+    if (g.mode === 'move' && g.effects) {
+      for (k = 0; k < g.effects.length; k++) {
+        var ef = g.effects[k], ow = FN_DIR_WORDS[ef.dir], op = FN_DIR_WORDS[{ up: 'down', down: 'up', left: 'right', right: 'left' }[ef.dir]];
+        var tt = ' ' + flat.replace(/[^a-z0-9./\s-]/g, ' ').replace(/\.(?!\d)/g, ' ') + ' ', hasW = ow.some(function (x) { return tt.indexOf(' ' + x + ' ') >= 0; }), hasOp = op.some(function (x) { return tt.indexOf(' ' + x + ' ') >= 0; });
+        if (hasW && !hasOp) return { form: ef.dir };
+      }
+    }
+    return null;
+  }
+  // the item a graph problem is about, as one key (an example on the student's own item is refused)
+  function grKey(P) {
+    var g = P.graph, xs = [-2.3, 0.7, 3.1], fk = function (F) { return F.kind + ':' + xs.map(function (x) { var y = F.f(x); return isFinite(y) ? fmtNum(Math.round(y * 1e6) / 1e6) : '-'; }).join(',') + ':' + grIntervalText(F.dom); };
+    if (g.targets) return 'pts:' + g.targets.map(grFmtPt).sort().join(';');
+    if (g.mode === 'line') return 'line:' + [g.line.A, g.line.B, g.line.C].map(function (v) { return fmtNum(v); }).join(',');
+    if (g.mode === 'numline') return 'num:' + fmtNum(g.one.c) + g.one.dir + g.one.closed;
+    if (g.mode === 'ineq') return 'ineq:' + g.ineqs.map(function (I) { return [I.line.A, I.line.B, I.line.C].map(function (v) { return fmtNum(v); }).join(',') + I.side + I.strict; }).sort().join(';');
+    if (g.mode === 'cross') return 'cross:' + g.fns.map(fk).sort().join(';');
+    if (g.mode === 'curve') return 'curve:' + fk(g.fn);
+    if (g.mode === 'read') return 'read:' + fk(g.fn) + ':' + g.asks.map(function (x) { return x.ask.type; }).join(',');
+    if (g.mode === 'compare') return 'cmp:' + g.fns.map(fk).sort().join(';') + ':' + g.feature.key;
+    if (g.mode === 'choose') return 'choose:' + fk(g.target);
+    if (g.mode === 'move') return 'move:' + fk(g.base) + ':' + fk(g.moved);
+    return 'graph:' + P.raw;
+  }
+  // a graph answer line in the other language's words (the math kept), for the page and the worked examples; null when
+  // the line has no words to change
+  var GR_PHRASES = [
+    ['dashed line', 'línea discontinua'], ['solid line', 'línea continua'], ['shaded above', 'sombreado arriba'], ['shaded below', 'sombreado abajo'],
+    ['shaded left', 'sombreado a la izquierda'], ['shaded right', 'sombreado a la derecha'], ['shaded the side with', 'sombreado del lado de'],
+    ['open circle at', 'círculo abierto en'], ['closed circle at', 'círculo cerrado en'], ['open dot at', 'punto abierto en'], ['closed dot at', 'punto cerrado en'],
+    ['point at', 'punto en'],
+    ['axis of symmetry', 'eje de simetría'], ['y-intercept', 'intercepto con el eje y'], ['x-intercepts', 'interceptos con el eje x'], ['x-intercept', 'intercepto con el eje x'],
+    ['all real numbers', 'todos los números reales'], ['vertex', 'vértice'], ['zeros', 'ceros'], ['asymptote', 'asíntota'], ['domain', 'dominio'], ['range', 'rango'],
+    ['maximum', 'máximo'], ['minimum', 'mínimo'], ['slope', 'pendiente'], ['increasing', 'creciente'], ['decreasing', 'decreciente'], ['positive', 'positiva'], ['negative', 'negativa'],
+    ['endpoint', 'extremo'], ['through', 'pasa por'], [' and ', ' y '], [' or ', ' o '], ['is in the solution', 'está en la solución'],
+    ['right', 'derecha'], ['left', 'izquierda'], ['up', 'arriba'], ['down', 'abajo'], ['none', 'ninguno']
+  ];
+  function graphPhrase(text, lang) {
+    var s = String(text == null ? '' : text), out = s, i, from = lang === 'es' ? 0 : 1, to = lang === 'es' ? 1 : 0;
+    for (i = 0; i < GR_PHRASES.length; i++) {
+      var w = GR_PHRASES[i][from], re = /^\s/.test(w) ? new RegExp('()' + escRe(w), 'gi') : new RegExp('(^|[^a-záéíóúñü-])' + escRe(w) + '(?![a-záéíóúñü])', 'gi');
+      out = out.replace(re, function (m, pre) { return pre + GR_PHRASES[i][to]; });
+    }
+    return out === s ? null : out;
+  }
+  // a data answer line (extension 13) in the other language's words, the numbers kept ("median = 5" / "mediana = 5",
+  // "strong negative association" / "asociación negativa fuerte"); null when the line has no words to change. Every
+  // Spanish form is one the data checker reads back.
+  var DL_PHRASES = [
+    ['lower half', 'mitad inferior'], ['upper half', 'mitad superior'], ['no mode', 'no hay moda'], ['median', 'mediana'], ['mean', 'media'],
+    ['mode', 'moda'], ['range', 'rango'], ['IQR', 'RIC'], ['minimum', 'mínimo'], ['maximum', 'máximo'], ['min', 'mínimo'], ['max', 'máximo'],
+    ['sum', 'suma'], ['positive', 'positiva'], ['negative', 'negativa'], ['strong', 'fuerte'], ['moderate', 'moderada'], ['weak', 'débil'], ['and', 'y']
+  ];
+  function dataPhrase(text, lang) {
+    var s = String(text == null ? '' : text), out = s, i, es = lang === 'es', from = es ? 0 : 1, to = es ? 1 : 0, W = '[a-záéíóúñü]';
+    // the association: "strong negative association" is "asociación negativa fuerte", and back
+    if (es) {
+      out = out.replace(/(^|[^a-z])no association(?![a-z])/gi, '$1sin asociación')
+        .replace(/(^|[^a-z])(?:(strong|moderate|weak) )?(positive|negative) association(?![a-z])/gi, function (m, pre, st, dir) { return pre + 'association ' + dir + (st ? ' ' + st : ''); })
+        .replace(/(^|[^a-z])association(?![a-z])/gi, '$1asociación');
+    } else {
+      out = out.replace(new RegExp('(^|[^a-záéíóúñü])sin asociación(?!' + W + ')', 'gi'), '$1no association')
+        .replace(new RegExp('(^|[^a-záéíóúñü])asociación (positiva|negativa)(?: (fuerte|moderada|débil))?(?!' + W + ')', 'gi'), function (m, pre, dir, st) { return pre + (st ? st + ' ' : '') + dir + ' asociación'; })
+        .replace(new RegExp('(^|[^a-záéíóúñü])asociación(?!' + W + ')', 'gi'), '$1association');
+    }
+    for (i = 0; i < DL_PHRASES.length; i++) {
+      var re = new RegExp('(^|[^a-záéíóúñü])' + escRe(DL_PHRASES[i][from]) + '(?!' + W + ')', DL_PHRASES[i][from] === 'IQR' || DL_PHRASES[i][from] === 'RIC' ? 'g' : 'gi');
+      out = out.replace(re, function (m, pre) { return pre + DL_PHRASES[i][to]; });
+    }
+    return out === s ? null : out;
+  }
+
   return {
     version: VERSION,
     normalize: normalize,
@@ -4712,7 +11905,21 @@
     terms: writtenTerms,
     rewrite: rewrite,
     analyzeProblem: analyzeProblem,
+    classifyItem: clItemKey,
+    interpretItem: inItemKey,
+    interpretText: interpretText,
+    interpretShow: interpretShow,
     check: check,
+    funcLine: funcLine,
+    funcLines: funcLines,
+    // a graph phrase ("left 7", "shifted 2 units to the left") in one language's words ("izquierda 7"), or null
+    funcPhrase: function (text, lang) { var g = fnPhrase(text); return g ? fnEffectText(g, lang) : null; },
+    // graphs (extension 6, Part 4): a graph answer line in one language's words ("dashed line …, shaded above" /
+    // "línea discontinua …, sombreado arriba"), or null; the item a graph problem is about
+    graphPhrase: graphPhrase,
+    // data lists (extension 13): a data answer line in one language's words ("median = 5" / "mediana = 5"), or null
+    dataPhrase: dataPhrase,
+    graphKey: function (P) { return P && P.ok && P.kind === 'graph' ? grKey(P) : null; },
     describeSet: describeSet,
     sameSet: sameSet,
     sameExpr: sameExpr,
@@ -4723,6 +11930,9 @@
     errorMessage: errorMessage,
     messages: MESSAGES,
     fillMessage: fillMessage,
+    literalNext: literalNext,
+    rounding: rounding,
+    dataStats: dlStats,   // extension 13: every statistic of a list (and r of pairs), for the plots and the tests
     _internal: { isPrimeZ: isPrimeZ, fitPoly: fitPoly, polyRealRoots: polyRealRoots, isSimplified: isSimplified, isFactored: isFactored, evalAt: evalAt, sideGap: sideGap, xTermsCancel: xTermsCancel }
   };
 }));

@@ -42,6 +42,9 @@ D.problems.forEach((p) => {
     const pl = ST.plan(P, from, { word, lines });
     plans++;
     const engineDone = S.check(text, lines, word ? { word: true } : undefined).state === 'complete';
+    // a graph phrase (function notation, "How does the graph of g compare to the graph of f?") has no move to plan, by
+    // design (the hand case below): no plan is the right answer there, before and after the phrase
+    if (P.kind === 'func' && P.mode === 'compare') { ok(!pl.ok, `${where}: a graph-phrase problem plans nothing`); continue; }
     if (!pl.ok) {
       ok(pl.reason === 'finished' && engineDone, `${where}: no plan (${pl.reason}); the engine says ${engineDone ? 'finished' : 'not finished'}`);
       if (pl.reason === 'finished') finished++;
@@ -52,7 +55,10 @@ D.problems.forEach((p) => {
     byMove[pl.move] = (byMove[pl.move] || 0) + 1;
     // level 1: the highlighted part is a piece of the line, never the answer, never the next line
     const part = pl.text.slice(pl.focus.start, pl.focus.end);
-    if (word && from == null) ok(pl.kind === 'word' && pl.text === '' && pl.move === 'write-equation', `${where}: a story from the start: write the equation, and its hidden equation is not the text`);
+    // (a classify story, extension 7: the move is to decide the type, and its hidden target is not the text either)
+    // (a meaning question, Part 4 item 14: the move is to say what it means, and nothing of the question is marked) (a graph story, extension 6: plot or draw, nothing of the hidden target marked)
+    if (P.kind === 'interpret') ok(pl.kind === 'interpret' && pl.move === 'interpret' && pl.text === '' && pl.focus.start === 0 && pl.focus.end === 0, `${where}: a meaning question: say what it means, nothing marked`);
+    else if (word && from == null) ok(((pl.kind === 'word' && pl.move === 'write-equation') || (pl.kind === 'classify' && pl.move === 'classify') || pl.kind === 'data' || pl.kind === 'graph') && pl.text === '', `${where}: a story from the start: write the equation (or decide the type), and its hidden equation is not the text`);
     else ok(pl.focus.start >= 0 && pl.focus.end <= pl.text.length && pl.focus.end > pl.focus.start, `${where}: the focus is inside the line`);
     const next = i < sol.length ? S.normalize(sol[i]) : null;
     ok(!(next && S.normalize(part) === next && part.length < pl.text.length), `${where}: the highlighted part is not the next line`);
@@ -63,10 +69,16 @@ D.problems.forEach((p) => {
     ok(ST.menu(pl, 7, CFG.next.menuSize).join() === m.join() && ([8, 9, 10, 11].some((sd) => ST.menu(pl, sd, CFG.next.menuSize).join() !== m.join()) || m.length < 3), `${where}: the order depends on the seed`);
     // level 3: a picture kind
     const vis = ST.visual(pl);
-    ok(vis === null || (typeof vis.model === 'string' && vis.line === pl.text), `${where}: the picture choice names a kind`);
+    // (a data list, Part 4 item 13: the dot plot of the data, whatever the line)
+    ok(vis === null || (typeof vis.model === 'string' && vis.line === (pl.kind === 'data' ? pl.dataLine : pl.text)), `${where}: the picture choice names a kind`);
     // level 4: the example
     const ex = ST.example(pl, P, 3);
-    if (ok(!!ex, `${where}: an example for ${pl.move}`)) {
+    // a one-word classification (extension 7) gets no example of the move: the leak guard refuses one that ends on the
+    // student's word, so every example would end on the other word, and that pattern would give the answer away
+    if (P.kind === 'classify' || (P.kind === 'data' && P.guessAs) || P.kind === 'graph') ok(ex === null, `${where}: no example for a one-word classification or a graph`);   // (an association alone, Part 4 item 13, too; a graph's worked examples show the whole graph)
+    // a meaning question (Part 4, item 14) has its skill's own worked examples (src/examples.js), never a template one
+    else if (P.kind === 'interpret') ok(ex === null, `${where}: no template example for a meaning question`);
+    else if (ok(!!ex, `${where}: an example for ${pl.move}`)) {
       examples++;
       const v = S.verifyExample(ex.problem, ex.steps, P);
       ok(v.ok, `${where}: the example "${ex.problem}" checks out (${v.reason})`);
@@ -130,7 +142,17 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ['Solve x² − 5x − 14 = 0', 'x = (5 ± √81)/2', 'simplify-number', '(5 ± sqrt(81))/2', 'statement'],
   ['Solve x² − 5x − 14 = 0', 'x = (5 ± 9)/2', 'simplify-number', '(5 ± 9)/2', 'statement'],
   ['Solve x² − 5x − 14 = 0', null, 'factor', 'x^2 - 5x - 14', 'statement'],
-  ['Solve x² + 3x − 1 = 0', null, 'quadratic-formula', 'x^2 + 3x - 1', 'statement']
+  ['Solve x² + 3x − 1 = 0', null, 'quadratic-formula', 'x^2 + 3x - 1', 'statement'],
+  // function notation (extension 12): the plan of the plain problem the rule stands for, from the line with the names
+  // resolved ("f(3) = 2(3) + 1" plans from 2(3) + 1); finished at the value, the simplified rule or k alone
+  ['f(x) = 3x + 2. Find f(4).', null, 'substitute', 'x', 'expr', '3x + 2'],
+  ['f(x) = 3x + 2. Find f(4).', 'f(4) = 3(4) + 2', 'multiply-signed', '3(4)', 'expr'],
+  ['f(x) = 3x + 2. Find f(4).', 'f(4) = 14', null, null, null],
+  ['f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', null, 'distribute', '2(x + 2)', 'expr'],
+  ['f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', 'g(x) = 2x + 4 + 1', 'combine-like-terms', '+ 4 + 1', 'expr'],
+  ['f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', 'g(x) = 2x + 5', null, null, null],
+  ['f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.', '6 = 1 + k', 'undo-add-sub', '1', 'statement'],
+  ['f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.', 'k = 5', null, null, null]
 ].forEach(([text, from, move, part, kind, shown]) => {
   const P = S.analyzeProblem(text), pl = ST.plan(P, from, {}), where = `hand case ${text} from ${from || 'the problem'}`;
   if (move === null) {
@@ -159,6 +181,17 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ok(ex3 && /^Simplify 1\/\d+ \+ \d+\/\d+$/.test(ex3.problem) && ex3.point.key === 'why-rewrite-fraction' && S.verifyExample(ex3.problem, ex3.steps, P3).ok, `the rewrite-form example for two fractions (${ex3 && ex3.problem})`);
   const P4 = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), ex4 = ST.example(ST.plan(P4, null, {}), P4, 3);
   ok(ex4 && /^Evaluate /.test(ex4.problem) && ex4.point.key === 'why-substitute', `the Evaluate substitution example stays an Evaluate problem (${ex4 && ex4.problem})`);
+}
+// function notation (extension 12): a graph phrase has no move to plan, and no line of any kind crashes the planner
+{
+  const Pc = S.analyzeProblem('g(x) = f(x + 2). How does the graph of g compare to the graph of f?');
+  ok(Pc.ok && Pc.kind === 'func' && !ST.plan(Pc, null, {}).ok && !ST.plan(Pc, 'left 2', {}).ok, 'a graph-phrase problem plans nothing (ok: false)');
+  const Pw = S.analyzeProblem('f(x) = 2x + 1 and g(x) = 3f(x). Write g(x).');
+  ['g(x) =', 'h(3) = 2', 'g(x) = f(x) + ', '3(2x + 1)', 'left 2', ''].forEach((from) => {
+    let pl = null, threw = false;
+    try { pl = ST.plan(Pw, from, { lines: [from] }); } catch (e) { threw = true; }
+    ok(!threw && pl && typeof pl.ok === 'boolean', `a function problem plans from "${from}" without a crash`);
+  });
 }
 ok(T.en['nx-wrong'] === 'That’s not the move this hint has in mind. Try another one.' && T.es['nx-wrong'] === 'Ese no es el movimiento que esta pista tiene en mente. Prueba otro.', 'the softer nx-wrong wording in both languages');
 
@@ -212,6 +245,20 @@ ok(CFG.next.levels === 4 && CFG.next.menuSize >= 3 && CFG.next.idleSeconds > 0 &
   ok(!/=>|\blet\b|\bconst\b|`/.test(src), `${f} is plain ES5`);
   ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), `${f}: no DOM, storage, network or clock`);
 });
+
+// vertex form with h < 0 (Part 3 review): the template example never shows the student's own square, (x + 1)² for
+// x² + 2x + 5 (it did in 33 of 200 seeds while the leak guard missed h < 0)
+{
+  const P = S.analyzeProblem('Write y = x^2 + 2x + 5 in vertex form'), pl = ST.plan(P, 'y = x^2 + 2x + 5');
+  let shown = 0, own = 0;
+  for (let seed = 0; seed < 200; seed++) {
+    const ex = ST.example(pl, P, seed);
+    if (!ex) continue;
+    shown++;
+    if ([ex.problem].concat(ex.steps).some((l) => String(l).replace(/\s+/g, '').indexOf('(x+1)²') >= 0)) own++;
+  }
+  ok(shown > 0 && own === 0, `vertex form, h < 0: ${own} of ${shown} template examples show the student's own square (x + 1)²`);
+}
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
 console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

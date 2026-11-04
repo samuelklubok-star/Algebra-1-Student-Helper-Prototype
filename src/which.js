@@ -186,6 +186,9 @@
     if (!ST || typeof ST.plan !== 'function') return null;
     var A = S.analyzeProblem(String(problemText || ''));
     if (!A.ok) return null;
+    // a graph phrase (function notation: "How does the graph of g compare to the graph of f?") has no planned move;
+    // its one move is to compare (data/moves.json)
+    if (A.kind === 'func' && A.mode === 'compare') return 'compare';
     var pl = null;
     try { pl = ST.plan(A, null, { word: !!(opts && opts.word) }); } catch (e) { pl = null; }
     return pl && pl.ok && pl.move ? MOVE_BIN[pl.move] || pl.move : null;
