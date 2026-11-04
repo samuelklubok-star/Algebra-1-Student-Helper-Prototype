@@ -921,7 +921,7 @@
         "label": "Read only part of a grouped quantity"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "AI-A.SSE.1 is a parent stem, tagged because its own text is about context; AI-A.SSE.1b covers treating a group like P(1 + r)ⁿ as one quantity, and this chunking (1b) could be split into its own skill. Slope and intercept (linf-interpret, stat-interpret-slope-intercept) and a and b in a(b)^x (exp-interpret-params) have their own skills; use this one for general and polynomial expressions, like the area (x + 3)(x − 2)."
   },
   {
@@ -1750,15 +1750,13 @@
       "lin-ineq-two-step",
       "num-accuracy"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "non-viable-answer"
+    ],
     "moves": [
       "interpret"
     ],
     "proposedMistakes": [
-      {
-        "id": "non-viable-answer",
-        "label": "Gave an answer that can’t happen in the story"
-      },
       {
         "id": "rounded-wrong-way",
         "label": "Rounded the wrong way for the story"
@@ -2142,17 +2140,14 @@
       "func-evaluate"
     ],
     "commonMistakes": [
-      "lost-solution"
+      "lost-solution",
+      "input-output-swap"
     ],
     "moves": [
       "graph",
       "read-table"
     ],
     "proposedMistakes": [
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
-      },
       {
         "id": "misread-graph",
         "label": "Read the wrong point from the graph"
@@ -2240,7 +2235,8 @@
       "arithmetic",
       "negative-square",
       "order-of-operations",
-      "word-setup"
+      "word-setup",
+      "input-output-swap"
     ],
     "moves": [
       "substitute",
@@ -2250,10 +2246,6 @@
       {
         "id": "notation-as-multiply",
         "label": "Read f(3) as f times 3"
-      },
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
       }
     ],
     "engineSupport": "partial",
@@ -2272,21 +2264,19 @@
     "prerequisites": [
       "func-evaluate"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "input-output-swap"
+    ],
     "moves": [
       "interpret"
     ],
     "proposedMistakes": [
       {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
-      },
-      {
         "id": "missing-units",
         "label": "Left out the units or what the numbers mean"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": ""
   },
   {
@@ -2305,17 +2295,14 @@
       "found-inequality-graph"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "input-output-swap"
     ],
     "moves": [
       "graph",
       "read-table"
     ],
     "proposedMistakes": [
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
-      },
       {
         "id": "range-from-endpoints",
         "label": "Used only the end points instead of the lowest and highest points"
@@ -2338,17 +2325,14 @@
       "func-domain-range",
       "func-interpret-notation"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "non-viable-answer"
+    ],
     "moves": [
       "interpret"
     ],
-    "proposedMistakes": [
-      {
-        "id": "non-viable-answer",
-        "label": "Gave an answer that can’t happen in the story"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "partial",
     "reviewNotes": ""
   },
   {
@@ -2366,16 +2350,13 @@
       "func-domain-range"
     ],
     "commonMistakes": [
-      "inequality-endpoint"
+      "inequality-endpoint",
+      "intercept-axis-swap"
     ],
     "moves": [
       "graph"
     ],
     "proposedMistakes": [
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      },
       {
         "id": "sign-vs-direction",
         "label": "Mixed up positive or negative with increasing or decreasing"
@@ -2401,7 +2382,9 @@
     "prerequisites": [
       "func-intercepts-sign"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "input-output-swap"
+    ],
     "moves": [
       "graph"
     ],
@@ -2413,10 +2396,6 @@
       {
         "id": "interval-uses-y",
         "label": "Wrote an interval with y-values instead of x-values"
-      },
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
       }
     ],
     "engineSupport": "not-yet",
@@ -2794,18 +2773,14 @@
     "commonMistakes": [
       "sign-slip",
       "rate-start-swap",
-      "slope-flipped"
+      "slope-flipped",
+      "intercept-axis-swap"
     ],
     "moves": [
       "plot",
       "graph"
     ],
-    "proposedMistakes": [
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "not-yet",
     "reviewNotes": ""
   },
@@ -2903,18 +2878,14 @@
     "commonMistakes": [
       "arithmetic",
       "inverse-operation",
-      "move-term-sign"
+      "move-term-sign",
+      "intercept-axis-swap"
     ],
     "moves": [
       "substitute",
       "plot"
     ],
-    "proposedMistakes": [
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": ""
   },
@@ -2992,7 +2963,7 @@
         "label": "Left out the units or what the numbers mean"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "stat-interpret-slope-intercept is the version for a line fitted to data (AI-S.ID.7)."
   },
   {
@@ -3214,7 +3185,9 @@
       "exp-interpret-params",
       "func-increase-decrease"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "intercept-axis-swap"
+    ],
     "moves": [
       "graph",
       "substitute"
@@ -3223,10 +3196,6 @@
       {
         "id": "graph-touches-axis",
         "label": "Drew an exponential graph that touches or crosses the x-axis"
-      },
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
       }
     ],
     "engineSupport": "not-yet",
@@ -3290,17 +3259,14 @@
     ],
     "commonMistakes": [
       "word-setup",
-      "growth-factor-rate"
+      "growth-factor-rate",
+      "input-output-swap"
     ],
     "moves": [
       "read-table",
       "graph"
     ],
     "proposedMistakes": [
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
-      },
       {
         "id": "rounded-wrong-way",
         "label": "Rounded the wrong way for the story"
@@ -3328,22 +3294,20 @@
       "exp-graph",
       "func-compare"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "early-values-only"
+    ],
     "moves": [
       "compare",
       "read-table"
     ],
     "proposedMistakes": [
       {
-        "id": "early-values-only",
-        "label": "Decided which grows faster from only the first few values"
-      },
-      {
         "id": "curve-means-exponential",
         "label": "Called any curve exponential"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Comparing average rates of change of an exponential over two intervals (AI-F.IF.6) is in func-avg-rate. Fold it in here if teachers want an exponential-specific version."
   },
   {
@@ -3366,7 +3330,8 @@
       "arithmetic",
       "sign-slip",
       "add-vs-multiply",
-      "word-setup"
+      "word-setup",
+      "input-output-swap"
     ],
     "moves": [
       "classify",
@@ -3376,10 +3341,6 @@
       {
         "id": "division-reversed",
         "label": "Divided in the wrong order"
-      },
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
       },
       {
         "id": "zero-start-index",
@@ -3735,18 +3696,14 @@
     ],
     "commonMistakes": [
       "zero-product",
-      "lost-solution"
+      "lost-solution",
+      "intercept-axis-swap"
     ],
     "moves": [
       "factor",
       "graph"
     ],
-    "proposedMistakes": [
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "Also covers cubic functions with the factors given, like P(x) = (x − 2)(x² − 9), per the AI-A.APR.3 note; reading zeros from a graph (solving by graphing, part vi of AI-A.REI.4b); and double zeros, where the graph touches the x-axis without crossing it. Builds on func-intercepts-sign in the functions unit."
   },
@@ -4070,7 +4027,8 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "intercept-axis-swap"
     ],
     "moves": [
       "graph",
@@ -4080,10 +4038,6 @@
       {
         "id": "parabola-direction",
         "label": "Mixed up whether the parabola opens up or down (minimum vs. maximum)"
-      },
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
       }
     ],
     "engineSupport": "not-yet",
@@ -4106,29 +4060,21 @@
       "quad-zeros-factors",
       "func-domain-context"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "intercept-axis-swap",
+      "input-output-swap",
+      "non-viable-answer"
+    ],
     "moves": [
       "interpret"
     ],
     "proposedMistakes": [
       {
-        "id": "non-viable-answer",
-        "label": "Gave an answer that can’t happen in the story"
-      },
-      {
-        "id": "intercept-axis-swap",
-        "label": "Mixed up the x-intercept and the y-intercept"
-      },
-      {
         "id": "missing-units",
         "label": "Left out the units or what the numbers mean"
-      },
-      {
-        "id": "input-output-swap",
-        "label": "Mixed up the input (x) and the output (y or f(x))"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "Merges the drafted max/min-in-context and zeros/intercept-in-context skills; finding the vertex is quad-axis-vertex or quad-vertex-form-convert, and finding zeros is a solving skill. Split vertex from zeros if one session is too short. Intervals where a quadratic model is increasing, decreasing, positive or negative (AI-F.IF.4) are left to func-increase-decrease and func-intercepts-sign."
   },
   {
@@ -4357,22 +4303,16 @@
       "stat-shape-center",
       "stat-box-plot"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "mixed-measures",
+      "center-only"
+    ],
     "moves": [
       "compare",
       "interpret"
     ],
-    "proposedMistakes": [
-      {
-        "id": "mixed-measures",
-        "label": "Compared a mean from one group with a median from the other"
-      },
-      {
-        "id": "center-only",
-        "label": "Compared only the centers and left out the spread"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "partial",
     "reviewNotes": "Data may be given as lists, dot plots, histograms, or side-by-side box plots. Answers are written sentences."
   },
   {
@@ -4529,7 +4469,7 @@
         "label": "Left out the units or what the numbers mean"
       }
     ],
-    "engineSupport": "not-yet",
+    "engineSupport": "partial",
     "reviewNotes": "linf-interpret (AI-F.LE.5) interprets a linear function given in context; this skill is the version for a line fitted to data (AI-S.ID.7) and builds on it. Also cover when an intercept makes no sense in context."
   },
   {
@@ -4574,18 +4514,15 @@
     "prerequisites": [
       "stat-scatter-association"
     ],
-    "commonMistakes": [],
+    "commonMistakes": [
+      "correlation-as-cause"
+    ],
     "moves": [
       "classify",
       "interpret"
     ],
-    "proposedMistakes": [
-      {
-        "id": "correlation-as-cause",
-        "label": "Said one thing causes the other just because they are linked"
-      }
-    ],
-    "engineSupport": "not-yet",
+    "proposedMistakes": [],
+    "engineSupport": "partial",
     "reviewNotes": "On the Regents this often follows an r value or a two-way table. The only prerequisite is the scatter plot skill, so it can be taught early."
   }
 ]

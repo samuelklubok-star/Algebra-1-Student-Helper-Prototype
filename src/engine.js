@@ -1311,6 +1311,7 @@
     if (raw != null && /\balgebraic(?:ally|amente)\b/i.test(String(raw))) raw = String(raw).replace(/\s*,?\s*\balgebraic(?:ally|amente)\b/ig, '');
     // the rounding reader comes first: it takes the phrase off and reads the rest with every reader below ("Solve for
     // x: 7x = 30. Round …" would otherwise reach readLiteral with the phrase still on)
+    var pIn = readInterpret(raw); if (pIn) return pIn;   // extension 9 (Part 4): a meaning question with its own key
     var pRd = readRounded(raw); if (pRd) return pRd;
     var pML = readLiteral(raw); if (pML) return pML;
     var pWE = readWords(raw); if (pWE) return pWE;
@@ -3647,6 +3648,7 @@
     if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
     if (P.kind === 'classify') return checkClassify(P, lineTexts || [], opts);
     if (P.kind === 'data') return checkData(P, lineTexts || [], opts);   // data lists (extension 13): reads its rounding itself
+    if (P.kind === 'interpret') return checkInterpret(P, lineTexts || []);
     if (P.round) return checkRounded(P, lineTexts || [], opts);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
     if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
@@ -4251,6 +4253,7 @@
   function leakCheck(text, P, opts) {
     if (!text || !P || !P.ok) return null;
     if (P.round) { var rdf = roundLeak(looseText(text), P); if (rdf) return rdf; }   // extension 8: the rounded answer (a function problem's too)
+    if (P.kind === 'interpret') return interpretLeak(text, P);   // extension 9 (Part 4)
     if (P.kind === 'func') return funcLeak(text, P, opts);
     if (opts && opts.model) { var ml = modelLeak(text, opts.model); if (ml) return ml; }
     var t = looseText(text), v = P.variable;
@@ -4435,6 +4438,8 @@
       // normalizing), whatever its word; the word itself is no reason, because the page shows classify examples only as a
       // balanced set chosen without the student's answer (src/examples.js pick)
       if (ep.kind === 'classify') return clItemKey(ep) === clItemKey(studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
+      // a meaning question (extension 9, Part 4): never the student's own question, whatever its choice
+      if (ep.kind === 'interpret') return inItemKey(ep) === inItemKey(studentP) ? { ok: false, reason: 'same-item' } : { ok: true, result: r };
       var same = ep.kind === 'expr' ? sameExpr(ep.expr, studentP.expr) : sameSet(ep.stmt, studentP.stmt);
       if (same) return { ok: false, reason: 'same-answer' };
     }
@@ -6439,6 +6444,236 @@
       }
     }
     return null;
+  }
+
+  // ---- interpret (extension 9, Part 4) ----
+  // A meaning question in context ("In C = 12n + 30, what does 30 mean?", "What does f(3) = 45 mean?", "What is a sensible
+  // domain?", "Does this show that … causes …?", "Which grows faster after year 5?") answered by choosing one of 3 or 4
+  // written options. The problem text carries its options in both languages and its own key, in markup the page never
+  // shows (interpretShow gives the words without it):
+  //   <English stem> (A) <option> (B) <option> (C) <option> [(D) <option>] [es] <Spanish stem> (A) … [key B] [skill <id>]
+  //   [tag C <mistake id>] …
+  // A text with only one language is "<stem> (A) …" (English) or "[es] <stem> (A) …" (Spanish; src/examples.js esProblem).
+  // The engine judges the choice from that key alone (never an AI). A line is a choice when it gives one letter ("B",
+  // "(b)", "B because …", "the answer is B", "opción B") or the words of one option in English or Spanish (the whole
+  // option, or every word only that option has); two letters ("A or B"), "not B", or the words of two options are no
+  // answer. A pick that is not the key is flagged with a short nudge chosen by that option's tag (a mistake id), never
+  // the key's words or letter (interpretLeak checks every nudge). answerText is the key's letter, "(B)", the same in
+  // both languages. The page asks for the meaning in the student's own words after the right pick and keeps them in
+  // memory only; the engine never reads or grades them.
+  //   readInterpret(raw) → P or null; checkInterpret(P, lines) → the result shape of check(); interpretLeak(text, P);
+  //   inItemKey(P) (verifyExample: an example is never the student's own question); interpretText(raw, lang) → the
+  //   problem in one language with its markup; interpretShow(raw, lang) → { stem, options: [{ letter, text }] } or null.
+  MESSAGES['in-fin'] = 'Now choose one answer. Write its letter or the words of that choice.';
+  MESSAGES['in-one'] = 'Pick just one answer. Write one letter or the words of one choice.';
+  MESSAGES['in-nudge'] = 'Read the question again, then read each choice. Which one fits the story best?';
+  MESSAGES['in-nudge-rate-start-swap'] = 'Look at which number goes with the letter that changes. Does that number change the total again and again, or only one time?';
+  MESSAGES['in-nudge-input-output-swap'] = 'Look at the number inside the parentheses and the number after the equal sign. Which one is the input, and which one is the output?';
+  MESSAGES['in-nudge-non-viable-answer'] = 'Think about the story. Could every one of those values really happen, like a negative time or half a ticket?';
+  MESSAGES['in-nudge-intercept-axis-swap'] = 'Think about where each point sits on the graph. Is it where the graph meets the x-axis or the y-axis?';
+  MESSAGES['in-nudge-mixed-measures'] = 'Compare the same kind of number for both groups. Which numbers tell the middle, and which tell how spread out the data is?';
+  MESSAGES['in-nudge-center-only'] = 'A full comparison talks about the middle and the spread. Does that choice say something about both?';
+  MESSAGES['in-nudge-correlation-as-cause'] = 'Two things can go up together without one making the other happen. What else could explain the link?';
+  MESSAGES['in-nudge-early-values-only'] = 'Look past the first few values. What happens to each amount as the inputs keep growing?';
+  var IN_MARK = /\[\s*(key|skill|tag)\s+([^\[\]]*?)\s*\]/gi;
+  var IN_ES = /\s*\[\s*es\s*\]\s*/i;
+  var IN_OPT = /(^|\s)\(([A-D])\)\s+/g;
+  var IN_LETTERS = 'ABCD';
+  var IN_STOP = { the: 1, a: 1, an: 1, of: 1, to: 1, 'in': 1, on: 1, 'for': 1, and: 1, or: 1, is: 1, are: 1, it: 1, its: 1, each: 1, per: 1, that: 1, 'this': 1,
+    'with': 1, at: 1, by: 1, as: 1, be: 1, from: 1, than: 1, how: 1, what: 1, when: 1, which: 1, there: 1, they: 1, their: 1, has: 1, have: 1, was: 1, were: 1,
+    el: 1, la: 1, los: 1, las: 1, un: 1, una: 1, unos: 1, unas: 1, de: 1, del: 1, al: 1, en: 1, por: 1, para: 1, y: 1, o: 1, es: 1, son: 1, que: 1, cada: 1,
+    con: 1, se: 1, su: 1, sus: 1, lo: 1, como: 1, hay: 1, mas: 1, muy: 1 };
+  // the words a student may put before or after a letter ("the answer is B", "B because …", "opción B")
+  var IN_CUE = { answer: 1, option: 1, choice: 1, letter: 1, pick: 1, picked: 1, choose: 1, chose: 1, is: 1, opcion: 1, respuesta: 1, letra: 1, elijo: 1, escojo: 1, elegi: 1, es: 1, la: 1, el: 1, my: 1, mi: 1 };
+  var IN_BECAUSE = { because: 1, since: 1, cause: 1, bc: 1, porque: 1, pues: 1, ya: 1 };
+  var IN_JOIN = { or: 1, o: 1, u: 1, and: 1, y: 1, e: 1 };   // "A or B", "A y C": a letter beside another
+  var IN_NOT = { not: 1, no: 1, isnt: 1, nor: 1, ni: 1, never: 1, nunca: 1 };
+  function inPlain(s) {
+    return String(s || '').toLowerCase().replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e').replace(/[íìïî]/g, 'i').replace(/[óòöô]/g, 'o').replace(/[úùüû]/g, 'u')
+      .replace(/[’']/g, '').replace(/[^a-z0-9ñ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function inSplit(part) {
+    var marks = [], m, i;
+    part = String(part || '').replace(/\s+/g, ' ').trim();
+    if (!part) return null;
+    IN_OPT.lastIndex = 0;
+    while ((m = IN_OPT.exec(part))) marks.push({ letter: m[2], at: m.index + m[1].length, end: IN_OPT.lastIndex });
+    if (marks.length < 3 || marks.length > 4) return null;
+    for (i = 0; i < marks.length; i++) if (marks[i].letter !== IN_LETTERS.charAt(i)) return null;
+    var stem = part.slice(0, marks[0].at).trim(), options = [];
+    for (i = 0; i < marks.length; i++) options.push(part.slice(marks[i].end, i + 1 < marks.length ? marks[i + 1].at : part.length).trim());
+    if (!stem || options.some(function (o) { return !o; })) return null;
+    return { stem: stem, options: options };
+  }
+  // the markup of a text: { key, skill, tags: { letter: id }, en, es } (the two parts as written), or null
+  function inParse(raw) {
+    var text0 = String(raw == null ? '' : raw).trim(), out = { key: null, skill: null, tags: {}, en: '', es: '' }, m, bad = false;
+    if (!/\[\s*key\s+[A-D]\s*\]/i.test(text0)) return null;
+    IN_MARK.lastIndex = 0;
+    while ((m = IN_MARK.exec(text0))) {
+      var what = m[1].toLowerCase(), val = m[2];
+      if (what === 'key') { if (out.key || !/^[A-D]$/i.test(val)) bad = true; else out.key = val.toUpperCase(); }
+      else if (what === 'skill') out.skill = val;
+      else { var tg = /^([A-D])\s+([a-z][a-z0-9-]*)$/i.exec(val); if (tg) out.tags[tg[1].toUpperCase()] = tg[2]; else bad = true; }
+    }
+    if (bad || !out.key) return null;
+    var rest = text0.replace(IN_MARK, ' ').replace(/\s+/g, ' ').trim(), parts = rest.split(IN_ES);
+    if (parts.length > 2 || /\[|\]/.test(rest.replace(IN_ES, ' '))) return null;
+    out.en = parts[0].trim(); out.es = parts.length > 1 ? parts[1].trim() : '';
+    return out;
+  }
+  function inDistinct(words, others) {
+    return words.filter(function (w, i) { return !IN_STOP[w] && words.indexOf(w) === i && others.indexOf(w) < 0; });
+  }
+  function readInterpret(raw) {
+    var M = inParse(raw);
+    if (!M) return null;
+    var A = M.en ? inSplit(M.en) : null, B = M.es ? inSplit(M.es) : null;
+    if ((M.en && !A) || (M.es && !B) || (!A && !B)) return null;
+    var n = (A || B).options.length;
+    if (A && B && A.options.length !== B.options.length) return null;
+    if (IN_LETTERS.indexOf(M.key) >= n) return null;
+    var options = [], i;
+    for (i = 0; i < n; i++) options.push({ letter: IN_LETTERS.charAt(i), en: A ? A.options[i] : B.options[i], es: B ? B.options[i] : A.options[i], tag: M.tags[IN_LETTERS.charAt(i)] || null });
+    // the words only one option has, in each language (leaving out small words and the words of the question):
+    // the choice reader takes them as that option, and the leak guard watches the key's
+    var dist = { en: [], es: [] };
+    ['en', 'es'].forEach(function (lg) {
+      var stemW = inPlain(lg === 'en' ? (A || B).stem : (B || A).stem).split(' ');
+      var ws = options.map(function (o) { return inPlain(o[lg]).split(' ').filter(Boolean); });
+      ws.forEach(function (w, k) {
+        var others = [];
+        ws.forEach(function (o, j) { if (j !== k) others = others.concat(o); });
+        var d = inDistinct(w, others.concat(stemW));
+        if (!d.length) d = inDistinct(w, others);
+        // numbers alone ("Farm 1" against "Farm 2") are no words of their own: then only the whole choice counts
+        dist[lg].push(d.every(function (x) { return /^\d+$/.test(x); }) ? [] : d);
+      });
+    });
+    var body = (A || B).stem + ' ' + options.map(function (o) { return '(' + o.letter + ') ' + (A ? o.en : o.es); }).join(' ');
+    var P = { ok: true, raw: String(raw).trim(), body: body, kind: 'interpret', verb: 'interpret', topic: 'interpret', variable: null, lang: A ? 'en' : 'es',
+      answerText: '(' + M.key + ')', normalized: inPlain(body) };
+    P.interpret = { key: M.key, skill: M.skill, letters: IN_LETTERS.slice(0, n).split(''), stem: { en: A ? A.stem : B.stem, es: B ? B.stem : A.stem }, options: options, dist: dist,
+      keyText: { en: options[IN_LETTERS.indexOf(M.key)].en, es: options[IN_LETTERS.indexOf(M.key)].es }, skills: M.skill ? [M.skill] : [] };
+    return P;
+  }
+  // the choice a line makes: { letter } or { many: true } (two letters, or the words of two options) or null (no choice)
+  function inChoice(P, raw) {
+    var I = P.interpret, text = String(raw == null ? '' : raw), t = ' ' + inPlain(text) + ' ', words = {}, nWords = 0;
+    if (!t.trim()) return null;
+    // "(B)", "B)" and "b." at the start are letters for sure: written as one word the plain text keeps
+    var marked = text.replace(/\(\s*([A-Da-d])\s*\)/g, ' optx$1 ').replace(/(^|\s)([A-Da-d])\)/g, '$1optx$2 ').replace(/^\s*([A-Da-d])\s*[.:,;\-–—]/, 'optx$1 ');
+    var tp = ' ' + inPlain(marked) + ' ';
+    // the words of an option, English or Spanish: the whole phrase first (taken off the text before letters are read)
+    I.options.forEach(function (o) {
+      ['en', 'es'].forEach(function (lg) {
+        var ph = inPlain(o[lg]);
+        if (ph && t.indexOf(' ' + ph + ' ') >= 0) { if (!words[o.letter]) nWords++; words[o.letter] = true; tp = tp.split(' ' + ph + ' ').join(' # '); }
+      });
+    });
+    if (!nWords) {
+      I.options.forEach(function (o, k) {
+        ['en', 'es'].forEach(function (lg) {
+          var d = I.dist[lg][k];
+          if (d.length && d.every(function (w) { return t.indexOf(' ' + w + ' ') >= 0; })) { if (!words[o.letter]) nWords++; words[o.letter] = true; }
+        });
+      });
+    }
+    var tokens = tp.trim().split(' '), letters = {}, nLetters = 0, negated = false, i;
+    for (i = 0; i < tokens.length; i++) {
+      var tok = tokens[i], L = null, prev = tokens[i - 1], prev2 = tokens[i - 2], next = tokens[i + 1];
+      if (/^optx[a-d]$/.test(tok)) L = tok.charAt(4).toUpperCase();
+      else if (/^[b-d]$/.test(tok)) L = tok.toUpperCase();
+      else if (tok === 'a') {
+        var endish = next === undefined || next === '#' || !!IN_BECAUSE[next], isL = function (x) { return /^(?:optx[a-d]|[a-d])$/.test(x || ''); }, joined = (!!IN_JOIN[next] && isL(tokens[i + 2])) || (!!IN_JOIN[prev] && isL(prev2)) || isL(next);
+        if (tokens.length === 1 || joined || (endish && (i === 0 || !!IN_CUE[prev] || (prev === 'is' && !!IN_CUE[prev2])))) L = 'A';
+      }
+      if (!L || I.letters.indexOf(L) < 0) continue;
+      if (prev && IN_NOT[prev]) negated = true;
+      if (!letters[L]) nLetters++;
+      letters[L] = true;
+    }
+    if (negated) return null;
+    var lk = Object.keys(letters), wk = Object.keys(words);
+    if (nLetters > 1) return { many: true };
+    if (nLetters === 1) return wk.length && (wk.length > 1 || wk[0] !== lk[0]) ? { many: true } : { letter: lk[0] };
+    if (nWords > 1) return { many: true };
+    return nWords === 1 ? { letter: wk[0] } : null;
+  }
+  function checkInterpret(P, lineTexts) {
+    var lines = [], firstWrong = -1, answered = -1, lastOkIndex = -1, nonEmpty = 0, many = false, picked = null, i;
+    for (i = 0; i < lineTexts.length; i++) {
+      var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
+      lines.push(r);
+      if (!String(lineTexts[i] || '').trim()) { r.status = 'empty'; continue; }
+      nonEmpty++;
+      if (answered >= 0 || firstWrong >= 0) continue;
+      var c = inChoice(P, lineTexts[i]);
+      r.normalized = inPlain(lineTexts[i]);
+      if (!c || c.many) { if (c && c.many) many = true; r.status = 'side'; r.note = 'not a choice'; continue; }
+      r.simplified = c.letter; r.prevIndex = -1; picked = c.letter;
+      if (c.letter === P.interpret.key) { r.status = 'ok'; answered = i; lastOkIndex = i; continue; }
+      var opt = P.interpret.options[IN_LETTERS.indexOf(c.letter)], tag = opt && opt.tag;
+      r.status = 'wrong'; r.reason = 'interpret'; firstWrong = i;
+      withMsg(r, tag && MESSAGES['in-nudge-' + tag] ? 'in-nudge-' + tag : 'in-nudge', {});
+      r.diag = { tags: tag ? [tag] : [], facts: { correctSolution: P.answerText + ' ' + P.interpret.keyText.en, given: c.letter } };
+    }
+    var state, msg = null;
+    if (firstWrong >= 0) state = 'wrong';
+    else if (answered >= 0) state = 'complete';
+    else if (nonEmpty) { state = 'incomplete'; msg = withMsg({}, many ? 'in-one' : 'in-fin', {}); }
+    else state = 'empty';
+    return {
+      ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: -1, lastOkIndex: lastOkIndex, state: state,
+      message: msg ? msg.message : null, messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: -1,
+      interpret: { picked: picked, right: answered >= 0 }
+    };
+  }
+  // the leak guard: a text gives the answer away when it holds the key's words (the whole option, or every word only the
+  // key has, in English or Spanish) or names the key's letter as a choice ("(B)", "B)", "option B", "the answer is B",
+  // "opción B", a sentence that is only "B")
+  function interpretLeak(text, P) {
+    var I = P.interpret, k = IN_LETTERS.indexOf(I.key), t = ' ' + inPlain(text) + ' ', lg, s;
+    var langs = ['en', 'es'];
+    for (var j = 0; j < langs.length; j++) {
+      lg = langs[j];
+      var ph = inPlain(I.options[k][lg]);
+      if (ph && t.indexOf(' ' + ph + ' ') >= 0) return { form: I.options[k][lg] };
+      var d = I.dist[lg][k];
+      if (d.length && d.every(function (w) { return t.indexOf(' ' + w + ' ') >= 0; })) return { form: d.join(' ') };
+    }
+    var key = I.key, sentences = String(text || '').split(/(?:[!?;\n]|\.(?!\d))+/);
+    // (the letter A is also a word: "pick a choice" names no letter, so A counts there only as a capital or in parentheses)
+    var cueRe = new RegExp('(?:^|[^a-záéíóúñ])(?:option|choice|answer|letter|pick|choose|opci[oó]n|respuesta|letra|elige|escoge)\\s*(?:is\\s+|es\\s+|:\\s*)?(?:la\\s+|el\\s+)?(\\(?)\\s*(' + key + ')(?![a-z0-9])', 'gi');
+    var cue = { test: function (x) { var m; cueRe.lastIndex = 0; while ((m = cueRe.exec(x))) { if (key !== 'A' || m[1] || m[2] === 'A') return true; } return false; } };
+    for (var q = 0; q < sentences.length; q++) {
+      s = sentences[q];
+      if (new RegExp('^\\s*[¿¡]?\\s*\\(?\\s*' + key + '\\s*\\)?\\s*$', 'i').test(s)) return { form: key };
+      if (new RegExp('\\(\\s*' + key + '\\s*\\)', 'i').test(s) || new RegExp('(?:^|\\s)' + key + '\\)', 'i').test(s) || cue.test(s)) return { form: key };
+      if (new RegExp('(?:^|\\s)(?:is|es)\\s+(?:la\\s+)?' + key + '(?![A-Za-z0-9])').test(s)) return { form: key };
+    }
+    return null;
+  }
+  // the question a problem asks, as one key: its stem and options in English (else Spanish), plain
+  function inItemKey(P) {
+    if (!P || P.kind !== 'interpret') return null;
+    var I = P.interpret, lg = P.lang === 'es' ? 'es' : 'en';
+    return 'q:' + inPlain(I.stem[lg] + ' ' + I.options.map(function (o) { return o[lg]; }).join(' '));
+  }
+  // the problem in one language, with its markup (key, skill, tags): what src/examples.js shows on the Spanish page
+  function interpretText(raw, lang) {
+    var M = inParse(raw);
+    if (!M) return String(raw == null ? '' : raw);
+    var part = lang === 'es' ? (M.es || M.en) : (M.en || M.es), marks = ' [key ' + M.key + ']' + (M.skill ? ' [skill ' + M.skill + ']' : '');
+    Object.keys(M.tags).sort().forEach(function (L) { marks += ' [tag ' + L + ' ' + M.tags[L] + ']'; });
+    return (lang === 'es' && M.es ? '[es] ' : '') + part + marks;
+  }
+  // the words a student sees, in one language, with no markup and no key: { stem, options: [{ letter, text }] }, or null
+  function interpretShow(raw, lang) {
+    var P = typeof raw === 'object' && raw && raw.kind === 'interpret' ? raw : readInterpret(raw);
+    if (!P) return null;
+    var lg = lang === 'es' ? 'es' : 'en';
+    return { stem: P.interpret.stem[lg], options: P.interpret.options.map(function (o) { return { letter: o.letter, text: o[lg] }; }) };
   }
 
   // ------------------------------------------------------- rounding (extension 8, Part 3 item 9)
@@ -8976,6 +9211,9 @@
     rewrite: rewrite,
     analyzeProblem: analyzeProblem,
     classifyItem: clItemKey,
+    interpretItem: inItemKey,
+    interpretText: interpretText,
+    interpretShow: interpretShow,
     check: check,
     funcLine: funcLine,
     funcLines: funcLines,

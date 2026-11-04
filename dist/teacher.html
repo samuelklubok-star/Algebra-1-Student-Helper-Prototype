@@ -755,6 +755,21 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .data-plot svg { display: block; max-width: 100%; height: auto; }
 .data-plot__later { margin: 4px 0 0; }
 
+/* meaning questions (Part 4, item 14; extension 9): the question, its choices, and the "own words" box after the right pick */
+.in-q { display: block; overflow-wrap: anywhere; }
+.in-q__stem { display: block; }
+.in-opts { display: block; margin: .45rem 0 0; }
+.in-opt { display: block; margin: .25rem 0; padding-left: 2.1em; text-indent: -2.1em; overflow-wrap: anywhere; }
+.in-opt__letter { display: inline-block; min-width: 1.9em; text-indent: 0; font-weight: 700; }
+.problem-btn .in-q { font-weight: inherit; }
+.in-words { margin: .8rem 0 0; padding: .7rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.in-words__label { display: block; font-weight: 700; }
+.in-words__text { display: block; width: 100%; box-sizing: border-box; min-height: 4.2em; margin: .35rem 0 0; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; resize: vertical; }
+.in-words.is-saved .in-words__text { color: var(--ink-2); }
+.in-words__status { margin: .4rem 0 0; }
+.in-words__status:empty { display: none; }
+@media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
+
 /* Teacher page (dist/teacher.html). Builds on the tokens and components in style.css. */
 
 /* One color for every chart mark (single series). Checked with the dataviz palette validator:
@@ -1403,6 +1418,29 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     { id: 'histogram-bin-edge', label: 'Counted a value on the edge of an interval in the interval next to it', skill: 'stat-dot-plot-histogram',
       question: 'Which values sit right on the edge of the interval? Which interval does each one belong to?',
       nudge: 'In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.' },
+    // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by choosing one
+    // option; each option that is not the key carries the slip it stands for (the engine's tag is that id)
+    { id: 'input-output-swap', label: 'Mixed up the input (x) and the output (y or f(x))', skill: 'func-interpret-notation',
+      question: 'Which number goes into the function, and which number comes out?',
+      nudge: 'In {n}, check which number is inside the parentheses. That one is the input, and the number after the equal sign is the output.' },
+    { id: 'non-viable-answer', label: 'Gave an answer that can’t happen in the story', skill: 'func-domain-context',
+      question: 'Could that value really happen in the story?',
+      nudge: 'In {n}, think about what the numbers stand for. A time can’t be negative, and you can’t buy half a ticket.' },
+    { id: 'intercept-axis-swap', label: 'Mixed up the x-intercept and the y-intercept', skill: 'quad-interpret-context',
+      question: 'Where does the graph cross the y-axis, and where does it cross the x-axis?',
+      nudge: 'In {n}, check which axis the point is on. At the y-intercept x is 0, and at an x-intercept the output is 0.' },
+    { id: 'mixed-measures', label: 'Compared a center of one group with a different kind of measure for the other', skill: 'stat-compare-distributions',
+      question: 'Which numbers tell the middle of each group, and which tell the spread?',
+      nudge: 'In {n}, compare a center with a center and a spread with a spread. Look again at which numbers go together.' },
+    { id: 'center-only', label: 'Compared only the centers and left out the spread', skill: 'stat-compare-distributions',
+      question: 'What does the question ask you to compare besides the middle?',
+      nudge: 'In {n}, look for a choice that talks about the middle and the spread. One of them is not enough here.' },
+    { id: 'correlation-as-cause', label: 'Said one thing causes the other just because they are linked', skill: 'stat-correlation-causation',
+      question: 'Could something else make both of these go up together?',
+      nudge: 'In {n}, a link between two things is not proof that one makes the other happen. Only an experiment can show that.' },
+    { id: 'early-values-only', label: 'Decided which grows faster from only the first few values', skill: 'exp-compare-growth',
+      question: 'What happens to each amount if you keep going past the first few values?',
+      nudge: 'In {n}, look at bigger inputs too. Which amount is ahead when the inputs get large?' },
     { id: 'other', label: 'Other or unclear',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
       nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
@@ -1477,7 +1515,15 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'association-sign': 'association-sign',
     'r-sign-strength': 'r-sign-strength',
     'freq-vs-value': 'freq-vs-value',
-    'histogram-bin-edge': 'histogram-bin-edge'
+    'histogram-bin-edge': 'histogram-bin-edge',
+    // written explanations (Part 4, item 14; extension 9): the tag of the option picked
+    'input-output-swap': 'input-output-swap',
+    'non-viable-answer': 'non-viable-answer',
+    'intercept-axis-swap': 'intercept-axis-swap',
+    'mixed-measures': 'mixed-measures',
+    'center-only': 'center-only',
+    'correlation-as-cause': 'correlation-as-cause',
+    'early-values-only': 'early-values-only'
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
@@ -1791,6 +1837,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     if (has('mean') || has('median') || has('mode')) out.push('stat-mean-median');
     return out;
   }
+  // extension 9 (Part 4, item 14): a meaning question names its skill in its markup
+  typedSkillIds.push('expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
+    'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth');
 
   function skillsFor(text, S, opts) {
     var P, out;
@@ -1799,6 +1848,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     try {
       var ch = P.stmt && P.stmt.parts && P.stmt.parts[0];
       if (P.kind === 'classify') out = (P.classify && P.classify.skills || []).slice();   // a one-word classification names its skill (extension 7)
+      else if (P.kind === 'interpret') out = (P.interpret && P.interpret.skills || []).slice();   // a meaning question names its skill (extension 9, Part 4)
       else if (P.kind === 'system') out = systemSkills(P);
       // Part 3, extension 1: more than one letter (a statement to write from a story, a formula, letter coefficients)
       else if (P.kind === 'literal') out = !P.target ? (P.inequality ? ['sys-create-ineq'] : []) : (P.solved.coefIsLetter && P.target === 'x' && !/^\s*re(?:write|escrib)/i.test(P.raw) && !/[A-Z]/.test(P.body) ? ['lin-literal-coef'] : ['lin-formula-rearrange']);

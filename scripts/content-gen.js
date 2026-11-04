@@ -153,8 +153,22 @@ function okText(c) {
 // line a step with the template's move for it and the move's one-line why; verified by StepCheck.verifyExample in both
 // languages
 const ROUND_WHY = { en: 'Keep every digit until here, then round once to the place the problem asks for.', es: 'Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.' };
+// a meaning question (Part 4, item 14; extension 9): the worked example is another question with its chosen option, the
+// option's words as the one line (English, and Spanish as lineEs) and the template's why for it (c.why / c.whyEs);
+// verified by StepCheck.verifyExample in both languages (the Spanish text is src/examples.js esProblem: the Spanish part
+// alone)
+function interpretExample(c, P, level) {
+  const problem = c.story ? c.target : c.text, I = P.interpret;
+  if (!c.why || !c.whyEs) return null;
+  const steps = [{ line: I.keyText.en, lineEs: I.keyText.es, move: 'interpret', why: c.why, whyEs: c.whyEs }];
+  if (!S.verifyExample(problem, [I.keyText.en]).ok || !S.verifyExample(X.esProblem(problem), [I.keyText.es]).ok) return null;
+  return { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
+}
 function exampleFrom(c, tpl, level, skillId) {
   const problem = c.story ? c.target : c.text;
+  // a meaning question (extension 9, Part 4) goes to its own builder; every other problem goes on below as before
+  const inP = S.analyzeProblem(problem);
+  if (inP.ok && inP.kind === 'interpret') return interpretExample(c, inP, level);
   // an expression from words (Part 3, extension 2) has no verb to translate: its template gives the Spanish words
   // (textEs), kept on the example as problemEs; its first line is the writing move itself
   const fromWords = !c.story && !!c.textEs && WORDS_EN.test(problem);
@@ -373,7 +387,7 @@ md += '5. **Roots and powers**: name `extra-solution` for "±7" as the value of 
 md += '6. **Points and graphs** (`found-plot-points`, `found-inequality-graph`, `quad-graph-features`, `sys-graph-solve`, `sys-ineq-graph`, `sys-ineq-system-graph`, `sys-intersect-solve`, `exp-graph`, `linf-slope-graph`, `func-domain-range`, `func-intercepts-sign`, `func-increase-decrease`, `func-graph-story`, `func-compare`, `func-graph-abs-sqrt`, `func-piecewise-graph`, `func-is-function` as a graph): a typed point "(2, 3)", a list of points, or a description of a graph ("open circle at 3, shaded right", "a line through (0, 1) with slope 2") checked against the equation, plus a small picture the student plots on. The biggest gap in the functions unit: 11 skills.\n';
 md += '7. **Classifying** (done in Part 3, item 8: the `classify` kind, with the "Why?" reason). Opened `found-classify-rational`, `num-classify-sum-product`, `exp-linear-or-exp-table`, `exp-linear-or-exp-context`, `stat-shape-center` and `func-is-function`; `stat-scatter-association` and `stat-correlation-r` opened with the data lists (extension 13). A one-word answer can be guessed, so the check-up and the unlock check never ask one.\n';
 md += '8. **Rounding** (done in Part 3, item 9: "round to the nearest …" and ≈). Opened `num-accuracy` and the Regents form of `quad-formula-irrational`; `stat-std-dev` opened with the data lists (extension 13), which round the same way.\n';
-md += '9. **Interpretations** (`expr-interpret-context`, `quad-interpret-context`, `linf-interpret`, `func-interpret-notation`, `func-domain-context`, `stat-compare-distributions`, `stat-interpret-slope-intercept`, `stat-correlation-causation`): short typed answers matched to a key of accepted phrasings per problem (the AI coach could grade these when it is on; built in, a key per problem). Unblocks 8 skills.\n';
+md += '9. **Interpretations** (done in Part 4, item 14: the `interpret` kind). A meaning question answered by one of 3 or 4 written choices in English and Spanish, judged from the problem\'s own key; after the right pick the student writes the meaning in their own words, kept on the page and never graded. Opened `expr-interpret-context`, `func-interpret-notation`, `func-domain-context`, `linf-interpret`, `quad-interpret-context`, `stat-compare-distributions`, `stat-interpret-slope-intercept`, `stat-correlation-causation` and `exp-compare-growth` (as a meaning question; its graph form waits for extension 6). A choice can be guessed, so the check-up and the unlock check never ask one, and the done rule counts first-try-right picks only.\n';
 md += '10. **Vertex form** (done in Part 3, item 10: the `vertex-form` and `vertex-point` kinds). Opened `quad-vertex-form-read` and `quad-vertex-form-convert`.\n';
 md += '11. **Exponential expressions as answers** (done in Part 3, item 11: the `expwrite` kind). Opened `exp-write-points` and `seq-geom-write`.\n';
 md += '12. **Function notation and transformations** (done in Part 3, item 12: the `func` kind). Opened `func-transform-vertical`, `func-transform-horizontal` and `func-transform-stretch`, and `func-evaluate` reads f(x) form; the effect on a graph is still a sentence (9) or a picture (6).\n';

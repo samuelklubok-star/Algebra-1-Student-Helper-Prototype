@@ -23,6 +23,7 @@
  *   preferSkill(skills, problemSkill, prereqsOf)  the order to try: the problem's own skill first when the slip's home
  *                       skill (skills[0]) is a prerequisite of it, direct or through the map; else the order given
  *   esProblem(text)     the problem's words in Spanish (the verb, "for x =" and a rounding phrase at the end)
+ *                       (a meaning question, extension 9 of Part 4: its own Spanish part, markup kept, StepCheck.interpretText)
  *   esFunc(text)        a problem in function notation in Spanish (extension 12: "and", "Write g(x)", "Simplify g(x)
  *                       for", "If …, find k", the graph question), the rules and the math kept as written
  * UMD like src/engine.js: Node require / window.StepCheckExamples. Plain ES5, no DOM, clock, storage or network.
@@ -154,6 +155,9 @@
   }
   function esProblem(text) {
     var out = String(text), tail = '', i;
+    // a meaning question (extension 9, Part 4) carries its own Spanish: the Spanish part alone, with its markup (the page
+    // shows it through problemNodes, which never shows the markup)
+    if (S && S.interpretText && /\[\s*key\s+[A-D]\s*\]/i.test(out) && S.analyzeProblem(out).kind === 'interpret') return S.interpretText(out, 'es');
     // a rounding phrase at the end (extension 8), in the Spanish words the engine reads; taken off first, so the
     // problem before it is read on its own ("… for x. Round …" ends in "for x")
     for (i = 0; i < ROUND_ES.length; i++) if (ROUND_ES[i][0].test(out)) { tail = ROUND_ES[i][1]; out = out.replace(ROUND_ES[i][0], ''); break; }
@@ -181,7 +185,10 @@
   ];
   // every word an example shows, in one language: the problem, the story, each line and each why
   function wordsOf(ex, lang) {
-    var out = [problemIn(ex, lang)];
+    // a meaning question (extension 9, Part 4): the words shown, the question and each choice, never the markup or the
+    // letters of the list
+    var shown = S && S.interpretShow ? S.interpretShow(ex.problem, lang) : null;
+    var out = shown ? [shown.stem].concat(shown.options.map(function (o) { return o.text; })) : [problemIn(ex, lang)];
     if (ex.story) out.push(lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
     (ex.steps || []).forEach(function (st) { out.push(lang === 'es' && st.lineEs ? st.lineEs : st.line); out.push(lang === 'es' && st.whyEs ? st.whyEs : st.why); });
     return out;

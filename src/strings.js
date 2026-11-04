@@ -914,7 +914,28 @@
     'done-func-value': 'You found the value, and every step is correct.',
     'done-func-rule': 'The new rule is fully simplified, and every step is correct.',
     'done-func-compare': 'Yes, that is how the graph changes.',
-    'mt-shift-direction': 'the direction of a shift inside f( )'
+    'mt-shift-direction': 'the direction of a shift inside f( )',
+    // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by a choice, then
+    // the meaning in the student's own words (kept on this page only, never graded)
+    'in-choices': 'Choices',
+    'in-placeholder': 'Type a letter, like B, or the words of your choice',
+    'done-interpret': 'That choice fits. Now write what it means in your own words.',
+    'in-words-label': 'What it means, in your own words',
+    'in-words-note': 'Your words stay on this page. Nobody grades them.',
+    'in-words-save': 'Save my words',
+    'in-words-empty': 'Write a few words first.',
+    'in-words-saved': 'Saved. Putting it in your own words helps it stick.',
+    'in-not-first': 'This one took more than one pick, so it doesn’t count toward the skill. Try another one like it.',
+    'in-first': 'You picked it on your first try.',
+    'tree-in-count': 'Right on the first pick, with your own words: {n} of {need}',
+    'tree-in-rule': 'A choice can be a lucky guess, so only a first pick that is right counts, with the meaning in your own words.',
+    'mt-input-output-swap': 'the input and the output',
+    'mt-non-viable-answer': 'values that can happen in the story',
+    'mt-intercept-axis-swap': 'which axis a point is on',
+    'mt-mixed-measures': 'comparing the same kind of measure',
+    'mt-center-only': 'the spread',
+    'mt-correlation-as-cause': 'a link and a cause',
+    'mt-early-values-only': 'the later values'
   };
 
   var es = {
@@ -1745,6 +1766,26 @@
     'done-func-rule': 'La nueva regla está simplificada del todo, y todos los pasos están bien.',
     'done-func-compare': 'Sí, así cambia la gráfica.',
     'mt-shift-direction': 'la dirección de un desplazamiento dentro de f( )',
+    // explicaciones escritas (Parte 4, punto 14; extensión 9)
+    'in-choices': 'Opciones',
+    'in-placeholder': 'Escribe una letra, como B, o las palabras de tu opción',
+    'done-interpret': 'Esa opción encaja. Ahora escribe con tus palabras lo que significa.',
+    'in-words-label': 'Lo que significa, con tus palabras',
+    'in-words-note': 'Tus palabras se quedan en esta página. Nadie las califica.',
+    'in-words-save': 'Guardar mis palabras',
+    'in-words-empty': 'Primero escribe algunas palabras.',
+    'in-words-saved': 'Guardado. Decirlo con tus palabras te ayuda a recordarlo.',
+    'in-not-first': 'Esta necesitó más de un intento, así que no cuenta para la habilidad. Prueba otra parecida.',
+    'in-first': 'La elegiste en tu primer intento.',
+    'tree-in-count': 'Bien en la primera elección, con tus palabras: {n} de {need}',
+    'tree-in-rule': 'Una opción puede salir bien por suerte, así que solo cuenta una primera elección correcta, con el significado en tus palabras.',
+    'mt-input-output-swap': 'la entrada y la salida',
+    'mt-non-viable-answer': 'los valores que pueden pasar en la historia',
+    'mt-intercept-axis-swap': 'en qué eje está un punto',
+    'mt-mixed-measures': 'comparar el mismo tipo de medida',
+    'mt-center-only': 'la dispersión',
+    'mt-correlation-as-cause': 'una relación y una causa',
+    'mt-early-values-only': 'los valores de más adelante',
 
     topics: {
       number: 'Números', linear: 'Ecuaciones', inequality: 'Desigualdades', expression: 'Simplificar y factorizar',
@@ -1858,7 +1899,15 @@
       // plan item 8 (A4)
       'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.'],
       // function notation (Algebra 1 plan, Part 3, item 12)
-      'shift-direction': ['Movió la gráfica hacia el lado contrario en f(x + k)', 'En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?', 'En {n}, revisa el signo que va con k. Pon x + k en lugar de x tal como está escrito y vuelve a mirar.']
+      'shift-direction': ['Movió la gráfica hacia el lado contrario en f(x + k)', 'En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?', 'En {n}, revisa el signo que va con k. Pon x + k en lugar de x tal como está escrito y vuelve a mirar.'],
+      // explicaciones escritas (Parte 4, punto 14; extensión 9)
+      'input-output-swap': ['Confundió la entrada (x) con la salida (y o f(x))', '¿Qué número entra en la función y qué número sale?', 'En {n}, revisa qué número está dentro del paréntesis. Ese es la entrada, y el número después del signo igual es la salida.'],
+      'non-viable-answer': ['Dio una respuesta que no puede pasar en la historia', '¿Ese valor puede pasar de verdad en la historia?', 'En {n}, piensa en lo que significan los números. Un tiempo no puede ser negativo, y no se puede comprar medio boleto.'],
+      'intercept-axis-swap': ['Confundió el intercepto en x con el intercepto en y', '¿Dónde cruza la gráfica el eje y, y dónde cruza el eje x?', 'En {n}, revisa en qué eje está el punto. En el intercepto en y, x es 0, y en un intercepto en x la salida es 0.'],
+      'mixed-measures': ['Comparó un centro de un grupo con otro tipo de medida del otro grupo', '¿Qué números dicen el centro de cada grupo y cuáles dicen la dispersión?', 'En {n}, compara un centro con un centro y una dispersión con una dispersión. Vuelve a mirar qué números van juntos.'],
+      'center-only': ['Comparó solo los centros y dejó fuera la dispersión', '¿Qué pide comparar la pregunta además del centro?', 'En {n}, busca una opción que hable del centro y de la dispersión. Uno solo no basta aquí.'],
+      'correlation-as-cause': ['Dijo que una cosa causa la otra solo porque están relacionadas', '¿Podría otra cosa hacer que las dos suban juntas?', 'En {n}, una relación entre dos cosas no prueba que una cause la otra. Solo un experimento puede mostrarlo.'],
+      'early-values-only': ['Decidió cuál crece más rápido mirando solo los primeros valores', '¿Qué pasa con cada cantidad si sigues más allá de los primeros valores?', 'En {n}, mira también entradas más grandes. ¿Qué cantidad va adelante cuando las entradas son grandes?']
     },
 
     problems: {
@@ -1942,7 +1991,19 @@
       'fin-exp-form': 'Todos los pasos están bien hasta ahora. Escribe la función como un número por una potencia, como a(b)^{v}.',
       'fin-seq-form': 'Todos los pasos están bien hasta ahora. Escribe la fórmula como el primer término por una potencia, como a(r)^(n − 1).',
       'fin-seq-recursive': 'Todos los pasos están bien hasta ahora. Una fórmula recursiva necesita el primer término y la regla que da cada término a partir del anterior.',
-      'err-func-phrase': 'Escribe cómo cambia la gráfica, como “arriba 3”, “izquierda 2” o “estirada por 2”.'
+      'err-func-phrase': 'Escribe cómo cambia la gráfica, como “arriba 3”, “izquierda 2” o “estirada por 2”.',
+      // explicaciones escritas (Parte 4, punto 14; extensión 9): una pregunta de significado con opciones
+      'in-fin': 'Ahora elige una respuesta. Escribe su letra o las palabras de esa opción.',
+      'in-one': 'Elige solo una respuesta. Escribe una letra o las palabras de una opción.',
+      'in-nudge': 'Vuelve a leer la pregunta y luego cada opción. ¿Cuál encaja mejor con la historia?',
+      'in-nudge-rate-start-swap': 'Mira qué número va con la letra que cambia. ¿Ese número cambia el total una y otra vez, o solo una vez?',
+      'in-nudge-input-output-swap': 'Mira el número dentro del paréntesis y el número después del signo igual. ¿Cuál es la entrada y cuál es la salida?',
+      'in-nudge-non-viable-answer': 'Piensa en la historia. ¿De verdad puede pasar cada uno de esos valores, como un tiempo negativo o medio boleto?',
+      'in-nudge-intercept-axis-swap': 'Piensa en dónde está cada punto en la gráfica. ¿Es donde la gráfica toca el eje x o el eje y?',
+      'in-nudge-mixed-measures': 'Compara el mismo tipo de número en los dos grupos. ¿Qué números dicen el centro y cuáles dicen qué tan dispersos están los datos?',
+      'in-nudge-center-only': 'Una comparación completa habla del centro y de la dispersión. ¿Esa opción dice algo de los dos?',
+      'in-nudge-correlation-as-cause': 'Dos cosas pueden subir juntas sin que una haga pasar la otra. ¿Qué más podría explicar la relación?',
+      'in-nudge-early-values-only': 'Mira más allá de los primeros valores. ¿Qué pasa con cada cantidad cuando las entradas siguen creciendo?'
     }
   };
 

@@ -128,7 +128,9 @@
     flush();
     return frag;
   }
-  function problemNodes(text, textEs) {
+  function problemNodes(text, textEs, opts) {
+    var inN = inProblemNodes(text, opts);   // a meaning question (Part 4, item 14): the question and its choices, no markup
+    if (inN) return inN;
     // a problem that is words (an expression from words, Part 3 extension 2) carries its own Spanish (textEs): the
     // Spanish page shows it; the text checked stays as it is
     if (lang === 'es' && textEs) return h('span', null, mathNodes(textEs));
@@ -535,7 +537,7 @@
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
-      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs)));
+      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs, { short: true })));
     });
     body.appendChild(list);
     if (poolHere.length) {
@@ -548,7 +550,7 @@
   function renderProblemLine() {
     var el = clear($('problem-line'));
     var text = problemText(), wp = wordProblem();
-    if (wp) el.appendChild(h('span', { class: 'story', text: problemWords(wp).story }));
+    if (wp) { el.appendChild(h('span', { class: 'story', text: problemWords(wp).story })); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }   // a meaning question's choices (Part 4, item 14)
     else if (text) { var pr = practice(state.problemId); el.appendChild(problemNodes(text, pr && pr.text === text ? pr.textEs : null)); }   // a practice problem's own Spanish words
     else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
     var note = $('example-note');
@@ -623,7 +625,7 @@
       var input = h('input', {
         class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', 'aria-label': t('aria-step', { n: i + 1 }),
-        placeholder: i === 0 ? (wordProblem() ? t('placeholder-word', { v: S.analyzeProblem(problemText()).variable || 'x' }) : t('placeholder-first')) : (i === state.lines.length - 1 ? t('placeholder-next') : '')
+        placeholder: i === 0 ? (inIsText(problemText()) ? t('in-placeholder') : wordProblem() ? t('placeholder-word', { v: S.analyzeProblem(problemText()).variable || 'x' }) : t('placeholder-first')) : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
       input.value = text;
       if (whichPickerUp()) input.disabled = true;   // "Which move comes first?": the first move is picked before line 1
@@ -1533,8 +1535,8 @@
     var pre = Object.keys(state.prefilled).map(function (k) { return 'line ' + (Number(k) + 1); });
     if (pre.length) notes.prefilled_lines = pre.join(', ') + ' (filled in by the app, not written by the student)';
     return {
-      problem: wordProblem() ? wordProblem().story : P.raw,
-      model_equation_SECRET: wordProblem() ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
+      problem: P.kind === 'interpret' ? (wordProblem() ? wordProblem().story + ' ' : '') + inPlainText(P) : wordProblem() ? wordProblem().story : P.raw,   // a meaning question: its words and choices, never the markup
+      model_equation_SECRET: wordProblem() && P.kind !== 'interpret' ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
       topic: P.topic,
       student_lines: r.lines.filter(function (l) { return l.status !== 'empty' && l.status !== 'unchecked'; })
         .map(function (l) { return 'line ' + (l.index + 1) + ': ' + l.raw; }),
@@ -1668,7 +1670,8 @@
     // a one-word classification never gets an AI example: one example alone could only end on the other word (the leak
     // guard refuses the right one), which gives the answer away; the built-in balanced set does not (src/examples.js)
     var classifyEx = level === 3 && state.result && state.result.ok && state.result.problem && (state.result.problem.kind === 'classify' || (state.result.problem.kind === 'data' && !!state.result.problem.guessAs));   // an association alone (Part 4, item 13) too
-    var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine) && !classifyEx;
+    var inEx = level === 3 && inIs(state.result);   // a meaning question's example is its skill's own (src/examples.js), never the AI's
+    var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine) && !classifyEx && !inEx;
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
@@ -1803,6 +1806,7 @@
     var line = r.lines[k];
     if (line.reason === 'classify') return engineText(line);   // a one-word classification: the engine's question about the numbers (extension 7)
     if (/^data-/.test(line.reason || '') && line.messageKey) return engineText(line);   // a data list (Part 4, item 13): the engine's sentence names the line
+    if (line.reason === 'interpret') return engineText(line);   // a meaning question: the engine's nudge for the choice picked (Part 4, item 14)
     return (line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
       line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
@@ -1975,7 +1979,7 @@
         exploreFeedbackButton(body);
         break;
       case 'complete': {
-        var msg = r.problem.kind === 'classify' ? t('done-classify') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
+        var msg = r.problem.kind === 'classify' ? t('done-classify') : r.problem.kind === 'interpret' ? t('done-interpret') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           // function notation (Algebra 1 plan, Part 3, item 12): a value, a new rule or a graph phrase has its own words
           r.problem.kind === 'func' && r.problem.doneKey ? t(r.problem.doneKey) :
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
@@ -1995,11 +1999,13 @@
           t('done-solve', { v: v });
         body.appendChild(verdict('ok', t('done-t'), msg));
         clWhyBox(body, r);   // one-word classifications: "Why?" (extension 7)
+        inWordsBox(body, r);   // a meaning question: the meaning in the student's own words (Part 4, item 14)
         treeNoteBox(body);
         pmConfirm(body);
         // the why question after a problem done on one's own (V4), then the "own words" box. The picture helper has
         // its own why question, "own words" box and "Try another problem" at its end: one of each on the page
-        if (!explorePanelEnds()) { ckWhyBox(body); renderExplain(body, r); }
+        // (a meaning question has its own words box above, kept on the page: never the explanation box the AI coach reads)
+        if (!explorePanelEnds() && r.problem.kind !== 'interpret') { ckWhyBox(body); renderExplain(body, r); }
         break;
       }
       case 'need-equation':
@@ -2041,11 +2047,13 @@
     var row = function (k, v) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', null, v)); };
     var P = r && r.ok ? r.problem : S.analyzeProblem(problemText());
     if (wordProblem()) row('Story', wordProblem().story);
-    row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
+    if (inIsText(problemText())) row(wordProblem() ? 'Question (hidden from the student)' : 'Problem', inPlainText(S.analyzeProblem(problemText())));   // a meaning question: no markup
+    else row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
     if (P && P.ok) {
       row('Topic', P.topic);
       row('Answer', mathNodes(P.answerText || 'n/a'));
     }
+    inTeacherRows(row);   // a meaning question: the key, the picks and the student's own words (Part 4, item 14)
     // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
     var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
@@ -2140,7 +2148,7 @@
     return true;
   }
   function vzAttach(r, H) {
-    if (!V || pathNoCards()) return;
+    if (!V || pathNoCards() || inIs(r)) return;   // a meaning question (Part 4, item 14): a picture would show the answer
     var k = r.firstWrong, line = r.lines[k], mid = (state.look && state.look.mistake) || H.builtInMistake, skill = D.skillOfMistake(mid);
     // the slip's own pictures when the config names them (visuals.byMistake; [] = none), else its home skill's
     var own = PC && PC.visuals && PC.visuals.byMistake ? PC.visuals.byMistake[mid] : null;
@@ -3532,15 +3540,19 @@
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
+    inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
+    if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
     if (A.progressed) { if (A.stripInfo) state.strip = { key: problemKey(), skill: A.stripInfo.skill, clean: A.stripInfo.clean }; return; }   // solved again (after Clear): the same strip
     A.progressed = true;
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
     if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
-    var changes = progSend(msSolvedEvent(whichSolvedEvent({ type: 'solved', key: progressKey(), skills: skills, help: help })));   // item 4a: the first move taken, when item 2 did not set it
+    var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
+    if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
+    var changes = progSend(msSolvedEvent(whichSolvedEvent(solvedEv)));   // item 4a: the first move taken, when item 2 did not set it
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -4759,6 +4771,108 @@
     el.hidden = false;
   }
 
+  // ---------------------------------------------------------------- meaning questions (Algebra 1 plan, Part 4, item 14; extension 9)
+  // A meaning question ("In C = 12n + 30, what does 30 mean?") is answered by one of 3 or 4 written choices. The problem
+  // text carries the choices in both languages and its own key in markup the page never shows: inProblemNodes draws the
+  // question and its choices in the page's language from StepCheck.interpretShow (never the markup, never the key). The
+  // math engine judges the pick (the letter or the words of one choice); a pick that is not the key is flagged with a
+  // nudge (the leak guard checks it never names the key) and the student tries again. After the right pick the "In your
+  // own words" box asks for the meaning in the student's own words: they stay on this page in memory (the attempt), are
+  // never graded, stored or sent (not to the AI coach either), and show in the teacher view as "their words". The solve
+  // goes to the tree when the words are saved, with whether the first pick was the key: a skill of this kind is done
+  // after progress.interpret.firstTryRight first-try-right solves (src/tree-config.js); any other pick counts toward
+  // nothing and is never help (src/progress.js).
+  function inIs(r) { return !!(r && r.ok && r.problem && r.problem.kind === 'interpret'); }
+  function inIsText(text) { return !!text && /\[\s*key\s+[A-D]\s*\]/i.test(text) && S.analyzeProblem(text).kind === 'interpret'; }
+  // the question and its choices as page nodes (opts.short: the question only, for a button in the problem list)
+  function inProblemNodes(text, opts) {
+    if (!inIsText(text) || !S.interpretShow) return null;
+    var sh = S.interpretShow(text, lang);
+    if (!sh) return null;
+    var span = h('span', { class: 'in-q' }, h('span', { class: 'in-q__stem' }, mathNodes(sh.stem, true)));
+    if (opts && opts.short) return span;
+    span.appendChild(inChoiceNodes(sh));
+    return span;
+  }
+  // the choices alone (a story shows its own words above them)
+  function inChoiceNodes(sh) {
+    var list = h('span', { class: 'in-opts', role: 'list', 'aria-label': t('in-choices') });
+    sh.options.forEach(function (o) {
+      list.appendChild(h('span', { class: 'in-opt', role: 'listitem', 'data-letter': o.letter },
+        h('span', { class: 'in-opt__letter', text: '(' + o.letter + ')' }), ' ', mathNodes(o.text, true)));
+    });
+    return list;
+  }
+  // a story whose hidden question is a meaning question: its choices under the story
+  function inStoryChoices(wp) {
+    if (!wp || !inIsText(wp.target)) return null;
+    var sh = S.interpretShow(wp.target, lang);
+    return sh ? inChoiceNodes(sh) : null;
+  }
+  // the record of this problem's picks and words, on the attempt (memory only)
+  function inState() {
+    var A = state.attempt, k = problemKey(), fresh = function () { return { key: k, picks: [], missed: false, words: '', saved: false, status: '', error: '' }; };
+    if (A && A.key === k) return A.inWords || (A.inWords = fresh());
+    return state.inLoose && state.inLoose.key === k ? state.inLoose : (state.inLoose = fresh());
+  }
+  // the untouched sample work the page put on the sheet: its planted pick is not the student's own
+  function inSampleOnSheet() {
+    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? null : practice(state.problemId);
+    if (!p || !p.sample || !state.sampleShown) return false;
+    var a = state.lines.filter(function (x) { return String(x || '').trim(); }), b = p.sample;
+    return a.length === b.length && a.every(function (x, i) { return sameRaw(x, b[i]); });
+  }
+  // a check of a meaning question: the pick it made (in order) and whether a pick before the key was not the key
+  function inNoteCheck(r) {
+    if (!inIs(r)) return;
+    var W = inState(), pick = r.interpret && r.interpret.picked;
+    if (!pick || inSampleOnSheet()) return;
+    if (W.picks[W.picks.length - 1] !== pick) W.picks.push(pick);
+    if (r.firstWrong >= 0) W.missed = true;
+  }
+  // progressCheck waits for the words before the solve goes to the tree
+  function inWaits(r) { return inIs(r) && r.state === 'complete' && !inState().saved; }
+  function inSolvedFields(r) { var W = inState(); return inIs(r) ? { firstTry: !W.missed, words: !!W.saved } : null; }
+  function inSave() {
+    var r = state.result, W = inState();
+    if (!inIs(r) || r.state !== 'complete' || W.saved) return;
+    var words = String(W.words || '').trim();
+    if (!words) { W.error = t('in-words-empty'); renderFeedback(); pmLand('[data-fk="in-words-status"]'); return; }
+    W.saved = true; W.error = ''; W.status = t('in-words-saved');
+    progressCheck(r, {});
+    renderFeedback(); renderSession(); renderTeacher();
+    pmLand('[data-fk="in-words-status"]');   // the button the student was on is gone: focus lands on the words saying so
+  }
+  function inWordsBox(body, r) {
+    if (!inIs(r) || r.state !== 'complete') return;
+    var W = inState();
+    var ta = h('textarea', { id: 'in-words', class: 'in-words__text', maxlength: '300', rows: '3', 'data-fk': 'in-words', 'aria-describedby': 'in-words-note', readonly: W.saved ? true : null });
+    ta.value = W.words;
+    ta.addEventListener('input', function () { W.words = ta.value; });
+    var box = h('div', { class: 'in-words' + (W.saved ? ' is-saved' : '') },
+      h('label', { for: 'in-words', class: 'in-words__label', text: t('in-words-label') }),
+      h('p', { class: 'field-note', id: 'in-words-note', text: t('in-words-note') }), ta);
+    if (!W.saved) box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'in-words-save', onclick: inSave }, t('in-words-save'))));
+    var note = W.error || W.status;
+    if (W.saved) note = W.status + ' ' + t(W.missed ? 'in-not-first' : 'in-first');
+    box.appendChild(h('p', { class: 'in-words__status', role: 'status', 'data-fk': 'in-words-status', tabindex: '-1', text: note }));
+    body.appendChild(box);
+  }
+  // the teacher view (English): the picks in order and the student's own words, as text
+  function inTeacherRows(row) {
+    var r = state.result;
+    if (!inIs(r)) return;
+    var W = inState(), I = r.problem.interpret;
+    row('Key (hidden from the student)', '(' + I.key + ') ' + I.keyText.en);
+    row('Picks', W.picks.length ? W.picks.join(', then ') + (W.missed ? ' (not right on the first pick: counts toward nothing)' : ' (right on the first pick)') : 'none yet');
+    row('Their words', W.saved ? W.words.trim() : (W.words.trim() ? W.words.trim() + ' (not saved yet)' : 'not written yet'));
+  }
+  // the question as plain English words with its choices and no key (what the AI coach may read)
+  function inPlainText(P) {
+    var sh = S.interpretShow(P, 'en');
+    return sh ? sh.stem + ' ' + sh.options.map(function (o) { return '(' + o.letter + ') ' + o.text; }).join(' ') : '';
+  }
+
   // ---- the tabs
   function showView(name, focusTab) {
     if (!treeReady()) name = 'practice';
@@ -4944,7 +5058,9 @@
       if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
         // the owner's progress line (item 4a): on your own, mixed (varied), later in this visit (spaced); a note when the
         // count is there but a condition is missing
-        stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
+        // a meaning-question skill (Part 4, item 14): first picks that were right, with the student's own words, and why
+        if (v.interpret) { stBox.appendChild(h('p', { class: 'tree-status__progress', 'data-interpret': 'true', text: t('tree-in-count', { n: Math.min(v.clean, v.need), need: v.need }) })); stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') })); }
+        else stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
         if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
         // the varied note names the mixed set only for the skills it draws from (steps-config which.mixedSkills)
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
@@ -5013,7 +5129,7 @@
   function tutorDetails(n, v) {
     var dl = h('dl'), row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
     var help = Object.keys(v.help).map(function (k) { return (HELP_NAMES[k] || k) + ' × ' + v.help[k]; });
-    row('Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet') : ''));
+    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet') : ''));
     row('Solved with help', String(v.helped));
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));

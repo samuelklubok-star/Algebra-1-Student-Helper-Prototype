@@ -104,7 +104,8 @@ async function newPage(browser, opts) {
 }
 
 async function text(page, sel) { return (await page.textContent(sel)) || ''; }
-// A bank problem solved on the page the way a student does: its solution lines, then Check. A one-word classification
+// A bank problem solved on the page the way a student does: its solution lines, then Check (a meaning question, Part 4
+// item 14: then its own words saved). A one-word classification
 // (extension 7) is solved only once its reason is picked too: the right reason is worked out here in Node with the engine
 // (the page never marks it before the pick) and put into words with src/strings.js the way src/app.js does, then the radio
 // with that label is picked and "Check my reason" pressed.
@@ -112,7 +113,15 @@ async function solveOnPage(page, prob, lang) {
   for (let i = 0; i < prob.solution.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
   await page.click('#btn-check');
   const ENG = require('../src/engine.js'), STR = require('../src/strings.js');
-  const r = ENG.check(prob.text, prob.solution);
+  const r = ENG.check(prob.target || prob.text, prob.solution);
+  // a meaning question (Part 4, item 14) is solved once the student's own words are saved
+  if (r && r.ok && r.problem && r.problem.kind === 'interpret') {
+    await page.waitForSelector('#in-words');
+    await page.fill('#in-words', 'It means the part that fits the story');
+    await page.click('[data-fk="in-words-save"]');
+    await page.waitForSelector('.in-words.is-saved');
+    return;
+  }
   if (!(r && r.ok && r.problem && r.problem.kind === 'classify' && r.reasons && r.reasons.length)) return;
   const right = r.reasons.find((x) => x.right);
   const table = STR[lang || 'en'] || STR.en;
@@ -3798,7 +3807,8 @@ let browser;
       ok('tree progress: the sample the page opens with is not help: no skill is "working on it" at the start', await page.evaluate(() => !document.querySelector('.tree-node[data-status="working"]')));
       // (Part 4, item 13: stat-dot-plot-histogram and stat-scatter-association open too, their only prerequisite,
       // found-plot-points, still coming soon)
-      ok('tree progress: a new visit starts with 7 skills open, 109 locked and 25 coming soon (part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning,func-is-function,stat-dot-plot-histogram,stat-scatter-association' && start.locked === 109 && start.soon === 25, JSON.stringify(start));
+      // (Part 4, item 14: stat-correlation-causation locks behind stat-scatter-association)
+      ok('tree progress: a new visit starts with 7 skills open, 118 locked and 16 coming soon (Part 3: 5, 105 and 31; part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-inequality-graph,found-integer-add-sub,found-term-meaning,func-is-function,stat-dot-plot-histogram,stat-scatter-association' && start.locked === 118 && start.soon === 16, JSON.stringify(start));
       ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
         start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
       await page.click('.tree-node[data-id="lin-distribute"]');
@@ -5691,6 +5701,138 @@ let browser;
     ok('classify: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
     ok('classify: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+  }
+
+  // Meaning questions (Algebra 1 plan, Part 4, item 14; extension 9): the question and its choices with no markup, a
+  // pick that is not the key gets a nudge (never the key) and another try, two letters are no answer, the right pick
+  // opens "In your own words" (keyboard only, kept in memory, never sent), the teacher view shows the picks and their
+  // words, the node panel counts first-try-right solves, Spanish, a phone, dark and forced colors, nothing stored or sent
+  {
+    const PD = require('../src/problems.js'), ENG = require('../src/engine.js');
+    const byIdP = (id) => PD.problems.find((p) => p.id === id);
+    const openPool = async (page, id) => {
+      await page.click('#view-tab-practice').catch(() => {});
+      await page.click('#tab-word');
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      await page.waitForSelector('#problem-line .in-opt');
+    };
+    const pageWords = (page) => page.evaluate(() => document.body.innerText + ' ' + Array.from(document.querySelectorAll('[aria-label],[placeholder],[title]')).map((e) => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('placeholder') || '') + ' ' + (e.getAttribute('title') || '')).join(' '));
+    const MARKUP = /\[\s*(?:key|tag|skill|es)\b/i;
+    const nodePanel = async (page, id) => {
+      await page.click('#view-tab-tree');
+      await page.evaluate((x) => document.querySelector('.tree-node[data-id="' + x + '"]').scrollIntoView({ block: 'center', inline: 'center' }), id);
+      await page.click('.tree-node[data-id="' + id + '"]');
+      return page.evaluate(() => { const d = document.getElementById('tree-details'), p = d.querySelector('.tree-status__progress'); return { count: p ? p.textContent : null, interpret: p ? p.getAttribute('data-interpret') : null, text: d.textContent }; });
+    };
+    const writeWords = async (page, words) => {
+      await page.waitForSelector('#in-words');
+      await page.focus('#in-words');
+      await page.keyboard.type(words);
+      await page.focus('[data-fk="in-words-save"]');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.in-words.is-saved');
+    };
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    const sent = [];
+    page.on('request', (rq) => { if (!/fonts\.(googleapis|gstatic)\.com|artifact\.test|cdn\.jsdelivr/.test(rq.url())) sent.push(rq.method() + ' ' + rq.url()); });
+    // (item 13 opens stat-scatter-association, so this skill is locked behind it: the tutor opens it for the visit first)
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    await page.evaluate(() => document.querySelector('.tree-node[data-id="stat-correlation-causation"]').scrollIntoView({ block: 'center', inline: 'center' }));
+    await page.click('.tree-node[data-id="stat-correlation-causation"]');
+    await page.click('#tree-unlock');
+    await page.uncheck('#tree-tutor');
+    const P1 = byIdP('pool-stat-correlation-causation-2'), R1 = ENG.analyzeProblem(P1.text), key1 = R1.interpret.key;
+    await openPool(page, P1.id);
+    const shown = await page.evaluate(() => ({ line: document.getElementById('problem-line').textContent, opts: Array.from(document.querySelectorAll('#problem-line .in-opt')).map((o) => o.textContent.trim()),
+      list: (document.querySelector('#problem-line .in-opts') || {}).getAttribute && document.querySelector('#problem-line .in-opts').getAttribute('role'), label: document.querySelector('#problem-line .in-opts').getAttribute('aria-label'),
+      ph: document.getElementById('line-0').getAttribute('placeholder'), btn: document.querySelector('.problem-btn[aria-pressed="true"]').textContent }));
+    ok('meaning question: the question and its 4 choices (A) to (D) as a labeled list, the markup and the key never shown', shown.opts.length === 4 && shown.opts.every((o, i) => o.indexOf('(' + 'ABCD'[i] + ')') === 0) &&
+      shown.list === 'list' && shown.label === 'Choices' && !MARKUP.test(shown.line) && !/\[es\]/.test(shown.line) && shown.line.includes(R1.interpret.stem.en), JSON.stringify(shown));
+    ok('meaning question: its button in the list shows the question only, and the first line asks for a letter or the words', !/\(A\)/.test(shown.btn) && shown.btn.includes(R1.interpret.stem.en) && /letter, like B/.test(shown.ph), JSON.stringify(shown));
+    ok('meaning question: no markup anywhere on the page, words or labels', !MARKUP.test(await pageWords(page)));
+    // a pick that is not the key: flagged with a nudge that never names the key's words or letter; no words box yet
+    await page.fill('#line-0', P1.sample[0]);
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const fb1 = await page.evaluate(() => ({ text: document.getElementById('feedback-body').textContent, box: !!document.getElementById('in-words'), wrong: !!document.querySelector('.row.is-wrong') }));
+    const keyWords = R1.interpret.keyText.en;
+    ok('meaning question: a pick that is not the key is flagged on line 1 with a short nudge, never the key\'s words, and no words box yet', fb1.wrong && !fb1.box && /link/.test(fb1.text) && !fb1.text.includes(keyWords) &&
+      !ENG.leakCheck(fb1.text.replace(/Line 1[^.]*\./, ''), R1), fb1.text.slice(0, 300));
+    // two letters are no answer
+    await page.fill('#line-0', 'A or ' + key1);
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    ok('meaning question: two letters ("A or …") are no answer: it asks for one', /Pick just one answer/.test(await text(page, '#feedback-body')) && !(await page.$('#in-words')), await text(page, '#feedback-body'));
+    // the key with words after it ("B because …") reads as the key; the words box opens; saving empty says so; keyboard only
+    await page.fill('#line-0', key1 + ' because a link is not a cause');
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#in-words');
+    const box = await page.evaluate(() => ({ verdict: document.querySelector('#feedback-body .verdict').textContent, label: document.querySelector('label[for="in-words"]').textContent, note: document.getElementById('in-words-note').textContent,
+      describedby: document.getElementById('in-words').getAttribute('aria-describedby'), explain: !!document.getElementById('explain-text') }));
+    ok('meaning question: the key ("… because …") finishes it and opens "In your own words" with a label and a note that nothing is graded; no AI explanation box', /own words/.test(box.verdict) && box.label === 'What it means, in your own words' &&
+      /Nobody grades/.test(box.note) && box.describedby === 'in-words-note' && !box.explain, JSON.stringify(box));
+    await page.focus('[data-fk="in-words-save"]');
+    await page.keyboard.press('Enter');
+    ok('meaning question: saving with nothing written asks for a few words (role=status)', /Write a few words first/.test(await text(page, '.in-words__status')) && (await page.getAttribute('.in-words__status', 'role')) === 'status');
+    const MINE = 'The two go up together but that does not mean one causes the other';
+    await writeWords(page, MINE);
+    const saved = await page.evaluate(() => ({ status: document.querySelector('.in-words__status').textContent, focus: document.activeElement && document.activeElement.getAttribute('data-fk'), ro: document.getElementById('in-words').readOnly }));
+    ok('meaning question: the words are saved on the page, focus lands on the words saying so, and it says a second pick does not count', /Saved/.test(saved.status) && /more than one pick/.test(saved.status) && saved.focus === 'in-words-status' && saved.ro, JSON.stringify(saved));
+    // the teacher view: the picks in order and their words, as text
+    await page.check('#teacher-toggle');
+    const tv = await text(page, '#teacher');
+    ok('meaning question: the teacher view shows the key, the picks in order and "their words", with no markup', tv.includes('Their words') && tv.includes(MINE) && tv.includes(P1.sample[0] + ', then ' + key1) && !MARKUP.test(tv), tv.slice(0, 600));
+    await page.uncheck('#teacher-toggle');
+    // the node panel: a second pick counts toward nothing
+    const n0 = await nodePanel(page, 'stat-correlation-causation');
+    ok('meaning question: the node panel counts first-try-right solves with their words (0 of 2 after a second pick) and says why', n0.interpret === 'true' && /0 of 2/.test(n0.count) && /lucky guess/.test(n0.text), JSON.stringify(n0));
+    // two more, right on the first pick: the skill is done
+    for (const id of ['pool-stat-correlation-causation-3', 'pool-stat-correlation-causation-6']) {
+      const Pk = byIdP(id), kk = ENG.analyzeProblem(Pk.text).interpret;
+      await openPool(page, id);
+      await page.fill('#line-0', kk.keyText.en);   // the key's words this time
+      await page.click('#btn-check');
+      await writeWords(page, 'A link alone does not show a cause');
+      ok('meaning question (' + id + '): the key\'s words finish it, and the saved note says it was the first pick', /first try/.test(await text(page, '.in-words__status')), await text(page, '.in-words__status'));
+    }
+    const n2 = await nodePanel(page, 'stat-correlation-causation');
+    const st2 = await page.evaluate(() => document.querySelector('.tree-node[data-id="stat-correlation-causation"]').dataset.status);
+    ok('meaning question: two first-try-right solves with their words finish the skill', st2 === 'done', JSON.stringify({ st2, n2 }));
+    // "See an example": another question with its chosen choice, no markup, never this question
+    await openPool(page, 'pool-stat-correlation-causation-9');
+    await page.focus('#btn-example');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .exm .exm-steps');
+    const ex = await page.evaluate(() => ({ problem: document.querySelector('#feedback-body .exm .ex-problem').textContent, opts: document.querySelectorAll('#feedback-body .exm .ex-problem .in-opt').length, lines: Array.from(document.querySelectorAll('#feedback-body .exm .exm-line')).map((e) => e.textContent.trim()) }));
+    const R9 = ENG.analyzeProblem(byIdP('pool-stat-correlation-causation-9').text);
+    ok('meaning question: "See an example" shows another question with its choices and the chosen one, no markup, never the student\'s question', ex.opts >= 3 && ex.lines.length >= 1 && !MARKUP.test(ex.problem) && !ex.problem.includes(R9.interpret.stem.en), JSON.stringify(ex));
+    ok('meaning question: no AI example was asked for, and no prompt to the coach held the markup or the student\'s words', await page.evaluate((mine) => (window.__calls || []).every((c) => c.kind !== 'example' && !/\[\s*key\b/i.test(c.input) && c.input.indexOf(mine) < 0), MINE));
+    // a phone, dark: no sideways scroll with the choices and the box
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.click('#view-tab-practice').catch(() => {});
+    await page.fill('#line-0', ENG.analyzeProblem(byIdP('pool-stat-correlation-causation-9').text).interpret.key);
+    await page.click('#btn-check');
+    await page.waitForSelector('#in-words');
+    ok('meaning question: the choices and the words box fit a 320 px phone with no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= 321));
+    ok('meaning question: nothing stored but the teacher toggle, nothing sent (the words stay on the page)', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
+    ok('meaning question: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    // Spanish, dark and forced colors: the question and the choices in Spanish, the Spanish words of the key finish it
+    const es = await newPage(browser, { query: '?lang=es', dark: true, forced: true });
+    const P2 = byIdP('pool-linf-interpret-2'), R2 = ENG.analyzeProblem(P2.text);
+    await openPool(es.page, P2.id);
+    const esShown = await es.page.evaluate(() => ({ line: document.getElementById('problem-line').textContent, label: document.querySelector('#problem-line .in-opts').getAttribute('aria-label'), ph: document.getElementById('line-0').getAttribute('placeholder') }));
+    ok('meaning question (Spanish): the question and every choice in Spanish, no English words and no markup', esShown.line.includes(R2.interpret.stem.es) && R2.interpret.options.every((o) => esShown.line.includes(o.es)) &&
+      !/\b(What|does|mean|slope|the|each|for)\b/.test(esShown.line) && !MARKUP.test(esShown.line) && esShown.label === 'Opciones' && /Escribe una letra/.test(esShown.ph), JSON.stringify(esShown));
+    await es.page.fill('#line-0', R2.interpret.keyText.es);
+    await es.page.click('#btn-check');
+    await es.page.waitForSelector('#in-words');
+    ok('meaning question (Spanish): the key\'s Spanish words finish it and the words box is in Spanish', (await text(es.page, 'label[for="in-words"]')) === 'Lo que significa, con tus palabras', await text(es.page, '#feedback-body'));
+    ok('meaning question (Spanish, dark, forced colors): no page errors', es.errors.length === 0, es.errors.join(' | '));
+    await es.ctx.close();
   }
 
   // Function notation (extension 12) on the Spanish page: the problem's words in Spanish (the rules and the math as

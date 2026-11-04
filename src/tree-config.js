@@ -69,7 +69,17 @@
       // "Working on it": a skill not done yet with a flagged check or some help this visit
       working: { flagged: 1, help: 1 },
       // A done skill glows "ready for a refresh" this many days after it was done or last solved with no help
-      refresh: { days: 14 }
+      refresh: { days: 14 },
+      // Meaning questions (Algebra 1 plan, Part 4, item 14; extension 9): a choice among 3 or 4 written options can be
+      // guessed, so these skills have their own done rule: `firstTryRight` different problems whose first pick was the
+      // key, each with no help and with the meaning written in the student's own words after it (the page sends the solve
+      // when the words are saved). A pick that is not right the first time counts toward nothing and is never help; the
+      // same problem twice counts once. The words are kept in memory only and never graded.
+      interpret: {
+        skills: ['expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
+          'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth'],
+        firstTryRight: 2
+      }
     },
 
     // The check-up (T3, src/diagnostic.js): at most maxQuestions questions, about secondsEach seconds each
@@ -87,8 +97,10 @@
     // irrational, a function or not, linear or exponential, mean or median). The check-up and the unlock check never ask
     // one, so a coin flip never marks a skill done; such a skill is learned and finished by practice, where the "Why?"
     // reason counts too. A multiple-choice kind added later joins this list. 'data-association' (Part 4, item 13): a
-    // data problem that asks only the direction (and strength) of an association (the engine's guessAs).
-    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association'] },
+    // data problem that asks only the direction (and strength) of an association (the engine's guessAs). 'interpret'
+    // (Part 4, item 14), a choice among 3 or 4 written options (a guess is right 25 to 33% of the time), is finished by
+    // practice under its own done rule.
+    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret'] },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions

@@ -744,3 +744,18 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .data-plot__cap { font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
 .data-plot svg { display: block; max-width: 100%; height: auto; }
 .data-plot__later { margin: 4px 0 0; }
+
+/* meaning questions (Part 4, item 14; extension 9): the question, its choices, and the "own words" box after the right pick */
+.in-q { display: block; overflow-wrap: anywhere; }
+.in-q__stem { display: block; }
+.in-opts { display: block; margin: .45rem 0 0; }
+.in-opt { display: block; margin: .25rem 0; padding-left: 2.1em; text-indent: -2.1em; overflow-wrap: anywhere; }
+.in-opt__letter { display: inline-block; min-width: 1.9em; text-indent: 0; font-weight: 700; }
+.problem-btn .in-q { font-weight: inherit; }
+.in-words { margin: .8rem 0 0; padding: .7rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.in-words__label { display: block; font-weight: 700; }
+.in-words__text { display: block; width: 100%; box-sizing: border-box; min-height: 4.2em; margin: .35rem 0 0; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; resize: vertical; }
+.in-words.is-saved .in-words__text { color: var(--ink-2); }
+.in-words__status { margin: .4rem 0 0; }
+.in-words__status:empty { display: none; }
+@media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }

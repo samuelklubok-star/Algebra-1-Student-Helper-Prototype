@@ -46,8 +46,9 @@ ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
 // part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1, and the
 // Part 3 classify skills (every question is a choice between two words, so a guess could answer it) are never asked
-ok(notAsked.sort().join() === 'exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,found-classify-rational,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-model,num-classify-sum-product,quad-create-equation,quad-zeros-factors,seq-arith-find-n,seq-arith-write,stat-scatter-association,stat-shape-center,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
-const GUESS_ONLY = ['exp-linear-or-exp-context', 'exp-linear-or-exp-table', 'found-classify-rational', 'func-is-function', 'num-classify-sum-product', 'stat-scatter-association', 'stat-shape-center'];   // (Part 4, item 13: an association question alone is a guess too)
+// (and since Part 4, item 14, the meaning-question skills: a choice among 3 or 4 options)
+ok(notAsked.sort().join() === 'exp-compare-growth,exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,expr-interpret-context,found-classify-rational,func-domain-context,func-interpret-notation,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-interpret,linf-model,num-classify-sum-product,quad-create-equation,quad-interpret-context,quad-zeros-factors,seq-arith-find-n,seq-arith-write,stat-compare-distributions,stat-correlation-causation,stat-interpret-slope-intercept,stat-scatter-association,stat-shape-center,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
+const GUESS_ONLY = ['exp-compare-growth', 'exp-linear-or-exp-context', 'exp-linear-or-exp-table', 'expr-interpret-context', 'found-classify-rational', 'func-domain-context', 'func-interpret-notation', 'func-is-function', 'linf-interpret', 'num-classify-sum-product', 'quad-interpret-context', 'stat-compare-distributions', 'stat-correlation-causation', 'stat-interpret-slope-intercept', 'stat-scatter-association', 'stat-shape-center'];   // the classify skills (Part 3), an association question alone (Part 4, item 13) and the meaning-question skills (Part 4, item 14)
 ok(cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id]).sort().join() === GUESS_ONLY.join(), `on the page, the skills not asked are the ones whose every question is a guess (${cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id])})`);
 const usedProblems = plan.ids.map((id) => plan.item[id]);
 ok(new Set(usedProblems).size === usedProblems.length, 'never the same problem for two skills');
@@ -68,6 +69,8 @@ ok(S.check(byId[plan.item['found-combine-like-terms']].text, ['x = 99']).state !
 {
   const questionText = (P, id) => (P.items[id] ? P.items[id].text : byId[P.item[id]].text);
   ok(CFG.diagnostic.guessKinds.includes('classify'), 'config: classify questions are on the guess list');
+  ok(CFG.diagnostic.guessKinds.includes('interpret'), 'config: meaning questions (3 or 4 options, Part 4 item 14) are on the guess list');
+  ok(G.guessable(ITEMS.find((it) => it.skill === 'linf-interpret').text) && ITEMS.filter((it) => /interpret|causation|compare-growth|domain-context|compare-distributions/.test(it.skill) && !/^(exp-interpret-params|lin-interpret-solution)$/.test(it.skill)).every((it) => G.guessable(it.text)), 'guessable(): every check-up item of the 9 meaning-question skills is a guess');
   [plan, planI].forEach((P, k) => P.ids.forEach((id) => ok(!CFG.diagnostic.guessKinds.includes(S.analyzeProblem(questionText(P, id)).kind), `${k ? 'page' : 'bank'} plan: ${id} is asked with a question a guess can't answer`)));
   // the skeptic's case: a guessed "median" can never be typed into the check-up for stat-shape-center
   ok(!planI.item['stat-shape-center'] && G.result(planI, G.answer(planI, G.init(), 'stat-shape-center', true)).known.length === 0, 'a guessed word for stat-shape-center credits nothing (it is never asked)');
@@ -79,7 +82,7 @@ ok(S.check(byId[plan.item['found-combine-like-terms']].text, ['x = 99']).state !
   ok(G.guessable('Classify 1/3 + 0.2 as rational or irrational.') && !G.guessable('Solve: 2x + 3 = 11'), 'guessable(): the engine\'s kind decides, from the config list');
   // the list is the switch: an empty list asks classify questions again, and a kind added later (here 'expr') opts out the same way
   const planOpen = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: [] } });
-  ok(planOpen.ids.length === 116 && GUESS_ONLY.every((g) => planOpen.item[g]), `guessKinds []: the classify skills are asked again (${planOpen.ids.length})`);
+  ok(planOpen.ids.length === 125 && GUESS_ONLY.every((g) => planOpen.item[g]), `guessKinds []: the classify and meaning-question skills are asked again (${planOpen.ids.length}; 110 before Part 4)`);
   const planNoExpr = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: ['classify', 'expr'] } });
   ok(planNoExpr.ids.every((id) => !['classify', 'expr'].includes(S.analyzeProblem(questionText(planNoExpr, id)).kind)) && planNoExpr.ids.length < planI.ids.length, `a kind added to guessKinds is never asked either (${planNoExpr.ids.length} skills)`);
 }

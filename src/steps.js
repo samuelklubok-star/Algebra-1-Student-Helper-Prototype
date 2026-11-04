@@ -197,6 +197,9 @@
       return dOut;
     }
     if (P.kind === 'classify') return opts.word && fromText == null ? { ok: true, move: 'classify', focus: { start: 0, end: 0 }, text: '', kind: 'classify' } : { ok: true, move: 'classify', focus: whole(norm), text: norm, kind: 'classify' };
+    // a meaning question (extension 9, Part 4): the one move is to say what the part means in the story; nothing of the
+    // question is marked (the choices are words, and the letter picked is the whole answer)
+    if (P.kind === 'interpret') return { ok: true, move: 'interpret', focus: { start: 0, end: 0 }, text: '', kind: 'interpret' };
     // extension 11: a story asking for the function starts like any story (its hidden text stays hidden); its example
     // is still the kind's own (builderFor: ew)
     if (P.kind === 'expwrite' && opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word', ew: true, seq: !!P.seq };
@@ -302,7 +305,8 @@
     word: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'distribute'],
     system: ['substitute', 'add-equations', 'undo-add-sub', 'undo-mult-div'],
     expwrite: ['write-equation', 'read-table', 'rewrite-form', 'undo-mult-div', 'substitute'],
-    data: ['compute-statistic', 'plot', 'read-table', 'simplify-number', 'classify']   // data lists (Part 4, item 13)
+    data: ['compute-statistic', 'plot', 'read-table', 'simplify-number', 'classify'],   // data lists (Part 4, item 13)
+    interpret: ['interpret', 'compare', 'read-table', 'classify', 'substitute']   // extension 9 (Part 4)
   };
   // the plain choices near each move (asked first, before the rest of the family)
   var NEAR = {
@@ -315,7 +319,8 @@
     'simplify-number': ['combine-like-terms', 'distribute', 'add-signed'], power: ['multiply-signed', 'add-signed', 'simplify-number'],
     'multiply-signed': ['add-signed', 'power', 'simplify-number'], 'add-signed': ['multiply-signed', 'power', 'simplify-number'],
     'exponent-rule': ['distribute', 'combine-like-terms', 'power'], 'write-equation': ['undo-add-sub', 'undo-mult-div', 'distribute'],
-    substitute: ['add-equations', 'undo-add-sub', 'undo-mult-div'], 'add-equations': ['substitute', 'undo-add-sub', 'undo-mult-div']
+    substitute: ['add-equations', 'undo-add-sub', 'undo-mult-div'], 'add-equations': ['substitute', 'undo-add-sub', 'undo-mult-div'],
+    interpret: ['compare', 'read-table', 'classify']   // extension 9 (Part 4)
   };
   function menu(pl, seed, size) {
     size = size || 4;
@@ -332,7 +337,7 @@
   // Which picture shows the move on the line: the kinds src/pictures.js draws (tiles, termGroups, numberLine) and the
   // kinds src/visuals.js adds in section 3 (balance, area, tape, machine, ...). The page draws it; null means none.
   function visual(pl) {
-    if (!pl || !pl.ok || pl.kind === 'classify') return null;   // a one-word classification has no picture of a move yet
+    if (!pl || !pl.ok || pl.kind === 'classify' || pl.kind === 'interpret') return null;   // a one-word classification has no picture of a move yet
     // a data list (Part 4, item 13): the dot plot of the data, nothing marked (pairs have no picture of a move here)
     if (pl.kind === 'data') return pl.dataLine && pl.move === 'compute-statistic' ? { model: 'dataPlot', line: pl.dataLine, focus: pl.focus } : null;
     if (!pl || !pl.ok || pl.kind === 'expwrite' || pl.ew) return null;
@@ -526,7 +531,7 @@
     return BUILD[pl.move];
   }
   function example(pl, P, seed, opts) {
-    if (!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify') return null;   // the classify builder is for special solution sets
+    if (!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret') return null;   // the classify builder is for special solution sets
     // a data list's association alone is a one-word answer: no example of the move (one ending on one word would give
     // the other away), like a classification
     if (pl.kind === 'data' && pl.move !== 'compute-statistic') return null;

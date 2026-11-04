@@ -102,38 +102,44 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `found-write-expression` | foundations | 20 | 0 | 1 |
 | `num-accuracy` | number | 20 | 0 | 0 |
 | `num-classify-sum-product` | number | 19 | 0 | 0 |
+| `expr-interpret-context` | expressions | 20 | 0 | 0 |
 | `lin-formula-rearrange` | linear-equations | 17 | 0 | 1 |
 | `lin-literal-coef` | linear-equations | 17 | 0 | 0 |
 | `sys-create-ineq` | systems | 17 | 0 | 0 |
 | `func-is-function` | functions | 17 | 0 | 0 |
+| `func-interpret-notation` | functions | 20 | 0 | 0 |
+| `func-domain-context` | functions | 20 | 2 | 1 |
 | `func-transform-vertical` | functions | 21 | 3 | 0 |
 | `func-transform-horizontal` | functions | 21 | 1 | 0 |
 | `func-transform-stretch` | functions | 21 | 1 | 0 |
+| `linf-interpret` | linear-functions | 20 | 0 | 0 |
 | `exp-linear-or-exp-table` | exponential | 17 | 0 | 0 |
 | `exp-linear-or-exp-context` | exponential | 17 | 0 | 0 |
 | `exp-write-points` | exponential | 22 | 0 | 0 |
+| `exp-compare-growth` | exponential | 20 | 0 | 0 |
 | `seq-geom-write` | sequences | 20 | 0 | 1 |
 | `quad-vertex-form-read` | quadratics | 20 | 0 | 0 |
 | `quad-vertex-form-convert` | quadratics | 20 | 2 | 1 |
+| `quad-interpret-context` | quadratics | 20 | 0 | 0 |
 | `stat-dot-plot-histogram` | statistics | 20 | 0 | 0 |
 | `stat-five-number-iqr` | statistics | 20 | 0 | 0 |
 | `stat-box-plot` | statistics | 20 | 0 | 0 |
 | `stat-std-dev` | statistics | 20 | 0 | 0 |
 | `stat-shape-center` | statistics | 17 | 0 | 0 |
+| `stat-compare-distributions` | statistics | 20 | 0 | 0 |
 | `stat-scatter-association` | statistics | 20 | 0 | 0 |
+| `stat-interpret-slope-intercept` | statistics | 20 | 0 | 0 |
 | `stat-correlation-r` | statistics | 20 | 0 | 0 |
+| `stat-correlation-causation` | statistics | 20 | 0 | 0 |
 
 ## Unverifiable: nothing shipped
 
 - `found-plot-points` (foundations): Plotting a point has no line the engine can check (proposed extension 6).
-- `expr-interpret-context` (expressions): The answer is a sentence about what a part of an expression means; nothing the engine can read (proposed extension 9).
 - `sys-graph-solve` (systems): The graph cannot be entered; only the final point could be checked, and that is not the skill (proposed extension 6).
 - `sys-ineq-graph` (systems): Two-letter inequalities and graphs cannot be entered (proposed extensions 1 and 6).
 - `sys-ineq-system-graph` (systems): A system of inequalities and its region cannot be entered (proposed extensions 1 and 6).
 - `sys-intersect-solve` (systems): Reading an intersection from a graph or a table has no line the engine can check (proposed extension 6).
-- `func-interpret-notation` (functions): The answer is a sentence in context (proposed extension 9).
 - `func-domain-range` (functions): Graphs, tables and interval notation cannot be entered (proposed extension 6).
-- `func-domain-context` (functions): The answer is a set chosen from the story (proposed extension 9).
 - `func-intercepts-sign` (functions): Graphs and interval notation cannot be entered (proposed extension 6).
 - `func-increase-decrease` (functions): Graphs and interval notation cannot be entered (proposed extension 6).
 - `func-graph-story` (functions): A graph cannot be entered (proposed extension 6).
@@ -142,16 +148,10 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 - `func-piecewise-graph` (functions): A graph cannot be entered (proposed extension 6).
 - `linf-slope-graph` (linear-functions): A graph cannot be entered (proposed extension 6).
 - `linf-graph-slope-intercept` (linear-functions): A graph cannot be entered (proposed extension 6; two-letter equations read since extension 1).
-- `linf-interpret` (linear-functions): The answer is a sentence in context (proposed extension 9).
 - `exp-graph` (exponential): A graph cannot be entered (proposed extension 6).
-- `exp-compare-growth` (exponential): The answer is a comparison in words or a graph (proposed extensions 6 and 9).
 - `quad-graph-features` (quadratics): A graph cannot be entered or checked (proposed extension 6).
-- `quad-interpret-context` (quadratics): The answer is an interpretation in words; the engine also requires every root, while the skill drops the one that makes no sense (proposed extension 9).
-- `stat-compare-distributions` (statistics): The answer is a sentence in context (proposed extension 9).
-- `stat-interpret-slope-intercept` (statistics): The answer is a sentence in context (proposed extension 9).
-- `stat-correlation-causation` (statistics): The answer is a judgment in words (proposed extension 9).
 
-25 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
+16 skills. Every other skill's content was verified by the engine line by line (and the examples in both languages); nothing is marked verified that the engine did not check.
 
 ## Mistake ids used
 
@@ -161,14 +161,17 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `add-vs-multiply`: 46
 - `arithmetic`: 150
 - `association-sign`: 13
+- `center-only`: 4
 - `combine-unlike`: 19
 - `complete-square-half`: 2
 - `complete-square-unbalanced`: 7
+- `correlation-as-cause`: 9
 - `discriminant-sign`: 4
 - `distribute-negative`: 25
 - `distribute-partial`: 61
 - `divide-one-term`: 17
 - `dropped-variable`: 3
+- `early-values-only`: 9
 - `elimination-alignment`: 1
 - `exponent-rules`: 37
 - `extra-solution`: 2
@@ -182,22 +185,26 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `inequality-endpoint`: 21
 - `inequality-flip`: 11
 - `inequality-words`: 10
+- `input-output-swap`: 13
+- `intercept-axis-swap`: 3
 - `inverse-operation`: 44
 - `iqr-vs-range`: 4
 - `less-than-order`: 6
 - `like-terms-exponent`: 6
 - `lost-solution`: 13
 - `median-unsorted`: 2
+- `mixed-measures`: 5
 - `move-term-sign`: 65
 - `neg-b-dropped`: 8
 - `negative-square`: 13
+- `non-viable-answer`: 11
 - `one-side-only`: 8
 - `order-of-operations`: 20
 - `other`: 40
 - `population-sd`: 6
 - `quartile-include-median`: 10
 - `r-sign-strength`: 4
-- `rate-start-swap`: 21
+- `rate-start-swap`: 48
 - `rounding-precision`: 11
 - `setup-reversed-order`: 2
 - `setup-wrong-operation`: 13
@@ -310,108 +317,123 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 | `found-write-expression` | checkable | every step |
 | `num-accuracy` | checkable | every step |
 | `num-classify-sum-product` | checkable | every step |
+| `expr-interpret-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `lin-formula-rearrange` | checkable | every step |
 | `lin-literal-coef` | checkable | every step |
 | `sys-create-ineq` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `func-is-function` | checkable | every step |
+| `func-interpret-notation` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `func-domain-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `func-transform-vertical` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `func-transform-horizontal` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `func-transform-stretch` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `linf-interpret` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `exp-linear-or-exp-table` | checkable | every step |
 | `exp-linear-or-exp-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `exp-write-points` | checkable | every step |
+| `exp-compare-growth` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `seq-geom-write` | checkable | every step |
 | `quad-vertex-form-read` | checkable | every step |
 | `quad-vertex-form-convert` | checkable | every step |
+| `quad-interpret-context` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-dot-plot-histogram` | checkable | every step |
 | `stat-five-number-iqr` | checkable | every step |
 | `stat-box-plot` | checkable | every step |
 | `stat-std-dev` | checkable | every step |
 | `stat-shape-center` | partial | every line is checked against the line before it; the final form is what the engine can judge |
+| `stat-compare-distributions` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-scatter-association` | checkable | every step |
+| `stat-interpret-slope-intercept` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 | `stat-correlation-r` | checkable | every step |
+| `stat-correlation-causation` | partial | every line is checked against the line before it; the final form is what the engine can judge |
 
 ## A random sample of problems
 
-- **pool-found-perfect-square-roots-6** (found-perfect-square-roots, level 2): Simplify 3√36
-  - solution: 3 · 6 → 18
-  - sample with `arithmetic` at line 1: √108
-- **pool-num-classify-sum-product-8** (num-classify-sum-product, level 3): Classify √2 · √14
+- **pool-found-order-of-operations-2** (found-order-of-operations, level 1): Simplify 6 + 3 · 4
+  - solution: 6 + 12 → 18
+  - sample with `order-of-operations` at line 1: 9 · 4 → 36
+- **pool-func-transform-vertical-1** (func-transform-vertical, level 1): A plant is f(x) = 3x + 5 cm tall after x weeks. A second plant is always 7 cm taller, so its height is g(x) = f(x) + 7. Write g(x). [target: f(x) = 3x + 5 and g(x) = f(x) + 7. Write g(x).]
+  - solution: g(x) = 3x + 5 + 7 → g(x) = 3x + 12
+  - sample with `sign-slip` at line 2: g(x) = 3x + 5 + 7 → g(x) = 3x − 2
+  - Spanish: Una planta mide f(x) = 3x + 5 cm después de x semanas. Una segunda planta siempre mide 7 cm más, así que su altura es g(x) = f(x) + 7. Escribe g(x).
+- **pool-sys-number-of-solutions-1** (sys-number-of-solutions, level 1): Two runners go 5 meters a second. One starts 1 meters ahead of the line, the other 7 meters ahead: d = 5t + 1 and d = 5t + 7. When are they at the same distance d? [target: Solve the system: d = 5t + 1 and d = 5t + 7]
+  - solution: 5t + 1 = 5t + 7 → 1 = 7 → no solution
+  - sample with `special-case-mixup` at line 3: 5t + 1 = 5t + 7 → 1 = 7 → infinitely many solutions
+  - Spanish: Dos corredores van a 5 metros por segundo. Uno empieza 1 metros adelante de la línea, el otro 7 metros: d = 5t + 1 y d = 5t + 7. ¿Cuándo están a la misma distancia d?
+- **pool-found-powers-5** (found-powers, level 2): Simplify (−6)²
+  - solution: 36
+  - sample with `negative-square` at line 1: −36
+- **pool-lin-create-equation-9** (lin-create-equation, level 3): Leo drives 30 miles to the highway, then 40 miles per hour for h hours. The whole trip is 150 miles. How many hours was he on the highway? [target: Solve 30 + 40h = 150]
+  - solution: 30 + 40h = 150 → 40h = 120 → h = 3
+  - sample with `rate-start-swap` at line 1: 40 + 30h = 150 → 30h = 110 → h = 11/3
+  - Spanish: Leo maneja 30 millas hasta la autopista y luego 40 millas por hora durante h horas. El viaje completo es de 150 millas. ¿Cuántas horas estuvo en la autopista?
+- **pool-exp-solve-table-graph-6** (exp-solve-table-graph, level 2): Plants are modeled by y = 8(3)^m, where m is the number of months. When are there 648 plants? Write the equation and solve it. [target: Solve 8(3)^m = 648]
+  - solution: 8(3)^m = 648 → 3^m = 81 → m = 4
+  - sample with `growth-factor-rate` at line 1: 8(1/3)^m = 648
+  - Spanish: Las plantas siguen y = 8(3)^m, donde m es el número de meses. ¿Cuándo hay 648 plantas? Escribe la ecuación y resuélvela.
+- **pool-quad-create-equation-2** (quad-create-equation, level 1): A rectangle is x meters wide and 2 meters longer than it is wide. Its area is 24 square meters. Write an equation and solve it for every x. Then decide which value makes sense: a length can’t be negative. [target: Solve x(x + 2) = 24]
+  - solution: x(x + 2) = 24 → x² + 2x = 24 → x² + 2x − 24 = 0 → (x + 6)(x − 4) = 0 → x = 4 or x = −6
+  - sample with `word-setup` at line 1: x + x + 2 = 24
+  - Spanish: Un rectángulo mide x metros de ancho y 2 metros más de largo que de ancho. Su área es de 24 metros cuadrados. Escribe una ecuación y resuélvela para cada x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.
+- **pool-expr-mult-monomials-6** (expr-mult-monomials, level 2): Simplify 4x⁴ · −5x
+  - solution: −20x^5
+  - sample with `sign-slip` at line 1: 20x^5
+- **pool-num-classify-sum-product-4** (num-classify-sum-product, level 2): Classify √15 − 6 as rational or irrational
   - solution: irrational
   - sample with `other` at line 1: rational
-- **pool-expr-factor-structure-3** (expr-factor-structure, level 1): Factor x⁴ + 3x² + 2
-  - solution: (x² + 1)(x² + 2)
-  - sample with `exponent-rules` at line 1: (x + 1)(x + 2)
-- **pool-found-powers-1** (found-powers, level 1): A square tile is 8 cm on each side. What is its area, in square centimeters? [target: Simplify 8²]
-  - solution: 8² → 64
-  - sample with `arithmetic` at line 2: 8² → 16
-  - Spanish: Una loseta cuadrada mide 8 cm de lado. ¿Cuál es su área, en centímetros cuadrados?
-- **pool-lin-justify-steps-1** (lin-justify-steps, level 1): Jo saves her whole allowance of a dollars a week. After 8 weeks she has $48. Find a, and name the property you use. [target: Solve 8a = 48]
-  - solution: 8a = 48 → a = 6
-  - sample with `inverse-operation` at line 2: 8a = 48 → a = 40
-  - Spanish: Jo ahorra toda su mesada de a dólares por semana. Después de 8 semanas tiene $48. Halla a y di qué propiedad usas.
-- **pool-linf-write-equation-7** (linf-write-equation, level 3): A line passes through (1, 3) and (2, 8). Each point gives an equation in y = mx + b. Find m and b. [target: Solve the system: 3 = m + b and 8 = 2m + b]
-  - solution: 5 = m → m = 5 → 3 = 5 + b → b = −2
-  - sample with `move-term-sign` at line 4: 5 = m → m = 5 → 3 = 5 + b → b = 8
-  - Spanish: Una recta pasa por (1, 3) y (2, 8). Cada punto da una ecuación en y = mx + b. Halla m y b.
-- **pool-quad-sqrt-solve-9** (quad-sqrt-solve, level 3): Solve x² + 15 = 6
-  - solution: x² = −9 → no real solution
-  - sample with `sign-slip` at line 2: x² = −9 → x = ±3
-- **pool-num-rationalize-8** (num-rationalize, level 3): Simplify √5/√2
-  - solution: √10/2
-  - sample with `arithmetic` at line 1: √10/4
-- **pool-stat-mean-median-8** (stat-mean-median, level 3): Simplify (23 + 40 + 32 + 37 + 13 + 35)/6
-  - solution: 180/6 → 30
-  - sample with `arithmetic` at line 1: 180/5
-- **pool-seq-identify-type-4** (seq-identify-type, level 2): A sequence is 2, 8, 32, 128, … Each term is multiplied by the same number. Find the common ratio, the second term divided by the first. [target: Simplify 8/2]
-  - solution: 8/2 → 4
-  - sample with `add-vs-multiply` at line 2: 8/2 → 6
-  - Spanish: Una sucesión es 2, 8, 32, 128, … Cada término se multiplica por el mismo número. Halla la razón común, el segundo término entre el primero.
-- **pool-expr-square-binomial-6** (expr-square-binomial, level 2): Simplify (x − 6)²
-  - solution: (x − 6)(x − 6) → x² − 12x + 36
-  - sample with `sign-slip` at line 2: (x − 6)(x − 6) → x² − 12x − 36
-- **pool-expr-poly-product-2** (expr-poly-product, level 1): Simplify (x + 3)(x² + 3x + 6)
-  - solution: x³ + 3x² + 6x + 3x² + 9x + 18 → x³ + 6x² + 15x + 18
-  - sample with `distribute-partial` at line 1: x³ + 3x² + 6x + 3
+- **pool-quad-zero-product-7** (quad-zero-product, level 3): A model rocket is on the ground when x(x − 9) = 0, where x is the time in seconds. Find both values of x. [target: Solve x(x − 9) = 0]
+  - solution: x(x − 9) = 0 → x = 0 or x − 9 = 0 → x = 0 or x = 9
+  - sample with `lost-solution` at line 2: x(x − 9) = 0 → x = 9
+  - Spanish: Un cohete de juguete está en el suelo cuando x(x − 9) = 0, donde x es el tiempo en segundos. Halla los dos valores de x.
+- **pool-expr-factor-dos-1** (expr-factor-dos, level 1): A square x inches on a side has a 2-inch square cut out, leaving an area of x² − 4. Write that area as a product of two binomials. [target: Factor x² − 4]
+  - solution: x² − 4 → (x + 2)(x − 2)
+  - sample with `sign-slip` at line 2: x² − 4 → (x − 2)(x − 2)
+  - Spanish: A un cuadrado de x pulgadas de lado se le recorta un cuadrado de 2 pulgadas, y queda un área de x² − 4. Escribe esa área como el producto de dos binomios.
+- **pool-expr-factor-dos-6** (expr-factor-dos, level 2): Factor 9x² − 36
+  - solution: 9(x² − 4) → 9(x + 2)(x − 2)
+  - sample with `factoring` at line 1: (9x + 6)(x − 6)
+- **pool-expr-poly-product-7** (expr-poly-product, level 3): A box is (x − 1) inches tall with a base area of x² + 4x − 5 square inches. Write its volume with no parentheses. [target: Simplify (x − 1)(x² + 4x − 5)]
+  - solution: (x − 1)(x² + 4x − 5) → x³ + 4x² − 5x − x² − 4x + 5 → x³ + 3x² − 9x + 5
+  - sample with `distribute-negative` at line 2: (x − 1)(x² + 4x − 5) → x³ + 4x² − 5x + x² + 4x − 5
+  - Spanish: Una caja mide (x − 1) pulgadas de alto con una base de x² + 4x − 5 pulgadas cuadradas. Escribe su volumen sin paréntesis.
+- **pool-quad-sqrt-binomial-7** (quad-sqrt-binomial, level 3): A number puzzle gives (x + 4)² = 7. Find every value of x that solves it, in simplest radical form. [target: Solve (x + 4)² = 7]
+  - solution: (x + 4)² = 7 → x + 4 = ±√7 → x = −4 ± √7
+  - sample with `forgot-plus-minus` at line 2: (x + 4)² = 7 → x + 4 = √7 → x = −4 + √7
+  - Spanish: Un acertijo de números da (x + 4)² = 7. Halla todos los valores de x que la resuelven, en su forma radical más simple.
+- **pool-lin-distribute-9** (lin-distribute, level 3): Solve 3(x + 2) + 2(x − 1) = 19
+  - solution: 3x + 6 + 2x − 2 = 19 → 5x + 4 = 19 → 5x = 15 → x = 3
+  - sample with `distribute-negative` at line 1: 3x + 6 + 2x + 2 = 19
+- **pool-expr-exp-rewrite-9** (expr-exp-rewrite, level 3): Simplify 2^5/2³
+  - solution: 2² → 4
+  - sample with `exponent-rules` at line 1: 2^8 → 256
+- **pool-expr-interpret-context-2** (expr-interpret-context, level 1): A taxi ride costs 13m + 32 dollars for m miles. What does 32 mean? (A) the total cost after one mile (B) the charge paid once to start the ride (C) the number of miles of the ride (D) the cost for each mile of the ride [es] Un viaje en taxi cuesta 13m + 32 dólares por m millas. ¿Qué significa 32? (A) el costo total después de una milla (B) el cobro que se paga una vez al empezar (C) el número de millas del viaje (D) el costo de cada milla del viaje [key B] [skill expr-interpret-context] [tag D rate-start-swap]
+  - solution: B
+  - sample with `rate-start-swap` at line 1: D
 - **pool-expr-mono-times-poly-5** (expr-mono-times-poly, level 2): Simplify 5x(3x − 5)
   - solution: 15x² − 25x
   - sample with `distribute-partial` at line 1: 15x² − 5x
-- **pool-quad-factor-solve-9** (quad-factor-solve, level 3): Solve x² − 6x − 27 = 0
-  - solution: (x + 3)(x − 9) = 0 → x = −3 or x = 9
-  - sample with `factoring` at line 1: (x − 3)(x + 9) = 0 → x = 3 or x = -9
-- **pool-lin-combine-first-5** (lin-combine-first, level 2): Solve 9x + 9 − 7x = 13
-  - solution: 2x + 9 = 13 → 2x = 4 → x = 2
-  - sample with `sign-slip` at line 1: 16x + 9 = 13 → 16x = 4 → x = 1/4
-- **pool-expr-factor-dos-3** (expr-factor-dos, level 1): Factor x² − 16
-  - solution: (x + 4)(x − 4)
-  - sample with `sign-slip` at line 1: (x − 4)(x − 4)
-- **pool-stat-two-way-table-7** (stat-two-way-table, level 3): In a survey of 40 people, 10 are adults who prefer tea. Write that joint relative frequency, 10 out of 40, as a decimal. [target: Simplify 10/40]
-  - solution: 10/40 → 0.25
-  - sample with `arithmetic` at line 2: 10/40 → 4
-  - Spanish: En una encuesta de 40 personas, 10 son adultos que prefieren té. Escribe esa frecuencia relativa conjunta, 10 de 40, como decimal.
-- **pool-expr-mult-monomials-5** (expr-mult-monomials, level 2): Simplify 2x³ · −2x³
-  - solution: −4x^6
-  - sample with `sign-slip` at line 1: 4x^6
-- **pool-stat-box-plot-1** (stat-box-plot, level 1): Eight bean plants grew 21, 4, 24, 8, 26, 20, 16, 12 cm. Make a box plot of the heights. What is the IQR? [target: Make a box plot of 21, 4, 24, 8, 26, 20, 16, 12. Find the IQR.]
-  - solution: 4, 8, 12, 16, 20, 21, 24, 26 → Q1 = 10, Q3 = 22.5 → IQR = 22.5 − 10 = 12.5
-  - sample with `iqr-vs-range` at line 3: 4, 8, 12, 16, 20, 21, 24, 26 → Q1 = 10, Q3 = 22.5 → IQR = 26 − 4 = 22
-  - Spanish: Ocho plantas de frijol crecieron 21, 4, 24, 8, 26, 20, 16, 12 cm. Haz un diagrama de caja de las alturas. ¿Cuál es el rango intercuartílico?
-- **pool-quad-vertex-form-read-6** (quad-vertex-form-read, level 2): What is the vertex of g(x) = −(x + 5)² − 7?
-  - solution: (−5, −7)
-  - sample with `sign-slip` at line 1: (−5, 7)
-- **pool-stat-scatter-association-3** (stat-scatter-association, level 1): Make a scatter plot of (3, 31), (5, 27), (7, 22), (9, 13), (11, 7), (13, 4). Describe the association.
-  - solution: negative association
-  - sample with `association-sign` at line 1: positive association
-- **pool-expr-mono-times-poly-9** (expr-mono-times-poly, level 3): Simplify 3x(x² − 4x + 1)
-  - solution: 3x³ − 12x² + 3x
-  - sample with `distribute-partial` at line 1: 3x³ − 12x² + x
-- **pool-expr-exp-rewrite-3** (expr-exp-rewrite, level 1): Simplify 2³ · 2²
-  - solution: 2^5 → 32
-  - sample with `exponent-rules` at line 1: 2^6 → 64
-- **pool-found-fraction-add-sub-4** (found-fraction-add-sub, level 2): A recipe uses 1/2 cup of flour for the dough and 1/4 cup for dusting. How much flour is that in all? [target: Simplify 1/2 + 1/4]
-  - solution: 1/2 + 1/4 → 2/4 + 1/4 → 3/4
-  - sample with `add-across-fractions` at line 2: 1/2 + 1/4 → 1/3
-  - Spanish: Una receta usa 1/2 de taza de harina para la masa y 1/4 de taza para espolvorear. ¿Cuánta harina es en total?
+- **pool-stat-shape-center-7** (stat-shape-center, level 3): Seven houses on a street sold this year. Their prices, in thousands of dollars, are 251, 253, 261, 265, 279, 247, 1070. Which center describes a typical price best, the mean or the median? [target: The data is 251, 253, 261, 265, 279, 247, 1070. Which center is best, the mean or the median?]
+  - solution: median
+  - sample with `other` at line 1: mean
+  - Spanish: Siete casas de una calle se vendieron este año. Sus precios, en miles de dólares, son 251, 253, 261, 265, 279, 247, 1070. ¿Qué centro describe mejor un precio típico, la media o la mediana?
+- **pool-stat-five-number-iqr-1** (stat-five-number-iqr, level 1): Eight bean plants grew 27, 14, 7, 13, 10, 30, 9, 16 cm. What is the interquartile range of the heights? [target: Find the interquartile range of 27, 14, 7, 13, 10, 30, 9, 16.]
+  - solution: 7, 9, 10, 13, 14, 16, 27, 30 → Q1 = 9.5, Q3 = 21.5 → IQR = 21.5 − 9.5 = 12
+  - sample with `iqr-vs-range` at line 3: 7, 9, 10, 13, 14, 16, 27, 30 → Q1 = 9.5, Q3 = 21.5 → IQR = 30 − 7 = 23
+  - Spanish: Ocho plantas de frijol crecieron 27, 14, 7, 13, 10, 30, 9, 16 cm. ¿Cuál es el rango intercuartílico de las alturas?
+- **pool-stat-correlation-r-2** (stat-correlation-r, level 1): Find the correlation coefficient r for (1, 8), (2, 11), (3, 16), (4, 18), (5, 23). Round to the nearest hundredth.
+  - solution: r ≈ 0.99
+  - sample with `association-sign` at line 1: r ≈ -0.99
+- **pool-expr-factor-gcf-2** (expr-factor-gcf, level 1): Factor 5x + 20
+  - solution: 5(x + 4)
+  - sample with `factoring` at line 1: 5(x + 20)
+- **pool-sys-create-1** (sys-create, level 1): Two numbers x and y add to 19, and x minus y is 7. Write two equations and find both numbers. [target: Solve the system: x + y = 19 and x − y = 7]
+  - solution: x + y = 19 → x − y = 7 → 2x = 26 → x = 13 → y = 6
+  - sample with `setup-wrong-operation` at line 2: x + y = 19 → y − x = 7
+  - Spanish: Dos números x y y suman 19, y x menos y es 7. Escribe dos ecuaciones y halla los dos números.
+- **pool-found-fraction-add-sub-7** (found-fraction-add-sub, level 3): Mia has 2/5 yard of ribbon and uses 1/3 yard. How much ribbon is left? [target: Simplify 2/5 − 1/3]
+  - solution: 2/5 − 1/3 → 6/15 − 5/15 → 1/15
+  - sample with `add-across-fractions` at line 2: 2/5 − 1/3 → 1/2
+  - Spanish: Mia tiene 2/5 de yarda de cinta y usa 1/3 de yarda. ¿Cuánta cinta le queda?
 
 ## Every hint text
 
@@ -441,6 +463,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Cuando x crece, ¿los valores de y suben o bajan?
   - En {n}, mira los puntos de izquierda a derecha. Si suben es positiva, y si bajan es negativa.
+- `center-only` (Compared only the centers and left out the spread):
+  - What does the question ask you to compare besides the middle?
+  - In {n}, look for a choice that talks about the middle and the spread. One of them is not enough here.
+  - undefined
+  - ¿Qué pide comparar la pregunta además del centro?
+  - En {n}, busca una opción que hable del centro y de la dispersión. Uno solo no basta aquí.
 - `combine-unlike` (Combined unlike terms):
   - Are the terms you combined in {n} the same kind? Which terms are like terms?
   - In {n}, only terms with the same variable part (like 3x and 2x) can be combined.
@@ -459,6 +487,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?
   - En {n}, lo que sumas a un lado, súmalo también al otro lado.
+- `correlation-as-cause` (Said one thing causes the other just because they are linked):
+  - Could something else make both of these go up together?
+  - In {n}, a link between two things is not proof that one makes the other happen. Only an experiment can show that.
+  - undefined
+  - ¿Podría otra cosa hacer que las dos suban juntas?
+  - En {n}, una relación entre dos cosas no prueba que una cause la otra. Solo un experimento puede mostrarlo.
 - `discriminant-sign` (Sign slip in b² − 4ac):
   - What are a, b, and c here, signs included? What is −4 times a times c?
   - In {n}, work out b² − 4ac slowly. Watch the sign of 4ac when a or c is negative.
@@ -489,6 +523,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?
   - En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.
+- `early-values-only` (Decided which grows faster from only the first few values):
+  - What happens to each amount if you keep going past the first few values?
+  - In {n}, look at bigger inputs too. Which amount is ahead when the inputs get large?
+  - undefined
+  - ¿Qué pasa con cada cantidad si sigues más allá de los primeros valores?
+  - En {n}, mira también entradas más grandes. ¿Qué cantidad va adelante cuando las entradas son grandes?
 - `elimination-alignment` (Added or subtracted equations without lining up like terms):
   - When you add two equations, which terms can be combined with each other?
   - In {n}, line up x with x, y with y, and numbers with numbers before you add or subtract.
@@ -567,6 +607,18 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?
   - En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.
+- `input-output-swap` (Mixed up the input (x) and the output (y or f(x))):
+  - Which number goes into the function, and which number comes out?
+  - In {n}, check which number is inside the parentheses. That one is the input, and the number after the equal sign is the output.
+  - undefined
+  - ¿Qué número entra en la función y qué número sale?
+  - En {n}, revisa qué número está dentro del paréntesis. Ese es la entrada, y el número después del signo igual es la salida.
+- `intercept-axis-swap` (Mixed up the x-intercept and the y-intercept):
+  - Where does the graph cross the y-axis, and where does it cross the x-axis?
+  - In {n}, check which axis the point is on. At the y-intercept x is 0, and at an x-intercept the output is 0.
+  - undefined
+  - ¿Dónde cruza la gráfica el eje y, y dónde cruza el eje x?
+  - En {n}, revisa en qué eje está el punto. En el intercepto en y, x es 0, y en un intercepto en x la salida es 0.
 - `inverse-operation` (Used an opposite operation that doesn’t undo the step):
   - What operation connects the number to x, and which operation undoes it?
   - In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?
@@ -603,6 +655,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿La lista está ordenada de menor a mayor? La mediana es el valor del medio de la lista ordenada.
   - Escribe los valores de menor a mayor antes de {n}. Luego busca el del medio.
+- `mixed-measures` (Compared a center of one group with a different kind of measure for the other):
+  - Which numbers tell the middle of each group, and which tell the spread?
+  - In {n}, compare a center with a center and a spread with a spread. Look again at which numbers go together.
+  - undefined
+  - ¿Qué números dicen el centro de cada grupo y cuáles dicen la dispersión?
+  - En {n}, compara un centro con un centro y una dispersión con una dispersión. Vuelve a mirar qué números van juntos.
 - `move-term-sign` (Moved a term to the other side without changing its sign):
   - Moving a term to the other side really means adding or subtracting it on both sides. What does that do to its sign?
   - In {n}, find the term that changed sides. Write out what you added or subtracted on both sides.
@@ -621,6 +679,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Cuánto es (−3)² comparado con −3²? ¿Cuál de los dos es b² cuando b es −3?
   - En {n}, b² siempre es positivo o cero. Pon el número de b entre paréntesis antes de elevarlo al cuadrado.
+- `non-viable-answer` (Gave an answer that can’t happen in the story):
+  - Could that value really happen in the story?
+  - In {n}, think about what the numbers stand for. A time can’t be negative, and you can’t buy half a ticket.
+  - undefined
+  - ¿Ese valor puede pasar de verdad en la historia?
+  - En {n}, piensa en lo que significan los números. Un tiempo no puede ser negativo, y no se puede comprar medio boleto.
 - `one-side-only` (Changed one side only):
   - You changed one side between {p} and {n}. Did the other side get the same change?
   - In {n}, whatever you add, subtract, multiply or divide on one side, do on the other side too.
@@ -1362,6 +1426,24 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **num-accuracy**, harder: Solve x^2 = 12. Round to the nearest hundredth.
   - x = ±√12 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
   - x ≈ ±3.46 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **expr-interpret-context**, easy: A pottery class costs 5k + 16 dollars for k classes. What does 16 mean? (A) the fee paid once to sign up (B) the cost for each class you take (C) the total cost after one class (D) the number of classes you take [es] Un curso de cerámica cuesta 5k + 16 dólares por k clases. ¿Qué significa 16? (A) la cuota que se paga una vez al inscribirse (B) el costo de cada clase que tomas (C) el costo total después de una clase (D) el número de clases que tomas [key A] [skill expr-interpret-context] [tag B rate-start-swap]
+  - the fee paid once to sign up (interpret: 16 is added once and does not change with k. / 16 se suma una sola vez y no cambia con k.)
+- **expr-interpret-context**, typical: Rosa has 19 + 12w dollars saved after w weeks. What does 19 mean? (A) the money Rosa saves each week (B) the money Rosa had at the start (C) the number of weeks Rosa saves (D) the money Rosa has after a week [es] Rosa tiene 19 + 12w dólares ahorrados después de w semanas. ¿Qué significa 19? (A) el dinero que Rosa ahorra cada semana (B) el dinero que Rosa tenía al principio (C) el número de semanas que Rosa ahorra (D) el dinero que Rosa tiene después de una semana [key B] [skill expr-interpret-context] [tag A rate-start-swap]
+  - the money Rosa had at the start (interpret: 19 is the amount when w is 0, before any change. / 19 es la cantidad cuando w es 0, antes de cualquier cambio.)
+- **expr-interpret-context**, harder: A pool holds 160 − 5t liters after t minutes of draining. What does 160 mean? (A) the minutes it takes to drain (B) the liters in the pool at the start (C) the liters that drain out each minute (D) the liters left after one minute [es] Una piscina tiene 160 − 5t litros después de t minutos de vaciarse. ¿Qué significa 160? (A) los minutos que tarda en vaciarse (B) los litros de la piscina al principio (C) los litros que salen cada minuto (D) los litros que quedan después de un minuto [key B] [skill expr-interpret-context] [tag C rate-start-swap]
+  - the liters in the pool at the start (interpret: 160 is the amount when t is 0, before any change. / 160 es la cantidad cuando t es 0, antes de cualquier cambio.)
+- **func-interpret-notation**, easy: s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) Omar has saved 49 dollars after a while (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) Omar ha ahorrado 49 dólares después de un rato (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]
+  - after 8 weeks, Omar has saved 41 dollars (interpret: The number inside the parentheses, 8, is the input. The output, 41, is what the function gives for it. / El número dentro del paréntesis, 8, es la entrada. La salida, 41, es lo que la función da para ella.)
+- **func-interpret-notation**, typical: h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) the kite is 90 feet high after a while [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) la cometa está a 90 pies de altura después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]
+  - after 35 seconds, the kite is 55 feet high (interpret: The number inside the parentheses, 35, is the input. The output, 55, is what the function gives for it. / El número dentro del paréntesis, 35, es la entrada. La salida, 55, es lo que la función da para ella.)
+- **func-interpret-notation**, harder: s(x) is the dollars Omar has saved after x weeks. What do s(6) = 23 and s(9) = 39 tell you? (A) the output grew by 16 from input 6 to input 9 (B) the output stayed at 23 from input 6 to input 9 (C) the output grew by 3 from input 23 to input 39 (D) the output grew by 62 from input 6 to input 9 [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué te dicen s(6) = 23 y s(9) = 39? (A) la salida creció 16 de la entrada 6 a la entrada 9 (B) la salida se quedó en 23 de la entrada 6 a la entrada 9 (C) la salida creció 3 de la entrada 23 a la entrada 39 (D) la salida creció 62 de la entrada 6 a la entrada 9 [key A] [skill func-interpret-notation] [tag C input-output-swap]
+  - the output grew by 16 from input 6 to input 9 (interpret: Inputs go inside the parentheses. The outputs went from 23 to 39, a change of 16. / Las entradas van dentro del paréntesis. Las salidas pasaron de 23 a 39, un cambio de 16.)
+- **func-domain-context**, easy: A theater sells tickets for $2 each, and it has 60 seats. Let R(n) = 2n be the money from n tickets. What is a sensible domain? (A) all the numbers from 0 to 60 (B) the whole numbers from −60 to 60 (C) the whole numbers from 0 to 120 (D) the whole numbers from 0 to 60 [es] Un teatro vende boletos a $2 cada uno, y tiene 60 asientos. Sea R(n) = 2n el dinero por n boletos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 60 (B) los números enteros de −60 a 60 (C) los números enteros de 0 a 120 (D) los números enteros de 0 a 60 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap]
+  - the whole numbers from 0 to 60 (interpret: You can only sell whole tickets, from none up to 60. / Solo se pueden vender boletos enteros, desde ninguno hasta 60.)
+- **func-domain-context**, typical: A ball is in the air for 7 seconds. Let h(t) be its height after t seconds. What is a sensible domain? (A) all the numbers greater than 7 (B) only the whole numbers from 1 to 7 (C) all the numbers from 0 to 7 (D) all the numbers from −7 to 7 [es] Una pelota está en el aire durante 7 segundos. Sea h(t) su altura después de t segundos. ¿Cuál es un dominio razonable? (A) todos los números mayores que 7 (B) solo los números enteros de 1 a 7 (C) todos los números de 0 a 7 (D) todos los números de −7 a 7 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag D non-viable-answer]
+  - all the numbers from 0 to 7 (interpret: Time starts at 0 and can be any amount up to 7, even part of a unit. / El tiempo empieza en 0 y puede ser cualquier cantidad hasta 7, aun una parte de una unidad.)
+- **func-domain-context**, harder: A movie lasts 6 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 6 (B) all the numbers greater than 6 (C) only the whole numbers from 1 to 6 (D) all the numbers from −6 to 6 [es] Una película dura 6 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 6 (B) todos los números mayores que 6 (C) solo los números enteros de 1 a 6 (D) todos los números de −6 a 6 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer]
+  - all the numbers from 0 to 6 (interpret: Time starts at 0 and can be any amount up to 6, even part of a unit. / El tiempo empieza en 0 y puede ser cualquier cantidad hasta 6, aun una parte de una unidad.)
 - **func-transform-vertical**, easy: Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8
   - g(x) = 2x − 9 − 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - g(x) = 2x − 17 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
@@ -1392,6 +1474,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **func-transform-stretch**, harder: Simplify g(x) for f(x) = 6x² − 12x − 6 and g(x) = (1/3)f(x)
   - g(x) = (1/3)(6x² − 12x − 6) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - g(x) = 2x² − 4x − 2 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+- **linf-interpret**, easy: A plumber charges y = 7x + 15 dollars for x hours of work. What does the slope mean? (A) the cost goes up $15 for each hour (B) the cost is $7 before any work (C) the cost goes up $7 for each hour (D) the job takes 7 hours in all [es] Una plomera cobra y = 7x + 15 dólares por x horas de trabajo. ¿Qué significa la pendiente? (A) el costo sube $15 por cada hora (B) el costo es $7 antes de cualquier trabajo (C) el costo sube $7 por cada hora (D) el trabajo toma 7 horas en total [key C] [skill linf-interpret] [tag B rate-start-swap]
+  - the cost goes up $7 for each hour (interpret: The slope, 7, is the change in y for each 1 added to x. / La pendiente, 7, es el cambio de y por cada 1 que se suma a x.)
+- **linf-interpret**, typical: A candle is h = 35 − 5t centimeters tall after t hours. What does −5 mean? (A) the candle burns for 5 hours before it is gone (B) the candle is 5 centimeters tall at the start (C) the candle gets 5 centimeters taller each hour (D) the candle gets 5 centimeters shorter each hour [es] Una vela mide h = 35 − 5t centímetros después de t horas. ¿Qué significa −5? (A) la vela se quema 5 horas hasta acabarse (B) la vela mide 5 centímetros al principio (C) la vela crece 5 centímetros cada hora (D) la vela se acorta 5 centímetros cada hora [key D] [skill linf-interpret] [tag B rate-start-swap]
+  - the candle gets 5 centimeters shorter each hour (interpret: The slope is −5, so h goes down 5 for each hour. / La pendiente es −5, por eso h baja 5 por cada hora.)
+- **linf-interpret**, harder: Kai's savings are y = 38x + 165 dollars after x weeks. What does the point (0, 165) mean? (A) Kai has 0 dollars after 165 weeks pass (B) Kai has 165 dollars before any weeks pass (C) Kai adds 165 dollars to savings each week (D) Kai has 38 dollars before any weeks pass [es] Los ahorros de Kai son y = 38x + 165 dólares después de x semanas. ¿Qué significa el punto (0, 165)? (A) Kai tiene 0 dólares después de 165 semanas (B) Kai tiene 165 dólares antes de que pase cualquier semana (C) Kai suma 165 dólares a sus ahorros cada semana (D) Kai tiene 38 dólares antes de que pase cualquier semana [key B] [skill linf-interpret] [tag A input-output-swap] [tag C rate-start-swap]
+  - Kai has 165 dollars before any weeks pass (interpret: In the point (0, 165), x is 0 weeks and y is 165 dollars. / En el punto (0, 165), x es 0 semanas y y es 165 dólares.)
 - **exp-write-points**, easy: Write an exponential function through (0, 8) and (1, 16)
   - b = 16/8 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
   - f(x) = 8(2)^x (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
@@ -1401,6 +1489,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **exp-write-points**, harder: Write an exponential function for the table x: 0, 1, 2, 3; y: 162, 54, 18, 6
   - b = 54/162 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
   - y = 162(1/3)^x (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **exp-compare-growth**, easy: Nora's savings start at $16 and grow by $28 each week. Sol's savings start at $4 and triple each week. Whose savings are larger after week 6? (A) Neither, because both amounts go up each week (B) Nora's, because adding $28 beats starting at $4 (C) Sol's, because the amount that triples passes the other (D) Nora's, because Nora has more in the first weeks [es] Los ahorros de Nora empiezan en $16 y crecen $28 cada semana. Los ahorros de Sol empiezan en $4 y se triplican cada semana. ¿Quién tiene más ahorros después de la semana 6? (A) Ninguno, porque las dos cantidades suben cada semana (B) los de Nora, porque sumar $28 le gana a empezar con $4 (C) los de Sol, porque la cantidad que se triplica pasa a la otra (D) los de Nora, porque Nora tiene más en las primeras semanas [key C] [skill exp-compare-growth] [tag B early-values-only] [tag D early-values-only]
+  - Sol's, because the amount that triples passes the other (interpret: By week 3, the amount that triples is already ahead, and it pulls away after that. / Para la semana 3, la cantidad que se triplica ya va adelante, y después se aleja más.)
+- **exp-compare-growth**, typical: For x = 0, 1, 2, 3, f(x) is 3, 27, 51, 75 and g(x) is 2, 4, 8, 16. The patterns go on. Which is greater at x = 11? (A) f(x), since it is greater for the first values (B) g(x), since it is multiplied by 2 each time (C) neither, since they will be equal by then (D) f(x), since it goes up by 24 each time [es] Para x = 0, 1, 2, 3, f(x) es 3, 27, 51, 75 y g(x) es 2, 4, 8, 16. Los patrones siguen. ¿Cuál es mayor en x = 11? (A) f(x), porque es mayor en los primeros valores (B) g(x), porque se multiplica por 2 cada vez (C) ninguna, porque para entonces serán iguales (D) f(x), porque sube 24 cada vez [key B] [skill exp-compare-growth] [tag A early-values-only] [tag D early-values-only]
+  - g(x), since it is multiplied by 2 each time (interpret: g(x) is multiplied by 2 each step, while f(x) only adds 24. g(x) passes f(x) at x = 7. / g(x) se multiplica por 2 en cada paso, y f(x) solo suma 24. g(x) pasa a f(x) en x = 7.)
+- **exp-compare-growth**, harder: Compare f(x) = 30x and g(x) = 2^x for x ≥ 1. Which statement is true? (A) f(x) is greater at first, so it stays greater (B) g(x) is greater for every value of x (C) g(x) is less at first, but later it is greater (D) f(x) and g(x) are equal for every x [es] Compara f(x) = 30x y g(x) = 2^x para x ≥ 1. ¿Qué afirmación es verdadera? (A) f(x) es mayor al principio, por eso sigue siendo mayor (B) g(x) es mayor para todo valor de x (C) g(x) es menor al principio, pero después es mayor (D) f(x) y g(x) son iguales para todo x [key C] [skill exp-compare-growth] [tag A early-values-only]
+  - g(x) is less at first, but later it is greater (interpret: f(1) = 30 is more than g(1) = 2, but g(x) doubles each step and passes f(x) at x = 8. / f(1) = 30 es más que g(1) = 2, pero g(x) se duplica en cada paso y pasa a f(x) en x = 8.)
 - **seq-geom-write**, easy: Write an explicit formula for the geometric sequence 6, 30, 150, 750, …
   - r = 30/6 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
   - a_n = 6(5)^(n − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
@@ -1426,6 +1520,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - f(x) = 2(x² − 8x) + 7 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
   - f(x) = 2(x² − 8x + 16) − 32 + 7 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - f(x) = 2(x − 4)² − 25 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
+- **quad-interpret-context**, easy: A ball's height is h(t) = −16t² + 64t + 12 feet after t seconds. Its vertex is (2, 76). What does the vertex mean? (A) the ball starts out 76 feet above the ground (B) the ball is highest, 2 feet, after 76 seconds (C) the ball is highest, 76 feet, after 2 seconds (D) the ball hits the ground after 2 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 12 pies después de t segundos. Su vértice es (2, 76). ¿Qué significa el vértice? (A) la pelota empieza a 76 pies sobre el suelo (B) la pelota está más alta, a 2 pies, a los 76 segundos (C) la pelota está más alta, a 76 pies, a los 2 segundos (D) la pelota cae al suelo a los 2 segundos [key C] [skill quad-interpret-context] [tag B input-output-swap] [tag D intercept-axis-swap]
+  - the ball is highest, 76 feet, after 2 seconds (interpret: The vertex is the top of the path: at t = 2, the height is 76 feet. / El vértice es la parte más alta del camino: en t = 2, la altura es 76 pies.)
+- **quad-interpret-context**, typical: A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock starts 2 feet above the ground (B) the rock is highest after 2 seconds (C) the rock rises 2 feet each second (D) the rock lands on the ground after 2 seconds [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca empieza a 2 pies sobre el suelo (B) la roca está más alta a los 2 segundos (C) la roca sube 2 pies cada segundo (D) la roca cae al suelo a los 2 segundos [key D] [skill quad-interpret-context] [tag A intercept-axis-swap]
+  - the rock lands on the ground after 2 seconds (interpret: At a zero, the height is 0, so the rock is on the ground at t = 2. / En un cero, la altura es 0, por eso la roca está en el suelo en t = 2.)
+- **quad-interpret-context**, harder: A model for a ball's height has zeros t = −2 and t = 8, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 6 seconds after the throw (B) at −2 and at 8 seconds (C) at −2 seconds after the throw (D) at 8 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 8, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 6 segundos del lanzamiento (B) a los −2 y a los 8 segundos (C) a los −2 segundos del lanzamiento (D) a los 8 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag B non-viable-answer] [tag C non-viable-answer]
+  - at 8 seconds after the throw (interpret: A time after the throw can't be negative, so only t = 8 fits the story. / Un tiempo después del lanzamiento no puede ser negativo, por eso solo t = 8 encaja con la historia.)
 - **stat-dot-plot-histogram**, easy: Make a dot plot of 8, 5, 9, 7, 7, 7, 7, 8. Find the mode.
   - 5, 7, 7, 7, 7, 8, 8, 9 (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
   - mode = 7 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
@@ -1470,15 +1570,33 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 17 + 13 + 13 + 24 + 35 + 34 + 18 = 154 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
   - mean = 154/7 = 22 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - s ≈ 9.31 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **stat-compare-distributions**, easy: Room 1: mean 14 quiz scores, IQR 5. Room 2: mean 23, IQR 15. Which statement compares both the centers and the spreads? (A) Room 2 has the higher mean, so Room 2 is better in every way (B) Room 1's mean of 14 is less than Room 2's IQR of 15, so Room 2 is ahead (C) Room 2 has the higher mean, and Room 2 has the larger IQR (D) Room 1 has the higher mean, and Room 2 has the larger IQR [es] El salón 1: media 14 notas de quiz, rango intercuartil 5. El salón 2: media 23, rango intercuartil 15. ¿Qué afirmación compara los centros y las dispersiones? (A) El salón 2 tiene la media más alta, por eso es mejor en todo (B) La media del salón 1, 14, es menor que el rango intercuartil del salón 2, 15, por eso gana el salón 2 (C) El salón 2 tiene la media más alta, y el salón 2 tiene el rango intercuartil mayor (D) El salón 1 tiene la media más alta, y el salón 2 tiene el rango intercuartil mayor [key C] [skill stat-compare-distributions] [tag A center-only] [tag B mixed-measures]
+  - Room 2 has the higher mean, and Room 2 has the larger IQR (interpret: Compare mean with mean and IQR with IQR: the bigger IQR means the data is more spread out. / Compara media con media y rango intercuartil con rango intercuartil: el rango intercuartil mayor significa que los datos están más dispersos.)
+- **stat-compare-distributions**, typical: Room 1: 27, 31, 35, 39, 43. Room 2: 31, 33, 35, 37, 39. Which statement compares both the centers and the spreads? (A) the medians are the same, so the two groups are alike in every way (B) the medians are the same, but Room 2 is more spread out (C) Room 2's median is more than Room 1's range, so Room 2 is ahead (D) the medians are the same, but Room 1 is more spread out [es] El salón 1: 27, 31, 35, 39, 43. El salón 2: 31, 33, 35, 37, 39. ¿Qué afirmación compara los centros y las dispersiones? (A) las medianas son iguales, por eso los dos grupos son iguales en todo (B) las medianas son iguales, pero el salón 2 está más disperso (C) la mediana del salón 2 es mayor que el rango del salón 1, por eso va adelante (D) las medianas son iguales, pero el salón 1 está más disperso [key D] [skill stat-compare-distributions] [tag A center-only] [tag C mixed-measures]
+  - the medians are the same, but Room 1 is more spread out (interpret: Both lists have the median 35. The range of Room 1 is bigger, so its data is more spread out. / Las dos listas tienen la mediana 35. El rango del salón 1 es mayor, por eso sus datos están más dispersos.)
+- **stat-compare-distributions**, harder: Farm 1: 53, 54, 55, 56, 57. Farm 2: 47, 51, 55, 59, 63. Which statement compares both the centers and the spreads? (A) the medians are the same, so the two groups are alike in every way (B) the medians are the same, but Farm 1 is more spread out (C) Farm 1's median is more than Farm 2's range, so Farm 1 is ahead (D) the medians are the same, but Farm 2 is more spread out [es] La granja 1: 53, 54, 55, 56, 57. La granja 2: 47, 51, 55, 59, 63. ¿Qué afirmación compara los centros y las dispersiones? (A) las medianas son iguales, por eso los dos grupos son iguales en todo (B) las medianas son iguales, pero la granja 1 está más dispersa (C) la mediana de la granja 1 es mayor que el rango de la granja 2, por eso va adelante (D) las medianas son iguales, pero la granja 2 está más dispersa [key D] [skill stat-compare-distributions] [tag A center-only] [tag C mixed-measures]
+  - the medians are the same, but Farm 2 is more spread out (interpret: Both lists have the median 55. The range of Farm 2 is bigger, so its data is more spread out. / Las dos listas tienen la mediana 55. El rango de la granja 2 es mayor, por eso sus datos están más dispersos.)
 - **stat-scatter-association**, easy: Make a scatter plot of (1, 40), (3, 32), (5, 22), (7, 18), (9, 7). Is the association positive or negative?
   - negative (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
 - **stat-scatter-association**, typical: Make a scatter plot of (2, 9), (4, 15), (6, 18), (8, 26), (10, 30), (12, 38), (14, 42). Describe the association.
   - positive association (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
 - **stat-scatter-association**, harder: Make a scatter plot of (3, 31), (4, 26), (5, 22), (6, 17), (7, 15), (8, 7), (9, 7). Describe the direction and strength of the association.
   - strong negative association (plot: Put a point on the line or the grid, or read one off it. / Marca un punto en la recta o la cuadrícula, o léelo de ahí.)
+- **stat-interpret-slope-intercept**, easy: A line of best fit for hours studied, x, and test score, y, is y = 7x + 43. What does 7 mean? (A) a student who studies 0 hours scores about 7 points (B) a typical student studies about 7 hours for the test (C) each extra hour of study goes with about 43 more points (D) each extra hour of study goes with about 7 more points [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 7x + 43. ¿Qué significa 7? (A) un estudiante que estudia 0 horas saca unos 7 puntos (B) un estudiante típico estudia unas 7 horas para el examen (C) cada hora más de estudio va con unos 43 puntos más (D) cada hora más de estudio va con unos 7 puntos más [key D] [skill stat-interpret-slope-intercept] [tag A rate-start-swap]
+  - each extra hour of study goes with about 7 more points (interpret: 7 is the slope: the predicted change in y for each 1 added to x. / 7 es la pendiente: el cambio predicho de y por cada 1 que se suma a x.)
+- **stat-interpret-slope-intercept**, typical: A line of best fit for the temperature in °F, x, and drinks sold at a stand, y, is y = 1.6x + 47. What does 1.6 mean? (A) each extra degree goes with about 47 more drinks sold (B) a day at 0 degrees goes with about 1.6 drinks sold (C) each extra degree goes with about 1.6 more drinks sold (D) a typical day in the data is about 1.6 degrees [es] Una recta de mejor ajuste para la temperatura en °F, x, y las bebidas vendidas en un puesto, y, es y = 1.6x + 47. ¿Qué significa 1.6? (A) cada grado más va con unas 47 bebidas más vendidas (B) un día a 0 grados va con unas 1.6 bebidas vendidas (C) cada grado más va con unas 1.6 bebidas más vendidas (D) un día típico en los datos tiene unos 1.6 grados [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]
+  - each extra degree goes with about 1.6 more drinks sold (interpret: 1.6 is the slope: the predicted change in y for each 1 added to x. / 1.6 es la pendiente: el cambio predicho de y por cada 1 que se suma a x.)
+- **stat-interpret-slope-intercept**, harder: A line of best fit for the age of a puppy in weeks, x, and its weight in pounds, y, is y = 2.8x + 16. What does 2.8 mean? (A) each extra week of age goes with about 2.8 more pounds (B) each extra week of age goes with about 16 more pounds (C) a typical puppy is about 2.8 weeks old in the data (D) a puppy that is 0 weeks old weighs about 2.8 pounds [es] Una recta de mejor ajuste para la edad de un cachorro en semanas, x, y su peso en libras, y, es y = 2.8x + 16. ¿Qué significa 2.8? (A) cada semana más de edad va con unas 2.8 libras más (B) cada semana más de edad va con unas 16 libras más (C) un cachorro típico tiene unas 2.8 semanas en los datos (D) un cachorro de 0 semanas pesa unas 2.8 libras [key A] [skill stat-interpret-slope-intercept] [tag D rate-start-swap]
+  - each extra week of age goes with about 2.8 more pounds (interpret: 2.8 is the slope: the predicted change in y for each 1 added to x. / 2.8 es la pendiente: el cambio predicho de y por cada 1 que se suma a x.)
 - **stat-correlation-r**, easy: Find the correlation coefficient r for (1, 10), (3, 17), (5, 22), (7, 25), (9, 32). Round to the nearest hundredth.
   - r ≈ 0.99 (compute-statistic: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **stat-correlation-r**, typical: Find the correlation coefficient r for (2, 35), (4, 29), (6, 31), (8, 29), (10, 27), (12, 23) and describe the association. Round to the nearest hundredth.
   - r ≈ -0.91, strong negative association (compute-statistic: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **stat-correlation-r**, harder: Find the correlation coefficient r for (1, 6), (2, 1), (3, 13), (4, 13), (5, 15), (6, 17), (7, 9), (8, 21). Round to the nearest hundredth.
   - r ≈ 0.73 (compute-statistic: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
+- **stat-correlation-causation**, easy: A study finds a positive link between swimsuits sold and lemonade sold. Which statement is best? (A) the two are linked, but that does not show a cause (B) having more lemonade sold causes more swimsuits sold (C) having more swimsuits sold causes more lemonade sold (D) the two amounts have no link at all [es] Un estudio encuentra una relación positiva entre los trajes de baño vendidos y la limonada vendida. ¿Qué afirmación es la mejor? (A) los dos están relacionados, pero eso no muestra una causa (B) si hay más limonada vendida, eso causa más trajes de baño vendidos (C) si hay más trajes de baño vendidos, eso causa más limonada vendida (D) las dos cantidades no tienen ninguna relación [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]
+  - the two are linked, but that does not show a cause (interpret: Both could go up because of something else, like summer heat. / Los dos podrían subir por otra cosa, como el calor del verano.)
+- **stat-correlation-causation**, typical: For many towns, ice cream sales and sunburns have a correlation of r = 0.84. Does this show that one causes the other? (A) Yes, r is close to 1, so one causes the other (B) No, a value of r must be exactly 1 to show it (C) Yes, they go up together, so one causes the other (D) No, a strong link alone can’t show a cause [es] En muchos pueblos, las ventas de helado y las quemaduras de sol tienen una correlación de r = 0.84. ¿Muestra esto que uno causa el otro? (A) Sí, r está cerca de 1, por eso uno causa el otro (B) No, el valor de r tiene que ser exactamente 1 para mostrarlo (C) Sí, suben juntos, por eso uno causa el otro (D) No, una relación fuerte sola no puede mostrar una causa [key D] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause]
+  - No, a strong link alone can’t show a cause (interpret: Even a strong r only shows a link. Something else, like hot, sunny weather, could drive both. / Aun una r fuerte solo muestra una relación. Otra cosa, como el clima caluroso y soleado, podría mover a los dos.)
+- **stat-correlation-causation**, harder: A school wants to know if a new plant food makes tomatoes grow bigger. Which plan could show a cause? (A) an experiment with two groups chosen at random (B) a survey that finds a strong link between the two (C) a scatter plot of past data with r close to 1 (D) asking a few students what they think about it [es] Una escuela quiere saber si un nuevo abono hace crecer más los tomates. ¿Qué plan podría mostrar una causa? (A) un experimento con dos grupos elegidos al azar (B) una encuesta que encuentra una relación fuerte entre los dos (C) un diagrama de dispersión de datos pasados con r cerca de 1 (D) preguntar a unos pocos estudiantes qué opinan [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause]
+  - an experiment with two groups chosen at random (interpret: Only a random experiment keeps other causes the same in both groups. / Solo un experimento al azar mantiene las otras causas iguales en los dos grupos.)

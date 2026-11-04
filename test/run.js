@@ -68,7 +68,9 @@ for (const c of steps) {
   const reasonsOk = (e.reasons === undefined || (rightReasons.length === 1 && rightReasons[0].key === e.reasons)) &&
     // optional: the right reason's numbers (the words the student must pick never state a false number)
     (e.reasonParams === undefined || (rightReasons.length === 1 && Object.keys(e.reasonParams).every((k) => String(rightReasons[0].params[k]) === String(e.reasonParams[k]))));
-  const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk;
+  // optional (Part 4, item 14): the message on the first wrong line (a meaning question's nudge)
+  const wrongKeyOk = e.wrongMessageKey === undefined || (r.firstWrong >= 0 && r.lines[r.firstWrong].messageKey === e.wrongMessageKey);
+  const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk && wrongKeyOk;
   let tagsOk = true, tags = [];
   if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
   // optional: tags that must not be there, the reason on the first wrong line (or the first unreadable

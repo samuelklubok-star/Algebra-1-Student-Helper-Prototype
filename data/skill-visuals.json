@@ -610,10 +610,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "exp-compare-growth": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A meaning question answered by a choice (Part 4, item 14): a graph would show which amount ends up ahead.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "seq-identify-type": {
    "visuals": [],
@@ -751,10 +750,9 @@
    "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named. A table and a grid of the same points, or a rule’s start and one step of its slope."
   },
   "quad-interpret-context": {
-   "visuals": [
-    "parabola"
-   ],
-   "why": "A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "visuals": [],
+   "reason": "A meaning question answered by a choice (Part 4, item 14): a sketch would show the answer the choices ask about.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "quad-create-equation": {
    "visuals": [
@@ -798,10 +796,9 @@
    "why": "The values as stacked dots over a number line; no mean or median is marked."
   },
   "stat-compare-distributions": {
-   "visuals": [
-    "dataPlot"
-   ],
-   "why": "The values as stacked dots over a number line; no mean or median is marked."
+   "visuals": [],
+   "reason": "A meaning question answered by a choice (Part 4, item 14): the data come as summaries in words, nothing to plot.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-two-way-table": {
    "visuals": [],
@@ -825,10 +822,9 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-interpret-slope-intercept": {
-   "visuals": [
-    "tableGraph"
-   ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "visuals": [],
+   "reason": "A meaning question answered by a choice (Part 4, item 14): a graph of the fit would show which number is the start.",
+   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "stat-correlation-r": {
    "visuals": [

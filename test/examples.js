@@ -96,7 +96,9 @@ Object.keys(EX.skills).forEach((skill) => {
       const v = S.verifyExample(ex.problem, X.lines(ex));
       ok(v.ok, `${where}: the engine finishes every step (${v.reason}${v.index != null ? ' at step ' + (v.index + 1) : ''})`);
       if (v.ok) engineChecked++;
-      const esText = X.problemIn(ex, 'es'), es = S.verifyExample(esText, X.lines(ex));
+      // (a meaning question, Part 4 item 14: its Spanish text holds the Spanish choices, so its lines are the Spanish words)
+      const esLines = S.analyzeProblem(ex.problem).kind === 'interpret' ? ex.steps.map((st) => st.lineEs || st.line) : X.lines(ex);
+      const esText = X.problemIn(ex, 'es'), es = S.verifyExample(esText, esLines);
       ok(es.ok, `${where}: the Spanish problem "${esText}" reads and finishes too (${es.reason})`);
       ok(esText !== ex.problem, `${where}: the Spanish problem text differs (the verb is translated, or the words are given in Spanish)`);
       // (a classify story carries its whole Spanish text; the reader gives a classify problem no lang, the same word is the check)
@@ -352,6 +354,7 @@ let clProblems = 0, clPicked = 0;
   const WU = require('../data/warmups.json');
   const ITEMS = require('../data/diagnostic-items.json').items;
   const EN_WORDS = /\b(for|and|the|is|are|of|what|which|write|find|rewrite|classify|does|each|data|how|graph|if|in|to|round|nearest|solve|simplify|factor|evaluate|when|as|or|vertex|form|an|by|completing|square|system|combine|like|terms|expression|number|less|than|fewer|subtracted|subtract|from|table|relation|function|rational|irrational|linear|exponential|mean|median|center|best|better|input|output|compare|related|explicit|recursive|formula|sequence|through|decimal|places|tenth|hundredth|thousandth|whole|expand|multiply|distribute|maximum|minimum|it|times|twice|sum|difference|product|quotient|half)\b/i;
+  const EN_WORD = new RegExp('^' + EN_WORDS.source.replace(/^\\b/, '').replace(/\\b$/, '') + '$', 'i');
   const all = [];
   D.problems.forEach((p) => { if (!p.story && p.text) all.push([`problem ${p.id}`, p.text, p.textEs]); });
   ITEMS.forEach((it, i) => { if (!it.story) all.push([`check-up item ${it.skill} #${i}`, it.text, it.textEs]); });
@@ -370,9 +373,14 @@ let clProblems = 0, clPicked = 0;
   all.forEach(([where, en, given]) => {
     const es = given || X.esProblem(en);
     shown++;
-    // single letters are math (a, y, x), and a function's name with its input is math too
-    const words = es.replace(/\b[a-zA-Z]\b/g, ' ').replace(/[a-z]_?[a-z]?\s*\(/gi, ' (');
-    ok(!EN_WORDS.test(words), `${where}: the Spanish page shows "${es}" for "${en}" (an English word is left: ${(EN_WORDS.exec(words) || [])[0]})`);
+    // single letters are math (a, y, x), and a function's name with its input is math too; a meaning question's markup
+    // (Part 4, item 14: "[key B] [skill …] [tag C …]") never reaches the page, so it is not words the page shows, and
+    // neither are its choice letters "(A)" … "(D)"
+    // (the function names first, so a single letter taken out never joins a word to the next "(")
+    const words = es.replace(/\[[^\]]*\]/g, ' ').replace(/(^|\s)\([A-D]\)(?=\s)/g, ' ').replace(/[a-z]_?[a-z]?\s*\(/gi, ' (').replace(/\b[a-zA-Z]\b/g, ' ');
+    // whole words only, a Spanish letter with an accent counting as a letter ("días" is one word, not "d" and "as")
+    const enLeft = words.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/).find((w) => w && EN_WORD.test(w));
+    ok(!enLeft, `${where}: the Spanish page shows "${es}" for "${en}" (an English word is left: ${enLeft})`);
     const A = S.analyzeProblem(en), B = S.analyzeProblem(es);
     ok(A.ok === B.ok && (!A.ok || (A.kind === B.kind && String(A.answerText) === String(B.answerText))), `${where}: "${es}" reads as "${en}" does (${A.kind} ${A.answerText} / ${B.ok ? B.kind + ' ' + B.answerText : B.messageKey})`);
   });
